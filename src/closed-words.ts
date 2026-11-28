@@ -1,13 +1,14 @@
 // Closed words with a fixed English reading: data/closed-words.csv.
 //
 // One row per word: the spelled `form`, its `english` reading (with `*…*` markup),
-// its `kind`, and the `anchor` (`page.md#id`) of the section that teaches it.
+// its `kind`, the `anchor` (`page.md#id`) of the section that teaches it, and the `cue` that
+// leads to the meaning, worded as the anchor's page states it.
 // The cheat sheets and the flashcards read these rows; `closed-words.test.ts`
 // checks that every form parses and is spelled in its anchor section.
 import { parseCsv } from "./csv.js";
 import { readData } from "./repo-paths.js";
 
-export const CLOSED_WORD_HEADERS = ["form", "english", "kind", "anchor"] as const;
+export const CLOSED_WORD_HEADERS = ["form", "english", "kind", "anchor", "cue"] as const;
 
 export const CLOSED_WORD_KINDS = ["pronoun", "linker", "polar", "stance", "turn"] as const;
 export type ClosedWordKind = (typeof CLOSED_WORD_KINDS)[number];
@@ -21,6 +22,8 @@ export type ClosedWordRow = {
   kind: ClosedWordKind;
   /** `page.md#id`: the section that teaches the word. */
   anchor: string;
+  /** The memory cue, as the anchor's page words it (Markdown inline: `*…*`, backticks). */
+  cue: string;
 };
 
 const KIND_SET: ReadonlySet<string> = new Set(CLOSED_WORD_KINDS);
@@ -34,13 +37,14 @@ export function parseClosedWordsCsv(text: string): ClosedWordRow[] {
   const seen = new Set<string>();
   return rows.map((row, index) => {
     const line = index + 2;
-    const [form, english, kind, anchor] = CLOSED_WORD_HEADERS.map((h) => (row[h] ?? "").trim()) as [
+    const [form, english, kind, anchor, cue] = CLOSED_WORD_HEADERS.map((h) => (row[h] ?? "").trim()) as [
+      string,
       string,
       string,
       string,
       string,
     ];
-    for (const [name, value] of [["form", form], ["english", english], ["kind", kind], ["anchor", anchor]] as const) {
+    for (const [name, value] of [["form", form], ["english", english], ["kind", kind], ["anchor", anchor], ["cue", cue]] as const) {
       if (!value) throw new Error(`closed-words.csv line ${line}: missing ${name}`);
     }
     if (!KIND_SET.has(kind)) {
@@ -52,7 +56,7 @@ export function parseClosedWordsCsv(text: string): ClosedWordRow[] {
     const key = `${form}\0${english}`;
     if (seen.has(key)) throw new Error(`closed-words.csv line ${line}: duplicate row ${form} (${english})`);
     seen.add(key);
-    return { form, english, kind: kind as ClosedWordKind, anchor };
+    return { form, english, kind: kind as ClosedWordKind, anchor, cue };
   });
 }
 

@@ -19,7 +19,7 @@ MODEL_ID = 1738204517
 CLARITISH_MODEL_ID = 1738204518
 OVERLAY_MODEL_ID = 1738204519
 SET_MODEL_ID = 1738204520
-FIELDS = ["front", "concrete", "abstract", "aliases", "parts", "mnemonic", "kind"]
+FIELDS = ["front", "concrete", "abstract", "aliases", "parts", "mnemonic", "kind", "root"]
 
 # Overlays (kind set) lead with the definition; roots and compounds show labeled concrete,
 # abstract, and also lines, each omitted when empty.
@@ -35,11 +35,30 @@ ENGLISH = """
 {{/kind}}
 """
 
+# A closed word's recognition back (kind set) reads definition, the host root, the cue, the gloss, then the letters last.
+RECOGNITION_ENGLISH = """
+{{#kind}}<div class="line"><span class="label">definition</span>{{abstract}}</div>{{/kind}}
+{{^kind}}
+{{#concrete}}<div class="line"><span class="label">concrete</span>{{concrete}}</div>{{/concrete}}
+{{#abstract}}<div class="line"><span class="label">abstract</span>{{abstract}}</div>{{/abstract}}
+{{#aliases}}<div class="line also"><span class="label">also</span>{{aliases}}</div>{{/aliases}}
+{{/kind}}
+"""
+
 STEM = '<div class="stem">{{front}}</div>'
 # `parts` is HTML: a compound's parts, or a root's or closed word's letters (one `.letter` line each).
+# A closed word's mnemonic is the labeled cue, as on an overlay card.
 EXTRAS = """
 {{#parts}}<div class="parts">{{parts}}</div>{{/parts}}
-{{#mnemonic}}<div class="mnemonic">{{mnemonic}}</div>{{/mnemonic}}
+{{#kind}}{{#mnemonic}}<div class="cue"><span class="label">cue</span><span>{{mnemonic}}</span></div>{{/mnemonic}}{{/kind}}
+{{^kind}}{{#mnemonic}}<div class="mnemonic">{{mnemonic}}</div>{{/mnemonic}}{{/kind}}
+"""
+RECOGNITION_EXTRAS = """
+{{#root}}<div class="parts">{{root}}</div>{{/root}}
+{{#kind}}{{#mnemonic}}<div class="cue"><span class="label">cue</span><span>{{mnemonic}}</span></div>{{/mnemonic}}{{/kind}}
+{{^kind}}{{#mnemonic}}<div class="mnemonic">{{mnemonic}}</div>{{/mnemonic}}{{/kind}}
+{{#kind}}<div class="line gloss-line"><span class="label">gloss</span>{{concrete}}</div>{{/kind}}
+{{#parts}}<div class="parts">{{parts}}</div>{{/parts}}
 """
 
 # Shared base, also Claritish's: changing it restyles the Claritish pack, so Ageben-only rules go in AGEBEN_CSS.
@@ -75,7 +94,7 @@ LEXICON_MODEL = genanki.Model(
         {
             "name": "Recognition",
             "qfmt": STEM,
-            "afmt": '{{FrontSide}}<hr id="answer"><div class="english">' + ENGLISH + "</div>" + EXTRAS,
+            "afmt": '{{FrontSide}}<hr id="answer"><div class="english">' + RECOGNITION_ENGLISH + "</div>" + RECOGNITION_EXTRAS,
         },
         {
             "name": "Production",
@@ -116,7 +135,7 @@ CLARITISH_MODEL = genanki.Model(
 # per-slot readings (empty when one reading), the word note a slot note extends; then `host`, HTML: where
 # each letter of the overlay word comes from, ending with its host's concrete sense (flashcards.md#letters);
 # then the mnemonic as the cue from the host to the meaning, the example's morph gloss and the anchor link.
-OVERLAY_FIELDS = ["example", "form", "definition", "readings", "host", "slot_of", "gloss", "link", "mnemonic", "kind"]
+OVERLAY_FIELDS = ["example", "form", "definition", "readings", "host", "slot_of", "gloss", "link", "mnemonic", "kind", "root"]
 
 OVERLAY_BACK = """
 <div class="english">
@@ -124,9 +143,10 @@ OVERLAY_BACK = """
 {{#readings}}<div class="line readings">{{readings}}</div>{{/readings}}
 {{#slot_of}}<div class="line"><span class="label">new slot of</span>{{slot_of}}</div>{{/slot_of}}
 </div>
-{{#host}}<div class="parts">{{host}}</div>{{/host}}
+{{#root}}<div class="parts">{{root}}</div>{{/root}}
 {{#mnemonic}}<div class="cue"><span class="label">cue</span><span>{{mnemonic}}</span></div>{{/mnemonic}}
 {{#gloss}}<div class="gloss">{{gloss}}</div>{{/gloss}}
+{{#host}}<div class="parts">{{host}}</div>{{/host}}
 {{#link}}<div class="link"><a href="{{link}}">grammar section</a></div>{{/link}}
 """
 

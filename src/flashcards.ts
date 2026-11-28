@@ -13,7 +13,7 @@ import { parseCompoundCsv, type CompoundRow } from "./lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv, type OverlayRow, type PublishedRow } from "./lexicon-search.js";
 import { overlayExamples, type OverlayExample } from "./flashcards-examples.js";
 import { endingNotes } from "./flashcards-endings.js";
-import { compoundLetters, escapeHtml, letterTablesFor, lettersHtml, rootLetters, wordLetters } from "./flashcards-letters.js";
+import { compoundLetters, escapeHtml, inlineHtml, letterTablesFor, lettersHtml, rootLetters, wordLetterHtml } from "./flashcards-letters.js";
 import { soundNameNotes } from "./flashcards-names.js";
 import { overlaySlotNotes, overlayWordNotes } from "./flashcards-overlays.js";
 import { packUnits, type PackUnit } from "./flashcards-packs.js";
@@ -26,7 +26,7 @@ import { grammarFile, readData, REPO_ROOT } from "./repo-paths.js";
 export type NoteSource = "root" | "compound" | "closed" | "overlay" | "set";
 
 /** Note-type fields, in Anki field order. `kind` is the closed-word kind on closed words, empty on roots and compounds. */
-export const NOTE_FIELDS = ["front", "concrete", "abstract", "aliases", "parts", "mnemonic", "kind"] as const;
+export const NOTE_FIELDS = ["front", "concrete", "abstract", "aliases", "parts", "mnemonic", "kind", "root"] as const;
 
 export type NoteFields = Record<(typeof NOTE_FIELDS)[number], string>;
 
@@ -96,7 +96,7 @@ export type Pack = { id: LexiconPackId; decks: PackDeck[] };
 export const LEXICON_MODEL = "Ageben lexicon" as const;
 export const OVERLAY_MODEL = "Ageben overlay" as const;
 /** `example` is HTML with the overlay word in `<span class="overlay">`; `readings` and `host` (the letter breakdown, flashcards-letters.ts) are HTML. */
-export const OVERLAY_FIELDS = ["example", "form", "definition", "readings", "host", "slot_of", "gloss", "link", "mnemonic", "kind"] as const;
+export const OVERLAY_FIELDS = ["example", "form", "definition", "readings", "host", "slot_of", "gloss", "link", "mnemonic", "kind", "root"] as const;
 /** Anki Cloze type; `text` is the cloze HTML, one `{{cN::…}}` per member. */
 export const SET_MODEL = "Ageben set" as const;
 export const SET_FIELDS = ["text", "title", "link", "mnemonic"] as const;
@@ -176,14 +176,14 @@ export function buildNotes(inputs: Omit<FlashcardInputs, "units">,examples?: Rea
   const concreteOf = new Map(inputs.published.map((r) => [r.root, r.concrete]));
   const letters = letterTablesFor(inputs.pageText);
   const byRoot = new Map(inputs.published.map((r) => [r.root, r]));
-  const empty: NoteFields = { front: "", concrete: "", abstract: "", aliases: "", parts: "", mnemonic: "", kind: "" };
+  const empty: NoteFields = { front: "", concrete: "", abstract: "", aliases: "", parts: "", mnemonic: "", kind: "", root: "" };
 
   const roots = inputs.published.map((r): LexiconNote => ({
     source: "root",
     model: LEXICON_MODEL,
     key: r.root,
     guid: noteGuid("root", r.root, r.concrete),
-    fields: { ...empty, front: r.root, concrete: r.concrete, abstract: r.abstract, aliases: (r.englishAliases ?? []).join(", "), parts: lettersHtml(rootLetters(r, letters)), mnemonic: r.mnemonic },
+    fields: { ...empty, front: r.root, concrete: r.concrete, abstract: r.abstract, aliases: (r.englishAliases ?? []).join(", "), parts: lettersHtml(rootLetters(r, letters)), mnemonic: escapeHtml(r.mnemonic) },
     tags: ["ageben::root", ...coreTags("root", r.root, r.core)],
     core: r.core ?? "",
   }));
@@ -202,7 +202,7 @@ export function buildNotes(inputs: Omit<FlashcardInputs, "units">,examples?: Rea
     model: LEXICON_MODEL,
     key: r.stem,
     guid: noteGuid("compound", r.stem, r.concrete),
-    fields: { ...empty, front: r.stem, concrete: r.concrete, abstract: r.abstract, parts: compoundParts(r), mnemonic: r.mnemonic },
+    fields: { ...empty, front: r.stem, concrete: r.concrete, abstract: r.abstract, parts: compoundParts(r), mnemonic: escapeHtml(r.mnemonic) },
     tags: ["ageben::compound", ...coreTags("compound", r.stem, r.core)],
     core: r.core ?? "",
   }));
@@ -256,7 +256,7 @@ export function closedWordNotes(inputs: Pick<FlashcardInputs, "closedWords" | "c
       model: LEXICON_MODEL,
       key: row.form,
       guid: noteGuid("closed", row.form, row.english),
-      fields: { front: row.form, concrete: closedGloss(row.english), abstract: closedEnglish(row.english), aliases: "", parts: lettersHtml(wordLetters(row.form, byRoot, tables)), mnemonic: "", kind: row.kind },
+      fields: { front: row.form, concrete: closedGloss(row.english), abstract: closedEnglish(row.english), aliases: "", ...(({ root, letters }) => ({ root, parts: letters }))(wordLetterHtml(row.form, byRoot, tables)), mnemonic: inlineHtml(row.cue), kind: row.kind },
       tags: ["ageben::closed", `ageben::closed::${row.kind}`, `ageben::stage::${cp.band}`, cp.tag],
       core: "",
     };

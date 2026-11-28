@@ -92,12 +92,14 @@ describe("buildNotes", () => {
 
   it("breaks an overlay word into its role letter, host letters, host and ending; join vowels for bare-vowel forms", () => {
     const una = inputs.published.find((r) => r.root === "una")!;
-    const host = notes.overlays.find((n) => n.key === "unam")!.fields.host;
+    const unam = notes.overlays.find((n) => n.key === "unam")!.fields;
+    const host = unam.root + unam.host;
+    assert.ok(unam.root.includes("host:") && !unam.host.includes("host:"), "the host root line is its own field, apart from the letters");
     // The example's sake word carries its stance: th + una + tha + ending, and the ending follows the stance's table.
     for (const piece of ["<code>th</code><span>role: stance", "<code>n</code><span>kind: titles", "<code>a</code><span>job: holds or gathers", `<code>una</code><span>host: <i>${una.concrete}</i>`, "<code>tha</code><span>sake stance: met / serves"]) {
       assert.ok(host.includes(piece), `${piece} in ${host}`);
     }
-    assert.ok(!host.includes("<code>u</code>"), "a root's first vowel is never explained");
+    assert.ok(host.includes("<code>u</code><span>(differentiates similar words)"), "a root's first vowel gets the filler line");
     assert.ok(!host.includes("ending"), host);
     const oma = inputs.published.find((r) => r.root === "oma")!;
     const may = notes.overlays.find((n) => n.key === "omam")!.fields.host;
@@ -217,17 +219,18 @@ describe("buildNotes", () => {
     assert.ok(!notes.roots.some((n) => n.tags.some((t) => t.startsWith("ageben::core::"))));
   });
 
-  it("explains a root's letters after the first vowel, leaving out an onset or size vowel the root gave up", () => {
+  it("explains a root's letters, with a filler line for the first vowel and for an onset or size vowel the root gave up", () => {
     const parts = (root: string) => notes.roots.find((n) => n.key === root)!.fields.parts;
     const glasses = inputs.published.find((r) => r.root === "agebe")!;
     assert.equal(glasses.onset, "g");
     assert.equal(
       parts("agebe"),
-      '<div class="letter"><code>g</code><span>echoes the first sound of <i>glasses</i></span></div><div class="letter"><code>e</code><span>size: no bigger than your hand</span></div>' +
+      '<div class="letter"><code>a</code><span>(differentiates similar words)</span></div><div class="letter"><code>g</code><span>echoes the first sound of <i>glasses</i></span></div><div class="letter"><code>e</code><span>size: no bigger than your hand</span></div>' +
         '<div class="letter"><code>b</code><span>kind: the body and what goes on it</span></div><div class="letter"><code>e</code><span>job: one whole thing</span></div>',
     );
     const missed = inputs.published.find((r) => r.root.length === 5 && r.onset && r.root[1] !== r.onset)!;
     assert.ok(!parts(missed.root).includes("first sound"), missed.root);
+    assert.ok(parts(missed.root).includes(`<code>${missed.root[1]}</code><span>(differentiates similar words)`), missed.root);
     const feeling = inputs.published.find((r) => r.root.length === 5 && r.kind === "mind")!;
     assert.ok(!parts(feeling.root).includes("size:"), feeling.root);
     const flag = inputs.published.find((r) => r.kind === "named")!;
@@ -235,8 +238,17 @@ describe("buildNotes", () => {
     for (const n of notes.roots) assert.ok(n.fields.parts, `${n.key} has a letter breakdown`);
   });
 
+  it("gives every closed word a cue from its row, as HTML", () => {
+    for (const row of inputs.closedWords) {
+      const note = notes.closed.find((n) => n.key === row.form)!;
+      assert.ok(note.fields.mnemonic, `${row.form} has a cue`);
+    }
+    assert.equal(notes.closed.find((n) => n.key === "awan")!.fields.mnemonic, "🎧: the one receiving the sound");
+    assert.ok(notes.closed.find((n) => n.key === "yal")!.fields.mnemonic.includes("<code>a</code>"));
+  });
+
   it("explains every closed word's pieces from its parse", () => {
-    const parts = (form: string) => notes.closed.find((n) => n.key === form)!.fields.parts;
+    const parts = (form: string) => { const f = notes.closed.find((n) => n.key === form)!.fields; return f.root + f.parts; };
     assert.ok(parts("yaol").includes("<code>a</code><span>family: add") && parts("yaol").includes("<code>o</code><span>answering: the claim or the order") && parts("yaol").includes("<code>l</code><span>firm"), parts("yaol"));
     assert.ok(parts("yom").includes("<code>o</code><span>act: command") && parts("yom").includes("<code>m</code><span>soft"), parts("yom"));
     assert.ok(parts("uwen").includes("<code>uwe</code><span>root:") && parts("uwen").includes("<code>n</code><span>these pronouns end in"), parts("uwen"));
