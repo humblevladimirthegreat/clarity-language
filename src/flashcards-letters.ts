@@ -2,8 +2,8 @@
  * Letter breakdowns for flashcard backs (flashcards.md#letters): where each letter of a root, closed word or
  * overlay word comes from. Root letters come from the row's `kind`, `shape`, `size` and `onset` cells, read
  * against the learner tables on root-tails.md; a word's pieces come from `parseWord`. A root's first vowel
- * only keeps it apart from its neighbors, so it is never explained, and a letter that breaks the rule it
- * should follow (an onset or size vowel given up in a full cell) is left out rather than explained wrongly.
+ * only keeps it apart from its neighbors, and a letter that breaks the rule it should follow (an onset or
+ * size vowel given up in a full cell) is not explained wrongly: each such letter gets a filler line.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -91,8 +91,12 @@ function placeName(concrete: string): string {
   return concrete.replace(/-flag$/, "").replace(/-/g, " ");
 }
 
+/** The stand-in line for a root letter no rule explains. */
+export const FILLER_TEXT = "(differentiates similar words)";
+const filler = (letters: string): LetterLine => ({ letters, text: FILLER_TEXT });
+
 /**
- * A root's letters after its first vowel. A place-name root is spelled from the English sound as a whole.
+ * A root's letters. A letter that carries no rule (the first vowel, an onset or size vowel given up) gets {@link FILLER_TEXT}. A place-name root is spelled from the English sound as a whole.
  * On a five-letter root the first consonant is explained only when it is the `onset`, and the middle
  * vowel only when it is the size's (a `mind` row has no size, so its middle vowel is free).
  */
@@ -103,12 +107,12 @@ export function rootLetters(row: Pick<PublishedRow, "root" | "concrete" | "kind"
     { letters: consonant, text: `kind: ${tables.kind.get(consonant) ?? ""}` },
     { letters: vowel, text: `job: ${tables.job.get(vowel) ?? ""}` },
   ];
-  if (root.length === 3) return tail(root[1]!, root[2]!);
+  if (root.length === 3) return [filler(root[0]!), ...tail(root[1]!, root[2]!)];
   if (root.length !== 5) return [];
-  const lines: LetterLine[] = [];
-  if (row.onset && root[1] === row.onset) lines.push({ letters: root[1]!, text: `echoes the first sound of *${row.concrete}*` });
+  const lines: LetterLine[] = [filler(root[0]!)];
+  lines.push(row.onset && root[1] === row.onset ? { letters: root[1]!, text: `echoes the first sound of *${row.concrete}*` } : filler(root[1]!));
   const size = row.size as Size | "";
-  if (size && !UNSIZED_KINDS.has(row.kind as Kind) && SIZE_VOWELS[size] === root[2]) lines.push({ letters: root[2]!, text: `size: ${tables.size.get(root[2]!) ?? ""}` });
+  lines.push(size && !UNSIZED_KINDS.has(row.kind as Kind) && SIZE_VOWELS[size] === root[2] ? { letters: root[2]!, text: `size: ${tables.size.get(root[2]!) ?? ""}` } : filler(root[2]!));
   return [...lines, ...tail(root[3]!, root[4]!)];
 }
 
@@ -228,12 +232,16 @@ export function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+/** Markdown inline text as HTML: `*…*` as italics, `` `…` `` as code, everything else escaped. */
+export function inlineHtml(text: string): string {
+  return escapeHtml(text).replace(/\*([^*]+)\*/g, "<i>$1</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
 /** Letter lines as HTML: one `.letter` line each, the letters in `<code>` beside the text in a `<span>` (two columns, so a long line wraps under its text), `*…*` as italics and `` `…` `` as code. */
 export function lettersHtml(lines: readonly LetterLine[]): string {
   return lines
     .map(({ letters, text }) => {
-      const body = escapeHtml(text).replace(/\*([^*]+)\*/g, "<i>$1</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
-      return `<div class="letter"><code>${escapeHtml(letters)}</code><span>${body}</span></div>`;
+      return `<div class="letter"><code>${escapeHtml(letters)}</code><span>${inlineHtml(text)}</span></div>`;
     })
     .join("");
 }

@@ -13,7 +13,7 @@ import { parseCompoundCsv, type CompoundRow } from "./lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv, type OverlayRow, type PublishedRow } from "./lexicon-search.js";
 import { overlayExamples, type OverlayExample } from "./flashcards-examples.js";
 import { endingNotes } from "./flashcards-endings.js";
-import { compoundLetters, escapeHtml, letterTablesFor, lettersHtml, rootLetters, wordLetters } from "./flashcards-letters.js";
+import { compoundLetters, escapeHtml, inlineHtml, letterTablesFor, lettersHtml, rootLetters, wordLetters } from "./flashcards-letters.js";
 import { soundNameNotes } from "./flashcards-names.js";
 import { overlaySlotNotes, overlayWordNotes } from "./flashcards-overlays.js";
 import { packUnits, type PackUnit } from "./flashcards-packs.js";
@@ -256,7 +256,7 @@ export function closedWordNotes(inputs: Pick<FlashcardInputs, "closedWords" | "c
       model: LEXICON_MODEL,
       key: row.form,
       guid: noteGuid("closed", row.form, row.english),
-      fields: { front: row.form, concrete: closedGloss(row.english), abstract: closedEnglish(row.english), aliases: "", parts: lettersHtml(wordLetters(row.form, byRoot, tables)), mnemonic: "", kind: row.kind },
+      fields: { front: row.form, concrete: closedGloss(row.english), abstract: closedEnglish(row.english), aliases: "", parts: lettersHtml(wordLetters(row.form, byRoot, tables)), mnemonic: inlineHtml(row.cue), kind: row.kind },
       tags: ["ageben::closed", `ageben::closed::${row.kind}`, `ageben::stage::${cp.band}`, cp.tag],
       core: "",
     };

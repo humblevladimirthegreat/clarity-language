@@ -53,20 +53,27 @@ describe("closed-words.csv", () => {
   });
 });
 
+describe("closed-word cues", () => {
+  it("states every cue verbatim on the page that owns the word", () => {
+    const missing = rows.filter((r) => !readFileSync(grammarFile(r.anchor.split("#")[0]!), "utf8").includes(r.cue)).map((r) => `${r.form}: ${r.cue}`);
+    assert.deepEqual(missing, [], "closed-words.csv cues missing from their anchor page; add the cue to the page");
+  });
+});
+
 describe("parseClosedWordsCsv", () => {
-  const header = "form,english,kind,anchor\n";
+  const header = "form,english,kind,anchor,cue\n";
   it("reads quoted English with commas", () => {
-    assert.deepEqual(parseClosedWordsCsv(`${header}eyen,"*one*, *people*",pronoun,pronouns.md#generic-pronoun\n`), [
-      { form: "eyen", english: "*one*, *people*", kind: "pronoun", anchor: "pronouns.md#generic-pronoun" },
+    assert.deepEqual(parseClosedWordsCsv(`${header}eyen,"*one*, *people*",pronoun,pronouns.md#generic-pronoun,🧑: a person\n`), [
+      { form: "eyen", english: "*one*, *people*", kind: "pronoun", anchor: "pronouns.md#generic-pronoun", cue: "🧑: a person" },
     ]);
   });
   it("rejects an unknown kind", () => {
-    assert.throws(() => parseClosedWordsCsv(`${header}uwen,*I*,verb,pronouns.md#special-pronouns\n`), /unknown kind/);
+    assert.throws(() => parseClosedWordsCsv(`${header}uwen,*I*,verb,pronouns.md#special-pronouns,x\n`), /unknown kind/);
   });
   it("rejects a wrong header", () => {
     assert.throws(() => parseClosedWordsCsv("form,english,anchor\nuwen,*I*,pronouns.md#x\n"), /header/);
   });
   it("rejects an anchor that is not page.md#id", () => {
-    assert.throws(() => parseClosedWordsCsv(`${header}uwen,*I*,pronoun,pronouns.md\n`), /page\.md#id/);
+    assert.throws(() => parseClosedWordsCsv(`${header}uwen,*I*,pronoun,pronouns.md,x\n`), /page\.md#id/);
   });
 });

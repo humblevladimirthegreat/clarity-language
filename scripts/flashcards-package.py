@@ -35,11 +35,25 @@ ENGLISH = """
 {{/kind}}
 """
 
+# A closed word's recognition back (kind set) reads definition, the word's letters, the cue, then the gloss.
+RECOGNITION_ENGLISH = """
+{{#kind}}<div class="line"><span class="label">definition</span>{{abstract}}</div>{{/kind}}
+{{^kind}}
+{{#concrete}}<div class="line"><span class="label">concrete</span>{{concrete}}</div>{{/concrete}}
+{{#abstract}}<div class="line"><span class="label">abstract</span>{{abstract}}</div>{{/abstract}}
+{{#aliases}}<div class="line also"><span class="label">also</span>{{aliases}}</div>{{/aliases}}
+{{/kind}}
+"""
+
 STEM = '<div class="stem">{{front}}</div>'
 # `parts` is HTML: a compound's parts, or a root's or closed word's letters (one `.letter` line each).
+# A closed word's mnemonic is the labeled cue, as on an overlay card.
 EXTRAS = """
 {{#parts}}<div class="parts">{{parts}}</div>{{/parts}}
-{{#mnemonic}}<div class="mnemonic">{{mnemonic}}</div>{{/mnemonic}}
+{{#kind}}{{#mnemonic}}<div class="cue"><span class="label">cue</span><span>{{mnemonic}}</span></div>{{/mnemonic}}{{/kind}}
+{{^kind}}{{#mnemonic}}<div class="mnemonic">{{mnemonic}}</div>{{/mnemonic}}{{/kind}}
+"""
+RECOGNITION_EXTRAS = EXTRAS + """{{#kind}}<div class="line gloss-line"><span class="label">gloss</span>{{concrete}}</div>{{/kind}}
 """
 
 # Shared base, also Claritish's: changing it restyles the Claritish pack, so Ageben-only rules go in AGEBEN_CSS.
@@ -75,7 +89,7 @@ LEXICON_MODEL = genanki.Model(
         {
             "name": "Recognition",
             "qfmt": STEM,
-            "afmt": '{{FrontSide}}<hr id="answer"><div class="english">' + ENGLISH + "</div>" + EXTRAS,
+            "afmt": '{{FrontSide}}<hr id="answer"><div class="english">' + RECOGNITION_ENGLISH + "</div>" + RECOGNITION_EXTRAS,
         },
         {
             "name": "Production",
