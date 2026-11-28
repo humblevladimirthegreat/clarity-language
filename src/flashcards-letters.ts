@@ -17,7 +17,7 @@ import { GRAMMAR_DIR } from "./repo-paths.js";
 import { KIND_LETTERS, PLACE_KIND, SHAPE_VOWELS, SIZE_VOWELS, UNSIZED_KINDS, type Kind, type Size } from "./root-tails.js";
 
 /** One explained piece: the letters, and what they say, with `*…*` for an English word. */
-export type LetterLine = { letters: string; text: string };
+export type LetterLine = { letters: string; text: string; /** The line naming the host root, shown apart from the letters. */ host?: true };
 
 /** Learner wording for each letter job, from the grammar pages ({@link loadLetterTables}). */
 export type LetterTables = {
@@ -210,7 +210,7 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   let host: PublishedRow | undefined;
   const hostLines = (root: string) => {
     host = published.get(root);
-    if (host) lines.push(...rootLetters(host, tables), { letters: root, text: `${context.overlayKind === undefined ? "root" : "host"}: *${host.concrete}*` });
+    if (host) lines.push(...rootLetters(host, tables), { letters: root, text: `${context.overlayKind === undefined ? "root" : "host"}: *${host.concrete}*`, host: true });
   };
   const { family } = parsed;
   let stanceEnding = false;
@@ -230,6 +230,17 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
 
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** A word's lines split into the host-root line (shown after the definition) and the letter lines (shown last). */
+export function splitHostLine(lines: readonly LetterLine[]): { root: LetterLine[]; letters: LetterLine[] } {
+  return { root: lines.filter((l) => l.host), letters: lines.filter((l) => !l.host) };
+}
+
+/** A word's host-root line and its letter lines, each as HTML (two fields, because the card shows them apart). */
+export function wordLetterHtml(word: string, published: ReadonlyMap<string, PublishedRow>, tables: LetterTables, context: WordContext = {}): { root: string; letters: string } {
+  const { root, letters } = splitHostLine(wordLetters(word, published, tables, context));
+  return { root: lettersHtml(root), letters: lettersHtml(letters) };
 }
 
 /** Markdown inline text as HTML: `*…*` as italics, `` `…` `` as code, everything else escaped. */

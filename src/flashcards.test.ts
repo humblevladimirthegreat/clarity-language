@@ -92,7 +92,9 @@ describe("buildNotes", () => {
 
   it("breaks an overlay word into its role letter, host letters, host and ending; join vowels for bare-vowel forms", () => {
     const una = inputs.published.find((r) => r.root === "una")!;
-    const host = notes.overlays.find((n) => n.key === "unam")!.fields.host;
+    const unam = notes.overlays.find((n) => n.key === "unam")!.fields;
+    const host = unam.root + unam.host;
+    assert.ok(unam.root.includes("host:") && !unam.host.includes("host:"), "the host root line is its own field, apart from the letters");
     // The example's sake word carries its stance: th + una + tha + ending, and the ending follows the stance's table.
     for (const piece of ["<code>th</code><span>role: stance", "<code>n</code><span>kind: titles", "<code>a</code><span>job: holds or gathers", `<code>una</code><span>host: <i>${una.concrete}</i>`, "<code>tha</code><span>sake stance: met / serves"]) {
       assert.ok(host.includes(piece), `${piece} in ${host}`);
@@ -246,7 +248,7 @@ describe("buildNotes", () => {
   });
 
   it("explains every closed word's pieces from its parse", () => {
-    const parts = (form: string) => notes.closed.find((n) => n.key === form)!.fields.parts;
+    const parts = (form: string) => { const f = notes.closed.find((n) => n.key === form)!.fields; return f.root + f.parts; };
     assert.ok(parts("yaol").includes("<code>a</code><span>family: add") && parts("yaol").includes("<code>o</code><span>answering: the claim or the order") && parts("yaol").includes("<code>l</code><span>firm"), parts("yaol"));
     assert.ok(parts("yom").includes("<code>o</code><span>act: command") && parts("yom").includes("<code>m</code><span>soft"), parts("yom"));
     assert.ok(parts("uwen").includes("<code>uwe</code><span>root:") && parts("uwen").includes("<code>n</code><span>these pronouns end in"), parts("uwen"));

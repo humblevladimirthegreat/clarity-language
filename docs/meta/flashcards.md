@@ -30,19 +30,19 @@ Editors only. How the Anki packs are generated, keyed, checked and published. Th
 
 | Note type | Model id | Fields | Cards |
 |-----------|----------|--------|-------|
-| Ageben lexicon | 1738204517 | `front`, `concrete`, `abstract`, `aliases`, `parts`, `mnemonic`, `kind` | Recognition (form → English) and Production (English → form) |
-| Ageben overlay | 1738204519 | `example`, `form`, `definition`, `readings`, `host`, `slot_of`, `gloss`, `link`, `mnemonic`, `kind` | Recognition and Production |
+| Ageben lexicon | 1738204517 | `front`, `concrete`, `abstract`, `aliases`, `parts`, `mnemonic`, `kind`, `root` | Recognition (form → English) and Production (English → form) |
+| Ageben overlay | 1738204519 | `example`, `form`, `definition`, `readings`, `host`, `slot_of`, `gloss`, `link`, `mnemonic`, `kind`, `root` | Recognition and Production |
 | Ageben set | 1738204520 | `text`, `title`, `link`, `mnemonic` | Cloze: one card per member |
 | Claritish | 1738204518 | `front`, `meaning`, `lesson` | Recognition only, with a small muted lesson line under the meaning |
 
 - Model ids are fixed constants. Never change one: Anki would treat it as a new note type.
 - **Mnemonic,** on every Ageben type: on the back only, small and muted, except on an overlay card or a closed-word card, where it is the labeled *cue* that leads from the host to the meaning.
-- **Ageben lexicon:** roots, compounds and closed words. Roots and compounds show labeled concrete, abstract and *also* (`english_aliases`) lines. A closed word (`kind` set) reads on its recognition back: the *definition* line (its English as plain text), its [letters](#letters), the labeled *cue* (its `cue` cell), then the *gloss* line (the words starred in `english`); a production front shows definition and gloss. `parts` is HTML, the [letters](#letters) of a root, compound or closed word. No two production fronts may match (`npm test`).
-- **Ageben overlay:** `example`, `readings` and `host` are HTML; the example wraps the overlay word in `<span class="overlay">`, and `host` holds the highlighted word's [letters](#letters).
+- **Ageben lexicon:** roots, compounds and closed words. Roots and compounds show labeled concrete, abstract and *also* (`english_aliases`) lines. A closed word (`kind` set) reads on its recognition back: the *definition* line (its English as plain text), the host root line (`root`), the labeled *cue* (its `cue` cell), the *gloss* line (the words starred in `english`), then its [letters](#letters) last (`parts`); a production front shows definition and gloss. `parts` is HTML, the [letters](#letters) of a root, compound or closed word. No two production fronts may match (`npm test`).
+- **Ageben overlay:** `example`, `readings` and `host` are HTML; the example wraps the overlay word in `<span class="overlay">`, and `host` holds the highlighted word's [letters](#letters) without the host root line, which is the separate `root` field (`wordLetterHtml`). `root` is empty for a word with no published host root.
 
   | Card | Front | Back |
   |------|-------|------|
-  | Recognition | The example, overlay highlighted | Definition; per-slot readings when they differ; *new slot of* (slot notes); the word's letters, ending with its host's concrete sense; the mnemonic as a labeled *cue*; morph gloss of the example; link to the anchor section |
+  | Recognition | The example, overlay highlighted | Definition; per-slot readings when they differ; *new slot of* (slot notes); the host root line (`root`); the mnemonic as a labeled *cue*; morph gloss of the example; the word's letters last (`host`); link to the anchor section |
   | Production | Definition, and the example with the overlay blanked | The full example, then the recognition back |
 
 - **Ageben set:** `text` is cloze HTML, one `{{cN::<code>…</code>}}` per member with its English after it, so the other members show on each card. Scale, ending, name and set notes all use it.

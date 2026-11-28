@@ -6,7 +6,7 @@
  */
 import { anchorCheckpoint, coveredByEndingNote, noteGuid, type AnchorCheckpoint, type FlashcardInputs, type OverlayNote } from "./flashcards.js";
 import { overlayExamples, overlayRowKey, overlaySlot, type OverlayExample } from "./flashcards-examples.js";
-import { letterTablesFor, lettersHtml, wordLetters } from "./flashcards-letters.js";
+import { letterTablesFor, wordLetterHtml } from "./flashcards-letters.js";
 import type { OverlayRow } from "./lexicon-search.js";
 import { visitResult } from "./parse/ast-walk.js";
 import type { ClassifyTables } from "./parse/classify.js";
@@ -143,7 +143,7 @@ function overlayNote(
       form: senseForm,
       definition: lead.definition,
       readings: slotReadings(rows),
-      host: lettersHtml(wordLetters(highlightedWord(highlighted), new Map(inputs.published.map((r) => [r.root, r])), letterTablesFor(inputs.pageText), { overlayKind: lead.kind })),
+      ...(({ root, letters }) => ({ root, host: letters }))(wordLetterHtml(highlightedWord(highlighted), new Map(inputs.published.map((r) => [r.root, r])), letterTablesFor(inputs.pageText), { overlayKind: lead.kind })),
       slot_of: slot ? `${slot.of.fields.form} · ${slot.of.fields.definition}` : "",
       gloss: example.gloss,
       link: anchorUrl(lead.anchor),
