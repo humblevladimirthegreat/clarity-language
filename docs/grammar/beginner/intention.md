@@ -5,6 +5,7 @@ band: beginner
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #plan: 1 rejection, 3 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key, 1 pair-table rule
+- #plan-predict: 1 canonical choice
 Inbound links: npm run page-refs -- intention.md
 -->
 

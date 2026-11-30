@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #trying: 3 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key
+- #trying: 3 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice
 Inbound links: npm run page-refs -- try.md
 -->
 
