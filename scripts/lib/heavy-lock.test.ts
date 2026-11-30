@@ -11,10 +11,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heavy-lock.mjs")).href;
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
-// Takes the lock, logs `<name> start`, sleeps for argv[3] ms, logs `<name> end`.
+// Takes the lock (shared when SHARED is set), logs `<name> start`, sleeps for argv[3] ms, logs `<name> end`.
 const HOLDER = `import { appendFileSync } from "node:fs";
 import { holdHeavyLock } from ${JSON.stringify(MODULE)};
-await holdHeavyLock(process.cwd());
+await holdHeavyLock(process.cwd(), { shared: Boolean(process.env.SHARED) });
 const [, , name, ms] = process.argv;
 appendFileSync(process.env.LOG, name + " start\\n");
 await new Promise((r) => setTimeout(r, Number(ms)));
@@ -62,8 +62,33 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     assert.equal(ra.code, 0);
     assert.equal(rb.code, 0);
     assert.deepEqual(lines(), ["a start", "a end", "b start", "b end"]);
-    assert.match(rb.out, /^waiting for another checkout's build to finish \(.*heavy\.lock\)$/m);
+    assert.match(rb.out, /^waiting for another checkout's build or checks to finish \(.*heavy\.lock\)$/m);
     assert.doesNotMatch(ra.out, /waiting/);
+  });
+
+  it("two shared holders run side by side", async () => {
+    rmSync(logPath(), { force: true });
+    const a = holder("a", 800, { SHARED: "1" });
+    await until(() => lines().includes("a start"));
+    const b = holder("b", 0, { SHARED: "1" });
+    const rb = await b.done;
+    assert.equal(rb.code, 0);
+    assert.deepEqual(lines(), ["a start", "b start", "b end"]);
+    assert.doesNotMatch(rb.out, /waiting/);
+    await a.done;
+  });
+
+  it("a heavy run waits for a shared holder, and a shared holder waits for a heavy run", async () => {
+    rmSync(logPath(), { force: true });
+    const check = holder("check", 800, { SHARED: "1" });
+    await until(() => lines().includes("check start"));
+    const build = holder("build", 800);
+    await until(() => lines().includes("build start"));
+    const late = holder("late", 0, { SHARED: "1" });
+    const [, rb, rl] = await Promise.all([check.done, build.done, late.done]);
+    assert.deepEqual(lines(), ["check start", "check end", "build start", "build end", "late start", "late end"]);
+    assert.match(rb.out, /^waiting for another checkout's build or checks to finish/m);
+    assert.match(rl.out, /^waiting for another checkout's build to finish/m);
   });
 
   it("HEAVY_LOCK_HELD=1 takes no lock", async () => {

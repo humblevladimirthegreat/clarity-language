@@ -1,19 +1,27 @@
 /**
  * Scope for `npm run verify -- --changed`: the checkout's uncommitted paths (modified, added and
- * untracked, from `git status --porcelain`) mapped to the jobs that check them. The repo-wide lints
- * always run, one at a time, under build.mjs's labels and commands so their keys compare against the
- * phase baseline; `lint ageben` runs on the changed grammar pages and `test` on the changed test
- * files plus the `X.test.ts` beside each changed `X.ts` / `X.mjs`. A change to checkpoint material
+ * untracked, from `git status --porcelain`), plus with `--since REV` the paths committed since REV,
+ * mapped to the jobs that check them. The repo-wide lints always run, one at a time, under
+ * build.mjs's labels and commands so their keys compare against the phase baseline; `tsc` runs only
+ * when something other than Markdown or plain text changed. `lint ageben` runs on the changed grammar
+ * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
+ * and the tests recorded as reading a changed doc (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section, a deleted grammar page, the drill allowlist, or a `core` column)
  * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
  * coverage, learning-order and level-review checks run only there. Changed pages get their spoiler
  * blanks padded first, as the build's own step would.
  */
 
+import { isTrackedDoc } from "./doc-reads.ts";
+
 export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Record<string, string> };
 
-/** `corpus`: the change touches checkpoint material, so `lint ageben` runs over every page. */
-export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean };
+/**
+ * `corpus`: the change touches checkpoint material, so `lint ageben` runs over every page.
+ * `code`: something other than Markdown or plain text changed, so `tsc` runs.
+ * `docs`: the changed docs the doc-reads map tracks, whose reading tests are in `tests`.
+ */
+export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean; code: boolean; docs: string[] };
 
 /** Files outside the grammar pages that the corpus-only checkpoint checks read: the drill allowlist and the `core` columns. */
 export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
@@ -49,16 +57,17 @@ export function partialJobs(scope: ChangedScope): ReadonlySet<string> {
 
 /**
  * Every job for a scope: spoiler-blank padding on the changed pages, the lints, then `lint ageben`
- * (on the changed pages, or the whole corpus for a checkpoint change) and `test` on the test files.
+ * (on the changed pages, or the whole corpus for a checkpoint change) and `test` on the test files,
+ * in `testShards` shards: one beside a wave's other checks, more when the machine is free.
  */
-export function scopedJobs(scope: ChangedScope): ScopedJob[] {
+export function scopedJobs(scope: ChangedScope, testShards = "1"): ScopedJob[] {
   const tsx = "node_modules/.bin/tsx";
   const pad: ScopedJob[] = scope.pages.length ? [{ label: "pad spoiler blanks", cmd: tsx, args: ["scripts/pad-exercise-spoiler-blanks.ts", ...scope.pages] }] : [];
-  const jobs = [...pad, ...LINT_JOBS];
+  const jobs = [...pad, ...LINT_JOBS.filter((job) => scope.code || job.label !== "tsc")];
   if (scope.corpus) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts"] });
   else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages] });
   if (scope.tests.length) {
-    jobs.push({ label: "test", cmd: "npm", args: ["test", "--silent", "--", ...scope.tests], env: { TEST_REPORT: "raw", TEST_SHARDS: "1" } });
+    jobs.push({ label: "test", cmd: "npm", args: ["test", "--silent", "--", ...scope.tests], env: { TEST_REPORT: "raw", TEST_SHARDS: testShards } });
   }
   return jobs;
 }
@@ -83,19 +92,25 @@ const TEST_ROOTS = ["src/", "scripts/", "docs/grammar/.vitepress/"];
 const SOURCE = /\.(?:ts|mjs)$/;
 
 /**
- * Changed grammar pages, the test files that cover the changed code, and whether the change touches
- * checkpoint material; `exists` sees the working tree, and `hasPractice` says whether a page holds a
- * Practice section.
+ * Changed grammar pages, the test files that cover the changed code and read the changed docs, and
+ * whether the change touches checkpoint material; `exists` sees the working tree, `hasPractice` says
+ * whether a page holds a Practice section, and `docTestsFor` gives the tests that read any of the
+ * changed docs (a deleted doc counts: its readers must still pass without it).
  */
 export function changedScope(
   paths: readonly string[],
   exists: (rel: string) => boolean,
   hasPractice: (rel: string) => boolean = () => false,
+  docTestsFor: (docs: readonly string[]) => readonly string[] = () => [],
 ): ChangedScope {
   const pages = new Set<string>();
   const tests = new Set<string>();
+  const docs = new Set<string>();
   let corpus = false;
+  let code = false;
   for (const path of paths) {
+    if (isTrackedDoc(path)) docs.add(path);
+    if (!/\.(?:md|txt)$/.test(path)) code = true;
     const page = path.startsWith("docs/grammar/") && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md");
     if (!exists(path)) {
       // A deleted page can leave an allowlist row or a construction without its sitting.
@@ -114,7 +129,9 @@ export function changedScope(
       if (exists(sibling)) tests.add(sibling);
     }
   }
-  return { pages: [...pages].sort(), tests: [...tests].sort(), corpus };
+  const changedDocs = [...docs].sort();
+  for (const test of docTestsFor(changedDocs)) if (exists(test)) tests.add(test);
+  return { pages: [...pages].sort(), tests: [...tests].sort(), corpus, code, docs: changedDocs };
 }
 
 /** Files each generated cheat-sheet source reads (scripts/cheat-sheet-blocks.ts), besides the grammar pages its links name. */

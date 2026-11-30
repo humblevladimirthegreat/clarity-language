@@ -247,7 +247,7 @@ About 25 orchestrator turns.
 - Tops up `very-and-slightly.md` (*Very.* as a reply) and `polar-inventory.md` (the D4 negative-question item).
 - **May edit:** those Practice sections, `review-intermediate.md`, the drill allowlist.
 
-**S1 Style gate (tail).** `style-editor`, `model: opus`, effort `high`. Reviews `npm run changed-sections -- d29da30` (the commit before R0). It runs after the merge, in the main checkout, and reads the merged wave.
+**S1 Style gate (tail).** `style-editor`, `model: fable`, effort `high`. Reviews `npm run changed-sections -- d29da30` (the commit before R0). It runs after the merge, in the main checkout, and reads the merged wave.
 
 Order: the wave; then the cheat-sheet output, the ratchet edit, S1, and the final gate.
 

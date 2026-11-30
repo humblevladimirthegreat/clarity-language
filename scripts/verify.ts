@@ -6,6 +6,7 @@
  *      npm run verify -- --allow-generate    also treat checkpoint errors on allowlist **generate** rows as expected
  *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
  *      npm run verify -- --changed           check only this checkout's uncommitted change (see below)
+ *      npm run verify -- --since REV         --changed, plus what the branch has committed since REV
  *
  * Steps: `cheat-sheet-blocks --write`, then `node scripts/build.mjs` (which runs `npm test` as one
  * of its jobs, so tests run once). Keys come from the build's full log, tmp/logs/build-last.log, not
@@ -13,9 +14,17 @@
  * code 0 means no new errors.
  *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
- * never commit, so that is the unit's whole change) and takes no heavy lock. It runs build.mjs's lint
- * jobs one at a time under the same labels, `lint ageben` on the changed grammar pages, and one-shard
- * `npm test` on the changed test files plus each changed source's sibling test (scripts/lib/changed-scope.ts);
+ * never commit, so that is the unit's whole change). It takes the heavy lock shared
+ * (scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for a full build. `--since REV` adds the
+ * paths that differ between HEAD and its merge base with REV, so a committed branch (or a rebase)
+ * is checked against what it adds to REV; it implies --changed. It runs build.mjs's lint jobs one at
+ * a time under the same labels (`tsc` only when something other than Markdown or plain text
+ * changed), `lint ageben` on the changed grammar pages, and one-shard `npm test` on the changed test
+ * files, each changed source's sibling test, and the tests recorded as reading a changed doc
+ * (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; a test with no current record runs for
+ * any doc change, and `npm run test-doc-reads -- --write FILE…` records it). While unit worktrees
+ * exist (scripts/lib/wave-active.ts) the tests run in one shard and the doc-reading tests are left
+ * to the phase's full verify, so four checks fit beside it; otherwise they run in four shards;
  * no site build, `lint game`, eslint, flashcards or full test suite, and no `cheat-sheet-blocks --write`.
  * A change to checkpoint material (a page with a Practice section, the drill allowlist, a `core`
  * column) runs `lint ageben` over the whole corpus, so a checkpoint unit sees its rows resolved.
@@ -26,7 +35,7 @@
  * padding of the changed pages, as the build's own step would.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { allowlistRows } from "../src/lint/checkpoint-inventory.js";
@@ -35,6 +44,10 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, testAssertions } from "./lib/build-output.ts";
 import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
+import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
+import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { compare, jobKeys, jobOf, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
@@ -42,24 +55,33 @@ const LAST_LOG = tmpPath("logs", "verify-last.log");
 const LAST_LOG_REL = tmpRel("logs", "verify-last.log");
 const BUILD_LOG = tmpPath("logs", "build-last.log");
 const ALLOWLIST = join(REPO_ROOT, "docs", "meta", "procedures", "drill-generation.md");
+const DOC_READS = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const SHOW = 22;
 
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[] };
 
 function parseArgs(argv: string[]) {
-  for (const name of ["fast", "baseline", "allow_generate", "changed"]) {
+  for (const name of ["fast", "baseline", "allow_generate", "changed", "since"]) {
     if (process.env[`npm_config_${name}`]) {
       const flag = `--${name.replace("_", "-")}`;
       throw new Error(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
     }
   }
+  const usage = "Usage: npm run verify -- [--baseline] [--allow-generate] [--fast | --changed | --since REV]";
+  let since: string | undefined;
+  const at = argv.indexOf("--since");
+  if (at >= 0) {
+    since = argv[at + 1];
+    if (!since || since.startsWith("--")) throw new Error(`--since needs a revision\n${usage}`);
+    argv = [...argv.slice(0, at), ...argv.slice(at + 2)];
+  }
   const flags = new Set(argv);
   for (const flag of flags) {
     if (!["--baseline", "--allow-generate", "--fast", "--changed"].includes(flag)) {
-      throw new Error(`Unknown argument: ${flag}\nUsage: npm run verify -- [--baseline] [--allow-generate] [--fast | --changed]`);
+      throw new Error(`Unknown argument: ${flag}\n${usage}`);
     }
   }
-  const changed = flags.has("--changed");
+  const changed = flags.has("--changed") || since !== undefined;
   const refused: [string, string][] = [
     ["--baseline", "a baseline comes from a full run"],
     ["--fast", "--changed already runs only the tests beside the change"],
@@ -67,7 +89,7 @@ function parseArgs(argv: string[]) {
   for (const [flag, why] of refused) {
     if (changed && flags.has(flag)) throw new Error(`--changed cannot take ${flag}: ${why}`);
   }
-  return { baseline: flags.has("--baseline"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed };
+  return { baseline: flags.has("--baseline"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
 }
 
 function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = []): { code: number; out: string } {
@@ -123,14 +145,38 @@ function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
 }
 
 /** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
-function runChanged(): Run & { scope: ChangedScope; paths: string[] } {
+/** Paths that differ between HEAD and its merge base with `rev`; a rename gives both its paths. */
+function pathsSince(rev: string): string[] {
+  const base = exec("git", ["merge-base", rev, "HEAD"]);
+  if (base.code !== 0) throw new Error(`--since ${rev}: no merge base with HEAD: ${base.out.trim()}`);
+  const diff = exec("git", ["diff", "--name-only", "--no-renames", "-z", base.out.trim(), "HEAD"]);
+  if (diff.code !== 0) throw new Error(`git diff failed: ${diff.out}`);
+  return diff.out.split("\0").filter(Boolean);
+}
+
+/** The tests that read any of the changed docs, from the recorded map; `unrecorded` collects the ones run for want of a current record. */
+function docTestsFor(unrecorded: string[]): (docs: readonly string[]) => string[] {
+  return (docs) => {
+    if (docs.length === 0) return [];
+    const map = existsSync(DOC_READS) ? (JSON.parse(readFileSync(DOC_READS, "utf8")) as DocReads) : {};
+    const files = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
+    const found = docTests(map, files, (test) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8")), docs);
+    unrecorded.push(...found.unrecorded);
+    return found.tests;
+  };
+}
+
+function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean } {
   const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const hasPractice = (rel: string) => readFileSync(join(REPO_ROOT, rel), "utf8").split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
-  const paths = porcelainPaths(status.out);
-  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice);
+  const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since) : [])])];
+  const unrecorded: string[] = [];
+  // While unit worktrees exist each check must stay small: one test shard, and the doc-reading tests wait for the phase's full verify.
+  const wave = waveActive(REPO_ROOT);
+  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice, wave ? undefined : docTestsFor(unrecorded));
   const log: string[] = [];
-  for (const job of scopedJobs(scope)) {
+  for (const job of scopedJobs(scope, wave ? "1" : "4")) {
     const start = Date.now();
     const result = exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env });
     log.push(result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
@@ -143,13 +189,13 @@ function runChanged(): Run & { scope: ChangedScope; paths: string[] } {
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
   const partial = partialJobs(scope);
   const ran = new Set(jobs.map((j) => j.label).filter((label) => !partial.has(label)));
-  return { ...summarize(jobs, text, ran), scope, paths };
+  return { ...summarize(jobs, text, ran), scope, paths, unrecorded, wave };
 }
 
 function main(): void {
   const options = parseArgs(process.argv.slice(2));
   const started = Date.now();
-  const changed = options.changed ? runChanged() : undefined;
+  const changed = options.changed ? runChanged(options.since) : undefined;
   const whole = changed ?? run(options.fast);
   const { ran, failedJobs, sizeWarnings, assertions } = whole;
   // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
@@ -191,8 +237,10 @@ function main(): void {
     ...(jobs.some((j) => !j.ok) ? [] : ["every job passed"]),
   ];
   const corpus = changed?.scope.corpus ? ", whole-corpus lint ageben" : "";
-  const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${corpus}`] : [];
-  console.log(`verify${changed ? " --changed" : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
+  const stale = changed?.unrecorded.length ? ` (${changed.unrecorded.length} with no current doc-reads record: npm run test-doc-reads)` : "";
+  const waiting = changed?.wave && changed.scope.docs.length ? ", doc-reading tests left to the full verify (unit worktrees exist)" : "";
+  const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}`] : [];
+  console.log(`verify${changed ? (options.since ? ` --since ${options.since}` : " --changed") : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
   for (const line of sizeWarnings) console.log(`  ${line}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
   const byJob = new Map<string, ErrorKey[]>();
@@ -216,6 +264,10 @@ function main(): void {
 }
 
 try {
+  const scoped = process.argv.includes("--changed") || process.argv.includes("--since");
+  const refusal = scoped ? null : fullRunRefusal(REPO_ROOT, "A full verify");
+  if (refusal) throw new Error(refusal);
+  if (scoped) await holdHeavyLock(REPO_ROOT, { shared: true });
   main();
 } catch (err) {
   console.error(err instanceof Error ? err.message : err);

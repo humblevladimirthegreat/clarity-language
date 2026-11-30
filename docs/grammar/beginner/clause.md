@@ -21,12 +21,12 @@ Inbound links: npm run page-refs -- clause.md
 
 How to read and write one Ageben **clause** (roughly, one simple sentence): who does what, how each word is shaped, and the default order.
 
-You already write a [citation](word-endings.md), the root and ending you use for a word outside a sentence (`odozel`, `owurol`, `azozon`). In a sentence, put a **role letter** in front of it. That first letter says what the word is doing (who acts, the action, and so on). The root and ending stay the ones you already chose; only the first letter changes.
+You already write a [citation](word-endings.md), the root and ending you use for a word outside a sentence (`odozel`, `owurol`, `azozon`). In a sentence, you put a **role letter** in front of it, and that letter says what the word is doing there: who acts, the action, and so on. The rest of the word stays as you cited it.
 
 ### Who acts and the action
 <!-- Agent summary: subject (who acts) = `/z/`, verb (the action) = `/v/`. Word = role letter + root + ending, one word: citation `odozel` → `zodozel`; root and ending stay as cited. A name keeps its `-n`: `azozon` → `zazozon`. Subject + verb only → order Subject – Verb. A period ends the statement, so `zodozel vowurol.` is a whole sentence. -->
 
-To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`. Each of these letters goes in front of a citation as the word's first letter, and the result is written as one word, so the citation `odozel` becomes `zodozel`. With only a subject and a verb, the order is Subject – Verb, and a period ends the statement, so those two words already make a whole sentence.
+To say who does something and what they do, mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`. The letter goes in front of the citation, and the two are written as one word: `odozel` with `z` in front becomes `zodozel`, and `owurol` takes `v` the same way. With only a subject and a verb, the order is Subject – Verb. A period ends the statement, so these two words are already a whole sentence.
 
 > `zodozel vowurol.`
 >
@@ -34,9 +34,7 @@ To say who does something and what they do, mark the **subject** (who acts) with
 >
 > "A dog walks."
 
-Compare `zodozel` with its citation `odozel`. The root and the ending `-l` are the same, and the `z` in front is the only new part: it says the dog is the one acting. The verb works the same way, with `v` in front of the citation `owurol`.
-
-A name keeps its ending too. You cite a name with `-n` (`azozon`), so in the sentence it is `zazozon`, with the `-n` still at the end:
+Each word keeps the ending of its citation. The dog still ends in `-l`, and a name still ends in `-n`: you cite `azozon`, so here it's `zazozon`.
 
 > `zazozon vowurol.`
 >
@@ -44,12 +42,10 @@ A name keeps its ending too. You cite a name with `-n` (`azozon`), so in the sen
 >
 > "Azozon walks."
 
-The two sentences differ only in who walks. Both subjects start with the same `z`, and each keeps the ending of its own citation: `-l` for the dog, `-n` for Azozon.
-
 ### Direct object (`/d/`)
 <!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `z` and `d` between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
 
-To say who or what the action is done to, add a **direct object** and mark it with `/d/`. The default order is Subject – Direct Object – Verb, so the verb comes after the object.
+To say who or what the action is done to, add a **direct object**, marked with `/d/`. By default it goes between the subject and the verb: Subject – Direct Object – Verb.
 
 > `zodozel dogozel vayebel.`
 >
@@ -57,7 +53,7 @@ To say who or what the action is done to, add a **direct object** and mark it wi
 >
 > "A dog sees a cat."
 
-Because each word's first letter says its role, swapping the letters swaps who does what. Here the cat does the seeing:
+English uses word order to say who sees whom. Ageben uses the letters. Give the cat the subject's letter and the dog the object's, and the cat is the one seeing:
 
 > `zogozel dodozel vayebel.`
 >
@@ -65,9 +61,7 @@ Because each word's first letter says its role, swapping the letters swaps who d
 >
 > "A cat sees a dog."
 
-Both sentences use the same two roots and the same two letters. What changed is which noun carries which letter, and that alone turns the dog from the one who sees into the one who is seen.
-
-Moving a word keeps its letter, so it keeps its role. You may move the subject, the direct object and the verb without changing who did what, and moving a word does not stress it. Here the object comes first, with the same meaning:
+That's also why you can move the subject, the direct object and the verb around without changing who did what. Here the object comes first, and it's still the dog that sees:
 
 > `dogozel zodozel vayebel.`
 >
@@ -75,12 +69,12 @@ Moving a word keeps its letter, so it keeps its role. You may move the subject, 
 >
 > "A dog sees a cat."
 
-In English, order is often the only thing that says who sees whom, so *a dog sees a cat* and *a cat sees a dog* are different sentences. In Ageben the letters say it. Even so, keep the default order, Subject – Direct Object – Verb, because listeners expect it.
+Moving a word doesn't stress it either. Keep the default order anyway, because listeners expect it.
 
 ### Adjectives (`/ɡ/`) {#adjectives-ɡ}
 <!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`zodozel gowurol` = a walking dog). -->
 
-An **adjective** names a property of a noun, such as *angry*. Mark it with `/ɡ/` and put it right after the noun it describes, so for *an angry dog* you say the dog first and *angry* after it.
+An **adjective** names a property of a noun, such as *angry*. Mark it with `/ɡ/` and put it right after the noun it describes: for *an angry dog*, say the dog first and *angry* after it.
 
 > `zodozel gonumul vowurol.`
 >
@@ -88,7 +82,7 @@ An **adjective** names a property of a noun, such as *angry*. Mark it with `/ɡ/
 >
 > "An angry dog walks."
 
-Because the adjective goes right after its noun, its position decides which noun has the property. In the next two sentences the words are the same, and only `gonumul` moves:
+Since an adjective follows its noun, moving it changes which noun it describes. Here `gonumul` moves from after the dog to after the cat:
 
 > `zodozel gonumul dogozel vayebel.`
 >
@@ -102,9 +96,9 @@ Because the adjective goes right after its noun, its position decides which noun
 >
 > "A dog sees an angry cat."
 
-When the root names an event, the adjective says the noun is in the middle of it: `gowurol` after *dog* is *a walking dog*. Compare it with the verb `vowurol`, the same root with a different letter. In `zodozel vowurol.` the walking is the action the sentence reports. As `gowurol`, the walking describes the dog, and the sentence can report another action.
+When the root names an event, the adjective says the noun is in the middle of it. As a verb, in `zodozel vowurol.`, the root reports the walking. As the adjective `gowurol`, it describes the dog as *a walking dog*, and the sentence's verb can report something else.
 
-You can stack several adjectives after one noun, and each of them describes that noun:
+A noun can have several adjectives after it, and each one describes that noun. Here the dog is angry and walking, and the verb `vowurol` is replaced by one that says what it sees:
 
 > `zodozel gonumul gowurol dogozel vayebel.`
 >
@@ -115,7 +109,7 @@ You can stack several adjectives after one noun, and each of them describes that
 ### Extra detail on an adjective (`/w/`) {#adjective-detail-w}
 <!-- Agent summary: `/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog. Goes immediately before its word; before a noun or a verb a `/w/` word is rejected (`welazem` after `gonumul` would land before the verb). -->
 
-To say how strongly a property holds (*very* angry), add a word marked with `/w/` immediately before the adjective. The `/w/` word describes only the adjective right after it, so in the example below the dog is angry, and *very* says how angry.
+To say how strongly a property holds (*very* angry), put a word marked with `/w/` immediately before the adjective. It describes the adjective right after it and not the noun: `zodozel gonumul vowurol.` already says the dog is angry, and `welazem` says how angry.
 
 > `zodozel welazem gonumul vowurol.`
 >
@@ -123,14 +117,12 @@ To say how strongly a property holds (*very* angry), add a word marked with `/w/
 >
 > "A very angry dog walks."
 
-Without `welazem`, `zodozel gonumul vowurol.` says only that an angry dog walks. Adding `welazem` changes how angry the dog is, and nothing else in the sentence.
-
-Because the `/w/` word describes the word right after it, keep it on the near side of the adjective. Placed after `gonumul`, `welazem` would stand right before the verb `vowurol`, and a verb takes no `/w/` word, so that sentence is not well formed. A noun takes none either: to describe the dog itself, use a `/ɡ/` word.
+Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right before the verb `vowurol`, and a verb takes no `/w/` word, so that sentence isn't well formed. A noun takes none either: to describe the dog itself, use a `/ɡ/` word.
 
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 
-An **adverb** says how, when, or where an action happens. Mark it with `/h/`. An adverb describes the action, not a noun beside it, so you may place it anywhere in the sentence.
+An **adverb** says how, when, or where an action happens. Mark it with `/h/`. It describes the action whichever word it's next to, so you can put it anywhere in the sentence.
 
 > `zodozel hadurom vowurol.`
 >
@@ -138,9 +130,9 @@ An **adverb** says how, when, or where an action happens. Mark it with `/h/`. An
 >
 > "A dog walks hastily."
 
-Put `hadurom` last instead, as in `zodozel vowurol hadurom.`, and the sentence means the same. Several adverbs can sit next to each other, as in `hadurom halozum` (*hastily and quietly*).
+Put `hadurom` last, as in `zodozel vowurol hadurom.`, and the sentence means the same. Several adverbs can sit together, as in `hadurom halozum` (*hastily and quietly*). A `/w/` word goes before an adverb as it does before an adjective, so `welazem hadurom` is *very hastily*.
 
-The same root with `/ɡ/` describes the dog instead of the walking:
+The same root with `/ɡ/` describes the dog, and then the sentence says nothing about how this walk goes:
 
 > `zodozel gadurom vowurol.`
 >
@@ -148,14 +140,12 @@ The same root with `/ɡ/` describes the dog instead of the walking:
 >
 > "A hasty dog walks."
 
-Here haste is a property of the dog, and the sentence says nothing about how this walk goes. With `hadurom`, the haste is in the walking. So when the word says how the action happens, use `/h/`. When it says what the person or thing is like, use `/ɡ/` and put it right after the noun.
-
-A `/w/` word works before an adverb just as it does before an adjective, so `welazem hadurom` is *very hastily*.
+Use `/h/` when the word says how the action happens. Use `/ɡ/`, right after the noun, when it says what the person or thing is like.
 
 ### Stance (`/th/`) {#stance-th}
 <!-- Agent summary: stance word = `/th/`: how the speaker stands toward the whole claim (how sure, how known, why it holds, only imagined); place it as freely as `/h/`. `thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks. Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully). `/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak. -->
 
-An adverb describes the action. A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it is only imagined. Mark it with `/th/` (`th` counts as one letter, [phonology](phonology.md#consonants)) and, as with `/h/`, place it anywhere in the sentence. One sentence then states both the claim and your stance on it.
+An adverb describes the action. A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined. Mark it with `/th/` (`th` counts as one letter, [phonology](phonology.md#consonants)), and place it as freely as an `/h/` word.
 
 > `thevemem zodozel vowurol.`
 >
@@ -163,9 +153,9 @@ An adverb describes the action. A **stance** word describes how you, the speaker
 >
 > "I doubt a dog is walking."
 
-Compare the first sentence on this page, `zodozel vowurol.`, *a dog walks*. Adding `thevemem` keeps the same claim and adds that you doubt it.
+The claim is still `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence.
 
-The same root as an `/h/` adverb describes the walking instead, so it means something different:
+As an `/h/` adverb, the same root says how the dog walks:
 
 > `zodozel hevemem vowurol.`
 >
@@ -173,14 +163,16 @@ The same root as an `/h/` adverb describes the walking instead, so it means some
 >
 > "A dog walks doubtfully."
 
-With `/h/`, the doubt says how the dog walks. With `/th/`, the doubt is yours, and it is about whether the dog walks at all. So when you would say *I doubt* in English, use `/th/`, and keep `/h/` for *doubtfully* as a way of walking.
+With `/th/`, the doubt is yours, and it's about whether the dog walks at all. So where English says *I doubt*, use `/th/`, and where it says *doubtfully*, use `/h/`.
 
 `/th/` marks what is in a mind, and with nothing else marked, that mind is yours, at the moment you speak.
 
 ### Which word covers which {#which-covers-which}
 <!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; own feeling, surprise, benefit, or the plan or expectation the event goes against stays the speaker's; whose-view word covers the whole clause; join word right after stance words works only on them). -->
 
-A stance word is about the whole claim, and so are a few other words you will meet later, such as *always* and *I plan*. When one sentence has two such words, the earlier one **covers** the later one: it is about the later word and the claim together. Their order alone sets this, so swapping the two changes what you say.
+A stance word is about the whole claim, and so are a few other words you'll meet later, such as *always* and *I plan*. When one sentence has two such words, the earlier one **covers** the later one: it's about the later word and the claim together. So swapping the two changes what you say.
+
+Put `thewemum` first, and what worries you is your own doubt. Put `thevemem` first, and you doubt the walking, and the worry is about the walking, if it happens:
 
 > `thewemum thevemem zodozel vowurol.`
 >
@@ -194,8 +186,6 @@ A stance word is about the whole claim, and so are a few other words you will me
 >
 > "I doubt a dog is walking, worrying as that would be." (the walking would worry you)
 
-In the first sentence `thewemum` comes first, so the worry covers the doubt: what worries you is that you doubt the dog is walking. In the second, `thevemem` comes first, so the doubt covers the worry. You doubt the dog is walking, and the worry is about the walking, if it happens.
-
 A noun that brings someone or something new into the talk, such as *a dog* the first time you mention it, takes part in this order too. Put the dog before the stance word, and the dog covers the doubt:
 
 > `zodozel thevemem vowurol.`
@@ -204,9 +194,9 @@ A noun that brings someone or something new into the talk, such as *a dog* the f
 >
 > "There is a dog that I doubt is walking."
 
-Here you say there is a dog, and you doubt only its walking. In `thevemem zodozel vowurol.` the doubt comes first and covers the dog as well: *I doubt a dog is walking*. That is why the examples above put the stance words before the dog.
+You say there is a dog, and what you doubt is its walking. In `thevemem zodozel vowurol.` the doubt comes first and covers the dog too: *I doubt a dog is walking*. That's why the examples above put the stance words before the dog.
 
-With only one such word, its place changes nothing. An ordinary adverb (how, when, or where) never takes part, so it may sit anywhere, before or after a stance word.
+With one such word in the sentence, its place changes nothing. An ordinary adverb (how, when, or where) never takes part, so it can sit anywhere, before or after a stance word.
 
 A few words keep a rule of their own, which their pages give:
 
@@ -223,7 +213,7 @@ A few words keep a rule of their own, which their pages give:
 
 Some sentences name a person or thing beyond the subject and direct object: who receives what is given, or whom something is like. Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is.
 
-A plain `/b/` word is the person who receives what the verb passes on: who gets the thing given, or who hears what is told. What is given or said is still `/d/`, and each verb has at most one receiver, usually right after the verb (Subject – Direct Object – Verb – Extra noun).
+A plain `/b/` word is whoever receives what the verb passes on: the person who gets the thing given, or hears what's told. A verb has at most one receiver, and it usually comes right after the verb (Subject – Direct Object – Verb – Extra noun).
 
 > `zazozon vezuyol balazun.`
 >
@@ -231,15 +221,13 @@ A plain `/b/` word is the person who receives what the verb passes on: who gets 
 >
 > "Azozon tells Alazun."
 
-With a `/d/` word and a `/b/` word in one sentence, you can see the difference between them:
+The thing given or said is still the direct object. Here the money is `/d/`, and Alazun, who receives it, is `balazun` with a plain `b`:
 
 > `zazozon daral varal balazun.`
 >
 > z-Azozon | d-money | v-pay | b-Alazun
 >
 > "Azozon pays Alazun money."
-
-The money is what passes from Azozon to Alazun, so it takes `/d/`. Alazun is the one who receives it, so `balazun` takes plain `b`.
 
 Some words name a relation that needs a second person or thing (*like …*: like whom?). Put the relation word in `/ɡ/`, `/h/`, or `/th/`, then put the other noun right after it, with `l` after the `b`. The relation word is then the `bl-` word's **host**, and the `bl-` word completes the relation. (cue: think of `l` as *lock*: the word is locked to the host right before it)
 
@@ -257,7 +245,7 @@ A `/w/` word still goes before the host, so the host and its `bl-` word stay sid
 >
 > "very like Azozon"
 
-Because `hewem` is an adverb, *like Azozon* here describes the action, the way the dog sleeps:
+`hewem` is an adverb here, so *like Azozon* describes how the dog sleeps:
 
 > `zodozel vezuvel hewem blazozon.`
 >
@@ -265,14 +253,14 @@ Because `hewem` is an adverb, *like Azozon* here describes the action, the way t
 >
 > "A dog sleeps like Azozon."
 
-A `bl-` word needs its host right before it, and placed anywhere else it makes a sentence that is not well formed. A plain `/b/` word is never a host's partner, so the person who receives may stand next to any word. To choose between them, ask what the noun does: if it receives something, use plain `b`, and if it completes a relation word right before it, use `bl`.
+A `bl-` word needs its host right before it. Anywhere else, the sentence isn't well formed. A plain `/b/` word is never a host's partner, so the receiver can stand next to any word. To choose between them, ask what the noun does: if it receives something, use plain `b`, and if it completes the relation word before it, use `bl`.
 
 **Compare with:** in <!-- lint: moved -->`zazozon hadurom balazun varal.` (*Azozon hastily pays Alazun*), `balazun` sits right after an `/h/` word and is still the one paid. `hewem blalazun` is *like Alazun*.
 
 ### Role letters {#role-letters}
 <!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). -->
 
-The role letters you have used so far:
+The role letters you've used so far:
 
 <!-- cheat-sheet: consonants -->
 | Ageben | Use | Cue |
@@ -286,7 +274,7 @@ The role letters you have used so far:
 | `/h/` | adverb (how / when / where) | `h` starts *how* / *when* / *where* |
 | `/th/` | stance (how sure, how known, why, as if): what is in a mind | `th` ≈ *think* (your stance on the claim) |
 
-The eight letters fall into three groups. `/z/`, `/d/`, and `/b/` mark nouns, the people and things in the sentence, and `/v/` marks the action. The other four describe something, and each describes a different thing: `/ɡ/` a noun, `/w/` the word right after it, `/h/` the action, and `/th/` your stance on the whole claim. So when you choose a letter, first ask whether the word names someone, the action, or a description, and then ask what it describes.
+The eight letters fall into three groups. `/z/`, `/d/`, and `/b/` mark nouns, the people and things in the sentence, and `/v/` marks the action. The other four each describe something different: `/ɡ/` a noun, `/w/` the word right after it, `/h/` the action, and `/th/` your stance on the whole claim. When you choose a letter, first ask whether the word names someone, the action, or a description, and then ask what it describes.
 
 ### Practice {#beginner-practice}
 
