@@ -15,7 +15,7 @@ import { allGaps, realize, spellGloss } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
 import { corpus, readTurn } from "./corpus.js";
-import { firstDifference, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
+import { firstDifference, lowerRatchet, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ratchetPath = join(here, "round-trip-ratchet.json");
@@ -190,6 +190,25 @@ describe("round trip", () => {
     }
   });
 
+  it("places a frame that covers a later-placed frame first in the body, in the order the frames cover each other", () => {
+    const cases: [string, string][] = [
+      ["hwuvam zazozon vowurol thomam.", "hwuvam zazozon thomam vowurol."],
+      ["hwuvam zual godozel vowurol.", "hwuvam zual godozel vowurol."],
+      ["thul zual godozel vowurol.", "thul zual godozel vowurol."],
+      ["zazozon vowurol thul hwuvam.", "thul zazozon vowurol hwuvam."],
+      ["uom thagom zazozon vowurol haram.", "uom thagom zazozon haram vowurol."],
+      ["thahum blozulul thomam zazozon vowurol.", "thahum blozulul zazozon thomam vowurol."],
+      ["thebem thahum blozulul thomam zazozon vowurol.", "thebem thahum blozulul zazozon thomam vowurol."],
+      ["thomam hwuvam zazozon vowurol thagom.", "thomam hwuvam zazozon thagom vowurol."],
+      ["hwuvam zazozon vowurol thahum blozulul.", "hwuvam zazozon vowurol thahum blozulul."],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), [want], text);
+      assert.equal(sameReadings(text, want, tables).verdict, "same", text);
+    }
+  });
+
   it("realizes comparatives: shared scale and equative words, bars, factors, number adverbs", () => {
     const cases: [string, string[]][] = [
       ["zazozon zalazun zol gamahum.", ["zazozon zalazun zol gamahum."]],
@@ -319,6 +338,80 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes phase, residue, notional and mirative words as stance words, a holder on a notional seam, and a carried frame by its source", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon hawum vowurol.", ["zazozon hawum vowurol."]],
+      ["zalazun thelol vudurul.", ["zalazun thelol vudurul."]],
+      ["zazozon dalazun vevum huvum.", ["zazozon dalazun huvum vevum."]],
+      ["zalazun thevum haram vudurul.", ["zalazun thevum haram vudurul."]],
+      ["zalazun theyumazozon vudurul.", ["zalazun theyumazozon vudurul."]],
+      ["zalazun thugem themel vowurol.", ["zalazun thugem themel vowurol."]],
+      // The later sentences keep NOTIONAL from the first (notional.md, evidentiality.md#carry-forward): no word of their own.
+      ["zazozon theyum vowurol. zazozon vehohel.", ["zazozon theyum vowurol.", "zazozon vehohel."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
+  it("realizes hinges after the outcome with their condition, a stacked hinge or CAUSE bare before it, and a hinge in a stance list", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon vowurol thohem blerulal.", ["zazozon vowurol thohem blerulal."]],
+      ["zazozon vowurol thezem blalazun.", ["zazozon vowurol thezem blalazun."]],
+      ["zazozon vudurul thahur blerulal.", ["zazozon vudurul thahur blerulal."]],
+      // *Only because* and CAUSE stack bare before the hinge that holds the condition (because-and-iff.md#choosing-a-hinge, cause.md#mechanism).
+      ["zazozon vowurol thebem thahum blerulal.", ["zazozon vowurol thebem thahum blerulal."]],
+      ["zazozon vowurol thewom thohem blerulal.", ["zazozon vowurol thewom thohem blerulal."]],
+      // A word before the hinge covers it (clause.md#which-covers-which).
+      ["zazozon vowurol thomam thezem blerulal.", ["zazozon thomam vowurol thezem blerulal."]],
+      ["zazozon vowurol thahum blerulal thul.", ["zazozon vowurol thahum blerulal thul."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
+  it("realizes time hinges on their letter with their time after them: after the outcome on the claim, with the adjectives on a noun", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon vowurol herom blozulul.", ["zazozon vowurol herom blozulul."]],
+      ["zazozon vehohel halam blozulul.", ["zazozon vehohel halam blozulul."]],
+      // An as-of pair reads the same after the outcome (as-of.md#as-of), on `/h/` the clause's now, on `/th/` the stances'.
+      ["zazozon henam bludurul vehohel.", ["zazozon vehohel henam bludurul."]],
+      ["zazozon thenam bludurul thomam vehohel.", ["zazozon thomam vehohel thenam bludurul."]],
+      ["zaral haram henam bludurul.", ["zaral haram henam bludurul."]],
+      ["zalazun dowurol galam blozulul vayebel.", ["zalazun dowurol galam blozulul vayebel."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
+  it("realizes restrictors after the verb with their occasions before them, first when they cover a frame, and on one adjective", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon vowurol herulal hal.", ["zazozon vowurol herulal hal."]],
+      ["zalazun vowurol hal.", ["zalazun vowurol hal."]],
+      // A restrictor's place is free (clause.md#adverbs-h): `huam` before the verb reads the same after it.
+      ["zazozon huam vowurol.", ["zazozon vowurol huam."]],
+      ["zazozon vezuvel herulal hanurul ham.", ["zazozon vezuvel herulal hanurul ham."]],
+      // A restrictor before MAY covers it (restrictors.md#always-hual), so it stays first.
+      ["hual zazozon vowurol thomam.", ["hual zazozon thomam vowurol."]],
+      ["zazozon vowurol hoexual blozulul.", ["zazozon vowurol hoexual blozulul."]],
+      ["zazozon werulal wal guzemel.", ["zazozon werulal wal guzemel."]],
+      ["zalazun wual guzemel.", ["zalazun wual guzemel."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("realizes tone marks: one word's in front of it, the rest of the sentence's free-standing before the first word it colors", () => {
     const cases: [string, string[]][] = [
       ["! zazozon vowurol.", ["! zazozon vowurol."]],
@@ -333,6 +426,92 @@ describe("round trip", () => {
       ["zodozel !gelazem.", ["zodozel !gelazem."]],
       ["!yel zazozon vowurol.", ["!yel zazozon vowurol."]],
       ["!yelazem.", ["!yelazem."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
+  it("realizes sake words: on /th/ as stance words with a stake holder after them, on /w/ before their adjective, on /ɡ/ after a kept noun", () => {
+    const cases: [string, string[]][] = [
+      ["thudathumum.", ["thudathumum."]],
+      ["zuwen vudurol thunatham thodethar.", ["zuwen thunatham thodethar vudurol."]],
+      ["thomam thobathumaom blalazun.", ["thomam thobathumaom blalazun."]],
+      ["zahelan vozuyel thobathel blwuzor.", ["zahelan thobathel blahelar vozuyel."]],
+      ["zedudal wodetham gohamul.", ["zedudal wodetham gohamul."]],
+      ["zanal godethur guwathal.", ["zanal godethur guwathal."]],
+      ["zonal zezuyol zol gurothal.", ["zonal zezuyol zol gurothal."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
+  it("realizes sake and feeling words as the predicate, and bars that are sake, say, ability or content words", () => {
+    const cases: [string, string[]][] = [
+      ["zanal guwathum.", ["zanal guwathum."]],
+      ["zobewom guwathamam.", ["zobewom guwathamam."]],
+      ["zonal wamezem wawethumem goyom blalazun.", ["zonal wamezem wawethumem goyom blalazun."]],
+      ["zezuyol wohalal wuwathumael goyom.", ["zezuyol wohalal wuwathumael goyom."]],
+      ["zedudal thobatham blalazun zol gohamul.", ["zedudal thobatham blalazun zol gohamul."]],
+      ["zohahal hwuvol zoel gabobem.", ["zohahal hwuvol zoel gabobem."]],
+      ["zalazun hodaxal zoel hadurom vowurol.", ["zalazun hodaxal zoel hadurom vowurol."]],
+      ["zanal theguyom zol gagebem.", ["zanal theguyom zol gagebem."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
+  it("realizes say words after the outcome with who has the say as a bl- word, and stance words on an ordinary root", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon vowurol hwuvam.", ["zazozon vowurol hwuvam."]],
+      ["zazozon vowurol hwuvam blalazun.", ["zazozon vowurol hwuvam blalazun."]],
+      ["zazozon vezuyol bahelan balazun bal hwubar.", ["zazozon vezuyol bahelan balazun bal hwubar."]],
+      ["zuwen vowurol hwezal blahelan.", ["zuwen vowurol hwezal blahelan."]],
+      ["zazozon vowurol uom hwuvul.", ["zazozon vowurol uom hwuvul."]],
+      ["thagebem zazozon vowurol.", ["zazozon thagebem vowurol."]],
+      ["thewemum thevemem zodozel vowurol.", ["thewemum thevemem zodozel vowurol."]],
+      ["zazozon hwuvam vowurol vul.", ["wordFamily:say: a say word beside a denied verb: the view does not say which covers which"]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      if (out.every((o) => "ageben" in o)) assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
+  it("realizes intention and ability words as stance words, an ability vowel in the verb, and a holder seam after the roles", () => {
+    const cases: [string, string[]][] = [
+      ["zuwen thagom vowurol.", ["zuwen thagom vowurol."]],
+      ["zalazun thalom dazozon vayebel.", ["zalazun dazozon thalom vayebel."]],
+      ["zuwen thogem vozuyel.", ["zuwen thogem vozuyel."]],
+      ["zazozon howam varuyol.", ["zazozon howam varuyol."]],
+      ["hodaxol zazozon.", ["zazozon hodaxol."]],
+      ["zazozon vozuyexal.", ["zazozon vozuyexal."]],
+      ["zazozon thebalazozon blagorol thagom vezuyol.", ["zazozon thebalazozon blagorol thagom vezuyol."]],
+      ["zonal gamahum theyomazozon.", ["zonal theyomazozon gamahum."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
+  it("realizes joins and same-role hooks on -n as names, the kind itself, a hook between two /ɡ/ words, and a recast on /h/", () => {
+    const cases: [string, string[]][] = [
+      ["zobodel zubudal zan.", ["zobodel zubudal zan."]],
+      ["zuan gedozel gedozem.", ["zuan gedozel gedozem."]],
+      ["dedudal en dogudal.", ["dedudal en dogudal."]],
+      ["zazozon gadamul ol guzemel.", ["zazozon gadamul ol guzemel."]],
+      ["zarowel gerulol. zazozon herulor varowem.", ["zarowel gerulol.", "zazozon herulor varowem."]],
     ];
     for (const [text, want] of cases) {
       const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
@@ -377,10 +556,24 @@ describe("round trip", () => {
     assert.equal(firstDifference(['{"a":1}'], ['{"a":1}']), "");
   });
 
+  it("lowers the ratchet, raises only an accepted key that had failures, and drops a note once the key falls", () => {
+    const stored = { ok: 10, keys: { a: 3, b: 2, z: 0 }, accepted: { b: "1 → 2 (d0): old" } };
+    const lowered = lowerRatchet(stored, { ok: 12, keys: { a: 4, b: 1 } });
+    assert.ok(!("error" in lowered));
+    assert.deepEqual(lowered.next, { ok: 12, keys: { a: 3, b: 1, z: 0 } });
+    assert.deepEqual(lowered.rose, ["a rose 3 → 4"]);
+    const accepted = lowerRatchet(stored, { ok: 10, keys: { a: 4, b: 2 } }, ["a"], "trips get further", "d1");
+    assert.ok(!("error" in accepted));
+    assert.deepEqual(accepted.next, { ok: 10, keys: { a: 4, b: 2, z: 0 }, accepted: { a: "3 → 4 (d1): trips get further", b: "1 → 2 (d0): old" } });
+    assert.deepEqual(accepted.rose, []);
+    for (const [key, now] of [["z", { z: 1 }], ["new", { new: 1 }], ["a", { a: 3 }]] as const)
+      assert.ok("error" in lowerRatchet(stored, { ok: 10, keys: now }, [key], "r", "d"), key);
+  });
+
   it("ratchet: the ok count does not fall, and a key with no failures does not gain one", () => {
     const now = ratchetOf(roundTrip(tables));
     const stored = JSON.parse(readFileSync(ratchetPath, "utf8")) as Ratchet;
-    const gained = Object.keys(now.keys).filter((key) => !(key in stored.keys));
+    const gained = Object.keys(now.keys).filter((key) => !stored.keys[key]);
     assert.deepEqual(gained, [], "keys with no round-trip failures before now have some (npm run round-trip -- --texts KEY)");
     assert.ok(now.ok >= stored.ok, `round-trip ok fell: ${stored.ok} → ${now.ok} (npm run round-trip)`);
   });

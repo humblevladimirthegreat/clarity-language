@@ -135,6 +135,10 @@ export function wordValues(word: LexWord): Record<string, string> {
   }
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
   if (family.kind === "x" && family.stanceVowel) values.stanceVowel = family.stanceVowel;
+  // An ability word's letter: `/v/` or `/ɡ/` for the verb or adjective it is built into, `/h/` for the whole clause,
+  // `/w/` for the next adjective (can-and-cant.md#ability, can-and-cant.md#ability-fallback).
+  if (family.kind === "x" && family.xFamily === "ability" && word.pos) values.pos = word.pos;
+  if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values.tag = family.vowels.join("");
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
@@ -143,6 +147,20 @@ export function wordValues(word: LexWord): Record<string, string> {
   if (word.ending && family.kind !== "say") values.ending = word.ending;
   // A plural `-x` on the word (plurality.md#associative).
   if (word.plural) values.plural = "x";
+  return values;
+}
+
+/**
+ * A sake word's meaning beyond its stance vowel and ending: which sake its `root` names (sakes.md#sake-inventory), its
+ * role letter `pos` (`/th/` the event, `/w/` the next adjective, `/ɡ/` a kept noun; sakes.md#word-shape,
+ * sakes.md#personal-possession), and a feeling word's `horizon` and `locus` (how-you-feel.md#feeling-word: the grain
+ * letter moved mid-word, and the urge vowels that say what the feeling pulls toward).
+ */
+function sakeValues(word: LexWord, family: Extract<LexWord["family"], { kind: "x" }>): Record<string, string> {
+  const values: Record<string, string> = { root: family.leftRoots.join("") };
+  if (word.pos) values.pos = word.pos;
+  if (family.horizon) values.horizon = family.horizon;
+  if (family.locus) values.locus = family.locus;
   return values;
 }
 
@@ -217,6 +235,8 @@ export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined)
   if (frame.holderHost) out.values = { ...holderHostValues(frame.word, tables), ...out.values };
   // A reaction is its root under `/y/` (speech-moves.md#interjections-reactions): the root is what it reacts with.
   if (frame.key === "edge:interjection" && frame.word?.family.kind === "content") out.values.root = frame.word.family.roots.join("");
+  // A stance word built on an ordinary root (speech-manner.md#speech-manner, clause.md#stance-th): the root is the stance.
+  if (frame.key === "slot:th" && frame.word?.family.kind === "content") out.values.root = frame.word.family.roots.join("");
   return {
     ...out,
     family: frame.family,
@@ -282,6 +302,9 @@ export function detailOf(key: string, word: LexWord, kind: string): Detail {
   // A built word's stem is the root it builds on, and how it was built is meaning too (builtValues).
   const built = builtValues(word);
   if (built.built) Object.assign(values, built, { root: stemOf(word) });
+  // A key whose letter is `*` (a time hinge, `overlay:clause_hinge:*:after`) drops the word's role letter, which says what
+  // the word applies to (as-of.md#as-of: `/h/` the clause, `/th/` the stances, `/ɡ/` one noun), so the detail keeps it.
+  if (key.includes(":*:") && word.pos) values.pos = word.pos;
   return { kind, construction: constructionFor(key, word), key, anchor, words: [word], values };
 }
 

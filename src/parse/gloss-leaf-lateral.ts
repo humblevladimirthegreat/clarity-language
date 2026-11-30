@@ -1,0 +1,20 @@
+/** Leaf family: viewpoint laterals ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { ENDINGS, type GlossIndex } from "./gloss-inverse.js";
+import { leafCandidates } from "./gloss-leaf.js";
+
+/**
+ * A viewpoint lateral (viewpoint.md#viewpoint-laterals): the direction root, `th`, then the anchor as its noun would be
+ * written without the role letter (`h-west-th-Ahelan` → `hewuho` + `th` + `ahelan`, `h-west-th-←Alazun` →
+ * `hewuhothalazur`, `h-west-th-listener` → `hewuhothawan`); a landmark anchor is `e` and the word's ending
+ * (`g-south-th-landmark` → `gazuhothel`).
+ */
+export function lateralCandidates(core: string, index: GlossIndex): string[] {
+  const leaf = core.match(/^((?:bl|gl|[zdbvgwh])-)?([a-z]+)-th-(.+)$/);
+  if (!leaf) return [];
+  const pos = (leaf[1] ?? "").replace(/-$/, "");
+  const anchors =
+    leaf[3] === "landmark"
+      ? ENDINGS.map((ending) => `e${ending}`)
+      : leafCandidates(`z-${leaf[3]}`, index, false).flatMap((form) => (form.startsWith("z") ? [form.slice(1)] : []));
+  return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => `${pos}${root}th${anchor}`));
+}

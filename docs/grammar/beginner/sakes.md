@@ -10,8 +10,8 @@ Sections named by data:
 - #met: 5 construction homes
 - #time-horizon-endings-on-met: 2 construction homes
 - #unmet-thu-detracts-from-the-sake: 4 construction homes
-- #word-shape: 2 rejections, 9 overlay rows, 1 slot rule, 3 interpreter rows, 3 interpreter classes, 3 frame keys
-- #personal-possession: 10 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys
+- #word-shape: 2 rejections, 9 overlay rows, 1 slot rule, 3 interpreter rows, 3 interpreter classes, 3 frame keys, 1 canonical choice
+- #personal-possession: 10 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice
 Inbound links: npm run page-refs -- sakes.md
 -->
 

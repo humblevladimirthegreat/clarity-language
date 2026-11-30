@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 7 (U11, U12a) is complete, and phase 8 (U12b, U12c) is next. U12a finished within its cap, so no U12a2 unit is needed.
+- Commits: 7c077b3 ec1fe1b 67ca262 37a7d29 3951ef9
+- Decided by agent: none. One autonomous decision is recorded on the Status line: a carried frame with no `coveredBy` is left unwritten, following the carry-forward rule.
+- Blocking: none
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open`. Round trip went from 711 to 757 `ok`. `--diff` shows no `ok` trip failing. The first gaps under `slot:th` and `unit:linker` each rose by 1, because those trips now get further before stopping. No recall gate is planned.
+- Units: 2 (U11 used 29 tool calls, U12a used 37)
+- Inefficient: none

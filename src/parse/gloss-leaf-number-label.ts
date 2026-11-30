@@ -1,0 +1,169 @@
+/**
+ * Leaf family: number words by the structure of their label ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)),
+ * the labels `numberLabel` and `stanceNumberLabel` (morph-gloss-labels.ts) build beyond a plain count or rank.
+ */
+import { DIGIT_SYLLABLE, NUMBER_ENDING } from "./gloss-numbers.js";
+import { NUMBER_BLANK } from "./morph-gloss-tables.js";
+
+/** Marker symbol → its spoken marker (number-markers.md#writing-preferred-shorthand). */
+const MARKER_SPEECH: Record<string, string> = {
+  "+": "ra",
+  "-": "ru",
+  "#": "ro",
+  "#-": "ruo",
+  "#_": "rue",
+  "+-": "rua",
+  _: "re",
+};
+
+/** A code letter → its letter name (letter-names.md#letter-names). */
+const LETTER_NAME: Record<string, string> = {
+  b: "bu", d: "de", g: "go", h: "ha", z: "zu", v: "ve", r: "ro", l: "la", n: "nu", m: "me", th: "tho", w: "wa", y: "yu",
+};
+
+/** A stance `/th/` number's label → its written number (numbers.md § Number as stance). */
+const STANCE_NUMBER: Record<string, string> = {
+  likely: "+",
+  unlikely: "-",
+  "per-a-source": "_",
+  certain: "+e",
+  "no-chance": "+0e",
+  "gazillion-percent-sure": "+1e",
+  virtually: "-e-",
+};
+
+/** A digitless or named number label → its written number (number-markers.md, digitless-exponents.md). */
+const NAMED_NUMBER: Record<string, string> = {
+  "plus-infinity": "+e",
+  "minus-infinity": "-e",
+  "more-than-one": "+",
+  "negative-unspecified": "-",
+  "some-rank": "#",
+  "negative-label": "#_",
+  "plus-minus-bound": "+-",
+  "start-place": "#e-",
+  "starting-with": "#e-",
+  "last-place": "#e",
+  finally: "#e",
+};
+
+type Written = { marker: string; body: string };
+
+/** A label body back to its written digits: the glosser's `yo` / `yu` closers are `%` / `%*`. */
+const bodyOf = (label: string): string => label.replace(/yo$/, "%").replace(/yu$/, "%*");
+
+const markerOf = (text: string): Written => {
+  const marker = ["#-", "#_", "+-", "+", "-", "#", "_"].find((m) => text.startsWith(m))!;
+  return { marker, body: text.slice(marker.length) };
+};
+
+/** The written numbers a label can name, marker and body apart. */
+function writtenNumbers(label: string, pos: string): Written[] {
+  if (pos === "th") {
+    const stance = STANCE_NUMBER[label];
+    if (stance) return [markerOf(stance)];
+    const source = label.match(/^per-source-(.+)$/);
+    if (source) return [{ marker: "_", body: bodyOf(source[1]!) }];
+    const hand = label.match(/^(\d+)(?:st|nd|rd|th)-hand$/);
+    if (hand) return [{ marker: "#", body: hand[1]! }];
+    const likely = label.match(/^(\d+)-percent-likely$/);
+    if (likely) return [{ marker: "+", body: likely[1]! }];
+  }
+  const named = NAMED_NUMBER[label];
+  if (named) return [markerOf(named)];
+  const fromEnd = label.match(/^(\d+)(?:st|nd|rd|th)-from-end$/);
+  if (fromEnd) return [{ marker: "#-", body: fromEnd[1]! }];
+  const prefixed = label.match(/^(negative-label|plus-minus|minus|divided-by)-(.+)$/);
+  if (prefixed) {
+    const marker = { "negative-label": "#_", "plus-minus": "+-", minus: "-", "divided-by": "-" }[prefixed[1]!]!;
+    return [{ marker, body: bodyOf(prefixed[2]!) }];
+  }
+  // A code. A calendar date (`_#22,7`) glosses as the code `_22,7`, so it is not spelled (realizer.md#gaps).
+  const code = label.match(/^_(.+)$/);
+  if (code) return [{ marker: "_", body: code[1]! }];
+  // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e0`, `+-1e`, `#--1e0`).
+  const joined = label.match(/^([#+-])-(.+)$/);
+  if (joined) return [{ marker: joined[1]!, body: bodyOf(joined[2]!) }];
+  if (/^\d[\d.,e%-]*(?:yo|yu)?$/.test(label)) return [{ marker: "+", body: bodyOf(label) }];
+  return [];
+}
+
+const digitSyllables = (digits: string): string =>
+  [...digits].map((digit) => (digit === "." ? "ye" : DIGIT_SYLLABLE[Number(digit)])).join("");
+
+/** One group spoken: a digitless exponent after its mantissa (`1e` → `bawa`), exponent digits before it (`2e1` → `wabayado`). */
+function spokenGroup(group: string): string | undefined {
+  const parts = group.match(/^(\d*(?:\.\d+)?)(?:e(-?)(\d*))?(%\*|%)?$/);
+  if (!parts) return undefined;
+  const [, mantissa = "", minus, exponent, percent] = parts;
+  const sign = minus ? "wu" : "wa";
+  let text = digitSyllables(mantissa);
+  if (exponent) text = sign + digitSyllables(exponent) + (mantissa ? "ya" + text : "");
+  else if (minus !== undefined) text += sign;
+  return text + (percent === "%*" ? "yu" : percent ? "yo" : "");
+}
+
+/** One code field spoken: digits, letter names, and `'` before a vowel (number-markers.md#letter-codes). */
+function spokenCode(field: string): string | undefined {
+  let text = "";
+  for (let i = 0; i < field.length; i++) {
+    const ch = field.startsWith("th", i) ? "th" : field[i]!;
+    i += ch.length - 1;
+    const syllable = /\d/.test(ch) ? DIGIT_SYLLABLE[Number(ch)] : (LETTER_NAME[ch] ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : undefined));
+    if (syllable === undefined) return undefined;
+    text += syllable;
+  }
+  return text;
+}
+
+/** A written number as spoken, without role letter or ending; groups take the spoken comma `the` (digitless-exponents.md#group-separator). */
+export function spokenNumber({ marker, body }: Written): string | undefined {
+  const code = marker === "_";
+  const groups = body === "" ? [] : body.split(",").map(code ? spokenCode : spokenGroup);
+  if (groups.some((group) => group === undefined)) return undefined;
+  return MARKER_SPEECH[marker]! + groups.join("the");
+}
+
+/** The spoken stems (marker and digits, no role letter or ending) a number label names (`+-0e` → `ramowa`). */
+export function spokenNumberStems(label: string, pos = ""): string[] {
+  return writtenNumbers(label, pos).flatMap((written) => spokenNumber(written) ?? []);
+}
+
+/**
+ * A number word whose label is not a plain count or rank: a digitless exponent (`g-plus-infinity` → `grawal`, `g+e`), a
+ * marker and body (`g-#-e0` → `growamol`, `g-2nd-from-end` → `gruodol`), a code (`z-_gg.named` → `z@_gg`), or a stance
+ * number (`th-2nd-hand` → `throdol`). Both writings are candidates; the re-gloss check keeps the one the suffix names.
+ */
+export function numberLabelCandidates(core: string): string[] {
+  const blank = blankCandidates(core);
+  if (blank.length > 0) return blank;
+  const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
+  if (!leaf || (leaf[2] && leaf[4])) return [];
+  const pos = (leaf[1] ?? "").replace(/-$/, "");
+  const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
+  const digits = (written: Written): boolean =>
+    written.marker === "_" ? /^[\da-z,]+$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
+  return writtenNumbers(leaf[3]!, pos).filter(digits).flatMap((written) => {
+    const spoken = spokenNumber(written);
+    return [...(spoken ? [`${pos}${spoken}${ending}`] : []), `${pos}${mark}${written.marker}${written.body}`];
+  });
+}
+
+/** A digitless number's blank label → its marker (`how-many` and `some-amount` → `+`), reversed from `NUMBER_BLANK`. */
+const BLANK_MARKER = new Map(
+  Object.entries(NUMBER_BLANK).flatMap(([marker, { ask, some }]) => [
+    [ask, marker],
+    [some, marker],
+  ]),
+);
+
+/**
+ * A digitless number on **-r**, its marker alone (digitless-exponents.md#digitless): a fill-ask blank under a question,
+ * else *some number* (`g-how-many` → `grar`, `d-some-amount` → `drar`, `b-which-place` → `bror`).
+ */
+function blankCandidates(core: string): string[] {
+  const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?([a-z-]+)$/);
+  const marker = leaf && BLANK_MARKER.get(leaf[2]!);
+  if (!marker) return [];
+  return [`${(leaf[1] ?? "").replace(/-$/, "")}${MARKER_SPEECH[marker]}r`];
+}

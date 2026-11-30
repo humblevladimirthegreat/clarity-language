@@ -1,0 +1,111 @@
+/**
+ * Hinges for the realizer (causation.md#if, because-and-iff.md#choosing-a-hinge): a condition or cause word on the
+ * outcome's letter with its condition as the `bl-` word right after it, written after the outcome; a stacked hinge
+ * (`thebem thahum`, *only because*) bare, right before the one that holds the condition.
+ */
+import type { ClassifyTables } from "../parse/classify.js";
+import type { MeaningFrame, MeaningReading } from "./meaning.js";
+import { landmarkOf } from "./terms.js";
+import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
+import { hingePair } from "./details-hinge.js";
+import type { FrameSlots } from "./frames.js";
+import { coversLater, type EarlyFrame } from "./frames-order.js";
+
+const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+/**
+ * The hinge keys this file writes, by the letter each is written on: the clause hinges after a verb on `/th/`
+ * (causation.md#if, causation.md#only-if, because-and-iff.md#choosing-a-hinge) and their `/h/` form
+ * (dependents.md#hinges), and CAUSE, written right before a hinge (cause.md#mechanism). A time hinge's key has a further part, so it is not among them.
+ */
+const HINGE_LETTER: Readonly<Record<string, string>> = {
+  "overlay:clause_hinge:th": "th",
+  "overlay:clause_hinge:h": "h",
+  // CAUSE (cause.md#mechanism) stands right before a hinge, stacked on it like *only because*.
+  "overlay:cause:th": "th",
+};
+
+/** True when the frame is a hinge with nothing on it but its gloss, its ending and the condition it hosts. */
+export function isHinge(frame: MeaningFrame): boolean {
+  if (frame.family !== "hinge" || !HINGE_LETTER[frame.key] || !frame.hosted) return false;
+  if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions || frame.holderHost) return false;
+  return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending");
+}
+
+/** A hinge's word: its letter and the reader's gloss of its sense (`th-if`, `th-because.share`), which holds its ending's meaning. */
+function hingeWord(frame: MeaningFrame): string {
+  const gloss = frame.values.gloss;
+  if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
+  return `${HINGE_LETTER[frame.key]}-${gloss}`;
+}
+
+/** A hinge with its condition as the `bl-` word right after it (causation.md#if: "keep the hinge and its `/b/` together"). */
+export function hingeGloss(frame: MeaningFrame, tables: ClassifyTables): string {
+  return hingePair(hingeWord(frame), landmarkOf(frame.hosted!, tables));
+}
+
+const sameTerm = (a: MeaningFrame, b: MeaningFrame): boolean => JSON.stringify(a.hosted) === JSON.stringify(b.hosted);
+
+/**
+ * True when the frame's word is written before the hinges, so it covers them (clause.md#which-covers-which: the earlier
+ * word covers the later): an act word, a framed noun or a stance word in the body, or a word that goes first in the body
+ * because it covers a hinge (frames-order.ts); a stance list comes after.
+ */
+function writtenBefore(view: MeaningReading, index: number): boolean {
+  const frame = view.frames[index]!;
+  return !view.stanceLists?.some((list) => list.members.includes(frame));
+}
+
+/**
+ * The hinges' pieces after the outcome, in the order they cover each other. A hinge over another with the same
+ * condition is stacked (because-and-iff.md#choosing-a-hinge: `thebem` then `thahum` with the condition; cause.md#mechanism:
+ * `thewom` right before a hinge): written bare,
+ * right before it. Written after the outcome, a hinge is covered by every word before it; a stack with a hinge over
+ * another frame goes first in the body (frames-order.ts), in `early`.
+ */
+function hingePieces(view: MeaningReading, hinges: readonly number[], tables: ClassifyTables, early: EarlyFrame[]): string[] {
+  const own = new Set(hinges);
+  const pairs = [...view.order.map((p) => [p.over, p.under] as const), ...view.unordered.map(([a, b]) => [a, b] as const)];
+  if (pairs.some(([a, b]) => own.has(b) && !own.has(a) && !writtenBefore(view, a))) throw noRule("a hinge ordered against another frame");
+  if (view.unordered.some(([a, b]) => own.has(a) || own.has(b))) throw noRule("a hinge no rule orders against another frame");
+  // Each stacked hinge by the one it sits on.
+  const stackedOn = new Map<number, number>();
+  for (const { over, under } of view.order) {
+    if (!own.has(over) || !own.has(under)) continue;
+    if (stackedOn.has(over) || !sameTerm(view.frames[over]!, view.frames[under]!)) throw noRule("a hinge over another with a different condition");
+    stackedOn.set(over, under);
+  }
+  const under = new Set(stackedOn.values());
+  const pieces: string[] = [];
+  const first: EarlyFrame[] = [];
+  for (const top of hinges.filter((i) => !under.has(i))) {
+    const stack: string[] = [];
+    let at = top;
+    let covers = coversLater(view, at);
+    while (stackedOn.has(at)) {
+      stack.push(hingeWord(view.frames[at]!));
+      at = stackedOn.get(at)!;
+      covers ||= coversLater(view, at);
+    }
+    stack.push(hingeGloss(view.frames[at]!, tables));
+    if (covers) first.push({ index: top, pieces: stack });
+    else pieces.push(...stack);
+  }
+  if (under.size !== stackedOn.size) throw noRule("two hinges stacked on one");
+  early.push(...first);
+  return pieces;
+}
+
+/** The `hinge` family's frame realizer (frames.ts): a hinge, kept by index until the hinges it stacks with are known. */
+export function hingeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
+  if (!isHinge(frame)) return false;
+  slots.hinges.push(index);
+  return true;
+}
+
+/** The hinge pieces, written after the outcome (causation.md#if: "write the outcome first, then the hinge"); a failure leaves a placeholder. */
+export function placeHinges(slots: FrameSlots): string[] {
+  if (!slots.hinges.length) return [];
+  const key = slots.view.frames[slots.hinges[0]!]!.key;
+  return attempt(key, () => hingePieces(slots.view, slots.hinges, slots.tables, slots.early), [PLACEHOLDER]);
+}
