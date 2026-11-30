@@ -1580,6 +1580,10 @@
     "hash": "29bf13e7aa64",
     "reads": []
   },
+  "src/realize/existence.test.ts": {
+    "hash": "986442c16c7f",
+    "reads": []
+  },
   "src/realize/meaning.test.ts": {
     "hash": "99bf8edf7a27",
     "reads": [
