@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 8 of `reading-realizer.md` (U12b, U12c); consolidated, next is phase 9 (U13a, U13c)
+- Commits: c2a1437 ad8acdc 16ac64e 3fcae0c 2dc5956
+- Decided by agent: none (two autonomous choices are on the Status line: `restrictorGloss` lookup by spelling, and the `values.pos` reader field on time hinges)
+- Blocking: none
+- Gate: verify PASS, 0 new (unit gate 171s; `--fast` after consolidation). Round trip 757 → 810 `ok`. `--diff` showed no `ok` trip failing; 3 trips moved from noRule to noParse/noSpell (logged for U14c and in the Gaps list). No recall gate.
+- Units: 2
+- Inefficient: U12b first ran `reading.mjs probe`, which only reports clashes. U12c ran the round trip twice on a stashed tree to check baselines. Calendar dates turned out to be refused in `numbers.ts`, not misspelled, so the brief's warning about `different` verdicts was wrong.

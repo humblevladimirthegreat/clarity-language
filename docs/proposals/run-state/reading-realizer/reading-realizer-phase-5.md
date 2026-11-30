@@ -1,0 +1,15 @@
+- Outcome: DONE
+- Phase: 5 (R1, R2, F1 and phase close). The proposal is consolidated. Next is phase 6 (S1, S2, S3).
+- Commits: e7b18cf c016ef2 59437a3 899e37b e0c5aae 4475f9d
+- Decided by agent: none at review-later level. Two autonomous decisions:
+  - F1's form-only fields, now in `realizer.md#reader-fields`.
+  - A `DETAIL_REALIZERS` registry is to be added by the first `details-<family>.ts` unit.
+- Blocking: none
+- Gate: `verify: PASS, 0 new, 0 resolved`. Round trip shows "No change since the save" (706 ok of 1479). No recall gate in this phase.
+- Units: 3
+- Other changes:
+  - The `spell-docs` ceiling is 384, not the plan's 388.
+  - Each later unit now carries its F1 *Fields:* rows. Rows with no owning unit (the holder grade on channel and MAY frames) went to U14c.
+- Inefficient:
+  - Two workers reformatted code with prettier without repo settings and had to redo the work. The repo has no prettier config, so worth adding a line to the digest.
+  - R1 ran 48 calls against a cap of 40.
