@@ -10,6 +10,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
+import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
 import { timeHingeDetail } from "./details-hinge.js";
 import { sayGloss } from "./frames-say.js";
@@ -211,10 +212,14 @@ export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables): string |
   return `[${label} | th-${inner.values.gloss}]`;
 }
 
-/** The `contrary` family's frame realizer (frames.ts): a contrary-to zone, written late in the body. */
-export function zoneFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
+/**
+ * The `contrary` family's frame realizer (frames.ts): a contrary-to zone, written late in the body, or first when it
+ * covers another frame (`uom thagom zazozon vowurol haram`, frames-order.ts).
+ */
+export function zoneFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   const zone = zoneGloss(frame, slots.tables);
   if (!zone) return false;
-  slots.zones.push(zone);
+  if (coversLater(slots.view, index)) slots.early.push({ index, pieces: [zone] });
+  else slots.zones.push(zone);
   return true;
 }

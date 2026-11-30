@@ -8,6 +8,7 @@ import { seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningFrame, MeaningReading } from "./meaning.js";
 import { landmarkOf, ownFrames, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
+import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
@@ -41,13 +42,12 @@ export function sayGloss(frame: MeaningFrame, tables: ClassifyTables): string {
 }
 
 /**
- * The frame pairs a say word is in, which its place after the outcome keeps only when every other frame covers it or is
- * another say word; a denied verb list, whose denial the view does not order against the say word
- * (say-tense.md: "Put permission before the verb and deny the act"), is a reader gap.
+ * The frame pairs a say word is in: one that covers another frame goes first in the body (frames-order.ts), else after
+ * the outcome; an unordered pair is a gap, and so is a denied verb list, whose denial the view does not order against
+ * the say word (say-tense.md: "Put permission before the verb and deny the act"), a reader gap.
  */
 function checkPlace(view: MeaningReading, index: number): void {
   const says = (i: number): boolean => view.frames[i]?.family === "say";
-  for (const pair of view.order) if (pair.over === index && !says(pair.under)) throw noRule("a say word that covers another frame");
   for (const [a, b] of view.unordered) if ((a === index || b === index) && !(says(a) && says(b))) throw noRule("a say word unordered against another frame");
   const verb = view.claim.verb;
   if (verb?.kind === "list" && verb.frames?.some((f) => f.family === "polarity")) {
@@ -73,11 +73,16 @@ export function sayFrame(frame: MeaningFrame, index: number, slots: FrameSlots):
 
 /**
  * The say words, written after the outcome (permission-consent.md#say-words: it "covers the whole clause"), each with
- * its `bl-` word, in the order they cover each other; a failed one leaves a placeholder.
+ * its `bl-` word, in the order they cover each other, or first in the body when one covers another frame
+ * (frames-order.ts); a failed one leaves a placeholder.
  */
 export function placeSays(slots: FrameSlots): string[] {
   const { view, tables } = slots;
-  return sayOrder(view, slots.says).map((index) =>
-    attempt(view.frames[index]!.key, () => (checkPlace(view, index), sayGloss(view.frames[index]!, tables)), PLACEHOLDER),
-  );
+  const late: string[] = [];
+  for (const index of sayOrder(view, slots.says)) {
+    const word = attempt(view.frames[index]!.key, () => (checkPlace(view, index), sayGloss(view.frames[index]!, tables)), PLACEHOLDER);
+    if (word !== PLACEHOLDER && coversLater(view, index)) slots.early.push({ index, pieces: [word] });
+    else late.push(word);
+  }
+  return late;
 }

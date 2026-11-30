@@ -9,6 +9,7 @@ import { landmarkOf } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { hingePair } from "./details-hinge.js";
 import type { FrameSlots } from "./frames.js";
+import { coversLater, type EarlyFrame } from "./frames-order.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -47,11 +48,11 @@ const sameTerm = (a: MeaningFrame, b: MeaningFrame): boolean => JSON.stringify(a
 
 /**
  * True when the frame's word is written before the hinges, so it covers them (clause.md#which-covers-which: the earlier
- * word covers the later): an act word, a framed noun or a stance word in the body; a zone or a stance list comes after.
+ * word covers the later): an act word, a framed noun or a stance word in the body, or a word that goes first in the body
+ * because it covers a hinge (frames-order.ts); a stance list comes after.
  */
 function writtenBefore(view: MeaningReading, index: number): boolean {
   const frame = view.frames[index]!;
-  if (frame.family === "contrary" || frame.family === "polarity") return false;
   return !view.stanceLists?.some((list) => list.members.includes(frame));
 }
 
@@ -59,32 +60,39 @@ function writtenBefore(view: MeaningReading, index: number): boolean {
  * The hinges' pieces after the outcome, in the order they cover each other. A hinge over another with the same
  * condition is stacked (because-and-iff.md#choosing-a-hinge: `thebem` then `thahum` with the condition; cause.md#mechanism:
  * `thewom` right before a hinge): written bare,
- * right before it. Written after the outcome, a hinge is covered by every word before it; a hinge over another frame
- * is a gap.
+ * right before it. Written after the outcome, a hinge is covered by every word before it; a stack with a hinge over
+ * another frame goes first in the body (frames-order.ts), in `early`.
  */
-function hingePieces(view: MeaningReading, hinges: readonly number[], tables: ClassifyTables): string[] {
+function hingePieces(view: MeaningReading, hinges: readonly number[], tables: ClassifyTables, early: EarlyFrame[]): string[] {
   const own = new Set(hinges);
   const pairs = [...view.order.map((p) => [p.over, p.under] as const), ...view.unordered.map(([a, b]) => [a, b] as const)];
-  if (pairs.some(([a, b]) => own.has(a) !== own.has(b) && !(own.has(b) && writtenBefore(view, a)))) throw noRule("a hinge ordered against another frame");
+  if (pairs.some(([a, b]) => own.has(b) && !own.has(a) && !writtenBefore(view, a))) throw noRule("a hinge ordered against another frame");
   if (view.unordered.some(([a, b]) => own.has(a) || own.has(b))) throw noRule("a hinge no rule orders against another frame");
   // Each stacked hinge by the one it sits on.
   const stackedOn = new Map<number, number>();
   for (const { over, under } of view.order) {
-    if (!own.has(over)) continue;
+    if (!own.has(over) || !own.has(under)) continue;
     if (stackedOn.has(over) || !sameTerm(view.frames[over]!, view.frames[under]!)) throw noRule("a hinge over another with a different condition");
     stackedOn.set(over, under);
   }
   const under = new Set(stackedOn.values());
   const pieces: string[] = [];
+  const first: EarlyFrame[] = [];
   for (const top of hinges.filter((i) => !under.has(i))) {
+    const stack: string[] = [];
     let at = top;
+    let covers = coversLater(view, at);
     while (stackedOn.has(at)) {
-      pieces.push(hingeWord(view.frames[at]!));
+      stack.push(hingeWord(view.frames[at]!));
       at = stackedOn.get(at)!;
+      covers ||= coversLater(view, at);
     }
-    pieces.push(hingeGloss(view.frames[at]!, tables));
+    stack.push(hingeGloss(view.frames[at]!, tables));
+    if (covers) first.push({ index: top, pieces: stack });
+    else pieces.push(...stack);
   }
   if (under.size !== stackedOn.size) throw noRule("two hinges stacked on one");
+  early.push(...first);
   return pieces;
 }
 
@@ -99,5 +107,5 @@ export function hingeFrame(frame: MeaningFrame, index: number, slots: FrameSlots
 export function placeHinges(slots: FrameSlots): string[] {
   if (!slots.hinges.length) return [];
   const key = slots.view.frames[slots.hinges[0]!]!.key;
-  return attempt(key, () => hingePieces(slots.view, slots.hinges, slots.tables), [PLACEHOLDER]);
+  return attempt(key, () => hingePieces(slots.view, slots.hinges, slots.tables, slots.early), [PLACEHOLDER]);
 }

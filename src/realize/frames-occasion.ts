@@ -9,6 +9,7 @@ import type { FrameSlots } from "./frames.js";
 import { adverb, landmarkOf, unit } from "./terms.js";
 import { restrictorLeaf } from "./words.js";
 import { Unrealized } from "./gaps.js";
+import { coversLater } from "./frames-order.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -41,7 +42,7 @@ function restrictorPieces(frame: MeaningFrame, slots: FrameSlots): string[] {
 export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (frame.key !== "lexReading:restrictor") return false;
   const pieces = restrictorPieces(frame, slots);
-  const covers = slots.view.order.some((pair) => pair.over === index);
-  (covers ? slots.restrictors.early : slots.restrictors.late).push(...pieces);
+  if (coversLater(slots.view, index)) slots.early.push({ index, pieces });
+  else slots.restrictors.push(...pieces);
   return true;
 }

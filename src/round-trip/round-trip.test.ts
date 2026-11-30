@@ -190,6 +190,25 @@ describe("round trip", () => {
     }
   });
 
+  it("places a frame that covers a later-placed frame first in the body, in the order the frames cover each other", () => {
+    const cases: [string, string][] = [
+      ["hwuvam zazozon vowurol thomam.", "hwuvam zazozon thomam vowurol."],
+      ["hwuvam zual godozel vowurol.", "hwuvam zual godozel vowurol."],
+      ["thul zual godozel vowurol.", "thul zual godozel vowurol."],
+      ["zazozon vowurol thul hwuvam.", "thul zazozon vowurol hwuvam."],
+      ["uom thagom zazozon vowurol haram.", "uom thagom zazozon haram vowurol."],
+      ["thahum blozulul thomam zazozon vowurol.", "thahum blozulul zazozon thomam vowurol."],
+      ["thebem thahum blozulul thomam zazozon vowurol.", "thebem thahum blozulul zazozon thomam vowurol."],
+      ["thomam hwuvam zazozon vowurol thagom.", "thomam hwuvam zazozon thagom vowurol."],
+      ["hwuvam zazozon vowurol thahum blozulul.", "hwuvam zazozon vowurol thahum blozulul."],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), [want], text);
+      assert.equal(sameReadings(text, want, tables).verdict, "same", text);
+    }
+  });
+
   it("realizes comparatives: shared scale and equative words, bars, factors, number adverbs", () => {
     const cases: [string, string[]][] = [
       ["zazozon zalazun zol gamahum.", ["zazozon zalazun zol gamahum."]],

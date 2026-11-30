@@ -13,6 +13,7 @@ import { actOrder, isStatementAct, polarGloss } from "./acts.js";
 import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
 import { placeHinges } from "./frames-hinge.js";
 import { placeSays } from "./frames-say.js";
+import { earlyPieces } from "./frames-order.js";
 import { type Role, ROLES } from "./frames-binder.js";
 import { writeFrame, type FrameSlots } from "./frames.js";
 
@@ -104,7 +105,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables): FrameSlots {
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
   const acts = view.frames.filter((frame) => frame.key === "edge:force");
-  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], stanceList, occasions: new Set(), restrictors: { early: [], late: [] } };
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], stanceList, occasions: new Set(), restrictors: [], early: [] };
 }
 
 /** Opening and closing words from the links: discourse and point-back hooks, polar words, tags and *respectively*. */
@@ -151,12 +152,12 @@ function clauseFrames(slots: FrameSlots): void {
  * The body (clause.md): its roles, verb, predicate and details in the default order, or the order its act word or a
  * fill-ask sets, with the stance words, zones and stance list around them; and the tone mark each written term carries.
  */
-function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[]; late: string[] }): { body: string[]; restMarks: Map<string, string> } {
+function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body: string[]; restMarks: Map<string, string> } {
   const { view, tables, acts, framed, endings, hostedEndings, zones, stanceList, occasions, restrictors } = slots;
   const { style, tags, resumes } = said;
-  const { early, late } = stance;
   const hinges = placeHinges(slots);
   const says = placeSays(slots);
+  const early = earlyPieces(view, slots.early, new Set(framed.keys()));
   const claim = view.claim;
   const roles = ROLES.filter((r) => claim.roles[r]);
   // Framed roles keep the default slots, filled in the order their frames cover each other.
@@ -216,11 +217,11 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[
   // nouns after it (clause.md#extra-nouns), hooked ones after the plain ones; a point-back hook after them, then the time
   // hinges and the hinges (causation.md#if: the outcome first, then the hinge), the say words
   // (permission-consent.md#say-words), a zone last.
-  // A restrictor that covers another frame first; else right after the verb and the words that stand with it, where
+  // A frame that covers one whose own place is later goes first (frames-order.ts); a restrictor that does not, right after the verb and the words that stand with it, where
   // no other `/h/` word stands right before its occasions (restrictors.md#only-when-never-hal).
   const body = verbFirst.length
-    ? [...restrictors.early, ...early, ...askedFirst, ...verbFirst, ...restrictors.late, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList]
-    : [...restrictors.early, ...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors.late, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList];
+    ? [...early, ...askedFirst, ...verbFirst, ...restrictors, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList]
+    : [...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList];
   return { body, restMarks };
 }
 

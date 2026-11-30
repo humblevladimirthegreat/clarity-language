@@ -12,6 +12,7 @@ import { attitudeFrame, callFrame, forceFrame } from "./acts.js";
 import { stanceFrame, standaloneJoinFrame } from "./frames-stance.js";
 import { binderFrame } from "./frames-binder.js";
 import { zoneFrame } from "./details.js";
+import type { EarlyFrame } from "./frames-order.js";
 import { hingeFrame } from "./frames-hinge.js";
 import { occasionFrame } from "./frames-occasion.js";
 import { sayFrame } from "./frames-say.js";
@@ -48,8 +49,10 @@ export type FrameSlots = {
   stanceList: string[];
   /** The claim details a restrictor writes as its occasions, which the body leaves out. */
   occasions: Set<MeaningDetail>;
-  /** Restrictors with their occasions: `early` first in the body, `late` after the verb. */
-  restrictors: { early: string[]; late: string[] };
+  /** Restrictors with their occasions that cover no other frame, written after the verb. */
+  restrictors: string[];
+  /** Frames that cover a frame whose own place is later, first in the body (frames-order.ts). */
+  early: EarlyFrame[];
 };
 
 /**

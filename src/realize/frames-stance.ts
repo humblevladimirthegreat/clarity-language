@@ -8,6 +8,7 @@ import type { MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.
 import { joinLeaf } from "./lists.js";
 import { landmarkOf, leafOf, roleTerm, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
+import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
@@ -118,7 +119,8 @@ export type StancePlace = "early" | "late";
 /**
  * A stance word's place (clause.md#stance-th: "place it anywhere"; clause.md#which-covers-which: the earlier word
  * covers the later): `early` when it covers a framed noun (`framed`, frame indices), else `late`, after the roles as
- * the pages write it; a stance word covered by one framed noun and covering another fits neither slot, so it is a gap.
+ * the pages write it; also `early` when it covers a frame that goes first in the body (frames-order.ts), so it stands
+ * before that frame. A stance word covered by one framed noun and covering another fits neither slot, so it is a gap.
  */
 export function stancePlace(view: MeaningReading, index: number, framed: ReadonlySet<number>): StancePlace {
   // A holder seam word covers every word the holder owns, whether that word comes before it or after it
@@ -126,7 +128,7 @@ export function stancePlace(view: MeaningReading, index: number, framed: Readonl
   if (view.frames[index]?.holderHost) return "late";
   const pairs = coverPairs(view);
   const coveredBy = pairs.some(([over, under]) => under === index && framed.has(over));
-  const covers = pairs.some(([over, under]) => over === index && framed.has(under));
+  const covers = pairs.some(([over, under]) => over === index && (framed.has(under) || coversLater(view, under)));
   if (coveredBy && covers) throw new Unrealized("noRule", "a stance word between two framed nouns");
   return covers ? "early" : "late";
 }
@@ -178,11 +180,10 @@ export function isStandaloneJoin(frame: MeaningFrame): boolean {
 
 /**
  * A standalone stance join, written last in the body as the page writes it (`zazozon vowurol thul`), after the verb,
- * so no stance word stands right before it (verb-and-stance-joins.md#stance-join-reach). Written last, it covers
- * nothing, so a join the reading has covering another frame is a gap.
+ * so no stance word stands right before it (verb-and-stance-joins.md#stance-join-reach); first in the body when it
+ * covers another frame (`thul zual godozel vowurol`, frames-order.ts).
  */
 export function standaloneJoinGloss(view: MeaningReading, index: number): string {
-  if (coverPairs(view).some(([over]) => over === index)) throw new Unrealized("noRule", "a standalone stance join that covers another frame");
   return joinLeaf(view.frames[index]!.values, "th", false);
 }
 
@@ -195,26 +196,35 @@ export function stanceFrame(frame: MeaningFrame, index: number, slots: FrameSlot
   return true;
 }
 
-/** The `polarity` family: a standalone stance join, written last in the body in the stance list's place. */
+/**
+ * The `polarity` family: a standalone stance join, written last in the body in the stance list's place, or first when
+ * it covers another frame.
+ */
 export function standaloneJoinFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (!isStandaloneJoin(frame)) return false;
   if (slots.stanceList.length) throw new Unrealized("noRule", "a standalone stance join and a stance list");
-  slots.stanceList.push(standaloneJoinGloss(slots.view, index));
+  const join = standaloneJoinGloss(slots.view, index);
+  if (coversLater(slots.view, index)) slots.early.push({ index, pieces: [join] });
+  else slots.stanceList.push(join);
   return true;
 }
 
 /**
- * The stance words, each first in the body (`early`) or after the framed nouns that cover it (`late`,
- * clause.md#which-covers-which), in the order they cover each other; a failed one leaves a placeholder late.
+ * The stance words, each first in the body (`early`, into the slots' early frames) or after the framed nouns that cover
+ * it (`late`, clause.md#which-covers-which, returned), in the order they cover each other; a failed one leaves a
+ * placeholder late.
  */
-export function placeStanceWords(slots: FrameSlots): { early: string[]; late: string[] } {
+export function placeStanceWords(slots: FrameSlots): string[] {
   const { view, tables, holders } = slots;
-  const early: string[] = [];
   const late: string[] = [];
   const framedNouns = new Set(slots.framed.keys());
   for (const index of stanceOrder(view, slots.stances)) {
-    const write = (): void => void (stancePlace(view, index, framedNouns) === "early" ? early : late).push(stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1]));
+    const write = (): void => {
+      const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1]);
+      if (stancePlace(view, index, framedNouns) === "early") slots.early.push({ index, pieces: [word] });
+      else late.push(word);
+    };
     if (!attempt(view.frames[index]!.key, () => (write(), true), false)) late.push(PLACEHOLDER);
   }
-  return { early, late };
+  return late;
 }
