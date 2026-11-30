@@ -5,7 +5,8 @@
  * - Which sentence (D2): the parser's window, `sentenceBeforeReply`; a reply before it already holds the clause it rebuilt,
  *   so a chain keeps building on the same clause.
  * - What carries (D3): the verb, the nouns, the `/h/` words, the claim's details and the frames of words inside the
- *   clause. The earlier sentence's turn-edge frames (its act word), and its `/th/` words, do not.
+ *   clause. The earlier sentence's turn-edge frames (its act word), and its `/th/` words, do not, except the one a lone
+ *   `/w/` reply grades.
  * - How the words combine (D5, N6): a verb, a noun in a filled role, a `/ɡ/` predicate and a restrictor replace what the
  *   clause holds; everything else is added and covers the rebuilt clause, as if said first in it.
  * - Which clause (D8): a blank's filler goes where the blank is, inside a dependent or a clause-join member too; with no
@@ -212,10 +213,14 @@ function recordPeople(reply: Reading, base: Reading): void {
   if (people.size) reply.people = people;
 }
 
-/** Rebuild one reply's reading on the reading of the sentence before (`base`), filling `blanks` where they sit. */
-function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[]): void {
+/**
+ * Rebuild one reply's reading on the reading of the sentence before (`base`), filling `blanks` where they sit. `keep`
+ * is the frame of the `/th/` word a lone `/w/` reply grades: it carries, from `base` or, after a chain of replies,
+ * from the sentence that said it.
+ */
+function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[], keep?: Frame): void {
   recordPeople(reply, base);
-  const carry = (frame: Frame): boolean => carries(frame, edge);
+  const carry = (frame: Frame): boolean => frame === keep || carries(frame, edge);
   let parts: Parts;
   const holder = blanks.length ? holderOf(base, blanks[0]!) : undefined;
   if (holder && holder !== base) {
@@ -235,7 +240,7 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
     const above = chain.flatMap((reading) => own(reading, carry).frames);
     parts = merge({ ...own(main, carry), frames: above }, own(reply), []);
   }
-  reply.frames = parts.frames;
+  reply.frames = keep && !parts.frames.includes(keep) ? [...parts.frames, keep] : parts.frames;
   reply.order = parts.order;
   reply.unordered = parts.unordered;
   reply.claim = parts.claim;
@@ -278,6 +283,8 @@ function findDetail(value: unknown, test: (detail: Detail) => boolean, seen = ne
  * rebuilt clause, they cover it, as any added frame does.
  */
 function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly LexWord[]): void {
+  const th = host.kind === "word" && host.word.pos === "th" ? reply.frames.find((f) => f.words[0] === host.word) : undefined;
+  if (th) return gradeFrame(reply, th, w);
   const holds = (list: readonly { words: LexWord[] }[] | undefined): boolean => !!list?.some((x) => x.words.some((word) => blanks.includes(word)));
   const target =
     host.kind === "blank"
@@ -305,6 +312,37 @@ function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly Le
   if (details.length) graded.details = details;
   reply.frames = swap(reply.frames, target, graded);
   reply.claim = swap(reply.claim, target, graded);
+}
+
+/**
+ * D6: put a `/w/` reply's words on the `/th/` word's frame it grades, as on a call's frame: its details on the frame's
+ * details, its frames inside it. A degree word replaces the frame's degree word, and a restrictor its restrictor. The
+ * frame is the earlier reading's own, so the reply gets a copy, with the order pairs that name it moved to the copy.
+ */
+function gradeFrame(reply: Reading, frame: Frame, w: WParts): void {
+  const degree = w.details.some((d) => d.kind === "degree");
+  const restricts = w.frames.some(isRestrictor);
+  const details = [...(frame.details ?? []).filter((d) => !(degree && d.kind === "degree")), ...w.details];
+  const inner = [...(frame.inner ?? []).filter((f) => !(restricts && isRestrictor(f))), ...w.frames];
+  const graded: Frame = { ...frame };
+  delete graded.details;
+  delete graded.inner;
+  if (details.length) graded.details = details;
+  if (inner.length) graded.inner = inner;
+  const to = (f: Frame): Frame => (f === frame ? graded : f);
+  reply.frames = reply.frames.map(to);
+  reply.order = reply.order.map((o) => (o.over === frame || o.under === frame ? { ...o, over: to(o.over), under: to(o.under) } : o));
+  reply.unordered = reply.unordered.map(([a, b]) => (a === frame || b === frame ? [to(a), to(b)] : [a, b]));
+}
+
+/** D6: the frame of the `/th/` word a lone `/w/` reply grades, in the reading that said it. */
+function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Frame | undefined {
+  if (host?.kind !== "word" || host.word.pos !== "th") return undefined;
+  for (const reading of readings) {
+    const frame = holderOf(reading, host.word)?.frames.find((f) => f.words[0] === host.word);
+    if (frame) return frame;
+  }
+  return undefined;
 }
 
 /** The parser's host for a `/w/` reply; none for a parse that skipped the check. */
@@ -338,7 +376,7 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const blanks = answer?.blanks ?? [];
       const host = body.wReply && hostOf(result, context, ui, bi, body.wReply);
       const w = host ? takeW(reply, new Set(body.wReply)) : undefined;
-      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks);
+      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, thFrame(readings, host || undefined));
       if (host && w) placeW(reply, host, w, blanks);
     });
   });

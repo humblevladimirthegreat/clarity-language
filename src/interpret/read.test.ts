@@ -1413,6 +1413,34 @@ describe("reader: a reply of /w/ words alone", () => {
     const readings = readParse(parse("zazozon vowurol hadurom. welazem.", tables));
     assert.deepEqual(details(readings[0]!), ["adverb hadurom"]);
   });
+
+  /** Each frame of a reading, as `key word {details}`. */
+  function frames(reading: Reading): string[] {
+    return reading.frames.map((f) => [`${f.key} ${f.words[0]?.raw}`, ...(f.details ?? []).map((d) => `{${d.kind} ${d.words[0]?.raw}}`)].join(" "));
+  }
+
+  it("fill-ask-jobs.md#short-replies: the `/th/` word a lone `welazem.` grades comes into the reply, graded", () => {
+    const readings = readParse(parse("zazozon vowurol thebam. welazem.", tables));
+    assert.deepEqual(frames(readings[1]!), ["overlay:evidential:th thebam {degree welazem}"]);
+    assert.deepEqual(details(readings[1]!), []);
+    assert.deepEqual(frames(readings[0]!), ["overlay:evidential:th thebam"]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: a lone `welazem.` grades a MAY word, the one gradable word of a clause with no claim", () => {
+    const reading = reply("zazozon vowurol thomam. welazem.");
+    assert.deepEqual(frames(reading), ["overlay:may:th thomam {degree welazem}"]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: after a reply, the graded `/th/` word comes from the sentence that said it", () => {
+    const reading = reply("zazozon vowurol thebam. zodozel. welazem.");
+    assert.deepEqual(frames(reading), ["slot:newMember zodozel", "overlay:evidential:th thebam {degree welazem}"]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: after a verbless claim, `welazem.` grades the predicate, and the MAY word does not carry", () => {
+    const reading = reply("yel zodozel gelazem thomam. welazem.");
+    assert.deepEqual(frames(reading), ["slot:newMember zodozel"]);
+    assert.deepEqual(details(reading), ["adjective gelazem {degree welazem}"]);
+  });
 });
 
 describe("reader: a short reply rebuilds the clause of the sentence before", () => {
