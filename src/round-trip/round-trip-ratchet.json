@@ -1,5 +1,5 @@
 {
-  "ok": 705,
+  "ok": 711,
   "keys": {
     "anaphor:content": 11,
     "anaphor:landmark": 1,
@@ -13,7 +13,7 @@
     "carry:channel": 8,
     "carry:holder": 1,
     "carry:notional": 2,
-    "claim": 130,
+    "claim": 128,
     "edge:force": 38,
     "edge:hook": 0,
     "edge:interjection": 0,
@@ -75,10 +75,10 @@
     "shared:distribute": 7,
     "shared:equative": 5,
     "shared:kind": 13,
-    "shared:scale": 24,
+    "shared:scale": 22,
     "slot:dependent": 3,
     "slot:grounds": 12,
-    "slot:newMember": 197,
+    "slot:newMember": 196,
     "slot:tag": 7,
     "slot:th": 17,
     "unit:h": 24,
