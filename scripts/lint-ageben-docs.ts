@@ -222,12 +222,18 @@ function checkConstructionCoverage(uses: readonly ConstructionUse[]): number {
  * Prints learning-order findings: failing ones always, forward links only with
  * `--order-report`. Returns the number of failing findings.
  */
-function reportLearningOrder(order: LearningOrder, uses: readonly ConstructionUse[], full: boolean): number {
+function reportLearningOrder(
+  order: LearningOrder,
+  uses: readonly ConstructionUse[],
+  full: boolean,
+  scope?: ReadonlySet<string>,
+): number {
   const { unresolved, unbandedHomes, notAtHome, unbandedUses, forward, links, failures } = learningOrderFindings(
     order,
     CONSTRUCTIONS,
     uses,
     pageMarkdown,
+    scope,
   );
   const forwardUses = [...forward.values()].reduce((n, f) => n + f.sections.size, 0);
   const unbandedCount = [...unbandedUses.values()].reduce((n, c) => n + c, 0);
@@ -560,6 +566,15 @@ function main(): void {
         console.error(`docs/grammar/${reviewPage}:${lineNumberAt(reviewMarkdown, finding.index)}  level-review  (${finding.detail})`);
       }
     }
+  } else {
+    // A scoped run checks learning order on its own pages, so a word cited before its home fails in
+    // the writer's worktree, not first at the full verify. The other pages give only their headings.
+    const scope = new Set(pages.keys());
+    for (const file of listMarkdown(grammarDir)) {
+      if (!isSittingFile(file) || pages.has(basename(file))) continue;
+      pages.set(basename(file), pageSections(basename(file), readFileSync(file, "utf8")));
+    }
+    orderCount = reportLearningOrder(learningOrder(pathPages(), pages), uses, orderReport, scope);
   }
 
   if (count > 0) {

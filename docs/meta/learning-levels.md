@@ -84,6 +84,8 @@ Soft dependency (“easier after fluent X”) may swap two sittings that are alr
 - a home anchor resolves to no heading, or to one outside every band. Point it at the teaching heading.
 - a use sits outside every band. Give the page a `band:` or mark the section ignored.
 
+Given page paths (as `npm run verify -- --changed` gives it), `lint:ageben` checks those pages only, against every page's headings: their uses, the home anchors on them, and their links. The home-section check needs every page's examples, so it runs only over the whole corpus.
+
 `## See also` sections and pages off the sidebar are not checked. Links to later sections are reported only with `--order-report`; prose rules for them are under [teach now](grammar-docs.md#teach-now-dont-preview-later).
 
 ## Units

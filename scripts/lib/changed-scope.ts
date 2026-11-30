@@ -8,8 +8,9 @@
  * and the tests recorded as reading a changed doc (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section, a deleted grammar page, the drill allowlist, or a `core` column)
  * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
- * coverage, learning-order and level-review checks run only there. Changed pages get their spoiler
- * blanks padded first, as the build's own step would.
+ * coverage, taught-at-home and level-review checks run only there (a scoped run checks learning order
+ * on its own pages only). Changed pages get their spoiler blanks padded first, as the build's own
+ * step would.
  */
 
 import { isTrackedDoc } from "./doc-reads.ts";

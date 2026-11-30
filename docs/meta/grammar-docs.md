@@ -271,7 +271,7 @@ The explanation is written for people. An agent that needs only a section's rule
   - **Orientation, terminology and tool pages:** each H2 that states something an agent acts on: a design goal, a rule, or how a tool reads its input.
   - **None:** cheat sheets, level reviews, and headings for Practice, See also, Gap and Examples.
 - **What it says.** The section's rules, tersely: forms, defaults, placement, when to leave a form out, the near misses. It states no rule the section does not teach, so it never becomes a second source.
-- **How it is written.** It starts `Agent summary:`. Every form is in backticks. Notes style is fine here, and so are `≈` and `→`: the [tone](doc-style.md#tone) guidelines are for prose a person reads.
+- **How it is written.** It starts `Agent summary:`. Every form is in backticks. Notes style is fine here, and so are `≈` and `→`: the [tone](doc-style.md#tone) guidelines are for prose a person reads. Its backticked forms get the same checks as the page's other code spans ([marking Ageben](#marking-ageben)): a span of two or more words is parsed on its own, so a span holding a role pointer includes its antecedent sentence, and a single word passes alone.
 - **Keep it in step.** When the section's teaching changes, rewrite its summary in the same edit. The build checks the format, the placement and the coverage ([what the build checks](doc-style.md#what-the-build-checks)).
 
 ## Beginner stage shape

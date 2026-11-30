@@ -77,21 +77,29 @@ export type LearningOrderFindings = {
  * its home, a family not taught at home, a home anchor that does not resolve to a
  * banded heading, and a use outside every band. Forward links are report-only
  * (a link is how a page says "covered later").
+ *
+ * `scope` (page names) checks only those pages: their uses, the homes they hold, and their links,
+ * against the whole reading order. `order` must still hold every page's sections. Families not
+ * taught at home need every page's uses, so a scoped run leaves them to the full one.
  */
 export function learningOrderFindings(
   order: LearningOrder,
   registry: Registry,
   allUses: readonly ConstructionUse[],
   pageMarkdown: ReadonlyMap<string, string>,
+  scope?: ReadonlySet<string>,
 ): LearningOrderFindings {
+  const inScope = (page: string) => !scope || scope.has(page);
   // Pages off the sidebar and `## See also` sections are not checked.
-  const checked = (s: Section) => order.readingOrder.includes(s.page) && !s.ignored;
+  const checked = (s: Section) => order.readingOrder.includes(s.page) && !s.ignored && inScope(s.page);
   const uses = allUses.filter((u) => checked(u.section));
   const homes = constructionHomes(order, registry);
 
-  const unresolved = [...homes].filter(([, h]) => !h).map(([id]) => `${id}  →  ${registry.get(id)!.anchor}`);
+  const unresolved = [...homes]
+    .filter(([id, h]) => !h && inScope(registry.get(id)!.anchor.split("#")[0]!))
+    .map(([id]) => `${id}  →  ${registry.get(id)!.anchor}`);
   const unbandedHomes = [...homes]
-    .filter(([, h]) => h && h.position === undefined)
+    .filter(([, h]) => h && h.position === undefined && inScope(h.page))
     .map(([id, h]) => `${id}  →  ${formatSection(h!)}`);
 
   // Taught at home, per family: a family is the constructions that share a home
@@ -101,7 +109,7 @@ export function learningOrderFindings(
   // productions (`sentence`, `token`, `word`, `reading`, `resolve`) are one
   // family: they name the same lesson at different parse levels.
   const notAtHome: LearningOrderFindings["notAtHome"] = [];
-  for (const { home, ids } of constructionFamilies(homes)) {
+  for (const { home, ids } of scope ? [] : constructionFamilies(homes)) {
     if (uses.some((u) => ids.includes(u.id) && withinSection(home, u.section))) continue;
     const usedIn = [...new Set(uses.filter((u) => ids.includes(u.id)).map((u) => formatSection(u.section)))];
     notAtHome.push({ ids, home, usedIn });
@@ -128,7 +136,7 @@ export function learningOrderFindings(
 
   const links: string[] = [];
   for (const ps of order.pages.values()) {
-    if (!order.readingOrder.includes(ps.page)) continue;
+    if (!order.readingOrder.includes(ps.page) || !inScope(ps.page)) continue;
     const markdown = pageMarkdown.get(ps.page)!;
     for (const link of anchorLinks(ps.page, markdown)) {
       const from = sectionAt(ps.sections, link.index);

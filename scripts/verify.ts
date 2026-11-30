@@ -48,7 +48,7 @@ import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
-import { compare, jobKeys, jobOf, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
@@ -57,6 +57,8 @@ const BUILD_LOG = tmpPath("logs", "build-last.log");
 const ALLOWLIST = join(REPO_ROOT, "docs", "meta", "procedures", "drill-generation.md");
 const DOC_READS = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const SHOW = 22;
+/** Places listed under one new lint key; the rest are counted. */
+const LOCATIONS = 8;
 
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[] };
 
@@ -115,7 +117,7 @@ function generatePages(): Set<string> {
   );
 }
 
-type Run = { keys: ErrorKey[]; ran: Set<string>; failedJobs: string[]; sizeWarnings: string[]; jobs: JobResult[]; assertions: Map<string, string> };
+type Run = { keys: ErrorKey[]; ran: Set<string>; failedJobs: string[]; sizeWarnings: string[]; jobs: JobResult[]; assertions: Map<string, string>; locations: Map<ErrorKey, string[]> };
 
 function run(fast: boolean): Run {
   const blocks = sh("node_modules/.bin/tsx scripts/cheat-sheet-blocks.ts --write");
@@ -141,7 +143,7 @@ function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
   const keys = jobs.flatMap(jobKeys);
   // The source-size lint only warns; show its lines so a file past the ceiling is seen on a passing run.
   const sizeWarnings = jobs.filter((j) => j.label === "lint source size").flatMap((j) => j.lines.filter((l) => l.startsWith("warning: ")));
-  return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), sizeWarnings, jobs, assertions: testAssertions(log) };
+  return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), sizeWarnings, jobs, assertions: testAssertions(log), locations: keyLocations(jobs) };
 }
 
 /** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
@@ -197,7 +199,7 @@ function main(): void {
   const started = Date.now();
   const changed = options.changed ? runChanged(options.since) : undefined;
   const whole = changed ?? run(options.fast);
-  const { ran, failedJobs, sizeWarnings, assertions } = whole;
+  const { ran, failedJobs, sizeWarnings, assertions, locations } = whole;
   // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
   const regenerated = changed ? regeneratedBlockKeys(whole.keys, changed.paths) : new Set<ErrorKey>();
   const keys = whole.keys.filter((k) => !regenerated.has(k));
@@ -254,8 +256,11 @@ function main(): void {
       const [head, ...assertion] = keysWithAssertions([key], assertions);
       console.log(`  ${head!.length > 220 ? `${head!.slice(0, 217)}...` : head}`);
       for (const line of assertion) console.log(`  ${line}`);
+      // A lint key holds no line number; say where it was printed, every place it was.
+      const at = locations.get(key) ?? [];
+      if (at.length) console.log(`    at ${at.slice(0, LOCATIONS).join(", ")}${at.length > LOCATIONS ? `, … ${at.length - LOCATIONS} more` : ""}`);
       shown += 1;
-      lines += 1 + assertion.length;
+      lines += 1 + assertion.length + (at.length ? 1 : 0);
     }
   }
   if (result.fresh.length > shown) console.log(`  ... ${result.fresh.length - shown} more new; see ${LAST_LOG_REL}`);
