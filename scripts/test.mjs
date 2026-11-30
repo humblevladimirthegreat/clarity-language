@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,6 +32,12 @@ const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 const args = process.argv.slice(2);
 const flags = args.filter((arg) => arg.startsWith("-"));
 const named = args.filter((arg) => !arg.startsWith("-"));
+// The build's own test job runs under the build's lock, in a checkout the build already accepted.
+const refusal = named.length || process.env.HEAVY_LOCK_HELD ? null : fullRunRefusal(root, "A full test run");
+if (refusal) {
+  console.error(refusal);
+  process.exit(1);
+}
 if (!named.length) await holdHeavyLock(root);
 
 sweepScratch();

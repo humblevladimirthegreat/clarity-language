@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildTestShards, hasUnitWorktree } from "./wave-active.ts";
+import { fullRunRefusal, hasUnitWorktree, inUnitWorktree } from "./wave-active.ts";
 
 describe("hasUnitWorktree", () => {
   it("is false for the main checkout alone", () => {
@@ -17,12 +17,14 @@ describe("hasUnitWorktree", () => {
   });
 });
 
-describe("buildTestShards", () => {
-  it("keeps an explicit TEST_SHARDS", () => {
-    assert.equal(buildTestShards(process.cwd(), { TEST_SHARDS: "2" }), "2");
+describe("fullRunRefusal", () => {
+  it("refuses a full run inside a unit worktree, naming the scoped check", () => {
+    assert.equal(inUnitWorktree("/repo/tmp/worktrees/B1"), true);
+    assert.match(fullRunRefusal("/repo/tmp/worktrees/B1", "A full build", {})!, /^A full build does not run in a unit worktree .*verify -- --changed/);
   });
 
-  it("is four or one without it", () => {
-    assert.match(buildTestShards(process.cwd(), {}), /^[14]$/);
+  it("allows it in the main checkout, and with the override", () => {
+    assert.equal(fullRunRefusal("/repo", "A full build", {}), null);
+    assert.equal(fullRunRefusal("/repo/tmp/worktrees/B1", "A full build", { FULL_RUN_IN_WORKTREE: "1" }), null);
   });
 });

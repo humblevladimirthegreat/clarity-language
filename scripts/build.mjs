@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 import { buildFooter } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
-import { buildTestShards } from "./lib/wave-active.ts";
+import { fullRunRefusal } from "./lib/wave-active.ts";
 import { mtime } from "./lib/run-bundled.mjs";
 import { strayTmpEntries, sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
@@ -92,6 +92,11 @@ async function step(label, cmd, args) {
   if (result.code !== 0) finish([result]);
 }
 
+const refusal = fullRunRefusal(root, "A full build");
+if (refusal) {
+  console.error(refusal);
+  process.exit(1);
+}
 await holdHeavyLock(root);
 
 const t0 = Date.now();
@@ -117,10 +122,9 @@ await step("pad spoiler blanks", bin("tsx"), ["scripts/pad-exercise-spoiler-blan
 mkdirSync(tmpPath("cache"), { recursive: true });
 
 const jobs = [
-  // Four test shards outside a wave, one while unit worktrees exist: one shard holds 4.8 GB instead of 7.4-7.9, so the
-  // build fits beside the wave's scoped checks, but its tests take about 600 s instead of about 160 (scripts/lib/wave-active.ts).
+  // Four test shards (7.4-7.9 GB; about 190 s, where one shard takes about 600): the heavy lock keeps scoped checks out while the build runs.
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
-  ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw", TEST_SHARDS: buildTestShards(root) })]),
+  ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw", TEST_SHARDS: process.env.TEST_SHARDS ?? "4" })]),
   run("tsc vitepress", bin("tsc"), ["-p", "docs/grammar/.vitepress"]),
   run("lint md balance", "node", ["scripts/lint-md-balance.mjs"]),
   run("lint sidebar", bin("tsx"), ["scripts/lint-sidebar-pages.ts"]),

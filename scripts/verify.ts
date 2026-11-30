@@ -14,7 +14,8 @@
  * code 0 means no new errors.
  *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
- * never commit, so that is the unit's whole change) and takes no heavy lock. `--since REV` adds the
+ * never commit, so that is the unit's whole change). It takes the heavy lock shared
+ * (scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for a full build. `--since REV` adds the
  * paths that differ between HEAD and its merge base with REV, so a committed branch (or a rebase)
  * is checked against what it adds to REV; it implies --changed. It runs build.mjs's lint jobs one at
  * a time under the same labels (`tsc` only when something other than Markdown or plain text
@@ -45,7 +46,8 @@ import { keysWithAssertions, testAssertions } from "./lib/build-output.ts";
 import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
-import { waveActive } from "./lib/wave-active.ts";
+import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { compare, jobKeys, jobOf, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
@@ -262,6 +264,10 @@ function main(): void {
 }
 
 try {
+  const scoped = process.argv.includes("--changed") || process.argv.includes("--since");
+  const refusal = scoped ? null : fullRunRefusal(REPO_ROOT, "A full verify");
+  if (refusal) throw new Error(refusal);
+  if (scoped) await holdHeavyLock(REPO_ROOT, { shared: true });
   main();
 } catch (err) {
   console.error(err instanceof Error ? err.message : err);

@@ -83,7 +83,7 @@
     "reads": []
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "1f3af18c518a",
+    "hash": "14feaa296f4d",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
@@ -552,7 +552,7 @@
     "reads": []
   },
   "scripts/lib/wave-active.test.ts": {
-    "hash": "4d6b96a03e0f",
+    "hash": "19cbf6a7e4df",
     "reads": []
   },
   "scripts/lint-anchors.test.ts": {

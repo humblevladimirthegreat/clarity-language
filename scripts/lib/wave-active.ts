@@ -1,12 +1,15 @@
-// Whether a wave of unit worktrees is open: `scripts/build.mjs` runs its tests in four shards
-// (about 7.5 GB) when the machine is its own, and in one shard (4.8 GB) while unit worktrees
-// exist, so the full run still fits beside their scoped checks. `npm run unit-worktree -- add`
-// puts each one under `tmp/worktrees/` of the main checkout; any other worktree does not count.
+// Unit worktrees (`npm run unit-worktree -- add`, under `tmp/worktrees/` of the main checkout) and what
+// they change about a check. While any exists, a wave is open: a scoped check (`verify --changed`)
+// runs its tests in one shard and leaves the doc-reading tests to the phase's full verify. Inside
+// one, a full build, full `npm test` or full verify refuses to start: the orchestrator runs those
+// in the main checkout, after the merge. Any other git worktree does not count.
 import { spawnSync } from "node:child_process";
+
+const UNIT_WORKTREE = /[\\/]tmp[\\/]worktrees[\\/][^\\/]+[\\/]?$/;
 
 /** Whether `git worktree list --porcelain` output names a unit worktree. */
 export function hasUnitWorktree(porcelain: string): boolean {
-  return porcelain.split("\n").some((line) => line.startsWith("worktree ") && /[\\/]tmp[\\/]worktrees[\\/][^\\/]+$/.test(line.trimEnd()));
+  return porcelain.split("\n").some((line) => line.startsWith("worktree ") && UNIT_WORKTREE.test(line.trimEnd()));
 }
 
 /** Whether the repository at `root` has a unit worktree; false outside git. */
@@ -15,7 +18,16 @@ export function waveActive(root: string): boolean {
   return git.status === 0 && hasUnitWorktree(git.stdout);
 }
 
-/** The test shard count for a full build: TEST_SHARDS when set, else one during a wave and four outside it. */
-export function buildTestShards(root: string, env: NodeJS.ProcessEnv = process.env): string {
-  return env.TEST_SHARDS ?? (waveActive(root) ? "1" : "4");
+/** Whether the checkout at `root` is itself a unit worktree. */
+export function inUnitWorktree(root: string): boolean {
+  return UNIT_WORKTREE.test(root);
+}
+
+/**
+ * Why `what` (a full build, test run or verify) may not start in the checkout at `root`, or null
+ * when it may. FULL_RUN_IN_WORKTREE=1 lets a person run one in a unit worktree anyway.
+ */
+export function fullRunRefusal(root: string, what: string, env: NodeJS.ProcessEnv = process.env): string | null {
+  if (!inUnitWorktree(root) || env.FULL_RUN_IN_WORKTREE) return null;
+  return `${what} does not run in a unit worktree (${root}): check your change with \`npm run verify -- --changed\`; the orchestrator runs the full verify in the main checkout after the merge. FULL_RUN_IN_WORKTREE=1 overrides this.`;
 }
