@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- firm-soft.md
 
 # Firm and soft {#speech-act-firm-and-soft}
 
-Ageben changes one ending to say how firmly you hold a statement, question, or request: with `-l` you stand behind it, and with `-m` you offer it softly. With a third ending, `-r`, you hold it for now and expect to revisit it.
+In Ageben you change one ending to say how firmly you hold a statement, question, or request: with `-l` you stand behind it, and with `-m` you offer it softly. With a third ending, `-r`, you hold it for now and expect to revisit it.
 
 ### Standing behind or offering softly {#firm-or-soft-act}
 <!-- Agent summary: Act word = `y` + act vowel + ending; the ending says how firmly you hold the act. `-l` → you stand behind it; `-m` → you offer it, and the other person is free to take it up or not. Vowel picks the act as before (`a` statement, `e` question, `o` command, `u` prohibition) → four pairs: `yal` / `yam` (*for what it's worth*), `yel` / `yem` (wonder, gentle ask), `yol` / `yom` (request, *please*), `yul` / `yum` (*please don't*). Write the act word whenever the turn is not a plain statement; a period still lets you omit `yal`, so `zazozon vowurol.` is the firm statement and `yam zazozon vowurol.` the soft one. `yam` ≠ MAY: `yam` still states the claim; `thomam` says only *could be* (`zazozon thomam vowurol.`). *Let's* → `yom` with subject `zayan` (`yom vowurol zayan.`); *let's not* → `yum` (`yum zayan vezuvel.`). A hook (`al` / `am` / …) sits among the opening `/y/` words, immediately before the first act word (`al yom vowurol zayan.`), or before a body that defaults to a statement (`al zazozon vowurol.`). -->
@@ -36,7 +36,7 @@ With `-m`, you ask for the same thing:
 >
 > "Please walk."
 
-You soften a statement the same way, which lets you put forward a view without insisting on it. Write the act word whenever the turn isn't a plain statement. A plain statement still leaves `yal` out, because its period already marks it: `zazozon vowurol.` (*Azozon walks.*) The soft statement isn't plain, so you write its `yam`:
+You soften a statement the same way, which lets you put forward a view without insisting on it. Write the act word whenever the turn isn't a plain statement. You still leave `yal` out of a plain statement, because its period already marks it: `zazozon vowurol.` (*Azozon walks.*) The soft statement isn't plain, so you write its `yam`:
 
 > `yam zazozon vowurol.`
 >
@@ -44,7 +44,7 @@ You soften a statement the same way, which lets you put forward a view without i
 >
 > "For what it's worth, Azozon walks."
 
-The vowel picks the act as before (`a` statement, `e` question, `o` command, `u` prohibition), and the ending says how firmly you hold it. That makes four pairs, and you already know the `-l` word of each:
+The vowel marks the act as before (`a` statement, `e` question, `o` command, `u` prohibition), and the ending says how firmly you hold it. That makes four pairs, and you already know the `-l` word of each:
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | Cue |
@@ -74,7 +74,7 @@ In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` s
 >
 > "Please don't walk."
 
-**Compare with:** English *perhaps* can soften a claim or mark a guess, and Ageben keeps the two apart. [MAY](knowing.md#may), the stance word `thomam`, says the scene could be so: `zazozon thomam vowurol.` is *Azozon may walk*, and it doesn't claim that Azozon walks. `yam zazozon vowurol.` is still a statement that Azozon walks. You put it forward without insisting that the other person take it up.
+**Compare with:** English *perhaps* can soften a claim or mark a guess, and Ageben has a different word for each. [MAY](knowing.md#may), the stance word `thomam`, says the scene could be so: `zazozon thomam vowurol.` is *Azozon may walk*, and it doesn't claim that Azozon walks. `yam zazozon vowurol.` is still a statement that Azozon walks. You put it forward without insisting that the other person take it up.
 
 For *let's*, make a soft request whose subject is inclusive *we*: `aya`, the [special pronoun](pronouns.md#special-pronouns) for you and the people you're talking to, together. *Let's not* is the soft prohibition with the same subject.
 

@@ -10,9 +10,9 @@ Inbound links: npm run page-refs -- phonology.md
 
 # Phonology {#phonology}
 
-Phonology is how a language sounds: this page teaches you to sound out Ageben. Each letter sounds the same every time, except that many consonants have a voiced and an unvoiced version, and the two count as the same letter. A **syllable** is one beat with one vowel, and it ends with a consonant only at the end of a word, so you can hear where words stop. Every syllable takes an even beat, and a word is stressed on its first one. When you need a moment to think, a held sound fills the pause.
+Phonology is how a language sounds: this page teaches you to sound out Ageben. Each letter sounds the same every time, except that many consonants have a voiced and an unvoiced version, and the two count as the same letter. A **syllable** is one beat with one vowel, and it ends with a consonant only at the end of a word, so you can hear where words stop. Every syllable takes an even beat, and a word is stressed on its first one. When you need a moment to think, you fill the pause with a held sound.
 
-Write native Ageben in lowercase. A capital means nothing extra: read it as the same letter in lowercase. Two vowel letters in a row are two syllables. Say each vowel as its own beat.
+Write native Ageben in lowercase. A capital means nothing extra, so read it as the same letter in lowercase. Two vowel letters in a row are two syllables: say each vowel as its own beat.
 
 <!-- Sync: the IPA in the vowel and consonant tables must match LETTER_IPA in src/tts/phonemes.ts. Change both together. -->
 
@@ -43,13 +43,13 @@ The four vowels make two pairs of **opposites**: `u` with `a`, and `o` with `e`.
 
 To find `u`, start from `a`: keep the tongue centered, close the jaw, and round the lips. To find `o`, start from `e`: keep the jaw where it is, pull the tongue back, and round the lips.
 
-For practice, say `a` and then `u`, back and forth: the jaw closes and the lips round, and the tongue stays centered.
+For practice, say `a` and then `u`, back and forth, and check that your tongue stays centered.
 
 #### Vowel pitch {#vowel-pitch}
 
 You can also say each vowel on its own **pitch** (how high or low the note is), always the same one: `a` is low, `o` mid-low, `e` mid-high, and `u` high. The pitch tells a listener the same thing as the vowel's sound, so someone who only half-hears a vowel can still tell which one it was. Pitch is optional and adds no meaning of its own. When a vowel's sound and its pitch disagree, trust the sound.
 
-In the order `a`, `o`, `e`, `u`, the pitch climbs, and the opposites `a` and `u` are the furthest apart. When you say a word with feeling, keep each vowel on its pitch and make the word louder, not higher.
+In the order `a`, `o`, `e`, `u`, the pitch rises, and the opposites `a` and `u` are the furthest apart. When you say a word with feeling, keep each vowel on its pitch and make the word louder, not higher.
 
 Voices differ, so a vowel's pitch isn't a fixed note. It's how far the vowel sits above your **home note**, the note you say `a` on, and any comfortable note works.
 

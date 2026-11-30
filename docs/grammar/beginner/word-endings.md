@@ -22,7 +22,7 @@ Outside a sentence (a list, a heading, a dictionary line) you write root + endin
 <a id="literal-l"></a>
 <!-- Agent summary: `-l` = first mention of a kind in the root's everyday concrete meaning (a scene you could point at); the listener takes a new, ordinary instance of the kind. Citation = root + `-l`: `azozo` → `azozol` *swan*. Cue: `l` ≈ look. -->
 
-A root's everyday meaning is **concrete**: a thing or a scene you could point at. When you mention that kind of thing for the first time, end the citation with `-l`, and the listener takes it as a new, ordinary one of its kind. The root `azozo` with `-l` is a swan. (cue: think of `l` as *look*: a concrete thing is one you could look at)
+A root's everyday meaning is **concrete**: a thing or a scene you could point at. To mention that kind of thing for the first time, end the citation with `-l`. The word then means a new, ordinary one of its kind, so the root `azozo` with `-l` is a swan. (cue: think of `l` as *look*: a concrete thing is one you could look at)
 
 > `azozol`
 >
@@ -32,13 +32,13 @@ A root's everyday meaning is **concrete**: a thing or a scene you could point at
 <a id="metaphor-m"></a>
 <!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
 
-Many roots also have one **abstract** sense: an idea you can't point at, which grows out of the concrete picture. The lexicon lists it as the root's **published** abstract, and for `azozo`, the swan root, it's *grace*. When you introduce that sense for the first time, end the citation with `-m`, and the listener takes the abstract sense instead of the picture. (cue: think of `m` as *meaning*: an idea, where `-l` is a thing you could look at)
+Many roots also have one **abstract** sense: an idea you can't point at, which comes from the concrete picture. The lexicon lists it as the root's **published** abstract, and for `azozo`, the swan root, it's *grace*. When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture. (cue: think of `m` as *meaning*: an idea, where `-l` is a thing you could look at)
 
 > `azozom`
 >
 > "grace"
 
-The root is the one in `azozol` *swan*, and the last letter says which of its two senses you mean. Because the abstract grows out of the picture, the picture helps you remember it. (cue: from *swan*: the glide of *grace*)
+The root is the one in `azozol` *swan*, and the last letter says which of its two senses you mean. The abstract comes from the picture, so the picture helps you remember it. (cue: from *swan*: the glide of *grace*)
 
 The root `ana` gives the same kind of pair: a book with `-l`, and its published abstract, *knowledge*, with `-m`. To remember this one, think of a book as holding knowledge.
 
@@ -54,13 +54,13 @@ The root `ana` gives the same kind of pair: a book with `-l`, and its published 
 <a id="named-n-beginner"></a>
 <!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
 
-A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`, and the listener takes the word as that one person or place. (cue: think of `n` as *name*)
+A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`. The word is then the name of one person or place. (cue: think of `n` as *name*)
 
 > `azozon`
 >
 > "Azozon"
 
-The English for a name is the name, not the root's meaning. So one root now gives you three words: `azozol` is a swan, `azozom` is grace, and `azozon` is someone called Azozon.
+The English for a name is the name, not the root's meaning. One root now gives you three words: `azozol` is a swan, `azozom` is grace, and `azozon` is someone called Azozon.
 
 Most roots can be a name this way, and one of them can be yours. Pick a root here or from the [lexicon](./lexicon.md), and examples where you are the speaker will show your name.
 
