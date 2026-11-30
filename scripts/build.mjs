@@ -97,9 +97,12 @@ await step("tsc", bin("tsc"), []);
 
 await step("pad spoiler blanks", bin("tsx"), ["scripts/pad-exercise-spoiler-blanks.ts"]);
 
+mkdirSync(tmpPath("cache"), { recursive: true });
+
 const jobs = [
+  // Inside the build the other jobs already use the CPUs, so one test shard costs little time and holds 4.8 GB instead of 7.4-7.9.
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
-  ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw" })]),
+  ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw", TEST_SHARDS: process.env.TEST_SHARDS ?? "1" })]),
   run("tsc vitepress", bin("tsc"), ["-p", "docs/grammar/.vitepress"]),
   run("lint md balance", "node", ["scripts/lint-md-balance.mjs"]),
   run("lint sidebar", bin("tsx"), ["scripts/lint-sidebar-pages.ts"]),
@@ -115,7 +118,7 @@ const jobs = [
   run("cheat sheet blocks", bin("tsx"), ["scripts/cheat-sheet-blocks.ts"]),
   run("page readers", bin("tsx"), ["scripts/page-readers.ts"]),
   run("lint ageben", bin("tsx"), ["scripts/lint-ageben-docs.ts"]),
-  run("eslint", bin("eslint"), ["--cache", "--cache-location", "node_modules/.cache/eslint", "docs/grammar/.vitepress/components"]),
+  run("eslint", bin("eslint"), ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components"]),
   run("docs:publish", "npm", ["run", "-s", "docs:publish"]),
   run("flashcards", "npm", ["run", "-s", "flashcards"]),
 ];

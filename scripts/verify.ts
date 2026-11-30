@@ -31,6 +31,12 @@ const SHOW = 22;
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[] };
 
 function parseArgs(argv: string[]) {
+  for (const name of ["fast", "baseline", "allow_generate", "changed"]) {
+    if (process.env[`npm_config_${name}`]) {
+      const flag = `--${name.replace("_", "-")}`;
+      throw new Error(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
+    }
+  }
   const flags = new Set(argv);
   for (const flag of flags) {
     if (!["--baseline", "--allow-generate", "--fast"].includes(flag)) {
