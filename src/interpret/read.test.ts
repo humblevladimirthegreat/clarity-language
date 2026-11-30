@@ -1365,7 +1365,7 @@ describe("reader: a reply of /w/ words alone", () => {
     const cover = coverage(result, readings);
     assert.deepEqual(cover.missing, []);
     assert.deepEqual(cover.doubled, []);
-    return readings[1]!;
+    return readings.at(-1)!;
   }
 
   /** Each detail of a reading's claim, through terms and details, as `kind word {sub-details} (frames)`. */
@@ -1392,6 +1392,16 @@ describe("reader: a reply of /w/ words alone", () => {
   it("fill-ask-jobs.md#short-replies: `welazem.` grades the one gradable word of the clause before", () => {
     const reading = reply("zazozon vowurol hadurom. welazem.");
     assert.deepEqual(details(reading), ["adverb hadurom {degree welazem}"]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: after a reply, `welazem.` grades the one gradable word of the clause it rebuilt", () => {
+    const reading = reply("zazozon vowurol hadurom. zodozel. welazem.");
+    assert.deepEqual(details(reading), ["adverb hadurom {degree welazem}"]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: a reply's `/ɡ/` replaces the claim's predicate, which a later `welazem.` grades", () => {
+    const reading = reply("zodozel gelazem. guzemel. welazem.");
+    assert.deepEqual(details(reading), ["adjective guzemel {degree welazem}"]);
   });
 
   it("very-and-slightly.md: a degree reply replaces the degree word its host has", () => {
