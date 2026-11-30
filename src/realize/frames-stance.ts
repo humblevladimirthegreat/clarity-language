@@ -11,14 +11,17 @@ import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { FrameSlots } from "./frames.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
+import { seamGloss } from "../parse/gloss-inverse.js";
 
 /**
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
  * the channels (evidentiality.md#evidentiality, knowing.md#live-vs-memory), the phase words
  * (already-still-yet.md#already-still-yet), residue and former (residue-and-former.md), the notional frame
- * (notional.md), the mirative (mirative.md), a sake word on the event (sakes.md#word-shape, written by frames-sake.ts)
- * and a stance word built on an ordinary root (speech-manner.md#speech-manner: "Like any stance word, it may sit
- * anywhere in the sentence").
+ * (notional.md), the mirative (mirative.md), a sake word on the event (sakes.md#word-shape, written by frames-sake.ts),
+ * a stance word built on an ordinary root (speech-manner.md#speech-manner: "Like any stance word, it may sit
+ * anywhere in the sentence"), the intention words PLAN, WANT, DECISION and ATTEMPT (intention.md#plan-predict,
+ * want-and-decide.md, try.md) and the hostless ability word on the clause (can-and-cant.md#intention-adverbs: "You may
+ * put an intention adverb anywhere in the sentence").
  */
 const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "th" | "h"]>> = {
   "overlay:may:th": ["stance", "th"],
@@ -31,6 +34,11 @@ const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "t
   "overlay:mirative:th": ["mirative", "th"],
   "lexReading:sake": ["sake", "th"],
   "slot:th": ["attitude", "th"],
+  "overlay:plan:th": ["intention", "th"],
+  "overlay:want:th": ["intention", "th"],
+  "overlay:decision:th": ["intention", "th"],
+  "overlay:attempt:h": ["intention", "h"],
+  "lexReading:ability": ["ability", "h"],
 };
 
 /**
@@ -44,6 +52,8 @@ export function isStanceWord(frame: MeaningFrame): boolean {
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
   // A stance word on an ordinary root is that root on its ending (speech-manner.md#speech-manner).
   if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending");
+  // The hostless ability word on the clause (can-and-cant.md#ability-fallback) is its letter, ability vowel and ending.
+  if (frame.family === "ability") return !frame.hosted && !frame.holderHost && frame.values.pos === "h" && Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost));
 }
 
@@ -87,6 +97,13 @@ export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, hol
     if (ending !== "l" && ending !== "m" && ending !== "n") throw new Unrealized("noRule", `a stance word on -${ending}`);
     return leafOf("th", root, ending, tables);
   }
+  if (frame.family === "ability") {
+    // Read off the gloss index by its spelling: the hostless ability root, `x`, the ability vowel and the ending.
+    const { pos, stanceVowel, ending } = frame.values;
+    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${pos}${tables.hostlessAbilityRoot}x${stanceVowel}${ending}`, tables) : undefined;
+    if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
+    return able;
+  }
   const gloss = frame.values.gloss;
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");
@@ -104,6 +121,9 @@ export type StancePlace = "early" | "late";
  * the pages write it; a stance word covered by one framed noun and covering another fits neither slot, so it is a gap.
  */
 export function stancePlace(view: MeaningReading, index: number, framed: ReadonlySet<number>): StancePlace {
+  // A holder seam word covers every word the holder owns, whether that word comes before it or after it
+  // (holder.md#what-the-holder-covers), so it stays after the roles, as the pages write it.
+  if (view.frames[index]?.holderHost) return "late";
   const pairs = coverPairs(view);
   const coveredBy = pairs.some(([over, under]) => under === index && framed.has(over));
   const covers = pairs.some(([over, under]) => over === index && framed.has(under));

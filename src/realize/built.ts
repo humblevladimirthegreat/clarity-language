@@ -44,6 +44,9 @@ export const ROLE_REACH: Record<string, string> = {
 /** An ability vowel (can-and-cant.md#ability), as the glosser labels it. */
 const ABILITY: Record<string, string> = { a: "able", o: "unable-temporary", e: "unable-modifiable", u: "unable-irreversible" };
 
+/** An ability vowel's label, as the glosser writes it after the word's own label (`v-sing-able`, can-and-cant.md#ability). */
+export const abilityLabel = (vowel: string | undefined): string => labelOf(ABILITY, vowel, "ability vowel");
+
 /** The label of a vowel in `table`, or a `missingValue` throw when the view lacks it. */
 function labelOf(table: Record<string, string>, vowel: string | undefined, what: string): string {
   const label = table[vowel ?? ""];

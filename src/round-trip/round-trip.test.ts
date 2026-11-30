@@ -468,6 +468,24 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes intention and ability words as stance words, an ability vowel in the verb, and a holder seam after the roles", () => {
+    const cases: [string, string[]][] = [
+      ["zuwen thagom vowurol.", ["zuwen thagom vowurol."]],
+      ["zalazun thalom dazozon vayebel.", ["zalazun dazozon thalom vayebel."]],
+      ["zuwen thogem vozuyel.", ["zuwen thogem vozuyel."]],
+      ["zazozon howam varuyol.", ["zazozon howam varuyol."]],
+      ["hodaxol zazozon.", ["zazozon hodaxol."]],
+      ["zazozon vozuyexal.", ["zazozon vozuyexal."]],
+      ["zazozon thebalazozon blagorol thagom vezuyol.", ["zazozon thebalazozon blagorol thagom vezuyol."]],
+      ["zonal gamahum theyomazozon.", ["zonal theyomazozon gamahum."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("files a part the bare clause has no rule for under the reading's first key", () => {
     const out = project(readTurn("zerulal gohem blugalal.", tables), tables).map((view) => realize(view, tables));
     assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "slot:newMember", JSON.stringify(out));

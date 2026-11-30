@@ -66,6 +66,8 @@ export const FRAME_REALIZERS: Readonly<Partial<Record<FrameFamily, FrameRealizer
   notional: stanceFrame,
   mirative: stanceFrame,
   sake: stanceFrame,
+  intention: stanceFrame,
+  ability: stanceFrame,
   polarity: standaloneJoinFrame,
   force: forceFrame,
   attitude: attitudeFrame,

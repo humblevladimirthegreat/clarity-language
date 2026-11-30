@@ -673,8 +673,12 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
       frame.inner = [...(frame.inner ?? []), ...(holder.frames ?? [])];
     }
     const hosted = hostedTerm(unit.hosted, here, clause, frame);
+    // A holder seam word's `bl-` word is its host channel's source, not the holder (holder.md#naming-a-holder: "The
+    // seam word keeps its `/b/` source like any channel"); the holder is named by the word's own ending.
+    const seamHost = frame.family === "holder" ? here.reading.frames.find((f) => f.words[0] === word && f.holderHost) : undefined;
     if (hosted) {
-      if (frame.family === "sake" || frame.family === "holder") frame.party = hosted;
+      if (seamHost) seamHost.hosted = hosted;
+      else if (frame.family === "sake" || frame.family === "holder") frame.party = hosted;
       else frame.hosted = hosted;
     }
     if (frame.family === "holder" && !frame.party) {

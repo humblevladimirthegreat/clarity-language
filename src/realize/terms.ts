@@ -10,7 +10,7 @@ import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberTermLeaf, resumedNumberLabel, sharedNumberLeaf } from "./numbers.js";
 import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.js";
-import { builtLeaf, ROLE_REACH } from "./built.js";
+import { abilityLabel, builtLeaf, ROLE_REACH } from "./built.js";
 import { hookFront, joinLeaf, listGloss, type ListStyle, type ListWriters, type MemberWriter } from "./lists.js";
 import { tagLabel } from "./tags.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
@@ -475,9 +475,13 @@ function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): 
   // A built verb's hosted party (label-seams.md: `venumuthel blalazun`) is its `bl-` word, right after it.
   const [hosted, ...rest] = term.details;
   const party = hosted?.key === "slot:hosted" && hosted.hosted && term.values.built && !rest.length ? hosted.hosted : undefined;
-  for (const part of [...ownFrames(term.frames), ...(party ? [] : term.details)]) skip(part.key, noRule("a verb with its own frame or detail"));
+  // An ability vowel built into the verb (can-and-cant.md#ability) glosses after the verb's own label (`v-sing-able`).
+  const frames = ownFrames(term.frames);
+  const ability = frames.length === 1 && frames[0]!.family === "ability" && frames[0]!.values.pos === "v" ? frames[0] : undefined;
+  for (const part of [...(ability ? [] : frames), ...(party ? [] : term.details)]) skip(part.key, noRule("a verb with its own frame or detail"));
   const own = term.values.ending;
-  const verb = marked(term.frames, withPlural(thingLeaf(term, "v", own === "m" ? "m" : own === "r" ? undefined : "l", tables), term.values));
+  const head = thingLeaf(term, "v", own === "m" ? "m" : own === "r" ? undefined : "l", tables);
+  const verb = marked(term.frames, withPlural(ability ? `${head}-${abilityLabel(ability.values.stanceVowel)}` : head, term.values));
   return party ? unit([verb, landmarkOf(party, tables, style)]) : verb;
 }
 
