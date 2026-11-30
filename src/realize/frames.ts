@@ -50,6 +50,10 @@ export type FrameRealizer = (frame: MeaningFrame, index: number, slots: FrameSlo
 /** Each frame family (the `family` the meaning view reports) the realizer writes, by its realizer. */
 export const FRAME_REALIZERS: Readonly<Partial<Record<FrameFamily, FrameRealizer>>> = {
   stance: stanceFrame,
+  phase: stanceFrame,
+  residue: stanceFrame,
+  notional: stanceFrame,
+  mirative: stanceFrame,
   polarity: standaloneJoinFrame,
   force: forceFrame,
   attitude: attitudeFrame,

@@ -116,6 +116,9 @@ function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyl
   const front: string[] = [];
   // A point-back hook (in-clause-hooks.md#hook-resume) is its word, an extra noun; reading it finds its landmark again.
   const resumes: string[] = [];
+  // A carried frame (evidentiality.md#carry-forward, notional.md) is the earlier sentence's word, which a later
+  // statement with none keeps; reading the realized sentence after its realized source carries it again. A carried
+  // frame with the reading's own attitudes over it is not written this way.
   // A polar word (questions.md#polar-particle) stands after the act words and before the body; its link is the word.
   const polar: string[] = [];
   // An assigning tag is its word right after the term it names (tag-pronouns.md#naming-with-a-tag).
@@ -125,6 +128,7 @@ function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyl
     if (link.kind === "discourse" && link.values?.gloss && !link.frame && !link.resumed) return void front.push(link.values.gloss);
     if (link.kind === "hookResume" && link.values?.gloss && !link.frame) return void resumes.push(link.values.gloss);
     if (link.kind === "polar") return void polar.push(attempt(link.key, () => polarGloss(link, tables), PLACEHOLDER));
+    if (link.kind === "carriedFrame" && !link.coveredBy?.length) return false;
     return link.kind !== "anaphor" && link.kind !== "shared" && link.kind !== "pairing" && link.kind !== "answer";
   });
   for (const link of links) skip(link.key, noRule(`a ${link.kind} link`));

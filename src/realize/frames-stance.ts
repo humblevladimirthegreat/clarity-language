@@ -10,15 +10,29 @@ import { landmarkOf, roleTerm, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { FrameSlots } from "./frames.js";
 
-/** The stance frames this file writes: MAY (knowing.md#may) and the channels (evidentiality.md#evidentiality, knowing.md#live-vs-memory). */
-const STANCE_WORDS = new Set(["overlay:may:th", "overlay:evidential:th"]);
+/**
+ * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
+ * the channels (evidentiality.md#evidentiality, knowing.md#live-vs-memory), the phase words
+ * (already-still-yet.md#already-still-yet), residue and former (residue-and-former.md), the notional frame
+ * (notional.md) and the mirative (mirative.md).
+ */
+const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "th" | "h"]>> = {
+  "overlay:may:th": ["stance", "th"],
+  "overlay:evidential:th": ["stance", "th"],
+  "overlay:phasal:h": ["phase", "h"],
+  "overlay:phasal:th": ["phase", "th"],
+  "overlay:residue:h": ["residue", "h"],
+  "overlay:former_climate:h": ["residue", "h"],
+  "overlay:notional:th": ["notional", "th"],
+  "overlay:mirative:th": ["mirative", "th"],
+};
 
 /**
  * True when the frame is a MAY or channel word with nothing on it but its gloss, ending and a hosted `bl-` word, or a
  * holder on its seam (holder.md#naming-a-holder), whose `-x` the reader copies onto the word as `plural`.
  */
 export function isStanceWord(frame: MeaningFrame): boolean {
-  if (frame.family !== "stance" || !STANCE_WORDS.has(frame.key)) return false;
+  if (STANCE_WORDS[frame.key]?.[0] !== frame.family) return false;
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost));
 }
@@ -55,7 +69,8 @@ export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, hol
   const gloss = frame.values.gloss;
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");
-  const word = holder ? `th-${gloss}-${holderLabel(holder, tables)}` : `th-${gloss}`;
+  const letter = STANCE_WORDS[frame.key]?.[1] ?? "th";
+  const word = holder ? `${letter}-${gloss}-${holderLabel(holder, tables)}` : `${letter}-${gloss}`;
   return frame.hosted ? unit([word, landmarkOf(frame.hosted, tables)]) : word;
 }
 
