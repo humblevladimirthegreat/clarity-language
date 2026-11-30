@@ -3,12 +3,24 @@
  * untracked, from `git status --porcelain`) mapped to the jobs that check them. The repo-wide lints
  * always run, one at a time, under build.mjs's labels and commands so their keys compare against the
  * phase baseline; `lint ageben` runs on the changed grammar pages and `test` on the changed test
- * files plus the `X.test.ts` beside each changed `X.ts` / `X.mjs`.
+ * files plus the `X.test.ts` beside each changed `X.ts` / `X.mjs`. A change to checkpoint material
+ * (a page with a Practice section, a deleted grammar page, the drill allowlist, or a `core` column)
+ * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
+ * coverage, learning-order and level-review checks run only there. Changed pages get their spoiler
+ * blanks padded first, as the build's own step would.
  */
 
 export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Record<string, string> };
 
-export type ChangedScope = { pages: string[]; tests: string[] };
+/** `corpus`: the change touches checkpoint material, so `lint ageben` runs over every page. */
+export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean };
+
+/** Files outside the grammar pages that the corpus-only checkpoint checks read: the drill allowlist and the `core` columns. */
+export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
+  "docs/meta/procedures/drill-generation.md",
+  "data/lexicon-published.csv",
+  "data/lexicon-compounds.csv",
+]);
 
 /** The lint jobs of scripts/build.mjs that need no site build, in build order; labels and commands match it. */
 export const LINT_JOBS: readonly ScopedJob[] = [
@@ -30,13 +42,21 @@ export const LINT_JOBS: readonly ScopedJob[] = [
   ].map(([label, ...args]) => ({ label: label!, cmd: "node_modules/.bin/tsx", args })),
 ];
 
-/** Jobs that check only part of the tree: their baseline keys count as not checked, never resolved. */
-export const PARTIAL_JOBS: ReadonlySet<string> = new Set(["lint ageben", "test"]);
+/** Jobs that checked only part of the tree: their baseline keys count as not checked, never resolved. */
+export function partialJobs(scope: ChangedScope): ReadonlySet<string> {
+  return new Set(scope.corpus ? ["test"] : ["lint ageben", "test"]);
+}
 
-/** Every job for a scope: the lints, then `lint ageben` and `test` when the scope has pages / test files. */
+/**
+ * Every job for a scope: spoiler-blank padding on the changed pages, the lints, then `lint ageben`
+ * (on the changed pages, or the whole corpus for a checkpoint change) and `test` on the test files.
+ */
 export function scopedJobs(scope: ChangedScope): ScopedJob[] {
-  const jobs = [...LINT_JOBS];
-  if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: "node_modules/.bin/tsx", args: ["scripts/lint-ageben-docs.ts", ...scope.pages] });
+  const tsx = "node_modules/.bin/tsx";
+  const pad: ScopedJob[] = scope.pages.length ? [{ label: "pad spoiler blanks", cmd: tsx, args: ["scripts/pad-exercise-spoiler-blanks.ts", ...scope.pages] }] : [];
+  const jobs = [...pad, ...LINT_JOBS];
+  if (scope.corpus) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts"] });
+  else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages] });
   if (scope.tests.length) {
     jobs.push({ label: "test", cmd: "npm", args: ["test", "--silent", "--", ...scope.tests], env: { TEST_REPORT: "raw", TEST_SHARDS: "1" } });
   }
@@ -62,13 +82,31 @@ export function porcelainPaths(output: string): string[] {
 const TEST_ROOTS = ["src/", "scripts/", "docs/grammar/.vitepress/"];
 const SOURCE = /\.(?:ts|mjs)$/;
 
-/** Changed grammar pages and the test files that cover the changed code; `exists` sees the working tree. */
-export function changedScope(paths: readonly string[], exists: (rel: string) => boolean): ChangedScope {
+/**
+ * Changed grammar pages, the test files that cover the changed code, and whether the change touches
+ * checkpoint material; `exists` sees the working tree, and `hasPractice` says whether a page holds a
+ * Practice section.
+ */
+export function changedScope(
+  paths: readonly string[],
+  exists: (rel: string) => boolean,
+  hasPractice: (rel: string) => boolean = () => false,
+): ChangedScope {
   const pages = new Set<string>();
   const tests = new Set<string>();
+  let corpus = false;
   for (const path of paths) {
-    if (!exists(path)) continue;
-    if (path.startsWith("docs/grammar/") && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md")) pages.add(path);
+    const page = path.startsWith("docs/grammar/") && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md");
+    if (!exists(path)) {
+      // A deleted page can leave an allowlist row or a construction without its sitting.
+      if (page) corpus = true;
+      continue;
+    }
+    if (CHECKPOINT_INPUTS.has(path)) corpus = true;
+    if (page) {
+      pages.add(path);
+      if (hasPractice(path)) corpus = true;
+    }
     if (!TEST_ROOTS.some((root) => path.startsWith(root)) || !SOURCE.test(path)) continue;
     if (path.endsWith(".test.ts")) tests.add(path);
     else if (!path.endsWith(".d.ts")) {
@@ -76,5 +114,5 @@ export function changedScope(paths: readonly string[], exists: (rel: string) => 
       if (exists(sibling)) tests.add(sibling);
     }
   }
-  return { pages: [...pages].sort(), tests: [...tests].sort() };
+  return { pages: [...pages].sort(), tests: [...tests].sort(), corpus };
 }

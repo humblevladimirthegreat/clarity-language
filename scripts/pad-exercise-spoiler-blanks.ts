@@ -6,8 +6,11 @@ import { listMarkdown } from "../src/markdown-files.ts";
 
 const GRAMMAR_DIR = path.join(process.cwd(), "docs", "grammar");
 
+// With page paths (as `npm run verify -- --changed` passes them), only those pages; otherwise every grammar page.
+const targets = process.argv.length > 2 ? process.argv.slice(2).map((rel) => path.resolve(rel)) : listMarkdown(GRAMMAR_DIR);
+
 let changedFiles = 0;
-for (const filePath of listMarkdown(GRAMMAR_DIR)) {
+for (const filePath of targets) {
   const before = fs.readFileSync(filePath, "utf8");
   if (!before.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line))) continue;
   const after = padExerciseSpoilerBlanks(before);

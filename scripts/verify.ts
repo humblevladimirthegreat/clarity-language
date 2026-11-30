@@ -17,18 +17,22 @@
  * jobs one at a time under the same labels, `lint ageben` on the changed grammar pages, and one-shard
  * `npm test` on the changed test files plus each changed source's sibling test (scripts/lib/changed-scope.ts);
  * no site build, `lint game`, eslint, flashcards or full test suite, and no `cheat-sheet-blocks --write`.
- * Baseline keys of a job not run, or of a scoped job (`lint ageben`, `test`), count as not checked.
- * It works with --allow-generate, refuses --baseline and --fast, and writes no tracked file.
+ * A change to checkpoint material (a page with a Practice section, the drill allowlist, a `core`
+ * column) runs `lint ageben` over the whole corpus, so a checkpoint unit sees its rows resolved.
+ * Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count as not checked.
+ * It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank
+ * padding of the changed pages, as the build's own step would.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { allowlistRows } from "../src/lint/checkpoint-inventory.js";
+import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, testAssertions } from "./lib/build-output.ts";
-import { changedScope, PARTIAL_JOBS, porcelainPaths, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
+import { changedScope, partialJobs, porcelainPaths, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
 import { compare, jobKeys, jobOf, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
@@ -120,7 +124,8 @@ function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
 function runChanged(): Run & { scope: ChangedScope } {
   const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
-  const scope = changedScope(porcelainPaths(status.out), (rel) => existsSync(join(REPO_ROOT, rel)));
+  const hasPractice = (rel: string) => readFileSync(join(REPO_ROOT, rel), "utf8").split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
+  const scope = changedScope(porcelainPaths(status.out), (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice);
   const log: string[] = [];
   for (const job of scopedJobs(scope)) {
     const start = Date.now();
@@ -129,10 +134,12 @@ function runChanged(): Run & { scope: ChangedScope } {
   }
   const text = `${log.join("\n")}\n`;
   mkdirSync(tmpPath("logs"), { recursive: true });
-  writeFileSync(LAST_LOG, `$ verify --changed: ${scope.pages.join(" ") || "no pages"}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
+  const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
+  writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
   const jobs = splitJobs(text);
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
-  const ran = new Set(jobs.map((j) => j.label).filter((label) => !PARTIAL_JOBS.has(label)));
+  const partial = partialJobs(scope);
+  const ran = new Set(jobs.map((j) => j.label).filter((label) => !partial.has(label)));
   return { ...summarize(jobs, text, ran), scope };
 }
 
@@ -173,7 +180,8 @@ function main(): void {
     ...(split.baselineOnly.length ? [`baseline only: ${split.baselineOnly.join(", ")}`] : []),
     ...(failedJobs.length ? [] : ["every job passed"]),
   ];
-  const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files`] : [];
+  const corpus = changed?.scope.corpus ? ", whole-corpus lint ageben" : "";
+  const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${corpus}`] : [];
   console.log(`verify${changed ? " --changed" : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
   for (const line of sizeWarnings) console.log(`  ${line}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
