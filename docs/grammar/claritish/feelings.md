@@ -105,10 +105,10 @@ The first sentence says you are in danger. The second says only that you may be.
 
 | Drop-in | What it says | Instead of | The parts |
 |---------|--------------|------------|-----------|
-| `thuwathumur` | it may cost me competence, and I want to get away; a wave | *anxious* | competence unmet; move off; a wave |
+| `thuwathumur` | it costs me competence, and I want to get away; a wave | *anxious* | competence unmet; move off; a wave |
 | `thunathumuol` | my say was taken, and I want to push back; it has settled in | *resentful* | autonomy unmet; push back; settled in |
 | `thawethuluar` | a wave of grief over a loss that stays | *sad* | relatedness unmet for good; let go; a wave |
-| `thobathumaor` | I may be in danger, and I want to calm him down; a flash | *scared* | physical unmet; keep the peace; a flash |
+| `thobathumaor` | I'm in danger, and I want to calm him down; a flash | *scared* | physical unmet; keep the peace; a flash |
 | `thuwathumael` | I can't keep up, and I'm frozen; it has settled in | *overwhelmed* | competence unmet; stay on the spot; settled in |
 
 In the review sentence, `thomam` says the review may cost you competence, so the sentence does not say it has gone badly, and `-r` says the wish to get away will pass. `thawethuluar` pairs a loss that is for good with a feeling that comes and goes. `thobathumaor` names the urge to calm your boss down before you follow it, so you can still choose whether to follow it.
@@ -130,7 +130,7 @@ All three say the new deadline costs you competence. With `a`, nothing pulls you
 
 ### The situation or the feeling {#situation-or-feeling}
 
-A feeling word has two endings, and they are about different things. The middle one is the ending of the sorry word, and it describes the situation: `-l` says the cost is for good, `-m` says it could still change, and `-r` says it has passed. The last one describes the feeling, and says how long it lasts.
+The middle ending describes the situation: `-l` says the cost is for good, `-m` says it could still change, and `-r` says it has passed. The last ending describes the feeling, so the two can differ:
 
 > We stopped speaking years ago `thawethulual`.  
 > We stopped speaking years ago `thawethuluar`.  
@@ -140,12 +140,10 @@ All three pair unmet connection with `ua`, the urge to let go. In the first two 
 
 ### How long or how strong {#long-or-strong}
 
-The last ending says how long a feeling lasts and nothing about how strong it is. A strong feeling can pass in a moment, and a mild one can stay for days.
+The last ending says nothing about how strong a feeling is. A strong feeling can pass in a moment, and a mild one can stay for days:
 
 > For a second I was furious `thunathumuor`.  
 > I've been a little irritated all week `thunathumuol`.
-
-The fury was strong and lasted a second, so its ending is `-r`. The irritation is mild and has lasted all week, so its ending is `-l`.
 
 ## Practice {#practice}
 

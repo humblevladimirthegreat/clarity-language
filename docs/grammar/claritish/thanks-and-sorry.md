@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/thanks-and-sorry.md
 *Thanks* and *sorry* say that something happened between two people, but not what it did for anyone. A bare thank-you or apology does not say whether you noticed what the act did for you or cost the other person, so thanks for a lift to the station sounds the same as thanks for sitting up all night with someone in the hospital. In Ageben, a thanks or an apology names the **sake**: the need that the act met or harmed.
 
 ## The forms {#forms}
-<!-- Agent summary: nine sakes (table); pick the row whose *What pays off* matches what the act did. Groups: `una` `uwa` `owe` `uro` (choose, do, learn, aim), `awe` `ewa` (other people), `ode` `oba` (body and senses). Can't or won't pick → `uda`. Thanks: `th` + sake + `tha` + ending (`thawetham`), after what they did, as its own sentence or after a comma; says your own sake was met. Sorry: `th` + sake + `thu` + ending, then `blawan` (*yours*), after what you did; set phrase `thawethum blawan`. Default ending `-m`. Omit when the English already says what the act did. -->
+<!-- Agent summary: nine sakes (table); pick the row whose *What pays off* matches what the act did. Groups: `una` `uwa` `owe` `uro` (choose, do, learn, aim), `awe` `ewa` (other people), `ode` `oba` (body and senses). Can't or won't pick → `uda`. Thanks: `th` + sake + `tha` + ending (`thawetham`), after what they did, as its own sentence or after a comma; `tha` = the sake was met. Sorry: `th` + sake + `thu` + ending, then `blawan` (*yours*), after what you did; set phrase `thawethum blawan`. Default ending `-m`. Omit when the English already says what the act did. -->
 
 Every thanks or sorry word is built on one of nine sakes. To pick one, think about what the act did, and find the row whose *What pays off* line says it.
 
@@ -34,16 +34,16 @@ Every thanks or sorry word is built on one of nine sakes. To pick one, think abo
 
 Nine sakes are easier to learn as four groups, and the table lists them in group order. The first four are about you as someone who chooses, does, learns, and aims: autonomy, competence, understanding, and purpose. The next two are about other people, because relatedness is your connection to them and beneficence is leaving someone better off. Pleasure and physical are about your body and senses, from enjoying a meal to sleeping well. The last row, `uda`, is for when you can't pick or would rather not, so `thudatham` thanks someone for doing you good without saying how.
 
-To thank someone, start with `th`, add the sake, then `tha`, which says the sake was met, and finish with an ending. The ending is usually `-m`, so a thanks for feeling connected is `thawetham`, *that helped me feel connected*. The word is about you, because it says that your own sake was met, and saying it to the person who helped is what makes it a thanks. Put it after you say what they did, as a sentence of its own or after a comma.
+To thank someone, start with `th`, add the sake, then `tha`, which says the sake was met, and finish with an ending. The ending is usually `-m`, so a thanks for feeling connected is `thawetham`, *that helped me feel connected*. Put it after you say what they did, as a sentence of its own or after a comma.
 
 To apologize, use `thu` in place of `tha`, which says a sake went unmet, and then add `blawan`, *yours*. Together they say to the other person that what you did cost them something. Learn `thawethum blawan`, *that hurt your sense of connection*, as a set phrase, and build other apologies by swapping in a different sake. Put it after you say what you did.
 
 You don't always need the drop-in. When your English already says what the act did for you, as in *thanks for the ride, I'd have been soaked*, the English names the sake, so a plain thanks is enough.
 
 ## Whose sake it is {#whose-sake}
-<!-- Agent summary: thanks names your own met sake; sorry names the listener's unmet sake via `blawan`. A lone `thu` word (`thawethum`) says your own sake went unmet: a cost to you, not an apology. Being helped never serves your `ewa`: the helper's beneficence is theirs; thank with whichever of your sakes the help met (`thobatham`, `thawetham`). -->
+<!-- Agent summary: thanks names your own met sake, and saying it to the helper makes it a thanks; sorry names the listener's unmet sake via `blawan`. A lone `thu` word (`thawethum`) says your own sake went unmet: a cost to you, not an apology. Being helped never serves your `ewa`: the helper's beneficence is theirs; thank with whichever of your sakes the help met (`thobatham`, `thawetham`). -->
 
-A thanks and a sorry are about different people's sakes. A thanks names your sake, meaning what the other person's act did for you. A sorry names theirs, meaning what your act cost them.
+A thanks and a sorry are about different people's sakes. A thanks names your sake, meaning what the other person's act did for you, and saying it to the person who helped is what makes it a thanks. A sorry names theirs, meaning what your act cost them.
 
 That's why the sorry needs `blawan` and the thanks doesn't. Without it, a `thu` word is about your own sake, so it names a cost to you:
 

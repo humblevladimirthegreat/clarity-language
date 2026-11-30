@@ -68,19 +68,19 @@ You know how far your own plan is worked out, so `thagom` about your own plan im
 *I'm going back to school `thalol`* is a want you have had for years, and it does not say that you will go. *I'm calling in sick `thalor`* is a want that will pass, perhaps by lunchtime. *I'm moving in the spring `thagol`* says the plan already covers what you will do if the lease falls through, while *we're redoing the kitchen `thagor`* says that only the idea is settled.
 
 ## Telling them apart {#telling-apart}
-<!-- Agent summary: near misses. Want vs plan: English *I'm going to* can introduce either; want word = a wish, no claim you mean to act; plan word = you mean to. Both together: want word first (`thalol` `thagom`). Plan vs forecast: a forecast (*I'm going to be late*) says what you expect to happen and takes no plan word; with `thagom` it becomes something you mean to do and no longer says it will happen. Whose: both words are the speaker's, even when someone else does the act (*Sam takes the late shift `thalom`* = you want Sam to); someone else's own want or plan has no drop-in here, so it stays English. Wanting a thing: name the act that would get it (*I'm adopting a dog `thalom`*). -->
+<!-- Agent summary: near misses. Want vs plan: a spoken wish can sound like a plan; want word = a wish, no claim you mean to act; plan word = you mean to. Both together: want word first (`thalol` `thagom`). Plan vs forecast: English *I'm going to* = an intention or a forecast; a forecast (*I'm going to be late*) says what you expect to happen and takes no plan word; with `thagom` it becomes something you mean to do and no longer says it will happen. Whose: both words are the speaker's, even when someone else does the act (*Sam takes the late shift `thalom`* = you want Sam to); someone else's own want or plan has no drop-in here, so it stays English. Wanting a thing: name the act that would get it (*I'm adopting a dog `thalom`*). -->
 
 Four cases are easy to get wrong: a want and a plan, a plan and a forecast, whose want or plan a word means, and wanting a thing instead of an act.
 
 ### A want or a plan {#want-or-plan}
 
-English *I'm going to* can introduce a wish or something you mean to do, so the drop-in says which one you mean. *I'm going to learn Spanish `thalol`* says you have wanted to for a long time, and it does not say you mean to start. *I'm going to learn Spanish `thagom`* says you mean to, and that you have the steps laid out.
+A wish said out loud can sound like a plan, so the drop-in says which one you mean. *I'm going to learn Spanish `thalol`* says you have wanted to for a long time, and it does not say you mean to start. *I'm going to learn Spanish `thagom`* says you mean to, and that you have the steps laid out.
 
 When you want something and also mean to do it, use both words, with the want word first. For example, *I'm going to learn Spanish `thalol` `thagom`* says that you have long wanted to and that you plan to.
 
 ### A plan or a forecast {#plan-or-forecast}
 
-English *going to* also makes forecasts, which say what you expect to happen. *I'm going to be late* is usually a forecast, so it takes no plan word. With one, as in *I'm going to be late `thagom`*, the sentence says that you mean to arrive late, and it no longer claims that you will.
+English *I'm going to* can state an intention, which is what you mean to do, or a forecast, which is what you expect to happen. *I'm going to be late* is usually a forecast, so it takes no plan word. With one, as in *I'm going to be late `thagom`*, the sentence says that you mean to arrive late, and it no longer claims that you will.
 
 ### Whose want or plan {#whose}
 

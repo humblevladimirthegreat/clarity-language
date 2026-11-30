@@ -38,7 +38,7 @@ The hyphen works the way it does in *Labels*, where a suffix like `-thu` goes on
 Not every English *can* is about what someone is able to do. When *can* asks for permission, as in *can I sit here?*, or makes a request, as in *can you pass the salt?*, leave it as it is. The suffix would add nothing there, because nobody is asking whether you're able.
 
 ## Telling the can'ts apart {#telling-apart}
-<!-- Agent summary: near misses. `-xo` = usually can, blocked for now; `-xe` = not able so far, may change. `-xe` leaves it open; `-xu` = never, impossible; unsure → `-xe`. Plain verb = does it; `-xa` = is able to. *can't* for a ban (able, but not allowed) is not ability → no suffix. -->
+<!-- Agent summary: near misses. `-xo` = usually can, blocked for now; `-xe` = not able so far, may change. `-xe` = can't yet; `-xu` = never will be able to, a much bigger claim. Plain verb = does it; `-xa` = is able to. *can't* for a ban (able, but not allowed) is not ability → no suffix. -->
 
 Most mix-ups here happen because English uses one word, *can't*, for all three limits, and *can* for more than ability.
 
@@ -49,8 +49,6 @@ Both of these say the limit might end, so the question to ask is whether you usu
 ### Not yet or never {#yet-or-never}
 
 *My grandmother `text-xe`* says she can't text yet, perhaps because her grandson is still teaching her. *My grandmother `text-xu`* says she never will be able to, which is a much bigger claim.
-
-That's why `-xe` is the default. If you aren't sure the limit is permanent, `-xu` claims more than you know, while `-xe` allows for either outcome.
 
 ### Doing it or able to {#doing-or-able}
 

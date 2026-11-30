@@ -34,6 +34,19 @@ Finger code (experimental, docs/grammar/finger-code.md; remove the warning once 
 -speech edges (phonology.md#speech-edges): the finger code has its word and sentence rests, but no channel renders the scope-island break (the next beat half a beat late, before and after the island)
 -render parsed doc examples through the finger code (the site player covers typed text only)
 
+Grammar gaps (points the lesson rewrites left out because no grammar page states them; state each on its owning page, then teach it):
+-wants and plans: whether a want word or a plan word is the default when the English does not say which (docs/grammar/claritish/wants-and-plans.md)
+-wants and plans: what a plan word (PLAN) means in a question (docs/grammar/claritish/wants-and-plans.md)
+-decisions: whether the drop-in is left off when the English already says how settled the decision is (*for now*, *for good*) (docs/grammar/claritish/decisions-and-tries.md)
+-feelings: whether an English strength word (*a little*) stays in the sentence beside a feeling word (docs/grammar/claritish/feelings.md)
+-tone marks: whether the mark is left off when the words make the tone plain; the journal editor's *laughing* cue offers a mark there (docs/grammar/claritish/tone-marks.md)
+-clause.md: a plain sentence with no `/th/` word states the claim as so
+-clause.md: whether a name, like a new noun, changes which word an adjective covers
+-how-you-feel.md: what a `bl-` word after an `a` feeling word means
+-how-you-feel.md: what the last-letter difference between `guremel` and `guremem` means
+-how-you-feel.md: whether a feeling word always reports the speaker's own feeling
+-reader: `reading.mjs` reads `thewathumum blalazun.` with `blalazun` as a whose-sake party, not the landmark the urge section teaches
+
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
 -apology
