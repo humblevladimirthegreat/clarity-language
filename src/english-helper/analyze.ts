@@ -182,9 +182,19 @@ function classRole(terms: readonly TaggedTerm[], i: number, outer: readonly Tagg
       continue;
     }
     if (p.cls === "preposition") return "b";
+    // What *there is* names is the subject of the existence verb (`zodozel vuzuvem.`).
+    if (existenceCopula(terms, j)) return "z";
     if (p.cls === "verb" || p.cls === "auxiliary" || p.cls === "modal") return "d";
   }
   return "z";
+}
+
+/** The sense of the root behind *there is*: existence ([predication.md](predication.md#existence)). */
+const EXIST_SENSE = "exist";
+
+/** A copula right after *there* (*there is*, *there are*, *there was*): existence, not *is a*. */
+function existenceCopula(terms: readonly TaggedTerm[], i: number): boolean {
+  return terms[i]!.tags.includes("Copula") && terms[i - 1]?.normal === "there";
 }
 
 /** Words between a stance's owner and the stance (*I really want*, *Azozon does not plan*). */
@@ -903,7 +913,15 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
           const initials = d.id === "initials" && role ? initialsWord(data, t, role) : undefined;
           if (initials) d.form = initials;
         }
-        const roots = useNgram ? ngram.hits.map((s) => asRootSuggestion(data, s, role)) : one && CONTENT.has(t.cls) ? rootSuggestions(data, t, role) : [];
+        // *there is* / *there are*: the copula is the existence verb (`vuzuvem`), not *is a*.
+        const existence = one && existenceCopula(terms, i);
+        const roots = useNgram
+          ? ngram.hits.map((s) => asRootSuggestion(data, s, role))
+          : existence
+            ? lookupLexicon(data.lexicon, [EXIST_SENSE]).map((s) => asRootSuggestion(data, s, "v"))
+            : one && CONTENT.has(t.cls)
+              ? rootSuggestions(data, t, role)
+              : [];
         // A doer noun with a root of its own (*flower*) is not an *-er* participle or a role compound.
         const prev = terms[i - 1];
         const prevSlot = slots[slots.length - 1];
@@ -916,9 +934,9 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
         // A kin cue row (*aunt*) already names the kin section; the class route is for the words the tables leave out.
         const klass = one && t.cls === "noun" && !roots.length && !t.proper ? classSuggestion(data, t, role) : undefined;
         const routes = klass && !jobs.some((j) => klass.links.includes(j.link)) ? [klass] : [];
-        const shownDetectors = roots.length ? detectors.filter((d) => d.id !== "participle") : detectors;
+        const shownDetectors = roots.length ? detectors.filter((d) => d.id !== "participle" && !(existence && d.id === "copula")) : detectors;
         // A table row that spells the same role compound repeats it; the built one says how it is made.
-        const shownJobs = jobs.filter((j) => !roles.some((r) => j.form === r.form));
+        const shownJobs = existence ? [] : jobs.filter((j) => !roles.some((r) => j.form === r.form));
         // An alias is a search word, not a sense: a grammar row for the word (*lucky*) comes first.
         const senses = roots.filter((s) => s.tier !== "alias");
         const aliases = roots.filter((s) => s.tier === "alias");

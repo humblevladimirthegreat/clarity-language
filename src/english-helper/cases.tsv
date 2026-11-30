@@ -201,3 +201,6 @@ Didn't Azozon walk?	not	link:joins.md#negation-u	an example question (*Not Azozo
 Alazun paraphrased it.	paraphrased	link:dependents.md#dependent-clauses	*paraphrase* gives the meaning in your own words: a dependent clause, not the approximate quote `~`
 In other words, Azozon sings.	In other words	link:dependents.md#dependent-clauses	*in other words* gives the meaning in your own words: a dependent clause
 Alazun told me the gist.	gist	link:dependents.md#dependent-clauses	*the gist* is the meaning in your own words: a dependent clause
+There is a cat on the roof.	is	sense:exist	the copula after *there* suggests the existence root
+There were two birds.	were	first:root	the existence root comes first on *there were*
+There are cats.	are	not:predication.md#classification	the copula after *there* is existence, not *is a*

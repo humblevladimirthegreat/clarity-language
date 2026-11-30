@@ -118,6 +118,7 @@ export const GLOSS_READER = {
     "Capitalized words like Azozon, Alazun, Ahelan are personal names.",
     "No tense is marked on the verb. Use the present by default. Use the past when the gloss puts the event before now (a past date or day, MEMORY, RESIDUE, FORMER, a past as-of) or reports an event that is over (hearsay or clues about something that happened, a quote). Use will for a forecast or a later date. Never add a time word the gloss does not have.",
     "Keep vague things vague: do not add a gender, a time, or a count the gloss leaves open. Use they / them for a person whose gender is not given.",
+    "A sentence with no `v-` verb is a claim only as a subject plus a predicate: a `g-` word (`z-X | g-big` = X is big), an IDENTITY pair, or a place hook with its `b-` noun. Any other sentence with no verb continues the sentence before it: it is a short reply (`… v-walk . h-never` = … walks? Never.), not a claim that something exists. There is / there are is `v-exist`.",
   ],
 };
 

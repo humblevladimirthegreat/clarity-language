@@ -394,14 +394,24 @@ export const RESOLVE_CONSTRUCTIONS: Record<
 
 /** Readings of a whole utterance or clause shape, or of a shared scale (`reading.*`, [construction-trace.ts](./construction-trace.ts)). */
 export const READING_CONSTRUCTIONS = {
-  existence: { anchor: "predication.md#existence", summary: "a clause whose verb is vuzuvem: there is …" },
+  existence: {
+    anchor: "predication.md#existence",
+    summary: "a clause whose verb is vuzuvem: there is …",
+    reader:
+      "`v-exist` says that something exists: `z-bird | v-exist` = *There is a bird*; with a count on the subject, how many there are (`[z-bird-x | g-three] | v-exist` = *There are three birds*). A noun alone with no verb is never *there is*: it is a short reply to the sentence before.",
+  },
   shortReply: {
     anchor: "fill-ask-jobs.md#short-replies",
     summary: "a verbless body that is not a claim: a short reply that reaches back to the sentence before",
     reader:
-      "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`) is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `yel har z-X | v-walk` + `h-never` = *When does X walk? Never.*",
+      "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed.",
   },
-  blankAnswer: { anchor: "questions.md#fill-ask", summary: "a verbless reply that fills the blank of the question before" },
+  blankAnswer: {
+    anchor: "questions.md#fill-ask",
+    summary: "a verbless reply that fills the blank of the question before",
+    reader:
+      "A sentence with no `v-` verb right after a question with a blank (`z-wh`, `h-when`, …) answers it: its words fill the blank, and the rest of the question's clause carries over. `y-question | z-wh | v-walk . z-X` = *Who walks? X.* Translate it as a short answer, without repeating the question's verb.",
+  },
   kind: { anchor: "universals-domains.md#kind-reference", summary: "zuan + kind: the kind itself, not its members" },
   amountScale: { anchor: "comparative-arity.md#amount-scale", summary: "digitless gral after a rank join: how many" },
   frequencyScale: { anchor: "comparative-arity.md#frequency-scale", summary: "digitless hral after a rank join: how often" },

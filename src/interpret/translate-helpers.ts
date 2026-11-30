@@ -306,3 +306,25 @@ export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {
 export const HINGE_KEYS = new Set(["overlay:clause_hinge:th", "overlay:clause_hinge:g"]);
 /** R4e-1: a condition hinge's gloss and its conditional term's name. */
 export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "only-if": "onlyif", iff: "iff" };
+
+/** The existence verb `vuzuvem` (predication.md#existence): `uzuve` on `v` with `-m`. */
+function isExistenceVerb(term: Term | undefined): boolean {
+  if (term?.kind !== "thing") return false;
+  const w = term.head;
+  return w.pos === "v" && w.ending === "m" && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
+}
+
+/**
+ * Existence (predication.md#existence): a `vuzuvem` clause whose one role is a new noun (`zodozel vuzuvem.`) or a
+ * universal's list (`zul godozel vuzuvem.`), as the existence claim with no verb. The claim on a new noun is written
+ * `isa(nm(Id, z), K)`, its witness, and matched as *there is K*, so any first mention of K answers it; the *no K* fence
+ * takes row 9's `none(Id)`. Undefined for any other claim, a name's included (`zalazun vuzuvem.` keeps its verb).
+ */
+export function existenceClaim(reading: Reading): Claim | undefined {
+  const c = reading.claim;
+  const z = c.roles.z;
+  if (!z || c.roles.d || c.roles.b || c.predicate.length || c.details.length || c.clauses || !isExistenceVerb(c.verb)) return undefined;
+  const fresh = z.kind === "thing" && !z.named && reading.frames.some((f) => f.key === "slot:newMember" && f.hosted === z);
+  const every = z.kind === "list" && reading.frames.some((f) => (f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && f.hosted === z);
+  return fresh || every ? { roles: { z }, predicate: [], details: [] } : undefined;
+}
