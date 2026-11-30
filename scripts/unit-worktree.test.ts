@@ -1,0 +1,193 @@
+// Runs unit-worktree against a throwaway repository made with `git init` in the OS temp
+// directory, never against this repo's own worktrees.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, isAbsolute, join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { UnitWorktreeError, addUnits, listUnits, mergeUnits, pendingCommits, removeUnits, worktreePath } from "./unit-worktree.ts";
+
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "unit-worktree.ts");
+const TSX = join(dirname(fileURLToPath(import.meta.url)), "..", "node_modules", ".bin", "tsx");
+
+let repo = "";
+
+function git(cwd: string, ...args: string[]): string {
+  const run = spawnSync("git", args, { cwd, encoding: "utf8" });
+  assert.equal(run.status, 0, `git ${args.join(" ")}: ${run.stderr}`);
+  return run.stdout.trim();
+}
+
+/** {@link addUnits}, typed as one path per ID so a destructured path is a string. */
+function add<const T extends string[]>(cwd: string, ...ids: T): { [K in keyof T]: string } {
+  const paths = addUnits(cwd, ids);
+  assert.equal(paths.length, ids.length);
+  return paths as { [K in keyof T]: string };
+}
+
+function write(path: string, text: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+}
+
+function commit(cwd: string, file: string, text: string, message = `edit ${file}`): void {
+  write(join(cwd, file), text);
+  git(cwd, "add", file);
+  git(cwd, "commit", "--quiet", "-m", message);
+}
+
+beforeEach(() => {
+  repo = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-")));
+  git(repo, "init", "--quiet", "-b", "main");
+  git(repo, "config", "user.name", "test");
+  git(repo, "config", "user.email", "test@example.com");
+  git(repo, "config", "commit.gpgsign", "false");
+  commit(repo, ".gitignore", "node_modules\n.venv\ntmp/\n");
+  commit(repo, "a.txt", "one\n");
+  mkdirSync(join(repo, "node_modules", "pkg"), { recursive: true });
+  write(join(repo, "tmp", "cache", "eslint"), "cache");
+  write(join(repo, "tmp", "state", "verify-baseline.json"), "{}");
+  write(join(repo, "tmp", "state", "full-runs.jsonl"), "");
+  write(join(repo, "tmp", "state", "full-runs", "x.json"), "{}");
+});
+
+afterEach(() => rmSync(repo, { recursive: true, force: true }));
+
+describe("unit-worktree add", () => {
+  it("makes a worktree on unit/<ID> with linked packages and copied cache and state", () => {
+    const [path] = add(repo, "U1");
+    assert.equal(path, join(repo, "tmp", "worktrees", "U1"));
+    assert.ok(isAbsolute(path));
+    assert.equal(git(path, "rev-parse", "--abbrev-ref", "HEAD"), "unit/U1");
+    assert.equal(git(path, "rev-parse", "HEAD"), git(repo, "rev-parse", "HEAD"));
+    assert.ok(lstatSync(join(path, "node_modules")).isSymbolicLink());
+    assert.ok(existsSync(join(path, "node_modules", "pkg")));
+    assert.ok(!existsSync(join(path, ".venv")), "no .venv in the main checkout, so none linked");
+    assert.equal(readFileSync(join(path, "tmp", "cache", "eslint"), "utf8"), "cache");
+    assert.ok(existsSync(join(path, "tmp", "state", "verify-baseline.json")));
+    assert.ok(!existsSync(join(path, "tmp", "state", "full-runs.jsonl")), "only .json files");
+    assert.ok(!existsSync(join(path, "tmp", "state", "full-runs")), "only top-level files");
+  });
+
+  it("links .venv when the main checkout has one", () => {
+    mkdirSync(join(repo, ".venv"));
+    const [path] = add(repo, "U1");
+    assert.ok(lstatSync(join(path, ".venv")).isSymbolicLink());
+  });
+
+  it("refuses uncommitted changes to tracked files, but not untracked files", () => {
+    write(join(repo, "new.txt"), "untracked");
+    write(join(repo, "a.txt"), "changed\n");
+    assert.throws(() => addUnits(repo, ["U1"]), /uncommitted changes[\s\S]*a\.txt/);
+    assert.ok(!existsSync(worktreePath(repo, "U1")));
+    git(repo, "checkout", "a.txt");
+    addUnits(repo, ["U1"]);
+  });
+
+  it("refuses an existing branch or a bad ID before making any worktree", () => {
+    git(repo, "branch", "unit/U2");
+    assert.throws(() => addUnits(repo, ["U1", "U2"]), /unit\/U2 already exists/);
+    assert.ok(!existsSync(worktreePath(repo, "U1")));
+    assert.throws(() => addUnits(repo, ["../x"]), UnitWorktreeError);
+  });
+
+  it("from inside a worktree, puts the new one under the main checkout, from that worktree's HEAD", () => {
+    const [u1] = add(repo, "U1");
+    commit(u1, "b.txt", "b\n");
+    const [u2] = add(u1, "U2");
+    assert.equal(u2, join(repo, "tmp", "worktrees", "U2"));
+    assert.equal(git(u2, "rev-parse", "HEAD"), git(u1, "rev-parse", "HEAD"));
+  });
+});
+
+describe("unit-worktree merge", () => {
+  it("cherry-picks pending commits in the order given, and none twice", () => {
+    const [u1, u2] = add(repo, "U1", "U2");
+    commit(u1, "b.txt", "b\n");
+    commit(u1, "c.txt", "c\n");
+    commit(u2, "d.txt", "d\n");
+    const result = mergeUnits(repo, ["U2", "U1"]);
+    assert.deepEqual(result, { ok: true, picked: [{ id: "U2", commits: 1 }, { id: "U1", commits: 2 }] });
+    assert.deepEqual(git(repo, "log", "--format=%s", "-3").split("\n"), ["edit c.txt", "edit b.txt", "edit d.txt"]);
+    assert.deepEqual(mergeUnits(repo, ["U1", "U2"]), { ok: true, picked: [{ id: "U1", commits: 0 }, { id: "U2", commits: 0 }] });
+  });
+
+  it("stops at the first conflict, names the files, and leaves the cherry-pick in progress", () => {
+    const [u1, u2] = add(repo, "U1", "U2");
+    commit(u1, "a.txt", "from U1\n");
+    commit(u2, "a.txt", "from U2\n");
+    const result = mergeUnits(repo, ["U1", "U2"]);
+    assert.equal(result.ok, false);
+    assert.ok(!result.ok);
+    assert.equal(result.id, "U2");
+    assert.deepEqual(result.picked, [{ id: "U1", commits: 1 }]);
+    assert.deepEqual(result.files, [join(repo, "a.txt")]);
+    assert.ok(existsSync(join(repo, ".git", "CHERRY_PICK_HEAD")));
+  });
+
+  it("refuses a missing branch", () => {
+    assert.throws(() => mergeUnits(repo, ["U9"]), /no branch unit\/U9/);
+  });
+});
+
+describe("unit-worktree remove", () => {
+  it("refuses a branch with unmerged commits unless forced; removes the worktree and branch", () => {
+    const [u1] = add(repo, "U1");
+    commit(u1, "b.txt", "b\n");
+    assert.throws(() => removeUnits(repo, ["U1"]), /1 commit\(s\) not on the current branch/);
+    assert.ok(existsSync(u1));
+    assert.deepEqual(removeUnits(repo, ["U1"], true), [u1]);
+    assert.ok(!existsSync(u1));
+    assert.equal(git(repo, "branch", "--list", "unit/U1"), "");
+    assert.ok(existsSync(join(repo, "node_modules", "pkg")), "the linked node_modules survives");
+  });
+
+  it("removes without --force once the commits are merged", () => {
+    const [u1] = add(repo, "U1");
+    commit(u1, "b.txt", "b\n");
+    mergeUnits(repo, ["U1"]);
+    assert.deepEqual(pendingCommits(repo, "U1"), []);
+    removeUnits(repo, ["U1"]);
+    assert.ok(!existsSync(u1));
+  });
+
+  it("refuses to remove the worktree it runs from", () => {
+    const [u1] = add(repo, "U1");
+    assert.throws(() => removeUnits(u1, ["U1"], true), /another checkout/);
+  });
+});
+
+describe("unit-worktree list", () => {
+  it("shows each unit's branch, commits ahead, and changed files", () => {
+    const [u1] = add(repo, "U1", "U2");
+    commit(u1, "b.txt", "b\n");
+    write(join(u1, "a.txt"), "uncommitted\n");
+    assert.deepEqual(
+      listUnits(repo).map(({ id, branch, ahead, changedFiles, path }) => [id, branch, ahead, changedFiles, path]),
+      [
+        ["U1", "unit/U1", 1, 2, u1],
+        ["U2", "unit/U2", 0, 0, worktreePath(repo, "U2")],
+      ],
+    );
+  });
+});
+
+describe("unit-worktree CLI", () => {
+  it("prints absolute paths and exits non-zero on a refusal", () => {
+    const run = (...args: string[]) => spawnSync(TSX, [SCRIPT, ...args], { cwd: repo, encoding: "utf8" });
+    const add = run("add", "U1");
+    assert.equal(add.status, 0, add.stderr);
+    assert.equal(add.stdout.trim(), join(repo, "tmp", "worktrees", "U1"));
+    const list = run("list");
+    assert.match(list.stdout, /^U1\tunit\/U1\t0 ahead\t0 files\t\//m);
+    commit(join(repo, "tmp", "worktrees", "U1"), "b.txt", "b\n");
+    const refused = run("remove", "U1");
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /not on the current branch/);
+    assert.equal(run("remove", "--force", "U1").status, 0);
+    assert.equal(run("bogus").status, 2);
+  });
+});
