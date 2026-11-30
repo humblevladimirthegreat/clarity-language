@@ -108,7 +108,7 @@ export type DetailWriters = {
  * relations), `after` it (extra nouns), `attached` right after a part, or `hinges` after the outcome, before the
  * frame hinges (time hinges, details-hinge.ts).
  */
-export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<string, string[]>; hinges: string[] };
+export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<string, string[]>; hinges: string[]; named: Set<string> };
 
 /** What a detail family's realizer writes with: the detail writers, and a hosted term as a `bl-` landmark. */
 export type DetailContext = DetailWriters & { landmark: (term: MeaningTerm) => string };
@@ -161,7 +161,7 @@ function landmark(term: MeaningTerm, writers: DetailWriters): string {
  * a range or in-clause hook right after the part whose letter its hosted phrase shares (`values.part`).
  */
 export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters): PlacedDetails {
-  const out: PlacedDetails = { lead: [], before: [], after: [], attached: new Map(), hinges: [] };
+  const out: PlacedDetails = { lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() };
   const extraNouns: string[][] = [];
   const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers) };
   const place = (detail: MeaningDetail): void => {
@@ -186,7 +186,11 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
       const hosted = hostedOf(detail);
       if (!part) throw new Unrealized("missingValue", `${detail.key} with no part letter in the view`);
       const pieces = out.attached.get(part) ?? out.attached.set(part, []).get(part)!;
-      pieces.push(hookWord(detail, detail.key === "hookJob:span" ? SPAN : IN_CLAUSE, writers), writers.phrase(hosted, part, writers.endingOf(hosted)));
+      // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n.
+      const named = detail.key === "hookJob:clause" && detail.values.ending === "n" && !detail.values.gloss;
+      if (named) out.named.add(part);
+      const word = hookWord(named ? { ...detail, values: { ...detail.values, ending: "l" } } : detail, detail.key === "hookJob:span" ? SPAN : IN_CLAUSE, writers);
+      pieces.push(word, writers.phrase(hosted, part, writers.endingOf(hosted)));
     } else throw noRule(`claim detail ${detail.key}`);
   };
   for (const detail of details) if (!attempt(detail.key, () => (place(detail), true), false)) out.before.push(PLACEHOLDER);

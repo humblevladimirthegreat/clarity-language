@@ -152,11 +152,22 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   // Only the first unnamed member's ending is in the view; a later one gets none, and its writer says so.
   let first = true;
   // Each later fence closes the ones before it, so they are one unit inside it (`[[z-everything | g-cat] | z-not]`).
+  // A join on -n makes its whole fence a name, the fences it closes included (in-clause-hooks.md#in-clause,
+  // proper-names.md#titled-phrases), unless it is the kind itself (universals-domains.md#kind-reference).
   const pieces = parts.reduce<string[]>((before, part, i) => {
+    const own = partPieces(part, i);
+    if (joins[i]?.ending === "n" && !isKind(part, i)) return [`NAME[${[...before, ...own].join(" | ")}]`];
     const done = before.length > 1 ? [`[${before.join(" | ")}]`] : before;
-    return [...done, ...partPieces(part, i)];
+    return [...done, ...own];
   }, []);
   return pieces.length === 1 ? pieces[0]! : `[${pieces.join(" | ")}]`;
+
+  /** The kind itself (universals-domains.md#kind-reference): `zuan` with no items and the kind as a SHARED `/ɡ/` word. */
+  function isKind(part: (typeof parts)[number], i: number): boolean {
+    const values = joins[i];
+    const shared = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
+    return values?.series === "ua" && values.ending === "n" && !part.members.length && shared.some((d) => d.key === "slot:adj");
+  }
 
   function partPieces(part: (typeof parts)[number], i: number): string[] {
     const members = part.members.map((m) => {
@@ -169,7 +180,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     if (!values) return members;
     const shared = (perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : []).map((detail) => attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER));
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
-    const join = joinLeaf(values, pos, style.standalone && i === 0 && !members.length);
+    const join = values.ending !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length) : isKind(part, i) ? `${hookFront(pos, values.hook)}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false);
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? [attempt(term.bound.key, () => boundLandmark(term.bound!, writers), PLACEHOLDER)] : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).
     const respectively = style.respectively?.has(term) && i === parts.length - 1 ? ["w-respectively"] : [];

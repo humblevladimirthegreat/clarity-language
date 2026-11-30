@@ -168,6 +168,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
     phrase: (term, part, ending) => {
       if (part === "z" || part === "d" || part === "b") return roleTerm(term, part, ending, tables, style);
       if (part === "v") return verbTerm(term, tables, style);
+      if (part === "g") return predicateTerm(term, tables, style);
       throw noRule(`a hook hosting a /${part}/ phrase`);
     },
     degree: (detail) => plainWord(detail, "w", detail.values.root, tables),
@@ -184,6 +185,8 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   const withAttached = (part: string, piece: string): string[] => {
     const attached = details.attached.get(part) ?? [];
     details.attached.delete(part);
+    // A named hook makes A, the hook and B one name (in-clause-hooks.md#in-clause: `NAME[d-tea | instead | d-coffee]`).
+    if (details.named.has(part)) return [`NAME[${[piece, ...attached].join(" | ")}]`];
     return [piece, ...attached];
   };
   // A later free-standing mark is copied onto each term after it (tone-marks.md#showing-your-tone); each written term
@@ -197,6 +200,19 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   };
   const piece = (r: Role): string[] => withAttached(r, carrying(claim.roles[r], roleTerm(claim.roles[r]!, r, endings.get(r), tables, style)));
   const groups = placed.filter((_, i) => roles[i] !== "b").map(piece);
+  // A same-role hook between two `/ɡ/` words goes right after the first (hooks.md#rather): the predicate, or with none,
+  // the last noun before the verb whose own `/ɡ/` word ends it.
+  const gAfter = (pieces: string[]): string[] => [...pieces.slice(0, -1), ...withAttached("g", pieces.at(-1)!)];
+  if (details.attached.has("g") && !claim.predicate.length) {
+    const own = placed
+      .filter((_, i) => roles[i] !== "b")
+      .map((r) => {
+        const term = claim.roles[r];
+        return !!term && "details" in term && !!term.details?.some((d) => d.key === "slot:adj");
+      })
+      .lastIndexOf(true);
+    if (own >= 0) groups[own] = gAfter(groups[own]!);
+  }
   const after = placed.filter((_, i) => roles[i] === "b").flatMap(piece);
   const verb = claim.verb ? withAttached("v", carrying(claim.verb, verbTerm(claim.verb, tables, style))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
@@ -209,7 +225,8 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   const lead = order === "question" ? (groups.shift() ?? []) : blankRole >= 0 && blankFirst ? groups.splice(blankRole, 1)[0]! : [];
   const verbFirst = order === "statement" ? [] : [...lead, ...verb, ...after];
   const before = groups.flat();
-  const predicate = claim.predicate.map((term) => carrying(term, predicateTerm(term, tables, style)));
+  const written = claim.predicate.map((term) => carrying(term, predicateTerm(term, tables, style)));
+  const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
   const blankPredicate = blankFirst && blankRole < 0 ? predicate.splice(0) : [];
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");

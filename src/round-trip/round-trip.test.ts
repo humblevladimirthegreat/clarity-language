@@ -505,6 +505,21 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes joins and same-role hooks on -n as names, the kind itself, a hook between two /ɡ/ words, and a recast on /h/", () => {
+    const cases: [string, string[]][] = [
+      ["zobodel zubudal zan.", ["zobodel zubudal zan."]],
+      ["zuan gedozel gedozem.", ["zuan gedozel gedozem."]],
+      ["dedudal en dogudal.", ["dedudal en dogudal."]],
+      ["zazozon gadamul ol guzemel.", ["zazozon gadamul ol guzemel."]],
+      ["zarowel gerulol. zazozon herulor varowem.", ["zarowel gerulol.", "zazozon herulor varowem."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("files a part the bare clause has no rule for under the reading's first key", () => {
     const out = project(readTurn("zerulal gohem blugalal.", tables), tables).map((view) => realize(view, tables));
     assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "slot:newMember", JSON.stringify(out));

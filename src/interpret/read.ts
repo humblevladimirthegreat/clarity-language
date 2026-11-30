@@ -907,6 +907,13 @@ function readUnit(unit: Unit, here: Here, clause: Clause): void {
     hook.values.part = "v";
     return;
   }
+  // A same-role hook between two `/ɡ/` words hosts the second (hooks.md#rather: `zazozon gadamul ol guzemel`).
+  if (hook && hook.key === "hookJob:clause" && unit.kind === "predicate") {
+    hook.hosted = thing(unit.adj.word);
+    addDetails(hook.hosted, [adjDetail(unit.adj, here, clause)]);
+    hook.values.part = "g";
+    return;
+  }
   switch (unit.kind) {
     case "np": {
       const term = npTerm(unit.coord, here, clause);

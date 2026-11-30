@@ -155,6 +155,10 @@ const STIMULUS = "overlay:stimulus:g";
 export function plainWord(detail: MeaningDetail, pos: string, root: string | undefined, tables: ClassifyTables): string {
   if (detail.key === "lexReading:sake:g" && pos === "g") return sakeAdjective(detail, tables);
   const ending = detail.values.ending;
+  // A resume on another letter recasts its root (resume-sense.md#cross-role-recast: `herulor`, *that way*), glossed as
+  // `←` and the root's label (glosses.md#round-trip).
+  const bare = !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length && !detail.values.built;
+  if (root && ending === "r" && bare) return `${pos}-←${leafOf(pos, root, "l", tables).slice(pos.length + 1)}`;
   if (!root || !isEnding(ending) || ending === "n") throw noRule(`${detail.key} that is not a plain content word`);
   if (detail.content || (detail.hosted && !detail.values.built)) throw noRule(`${detail.key} with a hosted word or frame`);
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
