@@ -9,6 +9,7 @@ import { buildGlossIndex, glossToAgeben, type GlossIndex } from "../parse/gloss-
 import { claimGloss } from "./claim.js";
 import type { MeaningReading } from "./meaning.js";
 import { collecting, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
+import { saidPart } from "./replies.js";
 
 /**
  * Why the realizer wrote nothing: `noRule`, no rule for this key yet; `missingValue`, the view lacks what is needed to
@@ -37,9 +38,13 @@ export function firstKey(view: MeaningReading): string {
  */
 export type RealizeOptions = { phrase?: boolean };
 
-/** Realize one reading of the meaning view: the bare clause (`claim.ts`), else a gap under the reading's first key. */
-export function realize(view: MeaningReading, tables: ClassifyTables, options: RealizeOptions = {}): Realized {
-  const key = firstKey(view);
+/**
+ * Realize one reading of the meaning view: the bare clause (`claim.ts`), a short reply as the parts it said
+ * (`replies.ts`), else a gap under the reading's first key.
+ */
+export function realize(full: MeaningReading, tables: ClassifyTables, options: RealizeOptions = {}): Realized {
+  const key = firstKey(full);
+  const view = saidPart(full);
   let gloss: string;
   try {
     gloss = claimGloss(view, tables);
@@ -152,10 +157,11 @@ function spellsAlone(word: string, tables: ClassifyTables): boolean {
  * spell or parse as a line, though each word spells, is the line's own gap, as `realize` files it. Empty when the
  * reading realizes.
  */
-export function allGaps(view: MeaningReading, tables: ClassifyTables): FoundGap[] {
-  const key = firstKey(view);
+export function allGaps(full: MeaningReading, tables: ClassifyTables): FoundGap[] {
+  const key = firstKey(full);
+  const view = saidPart(full);
   const { value: gloss, gaps } = collecting(key, () => claimGloss(view, tables));
-  const line = gloss !== undefined && !gaps.length ? realize(view, tables) : undefined;
+  const line = gloss !== undefined && !gaps.length ? realize(full, tables) : undefined;
   if (line && !("gap" in line)) return [];
   const words = gloss === undefined ? [] : unitsOf(gloss).flatMap((unit) => unspelled(unit, tables));
   const noSpell = words.map((word): FoundGap => ({ kind: "noSpell", key, detail: word, nested: false }));
