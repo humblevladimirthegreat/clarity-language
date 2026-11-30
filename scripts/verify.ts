@@ -19,6 +19,8 @@
  * no site build, `lint game`, eslint, flashcards or full test suite, and no `cheat-sheet-blocks --write`.
  * A change to checkpoint material (a page with a Practice section, the drill allowlist, a `core`
  * column) runs `lint ageben` over the whole corpus, so a checkpoint unit sees its rows resolved.
+ * A stale generated cheat-sheet block whose inputs the change touches counts as expected: the
+ * orchestrator refreshes the blocks after the merge (`regeneratedBlockKeys`).
  * Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count as not checked.
  * It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank
  * padding of the changed pages, as the build's own step would.
@@ -32,7 +34,7 @@ import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, testAssertions } from "./lib/build-output.ts";
-import { changedScope, partialJobs, porcelainPaths, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
+import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
 import { compare, jobKeys, jobOf, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
@@ -121,11 +123,12 @@ function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
 }
 
 /** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
-function runChanged(): Run & { scope: ChangedScope } {
+function runChanged(): Run & { scope: ChangedScope; paths: string[] } {
   const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const hasPractice = (rel: string) => readFileSync(join(REPO_ROOT, rel), "utf8").split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
-  const scope = changedScope(porcelainPaths(status.out), (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice);
+  const paths = porcelainPaths(status.out);
+  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice);
   const log: string[] = [];
   for (const job of scopedJobs(scope)) {
     const start = Date.now();
@@ -140,14 +143,20 @@ function runChanged(): Run & { scope: ChangedScope } {
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
   const partial = partialJobs(scope);
   const ran = new Set(jobs.map((j) => j.label).filter((label) => !partial.has(label)));
-  return { ...summarize(jobs, text, ran), scope };
+  return { ...summarize(jobs, text, ran), scope, paths };
 }
 
 function main(): void {
   const options = parseArgs(process.argv.slice(2));
   const started = Date.now();
   const changed = options.changed ? runChanged() : undefined;
-  const { keys, ran, failedJobs, sizeWarnings, jobs, assertions } = changed ?? run(options.fast);
+  const whole = changed ?? run(options.fast);
+  const { ran, failedJobs, sizeWarnings, assertions } = whole;
+  // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
+  const regenerated = changed ? regeneratedBlockKeys(whole.keys, changed.paths) : new Set<ErrorKey>();
+  const keys = whole.keys.filter((k) => !regenerated.has(k));
+  const jobs = whole.jobs.map((j) => (!j.ok && jobKeys(j).length > 0 && jobKeys(j).every((k) => regenerated.has(k)) ? { ...j, ok: true } : j));
+  const staleBlocks = [...regenerated].filter((k) => /\| [\w.-]+\.md: /.test(k)).length;
   const secs = `${Math.round((Date.now() - started) / 1000)}s`;
   const failedNote = failedJobs.length ? `failed jobs: ${failedJobs.join(", ")}` : "every job passed";
 
@@ -174,11 +183,12 @@ function main(): void {
   ];
   if (options.allowGenerate) parts.push(`${result.generate} on generate rows (expected)`);
   if (result.unchecked) parts.push(`${result.unchecked} not checked (job skipped)`);
+  if (staleBlocks) parts.push(`${staleBlocks} stale generated block(s) (refreshed after the merge)`);
   const split = splitFailedJobs(jobs, baseline.keys, options.allowGenerate ? generatePages() : undefined);
   const notes = [
     ...(split.failed.length ? [`failed jobs: ${split.failed.join(", ")}`] : []),
     ...(split.baselineOnly.length ? [`baseline only: ${split.baselineOnly.join(", ")}`] : []),
-    ...(failedJobs.length ? [] : ["every job passed"]),
+    ...(jobs.some((j) => !j.ok) ? [] : ["every job passed"]),
   ];
   const corpus = changed?.scope.corpus ? ", whole-corpus lint ageben" : "";
   const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${corpus}`] : [];

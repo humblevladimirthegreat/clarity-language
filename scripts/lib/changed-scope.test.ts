@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { changedScope, LINT_JOBS, partialJobs, porcelainPaths, scopedJobs } from "./changed-scope.ts";
+import { changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs } from "./changed-scope.ts";
 
 /** A working tree holding exactly these files. */
 const tree = (...files: string[]) => {
@@ -127,5 +127,41 @@ describe("scopedJobs", () => {
     for (const label of ["docs:publish", "lint game", "eslint", "flashcards", "tsc vitepress"]) {
       assert.ok(!jobs.some((j) => j.label === label), label);
     }
+  });
+});
+
+describe("regeneratedBlockKeys", () => {
+  const head = "cheat sheet blocks | Cheat sheet generated blocks (N)";
+  const foot = "cheat sheet blocks | Run `npm run cheat-sheet-blocks -- --write` to refresh";
+  const stale = (sheet: string, source: string) => `${head} | ${sheet}: generated \`${source}\` block is stale`;
+  const closed = stale("to-english.md", "closed-words");
+
+  it("explains a stale block whose data input changed, with the job's header and footer", () => {
+    const keys = [head, closed, foot, "lint anchors | x"];
+    assert.deepEqual([...regeneratedBlockKeys(keys, ["data/closed-words.csv"])].sort(), [closed, foot, head].sort());
+  });
+
+  it("explains a stale block when a grammar page changed, since its links show section titles", () => {
+    const block = stale("hooks.md", "boundaries");
+    assert.ok(regeneratedBlockKeys([head, block, foot], ["docs/grammar/beginner/topic.md"]).has(block));
+  });
+
+  it("does not explain a block whose inputs the change leaves alone", () => {
+    assert.equal(regeneratedBlockKeys([head, closed, foot], ["data/lexicon-overlays.csv", "src/parse/word.ts"]).size, 0);
+  });
+
+  it("does not explain a stale block on a sheet the change edited", () => {
+    assert.equal(regeneratedBlockKeys([head, closed, foot], ["data/closed-words.csv", "docs/grammar/cheat-sheets/to-english.md"]).size, 0);
+  });
+
+  it("keeps the header and footer when another block error stays", () => {
+    const broken = `${head} | pronouns.md: anchor x.md#y lands in no section`;
+    const got = regeneratedBlockKeys([head, closed, broken, foot], ["data/closed-words.csv"]);
+    assert.deepEqual([...got], [closed]);
+  });
+
+  it("does not count a cheat sheet page as a changed grammar page", () => {
+    const block = stale("hooks.md", "boundaries");
+    assert.equal(regeneratedBlockKeys([head, block, foot], ["docs/grammar/cheat-sheets/other.md"]).size, 0);
   });
 });

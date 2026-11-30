@@ -116,3 +116,41 @@ export function changedScope(
   }
   return { pages: [...pages].sort(), tests: [...tests].sort(), corpus };
 }
+
+/** Files each generated cheat-sheet source reads (scripts/cheat-sheet-blocks.ts), besides the grammar pages its links name. */
+export const BLOCK_INPUTS: Readonly<Record<string, readonly string[]>> = {
+  overlays: ["data/lexicon-overlays.csv"],
+  sakes: ["data/lexicon-overlays.csv"],
+  "closed-words": ["data/closed-words.csv"],
+  "scope-profiles": ["src/parse/scope-profiles.ts"],
+  boundaries: ["src/parse/boundaries.ts"],
+  "discourse-slots": ["src/parse/discourse-slots.ts"],
+};
+
+const BLOCKS_JOB = "cheat sheet blocks";
+const STALE_KEY = /^cheat sheet blocks \| .+ \| ([\w.-]+\.md): generated `([\w-]+)` block is stale$/;
+const SHEETS = "docs/grammar/cheat-sheets/";
+
+/**
+ * Keys of stale generated cheat-sheet blocks that the change explains, which the orchestrator's
+ * `cheat-sheet-blocks --write` after the merge refreshes (a worktree never commits generated output).
+ * A block is explained when the change touches one of its source's inputs, or a grammar page outside
+ * the cheat sheets (its links show section titles and stages), and leaves its sheet alone: a stale
+ * block on a sheet the unit edited may be a hand edit. When every block key of the job is explained,
+ * the job's header and footer keys are too.
+ */
+export function regeneratedBlockKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
+  const changed = new Set(changedPaths);
+  const pageChanged = changedPaths.some((p) => p.startsWith("docs/grammar/") && !p.startsWith(SHEETS) && !p.startsWith("docs/grammar/.vitepress/") && p.endsWith(".md"));
+  const jobKeys = keys.filter((k) => k.startsWith(`${BLOCKS_JOB} | `));
+  const explained = new Set<string>();
+  for (const key of jobKeys) {
+    const m = STALE_KEY.exec(key);
+    if (!m || changed.has(`${SHEETS}${m[1]}`)) continue;
+    if (pageChanged || (BLOCK_INPUTS[m[2]!] ?? []).some((input) => changed.has(input))) explained.add(key);
+  }
+  // Block-level keys name a sheet; the header and the "Run … --write" footer do not.
+  const blockKeys = jobKeys.filter((k) => /\| [\w.-]+\.md: /.test(k));
+  if (explained.size > 0 && blockKeys.every((k) => explained.has(k))) for (const k of jobKeys) explained.add(k);
+  return explained;
+}
