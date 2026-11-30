@@ -26,9 +26,10 @@
   (never "you don't need to memorize it"); a link back restates the idea in plain words.
   These are checks on the finished H3, not parts it must contain: one sentence can pass several, and
   a test the table or an example already passes needs no prose of its own.
-- A learning-order line from --at for a word or example you add is an error: the scoped verify can pass
-  it and the orchestrator's full verify then fails. Remove the form or move it to an H3 where --at is
-  quiet (phonology.md lost four bare words this way). Lines for examples already on the page are not yours.
+- A learning-order line from --at for a word or example you add is an error, and the scoped verify
+  fails on it too (each new key lists every file:line it was printed at). Remove the form or move it
+  to an H3 where --at is quiet (phonology.md lost four bare words this way). Lines for examples
+  already on the page are not yours.
 - Teach now: no previews of later pages, no forward links (the build lints them).
 - Overlay cue, inline: (cue: same root as `<-l citation>` *<English>*: <one short why>), no emoji
   or scene literal (grammar-docs.md#when-to-state-a-scene-cue). Rewrite an old scene cue this way;
@@ -43,6 +44,12 @@
   grows out of, a pitch climbs, Ageben keeps apart); a "So" that does not follow from the sentence before.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence; a single word passes alone.
+- Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner
+  H3 takes two to four sentences before its first example (beginner-lead); an example sentence keeps
+  its act's default word order, or carries <!-- lint: moved --> when it leaves it on purpose
+  (grammar-docs.md#word-order-warnings). Before the scoped verify, check prose warnings in seconds with
+  npm run -s lint:prose -- --report <page>. A one-sentence lead you mean on purpose: keep it and name
+  it in your report; the orchestrator decides whether to accept it.
 - Tone: a teacher talking one learner through it, in literal words. Read each paragraph aloud; if
   you would not say it that way to a learner next to you, rewrite it. Contractions are fine (doesn't,
   it's, that's why). Use a pronoun where the form was named a moment ago. Say each point in prose

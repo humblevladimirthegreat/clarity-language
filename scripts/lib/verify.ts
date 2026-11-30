@@ -110,12 +110,36 @@ function lintKeys(label: string, lines: readonly string[]): ErrorKey[] {
       const body = issue.text.trim().replace(/^\d+:\d+\s+/, "");
       return `${label} | ${issue.context} | ${stripLineNumbers(body)}`;
     }
-    if (issue.kind === "path") {
-      const rest = issue.text.slice(PATH_LINE.exec(issue.text)![0].length).trim();
-      return `${label} | ${issue.context} | ${stripLineNumbers(rest)}`;
-    }
+    if (issue.kind === "path") return pathKey(label, issue.text);
     return `${label} | ${issue.context}`;
   });
+}
+
+/** The key of a `path` line: the file and line number are dropped, so the key survives edits above it. */
+function pathKey(label: string, text: string): ErrorKey {
+  const path = PATH_LINE.exec(text)!;
+  return `${label} | ${path[1]} | ${stripLineNumbers(text.slice(path[0].length).trim())}`;
+}
+
+/**
+ * Where each lint key was printed: the `file:line` of every path line that gives it, in output
+ * order. A key holds no line number, and one key can stand for the same finding on several lines
+ * (one word cited four times), so verify prints these under a new key.
+ */
+export function keyLocations(jobs: readonly JobResult[], root = REPO_ROOT): Map<ErrorKey, string[]> {
+  const out = new Map<ErrorKey, string[]>();
+  for (const job of jobs) {
+    if (job.ok || job.label === "test") continue;
+    for (const issue of issueLines(job.lines.map((line) => maskRoot(line, root)))) {
+      if (issue.kind !== "path") continue;
+      const at = PATH_LINE.exec(issue.text)![0].trim().replace(/:$/, "");
+      const key = pathKey(job.label, issue.text);
+      const list = out.get(key) ?? [];
+      if (!list.includes(at)) list.push(at);
+      out.set(key, list);
+    }
+  }
+  return out;
 }
 
 /** `file.md:12` → `file.md`; `(12,3)` → ``. */

@@ -106,6 +106,21 @@ describe("learningOrderFindings", () => {
     assert.equal(found.failures, 1);
   });
 
+  it("with a scope, checks only that page's uses, homes and links, and leaves families to the full run", () => {
+    const reg = registry({ "value.x": "b.md#second", "value.y": "b.md#missing", "value.z": "a.md#basics" });
+    const uses = [use("value.x", "a.md#basics"), use("value.x", "b.md#first")];
+    const onA = learningOrderFindings(order, reg, uses, pageMarkdown, new Set(["a.md"]));
+    assert.deepEqual([...onA.forward.get("value.x")!.sections], ["a.md#basics"]);
+    assert.deepEqual(onA.unresolved, []);
+    assert.deepEqual(onA.notAtHome, []);
+    assert.equal(onA.links.length, 1);
+    assert.equal(onA.failures, 1);
+    const onB = learningOrderFindings(order, reg, uses, pageMarkdown, new Set(["b.md"]));
+    assert.deepEqual([...onB.forward.get("value.x")!.sections], ["b.md#first"]);
+    assert.deepEqual(onB.unresolved, ["value.y  →  b.md#missing"]);
+    assert.deepEqual(onB.links, []);
+  });
+
   it("fails unresolved and unbanded home anchors", () => {
     // The page title sits above every band.
     const found = learningOrderFindings(order, registry({ "value.x": "a.md#missing", "value.y": "a.md#page-a" }), [], pageMarkdown);

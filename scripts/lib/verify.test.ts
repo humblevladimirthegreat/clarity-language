@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { compare, jobKeys, jobKeysUnder, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -109,6 +109,24 @@ describe("compare", () => {
     const result = compare([key], [], new Set(["lint ageben"]), new Set(["set-joins.md"]));
     assert.deepEqual(result.fresh, []);
     assert.equal(result.generate, 1);
+  });
+});
+
+describe("keyLocations", () => {
+  it("lists every file:line behind one line-free key, once each", () => {
+    const lines = [
+      "Learning order: 1 construction(s) used before their home section",
+      "docs/grammar/beginner/phonology.md:64  `ugorol`  learning-order  word.ending.l  →  phonology.md#word-edges",
+      "docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.l  →  phonology.md#word-edges",
+      "docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.l  →  phonology.md#word-edges",
+    ];
+    const job = { label: "lint ageben", ok: false, lines };
+    const [key] = jobKeys(job).filter((k) => k.includes("ugorol"));
+    assert.deepEqual(keyLocations([job]).get(key!), ["docs/grammar/beginner/phonology.md:64", "docs/grammar/beginner/phonology.md:85"]);
+  });
+
+  it("skips passing jobs and test keys", () => {
+    assert.equal(keyLocations([{ label: "lint x", ok: true, lines: ["a.md:1  bad"] }, { label: "test", ok: false, lines: ["a.ts:1  bad"] }]).size, 0);
   });
 });
 
