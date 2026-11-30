@@ -1,0 +1,83 @@
+/**
+ * Say words for the realizer (permission-consent.md#say-words): `h`, `w`, a reach vowel, whose say it is, the answer
+ * and an ending, read off the gloss index by that spelling; the one who has the say, or the party a pair-reach say is
+ * given toward, as the `bl-` word right after it (permission-consent.md#permission, permission-consent.md#say-reach).
+ */
+import type { ClassifyTables } from "../parse/classify.js";
+import { seamGloss } from "../parse/gloss-inverse.js";
+import type { MeaningFrame, MeaningReading } from "./meaning.js";
+import { landmarkOf, ownFrames, unit } from "./terms.js";
+import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
+import type { FrameSlots } from "./frames.js";
+
+const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+/**
+ * A say word's own gloss (`h-episode-event-ALLOW-said`), from its reach, whose say, answer and ending; the reader's
+ * `source` restates the ending (permission-consent.md#say-words: `-l` a rule, `-m` a person, `-r` nobody said), so the
+ * word does not write it again.
+ */
+function sayWord(frame: MeaningFrame, tables: ClassifyTables): string {
+  const { reach, part, answer, ending, source, ...rest } = frame.values;
+  void source;
+  if (Object.keys(rest).length || frame.content || frame.details?.length || ownFrames(frame.inner).length) throw noRule("a say word with its own parts");
+  if (!reach || !part || !answer || !ending) throw new Unrealized("missingValue", "a say word with no reach, part, answer or ending in the view");
+  const gloss = seamGloss(`hw${reach}${part}${answer}${ending}`, tables);
+  if (!gloss) throw new Unrealized("noSpell", `a say word ${reach}-${part}-${answer} on -${ending}`);
+  return gloss;
+}
+
+/**
+ * A say word with its `bl-` word (permission-consent.md#permission: "On `-m` that person is the speaker, unless a `bl-`
+ * word right after names someone else"): the speaker the reader supplies for a bare `v` on `-m` (a `speaker` party with
+ * no ending of its own) is left unwritten; a named one who has the say, or the party a pair-reach say is given toward,
+ * is its `bl-` word right after it.
+ */
+export function sayGloss(frame: MeaningFrame, tables: ClassifyTables): string {
+  const word = sayWord(frame, tables);
+  if (frame.party && frame.hosted) throw noRule("a say word with both a party and a hosted phrase");
+  const named = frame.party?.kind === "speaker" && !frame.party.values ? undefined : (frame.party ?? frame.hosted);
+  return named ? unit([word, landmarkOf(named, tables)]) : word;
+}
+
+/**
+ * The frame pairs a say word is in, which its place after the outcome keeps only when every other frame covers it or is
+ * another say word; a denied verb list, whose denial the view does not order against the say word
+ * (say-tense.md: "Put permission before the verb and deny the act"), is a reader gap.
+ */
+function checkPlace(view: MeaningReading, index: number): void {
+  const says = (i: number): boolean => view.frames[i]?.family === "say";
+  for (const pair of view.order) if (pair.over === index && !says(pair.under)) throw noRule("a say word that covers another frame");
+  for (const [a, b] of view.unordered) if ((a === index || b === index) && !(says(a) && says(b))) throw noRule("a say word unordered against another frame");
+  const verb = view.claim.verb;
+  if (verb?.kind === "list" && verb.frames?.some((f) => f.family === "polarity")) {
+    throw new Unrealized("missingValue", "a say word beside a denied verb: the view does not say which covers which");
+  }
+}
+
+/** The say words' indices in the order they cover each other (clause.md#which-covers-which), else in text order. */
+function sayOrder(view: MeaningReading, indices: readonly number[]): number[] {
+  const rank = new Map(indices.map((i) => [i, 0]));
+  for (const pair of view.order) if (rank.has(pair.over) && rank.has(pair.under)) rank.set(pair.under, rank.get(pair.under)! + 1);
+  return [...indices].sort((a, b) => rank.get(a)! - rank.get(b)! || a - b);
+}
+
+// ── Frame realizers (frames.ts) ──
+
+/** The `say` family: a say word, kept by index until the body is written. */
+export function sayFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
+  if (frame.key !== "wordFamily:say") return false;
+  slots.says.push(index);
+  return true;
+}
+
+/**
+ * The say words, written after the outcome (permission-consent.md#say-words: it "covers the whole clause"), each with
+ * its `bl-` word, in the order they cover each other; a failed one leaves a placeholder.
+ */
+export function placeSays(slots: FrameSlots): string[] {
+  const { view, tables } = slots;
+  return sayOrder(view, slots.says).map((index) =>
+    attempt(view.frames[index]!.key, () => (checkPlace(view, index), sayGloss(view.frames[index]!, tables)), PLACEHOLDER),
+  );
+}

@@ -12,6 +12,7 @@ import { assignedTags } from "./tags.js";
 import { actOrder, isStatementAct, polarGloss } from "./acts.js";
 import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
 import { placeHinges } from "./frames-hinge.js";
+import { placeSays } from "./frames-say.js";
 import { type Role, ROLES } from "./frames-binder.js";
 import { writeFrame, type FrameSlots } from "./frames.js";
 
@@ -103,7 +104,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables): FrameSlots {
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
   const acts = view.frames.filter((frame) => frame.key === "edge:force");
-  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], zones: [], hinges: [], stanceList, occasions: new Set(), restrictors: { early: [], late: [] } };
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], stanceList, occasions: new Set(), restrictors: { early: [], late: [] } };
 }
 
 /** Opening and closing words from the links: discourse and point-back hooks, polar words, tags and *respectively*. */
@@ -155,6 +156,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[
   const { style, tags, resumes } = said;
   const { early, late } = stance;
   const hinges = placeHinges(slots);
+  const says = placeSays(slots);
   const claim = view.claim;
   const roles = ROLES.filter((r) => claim.roles[r]);
   // Framed roles keep the default slots, filled in the order their frames cover each other.
@@ -212,12 +214,13 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
   // Adverbs and hosted relations right before the verb or predicate (clause.md#adverbs-h places them anywhere); extra
   // nouns after it (clause.md#extra-nouns), hooked ones after the plain ones; a point-back hook after them, then the time
-  // hinges and the hinges (causation.md#if: the outcome first, then the hinge), a zone last.
+  // hinges and the hinges (causation.md#if: the outcome first, then the hinge), the say words
+  // (permission-consent.md#say-words), a zone last.
   // A restrictor that covers another frame first; else right after the verb and the words that stand with it, where
   // no other `/h/` word stands right before its occasions (restrictors.md#only-when-never-hal).
   const body = verbFirst.length
-    ? [...restrictors.early, ...early, ...askedFirst, ...verbFirst, ...restrictors.late, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...details.hinges, ...hinges, ...zones, ...stanceList]
-    : [...restrictors.early, ...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors.late, ...resumes, ...details.hinges, ...hinges, ...zones, ...stanceList];
+    ? [...restrictors.early, ...early, ...askedFirst, ...verbFirst, ...restrictors.late, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList]
+    : [...restrictors.early, ...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors.late, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList];
   return { body, restMarks };
 }
 

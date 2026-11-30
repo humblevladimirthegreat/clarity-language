@@ -6,11 +6,13 @@
  * before the verb. A hook's label is written from the reader's `values.series` and `values.ending`; a relation's from
  * its `values.gloss`.
  */
+import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
 import type { FrameSlots } from "./frames.js";
 import { timeHingeDetail } from "./details-hinge.js";
+import { sayGloss } from "./frames-say.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -197,20 +199,21 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
 
 /**
  * A contrary-to zone (contrary-to.md#contrary-to-stance): `uom` and the stance word it holds, which the reader keeps as
- * the frame's one inner frame. A holder there is still a gap.
+ * the frame's one inner frame, or the say word it holds (contrary-to.md#contrary-to-say). A holder there is still a gap.
  */
-export function zoneGloss(frame: MeaningFrame): string | undefined {
+export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
   const label = EXTRA_NOUN[`${frame.values.series ?? "?"}${frame.values.ending ?? "?"}`];
   const [inner, ...rest] = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || rest.length) throw noRule("a zone that is not one stance");
+  if (inner?.family === "say" && !inner.party && !inner.hosted) return `[${label} | ${sayGloss(inner, tables)}]`;
   if (!inner || inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values.gloss) throw noRule("a zone that is not one stance");
   return `[${label} | th-${inner.values.gloss}]`;
 }
 
 /** The `contrary` family's frame realizer (frames.ts): a contrary-to zone, written late in the body. */
 export function zoneFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
-  const zone = zoneGloss(frame);
+  const zone = zoneGloss(frame, slots.tables);
   if (!zone) return false;
   slots.zones.push(zone);
   return true;

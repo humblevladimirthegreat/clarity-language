@@ -14,6 +14,7 @@ import { binderFrame } from "./frames-binder.js";
 import { zoneFrame } from "./details.js";
 import { hingeFrame } from "./frames-hinge.js";
 import { occasionFrame } from "./frames-occasion.js";
+import { sayFrame } from "./frames-say.js";
 
 /** What the frame stage collects from the reading's frames, for the later stages to place around the body. */
 export type FrameSlots = {
@@ -38,6 +39,8 @@ export type FrameSlots = {
   hostedEndings: Map<MeaningTerm, Ending>;
   /** MAY and channel words, by frame index, placed once the framed nouns are known. */
   stances: number[];
+  /** Say words, by frame index, written after the outcome. */
+  says: number[];
   zones: string[];
   /** Hinges, by frame index, written after the outcome once the hinges they stack with are known. */
   hinges: number[];
@@ -71,6 +74,7 @@ export const FRAME_REALIZERS: Readonly<Partial<Record<FrameFamily, FrameRealizer
   contrary: zoneFrame,
   hinge: hingeFrame,
   occasion: occasionFrame,
+  say: sayFrame,
 };
 
 /** Write one frame by its family's realizer, or throw a `noRule` gap. */

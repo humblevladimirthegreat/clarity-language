@@ -450,6 +450,24 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes say words after the outcome with who has the say as a bl- word, and stance words on an ordinary root", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon vowurol hwuvam.", ["zazozon vowurol hwuvam."]],
+      ["zazozon vowurol hwuvam blalazun.", ["zazozon vowurol hwuvam blalazun."]],
+      ["zazozon vezuyol bahelan balazun bal hwubar.", ["zazozon vezuyol bahelan balazun bal hwubar."]],
+      ["zuwen vowurol hwezal blahelan.", ["zuwen vowurol hwezal blahelan."]],
+      ["zazozon vowurol uom hwuvul.", ["zazozon vowurol uom hwuvul."]],
+      ["thagebem zazozon vowurol.", ["zazozon thagebem vowurol."]],
+      ["thewemum thevemem zodozel vowurol.", ["thewemum thevemem zodozel vowurol."]],
+      ["zazozon hwuvam vowurol vul.", ["wordFamily:say: a say word beside a denied verb: the view does not say which covers which"]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      if (out.every((o) => "ageben" in o)) assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("files a part the bare clause has no rule for under the reading's first key", () => {
     const out = project(readTurn("zerulal gohem blugalal.", tables), tables).map((view) => realize(view, tables));
     assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "slot:newMember", JSON.stringify(out));

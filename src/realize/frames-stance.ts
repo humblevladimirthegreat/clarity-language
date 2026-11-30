@@ -6,7 +6,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
-import { landmarkOf, roleTerm, unit } from "./terms.js";
+import { landmarkOf, leafOf, roleTerm, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { FrameSlots } from "./frames.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
@@ -16,7 +16,9 @@ import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
  * the channels (evidentiality.md#evidentiality, knowing.md#live-vs-memory), the phase words
  * (already-still-yet.md#already-still-yet), residue and former (residue-and-former.md), the notional frame
- * (notional.md), the mirative (mirative.md) and a sake word on the event (sakes.md#word-shape, written by frames-sake.ts).
+ * (notional.md), the mirative (mirative.md), a sake word on the event (sakes.md#word-shape, written by frames-sake.ts)
+ * and a stance word built on an ordinary root (speech-manner.md#speech-manner: "Like any stance word, it may sit
+ * anywhere in the sentence").
  */
 const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "th" | "h"]>> = {
   "overlay:may:th": ["stance", "th"],
@@ -28,6 +30,7 @@ const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "t
   "overlay:notional:th": ["notional", "th"],
   "overlay:mirative:th": ["mirative", "th"],
   "lexReading:sake": ["sake", "th"],
+  "slot:th": ["attitude", "th"],
 };
 
 /**
@@ -39,6 +42,8 @@ export function isStanceWord(frame: MeaningFrame): boolean {
   // A sake word on the event (sakes.md#word-shape) is a `/th/` word placed as a stance word (clause.md#stance-th).
   if (frame.family === "sake") return frame.values.pos === "th" && isSakeWord(frame);
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
+  // A stance word on an ordinary root is that root on its ending (speech-manner.md#speech-manner).
+  if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending");
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost));
 }
 
@@ -74,6 +79,13 @@ export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, hol
   if (frame.family === "sake") {
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
     return sakeWordGloss(frame, tables);
+  }
+  if (frame.key === "slot:th") {
+    const { root, ending } = frame.values;
+    if (!root || !ending) throw new Unrealized("missingValue", "a stance word with no root or ending in the view");
+    // A resume of a stance word on -r (resume-sense.md) names the word it resumes, which the view does not hold.
+    if (ending !== "l" && ending !== "m" && ending !== "n") throw new Unrealized("noRule", `a stance word on -${ending}`);
+    return leafOf("th", root, ending, tables);
   }
   const gloss = frame.values.gloss;
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);

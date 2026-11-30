@@ -10,6 +10,7 @@ import { leaf } from "./words.js";
 import { leafOf, marked, ownFrames, plainWord, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
+import { stanceFrame } from "./frames-stance.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -132,9 +133,11 @@ export function callFrame(frame: MeaningFrame, _index: number, slots: FrameSlots
 
 /**
  * The `attitude` family: a free-standing tone mark at the start, which colors the whole sentence
- * (tone-marks.md#showing-your-tone), or a reaction, an opening `/y/` word before the act words.
+ * (tone-marks.md#showing-your-tone), a reaction, an opening `/y/` word before the act words, or a stance word on an
+ * ordinary root (speech-manner.md#speech-manner), placed as MAY is (frames-stance.ts).
  */
-export function attitudeFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
+export function attitudeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
+  if (frame.key === "slot:th") return stanceFrame(frame, index, slots);
   const tone = toneOf(frame);
   if (tone) {
     if (tone.scope !== "rest" || slots.sentenceMark) throw noRule("a sentence tone mark that is not one free-standing mark");
