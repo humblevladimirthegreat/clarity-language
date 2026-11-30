@@ -3,6 +3,8 @@ band: intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #cross-role-recast: 1 canonical choice
 Inbound links: npm run page-refs -- resume-sense.md
 -->
 

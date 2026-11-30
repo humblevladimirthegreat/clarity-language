@@ -8,6 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #including-am-al: 6 construction homes, 2 rejections, 2 interpreter rows, 2 interpreter classes
 - #rather-ol: 1 construction home
+- #rather: 1 canonical choice
 - #instead-el: 1 construction home
 - #except-ul: 1 construction home
 - #closed-and-open-endings: 3 construction homes

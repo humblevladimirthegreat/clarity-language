@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #universals-domains-generics: 1 rejection, 2 interpreter rows, 2 interpreter classes, 1 frame key
-- #kind-reference: 1 construction home, 1 interpreter row, 1 interpreter class
+- #kind-reference: 1 construction home, 1 interpreter row, 1 interpreter class, 1 canonical choice
 - #bound-tags: 1 construction home, 4 rejections, 5 boundary cells
 Inbound links: npm run page-refs -- universals-domains.md
 -->
