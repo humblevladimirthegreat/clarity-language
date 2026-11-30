@@ -48,7 +48,8 @@ You start without `AGENTS.md`; these are the parts of it a checkpoint uses.
 ## Verify
 
 - The orchestrator saved the baseline. Do not re-save it.
-- Gate: `npm run verify -- --allow-generate` (about 50 s; give Bash a 300000 ms timeout) shows your rows' errors resolved and nothing new. Use `--fast` partway through. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file. A job under baseline only failed before the phase began and has no new error; it is not the unit's to check.
+- Gate: `npm run verify -- --changed --allow-generate` (give Bash a 300000 ms timeout) shows nothing new. Never run the full `npm run verify` or `npm run build`: the orchestrator runs the one full verify after the merge, and only one heavy run holds the machine at a time. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file. A job under baseline only failed before the phase began and has no new error; it is not the unit's to check.
+- When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls.
 - Decision-item lints (same content roots, exactly one word different) only show at build time: run `--fast` once after drafting decision items.
 
 ## Stop

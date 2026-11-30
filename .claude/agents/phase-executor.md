@@ -16,6 +16,7 @@ You start without `AGENTS.md`, as a process or as a subagent; these are the part
 - The language is **Ageben**. Pages show only the current language.
 - Every commit message ends with **`[skip-cd]`**. Commit before and after any tool's large `--write`, so its diff stands alone.
 - `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning. `npm run verify` prints only errors new since the baseline; full log in `tmp/logs/verify-last.log`. A job under baseline only failed before the phase began and has no new error; it is not the unit's to check.
+- Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).
 - A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.
 - Never link to a page under `docs/proposals/`; name it by filename in backticks. Move a tracked file with `git mv`.
 - Files under `tmp/` go in a tier folder; scratch scripts go in `tmp/scratch/`. When a result says *Output too large … saved to*, grep or slice that file. List a long file's headings with `npm run -s outline -- <file>` and read ranges.
@@ -28,9 +29,11 @@ You start without `AGENTS.md`, as a process or as a subagent; these are the part
 
 - Launch only `proposal-worker`, `checkpoint-writer`, `style-editor` and `Explore`, with the model and effort the plan names for each unit. Never launch a `phase-executor`.
 - Workers never commit; you do, per `proposals.md`.
-- Never run `proposal-worker`s in parallel: each runs `npm run verify`, and parallel builds clash in `dist/`. Launch one, wait for it, then launch the next.
-- After launching a worker, end your turn and wait for its completion notice. Never poll or sleep while it runs.
-- Every code brief states the turn cap as a number: *stop at the first item boundary after 40 tool calls, leave the tree green, run `npm run verify`, and report* **left:**. Brief a fresh worker from that list. A brief that says only *the turn cap* gives the worker nothing to count.
+- Run each phase as one wave (`proposals.md` step 9): up to four units, all launched in one message, each in its own worktree (`npm run unit-worktree -- add <ID>`, after saving the verify baseline), plus at most one tail review unit (the style gate, an audit) that runs after the merge in the main checkout. Never reorder or split a wave yourself. Each wave brief gives the worktree's absolute path and requires `cd <wt> && ` on every Bash command and `<wt>/` on every Read, Edit and Write path.
+- After launching the wave, end your turn and handle each completion notice as it comes. Never poll or sleep while workers run.
+- As each worker reports, commit its unit in its worktree, staging only its **May edit** files (`git -C <wt> add …`, `git -C <wt> commit`); never commit generated output from a worktree. After the last one: `npm run unit-worktree -- merge <ID>…` onto the phase branch, then `npm run cheat-sheet-blocks -- --write` committed alone, the registry edits, `npm run round-trip -- --lower`, the tail unit, and the one full `npm run verify -- --allow-generate`; then `npm run unit-worktree -- remove <ID>…`.
+- Workers run only the scoped `npm run verify -- --changed`. A failure in the full verify goes to the unit whose **May edit** list holds the file it names; a failing test that names no file is narrowed by verifying the merge with half the units.
+- Every code brief states the turn cap as a number: *stop at the first item boundary after 40 tool calls, leave the tree green, run `npm run verify -- --changed`, and report* **left:**. Brief a fresh worker from that list. A brief that says only *the turn cap* gives the worker nothing to count.
 - Before briefing a unit whose items rely on a layer it may not edit or has not built (spelling, parsing, a reader field), run one probe over 5 to 10 of its samples (for the realizer, `npm run realize -- spell` or `view`). If the probe fails, the blocker becomes its own unit, first.
 
 ## No user
