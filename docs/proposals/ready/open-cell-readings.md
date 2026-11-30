@@ -1,6 +1,6 @@
 # Readings for six open cells
 
-**Status:** READY, 2026-11-25. R1 and R2 ran ahead of phase 1, on 2026-11-25. The user settled D1 to D10 on 2026-11-25 (see [Decisions](#decisions)); none is left open. Phase 1 starts at U1.
+**Status:** READY, 2026-11-25. R1 and R2 ran ahead of phase 1, on 2026-11-25. The user settled D1 to D10 on 2026-11-25 (see [Decisions](#decisions)); none is left open. 2026-11-30: the plan is being rewritten as waves and is unfinished; finish [the wave restructure](#wave-restructure-unfinished) before phase 1.
 
 **Related:** [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [special-values.md](../../grammar/advanced/special-values.md), [questions.md](../../grammar/beginner/questions.md), [relations.md](../../grammar/beginner/relations.md), [exactly-like.md](../../grammar/intermediate/exactly-like.md), [comparatives.md](../../grammar/beginner/comparatives.md), [as-of.md](../../grammar/advanced/as-of.md), [hooked-joins.md](../../grammar/advanced/hooked-joins.md), [ranges.md](../../grammar/intermediate/ranges.md), [because-and-iff.md](../../grammar/intermediate/because-and-iff.md), [interpreter.md § classification table](../../meta/interpreter.md#classification-table), [`enforce.ts`](../../../src/parse/enforce.ts), [`enforce-word.ts`](../../../src/parse/enforce-word.ts), [`tokens.ts`](../../../src/parse/tokens.ts), [`constructions.ts`](../../../src/parse/constructions.ts), [`detectors.ts`](../../../src/english-helper/detectors.ts).
 
@@ -161,6 +161,28 @@ Two phases, run through subagents. At the end of each phase, and if the user say
 - **Once it is done:** phase 2 ends with a `style-editor` unit (`model: opus`, effort `high`) over `npm run changed-sections -- <commit before phase 1>`, folded into that phase. It runs only if the run's grammar edits add a section or come to more than a few sentences on a page.
 
 **Decisions.** All are settled by the user; no decision commits are needed. The brief carries the settled reading from the design section.
+
+### Wave restructure (unfinished)
+
+**Continue breaking this plan down before phase 1.** The phases below predate the wave rules ([step 9](../../meta/procedures/proposals.md#running-with-subagents), [phases](../../meta/procedures/proposal-plans.md#phases)): they run units one after another and end each unit with a full verify. Rewrite them as waves of up to four units that share no file and need none of each other's output, each unit gated by `npm run verify -- --changed --allow-generate`, with one full verify per phase after the merge. Notes so far, 2026-11-30:
+
+**Files to take out of the units.** Nearly every unit edits `docs/meta/unassigned-reserved.md`, the [classification table](../../meta/interpreter.md#classification-table) and `src/interpret/classes.ts`. Proposed: treat all three as registry files for this plan. Each unit reports its exact entry and row edits, and the orchestrator applies them after the merge, before the full verify, as with the allowlist ([commits](../../meta/procedures/proposals.md#commits), step 2). A unit's own commit then lacks its interpreter rows; the coverage test is in the phase's full verify. Each C unit reports its allowlist rows the same way (the `checkpoint-writer` report already has a registry field).
+
+**Files that still force a phase cut.** `src/parse/constructions.ts` holds code entries the units' tests need, so it cannot be a registry file. U2, U4 and U3a all edit it, so they go in three different phases. U6a and U3a both edit `src/parse/enforce-structure.ts`. U2 and U6a both edit `src/parse/parse.test.ts`; proposed: U6a puts its tests in a new `src/parse/closed-hinges.test.ts`, which `--changed` runs because it is untracked. U2 and U4 both edit `src/parse/invalid-forms.test.ts`, which they already can't share because of `constructions.ts`.
+
+**Dependencies.** U6b needs U6a's report and U3b needs U3a's. C2 needs U1 and U4 (special-values, hooked-joins). C1 needs U2, U3b, U5, U6a and U6b. U7 must follow U6a and U6b, and must not share a wave with C1, since both edit `causation.md` and `because-and-iff.md`.
+
+**U7's retie set.** `node scripts/find.mjs --word root=eho --all` finds examples on these pages: causation, clause-sequence, because-and-iff, collectives, evidentiality, usually-vs-must, numeric-derivation, say-reasons, say-people-places, and five cheat sheets (knowing-intending, linking-clauses, people-pointing, to-english, why-allowed). A grep for `thehom` / `gehom` adds `drill-generation.md`, `solver.md`, `src/interpret/solve.test.ts` and `src/interpret/accounting.test.ts`. None of U1, U3b, U4 or U5's pages is in that set, so U7 can share a wave with them. Running U7 before C1 rather than after also works: C1 then writes the new spelling from a fresh pack.
+
+**U7's fence inside a worktree.** `unit-worktree merge` cherry-picks every commit on a unit's branch that the phase branch lacks ([unit-worktree.ts](../../../scripts/unit-worktree.ts), read in code), so the fence's three commits can all be made in U7's worktree. Still open: how the worker pauses for the orchestrator to commit before `retie-docs --write`. Options: split U7 into a worker step (seed, sense, `convert-word`, cue edits) and an orchestrator step (the retie and its commit), or brief a second worker for the hand fixes.
+
+**Draft layout, not yet checked against the 20-turn budget or the single-unit rule:**
+- P1: U1, U2, U5, U6a (with U6a's tests in their own file)
+- P2: U3a, U6b
+- P3: U4, U3b, U7. The recall gate moves here with U4.
+- P4: C1 and C2, plus the style tail if it runs. Two checkpoint writers at once may claim the same roots or settings from packs built at the same moment (inferred). Either the orchestrator assigns disjoint settings in the briefs, or C2 moves into P3 after U4, which a dependency forbids. Settle this before P4 is final.
+
+Also to rewrite: the Gates paragraph (scoped checks; the cheat-sheet rewrite and registry edits after each merge), each phase's turn estimate and commit count, the rule digest's **Verify** line (`--changed`, never the full verify, worktree path rules), and the Order lines, which a wave drops.
 
 ### Phase 1: settled readings
 
