@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * PreToolUse hook on Bash: refuse a bare `cd` into `<project>/tmp/worktrees/`
+ * in the orchestrator's session, where the `cd` persists and moves the whole
+ * session into the worktree. Wired in .claude/settings.json. A statement that
+ * starts with `cd` (not inside parentheses) whose target resolves under the
+ * worktrees folder is refused unless the hook input's `agent_type` is one of
+ * WORKER_TYPES: a subagent's `cd` does not persist, and workers need
+ * `cd <wt> && …`. Use `git -C <wt> …` or `( cd <wt> && … )` instead.
+ *
+ * Exit 2 with a message on stderr blocks the call; exit 0 lets it run.
+ * Any internal error lets the call run.
+ */
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const WORKER_TYPES = new Set(["proposal-worker", "checkpoint-writer", "style-editor", "Explore"]);
+
+function target(word, dir) {
+  const w = word.replace(/^~(?=\/|$)/, homedir());
+  return resolve(dir, w);
+}
+
+/** The first worktree path a bare `cd` in `command` enters, or null. */
+export function bareWorktreeCd(command, cwd, root) {
+  const base = join(root, "tmp", "worktrees");
+  let dir = cwd;
+  for (const raw of command.split(/;|&&|\|\||\n/)) {
+    const statement = raw.trim();
+    if (statement.startsWith("(")) continue; // a subshell: the cd does not persist
+    const m = /^cd\s+(?:--\s+)?(?:'([^']*)'|"([^"]*)"|(\S+))/.exec(statement);
+    if (!m) continue;
+    dir = target(m[1] ?? m[2] ?? m[3], dir);
+    const rel = relative(base, dir);
+    if (rel !== "" && !rel.startsWith("..") && !isAbsolute(rel)) return dir;
+    if (rel === "") return dir;
+  }
+  return null;
+}
+
+export function check(command, cwd, root, agentType) {
+  if (WORKER_TYPES.has(agentType ?? "")) return null;
+  return bareWorktreeCd(command, cwd, root);
+}
+
+function main() {
+  let input;
+  try {
+    input = JSON.parse(readFileSync(0, "utf8"));
+  } catch {
+    process.exit(0);
+  }
+  const command = input?.tool_input?.command;
+  if (typeof command !== "string") process.exit(0);
+  const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
+  const wt = check(command, input.cwd || root, root, input.agent_type);
+  if (wt === null) process.exit(0);
+  process.stderr.write(
+    `Blocked: a bare cd into ${wt} would move this session into the worktree and the change persists. ` +
+      `Use git -C ${wt} … for git, or a subshell: ( cd ${wt} && … ).\n`,
+  );
+  process.exit(2);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    main();
+  } catch {
+    process.exit(0);
+  }
+}

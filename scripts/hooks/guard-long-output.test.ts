@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -55,5 +57,24 @@ describe("guard-long-output: long Markdown", () => {
   it("lets style-editor print a long page whole, but not other agents", () => {
     assert.equal(check("cat docs/meta/solver.md", root, root, "style-editor").markdown.length, 0);
     assert.ok(check("cat docs/meta/solver.md", root, root, "proposal-worker").markdown.length > 0);
+  });
+});
+
+describe("guard-long-output: a worktree is judged by its own checkout", () => {
+  it("catches cat, cd && cat and ( cd && cat ) in a fake worktree, and lets sed -n through", () => {
+    const wt = mkdtempSync(join(tmpdir(), "fake-wt-"));
+    try {
+      writeFileSync(join(wt, ".git"), "gitdir: /nowhere\n");
+      mkdirSync(join(wt, "docs", "meta"), { recursive: true });
+      writeFileSync(join(wt, "docs", "meta", "long.md"), "line\n".repeat(200));
+      const long = join(wt, "docs", "meta", "long.md");
+      assert.ok(check(`cat ${long}`, root, root).markdown.length > 0);
+      assert.ok(check(`cd ${wt} && cat docs/meta/long.md`, root, root).markdown.length > 0);
+      assert.ok(check(`( cd ${wt} && cat docs/meta/long.md )`, root, root).markdown.length > 0);
+      assert.ok(check(`(cd ${wt} && cat docs/meta/long.md)`, root, root).markdown.length > 0);
+      assert.equal(check(`sed -n '1,40p' ${long}`, root, root).markdown.length, 0);
+    } finally {
+      rmSync(wt, { recursive: true, force: true });
+    }
   });
 });
