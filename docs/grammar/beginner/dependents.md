@@ -8,6 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #dependent-clauses: 7 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 2 boundary cells
 - #hinges: 1 rejection, 9 overlay rows, 6 interpreter rows, 6 interpreter classes, 1 frame key, 13 pair-table rules
+- #time-hinges: 1 canonical choice
 - #so-that: 1 rejection
 Inbound links: npm run page-refs -- dependents.md
 -->
