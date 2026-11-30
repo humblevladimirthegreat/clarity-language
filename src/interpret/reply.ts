@@ -52,11 +52,16 @@ export function checkLine(ageben: string, tables: ClassifyTables): LineCheck {
 /** End a spelled line with a period unless it has its own end mark. */
 export const closed = (ageben: string): string => (/[.?!]$/.test(ageben) ? ageben : `${ageben}.`);
 
-/** Spell a draft and parse it; undefined unless it reads as one tree. */
-export function spell(draft: Draft, tables: ClassifyTables): string | undefined {
+/**
+ * Spell a draft and parse it; undefined unless it reads as one tree. The line ends with a period (`closed`), unless
+ * `phrase` is set: a phrase has no end mark, and with one a verbless phrase would be a short reply
+ * (fill-ask-jobs.md#short-replies).
+ */
+export function spell(draft: Draft, tables: ClassifyTables, options: { phrase?: boolean } = {}): string | undefined {
   let ageben: string;
   try {
-    ageben = closed(glossToAgeben(draft.gloss, tables, indexFor(tables)));
+    const line = glossToAgeben(draft.gloss, tables, indexFor(tables));
+    ageben = options.phrase ? line : closed(line);
   } catch {
     return undefined;
   }
