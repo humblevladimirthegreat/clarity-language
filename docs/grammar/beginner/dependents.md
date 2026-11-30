@@ -18,12 +18,13 @@ Inbound links: npm run page-refs -- dependents.md
 How a next sentence can fill a role (subject, object, and so on) in the sentence before it, and how English *who / that / which* is two sentences.
 
 
-You already write one clause with [role letters](clause.md#role-letters) and start a new speech move with [`/y/`](speech-moves.md#turn-y). This page attaches another sentence.
+You already write one clause, where each word's first letter says its role ([role letters](clause.md#role-letters)), and you start a new speech move with [`/y/`](speech-moves.md#turn-y). This page attaches another sentence.
 
 ### Which person or thing (*who / that / which*)
 <a id="which-noun"></a>
+<!-- Agent summary: English relative clause (*the guard who sits*) = two sentences; no *who / that / which* word. Inner clause first as an ordinary sentence, then the next sentence uses the same person or thing: repeat the full word, with the letter of its role there (`zagayul vehohel. zazozon vezuyol bagayul.` = Azozon talks to the guard who sits). One-word description = `/ɡ/` adjective, no second sentence (`bagayul gonumul` = an angry guard). Near miss: *tells Alazun that a dog runs* → what is told, not a description of a noun = dependent clause. -->
 
-English can describe a noun with a whole clause that starts with *who*, *that*, or *which* (*the guard who sits*). Ageben has no such word. Write two sentences instead: first say the inner clause as an ordinary sentence, then use the same person or thing in the next sentence.
+English can describe a noun with a whole clause that starts with *who*, *that*, or *which* (*the guard who sits*). Ageben has no such word. Write two sentences instead: say the inner clause first as an ordinary sentence, then use the same person or thing in the next sentence.
 
 > `zagayul vehohel. zazozon vezuyol bagayul.`
 >
@@ -31,11 +32,20 @@ English can describe a noun with a whole clause that starts with *who*, *that*, 
 >
 > "A guard sits. Azozon talks to the guard."
 
-That pair is English *Azozon talks to the guard who sits.* Repeat the full word when you need the same person again in the next sentence.
+Together they say what English says with *Azozon talks to the guard who sits.* Repeat the full word for the person or thing in the second sentence, with the letter of its role there. That's why the guard is `zagayul` in the first sentence and `bagayul` in the second.
 
-**Compare with:** *a blue dog* is still one [adjective](clause.md#adjectives-ɡ) (`gobulol`). *Azozon tells Alazun **that** a dog runs* is a dependent clause (next section): the part after *that* is what Azozon tells, not a description of *dog*.
+You need the second sentence only when the description is a clause. A description that is one word is an [adjective](clause.md#adjectives-ɡ), a `/ɡ/` word right after its noun:
+
+> `zazozon vezuyol bagayul gonumul.`
+>
+> z-Azozon | v-tell | [b-guard | g-angry]
+>
+> "Azozon talks to an angry guard."
+
+**Compare with:** English *that* has a second job. In *Azozon tells Alazun **that** a dog runs*, the part after *that* is what Azozon tells, and it doesn't describe the dog. That's a dependent clause (next section).
 
 ### Dependent clauses {#dependent-clauses}
+<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open. Stand-in goes last: the main sentence stops after it and the next full sentence is its content; main word order is otherwise free, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = two sentences, never `darl` on a noun; *because …* = hinge + stand-in. -->
 
 Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. Put `darl` last and start the dependent clause right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for, so the inner sentence never sits in the middle of the main one.
 
@@ -45,17 +55,17 @@ Sometimes a whole sentence fills one role in another sentence. In *Azozon tells 
 >
 > "Azozon tells Alazun that the dog runs."
 
-Alazun, the person told, is plain `/b/`. Word order is free, so you can always arrange the other words to leave `darl` at the end. Do not open the inner sentence with `/y/`: it is not a new turn, and the stand-in's vowel already says what kind of content it is (`a` for *that …*). The inner sentence names who does its verb (`/z/`), even where English drops that person (*wants to walk*): write the name again.
+Alazun is the person told, a plain `/b/` word in the main sentence, so `balazun` comes before `darl`. Word order is free, so you can always arrange the other words to leave `darl` at the end: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing.
 
-The inner sentence only fills a role, so it takes nothing from the words that frame the main sentence. The main sentence's act word and your stance words in it are about the main claim, not about the inner sentence:
+You write the inner sentence like any other, with two things to watch. Don't open it with `/y/`, because it isn't a new turn, and the stand-in's vowel already says what kind of content it is (`a` for *that …*). And it names who does its verb with a `/z/` word, even where English drops that person (*wants to walk*): write the name again.
 
-> `thevemem zazozon vezuyol balazun darl zodozel veruvol.`
+For English *whether*, change the stand-in's vowel to `e`: **`derl`**. Watch the vowel in this pair:
+
+> `zazozon vayebel darl zalazun vowurol.`
 >
-> th-doubt | z-Azozon | v-tell | b-Alazun | d-that-clause | z-dog | v-run
+> z-Azozon | v-see | d-that-clause | z-Alazun | v-walk
 >
-> "I doubt Azozon tells Alazun that the dog runs." (you doubt the telling; you say nothing about the dog)
-
-For English *whether*, change the vowel to `e`: **`derl`**. The inner sentence is question-like, but the outer sentence is still a statement, so the whole stretch ends with a period.
+> "Azozon sees that Alazun walks."
 
 > `zazozon vayebel derl zalazun vowurol.`
 >
@@ -63,13 +73,22 @@ For English *whether*, change the vowel to `e`: **`derl`**. The inner sentence i
 >
 > "Azozon sees whether Alazun walks."
 
-**Compare with:** *the dog that runs* (which dog) is [two sentences](#which-noun), not `darl` on the noun. *Because Alazun walks* gives a reason rather than filling a role, so it takes a hinge word instead of a stand-in on its own (next section).
+After `derl` the inner sentence is question-like, because it leaves a yes or no open. The outer sentence is still a statement, so the whole stretch ends with a period.
+
+The inner sentence only fills a role, so it takes nothing from the words that frame the main sentence. The main sentence's act word (the word that names a statement, question, or command) and your stance words in it are about the main claim. Put `thevemem` *I doubt* in front, and what you doubt is the telling:
+
+> `thevemem zazozon vezuyol balazun darl zodozel veruvol.`
+>
+> th-doubt | z-Azozon | v-tell | b-Alazun | d-that-clause | z-dog | v-run
+>
+> "I doubt Azozon tells Alazun that the dog runs." (you doubt the telling; you say nothing about the dog)
+
+**Compare with:** in *the dog that runs*, *that* says which dog, so it's [two sentences](#which-noun), and `darl` never goes on the noun. *Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section).
 
 ### Because, although (hinges) {#hinges}
+<!-- Agent summary: *because*, *although*, time links = a pair kept together last in the main sentence: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`; the inner sentence starts right after `blarl`. `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Pair is last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it. *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
 
-Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time. Ageben uses a pair for this, kept together last in the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`** at the very end, which is the hinge's hosted [extra noun](clause.md#extra-nouns) in `/b/`, since the hinge is a relation word: one that needs a second piece, here the clause, to complete it.
-
-*Because* is your [stance](clause.md#stance-th) on why the claim holds, *so that* is your own aim for the event, and *although* is your expectation that the first event would normally have stopped the second, so they take `/th/`. *While*, *until*, *before*, and *after* describe the event itself, so they are adverbs on `/h/`.
+Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time. Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**. The inner sentence starts right after `blarl`, as it does after `darl`.
 
 > `zazozon vozuyel thahum blarl zalazun vowurol.`
 >
@@ -77,11 +96,25 @@ Words like *because* and *although* attach a dependent clause as a reason, a con
 >
 > "Azozon sings because Alazun walks."
 
-A hinge uses the abstract sense of its root, not the everyday object, so it ends in `-m`.
+Why `bl`? A hinge is a relation word, like `hewem` *like*: it needs a second piece to complete it, and that piece is a `bl-` [extra noun](clause.md#extra-nouns) right after it. In `hewem blazozon` *like Azozon*, the piece is a person. For a hinge it's a whole clause, so the `bl-` word is a stand-in.
 
-Because the pair comes last, any other word about the whole claim sits before it, so by the usual [order](clause.md#which-covers-which) that word covers the pair.
+The hinge's first letter says what kind of link it is. *Because* is your [stance](clause.md#stance-th) on why the claim holds, *so that* is your own aim for the event, and *although* is your expectation that the other event would normally have stopped this one, so they take `/th/`, the letter for how you stand toward a claim. *While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`.
 
-You can also say:
+Change the hinge and you change the link between the same two sentences:
+
+> `zazozon vozuyel thezem blarl zalazun vowurol.`
+>
+> z-Azozon | v-sing | [th-although | bl-that-clause] | z-Alazun | v-walk
+>
+> "Azozon sings although Alazun walks."
+
+> `zazozon vozuyel herom blarl zalazun vowurol.`
+>
+> z-Azozon | v-sing | [h-while | bl-that-clause] | z-Alazun | v-walk
+>
+> "Azozon sings while Alazun walks."
+
+Here are all eight: the three `/th/` hinges first, then the five `/h/` hinges, which all say when.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | English | Same root as | Cue |
@@ -95,7 +128,17 @@ You can also say:
 | **`habam blarl`** | *before* | `abal` *backpack* | 🎒: packed first |
 | **`halam blarl`** | *after* | `alal` *sand* | ⌛: the sand has already run through |
 
-English *despite* takes a noun instead of a clause (*despite Alazun*). Use the same `thezem` hinge and put that noun in a `bl-` word where `blarl` would go. As with *although*, the obstacle is taken as fact, and you add no second word for it. All the hinge adds is your expectation that the obstacle would normally have stopped the event. (cue: 🦓 *zebra*: two stripes, still one animal)
+A hinge uses the abstract sense of its root, not the everyday object, so it ends in `-m`. The everyday word is unchanged: ordinary `zezel` is still *a zebra*.
+
+Because the pair comes last, any other word about the whole claim sits before it. By the usual [order](clause.md#which-covers-which), an earlier word about the whole claim covers a later one, so that word covers the pair:
+
+> `thevemem zazozon vozuyel thahum blarl zalazun vowurol.`
+>
+> th-doubt | z-Azozon | v-sing | [th-because | bl-that-clause] | z-Alazun | v-walk
+>
+> "I doubt that Azozon sings because Alazun walks." (your doubt covers the *because* as well as the singing)
+
+English *despite* takes a noun instead of a clause (*despite Alazun*). Use the same `thezem` hinge and put that noun in a `bl-` word where `blarl` would go.
 
 > `zazozon vowurol thezem blalazun.`
 >
@@ -103,9 +146,9 @@ English *despite* takes a noun instead of a clause (*despite Alazun*). Use the s
 >
 > "Azozon walks despite Alazun."
 
-Ordinary `zezel` is still *a zebra*.
+As with *although*, the obstacle is taken as fact, and you add no second word for it. All the hinge adds is your expectation that the obstacle would normally have stopped the event.
 
-**Compare with:** *whereas* sets two facts side by side and expects nothing either way. It describes the events themselves, so it is the same root on `/h/`: **`hezem blarl`**, always with a sentence after it.
+**Compare with:** *whereas* sets two facts side by side and expects nothing either way. It describes the events themselves, so it is the same root on `/h/`: **`hezem blarl`**, always with a sentence after it. Here is one sentence with each letter:
 
 > `zalazun vehohel hezem blarl zagayul veruvol.`
 >
@@ -113,11 +156,18 @@ Ordinary `zezel` is still *a zebra*.
 >
 > "Alazun sits, whereas a guard runs."
 
+> `zalazun vehohel thezem blarl zagayul veruvol.`
+>
+> z-Alazun | v-sit | [th-although | bl-that-clause] | z-guard | v-run
+>
+> "Alazun sits although a guard runs."
+
 The sentence after `blarl` has to name an event or a thing, so it needs a noun or a verb. A stance word by itself does not fill it.
 
-**Compare with:** discourse *however* and *therefore* start a new sentence after a finished claim; they are not *although*.
+**Compare with:** *however* and *therefore* start a new sentence after a finished claim, so they aren't *although*. A hinge attaches a clause to the sentence the hinge sits in.
 
 ### Times (*while*, *before*, *after*, *until*, *by*) {#time-hinges}
+<!-- Agent summary: time hinges take a noun like *despite*: event or period in a `bl-` word right after `herom` during, `habam` before, `halam` after, `harum` until, `huvahum` by (`halam blozulul` = after the thunderstorm) → no second sentence needed. `harum` = the event lasts up to the endpoint; `huvahum` = the event is done at the endpoint or sooner. *As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be. *Since* meaning *because* = `thahum blarl`. Verbs have no past or future form; these hinges place the event in time relative to the `bl-` noun or the next sentence. -->
 
 English *during*, *before*, *after*, and *until* can take a noun instead of a clause (*after the thunderstorm*). The time hinges take a noun the same way as *despite*: put the event or period in a `bl-` word right after `herom` *during*, `habam` *before*, `halam` *after*, or `harum` *until*. You can then place an event in time without writing a second sentence.
 
@@ -127,6 +177,14 @@ English *during*, *before*, *after*, and *until* can take a noun instead of a cl
 >
 > "Azozon walks during the thunderstorm."
 
+Change only the hinge to say whether the sitting comes before the storm or after it:
+
+> `zazozon vehohel habam blozulul.`
+>
+> z-Azozon | v-sit | [h-before | bl-storm]
+>
+> "Azozon sits before the thunderstorm."
+
 > `zazozon vehohel halam blozulul.`
 >
 > z-Azozon | v-sit | [h-after | bl-storm]
@@ -135,7 +193,13 @@ English *during*, *before*, *after*, and *until* can take a noun instead of a cl
 
 <a id="by-deadline"></a>
 
-*Until* and *by* both name an endpoint. `harum` *until* says this event lasts up to the endpoint. `huvahum` *by* says this event is done at the endpoint or sooner. (cue: 🏁 *finish line*: done by the time you reach the flag)
+*Until* and *by* both name an endpoint. `harum` *until* says this event lasts up to the endpoint. `huvahum` *by* says this event is done at the endpoint or sooner. (cue: same root as `uvahul` *finish line*: done by the time you reach the flag)
+
+> `zazozon vowurol harum blozulul.`
+>
+> z-Azozon | v-walk | [h-until | bl-storm]
+>
+> "Azozon walks until the thunderstorm." (the walking lasts up to the storm)
 
 > `zazozon vowurol huvahum blozulul.`
 >
@@ -145,7 +209,13 @@ English *during*, *before*, *after*, and *until* can take a noun instead of a cl
 
 <a id="as-soon-as"></a>
 
-For *as soon as* / *once*, keep `halam` *after* and put the haste word **`wadurom`** in front of it. The gap between the two events is as short as it can be.
+For *as soon as* / *once*, keep `halam` *after* and put the haste word **`wadurom`** in front of it. It's a `/w/` word, which adds detail to the word right after it, so `halam` and `blarl` stay side by side. With it, the gap between the two events is as short as it can be:
+
+> `zazozon vowurol halam blarl zalazun vehohel.`
+>
+> z-Azozon | v-walk | [h-after | bl-that-clause] | z-Alazun | v-sit
+>
+> "Azozon walks after Alazun sits."
 
 > `zazozon vowurol wadurom halam blarl zalazun vehohel.`
 >
@@ -153,15 +223,16 @@ For *as soon as* / *once*, keep `halam` *after* and put the haste word **`waduro
 >
 > "Azozon walks as soon as Alazun sits."
 
-*Since* meaning *because* is `thahum blarl`.
+English *since* is sometimes a time word and sometimes means *because*. When it means *because*, it's `thahum blarl`.
 
-Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until* place this event in time relative to the next sentence.
+Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until* place this event in time relative to the `bl-` noun or, with `blarl`, to the next sentence.
 
 ### So that (*in order to*) {#so-that}
+<!-- Agent summary: *so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`. Unlike `thahum`, it does not claim the outcome happened. *In order to*: English drops who does the inner verb; the inner `/z/` still names them (`zuwen vowurol thovam blarl zuwen vehohel.` = I walk in order to sit). `/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act (`zazozon vowurol thovam blarl zalazun vehohel.` = Azozon walks, and my aim is for Alazun to sit), never *Azozon wants* / *intends*. Ordinary `zoval` = a goal (the net). -->
 
 <a id="event-purpose"></a>
 
-English *so that* names the outcome an event aims at (*I walk so that Alazun sits*). Use the hinge `thovam` with `blarl`, the same pair shape as *because*, and put the outcome in the sentence after `blarl`. Unlike *because*, this does not claim the outcome happened. (cue: 🥅 *goal*: you act so the shot counts)
+English *so that* names the outcome an event aims at (*I walk so that Alazun sits*). Use the hinge `thovam` with `blarl`, the same pair shape as *because*, and put the outcome in the sentence after `blarl`. (cue: same root as `oval` *goal*: you act so the shot counts)
 
 <!-- Exception to house-cast: the aim this hinge names is the speaker's, so I is the point. -->
 
@@ -171,6 +242,14 @@ English *so that* names the outcome an event aims at (*I walk so that Alazun sit
 >
 > "I walk so that Alazun sits."
 
+Unlike *because*, this does not claim the outcome happened. With `thahum` in the same place, you state Alazun's sitting as fact, as the reason you walk:
+
+> `zuwen vowurol thahum blarl zalazun vehohel.`
+>
+> z-speaker | v-walk | [th-because | bl-that-clause] | z-Alazun | v-sit
+>
+> "I walk because Alazun sits."
+
 English *in order to* drops the person who sits. Ageben still names them in the inner `/z/`:
 
 > `zuwen vowurol thovam blarl zuwen vehohel.`
@@ -179,7 +258,15 @@ English *in order to* drops the person who sits. Ageben still names them in the 
 >
 > "I walk in order to sit."
 
-An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's. With someone else as the subject, it is your aim for their act, the way a coach has an aim for a player's practice. `zazozon vowurol thovam blarl zalazun vehohel.` is *Azozon walks, and my aim is for Alazun to sit*. It says nothing about what Azozon is aiming at, so never read it as *Azozon wants* or *Azozon intends*.
+Whose aim is it? An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's. With someone else as the subject, it is your aim for their act, the way a coach has an aim for a player's practice.
+
+> `zazozon vowurol thovam blarl zalazun vehohel.`
+>
+> z-Azozon | v-walk | [th-so-that | bl-that-clause] | z-Alazun | v-sit
+>
+> "Azozon walks, and my aim is for Alazun to sit."
+
+It says nothing about what Azozon is aiming at, so never read it as *Azozon wants* or *Azozon intends*.
 
 Ordinary `zoval` is still *a goal* (the net).
 

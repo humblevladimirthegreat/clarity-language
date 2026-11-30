@@ -54,17 +54,13 @@ The third is about the role she practices. Strictness is part of how she coaches
 A verb works the same way. *He `lied-thu`* is one lie. *He `lies-tho`* says lying is his practice, as it is for a con artist, so it claims much more than one lie.
 
 ## Telling reaches apart {#telling-apart}
-<!-- Agent summary: near misses. `-thu` = one occasion vs `-the` = one relationship, both may take *to him*. `-tho` = a role, kept to the scenes where it's practiced, vs `-tha` = a type, across scenes. *always* / *often* / *only at work* stay English and say on which occasions; the reach vowel says what kind of claim; `-tha` allows exceptions, *always* claims every time; *often* is not `-tho`; *always* + `-tha` makes both claims. -->
+<!-- Agent summary: near misses. `-thu` = one occasion vs `-the` = one relationship, both may take *to him*. *always* / *often* / *only at work* stay English and say on which occasions; the reach vowel says what kind of claim; `-tha` allows exceptions, *always* claims every time; *often* is not `-tho`; *always* + `-tha` makes both claims. -->
 
-A few reaches get confused with each other, usually because the English around them sounds alike.
+Two mix-ups are common here, because the English around the suffix sounds alike. One is between the two smallest reaches, and the other is between a reach and an English word such as *always*.
 
 ### One time or one person {#time-or-person}
 
 Both reaches are small, and both can come with *to him*. *She was `rude-thu` to him* is about one occasion, such as the meeting where she snapped at him. *She's `rude-the` to him* is about the relationship. It's how she is with him, meeting after meeting, while with other people she's polite. So ask whether the label applies to one moment or to one pair of people.
-
-### A role or a type {#role-or-type}
-
-A role applies only in the scenes where someone practices it. A salesman who is `pushy-tho` presses hard on the sales floor, because pressing is part of the job he practices, and he may be mild at home. A salesman who is `pushy-tha` is a pushy type. He presses on the sales floor, at dinner, and in line at the bank.
 
 ### A type or every time {#type-or-always}
 

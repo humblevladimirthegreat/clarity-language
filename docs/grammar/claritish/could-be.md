@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/could-be.md
 English *I think* often introduces a guess, and a painful guess introduced that way is easily mistaken for a fact. *Probably*, *maybe*, and *definitely* are vague, and two people can interpret the same one very differently. Ageben has one word for *could be*, and its ending says what you plan to do about your guess.
 
 ## The forms {#forms}
-<!-- Agent summary: three drop-ins for could be (table): says it could be so, not that it is, and gives no reason. Ending = what you'll do about the guess: `thomal` find out, `thomam` (default) unsaid, `thomar` not followed up. Placement: where English puts *probably*; covers its clause. Unsure → `thomam`. Omit when you mean it is so. Most useful on painful guesses. -->
+<!-- Agent summary: three drop-ins for could be (table): says it could be so, not that it is, and gives no reason. Ending = what you'll do about the guess: `thomal` find out, `thomam` (default) unsaid, `thomar` not followed up. Placement: where English puts *probably*; covers its clause. Unsure → `thomam`. Omit when you mean it is so. Most useful on painful guesses. *I think* resting on reasons (worked out, heard, sensed) → a channel drop-in from How do you know?, not `thomam`. -->
 
 Each drop-in marks a sentence as a guess. It says that something *could be* so, without claiming that it is, and it gives no reason for the guess.
 
@@ -30,7 +30,7 @@ The three differ only in their last letter, which says what you will do about th
 
 Put the drop-in where English would put *probably*: at the end of the clause, at the start, or next to the word you are unsure of. Wherever it goes, it applies to the whole clause it sits in. When you can't tell which ending fits, use `thomam`, which says *could be* and nothing about a next step.
 
-Use the drop-in most on painful guesses, such as a rejection, a loss, or a friend who seems upset with you. These are the guesses most often said with *I think* and then believed as facts. When you mean that something is so, leave the drop-in out.
+Use the drop-in most on painful guesses, such as a rejection, a loss, or a friend who seems upset with you. These are the guesses most often said with *I think* and then believed as facts. When you mean that something is so, leave the drop-in out. When your *I think* rests on reasons (you worked it out, you heard it, or you sense it), say how you know instead, with the drop-in that *How do you know?* has for each of those.
 
 ## What the ending says {#endings}
 <!-- Agent summary: ending = follow-up on the guess: `-l` you will find out, `-m` (default) unsaid, `-r` a passing thought you're not pursuing right now. None is better. This is the settled-to-passing scale: `-l` most settled (≈ lasting), `-m` default, `-r` most passing (≈ right now). It recurs on other drop-ins; each word gives the three endings its own meaning, same direction. -->

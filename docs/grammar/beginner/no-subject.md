@@ -9,14 +9,39 @@ Inbound links: npm run page-refs -- no-subject.md
 # Leaving out who acts {#leaving-out-who-acts}
 
 ### Leaving out who acts {#no-subject}
+<!-- Agent summary: no `/z/` word → the sentence says nothing about who acted (English passive: *is seen*). The verb and its object stay the same: `zalazun dazozon vayebel.` (Alazun sees Azozon) → `dazozon vayebel.` (Azozon is seen). Near miss: English makes the one acted on the subject; Ageben keeps their letter. What is acted on stays `/d/` (`zazozon vayebel.` = Azozon sees), and the one paid stays plain `/b/` (`varal balazun.` = Alazun is paid). -->
 
-English uses the passive (*The cat was seen*, *Mistakes were made*) to avoid naming who acted. Ageben leaves out the `/z/` word. The verb and its object stay the same, and the sentence says nothing about who did it.
+English uses the passive (*The cat was seen*, *Mistakes were made*) to avoid naming who acted. Ageben leaves out the `/z/` word, the subject. The verb and its object stay the same, and the sentence says nothing about who did it. Start with a sentence that names the one who sees:
+
+> `zalazun dazozon vayebel.`
+>
+> z-Alazun | d-Azozon | v-see
+>
+> "Alazun sees Azozon."
+
+Take `zalazun` out, and the two words that are left don't change:
 
 > `dazozon vayebel.`
 >
 > d-Azozon | v-see
 >
-> "Azozon was seen."
+> "Azozon is seen."
+
+The English passive turns Azozon into the subject of *is seen*. In Ageben, Azozon is still the one seen, so the name keeps its `/d/`. With `/z/` on it, Azozon is the one who sees:
+
+> `zazozon vayebel.`
+>
+> z-Azozon | v-see
+>
+> "Azozon sees."
+
+A plain `/b/` word, the one who receives what the verb passes on, keeps its letter in the same way. The one who is paid is `/b/` whether or not you say who pays:
+
+> `varal balazun.`
+>
+> v-pay | b-Alazun
+>
+> "Alazun is paid."
 
 ### Practice {#beginner-practice}
 
@@ -50,7 +75,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 
 #### English → Ageben {#beginner-english-to-ageben}
 
-**1.** *The window was opened.*
+**1.** *The window is opened.*
 
 ::: details Show answer
 `duwohel vohel.`
@@ -60,7 +85,7 @@ d-window | v-open
 **Also correct:** `vohel duwohel.`
 :::
 
-**2.** *Ahelan was paid hastily.*
+**2.** *Ahelan is paid hastily.*
 
 ::: details Show answer
 `hadurom varal bahelan.`
@@ -70,7 +95,7 @@ h-haste | v-pay | b-Ahelan
 **Also correct:** `varal bahelan hadurom.`, `bahelan hadurom varal.`
 :::
 
-**3.** *The candy was thrown very hastily.*
+**3.** *The candy is thrown very hastily.*
 
 ::: details Show answer
 `dagedal welazem hadurom vobovol.`
@@ -80,7 +105,7 @@ d-candy | [w-very | h-haste] | v-throw
 **Also correct:** `dagedal vobovol welazem hadurom.`
 :::
 
-**4.** *I doubt the jar was found.*
+**4.** *I doubt the jar is found.*
 
 ::: details Show answer
 `dadal thevemem vumewel.`
@@ -95,7 +120,7 @@ d-jar | th-doubt | v-find
 ::: details Show answer
 d-Azozon | v-find
 
-*Azozon was found.*
+*Azozon is found.*
 :::
 
 **2.** <!-- lint: moved -->`vobovol dadal.`
@@ -103,7 +128,7 @@ d-Azozon | v-find
 ::: details Show answer
 v-throw | d-jar
 
-*A jar was thrown.*
+*A jar is thrown.*
 :::
 
 **3.** `zahelan dagedal vobovol.`
@@ -119,24 +144,24 @@ z-Ahelan | d-candy | v-throw
 ::: details Show answer
 v-pay | [b-Azozon | g-angry]
 
-*An angry Azozon was paid.*
+*An angry Azozon is paid.*
 :::
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *The candy was found.* `dagedal vumewel.` or `zagedal vumewel.`
+**1.** *The candy is found.* `dagedal vumewel.` or `zagedal vumewel.`
 
 ::: details Show answer
 `dagedal vumewel.`
 
 d-candy | v-find
 
-What was found stays `/d/`. With `/z/`, the candy would be the one finding.
+What is found stays `/d/`. With `/z/`, the candy would be the one finding.
 :::
 
 #### Fix it {#beginner-fix-it}
 
-**1.** *Alazun was paid.* <!-- lint: error -->`zalazun varal.`
+**1.** *Alazun is paid.* <!-- lint: error -->`zalazun varal.`
 
 ::: details Show answer
 `varal balazun.`

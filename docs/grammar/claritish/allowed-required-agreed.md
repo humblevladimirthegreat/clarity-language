@@ -147,7 +147,7 @@ People bring a dish `hwuvor`.
 People bring a dish `hwuvol`.
 :::
 
-**7.** *Talking during the film.* (frowned on)
+**7.** *Talking during the film.* (people disapprove of it, and no one has said so)
 
 ::: details Show answer
 Talking during the film `hwuvur`.

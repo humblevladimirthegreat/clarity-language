@@ -1,5 +1,5 @@
 - Task: fact-check the rewrite of the pages in your brief. You wrote none of it. Compare each page
-  with its version at 5cb1637b (git show 5cb1637b:FILE), headings first, then the changed H3s.
+  with its version at <rev>, the commit your brief names (git show <rev>:FILE), headings first, then the changed H3s.
 - Claims: list every rule, default, reading or near-miss claim in the new prose that neither the old
   page nor the owning page states, with the line. Fix wording that overstates what the source says;
   report a claim that would need a new rule, and do not fix it.
@@ -9,6 +9,9 @@
   constructions taught on the page or earlier (find.mjs).
 - Summaries: each teaching H3 has exactly one, and it states only what the H3 teaches.
 - Practice still agrees with the prose.
+- Patterns found so far, check for them: a paraphrase or practice line that drifts from the rule it
+  restates; translations of a contrast pair in different tenses; a claim taken from a recipe page or an
+  editor-only note instead of the owning page.
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

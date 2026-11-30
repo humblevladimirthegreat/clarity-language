@@ -76,12 +76,12 @@ A motive names the need an act serves. It doesn't name what made the act happen:
 The first says that skipping served your health, perhaps because you needed the rest. The second gives a cause, something in the situation that made you skip it, and English *because* already says that. A motive also describes without recommending: `thobathom` says what the skipping was for, and it doesn't claim that skipping was a good idea.
 
 ## What the ending says {#endings}
-<!-- Agent summary: two ending sets; read the stance first. Prescription (`the`) grades why the move is welcome: `-l` they invited this kind of move (explicitly or by a standing invitation), `-m` your own offer, unasked, `-r` a tryout, to see whether it helps; not whether it works. None true → drop the ought word. Can't tell whether invited → not `-l`: `-m` (own offer) or `-r` (tryout); no default ending on `the`. Motive (`tho`) grades when the payoff comes: `-l` over time, `-m` (default) unstated, `-r` right away; same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now); neither end better. Same letter, different job: `thawethel` invited vs `thawethol` over time; `thawether` tryout vs `thawethor` right away. -->
+<!-- Agent summary: two ending sets; read the stance first. Prescription (`the`) grades why your advice is welcome: `-l` they invited this kind of move (explicitly or by a standing invitation), `-m` your own offer, unasked, `-r` a tryout, to see whether it helps; not whether it works. None true → drop the ought word. Can't tell whether invited → not `-l`: `-m` (own offer) or `-r` (tryout); no default ending on `the`. Motive (`tho`) grades when the payoff comes: `-l` over time, `-m` (default) unstated, `-r` right away; same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now); neither end better. Same letter, different job: `thawethel` invited vs `thawethol` over time; `thawether` tryout vs `thawethor` right away. -->
 
 The last letter of the word is its ending, and here the endings have two different meanings. On a prescription they say why your advice is welcome, and on a motive they say when the payoff comes. So look at the stance first, and then read the matching column:
 
-| Ending | Prescription (why the move is welcome) | Motive (when the payoff comes) |
-|--------|----------------------------------------|--------------------------------|
+| Ending | Prescription (why your advice is welcome) | Motive (when the payoff comes) |
+|--------|-------------------------------------------|--------------------------------|
 | `-l` | they invited this kind of move | serves the need over time |
 | `-m` | your own offer, unasked | unstated (the default) |
 | `-r` | worth a try, to see whether it helps | right away |
@@ -107,7 +107,7 @@ The motive endings say when the act pays off for the need. These are the three e
 > I walked instead of driving `thobathol`.  
 > I walked instead of driving `thobathor`.
 
-With `thobathol`, the walk is part of getting fit, and the payoff builds over the months. With `thobathor`, you wanted the fresh air today, and the payoff came during the walk itself. Neither end is better, because doing something for a payoff right now is often what you need. If you don't know which fits, or it doesn't matter, use `-m`.
+With `thobathol`, the walk is part of getting fit, and the payoff comes over the months. With `thobathor`, you wanted the fresh air today, and the payoff came during the walk itself. Neither end is better, because doing something for a payoff right now is often what you need. If you don't know which fits, or it doesn't matter, use `-m`.
 
 ### The same letter on both {#same-letter}
 
@@ -116,7 +116,7 @@ Because the columns differ, the same letter can mean two different things on one
 > Let's have lunch on Fridays `thawethel`.  
 > We have lunch on Fridays `thawethol`.
 
-Both end in `-l`. In the first, a coworker invited this kind of move, perhaps by saying they'd like to see more of you, so the suggestion is welcome. In the second, the lunches are already happening, and the `-l` says the sense of connection builds over time.
+Both end in `-l`. In the first, a coworker invited this kind of move, perhaps by saying they'd like to see more of you, so the suggestion is welcome. In the second, the lunches are already happening, and the `-l` says they serve your sense of connection over time.
 
 > Let's have lunch on Friday `thawether`.  
 > We had lunch on Friday `thawethor`.
@@ -155,7 +155,7 @@ Call your brother back `thawethem`.
 I took the long way home `thodethor`.
 :::
 
-**4.** *I took the long way home.* (a motive; it's part of getting fit, and that builds over time)
+**4.** *I took the long way home.* (a motive; it's part of getting fit, and the payoff comes over time)
 
 ::: details Show answer
 I took the long way home `thobathol`.

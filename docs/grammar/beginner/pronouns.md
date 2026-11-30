@@ -25,8 +25,9 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 
 ### Resume with **-r** {#resume-r}
 <a id="resume-r-beginner"></a>
+<!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`). Common noun: `-l` again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r` = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The dog that walked* → say it as its own sentence, then resume; no *who / that / which* clause. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match + lexicon word → the one you both know (`zodozer vowurol.`), so `-r` can open a conversation; a name not in the lexicon needs the name earlier. Cue: `r` ≈ resume. -->
 
-After you have already named a person or thing, the next sentence can point back instead of naming them fresh. The word you point back to is the **antecedent**. The new word takes the role letter for the role it has now, then the antecedent’s **whole stem** (everything between its role letter and its ending), then `-r`. The listener takes the most recent word with that same stem. (cue: `-r` ≈ resume (pick up the earlier word))
+Once you've named a person or thing, the next sentence can point back to them instead of naming them fresh. The word you point back to is the **antecedent**. Write the role letter for the role the new word has, then the antecedent's **whole stem** (everything between its role letter and its ending), then `-r`. A word built this way is a resume, and it means the most recent word with that same stem. (cue: think of `r` as *resume*: you pick the earlier word up again)
 
 > `zazozon vowurol. zazozor vehohel.`
 >
@@ -34,7 +35,15 @@ After you have already named a person or thing, the next sentence can point back
 >
 > "Azozon walks. Azozon sits."
 
-**Compare with:** English often uses *the* for a kind already in the conversation (*A dog walks. **The** dog sits.*). Ageben uses `-r` for that job, not a separate article.
+With a common noun, the ending says whether you mean the same one. `-l` is the ending of a [first mention](word-endings.md#concrete-l), so a second `zodozel` is a new dog:
+
+> `zodozel vowurol. zodozel vehohel.`
+>
+> z-dog | v-walk . z-dog | v-sit
+>
+> "A dog walks. A dog sits." (a second dog)
+
+Change the second ending to `-r`, and it's the dog that walked:
 
 > `zodozel vowurol. zodozer vehohel.`
 >
@@ -42,9 +51,19 @@ After you have already named a person or thing, the next sentence can point back
 >
 > "A dog walks. The dog sits."
 
-**Compare with:** for English *the dog that walked*, say that the dog walks as its own sentence, then resume the dog with `-r` in whatever role you need. Do not attach a *who / that / which* clause to the noun ([which person or thing](dependents.md#which-noun)).
+**Compare with:** English uses *the* for a kind already in the conversation (*A dog walks. **The** dog sits.*). Ageben has no separate article, and `-r` does that job.
 
-A word built from two roots resumes with its whole stem too. `debahehar` is *the bedroom*; `debaher` is *the bed*, and never points at a bedroom.
+The role letter is the word's role in the new sentence, so it doesn't have to match the antecedent's. Here the dog is the one seen, and then the one running:
+
+> `zazozon dodozel vayebel. zodozer veruvol.`
+>
+> z-Azozon | d-dog | v-see . z-←dog | v-run
+>
+> "Azozon sees a dog. The dog runs."
+
+**Compare with:** for English *the dog that walked*, say that the dog walks as its own sentence, then resume the dog with `-r` in whatever role you need. Don't attach a *who / that / which* clause to the noun ([which person or thing](dependents.md#which-noun)).
+
+A word built from two roots resumes with its whole stem too. `debahehar` is *the bedroom*:
 
 > `zazozon debahehal vayebel. zalazun debahehar vayebel.`
 >
@@ -52,7 +71,7 @@ A word built from two roots resumes with its whole stem too. `debahehar` is *the
 >
 > "Azozon sees a bedroom. Alazun sees the bedroom."
 
-When nothing earlier matches, `-r` on a word from the lexicon means the one you both already know (*the dog*, meaning the household’s dog). So `-r` can appear even in the first sentence of a conversation.
+When nothing earlier matches, `-r` on a word from the lexicon means the one you both already know (*the dog*, meaning the household's dog). So `-r` can appear even in the first sentence of a conversation.
 
 > `zodozer vowurol.`
 >
@@ -60,11 +79,28 @@ When nothing earlier matches, `-r` on a word from the lexicon means the one you 
 >
 > "The dog walks." (the dog you both know)
 
-**Compare with:** a name the lexicon does not list (a new person, a pet’s name) has nothing to fall back on. Its `-r` needs the name earlier in the conversation.
+That's also what you get when you cut a two-root stem short. `debaher` is *the bed* and never points at a bedroom, and here nobody has mentioned a bed:
+
+> `zazozon debahehal vayebel. zalazun debaher vayebel.`
+>
+> z-Azozon | d-bedroom | v-see . z-Alazun | d-←bed | v-see
+>
+> "Azozon sees a bedroom. Alazun sees the bed." (the bed you both know)
+
+**Compare with:** a name the lexicon doesn't list (a new person, a pet's name) has nothing to fall back on. Its `-r` needs the name earlier in the conversation.
 
 ### Role pointers {#role-pointers}
+<!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs and other speakers; only a topic change (an `/x/` word) stops it. Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Cue: `e` ≈ latest. -->
 
-English *they* can point back to someone from a recent sentence without repeating their name. A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told. It is shorter than a resume, which spells the whole stem again. Build it from five pieces, in this order:
+English *they* can point back to someone from a recent sentence without repeating their name. A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told. It's shorter than a resume, because it doesn't spell the stem again.
+
+> `zazozon vowurol. zwuzer vehohel.`
+>
+> z-Azozon | v-walk . z-←episode-agent.same | v-sit
+>
+> "Azozon walks. They sit."
+
+`zwuzer` has five pieces, and every role pointer is built from the same five, in this order:
 
 | Piece | What it says |
 |-------|--------------|
@@ -74,7 +110,7 @@ English *they* can point back to someone from a recent sentence without repeatin
 | **Pointer vowel** | Which earlier event: how far the pointing reaches (past the last person, this event, the last person, nobody) |
 | `-r` | The ending, as on a resume |
 
-The part consonant is one of three role letters:
+So `zwuzer` is `z`, `wu`, `z`, `e`, `r`, and its two `z`s answer different questions. The first is the role letter: they're the subject of *sit*. The second is the part consonant: they were the doer of *walk*. `wu` is the same in every role pointer on this page. The part consonant is one of three role letters:
 
 | Part consonant | Part in the earlier event | Where it sat |
 |----------------|---------------------------|--------------|
@@ -82,17 +118,17 @@ The part consonant is one of three role letters:
 | `d` | the one it happens to | `/d/` |
 | `b` | the extra party (*the one told*) | `/b/` |
 
-Pointer vowel `e` picks the latest sentence that had someone in that part. `zwuzer` is *the latest doer*, as subject; `dwuder` is *the latest one something happened to*, as object. (cue: `e` ≈ the latest reach)
+Pointer vowel `e` picks the latest sentence that had someone in that part. `zwuzer` is *the latest doer*, as subject; `dwuder` is *the latest one something happened to*, as object. (cue: think of `e` as the *latest* one)
 
-After the pointer vowel and the ending, the word ends.
+Each of the other three vowels has its own section below. After the pointer vowel and the ending, the word ends.
 
-> `zazozon vowurol. zwuzer vehohel.`
+When an earlier sentence has two people in it, the part consonant picks between them. After *Azozon sees Alazun*, the doer is Azozon and the one seen is Alazun:
+
+> `zazozon dalazun vayebel. zwuzer veruvol.`
 >
-> z-Azozon | v-walk . z-←episode-agent.same | v-sit
+> z-Azozon | d-Alazun | v-see . z-←episode-agent.same | v-run
 >
-> "Azozon walks. They sit."
-
-The role letter gives the person’s role in this sentence, so a pointer can move someone to a new role. Here the one seen becomes the one who runs:
+> "Azozon sees Alazun. They run." (Azozon)
 
 > `zazozon dalazun vayebel. zwuder veruvol.`
 >
@@ -100,11 +136,21 @@ The role letter gives the person’s role in this sentence, so a pointer can mov
 >
 > "Azozon sees Alazun. They run." (Alazun)
 
+`b` finds the one told in the same way:
+
 > `zazozon vezuyol balazun. zwuber veruvol.`
 >
 > z-Azozon | v-tell | b-Alazun . z-←episode-recipient.same | v-run
 >
 > "Azozon talks to Alazun. They run." (Alazun)
+
+The role letter gives the person's role in this sentence, so a pointer can move someone to a new role. In the last two examples, the one seen and the one told each became the one who runs. The new role can also match the old one. Here the one seen is seen again:
+
+> `zazozon dalazun vayebel. zahelan dwuder vayebel.`
+>
+> z-Azozon | d-Alazun | v-see . z-Ahelan | d-←episode-patient.same | v-see
+>
+> "Azozon sees Alazun. Ahelan sees them." (Alazun)
 
 A sentence with nobody in that part does not count. *It rains* has no doer, so `zwuzer` reaches past it:
 
@@ -119,8 +165,9 @@ A pointer looks back as far as it needs to: across turns and paragraphs, and thr
 A pointer takes associative `-x` (the ending in *Azozon and associates*) like a name. If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing is not a sentence.
 
 ### Themself (`o`) {#themself}
+<!-- Agent summary: pointer vowel `o` = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself. Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself. A pointer never points at its own role: `zwuzor` as the subject is not a sentence. Cue: `o` ≈ this sentence's own event. -->
 
-English *herself* / *himself* / *themself* (a reflexive) point back to someone in the same sentence. Pointer vowel `o` does that: it picks *this* sentence’s own event, so a pointer as the object can name this sentence’s doer. (cue: `o` ≈ this same sentence)
+English *herself* / *himself* / *themself* (a reflexive) point back to someone in the same sentence. Pointer vowel `o` does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer. (cue: think of `o` as this sentence's *own* event)
 
 > `zazozon dwuzor vayebel.`
 >
@@ -128,11 +175,34 @@ English *herself* / *himself* / *themself* (a reflexive) point back to someone i
 >
 > "Azozon sees themself."
 
+`e` looks in an earlier sentence, and `o` stays in this one. Put *Alazun walks* first, and `dwuzer` is Alazun while `dwuzor` is still Azozon:
+
+> `zalazun vowurol. zazozon dwuzer vayebel.`
+>
+> z-Alazun | v-walk . z-Azozon | d-←episode-agent.same | v-see
+>
+> "Alazun walks. Azozon sees them." (Alazun)
+
+> `zalazun vowurol. zazozon dwuzor vayebel.`
+>
+> z-Alazun | v-walk . z-Azozon | d-←episode-agent.self | v-see
+>
+> "Alazun walks. Azozon sees themself."
+
+The pointer doesn't have to be the object. Here the doer is also the one told:
+
+> `zazozon vezuyol bwuzor.`
+>
+> z-Azozon | v-tell | b-←episode-agent.self
+>
+> "Azozon talks to themself."
+
 A pointer never points at its own role: `zwuzor` as the subject would be the subject pointing at itself, so it is not a sentence.
 
 ### The other one (`a`) {#the-other-one}
+<!-- Agent summary: pointer vowel `a` = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a` ≈ a different one. -->
 
-English *the other one* skips the person you just mentioned. Pointer vowel `a` does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part. (cue: `a` ≈ a different reach)
+English *the other one* skips the person you just mentioned. Pointer vowel `a` does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part. (cue: think of `a` as *a different one*)
 
 > `zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.`
 >
@@ -140,13 +210,26 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a` d
 >
 > "Azozon walks. Alazun runs. Alazun sits. The other one sleeps." (Azozon)
 
-Here `zwuzer` would be Alazun, the latest doer.
+`a` skips a person, however many sentences in a row that person has. Alazun is the doer twice here, and `zwuzar` passes both sentences to reach Azozon. With `e`, the same pointer stops at Alazun, the latest doer:
 
-`a` goes with the three part consonants above: `zwuzar`, `zwudar`, `zwubar`.
+> `zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzer vezuvel.`
+>
+> z-Azozon | v-walk . z-Alazun | v-run . z-Alazun | v-sit . z-←episode-agent.same | v-sleep
+>
+> "Azozon walks. Alazun runs. Alazun sits. They sleep." (Alazun)
+
+`a` goes with the three part consonants above: `zwuzar`, `zwudar`, `zwubar`. Here `zwudar` skips Ahelan, the last one seen:
+
+> `zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.`
+>
+> z-Azozon | d-Alazun | v-see . z-Azozon | d-Ahelan | v-see . z-←episode-patient.other | v-run
+>
+> "Azozon sees Alazun. Azozon sees Ahelan. The other one runs." (Alazun)
 
 ### Whoever it was (`u`) {#whoever-it-was}
+<!-- Agent summary: pointer vowel `u` = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e` rule turned around: `e` skips a sentence with nobody in that part, `u` looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u` ≈ unsaid. -->
 
-Sometimes an earlier sentence has the event but never says who took part. *The cookie got eaten* has no doer, and naming one would be a guess. Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who. English: *whoever did it*. (cue: `u` ≈ unsaid)
+Sometimes an earlier sentence has the event but never says who took part. *The cookie got eaten* has no doer, and naming one would be a guess. Pointer vowel `u` picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who. English: *whoever did it*. (cue: think of `u` as *unsaid*)
 
 > `dugedel vayebel. zwuzur veruvol.`
 >
@@ -154,11 +237,42 @@ Sometimes an earlier sentence has the event but never says who took part. *The c
 >
 > "The cookie is seen. Whoever saw it runs."
 
-This is the `e` rule turned around: `e` skips a sentence with nobody in that part, and `u` looks for exactly that sentence. It does not ask whether the verb could have that part: *it rains* also leaves its doer unsaid, so `zwuzur` right after it is *whatever made it rain*.
+This is the `e` rule turned around: `e` skips a sentence with nobody in that part, and `u` looks for exactly that sentence. Put a named doer one sentence further back, and `zwuzer` goes past the cookie sentence to that person:
 
-Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it (*they*, still unnamed). `u` goes with the same three part consonants: `zwudur` is *whatever it happened to*, when no sentence said what.
+> `zazozon vowurol. dugedel vayebel. zwuzer veruvol.`
+>
+> z-Azozon | v-walk . d-cookie | v-see . z-←episode-agent.same | v-run
+>
+> "Azozon walks. The cookie is seen. They run." (Azozon)
+
+`zwuzur` stops at the cookie sentence, and still doesn't say who that was:
+
+> `zazozon vowurol. dugedel vayebel. zwuzur veruvol.`
+>
+> z-Azozon | v-walk . d-cookie | v-see . z-←episode-agent.unsaid | v-run
+>
+> "Azozon walks. The cookie is seen. Whoever saw it runs."
+
+`u` doesn't ask whether the verb could have that part: *it rains* also leaves its doer unsaid, so `zwuzur` right after it is *whatever made it rain*.
+
+Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it (*they*, still unnamed):
+
+> `dugedel vayebel. zwuzur veruvol. zwuzer vehohel.`
+>
+> d-cookie | v-see . z-←episode-agent.unsaid | v-run . z-←episode-agent.same | v-sit
+>
+> "The cookie is seen. Whoever saw it runs. They sit." (the one who ran)
+
+`u` goes with the same three part consonants. `zwudur` is *whatever it happened to*, when no sentence said what:
+
+> `zazozon vayebel. zwudur veruvol.`
+>
+> z-Azozon | v-see . z-←episode-patient.unsaid | v-run
+>
+> "Azozon sees. Whatever was seen runs."
 
 ### A new one (-l) {#a-new-one}
+<!-- Agent summary: pointer + `-l` (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r` = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l` copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`, `a`, `o` and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
 
 A pointer with `-r` is the same one again. To say a *new* one of the same kind, English uses *one* (*Azozon sees a cookie. Alazun sees **one** too.*), and the second cookie is a different cookie. Write the same pointer with `-l`, the ending of a first mention: a new thing, of the kind the pointer reaches.
 
@@ -168,13 +282,29 @@ A pointer with `-r` is the same one again. To say a *new* one of the same kind, 
 >
 > "Azozon sees a cookie. Alazun sees one too." (a different cookie)
 
-`-l` copies only the noun, never the words that described it, so you can change the description. After a red dog, the pointer is just *a dog*, and a `/ɡ/` word after it gives the new property, as in the next example. To keep the old property, say it again on a `/ɡ/` word after the pointer.
+With `-r` in its place, Alazun sees the cookie Azozon saw:
+
+> `zazozon dugedel vayebel. zalazun dwuder vayebel.`
+>
+> z-Azozon | d-cookie | v-see . z-Alazun | d-←episode-patient.same | v-see
+>
+> "Azozon sees a cookie. Alazun sees it." (the same cookie)
+
+`-l` copies only the noun, never the words that described it, so you can change the description. After a red dog, the pointer is just *a dog*, and a `/ɡ/` word after it gives the new property:
 
 > `zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`
 >
 > z-Azozon | [d-dog | g-red] | v-see . z-Alazun | [d-←episode-patient.same.new | g-black] | v-see
 >
 > "Azozon sees a red dog. Alazun sees a black one."
+
+To keep the old property, say it again on a `/ɡ/` word after the pointer:
+
+> `zazozon dodozel gerulol vayebel. zalazun dwudel gerulol vayebel.`
+>
+> z-Azozon | [d-dog | g-red] | v-see . z-Alazun | [d-←episode-patient.same.new | g-red] | v-see
+>
+> "Azozon sees a red dog. Alazun sees a red one."
 
 In a yes/no question, a pointer works like any other noun and keeps the same meaning:
 
@@ -184,13 +314,22 @@ In a yes/no question, a pointer works like any other noun and keeps the same mea
 >
 > "Azozon sees a red dog. Does Alazun see a black one?"
 
-`-l` takes pointer vowels `e`, `a` and `o`, and every part consonant: `zwuzel` is another one like the latest doer. It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*. After a name, `-l` is a new thing that name applies to, and after a joined list it is a new group of the same make-up.
+`-l` takes pointer vowels `e`, `a` and `o`, and every part consonant. `zwuzel` is another one like the latest doer:
 
-**Compare with:** `-r` is the same one (`dwuder`); `-l` is another (`dwudel`). For a common noun, writing the noun out (`dugedel`) says the same as `dwudel`, and the pointer only saves repeating it.
+> `zodozel vowurol. zwuzel veruvol.`
+>
+> z-dog | v-walk . z-←episode-agent.same.new | v-run
+>
+> "A dog walks. Another one runs."
+
+It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*. After a name, `-l` is a new thing that name applies to, and after a joined list it is a new group of the same make-up.
+
+**Compare with:** for a common noun, writing the noun out (`dugedel`) says the same as `dwudel`, and the pointer only saves repeating it.
 
 ### Share (-m) {#share}
+<!-- Agent summary: pointer + `-m` = a share: the participant's part in the event, not the participant; lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o` and `-x` have no reading with `-m`. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 
-English often blurs *what they did* with *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. That lets you talk about an act, to praise or criticize it, without making it a claim about the person.
+English often blurs *what they did* with *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. That lets you talk about an act, to praise or criticize it, without making it a claim about the person. With `-r`, what Ahelan sees here is a person:
 
 > `zazozon dalazun vabuvul. zahelan dwuzer vayebel.`
 >
@@ -198,17 +337,28 @@ English often blurs *what they did* with *who they are*. A pointer with `-m` (a 
 >
 > "Azozon punches Alazun. Ahelan sees them." (Azozon)
 
+With `-m`, it's what that person did:
+
 > `zazozon dalazun vabuvul. zahelan dwuzem vayebel.`
 >
 > z-Azozon | d-Alazun | v-punch . z-Ahelan | d-←episode-agent.same.part | v-see
 >
 > "Azozon punches Alazun. Ahelan sees what they did." (Azozon's punch, not Azozon)
 
-Each part consonant names a different part: `zwuzem` is the doing, `zwudem` what it was for the one it happened to, and `zwubem` what reached the one told. Pointer vowels `e`, `a` and `u` work as before (`zwuzam` *what the other one did*; `zwuzum` *what was done, by whoever*). `o` and `-x` have no reading with `-m`: a share cannot be part of the very event being described (`o`), and it is not a group of people (`-x`).
+Each part consonant names a different part: `zwuzem` is the doing, `zwudem` what it was for the one it happened to, and `zwubem` what reached the one told. In the same scene, `dwudem` is Alazun's part of the punch:
 
-**Compare with:** a resumed event noun names the whole event with everyone in it (*that punch*); `zwuzem` names one person's part of it. `zwuzer` is the person.
+> `zazozon dalazun vabuvul. zahelan dwudem vayebel.`
+>
+> z-Azozon | d-Alazun | v-punch . z-Ahelan | d-←episode-patient.same.part | v-see
+>
+> "Azozon punches Alazun. Ahelan sees what happened to them." (what the punch was for Alazun)
+
+Pointer vowels `e`, `a` and `u` work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*. `o` and `-x` have no reading with `-m`, because a share cannot be part of the very event being described (`o`), and it is not a group of people (`-x`).
+
+**Compare with:** a resumed event noun names the whole event with everyone in it (*that punch*), and `zwuzem` names one person's part of it.
 
 ### Special pronouns {#special-pronouns}
+<!-- Agent summary: closed roots name people by their part in this conversation; ordinary role letter + `-n`, like a name. `uwe` speaker = *I* (`zuwen`), `awa` listener = *you* (`zawan` / `dawan`), `aya` interlocutors = speaker and addressees together, inclusive *we* (`zayan`). `zuwen dawan vayebel.` = I see you; `zawan duwen vayebel.` = you see me. `awa` = the person actually listening, never anyone at all (generic *you* → `eyen`). Own name where the name is the point (greeting, self-introduction, a mention that must mean you outside this conversation): `uwen` changes with each turn, a name does not. *I and my people* / *you all* / *X and associates* → `-x`, not `aya`. -->
 
 English *I*, *you*, and *we* name people by their part in this conversation: who is speaking, who is being spoken to, or you-and-I together. Ageben names them with a few roots from a small fixed set (**closed roots**) instead of a proper name such as `zazozon` or `zalazun`. They take the ordinary role letter for their role in the clause, and in this use they end in `-n`, like a name. Use **`uwe`** (*speaker*) and **`awa`** (*listener*) for *I* and *you*.
 
@@ -224,9 +374,17 @@ English *I*, *you*, and *we* name people by their part in this conversation: who
 >
 > "I see you."
 
-`awa` is always the person actually listening, never *anyone at all*: English generic *you* has its own pronoun.
+English changes *I* to *me* for the object. Ageben changes the role letter, as on any noun:
 
-Use your own name where the name is the point: a [greeting](word-endings.md#greeting), introducing yourself, or a mention that has to mean you outside this conversation, such as a note someone reads later. `uwen` changes with each turn; a name does not.
+> `zawan duwen vayebel.`
+>
+> z-listener | d-speaker | v-see
+>
+> "You see me."
+
+`awa` is always the person actually listening, never *anyone at all*: English generic *you* has its own pronoun, taught in the next section.
+
+Use your own name where the name is the point: a [greeting](word-endings.md#greeting) (your own name, said as hello), introducing yourself, or a mention that has to mean you outside this conversation, such as a note someone reads later. `uwen` means whoever is speaking, so it changes with each turn, and a name doesn't.
 
 English *we* can mean “you and I” or “I and my people, not you.” Inclusive *we* (you and I) uses **`aya`**: the speaker and the people being addressed, together (**interlocutors**).
 
@@ -247,8 +405,9 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 **Compare with:** *I and my people* / *you all* / *Azozon and associates* use `-x`. Inclusive *you and I* is `aya`.
 
 ### Generic pronoun {#generic-pronoun}
+<!-- Agent summary: generic pronoun = `eye` + `-n` in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. The speaker chooses between a general claim (`zeyen`) and their own experience. No number, no `-x`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. Cue: same root as `eyel` *person*. -->
 
-English *one* and generic *you* (*one never knows*, *you feel awful when that happens*) say something about people in general, not about the person listening. Ageben gives that its own pronoun: **`eye`** *person* with `-n`, in `/z/`, `/d/`, or `/b/`. It means any person, as a rule, with exceptions allowed. It claims nothing about a particular individual and nothing about the listener (that is `awa`), so a speaker has to choose between reporting their own experience and making a general claim. (cue: 🧑 is the emoji for a person in general)
+English *one* and generic *you* (*one never knows*, *you feel awful when that happens*) say something about people in general, not about the person listening. Ageben gives that its own pronoun: **`eye`** *person* with `-n`, in `/z/`, `/d/`, or `/b/`. It means any person, as a rule, with exceptions allowed. (cue: same root as `eyel` *person*: a person in general)
 
 > `zeyen vezuvel.`
 >
@@ -256,7 +415,25 @@ English *one* and generic *you* (*one never knows*, *you feel awful when that ha
 >
 > "One sleeps." / "You sleep." (people in general)
 
-The generic pronoun takes no number and no `-x`, because it already means people at large. **`eyel`** *a person* and **`eyem`** *humanity* keep their own senses.
+English *you* covers both meanings, and in Ageben you pick one. `zeyen` claims nothing about the listener. For the person actually listening, use `awa`:
+
+> `zawan vezuvel.`
+>
+> z-listener | v-sleep
+>
+> "You sleep." (the person listening)
+
+`zeyen` claims nothing about any other particular individual either, so a speaker has to choose between reporting their own experience and making a general claim.
+
+The ending matters here. **`eyel`** *a person* and **`eyem`** *humanity* keep their own senses, so with `-l` the sentence is about one person:
+
+> `zeyel vezuvel.`
+>
+> z-person | v-sleep
+>
+> "A person sleeps."
+
+The generic pronoun takes no number and no `-x`, because it already means people at large.
 
 ### Practice {#beginner-practice}
 

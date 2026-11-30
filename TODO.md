@@ -34,6 +34,37 @@ Finger code (experimental, docs/grammar/finger-code.md; remove the warning once 
 -speech edges (phonology.md#speech-edges): the finger code has its word and sentence rests, but no channel renders the scope-island break (the next beat half a beat late, before and after the island)
 -render parsed doc examples through the finger code (the site player covers typed text only)
 
+Grammar gaps (points the lesson rewrites left out because no grammar page states them; state each on its owning page, then teach it):
+-wants and plans: whether a want word or a plan word is the default when the English does not say which (docs/grammar/claritish/wants-and-plans.md)
+-wants and plans: what a plan word (PLAN) means in a question (docs/grammar/claritish/wants-and-plans.md)
+-decisions: whether the drop-in is left off when the English already says how settled the decision is (*for now*, *for good*) (docs/grammar/claritish/decisions-and-tries.md)
+-feelings: whether an English strength word (*a little*) stays in the sentence beside a feeling word (docs/grammar/claritish/feelings.md)
+-tone marks: whether the mark is left off when the words make the tone plain; the journal editor's *laughing* cue offers a mark there (docs/grammar/claritish/tone-marks.md)
+-clause.md: a plain sentence with no `/th/` word states the claim as so
+-clause.md: whether a name, like a new noun, changes which word an adjective covers
+-how-you-feel.md: what a `bl-` word after an `a` feeling word means
+-how-you-feel.md: what the last-letter difference between `guremel` and `guremem` means
+-how-you-feel.md: whether a feeling word always reports the speaker's own feeling
+-reader: `reading.mjs` reads `thewathumum blalazun.` with `blalazun` as a whose-sake party, not the landmark the urge section teaches
+-firm-soft.md: which ending (`-l`, `-m`, `-r`) to use on a turn word when unsure
+-firm-soft.md: the default word order for soft and for-now acts (the examples follow the vowel's act; `src/lint/word-order.ts` maps only the four `-l` words)
+-firm-soft.md: whether `yam` and MAY combine
+-word-endings.md: what `-m` means on a root with no published abstract sense
+-word-endings.md: which ending to use when unsure
+-no-subject.md: whether leaving out `/z/` also covers not knowing who acted
+-phonology.md: that Ageben has no letters *p*, *k*, *s*, *f* (the page states only that there is no `t`)
+-phonology.md: that the consonant table is in alphabet order (stated only in an editor comment)
+-phonology.md: the lead says each letter has one pronunciation, beside the voiced and unvoiced variants in Consonants
+-tooling: `parse.mjs --check-lexicon --at word-endings.md#abstract-m` prints a learning-order line for every bare citation, because the citation construction's home is `#greeting`, later on the same page
+-dependents.md: an example for *a stance word alone does not fill `blarl`* (the parser's error text names exceptions the page does not teach)
+-dependents.md: how to say time-sense *since*
+-dependents.md: a default between `darl` and `derl`
+-root-tails.md: example roots for the feeling and action directions; *along a standing `o`* is opaque to a newcomer (the lexicon procedure says *toward a standing or what comes next*)
+-root-tails.md: an example of a tail-less country name; why whale and horse take their job vowels
+-pronouns.md: which to prefer, a resume or a role pointer (the page says only that the pointer is shorter)
+-pronouns.md: what `wu` adds beyond its table cell
+-interpreter: `edge:force` has no classification row, so `reading.mjs` gives *unknown* for `yam` / `yar` statements
+
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
 -apology
