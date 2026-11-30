@@ -356,6 +356,26 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes restrictors after the verb with their occasions before them, first when they cover a frame, and on one adjective", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon vowurol herulal hal.", ["zazozon vowurol herulal hal."]],
+      ["zalazun vowurol hal.", ["zalazun vowurol hal."]],
+      // A restrictor's place is free (clause.md#adverbs-h): `huam` before the verb reads the same after it.
+      ["zazozon huam vowurol.", ["zazozon vowurol huam."]],
+      ["zazozon vezuvel herulal hanurul ham.", ["zazozon vezuvel herulal hanurul ham."]],
+      // A restrictor before MAY covers it (restrictors.md#always-hual), so it stays first.
+      ["hual zazozon vowurol thomam.", ["hual zazozon thomam vowurol."]],
+      ["zazozon vowurol hoexual blozulul.", ["zazozon vowurol hoexual blozulul."]],
+      ["zazozon werulal wal guzemel.", ["zazozon werulal wal guzemel."]],
+      ["zalazun wual guzemel.", ["zalazun wual guzemel."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("realizes tone marks: one word's in front of it, the rest of the sentence's free-standing before the first word it colors", () => {
     const cases: [string, string[]][] = [
       ["! zazozon vowurol.", ["! zazozon vowurol."]],

@@ -4,7 +4,7 @@
  * {@link FRAME_REALIZERS}.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import type { FrameFamily, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
+import type { FrameFamily, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import type { Ending } from "./words.js";
 import type { Role } from "./frames-binder.js";
 import { Unrealized } from "./gaps.js";
@@ -13,6 +13,7 @@ import { stanceFrame, standaloneJoinFrame } from "./frames-stance.js";
 import { binderFrame } from "./frames-binder.js";
 import { zoneFrame } from "./details.js";
 import { hingeFrame } from "./frames-hinge.js";
+import { occasionFrame } from "./frames-occasion.js";
 
 /** What the frame stage collects from the reading's frames, for the later stages to place around the body. */
 export type FrameSlots = {
@@ -42,6 +43,10 @@ export type FrameSlots = {
   hinges: number[];
   /** The stance list, or a standalone stance join, written last in the body. */
   stanceList: string[];
+  /** The claim details a restrictor writes as its occasions, which the body leaves out. */
+  occasions: Set<MeaningDetail>;
+  /** Restrictors with their occasions: `early` first in the body, `late` after the verb. */
+  restrictors: { early: string[]; late: string[] };
 };
 
 /**
@@ -64,6 +69,7 @@ export const FRAME_REALIZERS: Readonly<Partial<Record<FrameFamily, FrameRealizer
   binder: binderFrame,
   contrary: zoneFrame,
   hinge: hingeFrame,
+  occasion: occasionFrame,
 };
 
 /** Write one frame by its family's realizer, or throw a `noRule` gap. */

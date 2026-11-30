@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { spellDocMisses } from "./gloss-doc-misses.js";
-import { buildGlossIndex, fillAskGloss, glossToAgeben } from "./gloss-inverse.js";
+import { buildGlossIndex, fillAskGloss, glossToAgeben, restrictorGloss } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./index.js";
 import { morphGlossLine } from "./morph-gloss.js";
 
@@ -317,5 +317,14 @@ describe("fillAskGloss", () => {
     assert.equal(fillAskGloss("zar", tables), "z-wh");
     assert.equal(fillAskGloss("gur", tables), "g-wh-else");
     assert.equal(fillAskGloss("zodozel", tables)?.endsWith("wh"), false);
+  });
+});
+
+describe("restrictorGloss", () => {
+  it("glosses a restrictor by whether occasions come before it", () => {
+    assert.equal(restrictorGloss("hal", tables, true), "h-only-when");
+    assert.equal(restrictorGloss("hal", tables, false), "h-never");
+    assert.equal(restrictorGloss("wual", tables, false), "w-always");
+    assert.equal(restrictorGloss("hoexual", tables, false), "h-toward-x-always");
   });
 });

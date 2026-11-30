@@ -9,7 +9,7 @@ import { CLOSED } from "../closed-roots.js";
 import { fillAskGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberTermLeaf, resumedNumberLabel, sharedNumberLeaf } from "./numbers.js";
-import { leaf, listedLeaf, rootOf, type Ending } from "./words.js";
+import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.js";
 import { builtLeaf, ROLE_REACH } from "./built.js";
 import { hookFront, joinLeaf, listGloss, type ListStyle, type ListWriters, type MemberWriter } from "./lists.js";
 import { tagLabel } from "./tags.js";
@@ -151,8 +151,9 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const ending = detail.values.ending;
   if (!root || !isEnding(ending) || ending === "n") throw noRule(`${detail.key} that is not a plain content word`);
   if (detail.content || (detail.hosted && !detail.values.built)) throw noRule(`${detail.key} with a hosted word or frame`);
-  const moods = (detail.frames ?? []).map(moodWord);
-  if (moods.length && (pos !== "g" || detail.details?.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
+  const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
+  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).map(moodWord);
+  if (moods.length && (pos !== "g" || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
     if (d.details?.length) throw noRule(`a degree word with its own detail`);
@@ -162,7 +163,23 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const built = detail.values.built;
   const head = built ? builtLeaf(detail.values, pos, stemLabel(root.split("x"), built, pos, ending, tables)) : leafOf(pos, root, ending, tables);
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
-  return unit([...moods, ...degrees, withPlural(head, detail.values), ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
+  const restrictor = restrictors.length ? [restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables)] : [];
+  return unit([...moods, ...degrees, ...restrictor, withPlural(head, detail.values), ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
+}
+
+/**
+ * A restrictor on the next adjective (restrictors.md#on-the-following-adjective-w): `w`, its series and ending, right
+ * before the adjective, so every `/w/` word before it is one of its occasions; it reads as listed when there are any.
+ */
+function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: string, listed: boolean, tables: ClassifyTables): string {
+  const [frame, ...more] = frames;
+  const plain = !frame!.party && !frame!.content && !frame!.inner?.length && !frame!.details?.length && !frame!.hosted && !frame!.occasions?.length;
+  if (more.length || pos !== "g" || !plain || !Object.keys(frame!.values).every((key) => key === "series" || key === "ending")) {
+    throw noRule(`a ${frame!.key} frame on an adjective`);
+  }
+  const leaf = restrictorLeaf(frame!.values, "w", listed, tables);
+  if (!leaf) throw noRule(`a restrictor on an adjective of series ${frame!.values.series ?? "?"} on -${frame!.values.ending ?? "?"}`);
+  return leaf;
 }
 
 /**

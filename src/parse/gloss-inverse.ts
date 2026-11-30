@@ -76,6 +76,15 @@ export function fillAskGloss(surface: string, tables: ClassifyTables): string | 
   return glossOne(surface, tables, { fillAsk: true });
 }
 
+/**
+ * The gloss a restrictor takes with occasions before it or bare (restrictors.md#only-when-never-hal: `hal` →
+ * `h-only-when` listed, `h-never` bare), which one surface's index entries do not tell apart; `undefined` when the
+ * surface is not one such word.
+ */
+export function restrictorGloss(surface: string, tables: ClassifyTables, listed: boolean): string | undefined {
+  return glossOne(surface, tables, listed ? { restrictorListed: true } : {});
+}
+
 /** Every content root × role letter × **-l/-m/-n**, and every closed join / hook form. */
 export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = []): GlossIndex {
   const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };

@@ -103,7 +103,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables): FrameSlots {
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
   const acts = view.frames.filter((frame) => frame.key === "edge:force");
-  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], zones: [], hinges: [], stanceList };
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], zones: [], hinges: [], stanceList, occasions: new Set(), restrictors: { early: [], late: [] } };
 }
 
 /** Opening and closing words from the links: discourse and point-back hooks, polar words, tags and *respectively*. */
@@ -151,7 +151,7 @@ function clauseFrames(slots: FrameSlots): void {
  * fill-ask sets, with the stance words, zones and stance list around them; and the tone mark each written term carries.
  */
 function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[]; late: string[] }): { body: string[]; restMarks: Map<string, string> } {
-  const { view, tables, acts, framed, endings, hostedEndings, zones, stanceList } = slots;
+  const { view, tables, acts, framed, endings, hostedEndings, zones, stanceList, occasions, restrictors } = slots;
   const { style, tags, resumes } = said;
   const { early, late } = stance;
   const hinges = placeHinges(slots);
@@ -173,7 +173,8 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[
   // A blank that completes another word comes first together with that word (questions.md#fill-ask: `el bar`, `abam zar`).
   const hostsBlank = (detail: MeaningDetail): boolean => detail.hosted?.kind === "blank";
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, (detail) => adverb(detail, tables), writers);
-  const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail)));
+  // A restrictor writes its occasions right before it (frames-occasion.ts).
+  const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail) && !occasions.has(detail)));
   const asked = placeAll(claim.details.filter(hostsBlank));
   const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).
@@ -212,9 +213,11 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[
   // Adverbs and hosted relations right before the verb or predicate (clause.md#adverbs-h places them anywhere); extra
   // nouns after it (clause.md#extra-nouns), hooked ones after the plain ones; a point-back hook after them, then the hinges
   // (causation.md#if: the outcome first, then the hinge), a zone last.
+  // A restrictor that covers another frame first; else right after the verb and the words that stand with it, where
+  // no other `/h/` word stands right before its occasions (restrictors.md#only-when-never-hal).
   const body = verbFirst.length
-    ? [...early, ...askedFirst, ...verbFirst, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...hinges, ...zones, ...stanceList]
-    : [...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...resumes, ...hinges, ...zones, ...stanceList];
+    ? [...restrictors.early, ...early, ...askedFirst, ...verbFirst, ...restrictors.late, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...hinges, ...zones, ...stanceList]
+    : [...restrictors.early, ...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors.late, ...resumes, ...hinges, ...zones, ...stanceList];
   return { body, restMarks };
 }
 
