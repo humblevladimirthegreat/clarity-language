@@ -13,11 +13,30 @@ Inbound links: npm run page-refs -- firm-soft.md
 
 # Firm and soft {#speech-act-firm-and-soft}
 
-Ageben changes one ending to say how firmly you hold a statement, question, or request: with `-l` you stand behind it, and with `-m` you offer it softly. A third ending, `-r`, holds it only for now, and you expect to revisit it.
+Ageben changes one ending to say how firmly you hold a statement, question, or request: with `-l` you stand behind it, and with `-m` you offer it softly. With a third ending, `-r`, you hold it for now and expect to revisit it.
 
 ### Standing behind or offering softly {#firm-or-soft-act}
+<!-- Agent summary: Act word = `y` + act vowel + ending; the ending says how firmly you hold the act. `-l` → you stand behind it; `-m` → you offer it, and the other person is free to take it up or not. Vowel picks the act as before (`a` statement, `e` question, `o` command, `u` prohibition) → four pairs: `yal` / `yam` (*for what it's worth*), `yel` / `yem` (wonder, gentle ask), `yol` / `yom` (request, *please*), `yul` / `yum` (*please don't*). Write the act word whenever the turn is not a plain statement; a period still lets you omit `yal`, so `zazozon vowurol.` is the firm statement and `yam zazozon vowurol.` the soft one. `yam` ≠ MAY: `yam` still states the claim; `thomam` says only *could be* (`zazozon thomam vowurol.`). *Let's* → `yom` with subject `zayan` (`yom vowurol zayan.`); *let's not* → `yum` (`yum zayan vezuvel.`). A hook (`al` / `am` / …) sits among the opening `/y/` words, immediately before the first act word (`al yom vowurol zayan.`), or before a body that defaults to a statement (`al zazozon vowurol.`). -->
 
-You already mark whether a turn is a statement, question, command, or prohibition. English softens any of these with extra words (*please*, *perhaps*, *for what it's worth*); Ageben changes only the ending of the act word, which is `y` + vowel + ending. With `-l` you stand behind the act, and with `-m` you offer it softly and leave the other person free to take it up or not. So you can put forward a view, ask, or make a request without insisting.
+Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`. English softens any of these with extra words (*please*, *perhaps*, *for what it's worth*), and Ageben does it by changing the act word's ending. With `-l` you stand behind the act, and with `-m` you offer it and leave the other person free to take it up or not.
+
+Watch the ending of the first word, which makes this turn an order:
+
+> `yol vowurol.`
+>
+> y-command | v-walk
+>
+> "Walk!"
+
+With `-m`, you ask for the same thing:
+
+> `yom vowurol.`
+>
+> y-request | v-walk
+>
+> "Please walk."
+
+You soften a statement the same way, which lets you put forward a view without insisting on it. Write the act word whenever the turn isn't a plain statement. A plain statement still leaves `yal` out, because its period already marks it: `zazozon vowurol.` (*Azozon walks.*) The soft statement isn't plain, so you write its `yam`:
 
 > `yam zazozon vowurol.`
 >
@@ -25,9 +44,7 @@ You already mark whether a turn is a statement, question, command, or prohibitio
 >
 > "For what it's worth, Azozon walks."
 
-The vowel still picks the act as before (`a` statement, `o` command, `e` question, `u` prohibition). A third ending, `-r`, marks an act you hold only for now. Write the act word whenever the turn is not a plain statement; a period still lets you omit `yal`.
-
-**Compare with:** [MAY](knowing.md#may) (`thomam`) marks the scene as *could be*. `yam` is still a statement; you put it forward without insisting the other person take it up.
+The vowel picks the act as before (`a` statement, `e` question, `o` command, `u` prohibition), and the ending says how firmly you hold it. That makes four pairs, and you already know the `-l` word of each:
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | Cue |
@@ -41,7 +58,25 @@ The vowel still picks the act as before (`a` statement, `o` command, `e` questio
 | **`yul`** | **prohibition**: *don’t…* (firm) | `u` undo + `-l`: take the action back |
 | **`yum`** | **soft prohibition**: *please don’t…* / *I’d rather you not…* | `u` undo + `-m`: prefer they don’t |
 
-For *let's*, make a soft request with inclusive *we*, `aya` ([special pronouns](pronouns.md#special-pronouns)), as the subject. *Let's not* is the soft prohibition.
+The firm question `yel zalazun vowurol.` (*Does Alazun walk?*) asks for an answer. With `yem` you wonder about it, or ask gently:
+
+> `yem zalazun vowurol.`
+>
+> y-soft-question | z-Alazun | v-walk
+>
+> "Does Alazun walk, I wonder?"
+
+In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` says you'd prefer that the other person didn't:
+
+> `yum vowurol.`
+>
+> y-soft-prohibition | v-walk
+>
+> "Please don't walk."
+
+**Compare with:** English *perhaps* can soften a claim or mark a guess, and Ageben keeps the two apart. [MAY](knowing.md#may), the stance word `thomam`, says the scene could be so: `zazozon thomam vowurol.` is *Azozon may walk*, and it doesn't claim that Azozon walks. `yam zazozon vowurol.` is still a statement that Azozon walks. You put it forward without insisting that the other person take it up.
+
+For *let's*, make a soft request whose subject is inclusive *we*: `aya`, the [special pronoun](pronouns.md#special-pronouns) for you and the people you're talking to, together. *Let's not* is the soft prohibition with the same subject.
 
 > `yom vowurol zayan.`
 >
@@ -55,11 +90,36 @@ For *let's*, make a soft request with inclusive *we*, `aya` ([special pronouns](
 >
 > "Let's not sleep."
 
-A [hook](hooks.md) (`al` / `am` / …) may sit among the opening `/y/` words, immediately before the first act word, or before a body that defaults to a statement.
+A [hook](hooks.md#discourse-hooks) that connects the sentence to what was said before (`al` / `am` / …) may sit among the opening `/y/` words, immediately before the first act word:
+
+> `al yom vowurol zayan.`
+>
+> additionally | y-request | v-walk | z-interlocutors
+>
+> "Additionally, let's walk."
+
+When there's no act word because the body defaults to a statement, the hook goes before the body: `al zazozon vowurol.` (*Additionally, Azozon walks.*)
 
 ### For now (`-r`) {#act-for-now}
+<!-- Agent summary: Third act-word ending `-r` = you hold the act for now and expect to revisit it; goes on all four act vowels. `yar` provisional statement (*as things stand*): still a statement, held until something better comes. `yer` working question (*just checking*): asked to proceed, expect to re-ask. `yor` command for now: do this until told otherwise. `yur` hold off (*don't … yet*). Contrast: `yul vowurol.` forbids outright; `yur vowurol.` forbids for now. `-r` ≠ soft `-m`: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to. -->
 
-English marks a claim, question, or instruction as provisional with *for now*, *as things stand*, or *hold off*. On the act word, the third ending `-r` marks an act you hold only **for now**: provisional, and you expect to revisit it.
+English marks a claim, question, or instruction as provisional with *for now*, *as things stand*, or *hold off*. In Ageben you put the third ending, `-r`, on the act word: you hold the act for now, and you expect to revisit it. The firm prohibition forbids outright:
+
+> `yul vowurol.`
+>
+> y-prohibition | v-walk
+>
+> "Don't walk."
+
+With `-r`, you forbid it for now:
+
+> `yur vowurol.`
+>
+> y-hold-off | v-walk
+>
+> "Hold off on walking for now."
+
+`-r` goes on all four act vowels:
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English | Cue |
@@ -69,17 +129,31 @@ English marks a claim, question, or instruction as provisional with *for now*, *
 | **`yor`** | **command for now**: do this until told otherwise | *for now, …* / *go ahead and … for now* | `o` rank + `-r`: an instruction you expect to revisit |
 | **`yur`** | **hold off**: don't, for now | *hold off on …* / *don't … yet* | `u` undo + `-r`: take the action back, for now |
 
-> `yur vowurol.`
->
-> y-hold-off | v-walk
->
-> "Hold off on walking for now."
+A provisional statement is still a statement. You say that Azozon walks, and you hold that until something better comes:
 
 > `yar zazozon vowurol.`
 >
 > y-provisional-statement | z-Azozon | v-walk
 >
 > "As things stand, Azozon walks."
+
+Use `yer` for a question you ask so that you can proceed, when you expect to ask it again later:
+
+> `yer zazozon vowurol.`
+>
+> y-working-question | z-Azozon | v-walk
+>
+> "Just checking, does Azozon walk?"
+
+*For now* can sound gentle in English, but `-r` isn't the soft ending. A command for now is still a command, and the other person is to do it until you tell them otherwise:
+
+> `yor vowurol.`
+>
+> y-command-for-now | v-walk
+>
+> "For now, walk."
+
+The request `yom vowurol.` (*Please walk.*) leaves them free not to.
 
 ### Practice {#beginner-practice}
 
