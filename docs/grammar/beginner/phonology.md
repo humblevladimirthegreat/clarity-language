@@ -17,8 +17,9 @@ Write native Ageben in lowercase. A capital means nothing extra: read it as the 
 <!-- Sync: the IPA in the vowel and consonant tables must match LETTER_IPA in src/tts/phonemes.ts. Change both together. -->
 
 ### Vowels
+<!-- Agent summary: four vowel letters, each with one sound in every word: `u` /ʉ/ (*you* without the *y*), `o` /o̞/ (steady, no slide toward *oo*), `a` /ä/ (*spa*), `e` /e̞/ (*bet*). Opposite pairs: `u` ↔ `a` (tongue high ↔ low, centered; lips rounded ↔ relaxed) and `o` ↔ `e` (tongue back ↔ front, same height; lips rounded ↔ spread); some forms swap a vowel for its opposite. Pitch, optional and with no meaning of its own: `a` low, `o` mid-low, `e` mid-high, `u` high, measured up from the home note (the note of `a`, any comfortable one). Sound and pitch disagree → trust the sound. Feeling → louder, not higher. -->
 
-In English, a vowel letter’s sound depends on the letters around it. Each of Ageben’s four vowel letters always has the same sound, so say it the same way in every word and you can read it aloud from its spelling.
+In English, a vowel letter's sound depends on the letters around it: the *a* in *cat*, *cake* and *call* is three different sounds. Ageben has four vowel letters, and each one has the same sound in every word, so once you know the four sounds you can read any word aloud from its spelling.
 
 The **IPA** column spells each sound in the International Phonetic Alphabet, and its button plays a recording. The cue words are pronounced as in Standard American English.
 
@@ -29,11 +30,13 @@ The **IPA** column spells each sound in the International Phonetic Alphabet, and
 | `a` | /ä/ <IpaPlay file="Open_central_unrounded_vowel.mp3" label="a" /> | low | *spa* (like Spanish *casa*) |
 | `e` | /e̞/ <IpaPlay file="Mid_front_unrounded_vowel.mp3" label="e" /> | mid-high | *bet* |
 
+Try them in `odozel` *dog*, `agorol` *calendar* and `ugorol` *clock*. The three words use all four vowels between them, and every `o` in them is the same sound.
+
 Audio is from Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). /ʉ/ and /ä/ are by [Denelson83](https://commons.wikimedia.org/wiki/User:Denelson83), and /e̞/ and /o̞/ by [TFighterPilot](https://commons.wikimedia.org/wiki/User:TFighterPilot).
 
 #### Opposite vowels {#opposite-vowels}
 
-The four vowels form two **opposite** pairs. Within a pair, the tongue moves along one line and the lips change shape. Some forms are built by swapping a vowel for its opposite, so learn the pairs along with the sounds.
+The four vowels make two pairs of **opposites**: `u` with `a`, and `o` with `e`. Learn the pairs along with the sounds, because some forms are built by swapping a vowel for its opposite. Within a pair, your tongue moves along one line, and your lips are rounded for one of the two vowels.
 
 | Pair | Tongue | Lips |
 |------|--------|------|
@@ -42,23 +45,26 @@ The four vowels form two **opposite** pairs. Within a pair, the tongue moves alo
 
 To find `u`, start from `a`: keep the tongue centered, close the jaw, and round the lips. To find `o`, start from `e`: keep the jaw where it is, pull the tongue back, and round the lips.
 
+For practice, say `agorol` and then `ugorol`. Only the first vowel changes, from `a` to its opposite.
+
 #### Vowel pitch {#vowel-pitch}
 
-Say each vowel on its own **pitch** (how high or low the note is), always the same one: `a` is low, `o` mid-low, `e` mid-high, and `u` high. Pitch repeats what the vowel's sound already says, so a listener who half-hears a vowel can still tell which one it was. Vowel pitch is optional and adds no meaning of its own.
+You can also say each vowel on its own **pitch** (how high or low the note is), always the same one: `a` is low, `o` mid-low, `e` mid-high, and `u` high. The pitch tells a listener the same thing as the vowel's sound, so someone who only half-hears a vowel can still tell which one it was. Pitch is optional and adds no meaning of its own. When a vowel's sound and its pitch disagree, trust the sound.
 
-In the order `a`, `o`, `e`, `u`, the pitch climbs, and the opposite vowels `a` and `u` are the furthest apart. When a vowel's sound and its pitch disagree, trust the sound. Keep each vowel's pitch when you say a word with feeling: make it louder, not higher.
+In the order `a`, `o`, `e`, `u`, the pitch climbs, and the opposites `a` and `u` are the furthest apart. Two words that differ in one vowel also differ in their notes: `agorol` starts on the lowest note and `ugorol` on the highest. When you say a word with feeling, keep each vowel on its pitch and make the word louder, not higher.
 
-Voices differ, so a vowel's pitch is not a fixed note. It is how far the vowel sits above your **home note**, the note you say `a` on. Any comfortable note works.
+Voices differ, so a vowel's pitch isn't a fixed note. It's how far the vowel sits above your **home note**, the note you say `a` on, and any comfortable note works.
 
 To practice, pick a pattern and a tempo below, and choose a home note that sits easily low in your speaking voice. Press **Play**. A voice sings each vowel and the vowel lights up: say it on the same note. The voice is plain on purpose, so copy its vowel and its pitch.
 
-Matching a note takes practice at first, and it improves quickly. Each vowel's sound already tells it apart, so your Ageben is clear while you learn. With a microphone the drill can also listen and check you: [Pitch Practice](/pitch-practice#controls) explains each control.
+Matching a note takes practice at first, and it improves quickly. The vowels' sounds already tell them apart, so your Ageben is clear while you learn. With a microphone the drill can also listen and check you: [Pitch Practice](/pitch-practice#controls) explains each control.
 
 <PitchDrill />
 
 ### Consonants
+<!-- Agent summary: fourteen consonant letters: `b` `d` `g` `h` `z` `v` `r` `l` `n` `m` `th` `w` `y` `x`. Eight have a voiced and an unvoiced sound that are the same letter: `b` /b/ ≈ /p/, `d` /d/ ≈ /t/, `g` /ɡ/ ≈ /k/, `h` /ɦ/ ≈ /h/, `z` /z/ ≈ /s/, `v` /v/ ≈ /f/, `th` /ð/ ≈ /θ/, `x` /ʒ/ ≈ /ʃ/. Prefer the voiced sound (a sung note can be held on it); the unvoiced one means the same. `r` `l` `n` `m` `w` `y` have one sound each. `x` = the *si* of *vision*, not English *x*. `y` is always a consonant. `th` is one letter written with two characters, and there is no `t`. -->
 
-Many consonants have a **voiced** sound (vocal cords buzzing, as in *zoo*) and an unvoiced one (as in *sea*), and Ageben treats the two as the same letter. Prefer the voiced sound, because you can hold a sung note on it. The unvoiced sound means the same, so use it whenever you like its sound better.
+Many consonants come in two versions: a **voiced** one, with your vocal cords buzzing (the *z* of *zoo*), and an unvoiced one without the buzz (the *s* of *sea*). In English the two are different sounds, so *zip* and *sip* are different words. Ageben treats them as the same letter. Prefer the voiced sound, because you can hold a sung note on it, and use the unvoiced one whenever you like its sound better: it means the same.
 <!-- Consonant order is alphabet order: the ten digit letters in digit order (b d g h z v r l n m = 1–9, 0), then th w y x. The alphabet / letter-name recitation ends with the vowels u a o e, the same order as vowel stacks. -->
 
 | Ageben | IPA | Cue | Unvoiced variant |
@@ -78,8 +84,10 @@ Many consonants have a **voiced** sound (vocal cords buzzing, as in *zoo*) and a
 | `y` | /j/ <IpaPlay file="Palatal_approximant.mp3" label="y" /> | *yes* | |
 | `x` | /ʒ/ <IpaPlay file="Voiced_palato-alveolar_sibilant.mp3" label="x" /> | *vision* (the *si*) | /ʃ/ <IpaPlay file="Voiceless_palato-alveolar_sibilant.mp3" label="unvoiced x" />, *shy* |
 
+Learn the table as two groups. Eight letters have both sounds: `b`, `d`, `g`, `h`, `z`, `v`, `th` and `x`. English writes most of their unvoiced sounds with other letters, so think of *p*, *t*, *k*, *s* and *f* as other ways to say `b`, `d`, `g`, `z` and `v`: `odozel` is the same word whether you say its `d` and `z` as in *do* and *zoo* or as in *toe* and *sea*. The other six letters, `r`, `l`, `n`, `m`, `w` and `y`, have one sound each.
+
 ::: tip Remember
-`x` sounds different from English *x*. The rest are familiar. `y` is always a consonant, never a vowel.
+Two letters differ from English. `x` is the sound in the middle of *vision*, never the *ks* of *box*. `y` is always the consonant of *yes*, never a vowel as in *happy*. The rest sound the way their cue words show.
 :::
 
 `th` is one letter written with two characters. Ageben has no `t`, so `th` never means `t` followed by `h`.
@@ -87,24 +95,29 @@ Many consonants have a **voiced** sound (vocal cords buzzing, as in *zoo*) and a
 Audio is from Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) by [Peter Isotalo](https://commons.wikimedia.org/wiki/User:Peter_Isotalo), except /ɹ/ by [Erutuon](https://commons.wikimedia.org/wiki/File:Alveolar_approximant.ogg).
 
 ### Word edges
+<!-- Agent summary: a content word ends in one of `-l`, `-m`, `-n`, `-r`. Inside a word a consonant only starts a syllable and never closes one → split just before each consonant: `azozon` = *a-zo-zon*, `odozel` = *o-do-zel*. The final consonant closes the last syllable and is the audible end of the word. -->
 
-A content word (a word built on a root, the part that carries its meaning, such as a noun or verb) ends in one of four consonants: `-l`, `-m`, `-n`, or `-r`. Inside the word, a consonant only starts a syllable and never closes one, so split the word into beats just before each consonant. That last consonant is the audible end of the word, so a listener hears where the word stops.
+A consonant inside a word always starts a syllable and never closes one, so to split a word into beats, start a new beat just before each consonant. The last letter is different. A content word (a word built on a root, the part that carries its meaning, such as a noun or a verb) ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable.
 
 `azozon` = *a-zo-zon*. `odozel` = *o-do-zel*.
 
+No other syllable ends in a consonant, so the closing consonant is the audible end of the word: a listener hears `azozon` stop at the `n` of *zon*, and `odozel` at the `l` of *zel*.
+
 ### Rhythm and stress {#rhythm-and-stress}
+<!-- Agent summary: every syllable about the same length, its vowel always full, never weakened to *uh* (many words differ by one vowel: `agorol` *calendar*, `ugorol` *clock*). Light stress on the first syllable of every word, not marked in spelling: `azozon` /ˈä.zo̞.zo̞n/. Stress = loudness only, with a crisp start; the vowel keeps its pitch and the syllable its one beat (a stressed `a` is loud and still low). Word boundaries: the closing consonant ends a word, the stressed first beat starts the next. Hold the final `-l`, `-m`, `-n` or `-r` for a moment; in singing, end the note on it. -->
 
-Give every syllable about the same length, and keep its vowel full however fast you talk. English weakens unstressed vowels to *uh* (the second *a* in *banana*). Ageben never does, because many words differ by one vowel (`agorol` *calendar*, `ugorol` *clock*), and weak vowels would make them sound alike.
+Give every syllable about the same length, and say its vowel in full however fast you talk. English weakens the vowel of an unstressed syllable to *uh*, as in the first and last *a* of *banana*. Don't weaken an Ageben vowel, because many words differ by one vowel (`agorol` *calendar*, `ugorol` *clock*), and with weak vowels they would sound alike.
 
-Each word takes a light stress on its first syllable. Since the rule never changes, spelling does not mark it. The ending consonant already tells a listener where a word stops; the stressed first beat tells them where the next one starts, so fast speech still splits into words.
+Stress the first syllable of every word, lightly. Every word is stressed in the same place, so spelling doesn't mark it. A word's closing consonant already tells a listener where it stops; the stressed beat tells them where the next word starts, so fast speech still divides into words.
 
 `azozon` / ˈä.zo̞.zo̞n /, `odozel` / ˈo̞.do̞.ze̞l / (the mark ˈ sits before the stressed syllable, and a dot separates syllables)
 
-Stress is loudness only: say the first syllable a little louder, with a crisp start. Its vowel keeps its own pitch, and the syllable keeps its one beat, so a stressed `a` is loud and still low. English raises and lengthens a stressed syllable, so practice stress as a drum accent: say the word on its vowel pitches, then say it again and tap the first beat louder.
+Stress is loudness only: say the first syllable a little louder, with a crisp start. Its vowel keeps its own pitch and the syllable keeps its one beat, so a stressed `a` is loud and still low. That makes the stressed syllable the lowest note of `azozon` and the highest note of `ugorol`. English raises and lengthens a stressed syllable, so practice stress as a drum accent: say the word on its vowel pitches, then say it again and tap the first beat louder.
 
-Hold the ending: let the final `-l`, `-m`, `-n` or `-r` sound for a moment instead of clipping it. It is often the only difference between two words, and all four are sounds you can hold. In singing, end the note on that consonant.
+At the end of a word, let the final `-l`, `-m`, `-n` or `-r` sound for a moment instead of clipping it. That consonant is often the only difference between two words, and all four are sounds you can hold. When you sing, end the note on it.
 
 ### Thinking sounds {#thinking-sounds}
+<!-- Agent summary: two pause sounds; neither is a word, neither is written. *mmm* with lips closed = I am thinking it over → the listener waits. A held `a`, `e` or `o` (any of them), at its own pitch = I know what I mean but cannot find the word → the listener may offer one. Never hold `u`: it is the vowel that denies, so a held `u` can sound like a *no*. -->
 
 When you need a moment in the middle of speaking, English fills the gap with *um* or *uh*. Ageben has two sounds for that gap, and each tells the listener what would help. Neither is a word, and neither is written.
 
@@ -113,7 +126,9 @@ When you need a moment in the middle of speaking, English fills the gap with *um
 | *mmm*, lips closed | I am thinking it over | waits and leaves the silence | Lips closed: not ready to speak |
 | A held `a`, `e` or `o` (any of them), at its own pitch | I know what I mean but cannot find the word | may offer a word | Mouth open: the word is on its way |
 
-Do not hold `u`. It is the vowel Ageben uses to deny, so a held `u` can sound like a *no*.
+Suppose someone asks you a question. If you're still working out your answer, hum *mmm*, and they'll leave you the time. If you have the answer and can't find one word of it, hold a vowel, and they may suggest the word.
+
+Don't hold `u`. It's the vowel Ageben uses to deny, so a held `u` can sound like a *no*.
 
 ## See also
 
