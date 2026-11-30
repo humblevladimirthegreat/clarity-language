@@ -30,8 +30,6 @@ The **IPA** column spells each sound in the International Phonetic Alphabet, and
 | `a` | /ä/ <IpaPlay file="Open_central_unrounded_vowel.mp3" label="a" /> | low | *spa* (like Spanish *casa*) |
 | `e` | /e̞/ <IpaPlay file="Mid_front_unrounded_vowel.mp3" label="e" /> | mid-high | *bet* |
 
-Try them in `odozel` *dog*, `agorol` *calendar* and `ugorol` *clock*. The three words use all four vowels between them, and every `o` in them is the same sound.
-
 Audio is from Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). /ʉ/ and /ä/ are by [Denelson83](https://commons.wikimedia.org/wiki/User:Denelson83), and /e̞/ and /o̞/ by [TFighterPilot](https://commons.wikimedia.org/wiki/User:TFighterPilot).
 
 #### Opposite vowels {#opposite-vowels}
@@ -45,13 +43,13 @@ The four vowels make two pairs of **opposites**: `u` with `a`, and `o` with `e`.
 
 To find `u`, start from `a`: keep the tongue centered, close the jaw, and round the lips. To find `o`, start from `e`: keep the jaw where it is, pull the tongue back, and round the lips.
 
-For practice, say `agorol` and then `ugorol`. Only the first vowel changes, from `a` to its opposite.
+For practice, say `a` and then `u`, back and forth: the jaw closes and the lips round, and the tongue stays where it is.
 
 #### Vowel pitch {#vowel-pitch}
 
 You can also say each vowel on its own **pitch** (how high or low the note is), always the same one: `a` is low, `o` mid-low, `e` mid-high, and `u` high. The pitch tells a listener the same thing as the vowel's sound, so someone who only half-hears a vowel can still tell which one it was. Pitch is optional and adds no meaning of its own. When a vowel's sound and its pitch disagree, trust the sound.
 
-In the order `a`, `o`, `e`, `u`, the pitch climbs, and the opposites `a` and `u` are the furthest apart. Two words that differ in one vowel also differ in their notes: `agorol` starts on the lowest note and `ugorol` on the highest. When you say a word with feeling, keep each vowel on its pitch and make the word louder, not higher.
+In the order `a`, `o`, `e`, `u`, the pitch climbs, and the opposites `a` and `u` are the furthest apart. When you say a word with feeling, keep each vowel on its pitch and make the word louder, not higher.
 
 Voices differ, so a vowel's pitch isn't a fixed note. It's how far the vowel sits above your **home note**, the note you say `a` on, and any comfortable note works.
 

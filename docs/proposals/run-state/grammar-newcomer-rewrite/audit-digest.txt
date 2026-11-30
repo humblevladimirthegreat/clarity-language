@@ -1,5 +1,5 @@
 - Task: fact-check the rewrite of the pages in your brief. You wrote none of it. Compare each page
-  with its version at 5cb1637b (git show 5cb1637b:FILE), headings first, then the changed H3s.
+  with its version at <rev>, the commit your brief names (git show <rev>:FILE), headings first, then the changed H3s.
 - Claims: list every rule, default, reading or near-miss claim in the new prose that neither the old
   page nor the owning page states, with the line. Fix wording that overstates what the source says;
   report a claim that would need a new rule, and do not fix it.
