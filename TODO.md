@@ -46,6 +46,16 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -how-you-feel.md: what the last-letter difference between `guremel` and `guremem` means
 -how-you-feel.md: whether a feeling word always reports the speaker's own feeling
 -reader: `reading.mjs` reads `thewathumum blalazun.` with `blalazun` as a whose-sake party, not the landmark the urge section teaches
+-firm-soft.md: which ending (`-l`, `-m`, `-r`) to use on a turn word when unsure
+-firm-soft.md: the default word order for soft and for-now acts (the examples follow the vowel's act; `src/lint/word-order.ts` maps only the four `-l` words)
+-firm-soft.md: whether `yam` and MAY combine
+-word-endings.md: what `-m` means on a root with no published abstract sense
+-word-endings.md: which ending to use when unsure
+-no-subject.md: whether leaving out `/z/` also covers not knowing who acted
+-phonology.md: that Ageben has no letters *p*, *k*, *s*, *f* (the page states only that there is no `t`)
+-phonology.md: that the consonant table is in alphabet order (stated only in an editor comment)
+-phonology.md: the lead says each letter has one pronunciation, beside the voiced and unvoiced variants in Consonants
+-tooling: `parse.mjs --check-lexicon --at word-endings.md#abstract-m` prints a learning-order line for every bare citation, because the citation construction's home is `#greeting`, later on the same page
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
