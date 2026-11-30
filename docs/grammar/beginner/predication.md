@@ -185,6 +185,8 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 `zebayol gonumul.`
 
 z-police | g-angry
+
+A new noun brings the officer in, so no `vuzuvem`: `zebayol gonumul vuzuvem.` says *There is an angry police officer.*
 :::
 
 **2.** *Ahelan is Japanese.*
@@ -211,12 +213,12 @@ z-Alazun | [w-very | g-angry]
 z-police | [g-IDENTITY | bl-Azozon]
 :::
 
-**5.** *A guard is Japanese.*
+**5.** *There is a guard.*
 
 ::: details Show answer
-`zagayul gazabanam.`
+`zagayul vuzuvem.`
 
-z-guard | g-japanese
+z-guard | v-exist
 :::
 
 **6.** *Alazun is peeking.*
@@ -237,12 +239,12 @@ z-Azozon | g-police
 *Azozon is a police officer.*
 :::
 
-**2.** `zalazun gagayul.`
+**2.** `zobonol vuzuvem.`
 
 ::: details Show answer
-z-Alazun | g-guard
+z-page | v-exist
 
-*Alazun is a guard.*
+*There is a page.*
 :::
 
 **3.** `zebayol geruvol.`

@@ -243,6 +243,9 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *walk* | `vowurol` |
 | *sleep* | `vezuvel` |
 | *tell* | `vezuyol` |
+| *night* | `anurul` |
+| *haste* | `hadurom` |
+| *sleepy* | `uzemel` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -276,6 +279,26 @@ y-question | [d-map | [used-by | b-wh]] | z-Alazun | v-find
 `yel el bar zahelan vowurol.`
 
 y-question | [at | b-wh] | z-Ahelan | v-walk
+:::
+
+**5.** *When does Ahelan walk?* *At night.*
+
+::: details Show answer
+`yel har zahelan vowurol. hanurul.`
+
+y-question | h-when | z-Ahelan | v-walk . h-night
+
+The reply fills the `har` blank, so it keeps the blank's `/h/`.
+:::
+
+**6.** *Ahelan never walks.* *No, sometimes.*
+
+::: details Show answer
+`zahelan vowurol hal. har.`
+
+z-Ahelan | v-walk | h-never . h-sometimes
+
+`har` replaces `hal`: the reply corrects how often.
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
@@ -312,6 +335,22 @@ y-question | z-dog | v-sleep . th-MAY
 *Does the dog sleep?* *Maybe.*
 :::
 
+**5.** `yel zahelan vowurol. har.`
+
+::: details Show answer
+y-question | z-Ahelan | v-walk . h-sometimes
+
+*Does Ahelan walk?* *Sometimes.*
+:::
+
+**6.** `zazozon dagol vumewel. hadurom.`
+
+::: details Show answer
+z-Azozon | d-map | v-find . h-haste
+
+*Azozon finds a map.* *Quickly.*
+:::
+
 #### Pick one {#beginner-pick-one}
 
 **1.** *When does Azozon walk?* `yel har zazozon vowurol.` or `yel el bar zazozon vowurol.`
@@ -334,5 +373,15 @@ y-question | h-when | z-Azozon | v-walk
 y-question | [at | b-wh] | z-Alazun | v-sleep
 
 *Where?* needs the place hook before the blank; a bare **`bar`** is not *where?*
+:::
+
+**2.** *When is Azozon sleepy?* *Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`
+
+::: details Show answer
+`yel war guzemel zazozon. wal.`
+
+y-question | [w-when | g-sleepy] | z-Azozon . w-never
+
+A `war` blank takes a `/w/` word, so the reply is **`wal`**; an `/h/` word such as `hal` answers nothing here.
 :::
 
