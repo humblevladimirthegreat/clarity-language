@@ -12,8 +12,9 @@ Inbound links: npm run page-refs -- root-tails.md
 # Root tails {#root-tails-sitting}
 
 ### Root tails {#root-tails}
+<!-- Agent summary: Tail = a root's last two letters, right before the word ending (`ogozel` → `ze`). Tail consonant = kind: `z` creatures, `y` people, `m` mind and feeling, `b` body and what goes on it, `v` doing, playing, moving, `h` places and fixtures, `l` nature and raw stuff, `d` food and drink, `w` tools, `g` signs and marks, `r` counting, time, money, `n` titles. Echo: each tail consonant but `r` matches another use of its letter (role letters `z` `b` `v` `h` `d` `w` `g`; endings `m` `l` `n`; `y` the call); the role letter changes with the role, the tail stays (`zogozel` / `dogozel`). Tail vowel = job: `a` holds or gathers, `o` order, `e` one whole thing, `u` takes away or works against. Several jobs fit → `u`, then `a`, then `o`. No job fits → outline (hollow `a`, long `o`, round or compact `e`, sharp `u`); feeling → which way it points (toward others `a`, along a standing `o`, inward `e`); action → how it unfolds (with others `a`, along a course `o`, once on the spot `e`). Middle vowel of a five-letter root ≈ size: `a` your size or bigger, `o` between your hand and you, `e` no bigger than your hand, `u` nothing measurable; a hint only; no meaning on a feeling root; a three-letter root has none. Memory aid only: no grammar rule depends on the tail, and no root is built from one. Country and territory names have no tail. Grammar-word roots: the tail describes the root's everyday thing, never the grammar meaning (`thezem`, same root as `ezel` *zebra*). -->
 
-A root's spelling helps you remember it and guess at words you have not met. A root ends in a **tail**, its last two letters: the consonant says what **kind** of thing the root's everyday concrete sense is, and the vowel says what that thing does to other things, its **job**. So if you know what a thing is, you already know two letters of its root, and an unknown word in a text still tells you roughly what it names.
+A root's spelling helps you remember it, and it helps you guess at a word you haven't met. Every root ends in a **tail**, its last two letters: the consonant says what **kind** of thing the root names in its everyday concrete sense, and the vowel says what that thing does to other things, its **job**. So when you know what a thing is, you already know two letters of its root.
 
 In the citation for *cat*, the root is `ogoze` and the ending is `-l`:
 
@@ -21,11 +22,9 @@ In the citation for *cat*, the root is `ogoze` and the ending is `-l`:
 >
 > "cat"
 
-The tail belongs to the root, so it comes just before the word ending: here it is `ze`. The `z` says the thing is a creature, and the `e` says it is one whole thing. On a five-letter root such as `ogoze`, the first three letters keep it apart from other roots of the same kind; on a three-letter root, the first vowel does.
+The tail belongs to the root, so look for it right before the word ending: here it's `ze`. The `z` says the thing is a creature, and the `e` says it's one whole thing. The letters in front of the tail keep roots of the same kind apart. On a five-letter root such as `ogoze` that takes the first three letters, and on a three-letter root the first vowel does it alone.
 
-The tail is only a memory aid: no rule of grammar depends on it, and you never build a root from its tail. A country or territory name has no tail: it is spelled from the English sound.
-
-Each tail consonant except `r` also **echoes** a use the same letter already has in a sentence or as a word ending. The echo is a second memory aid, and no rule depends on it either.
+The tail consonant is one of twelve, one for each kind:
 
 <!-- cheat-sheet: consonants -->
 | Second consonant | Kind | Example | Echo |
@@ -43,6 +42,24 @@ Each tail consonant except `r` also **echoes** a use the same letter already has
 | `r` | counting, time, money and rhythm | `ugoro` *clock* | — |
 | `n` | titles: mail, paper, labels, and named sports | `unona` *newspaper*, `ezuna` *soccer* | [`-n`](/word-endings#named-n-beginner) is the name ending |
 
+You've already met eleven of these letters in another use, and the tail **echoes** that use. Seven are role letters, the first letter of a word that says its role in the sentence: `z`, `b`, `v`, `h`, `d`, `w` and `g`. Three are word endings: `m`, `l` and `n`. `y` is the letter that begins a call to someone by name. So learn each kind from the **Echo** column, for example `h` for places because `/h/` says where, and learn `r` on its own, because it has no echo.
+
+An echo is the same letter in a different place, and the two letters don't affect each other. The role letter is the first letter of a word, and it changes when the word's role changes. The tail consonant sits near the end of the word and is part of the root's spelling. Watch the cat's word: it begins with `d` when the cat is the one seen and with `z` when the cat does the seeing, and the root `ogoze` is the same both times.
+
+> `zahelan dogozel vayebel.`
+>
+> z-Ahelan | d-cat | v-see
+>
+> "Ahelan sees a cat."
+
+> `zogozel dahelan vayebel.`
+>
+> z-cat | d-Ahelan | v-see
+>
+> "The cat sees Ahelan."
+
+The echo is a memory aid, and so is the whole tail. No rule of grammar depends on either one, and you never build a root from its tail: you learn each root as a word, and the tail helps you remember it. A country or territory name has no tail, because it's spelled from the English sound.
+
 The tail vowel gives the job:
 
 <!-- cheat-sheet: vowels -->
@@ -53,9 +70,13 @@ The tail vowel gives the job:
 | `e` | one whole thing: round or compact, like a ball | `ogoze` *cat*, `alede` *apple* |
 | `u` | takes away or works against: cuts, removes, harms, stings, forbids; or sharp, like a blade | `anewu` *knife*, `ezozu` *snake*, `evemu` *fear* |
 
-When more than one job fits, the vowel is `u` if that fits, then `a`, then `o`. A knife is one tool, but it cuts, so its root ends in `u`. When no job fits, the thing's outline decides: hollow `a`, long `o`, round or compact `e`, sharp `u`. A banana ends in `o` and an apple in `e`. For a feeling, it's which way the feeling points (toward others `a`, along a standing `o`, inward `e`); for an action, how it unfolds (with others `a`, along a course `o`, once on the spot `e`).
+Three creatures show the vowel changing while the `z` stays. `ogoze` *cat* is one whole animal, `eneza` *ant* lives in a colony, and `ezozu` *snake* bites.
 
-In every kind but feelings, the **middle vowel** usually says how big the thing is:
+Often more than one job fits. Then the vowel is `u` if that fits, then `a`, then `o`. A knife is one tool, but it cuts, so `anewu` ends in `u`.
+
+When no job fits, go by the thing's outline: hollow `a`, long `o`, round or compact `e`, sharp `u`. That's why `obedo` *banana* ends in `o` and `alede` *apple* in `e`. For a feeling, go by which way it points: toward others `a`, along a standing `o`, inward `e`. For an action, go by how it unfolds: with others `a`, along a course `o`, once on the spot `e`.
+
+On a five-letter root, the vowel right before the tail is the **middle vowel**. In every kind but feelings, it usually says how big the thing is compared with you:
 
 <!-- cheat-sheet: vowels -->
 | Middle vowel | Size | Examples |
@@ -65,9 +86,13 @@ In every kind but feelings, the **middle vowel** usually says how big the thing 
 | `e` | no bigger than your hand | ant, key, apple, phone |
 | `u` | nothing you could measure: a stuff, an act, a symbol, a time | rice, red, run, arrow, night |
 
-This is a hint, not a rule: a few roots take another vowel to stay apart from a neighbor. Feelings have no size, so a feeling's middle vowel carries no meaning.
+Three creatures with the same tail `ze` differ only here: `elaze` *elephant* has `a`, `ogoze` *cat* has `o`, and `ameze` *mouse* has `e`. The `u` goes on roots such as `aruda` *rice*, a stuff, and `eruvo` *run*, an act.
 
-The short three-letter roots that grammar words are built on have tails too. There the tail cues the root's everyday thing, and that thing cues the grammar meaning; the tail never says the grammar meaning itself. `ezel` *zebra* ends in `ze`, a creature that is one whole animal. A zebra's two kinds of stripe on one animal are the cue for `thezem`, the [hinge](/dependents#hinges) for *although*: a word that attaches a second sentence to the first.
+Treat the size as a hint, because a few roots take another vowel to stay apart from a neighbor. Feelings have no size, so the middle `e` of `evemu` *fear* carries no meaning. A three-letter root is too short to have a middle vowel.
+
+With all three letters you can tell roughly what a word names before you have learned it. Say you meet `ovewel` for the first time. The `w` says a tool, the last `e` says one whole thing, and the middle `e` says it's no bigger than your hand. You still have to learn that it means *phone*, but you already know it isn't a place, an animal or a tool as big as you.
+
+The short three-letter roots that grammar words are built on have tails too. There the tail describes the root's everyday thing, and that thing is what reminds you of the grammar meaning. For example, `thezem` is the [hinge](/dependents#hinges) for *although*, a word that attaches a second sentence to the first (cue: same root as `ezel` *zebra*: two kinds of stripe on one animal). Its tail `ze` says a creature that is one whole animal, which is true of a zebra and says nothing about *although*.
 
 ### Practice {#beginner-practice}
 
