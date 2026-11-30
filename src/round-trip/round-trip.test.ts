@@ -432,6 +432,24 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes sake and feeling words as the predicate, and bars that are sake, say, ability or content words", () => {
+    const cases: [string, string[]][] = [
+      ["zanal guwathum.", ["zanal guwathum."]],
+      ["zobewom guwathamam.", ["zobewom guwathamam."]],
+      ["zonal wamezem wawethumem goyom blalazun.", ["zonal wamezem wawethumem goyom blalazun."]],
+      ["zezuyol wohalal wuwathumael goyom.", ["zezuyol wohalal wuwathumael goyom."]],
+      ["zedudal thobatham blalazun zol gohamul.", ["zedudal thobatham blalazun zol gohamul."]],
+      ["zohahal hwuvol zoel gabobem.", ["zohahal hwuvol zoel gabobem."]],
+      ["zalazun hodaxal zoel hadurom vowurol.", ["zalazun hodaxal zoel hadurom vowurol."]],
+      ["zanal theguyom zol gagebem.", ["zanal theguyom zol gagebem."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("files a part the bare clause has no rule for under the reading's first key", () => {
     const out = project(readTurn("zerulal gohem blugalal.", tables), tables).map((view) => realize(view, tables));
     assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "slot:newMember", JSON.stringify(out));

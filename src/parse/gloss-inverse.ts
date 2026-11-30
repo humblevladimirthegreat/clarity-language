@@ -94,6 +94,15 @@ export function sakeGloss(surface: string, tables: ClassifyTables): string | und
   return glossOne(surface, tables, {});
 }
 
+/**
+ * The gloss of one seam word the index keeps by its parts, not by its gloss: a say adverb (`hwuvol` →
+ * `h-episode-event-REQUIRE-rule`, say-reasons.md) or an ability word (`hodaxal` → `h-ABIL-able`,
+ * can-and-cant.md#ability); `undefined` when the surface is not one word.
+ */
+export function seamGloss(surface: string, tables: ClassifyTables): string | undefined {
+  return glossOne(surface, tables, {});
+}
+
 /** Every content root × role letter × **-l/-m/-n**, and every closed join / hook form. */
 export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = []): GlossIndex {
   const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };

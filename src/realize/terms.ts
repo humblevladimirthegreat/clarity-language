@@ -6,7 +6,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { CLOSED } from "../closed-roots.js";
-import { fillAskGloss } from "../parse/gloss-inverse.js";
+import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberTermLeaf, resumedNumberLabel, sharedNumberLeaf } from "./numbers.js";
 import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.js";
@@ -15,7 +15,7 @@ import { hookFront, joinLeaf, listGloss, type ListStyle, type ListWriters, type 
 import { tagLabel } from "./tags.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
-import { isSakeWord, sakeAdjective, sakeWordGloss } from "./frames-sake.js";
+import { isSakeWord, sakeAdjective, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
 
 /** Lists written with a join that has no items as the standalone join (joins.md#standalone-phrase). */
 const STANDALONE: ListStyle = { standalone: true };
@@ -148,6 +148,9 @@ function stemLabel(roots: string[], built: string, pos: string, ending: Ending, 
   return `${labels.join("-x-")}${last.slice(labels.at(-1)!.length)}`;
 }
 
+/** A feeling's stimulus word `goyom` (how-you-feel.md#feeling-word), the `/ɡ/` word its `/w/` feeling words carry. */
+const STIMULUS = "overlay:stimulus:g";
+
 /** A plain content word's detail (`slot:adj`, `unit:h`, `slot:w`) as one leaf under `pos`, its degree words before it. */
 export function plainWord(detail: MeaningDetail, pos: string, root: string | undefined, tables: ClassifyTables): string {
   if (detail.key === "lexReading:sake:g" && pos === "g") return sakeAdjective(detail, tables);
@@ -243,6 +246,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === "slot:hosted" && detail.kind === "amount") return measureLeaf(detail);
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
   if (isTimeHinge(detail)) return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
+  if (detail.key === STIMULUS) return stimulusAdjective(detail, tables);
   if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g") throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values.root, tables);
 }
@@ -278,14 +282,36 @@ function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Classify
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || term.details.length) {
     throw noRule("a bar with a party or its own detail");
   }
-  const { gloss, ending } = frame.values;
+  const word = barWord(frame, term, tables);
+  // A bar that hosts a party (stance-bars.md: `thobatham blalazun`) has its `bl-` word right after it.
+  return frame.hosted ? unit([word, landmarkOf(frame.hosted, tables)]) : word;
+}
+
+/**
+ * A bar's own word (bars.md#bars, bars.md#sake-bars, stance-bars.md): a sake word from its sake values; a say adverb from
+ * its reach, part and answer; an ability word from its stem, stance vowel and ending; otherwise its stem on the letter
+ * the reader records, or whichever of `/th/` and `/h/` has a form of its gloss.
+ */
+function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
+  const { gloss, ending, pos, reach, part, answer, stanceVowel, built } = frame.values;
+  if (frame.values.root && pos && stanceVowel) return sakeWordGloss(frame, tables);
+  if (reach && part && answer) {
+    const say = seamGloss(`hw${reach}${part}${answer}${ending ?? ""}`, tables);
+    if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${part}-${answer} on -${ending ?? "?"}`);
+    return say;
+  }
   if (!isEnding(ending)) throw new Unrealized("missingValue", "a bar with no ending in the view");
   const root = oneRoot(term, tables);
+  if (built === "ability") {
+    const able = pos && stanceVowel ? seamGloss(`${pos}${root}x${stanceVowel}${ending}`, tables) : undefined;
+    if (!able) throw new Unrealized("missingValue", "an ability bar with no letter or stance vowel");
+    return able;
+  }
   // An ability or say adverb's frame has no host-row gloss; its root alone picks the form.
-  const found = ["th", "h"].map((pos) => leaf(pos, root, ending, tables)).filter((l): l is string => !!l && (!gloss || l.slice(l.indexOf("-") + 1).startsWith(gloss)));
+  const letters = pos ? [pos] : ["th", "h"];
+  const found = letters.map((p) => leaf(p, root, ending, tables)).filter((l): l is string => !!l && (!gloss || l.slice(l.indexOf("-") + 1).startsWith(gloss)));
   if (found.length !== 1) throw noRule(`a bar that is a built word (${gloss ?? root} on -${ending})`);
-  // A bar that hosts a party (stance-bars.md: `thobatham blalazun`) has its `bl-` word right after it.
-  return frame.hosted ? unit([found[0]!, landmarkOf(frame.hosted, tables)]) : found[0];
+  return found[0]!;
 }
 
 /** A term in a role (`z`, `d`, `b`): its head, then its adjectives, as one unit; while collecting, a gap files under `term:KIND`. */
@@ -480,6 +506,9 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   if (self?.values.built && !rest.length) return plainWord(self, "g", self.values.root, tables);
   // A number predicate (numbers.md#counts: *there are three cats*): the number word is its own detail.
   if (self?.key === "lexReading:number" && !rest.length) return numberDetailLeaf(self);
+  // A sake or feeling word as the predicate (sakes.md#word-shape, how-you-feel.md#feeling-word): the word itself.
+  if (self?.key === "lexReading:sake:g" && !rest.length && !term.named) return sakeAdjective(self, tables);
+  if (self?.key === STIMULUS && !rest.length && !term.named) return stimulusAdjective(self, tables);
   if (term.named) throw noRule("a thing predicate");
   if (!self || rest.length || self.key !== "slot:adj") throw noRule("a predicate that is not one plain adjective");
   const root = oneRoot(term, tables);

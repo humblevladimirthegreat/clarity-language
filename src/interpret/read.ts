@@ -488,6 +488,10 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
 function barTerm(unit: HUnit, here: Here, clause: Clause): Term {
   const bar = thing(unit.word) as Extract<Term, { kind: "thing" }>;
   const frame = frameOf("slot:bar", unit.word, here);
+  // The bar's letter (`/th/` stance word or `/h/` adverb) and, for an ability word, its family (bars.md#bars,
+  // stance-bars.md): the stem alone does not say which word stands there.
+  if (unit.word.pos && !frame.values.pos) frame.values.pos = unit.word.pos;
+  if (unit.word.family.kind === "x" && unit.word.family.xFamily === "ability") frame.values.built = "ability";
   bar.frames = [frame];
   const box = detailOf("slot:bar", unit.word, "frame");
   for (const w of unit.modifiers) modifier(w, here, box);
