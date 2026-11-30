@@ -36,7 +36,7 @@ Nine sakes are easier to learn as four groups, and the table lists them in group
 
 To thank someone, start with `th`, add the sake, then `tha`, which says the sake was met, and finish with an ending. The ending is usually `-m`, so a thanks for feeling connected is `thawetham`, *that helped me feel connected*. Put it after you say what they did, as a sentence of its own or after a comma.
 
-To apologize, use `thu` in place of `tha`, which says a sake went unmet, and then add `blawan`, *yours*. Together they say to the other person that what you did cost them something. Learn `thawethum blawan`, *that hurt your sense of connection*, as a set phrase, and build other apologies by swapping in a different sake. Put it after you say what you did.
+To apologize, replace `tha` with `thu`, which says a sake went unmet, and then add `blawan`, *yours*. Together they say to the other person that what you did cost them something. Learn `thawethum blawan`, *that hurt your sense of connection*, as a set phrase, and build other apologies by swapping in a different sake. Put it after you say what you did.
 
 You don't always need the drop-in. When your English already says what the act did for you, as in *thanks for the ride, I'd have been soaked*, the English names the sake, so a plain thanks is enough.
 

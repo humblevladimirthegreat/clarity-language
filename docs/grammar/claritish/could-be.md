@@ -30,7 +30,7 @@ The three differ only in their last letter, which says what you will do about th
 
 Put the drop-in where English would put *probably*: at the end of the clause, at the start, or next to the word you are unsure of. Wherever it goes, it applies to the whole clause it sits in. When you can't tell which ending fits, use `thomam`, which says *could be* and nothing about a next step.
 
-Use the drop-in most on painful guesses, such as a rejection, a loss, or a friend who seems upset with you. These are the guesses most often said with *I think* and then believed as facts. When you mean that something is so, leave the drop-in out. When your *I think* rests on reasons (you worked it out, you heard it, or you sense it), say how you know instead. The next lesson, *How do you know?*, has a drop-in for each of those.
+Use the drop-in most on painful guesses, such as a rejection, a loss, or a friend who seems upset with you. These are the guesses most often said with *I think* and then believed as facts. When you mean that something is so, leave the drop-in out. When your *I think* rests on reasons (you worked it out, you heard it, or you sense it), say how you know instead, with the drop-in that *How do you know?* has for each of those.
 
 ## What the ending says {#endings}
 <!-- Agent summary: ending = follow-up on the guess: `-l` you will find out, `-m` (default) unsaid, `-r` a passing thought you're not pursuing right now. None is better. This is the settled-to-passing scale: `-l` most settled (≈ lasting), `-m` default, `-r` most passing (≈ right now). It recurs on other drop-ins; each word gives the three endings its own meaning, same direction. -->

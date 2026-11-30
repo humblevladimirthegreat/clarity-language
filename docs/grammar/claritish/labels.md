@@ -56,7 +56,7 @@ A verb works the same way. *He `lied-thu`* is one lie. *He `lies-tho`* says lyin
 ## Telling reaches apart {#telling-apart}
 <!-- Agent summary: near misses. `-thu` = one occasion vs `-the` = one relationship, both may take *to him*. *always* / *often* / *only at work* stay English and say on which occasions; the reach vowel says what kind of claim; `-tha` allows exceptions, *always* claims every time; *often* is not `-tho`; *always* + `-tha` makes both claims. -->
 
-A few reaches get confused with each other, usually because the English around them sounds alike.
+Two mix-ups are common here, because the English around the suffix sounds alike. One is between the two smallest reaches, and the other is between a reach and an English word such as *always*.
 
 ### One time or one person {#time-or-person}
 
