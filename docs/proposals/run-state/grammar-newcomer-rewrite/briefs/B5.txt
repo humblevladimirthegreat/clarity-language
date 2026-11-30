@@ -1,15 +1,15 @@
-Brief: grammar-newcomer-rewrite, unit B1 (rewrite unit)
+Brief: grammar-newcomer-rewrite, unit B5 (rewrite unit)
 
 You are a proposal-worker running one rewrite unit.
 
 ## Your page(s), in reading order
 
-- docs/grammar/beginner/phonology.md
+- docs/grammar/beginner/pronouns.md
 
 ## Worktree
 
-Your worktree is /home/user/clarity-language/tmp/worktrees/B1. Work only there: start every Bash command with
-`cd /home/user/clarity-language/tmp/worktrees/B1 && `, and put `/home/user/clarity-language/tmp/worktrees/B1/` at the start of every Read, Edit and Write path
+Your worktree is /home/user/clarity-language/tmp/worktrees/B5. Work only there: start every Bash command with
+`cd /home/user/clarity-language/tmp/worktrees/B5 && `, and put `/home/user/clarity-language/tmp/worktrees/B5/` at the start of every Read, Edit and Write path
 (the page paths above are relative to it). A path without it edits the main checkout.
 
 ## Tooling
@@ -20,7 +20,7 @@ Your worktree is /home/user/clarity-language/tmp/worktrees/B1. Work only there: 
 
 ## May edit
 
-docs/grammar/beginner/phonology.md. Nothing else; report anything else that needs a change.
+docs/grammar/beginner/pronouns.md. Nothing else; report anything else that needs a change.
 
 ## Digest
 
@@ -52,6 +52,9 @@ docs/grammar/beginner/phonology.md. Nothing else; report anything else that need
   (never "you don't need to memorize it"); a link back restates the idea in plain words.
   These are checks on the finished H3, not parts it must contain: one sentence can pass several, and
   a test the table or an example already passes needs no prose of its own.
+- A learning-order line from --at for a word or example you add is an error: the scoped verify can pass
+  it and the orchestrator's full verify then fails. Remove the form or move it to an H3 where --at is
+  quiet (phonology.md lost four bare words this way). Lines for examples already on the page are not yours.
 - Teach now: no previews of later pages, no forward links (the build lints them).
 - Overlay cue, inline: (cue: same root as `<-l citation>` *<English>*: <one short why>), no emoji
   or scene literal (grammar-docs.md#when-to-state-a-scene-cue). Rewrite an old scene cue this way;
