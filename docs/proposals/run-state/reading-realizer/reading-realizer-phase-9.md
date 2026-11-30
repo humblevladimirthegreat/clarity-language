@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 9 of `reading-realizer.md` (U13a, U13c). Round trip went from 810 to 932 `ok`, and the ratchet was lowered. Next is phase 10 (U13b, U13d).
+- Commits: df3e291 80cf5f4 13d8088 f0e2c1b
+- Decided by agent: none
+- Blocking: none
+- Gate: U13c's last `verify: PASS, 0 new`. The `round-trip --diff` showed no `ok` key falling. Two first-gap keys rose: `carry:channel` by 1 and `gap:noSpell slot:newMember` by 3. Both rose because trips now get further, and their owners are U16c, U13d and U16a. No recall gate, since the proposal has none.
+- Units: 2. U13a moved `src/round-trip/fields.test.ts` to a field the view still drops, which is outside its edit list but just as strict. U13c logged the holder-seam bar for U14c and the flat body after a fronted holder channel (`holder.md:163`) for U13d.
+- Inefficient: both workers went past the 40-call cap (51 and 53 calls) and still finished their items. U13a ran one scratch probe twice.

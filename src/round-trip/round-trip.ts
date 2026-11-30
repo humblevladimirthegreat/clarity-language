@@ -120,6 +120,56 @@ export function roundTrip(tables: ClassifyTables): Trip[] {
  */
 export type Ratchet = { ok: number; keys: Record<string, number> };
 
+/**
+ * The ratchet file: the counts, and `accepted`, by key, why a key was raised (`was → now (date): reason`). Only a key
+ * that already had failures can be accepted: its rise means trips got further and stop at a later item, while a rise on
+ * a key at 0 means an `ok` trip failed.
+ */
+export type StoredRatchet = Ratchet & { accepted?: Record<string, string> };
+
+/** What `lowerRatchet` did: the file to write, each change, each rise left in place, or why it refused. */
+export type Lowered = { next: StoredRatchet; changes: string[]; rose: string[] } | { error: string };
+
+/**
+ * Lower the stored ratchet to `now` (`npm run round-trip -- --lower`): `ok` only rises, each key only falls, no key is
+ * added. Each key in `accept` is raised to its current count instead, with `reason` recorded under `accepted`; a key that
+ * is lowered later loses its note. Refuses an accepted key that is missing, stored at 0, or not above its stored count.
+ */
+export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readonly string[] = [], reason = "", date = ""): Lowered {
+  for (const key of accept) {
+    const was = stored.keys[key];
+    const count = now.keys[key] ?? 0;
+    if (!was) return { error: `Cannot accept ${key}: ${was === undefined ? "it is not in the ratchet" : "it is stored at 0"}, so its rise means an ok trip failed (npm run round-trip -- --texts ${key}).` };
+    if (count <= was) return { error: `Cannot accept ${key}: ${count} is not above the stored ${was}; --lower alone handles it.` };
+  }
+  const changes: string[] = [];
+  const rose: string[] = [];
+  const accepted = { ...stored.accepted };
+  const ok = Math.max(stored.ok, now.ok);
+  if (ok !== stored.ok) changes.push(`ok ${stored.ok} → ${ok}`);
+  if (now.ok < stored.ok) rose.push(`ok fell ${stored.ok} → ${now.ok}`);
+  const keys: Record<string, number> = {};
+  for (const [key, was] of Object.entries(stored.keys)) {
+    const count = now.keys[key] ?? 0;
+    if (accept.includes(key)) {
+      keys[key] = count;
+      accepted[key] = `${was} → ${count} (${date}): ${reason}`;
+      changes.push(`${key} ${was} → ${count} accepted`);
+      continue;
+    }
+    keys[key] = Math.min(was, count);
+    if (count < was) {
+      changes.push(`${key} ${was} → ${count}`);
+      delete accepted[key];
+    }
+    if (count > was) rose.push(`${key} rose ${was} → ${count}`);
+  }
+  for (const key of Object.keys(now.keys)) if (!(key in stored.keys)) rose.push(`${key} new (${now.keys[key]}): the ratchet test fails on it`);
+  const next: StoredRatchet = { ok, keys };
+  if (Object.keys(accepted).length) next.accepted = Object.fromEntries(Object.entries(accepted).sort(([a], [b]) => a.localeCompare(b)));
+  return { next, changes, rose };
+}
+
 /** A trip the realizer failed: not `ok`, and not skipped before the realizer ran. */
 export const failed = (trip: Trip): boolean => trip.verdict !== "ok" && !trip.verdict.startsWith("skipped:");
 

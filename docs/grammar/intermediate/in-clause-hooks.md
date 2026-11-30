@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #in-clause: 1 interpreter row, 1 interpreter class
+- #in-clause: 1 interpreter row, 1 interpreter class, 2 canonical choices
 - #hook-w: 2 construction homes
 - #hook-resume: 7 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class, 8 discourse slot cells, 1 canonical choice
 Inbound links: npm run page-refs -- in-clause-hooks.md

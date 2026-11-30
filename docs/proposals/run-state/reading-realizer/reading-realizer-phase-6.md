@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 6 (the reverse gloss), all of S1, S2, S3; next is phase 7 (U11, U12a)
+- Commits: 59d4564 e9107ec c1cbdb4 b32c1b7 (ratchet) fe84651 (consolidation)
+- Decided by agent: none (one autonomous: S2's small letter-name/stance-number tables copy `word.peggy`; the re-gloss check guards drift)
+- Blocking: none open. Logged in `realizer.md` *Gaps*: a calendar date glosses like a clock time (`bl-_22,7`), so `spell` writes clock times for 36 date lines; recommendation (high) is a glosser change. U17a/U17b will meet it.
+- Gate: verify PASS, 0 new (198s). spell-docs 384 → 0 (ceiling 0). Round trip 706 → 711 ok; one trip went from noSpell to `different` (`zodozelx dodozerx vayebel.`, a plural-resume realizer bug, logged for U16d); `unit:linker` 43 vs stored 42 is the known pre-phase-2 offset. No recall gate.
+- Units: 3
+- Inefficient: none major. S3 ran 44 calls, and its brief didn't list the ratchet among its files, so the orchestrator ran `--lower`.

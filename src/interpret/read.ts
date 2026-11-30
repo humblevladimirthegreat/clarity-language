@@ -488,6 +488,10 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
 function barTerm(unit: HUnit, here: Here, clause: Clause): Term {
   const bar = thing(unit.word) as Extract<Term, { kind: "thing" }>;
   const frame = frameOf("slot:bar", unit.word, here);
+  // The bar's letter (`/th/` stance word or `/h/` adverb) and, for an ability word, its family (bars.md#bars,
+  // stance-bars.md): the stem alone does not say which word stands there.
+  if (unit.word.pos && !frame.values.pos) frame.values.pos = unit.word.pos;
+  if (unit.word.family.kind === "x" && unit.word.family.xFamily === "ability") frame.values.built = "ability";
   bar.frames = [frame];
   const box = detailOf("slot:bar", unit.word, "frame");
   for (const w of unit.modifiers) modifier(w, here, box);
@@ -669,8 +673,12 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
       frame.inner = [...(frame.inner ?? []), ...(holder.frames ?? [])];
     }
     const hosted = hostedTerm(unit.hosted, here, clause, frame);
+    // A holder seam word's `bl-` word is its host channel's source, not the holder (holder.md#naming-a-holder: "The
+    // seam word keeps its `/b/` source like any channel"); the holder is named by the word's own ending.
+    const seamHost = frame.family === "holder" ? here.reading.frames.find((f) => f.words[0] === word && f.holderHost) : undefined;
     if (hosted) {
-      if (frame.family === "sake" || frame.family === "holder") frame.party = hosted;
+      if (seamHost) seamHost.hosted = hosted;
+      else if (frame.family === "sake" || frame.family === "holder") frame.party = hosted;
       else frame.hosted = hosted;
     }
     if (frame.family === "holder" && !frame.party) {
@@ -897,6 +905,13 @@ function readUnit(unit: Unit, here: Here, clause: Clause): void {
   if (hook && unit.kind === "vp") {
     hook.hosted = vpTerm(unit.coord, here, clause);
     hook.values.part = "v";
+    return;
+  }
+  // A same-role hook between two `/ɡ/` words hosts the second (hooks.md#rather: `zazozon gadamul ol guzemel`).
+  if (hook && hook.key === "hookJob:clause" && unit.kind === "predicate") {
+    hook.hosted = thing(unit.adj.word);
+    addDetails(hook.hosted, [adjDetail(unit.adj, here, clause)]);
+    hook.values.part = "g";
     return;
   }
   switch (unit.kind) {

@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 11 (U14a, U14b), complete; next is phase 12 (U14c, U14e)
+- Commits: fde0eaa 2f66c4b f5dc32b c8210b8 adafb5a
+- Decided by agent: none (U14b's `values.part` = `g` on the `/ɡ/`–`/ɡ/` in-clause hook is autonomous: it follows the grammar)
+- Blocking: none
+- Gate: `verify: PASS, 0 new, 0 resolved` (U14b's last run, nothing changed since). Round trip went from 1003 to 1022 `ok`. In `--diff`, no `ok` key fell. One key got worse: `gap:noSpell unit:h` went 0 → 1 (`hazozor`, `say-people-places.md:813`, which was `noRule` before). It is a reader gap, logged for U14c. This phase has no recall gate.
+- Units: 2. U14a raised the pair-table samples from 107 to 135 `ok`. U14b skipped the `er` hooked join, which needs line context; it is now in U16a's item.
+- Inefficient: U14b ran 61 tool calls against the 40 cap. Running `npx prettier` reformatted 4 whole files, so it restored them and redid its edits. U14a passed a directory to `npm test`, which failed.

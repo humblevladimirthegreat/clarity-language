@@ -3,66 +3,21 @@
  * order of clause.md, the statement act left out, and a first-mention noun's new-member frame written by its noun.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
-import { adverb, plainWord, predicateTerm, roleTerm, toneMark, toneOf, verbTerm } from "./terms.js";
+import type { MeaningDetail, MeaningReading, MeaningTerm } from "./meaning.js";
+import { adverb, plainWord, predicateTerm, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
-import { placeDetails, zoneGloss, type DetailWriters } from "./details.js";
-import type { Ending } from "./words.js";
+import { placeDetails, type DetailWriters } from "./details.js";
 import type { ListStyle } from "./lists.js";
 import { assignedTags } from "./tags.js";
-import { actGloss, actOrder, callGloss, interjectionGloss, polarGloss } from "./acts.js";
-import { holderHosts, isStanceWord, isStandaloneJoin, stanceListGloss, stanceOrder, stancePlace, stanceWordGloss, standaloneJoinGloss } from "./frames-stance.js";
+import { actOrder, isStatementAct, polarGloss } from "./acts.js";
+import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
+import { placeHinges } from "./frames-hinge.js";
+import { placeSays } from "./frames-say.js";
+import { earlyPieces } from "./frames-order.js";
+import { type Role, ROLES } from "./frames-binder.js";
+import { writeFrame, type FrameSlots } from "./frames.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
-
-/** The noun roles in the default order Subject – Direct Object – Verb – Extra noun (clause.md#extra-nouns). */
-const ROLES = ["z", "d", "b"] as const;
-type Role = (typeof ROLES)[number];
-
-/** The statement act `yal`, which an omitted act word stands for (speech-moves.md#speech-act-statement-question-command). */
-const isStatementAct = (frame: MeaningFrame): boolean =>
-  frame.key === "edge:force" && frame.values.series === "a" && frame.values.ending === "l" && Object.keys(frame.values).length === 2 && !frame.party && !frame.inner?.length;
-
-/**
- * A plain new member (joins.md#new-member-in-a-statement): the frame a first-mention noun in a role brings, hosting
- * that role's term, which carries the noun's ending.
- */
-function newMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>): Role | undefined {
-  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
-  if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
-  const role = ROLES.find((r) => roles[r] === frame.hosted);
-  const term = role && roles[role]!;
-  // A new one (pronouns.md#a-new-one) brings in a new member, as the noun it copies does; so does an and-list of
-  // such nouns, as one phrase where the list stands (joins.md#everything-ua).
-  const newOne = term?.kind === "pronoun" && term.values?.ending === "l";
-  const andList = term?.kind === "list" && term.values.series === "a";
-  return term && (term.kind === "thing" || newOne || andList) ? role : undefined;
-}
-
-/** The thing a new-member frame hosts when it is a claim detail's hosted phrase (a hook's landmark), not a role's noun. */
-function hostedNewMember(frame: MeaningFrame, details: readonly MeaningDetail[]): MeaningTerm | undefined {
-  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
-  if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
-  const hosted = frame.hosted;
-  return hosted?.kind === "thing" && details.some((d) => d.hosted === hosted) ? hosted : undefined;
-}
-
-/**
- * A join's own binder frame (joins.md#everything-ua: `zual godozel`, *every dog*), hosting the list it closes in a role:
- * the list's join writes it.
- */
-function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>, details: readonly MeaningDetail[] = []): Role | "landmark" | undefined {
-  if (frame.family !== "binder" || !frame.key.startsWith("joinSeries:") || frame.hosted?.kind !== "list") return undefined;
-  if (frame.party || frame.content || frame.details?.length || frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
-  // *No K* (`zul godozel`, universals-domains.md#universals-domains-generics) holds its join's own denial, which the
-  // join word writes too.
-  const list = frame.hosted;
-  const ownDenial = (inner: MeaningFrame): boolean =>
-    inner.key === `joinSeries:${list.values.series}` && !inner.hosted && !inner.party && !inner.content && !inner.inner?.length && !inner.details?.length;
-  if (frame.inner?.length && (frame.key !== "joinSeries:u:kind" || !frame.inner.every(ownDenial))) return undefined;
-  if (details.some((d) => d.hosted === frame.hosted)) return "landmark";
-  return ROLES.find((r) => roles[r] === frame.hosted);
-}
 
 /**
  * Each role's frame rank: how many new-member frames cover it. The earlier word covers the later
@@ -121,14 +76,40 @@ function withRestMarks(pieces: readonly string[], marks: ReadonlyMap<string, str
   return out;
 }
 
-/** A reading's whole morph gloss (act words, the clause in default order, its details and tags), or throws {@link Unrealized}. */
-export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }): string {
-  // A stance list goes last, its join right after its stance words (verb-and-stance-joins.md#stance-joins); a
-  // standalone stance join goes there in its place.
+// ── Stages ──
+
+/** The links the claim writes as words, and the list style its tags and *respectively* give. */
+type LinkWords = {
+  /** Discourse hooks, at the left edge right before the first act word. */
+  front: string[];
+  /** Point-back hooks, extra nouns after the verb. */
+  resumes: string[];
+  /** Polar words, after the act words and before the body. */
+  polar: string[];
+  /** The assigning tags, by the term each names. */
+  tags: ReturnType<typeof assignedTags>["tags"];
+  style: ListStyle;
+};
+
+/**
+ * The frame stage's slots, with the stance list already written: it goes last in the body, its join right after its
+ * stance words (verb-and-stance-joins.md#stance-joins); a standalone stance join goes there in its place.
+ */
+function frameSlots(view: MeaningReading, tables: ClassifyTables): FrameSlots {
   for (const extra of view.stanceLists?.slice(1) ?? []) skip(extra.key, noRule("more than one stance list"));
   const listed = new Set<number>();
   const firstList = view.stanceLists?.[0];
   const stanceList = firstList ? [attempt(firstList.key, () => stanceListGloss(view, firstList, tables, listed), PLACEHOLDER)] : [];
+  // A holder is written in the stance word it sits on (holder.md#naming-a-holder).
+  const holders = holderHosts(view);
+  const written = new Set([...holders.values(), ...listed]);
+  // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
+  const acts = view.frames.filter((frame) => frame.key === "edge:force");
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], stanceList, occasions: new Set(), restrictors: [], early: [] };
+}
+
+/** Opening and closing words from the links: discourse and point-back hooks, polar words, tags and *respectively*. */
+function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyle): LinkWords {
   // A pronoun's anaphor link is the bind its term carries; reading the realized pronoun makes it again.
   // A shared link is the list's shared word (list-structure.md#shared-after-the-join); writing the word makes it again.
   // A pairing link is the *respectively* word its list's join writes (list-structure.md#respectively).
@@ -138,6 +119,9 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   const front: string[] = [];
   // A point-back hook (in-clause-hooks.md#hook-resume) is its word, an extra noun; reading it finds its landmark again.
   const resumes: string[] = [];
+  // A carried frame (evidentiality.md#carry-forward, notional.md) is the earlier sentence's word, which a later
+  // statement with none keeps; reading the realized sentence after its realized source carries it again. A carried
+  // frame with the reading's own attitudes over it is not written this way.
   // A polar word (questions.md#polar-particle) stands after the act words and before the body; its link is the word.
   const polar: string[] = [];
   // An assigning tag is its word right after the term it names (tag-pronouns.md#naming-with-a-tag).
@@ -147,82 +131,35 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
     if (link.kind === "discourse" && link.values?.gloss && !link.frame && !link.resumed) return void front.push(link.values.gloss);
     if (link.kind === "hookResume" && link.values?.gloss && !link.frame) return void resumes.push(link.values.gloss);
     if (link.kind === "polar") return void polar.push(attempt(link.key, () => polarGloss(link, tables), PLACEHOLDER));
+    if (link.kind === "carriedFrame" && !link.coveredBy?.length) return false;
     return link.kind !== "anaphor" && link.kind !== "shared" && link.kind !== "pairing" && link.kind !== "answer";
   });
   for (const link of links) skip(link.key, noRule(`a ${link.kind} link`));
   const pairing = view.links.find((link) => link.kind === "pairing")?.key ?? "claim";
   const respectively = attempt(pairing, () => respectivelyLists(view), new Set<MeaningTerm>());
   if (respectively.size) style = { ...style, respectively };
-  const claim = view.claim;
-  if (claim.clauses) skip("claim", noRule("clause-join members"));
-  const endings = new Map<Role, Ending>();
-  const framed = new Map<number, Role>();
-  const zones: string[] = [];
-  // MAY and the channels (knowing.md#may, evidentiality.md#evidentiality), placed once the framed nouns are known.
-  const stances: number[] = [];
-  // A holder is written in the stance word it sits on (holder.md#naming-a-holder).
-  const holders = holderHosts(view);
-  const inWord = new Set(holders.values());
-  const hostedEndings = new Map<MeaningTerm, Ending>();
-  // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order. A lone
-  // plain statement act is left out (speech-moves.md#speech-act-beginner); a stacked one is written.
-  const acts = view.frames.filter((frame) => frame.key === "edge:force");
-  // A free-standing mark at the start colors the whole sentence (tone-marks.md#showing-your-tone): its own frame.
-  let sentenceMark: string | undefined;
-  const opening: string[] = [];
-  const actWords: string[] = [];
-  const writeFrame = (frame: MeaningFrame, index: number): void => {
-    if (frame.key === "edge:force") {
-      if (acts.length > 1 || !isStatementAct(frame)) actWords.push(actGloss(frame, tables));
-      return;
-    }
-    const tone = toneOf(frame);
-    if (tone) {
-      if (tone.scope !== "rest" || sentenceMark) throw noRule("a sentence tone mark that is not one free-standing mark");
-      return void (sentenceMark = tone.mark);
-    }
-    if (frame.key === "edge:vocative") return void opening.push(callGloss(frame, tables));
-    if (frame.key === "edge:interjection") return void opening.push(interjectionGloss(frame, tables));
-    // A join's binder frame over a hook's landmark (`el bual`, *everywhere*) is written by the landmark's join too.
-    const binder = binderListOf(frame, claim.roles, claim.details);
-    if (binder === "landmark") return;
-    if (binder) {
-      framed.set(index, binder);
-      return;
-    }
-    if (inWord.has(index) || listed.has(index)) return;
-    if (isStanceWord(frame)) return void stances.push(index);
-    if (isStandaloneJoin(frame)) {
-      if (stanceList.length) throw noRule("a standalone stance join and a stance list");
-      return void stanceList.push(standaloneJoinGloss(view, index));
-    }
-    const zone = zoneGloss(frame);
-    if (zone) return void zones.push(zone);
-    const ending = frame.values.ending;
-    // A hook's landmark or hosted phrase brings in a new member as a role's noun does (joins.md#new-member-in-a-statement).
-    const hosted = hostedNewMember(frame, claim.details);
-    if (hosted) {
-      if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
-      return void hostedEndings.set(hosted, ending);
-    }
-    const role = newMemberOf(frame, claim.roles);
-    if (!role) throw noRule(`frame ${frame.key}`);
-    if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
-    endings.set(role, ending);
-    framed.set(index, role);
-  };
-  view.frames.forEach((frame, index) => {
-    if (!attempt(frame.key, () => (writeFrame(frame, index), true), false)) opening.push(PLACEHOLDER);
+  return { front, resumes, polar, tags, style };
+}
+
+/** The whole-clause frames, each by its family's realizer (frames.ts); a frame that fails leaves a placeholder first. */
+function clauseFrames(slots: FrameSlots): void {
+  slots.view.frames.forEach((frame, index) => {
+    if (!attempt(frame.key, () => (writeFrame(frame, index, slots), true), false)) slots.opening.push(PLACEHOLDER);
   });
+}
+
+/**
+ * The body (clause.md): its roles, verb, predicate and details in the default order, or the order its act word or a
+ * fill-ask sets, with the stance words, zones and stance list around them; and the tone mark each written term carries.
+ */
+function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body: string[]; restMarks: Map<string, string> } {
+  const { view, tables, acts, framed, endings, hostedEndings, zones, stanceList, occasions, restrictors } = slots;
+  const { style, tags, resumes } = said;
+  const hinges = placeHinges(slots);
+  const says = placeSays(slots);
+  const early = earlyPieces(view, slots.early, new Set(framed.keys()));
+  const claim = view.claim;
   const roles = ROLES.filter((r) => claim.roles[r]);
-  // A stance word goes first in the body, or after the framed nouns that cover it (clause.md#which-covers-which).
-  const early: string[] = [];
-  const late: string[] = [];
-  const framedNouns = new Set(framed.keys());
-  for (const index of stanceOrder(view, stances)) {
-    const write = (): void => void (stancePlace(view, index, framedNouns) === "early" ? early : late).push(stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1]));
-    if (!attempt(view.frames[index]!.key, () => (write(), true), false)) late.push(PLACEHOLDER);
-  }
   // Framed roles keep the default slots, filled in the order their frames cover each other.
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
@@ -231,6 +168,7 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
     phrase: (term, part, ending) => {
       if (part === "z" || part === "d" || part === "b") return roleTerm(term, part, ending, tables, style);
       if (part === "v") return verbTerm(term, tables, style);
+      if (part === "g") return predicateTerm(term, tables, style);
       throw noRule(`a hook hosting a /${part}/ phrase`);
     },
     degree: (detail) => plainWord(detail, "w", detail.values.root, tables),
@@ -239,13 +177,16 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   // A blank that completes another word comes first together with that word (questions.md#fill-ask: `el bar`, `abam zar`).
   const hostsBlank = (detail: MeaningDetail): boolean => detail.hosted?.kind === "blank";
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, (detail) => adverb(detail, tables), writers);
-  const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail)));
+  // A restrictor writes its occasions right before it (frames-occasion.ts).
+  const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail) && !occasions.has(detail)));
   const asked = placeAll(claim.details.filter(hostsBlank));
-  const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after];
+  const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after, ...asked.hinges];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).
   const withAttached = (part: string, piece: string): string[] => {
     const attached = details.attached.get(part) ?? [];
     details.attached.delete(part);
+    // A named hook makes A, the hook and B one name (in-clause-hooks.md#in-clause: `NAME[d-tea | instead | d-coffee]`).
+    if (details.named.has(part)) return [`NAME[${[piece, ...attached].join(" | ")}]`];
     return [piece, ...attached];
   };
   // A later free-standing mark is copied onto each term after it (tone-marks.md#showing-your-tone); each written term
@@ -259,6 +200,19 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   };
   const piece = (r: Role): string[] => withAttached(r, carrying(claim.roles[r], roleTerm(claim.roles[r]!, r, endings.get(r), tables, style)));
   const groups = placed.filter((_, i) => roles[i] !== "b").map(piece);
+  // A same-role hook between two `/ɡ/` words goes right after the first (hooks.md#rather): the predicate, or with none,
+  // the last noun before the verb whose own `/ɡ/` word ends it.
+  const gAfter = (pieces: string[]): string[] => [...pieces.slice(0, -1), ...withAttached("g", pieces.at(-1)!)];
+  if (details.attached.has("g") && !claim.predicate.length) {
+    const own = placed
+      .filter((_, i) => roles[i] !== "b")
+      .map((r) => {
+        const term = claim.roles[r];
+        return !!term && "details" in term && !!term.details?.some((d) => d.key === "slot:adj");
+      })
+      .lastIndexOf(true);
+    if (own >= 0) groups[own] = gAfter(groups[own]!);
+  }
   const after = placed.filter((_, i) => roles[i] === "b").flatMap(piece);
   const verb = claim.verb ? withAttached("v", carrying(claim.verb, verbTerm(claim.verb, tables, style))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
@@ -271,18 +225,47 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   const lead = order === "question" ? (groups.shift() ?? []) : blankRole >= 0 && blankFirst ? groups.splice(blankRole, 1)[0]! : [];
   const verbFirst = order === "statement" ? [] : [...lead, ...verb, ...after];
   const before = groups.flat();
-  const predicate = claim.predicate.map((term) => carrying(term, predicateTerm(term, tables, style)));
+  const written = claim.predicate.map((term) => carrying(term, predicateTerm(term, tables, style)));
+  const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
   const blankPredicate = blankFirst && blankRole < 0 ? predicate.splice(0) : [];
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
   // Adverbs and hosted relations right before the verb or predicate (clause.md#adverbs-h places them anywhere); extra
-  // nouns after it (clause.md#extra-nouns), hooked ones after the plain ones; a discourse hook first, a zone last.
-  // The calls and reactions first, a discourse hook right before the first act word (firm-soft.md#firm-or-soft-act).
+  // nouns after it (clause.md#extra-nouns), hooked ones after the plain ones; a point-back hook after them, then the time
+  // hinges and the hinges (causation.md#if: the outcome first, then the hinge), the say words
+  // (permission-consent.md#say-words), a zone last.
+  // A frame that covers one whose own place is later goes first (frames-order.ts); a restrictor that does not, right after the verb and the words that stand with it, where
+  // no other `/h/` word stands right before its occasions (restrictors.md#only-when-never-hal).
   const body = verbFirst.length
-    ? [...early, ...askedFirst, ...verbFirst, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...zones, ...stanceList]
-    : [...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...resumes, ...zones, ...stanceList];
+    ? [...early, ...askedFirst, ...verbFirst, ...restrictors, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList]
+    : [...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList];
+  return { body, restMarks };
+}
+
+/**
+ * The opening words and the body as one gloss with their tone marks (tone-marks.md#showing-your-tone): the calls and
+ * reactions first, a discourse hook right before the first act word (firm-soft.md#firm-or-soft-act), then the act words
+ * and polar words; a sentence mark first, and each copied mark before the first piece that carries it.
+ */
+function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[], restMarks: ReadonlyMap<string, string>): string {
+  const { opening, actWords, sentenceMark } = slots;
+  const { front, polar } = said;
   const pieces = [...opening, ...front, ...actWords, ...polar, ...body];
   if (!pieces.length) throw noRule("an empty claim");
   if (sentenceMark && (opening.length || actWords.length || polar.length)) throw noRule("a sentence tone mark before the opening /y/ words");
   return [...(sentenceMark ? [sentenceMark] : []), ...withRestMarks(pieces, restMarks)].join(" | ");
+}
+
+/**
+ * A reading's whole morph gloss (act words, the clause in default order, its details and tags), or throws
+ * {@link Unrealized}. The stages run in the order a part's gap is found in: the stance list, the links, the clause
+ * frames, the stance words, the body, then the tone marks.
+ */
+export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }): string {
+  const slots = frameSlots(view, tables);
+  const said = linkWords(view, tables, style);
+  if (view.claim.clauses) skip("claim", noRule("clause-join members"));
+  clauseFrames(slots);
+  const { body, restMarks } = bodyPieces(slots, said, placeStanceWords(slots));
+  return toneMarked(slots, said, body, restMarks);
 }

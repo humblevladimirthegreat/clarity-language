@@ -1,0 +1,12 @@
+/** Leaf family: the forms the gloss index holds for a leaf ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import type { Leaf, LeafForms } from "./gloss-leaf.js";
+
+/** The indexed forms of the leaf (its `.named` forms first inside a NAME bracket). */
+export function indexedLeaf({ text, core, suffix, plural, index, named }: Leaf): LeafForms {
+  const forms: string[] = [];
+  if (named) for (const form of index.forms.get(`${core}.named`) ?? []) forms.push(form + suffix);
+  for (const form of index.forms.get(core) ?? []) forms.push(form + suffix);
+  // A form indexed with its -x already on (a holder from a doc line, `thevemebezalx`).
+  if (plural) for (const form of index.forms.get(text) ?? []) forms.push(form);
+  return { forms };
+}

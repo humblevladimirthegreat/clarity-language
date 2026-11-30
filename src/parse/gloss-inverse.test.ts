@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
-import { buildGlossIndex, fillAskGloss, glossToAgeben } from "./gloss-inverse.js";
+import { spellDocMisses } from "./gloss-doc-misses.js";
+import { buildGlossIndex, fillAskGloss, glossToAgeben, restrictorGloss } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./index.js";
 import { morphGlossLine } from "./morph-gloss.js";
 
@@ -205,6 +206,93 @@ describe("glossToAgeben", () => {
     }
   });
 
+  it("spells a sake word with no doc line to copy it from", () => {
+    const bare = buildGlossIndex(tables);
+    const cases: [string, string][] = [
+      // Met, motive, unmet and ought, each on its own grain ending.
+      ["z-Alazun | v-sing | th-understanding-met-immediate", "zalazun vozuyel thowethar"],
+      ["z-Azozon | v-walk | th-autonomy-motive-lasting", "zazozon vowurol thunathol"],
+      ["z-book | g-understanding-unmet-passing", "zanal gowethur"],
+      ["z-Alazun | v-cook | [th-pleasure-ought-tryout | bl-←episode-agent.self]", "zalazun vuguyol thodether blwuzor"],
+      // A plural, and feeling tails: a two-vowel urge on w-, and on th-.
+      ["z-candle | g-beneficence-motive-immediate-x", "zagewol gewathorx"],
+      ["z-memo | [w-beneficence-met-lasting-RELEASING-FLEETING | g-stimulus]", "zonal wewathaluar goyom"],
+      ["th-purpose-unmet-irreversible-HELD-SETTLED", "thurothulael"],
+    ];
+    for (const [gloss, ageben] of cases) {
+      const spelled = glossToAgeben(gloss, tables, bare);
+      assert.equal(spelled, ageben, gloss);
+      assert.equal(morphGlossLine(spelled, tables), gloss, ageben);
+    }
+  });
+
+  it("spells a number word by its label's structure, a letter code and a greeting with no doc line to copy them from", () => {
+    const bare = buildGlossIndex(tables);
+    const cases: [string, string][] = [
+      // Markers and digitless exponents, spoken when one digit or none.
+      ["z-cat | g-3rd-from-end", "zogozel gruogel"],
+      ["z-book | g-12th-from-end", "zanal g#-12"],
+      ["z-book | g-negative-label-3", "zanal gruegel"],
+      ["z-book | g-plus-minus-2", "zanal gruadol"],
+      ["z-book | g-plus-infinity.about", "zanal grawam"],
+      ["z-book | g-minus-infinity", "zanal gruwal"],
+      ["z-book | g-#-e3", "zanal growagel"],
+      ["z-book | g-+-1e.about", "zanal grabawam"],
+      // Percent, decimal and exponent bodies, written.
+      ["z-book | g-12yo", "zanal g+12%"],
+      ["z-book | g-4.5", "zanal g+4.5"],
+      ["z-book | g-3e9", "zanal g+3e9"],
+      // Codes: digit fields, letter codes in each writing.
+      ["z-Alazun | d-_123,45 | v-see", "zalazun d_123,45 vayebel"],
+      ["z-Alazun | d-_gz.named | v-see", "zalazun d@_gz vayebel"],
+      ["z-Alazun | d-_gz.named.spelled | v-see", "zalazun dregozun vayebel"],
+      // Stance numbers, and a numeric prefix with a digitless exponent.
+      ["z-Alazun | v-departure | th-80-percent-likely", "zalazun vudurul th+80"],
+      ["z-Alazun | th-4th-hand | v-departure", "zalazun throhul vudurul"],
+      ["z-Alazun | v-+-1e-x-gold", "zalazun vrabawaxugulol"],
+      // A name with a greeting suffix, with and without a role letter.
+      ["y-Azozon-presence", "yazozoxan"],
+      ["Azozon-passing", "azozoxun"],
+      ["y-Alazun-passing", "yalazuxun"],
+    ];
+    for (const [gloss, ageben] of cases) {
+      const spelled = glossToAgeben(gloss, tables, bare);
+      assert.equal(spelled, ageben, gloss);
+      assert.equal(morphGlossLine(spelled, tables), gloss, ageben);
+    }
+  });
+
+  it("spells ability words, blanks, laterals, plural and pinned resumes and mentions with no doc line to copy them from", () => {
+    const bare = buildGlossIndex(tables);
+    const cases: [string, string][] = [
+      // Ability on a verb, the hostless ability root, a role word, and a resumed host.
+      ["z-Alazun | v-run-unable-modifiable", "zalazun veruvoxel"],
+      ["z-Azozon | h-ABIL-unable-irreversible", "zazozon hodaxul"],
+      ["z-Ahelan | g-episode-agent-cook-able", "zahelan gwuzuguyoxal"],
+      ["z-Azozon | v-run-able . z-Alazun | v-←run-able", "zazozon veruvoxal. zalazun veruvoxar"],
+      // A hosted role word, plural.
+      ["[z-Alazun | [th-PATTERN | bl-role-agent-teach-x] | z-rank/more | g-sing]", "zalazun thubom blwozeduyolx zol gozuyel"],
+      // Digitless blanks: a fill-ask and some number.
+      ["y-question | [d-book-x | g-how-many] | z-Alazun | v-carry", "yel danalx grar zalazun velobal"],
+      ["z-Alazun | d-some-amount | v-carry", "zalazun drar velobal"],
+      ["y-question | [at | b-which-place] | z-Azozon | v-walk", "yel el bror zazozon vowurol"],
+      // Viewpoint laterals: a name, the listener, a landmark.
+      ["z-Alazun | v-walk | h-north-th-Azozon", "zalazun vowurol honuhothazozon"],
+      ["y-command | v-run | z-listener | h-south-th-listener", "yol veruvol zawan hazuhothawan"],
+      ["z-cat | v-sit | [g-west-th-landmark | bl-tree]", "zogozel vehohel gewuhothel bledalol"],
+      // A plural antecedent's resume, a pinned resume, a name compound, a mention.
+      ["z-cat-x | v-run . [z-←cat-x-x | g-three] | v-sit", "zogozelx veruvol. zogozerx gragel vehohel"],
+      ["z-Ahelan | d-dog | v-see . z-Azozon | d-loyalty | v-carry . z-Ahelan | d-←dog | v-carry", "zahelan dodozel vayebel. zazozon dodozem velobal. zahelan dodozerl velobal"],
+      ["z-Ahelan-x-Azozon | v-walk", "zahelaxazozon vowurol"],
+      ["[gl-MENTION | z-CITE[d-cat]] | g-big", "glegol z[dogozel] gelazem"],
+    ];
+    for (const [gloss, ageben] of cases) {
+      const spelled = glossToAgeben(gloss, tables, bare);
+      assert.equal(spelled, ageben, gloss);
+      assert.equal(morphGlossLine(spelled, tables), gloss, ageben);
+    }
+  });
+
   it("rejects a gloss no Ageben line produces", () => {
     assert.throws(() => glossToAgeben("z-dog | v-not-a-real-sense", tables, index));
   });
@@ -214,10 +302,29 @@ describe("glossToAgeben", () => {
   });
 });
 
+/** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */
+const SPELL_MISS_CEILING = 0;
+
+describe("spellDocMisses", () => {
+  it(`leaves at most ${SPELL_MISS_CEILING} doc lines unspelled by the bare index`, () => {
+    const misses = spellDocMisses(tables).length;
+    assert.ok(misses <= SPELL_MISS_CEILING, `${misses} doc lines do not spell (ceiling ${SPELL_MISS_CEILING}); run npm run spell-docs`);
+  });
+});
+
 describe("fillAskGloss", () => {
   it("glosses a join word as the blank it asks for, and nothing else as one", () => {
     assert.equal(fillAskGloss("zar", tables), "z-wh");
     assert.equal(fillAskGloss("gur", tables), "g-wh-else");
     assert.equal(fillAskGloss("zodozel", tables)?.endsWith("wh"), false);
+  });
+});
+
+describe("restrictorGloss", () => {
+  it("glosses a restrictor by whether occasions come before it", () => {
+    assert.equal(restrictorGloss("hal", tables, true), "h-only-when");
+    assert.equal(restrictorGloss("hal", tables, false), "h-never");
+    assert.equal(restrictorGloss("wual", tables, false), "w-always");
+    assert.equal(restrictorGloss("hoexual", tables, false), "h-toward-x-always");
   });
 });

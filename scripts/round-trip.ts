@@ -10,6 +10,11 @@
  *          --lower  lower src/round-trip/round-trip-ratchet.json to the current counts: `ok` only rises, each stored
  *                  key only falls, no key is added; prints each change, and any key that rose or is new (the ratchet
  *                  test fails on a new key)
+ *          --lower --accept KEY … --reason TEXT  also raise each KEY to its current count and record why under
+ *                  `accepted` in the file, so later --lower runs stop naming the rise: only for a key that already had
+ *                  failures, whose trips now get further and stop at a later item (refused for a key at 0 or new)
+ *          (no flag, or --diff)  after the counts, every trip of each verdict with 10 trips or fewer (`different`,
+ *                  `unsettled`, rare gaps), with its file:line and key, so they need no --texts run
  *          --texts KEY …  instead of counts, the examples behind each key: a verdict (`gap:noRule`, `skipped:unread`),
  *                  a key (`claim`, `edge:force`), or a type that heads keys (`edge`); each text with its count and file
  *          --detail KEY …  as --texts, but each trip in full: verdict, key, file, text, realized gloss and spelling,
@@ -26,6 +31,7 @@
  *      npm run round-trip -- --save
  *      npm run round-trip -- --diff
  *      npm run round-trip -- --lower
+ *      npm run round-trip -- --lower --accept unit:linker --reason "trips get past the stance frame (U12b)"
  *      npm run round-trip -- --texts claim edge
  *      npm run round-trip -- --detail gap:noSpell edge:force --limit 40
  *      npm run round-trip -- --detail edge:force unit:linker --per-key 1
@@ -38,7 +44,19 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/index.js";
-import { allTripGaps, gapRows, ratchetOf, roundTrip, type Ratchet, type Trip, type TripGaps } from "../src/round-trip/round-trip.js";
+import {
+  allTripGaps,
+  failed,
+  gapRows,
+  lowerRatchet,
+  ratchetOf,
+  roundTrip,
+  type Lowered,
+  type Ratchet,
+  type StoredRatchet,
+  type Trip,
+  type TripGaps,
+} from "../src/round-trip/round-trip.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
 import { countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
@@ -46,7 +64,8 @@ import { formatTally, pickTrips, shortLines, tallyTrips, writeLog } from "./lib/
 
 const SAVE = "round-trip.json";
 const RATCHET = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "round-trip", "round-trip-ratchet.json");
-const USAGE = "Usage: npm run round-trip -- [--save] [--diff] | --ratchet | --lower | --texts KEY … | --detail KEY … [--limit N] [--per-key N] | --tally KEY … | --all-gaps [--json]";
+const RARE = 10;
+const USAGE = "Usage: npm run round-trip -- [--save] [--diff] | --ratchet | --lower [--accept KEY … --reason TEXT] | --texts KEY … | --detail KEY … [--limit N] [--per-key N] | --tally KEY … | --all-gaps [--json]";
 
 const fail = (message: string): never => {
   console.error(`${message} ${USAGE}`);
@@ -69,7 +88,21 @@ const countFlag = (name: string): number | undefined => {
 };
 const limit = countFlag("--limit");
 const perKey = countFlag("--per-key");
-const args = at >= 0 ? argv.slice(0, at) : argv;
+let args = at >= 0 ? argv.slice(0, at) : argv;
+/** `--accept KEY … --reason TEXT` (with --lower): the keys whose rise is recorded, and why. */
+let accept: string[] = [];
+let reason = "";
+const acceptAt = args.indexOf("--accept");
+const reasonAt = args.indexOf("--reason");
+if (acceptAt >= 0 || reasonAt >= 0) {
+  if (acceptAt < 0 || reasonAt < acceptAt) fail("--accept KEY … --reason TEXT: --reason comes after the keys.");
+  accept = args.slice(acceptAt + 1, reasonAt);
+  reason = args.slice(reasonAt + 1).join(" ").trim();
+  if (!accept.length || accept.some((a) => a.startsWith("--"))) fail("--accept takes one or more keys.");
+  if (!reason) fail("--accept needs --reason TEXT: why the rise is expected.");
+  args = args.slice(0, acceptAt);
+  if (!args.includes("--lower")) fail("--accept goes with --lower.");
+}
 const bad = args.filter((a) => !["--save", "--diff", "--ratchet", "--lower", "--all-gaps", "--json"].includes(a));
 if (bad.length) fail(`Unknown argument ${bad[0]}.`);
 if (listFlag && (!listKeys.length || args.length)) fail(`${listFlag} takes one or more keys and no other flag.`);
@@ -110,7 +143,7 @@ if (ratchet) {
   process.exit(0);
 }
 if (lower) {
-  lowerRatchet(ratchetOf(trips));
+  writeLowered(ratchetOf(trips), accept, reason);
   process.exit(0);
 }
 
@@ -123,7 +156,7 @@ if (diff && !before) {
 }
 
 const counts = countTrips(trips);
-console.log((before ? formatDiff(diffTrips(before, counts)) : formatTrips(counts)).join("\n"));
+console.log([...(before ? formatDiff(diffTrips(before, counts)) : formatTrips(counts)), ...rareVerdicts(trips)].join("\n"));
 console.log(`\n${((Date.now() - started) / 1000).toFixed(1)} s`);
 if (save) console.log(`Saved to ${writeSnapshot(SAVE, counts)}`);
 
@@ -147,25 +180,30 @@ function printDetail(all: readonly Trip[], keys: readonly string[], max: number,
   console.log(`\n${hits.length} trip(s) for ${keys.join(", ")}; ${out.length} shown${perKey ? ` (at most ${perKey} per key)` : ""}, all in ${file}`);
 }
 
-/** Lower the stored ratchet to `now`: `ok` only rises, stored keys only fall, no key is added. */
-function lowerRatchet(now: Ratchet): void {
-  const stored = JSON.parse(readFileSync(RATCHET, "utf8")) as Ratchet;
-  const changes: string[] = [];
-  const rose: string[] = [];
-  const ok = Math.max(stored.ok, now.ok);
-  if (ok !== stored.ok) changes.push(`ok ${stored.ok} → ${ok}`);
-  if (now.ok < stored.ok) rose.push(`ok fell ${stored.ok} → ${now.ok}`);
-  const keys: Record<string, number> = {};
-  for (const [key, was] of Object.entries(stored.keys)) {
-    const count = now.keys[key] ?? 0;
-    keys[key] = Math.min(was, count);
-    if (count < was) changes.push(`${key} ${was} → ${count}`);
-    if (count > was) rose.push(`${key} rose ${was} → ${count}`);
-  }
-  for (const key of Object.keys(now.keys)) if (!(key in stored.keys)) rose.push(`${key} new (${now.keys[key]}): the ratchet test fails on it`);
-  writeFileSync(RATCHET, `${JSON.stringify({ ...stored, ok, keys }, null, 2)}\n`);
+/** Lower the stored ratchet to `now` (`lowerRatchet`), raising the `accept` keys with `reason`, and write the file. */
+function writeLowered(now: Ratchet, accept: readonly string[], reason: string): void {
+  const stored = JSON.parse(readFileSync(RATCHET, "utf8")) as StoredRatchet;
+  const out = lowerRatchet(stored, now, accept, reason, new Date().toISOString().slice(0, 10));
+  if ("error" in out) fail(out.error);
+  const { next, changes, rose } = out as Exclude<Lowered, { error: string }>;
+  writeFileSync(RATCHET, `${JSON.stringify(next, null, 2)}\n`);
   console.log(changes.length ? `Lowered ${changes.length}: ${changes.join(", ")}` : "Nothing to lower.");
-  if (rose.length) console.log(`Not lowered (worse than stored): ${rose.join(", ")}`);
+  if (!rose.length) return;
+  console.log(`Not lowered (worse than stored): ${rose.join(", ")}`);
+  if (rose.some((r) => r.includes(" rose ")))
+    console.log(`A key that rose because trips now get further (a later gap, no new failure): record it with --lower --accept KEY … --reason TEXT (notes already accepted are under "accepted" in src/round-trip/round-trip-ratchet.json).`);
+}
+
+/** The trips behind each verdict with at most `RARE` of them (not `ok`, not skipped), so they need no `--texts` run. */
+function rareVerdicts(all: readonly Trip[]): string[] {
+  const byVerdict = new Map<string, Trip[]>();
+  for (const t of all) if (failed(t)) (byVerdict.get(t.verdict) ?? byVerdict.set(t.verdict, []).get(t.verdict)!).push(t);
+  const lines: string[] = [];
+  for (const [verdict, list] of [...byVerdict].sort(([a], [b]) => a.localeCompare(b))) {
+    if (list.length > RARE) continue;
+    lines.push(`${verdict} (${list.length}):`, ...list.map((t) => `  ${clip(`${t.ageben}  ${t.source}  ${t.key}`)}`));
+  }
+  return lines.length ? ["", `verdicts with ${RARE} trips or fewer, each trip:`, ...lines] : [];
 }
 
 /** The `--all-gaps` summary on stdout; one line per gap in a log, and with `json` the key table in tmp/state. */

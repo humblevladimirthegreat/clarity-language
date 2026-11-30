@@ -1,0 +1,44 @@
+/** Leaf family: sake words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import type { GlossIndex } from "./gloss-inverse.js";
+import { EMOTION_DURATION, EMOTION_URGE, SAKE_GRAIN, SAKE_STANCE } from "./morph-gloss-tables.js";
+
+/** Label → its letters, from a letters → label table. */
+function byLabel(table: Record<string, string>): Map<string, string> {
+  return new Map(Object.entries(table).map(([letters, label]) => [label, letters]));
+}
+
+const STANCE = byLabel(SAKE_STANCE);
+const URGE = byLabel(EMOTION_URGE);
+const DURATION = byLabel(EMOTION_DURATION);
+
+/**
+ * A sake word (sakes.md#word-shape): role letter (`th`, `w` or `g`, sakes.md#sake-inventory), sake root, `th`, the
+ * stance vowel, and the ending its grain names (`g-competence-met-any-term` → `guwatham`, `th-relatedness-ought-unasked` → `thawethem`). A feeling tail
+ * (how-you-feel.md#feeling-word) turns the grain ending mid-word and adds the urge vowels and the duration ending
+ * (`w-relatedness-unmet-modifiable-AIMED-OPEN` → `wawethumem`).
+ */
+export function sakeCandidates(core: string, index: GlossIndex): string[] {
+  const parts = core.split("-");
+  const pos = parts[0]!;
+  if (!["th", "w", "g"].includes(pos)) return [];
+  const out: string[] = [];
+  for (let k = 2; k < parts.length; k++) {
+    const vowel = STANCE.get(parts[k]!);
+    const root = index.sakes?.get(parts.slice(1, k).join("-"));
+    if (!vowel || !root) continue;
+    const grains = Object.entries(SAKE_GRAIN[vowel] ?? {});
+    const rest = parts.slice(k + 1);
+    for (const [ending, grain] of grains) {
+      const width = grain!.split("-").length;
+      if (rest.slice(0, width).join("-") !== grain) continue;
+      const stem = `${pos}${root}th${vowel}${ending}`;
+      const tail = rest.slice(width);
+      if (tail.length === 0) out.push(stem);
+      if (tail.length !== 2) continue;
+      const urge = URGE.get(tail[0]!);
+      const duration = DURATION.get(tail[1]!);
+      if (urge && duration) out.push(`${stem}${urge}${duration}`);
+    }
+  }
+  return out;
+}

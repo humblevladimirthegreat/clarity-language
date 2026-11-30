@@ -1,0 +1,24 @@
+/** Leaf family: digitless number words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { MARKER_VOWEL } from "./gloss-numbers.js";
+
+/**
+ * A mid-word `x` compound (compounds.md): its parts' senses joined at `-x-` (`z-peanut-x-butter` → `zuwedaxubudal`).
+ * Every root each sense names, on each ending; the re-gloss check keeps the one whose ending gives these senses.
+ */
+/** A digitless exponent's spoken syllable (number-markers.md): `e` → `wa`, `e-` → `wu`. */
+const EXPONENT_SYLLABLE: Record<string, string> = { e: "wa", "e-": "wu" };
+
+/**
+ * A number with no digits, as the glosser labels it (morph-gloss-labels.ts `numberLabel`): an unmeasured offset on
+ * `/b/` or a hosted `bl-` (evidentiality.md#forecast: `bl-later` → `blral`, `bl-earlier` → `blrul`), or a sign
+ * and a digitless exponent (`bl-+-e-` → `blrawul`); `.about` is **-m**. The spelled writing, the preferred one with no
+ * digit (number-markers.md#writing-style-numeric-vs-spelled).
+ */
+export function digitlessCandidates(core: string): string[] {
+  const offset = core.match(/^(bl?)-(later|earlier)(\.about)?$/);
+  if (offset) return [`${offset[1]}r${offset[2] === "later" ? "a" : "u"}${offset[3] ? "m" : "l"}`];
+  const exp = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([+\-#])-(e-?)(\.about)?$/);
+  if (!exp) return [];
+  const pos = (exp[1] ?? "").replace(/-$/, "");
+  return [`${pos}r${MARKER_VOWEL[exp[2]!]}${EXPONENT_SYLLABLE[exp[3]!]}${exp[4] ? "m" : "l"}`];
+}

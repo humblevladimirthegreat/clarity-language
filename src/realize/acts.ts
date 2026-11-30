@@ -7,8 +7,10 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
 import { leaf } from "./words.js";
-import { leafOf, marked, ownFrames, plainWord, thingLeaf, unit, withPlural } from "./terms.js";
+import { leafOf, marked, ownFrames, plainWord, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
+import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
+import { stanceFrame } from "./frames-stance.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -104,4 +106,45 @@ export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): 
   if (!root) throw new Unrealized("missingValue", "a reaction with no root in the view");
   if (ending !== "l" && ending !== "m") throw noRule(`a reaction on -${ending ?? "?"}`);
   return described(marked(frame.inner, leafOf("y", root, ending, tables)), frame.details, tables);
+}
+
+/** The statement act `yal`, which an omitted act word stands for (speech-moves.md#speech-act-statement-question-command). */
+export const isStatementAct = (frame: MeaningFrame): boolean =>
+  frame.key === "edge:force" && frame.values.series === "a" && frame.values.ending === "l" && Object.keys(frame.values).length === 2 && !frame.party && !frame.inner?.length;
+
+// ── Frame realizers (frames.ts) ──
+
+/**
+ * The `force` family: an act word, among the opening `/y/` words in the reading's order. A lone plain statement act is
+ * left out (speech-moves.md#speech-act-beginner); a stacked one is written.
+ */
+export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
+  if (frame.key !== "edge:force") return false;
+  if (slots.acts.length > 1 || !isStatementAct(frame)) slots.actWords.push(actGloss(frame, slots.tables));
+  return true;
+}
+
+/** The `call` family: a call, an opening `/y/` word before the act words. */
+export function callFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
+  if (frame.key !== "edge:vocative") return false;
+  slots.opening.push(callGloss(frame, slots.tables));
+  return true;
+}
+
+/**
+ * The `attitude` family: a free-standing tone mark at the start, which colors the whole sentence
+ * (tone-marks.md#showing-your-tone), a reaction, an opening `/y/` word before the act words, or a stance word on an
+ * ordinary root (speech-manner.md#speech-manner), placed as MAY is (frames-stance.ts).
+ */
+export function attitudeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
+  if (frame.key === "slot:th") return stanceFrame(frame, index, slots);
+  const tone = toneOf(frame);
+  if (tone) {
+    if (tone.scope !== "rest" || slots.sentenceMark) throw noRule("a sentence tone mark that is not one free-standing mark");
+    slots.sentenceMark = tone.mark;
+    return true;
+  }
+  if (frame.key !== "edge:interjection") return false;
+  slots.opening.push(interjectionGloss(frame, slots.tables));
+  return true;
 }
