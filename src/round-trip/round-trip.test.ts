@@ -15,7 +15,7 @@ import { allGaps, realize, spellGloss } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
 import { corpus, readTurn } from "./corpus.js";
-import { firstDifference, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
+import { firstDifference, lowerRatchet, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ratchetPath = join(here, "round-trip-ratchet.json");
@@ -556,10 +556,24 @@ describe("round trip", () => {
     assert.equal(firstDifference(['{"a":1}'], ['{"a":1}']), "");
   });
 
+  it("lowers the ratchet, raises only an accepted key that had failures, and drops a note once the key falls", () => {
+    const stored = { ok: 10, keys: { a: 3, b: 2, z: 0 }, accepted: { b: "1 → 2 (d0): old" } };
+    const lowered = lowerRatchet(stored, { ok: 12, keys: { a: 4, b: 1 } });
+    assert.ok(!("error" in lowered));
+    assert.deepEqual(lowered.next, { ok: 12, keys: { a: 3, b: 1, z: 0 } });
+    assert.deepEqual(lowered.rose, ["a rose 3 → 4"]);
+    const accepted = lowerRatchet(stored, { ok: 10, keys: { a: 4, b: 2 } }, ["a"], "trips get further", "d1");
+    assert.ok(!("error" in accepted));
+    assert.deepEqual(accepted.next, { ok: 10, keys: { a: 4, b: 2, z: 0 }, accepted: { a: "3 → 4 (d1): trips get further", b: "1 → 2 (d0): old" } });
+    assert.deepEqual(accepted.rose, []);
+    for (const [key, now] of [["z", { z: 1 }], ["new", { new: 1 }], ["a", { a: 3 }]] as const)
+      assert.ok("error" in lowerRatchet(stored, { ok: 10, keys: now }, [key], "r", "d"), key);
+  });
+
   it("ratchet: the ok count does not fall, and a key with no failures does not gain one", () => {
     const now = ratchetOf(roundTrip(tables));
     const stored = JSON.parse(readFileSync(ratchetPath, "utf8")) as Ratchet;
-    const gained = Object.keys(now.keys).filter((key) => !(key in stored.keys));
+    const gained = Object.keys(now.keys).filter((key) => !stored.keys[key]);
     assert.deepEqual(gained, [], "keys with no round-trip failures before now have some (npm run round-trip -- --texts KEY)");
     assert.ok(now.ok >= stored.ok, `round-trip ok fell: ${stored.ok} → ${now.ok} (npm run round-trip)`);
   });
