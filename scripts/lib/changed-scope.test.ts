@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { changedScope, LINT_JOBS, porcelainPaths, scopedJobs } from "./changed-scope.ts";
+
+/** A working tree holding exactly these files. */
+const tree = (...files: string[]) => {
+  const set = new Set(files);
+  return (rel: string) => set.has(rel);
+};
+
+describe("changedScope", () => {
+  it("a page edit selects the page for lint ageben and no tests", () => {
+    const page = "docs/grammar/basics/nouns.md";
+    assert.deepEqual(changedScope([page], tree(page)), { pages: [page], tests: [] });
+  });
+
+  it("a src/ edit with a sibling test selects that test", () => {
+    const exists = tree("src/parse/word.ts", "src/parse/word.test.ts");
+    assert.deepEqual(changedScope(["src/parse/word.ts"], exists), { pages: [], tests: ["src/parse/word.test.ts"] });
+  });
+
+  it("a src/ edit without a sibling test selects nothing", () => {
+    assert.deepEqual(changedScope(["src/parse/word.ts"], tree("src/parse/word.ts")), { pages: [], tests: [] });
+  });
+
+  it("a changed test file runs once, even beside its changed source", () => {
+    const files = ["scripts/lib/changed-scope.ts", "scripts/lib/changed-scope.test.ts"];
+    assert.deepEqual(changedScope(files, tree(...files)).tests, ["scripts/lib/changed-scope.test.ts"]);
+  });
+
+  it("a .mjs edit selects its sibling test", () => {
+    const exists = tree("scripts/lib/heavy-lock.mjs", "scripts/lib/heavy-lock.test.ts");
+    assert.deepEqual(changedScope(["scripts/lib/heavy-lock.mjs"], exists).tests, ["scripts/lib/heavy-lock.test.ts"]);
+  });
+
+  it("a .vitepress edit selects its sibling test and is no page", () => {
+    const files = ["docs/grammar/.vitepress/lib/sidebar.ts", "docs/grammar/.vitepress/lib/sidebar.test.ts", "docs/grammar/.vitepress/notes.md"];
+    assert.deepEqual(changedScope([files[0]!, files[2]!], tree(...files)), { pages: [], tests: ["docs/grammar/.vitepress/lib/sidebar.test.ts"] });
+  });
+
+  it("a data-only edit selects no page and no test", () => {
+    const exists = tree("data/lexicon.json", "docs/meta/interpreter.md");
+    assert.deepEqual(changedScope(["data/lexicon.json", "docs/meta/interpreter.md"], exists), { pages: [], tests: [] });
+  });
+
+  it("a deleted file selects nothing", () => {
+    assert.deepEqual(changedScope(["src/gone.ts", "docs/grammar/gone.md"], tree("src/gone.test.ts")), { pages: [], tests: [] });
+  });
+
+  it("a test file outside src/, scripts/ and .vitepress is not run", () => {
+    assert.deepEqual(changedScope(["tools/x.test.ts"], tree("tools/x.test.ts")).tests, []);
+  });
+});
+
+describe("porcelainPaths", () => {
+  it("reads modified, added, untracked and renamed entries", () => {
+    const out = [" M src/a.ts", "A  docs/grammar/b.md", "?? scripts/lib/new file.ts", "R  scripts/new.ts", "scripts/old.ts", ""].join("\0");
+    assert.deepEqual(porcelainPaths(out), ["src/a.ts", "docs/grammar/b.md", "scripts/lib/new file.ts", "scripts/new.ts"]);
+  });
+
+  it("reads nothing from a clean tree", () => {
+    assert.deepEqual(porcelainPaths(""), []);
+  });
+});
+
+describe("scopedJobs", () => {
+  it("runs only the lints when nothing is scoped", () => {
+    assert.deepEqual(
+      scopedJobs({ pages: [], tests: [] }).map((j) => j.label),
+      LINT_JOBS.map((j) => j.label),
+    );
+  });
+
+  it("adds lint ageben on the pages, then one-shard tests on the files", () => {
+    const jobs = scopedJobs({ pages: ["docs/grammar/a.md"], tests: ["src/a.test.ts"] });
+    const [ageben, test] = jobs.slice(-2);
+    assert.deepEqual(ageben!.args, ["scripts/lint-ageben-docs.ts", "docs/grammar/a.md"]);
+    assert.equal(test!.label, "test");
+    assert.deepEqual(test!.args, ["test", "--silent", "--", "src/a.test.ts"]);
+    assert.equal(test!.env?.TEST_SHARDS, "1");
+  });
+
+  it("never writes cheat sheet blocks and runs no site build, game lint, eslint or flashcards", () => {
+    const jobs = scopedJobs({ pages: ["docs/grammar/a.md"], tests: ["src/a.test.ts"] });
+    assert.ok(!jobs.some((j) => j.args.includes("--write")));
+    for (const label of ["docs:publish", "lint game", "eslint", "flashcards", "tsc vitepress"]) {
+      assert.ok(!jobs.some((j) => j.label === label), label);
+    }
+  });
+});
