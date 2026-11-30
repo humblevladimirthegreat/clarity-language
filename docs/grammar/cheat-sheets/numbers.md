@@ -29,10 +29,10 @@ A number word is one word: role letter, marker, one syllable per digit, ending. 
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Count](/numbers#counts) | `zogozelx gragel.` | *There are three cats.* | B |
+| [Count](/numbers#counts) | `zogozelx gragel vuzuvem.` | *There are three cats.* | B |
 | [Count, many digits](/numbers#counts): one word | `gradomol` | *twenty* | B |
-| [Ordinal](/numbers#ordinals): `ro` for `ra` | `zanal grodol.` | *There is a second book.* | B |
-| [More than one](/numbers#more-than-one) | `zogozelx gral.` | *There is more than one cat.* | B |
+| [Ordinal](/numbers#ordinals): `ro` for `ra` | `zanal grodol vuzuvem.` | *There is a second book.* | B |
+| [More than one](/numbers#more-than-one) | `zogozelx gral vuzuvem.` | *There is more than one cat.* | B |
 
 ### The marker {#marker}
 
@@ -156,7 +156,7 @@ The next bands, `e4` and `e5`, are tens and hundreds of thousands. Soft `grawage
 | [Exponent](/digitless-exponents#exponents) | `g+27e12` | *27 × 10¹²* | I |
 | [Decimal](/digitless-exponents#exponents) | `g+5.2` | *5.2* | I |
 | [Several groups](/digitless-exponents#group-separator) | `g+5e3,860` | *5860* | I |
-| [Seat in a row](/digitless-exponents#group-separator) | `zuzohel g#2,3.` | *There is seat 2 in row 3.* | I |
+| [Seat in a row](/digitless-exponents#group-separator) | `zuzohel g#2,3 vuzuvem.` | *There is seat 2 in row 3.* | I |
 
 Each comma is spoken as the separator `the`, on every marker.
 
@@ -311,7 +311,7 @@ Write both ends with a [range hook](/ranges#ranges): `A oel B`. `uel` leaves out
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [3 to 5](/ranges#number-ranges) | `zragel oel zrazal.` | *From 3 to 5.* (both ends included) | I |
+| [3 to 5](/ranges#number-ranges) | `zragel oel zrazal` | *from 3 to 5* (both ends included) | I |
 | [Of a noun](/ranges#number-ranges) | `zodozel gragel oel grazal vowurol.` | *Three to five dogs walk.* | I |
 
 To limit to one end, make the other end infinity:
@@ -348,7 +348,7 @@ End a count with `yo` for a percent, `yu` for percentage points. A minus number 
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [A percent](/measures-and-percent#percent-and-percentage-points) | `zogozelx g+25%.` | *25% of the cats.* | I |
+| [A percent](/measures-and-percent#percent-and-percentage-points) | `zogozelx g+25%` | *25% of the cats* | I |
 | [Half of](/measures-and-percent#fractions) | `zogozelx grudol vehohel.` | *Half of the cats sit.* | I |
 | [A third of](/measures-and-percent#fractions) | `zedudal grugel vehohel.` | *A third of the tea sits there.* | I |
 | [Two thirds](/measures-and-percent#fractions): the count, then the fraction | `zogozelx gradol grugel vehohel.` | *Two thirds of the cats sit.* | I |
@@ -376,7 +376,7 @@ A digitless exponent (`e` speech `wa`, `e-` speech `wu`, no digits after it) mak
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Infinitely many](/special-values#special-values) | `zogozelx grawal.` | *There are infinitely many cats.* | A |
+| [Infinitely many](/special-values#special-values) | `zogozelx grawal vuzuvem.` | *There are infinitely many cats.* | A |
 | [Azozon barely sits](/special-values#special-number-as-verb-and-adverb) | `zazozon h+e- vehohel.` | *Azozon barely sits.* | A |
 | [Azozon almost sits](/special-values#special-number-as-verb-and-adverb) | `zazozon h-e- vehohel.` | *Azozon almost sits.* | A |
 | [Almost angry](/special-values#special-number-as-verb-and-adverb) | `zodozel wruwul gonumul vowurol.` | *An almost angry dog walks.* | A |
@@ -431,7 +431,7 @@ Marker `ue` (written `#-`, spoken `rue`) counts from the last place within the s
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Penultimate](/stacked-markers#from-the-end) | `zanal gruodol.` | *There is a second-to-last book.* | A |
+| [Penultimate](/stacked-markers#from-the-end) | `zanal gruodol vuzuvem.` | *There is a second-to-last book.* | A |
 | [Penultimate time](/stacked-markers#from-the-end) | `h#-2` | *the penultimate time* | A |
 
 Two marker vowels in one word: speak `u` first.

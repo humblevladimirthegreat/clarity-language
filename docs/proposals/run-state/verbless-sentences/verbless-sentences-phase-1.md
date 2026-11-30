@@ -1,0 +1,9 @@
+- Outcome: STOPPED
+- Phase: 1, stopped after R1 (R0 and R1 done); resume at R2.
+- Commits: d29da30 (start) 1d7f5ad (R0) e24afbf 51c48a2 fa165e6 (R1) 4d8c8dd (stop, Status)
+- Decided by agent: none
+- Blocking: the bare *can't* (`zazozon hodaxol.`, `can-and-cant.md#ability-fallback` / `#intention-adverbs`): a taught standalone subject + intention adverb with no verb, which the § 1 catch-all turns into a short reply that is rejected with nothing before it. Phase 2 (F1, F2) needs it, and R2–R6 bucketing may too.
+- Stop: the finding above. Options: A, apply the catch-all (reply only; rewrite the teaching); B, a fourth § 1 exception; C, the D9 pattern (a reply after a clause, otherwise the taught reading). Recommendation C (medium). The write-up is under Open decisions.
+- Gate: verify PASS, 0 new (R1c). Round trip: ok 706 → 708, no keys added, ratchet unchanged. Recall gate not reached.
+- Units: 4 (R0, R1 in 3 parts)
+- Inefficient: R0's buckets were heuristic (hinges and identity claims misbucketed), so the workers re-judged every row.

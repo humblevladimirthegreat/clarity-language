@@ -18,17 +18,17 @@ This page stretches the range hook past two plain numbers. A ray gives a range o
 
 English *5 or more* / *less than 5* is a **ray**: a band with only one end. Write it as a [range](/ranges#number-ranges) whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞), the [digitless exponents](special-values.md#special-values). The same `oel` / `uel` rules apply, so `uel` leaves out the end said second. That gives you *at least*, *more than*, *at most*, and *less than* as one range each.
 
-> `zrazal oel zrawal.`
+> `zrazal oel zrawal`
 >
 > z-five | through | z-plus-infinity
 >
-> "5 or more."
+> "5 or more"
 
-> `zruwal uel zrazal.`
+> `zruwal uel zrazal`
 >
 > z-minus-infinity | through-excluding | z-five
 >
-> "Less than 5."
+> "less than 5"
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English |
@@ -59,13 +59,13 @@ English can name a whole band (*the teens*) or point to one value inside a band 
 | `zragel oer zrazal` | `-r`: some value in the band | *some value from 3 to 5* |
 | `zragel uer zrazal` | `-r`: some value in the band, 5 left out | *some value from 3 up to 5* |
 
-> `z+13 oen z+19.`
+> `z+13 oen z+19`
 >
-> 🔊 `zrabagel oen zrabanal.`
+> 🔊 `zrabagel oen zrabanal`
 >
 > NAME[z-13 | through | z-19]
 >
-> "The teens."
+> "the teens"
 
 With `-r`, the hook stands in for one value you are not naming. Under a [question](/questions#fill-ask-r) it asks for that value, as `zar` asks *who?*:
 
@@ -75,7 +75,7 @@ With `-r`, the hook stands in for one value you are not naming. Under a [questio
 >
 > "Azozon sees some number of cats from 3 to 5."
 
-In a question the range is the [fill-ask](/questions#fill-ask) blank, so like any blank it goes first, together with the noun it counts. The answer names the value: the number alone (`yal ragel.` *Three.*) or with the noun (`yal ogozelx gragel.` *Three cats.*).
+In a question the range is the [fill-ask](/questions#fill-ask) blank, so like any blank it goes first, together with the noun it counts. The answer names the value: the number alone (`yel dogozelx gragel oer grazal zazozon vayebel. yal ragel.` *"How many cats, from 3 to 5, does Azozon see?" "Three."*) or with the noun (`yel dogozelx gragel oer grazal zazozon vayebel. yal ogozelx gragel.` *"How many cats, from 3 to 5, does Azozon see?" "Three cats."*).
 
 The [range hooks](/ranges#ranges) take `-r` the same way: `zragel uor zrazal` is *some value strictly between 3 and 5*, and `zragel uar zrazal` *some value outside 3–5*.
 

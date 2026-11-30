@@ -333,10 +333,10 @@ Part **`d`** names who the punch happens to; **`z`** is who punches.
 **Rule:** [The undergoer](roles.md#the-undergoer-d)
 :::
 
-**9.** *a wood basket* `zuloxabowal.` or `zabowaxulol.`
+**9.** *a wood basket* `zuloxabowal` or `zabowaxulol`
 
 ::: details Show answer
-`zuloxabowal.`
+`zuloxabowal`
 
 z-wood-x-basket
 

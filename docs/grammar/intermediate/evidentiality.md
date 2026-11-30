@@ -395,6 +395,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *scream* | `vozumul` |
 | *punch* | `vabuvul` |
 | *sleep* | `vezuvel` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -450,12 +451,12 @@ z-Ahelan | th-REPORTED | v-sleep
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *There are gray clouds, and there is rain if there are gray clouds; so there is rain, and you could write out every step.* `zerulal thanal blarl zugalal gagulel xam zerulal gohem blugalal gagulel.` or `zerulal thanam blarl zugalal gagulel xam zerulal gohem blugalal gagulel.`
+**1.** *There are gray clouds, and there is rain if there are gray clouds; so there is rain, and you could write out every step.* `zerulal vuzuvem thanal blarl zugalal gagulel xam zerulal gohem blugalal gagulel.` or `zerulal vuzuvem thanam blarl zugalal gagulel xam zerulal gohem blugalal gagulel.`
 
 ::: details Show answer
-`zerulal thanal blarl zugalal gagulel xam zerulal gohem blugalal gagulel.`
+`zerulal vuzuvem thanal blarl zugalal gagulel xam zerulal gohem blugalal gagulel.`
 
-z-rain | [th-DEDUCED.strong | bl-that-clause] | [[z-cloud | g-gray] | x-and.open | z-rain | [g-if | [bl-cloud | g-gray]]]
+z-rain | v-exist | [th-DEDUCED.strong | bl-that-clause] | [[z-cloud | g-gray] | x-and.open | z-rain | [g-if | [bl-cloud | g-gray]]]
 
 DEDUCED with **-l** means you could show every step; **-m** means you could name the premises and the rule.
 :::

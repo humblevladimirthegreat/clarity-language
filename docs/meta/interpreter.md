@@ -169,7 +169,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | joinSeries | `o` | structure | `joins.md#rank-o` | A list term, rank |
 | joinSeries | `ao` | structure | `rank-joins.md#route-ao` | A list term, in order |
 | joinSeries | `u` | frame:polarity | `joins.md#negation-u` | List reach: a list join denies only its items, so it nests in its list term (rule 2) and does not pair. On `/v/` it denies the verb (`verb-and-stance-joins.md#vp-clause-forms`); on `/th/` the stance words right before it, so it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`, `verb-and-stance-joins.md#stance-join-reach`). A standalone `/th/` join (`thul`, `thum`, `thur`) has no stance words right before it and says how to take the whole claim, so it pairs (`verb-and-stance-joins.md#standalone-stance-joins`). A `zul` fence with no items and a shared kind is `u:kind`. Two `u` lists in one clause: every pairing denied, `neg(T[a][b])` (D9) |
-| joinSeries | `u:kind` | frame:binder | `universals-domains.md#universals-domains-generics` | *No K*: a `zul` fence (any role level) with no items and the kind on shared `/ɡ/`, "the same shape with `u`" as *every K* (`zul gogozel vehohel.`; with no verb, *there is no K*: `zul godozel.`). The fence binds as `ua` does and hosts its list; the `u` denial is the frame's `inner` (a `joinSeries:u` polarity frame on the same word), not a frame on the list term. Its shared word is `shared:kind` |
+| joinSeries | `u:kind` | frame:binder | `universals-domains.md#universals-domains-generics` | *No K*: a `zul` fence (any role level) with no items and the kind on shared `/ɡ/`, "the same shape with `u`" as *every K* (`zul gogozel vehohel.`; with no verb, *there is no K*: `zul godozel vuzuvem.`). The fence binds as `ua` does and hosts its list; the `u` denial is the frame's `inner` (a `joinSeries:u` polarity frame on the same word), not a frame on the list term. Its shared word is `shared:kind` |
 | joinSeries | `ua` | frame:binder | `joins.md#everything-ua` | *Every K* / *everything but X* (`universals-domains.md#universals-domains-generics`); reaches from where it stands to the end of its sentence. On `/th/` after stance words (`thual`, *every ground but these*), it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`) |
 | joinSeries | `uo` | frame:binder | `rank-joins.md#invert-u-stacks` | Ranked counterpart of `ua`; frame by default. On `/th/` after stance words, it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`) |
 | joinSeries | `e` | structure | `joins.md#choice-e` | A list term, choice |
@@ -224,8 +224,9 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | body | `sentence` | structure | `clause.md#who-acts-and-the-action` | A body and its punctuation |
 | body | `fragment` | structure | `spans.md#asides-th` | A body with no clause |
 | body | `topicMarker` | link | `topic.md#topic` | Sets the topic later pronouns follow |
-| reading | `existence` | structure | `predication.md#existence` | Claim shape: no verb |
-| reading | `unsaidEvent` | structure | `predication.md#unsaid-event` | Claim shape: the verb is unsaid |
+| reading | `existence` | structure | `predication.md#existence` | A clause whose verb is `vuzuvem` |
+| reading | `shortReply` | structure | `fill-ask-jobs.md#short-replies` | A verbless body that is not a claim: it reaches back to the sentence before |
+| reading | `blankAnswer` | structure | `questions.md#fill-ask` | A verbless reply that fills the blank of the question before |
 | reading | `kind` | structure | `universals-domains.md#kind-reference` | A `thing` term naming the kind itself |
 | reading | `amountScale` | detail:degree | `vague-amounts.md` | frame-or-detail unclear; see report |
 | reading | `frequencyScale` | detail:degree | `comparative-arity.md#frequency-scale` | The scale a rank join ranks by, *how often*: a shared detail on the list term, never a restrictor on the clause |
@@ -1198,6 +1199,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `overlay:want:th` | `overlay.alol.th`, `overlay.alom.th`, `overlay.alor.th` |
 | `reading:amountScale` | `reading.amountScale` |
 | `reading:bareQuestion` | `reading.bareQuestion` |
+| `reading:blankAnswer` | `reading.blankAnswer` |
 | `reading:existence` | `reading.existence` |
 | `reading:feelingLandmark` | `reading.feelingLandmark` |
 | `reading:feelingStake` | `reading.feelingStake` |
@@ -1205,7 +1207,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `reading:fromTo` | `reading.fromTo` |
 | `reading:greeting` | `reading.greeting` |
 | `reading:kind` | `reading.kind` |
-| `reading:unsaidEvent` | `reading.unsaidEvent` |
+| `reading:shortReply` | `reading.shortReply` |
 | `reading:verbFirstItem` | `reading.verbFirstItem` |
 | `reading:verbSharedNoun` | `reading.verbSharedNoun` |
 | `shared:ordinary` | `sentence.npJoinClose.sharedAfterJoin` |

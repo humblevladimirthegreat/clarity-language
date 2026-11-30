@@ -18,6 +18,7 @@ You start without `AGENTS.md`; these are the parts of it a unit uses. To find wh
 - Orthography: `th` is one letter, and there is no `t`. No hyphen after the PoS letter. Native text is lowercase; capitals only inside foreign payloads. Prefer published lexicon roots when the gloss matches.
 - Examples carry no leading assertion turn when it is omissible. **`SELF`** is the reader's name, only where the name is the form (greeting, self-introduction); plain *I* is not the slot.
 - A parser change lands with the grammar-doc edit that teaches it (plus `docs/meta/unassigned-reserved.md` for a newly rejected spelling, `docs/meta/design-decisions.md` when it has a reason beyond *no reading yet*). A new construction gets its row in the classification table of `docs/meta/interpreter.md`.
+- Hand-written `.ts` and `.mjs` under `src/` and `scripts/` have a soft target of about 800 lines and a ceiling of 1500, a warning rather than a failure. `npm run -s deps -- --over 1500` lists the files past it; split per `docs/meta/code-layout.md`.
 - Never run prettier (a hook denies it): the repo has no prettier config, so it rewrites whole files. Match the surrounding code's formatting by hand.
 - JSON in `data/`: load and save it, never splice lines, then `npm run format-json`. Move a tracked file with `git mv` and fix every link to it in the same change. Split code with `npm run deps` and `npm run move-decl`, never by hand. For the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts.
 - Never link to a page under `docs/proposals/`; name it by filename in backticks.
@@ -39,12 +40,13 @@ You start without `AGENTS.md`; these are the parts of it a unit uses. To find wh
 - Check that Ageben forms parse with one batched call, `node scripts/parse.mjs --check-lexicon '<a>' '<b>' …`: it prints a gloss or a one-line error per input. Use `--llm-prompt` only to work out what a sentence means; it prints a long prompt.
 - Probe in batches. When the unit tests many sentences, write them all into one `node scripts/reading.mjs probe` file (cases separated by `---`), run it once, and re-probe only what surprised you. Never add `--program` to a batch; use it on one case (`--case N`, `--terms a,b`) to debug a verdict or confirm a new row's terms.
 - Check your work the way the brief says. If it says nothing and you edited files, run `npm run verify -- --changed --allow-generate` (Bash timeout 300000 ms) at the end, plus `npm test -- FILE` for code you changed. Never run the full `npm run verify`, `npm run build` or a bare `npm test`: the orchestrator runs the one full verify after the merge, and only one heavy run holds the machine at a time. The orchestrator saved the baseline; do not re-save it. On a FAIL, read only the new lines, or grep `tmp/logs/verify-last.log`. A job under baseline only failed before the phase began and has no new error; it is not the unit's to check. A stale generated cheat-sheet block that your data or page edit explains is counted as expected; never run `cheat-sheet-blocks --write` yourself, since the orchestrator refreshes the blocks after the merge.
+- Run each long check (`npm run verify`, `npm run grammar-check`, `npm run round-trip`, `npm test`) in its own Bash call, never chained with another. Your prompt cache lasts five minutes, and a call that runs past that makes the next one write your whole context again. A hook blocks the chain.
 - When a check fails and then passes on a rerun with no edit, report it as a possible flake, quoting the failing line, and don't bisect it.
 - When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the main checkout, which another unit's merge lands on.
 
 ## Stop
 
-At about 25 tool calls, check what is left. If it is small, finish. If a lot is left (more than a few edits, or pages not yet read), stop at a clean point with the tree as you found it or green, and report what is left, as steps.
+At about 25 tool calls, check what is left. If it is small, finish. If a lot is left (more than a few edits, or pages not yet read), stop at a clean point with the tree as you found it or green, and report what is left, as steps. A hook counts your tool calls and reminds you at 40 and every 10 after; at a reminder, stop at the next item boundary unless what is left is a few edits on pages you have already read.
 
 ## Report
 

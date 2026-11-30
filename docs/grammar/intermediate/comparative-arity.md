@@ -103,21 +103,21 @@ With a verb, every name in the rank does the act: in both `zalazun zazozon zol h
 
 When English would say *more cats than dogs*, you rank how many, not a quality. Keep the rank join. For the shared word, write the [digitless number](digitless-exponents.md#digitless) **`gral`**: after a rank join it means *by amount*.
 
-> `zogozelx zodozelx zol gral.`
+> `zogozelx zodozelx zol gral vuzuvem.`
 >
-> [z-cat-x | z-dog-x | z-rank/more | g-amount]
+> [z-cat-x | z-dog-x | z-rank/more | g-amount] | v-exist
 >
 > "There are more cats than dogs."
 
-> `zogozelx zodozelx zuol gral.`
+> `zogozelx zodozelx zuol gral vuzuvem.`
 >
-> [z-cat-x | z-dog-x | z-rank/less | g-amount]
+> [z-cat-x | z-dog-x | z-rank/less | g-amount] | v-exist
 >
 > "There are fewer cats than dogs."
 
-> `zogozelx zodozelx zoel gral.`
+> `zogozelx zodozelx zoel gral vuzuvem.`
 >
-> [z-cat-x | z-dog-x | z-equal-rank | g-amount]
+> [z-cat-x | z-dog-x | z-equal-rank | g-amount] | v-exist
 >
 > "There are as many cats as dogs."
 
@@ -125,17 +125,17 @@ The noun decides whether English says *many* or *much*: cats are counted, tea is
 
 Open **`gram`** ranks by a rough impression instead of a count: *it looks like more cats than dogs*. Use `gral` when you counted or measured, and `gram` when you are going by how it seems.
 
-> `zogozelx zodozelx zol gram.`
+> `zogozelx zodozelx zol gram vuzuvem.`
 >
-> [z-cat-x | z-dog-x | z-rank/more | g-amount.about]
+> [z-cat-x | z-dog-x | z-rank/more | g-amount.about] | v-exist
 >
 > "It looks like there are more cats than dogs."
 
 To say how many more, put the difference in a `bl-` word right after `gral`. A count needs no unit noun: the unit is the thing counted.
 
-> `zogozelx zodozelx zol gral blragel.`
+> `zogozelx zodozelx zol gral blragel vuzuvem.`
 >
-> [z-cat-x | z-dog-x | z-rank/more | [g-amount | bl-three]]
+> [z-cat-x | z-dog-x | z-rank/more | [g-amount | bl-three]] | v-exist
 >
 > "There are three more cats than dogs."
 
@@ -233,6 +233,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *mango* | `amedel` |
 | *doughnut* | `ededel` |
 | *sleep* | `vezuvel` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -263,9 +264,9 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **4.** *There are more mangoes than pies.*
 
 ::: details Show answer
-`zamedelx zabodalx zol gral.`
+`zamedelx zabodalx zol gral vuzuvem.`
 
-[z-mango-x | z-pie-x | z-rank/more | g-amount]
+[z-mango-x | z-pie-x | z-rank/more | g-amount] | v-exist
 :::
 
 **5.** *The pie is twice as heavy as the mango.*
@@ -318,10 +319,10 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 *Alazun is no heavier than Azozon.*
 :::
 
-**6.** `zabodalx zededelx zol gram.`
+**6.** `zabodalx zededelx zol gram vuzuvem.`
 
 ::: details Show answer
-[z-pie-x | z-doughnut-x | z-rank/more | g-amount.about]
+[z-pie-x | z-doughnut-x | z-rank/more | g-amount.about] | v-exist
 
 *It looks like there are more pies than doughnuts.*
 :::

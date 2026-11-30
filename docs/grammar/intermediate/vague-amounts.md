@@ -16,9 +16,9 @@ Inbound links: npm run page-refs -- vague-amounts.md
 
 English *many*, *few*, *often*, and *late* rank against an unstated baseline, and *too much* and *too late* against an unstated need or limit. Ageben always names the bar: put it in the fence and rank on [amount](comparative-arity.md#amount-scale), the [frequency scale](comparative-arity.md#frequency-scale), or the [time scale](comparative-arity.md#time-scale). The listener then hears what *many* or *late* is measured against.
 
-> `zogozelx thubom zol gral.`
+> `zogozelx thubom zol gral vuzuvem.`
 >
-> [z-cat-x | th-PATTERN | z-rank/more | g-amount]
+> [z-cat-x | th-PATTERN | z-rank/more | g-amount] | v-exist
 >
 > "There are many cats." (more than usual)
 
@@ -57,15 +57,16 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *trumpet* | `adorol` |
 | *sing* | `vozuyel` |
 | *walk* | `vowurol` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
 **1.** *There are many trumpets.* (more than usual)
 
 ::: details Show answer
-`zadorolx thubom zol gral.`
+`zadorolx thubom zol gral vuzuvem.`
 
-[z-trumpet-x | th-PATTERN | z-rank/more | g-amount]
+[z-trumpet-x | th-PATTERN | z-rank/more | g-amount] | v-exist
 :::
 
 **2.** *Alazun often sings.* (more often than usual)
@@ -94,10 +95,10 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 *Ahelan rarely sings.* (less often than usual)
 :::
 
-**2.** `zadorolx thubom zuol gral.`
+**2.** `zadorolx thubom zuol gral vuzuvem.`
 
 ::: details Show answer
-[z-trumpet-x | th-PATTERN | z-rank/less | g-amount]
+[z-trumpet-x | th-PATTERN | z-rank/less | g-amount] | v-exist
 
 *There are few trumpets.* (fewer than usual)
 :::

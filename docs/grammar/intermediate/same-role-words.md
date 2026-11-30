@@ -138,17 +138,11 @@ With `-l`, `ewel` is *like B, and B alone*. It is not *exactly like*: an exact m
 
 A reply to a fill-ask may use the word too. As in any [reply of more than one noun](/questions#fill-ask), both members keep the blank's role letter:
 
-> `yel zar vowurol.`
+> `yel zar vowurol. zazozon ewem zahelan.`
 >
-> y-question | z-wh | v-walk
+> y-question | z-wh | v-walk . z-Azozon | like.open | z-Ahelan
 >
-> "Who walks?"
-
-> `zazozon ewem zahelan.`
->
-> z-Azozon | like.open | z-Ahelan
->
-> "Azozon, like Ahelan."
+> "Who walks?" "Azozon, like Ahelan."
 
 **Compare with:** when B is one example of A (*animals like dogs*, *the family, such as Azozon*), B is part of A, so use the hook `am` [inside a clause](/in-clause-hooks#in-clause): `zuvayal am zazozon vowurol.` *The family, such as Azozon, walks.* Use `ewem` when B stands beside A.
 
@@ -264,12 +258,12 @@ z-Ahelan | while.open | z-Alazun | v-clap
 *Ahelan claps at the same time as Alazun.*
 :::
 
-**5.** `zalazun ewem zahelan.` (a reply to *Who waves?*)
+**5.** `yel zar vowuyal. zalazun ewem zahelan.`
 
 ::: details Show answer
-z-Alazun | like.open | z-Ahelan
+y-question | z-wh | v-wave . z-Alazun | like.open | z-Ahelan
 
-*Alazun, like Ahelan.*
+*Who waves? Alazun, like Ahelan.*
 :::
 
 #### Pick one {#intermediate-pick-one}

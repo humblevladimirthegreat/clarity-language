@@ -88,9 +88,9 @@ The join part keeps its readings, so every [join ending](/joins#standalone-phras
 
 The two endings are separate choices: `zemxuam bluwen` is *everyone around here, as far as I know*. A standalone join as the landmark names the widest bound out loud: `zexual blual` is *everyone, anywhere, no exceptions*, and `zexuam blual` is *people anywhere, in general*.
 
-> `yel doxar bluwen.`
+> `yel doxar bluwen vuzuvem.`
 >
-> y-question | [d-for-x-wh | bl-speaker]
+> y-question | [d-for-x-wh | bl-speaker] | v-exist
 >
 > "What is there for me?"
 
@@ -104,9 +104,9 @@ With items before it, a closed or open join lists the whole set within the bound
 
 On `-r`, the join stands for one of the items, and the hook says which: the one in that relation.
 
-> `yel zodozel zogozel zexar blohahal.`
+> `yel zodozel zogozel zexar blohahal vuzuvem.`
 >
-> y-question | [z-dog | z-cat | z-at-x-wh | bl-house]
+> y-question | [z-dog | z-cat | z-at-x-wh | bl-house] | v-exist
 >
 > "Which of the dog and the cat is at the house?"
 

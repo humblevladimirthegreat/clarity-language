@@ -78,13 +78,13 @@ Spelled out, `bagorum g+3` is `bagorum gragel` *three hours*.
 
 To give a percent of a whole (*25% of the cats*), end a count number (`ra` / `ru`) with **`yo`**. Put it on the noun for the whole, in the same `/ɡ/` role as a count (`zogozelx gragel` = *three cats*). The listener then hears a portion of the whole, not a count of it.
 
-> `zogozelx g+25%.`
+> `zogozelx g+25%`
 >
-> 🔊 `zogozelx gradozayol.`
+> 🔊 `zogozelx gradozayol`
 >
 > z-cat-x | g-25yo
 >
-> "25% of the cats."
+> "25% of the cats"
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English |
@@ -171,9 +171,9 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **1.** *25% of the pills.*
 
 ::: details Show answer
-`zebebulx g+25%.`
+`zebebulx g+25%`
 
-🔊 `zebebulx gradozayol.`
+🔊 `zebebulx gradozayol`
 
 z-pill-x | g-25yo
 :::
@@ -199,7 +199,7 @@ A change in points is a measure phrase on `oduru`, like *two hours*. **`yo`** (`
 **4.** *Two thirds of the pills.*
 
 ::: details Show answer
-`zebebulx gradol grugel.`
+`zebebulx gradol grugel`
 
 [z-pill-x | g-two | g-third-of]
 :::
@@ -208,18 +208,18 @@ A change in points is a measure phrase on `oduru`, like *two hours*. **`yo`** (`
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `zubodalx g+50%.`
+**1.** `zubodalx g+50%`
 
 ::: details Show answer
 
-🔊 `zubodalx grazamoyol.`
+🔊 `zubodalx grazamoyol`
 
 z-bottle-x | g-50yo
 
 *50% of the bottles.*
 :::
 
-**2.** `zubodalx gragel gruhul.`
+**2.** `zubodalx gragel gruhul`
 
 ::: details Show answer
 
@@ -249,10 +249,10 @@ z-Azozon | [d-bottle-x | g-25yo] | v-see
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *a third of the pills* `zebebulx grugel.` or `zebebulx gragel.`
+**1.** *a third of the pills* `zebebulx grugel` or `zebebulx gragel`
 
 ::: details Show answer
-`zebebulx grugel.`
+`zebebulx grugel`
 
 z-pill-x | g-third-of
 

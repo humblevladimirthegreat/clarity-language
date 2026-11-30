@@ -324,14 +324,14 @@ z-sheet-music-x | g-heavy
 A plain adjective after an *and*-list applies to each member; **-x** would make them heavy only together.
 :::
 
-**2.** *Hey, Ahelan and associates!* `yahelanx.` or `zahelanx.`
+**2.** *Hey, Ahelan and associates!* `yahelanx.` or `zahelanx`
 
 ::: details Show answer
 `yahelanx.`
 
 y-Ahelan-x
 
-A call is `/y/` with **-nx**; `zahelanx.` only says Ahelan and associates are there.
+A call is `/y/` with **-nx**. `zahelanx` only names Ahelan and associates; it calls no one.
 :::
 
 #### Fix it {#intermediate-fix-it}

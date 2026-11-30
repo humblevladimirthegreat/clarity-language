@@ -124,8 +124,8 @@ A stance word says in words how you are speaking, where a tone mark only changes
 | [One blank, one known](/questions#fill-all) | `yel zar dodozel vayebel.` | *Who sees a dog?* | B |
 | [Rise on the blank](/questions#question-tone) | `yel ?zar vowurol.` | *Who walks?* | B |
 | [Rise on the whole question](/questions#question-tone) | `yel ? zazozon vowurol.` | *Does Azozon walk?* | B |
-| [Check one named item](/polar-inventory#yes-no-single-item-standalone) | `yel zazozon zal.` | *Just Azozon?* | I |
-| [Offer one named item](/polar-inventory#yes-no-single-item-standalone) | `yel zahelan zam.` | *How about Ahelan?* | I |
+| [Check one named item](/polar-inventory#yes-no-single-item-standalone) | `zazozon vowurol. yel zazozon zal.` | *Azozon walks. Just Azozon?* | I |
+| [Offer one named item](/polar-inventory#yes-no-single-item-standalone) | `yel zarx vowurol. yel zahelan zam.` | *Who all walks? How about Ahelan?* | I |
 
 The reply to a fill-ask is the fill as a [citation](/word-endings#citation-forms), or a full sentence with role letters. The sentence still ends in a period.
 

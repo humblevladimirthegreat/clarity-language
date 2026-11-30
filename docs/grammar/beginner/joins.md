@@ -32,23 +32,23 @@ The join’s vowel says what happens to the list: `a` adds the items together (*
 
 When English joins items with *and*, write every item, then one join word with vowel `a`, which adds the items together as one group. The join’s first letter matches the items: `zam` after two `/z/` nouns, `vam` after two `/v/` verbs. Its ending says whether the list is complete: closed `-l` means these are the only items, and open `-m` means other members may exist, which the English shows as *(and possibly more)*. When unsure, prefer `-m`. (cue: `a` ≈ add.)
 
-> `zodozel zogozel zal.`
+> `zodozel zogozel zal`
 >
 > [z-dog | z-cat | z-and]
 >
-> "a dog and a cat."
+> "a dog and a cat"
 
-> `zodozel zogozel zam.`
+> `zodozel zogozel zam`
 >
 > [z-dog | z-cat | z-and.open]
 >
-> "a dog and a cat." (and possibly more)
+> "a dog and a cat" (and possibly more)
 
-> `zazozon zalazun zam.`
+> `zazozon zalazun zam`
 >
 > [z-Azozon | z-Alazun | z-and.open]
 >
-> "Azozon and Alazun." (and possibly more)
+> "Azozon and Alazun" (and possibly more)
 
 > `vowurol veruvol vam.`
 >
@@ -92,17 +92,17 @@ This rule tells you where a list starts as you listen. A second noun in the same
 
 When English offers a menu and asks you to *pick one*, or leaves the pick *(optional)*, use vowel `e`. Closed `-l` (`zel`) means the listener picks exactly one of the listed items. Open `-m` (`zem`) means the pick is optional. (cue: `e` ≈ choice.)
 
-> `zedudal zogudal zel.`
+> `zedudal zogudal zel`
 >
 > [z-tea | z-coffee | z-or-exactly-one]
 >
-> "tea or coffee." (pick one)
+> "tea or coffee" (pick one)
 
-> `zogudal zem.`
+> `zogudal zem`
 >
 > [z-coffee | z-or.open]
 >
-> "coffee." (optional)
+> "coffee" (optional)
 
 This `e` is the same `e` that ends a root's [tail](/root-tails#root-tails) when the thing is one whole thing: the choice keeps one item.
 
@@ -117,11 +117,11 @@ A join can close a list of one item, or of none, and it still comes last. How ma
 | **Single-item** (1) | `A zal` | that one item is the whole story | *just X* |
 | **Standalone** (0) | `zam` | the join alone | *nothing, as far as I know* |
 
-> `zazozon zal.`
+> `zazozon zal`
 >
 > [z-Azozon | z-and]
 >
-> "just Azozon."
+> "just Azozon"
 
 Single-item `-l` also covers English *just* in the sense *merely*: the one item is all there is, with nothing more to it.
 
@@ -157,23 +157,23 @@ Right after a word that takes a [`bl-` partner](clause.md#extra-nouns), a standa
 
 When English denies the listed items, use vowel `u`. One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*. Because the denial is a join, it reaches only the items in its list: `zazozon zul` denies who it is, and leaves the rest of the sentence standing. (cue: `u` ≈ undo.)
 
-> `gamahum gul.`
+> `gamahum gul`
 >
 > [g-challenge | g-not]
 >
 > "not challenging."
 
-> `zazozon zul.`
+> `zazozon zul`
 >
 > [z-Azozon | z-not]
 >
-> "not Azozon."
+> "not Azozon"
 
-> `zedudal zogudal zul.`
+> `zedudal zogudal zul`
 >
 > [z-tea | z-coffee | z-not]
 >
-> "neither tea nor coffee."
+> "neither tea nor coffee"
 
 This `u` is the same `u` that ends a root's [tail](/root-tails#root-tails) when the thing takes away or works against something.
 
@@ -189,11 +189,11 @@ With two `u` lists in one clause, you deny every pairing: no item from one list 
 
 When English would say *everything* / *everyone*, write a standalone join with two vowels, `u` then `a` (`zual`). With one item before it, the same join means *everything but* that item. Both vowels sit in one word: say them in order, then the ending. (cue: `u` ≈ undo, then `a` ≈ add.)
 
-> `zual.`
+> `zual`
 >
 > z-everything-but
 >
-> "everything" / "everyone."
+> "everything" / "everyone"
 
 Put a kind after it for *every* member of that kind: `zual godozel` is *every dog*. A phrase like this, and a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence. Whatever comes later is inside it. Such a phrase follows the same order rule as a stance word ([which word covers which](clause.md#which-covers-which)): when a clause has two of them, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which.
 
@@ -260,11 +260,11 @@ In a command, a noun you mention for the first time, such as *a door*, asks the 
 
 When English ranks items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`; the earlier item outranks the later. The *and*, *or*, and *not* joins above are set joins: the items share a role as a group, and writing one before the other does not rank them. With one item, `zol` means *only X matters* and `zom` means *X first* or *mainly X*. (cue: `o` ≈ rank.)
 
-> `zazozon zol.`
+> `zazozon zol`
 >
 > [z-Azozon | z-rank/more]
 >
-> "only Azozon matters."
+> "only Azozon matters"
 
 This `o` is the same `o` that ends a root's [tail](/root-tails#root-tails) when the thing follows an order or a path.
 
@@ -279,23 +279,23 @@ When English says *something* or *someone*, or *one of these* without saying whi
 | `zor` / `vor` / `xor` | unspecified member of a ranking | *whatever ranks highest* | `o` ≈ rank |
 | `zur` / `vur` / `xur` | unspecified leftover | *something else* / *someone else* | `u` ≈ undo |
 
-> `zar.`
+> `zar`
 >
 > z-something
 >
-> "something" / "someone."
+> "something" / "someone"
 
-> `zeyel zar.`
+> `zeyel zar`
 >
 > [z-person | z-something]
 >
-> "some person." (unknown who)
+> "some person" (unknown who)
 
-> `zedudal zogudal zar.`
+> `zedudal zogudal zar`
 >
 > [z-tea | z-coffee | z-something]
 >
-> "one of tea and coffee."
+> "one of tea and coffee"
 
 As the verb, `var` is an act you are not naming.
 
@@ -460,7 +460,7 @@ z-Ahelan | v-pay | b-none
 **3.** *not the cart*
 
 ::: details Show answer
-`zogowal zul.`
+`zogowal zul`
 
 [z-cart | z-not]
 :::
@@ -476,7 +476,7 @@ z-Ahelan | v-pay | b-none
 **5.** *only Azozon matters*
 
 ::: details Show answer
-`zazozon zol.`
+`zazozon zol`
 
 [z-Azozon | z-rank/more]
 :::
@@ -492,14 +492,14 @@ z-Ahelan | v-pay | b-none
 **7.** *not big*
 
 ::: details Show answer
-`gelazem gul.`
+`gelazem gul`
 
 [g-big | g-not]
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `zogowal zam.`
+**1.** `zogowal zam`
 
 ::: details Show answer
 [z-cart | z-and.open]
@@ -507,7 +507,7 @@ z-Ahelan | v-pay | b-none
 *a cart, for one* / *a cart, and possibly more*
 :::
 
-**2.** `zual.`
+**2.** `zual`
 
 ::: details Show answer
 z-everything-but
@@ -515,7 +515,7 @@ z-everything-but
 *everything* / *everyone*
 :::
 
-**3.** `zobodel zar.`
+**3.** `zobodel zar`
 
 ::: details Show answer
 [z-bread | z-something]
@@ -523,7 +523,7 @@ z-everything-but
 *some bread* (unknown which)
 :::
 
-**4.** `zamedel zodedel zul.`
+**4.** `zamedel zodedel zul`
 
 ::: details Show answer
 [z-mango | z-tomato | z-not]
@@ -559,10 +559,10 @@ The mango stands first, so it covers *every ant*: one mango serves for all of th
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *a watermelon or a tomato* (pick one) `zowodel zodedel zel.` or `zowodel zodedel zem.`
+**1.** *a watermelon or a tomato* (pick one) `zowodel zodedel zel` or `zowodel zodedel zem`
 
 ::: details Show answer
-`zowodel zodedel zel.`
+`zowodel zodedel zel`
 
 [z-watermelon | z-tomato | z-or-exactly-one]
 

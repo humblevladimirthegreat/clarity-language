@@ -1,0 +1,136 @@
+diff --git a/docs/grammar/beginner/causation.md b/docs/grammar/beginner/causation.md
+index 6d06e05..449f3eb 100644
+--- a/docs/grammar/beginner/causation.md
++++ b/docs/grammar/beginner/causation.md
+@@ -216,18 +216,6 @@ y-command | v-find | d-bucket | h-haste | [th-if | bl-rain]
+ *If it rains, find a bucket hastily.*
+ :::
+ 
+-#### Pick one {#beginner-pick-one}
+-
+-**1.** *There is a flower if there is rain.* `zevelal gohem blerulal.` or `zevelal thohem blerulal.`
+-
+-::: details Show answer
+-`zevelal gohem blerulal.`
+-
+-z-flower | [g-if | bl-rain]
+-
+-The outcome is a noun (there is a flower), so the hinge takes `/ɡ/`; `/th/` attaches it to an event.
+-:::
+-
+ #### Fix it {#beginner-fix-it}
+ 
+ **1.** *Ahelan sings only if there is sun.* <!-- lint: error -->`zahelan vozuyel gebem bezalol.`
+@@ -250,6 +238,16 @@ z-Alazun | v-see | d-whether-clause | z-Azozon | v-sing
+ *Whether* leaves a yes-or-no open as what Alazun sees, so it is **`derl`**. **`thohem blarl`** sets a condition instead: *Alazun sees, in the case that Azozon sings*.
+ :::
+ 
++**3.** *There is a flower if there is rain.* <!-- lint: error -->`zevelal thohem blerulal.`
++
++::: details Show answer
++`zevelal gohem blerulal.`
++
++z-flower | [g-if | bl-rain]
++
++The outcome is a noun (there is a flower), so the hinge is **`gohem`**; **`thohem`** hangs it on an event, and this sentence has no verb.
++:::
++
+ ## See also
+ 
+ - Inclusive single-item **`…aem` / `…ael`** (*at least X* / *X is enough*): [How many items](joins.md#single-item-phrase)
+diff --git a/docs/grammar/beginner/fill-ask-jobs.md b/docs/grammar/beginner/fill-ask-jobs.md
+index 8a328c5..78e923b 100644
+--- a/docs/grammar/beginner/fill-ask-jobs.md
++++ b/docs/grammar/beginner/fill-ask-jobs.md
+@@ -138,7 +138,7 @@ To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in
+ 
+ ### Short replies {#short-replies}
+ 
+-The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. So you answer without repeating the question, and a short reply needs a sentence before it.
++The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. So you answer without repeating the question, and a short reply needs a sentence before it. With nothing before it, it has nothing to add to and says nothing, so to start a conversation give the sentence a verb, or a subject with a `/ɡ/` word.
+ 
+ > `yel zahelan vowurol. har.`
+ >
+diff --git a/docs/meta/design-decisions.md b/docs/meta/design-decisions.md
+index 851962e..022b16d 100644
+--- a/docs/meta/design-decisions.md
++++ b/docs/meta/design-decisions.md
+@@ -76,6 +76,7 @@ IDs are stable (code and other meta pages cite them). Retired IDs are not reused
+ | D-77 | On the clause of a command, request or prohibition (`yol`, `yom`, `yor`, `yul`, `yum`): MIRATIVE (`themem`, `themel`, `themer`), MAY (`thomam`, `thomal`, `thomar`), and every channel but REPORTED (LIVE, MEMORY, PATTERN, CLUES, DEDUCED, INTUITION, any strength). REPORTED is a relayed order (`yol vowurol thebam.` *I'm told you should walk*); a holder's stance on a command is someone else's word and is not covered. Parser: `directiveMirative`, `directiveMay`, `directiveChannel` | an order is not a claim, so it has no grounds for a channel to name and nothing for MAY to leave open, and it is not news, so MIRATIVE has nothing to overturn (as for a bar). A hedged or surprised reading would only soften the order, and softening an order is the soft act word's job (firm-soft.md). REPORTED is the one channel with a reading: it says whose order you pass on | mirative.md, evidentiality.md, knowing.md |
+ | D-78 | A participant's say word (`z` / `d` / `b`) names only the holder of that role in its clause, whatever the holder is. It never passes to someone tied to the holder: an `om` user (`dugaval om bawan`, *your car*), a person inside the holder's phrase, or an owner. Their yes is `v` with a `bl-` word, by default pair reach `e` (`hwevam blawan`, *fine as far as you're concerned*), or a recast that gives them a role (`zawan dugaval vogeral buwen hwuzem`). So no `bl-` word follows a participant's say without pair reach `e` (`hwudam blalazun`). Parser: `sayHost` | which letter resolves must not depend on what a root names (a person, an animal, a thing, a time), so *if the `d` is a thing, its owner consents* is out. Passing the say through `om` alone makes adding *Alazun's* to a sentence silently change whose yes `hwudam` reports, and leaves the dog in *I walk Alazun's dog* no way to say its own yes. Reaching every `/b/` word reaches places and tools too. A `bl-` word naming someone else after `hwudam` lets a listener who misses one syllable hear the touched person's own yes where an outsider's was meant (as with `uom`, D-49), puts a parent's yes in a child's consent slot (`hwudam bluwen` on *my son*), and reads opposite to `hwedam blX` (the `d`'s yes given to X). A dedicated letter for *has a stake* was rejected: it adds a form whose only gain over `hwevam blX` is telling a stake from an authority limited to its own part | permission-consent.md |
+ | D-79 | A reply that fills a question's blank keeps the blank's letter: a `/b/` noun for `bar`, an `/h/` word for `har`, a `/w/` word for `war`, a lone verb for `var` (`yel var zazozon. vowurol.`). A short reply after a fill-ask whose lettered words match no blank, other than a `/th/` stance word, is rejected, and the message names the letter. Parser: `replyLetterMismatch` | the letter is what ties a reply word to the blank, since a short reply rebuilds the question and puts each word where its letter goes. A word of another letter would either replace a word the question already holds or add one it never asked for, so `hanurul` after a `war` blank answers a question nobody asked. Naming the letter turns the error into the fix | fill-ask-jobs.md |
++| D-80 | A short reply with no sentence before it is rejected: a body with no verb that is not a claim (a subject plus a predicate) or a kept reading (a lone feeling or sake word, a citation, a command with no command before it) needs the sentence it reaches back to (`bazozon.` alone, `zevelal thohem blerulal.`). Parser: `shortReplyNoSentence` | a short reply rebuilds the clause before it and puts its words into that clause. With no clause to rebuild it says nothing: `bazozon` names no event it is *for*. A reading that guessed an event would be a second, unmarked way to state a claim, and the claim forms (a `/ɡ/` predicate, `vuzuvem` for existence) already say it | fill-ask-jobs.md |
+ 
+ ## Rejected alternatives
+ 
+diff --git a/docs/meta/unassigned-reserved.md b/docs/meta/unassigned-reserved.md
+index aeb283b..28b1eaa 100644
+--- a/docs/meta/unassigned-reserved.md
++++ b/docs/meta/unassigned-reserved.md
+@@ -360,6 +360,7 @@ Source: [clause.md](/clause)
+ - **closed (D-65):** a bare fragment of more than one phrase (`azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`). One citation with its adjectives, or a full name, is one phrase. Parser: `citationFragmentOnePhrase`.
+ - **closed (D-79):** a reply that fills a question's blank with a word of another letter (`yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`). A blank answer keeps its blank's letter. Parser: `replyLetterMismatch`.
+ - **open:** nouns with a feeling or sake word and no verb (`zalazun thudathumum.`). No claim and no short reply; existence is `zalazun vuzuvem thudathumum.`. Parser: `feelingNounNoVerb`.
++- **closed (D-80):** a short reply with no sentence before it (`bazozon.` alone, `zevelal thohem blerulal.` as the first sentence): a verbless body that is not a claim and not a kept reading. Give it the sentence it answers, a verb, or a subject + predicate. Parser: `shortReplyNoSentence`.
+ 
+ ## Vowel series and tone marks
+ 
+diff --git a/src/parse/constructions.ts b/src/parse/constructions.ts
+index b40b976..91f8c30 100644
+--- a/src/parse/constructions.ts
++++ b/src/parse/constructions.ts
+@@ -980,6 +980,10 @@ export const REJECTIONS = {
+     anchor: "fill-ask-jobs.md#short-replies",
+     summary: "a reply that answers a question's blank keeps the blank's letter: a /w/ word for a /w/ blank, an /h/ word for an /h/ blank, a /b/ noun for a /b/ blank, a lone verb for `var`",
+   },
++  shortReplyNoSentence: {
++    anchor: "fill-ask-jobs.md#short-replies",
++    summary: "a body with no verb and no subject + predicate is a short reply, and a short reply needs a sentence before it to answer: write that sentence first, give the body a verb, or make it a subject + predicate (`zodozel gelazem.`)",
++  },
+   turnMidSentence: { anchor: "speech-moves.md#turn-y", summary: "a /y/ word starts a turn, before its body; end the sentence before it with a period" },
+   islandUnclosed: { anchor: "scope-islands.md#scope-islands", summary: "a scope island opened with { closes with } in the same sentence" },
+   islandStrayClose: { anchor: "scope-islands.md#scope-islands", summary: "} closes a scope island, so a { must come before it" },
+diff --git a/src/parse/enforce-structure.ts b/src/parse/enforce-structure.ts
+index d446016..7ec919a 100644
+--- a/src/parse/enforce-structure.ts
++++ b/src/parse/enforce-structure.ts
+@@ -7,7 +7,7 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
+ import { isRankMarker } from "./enforce-word.js";
+ import { ConstructionError } from "./enforce.js";
+ import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
+-import { rolePronounRoots, isTopicPronoun, isGenericPronoun, verblessKind } from "./resolve.js";
++import { rolePronounRoots, isTopicPronoun, isGenericPronoun, verblessKind, sentenceBeforeReply } from "./resolve.js";
+ import { joinHook, KIND_SERIES, RANK_SERIES, actWord } from "./series.js";
+ import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
+ import { doubledVerbSlot } from "./verb-items.js";
+@@ -667,7 +667,8 @@ function clauseText(clause: Clause): string {
+ 
+ /**
+  * Nouns with a feeling word and no verb are no claim and no short reply (fill-ask-jobs.md#short-replies): existence
+- * takes `vuzuvem` (predication.md#existence). A phrase (no end mark) is no sentence, so it is never checked.
++ * takes `vuzuvem` (predication.md#existence). A short reply rebuilds the sentence before it, so with none it says
++ * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked.
+  */
+ export function enforceVerbless(result: ParseResult): void {
+   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
+@@ -677,6 +678,7 @@ export function enforceVerbless(result: ParseResult): void {
+       const { units } = body.clause;
+       const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
+       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
++      if (!sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
+     });
+   });
+ }
+diff --git a/src/parse/invalid-forms.test.ts b/src/parse/invalid-forms.test.ts
+index 4e17c8a..7d5c2e0 100644
+--- a/src/parse/invalid-forms.test.ts
++++ b/src/parse/invalid-forms.test.ts
+@@ -215,6 +215,8 @@ const ROWS: Row[] = [
+   { invalid: "zazozon aban zahelan vowurol.", rejection: "sameRoleEnding", valid: "zazozon abal zahelan vowurol." },
+   { invalid: "zazozon ewer zahelan vowurol.", rejection: "sameRoleEnding", valid: "zazozon ewem zahelan vowurol." },
+   { invalid: "zalazun thudathumum.", rejection: "feelingNounNoVerb", valid: "zalazun vuzuvem thudathumum." },
++  { invalid: "bazozon.", rejection: "shortReplyNoSentence", valid: "zazozon vowurol. bazozon." },
++  { invalid: "zevelal thohem blerulal.", rejection: "shortReplyNoSentence", valid: "zevelal gohem blerulal." },
+   { invalid: "yel zazozon vowurol bar. zalazun.", rejection: "replyLetterMismatch", valid: "yel zazozon vowurol bar. balazun." },
+   { invalid: "yel war guzemel zazozon. hanurul.", rejection: "replyLetterMismatch", valid: "yel var zazozon. vowurol." },
+   { invalid: "zabubur vowurol.", rejection: "resumeUnbound", valid: "zezer vowurol." },

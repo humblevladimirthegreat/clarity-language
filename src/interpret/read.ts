@@ -1203,6 +1203,19 @@ function edgeLinks(left: LeftEdge, here: Here): void {
 }
 
 /**
+ * A reply of `/w/` words alone (`wal.`, `welazem.`, fill-ask-jobs.md#short-replies): each word as its lexical reading
+ * gives it, a degree detail of the reply's own claim or a frame with adjective reach, since the reply has no clause.
+ */
+function readWReply(words: LexWord[], here: Here): void {
+  for (const word of words) {
+    const holder: Detail = detailOf("slot:w", word, "degree");
+    modifier(word, here, holder);
+    here.reading.frames.push(...(holder.frames ?? []));
+    here.reading.claim.details.push(...(holder.details ?? []));
+  }
+}
+
+/**
  * Read a parse: one reading per sentence body, in text order. A clause join's members, a dependent, an island and a
  * quote are nested readings inside it ({@link allReadings} lists them all).
  */
@@ -1244,6 +1257,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       const reading = body ? readClause(body.clause, ui, bi, id, ctx) : emptyReading(id, ui, bi, { units: [] });
       const here: Here = { ctx, reading, utterance: ui, body: bi };
       if (!body) copyScope(reading, ctx.bodiless.get(ui), ctx.options.tables);
+      if (body?.wReply) readWReply(body.wReply, here);
       edgeDetails(utterance.left, here, reading.source.clause);
       if (bi === 0) edgeLinks(utterance.left, here);
       if (body?.linker) reading.links.push(link("linker", "unit:linker", [body.linker], prevTo(here)));

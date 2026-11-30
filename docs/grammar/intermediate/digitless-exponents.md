@@ -211,11 +211,11 @@ The `e` of `the` is the vowel of order: the next group comes in order. Say a sep
 
 **Nested rank.** On an ordinal, each comma opens a place *within* the place before it, innermost first, as in dates: `g#2,3` is *seat 2 in row 3*; `g#16,4` is *verse 16 of chapter 4*. A large ordinal is one group of plain digits: `g#1005` (*the 1005th*).
 
-> `zuzohel g#2,3.`
+> `zuzohel g#2,3 vuzuvem.`
 >
-> 🔊 `zuzohel grodothegel.`
+> 🔊 `zuzohel grodothegel vuzuvem.`
 >
-> z-seat | g-#-2,3
+> [z-seat | g-#-2,3] | v-exist
 >
 > "There is seat 2 in row 3."
 
@@ -243,6 +243,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**. Use
 | *see* | `vayebel` |
 | *sit* | `vehohel` |
 | *slow* | `uzezam` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -265,37 +266,37 @@ y-question | [d-truck-x | g-how-many] | z-Azozon | v-see
 **3.** *Thousands of grains sit.* (somewhere from 1000 to 9999, no exact count)
 
 ::: details Show answer
-`zogelalx grawagel.`
+`zogelalx grawagel vehohel.`
 
-z-grain-x | g-+-e3
+[z-grain-x | g-+-e3] | v-sit
 :::
 
 **4.** *There are 5860 carts.*
 
 ::: details Show answer
-`zogowalx g+5e3,860.`
+`zogowalx g+5e3,860 vuzuvem.`
 
-🔊 `zogowalx grawageyazatheluvomol.`
+🔊 `zogowalx grawageyazatheluvomol vuzuvem.`
 
-z-cart-x | g-5e3,860
+[z-cart-x | g-5e3,860] | v-exist
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `yel wrar huzezam zudaval.`
+**1.** `yel wrar guzezam zudaval.`
 
 ::: details Show answer
-y-question | [w-how-many | h-slow] | z-truck
+y-question | [w-how-many | g-slow] | z-truck
 
 *How slow is the truck?*
 :::
 
-**2.** `zogelalx g+27e6.`
+**2.** `zogelalx g+27e6 vuzuvem.`
 
 ::: details Show answer
-🔊 `zogelalx grawavoyadorel.`
+🔊 `zogelalx grawavoyadorel vuzuvem.`
 
-z-grain-x | g-27e6
+[z-grain-x | g-27e6] | v-exist
 
 *There are 27 million grains.*
 :::
@@ -308,12 +309,12 @@ z-Ahelan | [d-grain-x | g-some-amount] | v-see
 *Ahelan sees some number of grains.*
 :::
 
-**4.** `zudavalx g+3e0.` (in talk that counts grain in thousands)
+**4.** `zudavalx g+3e0 vuzuvem.` (in talk that counts grain in thousands)
 
 ::: details Show answer
-🔊 `zudavalx grawamoyagel.`
+🔊 `zudavalx grawamoyagel vuzuvem.`
 
-z-truck-x | g-3e0
+[z-truck-x | g-3e0] | v-exist
 
 *There are three trucks.* (exactly three, not ambient thousands)
 :::
@@ -332,26 +333,26 @@ y-question | [d-truck-x | g-how-many] | z-Alazun | v-see
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *How slow is the truck?* <!-- lint: error -->`yol har huzezam zudaval.`
+**1.** *How slow is the truck?* <!-- lint: error -->`yol har guzezam zudaval.`
 
 ::: details Show answer
-`yel wrar huzezam zudaval.`
+`yel wrar guzezam zudaval.`
 
-y-question | [w-how-many | h-slow] | z-truck
+y-question | [w-how-many | g-slow] | z-truck
 
 The blank for *how much* of a quality sits on `/w/` as **`wrar`**; **`har`** is *sometimes*, or *when?* in a question.
 :::
 
 #### What changes {#intermediate-what-changes}
 
-**1.** `zudavalx gragel.` / `zudavalx g+3e0.`
+**1.** `zudavalx gragel vuzuvem.` / `zudavalx g+3e0 vuzuvem.`
 
 ::: details Show answer
-z-truck-x | g-three
+[z-truck-x | g-three] | v-exist
 
-🔊 `zudavalx grawamoyagel.`
+🔊 `zudavalx grawamoyagel vuzuvem.`
 
-z-truck-x | g-3e0
+[z-truck-x | g-3e0] | v-exist
 
 The first is three trucks unless an ambient thousands stretch is in play; **`e0`** insists on ones.
 :::

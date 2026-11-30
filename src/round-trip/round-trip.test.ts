@@ -294,7 +294,7 @@ describe("round trip", () => {
       // The blank first, the rest in statement order; a blank that completes a word comes with it.
       ["yel dar zazozon vayebel.", ["yel dar zazozon vayebel."]],
       ["yel gar zodozel.", ["yel gar zodozel."]],
-      ["yel doxar bluwen.", ["yel doxar bluwen."]],
+      ["yel doxar bluwen vuzuvem.", ["yel doxar bluwen vuzuvem."]],
       ["yel zer godozel vowurol.", ["yel zer godozel vowurol."]],
       ["yel zarx vowurol.", ["yel zarx vowurol."]],
       ["yel zahelan vowurol el bar.", ["yel el bar zahelan vowurol."]],

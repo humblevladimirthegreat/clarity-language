@@ -33,7 +33,7 @@ When English would say *every cat* rather than *everything but the cat*, write `
 | `zuan` + SHARED `/ɡ/` | the kind itself | *the K* as a species |
 | single-item `zual X` (no SHARED) | leftover only | *everything but X* |
 
-> `zual gogozel.`
+> `zual gogozel`
 >
 > [z-everything | g-cat]
 >
@@ -59,11 +59,11 @@ With a plain verb, *every cat* acts one by one: `zual gogozel vehohel.` is *each
 >
 > "No cat sits."
 
-The same shape with no verb says there is none of that kind (*there is no …*), like a lone noun saying a thing [exists](/predication#existence). Keep the order: `zodozel zul.` puts the dog before the join and means *not a dog*.
+With `vuzuvem` *presence*, the same shape says there is none of that kind (*there is no …*), as `vuzuvem` says any thing [exists](/predication#existence). Keep the order: `zodozel zul` puts the dog before the join and means *not a dog*.
 
-> `zul godozel.`
+> `zul godozel vuzuvem.`
 >
-> [z-no | g-dog]
+> [z-no | g-dog] | v-exist
 >
 > "There is no dog."
 
@@ -255,9 +255,9 @@ A tag assigned inside that reach expires with it, even one on a plain phrase: un
 >
 > "Every dog A sees a cat O." (each dog may see a different cat)
 
-> `zogozel zwol. zual godozel zwal dwor vayebel.`
+> `zogozel zwol vuzuvem. zual godozel zwal dwor vayebel.`
 >
-> [z-cat | z-tag.O] . [[z-everything | g-dog] | z-tag.A] | d-←tag.O | v-see
+> [z-cat | z-tag.O] | v-exist . [[z-everything | g-dog] | z-tag.A] | d-←tag.O | v-see
 >
 > "There is a cat O. Every dog A sees O." (one cat)
 
@@ -304,13 +304,14 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *wine* | `owudal` |
 | *beer* | `obudal` |
 | *see* | `vayebel` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
 **1.** *everything but wine and beer*
 
 ::: details Show answer
-`zowudal zobudal zual.`
+`zowudal zobudal zual`
 
 [z-wine | z-beer | z-everything-but]
 :::
@@ -326,9 +327,9 @@ z-Azozon | [d-everything | g-dress] | v-see
 **3.** *There is such a thing as the veil.*
 
 ::: details Show answer
-`zuan govobul.`
+`zuan govobul vuzuvem.`
 
-[z-the-kind | g-veil]
+[z-the-kind | g-veil] | v-exist
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
@@ -349,7 +350,7 @@ z-Azozon | [d-everything | g-dress] | v-see
 *No dress is small.*
 :::
 
-**3.** `zual govobul zul.`
+**3.** `zual govobul zul`
 
 ::: details Show answer
 [[z-everything | g-veil] | z-not]
@@ -367,10 +368,10 @@ z-Azozon | [d-everything | g-dress] | v-see
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *every ring* `zual gorebel.` or `zorebel zual.`
+**1.** *every ring* `zual gorebel` or `zorebel zual`
 
 ::: details Show answer
-`zual gorebel.`
+`zual gorebel`
 
 [z-everything | g-ring]
 
@@ -379,12 +380,12 @@ The kind goes after **`zual`** as a SHARED `/ɡ/`; a noun before the join is the
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *There is such a thing as the dress.* <!-- lint: error -->`zedobal zuan.`
+**1.** *There is such a thing as the dress.* <!-- lint: error -->`zedobal zuan vuzuvem.`
 
 ::: details Show answer
-`zuan gedobal.`
+`zuan gedobal vuzuvem.`
 
-[z-the-kind | g-dress]
+[z-the-kind | g-dress] | v-exist
 
 Kind-reference **`zuan`** takes the kind as SHARED `/ɡ/` after the join.
 :::

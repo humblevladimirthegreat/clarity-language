@@ -29,7 +29,8 @@ import type {
   WritingBracket,
 } from "./types.js";
 import { actWord, isDigitless, joinHook, KIND_SERIES, SCALE_SERIES } from "./series.js";
-import { isGreeting, isScaleShared, isSharedGPackage, isSharedHUnit, joinParts, visitResult, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
+import { isGreeting, isNoKindFence, isScaleShared, isSharedGPackage, isSharedHUnit, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
+import { ConstructionError } from "./enforce.js";
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import { isClauseAdverb, type ClassifyTables } from "./classify.js";
 import { clauseScopes, isBareEdge } from "./scope.js";
@@ -1166,7 +1167,7 @@ function buildResolve(
   };
   visitResult(result, resolveVisitor(ctx));
   const goodbyes = goodbyeSentences(result.utterances, ctx.goodbyes);
-  const answers = fillAnswers(result.utterances, ctx.asks, ctx.rangeBlanks, new Set(goodbyes.map((g) => g.utteranceIndex)));
+  const answers = fillAnswers(result.utterances, ctx.asks, ctx.rangeBlanks, { shared: ctx.shared, goodbyes });
   const blanks = new Set(ctx.asks.flatMap((ask) => [...ask.gaps, ...(ask.inner ?? [])]));
   const scope = clauseScopes(result.utterances, tables, blanks, tones);
   const pairings = respectivelyPairings(result);
@@ -1228,37 +1229,41 @@ function goodbyeSentences(utterances: readonly Utterance[], goodbyes: ReadonlySe
 }
 
 /**
- * Tie each reply to the fill-ask right before it (questions.md#fill-ask). A bare citation fills one blank: a noun for
- * a noun blank, a number (`ragel`) or a counted noun (`orelx gradol`) for a number blank (`grar`, a range of numbers).
- * A sentence with no verb fills the blanks when its nouns keep exactly the blanks' letters: existence for a `/z/`
- * blank, a lone `/d/` for a `/d/` blank (predication.md#unsaid-event), both for a fill-all. A range between two nouns
- * is a blank of their role (`yel zazozon aor zahelan varuyol. yal alazun.`).
+ * Tie each reply to the fill-ask it answers (questions.md#fill-ask). A bare citation right after the question fills one
+ * blank: a noun for a noun blank, a number (`ragel`) or a counted noun (`orelx gradol`) for a number blank (`grar`, a
+ * range of numbers). A short reply (fill-ask-jobs.md#short-replies) reaches back to the sentence before it (the
+ * `sentenceBefore` window: a call, a polar word or an interjection is skipped) and fills the blanks when it holds a word
+ * of each blank's letter, wherever the blank sits; after a `var` blank, a lone verb fills it. A range between two nouns
+ * is a blank of their role (`yel zazozon aor zahelan varuyol. yal alazun.`). A reply with no word of a blank's letter
+ * fills nothing.
  */
 function fillAnswers(
   utterances: Utterance[],
   asks: AskRecord[],
   rangeBlanks: ReadonlyMap<LexWord, BlankRole | undefined>,
-  goodbyeUtterances: ReadonlySet<number>,
+  context: VerblessContext,
 ): AnswerRecord[] {
   const answers: AnswerRecord[] = [];
+  const goodbyeUtterances = new Set(context.goodbyes.map((g) => g.utteranceIndex));
   utterances.forEach((utterance, i) => {
     // A goodbye ends the conversation: a reply after it fills no blank asked before it or in it (the `answer` row's
     // goodbye cell, interpreter.md#discourse-slots).
     if (goodbyeUtterances.has(i - 1) && endsAt("answer", "goodbye")) return;
-    const ask = asks.find((record) => record.utteranceIndex === i - 1);
     const body = utterance.bodies[0];
     // A reply opening with any statement word (`yal`, `yam`, `yar`) still answers (the `answer` row's statement-word cell).
     const act = actWord(utterance.left);
     const statement = act?.family.kind === "joinMarker" && act.family.series === "a";
-    if (!ask || ask.kind !== "fillAsk" || !body || body.linker || (act && !statement) || (statement && endsAt("answer", "statementWord"))) return;
-    const blanks = ask.gaps;
+    if (!body || body.linker || (act && !statement) || (statement && endsAt("answer", "statementWord"))) return;
     const roleOf = (word: LexWord): BlankRole | undefined => {
       if (rangeBlanks.has(word)) return rangeBlanks.get(word);
       if (isDigitlessNumberBlank(word)) return "number";
       return word.pos === "z" || word.pos === "d" || word.pos === "b" ? word.pos : undefined;
     };
-    const roles = blanks.map(roleOf);
     if (body.fragment) {
+      const ask = asks.find((record) => record.utteranceIndex === i - 1);
+      if (!ask || ask.kind !== "fillAsk") return;
+      const blanks = ask.gaps;
+      const roles = blanks.map(roleOf);
       const only = roles.length === 1 ? roles[0] : undefined;
       const unit = body.clause.units[0];
       const head = unit?.kind === "np" ? unit.coord.parts[0]?.items[0] : undefined;
@@ -1270,17 +1275,42 @@ function fillAnswers(
       }
       return;
     }
+    const before = sentenceBeforeReply(utterances, context.goodbyes, i, 0);
+    const ask = before && asks.find((record) => record.utteranceIndex === before.utteranceIndex);
+    if (!ask || ask.kind !== "fillAsk") return;
+    const blanks = ask.gaps;
     const units = body.clause.units;
-    if (units.some((unit) => unit.kind === "vp") || !roles.every((role) => role && role !== "number")) return;
-    // A same-role word relates two phrases of the blank's role, so they fill it together (`zazozon ewem zahelan.`, same-role-words.md).
-    if (units.some((unit) => unit.kind === "hook" && unit.word.reading !== "sameRole")) return;
-    const levels = [...new Set(units.flatMap((unit) => (unit.kind === "np" ? [unit.coord.level] : [])))];
-    const wanted = roles;
-    if (levels.length === wanted.length && wanted.every((pos) => levels.includes(pos as NpCoord["level"]))) {
-      answers.push({ utteranceIndex: i, askIndex: i - 1, form: "sameRole", blanks });
+    const kind = verblessKind(utterances, context, i, 0);
+    const loneVerb = units.length === 1 && units[0]!.kind === "vp" && blanks.some((blank) => blank.pos === "v");
+    if (!(kind === "shortReply" || kind === "claim" || loneVerb)) return;
+    // A blank keeps its letter: a range blank its ends' role, any other blank its own letter. A number blank takes a citation.
+    const letters = blanks.map((blank) => roleOf(blank) ?? blank.pos);
+    if (letters.some((letter) => !letter || letter === "number")) return;
+    const said = new Set(body.wReply ? ["w"] : replyLetters(units));
+    if (letters.every((letter) => said.has(letter!))) answers.push({ utteranceIndex: i, askIndex: asks.indexOf(ask), form: "sameRole", blanks });
+    // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
+    // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
+    else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === "th" || letters.some((want) => want === letter))) {
+      const want = [...new Set(letters)].map((letter) => (letter === "v" ? "a lone verb" : `${letter === "h" ? "an" : "a"} /${letter === "g" ? "ɡ" : letter}/ word`)).join(" and ");
+      const words: LexWord[] = [];
+      for (const unit of units) visitUnit(unit, { word: (word) => void words.push(word) });
+      words.push(...(body.wReply ?? []));
+      const reply = words.map((word) => word.raw).join(" ");
+      throw new ConstructionError("replyLetterMismatch", `${reply} (${blanks.map((blank) => blank.raw).join(" ")} takes ${want})`);
     }
   });
   return answers;
+}
+
+/** The letters a reply's words keep: each noun phrase's level, each `/h/` or `/th/` word, a predicate's `/ɡ/`, a verb's `/v/`. */
+function replyLetters(units: readonly Unit[]): string[] {
+  return units.flatMap((unit) => {
+    if (unit.kind === "np") return [unit.coord.level];
+    if (unit.kind === "h") return [unit.unit.word.pos ?? ""];
+    if (unit.kind === "predicate" || unit.kind === "gCoord") return ["g"];
+    if (unit.kind === "vp") return ["v"];
+    return [];
+  });
 }
 
 /**
@@ -1302,4 +1332,163 @@ export function resolve(
     utterances: result.utterances,
     resolve: buildResolve(result, tables, tones, speakers, aside),
   };
+}
+
+/** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
+function hasVerb(units: Unit[]): boolean {
+  return units.some(
+    (unit) =>
+      unit.kind === "vp" ||
+      (unit.kind === "island" && hasVerb(unit.island.units)) ||
+      (unit.kind === "clauseCoord" && [unit.coord.first, ...unit.coord.links.map((link) => link.clause)].some((c) => c && hasVerb(c.units))),
+  );
+}
+
+/** What a body with no verb reads as (predication.md#existence, fill-ask-jobs.md#short-replies). */
+export type VerblessKind = "claim" | "kept" | "shortReply";
+
+/** A sentence in text order: its utterance and body (none for an utterance with no body). */
+export type SentenceAt = { utteranceIndex: number; bodyIndex?: number };
+
+/** What `verblessKind` reads besides the tree: the resolve stage's shared records and goodbye sentences. */
+export type VerblessContext = { shared: readonly SharedRecord[]; goodbyes: readonly { utteranceIndex: number; bodyIndex: number }[] };
+
+function sentencesOf(utterances: readonly Utterance[]): SentenceAt[] {
+  return utterances.flatMap((utterance, utteranceIndex) =>
+    utterance.bodies.length === 0 ? [{ utteranceIndex }] : utterance.bodies.map((_body, bodyIndex) => ({ utteranceIndex, bodyIndex })),
+  );
+}
+
+/** A sentence with a clause: a body that is not a citation and not a lone clause join with no clause in it. */
+function hasClause(utterances: readonly Utterance[], at: SentenceAt): boolean {
+  const body = at.bodyIndex === undefined ? undefined : utterances[at.utteranceIndex]!.bodies[at.bodyIndex];
+  if (!body || body.fragment || isGreeting(body.clause)) return false;
+  return !isEmptyClauseJoin(body.clause) && body.clause.units.length > 0;
+}
+
+/**
+ * The sentence a short reply reaches back to (the `sentenceBefore` row, interpreter.md#discourse-slots): the latest
+ * earlier sentence with a clause, whoever said it; a call, a polar word or an interjection is skipped, and a goodbye ends it.
+ */
+export function sentenceBeforeReply(
+  utterances: readonly Utterance[],
+  goodbyes: VerblessContext["goodbyes"],
+  utteranceIndex: number,
+  bodyIndex: number,
+): SentenceAt | undefined {
+  const sentences = sentencesOf(utterances);
+  const at = sentences.findIndex((s) => s.utteranceIndex === utteranceIndex && s.bodyIndex === bodyIndex);
+  for (let i = at - 1; i >= 0; i--) {
+    const s = sentences[i]!;
+    if (goodbyes.some((g) => g.utteranceIndex === s.utteranceIndex && g.bodyIndex === (s.bodyIndex ?? 0)) && endsAt("sentenceBefore", "goodbye")) return undefined;
+    if (hasClause(utterances, s)) return s;
+  }
+  return undefined;
+}
+
+/** `xal.`, `xam.`: a clause join with no clause in it (verb-and-stance-joins.md). */
+function isEmptyClauseJoin(clause: Clause): boolean {
+  const [only, ...rest] = clause.units;
+  return rest.length === 0 && only?.kind === "clauseCoord" && !only.coord.first && only.coord.links.every((link) => !link.clause);
+}
+
+/**
+ * A claim with no verb (predication.md#existence): a `/z/` subject plus a predicate, a `/ɡ/` word (a predicate unit, a
+ * hinge's predicate adjective, or a sentence-final shared `/ɡ/` right after a list's join that is not a fence's kind), an
+ * IDENTITY pair, or a place hook with its `/b/`. A genitive `om` pair is not a predicate, but a `/ɡ/` the subject's package
+ * keeps right before it is (`zodozel gelazem om buwen.`).
+ */
+function isVerblessClaim(clause: Clause, shared: readonly SharedRecord[]): boolean {
+  const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === "z");
+  if (subjectAt < 0) return false;
+  if (clause.predicateAdj) return true;
+  // A `/ɡ/` predicate, graded or a blank, may come before its subject too (`gamahum zarl zazozon vowurol.`, `yel gar zodozel.`).
+  if (clause.units.some((unit) => unit.kind === "predicate" || unit.kind === "gCoord")) return true;
+  const rest = clause.units.slice(subjectAt + 1);
+  if (rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && rest[i + 1]?.kind === "np" && (rest[i + 1] as { coord: NpCoord }).coord.level === "b")) return true;
+  const subject = clause.units[subjectAt] as { coord: NpCoord };
+  const next = rest[0];
+  const last = subject.coord.parts.at(-1)?.items.at(-1);
+  // `/h/` words before a noun with one `/ɡ/` keep that `/ɡ/` its predicate, as `markPredicateAdj` reads it with none before
+  // (`hual zerulal gohem blugalal.`); a name with nothing after keeps its `/ɡ/` words (proper-names.md#multipart-names).
+  const onlyH = (units: readonly Unit[]): boolean => units.every((unit) => unit.kind === "h");
+  const onePart = subject.coord.parts.length === 1 && !subject.coord.parts[0]!.join && subject.coord.parts[0]!.items.length === 1;
+  if (subjectAt > 0 && onlyH(clause.units.slice(0, subjectAt)) && onlyH(rest) && onePart && last?.kind === "package") {
+    const { package: noun } = last;
+    const name = rest.length === 0 && !noun.head.pos && noun.head.ending === "n";
+    if (!noun.adjCoord && noun.adjs.length === 1 && noun.adjs[0]!.word.pos === "g" && !name) return true;
+  }
+  if (next?.kind === "hook" && next.job === "genitive") {
+    if (last?.kind === "package" && last.package.adjs.at(-1)?.word.pos === "g") return true;
+  }
+  // A lone content noun whose package keeps several `/ɡ/` words, with nothing but `/h/` words after: they are its
+  // predicate (`zanal godethur guwathal.`), as one `/ɡ/` is (`markPredicateAdj`).
+  if (onePart && last?.kind === "package" && last.package.head.family.kind === "content" && last.package.adjs.length > 1) {
+    if (last.package.adjs.every((adj) => adj.word.pos === "g") && rest.every((unit) => unit.kind === "h")) return true;
+  }
+  // With no verb, a shared `/ɡ/` after a list's join says what the members are (`zoledel zagedal zal gerulol.`, `zol garolem.`).
+  // A fence's shared kind (`zul godozel`, *no dog*) or a universal's (`zual godozel`) names the members, not what they are.
+  return subject.coord.parts.some(
+    (part) =>
+      part.join &&
+      part.shared.some((item) => item.word.pos === "g") &&
+      !isNoKindFence(part) &&
+      shared.find((r) => r.join === part.join)?.role !== "kind",
+  );
+}
+
+/**
+ * A lone feeling or sake word, a sentence about you (how-you-feel.md): with no noun, its `/th/` stance words and their
+ * partners stay part of it (`thomam thobathumum.`, `thudathumum thahum blerulal.`).
+ */
+function isLoneSake(clause: Clause): boolean {
+  const stances = clause.units.every((unit) => unit.kind === "h" && unit.unit.word.pos === "th");
+  return stances && clause.units.some((unit) => unit.kind === "h" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
+}
+
+/** A lone topic word: `/x/` on a name or noun with no clause after it, a sentence of its own (topic.md). */
+function isLoneTopic(body: BodyClause): boolean {
+  return body.clause.units.length === 0 && body.linker?.pos === "x" && body.linker.family.kind === "content";
+}
+
+/** A reaction with its hook and `/b/`: what you react to (`yahumal ol bazozon.`, more-turn-words.md). */
+function isReactionTarget(utterance: Utterance): boolean {
+  const [hook, target, ...rest] = utterance.bodies[0]!.clause.units;
+  if (utterance.left.interjections.length === 0 || rest.length > 0 || utterance.bodies.length !== 1) return false;
+  return hook?.kind === "hook" && hook.job === "extraNoun" && target?.kind === "np" && target.coord.level === "b";
+}
+
+/** An intention adverb: ATTEMPT, a hostless ability word, a say word (can-and-cant.md#intention-adverbs). */
+function isIntentionAdverb(word: LexWord): boolean {
+  return isClauseAdverb(word) && word.overlay?.kind !== "residue" && word.overlay?.kind !== "former_climate";
+}
+
+/**
+ * What a verbless body reads as: a claim (a subject plus a predicate), a kept reading (a lone feeling or sake word, a
+ * citation, a command with no command before it, a bare *can't* with no clause before it, a lone clause join, a lone topic
+ * word, a reaction's hook and `/b/`), or a short
+ * reply to the sentence before. `undefined` for a body with a verb.
+ */
+export function verblessKind(
+  utterances: readonly Utterance[],
+  context: VerblessContext,
+  utteranceIndex: number,
+  bodyIndex: number,
+): VerblessKind | undefined {
+  const utterance = utterances[utteranceIndex]!;
+  const body = utterance.bodies[bodyIndex]!;
+  const { clause } = body;
+  if (hasVerb(clause.units)) return undefined;
+  if (body.fragment || isGreeting(clause) || isLoneSake(clause) || isEmptyClauseJoin(clause) || isLoneTopic(body)) return "kept";
+  if (bodyIndex === 0 && isReactionTarget(utterance)) return "kept";
+  if (isVerblessClaim(clause, context.shared)) return "claim";
+  const before = sentenceBeforeReply(utterances, context.goodbyes, utteranceIndex, bodyIndex);
+  // A command or prohibition word (`yol`, `yul`).
+  const command = (word: LexWord | undefined): boolean => word?.family.kind === "joinMarker" && (word.family.series === "o" || word.family.series === "u");
+  if (command(actWord(utterance.left)) && !(before && command(actWord(utterances[before.utteranceIndex]!.left)))) return "kept";
+  // A bare *can't*: a subject and intention adverbs, in either order (can-and-cant.md#intention-adverbs).
+  const subjects = clause.units.filter((unit) => unit.kind === "np" && unit.coord.level === "z");
+  const adverbs = clause.units.filter((unit) => unit.kind === "h" && isIntentionAdverb(unit.unit.word));
+  if (!before && subjects.length === 1 && adverbs.length > 0 && subjects.length + adverbs.length === clause.units.length) return "kept";
+  return "shortReply";
 }

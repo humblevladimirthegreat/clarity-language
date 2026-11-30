@@ -24,7 +24,7 @@ English *if* says a condition is enough for an outcome: whenever the condition h
 >
 > "Azozon walks if it rains."
 
-The hinge's role letter follows the outcome: `/th/` (**`thohem`**) when the outcome is an event (the verb), as above, and `/ɡ/` (**`gohem`**) when the outcome is a noun. A common noun with a `/ɡ/` word after it says the thing exists ([*there is …*](predication.md#existence)), so a noun outcome says *there is X if there is Y*. Keep the hinge and its `/b/` together.
+The hinge's role letter follows the outcome: `/th/` (**`thohem`**) when the outcome is an event (the verb), as above, and `/ɡ/` (**`gohem`**) when the outcome is a noun. A noun with a `/ɡ/` word after it is a claim about that noun, as with a [property](predication.md#classification-property). A new noun brings rain in, and the hinge says when, so a noun outcome reads *there is X if there is Y*. Keep the hinge and its `/b/` together.
 
 > `zerulal gohem blugalal.`
 >

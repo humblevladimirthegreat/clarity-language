@@ -103,29 +103,29 @@ A [holder](holder.md#naming-a-holder) on a comparison bar names whose expectatio
 
 English *enough* and *too much* compare an amount with what a need requires. Write a met sake word on `/th/` as the [bar](#bars) right before a rank join: it stands for what that sake needs, and the rank join compares the amount with it. The equal-rank join `zoel` is *enough*. Rank `zol` is *too much*, and `zuol` is *not enough*. Use the unspecified sake `uda` when you do not name which sake.
 
-> `zedudal thudatham zoel gral.`
+> `zedudal thudatham zoel gral vuzuvem.`
 >
-> [z-tea | th-sake-met-any-term | z-equal-rank | g-amount]
+> [z-tea | th-sake-met-any-term | z-equal-rank | g-amount] | v-exist
 >
 > "There is enough tea."
 
-> `zedudal thudatham zol gral.`
+> `zedudal thudatham zol gral vuzuvem.`
 >
-> [z-tea | th-sake-met-any-term | z-rank/more | g-amount]
+> [z-tea | th-sake-met-any-term | z-rank/more | g-amount] | v-exist
 >
 > "There is too much tea."
 
-> `zedudal thudatham zuol gral.`
+> `zedudal thudatham zuol gral vuzuvem.`
 >
-> [z-tea | th-sake-met-any-term | z-rank/less | g-amount]
+> [z-tea | th-sake-met-any-term | z-rank/less | g-amount] | v-exist
 >
 > "There is not enough tea."
 
 The bar keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), which now says how long the payoff has to last: **`thudathal`** is *enough to last*, and **`thudathar`** is *enough for now*.
 
-> `zedudal thudathar zoel gral.`
+> `zedudal thudathar zoel gral vuzuvem.`
 >
-> [z-tea | th-sake-met-immediate | z-equal-rank | g-amount]
+> [z-tea | th-sake-met-immediate | z-equal-rank | g-amount] | v-exist
 >
 > "There is enough tea for now."
 
@@ -183,6 +183,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *heavy* | `arolem` |
 | *croissant* | `agedel` |
 | *physical* | `obal` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -197,17 +198,17 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **2.** *There are enough croissants.*
 
 ::: details Show answer
-`zagedelx thudatham zoel gral.`
+`zagedelx thudatham zoel gral vuzuvem.`
 
-[z-croissant-x | th-sake-met-any-term | z-equal-rank | g-amount]
+[z-croissant-x | th-sake-met-any-term | z-equal-rank | g-amount] | v-exist
 :::
 
 **3.** *There are not enough candles for now.*
 
 ::: details Show answer
-`zagewolx thudathar zuol gral.`
+`zagewolx thudathar zuol gral vuzuvem.`
 
-[z-candle-x | th-sake-met-immediate | z-rank/less | g-amount]
+[z-candle-x | th-sake-met-immediate | z-rank/less | g-amount] | v-exist
 :::
 
 **4.** *The candle is heavier than planned.*
@@ -221,9 +222,9 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **5.** *There are more candles than usual.*
 
 ::: details Show answer
-`zagewolx thubom zol gral.`
+`zagewolx thubom zol gral vuzuvem.`
 
-[z-candle-x | th-PATTERN | z-rank/more | g-amount]
+[z-candle-x | th-PATTERN | z-rank/more | g-amount] | v-exist
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
@@ -236,18 +237,18 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 *The candle is too heavy for Ahelan's health.*
 :::
 
-**2.** `zagewolx thudathal zoel gral.`
+**2.** `zagewolx thudathal zoel gral vuzuvem.`
 
 ::: details Show answer
-[z-candle-x | th-sake-met-lasting | z-equal-rank | g-amount]
+[z-candle-x | th-sake-met-lasting | z-equal-rank | g-amount] | v-exist
 
 *There are enough candles to last.*
 :::
 
-**3.** `zagewolx thudatham zol gral.`
+**3.** `zagewolx thudatham zol gral vuzuvem.`
 
 ::: details Show answer
-[z-candle-x | th-sake-met-any-term | z-rank/more | g-amount]
+[z-candle-x | th-sake-met-any-term | z-rank/more | g-amount] | v-exist
 
 *There are too many candles.*
 :::
@@ -270,12 +271,12 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *There are not enough candles.* `zagewolx thudatham zuol gral.` or `zagewolx thudatham zol gral.`
+**1.** *There are not enough candles.* `zagewolx thudatham zuol gral vuzuvem.` or `zagewolx thudatham zol gral vuzuvem.`
 
 ::: details Show answer
-`zagewolx thudatham zuol gral.`
+`zagewolx thudatham zuol gral vuzuvem.`
 
-[z-candle-x | th-sake-met-any-term | z-rank/less | g-amount]
+[z-candle-x | th-sake-met-any-term | z-rank/less | g-amount] | v-exist
 
 **`zuol`** falls short of what the sake needs; **`zol`** goes past it (*too many*).
 :::

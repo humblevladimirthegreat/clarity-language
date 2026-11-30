@@ -230,7 +230,7 @@ export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Fram
 }
 
 /**
- * R4c decision 5: a verbless claim whose one role is a list with a join frame (`zobudal zuel.`, `zobonol zabewol zen.`).
+ * R4c decision 5: a verbless claim whose one role is a list with a join frame (`zobudal zuel`, `zobonol zabewol zen`).
  * B6b: a table fragment, a verbless reading with no link that points anywhere: a stand-in with nothing after it
  * (`herom blarl`, `huxal blarl`, `ul barl`), a discourse hook alone (`ul ul`), or a point-back hook with no verb to follow
  * (`zarx ar`). No row can use a link that reaches nothing.

@@ -91,9 +91,9 @@ function traceFilled(template: string, slots: Slot[], tables: ClassifyTables): s
   const picks = slots.map(() => 0);
   for (let tries = 0; tries < MAX_TRIES && successes < MAX_SUCCESSES; tries++) {
     const text = fill(template, slots, picks).replace(/\s+/g, " ").trim();
-    const sentence = /[.?!]$/.test(text) ? text : `${text}.`;
+    // A template with no end mark is a phrase, not a sentence (a verbless sentence would be a short reply with nothing before).
     try {
-      const ids = parseWithTables(sentence, tables, { constructions: true }).constructions ?? [];
+      const ids = parseWithTables(text, tables, { constructions: true }).constructions ?? [];
       shared = shared ? new Set(ids.filter((id) => shared!.has(id))) : new Set(ids);
       successes += 1;
     } catch {

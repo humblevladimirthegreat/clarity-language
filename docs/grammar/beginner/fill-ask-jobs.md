@@ -7,26 +7,23 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #what-kind: 1 construction home
+- #short-replies: 1 construction home, 2 rejections, 1 interpreter row, 1 interpreter class
 Inbound links: npm run page-refs -- fill-ask-jobs.md
 -->
 
 # Fill-ask jobs {#what-kind-when-where-whose-how-why}
 
-To ask *what kind*, *when*, *where*, *whose*, *how*, or *why*, you put the blank in the role that fits the question. For *what kind* the blank is an adjective (`gar`), and for *when* it sits in the role that names an occasion (`har`). For *where* and *whose* it is a noun after a short word: *at* or *in* for a place, *used by* for whose. For *how* and *why* it follows a word that names the kind of answer, *like* for manner or a condition word such as *because* for a reason, and that word picks which answer you mean.
+To ask *what kind*, *when*, *where*, *whose*, *how*, or *why*, you put the blank in the role that fits the question. For *what kind* the blank is an adjective (`gar`), and for *when* it sits in the role that names an occasion (`har`). For *where* and *whose* it is a noun after a short word: *at* or *in* for a place, *used by* for whose. For *how* and *why* it follows a word that names the kind of answer, *like* for manner or a condition word such as *because* for a reason, and that word picks which answer you mean. The answer is usually a short reply: a piece of a sentence that reaches back to the question.
 
 ### What kind? {#what-kind}
 
 To ask what something is **like** (*What color is it?*, *What kind of dog?*), put the blank on an adjective: **`gar`**. Answer with the adjective alone. It keeps its letter: only a [one-noun answer](questions.md#fill-ask) drops it.
 
-> `yel gar zodozel.`
+> `yel gar zodozel. gelazem.`
 >
-> y-question | g-wh | z-dog
+> y-question | g-wh | z-dog . g-big
 >
-> "What is the dog like?"
-
-> `gelazem.`
->
-> "Big."
+> "What is the dog like?" "Big."
 
 <!-- cheat-sheet: talking -->
 | Ageben | English |
@@ -41,11 +38,20 @@ To ask what something is **like** (*What color is it?*, *What kind of dog?*), pu
 
 To ask *when?* or *in what case?*, put the blank `har` on `/h/`, the role that names an occasion. The answer names the time or the case. To ask when one adjective holds, put `war` right before that adjective instead, as an [`/w/` restrictor](restrictors.md#on-the-following-adjective-w) does.
 
-> `yel har zahelan vowurol.`
+> `yel har zahelan vowurol. hanurul.`
 >
-> y-question | h-when | z-Ahelan | v-walk
+> y-question | h-when | z-Ahelan | v-walk . h-night
 >
-> "When does Ahelan walk?"
+> "When does Ahelan walk?" "At night."
+
+Answer with the `/h/` word alone. The occasion words answer the same question:
+
+| Ageben | English |
+|--------|---------|
+| `yel har zahelan vowurol. hal.` | *When does Ahelan walk?* *Never.* |
+| `yel har zahelan vowurol. hual.` | *When does Ahelan walk?* *Always.* |
+| `yel har zahelan vowurol. huam.` | *When does Ahelan walk?* *Usually.* |
+| `yel har zahelan vowurol. har.` | *When does Ahelan walk?* *Sometimes.* |
 
 | Ageben | English (statement, bare) | English (under question, bare) |
 |--------|---------------------------|--------------------------------|
@@ -77,7 +83,7 @@ To ask *where?*, write an [extra-noun hook](hooks.md#extra-noun) (a short word l
 | **`el ber`** | *Anywhere?* |
 | **`el bur`** | *Where else?* |
 
-Answer with the hook and the landmark, keeping the `/b/` letter: `el bohahal.` ("At the house.").
+Answer with the hook and the landmark, keeping the `/b/` letter: `yel el bar zahelan vowurol. el bohahal.` ("Where does Ahelan walk?" "At the house.").
 
 **Compare with:** *when?* is `har` on `/h/`. Occasions are times or cases, so a place never goes there.
 
@@ -91,7 +97,7 @@ To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank
 >
 > "Whose dog walks?"
 
-Answer with the hook and the user, keeping the `/b/` letter: `om bazozon.` ("Azozon's.").
+Answer with the hook and the user, keeping the `/b/` letter: `yel zodozel om bar vowurol. om bazozon.` ("Whose dog walks?" "Azozon's.").
 
 ### How? {#how}
 
@@ -129,6 +135,94 @@ To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in
 | **`thahum blar`** | *Why?* (*because of what?*) |
 | **`thovam blar`** | *What for?* (*what is your aim?*) |
 | **`thohem blar`** | *Under what condition?* / *In what case?* |
+
+### Short replies {#short-replies}
+
+The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. So you answer without repeating the question, and a short reply needs a sentence before it.
+
+> `yel zahelan vowurol. har.`
+>
+> y-question | z-Ahelan | v-walk . h-sometimes
+>
+> "Does Ahelan walk?" "Sometimes."
+
+A sentence with no clause in it, such as a polar word (`yuol` *no*), a call, or an interjection, is skipped, so a reply can follow *No*. A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either. A short reply after another short reply builds on the same rebuilt sentence.
+
+> `yel zahelan vowurol. yuol. hur.`
+>
+> y-question | z-Ahelan | v-walk . y-no . h-some-other-time
+>
+> "Does Ahelan walk?" "No. Some other time."
+
+A short reply does one of three jobs. It fills a question's blank, as the answers to [*when*](#when) and [*what kind*](#what-kind) do. It answers a yes/no question with how often or how sure, as `har` *sometimes* does above and [MAY](knowing.md#may) (`thomam` *maybe*) does here. Or it adds to a statement or corrects it.
+
+> `yel zodozel gelazem. thomam.`
+>
+> y-question | z-dog | g-big . th-MAY
+>
+> "Is the dog big?" "Maybe."
+
+> `zazozon vowurol. hadurom.`
+>
+> z-Azozon | v-walk . h-haste
+>
+> "Azozon walks." "Quickly."
+
+A reply that fills a blank keeps the blank's letter. A `bar` blank takes a `/b/` noun, and a `har` blank an `/h/` word; a noun without its `/b/`, or an `/h/` word after `bar`, answers nothing.
+
+> `yel bar zahelan vowurol. bazozon.`
+>
+> y-question | b-wh | z-Ahelan | v-walk . b-Azozon
+>
+> "Who does Ahelan walk for?" "For Azozon."
+
+A `/w/` word can be a reply of its own. It grades one word of the sentence before: the adjective after a `war` blank, or the `/ɡ/` word a claim says of its subject. In the same way, `yel zodozel gelazem. wamezem.` means *Is the dog big? Slightly.*
+
+> `yel war guzemel zazozon. wal.`
+>
+> y-question | [w-when | g-sleepy] | z-Azozon . w-never
+>
+> "When is Azozon sleepy?" "Never."
+
+> `yel zodozel gelazem. welazem.`
+>
+> y-question | z-dog | g-big . w-very
+>
+> "Is the dog big?" "Very."
+
+With no blank and no claim, the reply grades the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, the listener cannot tell which word you mean, so write the word after the `/w/` word: `welazem gelazem.` *Very big.* A `/w/` reply with no sentence before it is not well formed either.
+
+The verb, the nouns, the `/h/` words, and a denial with `vul` carry over from the sentence before. Person pointers keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*. The earlier sentence's act word and its `/th/` words do not carry over, so the reply's own act word applies: in `zahelan vowurol. yel hanurul.`, the reply asks *At night?*
+
+Each word of the reply either replaces a word of the sentence before or is added to it. A word for something the sentence holds only once replaces it: a restrictor replaces the restrictor, a `/ɡ/` word replaces the `/ɡ/` word, a filler replaces the blank, and a noun in a role the sentence already fills replaces that noun. That is how you correct someone.
+
+| Ageben | English |
+|--------|---------|
+| `zahelan vowurol hal. har.` | *Ahelan never walks.* *No, sometimes.* |
+| `zodozer gelazem. gamezem.` | *The dog is big.* *No, small.* |
+| `zazozon dodozel vayebel. dogozel.` | *Azozon sees a dog.* *No, a cat.* |
+
+Every other word is added, and covers the whole sentence as if it were said first in it: a noun in a role the sentence left empty, an `/h/` word such as `hadurom` *quickly*, or a stance word such as `thomam` *maybe*.
+
+> `zazozon varuyol. balazun.`
+>
+> z-Azozon | v-write . b-Alazun
+>
+> "Azozon writes." "For Alazun."
+
+**Compare with:** in English, *Doesn't Ahelan walk?* *Sometimes.* can mean she sometimes does. In Ageben a denial carried from the question stays inside the reply, so `har` there means *sometimes she doesn't*. To say she sometimes does, answer `yuol` and say the whole sentence again.
+
+> `yel zahelan vowurol vul. har.`
+>
+> y-question | z-Ahelan | [v-walk | v-not] . h-sometimes
+>
+> "Doesn't Ahelan walk?" "Sometimes she doesn't."
+
+> `yel zahelan vowurol vul. yuol. zahelan vowurol har.`
+>
+> y-question | z-Ahelan | [v-walk | v-not] . y-no . z-Ahelan | v-walk | h-sometimes
+>
+> "Doesn't Ahelan walk?" "No. Ahelan walks sometimes."
 
 ### Practice {#beginner-practice}
 
@@ -208,6 +302,14 @@ y-question | [h-like | bl-wh] | z-Ahelan | v-tell
 y-question | [at | b-wh-else] | z-dog | v-sleep
 
 *Where else does the dog sleep?*
+:::
+
+**4.** `yel zodozel vezuvel. thomam.`
+
+::: details Show answer
+y-question | z-dog | v-sleep . th-MAY
+
+*Does the dog sleep?* *Maybe.*
 :::
 
 #### Pick one {#beginner-pick-one}

@@ -39,6 +39,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 | *sleep* | `vezuvel` |
 | *see* | `vayebel` |
 | *child* | `ohoyol` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#advanced-english-to-ageben}
 
@@ -212,12 +213,12 @@ z-Azozon | v-command | z-Alazun | v-cook
 **Rule:** [Lexicalized stand-ins in other roles](stand-in-roles.md#speech-act-verbs)
 :::
 
-**6.** *There is a second-to-last baguette.* `zebodol gruodol.` or `zebodol grodol.`
+**6.** *There is a second-to-last baguette.* `zebodol gruodol vuzuvem.` or `zebodol grodol vuzuvem.`
 
 ::: details Show answer
-`zebodol gruodol.`
+`zebodol gruodol vuzuvem.`
 
-z-baguette | g-2nd-from-end
+[z-baguette | g-2nd-from-end] | v-exist
 
 **`rue`** counts from the end; **`re`** would be the second baguette from the start.
 

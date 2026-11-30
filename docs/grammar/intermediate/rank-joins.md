@@ -40,13 +40,13 @@ You already know *everything but* (`ua`): a leading `u` inverts the add vowel `a
 
 What *everything* or *anything* ranges over comes from context, or from a [SHARED](list-structure.md#shared-after-the-join) `/ɡ/` that names the kind. Only plain `…em` means *optional*; on `ue`, `-m` leaves the list open as usual. `-r` still attaches only to one-vowel `a` / `o` / `e` / `u`.
 
-> `zedudal zogudal zual.`
+> `zedudal zogudal zual`
 >
 > [z-tea | z-coffee | z-everything-but]
 >
 > "everything but tea and coffee."
 
-> `zazozon zalazun zahelan zuol.`
+> `zazozon zalazun zahelan zuol`
 >
 > [z-Azozon | z-Alazun | z-Ahelan | z-rank/less]
 >
@@ -58,7 +58,7 @@ What *everything* or *anything* ranges over comes from context, or from a [SHARE
 
 When English says *A, then B* (an itinerary, a turn order, *from 3 to 5*), write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner. Rank `o` would instead put the first item at the top (*A matters more than B*).
 
-> `zazozon zalazun zahelan zaol.`
+> `zazozon zalazun zahelan zaol`
 >
 > [z-Azozon | z-Alazun | z-Ahelan | z-in-order]
 >
@@ -167,7 +167,7 @@ z-Ahelan | [d-ring | d-dress | d-everything-but] | v-see
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `zovobul zuel.`
+**1.** `zovobul zuel`
 
 ::: details Show answer
 [z-veil | z-anything-but]
@@ -175,7 +175,7 @@ z-Ahelan | [d-ring | d-dress | d-everything-but] | v-see
 *anything but the veil*
 :::
 
-**2.** `zahelan zuol.`
+**2.** `zahelan zuol`
 
 ::: details Show answer
 [z-Ahelan | z-rank/less]
@@ -183,7 +183,7 @@ z-Ahelan | [d-ring | d-dress | d-everything-but] | v-see
 *Ahelan last*
 :::
 
-**3.** `zowudal zor.`
+**3.** `zowudal zor`
 
 ::: details Show answer
 [z-wine | z-whatever-ranks]
@@ -193,10 +193,10 @@ z-Ahelan | [d-ring | d-dress | d-everything-but] | v-see
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *Ahelan, then Alazun, then Azozon.* (a turn order) `zahelan zalazun zazozon zaol.` or `zahelan zalazun zazozon zol.`
+**1.** *Ahelan, then Alazun, then Azozon.* (a turn order) `zahelan zalazun zazozon zaol` or `zahelan zalazun zazozon zol`
 
 ::: details Show answer
-`zahelan zalazun zazozon zaol.`
+`zahelan zalazun zazozon zaol`
 
 [z-Ahelan | z-Alazun | z-Azozon | z-in-order]
 
@@ -213,10 +213,10 @@ Route **`ao`** makes the first item the start; rank **`o`** would make it the mo
 The tie **`oe`** puts the two on a par; rank **`o`** would make the dress the whiter one.
 :::
 
-**3.** *Anything but beer.* (any other drink is fine) `zobudal zuel.` or `zobudal zul.`
+**3.** *Anything but beer.* (any other drink is fine) `zobudal zuel` or `zobudal zul`
 
 ::: details Show answer
-`zobudal zuel.`
+`zobudal zuel`
 
 [z-beer | z-anything-but]
 

@@ -437,6 +437,11 @@ export type BodyClause = {
    * `/z/` level is only the list shape (questions.md#fill-ask).
    */
   fragment?: true;
+  /**
+   * A sentence of `/w/` words alone (`wal.`, `welazem.`): a short reply that grades a word of the sentence before,
+   * its host (very-and-slightly.md). The clause is empty.
+   */
+  wReply?: LexWord[];
   punct?: PunctKind;
 };
 

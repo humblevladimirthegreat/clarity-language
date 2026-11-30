@@ -18,7 +18,7 @@ A word right after a list, or inside it, can describe the whole list or one item
 
 When an adjective or extra noun is meant for the whole list (*both challenging*, *Azozon's dog and cat*), write it immediately after the join word. Material in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them. A modifier that belongs to one item only stays on that item (after its head, or `gl-` before it).
 
-> `zodozel zogozel zal gamahum.`
+> `zodozel zogozel zal gamahum`
 >
 > [z-dog | z-cat | z-and | g-challenge]
 >
@@ -50,7 +50,7 @@ A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `gegunum` (*ownershi
 
 A plain `/ɡ/` after that SHARED pair describes its `/b/`, as in [complex chaining](longer-chains.md#complex-chaining).
 
-> `zodozel zogozel zam gegunum blazozon guzemel.`
+> `zodozel zogozel zam gegunum blazozon guzemel`
 >
 > [z-dog | z-cat | z-and.open | [g-ownership | [bl-Azozon | g-sleepy]]]
 >
@@ -221,7 +221,7 @@ z-Alazun | [[d-candy | d-chocolate | d-or-exactly-one] | d-ice-cream | d-and] | 
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `zagedal zohedel zam gegunum blahelan guzemel.`
+**1.** `zagedal zohedel zam gegunum blahelan guzemel`
 
 ::: details Show answer
 [z-candy | z-chocolate | z-and.open | [g-ownership | [bl-Ahelan | g-sleepy]]]

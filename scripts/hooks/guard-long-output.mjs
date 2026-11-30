@@ -19,6 +19,12 @@
  * Allowed: piped into another command (`| grep -E '^# (pass|fail)'`) or
  * redirected to a file.
  *
+ * Chained checks. In a subagent (the hook input's `agent_type`, except the `phase-executor`), a
+ * command that runs two or more long checks (`npm run verify`, `build`, `grammar-check`,
+ * `round-trip`, `npm test`) in one call. A subagent's prompt cache lasts five minutes, and
+ * chained checks can run past that, so the next call writes the whole context again. Run each
+ * check in its own Bash call.
+ *
  * Exit 2 with a message on stderr blocks the call and shows the message to
  * the model; exit 0 lets it run. Any internal error lets the call run.
  */
@@ -82,6 +88,30 @@ function lineCount(file) {
   }
 }
 
+/** `npm run` scripts that take minutes; with `npm test`, two of them in one subagent call are blocked. */
+const LONG_SCRIPTS = new Set(["verify", "build", "grammar-check", "round-trip"]);
+/** Agent types whose prompt cache outlives a long check (a `claude -p` session caches for an hour). */
+const CHAIN_EXEMPT = new Set(["phase-executor"]);
+
+/** The long checks a command runs, in order: `verify`, `build`, `grammar-check`, `round-trip`, `test`. */
+export function longChecks(command) {
+  const found = [];
+  for (const statement of stripHeredocs(command).split(/;|&&|\|\||\||\n/)) {
+    const words = tokens(statement.replace(/^\s*\(+\s*/, "")).filter((w) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w));
+    if (basename(words[0] ?? "") !== "npm") continue;
+    const rest = words.slice(1).filter((w) => w !== "-s" && w !== "--silent");
+    if (rest[0] === "test" || rest[0] === "t") found.push("test");
+    else if ((rest[0] === "run" || rest[0] === "run-script") && LONG_SCRIPTS.has(rest[1] ?? "")) found.push(rest[1]);
+  }
+  return found;
+}
+
+/** Whether a subagent of this type may not chain these checks in one call. */
+export function chainBlocked(command, agentType) {
+  if (!agentType || CHAIN_EXEMPT.has(agentType)) return false;
+  return longChecks(command).length >= 2;
+}
+
 /** A direct node:test run: `tsx --test …`, `node --test …`, or either through `npx`, after any `VAR=value` words. */
 export function rawTestRun(words) {
   const rest = words.filter((w) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w));
@@ -139,6 +169,13 @@ function main() {
   if (typeof command !== "string") process.exit(0);
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   const { markdown: offenders, rawTest } = check(command, input.cwd || root, root, input.agent_type);
+  if (chainBlocked(command, input.agent_type)) {
+    process.stderr.write(
+      `Blocked: this call chains ${longChecks(command).join(", ")}. Your prompt cache lasts five minutes, and chained checks ` +
+        "can run past that, so the next call would write your whole context again. Run each check in its own Bash call.\n",
+    );
+    process.exit(2);
+  }
   if (rawTest) {
     process.stderr.write(
       "Blocked: a direct tsx --test / node --test run prints each failure's whole input (a failed assert.match prints the full program). " +

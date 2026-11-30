@@ -5,8 +5,7 @@ band: beginner
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #classification: 1 rejection
-- #existence: 1 construction home, 1 interpreter row, 1 interpreter class
-- #unsaid-event: 1 construction home, 1 interpreter row, 1 interpreter class
+- #existence: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class
 - #identity: 1 construction home, 1 overlay row, 2 interpreter rows, 2 interpreter classes
 Inbound links: npm run page-refs -- predication.md
 -->
@@ -75,49 +74,35 @@ Only a sense that is an event reads this way. A thing root stays a kind (`godoze
 
 **Compare with:** the verb in `zazozon vowurol.` reports the walking without saying it is under way.
 
-### Existence (a lone noun) {#existence}
+### Existence (`vuzuvem`) {#existence}
 
-To say that something exists or is here (English *there is …*), write the noun alone, with no verb and no `/ɡ/` word after it. So a sentence can be a single word: `zodozel.` is the whole of *There is a dog*.
+To say that something exists or is here (English *there is …*, *exists*, *is here*), put the verb **`vuzuvem`** after the noun. It is the root `uzuve` *stand* with the abstract ending `-m`, so its sense is *presence*: the thing is there. Write the verb every time you mean *there is*; a noun with no verb and no `/ɡ/` word is not how Ageben says it. That holds when a feeling word comes with the noun too: a noun and a feeling word with no verb is not a sentence, so `vuzuvem` goes after the noun.
 
-> `zodozel.`
+> `zodozel vuzuvem.`
 >
-> z-dog
+> z-dog | v-exist
 >
 > "There is a dog."
 
-The same holds with a `/ɡ/` word after the noun, when the noun is new: a common noun, or one of a name on `-ln`, but not a name on `-n` or a resumed noun on `-r`. The pair introduces the thing: *there is a G Z*.
+Ask about it with `yel` in front, as with any yes/no question.
+
+> `yel zodozel vuzuvem.`
+>
+> y-question | z-dog | v-exist
+>
+> "Is there a dog?"
+
+Pick `vuzuvem` when the point is that the thing is there. When the point is what it is like, give the `/ɡ/` word instead, as for a [property](#classification-property). A noun plus a `/ɡ/` word is that one claim whatever the noun's ending. A new noun, such as a common noun on `-l`, also brings its thing in, as it does in any sentence, so `zodozel gelazem.` needs no `vuzuvem`.
 
 > `zodozel gelazem.`
 >
 > z-dog | g-big
 >
-> "There is a big dog."
+> "A dog is big."
 
-With a name or a resumed noun, the listener already knows the thing, so the `/ɡ/` word is a [property](#classification-property): `zazozon gamahum.` is *Azozon is challenging*, and `zodozer gelazem.` is *The dog is big*.
+With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thing: `zodozer gelazem.` is *The dog is big*. A count on the subject works like any `/ɡ/` word: it says how many the set holds. So when the English is about how many there are, keep `vuzuvem`.
 
 **Compare with:** `zodozel vowurol.` says what the dog does. `zazozon godozel.` puts Azozon in a kind.
-
-### Something happened (a lone object) {#unsaid-event}
-
-An object (`/d/`) with no verb says that something happened to it, without saying what. The event is left unsaid.
-
-> `dodozel.`
->
-> d-dog
->
-> "Something happened to a dog."
-
-Add a `/z/` noun to say who did it. The event is still unsaid.
-
-> `zazozon dalazun.`
->
-> z-Azozon | d-Alazun
->
-> "Azozon did something to Alazun."
-
-Use it when the listener already knows the event, or when what happened does not matter yet.
-
-**Compare with:** a lone `/z/` (`zodozel.`) says the thing is [there](#existence). A verb says what happened: `zazozon dalazun vayebel.` *Azozon sees Alazun.*
 
 ### Identity {#identity}
 
@@ -174,7 +159,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *police* | `ebayol` | 👮 |
 | *page* | `obonol` | 📄 |
 | *Japanese* | `azabanam` | 🇯🇵 from *Japan flag*: belonging takes **-m** |
-| *challenge* | `amahum` | ⛰️ from *mountain* |
+| *exist* | `vuzuvem` | 🧍 from *stand*: being there |
 | **IDENTITY** | `orel` | 🪙 from *coin*: two faces, one substance |
 
 **Review:**
@@ -194,12 +179,12 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 
 #### English → Ageben {#beginner-english-to-ageben}
 
-**1.** *Something happened to a page.*
+**1.** *A police officer is angry.*
 
 ::: details Show answer
-`dobonol.`
+`zebayol gonumul.`
 
-d-page
+z-police | g-angry
 :::
 
 **2.** *Ahelan is Japanese.*
@@ -226,12 +211,12 @@ z-Alazun | [w-very | g-angry]
 z-police | [g-IDENTITY | bl-Azozon]
 :::
 
-**5.** *There is a page.*
+**5.** *A guard is Japanese.*
 
 ::: details Show answer
-`zobonol.`
+`zagayul gazabanam.`
 
-z-page
+z-guard | g-japanese
 :::
 
 **6.** *Alazun is peeking.*
@@ -252,31 +237,23 @@ z-Azozon | g-police
 *Azozon is a police officer.*
 :::
 
-**2.** `zalazun gamahum.`
+**2.** `zalazun gagayul.`
 
 ::: details Show answer
-z-Alazun | g-challenge
+z-Alazun | g-guard
 
-*Alazun is challenging.*
+*Alazun is a guard.*
 :::
 
-**3.** `zagayul dalazun.`
-
-::: details Show answer
-z-guard | d-Alazun
-
-*The guard did something to Alazun.*
-:::
-
-**4.** `zebayol geruvol.`
+**3.** `zebayol geruvol.`
 
 ::: details Show answer
 z-police | g-run
 
-*There is a police officer running.*
+*A police officer is running.*
 :::
 
-**5.** `zahelan dobonol gorel vayebel.`
+**4.** `zahelan dobonol gorel vayebel.`
 
 ::: details Show answer
 z-Ahelan | [d-page | g-IDENTITY] | v-see
@@ -284,12 +261,20 @@ z-Ahelan | [d-page | g-IDENTITY] | v-see
 *Ahelan sees the same page.* (the page already mentioned)
 :::
 
-**6.** `yel zalazun gorel blawan.`
+**5.** `yel zalazun gorel blawan.`
 
 ::: details Show answer
 y-question | z-Alazun | [g-IDENTITY | bl-listener]
 
 *Are you Alazun?*
+:::
+
+**6.** `yel zebayol vuzuvem.`
+
+::: details Show answer
+y-question | z-police | v-exist
+
+*Is there a police officer?*
 :::
 
 #### Pick one {#beginner-pick-one}
@@ -311,7 +296,7 @@ Belonging to a country takes **-m**; **-n** names the country itself.
 
 z-←guard | g-angry
 
-After a known guard, the `/ɡ/` word is a property; `zagayul gonumul.` introduces one: *there is an angry guard*.
+The guard is already mentioned, so it takes `-r`; `zagayul gonumul.` brings in a new guard: *a guard is angry*.
 :::
 
 #### Fix it {#beginner-fix-it}

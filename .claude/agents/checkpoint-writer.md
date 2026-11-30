@@ -49,12 +49,13 @@ You start without `AGENTS.md`; these are the parts of it a checkpoint uses.
 
 - The orchestrator saved the baseline. Do not re-save it.
 - Gate: `npm run verify -- --changed --allow-generate` (give Bash a 300000 ms timeout) shows nothing new. Never run the full `npm run verify` or `npm run build`: the orchestrator runs the one full verify after the merge, and only one heavy run holds the machine at a time. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file. A job under baseline only failed before the phase began and has no new error; it is not the unit's to check.
+- Run each long check (`npm run verify`, `npm run grammar-check`, `npm run round-trip`, `npm test`) in its own Bash call, never chained with another. Your prompt cache lasts five minutes, and a call that runs past that makes the next one write your whole context again. A hook blocks the chain.
 - When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls.
 - Your change touches a Practice section, so the gate runs `lint ageben` over the whole corpus (about 50 s in all): it shows the decision-item, allowlist, core-vocabulary, look-alike, drill-coverage and level-review findings, and pads spoiler blanks on your pages. No `--fast` run is needed.
 
 ## Stop
 
-At about 25 tool calls, check what is left. If it is small, finish. If a lot is left (more than a few edits, or pages not yet read), stop at a clean point with the tree green and report what is done and what is left, as steps.
+At about 25 tool calls, check what is left. If it is small, finish. If a lot is left (more than a few edits, or pages not yet read), stop at a clean point with the tree green and report what is done and what is left, as steps. A hook counts your tool calls and reminds you at 40 and every 10 after; at a reminder, stop at the next item boundary unless what is left is a few edits on pages you have already read.
 
 ## Report (at most 10 lines, these fields only)
 

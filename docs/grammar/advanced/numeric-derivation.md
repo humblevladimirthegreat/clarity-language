@@ -19,9 +19,9 @@ The first section gives the word shape. The digitless bodies come next: they say
 
 English often names a *kind of thing* with a number idea baked in (*essence of love*, *a three-part dialogue*, *a quasi-friend*, *specimen #1*). In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending. The number body has no role letter and no ending of its own; the role letter and one [word ending](/word-endings) belong to the whole word. You can then use that word in any role: the number describes the kind, not how many there are. (cue: the hyphen in *tri-dialogue*)
 
-> `zrawaxolamal.`
+> `zrawaxolamal vuzuvem.`
 >
-> z-infinity-x-love
+> z-infinity-x-love | v-exist
 >
 > "There is an essence of love."
 

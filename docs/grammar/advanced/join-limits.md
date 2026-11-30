@@ -103,7 +103,7 @@ Each list takes its own join, with the role letter of its items.
 
 #### Ageben → English {#advanced-ageben-to-english}
 
-**1.** `zenonal zubogal zur.`
+**1.** `zenonal zubogal zur`
 
 ::: details Show answer
 [z-envelope | z-box | z-something-else]
@@ -119,12 +119,12 @@ Each list takes its own join, with the role letter of its items.
 *Alazun or Ahelan sees the umbrella* (one of them; which is not said)
 :::
 
-**3.** `zugowal zagorol zomobul zer.`
+**3.** `zugowal zagorol zomobul zer`
 
 ::: details Show answer
 [z-clipboard | z-calendar | z-umbrella | z-anything]
 
-*any of the clipboard, the calendar, or the umbrella is fine*
+*any of the clipboard, the calendar, or the umbrella* (any one is fine)
 :::
 
 #### Pick one {#advanced-pick-one}
@@ -170,10 +170,10 @@ Most other phrase joins need two or more items. These edge readings keep a defin
 | `A B zar` / `zur` / `zual` | among / leftover / invert | some one among; some one other than; *everything but* |
 | `A B zol` vs `A B zaol` | rank vs [route](/rank-joins#route-ao) | A matters more than B vs A, then B |
 
-> `zedudal zogudal zowulal zer.`
+> `zedudal zogudal zowulal zer`
 >
 > [z-tea | z-coffee | z-water | z-anything]
 >
-> "any of tea, coffee, or water is fine."
+> "any of tea, coffee, or water" (any one is fine)
 
 **For *except*, use:** hook `ul` / `um` ([hooks](/hooks)). Prefixed `zur` is unspecified *something else*. Nest when you need a rare mix (pick one of a closed list, but the pick is optional: `zedudal zogudal zel zem`).

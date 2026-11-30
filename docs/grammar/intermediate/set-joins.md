@@ -135,12 +135,12 @@ z-Azozon | [d-cheese | d-bread | d-and/or] | v-eat
 z-Alazun | [[d-sandwich | d-cheese | d-and] | d-not] | v-eat
 :::
 
-**3.** *A sandwich is enough.*
+**3.** *What does Azozon eat? A sandwich is enough.*
 
 ::: details Show answer
-`zedal zael.`
+`yel zazozon dar vozedal. dedal dael.`
 
-[z-sandwich | z-and/or]
+y-question | z-Azozon | d-wh | v-eat . [d-sandwich | d-and/or]
 :::
 
 **4.** *Something other than a bee is eating the cheese.*
@@ -161,7 +161,7 @@ z-Azozon | [d-sandwich | d-bread | d-not] | v-eat
 *Azozon eats neither the sandwich nor the bread.*
 :::
 
-**2.** `zobodel zehedel zel zul.`
+**2.** `zobodel zehedel zel zul`
 
 ::: details Show answer
 [[z-bread | z-cheese | z-or-exactly-one] | z-not]
@@ -187,20 +187,20 @@ z-Alazun | [d-bread | d-anything-but] | v-eat
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *Not both the cheese and the bread.* (one of them is fine) `zehedel zobodel zal zul.` or `zehedel zobodel zul.`
+**1.** *Not both the cheese and the bread.* (one of them is fine) `zehedel zobodel zal zul` or `zehedel zobodel zul`
 
 ::: details Show answer
-`zehedel zobodel zal zul.`
+`zehedel zobodel zal zul`
 
 [[z-cheese | z-bread | z-and] | z-not]
 
 The inner **`zal`** closes the list first, so **`zul`** denies the pair as a whole. Without it, **`zul`** denies each item: *neither cheese nor bread*.
 :::
 
-**2.** *At least a sandwich.* (more would be welcome) `zedal zaem.` or `zedal zael.`
+**2.** *At least a sandwich.* (more would be welcome) `zedal zaem` or `zedal zael`
 
 ::: details Show answer
-`zedal zaem.`
+`zedal zaem`
 
 [z-sandwich | z-and/or.open]
 

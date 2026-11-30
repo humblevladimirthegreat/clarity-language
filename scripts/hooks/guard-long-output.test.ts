@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { check, rawTestRun } from "./guard-long-output.mjs";
+import { chainBlocked, check, longChecks, rawTestRun } from "./guard-long-output.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "guard-long-output.mjs");
@@ -76,5 +76,22 @@ describe("guard-long-output: a worktree is judged by its own checkout", () => {
     } finally {
       rmSync(wt, { recursive: true, force: true });
     }
+  });
+});
+
+describe("guard-long-output: chained checks", () => {
+  it("finds each long check in a command", () => {
+    assert.deepEqual(longChecks("npm run -s grammar-check && npm run verify -- --changed 2>&1 | tail -5"), ["grammar-check", "verify"]);
+    assert.deepEqual(longChecks("cd /w && npm test -- src/a.test.ts; npm run round-trip -- --diff"), ["test", "round-trip"]);
+    assert.deepEqual(longChecks("npm run verify -- --changed 2>&1 | tail -30"), ["verify"]);
+    assert.deepEqual(longChecks("npm run outline -- x.md && npm run deps -- --over 1500"), []);
+  });
+
+  it("blocks two in one subagent call, but not in the main session or a phase executor", () => {
+    const chained = "npm run verify -- --allow-generate && npm run grammar-check";
+    assert.ok(chainBlocked(chained, "proposal-worker"));
+    assert.ok(!chainBlocked(chained, undefined));
+    assert.ok(!chainBlocked(chained, "phase-executor"));
+    assert.ok(!chainBlocked("npm run verify -- --changed", "proposal-worker"));
   });
 });

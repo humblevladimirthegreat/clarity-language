@@ -20,7 +20,7 @@ You already say *like* with `hewem` / `gewem`: the event or thing resembles the 
 >
 > "Azozon walks exactly like a duck."
 
-> `zohahal gewel blazozon.`
+> `zohahal gewel blazozon`
 >
 > z-house | [g-exactly-like | bl-Azozon]
 >
@@ -66,7 +66,7 @@ z-Alazun | [h-exactly-like | bl-duck] | v-run
 **2.** *A house just like Azozon's.*
 
 ::: details Show answer
-`zohahal gewel blazozon.`
+`zohahal gewel blazozon`
 
 z-house | [g-exactly-like | bl-Azozon]
 :::
@@ -81,7 +81,7 @@ z-Ahelan | [h-exactly-like | bl-Alazun] | v-walk
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `zewel gewel blalazun.`
+**1.** `zewel gewel blalazun`
 
 ::: details Show answer
 z-mirror | [g-exactly-like | bl-Alazun]
@@ -119,10 +119,10 @@ z-Alazun | [h-like | bl-duck] | v-walk
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *A mirror just like Azozon's.* <!-- lint: error -->`zewel hewel blazozon.`
+**1.** *A mirror just like Azozon's.* <!-- lint: error -->`zewel hewel blazozon`
 
 ::: details Show answer
-`zewel gewel blazozon.`
+`zewel gewel blazozon`
 
 z-mirror | [g-exactly-like | bl-Azozon]
 

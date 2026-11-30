@@ -32,13 +32,13 @@ A root is at least three letters, so one or two vowels left of `x` are never a r
 
 To narrow a compound further, or to build a hyphenated name from several labels, add another root with another `x`. Keep the English order in one word (*crush* then *love*; a shop named after three drinks). The last root is the kind, and each earlier root narrows it. The ending stays at the end of the whole word. In a name (a person or a shop), the roots are simply labels in order, and none of them is the kind.
 
-> `gagamaxolamal.`
+> `gagamaxolamal`
 >
 > g-crush-x-love
 >
 > "in love" (the crush kind)
 
-> `zogudaxedudaxowulan.`
+> `zogudaxedudaxowulan`
 >
 > z-Oguda-x-Eduda-x-Owulan
 >
@@ -88,7 +88,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **1.** *a salad plate* (one plate)
 
 ::: details Show answer
-`zazudaxebodal.`
+`zazudaxebodal`
 
 z-salad-x-plate
 :::
@@ -96,7 +96,7 @@ z-salad-x-plate
 **2.** *Flower-Salad-Croissant* (one café's name)
 
 ::: details Show answer
-`zevelaxazudaxageden.`
+`zevelaxazudaxageden`
 
 z-Evela-x-Azuda-x-Ageden
 :::
@@ -111,7 +111,7 @@ z-Ahelan | d-croissant-x-salad | v-see
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `zevelaxebodal.`
+**1.** `zevelaxebodal`
 
 ::: details Show answer
 z-flower-x-plate
@@ -137,10 +137,10 @@ z-Azozon | d-salad-x-plate-x | v-see
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *a croissant plate* `zagedexebodal.` or `zebodaxagedel.`
+**1.** *a croissant plate* `zagedexebodal` or `zebodaxagedel`
 
 ::: details Show answer
-`zagedexebodal.`
+`zagedexebodal`
 
 z-croissant-x-plate
 

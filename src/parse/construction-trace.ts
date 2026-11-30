@@ -5,8 +5,8 @@ import { POLAR_GROUP, RESTRICTOR_GROUP, type JoinSeries } from "./constructions.
 import { actWord, isDigitless, stackKind } from "./series.js";
 import { isGreeting, isKindReference, isScaleShared, visitResult, vpUnitLists } from "./ast-walk.js";
 import { greetingHead } from "./scope.js";
-import { numberMarkerIdentity } from "./resolve.js";
-import type { Clause, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo, Unit } from "./types.js";
+import { numberMarkerIdentity, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
+import type { Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
 export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
@@ -338,44 +338,9 @@ export function sentenceGrammarKeys(grammar: Record<string, { definition: unknow
   return keys;
 }
 
-/** Existence: no `/v/`, a new `/z/` noun first , then only `/ɡ/`, hooks, or `/b/` (predication.md § existence). */
-function isExistence(clause: Clause): boolean {
-  const [first, ...rest] = clause.units;
-  if (first?.kind !== "np" || first.coord.level !== "z") return false;
-  const heads = first.coord.parts.flatMap((part) =>
-    part.items.flatMap((item) => (item.kind === "package" ? [item.package] : [])),
-  );
-  // `zual` / `zuam` + kind (*every K*) and kind reference `zuan` + kind are known; the shared /ɡ/ is the kind, so a further /ɡ/ is the property (joins.md § universals).
-  const universal = first.coord.parts.some(
-    (part) =>
-      (part.items.length === 0 &&
-        part.join?.family.kind === "joinMarker" &&
-        part.join.family.series === "ua" &&
-        (part.join.ending === "l" || part.join.ending === "m")) ||
-      isKindReference(part),
-  );
-  // A shared /ɡ/ after a join (`zazawan zalahen zal gamadam` *both are challenging*) describes every member.
-  const sharedG =
-    !universal && first.coord.parts.some((part) => part.join && part.shared.some((item) => item.word.pos === "g"));
-  const described =
-    sharedG ||
-    rest.some((unit) => unit.kind === "predicate" || unit.kind === "gCoord") ||
-    heads.some((pkg) => pkg.adjs.length > 0);
-  // A name, a resume, or a noun anchored by used-by `em` + `/b/` is known, so a /ɡ/ word is a property claim.
-  // The `em` pair anchors the first noun only when it sits right after it (past the noun's own adjectives).
-  const afterAdjs = rest.find((unit) => unit.kind !== "predicate" && unit.kind !== "gCoord");
-  const anchored = afterAdjs?.kind === "hook" && afterAdjs.job === "genitive";
-  const known = universal || anchored || heads.some((pkg) => pkg.head.ending === "n" || pkg.head.ending === "r");
-  if (described && known) return false;
-  return rest.every(
-    (unit) => unit.kind === "predicate" || unit.kind === "gCoord" || unit.kind === "hook" || (unit.kind === "np" && unit.coord.level === "b"),
-  );
-}
-
-/** A verbless clause with a `/d/`: something happened to it, and a `/z/` did it (predication.md#unsaid-event). */
-function isUnsaidEvent(clause: Clause): boolean {
-  const hasVerb = (units: Unit[]): boolean => units.some((unit) => unit.kind === "vp" || (unit.kind === "island" && hasVerb(unit.island.units)));
-  return !hasVerb(clause.units) && clause.units.some((unit) => unit.kind === "np" && unit.coord.level === "d");
+/** Existence: a clause whose verb is `vuzuvem` (predication.md#existence). */
+function isExistenceVerb(word: LexWord): boolean {
+  return word.pos === "v" && word.ending === "m" && word.family.kind === "content" && word.family.roots.join("") === "uzuve";
 }
 
 /** Urges with no landmark: STAYING, HELD, UNPLACED. After one of these a `bl-` word is whose stake (how-you-feel.md#urge-landmark). */
@@ -394,17 +359,23 @@ function addFeelingHost(words: LexWord[], hosted: Hosted | undefined, out: Set<s
 export function addReadingConstructions(result: ParseResult, out: Set<string>): void {
   const rangeMembers = new Set<string>();
   const otherHookForms = new Set<string>();
-  for (const utterance of result.utterances) {
+  const verbless: VerblessContext = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
+  result.utterances.forEach((utterance, utteranceIndex) => {
     const force = actWord(utterance.left)?.raw;
     if (utterance.bodies.length === 0 && (force === "yel" || force === "yem")) out.add("reading.bareQuestion");
-    for (const body of utterance.bodies) {
+    utterance.bodies.forEach((body, bodyIndex) => {
       // A one-name reply after an act word is an answer, not a greeting (questions.md#fill-ask).
       if (isGreeting(body.clause)) {
         if (greetingHead(utterance.left, body)) out.add("reading.greeting");
-      } else if (isExistence(body.clause)) out.add("reading.existence");
-      else if (isUnsaidEvent(body.clause)) out.add("reading.unsaidEvent");
-    }
-  }
+        // A phrase (no end mark) is no sentence, so it replies to nothing.
+      } else if (body.punct && verblessKind(result.utterances, verbless, utteranceIndex, bodyIndex) === "shortReply") {
+        // A reply that fills the question's blank is a blank answer (questions.md#fill-ask); with no sentence before, no reading yet.
+        const fills = bodyIndex === 0 && result.resolve?.answers?.some((answer) => answer.utteranceIndex === utteranceIndex && answer.form === "sameRole");
+        if (fills) out.add("reading.blankAnswer");
+        else if (sentenceBeforeReply(result.utterances, verbless.goodbyes, utteranceIndex, bodyIndex)) out.add("reading.shortReply");
+      }
+    });
+  });
   visitResult(result, {
     join(_join, site) {
       if (site.kind === "np" && isKindReference(site.coord.parts[site.index]!)) out.add("reading.kind");
@@ -412,6 +383,7 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>): 
     // A `gral` / `hral` scale parses as an ordinary shared `/ɡ/` / `/h/`; `bral` has its own grammar label (`sharedAfterJoin.scale`).
     enter(node) {
       if (node.kind === "vp") {
+        if (node.coord.parts.some((part) => part.items.some(isExistenceVerb))) out.add("reading.existence");
         if (node.coord.parts[0]?.itemUnits?.some((e) => e.verb === node.coord.parts[0]!.items[0])) out.add("reading.verbFirstItem");
         if (node.coord.parts.some((part) => part.sharedUnits?.some((u) => u.kind === "np"))) out.add("reading.verbSharedNoun");
       }

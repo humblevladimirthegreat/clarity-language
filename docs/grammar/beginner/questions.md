@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #question: 2 construction homes, 1 closed word, 3 interpreter rows, 3 interpreter classes, 2 frame keys
-- #fill-ask: 3 rejections, 2 interpreter rows, 2 interpreter classes, 1 frame key, 8 discourse slot cells, 1 canonical choice
+- #fill-ask: 1 construction home, 3 rejections, 3 interpreter rows, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 1 canonical choice
 - #question-tone: 3 construction homes
 - #polar-particle: 3 construction homes, 1 rejection, 6 closed words, 1 interpreter row, 1 interpreter class, 1 discourse slot cell, 1 canonical choice
 Inbound links: npm run page-refs -- questions.md
@@ -99,19 +99,35 @@ Written after the question, the reply is a new [turn](speech-moves.md#turn-y), s
 
 Only the sentence right after the question fills the blank, whoever says it. Once another sentence or a new question comes between, the blank is closed. A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank. A reply that opens with a sentence linker, such as *by the way*, is a new remark, not the answer, and a name inside a quote is the quoted person's words, not your answer.
 
-A reply of more than one noun keeps its letters. It is a sentence with only the blank's role in it: [existence](predication.md#existence) for a `/z/` blank, a [lone object](predication.md#unsaid-event) for a `/d/` blank.
+A reply of more than one noun keeps its letters. It is a short reply: a sentence that only fills the blank. It reaches back to the question right before it, and each word fills the blank with its letter.
 
-> `zazozon zahelan zal.`
+> `yel zar vowurol. zazozon zahelan zal.`
 >
-> [z-Azozon | z-Ahelan | z-and]
+> y-question | z-wh | v-walk . [z-Azozon | z-Ahelan | z-and]
 >
-> "Azozon and Ahelan."
+> "Who walks?" "Azozon and Ahelan."
 
-> `dodozel dalazun dal.`
+> `yel dar zazozon vayebel. dodozel dalazun dal.`
 >
-> [d-dog | d-Alazun | d-and]
+> y-question | d-wh | z-Azozon | v-see . [d-dog | d-Alazun | d-and]
 >
-> "A dog and Alazun."
+> "What does Azozon see?" "A dog and Alazun."
+
+A `/b/` blank takes a reply on `/b/` the same way.
+
+> `yel bar zazozon vezuyol. balazun bahelan bal.`
+>
+> y-question | b-wh | z-Azozon | v-tell . [b-Alazun | b-Ahelan | b-and]
+>
+> "Whom does Azozon tell?" "Alazun and Ahelan."
+
+A `var` blank asks what someone does, so its reply is the verb alone.
+
+> `yel var zazozon. vowurol.`
+>
+> y-question | v-wh | z-Azozon . v-walk
+>
+> "What does Azozon do?" "Walks."
 
 Without the letters, two bare words could be a list, a name, or two separate answers.
 
@@ -157,33 +173,21 @@ The sentence still ends in a period.
 
 ### Fill-all {#fill-all}
 
-To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first. Each of those `-r` words is a blank, and the answer is expected to **fill all** of them, in the order the question gave them. Each filler keeps its blank's letter, so the answer is a [lone object](predication.md#unsaid-event) with its doer.
+To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first. Each of those `-r` words is a blank, and the answer is expected to **fill all** of them, in the order the question gave them. Each filler keeps its blank's letter, and the answer is a short reply that fills every blank of the question before it.
 
-> `yel zar dar vayebel.`
+> `yel zar dar vayebel. zazozon dodozel.`
 >
-> y-question | z-wh | d-wh | v-see
+> y-question | z-wh | d-wh | v-see . z-Azozon | d-dog
 >
-> "Who sees what?"
-
-> `zazozon dodozel.`
->
-> z-Azozon | d-dog
->
-> "Azozon, a dog."
+> "Who sees what?" "Azozon, a dog."
 
 To ask for several members of one role (*who all?*), put [`-x`](joins.md#unspecified-member-r-phrase) after the blank. The answer lists them with a join.
 
-> `yel zarx vowurol.`
+> `yel zarx vowurol. zazozon zalazun zam.`
 >
-> y-question | z-wh-x | v-walk
+> y-question | z-wh-x | v-walk . [z-Azozon | z-Alazun | z-and.open]
 >
-> "Who all walks?"
-
-> `zazozon zalazun zam.`
->
-> [z-Azozon | z-Alazun | z-and.open]
->
-> "Azozon and Alazun, among others."
+> "Who all walks?" "Azozon and Alazun, among others."
 
 To ask only about people, put the kind before the blank: `yel zeyel zarx vowurol.` is *Which people walk?*
 
@@ -371,12 +375,12 @@ y-soft-question | z-Ahelan | v-see | d-coat
 *Is Ahelan seeing the coat, I wonder?*
 :::
 
-**2.** `yel zur derewul vumewel.`
+**2.** `yel zur derewul vumewel. zahelan zalazun zal.`
 
 ::: details Show answer
-y-question | z-wh-else | d-eraser | v-find
+y-question | z-wh-else | d-eraser | v-find . [z-Ahelan | z-Alazun | z-and]
 
-*Who else finds an eraser?*
+*Who else finds an eraser?* *Ahelan and Alazun.*
 :::
 
 **3.** `yel zal vumewel danal.`

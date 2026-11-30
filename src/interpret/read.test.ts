@@ -1356,3 +1356,32 @@ describe("reader (B4): holder and say-word parties", () => {
     assert.ok(!say("zazozon vezuyol bahelan hwubam.").party);
   });
 });
+
+describe("reader: a reply of /w/ words alone", () => {
+  /** The reply's reading (the second sentence), with its parse covered: every word placed once. */
+  function reply(text: string): Reading {
+    const result = parse(text, tables);
+    const readings = readParse(result);
+    const cover = coverage(result, readings);
+    assert.deepEqual(cover.missing, []);
+    assert.deepEqual(cover.doubled, []);
+    return readings[1]!;
+  }
+
+  it("fill-ask-jobs.md#short-replies: `wal.` after a `war` blank is a restrictor frame on the reply, and answers the blank", () => {
+    const reading = reply("yel war guzemel zazozon. wal.");
+    assert.deepEqual(
+      reading.frames.map((f) => [f.key, f.words[0]?.raw]),
+      [["lexReading:restrictor:w", "wal"]],
+    );
+    assert.equal(reading.links.find((l) => l.kind === "answer")?.to, "t:0.0");
+  });
+
+  it("fill-ask-jobs.md#short-replies: `welazem.` after a verbless claim is a degree detail of the reply's own claim", () => {
+    const reading = reply("yel zodozel gelazem. welazem.");
+    assert.deepEqual(
+      reading.claim.details.map((d) => [d.kind, d.key, d.words[0]?.raw]),
+      [["degree", "slot:w", "welazem"]],
+    );
+  });
+});

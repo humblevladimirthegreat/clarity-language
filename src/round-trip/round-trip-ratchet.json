@@ -1,5 +1,5 @@
 {
-  "ok": 1022,
+  "ok": 1034,
   "keys": {
     "anaphor:content": 11,
     "anaphor:landmark": 1,
@@ -8,7 +8,7 @@
     "anaphor:role": 7,
     "anaphor:tag": 6,
     "anaphor:topic": 11,
-    "answer:answer": 0,
+    "answer:answer": 7,
     "body:topicMarker": 1,
     "carry:channel": 2,
     "carry:holder": 0,
@@ -38,6 +38,7 @@
     "lexReading:number": 5,
     "lexReading:number:th": 3,
     "lexReading:restrictor": 7,
+    "lexReading:restrictor:w": 1,
     "lexReading:sake": 2,
     "lexReading:standIn": 84,
     "lexReading:standInBack": 3,
@@ -81,6 +82,7 @@
     "slot:newMember": 122,
     "slot:tag": 7,
     "slot:th": 5,
+    "slot:w": 1,
     "unit:h": 12,
     "unit:island": 2,
     "unit:linker": 43,
@@ -89,6 +91,7 @@
     "xFamily:holder": 1
   },
   "accepted": {
-    "unit:linker": "42 → 43 (2026-11-30): known offset carried since phase 2 of reading-realizer.md: trips that stopped at earlier frames now get further and stop at a linker; no ok trip failed"
+    "unit:linker": "42 → 43 (2026-11-30): known offset carried since phase 2 of reading-realizer.md: trips that stopped at earlier frames now get further and stop at a linker; no ok trip failed",
+    "answer:answer": "0 → 7 (2026-11-30): verbless-sentences.md short-reply and blank-answer examples (fill-ask-jobs.md:41-54, :181, hooks.md:251) meet this realizer, which spells the question before as `yen … har`; F4b-2 of that proposal owns them"
   }
 }
