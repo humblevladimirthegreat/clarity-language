@@ -337,6 +337,25 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes hinges after the outcome with their condition, a stacked hinge or CAUSE bare before it, and a hinge in a stance list", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon vowurol thohem blerulal.", ["zazozon vowurol thohem blerulal."]],
+      ["zazozon vowurol thezem blalazun.", ["zazozon vowurol thezem blalazun."]],
+      ["zazozon vudurul thahur blerulal.", ["zazozon vudurul thahur blerulal."]],
+      // *Only because* and CAUSE stack bare before the hinge that holds the condition (because-and-iff.md#choosing-a-hinge, cause.md#mechanism).
+      ["zazozon vowurol thebem thahum blerulal.", ["zazozon vowurol thebem thahum blerulal."]],
+      ["zazozon vowurol thewom thohem blerulal.", ["zazozon vowurol thewom thohem blerulal."]],
+      // A word before the hinge covers it (clause.md#which-covers-which).
+      ["zazozon vowurol thomam thezem blerulal.", ["zazozon thomam vowurol thezem blerulal."]],
+      ["zazozon vowurol thahum blerulal thul.", ["zazozon vowurol thahum blerulal thul."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("realizes tone marks: one word's in front of it, the rest of the sentence's free-standing before the first word it colors", () => {
     const cases: [string, string[]][] = [
       ["! zazozon vowurol.", ["! zazozon vowurol."]],

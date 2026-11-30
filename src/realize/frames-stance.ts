@@ -9,6 +9,7 @@ import { joinLeaf } from "./lists.js";
 import { landmarkOf, roleTerm, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { FrameSlots } from "./frames.js";
+import { hingeGloss, isHinge } from "./frames-hinge.js";
 
 /**
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
@@ -111,7 +112,7 @@ function coverPairs(view: MeaningReading): (readonly [number, number])[] {
 }
 
 /**
- * A stance list (verb-and-stance-joins.md#stance-joins): its stance words, then its `/th/` join right after them, with
+ * A stance list (verb-and-stance-joins.md#stance-joins): its stance words or hinges (each with its condition), then its `/th/` join right after them, with
  * nothing between (verb-and-stance-joins.md#stance-join-reach). The join's polarity frame is the join word itself.
  * Each member's index in `frames` goes into `members`, so the claim does not write it again.
  */
@@ -120,6 +121,7 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
   if (list.inner?.some((frame) => frame.key !== list.key || frame.family !== "polarity")) throw new Unrealized("noRule", "a stance list with a frame on its join");
   const words = list.members.map((member) => {
     const index = "family" in member ? view.frames.indexOf(member) : -1;
+    if (index >= 0 && isHinge(member as MeaningFrame)) return members.add(index), hingeGloss(member as MeaningFrame, tables);
     if (index < 0 || !isStanceWord(member as MeaningFrame)) throw new Unrealized("noRule", "a stance list member that is not a MAY or channel word");
     members.add(index);
     return stanceWordGloss(member as MeaningFrame, tables);

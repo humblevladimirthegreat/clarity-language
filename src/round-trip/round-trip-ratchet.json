@@ -1,5 +1,5 @@
 {
-  "ok": 738,
+  "ok": 757,
   "keys": {
     "anaphor:content": 11,
     "anaphor:landmark": 1,
@@ -14,7 +14,7 @@
     "carry:holder": 0,
     "carry:notional": 1,
     "claim": 128,
-    "edge:force": 36,
+    "edge:force": 34,
     "edge:hook": 0,
     "edge:interjection": 0,
     "edge:polar": 4,
@@ -27,8 +27,8 @@
     "hookJob:span": 7,
     "hookJob:zone": 5,
     "joinSeries:a": 1,
-    "joinSeries:o": 1,
-    "joinSeries:u": 2,
+    "joinSeries:o": 0,
+    "joinSeries:u": 1,
     "joinSeries:u:kind": 0,
     "joinSeries:u:standalone": 0,
     "joinSeries:ua": 14,
@@ -42,7 +42,7 @@
     "lexReading:standIn": 84,
     "lexReading:standInBack": 3,
     "overlay:attempt:h": 4,
-    "overlay:cause:th": 8,
+    "overlay:cause:th": 2,
     "overlay:clause_hinge:*:after": 4,
     "overlay:clause_hinge:*:as-of.bookmark": 7,
     "overlay:clause_hinge:*:as-of.ledger": 23,
@@ -51,14 +51,14 @@
     "overlay:clause_hinge:*:until": 2,
     "overlay:clause_hinge:*:while": 4,
     "overlay:clause_hinge:h": 4,
-    "overlay:clause_hinge:th": 69,
+    "overlay:clause_hinge:th": 52,
     "overlay:decision:th": 6,
-    "overlay:evidential:th": 59,
+    "overlay:evidential:th": 58,
     "overlay:exchange:h": 1,
     "overlay:former_climate:h": 5,
     "overlay:likeness:h": 18,
     "overlay:locative:h": 1,
-    "overlay:may:th": 21,
+    "overlay:may:th": 20,
     "overlay:mirative:th": 2,
     "overlay:notional:th": 2,
     "overlay:of_relation:h": 0,
@@ -86,6 +86,6 @@
     "unit:linker": 42,
     "unit:writingSpan": 14,
     "wordFamily:say": 20,
-    "xFamily:holder": 18
+    "xFamily:holder": 17
   }
 }

@@ -12,6 +12,7 @@ import { attitudeFrame, callFrame, forceFrame } from "./acts.js";
 import { stanceFrame, standaloneJoinFrame } from "./frames-stance.js";
 import { binderFrame } from "./frames-binder.js";
 import { zoneFrame } from "./details.js";
+import { hingeFrame } from "./frames-hinge.js";
 
 /** What the frame stage collects from the reading's frames, for the later stages to place around the body. */
 export type FrameSlots = {
@@ -37,6 +38,8 @@ export type FrameSlots = {
   /** MAY and channel words, by frame index, placed once the framed nouns are known. */
   stances: number[];
   zones: string[];
+  /** Hinges, by frame index, written after the outcome once the hinges they stack with are known. */
+  hinges: number[];
   /** The stance list, or a standalone stance join, written last in the body. */
   stanceList: string[];
 };
@@ -60,6 +63,7 @@ export const FRAME_REALIZERS: Readonly<Partial<Record<FrameFamily, FrameRealizer
   call: callFrame,
   binder: binderFrame,
   contrary: zoneFrame,
+  hinge: hingeFrame,
 };
 
 /** Write one frame by its family's realizer, or throw a `noRule` gap. */
