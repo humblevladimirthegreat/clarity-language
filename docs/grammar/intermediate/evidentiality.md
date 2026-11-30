@@ -63,6 +63,14 @@ Pick one channel for how you know.
 >
 > "Alazun is asleep, my gut says."
 
+A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as English *So I hear.* is: it backs the sentence before with your evidence, so you answer a yes/no question and say how you know in one word.
+
+> `yel zalazun varuyol. thebam.`
+>
+> y-question | z-Alazun | v-write . th-REPORTED
+>
+> "Does Alazun write?" "So I hear."
+
 A document is REPORTED: someone wrote it, so it reached you from someone else.
 
 **Compare with:** hearing a door is an ordinary `/v/` verb, not REPORTED. A feeling such as fear or hope is an [emotion compose](feelings.md#emotion-compose); INTUITION is a way of knowing, not a feeling about the event. Something a schedule says will happen is someone's [PLAN](/intention#plan-predict). A tale you tell for its own sake is an imagined scene, not a report of fact.

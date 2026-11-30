@@ -26,7 +26,7 @@ import clingo from "clingo-wasm";
 import type { Log } from "./log.js";
 import { match, throughAntecedent, type TermSite } from "./match.js";
 import type { StepLexicon } from "./steps.js";
-import { detailRange, inRange, notionalHolder } from "./translate-helpers.js";
+import { detailRange, existenceClaim, inRange, notionalHolder } from "./translate-helpers.js";
 import { sayOf, unwrapText, type LeftOut, type Translation } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
@@ -329,7 +329,7 @@ function fitsQuestion(question: Claim, target: Claim, options: SolveOptions, sit
 }
 
 type Prepared =
-  | { ok: true; translation: Translation; program: string; qid?: string; claim?: Claim; negated?: boolean; ctx: Context }
+  | { ok: true; translation: Translation; program: string; qid?: string; claim?: Claim; negated?: boolean; self?: Set<string>; ctx: Context }
   | { ok: false; answer: Answer };
 
 /**
@@ -383,8 +383,17 @@ function prepare(log: Pick<Log, "readings">, question: Reading | Claim | undefin
       .join("\n");
   }
   const ctx: Context = { translation: { ...translation, left }, options, question: qReading?.id, open: openReadings(program) };
-  const asked = qReading && positive(qReading.claim);
-  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, ctx };
+  const asked = qReading && positive(existenceClaim(qReading) ?? qReading.claim);
+  // F4a (predication.md#existence): an existence question's claim is its own witness, `isa(nm(Id, z), K)`, which stays
+  // on so a *no K* fence can deny it; it never answers itself.
+  const self = qReading && lone(asked!.claim) ? new Set([...translation.terms].filter(([, s]) => s.reading === qReading!.id).map(([t]) => t)) : undefined;
+  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, self, ctx };
+}
+
+/** An existence claim: one new noun as `z`, nothing else (`existenceClaim`, R4e-7's noun outcome). */
+function lone(claim: Claim): boolean {
+  const z = claim.roles.z;
+  return !claim.verb && !claim.predicate.length && !claim.details.length && !claim.roles.d && !claim.roles.b && z?.kind === "thing" && !z.named;
 }
 
 const refused = (why: string, left: LeftOut[]): Answer => ({ verdict: "refused", because: [], switches: [], left, english: why });
@@ -432,7 +441,7 @@ function hits(model: Model, p: Extract<Prepared, { ok: true }>): { yes: string[]
     const denial = wrap && outer !== undefined ? negOf(outer) : undefined;
     const inside = denial === undefined ? undefined : unwrapText(sayOf(wrap) ?? wrap!, denial);
     const atom = wrap ? (unwrapText(wrap, held) ?? (inside === undefined ? undefined : `neg(${inside})`)) : held;
-    if (atom === undefined) continue;
+    if (atom === undefined || p.self?.has(atom)) continue;
     const inner = negOf(atom);
     const source = p.translation.terms.get(inner ?? atom);
     if (!source) continue;
@@ -445,6 +454,13 @@ function hits(model: Model, p: Extract<Prepared, { ok: true }>): { yes: string[]
     if (!fit) continue;
     (inner ? no : yes).push(held);
     fit.forEach((s) => switches.add(s));
+  }
+  // Row 9 (predication.md#existence): a *no K* fence clashes with the existence question's witness, so it answers *no*.
+  if (p.self && !wrap) {
+    for (const c of model.clash) {
+      const id = /^none\(("(?:[^"\\]|\\.)*")\)$/.exec(c)?.[1];
+      if (id && (model.used.get(`${unquote(id)}|${c}`) ?? []).some((premise) => p.self!.has(premise))) no.push(c);
+    }
   }
   return p.negated ? { yes: no, no: yes, switches: [...switches] } : { yes, no, switches: [...switches] };
 }

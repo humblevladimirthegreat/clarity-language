@@ -49,6 +49,14 @@ English says how much of a quality something has with words like *very*, *slight
 >
 > "A fairly angry dog walks."
 
+A degree word alone is a [short reply](/fill-ask-jobs#short-replies), as English *Very.* or *Slightly.* is: `yel zodozel gelazem. wamezem.` means *Is the dog big? Slightly.* When the word it grades already has a degree word, the reply's degree word replaces that one, so you can correct how much without saying the sentence again.
+
+> `zodozer welazem gelazem. wamezem.`
+>
+> z-←dog | [w-very | g-big] . w-small
+>
+> "The dog is very big." "No, slightly."
+
 ### Grading the action itself {#grading-the-action}
 
 To grade the action rather than a quality, one fixed word goes in `/h/` and grades the verb itself: **`haburom`** *kind of* / *sort of* says the action happened only to some degree, not fully.

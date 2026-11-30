@@ -167,7 +167,7 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
     what: "the sentence before",
     setBy: "every sentence",
     readBy: {
-      what: "a sentence linker, a discourse hook, a polar word",
+      what: "a sentence linker, a discourse hook, a polar word, a short reply (its rebuilt clause, `read-reply.ts`)",
       links: ["linker unit:linker", "discourse edge:hook", "discourse hookJob:discourse", "polar edge:polar"],
     },
     endedBy: { newValue: ends(LINKERS), statementWord: keeps(PAST), byTheWay: keeps(PAST), next: keeps(LINKERS), goodbye: goodbyeEndsAfter(PAST) },

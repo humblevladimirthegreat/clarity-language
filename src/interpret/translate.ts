@@ -25,7 +25,7 @@ import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js"
 import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
-import { HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, fragment, hingeDenied, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
+import { HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { excepted, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import {
@@ -148,6 +148,8 @@ export class Translator {
   readonly turnOf = new Map<ReadingId, { entry: LogEntry; turn: number }>();
   /** The log's readings by id, for a link that names one (a backward stand-in's sentence). */
   readonly byId = new Map<ReadingId, Reading>();
+  /** D3: a short reply's person terms by the reading each was said in (`Reading.people`), written in that turn's people. */
+  readonly people = new Map<Term, ReadingId>();
   /** The accounting guard: the parts the current reading's rows used, and the readings whose claims they wrote. */
   used = new Set<object>();
   visited: Reading[] = [];
@@ -229,11 +231,11 @@ export class Translator {
       case "number":
         return this.value(t.word);
       case "speaker":
-        return this.speaker(ctx.reading);
+        return this.speaker(this.people.get(t) ?? ctx.reading);
       case "we":
-        return this.we(ctx.reading);
+        return this.we(this.people.get(t) ?? ctx.reading);
       case "listener":
-        return this.listener(ctx.reading);
+        return this.listener(this.people.get(t) ?? ctx.reading);
       case "pronoun": {
         // The generic pronoun in a role is written as the name its word is (pronouns.md#generic-pronoun); as a holder it is
         // `generic` (translate-say.ts).
@@ -275,7 +277,10 @@ export class Translator {
     this.consts.set(t, text);
     this.individuals.set(text, t);
     this.kinds.set(name(t.root), t);
-    this.witness(ctx, `isa(${text},${name(t.root)})`);
+    const isa = `isa(${text},${name(t.root)})`;
+    this.witness(ctx, isa);
+    // F4a (predication.md#existence): a first mention brings its thing in, so its `isa` answers *there is K*.
+    if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { z: t }, predicate: [], details: [] } });
     for (const detail of t.details) {
       const number = detailNumber(detail);
       if (number) {
@@ -321,6 +326,11 @@ export class Translator {
     const details = all.length ? [`w(${all.map((d) => this.detail(d, ctx)).join(",")})`] : [];
     if (!claim.verb && kinds.length === 1 && roles.length === 1 && claim.roles.z && !details.length) {
       return `isa(${this.term(claim.roles.z, "z", ctx)},${kinds[0]})`;
+    }
+    // An existence claim on a new noun (`existenceClaim`) is its witness, `isa(nm(Id, z), K)`.
+    const lone = claim.roles.z && throughAntecedent(claim.roles.z);
+    if (!claim.verb && !kinds.length && roles.length === 1 && lone?.kind === "thing" && !lone.named && !details.length) {
+      return `isa(${this.term(claim.roles.z!, "z", ctx)},${name(lone.root)})`;
     }
     const args = [...roles, ...kinds.map((k) => `g(${k})`), ...details];
     let functor = "be";
@@ -599,7 +609,7 @@ export class Translator {
     talk.used.forEach((l) => this.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
     // R4d decision O-1: a plain claim keeps its term for a later *therefore*.
     const plain = bareFrames(frames, ctx) && !ctx.choice && !grounds && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
-    if (plain) this.plainTerms.set(reading.id, this.claim(reading.claim, ctx));
+    if (plain) this.plainTerms.set(reading.id, this.claim(existenceClaim(reading) ?? reading.claim, ctx));
     talkRules(this, reading, talk, out);
     this.readings.push(reading.id);
     this.lines.push(`% ${reading.id}`, `on(${ctx.id}).`, ...out);
@@ -612,7 +622,7 @@ export class Translator {
 
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
   body(reading: Reading, frames: Frames, ctx: Ctx, mayOver?: MayOver): true | Why {
-    const claim = this.sharedPredicate(reading.claim) ?? reading.claim;
+    const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? reading.claim;
     // R4c-3 (D7): `ue` (*anything but*) denies each listed item, as `u` does; the outside item adds no rule.
     const denies = (t: ListTerm, key: string): boolean => !!t.frames?.some((f) => f.key === key);
     const denials = claimTerms(claim, false).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:u") || denies(t, "joinSeries:ue")));
@@ -1300,7 +1310,10 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
       t.turnOf.set(r.id, { entry, turn });
     }
   });
-  for (const reading of allReadings(log.readings)) t.byId.set(reading.id, reading);
+  for (const reading of allReadings(log.readings)) {
+    t.byId.set(reading.id, reading);
+    for (const [term, id] of reading.people ?? []) t.people.set(term, id);
+  }
   for (const reading of log.readings) t.reading(reading);
   const program = t.finish();
   return { program, readings: t.readings, terms: t.terms, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };

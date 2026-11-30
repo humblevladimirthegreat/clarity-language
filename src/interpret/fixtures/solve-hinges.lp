@@ -268,8 +268,8 @@ used("t:0.17",isa(nm("t:0.17",z),erula),P) :- holds(if(c("t:0.17"),o("t:0.17")))
 on("t:0.18").
 holds(isa(nm("t:0.18",z),ugala)) :- on("t:0.18").
 fired("t:0.18",isa(nm("t:0.18",z),ugala)) :- on("t:0.18").
-holds(be(z(nm("t:0.18",z)))) :- on("t:0.18").
-fired("t:0.18",be(z(nm("t:0.18",z)))) :- on("t:0.18").
+holds(isa(nm("t:0.18",z),ugala)) :- on("t:0.18").
+fired("t:0.18",isa(nm("t:0.18",z),ugala)) :- on("t:0.18").
 % t:0.19
 on("t:0.19").
 holds(onlyif(c("t:0.19"),o("t:0.19"))) :- on("t:0.19").
@@ -282,8 +282,8 @@ used("t:0.19",isa(nm("t:0.19",bl),ugala),P) :- holds(onlyif(c("t:0.19"),o("t:0.1
 on("t:0.20").
 holds(isa(nm("t:0.20",z),erula)) :- on("t:0.20").
 fired("t:0.20",isa(nm("t:0.20",z),erula)) :- on("t:0.20").
-holds(be(z(nm("t:0.20",z)))) :- on("t:0.20").
-fired("t:0.20",be(z(nm("t:0.20",z)))) :- on("t:0.20").
+holds(isa(nm("t:0.20",z),erula)) :- on("t:0.20").
+fired("t:0.20",isa(nm("t:0.20",z),erula)) :- on("t:0.20").
 % t:0.21
 on("t:0.21").
 holds(isa(nm("t:0.21",z),erula)) :- on("t:0.21").
@@ -450,12 +450,14 @@ fits(o("t:0.9"),ehohe(z(alazu))).
 fits(ehohe(z(alazu)),o("t:0.9")).
 fits(c("t:0.10"),owuro(z(odoze))).
 fits(owuro(z(odoze)),c("t:0.10")).
+fits(isa(nm("t:0.12",z),odoze),c("t:0.10")).
 fits(c("t:0.10"),owuro(z(nm("t:0.12",z)))).
 fits(owuro(z(nm("t:0.12",z))),c("t:0.10")).
 fits(o("t:0.10"),ehohe(z(alazu))).
 fits(ehohe(z(alazu)),o("t:0.10")).
 fits(c("t:0.11"),owuro(z(odoze))).
 fits(owuro(z(odoze)),c("t:0.11")).
+fits(isa(nm("t:0.12",z),odoze),c("t:0.11")).
 fits(c("t:0.11"),owuro(z(nm("t:0.12",z)))).
 fits(owuro(z(nm("t:0.12",z))),c("t:0.11")).
 fits(o("t:0.11"),ehohe(z(alazu))).
@@ -478,8 +480,8 @@ fits(o("t:0.16"),ezuve(z(ahela))).
 fits(ezuve(z(ahela)),o("t:0.16")).
 fits(c("t:0.17"),isa(nm("t:0.17",bl),ugala)).
 fits(isa(nm("t:0.17",bl),ugala),c("t:0.17")).
-fits(c("t:0.17"),be(z(nm("t:0.18",z)))).
-fits(be(z(nm("t:0.18",z))),c("t:0.17")).
+fits(c("t:0.17"),isa(nm("t:0.18",z),ugala)).
+fits(isa(nm("t:0.18",z),ugala),c("t:0.17")).
 fits(c("t:0.17"),isa(nm("t:0.19",bl),ugala)).
 fits(isa(nm("t:0.19",bl),ugala),c("t:0.17")).
 fits(c("t:0.17"),isa(nm("t:0.21",bl),ugala)).
@@ -488,14 +490,14 @@ fits(o("t:0.17"),isa(nm("t:0.17",z),erula)).
 fits(isa(nm("t:0.17",z),erula),o("t:0.17")).
 fits(o("t:0.17"),isa(nm("t:0.19",z),erula)).
 fits(isa(nm("t:0.19",z),erula),o("t:0.17")).
-fits(o("t:0.17"),be(z(nm("t:0.20",z)))).
-fits(be(z(nm("t:0.20",z))),o("t:0.17")).
+fits(o("t:0.17"),isa(nm("t:0.20",z),erula)).
+fits(isa(nm("t:0.20",z),erula),o("t:0.17")).
 fits(o("t:0.17"),isa(nm("t:0.21",z),erula)).
 fits(isa(nm("t:0.21",z),erula),o("t:0.17")).
 fits(c("t:0.19"),isa(nm("t:0.17",bl),ugala)).
 fits(isa(nm("t:0.17",bl),ugala),c("t:0.19")).
-fits(c("t:0.19"),be(z(nm("t:0.18",z)))).
-fits(be(z(nm("t:0.18",z))),c("t:0.19")).
+fits(c("t:0.19"),isa(nm("t:0.18",z),ugala)).
+fits(isa(nm("t:0.18",z),ugala),c("t:0.19")).
 fits(c("t:0.19"),isa(nm("t:0.19",bl),ugala)).
 fits(isa(nm("t:0.19",bl),ugala),c("t:0.19")).
 fits(c("t:0.19"),isa(nm("t:0.21",bl),ugala)).
@@ -504,8 +506,8 @@ fits(o("t:0.19"),isa(nm("t:0.17",z),erula)).
 fits(isa(nm("t:0.17",z),erula),o("t:0.19")).
 fits(o("t:0.19"),isa(nm("t:0.19",z),erula)).
 fits(isa(nm("t:0.19",z),erula),o("t:0.19")).
-fits(o("t:0.19"),be(z(nm("t:0.20",z)))).
-fits(be(z(nm("t:0.20",z))),o("t:0.19")).
+fits(o("t:0.19"),isa(nm("t:0.20",z),erula)).
+fits(isa(nm("t:0.20",z),erula),o("t:0.19")).
 fits(o("t:0.19"),isa(nm("t:0.21",z),erula)).
 fits(isa(nm("t:0.21",z),erula),o("t:0.19")).
 fits(c("t:0.22"),owuro(z(azozo))).

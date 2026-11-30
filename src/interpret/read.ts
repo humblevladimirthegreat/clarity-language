@@ -34,6 +34,7 @@ import type {
   VpCoord,
 } from "../parse/types.js";
 import { classOf } from "./classes.js";
+import { rebuildReplies } from "./read-reply.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, nextSentence, placeFrame, previousSentence, termValues, thing, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
@@ -1266,6 +1267,8 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       out.push(reading);
     });
   });
+  // A short reply says the clause of the sentence before, rebuilt with its words (fill-ask-jobs.md#short-replies).
+  rebuildReplies(result, out, text);
 
   // A *respectively* link's other end: the partner lists the resolve stage names (list-structure.md#respectively).
   const records = new Map((info?.pairings ?? []).map((record) => [record.marker, record]));
