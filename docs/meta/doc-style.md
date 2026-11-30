@@ -30,7 +30,8 @@ Each line is one rule. *Build* means `npm run build` checks it, so you do not ne
 | A picture or metaphor follows the plain rule | Judgment | [Unpack English pictures](#unpack-english-pictures) |
 | House shorthand is said in longer English on first use | Judgment | [House shorthand](#house-shorthand) |
 | Reassurance changes what the learner does or expects | Judgment | [Warmth](#warmth) |
-| Prose reads like technical documentation: literal words, ideas linked, few slogans, no human verbs on forms | Judgment | [Tone](#tone) |
+| Prose reads like a tutorial in technical documentation: literal words, few slogans, no human verbs on forms, and sentences you would say aloud | Judgment | [Tone](#tone) |
+| A point is in prose once per section; the sentence after an example adds something new | Judgment | [Say it once](#say-it-once) |
 | Controls are described in a table | Judgment | [Interface instructions](#interface-instructions) |
 
 Run the [closing tests](#before-you-finish) on anything you wrote or rewrote.
@@ -139,12 +140,16 @@ Put reassurance where the difficulty is predictable (a new sound, pitch, the fir
 ## Tone
 <a id="tone"></a>
 
-Write like good technical documentation for a smart adult: literal, precise, in whole sentences, with each idea linked to the next. The rest of this page cuts filler. This section keeps what remains from reading like notes, slogans, or chat.
+Write like a good tutorial in technical documentation: a teacher talking one smart adult through the material, in literal, precise, whole sentences. A stage page is a lesson read in order, not a reference entry. The [agent summaries](grammar-docs.md#agent-summaries) do the reference job, so the prose doesn't have to sound like one. The rest of this page cuts filler. This section keeps what remains from reading like notes, slogans, chat, or a form filled in.
 
 - **Read it back.** Every sentence states a rule, a fact, a reason, or an example. Rewrite a sentence that only sets a mood.
+- **Read it aloud.** Literal doesn't mean formal. Write the sentence you would say to a learner sitting next to you. Use contractions where you'd say them (*doesn't*, *it's*, *that's why*). Use a pronoun where the noun or the form was named a moment ago. Now and then, ask the question the learner would ask, and answer it.
 - **Literal words.** Use no idioms and no figurative verbs. A form *means*, *marks*, *applies to*, or *goes* somewhere. It does not *color*, *earn its place*, *pretend*, or *do the work*, and a guess is not *chased*.
 - **No conversational filler.** Cut *just*, *actually*, *simply*, *it pays to*, and *it's worth*.
-- **Connect the ideas.** Show how one claim leads to the next with *because*, *so*, *for example*, or *that's why*. A run of bare claims leaves the reader to work out how they fit together.
+- **Connect the ideas, where the link isn't obvious.** Show how one claim leads to the next with *because*, *so*, *for example*, or *that's why*. A run of bare claims leaves the reader to work out how they fit together. Two sentences side by side are already connected, though, so don't join every pair: a paragraph with *so* in each sentence reads like a proof.
+- **Deny only a likely misreading.** *Only*, *nothing else*, *and nothing more*, and *does not* each rule a reading out. Use them where English would lead the reader to that reading, which is the [near miss](grammar-docs.md#newcomer) the section explains. Everywhere else, say what the form does and stop.
+- **Add something after an example.** The sentence after an example says something the lead, the gloss and the translation haven't: a limit, a consequence, the next step. When they've already said it all, write nothing and go on ([say it once](#say-it-once)).
+- **Vary the shape of a section.** When every section runs lead, example, *Both sentences… Only X differs*, the reader sees the template and stops reading the sentences. Let each section take the shape its content needs.
 - **Ration the slogans.** A section gets at most one semicolon-balanced pair (*A does this; B does that*) and at most one *X, not Y* denial. Use the denial only where a reader would otherwise get it wrong, and do not end a paragraph on a slogan. A page built from these reads as a string of aphorisms.
 - **Forms take literal verbs.** A form, ending, or sentence may be the subject of *means*, *marks*, *says*, or *applies to*. It never takes a human verb: a feature, a form, or a language does not hear, lose, pretend, or want anything.
 - **State the effect directly.** Say what the form means, not how an imagined listener reacts to it: "marks the sentence as a guess", not "so the listener doesn't take it as news".
@@ -165,6 +170,10 @@ Write like good technical documentation for a smart adult: literal, precise, in 
 | "it pays to fix it in memory now" | "later lessons rely on it, so learn it now" |
 | "Plain English loses that by the second sentence." | "In plain English, a listener takes the second sentence as something you saw." |
 | "`-l` ≈ lasting" in a sentence | "think of `-l` as *lasting*" |
+| "Both sentences use the same two roots and the same two letters. What changed is which noun carries which letter." (after a pair whose translations show it) | Before the pair: "Give the cat the `z` and the dog the `d`, and the cat is the one seeing." Nothing after it |
+| "The `/w/` word describes only the adjective right after it, so the dog is angry, and *very* says how angry." | "It describes the adjective right after it." |
+| "Moving a word keeps its letter, so it keeps its role." | "That's why you can move words without changing the meaning." |
+| "It does not mean you hold the guess more firmly." (kept, because *settled* suggests it) | Keep a denial like this one. Cut "and nothing else in the sentence" |
 | *First, … Second, … Third, …* through a section | A short heading for each part, or a sentence saying how each part connects to the last |
 | The same stock sentence on every page, such as *X is a menu; you don't need to memorize it.* | A sentence written for that page's case, such as a grouping that makes its list easier to learn |
 
@@ -224,6 +233,8 @@ A section that describes a pattern and stops has no consequence. "The four vowel
 The lead of a page may preview a point in one sentence. The section that owns the point explains it once. Nothing between the two restates it.
 
 When you find the same explanation a third time, keep the one in the owning section and cut the others down to the preview or to nothing.
+
+The rule holds inside a section too. A lead, a table row, an example with its gloss and translation, and a sentence of prose each count as saying the point. A reader needs it in prose once and in an example once. So after a table that gives each form's meaning, don't walk through the rows again in a paragraph, and after a pair of examples, don't describe the difference their translations already show.
 
 ### A choice says when
 <a id="a-choice-says-when"></a>
@@ -315,3 +326,4 @@ Run these on each section you wrote. Skip the first on a table that only finishe
 6. **Once.** Is any explanation on the page for the second time? Keep it where it is owned.
 7. **Warmth.** Does each reassuring sentence change what the learner does or expects? Cut the ones that do not.
 8. **Read it back.** Rewrite any idiom, figurative verb, or filler word, any sentence that only sets a mood, and any run of short sentences that sounds like notes ([tone](#tone)).
+9. **Read it aloud.** Read the section's prose without its examples. Would you say it this way to a learner next to you? Cut a sentence that repeats the one before the example, a *so* that joins two claims nobody would separate, and an *only* or *nothing else* that denies a reading nobody would make. If two sections in a row have the same skeleton, rewrite one.

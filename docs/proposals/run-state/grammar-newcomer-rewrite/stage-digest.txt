@@ -18,11 +18,14 @@
   cast, and use only constructions taught on this page or earlier in reading order (--at prints a
   learning-order line for each one taught later). Keep every existing
   example; the read-by block names the ones tools read.
-- Newcomer tests, per H3: each distinction gets a contrast (the same sentence both ways, saying what
-  changes); each form in a table appears in an example or in a sentence explaining it; a near miss
+- Newcomer tests, per H3: each distinction gets a contrast (the same sentence both ways; say what to
+  watch for before the pair, and add a sentence after it only for what the glosses and translations
+  don't show); each form in a table appears in an example or in a sentence explaining it; a near miss
   is explained with an example; say which form to use by default or when unsure, and when to leave
   a form out, wherever the page states it; a long list gets a grouping or pattern to learn it by
   (never "you don't need to memorize it"); a link back restates the idea in plain words.
+  These are checks on the finished H3, not parts it must contain: one sentence can pass several, and
+  a test the table or an example already passes needs no prose of its own.
 - Teach now: no previews of later pages, no forward links (the build lints them).
 - Overlay cue, inline: (cue: same root as `<-l citation>` *<English>*: <one short why>), no emoji
   or scene literal (grammar-docs.md#when-to-state-a-scene-cue). Rewrite an old scene cue this way;
@@ -30,10 +33,23 @@
 - Pilot audit found these inventions; avoid them: a "so" clause that turns a mnemonic into a
   derivation (frame a memory aid as one); a summing-up line that answers a question the page leaves
   open; a contrast paraphrase that contradicts a rule elsewhere on the page.
-- Tone: would a good teacher say it aloud? Link ideas with because / so / for example. At most one
-  semicolon-balanced pair and one "X, not Y" per H3. People and things act, not features. Vary
-  sentence length. No ≈ or → in prose. No "First, … Second, …" runs. Paragraphs of five sentences
-  or fewer, split where the idea divides.
+- Tone: a teacher talking one learner through it, in literal words. Read each paragraph aloud; if
+  you would not say it that way to a learner next to you, rewrite it. Contractions are fine (doesn't,
+  it's, that's why). Use a pronoun where the form was named a moment ago. Say each point in prose
+  once per H3: the sentence after an example adds a limit, a consequence or the next step, or is not
+  written. Use because / so where the link is not obvious, not in every sentence. Deny a reading
+  (only, nothing else, does not) only where English would suggest it. Let each H3 take its own shape.
+  Still: no idioms or figurative verbs; people and things act, not features; at most one
+  semicolon-balanced pair and one "X, not Y" per H3; no ≈ or → in prose; no "First, … Second, …"
+  runs; paragraphs of five sentences or fewer.
+  Stilted (every sentence follows the rules, and the section still reads as a filled-in form):
+    Because each word's first letter says its role, swapping the letters swaps who does what. Here
+    the cat does the seeing: [example] Both sentences use the same two roots and the same two
+    letters. What changed is which noun carries which letter, and that alone turns the dog from the
+    one who sees into the one who is seen.
+  Better:
+    The letters say who sees whom, and the order doesn't. Give the cat the z and the dog the d, and
+    the cat is the one seeing: [example]
 - Agent summary: directly under each teaching H3 (not Practice or See also), one comment
   <!-- Agent summary: ... --> with the H3's rules, tersely: forms in backticks, notes style, ≈ and →
   allowed. It states nothing the H3 does not teach.

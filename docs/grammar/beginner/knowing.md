@@ -12,12 +12,12 @@ Inbound links: npm run page-refs -- knowing.md
 
 # Knowing {#knowing}
 
-English *I think* can be a guess, a memory, or a conclusion from clues, and the listener has to work out which. Ageben keeps the ordinary verb and adds a `/th/` stance word that says which: MAY for what could be so, or a word for how you know it. So a guess stays marked as a guess, and a report says how you know it.
+English *I think* can be a guess, a memory, or a conclusion from clues, and the listener has to work out which. Ageben keeps the ordinary verb and adds a `/th/` stance word that says which: MAY for what could be so, or a word for how you know it. That way a guess stays marked as a guess.
 
 ### MAY {#may}
 <!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Default `thomam`. Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). -->
 
-English *maybe* and *I think* let you say something *could be* so without claiming that it is: *Alazun may be leaving*. Ageben keeps the ordinary sentence and adds one [stance](clause.md#stance-th) word, the `/th/` word that says how you stand toward the whole claim. For a guess, that word is **`oma`** plus an ending, and it is called **MAY**. The sentence then says the leaving is possible, not that it happens, and it gives no reason for thinking so. (cue: same root as `omal` *thought*: a *may* is a thought about the scene, not a report of it)
+English *maybe* and *I think* let you say something *could be* so without claiming that it is: *Alazun may be leaving*. Ageben keeps the ordinary sentence and adds one [stance](clause.md#stance-th) word, the `/th/` word that says how you stand toward the whole claim. For a guess, that word is **MAY**: **`oma`** plus an ending, by default **`thomam`**. It says the leaving is possible, and it gives no reason for thinking so. (cue: same root as `omal` *thought*: a *may* is a thought about the scene, not a report of it)
 
 > `zalazun thomam dahelan vudurul.`
 >
@@ -25,7 +25,7 @@ English *maybe* and *I think* let you say something *could be* so without claimi
 >
 > "Alazun may be leaving Ahelan."
 
-The default form is **`thomam`**, *may* / *could be*, as in this example. Take the `/th/` word out, and the same words make a report:
+Take `thomam` out, and the same words make a report:
 
 > `zalazun dahelan vudurul.`
 >
@@ -33,21 +33,21 @@ The default form is **`thomam`**, *may* / *could be*, as in this example. Take t
 >
 > "Alazun is leaving Ahelan."
 
-Without the `/th/` word, you are reporting that it happens. With `thomam`, you claim only that it could. Use MAY most on painful guesses (a rejection, a blow, a loss), because with English *I think*, such a guess easily sounds like a fact.
+Use MAY most on painful guesses (a rejection, a blow, a loss), because with English *I think*, a guess like that easily sounds like a fact.
 
-A later plain sentence does not contradict a *may*. Suppose you said `zalazun thomam dahelan vudurul.` and then found out that Alazun is leaving. Saying `zalazun dahelan vudurul.` settles the guess, and so would saying that Alazun is not leaving, since MAY never claimed either.
+What if you find out later? Suppose you said `zalazun thomam dahelan vudurul.` and then learned that Alazun is leaving. Saying `zalazun dahelan vudurul.` settles the guess and doesn't contradict it. Saying that Alazun isn't leaving would settle it too, since MAY never claimed either.
 
-English *I think* has two uses, and only one of them is MAY. In *I think Alazun is leaving*, it marks a guess. In *Azozon is thinking about the trip*, it describes something Azozon is doing. To tell them apart, put *could be* in place of *I think*: if the meaning stays the same, the sentence is a guess and takes MAY. As a plain noun the root keeps its own meaning (`zomal` *a thought*); the verb *think* is a different root, `vevemel`.
+English *I think* has two uses, and only one of them is MAY. In *I think Alazun is leaving*, it marks a guess. In *Azozon is thinking about the trip*, it describes something Azozon is doing. To tell them apart, put *could be* in place of *I think*: if the meaning stays the same, the sentence is a guess and takes MAY. As a plain noun the root keeps its own meaning (`zomal` *a thought*), and the verb *think* is a different root, `vevemel`.
 
-**Compare with:** `zazozon vevemel.` is *Azozon thinks*, a report of the act of thinking; it does not mark anything as a guess.
+**Compare with:** `zazozon vevemel.` is *Azozon thinks*, a report of the act of thinking. Nothing in it is marked as a guess.
 
-MAY goes only on a claim, a sentence that says how things are or could be. A [command, request, or prohibition](/speech-moves#speech-act-beginner) tells someone what to do or not to do, so it is not a claim, and MAY has no meaning there. For example, MAY does not turn the command `yol vowurol.` (*Walk!*) into a gentler suggestion. Leave it off, and give the command as it is.
+MAY goes only on a claim, a sentence that says how things are or could be. A [command, request, or prohibition](/speech-moves#speech-act-beginner) tells someone what to do or not to do, so it isn't a claim, and MAY has no meaning there. It doesn't turn the command `yol vowurol.` (*Walk!*) into a gentler suggestion, for example. Leave it off and give the command as it is.
 
 ### Follow-up endings (MAY) {#follow-up-endings-may}
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, default): follow-up unstated, use when unsure; `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` default, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 
-After a guess, English often adds what you mean to do about it: *I'll find out*, or *who knows*. In Ageben the ending on MAY says this, so the guess and your follow-up stay one word. With `-l` you will find out, with `-m` you leave that unsaid (the default), and with `-r` it is a passing thought you are not pursuing. With `-n`, the word is an ordinary name.
+After a guess, English often adds what you mean to do about it: *I'll find out*, or *who knows*. In Ageben the ending on MAY says this, so the guess and your follow-up are one word. There are three follow-ups, on `-l`, `-m` and `-r`. With `-n`, the word is an ordinary name.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -55,7 +55,7 @@ After a guess, English often adds what you mean to do about it: *I'll find out*,
 | **`thomam`** | could be (default; follow-up unstated) | *may* / *could be* | `omal` *thought* | 💭: balloon (`-m` middle) |
 | **`thomar`** | could be, as a passing thought you are not pursuing right now | *may, who knows* | `omal` *thought* | 💭: balloon drifting off (`-r` ≈ right now) |
 
-Here is the same guess with each ending:
+Here's the same guess with each ending:
 
 > `zahelan thomal vagamul.`
 >
@@ -75,11 +75,11 @@ Here is the same guess with each ending:
 >
 > "Ahelan may be crying, who knows."
 
-All three say that Ahelan could be crying, and only the ending changes. With `thomal`, you will find out, for example by going to look. With `thomam`, you say nothing about a next step. With `thomar`, you have considered it and are letting it go for now.
+To keep the three in order, read them as one line from settled to passing. `-l` is the settled end because the question will be settled: you will find out the answer. It doesn't mean you hold the guess more firmly. `-m` is the middle and the default, and `-r` is the passing end, a thought that holds right now. This order is the **settled-to-passing scale**, and many later endings reuse it: each word gives `-l`, `-m`, and `-r` its own meaning, always running from settled to passing.
 
-To keep the three in order, read them as one line from settled to passing. `-l` is the settled end because the question will be settled: you will find out the answer. It does not mean you hold the guess more firmly. `-m` is the middle and the default, and `-r` is the passing end, a thought that holds only right now. This order is the **settled-to-passing scale**, and many later endings reuse it: each word gives `-l`, `-m`, and `-r` its own meaning, always running from settled to passing.
+No ending is better than the others. Finding out, leaving it at *may*, and letting it go are all fine choices, so pick the one that matches what you'll do. When you're not sure, use `thomam`.
 
-No ending is better than the others: finding out, leaving it at *may*, and letting it go are all fine choices, so pick the ending that matches what you will do. When you are not sure, use `thomam`: it says *could be* and nothing about following up.
+Here's `thomal` on another guess:
 
 > `zalazun thomal dazozon vabuvul.`
 >
@@ -87,7 +87,7 @@ No ending is better than the others: finding out, leaving it at *may*, and letti
 >
 > "Alazun may be punching Azozon, I'll find out."
 
-A yes/no question, a sentence that starts with `yel`, works the same way. Without MAY, it asks whether something is so:
+MAY goes on a yes/no question too, a sentence that starts with `yel`. Without it, the question asks whether something is so:
 
 > `yel zazozon vabuvul dalazun.`
 >
@@ -95,7 +95,7 @@ A yes/no question, a sentence that starts with `yel`, works the same way. Withou
 >
 > "Is Azozon punching Alazun?"
 
-With MAY, it asks whether it could be so, not whether it is. With `thomal`, it also says you are asking in order to find out:
+With MAY, it asks whether it could be so. With `thomal`, it also says you're asking in order to find out:
 
 > `yel zazozon vabuvul thomal dalazun.`
 >
@@ -125,9 +125,9 @@ English often says how you know a claim: *I see it*, *I saw it*. Ageben keeps th
 >
 > "Azozon walked, I remember it."
 
-Only the stance word differs between these two. With `thugem`, Azozon is walking now and you are watching. With `thevum`, the walking is over and you remember it. The verb `vowurol` is the same in both, so the English *is walking* and *walked* both come from the channel word.
+The verb is `vowurol` both times: English *is walking* and *walked* both come from the channel word.
 
-These two channels are enough for ordinary talk about a scene in your senses. To choose, ask whether the scene is in view, in earshot, or on your skin as you speak: if it is, use `thugem`, and if you are recalling it, use `thevum`.
+These two channels are enough for ordinary talk about a scene in your senses. To choose, ask whether the scene is in view, in earshot, or on your skin as you speak: if it is, use `thugem`, and if you're recalling it, use `thevum`.
 
 **For *could be* with nothing behind it, use:** [MAY](#may).
 
@@ -137,7 +137,7 @@ These two channels are enough for ordinary talk about a scene in your senses. To
 >
 > "Azozon may be walking."
 
-The same sentence with `thomam` says only that Azozon could be walking. It names no channel, because MAY gives no reason for thinking so. So use LIVE or MEMORY when you sensed the scene yourself, and MAY when you are only guessing.
+MAY names no channel, because it gives no reason for thinking so. Use LIVE or MEMORY when you sensed the scene yourself, and `thomam` when you're guessing.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -146,9 +146,9 @@ The same sentence with `thomam` says only that Azozon could be walking. It names
 
 LIVE covers every sense, not only sight: a sound in earshot, cold on your skin, an ache in your knee. MEMORY is the same senses, remembered.
 
-**Compare with:** the act of seeing is the ordinary verb `vayebel`; LIVE only says how you know the claim.
+**Compare with:** the act of seeing is the ordinary verb `vayebel`. LIVE says how you know the claim.
 
-English *I see it* and *I saw it* both report watching; they differ in when you watched, which is the split between LIVE and MEMORY. Do not put both on one claim. English *I witnessed it* is MEMORY, because the witnessing is over by the time you tell it. (cue: same root as `evul` *fishing*: remembering brings an episode back up, and like a fishing line it can bring up a boot)
+English *I see it* and *I saw it* both report watching. They differ in when you watched, and that's the split between LIVE and MEMORY. Don't put both on one claim. English *I witnessed it* is MEMORY, because the witnessing is over by the time you tell it. (cue: same root as `evul` *fishing*: remembering brings an episode back up, and like a fishing line it can bring up a boot)
 
 > `zazozon thevum dunobal vayebel.`
 >
@@ -156,9 +156,9 @@ English *I see it* and *I saw it* both report watching; they differ in when you 
 >
 > "Azozon saw a boot, as I remember it."
 
-In this sentence the seeing is Azozon's, and it is part of the claim, so it is the verb `vayebel`. How you know the claim is a separate matter, and `thevum` says it: you remember the scene of Azozon seeing the boot.
+Here the seeing is Azozon's and part of the claim, so it's the verb `vayebel`. How you know the claim is a separate matter, and `thevum` says that: you remember Azozon seeing the boot.
 
-A screen or a recording extends your senses. While you watch footage, it is LIVE with the device as the source; once you have watched it, it is MEMORY, because your memory of the footage can be wrong in the same ways as a memory of the scene. In the examples below, the device is the `bl-` word right after the channel word.
+A screen or a recording extends your senses. While you watch footage, it's LIVE with the device as the source; once you've watched it, it's MEMORY, because your memory of the footage can be wrong in the same ways as a memory of the scene. In the examples below, the device is the `bl-` word right after the channel word.
 
 > `zazozon thugem blugewel vowurol.`
 >

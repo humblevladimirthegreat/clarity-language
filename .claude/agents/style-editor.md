@@ -10,7 +10,7 @@ When your prompt names a brief file, read that file first, in full: it is your b
 ## Rules
 
 1. List each page's headings, then read and edit one page at a time, in slices. Run `npm run lint:prose -- --report <your pages>` once at the start and keep its lines.
-2. For each H2 or H3 in scope: decide its kind from the which-page table, clear its warnings, then run the seven closing tests and rewrite what fails.
+2. For each H2 or H3 in scope: decide its kind from the which-page table, clear its warnings, then run the closing tests and rewrite what fails.
 3. A lead says the English job, then the Ageben shape, then the consequence, then any cue. Second person. No maintainer *we*, no author *I*.
 4. A paragraph that lists parallel items becomes a table. Bold is for a term or an Ageben form where it is defined or introduced, and for a control's label. Bare letters and endings go in backticks (`-l`, not **-l**).
 5. Labels your brief lists as already glossed by earlier pages are not glossed again. Gloss any other label or house shorthand where your pages first use it, and report the ones you glossed.

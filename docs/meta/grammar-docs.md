@@ -237,12 +237,14 @@ Within a page, material every learner needs comes before material they may skip.
 
 A stage page or a recipe page is read by someone meeting its forms for the first time, and it must leave them able to use each form after one read. Stating a distinction is not enough for that reader: they need to see it at work. So run these tests on every teaching H3, and let them set the page's length; there is no length cap. A newcomer needs more examples and contrasts, not a chattier voice, so the prose stays as literal as the [tone](doc-style.md#tone) guidelines require.
 
-- **Show each distinction.** Every distinction the H3 draws gets a contrast: the same sentence both ways, and what changes between them.
+- **Show each distinction.** Every distinction the H3 draws gets a contrast: the same sentence both ways. Say what to watch for before the pair. Add a sentence after it only for what the glosses and translations don't show.
 - **Use every form.** Each form in a table appears in an example, or in a sentence that explains it. A row the prose never touches is a row the reader skips.
 - **Explain the near miss with an example.** Where the obvious English reading is wrong, say what the near miss is and how to tell the two apart. A bare denial (*the urge is not a plan*) says what to avoid, not how to tell.
 - **Say the default, and when to leave the form out.** Say which form to use when the reader cannot tell which fits, and where the form is unnecessary, wherever the page or the page that owns the subsystem states it.
 - **Give a long list a shape.** After an inventory of more than about five rows, give the reader a grouping or a pattern to learn it by. Never tell the reader they need not memorize it: a form is only useful once it comes to mind as you speak.
 - **Restate what you point back to.** A link back to an earlier section also says its idea in plain words, in a clause, so a reader who has forgotten it still follows. That clause is a reminder, not a recap.
+
+These are checks on the finished section, not parts every section must contain. One sentence can pass several of them, and a test the table or an example already passes needs no prose of its own. A section that answers each test with a paragraph says the same thing five times ([say it once](doc-style.md#say-it-once)).
 
 The page is the source of truth, so explaining never changes the language:
 
