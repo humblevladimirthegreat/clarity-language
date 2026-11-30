@@ -163,7 +163,7 @@ Most words stop at the period. An *every* phrase and a bound tag end with their 
 | The topic | A topic pronoun, by either speaker | A new topic or a return, *next* or *by the way*, a goodbye | [Topic](topic.md#topic) |
 | The latest content of each kind | A stand-in on `-rth`, by either speaker | Newer content of that kind, a goodbye | [Pointing back](stand-in-vowels.md#stand-in-back) |
 | The latest landmark | A hook on `-r`, by either speaker | A new landmark, a goodbye | [Point back](in-clause-hooks.md#hook-resume) |
-| The sentence before | A sentence linker, a discourse hook, or a polar word, whoever said that sentence | The next sentence, a goodbye | [What carries past a period](sentence-linkers.md#past-a-period) |
+| The sentence before | A sentence linker, a discourse hook, a polar word, or a short reply, whoever said that sentence | The next sentence, a goodbye | [What carries past a period](sentence-linkers.md#past-a-period) |
 | A question's blank | The sentence right after the question | Any other sentence, a reply that opens with *by the way*, a goodbye | [Fill-ask](/questions#fill-ask) |
 
 A frame applies only to statements. A question neither takes it nor ends it, so it applies again to your next statement:
