@@ -44,6 +44,8 @@ export type GlossIndex = {
   roots: Map<string, Set<string>>;
   /** Sake label → sake root (sakes.md#word-shape), for sake words. */
   sakes?: Map<string, string>;
+  /** The hostless ability root (`ABIL`, can-and-cant.md#ability), for ability words. */
+  ability?: string;
 };
 
 export type GlossCollision = { gloss: string; forms: string[] };
@@ -76,7 +78,7 @@ export function fillAskGloss(surface: string, tables: ClassifyTables): string | 
 
 /** Every content root × role letter × **-l/-m/-n**, and every closed join / hook form. */
 export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = []): GlossIndex {
-  const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables) };
+  const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
   for (const root of new Set<string>([...tables.published.keys(), ...tables.compounds.keys()])) indexRootForms(index, root, tables);
   indexSeriesForms(index, tables);
   indexHookedJoinForms(index, tables);
@@ -89,7 +91,7 @@ export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = [
 
 /** Only the closed join / hook forms: callers that spell a few roots add them with {@link indexRootForms}. */
 export function seriesGlossIndex(tables: ClassifyTables): GlossIndex {
-  const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables) };
+  const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
   indexSeriesForms(index, tables);
   indexHookedJoinForms(index, tables);
   indexSayForms(index, tables);
@@ -110,14 +112,19 @@ function indexSameRoleForms(index: GlossIndex, tables: ClassifyTables): void {
 
 /**
  * Every closed overlay sense form under its role letter (lexicon-overlays.csv): the root forms cover only **-l/-m/-n**,
- * so an overlay on **-r** (`thubor` PATTERN.weak, `thomar` MAY-who-knows) is indexed from its row.
+ * so an overlay on **-r** (`thubor` PATTERN.weak, `thomar` MAY-who-knows) is indexed from its row. A `/ɡ/` overlay is
+ * also indexed left-bound on `gl-` (left-bound-adjectives.md#left-bound-adjectives). A row whose gloss is a SMALLCAPS
+ * label is also indexed under that label, which it takes only in context (spans-as-words.md#mention: `glegol` is
+ * `gl-letters` alone and `gl-MENTION` before a cited span); the re-gloss check keeps it only where the line agrees.
  */
 function indexOverlayForms(index: GlossIndex, tables: ClassifyTables): void {
   for (const row of tables.overlays.values()) {
-    const surface = `${row.pos}${row.senseForm}`;
-    for (const ctx of CONTEXTS) {
-      const gloss = glossOne(surface, tables, ctx);
-      if (gloss) add(index.forms, gloss, surface);
+    for (const surface of [`${row.pos}${row.senseForm}`, ...(row.pos === "g" ? [`gl${row.senseForm}`] : [])]) {
+      for (const ctx of CONTEXTS) {
+        const gloss = glossOne(surface, tables, ctx);
+        if (gloss) add(index.forms, gloss, surface);
+      }
+      if (/^[A-Z][A-Z.]*$/.test(row.gloss)) add(index.forms, `${surface.slice(0, -row.senseForm.length)}-${row.gloss}`, surface);
     }
   }
 }

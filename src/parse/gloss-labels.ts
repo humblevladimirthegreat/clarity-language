@@ -23,3 +23,15 @@ export function nameRoot(label: string): string | undefined {
   const joined = label.toLowerCase().split("-x-").join("x");
   return joined.endsWith("n") ? joined.slice(0, -1) : undefined;
 }
+
+/**
+ * A name's roots: the label as written, and for a name compound also each earlier name without its own **-n**, when
+ * the label shows a whole name there (`Azozon-x-Alazun` → `azozoxalazu`, compounds.md).
+ */
+export function nameRoots(label: string): string[] {
+  const root = nameRoot(label);
+  if (!root) return [];
+  const names = label.toLowerCase().split("-x-");
+  const compound = names.map((name, i) => (i < names.length - 1 ? name.replace(/n$/, "") : name.slice(0, -1))).join("x");
+  return compound === root ? [root] : [root, compound];
+}

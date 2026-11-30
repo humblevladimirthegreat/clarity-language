@@ -27,12 +27,20 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
     roleFront = `w${REACH_BY_LABEL[front[1]!]}${PART_BY_LABEL[front[2]!]}`;
     body = front[3]!.slice(1);
   }
+  // A plural antecedent keeps its `-x` in the label (`d-←dog-x-x` → `dodozerx`, say-people-places.md#reflexive): resume its root, plural.
+  const plural = !suffix && !roleFront ? body.match(/^(.+)-x-x$/) : null;
+  if (plural) for (const root of index.roots.get(plural[1]!) ?? []) forms.push(`${pos}${root}rx`);
   const quoted = unquote(body);
   const roots = quoted !== undefined ? [quoted] : [...(index.roots.get(body) ?? [])];
   // A resume of **-ln** keeps the instance label (`←Azawan.instance`); the stem is the name's.
   const name = nameRoot(body.replace(/\.instance$/, ""));
   if (name) roots.push(name);
   for (const root of roots) forms.push(`${pos}${roleFront}${root}r${suffix}`);
+  // A resume pinned to one sense (resume-sense.md#resume-sense): **-rl** or **-rm**, after plain **-r**, for when the
+  // most recent word with that stem has the other sense.
+  if (!roleFront && quoted === undefined) {
+    for (const root of index.roots.get(body) ?? []) for (const pin of ["l", "m"]) forms.push(`${pos}${root}r${pin}${suffix}`);
+  }
   // A built word's resume: its whole stem on **-r** (`z-←against-x-fight` → `zuoxuvuvur`).
   if (!roleFront) for (const stem of builtStems(body, index)) forms.push(`${pos}${stem}r${suffix}`);
   return { forms };

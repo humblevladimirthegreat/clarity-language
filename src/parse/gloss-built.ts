@@ -1,6 +1,7 @@
 /** Built words spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): hook, numeric and role prefixes before an `x` seam. */
 import { type GlossIndex, ENDINGS } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, PART_BY_LABEL } from "./gloss-labels.js";
+import { abilityTail } from "./gloss-leaf-ability.js";
 import { spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, MARKER_VOWEL, DIGIT_SYLLABLE, chainStems } from "./gloss-numbers.js";
 import { HOOK_EXTRA_NOUN } from "./morph-gloss-tables.js";
@@ -52,7 +53,12 @@ export function builtStems(body: string, index: GlossIndex): string[] {
   }
   const role = body.match(ROLE_FRONT);
   if (role?.[3]!.startsWith("-")) {
-    return chainStems(role[3]!.slice(1), index).map((stem) => `w${REACH_BY_LABEL[role[1]!]}${PART_BY_LABEL[role[2]!]}${stem}`);
+    // A role word with an ability tail keeps it after its own `x` seam (`episode-agent-authorship-able` → `wuzaruyoxa`).
+    const ability = abilityTail(role[3]!.slice(1));
+    const tail = ability ? `x${ability.vowel}` : "";
+    return chainStems(ability?.host ?? role[3]!.slice(1), index).map(
+      (stem) => `w${REACH_BY_LABEL[role[1]!]}${PART_BY_LABEL[role[2]!]}${stem}${tail}`,
+    );
   }
   const at = body.indexOf("-x-");
   if (at < 0) return [];
@@ -67,7 +73,7 @@ export function builtStems(body: string, index: GlossIndex): string[] {
 
 /** A built word on **-l**, **-m** or **-n** (`z-episode-agent-teach` → `zwuzeduyol`). */
 export function builtCandidates(core: string, index: GlossIndex): string[] {
-  const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.#+-]*[a-z])$/);
+  const leaf = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.#+-]*[a-z])$/);
   if (!leaf) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   return builtStems(leaf[2]!, index).flatMap((stem) => ENDINGS.map((ending) => `${pos}${stem}${ending}`));

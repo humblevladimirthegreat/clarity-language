@@ -262,6 +262,37 @@ describe("glossToAgeben", () => {
     }
   });
 
+  it("spells ability words, blanks, laterals, plural and pinned resumes and mentions with no doc line to copy them from", () => {
+    const bare = buildGlossIndex(tables);
+    const cases: [string, string][] = [
+      // Ability on a verb, the hostless ability root, a role word, and a resumed host.
+      ["z-Alazun | v-run-unable-modifiable", "zalazun veruvoxel"],
+      ["z-Azozon | h-ABIL-unable-irreversible", "zazozon hodaxul"],
+      ["z-Ahelan | g-episode-agent-cook-able", "zahelan gwuzuguyoxal"],
+      ["z-Azozon | v-run-able . z-Alazun | v-←run-able", "zazozon veruvoxal. zalazun veruvoxar"],
+      // A hosted role word, plural.
+      ["[z-Alazun | [th-PATTERN | bl-role-agent-teach-x] | z-rank/more | g-sing]", "zalazun thubom blwozeduyolx zol gozuyel"],
+      // Digitless blanks: a fill-ask and some number.
+      ["y-question | [d-book-x | g-how-many] | z-Alazun | v-carry", "yel danalx grar zalazun velobal"],
+      ["z-Alazun | d-some-amount | v-carry", "zalazun drar velobal"],
+      ["y-question | [at | b-which-place] | z-Azozon | v-walk", "yel el bror zazozon vowurol"],
+      // Viewpoint laterals: a name, the listener, a landmark.
+      ["z-Alazun | v-walk | h-north-th-Azozon", "zalazun vowurol honuhothazozon"],
+      ["y-command | v-run | z-listener | h-south-th-listener", "yol veruvol zawan hazuhothawan"],
+      ["z-cat | v-sit | [g-west-th-landmark | bl-tree]", "zogozel vehohel gewuhothel bledalol"],
+      // A plural antecedent's resume, a pinned resume, a name compound, a mention.
+      ["z-cat-x | v-run . [z-←cat-x-x | g-three] | v-sit", "zogozelx veruvol. zogozerx gragel vehohel"],
+      ["z-Ahelan | d-dog | v-see . z-Azozon | d-loyalty | v-carry . z-Ahelan | d-←dog | v-carry", "zahelan dodozel vayebel. zazozon dodozem velobal. zahelan dodozerl velobal"],
+      ["z-Ahelan-x-Azozon | v-walk", "zahelaxazozon vowurol"],
+      ["[gl-MENTION | z-CITE[d-cat]] | g-big", "glegol z[dogozel] gelazem"],
+    ];
+    for (const [gloss, ageben] of cases) {
+      const spelled = glossToAgeben(gloss, tables, bare);
+      assert.equal(spelled, ageben, gloss);
+      assert.equal(morphGlossLine(spelled, tables), gloss, ageben);
+    }
+  });
+
   it("rejects a gloss no Ageben line produces", () => {
     assert.throws(() => glossToAgeben("z-dog | v-not-a-real-sense", tables, index));
   });
@@ -272,7 +303,7 @@ describe("glossToAgeben", () => {
 });
 
 /** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */
-const SPELL_MISS_CEILING = 65;
+const SPELL_MISS_CEILING = 0;
 
 describe("spellDocMisses", () => {
   it(`leaves at most ${SPELL_MISS_CEILING} doc lines unspelled by the bare index`, () => {

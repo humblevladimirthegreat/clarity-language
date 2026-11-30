@@ -3,6 +3,7 @@
  * the labels `numberLabel` and `stanceNumberLabel` (morph-gloss-labels.ts) build beyond a plain count or rank.
  */
 import { DIGIT_SYLLABLE, NUMBER_ENDING } from "./gloss-numbers.js";
+import { NUMBER_BLANK } from "./morph-gloss-tables.js";
 
 /** Marker symbol → its spoken marker (number-markers.md#writing-preferred-shorthand). */
 const MARKER_SPEECH: Record<string, string> = {
@@ -134,6 +135,8 @@ export function spokenNumberStems(label: string, pos = ""): string[] {
  * number (`th-2nd-hand` → `throdol`). Both writings are candidates; the re-gloss check keeps the one the suffix names.
  */
 export function numberLabelCandidates(core: string): string[] {
+  const blank = blankCandidates(core);
+  if (blank.length > 0) return blank;
   const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
   if (!leaf || (leaf[2] && leaf[4])) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
@@ -144,4 +147,23 @@ export function numberLabelCandidates(core: string): string[] {
     const spoken = spokenNumber(written);
     return [...(spoken ? [`${pos}${spoken}${ending}`] : []), `${pos}${mark}${written.marker}${written.body}`];
   });
+}
+
+/** A digitless number's blank label → its marker (`how-many` and `some-amount` → `+`), reversed from `NUMBER_BLANK`. */
+const BLANK_MARKER = new Map(
+  Object.entries(NUMBER_BLANK).flatMap(([marker, { ask, some }]) => [
+    [ask, marker],
+    [some, marker],
+  ]),
+);
+
+/**
+ * A digitless number on **-r**, its marker alone (digitless-exponents.md#digitless): a fill-ask blank under a question,
+ * else *some number* (`g-how-many` → `grar`, `d-some-amount` → `drar`, `b-which-place` → `bror`).
+ */
+function blankCandidates(core: string): string[] {
+  const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?([a-z-]+)$/);
+  const marker = leaf && BLANK_MARKER.get(leaf[2]!);
+  if (!marker) return [];
+  return [`${(leaf[1] ?? "").replace(/-$/, "")}${MARKER_SPEECH[marker]}r`];
 }

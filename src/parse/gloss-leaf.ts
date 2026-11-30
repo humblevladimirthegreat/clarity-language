@@ -4,11 +4,13 @@
  * in `LEAF_FAMILIES`.
  */
 import { builtCandidates } from "./gloss-built.js";
+import { abilityCandidates } from "./gloss-leaf-ability.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { digitlessCandidates } from "./gloss-leaf-digitless.js";
 import { fractionCandidates } from "./gloss-leaf-fraction.js";
 import { holderCandidates } from "./gloss-leaf-holder.js";
 import { indexedLeaf } from "./gloss-leaf-indexed.js";
+import { lateralCandidates } from "./gloss-leaf-lateral.js";
 import { greetingCandidates } from "./gloss-leaf-greeting.js";
 import { nameLeaf } from "./gloss-leaf-name.js";
 import { numberLabelCandidates } from "./gloss-leaf-number-label.js";
@@ -54,6 +56,8 @@ export const LEAF_FAMILIES: readonly LeafFamily[] = [
   ofCore(builtCandidates),
   ofCore(holderCandidates),
   ofCore(sakeCandidates),
+  ofCore(abilityCandidates),
+  ofCore(lateralCandidates),
   resumeLeaf,
   nameLeaf,
   ofCore(greetingCandidates),
