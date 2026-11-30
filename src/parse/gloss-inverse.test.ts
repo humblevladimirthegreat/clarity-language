@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
+import { spellDocMisses } from "./gloss-doc-misses.js";
 import { buildGlossIndex, fillAskGloss, glossToAgeben } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./index.js";
 import { morphGlossLine } from "./morph-gloss.js";
@@ -211,6 +212,16 @@ describe("glossToAgeben", () => {
 
   it("rejects a stray bracket instead of looping (a role letter on a bracket)", () => {
     assert.throws(() => glossToAgeben("y-command | d-[red | dog] | v-construct", tables, index), /unbalanced bracket/);
+  });
+});
+
+/** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */
+const SPELL_MISS_CEILING = 384;
+
+describe("spellDocMisses", () => {
+  it(`leaves at most ${SPELL_MISS_CEILING} doc lines unspelled by the bare index`, () => {
+    const misses = spellDocMisses(tables).length;
+    assert.ok(misses <= SPELL_MISS_CEILING, `${misses} doc lines do not spell (ceiling ${SPELL_MISS_CEILING}); run npm run spell-docs`);
   });
 });
 

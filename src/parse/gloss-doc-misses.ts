@@ -1,0 +1,68 @@
+/**
+ * The doc lines the bare gloss index does not spell (`npm run spell-docs`, docs/meta/realizer.md#probes): each
+ * morph-glossed example in docs/grammar glossed, then spelled back with `buildGlossIndex(tables)` and no doc lines.
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
+import { GRAMMAR_DIR, REPO_ROOT } from "../repo-paths.js";
+import type { ClassifyTables } from "./classify.js";
+import { buildGlossIndex, glossToAgeben } from "./gloss-inverse.js";
+import { morphGlossLine } from "./morph-gloss.js";
+
+/** One doc line `glossToAgeben` could not spell: where, the line, its gloss, the leaf it stopped on and its family. */
+export type SpellMiss = {
+  source: string;
+  ageben: string;
+  gloss: string;
+  leaf: string;
+  family: string;
+};
+
+/** Each distinct morph-glossed doc line under `dir`, with the first file it appears in (repo-relative). */
+function docLines(dir: string, into = new Map<string, string>()): Map<string, string> {
+  for (const name of readdirSync(dir).sort()) {
+    if (name.startsWith(".")) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) docLines(path, into);
+    else if (path.endsWith(".md")) {
+      for (const pair of extractMorphPairs(readFileSync(path, "utf8"))) {
+        if (!into.has(pair.ageben)) into.set(pair.ageben, relative(REPO_ROOT, path));
+      }
+    }
+  }
+  return into;
+}
+
+/**
+ * A leaf gloss's word family: its PoS letter and first segment, digits collapsed to `_N` (`v-misstate-th-role` →
+ * `v-misstate`, `g-12-count` → `g-_N`). A miss with no single leaf (no combination re-glosses) is `(line)`.
+ */
+export function glossFamily(leaf: string): string {
+  if (!leaf) return "(line)";
+  const m = leaf.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?(.*)$/)!;
+  const first = m[2]!.split("-")[0] || m[2]!;
+  return `${m[1] ?? ""}${first.replace(/\d+/g, "_N")}`;
+}
+
+/** Every morph-glossed doc line the bare index does not spell. A line that does not gloss is left out. */
+export function spellDocMisses(tables: ClassifyTables, dir: string = GRAMMAR_DIR): SpellMiss[] {
+  const index = buildGlossIndex(tables);
+  const out: SpellMiss[] = [];
+  for (const [ageben, source] of docLines(dir)) {
+    let gloss: string;
+    try {
+      gloss = morphGlossLine(ageben, tables);
+    } catch {
+      continue;
+    }
+    try {
+      glossToAgeben(gloss, tables, index);
+    } catch (error) {
+      const leaf = (error as Error).message.match(/^no Ageben form glosses as (.*)$/)?.[1] ?? "";
+      out.push({ source, ageben, gloss, leaf, family: glossFamily(leaf) });
+    }
+  }
+  return out;
+}

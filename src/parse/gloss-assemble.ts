@@ -1,0 +1,111 @@
+/** Surface assembly ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): each gloss node's candidate forms, and the one choice per word that re-glosses to the line. */
+import type { ClassifyTables } from "./classify.js";
+import type { GlossIndex } from "./gloss-inverse.js";
+import { leafCandidates } from "./gloss-leaf.js";
+import { type Node, unquote } from "./gloss-tree.js";
+import { normalizeMorphLine } from "./morph-gloss-blocks.js";
+import { morphGlossLine } from "./morph-gloss.js";
+
+const WRITTEN_BRACKET: Record<string, [string, string]> = {
+  CITE: ["[", "]"],
+  ASIDE: ["(", ")"],
+  OPAQUE: ["<", ">"],
+};
+
+type Piece = { alts: string[] } | { mark: string } | { tone: string };
+
+export function assemble(nodes: Node[], index: GlossIndex, tables: ClassifyTables, named = false): Piece[] {
+  const out: Piece[] = [];
+  for (const node of nodes) {
+    if (node.t === "mark") {
+      out.push({ mark: node.mark });
+      continue;
+    }
+    if (node.t === "tone") {
+      out.push({ tone: node.tone });
+      continue;
+    }
+    if (node.t === "leaf") {
+      const quoted = unquote(node.text);
+      const alts = quoted !== undefined ? [quoted] : leafCandidates(node.text, index, named);
+      if (alts.length === 0) throw new Error(`no Ageben form glosses as ${node.text}`);
+      out.push({ alts });
+      continue;
+    }
+    out.push(...groupPieces(node, index, tables));
+  }
+  return out;
+}
+
+function groupPieces(node: Extract<Node, { t: "group" }>, index: GlossIndex, tables: ClassifyTables): Piece[] {
+  const { label, prefix, close } = node;
+  if (!label) return assemble(node.kids, index, tables);
+  if (label === "SCOPE") return [{ alts: ["{"] }, ...assemble(node.kids, index, tables), { alts: ["}"] }];
+  if (label === "NAME") return assemble(node.kids, index, tables, true);
+
+  const parts = label.split(".");
+  const isNamed = parts[0] === "NAME";
+  if (isNamed) parts.shift();
+  const type = parts.shift()!;
+  const about = parts.includes("about");
+  const instance = parts.includes("instance");
+  const pos = prefix.replace(/-$/, "");
+
+  const [lb, rb] = WRITTEN_BRACKET[type]!;
+  const mark = (about ? "~" : "") + (isNamed ? (instance ? "^@" : "@") : "");
+  let payload = "";
+  if (type === "OPAQUE") {
+    const only = node.kids[0];
+    payload = only?.t === "leaf" ? (unquote(only.text) ?? only.text) : "";
+  } else if (node.kids.length > 0) {
+    payload = resolve(assemble(node.kids, index, tables), tables, (kids) => kids).join(" ");
+  }
+  return [{ alts: [`${pos}${mark}${lb}${payload}${close}${rb}`] }];
+}
+
+/** Words joined by spaces; sentence marks glue to the word before; `{` `}` edges are spaced tokens. */
+function render(pieces: Piece[], choice: number[]): string {
+  let out = "";
+  let k = 0;
+  let glue = false;
+  for (const piece of pieces) {
+    if ("mark" in piece) out += piece.mark;
+    else if ("tone" in piece) {
+      out += out ? ` ${piece.tone}` : piece.tone;
+      glue = true;
+    } else {
+      const word = piece.alts[choice[k++]!]!;
+      out += out && !glue ? ` ${word}` : word;
+      glue = false;
+    }
+  }
+  return out;
+}
+
+/** Pick one alternative per piece so the whole line re-glosses to `target`. */
+export function resolve(pieces: Piece[], tables: ClassifyTables, finish: (words: string[]) => string[], target?: string): string[] {
+  const slots = pieces.filter((p): p is { alts: string[] } => "alts" in p);
+  const choice = slots.map(() => 0);
+  const words = () => {
+    let k = 0;
+    return slots.map((s) => s.alts[choice[k++]!]!);
+  };
+  if (target === undefined) return finish(words());
+  let tries = 0;
+  for (;;) {
+    const line = render(pieces, choice);
+    try {
+      if (normalizeMorphLine(morphGlossLine(line, tables)) === target) return [line];
+    } catch {
+      // Try the next combination.
+    }
+    let k = choice.length - 1;
+    while (k >= 0 && choice[k] === slots[k]!.alts.length - 1) {
+      choice[k] = 0;
+      k -= 1;
+    }
+    if (k < 0 || ++tries > 256) break;
+    choice[k]! += 1;
+  }
+  throw new Error(`gloss does not round-trip: ${target}`);
+}
