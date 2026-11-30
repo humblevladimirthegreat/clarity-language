@@ -1,0 +1,1678 @@
+{
+  "docs/grammar/.vitepress/components/popoverPlacement.test.ts": {
+    "hash": "5c45ade44b75",
+    "reads": []
+  },
+  "docs/grammar/.vitepress/components/selectionToTokens.test.ts": {
+    "hash": "6e4df0bc49ec",
+    "reads": []
+  },
+  "docs/grammar/.vitepress/lib/build-stamp.test.ts": {
+    "hash": "f15437d526d4",
+    "reads": []
+  },
+  "docs/grammar/.vitepress/lib/hash-redirect.test.ts": {
+    "hash": "52b4215ad74c",
+    "reads": []
+  },
+  "docs/grammar/.vitepress/lib/pitch-detect.test.ts": {
+    "hash": "c09c7c29bedc",
+    "reads": []
+  },
+  "docs/grammar/.vitepress/lib/reading-order.test.ts": {
+    "hash": "72d1816128e8",
+    "reads": [
+      "docs/grammar/cheat-sheets/"
+    ]
+  },
+  "docs/grammar/.vitepress/lib/roots-table-sort.test.ts": {
+    "hash": "4e9b0469d121",
+    "reads": []
+  },
+  "docs/grammar/.vitepress/lib/vowel-voice.test.ts": {
+    "hash": "13cb8c7af1fd",
+    "reads": []
+  },
+  "scripts/hooks/count-calls.test.ts": {
+    "hash": "a36d51aeea1e",
+    "reads": []
+  },
+  "scripts/hooks/deny-prettier.test.ts": {
+    "hash": "52aa37b4a286",
+    "reads": []
+  },
+  "scripts/hooks/guard-long-output.test.ts": {
+    "hash": "f068cffcfca6",
+    "reads": [
+      "docs/.git",
+      "docs/meta/.git",
+      "docs/meta/solver.md"
+    ]
+  },
+  "scripts/hooks/guard-worktree-cd.test.ts": {
+    "hash": "a7c3c3e6128a",
+    "reads": []
+  },
+  "scripts/lib/agent-bundle.test.ts": {
+    "hash": "aa014c0e1357",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "scripts/lib/build-output.test.ts": {
+    "hash": "1161561cd081",
+    "reads": []
+  },
+  "scripts/lib/changed-scope.test.ts": {
+    "hash": "b145ab3f0783",
+    "reads": []
+  },
+  "scripts/lib/class-row.test.ts": {
+    "hash": "a3c25980a157",
+    "reads": [
+      "docs/meta/interpreter.md"
+    ]
+  },
+  "scripts/lib/deps.test.ts": {
+    "hash": "b687968a4e68",
+    "reads": []
+  },
+  "scripts/lib/doc-reads.test.ts": {
+    "hash": "f78c7e3b0143",
+    "reads": []
+  },
+  "scripts/lib/heavy-lock.test.ts": {
+    "hash": "1f3af18c518a",
+    "reads": []
+  },
+  "scripts/lib/ipa-clips.test.ts": {
+    "hash": "3f9ec7ac690d",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "scripts/lib/lexicon-review.test.ts": {
+    "hash": "2087513dd2e4",
+    "reads": []
+  },
+  "scripts/lib/link-rewrite.test.ts": {
+    "hash": "e2fc2aad47b7",
+    "reads": []
+  },
+  "scripts/lib/llm-client.test.ts": {
+    "hash": "5cd6c39f106d",
+    "reads": []
+  },
+  "scripts/lib/llms-txt.test.ts": {
+    "hash": "74e1c11a78c6",
+    "reads": [
+      "docs/grammar/abstract-landmarks.md",
+      "docs/grammar/advanced/as-of.md",
+      "docs/grammar/advanced/generations.md",
+      "docs/grammar/advanced/hook-compounds.md",
+      "docs/grammar/advanced/hooked-joins.md",
+      "docs/grammar/advanced/initials.md",
+      "docs/grammar/advanced/join-limits.md",
+      "docs/grammar/advanced/named-phrases.md",
+      "docs/grammar/advanced/nested-dependents.md",
+      "docs/grammar/advanced/numeric-derivation.md",
+      "docs/grammar/advanced/open-ranges.md",
+      "docs/grammar/advanced/review-advanced.md",
+      "docs/grammar/advanced/singability.md",
+      "docs/grammar/advanced/span-nesting.md",
+      "docs/grammar/advanced/special-values.md",
+      "docs/grammar/advanced/stacked-markers.md",
+      "docs/grammar/advanced/stance-bars.md",
+      "docs/grammar/advanced/stand-in-roles.md",
+      "docs/grammar/advanced/tail-suffixes.md",
+      "docs/grammar/advanced/universality.md",
+      "docs/grammar/advanced/usually-vs-must.md",
+      "docs/grammar/already-still-yet.md",
+      "docs/grammar/as-of.md",
+      "docs/grammar/bars.md",
+      "docs/grammar/because-and-iff.md",
+      "docs/grammar/beginner/abstract-landmarks.md",
+      "docs/grammar/beginner/already-still-yet.md",
+      "docs/grammar/beginner/as-of.md",
+      "docs/grammar/beginner/bars.md",
+      "docs/grammar/beginner/because-and-iff.md",
+      "docs/grammar/beginner/can-and-cant.md",
+      "docs/grammar/beginner/causation.md",
+      "docs/grammar/beginner/cause.md",
+      "docs/grammar/beginner/clause-sequence.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/collectives.md",
+      "docs/grammar/beginner/comparative-arity.md",
+      "docs/grammar/beginner/comparatives.md",
+      "docs/grammar/beginner/compound-families.md",
+      "docs/grammar/beginner/compounds.md",
+      "docs/grammar/beginner/contrary-to.md",
+      "docs/grammar/beginner/conversation-length.md",
+      "docs/grammar/beginner/dated-channel.md",
+      "docs/grammar/beginner/dependents.md",
+      "docs/grammar/beginner/digit-strings.md",
+      "docs/grammar/beginner/digitless-exponents.md",
+      "docs/grammar/beginner/discourse-hooks.md",
+      "docs/grammar/beginner/evidentiality.md",
+      "docs/grammar/beginner/exactly-like.md",
+      "docs/grammar/beginner/extra-noun-hooks.md",
+      "docs/grammar/beginner/fault.md",
+      "docs/grammar/beginner/feelings.md",
+      "docs/grammar/beginner/fill-ask-jobs.md",
+      "docs/grammar/beginner/fill-ask-roles.md",
+      "docs/grammar/beginner/firm-soft.md",
+      "docs/grammar/beginner/for-a-sake.md",
+      "docs/grammar/beginner/generations.md",
+      "docs/grammar/beginner/here-there.md",
+      "docs/grammar/beginner/holder.md",
+      "docs/grammar/beginner/hook-compounds.md",
+      "docs/grammar/beginner/hooked-joins.md",
+      "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/how-you-feel.md",
+      "docs/grammar/beginner/in-clause-hooks.md",
+      "docs/grammar/beginner/initials.md",
+      "docs/grammar/beginner/intention.md",
+      "docs/grammar/beginner/join-limits.md",
+      "docs/grammar/beginner/join-relations.md",
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/beginner/knowing.md",
+      "docs/grammar/beginner/label-reach.md",
+      "docs/grammar/beginner/label-seams.md",
+      "docs/grammar/beginner/left-bound-adjectives.md",
+      "docs/grammar/beginner/letter-names.md",
+      "docs/grammar/beginner/list-structure.md",
+      "docs/grammar/beginner/list-verbs.md",
+      "docs/grammar/beginner/locative-relations.md",
+      "docs/grammar/beginner/longer-chains.md",
+      "docs/grammar/beginner/measures-and-percent.md",
+      "docs/grammar/beginner/mirative.md",
+      "docs/grammar/beginner/more-hinges.md",
+      "docs/grammar/beginner/more-occasions.md",
+      "docs/grammar/beginner/more-turn-words.md",
+      "docs/grammar/beginner/named-phrases.md",
+      "docs/grammar/beginner/nested-dependents.md",
+      "docs/grammar/beginner/no-subject.md",
+      "docs/grammar/beginner/notional.md",
+      "docs/grammar/beginner/number-markers.md",
+      "docs/grammar/beginner/number-roles.md",
+      "docs/grammar/beginner/numbers.md",
+      "docs/grammar/beginner/numeric-derivation.md",
+      "docs/grammar/beginner/of-relations.md",
+      "docs/grammar/beginner/open-ranges.md",
+      "docs/grammar/beginner/ought-for-a-sake.md",
+      "docs/grammar/beginner/permission-consent.md",
+      "docs/grammar/beginner/phonology.md",
+      "docs/grammar/beginner/phonotactics.md",
+      "docs/grammar/beginner/place-name-roots.md",
+      "docs/grammar/beginner/plurality.md",
+      "docs/grammar/beginner/polar-inventory.md",
+      "docs/grammar/beginner/predication.md",
+      "docs/grammar/beginner/pronouns.md",
+      "docs/grammar/beginner/proper-names.md",
+      "docs/grammar/beginner/questions.md",
+      "docs/grammar/beginner/quote-contents.md",
+      "docs/grammar/beginner/ranges.md",
+      "docs/grammar/beginner/rank-joins.md",
+      "docs/grammar/beginner/relations.md",
+      "docs/grammar/beginner/residue-and-former.md",
+      "docs/grammar/beginner/restrictors.md",
+      "docs/grammar/beginner/resume-sense.md",
+      "docs/grammar/beginner/review-advanced.md",
+      "docs/grammar/beginner/review-intermediate.md",
+      "docs/grammar/beginner/review.md",
+      "docs/grammar/beginner/role-parts.md",
+      "docs/grammar/beginner/roles.md",
+      "docs/grammar/beginner/root-tails.md",
+      "docs/grammar/beginner/sakes.md",
+      "docs/grammar/beginner/same-role-words.md",
+      "docs/grammar/beginner/scope-islands.md",
+      "docs/grammar/beginner/sentence-linkers.md",
+      "docs/grammar/beginner/set-joins.md",
+      "docs/grammar/beginner/singability.md",
+      "docs/grammar/beginner/social-ties.md",
+      "docs/grammar/beginner/span-nesting.md",
+      "docs/grammar/beginner/spans-as-words.md",
+      "docs/grammar/beginner/spans.md",
+      "docs/grammar/beginner/special-values.md",
+      "docs/grammar/beginner/speech-manner.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/beginner/stacked-markers.md",
+      "docs/grammar/beginner/stance-bars.md",
+      "docs/grammar/beginner/stand-in-roles.md",
+      "docs/grammar/beginner/stand-in-vowels.md",
+      "docs/grammar/beginner/tag-pronouns.md",
+      "docs/grammar/beginner/tail-suffixes.md",
+      "docs/grammar/beginner/thanks-and-sorry.md",
+      "docs/grammar/beginner/tone-marks.md",
+      "docs/grammar/beginner/topic.md",
+      "docs/grammar/beginner/try.md",
+      "docs/grammar/beginner/universality.md",
+      "docs/grammar/beginner/universals-domains.md",
+      "docs/grammar/beginner/usually-vs-must.md",
+      "docs/grammar/beginner/vague-amounts.md",
+      "docs/grammar/beginner/verb-and-stance-joins.md",
+      "docs/grammar/beginner/very-and-slightly.md",
+      "docs/grammar/beginner/viewpoint.md",
+      "docs/grammar/beginner/want-and-decide.md",
+      "docs/grammar/beginner/word-endings.md",
+      "docs/grammar/beginner/word-reach.md",
+      "docs/grammar/can-and-cant.md",
+      "docs/grammar/causation.md",
+      "docs/grammar/cause.md",
+      "docs/grammar/cheat-sheets/comparing.md",
+      "docs/grammar/cheat-sheets/consonants.md",
+      "docs/grammar/cheat-sheets/joins-hooks.md",
+      "docs/grammar/cheat-sheets/knowing-intending.md",
+      "docs/grammar/cheat-sheets/linking-clauses.md",
+      "docs/grammar/cheat-sheets/numbers.md",
+      "docs/grammar/cheat-sheets/people-pointing.md",
+      "docs/grammar/cheat-sheets/restrictors-spans.md",
+      "docs/grammar/cheat-sheets/roles.md",
+      "docs/grammar/cheat-sheets/sounds-spelling.md",
+      "docs/grammar/cheat-sheets/talking.md",
+      "docs/grammar/cheat-sheets/to-english.md",
+      "docs/grammar/cheat-sheets/vowels.md",
+      "docs/grammar/cheat-sheets/why-allowed.md",
+      "docs/grammar/cheat-sheets/word-reach.md",
+      "docs/grammar/cheat-sheets/word-shape-clause.md",
+      "docs/grammar/claritish/allowed-required-agreed.md",
+      "docs/grammar/claritish/can-and-cant.md",
+      "docs/grammar/claritish/cheat-sheet.md",
+      "docs/grammar/claritish/could-be.md",
+      "docs/grammar/claritish/decisions-and-tries.md",
+      "docs/grammar/claritish/feelings.md",
+      "docs/grammar/claritish/flashcards.md",
+      "docs/grammar/claritish/how-you-know.md",
+      "docs/grammar/claritish/index.md",
+      "docs/grammar/claritish/labels.md",
+      "docs/grammar/claritish/learn.md",
+      "docs/grammar/claritish/oughts-and-motives.md",
+      "docs/grammar/claritish/thanks-and-sorry.md",
+      "docs/grammar/claritish/tone-marks.md",
+      "docs/grammar/claritish/wants-and-plans.md",
+      "docs/grammar/claritish/what-a-feeling-wants.md",
+      "docs/grammar/clause-sequence.md",
+      "docs/grammar/clause.md",
+      "docs/grammar/collectives.md",
+      "docs/grammar/comparative-arity.md",
+      "docs/grammar/comparatives.md",
+      "docs/grammar/compound-families.md",
+      "docs/grammar/compounds.md",
+      "docs/grammar/contrary-to.md",
+      "docs/grammar/conversation-length.md",
+      "docs/grammar/dated-channel.md",
+      "docs/grammar/dependents.md",
+      "docs/grammar/digit-strings.md",
+      "docs/grammar/digitless-exponents.md",
+      "docs/grammar/discourse-hooks.md",
+      "docs/grammar/english.md",
+      "docs/grammar/evidentiality.md",
+      "docs/grammar/exactly-like.md",
+      "docs/grammar/extra-noun-hooks.md",
+      "docs/grammar/fault.md",
+      "docs/grammar/feelings.md",
+      "docs/grammar/fill-ask-jobs.md",
+      "docs/grammar/fill-ask-roles.md",
+      "docs/grammar/firm-soft.md",
+      "docs/grammar/for-a-sake.md",
+      "docs/grammar/generations.md",
+      "docs/grammar/here-there.md",
+      "docs/grammar/holder.md",
+      "docs/grammar/hook-compounds.md",
+      "docs/grammar/hooked-joins.md",
+      "docs/grammar/hooks.md",
+      "docs/grammar/how-you-feel.md",
+      "docs/grammar/in-clause-hooks.md",
+      "docs/grammar/index.md",
+      "docs/grammar/initials.md",
+      "docs/grammar/intention.md",
+      "docs/grammar/intermediate/abstract-landmarks.md",
+      "docs/grammar/intermediate/as-of.md",
+      "docs/grammar/intermediate/bars.md",
+      "docs/grammar/intermediate/because-and-iff.md",
+      "docs/grammar/intermediate/cause.md",
+      "docs/grammar/intermediate/collectives.md",
+      "docs/grammar/intermediate/comparative-arity.md",
+      "docs/grammar/intermediate/compound-families.md",
+      "docs/grammar/intermediate/contrary-to.md",
+      "docs/grammar/intermediate/conversation-length.md",
+      "docs/grammar/intermediate/dated-channel.md",
+      "docs/grammar/intermediate/digitless-exponents.md",
+      "docs/grammar/intermediate/discourse-hooks.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/exactly-like.md",
+      "docs/grammar/intermediate/feelings.md",
+      "docs/grammar/intermediate/fill-ask-roles.md",
+      "docs/grammar/intermediate/for-a-sake.md",
+      "docs/grammar/intermediate/generations.md",
+      "docs/grammar/intermediate/holder.md",
+      "docs/grammar/intermediate/hook-compounds.md",
+      "docs/grammar/intermediate/hooked-joins.md",
+      "docs/grammar/intermediate/in-clause-hooks.md",
+      "docs/grammar/intermediate/initials.md",
+      "docs/grammar/intermediate/join-limits.md",
+      "docs/grammar/intermediate/join-relations.md",
+      "docs/grammar/intermediate/label-reach.md",
+      "docs/grammar/intermediate/letter-names.md",
+      "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/list-verbs.md",
+      "docs/grammar/intermediate/locative-relations.md",
+      "docs/grammar/intermediate/longer-chains.md",
+      "docs/grammar/intermediate/measures-and-percent.md",
+      "docs/grammar/intermediate/mirative.md",
+      "docs/grammar/intermediate/more-hinges.md",
+      "docs/grammar/intermediate/more-occasions.md",
+      "docs/grammar/intermediate/more-turn-words.md",
+      "docs/grammar/intermediate/named-phrases.md",
+      "docs/grammar/intermediate/nested-dependents.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/number-markers.md",
+      "docs/grammar/intermediate/number-roles.md",
+      "docs/grammar/intermediate/numeric-derivation.md",
+      "docs/grammar/intermediate/of-relations.md",
+      "docs/grammar/intermediate/open-ranges.md",
+      "docs/grammar/intermediate/permission-consent.md",
+      "docs/grammar/intermediate/phonotactics.md",
+      "docs/grammar/intermediate/place-name-roots.md",
+      "docs/grammar/intermediate/polar-inventory.md",
+      "docs/grammar/intermediate/proper-names.md",
+      "docs/grammar/intermediate/quote-contents.md",
+      "docs/grammar/intermediate/ranges.md",
+      "docs/grammar/intermediate/rank-joins.md",
+      "docs/grammar/intermediate/residue-and-former.md",
+      "docs/grammar/intermediate/resume-sense.md",
+      "docs/grammar/intermediate/review-advanced.md",
+      "docs/grammar/intermediate/review-intermediate.md",
+      "docs/grammar/intermediate/role-parts.md",
+      "docs/grammar/intermediate/same-role-words.md",
+      "docs/grammar/intermediate/scope-islands.md",
+      "docs/grammar/intermediate/sentence-linkers.md",
+      "docs/grammar/intermediate/set-joins.md",
+      "docs/grammar/intermediate/singability.md",
+      "docs/grammar/intermediate/span-nesting.md",
+      "docs/grammar/intermediate/spans-as-words.md",
+      "docs/grammar/intermediate/special-values.md",
+      "docs/grammar/intermediate/speech-manner.md",
+      "docs/grammar/intermediate/stacked-markers.md",
+      "docs/grammar/intermediate/stance-bars.md",
+      "docs/grammar/intermediate/stand-in-roles.md",
+      "docs/grammar/intermediate/stand-in-vowels.md",
+      "docs/grammar/intermediate/tag-pronouns.md",
+      "docs/grammar/intermediate/tail-suffixes.md",
+      "docs/grammar/intermediate/tone-marks.md",
+      "docs/grammar/intermediate/topic.md",
+      "docs/grammar/intermediate/try.md",
+      "docs/grammar/intermediate/universality.md",
+      "docs/grammar/intermediate/universals-domains.md",
+      "docs/grammar/intermediate/usually-vs-must.md",
+      "docs/grammar/intermediate/vague-amounts.md",
+      "docs/grammar/intermediate/verb-and-stance-joins.md",
+      "docs/grammar/intermediate/very-and-slightly.md",
+      "docs/grammar/intermediate/viewpoint.md",
+      "docs/grammar/intermediate/want-and-decide.md",
+      "docs/grammar/intermediate/word-reach.md",
+      "docs/grammar/introduction.md",
+      "docs/grammar/join-limits.md",
+      "docs/grammar/join-relations.md",
+      "docs/grammar/joins.md",
+      "docs/grammar/knowing.md",
+      "docs/grammar/label-reach.md",
+      "docs/grammar/label-seams.md",
+      "docs/grammar/left-bound-adjectives.md",
+      "docs/grammar/letter-names.md",
+      "docs/grammar/list-structure.md",
+      "docs/grammar/list-verbs.md",
+      "docs/grammar/locative-relations.md",
+      "docs/grammar/longer-chains.md",
+      "docs/grammar/measures-and-percent.md",
+      "docs/grammar/mirative.md",
+      "docs/grammar/more-hinges.md",
+      "docs/grammar/more-occasions.md",
+      "docs/grammar/more-turn-words.md",
+      "docs/grammar/named-phrases.md",
+      "docs/grammar/nested-dependents.md",
+      "docs/grammar/no-subject.md",
+      "docs/grammar/notional.md",
+      "docs/grammar/number-markers.md",
+      "docs/grammar/number-roles.md",
+      "docs/grammar/numbers.md",
+      "docs/grammar/numeric-derivation.md",
+      "docs/grammar/of-relations.md",
+      "docs/grammar/open-ranges.md",
+      "docs/grammar/ought-for-a-sake.md",
+      "docs/grammar/permission-consent.md",
+      "docs/grammar/phonology.md",
+      "docs/grammar/phonotactics.md",
+      "docs/grammar/place-name-roots.md",
+      "docs/grammar/plurality.md",
+      "docs/grammar/polar-inventory.md",
+      "docs/grammar/predication.md",
+      "docs/grammar/pronouns.md",
+      "docs/grammar/proper-names.md",
+      "docs/grammar/purpose.md",
+      "docs/grammar/questions.md",
+      "docs/grammar/quote-contents.md",
+      "docs/grammar/ranges.md",
+      "docs/grammar/rank-joins.md",
+      "docs/grammar/relations.md",
+      "docs/grammar/residue-and-former.md",
+      "docs/grammar/restrictors.md",
+      "docs/grammar/resume-sense.md",
+      "docs/grammar/review-advanced.md",
+      "docs/grammar/review-intermediate.md",
+      "docs/grammar/review.md",
+      "docs/grammar/role-parts.md",
+      "docs/grammar/roles.md",
+      "docs/grammar/root-tails.md",
+      "docs/grammar/sakes.md",
+      "docs/grammar/same-role-words.md",
+      "docs/grammar/say-amounts.md",
+      "docs/grammar/say-people-places.md",
+      "docs/grammar/say-questions.md",
+      "docs/grammar/say-reasons.md",
+      "docs/grammar/say-tense.md",
+      "docs/grammar/scope-islands.md",
+      "docs/grammar/sentence-linkers.md",
+      "docs/grammar/set-joins.md",
+      "docs/grammar/singability.md",
+      "docs/grammar/social-ties.md",
+      "docs/grammar/span-nesting.md",
+      "docs/grammar/spans-as-words.md",
+      "docs/grammar/spans.md",
+      "docs/grammar/special-values.md",
+      "docs/grammar/speech-manner.md",
+      "docs/grammar/speech-moves.md",
+      "docs/grammar/stacked-markers.md",
+      "docs/grammar/stance-bars.md",
+      "docs/grammar/stand-in-roles.md",
+      "docs/grammar/stand-in-vowels.md",
+      "docs/grammar/tag-pronouns.md",
+      "docs/grammar/tail-suffixes.md",
+      "docs/grammar/terminology.md",
+      "docs/grammar/thanks-and-sorry.md",
+      "docs/grammar/tone-marks.md",
+      "docs/grammar/topic.md",
+      "docs/grammar/try.md",
+      "docs/grammar/universality.md",
+      "docs/grammar/universals-domains.md",
+      "docs/grammar/usually-vs-must.md",
+      "docs/grammar/vague-amounts.md",
+      "docs/grammar/verb-and-stance-joins.md",
+      "docs/grammar/very-and-slightly.md",
+      "docs/grammar/viewpoint.md",
+      "docs/grammar/want-and-decide.md",
+      "docs/grammar/word-endings.md",
+      "docs/grammar/word-reach.md"
+    ]
+  },
+  "scripts/lib/metaphor-assign-data.test.ts": {
+    "hash": "e9d48835a61f",
+    "reads": []
+  },
+  "scripts/lib/move-heading.test.ts": {
+    "hash": "2989acb95f2a",
+    "reads": []
+  },
+  "scripts/lib/page-readers.test.ts": {
+    "hash": "c62000ac1ef5",
+    "reads": []
+  },
+  "scripts/lib/peel-band.test.ts": {
+    "hash": "ce1f1c3a15ce",
+    "reads": []
+  },
+  "scripts/lib/peel-headings.test.ts": {
+    "hash": "109de19e1cb0",
+    "reads": []
+  },
+  "scripts/lib/retarget-id.test.ts": {
+    "hash": "150a33fb5884",
+    "reads": []
+  },
+  "scripts/lib/site-redirects.test.ts": {
+    "hash": "46baa9af32af",
+    "reads": []
+  },
+  "scripts/lib/sweep.test.ts": {
+    "hash": "07b61503cd47",
+    "reads": []
+  },
+  "scripts/lib/token-report.test.ts": {
+    "hash": "b80fdd22a224",
+    "reads": []
+  },
+  "scripts/lib/trip-triage.test.ts": {
+    "hash": "c956c1980d7f",
+    "reads": []
+  },
+  "scripts/lib/verify.test.ts": {
+    "hash": "9cebe8f967d7",
+    "reads": []
+  },
+  "scripts/lib/wave-active.test.ts": {
+    "hash": "4d6b96a03e0f",
+    "reads": []
+  },
+  "scripts/lint-anchors.test.ts": {
+    "hash": "136739078c3b",
+    "reads": []
+  },
+  "scripts/move-decl.test.ts": {
+    "hash": "19cc9afebbd6",
+    "reads": []
+  },
+  "scripts/outline.test.ts": {
+    "hash": "f30f4841b173",
+    "reads": []
+  },
+  "scripts/phase-exec.test.ts": {
+    "hash": "3b4787d83db2",
+    "reads": []
+  },
+  "scripts/unit-worktree.test.ts": {
+    "hash": "5f12f62c3ef8",
+    "reads": []
+  },
+  "src/claritish-editor/data.test.ts": {
+    "hash": "b18da400f603",
+    "reads": [
+      "docs/grammar/claritish/allowed-required-agreed.md",
+      "docs/grammar/claritish/can-and-cant.md",
+      "docs/grammar/claritish/cheat-sheet.md",
+      "docs/grammar/claritish/could-be.md",
+      "docs/grammar/claritish/decisions-and-tries.md",
+      "docs/grammar/claritish/feelings.md",
+      "docs/grammar/claritish/how-you-know.md",
+      "docs/grammar/claritish/index.md",
+      "docs/grammar/claritish/labels.md",
+      "docs/grammar/claritish/oughts-and-motives.md",
+      "docs/grammar/claritish/thanks-and-sorry.md",
+      "docs/grammar/claritish/tone-marks.md",
+      "docs/grammar/claritish/wants-and-plans.md",
+      "docs/grammar/claritish/what-a-feeling-wants.md"
+    ]
+  },
+  "src/claritish-editor/match.test.ts": {
+    "hash": "5034aead6ec4",
+    "reads": [
+      "docs/grammar/claritish/allowed-required-agreed.md",
+      "docs/grammar/claritish/can-and-cant.md",
+      "docs/grammar/claritish/cheat-sheet.md",
+      "docs/grammar/claritish/could-be.md",
+      "docs/grammar/claritish/decisions-and-tries.md",
+      "docs/grammar/claritish/feelings.md",
+      "docs/grammar/claritish/how-you-know.md",
+      "docs/grammar/claritish/index.md",
+      "docs/grammar/claritish/labels.md",
+      "docs/grammar/claritish/oughts-and-motives.md",
+      "docs/grammar/claritish/thanks-and-sorry.md",
+      "docs/grammar/claritish/tone-marks.md",
+      "docs/grammar/claritish/wants-and-plans.md",
+      "docs/grammar/claritish/what-a-feeling-wants.md"
+    ]
+  },
+  "src/claritish-editor/place.test.ts": {
+    "hash": "4af3d81ab035",
+    "reads": [
+      "docs/grammar/claritish/allowed-required-agreed.md",
+      "docs/grammar/claritish/can-and-cant.md",
+      "docs/grammar/claritish/cheat-sheet.md",
+      "docs/grammar/claritish/could-be.md",
+      "docs/grammar/claritish/decisions-and-tries.md",
+      "docs/grammar/claritish/feelings.md",
+      "docs/grammar/claritish/how-you-know.md",
+      "docs/grammar/claritish/index.md",
+      "docs/grammar/claritish/labels.md",
+      "docs/grammar/claritish/oughts-and-motives.md",
+      "docs/grammar/claritish/thanks-and-sorry.md",
+      "docs/grammar/claritish/tone-marks.md",
+      "docs/grammar/claritish/wants-and-plans.md",
+      "docs/grammar/claritish/what-a-feeling-wants.md"
+    ]
+  },
+  "src/claritish-editor/read-back.test.ts": {
+    "hash": "e13e9e5eca0b",
+    "reads": [
+      "docs/grammar/claritish/allowed-required-agreed.md",
+      "docs/grammar/claritish/can-and-cant.md",
+      "docs/grammar/claritish/cheat-sheet.md",
+      "docs/grammar/claritish/could-be.md",
+      "docs/grammar/claritish/decisions-and-tries.md",
+      "docs/grammar/claritish/feelings.md",
+      "docs/grammar/claritish/how-you-know.md",
+      "docs/grammar/claritish/index.md",
+      "docs/grammar/claritish/labels.md",
+      "docs/grammar/claritish/oughts-and-motives.md",
+      "docs/grammar/claritish/thanks-and-sorry.md",
+      "docs/grammar/claritish/tone-marks.md",
+      "docs/grammar/claritish/wants-and-plans.md",
+      "docs/grammar/claritish/what-a-feeling-wants.md"
+    ]
+  },
+  "src/closed-roots.test.ts": {
+    "hash": "be972417e63b",
+    "reads": []
+  },
+  "src/closed-words.test.ts": {
+    "hash": "5ce3d4f3677d",
+    "reads": [
+      "docs/grammar/beginner/firm-soft.md",
+      "docs/grammar/beginner/pronouns.md",
+      "docs/grammar/beginner/questions.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/intermediate/polar-inventory.md",
+      "docs/grammar/intermediate/sentence-linkers.md",
+      "docs/grammar/intermediate/topic.md"
+    ]
+  },
+  "src/compound-fill.test.ts": {
+    "hash": "ea02f6c77e3d",
+    "reads": []
+  },
+  "src/core-vocabulary.test.ts": {
+    "hash": "bdf93399fca5",
+    "reads": [
+      "docs/grammar/advanced/generations.md",
+      "docs/grammar/advanced/hook-compounds.md",
+      "docs/grammar/advanced/join-limits.md",
+      "docs/grammar/advanced/named-phrases.md",
+      "docs/grammar/advanced/nested-dependents.md",
+      "docs/grammar/advanced/numeric-derivation.md",
+      "docs/grammar/advanced/span-nesting.md",
+      "docs/grammar/advanced/special-values.md",
+      "docs/grammar/advanced/stacked-markers.md",
+      "docs/grammar/advanced/stance-bars.md",
+      "docs/grammar/advanced/universality.md",
+      "docs/grammar/advanced/usually-vs-must.md",
+      "docs/grammar/beginner/can-and-cant.md",
+      "docs/grammar/beginner/causation.md",
+      "docs/grammar/beginner/clause-sequence.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/comparatives.md",
+      "docs/grammar/beginner/compounds.md",
+      "docs/grammar/beginner/dependents.md",
+      "docs/grammar/beginner/digit-strings.md",
+      "docs/grammar/beginner/extra-noun-hooks.md",
+      "docs/grammar/beginner/here-there.md",
+      "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/how-you-feel.md",
+      "docs/grammar/beginner/intention.md",
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/beginner/knowing.md",
+      "docs/grammar/beginner/label-seams.md",
+      "docs/grammar/beginner/left-bound-adjectives.md",
+      "docs/grammar/beginner/no-subject.md",
+      "docs/grammar/beginner/numbers.md",
+      "docs/grammar/beginner/plurality.md",
+      "docs/grammar/beginner/predication.md",
+      "docs/grammar/beginner/pronouns.md",
+      "docs/grammar/beginner/questions.md",
+      "docs/grammar/beginner/relations.md",
+      "docs/grammar/beginner/restrictors.md",
+      "docs/grammar/beginner/roles.md",
+      "docs/grammar/beginner/root-tails.md",
+      "docs/grammar/beginner/sakes.md",
+      "docs/grammar/beginner/social-ties.md",
+      "docs/grammar/beginner/spans.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/beginner/word-endings.md",
+      "docs/grammar/intermediate/abstract-landmarks.md",
+      "docs/grammar/intermediate/bars.md",
+      "docs/grammar/intermediate/because-and-iff.md",
+      "docs/grammar/intermediate/cause.md",
+      "docs/grammar/intermediate/collectives.md",
+      "docs/grammar/intermediate/comparative-arity.md",
+      "docs/grammar/intermediate/compound-families.md",
+      "docs/grammar/intermediate/contrary-to.md",
+      "docs/grammar/intermediate/dated-channel.md",
+      "docs/grammar/intermediate/digitless-exponents.md",
+      "docs/grammar/intermediate/discourse-hooks.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/exactly-like.md",
+      "docs/grammar/intermediate/feelings.md",
+      "docs/grammar/intermediate/for-a-sake.md",
+      "docs/grammar/intermediate/in-clause-hooks.md",
+      "docs/grammar/intermediate/join-relations.md",
+      "docs/grammar/intermediate/label-reach.md",
+      "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/list-verbs.md",
+      "docs/grammar/intermediate/locative-relations.md",
+      "docs/grammar/intermediate/longer-chains.md",
+      "docs/grammar/intermediate/measures-and-percent.md",
+      "docs/grammar/intermediate/mirative.md",
+      "docs/grammar/intermediate/more-hinges.md",
+      "docs/grammar/intermediate/more-occasions.md",
+      "docs/grammar/intermediate/more-turn-words.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/number-markers.md",
+      "docs/grammar/intermediate/of-relations.md",
+      "docs/grammar/intermediate/permission-consent.md",
+      "docs/grammar/intermediate/place-name-roots.md",
+      "docs/grammar/intermediate/polar-inventory.md",
+      "docs/grammar/intermediate/proper-names.md",
+      "docs/grammar/intermediate/quote-contents.md",
+      "docs/grammar/intermediate/rank-joins.md",
+      "docs/grammar/intermediate/residue-and-former.md",
+      "docs/grammar/intermediate/resume-sense.md",
+      "docs/grammar/intermediate/role-parts.md",
+      "docs/grammar/intermediate/same-role-words.md",
+      "docs/grammar/intermediate/scope-islands.md",
+      "docs/grammar/intermediate/sentence-linkers.md",
+      "docs/grammar/intermediate/set-joins.md",
+      "docs/grammar/intermediate/spans-as-words.md",
+      "docs/grammar/intermediate/speech-manner.md",
+      "docs/grammar/intermediate/stand-in-vowels.md",
+      "docs/grammar/intermediate/tag-pronouns.md",
+      "docs/grammar/intermediate/topic.md",
+      "docs/grammar/intermediate/very-and-slightly.md",
+      "docs/grammar/intermediate/viewpoint.md",
+      "docs/grammar/intermediate/want-and-decide.md",
+      "docs/grammar/intermediate/word-reach.md"
+    ]
+  },
+  "src/digit-pegs.test.ts": {
+    "hash": "24d1e9fdc9cc",
+    "reads": []
+  },
+  "src/echo-metric.test.ts": {
+    "hash": "0857b634d078",
+    "reads": []
+  },
+  "src/english-helper/analyze.test.ts": {
+    "hash": "89608086d734",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/english-helper/browser.test.ts": {
+    "hash": "0919ae900308",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/english-helper/coverage.test.ts": {
+    "hash": "18e1de0e4857",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/english-helper/cues.test.ts": {
+    "hash": "ae6ec00181b0",
+    "reads": []
+  },
+  "src/english-helper/detectors.test.ts": {
+    "hash": "2a7625e96667",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/english-helper/lexicon.test.ts": {
+    "hash": "e2d318dc98de",
+    "reads": []
+  },
+  "src/english-helper/llm-prompt.test.ts": {
+    "hash": "eae5fa4a30a7",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/english-helper/paradigms.test.ts": {
+    "hash": "1ced5e2da6ca",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/english-helper/plant.test.ts": {
+    "hash": "2605116952cb",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/english-helper/tag.test.ts": {
+    "hash": "889df5e5ceac",
+    "reads": []
+  },
+  "src/english-helper/verify.test.ts": {
+    "hash": "f82d78656f36",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/english-helper/wordnet-index.test.ts": {
+    "hash": "7d4f0fa5b0b8",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/find/english.test.ts": {
+    "hash": "f48ea0c2974f",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/find/frames.test.ts": {
+    "hash": "d70ddfa46cc4",
+    "reads": []
+  },
+  "src/find/output.test.ts": {
+    "hash": "8aed5c398603",
+    "reads": []
+  },
+  "src/find/pass.test.ts": {
+    "hash": "d4a3125ee2b9",
+    "reads": []
+  },
+  "src/find/pool.test.ts": {
+    "hash": "a1121d8c4049",
+    "reads": []
+  },
+  "src/find/query.test.ts": {
+    "hash": "0f48d6e4fdb3",
+    "reads": []
+  },
+  "src/find/rewrite.test.ts": {
+    "hash": "e030f3fdee03",
+    "reads": []
+  },
+  "src/find/scope-diff.test.ts": {
+    "hash": "61e971b1f6b4",
+    "reads": []
+  },
+  "src/find/walk.test.ts": {
+    "hash": "c699f62dd791",
+    "reads": []
+  },
+  "src/finger-code.test.ts": {
+    "hash": "5e5c6cc71151",
+    "reads": []
+  },
+  "src/flashcards-claritish.test.ts": {
+    "hash": "741ca4828eff",
+    "reads": [
+      "docs/grammar/claritish/allowed-required-agreed.md",
+      "docs/grammar/claritish/can-and-cant.md",
+      "docs/grammar/claritish/cheat-sheet.md",
+      "docs/grammar/claritish/could-be.md",
+      "docs/grammar/claritish/decisions-and-tries.md",
+      "docs/grammar/claritish/feelings.md",
+      "docs/grammar/claritish/how-you-know.md",
+      "docs/grammar/claritish/labels.md",
+      "docs/grammar/claritish/oughts-and-motives.md",
+      "docs/grammar/claritish/thanks-and-sorry.md",
+      "docs/grammar/claritish/tone-marks.md",
+      "docs/grammar/claritish/wants-and-plans.md",
+      "docs/grammar/claritish/what-a-feeling-wants.md"
+    ]
+  },
+  "src/flashcards.test.ts": {
+    "hash": "099175f313cf",
+    "reads": [
+      "docs/grammar/advanced/as-of.md",
+      "docs/grammar/advanced/generations.md",
+      "docs/grammar/advanced/hook-compounds.md",
+      "docs/grammar/advanced/hooked-joins.md",
+      "docs/grammar/advanced/initials.md",
+      "docs/grammar/advanced/join-limits.md",
+      "docs/grammar/advanced/named-phrases.md",
+      "docs/grammar/advanced/nested-dependents.md",
+      "docs/grammar/advanced/numeric-derivation.md",
+      "docs/grammar/advanced/open-ranges.md",
+      "docs/grammar/advanced/review-advanced.md",
+      "docs/grammar/advanced/singability.md",
+      "docs/grammar/advanced/span-nesting.md",
+      "docs/grammar/advanced/special-values.md",
+      "docs/grammar/advanced/stacked-markers.md",
+      "docs/grammar/advanced/stance-bars.md",
+      "docs/grammar/advanced/stand-in-roles.md",
+      "docs/grammar/advanced/tail-suffixes.md",
+      "docs/grammar/advanced/universality.md",
+      "docs/grammar/advanced/usually-vs-must.md",
+      "docs/grammar/beginner/already-still-yet.md",
+      "docs/grammar/beginner/can-and-cant.md",
+      "docs/grammar/beginner/causation.md",
+      "docs/grammar/beginner/clause-sequence.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/comparatives.md",
+      "docs/grammar/beginner/compounds.md",
+      "docs/grammar/beginner/dependents.md",
+      "docs/grammar/beginner/digit-strings.md",
+      "docs/grammar/beginner/extra-noun-hooks.md",
+      "docs/grammar/beginner/fault.md",
+      "docs/grammar/beginner/fill-ask-jobs.md",
+      "docs/grammar/beginner/firm-soft.md",
+      "docs/grammar/beginner/here-there.md",
+      "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/how-you-feel.md",
+      "docs/grammar/beginner/intention.md",
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/beginner/knowing.md",
+      "docs/grammar/beginner/label-seams.md",
+      "docs/grammar/beginner/left-bound-adjectives.md",
+      "docs/grammar/beginner/no-subject.md",
+      "docs/grammar/beginner/numbers.md",
+      "docs/grammar/beginner/ought-for-a-sake.md",
+      "docs/grammar/beginner/phonology.md",
+      "docs/grammar/beginner/plurality.md",
+      "docs/grammar/beginner/predication.md",
+      "docs/grammar/beginner/pronouns.md",
+      "docs/grammar/beginner/questions.md",
+      "docs/grammar/beginner/relations.md",
+      "docs/grammar/beginner/restrictors.md",
+      "docs/grammar/beginner/review.md",
+      "docs/grammar/beginner/roles.md",
+      "docs/grammar/beginner/root-tails.md",
+      "docs/grammar/beginner/sakes.md",
+      "docs/grammar/beginner/social-ties.md",
+      "docs/grammar/beginner/spans.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/beginner/thanks-and-sorry.md",
+      "docs/grammar/beginner/word-endings.md",
+      "docs/grammar/cheat-sheets/consonants.md",
+      "docs/grammar/index.md",
+      "docs/grammar/intermediate/abstract-landmarks.md",
+      "docs/grammar/intermediate/bars.md",
+      "docs/grammar/intermediate/because-and-iff.md",
+      "docs/grammar/intermediate/cause.md",
+      "docs/grammar/intermediate/collectives.md",
+      "docs/grammar/intermediate/comparative-arity.md",
+      "docs/grammar/intermediate/compound-families.md",
+      "docs/grammar/intermediate/contrary-to.md",
+      "docs/grammar/intermediate/conversation-length.md",
+      "docs/grammar/intermediate/dated-channel.md",
+      "docs/grammar/intermediate/digitless-exponents.md",
+      "docs/grammar/intermediate/discourse-hooks.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/exactly-like.md",
+      "docs/grammar/intermediate/feelings.md",
+      "docs/grammar/intermediate/fill-ask-roles.md",
+      "docs/grammar/intermediate/for-a-sake.md",
+      "docs/grammar/intermediate/holder.md",
+      "docs/grammar/intermediate/in-clause-hooks.md",
+      "docs/grammar/intermediate/join-relations.md",
+      "docs/grammar/intermediate/label-reach.md",
+      "docs/grammar/intermediate/letter-names.md",
+      "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/list-verbs.md",
+      "docs/grammar/intermediate/locative-relations.md",
+      "docs/grammar/intermediate/longer-chains.md",
+      "docs/grammar/intermediate/measures-and-percent.md",
+      "docs/grammar/intermediate/mirative.md",
+      "docs/grammar/intermediate/more-hinges.md",
+      "docs/grammar/intermediate/more-occasions.md",
+      "docs/grammar/intermediate/more-turn-words.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/number-markers.md",
+      "docs/grammar/intermediate/number-roles.md",
+      "docs/grammar/intermediate/of-relations.md",
+      "docs/grammar/intermediate/permission-consent.md",
+      "docs/grammar/intermediate/phonotactics.md",
+      "docs/grammar/intermediate/place-name-roots.md",
+      "docs/grammar/intermediate/polar-inventory.md",
+      "docs/grammar/intermediate/proper-names.md",
+      "docs/grammar/intermediate/quote-contents.md",
+      "docs/grammar/intermediate/ranges.md",
+      "docs/grammar/intermediate/rank-joins.md",
+      "docs/grammar/intermediate/residue-and-former.md",
+      "docs/grammar/intermediate/resume-sense.md",
+      "docs/grammar/intermediate/review-intermediate.md",
+      "docs/grammar/intermediate/role-parts.md",
+      "docs/grammar/intermediate/same-role-words.md",
+      "docs/grammar/intermediate/scope-islands.md",
+      "docs/grammar/intermediate/sentence-linkers.md",
+      "docs/grammar/intermediate/set-joins.md",
+      "docs/grammar/intermediate/spans-as-words.md",
+      "docs/grammar/intermediate/speech-manner.md",
+      "docs/grammar/intermediate/stand-in-vowels.md",
+      "docs/grammar/intermediate/tag-pronouns.md",
+      "docs/grammar/intermediate/tone-marks.md",
+      "docs/grammar/intermediate/topic.md",
+      "docs/grammar/intermediate/try.md",
+      "docs/grammar/intermediate/universals-domains.md",
+      "docs/grammar/intermediate/vague-amounts.md",
+      "docs/grammar/intermediate/verb-and-stance-joins.md",
+      "docs/grammar/intermediate/very-and-slightly.md",
+      "docs/grammar/intermediate/viewpoint.md",
+      "docs/grammar/intermediate/want-and-decide.md",
+      "docs/grammar/intermediate/word-reach.md",
+      "docs/grammar/introduction.md"
+    ]
+  },
+  "src/game/build.test.ts": {
+    "hash": "91e8901faf83",
+    "reads": []
+  },
+  "src/game/engine.test.ts": {
+    "hash": "8500c0ca1015",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/game/gating.test.ts": {
+    "hash": "354cd2526c43",
+    "reads": []
+  },
+  "src/game/objects.test.ts": {
+    "hash": "f1ad388a5d6f",
+    "reads": []
+  },
+  "src/game/reachability.test.ts": {
+    "hash": "87a327e3beee",
+    "reads": []
+  },
+  "src/game/recast.test.ts": {
+    "hash": "626dc61dd227",
+    "reads": []
+  },
+  "src/grammar-check/grammar-check.test.ts": {
+    "hash": "ba09c384b9b6",
+    "reads": []
+  },
+  "src/interpret/accounting.test.ts": {
+    "hash": "53069227d1d7",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/ask.test.ts": {
+    "hash": "3ffd41c00d40",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/audit.test.ts": {
+    "hash": "fbc6987c8a74",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/classes.test.ts": {
+    "hash": "9bcd1475cd65",
+    "reads": [
+      "docs/meta/interpreter.md"
+    ]
+  },
+  "src/interpret/cli.test.ts": {
+    "hash": "7f56d9d8a1ef",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/coverage.test.ts": {
+    "hash": "af38f4dbc0c5",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/equal.test.ts": {
+    "hash": "cb092e3bb89d",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/inspect-notes.test.ts": {
+    "hash": "af3ed2edde39",
+    "reads": [
+      "docs/grammar/terminology.md"
+    ]
+  },
+  "src/interpret/log.test.ts": {
+    "hash": "71eae98fe29c",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/match.test.ts": {
+    "hash": "7b40ae1b9998",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/read.test.ts": {
+    "hash": "43e2e687d74b",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/reply.test.ts": {
+    "hash": "2761c93b1dfa",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/run.test.ts": {
+    "hash": "54f1db5c5841",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/scope-report.test.ts": {
+    "hash": "4f24eaa13e71",
+    "reads": []
+  },
+  "src/interpret/solve-browser.test.ts": {
+    "hash": "4a666993685e",
+    "reads": []
+  },
+  "src/interpret/solve-fill.test.ts": {
+    "hash": "8e2ee953ed9c",
+    "reads": []
+  },
+  "src/interpret/solve.test.ts": {
+    "hash": "af157b216e61",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/steps.test.ts": {
+    "hash": "b2affd95f5e7",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/sweep.test.ts": {
+    "hash": "8c83c855f2a2",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/translate.test.ts": {
+    "hash": "3d914e619802",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/interpret/value.test.ts": {
+    "hash": "d7976e285605",
+    "reads": []
+  },
+  "src/learner-name.test.ts": {
+    "hash": "5ca2cef15059",
+    "reads": []
+  },
+  "src/lexicon-compounds.test.ts": {
+    "hash": "21a3c769fe65",
+    "reads": []
+  },
+  "src/lexicon-place.test.ts": {
+    "hash": "a0b0a2a54d18",
+    "reads": []
+  },
+  "src/lexicon-published-lint.test.ts": {
+    "hash": "1ac7e3868425",
+    "reads": []
+  },
+  "src/lexicon-search.test.ts": {
+    "hash": "98771f7def04",
+    "reads": []
+  },
+  "src/lint/ageben-docs.test.ts": {
+    "hash": "52d62fe11841",
+    "reads": []
+  },
+  "src/lint/agent-summaries.test.ts": {
+    "hash": "9298ce44d021",
+    "reads": [
+      "docs/grammar/claritish/could-be.md"
+    ]
+  },
+  "src/lint/cheat-sheet-print.test.ts": {
+    "hash": "0a8a01615fa4",
+    "reads": []
+  },
+  "src/lint/checkpoint-inventory.test.ts": {
+    "hash": "1195eaed38a5",
+    "reads": []
+  },
+  "src/lint/construction-order.test.ts": {
+    "hash": "215e10e3347e",
+    "reads": []
+  },
+  "src/lint/draft-order.test.ts": {
+    "hash": "cbc71e850f25",
+    "reads": []
+  },
+  "src/lint/drill-coverage.test.ts": {
+    "hash": "df57f8cd7d85",
+    "reads": []
+  },
+  "src/lint/free-english.test.ts": {
+    "hash": "ad0dbe072b74",
+    "reads": []
+  },
+  "src/lint/hints.test.ts": {
+    "hash": "d58ee7e5ce4e",
+    "reads": [
+      "docs/meta/glosses.md",
+      "docs/meta/grammar-docs.md",
+      "docs/meta/learning-levels.md",
+      "docs/meta/procedures/drill-generation.md",
+      "docs/meta/translation-exercises.md"
+    ]
+  },
+  "src/lint/initials-docs.test.ts": {
+    "hash": "1387f1dc2f66",
+    "reads": [
+      "docs/grammar/advanced/initials.md"
+    ]
+  },
+  "src/lint/learning-order.test.ts": {
+    "hash": "c7460e6411bb",
+    "reads": []
+  },
+  "src/lint/level-review.test.ts": {
+    "hash": "c842198f3ef9",
+    "reads": []
+  },
+  "src/lint/morph-gloss-docs.test.ts": {
+    "hash": "b17f58e607a4",
+    "reads": []
+  },
+  "src/lint/number-speech-docs.test.ts": {
+    "hash": "d070c8dc3e9d",
+    "reads": []
+  },
+  "src/lint/pad-spoiler-blanks.test.ts": {
+    "hash": "505c523418a8",
+    "reads": [
+      "docs/grammar/beginner/comparatives.md"
+    ]
+  },
+  "src/lint/page-lines.test.ts": {
+    "hash": "983ccd2f9331",
+    "reads": []
+  },
+  "src/lint/practice-item-rules.test.ts": {
+    "hash": "a2372b1f3528",
+    "reads": []
+  },
+  "src/lint/practice-items.test.ts": {
+    "hash": "fa370e8b5a4f",
+    "reads": []
+  },
+  "src/lint/practice-sections.test.ts": {
+    "hash": "43cb7c3a063f",
+    "reads": []
+  },
+  "src/lint/prose-style.test.ts": {
+    "hash": "350d1971a287",
+    "reads": []
+  },
+  "src/lint/retie-format.test.ts": {
+    "hash": "d8b474f7548a",
+    "reads": []
+  },
+  "src/lint/sections.test.ts": {
+    "hash": "97711d6bec62",
+    "reads": []
+  },
+  "src/lint/stale-names.test.ts": {
+    "hash": "11d05f02541d",
+    "reads": []
+  },
+  "src/lint/terminology-docs.test.ts": {
+    "hash": "5fa6f3b448a3",
+    "reads": []
+  },
+  "src/lint/unit-plan.test.ts": {
+    "hash": "5fc9f19ee630",
+    "reads": []
+  },
+  "src/lint/word-bank-docs.test.ts": {
+    "hash": "570dc48dc5f2",
+    "reads": []
+  },
+  "src/lint/word-order.test.ts": {
+    "hash": "e48ee4534a80",
+    "reads": []
+  },
+  "src/name-respell.test.ts": {
+    "hash": "e5629d83720f",
+    "reads": []
+  },
+  "src/parse/allstar/fast-first.test.ts": {
+    "hash": "35722a14b2a8",
+    "reads": []
+  },
+  "src/parse/ambiguity.test.ts": {
+    "hash": "3061323c8c82",
+    "reads": []
+  },
+  "src/parse/boundaries.test.ts": {
+    "hash": "3cffacdcc608",
+    "reads": []
+  },
+  "src/parse/classify.test.ts": {
+    "hash": "5ca9b8aacba4",
+    "reads": []
+  },
+  "src/parse/cli-args.test.ts": {
+    "hash": "3e9fae934b1b",
+    "reads": []
+  },
+  "src/parse/cli-report.test.ts": {
+    "hash": "75d5859694f0",
+    "reads": []
+  },
+  "src/parse/constructions.test.ts": {
+    "hash": "d90efbfd3592",
+    "reads": [
+      "docs/grammar/advanced/as-of.md",
+      "docs/grammar/advanced/hook-compounds.md",
+      "docs/grammar/advanced/hooked-joins.md",
+      "docs/grammar/advanced/numeric-derivation.md",
+      "docs/grammar/advanced/special-values.md",
+      "docs/grammar/advanced/stacked-markers.md",
+      "docs/grammar/advanced/stand-in-roles.md",
+      "docs/grammar/advanced/universality.md",
+      "docs/grammar/beginner/already-still-yet.md",
+      "docs/grammar/beginner/can-and-cant.md",
+      "docs/grammar/beginner/causation.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/comparatives.md",
+      "docs/grammar/beginner/compounds.md",
+      "docs/grammar/beginner/dependents.md",
+      "docs/grammar/beginner/digit-strings.md",
+      "docs/grammar/beginner/extra-noun-hooks.md",
+      "docs/grammar/beginner/fault.md",
+      "docs/grammar/beginner/fill-ask-jobs.md",
+      "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/how-you-feel.md",
+      "docs/grammar/beginner/intention.md",
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/beginner/knowing.md",
+      "docs/grammar/beginner/label-seams.md",
+      "docs/grammar/beginner/left-bound-adjectives.md",
+      "docs/grammar/beginner/numbers.md",
+      "docs/grammar/beginner/ought-for-a-sake.md",
+      "docs/grammar/beginner/phonology.md",
+      "docs/grammar/beginner/plurality.md",
+      "docs/grammar/beginner/predication.md",
+      "docs/grammar/beginner/pronouns.md",
+      "docs/grammar/beginner/questions.md",
+      "docs/grammar/beginner/relations.md",
+      "docs/grammar/beginner/restrictors.md",
+      "docs/grammar/beginner/roles.md",
+      "docs/grammar/beginner/sakes.md",
+      "docs/grammar/beginner/social-ties.md",
+      "docs/grammar/beginner/spans.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/beginner/word-endings.md",
+      "docs/grammar/intermediate/bars.md",
+      "docs/grammar/intermediate/because-and-iff.md",
+      "docs/grammar/intermediate/cause.md",
+      "docs/grammar/intermediate/collectives.md",
+      "docs/grammar/intermediate/comparative-arity.md",
+      "docs/grammar/intermediate/contrary-to.md",
+      "docs/grammar/intermediate/conversation-length.md",
+      "docs/grammar/intermediate/dated-channel.md",
+      "docs/grammar/intermediate/digitless-exponents.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/exactly-like.md",
+      "docs/grammar/intermediate/feelings.md",
+      "docs/grammar/intermediate/for-a-sake.md",
+      "docs/grammar/intermediate/holder.md",
+      "docs/grammar/intermediate/in-clause-hooks.md",
+      "docs/grammar/intermediate/join-relations.md",
+      "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/list-verbs.md",
+      "docs/grammar/intermediate/locative-relations.md",
+      "docs/grammar/intermediate/longer-chains.md",
+      "docs/grammar/intermediate/measures-and-percent.md",
+      "docs/grammar/intermediate/mirative.md",
+      "docs/grammar/intermediate/more-hinges.md",
+      "docs/grammar/intermediate/more-occasions.md",
+      "docs/grammar/intermediate/more-turn-words.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/number-markers.md",
+      "docs/grammar/intermediate/number-roles.md",
+      "docs/grammar/intermediate/of-relations.md",
+      "docs/grammar/intermediate/permission-consent.md",
+      "docs/grammar/intermediate/polar-inventory.md",
+      "docs/grammar/intermediate/proper-names.md",
+      "docs/grammar/intermediate/ranges.md",
+      "docs/grammar/intermediate/rank-joins.md",
+      "docs/grammar/intermediate/residue-and-former.md",
+      "docs/grammar/intermediate/role-parts.md",
+      "docs/grammar/intermediate/same-role-words.md",
+      "docs/grammar/intermediate/scope-islands.md",
+      "docs/grammar/intermediate/sentence-linkers.md",
+      "docs/grammar/intermediate/set-joins.md",
+      "docs/grammar/intermediate/spans-as-words.md",
+      "docs/grammar/intermediate/stand-in-vowels.md",
+      "docs/grammar/intermediate/tag-pronouns.md",
+      "docs/grammar/intermediate/tone-marks.md",
+      "docs/grammar/intermediate/topic.md",
+      "docs/grammar/intermediate/try.md",
+      "docs/grammar/intermediate/universals-domains.md",
+      "docs/grammar/intermediate/verb-and-stance-joins.md",
+      "docs/grammar/intermediate/viewpoint.md",
+      "docs/grammar/intermediate/want-and-decide.md"
+    ]
+  },
+  "src/parse/context-report.test.ts": {
+    "hash": "59988802c40e",
+    "reads": []
+  },
+  "src/parse/discourse-slots.test.ts": {
+    "hash": "bbdb7e684c44",
+    "reads": []
+  },
+  "src/parse/gloss-inverse.test.ts": {
+    "hash": "d3514f7fdbbc",
+    "reads": [
+      "docs/grammar/"
+    ]
+  },
+  "src/parse/inspect.test.ts": {
+    "hash": "2fc804122958",
+    "reads": []
+  },
+  "src/parse/invalid-forms.test.ts": {
+    "hash": "3998c7240a14",
+    "reads": []
+  },
+  "src/parse/lexicon-check.test.ts": {
+    "hash": "25d1e4e0a20b",
+    "reads": []
+  },
+  "src/parse/llm-prompt.test.ts": {
+    "hash": "8fadc2c6160c",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/parse/morph-gloss.test.ts": {
+    "hash": "6d096d87145e",
+    "reads": [
+      "docs/meta/glosses.md"
+    ]
+  },
+  "src/parse/overlay-grade.test.ts": {
+    "hash": "fe872eff2415",
+    "reads": []
+  },
+  "src/parse/parse.test.ts": {
+    "hash": "b2442112b0c4",
+    "reads": []
+  },
+  "src/parse/resolve.test.ts": {
+    "hash": "4ec29765425c",
+    "reads": []
+  },
+  "src/parse/scope-profiles.test.ts": {
+    "hash": "b10ca80f070b",
+    "reads": []
+  },
+  "src/parse/scope.test.ts": {
+    "hash": "cb91e2c86a22",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/parse/sentence-parser.test.ts": {
+    "hash": "672fc5c9283a",
+    "reads": []
+  },
+  "src/parse/series.test.ts": {
+    "hash": "6c32300d7df5",
+    "reads": []
+  },
+  "src/parse/tokens.test.ts": {
+    "hash": "e445e0398808",
+    "reads": []
+  },
+  "src/parse/word-slots.test.ts": {
+    "hash": "f6f5002a4f3c",
+    "reads": [
+      "docs/grammar/advanced/hook-compounds.md",
+      "docs/grammar/advanced/hooked-joins.md",
+      "docs/grammar/beginner/can-and-cant.md",
+      "docs/grammar/beginner/how-you-feel.md",
+      "docs/grammar/beginner/label-seams.md",
+      "docs/grammar/beginner/ought-for-a-sake.md",
+      "docs/grammar/beginner/plurality.md",
+      "docs/grammar/beginner/pronouns.md",
+      "docs/grammar/beginner/roles.md",
+      "docs/grammar/beginner/sakes.md",
+      "docs/grammar/beginner/spans.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/intermediate/collectives.md",
+      "docs/grammar/intermediate/proper-names.md",
+      "docs/grammar/intermediate/scope-islands.md",
+      "docs/grammar/intermediate/tag-pronouns.md"
+    ]
+  },
+  "src/parse/word.test.ts": {
+    "hash": "3ec71b3be3bb",
+    "reads": []
+  },
+  "src/place-root.test.ts": {
+    "hash": "29bf13e7aa64",
+    "reads": []
+  },
+  "src/realize/meaning.test.ts": {
+    "hash": "99bf8edf7a27",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/retie/comments.test.ts": {
+    "hash": "2f95c7ff45ad",
+    "reads": []
+  },
+  "src/retie/derived.test.ts": {
+    "hash": "67282d5d293f",
+    "reads": []
+  },
+  "src/retie/drift.test.ts": {
+    "hash": "3c7c07a6836e",
+    "reads": []
+  },
+  "src/retie/fixtures.test.ts": {
+    "hash": "b583c8387fde",
+    "reads": []
+  },
+  "src/retie/initials.test.ts": {
+    "hash": "97f462f69029",
+    "reads": []
+  },
+  "src/retie/lexicon.test.ts": {
+    "hash": "2796e1c5dd30",
+    "reads": []
+  },
+  "src/retie/retie-tokens.test.ts": {
+    "hash": "dd00f0a35c01",
+    "reads": []
+  },
+  "src/retie/unreadable.test.ts": {
+    "hash": "22b62e97e512",
+    "reads": []
+  },
+  "src/root-tails.test.ts": {
+    "hash": "6729948036c5",
+    "reads": []
+  },
+  "src/round-trip/fields.test.ts": {
+    "hash": "2f548a538b82",
+    "reads": []
+  },
+  "src/round-trip/round-trip.test.ts": {
+    "hash": "44764c3a2a2d",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
+  "src/sound-names.test.ts": {
+    "hash": "006609a9c6f6",
+    "reads": [
+      "docs/grammar/beginner/numbers.md",
+      "docs/grammar/intermediate/letter-names.md"
+    ]
+  },
+  "src/tmp-paths.test.ts": {
+    "hash": "d4dcfb55f83c",
+    "reads": []
+  },
+  "src/tts/numbers.test.ts": {
+    "hash": "2041f74c3a21",
+    "reads": []
+  },
+  "src/tts/phonemes.test.ts": {
+    "hash": "38a7a099f8bf",
+    "reads": []
+  },
+  "src/tts/plan.test.ts": {
+    "hash": "f4a38bb6384e",
+    "reads": []
+  },
+  "src/tts/spans.test.ts": {
+    "hash": "7476fa579e83",
+    "reads": []
+  },
+  "src/vowel-pitch.test.ts": {
+    "hash": "b1a1419576a7",
+    "reads": [
+      "docs/grammar/intermediate/letter-names.md"
+    ]
+  },
+  "src/word-converter.test.ts": {
+    "hash": "44e92e7f3221",
+    "reads": []
+  },
+  "src/wordnet.test.ts": {
+    "hash": "0f4873dfe1ce",
+    "reads": []
+  }
+}

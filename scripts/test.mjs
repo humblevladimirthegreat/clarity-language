@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 
 import { testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,14 +27,6 @@ const raw = process.env.TEST_REPORT === "raw";
 
 const requested = Number(process.env.TEST_SHARDS);
 const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
-const PATTERNS = [
-  "src/**/*.test.ts",
-  "docs/grammar/.vitepress/components/*.test.ts",
-  "docs/grammar/.vitepress/lib/*.test.ts",
-  "scripts/lib/*.test.ts",
-  "scripts/*.test.ts",
-  "scripts/hooks/*.test.ts",
-];
 
 const args = process.argv.slice(2);
 const flags = args.filter((arg) => arg.startsWith("-"));
@@ -42,7 +35,7 @@ if (!named.length) await holdHeavyLock(root);
 
 sweepScratch();
 
-const files = named.length ? named : globSync(PATTERNS, { cwd: root }).sort();
+const files = named.length ? named : globSync(TEST_PATTERNS, { cwd: root }).sort();
 const shards = Math.max(1, Math.min(SHARDS, files.length));
 
 function runShard(index) {
