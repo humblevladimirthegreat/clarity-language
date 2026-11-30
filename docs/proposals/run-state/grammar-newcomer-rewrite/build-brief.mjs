@@ -10,6 +10,8 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const digest = fs.readFileSync(path.join(dir, "stage-digest.txt"), "utf8");
 const list = pages.split(/\s+/).filter(Boolean);
 for (const p of list) if (!fs.existsSync(p)) throw new Error("no such page: " + p);
+// The unit's worktree, as `npm run unit-worktree -- add <ID>` creates it under the main checkout.
+const wt = path.resolve(dir, "../../../..", "tmp/worktrees", id);
 
 const out = `Brief: grammar-newcomer-rewrite, unit ${id} (rewrite unit)
 
@@ -19,6 +21,12 @@ You are a proposal-worker running one rewrite unit.
 
 ${list.map((p) => "- " + p).join("\n")}
 ${note ? "\n" + note + "\n" : ""}
+## Worktree
+
+Your worktree is ${wt}. Work only there: start every Bash command with
+\`cd ${wt} && \`, and put \`${wt}/\` at the start of every Read, Edit and Write path
+(the page paths above are relative to it). A path without it edits the main checkout.
+
 ## Tooling
 
 - \`npm run -s outline -- FILE --summaries\` prints each heading with its agent summary.
