@@ -62,7 +62,7 @@ SMALLCAPS labels as morph lines print them: psychological moods, evidentials, fe
 | **MEMORY** | Evidential: firsthand, remembered (reconstructive) | `thevum` | [Knowing](/knowing#live-vs-memory) |
 | **MENTION** | Mention marker: the span is a word or phrase as spelling | `glegol z[odoze] gamezem.` | [Spans as words](/spans-as-words#mention) |
 | **MIRATIVE** | News against expectation (*it turns out*, *to my surprise*) | `themem` | [It turns out](/mirative#mirative) |
-| **NAME** | A package titled with `-n` | `zobodel zubudal zan.` | [Named phrases](/named-phrases#named-list) |
+| **NAME** | A package titled with `-n` | `zobodel zubudal zan` | [Named phrases](/named-phrases#named-list) |
 | **NOTIONAL** | As-if / pretense mood | `theyum` | [As if](/notional#notional) |
 | **OPAQUE** | An opaque span: foreign or raw writing | <code>d&lt;kimchi&gt;</code> | [Spans](/spans#loans) |
 | **OPEN** | Feeling duration: how long is not said | `thudathumum` | [How you feel](/how-you-feel#feeling-word) |
@@ -953,6 +953,12 @@ The shared `-l` / `-m` / `-r` ladder on many stance endings: `-l` the most settl
 After-join `/ɡ/` (quality) or manner `/h/` in comparatives.
 
 [Comparatives](/comparatives)
+
+### Short reply
+
+A sentence with no verb that is not a claim (`har` *sometimes*, `hanurul` *at night*): it reaches back to the sentence right before it, replacing or adding to that sentence's words. Fills a blank, answers a yes/no question, or adds to or corrects a statement.
+
+[Fill-ask jobs](/fill-ask-jobs#short-replies)
 
 ### So that / event purpose
 

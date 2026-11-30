@@ -46,6 +46,8 @@ export function defineClauseRules(p: GrammarParser): void {
             p.OR6([
               { ALT: () => p.SUBRULE(p.bodyClause, { LABEL: "edgeBody" }) },
               { ALT: () => p.SUBRULE2(p.citation, { LABEL: "fragment" }) },
+              // Or a run of `/w/` words alone, a short reply (`yel wal.`, very-and-slightly.md).
+              { ALT: () => p.AT_LEAST_ONE(() => p.CONSUME(WBefore.Other, { LABEL: "fragment" })) },
             ]),
           );
         },
@@ -66,6 +68,8 @@ export function defineClauseRules(p: GrammarParser): void {
       { ALT: () => p.SUBRULE4(p.bodyClauseNoGlue, { LABEL: "bodyClause" }) },
       // One citation phrase is a sentence of its own: a fill answer, a greeting, a name (questions.md#fill-ask).
       { ALT: () => p.SUBRULE(p.citation, { LABEL: "fragment" }) },
+      // A run of `/w/` words alone is a short reply that grades a word of the sentence before (`wal.`, `welazem.`).
+      { ALT: () => p.AT_LEAST_ONE2(() => p.CONSUME2(WBefore.Other, { LABEL: "fragment" })) },
     ]);
   });
 

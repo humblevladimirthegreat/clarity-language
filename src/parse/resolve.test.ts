@@ -608,17 +608,26 @@ describe("resolve — fill answers (questions.md#fill-ask)", () => {
     assert.deepEqual(answersOf("yel zar vowurol. yal azozon."), ["citation:zar"]);
   });
 
-  it("ties a verbless sentence that keeps the blanks' letters (predication.md#unsaid-event)", () => {
+  it("ties a short reply that keeps the blanks' letters (fill-ask-jobs.md#short-replies)", () => {
     assert.deepEqual(answersOf("yel zar vowurol. yal zazozon zahelan zal."), ["sameRole:zar"]);
     assert.deepEqual(answersOf("yel dar zazozon vayebel. yal dodozel."), ["sameRole:dar"]);
     assert.deepEqual(answersOf("yel zar dar vayebel. yal zazozon dodozel."), ["sameRole:zar,dar"]);
     // Two phrases a same-role word relates fill the blank's role together (same-role-words.md).
     assert.deepEqual(answersOf("yel zar vowurol. yal zazozon ewem zahelan."), ["sameRole:zar"]);
+    // Any blank letter, past a polar word; after a `var` blank, a lone verb.
+    assert.deepEqual(answersOf("yel har zahelan vowurol. hanurul."), ["sameRole:har"]);
+    // A `/w/` reply fills a `/w/` blank, so it grades the blank's host though the clause has two gradable words.
+    assert.deepEqual(answersOf("yel zazozon war guzemel gelazem vowurol. wal."), ["sameRole:war"]);
+    assert.deepEqual(answersOf("yel har zahelan vowurol. yuol. hanurul."), ["sameRole:har"]);
+    assert.deepEqual(answersOf("yel zazozon vowurol bar. balazun."), ["sameRole:bar"]);
+    assert.deepEqual(answersOf("yel var zazozon. vowurol."), ["sameRole:var"]);
+    // A reply that is no blank answer fills nothing.
+    assert.deepEqual(answersOf("yel har zahelan vowurol. thomam."), []);
   });
 
-  it("ties nothing when the letters do not match the blanks", () => {
+  it("ties nothing when the letters do not match the blanks, and rejects a short reply of another letter", () => {
     assert.deepEqual(answersOf("yel zar dar vayebel. yal azozon."), []);
-    assert.deepEqual(answersOf("yel dar zazozon vayebel. yal zodozel."), []);
+    assert.throws(() => answersOf("yel dar zazozon vayebel. yal zodozel."), /keeps the blank's letter/);
     assert.deepEqual(answersOf("yel zar vowurol. yal zazozon vowurol."), []);
   });
 
@@ -632,7 +641,7 @@ describe("resolve — fill answers (questions.md#fill-ask)", () => {
   it("ties a reply to a range blank: the ends' role, or a number (ranges.md, open-ranges.md#named-ranges)", () => {
     assert.deepEqual(answersOf("yel zazozon aor zahelan varuyol. yal alazun."), ["citation:aor"]);
     assert.deepEqual(answersOf("yel zazozon aor zahelan varuyol. yal zalazun."), ["sameRole:aor"]);
-    assert.deepEqual(answersOf("yel zazozon aor zahelan varuyol. yal dalazun."), []);
+    assert.throws(() => answersOf("yel zazozon aor zahelan varuyol. yal dalazun."), /keeps the blank's letter/);
     assert.deepEqual(answersOf("yel dorelx gragel oer grazal zazozon varal. yal ragel."), ["citation:oer"]);
     assert.deepEqual(answersOf("yel dorelx gragel oer grazal zazozon varal. yal orelx gragel."), ["citation:oer"]);
     assert.deepEqual(answersOf("yel zragel oer zrazal vezuvel. yal ragel."), ["citation:oer"]);

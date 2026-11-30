@@ -230,7 +230,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 💆,massage,emuya,person,holds,none,m,soothing,massage brings relief,,,
 💇,hair,ohuba,body,holds,none,h,self-presentation,hair is groomed and styled; self-presentation is the unobservable aim,,,
 🚶,walk,owuro,counting,order,none,w,,,,march; wander,spans.md#beginner-practice
-🧍,stand,uzuve,doing,one,none,z,presence,stand shows presence,,existence; attendance,left-bound-adjectives.md#beginner-practice
+🧍,stand,uzuve,doing,one,none,z,presence,stand shows presence,m.v:exist,existence; attendance,predication.md#beginner-practice
 🧎,kneel,anuve,doing,one,none,n,submission,kneel shows submission,,,for-a-sake.md#intermediate-practice
 🧑‍🦼,power-chair,abavo,doing,order,big,b,,,,,
 🧑‍🦽,propel,ebuvo,doing,order,none,b,independence,self-propelling a chair shows independence,,motivate,
@@ -539,7 +539,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🗺️,map,ago,sign,order,,,plan,a map charts a route; a plan charts a course,,agenda; design; project,label-seams.md#beginner-practice
 🗾,country,aha,place,holds,,,scope,a map of one country; scope is the area the picture includes,,national; region; nation; extent; regional; zone; territory; area,
 🧭,compass,uro,counting,order,,,direction,a compass points the way; direction is where you're headed,,direct; guide,
-⛰️,mountain,amahu,place,takes-away,big,m,challenge,mountains are hard to climb; a challenge is hard to face,,pile; heap,predication.md#beginner-practice
+⛰️,mountain,amahu,place,takes-away,big,m,challenge,mountains are hard to climb; a challenge is hard to face,,pile; heap,comparatives.md#beginner-practice
 🛘,landslide,elahu,place,takes-away,big,l,breakdown,landslide is sudden collapse; breakdown is the unobservable failure of a system,,crash; collapse; crack; outage,
 🌋,volcano,avahu,place,takes-away,big,v,eruption,a volcano bursts outward; eruption is bursting emotion,,burst,
 🏕️,camp,agaha,place,holds,big,g,,,,,

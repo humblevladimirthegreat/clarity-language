@@ -56,9 +56,9 @@ When English says *how many* or *which place*, Ageben uses a [number word](/numb
 
 The marker is `ra`, `ru`, `re`, or `ro`. To count from the end, write `#-` before the digits; it is spelled and spoken `rue`. Two vowels in a row stay two separate syllables.
 
-> `zogozelx gragel.`
+> `zogozelx gragel vuzuvem.`
 >
-> z-cat-x | g-three
+> [z-cat-x | g-three] | v-exist
 >
 > "There are three cats."
 

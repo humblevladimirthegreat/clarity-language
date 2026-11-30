@@ -30,7 +30,7 @@ Here are the four **same-role hooks** from Beginner (*including*, *rather*, *ins
 
 To make a whole `A HOOK B` phrase into a name (a store, a title, a handle), give the hook `-n` ([titled phrases](proper-names.md#titled-phrases)). Otherwise use `-l` or `-m`. The two sides keep their usual endings (kinds `-l`, abstracts `-m`, a name `-n`).
 
-> `dedudal en dogudal.`
+> `dedudal en dogudal`
 >
 > NAME[d-tea | instead | d-coffee]
 >
@@ -38,17 +38,17 @@ To make a whole `A HOOK B` phrase into a name (a store, a title, a handle), give
 
 **Compare with:** *no dog* / *not X* uses a prefixed [join](/joins#join-series-ending-shared) (`zodozel zul`). The hook **`ul`**, with no role letter, always takes a B out of A.
 
-> `zodozel zul.`
+> `zodozel zul`
 >
 > [z-dog | z-not]
 >
-> "No dog."
+> "no dog"
 
 ### Parallel chains {#parallel-chains}
 
 To say more than one thing about the *same* A (*including B but except C*, or two *including*s), keep adding hooks after B: `A HOOK₁ B HOOK₂ C`. Each hook applies to A, not to the B before it, and each has its own vowel and ending. So C never applies to B alone, the way it can in English *including (B except C)*.
 
-> `zuvayal am zazozon ul zalazun.`
+> `zuvayal am zazozon ul zalazun`
 >
 > z-family | including.open | z-Azozon | except | z-Alazun
 >
@@ -69,13 +69,13 @@ To add detail to the hook itself (*hesitantly excepting*, *never excepting*), pu
 
 On a same-role hook, the detail describes the *except* (or *including*, *rather*, *instead*). An `/h/` word in the clause still describes the verb.
 
-> `zuvayal wuzugom ul zazozon.`
+> `zuvayal wuzugom ul zazozon`
 >
 > z-family | [w-hesitation | except] | z-Azozon
 >
 > "The family, hesitantly excepting Azozon."
 
-> `zuvayal wal ul zazozon.`
+> `zuvayal wal ul zazozon`
 >
 > z-family | [w-never | except] | z-Azozon
 >

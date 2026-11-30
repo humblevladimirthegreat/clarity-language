@@ -177,11 +177,11 @@ On a list of two or more, with no `-r`, the endings and vowels read as follows. 
 | `ua` / `ue` | everything except the listed |
 | `uo` | ranks the listed in reverse |
 
-> `yel zazozon zol.`
+> `yel zarx vowurol. yel zazozon zol.`
 >
-> y-question | [z-Azozon | z-rank/more]
+> y-question | z-wh-x | v-walk . y-question | [z-Azozon | z-rank/more]
 >
-> "Is Azozon the only priority?"
+> "Who all walks?" "Is Azozon the only priority?"
 
 **Not the same job as:** proper-name `-n` ([word ending](/proper-names#proper-name--n)).
 
@@ -375,47 +375,49 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 | *Ahelan* | `ahelan` |
 | *trophy* | `odoral` |
 | *bell* | `eboral` |
+| *walk* | `vowurol` |
+| *find* | `vumewel` |
 
 #### English → Ageben {#questions-joins-english-to-ageben}
 
-**1.** *Is Azozon the only priority?*
+**1.** *Who all walks? Is Azozon the only priority?*
 
 ::: details Show answer
-`yel zazozon zol.`
+`yel zarx vowurol. yel zazozon zol.`
 
-y-question | [z-Azozon | z-rank/more]
+y-question | z-wh-x | v-walk . y-question | [z-Azozon | z-rank/more]
 :::
 
-**2.** *Prefer Alazun?* / *Alazun first?* (as an offer)
+**2.** *Who all walks? Prefer Alazun?* / *Alazun first?* (as an offer)
 
 ::: details Show answer
-`yel zalazun zom.`
+`yel zarx vowurol. yel zalazun zom.`
 
-y-question | [z-Alazun | z-rank/more.open]
+y-question | z-wh-x | v-walk . y-question | [z-Alazun | z-rank/more.open]
 :::
 
-**3.** *Has to be Ahelan?*
+**3.** *Who all walks? Has to be Ahelan?*
 
 ::: details Show answer
-`yel zahelan zel.`
+`yel zarx vowurol. yel zahelan zel.`
 
-y-question | [z-Ahelan | z-or-exactly-one]
+y-question | z-wh-x | v-walk . y-question | [z-Ahelan | z-or-exactly-one]
 :::
 
-**4.** *Tie?* (no names given)
+**4.** *Who all walks? Tie?* (no names given)
 
 ::: details Show answer
-`yel zoel.`
+`yel zarx vowurol. yel zoel.`
 
-y-question | z-equal-rank
+y-question | z-wh-x | v-walk . y-question | z-equal-rank
 :::
 
-**5.** *Is the trophy enough?*
+**5.** *What does Azozon find? Is the trophy enough?*
 
 ::: details Show answer
-`yel zodoral zael.`
+`yel zazozon dar vumewel. yel zodoral zael.`
 
-y-question | [z-trophy | z-and/or]
+y-question | z-Azozon | d-wh | v-find . y-question | [z-trophy | z-and/or]
 :::
 
 #### Ageben → English {#questions-joins-ageben-to-english}
@@ -442,29 +444,29 @@ y-no . y-refuse-option
 *Not that.* (turning down this option)
 :::
 
-**3.** `yel zeboral zual.`
+**3.** `yel zazozon dar vumewel. yel zeboral zual.`
 
 ::: details Show answer
 
-y-question | [z-bell | z-everything-but]
+y-question | z-Azozon | d-wh | v-find . y-question | [z-bell | z-everything-but]
 
-*Everything but the bell?*
+*What does Azozon find? Everything but the bell?*
 :::
 
-**4.** `yel zaol.`
+**4.** `yel zarx vowurol. yel zaol.`
 
 ::: details Show answer
 
-y-question | z-in-order
+y-question | z-wh-x | v-walk . y-question | z-in-order
 
-*Any order?* / *In no particular order?*
+*Who all walks? Any order?* / *In no particular order?*
 :::
 
-**5.** `yel zalazun zahelan zol.`
+**5.** `yel zarx vowurol. yel zalazun zahelan zol.`
 
 ::: details Show answer
 
-y-question | [z-Alazun | z-Ahelan | z-rank/more]
+y-question | z-wh-x | v-walk . y-question | [z-Alazun | z-Ahelan | z-rank/more]
 
-*Alazun ahead of Ahelan?* (just those two)
+*Who all walks? Alazun ahead of Ahelan?* (just those two)
 :::

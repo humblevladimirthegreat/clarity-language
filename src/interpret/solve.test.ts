@@ -1260,7 +1260,7 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
 
   it("R4c decisions 5 and 8: a verbless list is a fragment; a SHARED number word stays left", () => {
     const left = (text: string) => translate(r([], [text]), { lexicon: tables }).left.map((l) => [l.reason, l.key]);
-    assert.deepEqual(left("zobudal zuel."), [["fragment", "joinSeries:ue"]]);
+    assert.deepEqual(left("zobudal zuel"), [["fragment", "joinSeries:ue"]]);
     assert.deepEqual(left("zazozon zalazun zal growamol."), [["unused", "shared:distribute"]]);
   });
 });

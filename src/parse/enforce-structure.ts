@@ -1,13 +1,13 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { CLOSED } from "../closed-roots.js";
-import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult } from "./ast-walk.js";
+import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { isRankMarker } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
-import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
+import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
 import { joinHook, KIND_SERIES, RANK_SERIES, actWord } from "./series.js";
 import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
@@ -653,4 +653,57 @@ function enforceLeadingFence<T extends { join?: LexWord }>(parts: T[], isEmpty: 
   if (parts.length >= 2 && first && isEmpty(first) && first.join) {
     throw new ConstructionError("leftFence", first.join.raw);
   }
+}
+
+/** A clause's words in text order, for an error's detail. */
+function clauseText(clause: Clause): string {
+  const words: LexWord[] = [];
+  visitClause(clause, { word: (word) => void words.push(word) });
+  return words
+    .sort((a, b) => (a.at ?? 0) - (b.at ?? 0))
+    .map((word) => word.raw)
+    .join(" ");
+}
+
+/**
+ * Nouns with a feeling word and no verb are no claim and no short reply (fill-ask-jobs.md#short-replies): existence
+ * takes `vuzuvem` (predication.md#existence). A phrase (no end mark) is no sentence, so it is never checked.
+ */
+export function enforceVerbless(result: ParseResult): void {
+  const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
+  result.utterances.forEach((utterance, utteranceIndex) => {
+    utterance.bodies.forEach((body, bodyIndex) => {
+      if (body.wReply) enforceWReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
+      if (!body.punct || verblessKind(result.utterances, context, utteranceIndex, bodyIndex) !== "shortReply") return;
+      const { units } = body.clause;
+      const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
+      if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
+    });
+  });
+}
+
+/** A word a `/w/` word can grade: a content `/ɡ/` or `/h/` word, or a `/th/` stance. */
+function isGradable(word: LexWord): boolean {
+  if (word.pos === "th") return word.family.kind === "content" || (word.family.kind === "x" && word.family.xFamily === "sake");
+  return (word.pos === "g" || word.pos === "h") && word.family.kind === "content";
+}
+
+/**
+ * A reply of `/w/` words alone (`wal.`, `welazem.`) grades a word of the sentence before (fill-ask-jobs.md#short-replies):
+ * the blank it answers, else the predicate adjective of a verbless claim, else the one gradable word in that clause.
+ * With nothing before, no gradable word, or two or more, it has no host.
+ */
+function enforceWReplyHost(result: ParseResult, context: VerblessContext, utteranceIndex: number, bodyIndex: number, words: LexWord[]): void {
+  const reply = words.map((word) => word.raw).join(" ");
+  const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
+  if (!before || before.bodyIndex === undefined) throw new ConstructionError("wReplyHostless", `${reply} (no sentence before)`);
+  if (result.resolve?.answers?.some((answer) => answer.utteranceIndex === utteranceIndex && bodyIndex === 0)) return;
+  const { clause } = result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex]!;
+  const gradable: LexWord[] = [];
+  visitClause(clause, { word: (word) => void (isGradable(word) && gradable.push(word)) });
+  const claim = verblessKind(result.utterances, context, before.utteranceIndex, before.bodyIndex) === "claim";
+  if (claim && gradable.some((word) => word.pos === "g")) return;
+  if (gradable.length === 1) return;
+  const found = gradable.length === 0 ? "no word it can grade" : `${gradable.map((word) => word.raw).join(", ")}`;
+  throw new ConstructionError("wReplyHostless", `${reply} (${found} before)`);
 }

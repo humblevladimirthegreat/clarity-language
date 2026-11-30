@@ -238,7 +238,7 @@ English adds *and maybe more* after whatever might not be complete. Ageben says 
 | *you know the one* / *that person* (we both know) | `-r` with nothing earlier: `zeyer` | [Resume](/pronouns#resume-r) |
 | *everyone here* | **`zual geyel`**; near me, **`zemxual bluwen`** | [Universals](/universals-domains#universals-domains-generics), [hooked joins](/hooked-joins#hooked-joins-hooks) |
 | *everyone at the house* / *someone at the office* (who counts, not where it happens) | hooked join: **`zexual blohahal`** / **`zexar blovahal`** | [Hook plus a join](/hooked-joins#hooked-joins) |
-| *anything for me?* / *something for me* | **`yel doxar bluwen.`** / **`doxar bluwen`** | [Hook plus a join](/hooked-joins#hooked-joins-endings) |
+| *anything for me?* / *something for me* | **`yel doxar bluwen vuzuvem.`** / **`doxar bluwen`** | [Hook plus a join](/hooked-joins#hooked-joins-endings) |
 | *everyone there* (the place just named) | **`zerxual`** | [Point back](/hooked-joins#hooked-joins-point-back) |
 | *everyone we know* / *nobody we know* | **`zual gwedanam blayan`** / **`zal gwedanam blayan`** | [Every and none, by set](/universals-domains#kind-domains) |
 | *everyone in the family* / *everyone from the town* | **`zual gobom bluvayal`** / **`zual gaham blanaham`** | [Of relations](/of-relations#of-relations) |
@@ -365,7 +365,7 @@ English builds several words from one verb: *walking*, *walker*, *walked*. Agebe
 | *back to Azozon*, *as I was saying about Azozon* | `/x/` + whole stem + `-r`: **`xazozor`** | [Return](/topic#topic-return) |
 | *anyway, Azozon …* (after a side topic) | **`er xazozor …`** | [Return](/topic#topic-return), [resume hooks](/discourse-hooks#discourse) |
 | *paraphrase*, *gist*, *in other words* (what someone said, in your own words) | stand-in **`darl`** + the sentence; **`derl`** for what they asked | [Dependent clauses](/dependents#dependent-clauses) |
-| *what are we talking about?* | **`yel zar gehugom.`** | [Asking about the topic](/topic#topic-question) |
+| *what are we talking about?* | **`zazozon vezuyol. yel zar gehugom.`** | [Asking about the topic](/topic#topic-question) |
 | *one*, generic *you*, *people* (in general) | **`eyen`** | [Generic pronoun](/pronouns#generic-pronoun) |
 | *the latter* / *the former* (of two just named in the same role) | role pointer **`zwuzer`** (*the latter*) / **`zwuzar`** (*the other one*); to keep two apart for longer, tag them when you name them (`zodozel zwal`, then `zwar`) | [Role pointers](/pronouns#role-pointers), [tag pronouns](/tag-pronouns#naming-with-a-tag) |
 | *call it A*, *let A be a dog*, *suppose A tells O* | tag + `-l` after the phrase (**`zodozel zwal`**) or alone for a placeholder (**`zwal`**); then **`zwar`** | [Tag pronouns](/tag-pronouns#naming-with-a-tag) |

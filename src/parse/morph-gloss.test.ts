@@ -45,7 +45,7 @@ describe("morphGlossLine — hooked joins (hooked-joins.md#hooked-joins)", () =>
   it("glosses the hook, -x-, the join, and brackets the landmark with it", () => {
     expectLine("zexual blohahal vezuvel.", "[z-at-x-everything | bl-house] | v-sleep");
     expectLine("zemxuam bluwen vezuvel.", "[z-near-x-everything.open | bl-speaker] | v-sleep");
-    expectLine("yel doxar bluwen.", "y-question | [d-for-x-wh | bl-speaker]");
+    expectLine("yel doxar bluwen vuzuvem.", "y-question | [d-for-x-wh | bl-speaker] | v-exist");
     expectLine("zexual blual vezuvel.", "[z-at-x-everything | bl-everything] | v-sleep");
     expectLine("zexual blohahal gogozel vezuvel.", "[z-at-x-everything | bl-house | g-cat] | v-sleep");
   });

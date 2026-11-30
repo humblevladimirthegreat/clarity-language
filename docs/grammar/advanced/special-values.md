@@ -34,8 +34,8 @@ The marker still says amount or rank. A code has no magnitude, so it takes no ex
 
 With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under. One number word then says *infinitely many* or *last place*.
 
-> `zogozelx grawal.`
-> z-cat-x | g-plus-infinity
+> `zogozelx grawal vuzuvem.`
+> [z-cat-x | g-plus-infinity] | v-exist
 >
 > "There are infinitely many cats."
 
@@ -382,23 +382,24 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 | *cloud* | `ugalal` |
 | *sun* | `ezalol` |
 | *see* | `vayebel` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#advanced-english-to-ageben}
 
 **1.** *There are infinitely many stars.*
 
 ::: details Show answer
-`zalelx grawal.`
+`zalelx grawal vuzuvem.`
 
-z-star-x | g-plus-infinity
+[z-star-x | g-plus-infinity] | v-exist
 :::
 
 **2.** *There are one gazillion telescopes.*
 
 ::: details Show answer
-`zudowolx grabawal.`
+`zudowolx grabawal vuzuvem.`
 
-z-telescope-x | g-+-1e
+[z-telescope-x | g-+-1e] | v-exist
 :::
 
 **3.** *I saw Alazun look at the clouds recently.*
@@ -419,18 +420,18 @@ z-Azozon | [th-MEMORY | bl---e-] | d-telescope | v-see
 
 #### Ageben → English {#advanced-ageben-to-english}
 
-**1.** `zalelx grawam.`
+**1.** `zalelx grawam vuzuvem.`
 
 ::: details Show answer
-z-star-x | g-plus-infinity.about
+[z-star-x | g-plus-infinity.about] | v-exist
 
 *There is a huge but finite number of stars.*
 :::
 
-**2.** `zugalalx gramowal.`
+**2.** `zugalalx gramowal vuzuvem.`
 
 ::: details Show answer
-z-cloud-x | g-+-0e
+[z-cloud-x | g-+-0e] | v-exist
 
 *There are absolutely no clouds.*
 :::

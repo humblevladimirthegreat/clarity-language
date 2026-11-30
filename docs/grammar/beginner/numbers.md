@@ -50,8 +50,8 @@ Neighbouring letters in a group, the ones easiest to mishear for each other, alw
 
 So *three* is `g` + `ra` + `ge` + `l`: **`gragel`**.
 
-> `zogozelx gragel.`
-> z-cat-x | g-three
+> `zogozelx gragel vuzuvem.`
+> [z-cat-x | g-three] | v-exist
 >
 > "There are three cats."
 
@@ -73,8 +73,8 @@ On its own, outside a sentence (a list, a reply), a number drops its role letter
 
 To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra` for the **rank marker** **`ro`**. The digits stay the same, so one changed vowel turns a count into a place. **`grodol`** is *the second*.
 
-> `zanal grodol.`
-> z-book | g-2nd
+> `zanal grodol vuzuvem.`
+> [z-book | g-2nd] | v-exist
 >
 > "There is a second book."
 
@@ -96,8 +96,8 @@ To say the count is more than one without naming how many, keep the count marker
 
 This is a different tool from [`-x`](plurality.md) on the noun: `-x` says you mean a group (*cats* as a set), and `gral` says how much. Both may sit on the same noun (`zogozelx gral`).
 
-> `zogozelx gral.`
-> z-cat-x | g-more-than-one
+> `zogozelx gral vuzuvem.`
+> [z-cat-x | g-more-than-one] | v-exist
 >
 > "There is more than one cat."
 
@@ -132,15 +132,16 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *cook* | `vuguyol` |
 | *see* | `vayebel` |
 | *find* | `vumewel` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
 **1.** *There are three croissants.*
 
 ::: details Show answer
-`zagedelx gragel.`
+`zagedelx gragel vuzuvem.`
 
-z-croissant-x | g-three
+[z-croissant-x | g-three] | v-exist
 :::
 
 **2.** *Azozon sees two cakes.*
@@ -170,9 +171,9 @@ z-Ahelan | [d-baguette-x | g-more-than-one] | v-smell
 **5.** *There are twelve ants.*
 
 ::: details Show answer
-`zenezalx grabadol.`
+`zenezalx grabadol vuzuvem.`
 
-z-ant-x | g-twelve.spelled
+[z-ant-x | g-twelve.spelled] | v-exist
 :::
 
 **6.** *Azozon cooks the tenth cake.*
@@ -185,10 +186,10 @@ z-Azozon | [d-cake | g-10th.spelled] | v-cook
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `zebodolx grahul.`
+**1.** `zebodolx grahul vuzuvem.`
 
 ::: details Show answer
-z-baguette-x | g-four
+[z-baguette-x | g-four] | v-exist
 
 *There are four baguettes.*
 :::
@@ -217,10 +218,10 @@ z-Ahelan | [d-croissant-x | g-20.spelled] | v-find
 *Ahelan finds twenty croissants.*
 :::
 
-**5.** `zegodel grobal.`
+**5.** `zegodel grobal vuzuvem.`
 
 ::: details Show answer
-z-cake | g-1st
+[z-cake | g-1st] | v-exist
 
 *There is a first cake.*
 :::
@@ -237,12 +238,12 @@ z-Azozon | [d-baguette | g-2nd] | v-see
 Rank marker **`ro`** gives the place in a series; **`ra`** would count two.
 :::
 
-**2.** *There are three doughnuts.* `zededelx gragel.` or `zededelx gral.`
+**2.** *There are three doughnuts.* `zededelx gragel vuzuvem.` or `zededelx gral vuzuvem.`
 
 ::: details Show answer
-`zededelx gragel.`
+`zededelx gragel vuzuvem.`
 
-z-doughnut-x | g-three
+[z-doughnut-x | g-three] | v-exist
 
 **`gragel`** names the count; **`gral`** only says more than one.
 :::

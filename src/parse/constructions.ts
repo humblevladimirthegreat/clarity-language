@@ -55,7 +55,7 @@ export const SENTENCE_CONSTRUCTIONS: Record<string, ConstructionEntry> = {
   "sentence.leftEdge": { anchor: "speech-moves.md#vocative", summary: "turn cluster before the body" },
   "sentence.edgeBody": { anchor: "speech-moves.md#speech-act-statement-question-command", summary: "body after a turn cluster" },
   "sentence.bodyClause": { anchor: "word-endings.md#greeting", summary: "body with no turn cluster (implied yal, or the turn's earlier act)" },
-  "sentence.fragment": { anchor: "word-endings.md#greeting", summary: "one citation phrase as the whole body: a greeting, a name, a fill answer" },
+  "sentence.fragment": { anchor: "word-endings.md#greeting", summary: "one citation phrase as the whole body (a greeting, a name, a fill answer), or a run of /w/ words alone (a short reply)" },
 
   "leftEdge.turnWord": { anchor: "speech-moves.md#vocative", summary: "call, greeting, or reaction at the left edge" },
   "turnWord.Vocative": { anchor: "speech-moves.md#vocative", summary: "the call or greeting name" },
@@ -394,13 +394,14 @@ export const RESOLVE_CONSTRUCTIONS: Record<
 
 /** Readings of a whole utterance or clause shape, or of a shared scale (`reading.*`, [construction-trace.ts](./construction-trace.ts)). */
 export const READING_CONSTRUCTIONS = {
-  existence: { anchor: "predication.md#existence", summary: "verbless /z/ clause: there is …" },
-  unsaidEvent: {
-    anchor: "predication.md#unsaid-event",
-    summary: "verbless clause with a /d/: something happened to it (with a /z/, the /z/ did it), the event unsaid",
+  existence: { anchor: "predication.md#existence", summary: "a clause whose verb is vuzuvem: there is …" },
+  shortReply: {
+    anchor: "fill-ask-jobs.md#short-replies",
+    summary: "a verbless body that is not a claim: a short reply that reaches back to the sentence before",
     reader:
-      "A sentence with a `d-` noun and no `v-` verb leaves the event unsaid: `d-dog` = *Something happened to a dog*; `z-X | d-Y` = *X did something to Y*. Right after a question with a `d-wh` blank, it simply names the answer.",
+      "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`) is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `yel har z-X | v-walk` + `h-never` = *When does X walk? Never.*",
   },
+  blankAnswer: { anchor: "questions.md#fill-ask", summary: "a verbless reply that fills the blank of the question before" },
   kind: { anchor: "universals-domains.md#kind-reference", summary: "zuan + kind: the kind itself, not its members" },
   amountScale: { anchor: "comparative-arity.md#amount-scale", summary: "digitless gral after a rank join: how many" },
   frequencyScale: { anchor: "comparative-arity.md#frequency-scale", summary: "digitless hral after a rank join: how often" },
@@ -970,6 +971,18 @@ export const REJECTIONS = {
   wNoHost: {
     anchor: "clause.md#adjective-detail-w",
     summary: "a /w/ word grades the word right after it, such as an adjective; a noun or a verb takes none: describe a noun with /ɡ/ and the action with /h/",
+  },
+  feelingNounNoVerb: {
+    anchor: "predication.md#existence",
+    summary: "a feeling word with nouns and no verb is no sentence: give the clause a verb, such as `vuzuvem` (`zalazun vuzuvem thudathumum.`)",
+  },
+  wReplyHostless: {
+    anchor: "fill-ask-jobs.md#short-replies",
+    summary: "a reply of /w/ words alone grades the blank it answers, the predicate adjective of a claim before, or the one /ɡ/, /h/ or /th/ word before; with none or several, write its host after it (`welazem gelazem.`)",
+  },
+  replyLetterMismatch: {
+    anchor: "fill-ask-jobs.md#short-replies",
+    summary: "a reply that answers a question's blank keeps the blank's letter: a /w/ word for a /w/ blank, an /h/ word for an /h/ blank, a /b/ noun for a /b/ blank, a lone verb for `var`",
   },
   turnMidSentence: { anchor: "speech-moves.md#turn-y", summary: "a /y/ word starts a turn, before its body; end the sentence before it with a period" },
   islandUnclosed: { anchor: "scope-islands.md#scope-islands", summary: "a scope island opened with { closes with } in the same sentence" },

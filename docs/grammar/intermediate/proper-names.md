@@ -65,7 +65,7 @@ What counts as one depends on what the name names:
 | `dazozolnx` | some things the name applies to ([plurality](/plurality)) | *some Azozons* |
 | `zaloln golowon` | the same on a full name | *someone named Alon Olowon* |
 
-An `-ln` word is a new mention, so a lone `zazozoln.` is *there is an Azozon*, and a later `-r` resume (`dazozor`) is that same bed, not the brand. A foreign name in a span uses the fence mark `^@` for the same job ([spans](/spans#when-required)).
+An `-ln` word is a new mention, so `zazozoln vuzuvem.` is *there is an Azozon*, and a later `-r` resume (`dazozor`) is that same bed, not the brand. A foreign name in a span uses the fence mark `^@` for the same job ([spans](/spans#when-required)).
 
 On `/x/`, an `-ln` word makes one thing the name applies to the topic (what the talk is about from here on), as an `-l` topic word does, and a later `-r` resume points to that same one.
 
@@ -118,7 +118,7 @@ Country names are spelled from the English sound (`azabanan` from *Japan*). The 
 
 A store name, a title, or a handle can be several words. Put `-n` on the hook, join, or span that holds those words together, and that ending names the whole phrase. Each inner word keeps its own ending: a kind stays `-l`, an abstract stays `-m`, a resume stays `-r`, and a person or place that is itself a name still takes `-n`.
 
-> `dedudal en dogudal.`
+> `dedudal en dogudal`
 >
 > NAME[d-tea | instead | d-coffee]
 >

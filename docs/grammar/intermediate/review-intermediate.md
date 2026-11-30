@@ -68,6 +68,8 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *around* | `hevam` |
 | *french* | `avranzam` |
 | *catastrophe* | `abowum` |
+| *find* | `vumewel` |
+| *presence* | `vuzuvem` |
 | *revelation* | `thavewom` |
 | *REPORTED* | `thebam` |
 
@@ -309,12 +311,12 @@ The lesser bid sets the limit, so the talk lasts a few minutes.
 **Rule:** [Conversation length](conversation-length.md#conversation-length)
 :::
 
-**8.** `yel dugedel dar.`
+**8.** `zazozon dugedel vumewel. yel dugedel dar.`
 
 ::: details Show answer
-y-question | [d-cookie | d-wh]
+z-Azozon | d-cookie | v-find . y-question | [d-cookie | d-wh]
 
-*Which cookie?*
+*Azozon finds a cookie. Which cookie?*
 
 **Rule:** [Fill-ask vowels and how many items you list](fill-ask-roles.md#fill-ask-arity)
 :::
@@ -501,10 +503,10 @@ Repeating the act word insists on that act; repeating **`yol`** would insist on 
 **Rule:** [Doubling an act word](more-turn-words.md#doubled-act)
 :::
 
-**15.** *every cookie* `zual gugedel.` or `zugedel zual.`
+**15.** *every cookie* `zual gugedel` or `zugedel zual`
 
 ::: details Show answer
-`zual gugedel.`
+`zual gugedel`
 
 [z-everything | g-cookie]
 
@@ -705,10 +707,10 @@ Open **-m** offers one of several ways to say it; **`ol`** is *in other words*, 
 **Rule:** [Opening a sentence with a hook](discourse-hooks.md#discourse)
 :::
 
-**32.** *a cookie bucket* (one bucket) `zugedexobowal.` or `zobowaxugedel.`
+**32.** *a cookie bucket* (one bucket) `zugedexobowal` or `zobowaxugedel`
 
 ::: details Show answer
-`zugedexobowal.`
+`zugedexobowal`
 
 z-cookie-x-bucket
 
@@ -753,12 +755,12 @@ th-revelation | z-Azozon | v-cook
 **Rule:** [Speech manner](speech-manner.md#speech-manner)
 :::
 
-**36.** *There are enough cookies.* `zugedelx thudatham zoel gral.` or `zugedelx thudatham zol gral.`
+**36.** *There are enough cookies.* `zugedelx thudatham zoel gral vuzuvem.` or `zugedelx thudatham zol gral vuzuvem.`
 
 ::: details Show answer
-`zugedelx thudatham zoel gral.`
+`zugedelx thudatham zoel gral vuzuvem.`
 
-[z-cookie-x | th-sake-met-any-term | z-equal-rank | g-amount]
+[z-cookie-x | th-sake-met-any-term | z-equal-rank | g-amount] | v-exist
 
 **`zoel`** reaches what the sake needs; **`zol`** goes past it (*too many*).
 

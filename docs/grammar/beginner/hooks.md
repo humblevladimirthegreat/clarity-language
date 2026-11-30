@@ -36,11 +36,11 @@ You named something (A), and you want to say English *including B* about it. Put
 A HOOK B
 ```
 
-> `zuvayal al zazozon.`
+> `zuvayal al zazozon`
 >
 > z-family | including | z-Azozon
 >
-> "The family, including Azozon."
+> "The family, including Azozon"
 
 Because a hook starts with a vowel, the [last consonant](phonology.md#word-edges) of the word before it may slide over and start the hook's syllable, in speech and in song: `zuvayal al` can sound like *zu-va-ya-lal*. You may let it slide: they are still two words, and the listener can still tell where the hook starts.
 
@@ -64,11 +64,11 @@ To correct your own wording, English says *A, or rather B*. Use the same `A HOOK
 
 For English *B instead of A*, use the same shape with vowel `e`: `A el B`. A, on the left, is what you named or expected first. B, on the right, is what really belongs in that role. The order is the reverse of the English. (cue: B replaces A.)
 
-> `dedudal el dogudal.`
+> `dedudal el dogudal`
 >
 > d-tea | instead | d-coffee
 >
-> "Coffee instead of tea."
+> "Coffee instead of tea"
 
 A and B can play any role, as long as both play the same one. They can even be verbs:
 
@@ -85,11 +85,11 @@ A and B can play any role, as long as both play the same one. They can even be v
 
 For English *A except B*, use vowel `u`: `A ul B`. What you say holds for A with B taken out. (cue: `u` ≈ undo.)
 
-> `zuvayal ul zazozon.`
+> `zuvayal ul zazozon`
 >
 > z-family | except | z-Azozon
 >
-> "The family except Azozon."
+> "The family except Azozon"
 
 The left side can be the clause standalone **`xual`** *everything* ([clause joins](joins.md#clause-joins)). The right side is then a clause:
 
@@ -117,17 +117,17 @@ English adds *and maybe more* when B may not be the whole list. In Ageben, the e
 | `-l` (`al` / `ol` / `el` / `ul`) | B is the whole story you stand behind | unmarked (*including B*, *except B*, …) | `l` ≈ locked |
 | `-m` (`am` / `om` / `em` / `um`) | B is not the only one | *and maybe more* | `m` ≈ maybe more |
 
-> `zuvayal am zazozon.`
+> `zuvayal am zazozon`
 >
 > z-family | including.open | z-Azozon
 >
-> "The family, including Azozon and maybe more."
+> "The family, including Azozon and maybe more"
 
-> `zuvayal um zazozon.`
+> `zuvayal um zazozon`
 >
 > z-family | except.open | z-Azozon
 >
-> "The family except Azozon, and maybe others."
+> "The family except Azozon, and maybe others"
 
 ### Glue this sentence to prior talk {#discourse-hooks}
 
@@ -218,13 +218,13 @@ A recipient is different: it takes no hook (`zazozon vezuyol balazun` *tells Ala
 
 These hooks take `-l`: the landmark is the exact place, point, source, or goal.
 
-To say where something is (*there is a dog in a house*), write the noun with no verb, then the hook and its `/b/`. A noun alone says the thing [exists](predication.md#existence), and the hook places it.
+To say where something is (*a dog is in a house*), write the noun with no verb, then the hook and its `/b/`. The hook and its `/b/` take the place of a `/ɡ/` word: they say where the thing is, as a [property](predication.md#classification-property) says what it is like. A new noun such as `zodozel` brings the dog in, and the hook places it.
 
 > `zodozel al bohahal.`
 >
 > z-dog | [in | b-house]
 >
-> "There is a dog in a house."
+> "A dog is in a house."
 
 **Compare with:** *Additionally, Azozon walks* is a hook at the front whose next word is *not* `/b/` (`al zazozon vowurol`).
 
@@ -246,13 +246,13 @@ For *since* before a sentence, put `barl` after `ul` and the starting event afte
 >
 > "Azozon has been walking since Alazun fell asleep."
 
-English often puts *since* first (*Since Alazun fell asleep, Azozon has been walking*). Ageben keeps `ul barl` after the main clause, because the sentence after `barl` runs to the period. As a short answer, the pair and the starting event can stand alone:
+English often puts *since* first (*Since Alazun fell asleep, Azozon has been walking*). Ageben keeps `ul barl` after the main clause, because the sentence after `barl` runs to the period. As a short answer to a question, the pair and the starting event can stand alone:
 
-> `ul barl zalazun vezuvel.`
+> `yel zazozon vowurol ul bar. ul barl zalazun vezuvel.`
 >
-> [from | b-that-clause] | z-Alazun | v-sleep
+> y-question | z-Azozon | v-walk | [from | b-wh] . [from | b-that-clause] | z-Alazun | v-sleep
 >
-> "Since Alazun fell asleep."
+> "Since when has Azozon been walking?" "Since Alazun fell asleep."
 
 `ul` is the only hook that takes `barl`. Every other hook needs a real noun in `/b/`.
 

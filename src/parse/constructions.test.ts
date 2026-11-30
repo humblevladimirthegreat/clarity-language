@@ -6,6 +6,7 @@ import { grammarHeadings } from "../lint/grammar-anchors.js";
 import { sentenceGrammarKeys } from "./construction-trace.js";
 import { constructionRegistry, REJECTIONS, SENTENCE_CONSTRUCTIONS } from "./constructions.js";
 import { loadDefaultTables, parse } from "./index.js";
+import { verblessKind } from "./resolve.js";
 import { grammarFile } from "../repo-paths.js";
 
 const CONSTRUCTIONS = constructionRegistry(loadDefaultTables().overlays.values());
@@ -54,8 +55,9 @@ describe("construction registry", () => {
       ["yalazun.", "token.yVocative"],
       ["yemel.", "token.yInterjection"],
       ["zazozon vowurol.", "sentence.vpCoordPart.V"],
-      ["zodozel gelazem.", "reading.existence"],
-      ["zodozel om babahal.", "reading.existence"],
+      ["zodozel vuzuvem.", "reading.existence"],
+      ["zahelan vowurol. hal.", "reading.shortReply"],
+      ["yel har zahelan vowurol. hal.", "reading.blankAnswer"],
       ["zuan gogozel guzemel.", "reading.kind"],
       ["yel.", "reading.bareQuestion"],
       ["zazozon vowurol thomam.", "overlay.omam.th"],
@@ -99,19 +101,54 @@ describe("construction registry", () => {
     assert.ok(!plain.some((id) => id.startsWith("reading.feeling")), plain.join(" "));
   });
 
-  it("reads a used-by noun, a join of names, or every + kind with /ɡ/ as a property, not existence", () => {
-    for (const input of ["zogozel gubulel om buwen.", "zodozer gelazem."]) {
-      const ids = parse(input, undefined, { constructions: true }).constructions ?? [];
-      assert.ok(!ids.includes("reading.existence"), `${input} → ${ids.join(" ")}`);
+  it("reads a verbless subject + predicate as a claim, and any other verbless sentence as a short reply", () => {
+    const has = (input: string, id: string): boolean => (parse(input, undefined, { constructions: true }).constructions ?? []).includes(id);
+    const claims = [
+      "zodozel gelazem.",
+      "zazozon gamahum.",
+      "zagayul gorel blazozon.",
+      "zodozel al bohahal.",
+      "zol garolem.",
+      "zoledel zagedal zal gerulol.",
+      "zegodel zededel zoel gelazem.",
+      "zual gohalaxowulal gozudal.",
+      "zuan gogozel gozudal.",
+      "zazozon zalazun zal gamahum.",
+      "zodozel gelazem om buwen.",
+    ];
+    for (const input of claims) assert.ok(!has(input, "reading.shortReply") && !has(input, "reading.existence"), input);
+    // A lone feeling or sake word, a citation, a command with no command before it, a bare can't, a lone clause join.
+    for (const input of ["thawetham.", "thudathumum.", "azozon.", "yol hadurom.", "zazozon hodaxol.", "hodaxol zazozon.", "xal."]) assert.ok(!has(input, "reading.shortReply"), input);
+    const replies = ["hal.", "dodozel.", "balazun.", "gelazem.", "zul godozel.", "zodozel om buwen.", "zazozon hodaxol.", "hodaxol zazozon."];
+    for (const reply of replies) assert.ok(has(`zazozon vowurol. ${reply}`, "reading.shortReply"), reply);
+    assert.ok(has("yol vowurol. yol hadurom.", "reading.shortReply"));
+    // A reply of `/w/` words alone grades the blank's host, a claim's predicate adjective, or the one gradable word before.
+    for (const input of ["yel zodozel gelazem. welazem.", "yel zazozon guzemel hual vowurol. wamezem."]) assert.ok(has(input, "reading.shortReply"), input);
+    assert.ok(has("yel war guzemel zazozon. wal.", "reading.blankAnswer"));
+    // With nothing before, a short reply gets no reading id yet; a reply that fills a blank is a blank answer.
+    for (const reply of replies) assert.ok(!has(reply, "reading.shortReply"), reply);
+    assert.ok(has("yel zar vowurol. zazozon.", "reading.blankAnswer") && !has("yel zar vowurol. zazozon.", "reading.shortReply"));
+    // A phrase with no end mark is no sentence.
+    assert.ok(!has("zexual blohahal", "reading.shortReply"));
+    assert.ok(has("zodozel vuzuvem.", "reading.existence"));
+  });
+
+  it("reads taught verbless sentences with nothing before them as claims or kept, not short replies", () => {
+    const kind = (input: string): string | undefined => {
+      const result = parse(input);
+      const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
+      return verblessKind(result.utterances, context, 0, 0);
+    };
+    // A `/ɡ/` predicate before its subject, graded or a blank; `/h/` words before a noun with one `/ɡ/`.
+    for (const input of ["gamahum zarl zazozon vowurol.", "wawethum goyom zarl zalazun wawethum goyom theyomazozon.", "yel gar zodozel.", "yel wrar gelazem zodozel.", "hual zerulal gohem blugalal."]) {
+      assert.equal(kind(input), "claim", input);
     }
-    for (const input of ["zual gohalaxowulal gozudal.", "zuam gogozel gozudal.", "zuan gogozel gozudal."]) {
-      const every = parse(input, undefined, { constructions: true }).constructions ?? [];
-      assert.ok(!every.includes("reading.existence"), `${input} → ${every.join(" ")}`);
+    // A feeling or sake word with its stance words, a lone topic word, a prohibition, a reaction's hook and `/b/`.
+    const kept = ["thomam thobathumum.", "thudathumum thahum blerulal.", "thawethumam thahul blarl zuwen vezuyol.", "theyomazozon thawethumul blalazun.", "xazozon.", "xanal.", "yul gonumul.", "yahumal ol bazozon."];
+    for (const input of kept) assert.equal(kind(input), "kept", input);
+    for (const input of ["gelazem.", "hal.", "dodozel.", "gamahum gul.", "thahum blerulal.", "zodozel thewom blazozon.", "zevelal thohem blerulal.", "ul barl zalazun vezuvel."]) {
+      assert.equal(kind(input), "shortReply", input);
     }
-    const both = parse("zazozon zalazun zal gamahum.", undefined, { constructions: true }).constructions ?? [];
-    assert.ok(!both.includes("reading.existence"), both.join(" "));
-    const ids = parse("zogozel om buwen.", undefined, { constructions: true }).constructions ?? [];
-    assert.ok(ids.includes("reading.existence"), ids.join(" "));
   });
 
   it("reads a label after a hosted /b/ as an adjective on the landmark, not an offset amount", () => {

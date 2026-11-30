@@ -238,15 +238,16 @@ Short drills for Intermediate. Try each item before opening **Show answer**. Use
 | *trophy* | `odoral` |
 | *see* | `vayebel` |
 | *croissant* | `agedel` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
 **1.** *There are about three seats.*
 
 ::: details Show answer
-`zuzohelx gragem.`
+`zuzohelx gragem vuzuvem.`
 
-z-seat-x | g-three.about
+[z-seat-x | g-three.about] | v-exist
 :::
 
 **2.** *Alazun sees twelve seats.*
@@ -353,12 +354,12 @@ A label is a digit string, marker **`re`**; **`ra`** would count five.
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *There is a fifth seat.* <!-- lint: error -->`zuzohel grazal.`
+**1.** *There is a fifth seat.* <!-- lint: error -->`zuzohel grazal vuzuvem.`
 
 ::: details Show answer
-`zuzohel grozal.`
+`zuzohel grozal vuzuvem.`
 
-z-seat | g-5th
+[z-seat | g-5th] | v-exist
 
 A place in a series is a rank, marker **`ro`**; **`ra`** counts.
 :::

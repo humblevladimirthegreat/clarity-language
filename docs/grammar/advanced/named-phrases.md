@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- named-phrases.md
 
 Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). The `-n` names the whole list as one title, the way it names a person, so the listener hears one familiar bundle, not an ordinary list of items. Members keep their usual endings unless a member is itself a name.
 
-> `zobodel zubudal zan.`
+> `zobodel zubudal zan`
 >
 > NAME[z-bread | z-butter | z-and]
 >
@@ -52,7 +52,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 **1.** *a page or a pen* (the familiar set phrase)
 
 ::: details Show answer
-`zobonol zabewol zen.`
+`zobonol zabewol zen`
 
 NAME[z-page | z-pen | z-or-exactly-one]
 :::
@@ -68,14 +68,14 @@ z-Azozon | NAME[d-dove | d-imprimatur | d-and] | v-see
 **3.** *null* / *void*
 
 ::: details Show answer
-`zan.`
+`zan`
 
 NAME[z-and]
 :::
 
 #### Ageben → English {#advanced-ageben-to-english}
 
-**1.** `zoen.`
+**1.** `zoen`
 
 ::: details Show answer
 NAME[z-equal-rank]
@@ -83,7 +83,7 @@ NAME[z-equal-rank]
 *It's a draw.* (the stock phrase)
 :::
 
-**2.** `zalazun zahelan zan.`
+**2.** `zalazun zahelan zan`
 
 ::: details Show answer
 NAME[z-Alazun | z-Ahelan | z-and]
@@ -111,10 +111,10 @@ z-Ahelan | [d-dove | d-imprimatur | d-and] | v-see
 **-l** is an ordinary list; **-n** would name the pair as one set phrase.
 :::
 
-**2.** *“Page and Pen”* (the familiar set phrase) `zobonol zabewol zan.` or `zobonol zabewol zal.`
+**2.** *“Page and Pen”* (the familiar set phrase) `zobonol zabewol zan` or `zobonol zabewol zal`
 
 ::: details Show answer
-`zobonol zabewol zan.`
+`zobonol zabewol zan`
 
 NAME[z-page | z-pen | z-and]
 

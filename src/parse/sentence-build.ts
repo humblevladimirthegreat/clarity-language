@@ -882,6 +882,15 @@ function buildFragment(cst: CstNode, trailingPunct?: IToken): BodyClause {
   };
 }
 
+/** A sentence of `/w/` words alone, a short reply: the words, and no clause ({@link BodyClause.wReply}). */
+function buildWReply(tokens: IToken[], trailingPunct?: IToken): BodyClause {
+  return {
+    wReply: tokens.map(lexWordFromToken),
+    clause: { units: [] },
+    punct: trailingPunct ? punctFromToken(trailingPunct) : undefined,
+  };
+}
+
 /** The tokens under a CST node, in no particular order. */
 function cstTokens(cst: CstNode): IToken[] {
   return Object.values(cst.children).flatMap((kids) => kids.flatMap((kid) => ("image" in kid ? [kid] : cstTokens(kid))));
@@ -905,7 +914,10 @@ export function buildUtterances(cst: CstNode, tokens: IToken[]): Utterance[] {
   for (const sentence of sentences) {
     const edge = childNodes(sentence.cst, "leftEdge")[0];
     const body = childNodes(sentence.cst, "edgeBody")[0] ?? childNodes(sentence.cst, "bodyClause")[0];
-    const fragment = childNodes(sentence.cst, "fragment")[0];
+    // The `fragment` label holds a citation phrase (a node) or a run of `/w/` words (tokens).
+    const fragments = sentence.cst.children.fragment ?? [];
+    const fragment = fragments.find((kid): kid is CstNode => !("image" in kid));
+    const wRun = fragments.filter((kid): kid is IToken => "image" in kid);
     const prior = utterances.at(-1);
     if (!prior || edge || tokenIs(tokens[sentence.start]!, Hook) || afterNonStatement(prior, body) || afterTurnWord(prior, body)) {
       utterances.push({ left: buildLeftEdge(edge), bodies: [] });
@@ -914,6 +926,7 @@ export function buildUtterances(cst: CstNode, tokens: IToken[]): Utterance[] {
     const punct = next && tokenIs(next, Period) ? next : undefined;
     if (body) utterances.at(-1)!.bodies.push(buildBodyClause(body, punct));
     if (fragment) utterances.at(-1)!.bodies.push(buildFragment(fragment, punct));
+    if (wRun.length > 0) utterances.at(-1)!.bodies.push(buildWReply(wRun, punct));
   }
   return utterances;
 }

@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- left-bound-adjectives.md
 
 English puts the adjective before the noun (*an angry dog*). Ageben can too: add `l` as the second letter (`/ɡ/` + `l` + root + ending), and that adjective describes the *next* noun instead of the one before it. This lets you choose the order for meter or emphasis, and it frees the spot after the noun for another adjective. (cue: `l` ≈ lean: the word leans toward the noun ahead.)
 
-> `glonumul zodozel.`
+> `glonumul zodozel`
 >
 > [gl-angry | z-dog]
 >
@@ -40,7 +40,6 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *train* | `edavol` | 🚆 |
 | *blue* | `obulol` | 🔵 |
-| *stand* | `vuzuvel` | 🧍 |
 | *sleepy* | `uzemel` | 😪 |
 
 **Review:**
@@ -54,6 +53,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *very* | `welazem` |
 | *sit* | `vehohel` |
 | *see* | `vayebel` |
+| *stand* | `vuzuvel` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 

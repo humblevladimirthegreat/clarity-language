@@ -71,7 +71,7 @@ import { actWord } from "./series.js";
 import type { LexWord, ParseResult } from "./types.js";
 import { enforceWord, enforceStackedHookR, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { DIRECTIVE_ACT, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate } from "./enforce-structure.js";
+import { DIRECTIVE_ACT, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceVerbless } from "./enforce-structure.js";
 
 export class ConstructionError extends SentenceParseError {
   readonly rejection: RejectionId;
@@ -151,6 +151,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables): void
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units);
   enforceBindings(result.resolve?.anaphors ?? [], tables);
+  enforceVerbless(result);
 }
 
 /** The words that head a phrase of each slot, and the join that closes a list of them. */

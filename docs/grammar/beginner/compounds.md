@@ -21,7 +21,7 @@ Sometimes one Ageben word is two smaller meanings with `x` in the middle. The la
 
 English often treats two words as one idea (*peanut butter*), or joins two names with a hyphen. In Ageben you write both dictionary roots in *one* word and put `x` between them. The first letter of the word is still the [role letter](clause.md) (subject, verb, and so on). The [ending](word-endings.md) belongs to the whole word, not to the piece before `x` alone. (cue: `x` ≈ plus: two pieces make one word)
 
-> `zuwedaxubudal.`
+> `zuwedaxubudal`
 >
 > z-peanut-x-butter
 >
@@ -29,7 +29,7 @@ English often treats two words as one idea (*peanut butter*), or joins two names
 
 The last root is the kind of thing; the left root specifies it (what field, what extra label). You get one thing in the sentence, not two.
 
-> `gagamaxolamal.`
+> `gagamaxolamal`
 >
 > g-crush-x-love
 >
@@ -52,7 +52,7 @@ The last root is the kind of thing; the left root specifies it (what field, what
 
 English *bedroom*, *doorbell*, and *textbook* feel like one word, and Ageben lists those as one **dictionary word** too: you look the word up rather than making it on the spot by putting `x` between *door* and *bell*. Inside the spelling you can still see the two old roots, joined by the [word ending](word-endings.md) of the *left* root instead of `x`: `-l` when that piece is the everyday kind, `-m` when it is the abstract sense. The last letter is still the ending of the *whole* entry, so in a sentence you add a role letter and that ending, the same way you do for *dog* or *hammer*. The right root names what kind of thing the word is (a doorbell is a bell), so the word keeps that root's [tail](/root-tails#root-tails), the two letters that hint at its kind and job.
 
-> `zoheleboral.`
+> `zoheleboral`
 >
 > z-doorbell
 >
@@ -119,7 +119,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 **1.** *a bell and a doorbell*
 
 ::: details Show answer
-`zeboral zoheleboral zal.`
+`zeboral zoheleboral zal`
 
 [z-bell | z-doorbell | z-and]
 :::
@@ -127,7 +127,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 **2.** *a hammer and a wrench* (and possibly more)
 
 ::: details Show answer
-`zohowel zurewel zam.`
+`zohowel zurewel zam`
 
 [z-hammer | z-wrench | z-and.open]
 :::
@@ -151,7 +151,7 @@ z-Ahelan | d-raincoat | v-find
 **5.** *Azozon-Alazun* (one person)
 
 ::: details Show answer
-`zazozoxalazun.`
+`zazozoxalazun`
 
 z-Azozon-x-Alazun
 :::
@@ -174,7 +174,7 @@ z-Alazun | d-doorbell | v-find
 *Alazun finds a doorbell.*
 :::
 
-**2.** `zulol zozowul zal.`
+**2.** `zulol zozowul zal`
 
 ::: details Show answer
 [z-wood | z-saw | z-and]
@@ -190,7 +190,7 @@ z-Ahelan | d-wood-x-saw | v-see
 *Ahelan sees a wood saw.*
 :::
 
-**4.** `zurewel zeboral zam.`
+**4.** `zurewel zeboral zam`
 
 ::: details Show answer
 [z-wrench | z-bell | z-and.open]
@@ -216,10 +216,10 @@ z-Ahelan | d-hammer-x-wrench | v-find
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *a wood saw* `zuloxozowul.` or `zozowuxulol.`
+**1.** *a wood saw* `zuloxozowul` or `zozowuxulol`
 
 ::: details Show answer
-`zuloxozowul.`
+`zuloxozowul`
 
 z-wood-x-saw
 
@@ -228,10 +228,10 @@ The last root is the kind of thing (a saw); the root before **`x`** says which k
 
 #### Fix it {#beginner-fix-it}
 
-**1.** *a doorbell* <!-- lint: error -->`zohexeboral.`
+**1.** *a doorbell* <!-- lint: error -->`zohexeboral`
 
 ::: details Show answer
-`zoheleboral.`
+`zoheleboral`
 
 z-doorbell
 

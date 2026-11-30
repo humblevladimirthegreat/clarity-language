@@ -188,7 +188,7 @@ The relation word takes the other noun as a `bl-` word right after it. Use `/h/`
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
 | [Like, on an event](/relations#likeness) | `zazozon hewem bladozal vowurol.` | *Azozon walks like a duck.* | B |
-| [Like, on a noun](/relations#likeness) | `zohahal gewem blazozon.` | *A house like Azozon's.* | B |
+| [Like, on a noun](/relations#likeness) | `zohahal gewem blazozon` | *a house like Azozon's* | B |
 | [Like an event](/relations#likeness): `blarl` | `zazozon vowurol hewem blarl zadozal vazuvol.` | *Azozon walks the way a duck swims.* | B |
 | [Alike](/relations#likeness) | `zazozon zalazun zal gewem.` | *Azozon and Alazun are alike.* | B |
 | [Exactly like](/exactly-like#exactly-like) | `zazozon hewel bladozal vowurol.` | *Azozon walks exactly like a duck.* | I |

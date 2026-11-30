@@ -75,11 +75,11 @@ English uses the same *who* clause for two jobs. When it picks out *which* one (
 
 When English stacks possessives, keep one **`om`** and list every owner in its `/b/`, closed by the route join **`baol`**. Put the *nearest* owner first: the first `/b/` uses the host, and each later `/b/` keeps the one before it.
 
-> `zobol om bodozel bazozon baol.`
+> `zobol om bodozel bazozon baol`
 >
 > [z-bone | [used-by | [b-dog | b-Azozon | b-in-order]]]
 >
-> "Azozon's dog's bone."
+> "Azozon's dog's bone"
 
 **Compare with:** a set join in the same slot (`bodozel bazozon bal`) says both use the bone directly. Only the route says *the dog's bone, and Azozon's dog*.
 
@@ -169,7 +169,7 @@ A long official title (bureau, act, titled group) may have a **handle**: one pub
 | `zanaxalazun` | long title: hyphenated name (`ROOT x ROOT` … + `-n`) | full legal / ceremonial name of the same office |
 | `z@_nl` | initials: each title root's first consonant, as a letter code | short name of the same office, like *FBI* |
 
-> `zanaxalazun.`
+> `zanaxalazun`
 >
 > z-Ana-x-Alazun
 >
@@ -288,11 +288,11 @@ English *as a teacher, I …* puts the practiced-role compound on `/h/`: `hwozed
 
 English *brother*, *sister*, *aunt*, *grandmother* name one layer of the family tree and a sex. Ageben says the layer with the kin number and the sex with **`gemugel`** *male* or **`guvugel`** *female*, after `zeyel` *person*. Put the person the tie is from in a `bl-` word right after the number.
 
-> `zeyel guvugel growamol blazozon.`
+> `zeyel guvugel growamol blazozon`
 >
 > [z-person | g-female | [g-#-e0 | bl-Azozon]]
 >
-> "Azozon's sister."
+> "Azozon's sister"
 
 | English | Ageben |
 |---------|--------|
@@ -426,10 +426,10 @@ Many English verbs (*join*, *belong*, *consist*, *replace*, *represent*, *prefer
 |---------|--------|---------|
 | *join* / *associate with* (come along) | `zazozon vowurol han blalazun.` | walks in company with Alazun |
 | *join* / *admit* (take into a set) | `zazozon dugedam vaen.` | admits the object; more may follow |
-| *belong to* | `zanal om balazun.` | in Alazun's use |
+| *belong to* | `zanal om balazun` | in Alazun's use |
 | *consist of* / *made of* | `zohahal gulom blulol.` | material |
 | *comprise* / *constitute* / *is part of* | `zohowel gobom blohahal.` | a piece of the whole |
-| *match* / *correspond to* / *fit* (alike) | `zohahal hewem blodozel.` | like (likeness) |
+| *match* / *correspond to* / *fit* (alike) | `zohahal gewem blodozel.` | like (likeness) |
 | *replace* / *substitute* | `zazozon danal heham blohowel veham.` | swaps one for the other |
 | *represent* (act for) | `zazozon hanem blalazun vezuyol.` | tells on behalf of Alazun |
 | *prefer* | `zazozon danal von.` | ranks the object first |
@@ -480,7 +480,7 @@ English makes nouns for a part, a kind, a role, and a manner. Ageben has no sepa
 | *cluster* / *bunch* | the kind with `-x`: `zodozelx` | a set here ([group words](say-amounts.md#group-words)) |
 | *species* / *kind* (the category) | `zalenem` | classification |
 | *the dodo* / *the wolf* (the species itself) | `zuan gedozel` | [the kind itself](/universals-domains#kind-reference) |
-| *gender* / *sex* (the category) | `zuvugem zemugem zam.` | the open pair female, male |
+| *gender* / *sex* (the category) | `zuvugem zemugem zam` | the open pair female, male |
 | *sex* (the act) | `zelemam` | sexuality |
 | *patient* (being treated) | `zwudohemul` | the one who undergoes healing |
 | *scene* (where it happens) | `zazozon vowurol el bohahal. zalazun vehohel er.` | the place already named: *there* |
@@ -495,11 +495,11 @@ English makes nouns for a part, a kind, a role, and a manner. Ageben has no sepa
 | *friendship* | `zamayam` | companionship |
 | *event* / *incident* / *phenomenon* | "what happened", a [free relative](#free-relative-what) | the event as a clause |
 
-> `zuvugem zemugem zam.`
+> `zuvugem zemugem zam`
 >
 > [z-feminine | z-masculine | z-and.open]
 >
-> "Gender." (the feminine, the masculine, and any others)
+> "gender" (the feminine, the masculine, and any others)
 
 > `zazozon vowurol hadurom.`
 >

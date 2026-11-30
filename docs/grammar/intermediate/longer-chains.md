@@ -14,13 +14,13 @@ Inbound links: npm run page-refs -- longer-chains.md
 
 English can describe a person by how they relate to someone else (*a guard who is the same person as Azozon*), and can then describe that other person too (*sleepy Azozon*). In Ageben, a relation word in `/ɡ/` and its `bl-` word (*the same as Azozon*: `gorel` + `bl-`) work as one unit after the noun, and a `/w/` word that grades the relation goes right before the `/ɡ/` word, as usual. A plain adjective after that pair describes the extra noun, not the first noun, so you can keep chaining and describe both people in one phrase. (cue: 🪙 *coin*: two faces of one thing.)
 
-> `zagayul welazem gorel blazozon.`
+> `zagayul welazem gorel blazozon`
 >
 > z-guard | [[w-very | g-IDENTITY] | bl-Azozon]
 >
 > "a guard who is the very same person as Azozon"
 
-> `zagayul gorel blazozon guzemel.`
+> `zagayul gorel blazozon guzemel`
 >
 > z-guard | [g-IDENTITY | [bl-Azozon | g-sleepy]]
 >
@@ -36,7 +36,7 @@ The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` descr
 
 Because a second relation after the pair would attach to the extra noun, you cannot put two relation words *after* the same first noun. To keep both on that noun in one clause, put one [before the noun](/left-bound-adjectives#left-bound-adjectives) with `gl-`; its `/b/` still follows it. Otherwise use [another sentence](/dependents#which-noun).
 
-> `glorel blazozon zagayul gorel blebayol.`
+> `glorel blazozon zagayul gorel blebayol`
 >
 > [[gl-IDENTITY | bl-Azozon] | z-guard] | [g-IDENTITY | bl-police]
 >
@@ -105,7 +105,7 @@ z-Ahelan | v-wait | [h-like | [bl-guard | g-sleepy]]
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `glorel blazozon zebayol gorel blagayul.`
+**1.** `glorel blazozon zebayol gorel blagayul`
 
 ::: details Show answer
 [[gl-IDENTITY | bl-Azozon] | z-police] | [g-IDENTITY | bl-guard]

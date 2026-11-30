@@ -62,6 +62,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *think* | `vevemel` |
 | *knowledge* | `vanam` |
 | *ticket* | `odenol` |
+| *Azozon* | `azozon` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -73,30 +74,30 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 y-question | z-listener | v-think | d-that-clause | z-wh | v-walk
 :::
 
-**2.** *Which map?*
+**2.** *Azozon finds a map. Which map?*
 
 ::: details Show answer
-`yel dagol dar.`
+`zazozon dagol vumewel. yel dagol dar.`
 
-y-question | [d-map | d-wh]
+z-Azozon | d-map | v-find . y-question | [d-map | d-wh]
 :::
 
-**3.** *Which of these?* (the map or the ticket)
+**3.** *Azozon finds a map and a ticket. Which of these?*
 
 ::: details Show answer
-`yel dagol dodenol dar.`
+`zazozon dagol dodenol dal vumewel. yel dagol dodenol dar.`
 
-y-question | [d-map | d-ticket | d-wh]
+z-Azozon | [d-map | d-ticket | d-and] | v-find . y-question | [d-map | d-ticket | d-wh]
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `yel dagol dodenol der.`
+**1.** `zazozon dagol dodenol dal vumewel. yel dagol dodenol der.`
 
 ::: details Show answer
-y-question | [d-map | d-ticket | d-any]
+z-Azozon | [d-map | d-ticket | d-and] | v-find . y-question | [d-map | d-ticket | d-any]
 
-*Any of these?* (the map or the ticket; any will do)
+*Azozon finds a map and a ticket. Any of these?* (the map or the ticket; any will do)
 :::
 
 **2.** `yel zawan vanam derl zar vowurol.`
@@ -107,22 +108,22 @@ y-question | z-listener | v-knowledge | d-whether-clause | z-wh | v-walk
 *Do you know who walks?*
 :::
 
-**3.** `yel dagol dur.`
+**3.** `zazozon dagol vumewel. yel dagol dur.`
 
 ::: details Show answer
-y-question | [d-map | d-wh-else]
+z-Azozon | d-map | v-find . y-question | [d-map | d-wh-else]
 
-*What else besides the map?*
+*Azozon finds the map. What else besides the map?*
 :::
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *Any map?* `yel dagol der.` or `yel dagol dar.`
+**1.** *Azozon finds a map. Any map?* `zazozon dagol vumewel. yel dagol der.` or `zazozon dagol vumewel. yel dagol dar.`
 
 ::: details Show answer
-`yel dagol der.`
+`zazozon dagol vumewel. yel dagol der.`
 
-y-question | [d-map | d-any]
+z-Azozon | d-map | v-find . y-question | [d-map | d-any]
 
 **`der`** asks *any map?*; **`dar`** asks *which map?*
 :::

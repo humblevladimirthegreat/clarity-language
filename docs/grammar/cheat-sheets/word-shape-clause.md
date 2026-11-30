@@ -199,15 +199,14 @@ Ageben has no word for *is*. The kind of claim comes from the pattern.
 | [Belonging](/predication#classification-property) | noun + `/ɡ/` on `-m` | `zazozon gazabanam.` | *Azozon is Japanese.* | B |
 | [Kind or role](/predication#classification) | noun + kind on `/ɡ/` | `zazozon godozel.` | *Azozon is a dog.* | B |
 | [In the middle of an event](/predication#in-progress) | noun + event root on `/ɡ/` | `zazozon gowurol.` | *Azozon is walking.* | B |
-| [Something exists](/predication#existence) | a lone new noun | `zodozel.` | *There is a dog.* | B |
-| | a new noun + `/ɡ/` | `zodozel gelazem.` | *There is a big dog.* | B |
+| [Something exists](/predication#existence) | a new noun + `vuzuvem` | `zodozel vuzuvem.` | *There is a dog.* | B |
 | [Same person](/predication#identity) | `gorel` + `/b/`, side by side | `zalazun gorel blazozon.` | *Alazun is Azozon.* (one person, two names) | B |
 | [Same one again](/predication#identity) | `gorel`, no `/b/` | `zalazun danal gorel varuyol.` | *Alazun is writing the same book.* (the book already mentioned) | B |
 | [Basically the same](/label-reach#identity-endings) | `-m` | `zalazun gorem blazozon` | *Alazun is basically Azozon.* | I |
 | [Not the same](/label-reach#identity-endings) | `gul` after the pair | `zalazun gorel blazozon gul` | *Alazun is not Azozon.* | I |
 | [The one who is Azozon](/label-reach#identity-endings) | inside a noun phrase | `zeyel gorel blazozon` | *the person who is Azozon* | I |
 
-With a name or a resumed noun, the pair is a [property](/predication#existence), not a new thing: `zodozer gelazem.` is *The dog is big.*
+A noun plus a `/ɡ/` word is a [property](/predication#existence) whatever the noun's ending: `zodozel gelazem.` is *A dog is big*, and `zodozer gelazem.` is *The dog is big*. A new noun still brings its thing in.
 
 <PageBreak />
 
@@ -249,7 +248,7 @@ Root, mid-word `th`, a reach vowel, then the ending. It goes on `/ɡ/`, `/z/`, `
 |------|----|------|
 | `zazozon godozel.` *Azozon is a dog* ([kind](/predication#classification)) | | `zalazun gorel blazozon.` *Alazun is Azozon* ([one person, two labels](/predication#identity)) |
 | `hewem blazozon` *like Azozon* ([`/b/` completes a host](/clause#extra-nouns)) | | `zazozon vezuyol balazun.` *Azozon tells Alazun* ([`/b/` receives](/clause#extra-nouns)) |
-| `zodozel gelazem.` *There is a big dog* ([new noun](/predication#existence)) | | `zodozer gelazem.` *The dog is big* ([resumed noun](/predication#existence)) |
+| `zodozel vuzuvem.` *There is a dog* ([it is there](/predication#existence)) | | `zodozel gelazem.` *A dog is big* ([what it is like](/predication#existence)) |
 | `zazozon vowurol.` *Azozon walks* ([the verb](/clause#who-acts-and-the-action)) | | `zazozon gowurol.` *Azozon is walking* ([under way](/predication#in-progress)) |
 | `dazozon vayebel.` *Azozon was seen* ([no subject named](/no-subject#no-subject)) | | `zeyel zar` *someone did it* ([an unnamed someone](/joins#unspecified-member-r-phrase)) |
 | `dazozol` *a swan* ([`-l`](/proper-names#proper-name--n)) | | `dazozoln` *an Azozon* ([`-ln`: one of the name](/proper-names#name-instance--ln)) |

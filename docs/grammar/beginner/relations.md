@@ -37,11 +37,11 @@ When English says something resembles a model (*walks like a duck*, *a house lik
 
 On a noun, the same root is **`gewem`**:
 
-> `zohahal gewem blazozon.`
+> `zohahal gewem blazozon`
 >
 > z-house | [g-like | bl-Azozon]
 >
-> "A house like Azozon’s."
+> "a house like Azozon’s"
 
 When the model is an event (*walks the way a duck swims*), put [`blarl`](dependents.md#hinges) after `hewem` and say that event as the next sentence. Keep the pair last, as with *because*. You are not claiming that the model event happened; it is only the comparison.
 

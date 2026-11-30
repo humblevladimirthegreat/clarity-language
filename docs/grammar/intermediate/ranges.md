@@ -101,7 +101,7 @@ On `aol` it asks *which one now?*, *whose turn is it?*:
 >
 > "Whose turn is it to write, from Azozon through Ahelan?"
 
-Answer as for any blank in the ends' role: a citation (`yal alazun.` *Alazun.*), or the noun with its letter (`yal zalazun.`).
+Answer as for any blank in the ends' role: a citation (`yel zazozon aor zahelan varuyol. yal alazun.` *Whose turn is it to write? Alazun.*), or the noun with its letter (`yel zazozon aor zahelan varuyol. yal zalazun.`).
 
 A range `-r` always has a word on each side. With nothing on the right, extra-noun `-r` is not a range.
 
@@ -131,11 +131,11 @@ A word right after B describes B alone, not the range. To describe the range its
 
 To give a range of numbers (*from 3 to 5*, *3 through 5*), write the two ends with a [range hook](#ranges) between them, the same hooks that range people or days: `A oel B`. No join word closes it, and no extra word names the scale.
 
-> `zragel oel zrazal.`
+> `zragel oel zrazal`
 >
 > z-three | through | z-five
 >
-> "From 3 to 5." (both ends included)
+> "from 3 to 5" (both ends included)
 
 To count a range of things, put the endpoints on the counted noun, the same way one count sits on it. The noun names the line:
 
@@ -235,11 +235,11 @@ z-Azozon | through.approx | z-Ahelan | v-write
 *Roughly everyone from Azozon through Ahelan writes.*
 :::
 
-**4.** `z+10 ual z+20.`
+**4.** `z+10 ual z+20`
 
 ::: details Show answer
 
-🔊 `zrabamol ual zradomol.`
+🔊 `zrabamol ual zradomol`
 
 z-ten | outside | z-20
 
@@ -270,10 +270,10 @@ z-Azozon | through | z-Ahelan | v-see
 An *and*-join names only the two ends; a range of people puts **`oel`** between them.
 :::
 
-**2.** *one through three* <!-- lint: error -->`zrabal zragel zal.`
+**2.** *one through three* <!-- lint: error -->`zrabal zragel zal`
 
 ::: details Show answer
-`zrabal oel zragel.`
+`zrabal oel zragel`
 
 z-one | through | z-three
 

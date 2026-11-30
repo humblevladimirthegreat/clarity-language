@@ -22,8 +22,8 @@ To name a place counted from the last one, as in *second-to-last*, a number take
 
 English counts from the last place with words like *penultimate* and phrases like *starting with the last one*. Ageben gives the number the marker **`uo`**, written `#-`, and counts back within the same generation (among peers at one level, so the number takes no exponent). Speech uses the marker vowels in u-first order: `#-` is spelled and pronounced **ruo** before its digit syllables and ending (e.g. `gruodol`). Because the role letter is followed by `r`, a listener can tell this number from the join word `uo`.
 
-> `zanal gruodol.`
-> z-book | g-2nd-from-end
+> `zanal gruodol vuzuvem.`
+> [z-book | g-2nd-from-end] | v-exist
 >
 > "There is a second-to-last book."
 
@@ -118,10 +118,10 @@ z-Alazun | [d-car-x | g-three | g-plus-minus-1] | v-see
 
 #### Ageben → English {#advanced-ageben-to-english}
 
-**1.** `zebahal gruodol.`
+**1.** `zebahal gruodol vuzuvem.`
 
 ::: details Show answer
-z-parking | g-2nd-from-end
+[z-parking | g-2nd-from-end] | v-exist
 
 *There is a second-to-last parking stall.*
 :::
@@ -146,12 +146,12 @@ z-car | h-2nd-from-end | v-sit
 
 #### Pick one {#advanced-pick-one}
 
-**1.** *There is a second car.* `zugaval grodol.` or `zugaval gruodol.`
+**1.** *There is a second car.* `zugaval grodol vuzuvem.` or `zugaval gruodol vuzuvem.`
 
 ::: details Show answer
-`zugaval grodol.`
+`zugaval grodol vuzuvem.`
 
-z-car | g-2nd
+[z-car | g-2nd] | v-exist
 
 **`ro`** counts from the start; **`ruo`** would be second from the end.
 :::

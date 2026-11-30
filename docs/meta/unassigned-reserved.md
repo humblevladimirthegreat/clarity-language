@@ -358,6 +358,9 @@ Source: [clause.md](/clause)
 - **open:** **-n** / **-r** on a same-role word in a clause (`zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`). No reading yet: **-m** is open and **-l** closed. Parser: `sameRoleEnding`.
 - **open:** a citation after any other act word (`yel azozon.` as an echo *Azozon?*, `yul azozon.`), or after a call (`yalazun azozon.`). No page teaches a reading, and a yes/no question or a command already keeps the letter (`yel zazozon.`). Parser: `citationTurn`, `citationInClause`.
 - **closed (D-65):** a bare fragment of more than one phrase (`azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`). One citation with its adjectives, or a full name, is one phrase. Parser: `citationFragmentOnePhrase`.
+- **closed (D-79):** a reply that fills a question's blank with a word of another letter (`yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`). A blank answer keeps its blank's letter. Parser: `replyLetterMismatch`.
+- **closed (D-80):** a reply of `/w/` words alone with no host before it: nothing before (`welazem.`), no `/ɡ/`, `/h/` or `/th/` word in the sentence before (`yel zazozon vowurol. welazem.`), or two or more and no blank or claim to pick one (`yel zazozon guzemel gelazem vowurol. wal.`). The host is written after it (`wal guzemel.`). Parser: `wReplyHostless`.
+- **open:** nouns with a feeling or sake word and no verb (`zalazun thudathumum.`). No claim and no short reply; existence is `zalazun vuzuvem thudathumum.`. Parser: `feelingNounNoVerb`.
 
 ## Vowel series and tone marks
 

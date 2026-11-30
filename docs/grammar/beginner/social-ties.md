@@ -58,15 +58,14 @@ With no verb, the same order is a sentence. A noun marked with `om` is one the l
 
 | Ageben | What it says |
 |--------|--------------|
-| `zodozel gelazem.` | *There is a big dog* ([existence](predication.md#existence)): a new noun with no `om` introduces the thing |
+| `zodozel om buwen vuzuvem.` | *My dog is here* ([existence](predication.md#existence)): `vuzuvem` says the dog is present |
 | `zodozel om buwen gelazem` | puts *big* on the speaker, not the dog |
-| `zodozel om buwen.` alone | your dog is here (*there's my dog*) |
 
 Things B uses include places B lives or sits, tools and rides B uses, ideas B works with, and B's turn, time, or occasion: *Azozon's birthday* is the day that is Azozon's to have.
 
-> `zuburol om bazozon.`
+> `zuburol om bazozon vuzuvem.`
 >
-> [z-birthday | [used-by | b-Azozon]]
+> [z-birthday | [used-by | b-Azozon]] | v-exist
 >
 > "It's Azozon's birthday."
 
@@ -154,6 +153,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *umbrella* | `omobul` |
 | *coat* | `ogobal` |
 | *big* | `gelazem` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -184,9 +184,9 @@ z-Alazun | [g-tending | bl-Azozon]
 **4.** *There's Azozon's umbrella.*
 
 ::: details Show answer
-`zomobul om bazozon.`
+`zomobul om bazozon vuzuvem.`
 
-[z-umbrella | [used-by | b-Azozon]]
+[z-umbrella | [used-by | b-Azozon]] | v-exist
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}

@@ -63,11 +63,11 @@ Keep the rank join; change what the shared word is.
 | Scale | Example | English | Stage |
 |-------|---------|---------|-------|
 | [Manner](/comparative-arity#manner-scale): `/h/` right after the join | `zalazun zazozon zol hahunom vowurol.` | *Alazun walks more intensely than Azozon.* | I |
-| [Amount](/comparative-arity#amount-scale): `gral` | `zogozelx zodozelx zol gral.` | *There are more cats than dogs.* | I |
-| [Amount, fewer](/comparative-arity#amount-scale) | `zogozelx zodozelx zuol gral.` | *There are fewer cats than dogs.* | I |
-| [Amount, as many](/comparative-arity#amount-scale) | `zogozelx zodozelx zoel gral.` | *There are as many cats as dogs.* | I |
-| [Amount, by impression](/comparative-arity#amount-scale): `gram` | `zogozelx zodozelx zol gram.` | *It looks like there are more cats than dogs.* | I |
-| [How many more](/comparative-arity#amount-scale): difference in `/b/` | `zogozelx zodozelx zol gral blragel.` | *There are three more cats than dogs.* | I |
+| [Amount](/comparative-arity#amount-scale): `gral` | `zogozelx zodozelx zol gral vuzuvem.` | *There are more cats than dogs.* | I |
+| [Amount, fewer](/comparative-arity#amount-scale) | `zogozelx zodozelx zuol gral vuzuvem.` | *There are fewer cats than dogs.* | I |
+| [Amount, as many](/comparative-arity#amount-scale) | `zogozelx zodozelx zoel gral vuzuvem.` | *There are as many cats as dogs.* | I |
+| [Amount, by impression](/comparative-arity#amount-scale): `gram` | `zogozelx zodozelx zol gram vuzuvem.` | *It looks like there are more cats than dogs.* | I |
+| [How many more](/comparative-arity#amount-scale): difference in `/b/` | `zogozelx zodozelx zol gral blragel vuzuvem.` | *There are three more cats than dogs.* | I |
 | [Frequency](/comparative-arity#frequency-scale): `hral` | `zazozon zalazun zol hral vowurol.` | *Azozon walks more often than Alazun.* | I |
 | [Time, later](/comparative-arity#time-scale): `bral` | `zazozon zalazun zol bral vavurol.` | *Azozon arrives later than Alazun.* | I |
 | [Time, earlier](/comparative-arity#time-scale) | `zazozon zalazun zuol bral vavurol.` | *Azozon arrives earlier than Alazun.* | I |
@@ -144,7 +144,7 @@ English *many* and *often* rank against an unstated baseline. Ageben names the b
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Many cats](/vague-amounts#vague-amounts) | `zogozelx thubom zol gral.` | *There are many cats.* | I |
+| [Many cats](/vague-amounts#vague-amounts) | `zogozelx thubom zol gral vuzuvem.` | *There are many cats.* | I |
 | [Often](/vague-amounts#vague-amounts) | `zazozon thubom zol hral vowurol.` | *Azozon often walks.* | I |
 
 <PageBreak />

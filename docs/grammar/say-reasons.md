@@ -206,7 +206,7 @@ English has a separate verb for *make someone do X* in many common cases: *kill*
 | *persuade* | `zalazun theyomalazun thogem vowurol thewom blazozon.` | as I gather, Alazun has decided to walk, and Azozon made that happen |
 | *introduce* | `zalazun dazozon veluyol thewom blahelan.` | Alazun learns Azozon, Ahelan makes it happen: *make learned* |
 | *show* / *display* / *reveal* | `zalazun dodozel vayebel thewom blazozon.` | Alazun sees the dog, Azozon makes it happen |
-| *create* (bring into being) | `zodozel thewom blazozon.` | the dog exists, Azozon makes it happen |
+| *create* (bring into being) | `zodozel vuzuvem thewom blazozon.` | the dog exists, Azozon makes it happen |
 | *create* (make by work) | `zazozon dodozel vomodal.` | the production root |
 | *excite* / *thrill* | `zalazun vugomal thewom blazozon.` | Alazun is delighted, Azozon makes it happen |
 | *encourage* / *inspire* / *motivate* | `zalazun theyomalazun thagor vowurol thewom blazozon.` | as I gather, Alazun intends to walk, and Azozon made that happen |
@@ -253,7 +253,7 @@ English verbs of knowing and saying (*explain*, *realize*, *forget*, *mean*) mos
 | *realize* / *notice* | `zazozon havem vanam darl zodozel veruvol.` | already knows that the dog runs |
 | *forget* | `zazozon dalazun vevum huvum.` | no longer remembers Alazun |
 | *become* | `zazozon duzemel vuyugom.` | starts being sleepy |
-| *exist* | `zodozel.` | a lone noun: *there is a dog* |
+| *exist* | `zodozel vuzuvem.` | *presence*: *there is a dog* |
 | *happen* / *occur* | the event's own verb: `verulal.` | no helper word |
 | *depend on* | `zazozon vowurol thebem thahum blerulal.` | only because of rain |
 | *allege* / *claim* | `thebam` on the clause | REPORTED: so they say |
@@ -367,9 +367,9 @@ English *If he'd left, the door would still be locked* is not this hinge. Write 
 >
 > "If Alazun had left, the door would still be locked."
 
-> `zaral haram henam bl_#22,7 thohem blerulal.`
+> `zaral vuzuvem haram henam bl_#22,7 thohem blerulal.`
 >
-> z-money | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | [th-if | bl-rain]
+> z-money | v-exist | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | [th-if | bl-rain]
 >
 > "If it rains, the 22 July tab still stands."
 

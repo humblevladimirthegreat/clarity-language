@@ -242,7 +242,7 @@ Only the owner changes. So when the thing is someone else's, or no one's, like a
 The landmark still comes last, after `goyom`. With no `bl-` word, `e`, `o`, or `u` points at the noun itself: `zonal wawethumum goyom.` is *the memo costs me connection, and I want to get away from it*.
 
 ### Feeling with no object {#feeling-no-object}
-<!-- Agent summary: feeling word alone on `/th/`, no noun or event beside it = whole sentence; the feeling is about nothing you can point to (`thawethumum.`); add the noun or event once you find it. Cause ≠ object: *because* (`thahum` + `bl-` cause) names what set it off (`thudathumum thahum blerulal.`); a feeling about the rain = `zerulal wudathumum goyom.` Feeling word on a clause → about the clause's event (`zalazun vowurol thawethamam.`; English *moved that …*, *glad that …*). Near miss: lone noun + feeling word = existence clause, the feeling is about the noun being there (`zalazun thudathumum.` ≠ *Alazun feels that something is off*). -->
+<!-- Agent summary: feeling word alone on `/th/`, no noun or event beside it = whole sentence; the feeling is about nothing you can point to (`thawethumum.`); add the noun or event once you find it. Cause ≠ object: *because* (`thahum` + `bl-` cause) names what set it off (`thudathumum thahum blerulal.`); a feeling about the rain = `zerulal wudathumum goyom.` Feeling word on a clause → about the clause's event (`zalazun vowurol thawethamam.`; English *moved that …*, *glad that …*). Near miss: feeling word on a `vuzuvem` clause = about the noun being there (`zalazun vuzuvem thudathumum.` ≠ *Alazun feels that something is off*). -->
 
 You do not need a noun to say how you feel. A feeling word alone on `/th/`, with no noun and no event beside it, is still a whole sentence, and it says the feeling is about nothing you can point to. You can say it before you know what set the feeling off, and add the noun or the event when you find it.
 
@@ -278,7 +278,7 @@ When the feeling is about something that happens, put the feeling word on that c
 >
 > "I'm moved that Alazun walks, and I want to stay in it."
 
-**Compare with:** a lone noun before the feeling is an [existence](predication.md#existence) clause, a noun on its own that says the thing is there. So the feeling is about the noun's being there: `zalazun thudathumum.` is *something is off now that Alazun is here, and I want to get away*, not *Alazun feels that something is off*.
+**Compare with:** put the feeling word on a clause with `vuzuvem` *presence*, and the feeling is about the thing's being there: `zalazun vuzuvem thudathumum.` is *something is off now that Alazun is here, and I want to get away*, not *Alazun feels that something is off*.
 
 ### A feeling about what may happen {#predicted-feeling}
 <!-- Agent summary: prediction (fear, worry, hope) → MAY `thomam` beside the feeling word; the sake word then says what the event may cost or pay off, not what it has. Contrast: `thomam thobathumum.` (may be in danger) vs `thobathumum.` (the danger is real). Lets you say you are afraid without claiming the danger is real. MAY keeps its follow-up endings: `thomal thobathumum.` = … and I will find out whether it is real. -->
@@ -332,6 +332,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *beneficence* | `ewal` |
 | *autonomy* | `unal` |
 | *stimulus* | `goyom` |
+| *presence* | `vuzuvem` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -377,10 +378,10 @@ th-MAY | [th-beneficence-unmet-modifiable-GIVING-OPEN | bl-Azozon]
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `zalozul thudathumum.`
+**1.** `zalozul vuzuvem thudathumum.`
 
 ::: details Show answer
-z-owl | th-sake-unmet-modifiable-AWAY-OPEN
+z-owl | v-exist | th-sake-unmet-modifiable-AWAY-OPEN
 
 *Something is off now that the owl is here, and I want to get away.*
 :::

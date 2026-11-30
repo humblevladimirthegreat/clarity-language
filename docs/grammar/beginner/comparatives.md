@@ -112,6 +112,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *agility* | `evunom` | 🏑 from *field hockey* |
 | *intensity* | `ahunom` | 🏒 from *hockey* |
 | *ocean* | `wohalal` | 🌊: an ocean of it, so *much* before a quality |
+| *challenge* | `amahum` | ⛰️ from *mountain* |
 
 **Review:**
 
@@ -121,7 +122,6 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *Alazun* | `alazun` |
 | *Ahelan* | `ahelan` |
 | *haste* | `hadurom` |
-| *challenge* | `amahum` |
 | *angry* | `onumul` |
 | *sleepy* | `uzemel` |
 

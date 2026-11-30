@@ -14,7 +14,7 @@ A root's [tail](/root-tails#root-tails), its last two letters, hints at what kin
 
 *Friend* is *hug* plus `ye`: `y` for a person, `e` for one thing marked by the left piece, so *a person known by hugs*. The two letters already say what kind of thing the word names, so it needs no second root such as *person*.
 
-> `zahuyayel.`
+> `zahuyayel`
 >
 > z-friend
 >

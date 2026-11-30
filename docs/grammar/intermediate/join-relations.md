@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- join-relations.md
 
 English ties one extra thing to a noun or an action with words like *with*, *without*, and *prioritizing*: *a cupcake with peanuts*, *walk without meat*, *work prioritizing the bug*. Ageben writes each of these as an adjective (first letter `g`) or an adverb (first letter `h`), with the same join vowel as [list verbs](list-verbs.md#list-verbs) and the ending `-n` (`gan` / `han`, …), followed right away by one `/b/` word that names the extra thing. Keep that pair together: `gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb. You can now say *including*, *without*, or *prioritizing* without building a new list. Here too, `-n` does not mark a name, and an associative group on the `/b/` word takes noun `-x` as usual.
 
-> `zugedal gan bluwedal.`
+> `zugedal gan bluwedal`
 >
 > z-cupcake | [g-including | bl-peanut]
 >
@@ -106,7 +106,7 @@ z-Alazun | [h-including | [bl-Ahelan | bl-Azozon | b-and]] | v-run
 **2.** *A team open to Azozon.*
 
 ::: details Show answer
-`zuhunam gaen blazozon.`
+`zuhunam gaen blazozon`
 
 z-teamwork | [g-open-to | bl-Azozon]
 :::
@@ -121,7 +121,7 @@ z-Alazun | [h-refusing | bl-drink] | v-run
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `zuvahul guan blodoral.`
+**1.** `zuvahul guan blodoral`
 
 ::: details Show answer
 z-finish-line | [g-without | bl-trophy]
@@ -129,7 +129,7 @@ z-finish-line | [g-without | bl-trophy]
 *The finish line without the trophy.*
 :::
 
-**2.** `zegayal gan blazozon.`
+**2.** `zegayal gan blazozon`
 
 ::: details Show answer
 z-group | [g-including | bl-Azozon]
@@ -162,7 +162,7 @@ z-Alazun | [h-including | bl-trophy] | v-run
 **1.** *a group including Ahelan* <!-- lint: error -->`zegayal al bahelan.`
 
 ::: details Show answer
-`zegayal gan blahelan.`
+`zegayal gan blahelan`
 
 z-group | [g-including | bl-Ahelan]
 

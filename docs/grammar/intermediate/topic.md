@@ -154,11 +154,11 @@ Reading the topic from inside a dependent is fine: `zalen` and role pointers ins
 
 To ask what the talk is about, ask *which topic?*: the fill-ask blank `zar`, then `gehugom` *topic*. The natural answer is a lone `/x/` introduce or return, which sets the topic for both speakers.
 
-> `yel zar gehugom.`
+> `zazozon vezuyol. yel zar gehugom.`
 >
-> y-question | [z-wh | g-topic]
+> z-Azozon | v-tell . y-question | [z-wh | g-topic]
 >
-> "Which topic?" / "What are we talking about?"
+> "Azozon talks." "Which topic?"
 
 **Compare with:** English *topic* covers several jobs, and Ageben keeps them apart. Only `/x/` sets the topic:
 
@@ -256,12 +256,12 @@ x-Alazun | z-TOPIC | v-write . x-by-the-way | z-Azozon | d-book | v-see . x-←A
 *Now, about Alazun: Alazun writes. By the way, Azozon sees a book. Back to Alazun: Alazun tells.*
 :::
 
-**2.** `yel zar gehugom.`
+**2.** `zazozon vezuyol. yel zar gehugom.`
 
 ::: details Show answer
-y-question | [z-wh | g-topic]
+z-Azozon | v-tell . y-question | [z-wh | g-topic]
 
-*Which topic?* / *What are we talking about?*
+*Azozon talks. Which topic?* / *What are we talking about?*
 :::
 
 **3.** `xawan zalen varuyol.`

@@ -126,9 +126,9 @@ A noun or adjective snapshot resumes the same way as the clause one. In a follow
 >
 > "Taking 23 July as now, Azozon would be more challenging than Alazun. From that same now, Alazun would be challenging too."
 
-> `zaral haram henam bludurul.`
+> `zaral haram henam bludurul vuzuvem.`
 >
-> z-money | h-RESIDUE | [h-as-of.ledger | bl-departure]
+> z-money | h-RESIDUE | [h-as-of.ledger | bl-departure] | v-exist
 >
 > "As of the departure, the money still stood."
 
@@ -267,6 +267,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 | *challenge* | `amahum` |
 | *rain* | `erulal` |
 | *departure* | `vudurul` |
+| *presence* | `vuzuvem` |
 | *sit* | `vehohel` |
 | *tell* | `vezuyol` |
 
@@ -283,7 +284,7 @@ z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | v-departure
 **2.** *the book as of 22 July*
 
 ::: details Show answer
-`zanal genam bl_#22,7.`
+`zanal genam bl_#22,7`
 
 z-book | [g-as-of.ledger | bl-_22,7]
 :::
@@ -322,10 +323,10 @@ z-Ahelan | h-RESIDUE | [h-as-of.ledger | bl-_23,7] | v-departure . x-Azozon | h-
 *Taking 22 July as now, it would rain, going by the pattern.*
 :::
 
-**3.** `zaral haram henam bludurul.`
+**3.** `zaral haram henam bludurul vuzuvem.`
 
 ::: details Show answer
-z-money | h-RESIDUE | [h-as-of.ledger | bl-departure]
+z-money | h-RESIDUE | [h-as-of.ledger | bl-departure] | v-exist
 
 *As of the departure, the money still stood.*
 :::

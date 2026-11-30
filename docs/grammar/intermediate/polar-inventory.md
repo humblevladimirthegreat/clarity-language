@@ -108,17 +108,17 @@ After [two stacked act words](more-turn-words.md#stacked-acts), answer the first
 
 For a stronger stance, use the [tone mark](tone-marks.md#showing-your-tone) `!!`, not a different word. `!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*
 
-> `!!yael.`
+> `yom vowurol zawan. !!yael.`
 >
-> !!y-sure
+> y-request | v-walk | z-listener . !!y-sure
 >
-> "Absolutely!"
+> "Please walk." "Absolutely!"
 
-> `!!yuel.`
+> `yom vowurol zawan. !!yuel.`
 >
-> !!y-refuse-option
+> y-request | v-walk | z-listener . !!y-refuse-option
 >
-> "Hell no!"
+> "Please walk." "Hell no!"
 
 | Ask flavor | Firm (`-l`) | Soft (`-m`) |
 |------------|----------------|----------------|
@@ -209,17 +209,17 @@ English checks one guess with a short question: *Just Azozon?*, *How about Ahela
 | `…ul` / `…um` / `…un` | confirm or take up a denial | *Not Azozon?* |
 | Standalone `-l` / `-m` | confirm there is nothing | *Nothing?*, *Got nothing?* |
 
-> `yel zazozon zal.`
+> `zazozon vowurol. yel zazozon zal.`
 >
-> y-question | [z-Azozon | z-and]
+> z-Azozon | v-walk . y-question | [z-Azozon | z-and]
 >
-> "Just Azozon?"
+> "Azozon walks." "Just Azozon?"
 
-> `yel zahelan zam.`
+> `yel zarx vowurol. yel zahelan zam.`
 >
-> y-question | [z-Ahelan | z-and.open]
+> y-question | z-wh-x | v-walk . y-question | [z-Ahelan | z-and.open]
 >
-> "How about Ahelan?"
+> "Who all walks?" "How about Ahelan?"
 
 **Compare with:** *who* / *which* still uses join `-r` ([fill-ask](/questions#fill-ask-r)).
 
@@ -240,6 +240,8 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | English | Ageben |
 |---------|--------|
 | *Azozon* | `azozon` |
+| *Alazun* | `alazun` |
+| *walk* | `vowurol` |
 | *listener* | `awan` |
 | *attest* | `vugel` |
 | *tell* | `vezuyol` |
@@ -264,38 +266,38 @@ y-question | z-Azozon | [v-tell | v-not] . y-yes
 y-request | v-attest | z-listener . y-question | y-sure
 :::
 
-**3.** *Just Azozon?*
+**3.** *Azozon walks.* *Just Azozon?*
 
 ::: details Show answer
-`yel zazozon zal.`
+`zazozon vowurol. yel zazozon zal.`
 
-y-question | [z-Azozon | z-and]
+z-Azozon | v-walk . y-question | [z-Azozon | z-and]
 :::
 
-**4.** *I'd rather not say.*
+**4.** *Did Azozon see the phone?* *I'd rather not say.*
 
 ::: details Show answer
-`yoem.`
+`yel zazozon dovewel vayebel. yoem.`
 
-y-decline-soft
+y-question | z-Azozon | d-phone | v-see . y-decline-soft
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `yel dovewel der.`
+**1.** `zazozon dovewel vayebel. yel dovewel der.`
 
 ::: details Show answer
-y-question | [d-phone | d-any]
+z-Azozon | d-phone | v-see . y-question | [d-phone | d-any]
 
-*Any phone?* (name one; any will do)
+*Azozon saw a phone.* *Any phone?* (name one; any will do)
 :::
 
-**2.** `yoer.`
+**2.** `yel zazozon dovewel vayebel. yoer.`
 
 ::: details Show answer
-y-decline-for-now
+y-question | z-Azozon | d-phone | v-see . y-decline-for-now
 
-*I'll pass for now.*
+*Did Azozon see the phone?* *I'll pass for now.*
 :::
 
 **3.** `zazozon venumul. yel yuol.`
@@ -306,12 +308,12 @@ z-Azozon | v-misstate . y-question | y-no
 *Azozon said something untrue, or am I wrong?*
 :::
 
-**4.** `!!yuel.`
+**4.** `yom vugel zawan. !!yuel.`
 
 ::: details Show answer
-!!y-refuse-option
+y-request | v-attest | z-listener . !!y-refuse-option
 
-*Hell no!*
+*Please attest.* *Hell no!*
 :::
 
 **5.** `yaor zazozon vayebel.`
@@ -324,22 +326,22 @@ y-yes-for-now | z-Azozon | v-see
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *False, Alazun did say something untrue.* (answering *Didn’t Alazun say something untrue?*) `yuol.` or `yaol.`
+**1.** *False, Alazun did say something untrue.* (answering *Didn’t Alazun say something untrue?*) `yel zalazun venumul vul. yuol.` or `yel zalazun venumul vul. yaol.`
 
 ::: details Show answer
-`yuol.`
+`yel zalazun venumul vul. yuol.`
 
-y-no
+y-question | z-Alazun | [v-misstate | v-not] . y-no
 
 The answer says whether the denial matches: **`yuol`** says it does not, so Alazun did say something untrue.
 :::
 
-**2.** *Did you stop saying untrue things?* (you never did) `yual.` or `yuol.`
+**2.** *Did you stop saying untrue things?* (you never did) `yel zawan venumul huvum. yual.` or `yel zawan venumul huvum. yuol.`
 
 ::: details Show answer
-`yual.`
+`yel zawan venumul huvum. yual.`
 
-y-reject-frame
+y-question | z-listener | v-misstate | h-no-longer . y-reject-frame
 
 **`yual`** rejects the question's premise; **`yuol`** would accept it and say you still do.
 :::
