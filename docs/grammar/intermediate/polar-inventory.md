@@ -282,6 +282,16 @@ z-Azozon | v-walk . y-question | [z-Azozon | z-and]
 y-question | z-Azozon | d-phone | v-see . y-decline-soft
 :::
 
+**5.** *Doesn’t Alazun tell?* *No, sometimes Alazun does.*
+
+::: details Show answer
+`yel zalazun vezuyol vul. yuol. zalazun vezuyol har.`
+
+y-question | z-Alazun | [v-tell | v-not] . y-no . z-Alazun | v-tell | h-sometimes
+
+A short **`har.`** alone would carry the question's **`vul`** (*sometimes Alazun doesn't*), so restate the body to say *sometimes Alazun does*.
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zazozon dovewel vayebel. yel dovewel der.`
@@ -322,6 +332,14 @@ y-request | v-attest | z-listener . !!y-refuse-option
 y-yes-for-now | z-Azozon | v-see
 
 *All right, so Azozon sees, for now.*
+:::
+
+**6.** `yel zalazun vezuyol vul. har.`
+
+::: details Show answer
+y-question | z-Alazun | [v-tell | v-not] . h-sometimes
+
+*Doesn’t Alazun tell?* *Sometimes Alazun doesn’t.* (the short reply keeps the question's *not*)
 :::
 
 #### Pick one {#intermediate-pick-one}

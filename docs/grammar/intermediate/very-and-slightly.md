@@ -142,6 +142,26 @@ z-Azozon | d-wine | h-kind-of | v-drink
 [z-Azozon | [w-quite | g-sleepy]] | d-wine | h-again | v-pour
 :::
 
+**5.** *Is Ahelan sleepy?* *Very.*
+
+::: details Show answer
+`yel zahelan guzemel. welazem.`
+
+y-question | z-Ahelan | g-sleepy . w-very
+:::
+
+**6.** *Ahelan is very sleepy.* *No, slightly.*
+
+::: details Show answer
+`zahelan welazem guzemel. wamezem.`
+
+z-Ahelan | [w-very | g-sleepy] . w-small
+
+The reply's degree word replaces **`welazem`**, so the sentence need not be said again.
+
+**Also correct:** `zahelan welazem guzemel. zahelan wamezem guzemel.`
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zahelan wahuram gugowul vehohel.`
@@ -174,6 +194,14 @@ z-Alazun | d-wine | [w-ocean | h-haste] | v-drink
 z-Ahelan | d-wine | [w-small | h-haste] | v-smell
 
 *Ahelan smells the wine a bit hastily.*
+:::
+
+**5.** `yel zalazun ganomul. wamezem.`
+
+::: details Show answer
+y-question | z-Alazun | g-anxious . w-small
+
+*Is Alazun anxious?* *Slightly.*
 :::
 
 #### Pick one {#intermediate-pick-one}
