@@ -9,14 +9,39 @@ Inbound links: npm run page-refs -- no-subject.md
 # Leaving out who acts {#leaving-out-who-acts}
 
 ### Leaving out who acts {#no-subject}
+<!-- Agent summary: no `/z/` word → the sentence says nothing about who acted (English passive: *was seen*). The verb and its object stay the same: `zalazun dazozon vayebel.` (Alazun sees Azozon) → `dazozon vayebel.` (Azozon was seen). Near miss: English makes the one acted on the subject; Ageben keeps their letter. What is acted on stays `/d/` (`zazozon vayebel.` = Azozon sees), and the one paid stays plain `/b/` (`varal balazun.` = Alazun was paid). -->
 
-English uses the passive (*The cat was seen*, *Mistakes were made*) to avoid naming who acted. Ageben leaves out the `/z/` word. The verb and its object stay the same, and the sentence says nothing about who did it.
+English uses the passive (*The cat was seen*, *Mistakes were made*) to avoid naming who acted. Ageben leaves out the `/z/` word, the subject. The verb and its object stay the same, and the sentence says nothing about who did it. Start with a sentence that names the one who sees:
+
+> `zalazun dazozon vayebel.`
+>
+> z-Alazun | d-Azozon | v-see
+>
+> "Alazun sees Azozon."
+
+Take `zalazun` out, and the two words that are left don't change:
 
 > `dazozon vayebel.`
 >
 > d-Azozon | v-see
 >
 > "Azozon was seen."
+
+The English passive turns Azozon into the subject of *was seen*. In Ageben, Azozon is still the one seen, so the name keeps its `/d/`. With `/z/` on it, Azozon is the one who sees:
+
+> `zazozon vayebel.`
+>
+> z-Azozon | v-see
+>
+> "Azozon sees."
+
+A plain `/b/` word, the one who receives what the verb passes on, keeps its letter in the same way. The one who is paid is `/b/` whether or not you say who pays:
+
+> `varal balazun.`
+>
+> v-pay | b-Alazun
+>
+> "Alazun was paid."
 
 ### Practice {#beginner-practice}
 

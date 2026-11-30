@@ -20,8 +20,9 @@ Outside a sentence (a list, a heading, a dictionary line) you write root + endin
 
 ### First mention, concrete (`-l`) {#concrete-l}
 <a id="literal-l"></a>
+<!-- Agent summary: `-l` = first mention of a kind in the root's everyday concrete meaning (a scene you could point at); the listener takes a new, ordinary instance of the kind. Citation = root + `-l`: `azozo` → `azozol` *swan*. Cue: `l` ≈ look. -->
 
-When you mention a kind of thing for the first time, in its everyday **concrete** meaning (a scene you could point at), end the citation with `-l`. The listener treats it as a new, ordinary instance of that kind. (cue: `l` ≈ look / concrete)
+A root's everyday meaning is **concrete**: a thing or a scene you could point at. When you mention that kind of thing for the first time, end the citation with `-l`, and the listener takes it as a new, ordinary one of its kind. The root `azozo` with `-l` is a swan. (cue: think of `l` as *look*: a concrete thing is one you could look at)
 
 > `azozol`
 >
@@ -29,33 +30,46 @@ When you mention a kind of thing for the first time, in its everyday **concrete*
 
 ### First mention, abstract (`-m`) {#abstract-m}
 <a id="metaphor-m"></a>
+<!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
 
-Many roots also have one **abstract** sense: an idea you cannot point at, which grows out of the concrete picture. The lexicon lists it as the root's **published** abstract. When you introduce that sense for the first time, end the citation with `-m`, and the listener takes the root's abstract sense instead of the picture. (cue: `m` ≈ meaning / abstract)
+Many roots also have one **abstract** sense: an idea you can't point at, which grows out of the concrete picture. The lexicon lists it as the root's **published** abstract, and for `azozo`, the swan root, it's *grace*. When you introduce that sense for the first time, end the citation with `-m`, and the listener takes the abstract sense instead of the picture. (cue: think of `m` as *meaning*: an idea, where `-l` is a thing you could look at)
 
 > `azozom`
 >
 > "grace"
 
-**Compare with:** the everyday picture of the same root uses `-l` (`azozol` *swan*). *Grace* is the published abstract of `azozo`, so the citation is `-m`. (cue: from *swan*: the glide of *grace*)
+The root is the one in `azozol` *swan*, and the last letter says which of its two senses you mean. Because the abstract grows out of the picture, the picture helps you remember it. (cue: from *swan*: the glide of *grace*)
+
+The root `ana` gives the same kind of pair: a book with `-l`, and its published abstract, *knowledge*, with `-m`. To remember this one, think of a book as holding knowledge.
+
+> `anal`
+>
+> "book"
+
+> `anam`
+>
+> "knowledge"
 
 ### Named (`-n`)
 <a id="named-n-beginner"></a>
+<!-- Agent summary: `-n` = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n` ≈ name. -->
 
-When the word is a **name** for one particular person or place, not a kind of thing, end the citation with `-n`. The listener takes the word as that one person or place, not as an instance of a kind. (cue: `n` ≈ name)
+A **name** is for one particular person or place, where a word like `azozol` is for a kind of thing. To make a name from a root, end the citation with `-n`, and the listener takes the word as that one person or place. (cue: think of `n` as *name*)
 
 > `azozon`
 >
 > "Azozon"
 
-**Compare with:** the same root as a kind is `azozol` *swan*; as the published abstract, `azozom` *grace*. `-n` names the person.
+The English for a name is the name, not the root's meaning. So one root now gives you three words: `azozol` is a swan, `azozom` is grace, and `azozon` is someone called Azozon.
 
-Most roots can be your own name this way. Pick one here or from the [lexicon](./lexicon.md), and examples where you are the speaker will show it.
+Most roots can be a name this way, and one of them can be yours. Pick a root here or from the [lexicon](./lexicon.md), and examples where you are the speaker will show your name.
 
 <NameHelper />
 
 ### Greeting {#greeting}
+<!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
 
-To say hello or a simple goodbye, say your own name: the named citation, followed by a period. Said when you arrive, it greets; said when you leave, it takes leave. Write it exactly as the citation, with no first letter added.
+To say hello or a simple goodbye, say your own name: your named citation, followed by a period. When you arrive, it's a greeting, and when you leave, it's a goodbye. Write it exactly as the citation, with no first letter added.
 
 > `SELFn.`
 >
@@ -63,14 +77,25 @@ To say hello or a simple goodbye, say your own name: the named citation, followe
 >
 > "Hello." / "Goodbye." (said by you)
 
-The greeting names *you*, not the person you greet, so it works the same for a stranger whose name you don't know and for a whole room: `SELFn.` said to a group is *hi, all*.
+An English greeting often names the other person (*Hello, Azozon*). This one names the speaker, so the next line is Azozon saying hello, and it isn't how you say hello to Azozon:
 
-**Compare with:** the same citation in a list or heading has no period and is not a greeting or goodbye.
+> `azozon.`
+>
+> Azozon
+>
+> "Hello." / "Goodbye." (said by Azozon)
+
+Since the greeting doesn't name the other person, it works the same for a stranger whose name you don't know and for a whole room: `SELFn.` said to a group is *hi, all*.
+
+**Compare with:** in a list or a heading, the same citation has no period, and there it isn't a greeting or a goodbye.
 
 ### Writing {#citation-forms}
 <a id="prefix-less-citation"></a>
+<!-- Agent summary: citation = lowercase root + ending, no first letter: `azozol`, `azozom`, `azozon` (a name is lowercase too). English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*. In a sentence, a first letter for the word's role is added. Greeting = named citation + period (`SELFn.`). Table: the three endings on `azozo`. -->
 
-A citation is lowercase root + ending (`azozol`, `azozom`, `azozon`). English for a citation is the bare sense (*swan*, *grace*, *Azozon*), with no article. In a sentence you add a first letter for the word’s role. A [greeting](#greeting) is the named citation followed by a period (`SELFn.`).
+Write a citation in lowercase, a name included: the root, then the ending (`azozol`, `azozom`, `azozon`). Its English is the bare sense, with no *a* or *the* in front: *swan*, *grace*, *Azozon*.
+
+A citation has no first letter, and in a sentence you add one for the word’s role. A [greeting](#greeting), your own name said as a hello or a goodbye, is the named citation followed by a period (`SELFn.`).
 
 The three endings on the same root `azozo`:
 
