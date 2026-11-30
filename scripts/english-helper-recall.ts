@@ -60,7 +60,11 @@
  * anywhere, gap rate and prompt size). Under each metric that moved it lists the sentences that
  * moved it: for *self-contained*, the words now missing, their worklist class, and whether the
  * item's answers were edited since the baseline. Prompt size is a median, compared over all
- * sentences. The check is not part of `npm test`, since doc edits move the numbers.
+ * sentences. The check is not part of `npm test`, since doc edits move the numbers. Under
+ * `--check` the per-set printout is skipped (the report file holds it): stdout carries only the
+ * check's summary, each metric that moved with the first few sentences of each one past
+ * tolerance, and a closing line naming the failing metrics; the full check, every sentence
+ * included, goes to tmp/logs/english-helper-check.log. With `--json` the summary goes to stderr.
  * `--write-baseline` updates both files for the sets it ran.
  *
  * Writes tmp/out/english-helper-recall.csv (one row per sentence), tmp/out/english-helper-worklist.csv
@@ -89,8 +93,9 @@ import { docExamples, examplePair, loadPromptContext, tableExamples } from "../s
 import { constructionRegistry } from "../src/parse/constructions.js";
 import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
 import { listMarkdown } from "../src/markdown-files.js";
+import { clip } from "./lib/build-output.ts";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { tmpPath } from "../src/tmp-paths.js";
+import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
 const GRAMMAR_DIR = join(REPO_ROOT, "docs", "grammar");
 const TMP = tmpPath("out");
@@ -1133,29 +1138,37 @@ function movers(set: SetName, m: Metric, keys: readonly string[], was: Record<st
   return out;
 }
 
+/** One line of the check: a set's header, a metric that moved, or a sentence that moved it (under its metric). */
+type CheckLine = { text: string; kind: "set" | "metric" | "mover"; worse: boolean };
+const CHECK_LOG = tmpPath("logs", "english-helper-check.log");
+const CHECK_LOG_REL = tmpRel("logs", "english-helper-check.log");
+/** Mover lines the stdout summary shows under each metric past tolerance; the log has them all. */
+const SUMMARY_MOVERS = 4;
+
 /**
  * The check's lines, and the metrics past tolerance (`set label`). A set with per-sentence records in
  * the baseline is compared on the sentences both runs have; one without them (an older baseline),
  * and the prompt size, on all sentences.
  */
-function compareBaseline(baseline: Baseline, baselineItems: BaselineItems): { failed: string[]; moved: number; lines: string[] } {
-  const lines: string[] = [];
+function compareBaseline(baseline: Baseline, baselineItems: BaselineItems): { failed: string[]; moved: number; lines: CheckLine[] } {
+  const lines: CheckLine[] = [];
+  const line = (text: string, kind: CheckLine["kind"], worse = false) => lines.push({ text, kind, worse });
   const failed: string[] = [];
   let moved = 0;
   for (const set of sets) {
     const before = baseline.sets[set];
     if (!before) {
       failed.push(`${set} (no baseline)`);
-      lines.push(`  WORSE: ${set}: no baseline (run with --write-baseline)`);
+      line(`  WORSE: ${set}: no baseline (run with --write-baseline)`, "metric", true);
       continue;
     }
     const was = baselineItems[set];
     const now = items.get(set)!;
-    if (!was) lines.push(`  ${set}: the baseline has no per-sentence records, so all sentences are compared (--write-baseline adds them)`);
+    if (!was) line(`  ${set}: the baseline has no per-sentence records, so all sentences are compared (--write-baseline adds them)`, "set");
     else {
       const fresh = [...now.keys()].filter((k) => !Object.hasOwn(was, k)).length;
       const gone = Object.keys(was).filter((k) => !now.has(k)).length;
-      lines.push(`  ${set}: ${now.size - fresh} sentences in both runs${fresh || gone ? `; ${fresh} new and ${gone} gone, left out` : ""}`);
+      line(`  ${set}: ${now.size - fresh} sentences in both runs${fresh || gone ? `; ${fresh} new and ${gone} gone, left out` : ""}`, "set");
     }
     for (const m of HEADLINE as readonly Metric[]) {
       if (!m.sets.includes(set)) continue;
@@ -1175,10 +1188,11 @@ function compareBaseline(baseline: Baseline, baselineItems: BaselineItems): { fa
       else if (a !== b) moved++;
       const flips = pair ? movers(set, m, keys, was, worse) : [];
       if (a === b && !flips.length) {
-        if (all && allWas !== allNow) lines.push(`  item mix: ${set} ${m.label}: ${a} on the same sentences${all}`);
+        if (all && allWas !== allNow) line(`  item mix: ${set} ${m.label}: ${a} on the same sentences${all}`, "metric");
         continue;
       }
-      lines.push(`  ${worse ? "WORSE" : a === b ? "even" : "moved"}: ${set} ${m.label}: ${a} → ${b}${pair ? " on the same sentences" : ""}${all}`, ...flips);
+      line(`  ${worse ? "WORSE" : a === b ? "even" : "moved"}: ${set} ${m.label}: ${a} → ${b}${pair ? " on the same sentences" : ""}${all}`, "metric", worse);
+      for (const flip of flips) line(flip, "mover", worse);
     }
   }
   return { failed, moved, lines };
@@ -1254,6 +1268,7 @@ if (ngsl.size === 0) report.push("", "NGSL ranks are blank: run `npx tsx scripts
 writeFileSync(join(TMP, "english-helper-report.md"), report.join("\n") + "\n");
 
 if (json) console.log(JSON.stringify(summary, null, 2));
+else if (check) console.log("→ tmp/out/english-helper-recall.csv, tmp/out/english-helper-worklist.csv, tmp/out/english-helper-report.md (the per-set numbers)");
 else {
   for (const set of sets) {
     const s = summary[set]!;
@@ -1306,13 +1321,27 @@ else {
 
 if (check) {
   const { failed, moved, lines } = compareBaseline(readBaseline(), readBaselineItems());
-  for (const line of lines) console.error(line);
+  mkdirSync(dirname(CHECK_LOG), { recursive: true });
+  writeFileSync(CHECK_LOG, lines.map((l) => l.text).join("\n") + "\n");
+  // stdout stays a summary: every set and metric line, and only the first few sentences under a metric past tolerance.
+  const say = json ? console.error : console.log;
+  let shown = 0;
+  for (const [i, l] of lines.entries()) {
+    if (l.kind !== "mover") {
+      shown = 0;
+      say(clip(l.text));
+    } else if (l.worse && ++shown <= SUMMARY_MOVERS) say(clip(l.text));
+    else if (l.worse && shown === SUMMARY_MOVERS + 1) {
+      const rest = lines.slice(i).findIndex((x) => x.kind !== "mover");
+      say(`      … ${(rest < 0 ? lines.length - i : rest)} more lines in ${CHECK_LOG_REL}`);
+    }
+  }
   if (failed.length) {
     // The closing line names every failing metric, so a run piped through `tail` still shows what failed.
     const n = failed.length;
-    console.error(`baseline check failed: ${n} metric${n === 1 ? "" : "s"} past tolerance: ${failed.join(", ")} (src/generated/english-helper-baseline.json)`);
+    say(`baseline check failed: ${n} metric${n === 1 ? "" : "s"} past tolerance: ${failed.join(", ")} (src/generated/english-helper-baseline.json; every sentence in ${CHECK_LOG_REL})`);
     process.exitCode = 1;
-  } else console.error(`baseline check passed${moved ? "; --write-baseline to keep the new numbers" : ""}`);
+  } else say(`baseline check passed${moved ? "; --write-baseline to keep the new numbers" : ""} (full check in ${CHECK_LOG_REL})`);
 }
 if (writeBaseline) {
   const baseline = readBaseline();
