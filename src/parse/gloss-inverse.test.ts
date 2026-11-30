@@ -226,6 +226,42 @@ describe("glossToAgeben", () => {
     }
   });
 
+  it("spells a number word by its label's structure, a letter code and a greeting with no doc line to copy them from", () => {
+    const bare = buildGlossIndex(tables);
+    const cases: [string, string][] = [
+      // Markers and digitless exponents, spoken when one digit or none.
+      ["z-cat | g-3rd-from-end", "zogozel gruogel"],
+      ["z-book | g-12th-from-end", "zanal g#-12"],
+      ["z-book | g-negative-label-3", "zanal gruegel"],
+      ["z-book | g-plus-minus-2", "zanal gruadol"],
+      ["z-book | g-plus-infinity.about", "zanal grawam"],
+      ["z-book | g-minus-infinity", "zanal gruwal"],
+      ["z-book | g-#-e3", "zanal growagel"],
+      ["z-book | g-+-1e.about", "zanal grabawam"],
+      // Percent, decimal and exponent bodies, written.
+      ["z-book | g-12yo", "zanal g+12%"],
+      ["z-book | g-4.5", "zanal g+4.5"],
+      ["z-book | g-3e9", "zanal g+3e9"],
+      // Codes: digit fields, letter codes in each writing.
+      ["z-Alazun | d-_123,45 | v-see", "zalazun d_123,45 vayebel"],
+      ["z-Alazun | d-_gz.named | v-see", "zalazun d@_gz vayebel"],
+      ["z-Alazun | d-_gz.named.spelled | v-see", "zalazun dregozun vayebel"],
+      // Stance numbers, and a numeric prefix with a digitless exponent.
+      ["z-Alazun | v-departure | th-80-percent-likely", "zalazun vudurul th+80"],
+      ["z-Alazun | th-4th-hand | v-departure", "zalazun throhul vudurul"],
+      ["z-Alazun | v-+-1e-x-gold", "zalazun vrabawaxugulol"],
+      // A name with a greeting suffix, with and without a role letter.
+      ["y-Azozon-presence", "yazozoxan"],
+      ["Azozon-passing", "azozoxun"],
+      ["y-Alazun-passing", "yalazuxun"],
+    ];
+    for (const [gloss, ageben] of cases) {
+      const spelled = glossToAgeben(gloss, tables, bare);
+      assert.equal(spelled, ageben, gloss);
+      assert.equal(morphGlossLine(spelled, tables), gloss, ageben);
+    }
+  });
+
   it("rejects a gloss no Ageben line produces", () => {
     assert.throws(() => glossToAgeben("z-dog | v-not-a-real-sense", tables, index));
   });
@@ -236,7 +272,7 @@ describe("glossToAgeben", () => {
 });
 
 /** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */
-const SPELL_MISS_CEILING = 209;
+const SPELL_MISS_CEILING = 65;
 
 describe("spellDocMisses", () => {
   it(`leaves at most ${SPELL_MISS_CEILING} doc lines unspelled by the bare index`, () => {

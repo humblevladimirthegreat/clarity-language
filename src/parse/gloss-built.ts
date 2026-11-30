@@ -1,6 +1,7 @@
 /** Built words spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): hook, numeric and role prefixes before an `x` seam. */
 import { type GlossIndex, ENDINGS } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, PART_BY_LABEL } from "./gloss-labels.js";
+import { spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, MARKER_VOWEL, DIGIT_SYLLABLE, chainStems } from "./gloss-numbers.js";
 import { HOOK_EXTRA_NOUN } from "./morph-gloss-tables.js";
 
@@ -29,7 +30,7 @@ function numericStem(label: string): string | undefined {
   const source = label.match(/^_(\d+)$/);
   const number = source ? { marker: "_", digits: source[1]! } : numberOfLabel(label);
   const vowel = number && (number.marker === "_" ? "e" : MARKER_VOWEL[number.marker]);
-  if (!number || !vowel) return undefined;
+  if (!number || !vowel) return spokenNumberStems(label)[0];
   return `r${vowel}${[...number.digits].map((digit) => DIGIT_SYLLABLE[Number(digit)]).join("")}`;
 }
 
@@ -66,7 +67,7 @@ export function builtStems(body: string, index: GlossIndex): string[] {
 
 /** A built word on **-l**, **-m** or **-n** (`z-episode-agent-teach` → `zwuzeduyol`). */
 export function builtCandidates(core: string, index: GlossIndex): string[] {
-  const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?([a-z0-9_][a-z0-9_.-]*[a-z])$/);
+  const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.#+-]*[a-z])$/);
   if (!leaf) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   return builtStems(leaf[2]!, index).flatMap((stem) => ENDINGS.map((ending) => `${pos}${stem}${ending}`));

@@ -9,7 +9,7 @@ export const DIGIT_SYLLABLE = ["mo", "ba", "do", "ge", "hu", "za", "vo", "re", "
 export const MARKER_VOWEL: Record<string, string> = { "+": "a", "-": "u", "#": "o" };
 
 /** Number form suffix → the ending it marks, spoken and as its written mark (glosses.md *Form suffixes*). */
-const NUMBER_ENDING: Record<string, { ending: string; mark: string }> = {
+export const NUMBER_ENDING: Record<string, { ending: string; mark: string }> = {
   "": { ending: "l", mark: "" },
   ".about": { ending: "m", mark: "~" },
   ".named": { ending: "n", mark: "@" },
@@ -34,7 +34,7 @@ export function numberOfLabel(label: string): { marker: string; digits: string }
  * re-gloss check keeps the one the surface suffix (`.spelled`, `.short`, or none for the preferred writing) names.
  */
 export function numberCandidates(core: string): string[] {
-  const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
+  const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
   if (!leaf) return [];
   const number = numberOfLabel(leaf[3]!);
   const vowel = number && MARKER_VOWEL[number.marker];

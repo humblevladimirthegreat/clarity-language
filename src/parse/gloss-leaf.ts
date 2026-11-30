@@ -9,7 +9,9 @@ import { digitlessCandidates } from "./gloss-leaf-digitless.js";
 import { fractionCandidates } from "./gloss-leaf-fraction.js";
 import { holderCandidates } from "./gloss-leaf-holder.js";
 import { indexedLeaf } from "./gloss-leaf-indexed.js";
+import { greetingCandidates } from "./gloss-leaf-greeting.js";
 import { nameLeaf } from "./gloss-leaf-name.js";
+import { numberLabelCandidates } from "./gloss-leaf-number-label.js";
 import { resumeLeaf } from "./gloss-leaf-resume.js";
 import { sakeCandidates } from "./gloss-leaf-sake.js";
 import { scaleCandidates } from "./gloss-leaf-scale.js";
@@ -44,6 +46,7 @@ export const LEAF_FAMILIES: readonly LeafFamily[] = [
   indexedLeaf,
   tagLeaf,
   ofCore(numberCandidates),
+  ofCore(numberLabelCandidates),
   ofCore(scaleCandidates),
   ofCore(digitlessCandidates),
   ofCore(fractionCandidates),
@@ -53,6 +56,7 @@ export const LEAF_FAMILIES: readonly LeafFamily[] = [
   ofCore(sakeCandidates),
   resumeLeaf,
   nameLeaf,
+  ofCore(greetingCandidates),
 ];
 
 /** Every form a leaf gloss may spell as, each family's in list order, without repeats. */
