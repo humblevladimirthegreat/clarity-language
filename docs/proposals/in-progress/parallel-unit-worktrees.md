@@ -1,6 +1,6 @@
 # Parallel proposal units, one git worktree each
 
-**Status:** IN PROGRESS, 2026-11-30. Phase 1 started. User decisions, 2026-11-30: assume the 5-hour usage window does not bind; at most **four units per phase**, all run at once; accept every recommendation in [Decisions](#decisions) 1–6; plans prefer smaller phases whose units all run in parallel (design § 4). No phase done; phase 1 starts at U1.
+**Status:** IN PROGRESS, 2026-11-30. Phase 1 done 2026-11-30 (U1 `74ac0c1`, U2 `497e624`, U3 `3ee3d5e`, O1 `8b2aaaa`, U4 `fa41dea`), run by an agent phase executor; phase 2 starts at U5. User decisions, 2026-11-30: assume the 5-hour usage window does not bind; at most **four units per phase**, all run at once; accept every recommendation in [Decisions](#decisions) 1–6; plans prefer smaller phases whose units all run in parallel (design § 4).
 
 **Related:** [running with subagents](../../meta/procedures/proposals.md#running-with-subagents) and [commits](../../meta/procedures/proposals.md#commits); [phase executor](../../meta/procedures/full-execution.md#phase-executor); [phases](../../meta/procedures/proposal-plans.md#phases) and [the plan section](../../meta/procedures/proposal-plans.md#the-plan-section); the agent files under `.claude/agents/`; [AGENTS.md](../../../AGENTS.md); [verify.ts](../../../scripts/verify.ts), [build.mjs](../../../scripts/build.mjs), [test.mjs](../../../scripts/test.mjs), [lib/verify.ts](../../../scripts/lib/verify.ts), [tmp-paths.ts](../../../src/tmp-paths.ts), [guard-long-output.mjs](../../../scripts/hooks/guard-long-output.mjs), `.claude/settings.json`, `.gitignore`, `package.json`; the parser's lookahead cache ([all-star-lookahead.ts](../../../src/parse/allstar/all-star-lookahead.ts)); `parser-optimization.md`.
 
@@ -9,24 +9,6 @@
 **Design authority:** none. Tooling and editor process only; no form or reading changes.
 
 Claims carry a tag: **[M]** measured in this container (4 CPUs, 16 GB, Bash cgroup limit 14.34 GB), **[C]** read in code, **[I]** inferred. Numbers are in [Measurements](#measurements).
-
-## Problem
-
-Rule 9 forbids running two `proposal-worker`s at once because "parallel builds clash in `dist/`". That cause is wrong: each checkout builds into its own `dist/` and `tmp/` **[M]**. The real limit is memory. One `npm run verify` peaks at 7.4–7.9 GB, and two at once hit the cgroup limit: the kernel killed one checkout's site build, and that verify reported **FAIL with 6 new errors that were not real** **[M]**. A worker would then try to fix them. So units whose files do not overlap still run one after another, and a phase takes the sum of its units' times.
-
-## Goals
-
-1. Up to four units of a phase run at once, each in its own git worktree, with no out-of-memory kill and no false verify failure.
-2. One full verify peaks near 5 GB instead of 8, and only one runs at a time; a lock makes a second one wait instead of being killed.
-3. Workers check their work with a scoped verify (under a minute, under 1 GB); the orchestrator runs one full verify per phase, after the merge.
-4. The policy pages describe a phase as one wave of up to four parallel units plus an optional tail review, and steer plans toward smaller phases of that shape.
-5. The fixes worktrees need land with tests: the long-output hook, verify keys, cache paths, `.gitignore`, the `tmp/` tier, and a guard on the orchestrator's `cd`.
-
-## Non-goals
-
-- Shrinking the parser's lookahead cache (decision 5).
-- Running this proposal's own units in parallel: it builds the tools, so it runs under today's rules.
-- Measuring how often a scoped check passes and the full verify then fails. The smoke wave (O3) shows the mechanics work; the first real proposal run in waves records the rate on its Status line.
 
 ## Design
 
@@ -47,60 +29,26 @@ Rule 9 forbids running two `proposal-worker`s at once because "parallel builds c
 
 **6. The orchestrator stays in the main checkout.** A bare `cd` into a worktree in the orchestrator's session switched the session's working directory to that worktree, three times out of three **[M]**. The orchestrator uses `git -C <wt>` and `( cd <wt> && … )`. A worker's Bash does not keep `cd` between calls **[M, earlier session]**, so a brief names the worktree's absolute path and requires `cd <wt> && ` on every command and `<wt>/` on every Read, Edit and Write path. Haiku workers kept to that: one for 11 of 11 calls, then six at once for 5 calls each, and the main checkout stayed clean **[M, short runs]**.
 
-**7. Small fixes the worktrees need.** Each was prototyped in a worktree and passed **[M]** unless tagged.
-
-- Long-output hook: guard a path by its own checkout (nearest ancestor with `.git`), not by `$CLAUDE_PROJECT_DIR`; strip a subshell's parentheses before reading its words. Both versions of the hook let `(cd wt && cat long.md)` through.
-- Verify keys: replace `REPO_ROOT` (and its `file://` form) with a token before keying. A crash trace gives 3 of its 5 keys with the absolute path, so a baseline copied between checkouts shows them as new.
-- Caches: eslint's and `tsc-vitepress`'s caches move from `node_modules/.cache/` to `tmp/cache/`. Three concurrent runs on the shared caches showed no cache error **[M]**; the move is hygiene, since the shared tsc build info flips between checkouts **[I]**.
-- `.gitignore`: `node_modules` and `.venv` without the trailing slash; as symlinks they show as untracked in every worktree.
-- `src/tmp-paths.ts`: a `worktrees` tier ("unit worktrees; removed by `unit-worktree remove`; never cleaned automatically").
-- A hook refuses a bare `cd` into a worktree from the orchestrator's session (decision 4).
-- `verify.ts`: fail when `process.env.npm_config_fast` is set. `npm run verify --fast` (no `--`) silently runs the full verify **[M]**.
-
 ## Implementation plan
 
-Two phases, run through subagents **under today's rules**: one worker at a time, and each unit ends with a full `npm run verify -- --allow-generate`, because the tools that allow parallel units are what this proposal builds. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates the proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
+One phase left, run through subagents **under today's rules**: one worker at a time, and each unit ends with a full `npm run verify -- --allow-generate`, because the tools that allow parallel units are what this proposal builds. At the end of the phase, and if the user says to stop partway, the orchestrator [consolidates the proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
 
 **Gates.**
 - At the start of each phase, the orchestrator saves `npm run verify -- --baseline`, notes the phase-start commit, and writes the rule digest below, with that sha, to the scratchpad.
-- Each unit ends with `npm run verify -- --allow-generate`, which passes before its commit. U1 changes how the build runs its tests and U2 changes how keys are made; neither should change which keys a clean tree has, so the phase baseline stands. If a unit's verify shows keys that differ only in form, the orchestrator saves a new baseline after that unit's commit and says so in the phase report.
+- Each unit ends with `npm run verify -- --allow-generate`, which passes before its commit.
 - No grammar prose changes, so there is no style gate; no `say-*.md` or English helper change, so there is no recall gate.
 - **The final gate** is a full `npm run verify` against an empty baseline at the end of phase 2, after the smoke wave.
 
 **Decisions.** All are settled by the user ([Decisions](#decisions)). The briefs carry them; no decision commits are expected. A worker that meets a new one writes it up and skips the item, per the digest.
 
-### Phase 1: build and hook changes
-
-About 30 orchestrator turns: four `proposal-worker` units and one orchestrator step.
-
-**U1 One test shard in the build; per-checkout caches; swallowed flags.** `proposal-worker`, `model: sonnet`, effort `medium`.
-- `scripts/test.mjs` reads the shard count from `TEST_SHARDS` (a positive integer; otherwise 4), and says so in its header comment.
-- `scripts/build.mjs` runs its test job with `TEST_SHARDS=1` unless the caller set `TEST_SHARDS`. Its comment gives the reason in one sentence: inside the build the other jobs already use the CPUs, so one shard costs little time and holds 4.8 GB instead of 7.4–7.9 ([why verify is heavy](#why-verify-is-heavy)).
-- The eslint cache moves from `node_modules/.cache/eslint` to `tmp/cache/eslint` (spelled with `tmpRel`, and `tmp/cache/` created first if missing), and `tsBuildInfoFile` in `docs/grammar/.vitepress/tsconfig.json` moves to `../../../tmp/cache/tsc-vitepress.tsbuildinfo`.
-- `scripts/verify.ts` exits with an error when npm swallowed one of its flags (`npm_config_fast`, `npm_config_baseline`, `npm_config_allow_generate`, `npm_config_changed` set in the environment): *npm took `--fast`; run `npm run verify -- --fast`*. `npm run verify --fast` now runs the full verify silently **[M]**.
-- **May edit:** `scripts/test.mjs`, `scripts/build.mjs`, `scripts/verify.ts`, `docs/grammar/.vitepress/tsconfig.json`.
-
-**U2 Checkout-free verify keys; the worktrees tier; `.gitignore`.** `proposal-worker`, `model: sonnet`, effort `medium`.
-- Verify error keys no longer hold the checkout's absolute path: before keying, a job's lines have the repo root, and its `file://` form, replaced by a fixed token. A test feeds the same crash trace under two roots and expects the same keys (today 3 of 5 differ **[M]**).
-- `src/tmp-paths.ts` gains the tier `worktrees`: *unit worktrees made by `npm run unit-worktree`; removed by its `remove`; never cleaned automatically*. Its test covers the tier, and `strayTmpEntries` no longer reports `tmp/worktrees`.
-- `.gitignore`: `node_modules/` and `.venv/` lose the trailing slash, so the symlinks in a worktree are ignored too.
-- **May edit:** `scripts/lib/verify.ts`, `scripts/lib/verify.test.ts`, `scripts/verify.ts` (only to pass the root in, if the unit chooses that shape), `src/tmp-paths.ts`, `src/tmp-paths.test.ts`, `.gitignore`.
-
-**U3 Hooks for worktrees.** `proposal-worker`, `model: sonnet`, effort `medium`.
-- `scripts/hooks/guard-long-output.mjs` judges each file by its own checkout: the nearest directory above it that holds `.git` (a directory in the main checkout, a file in a worktree), falling back to the project root. It also strips a statement's leading `(` and trailing `)` before reading its words, so `(cd <wt> && cat long.md)` is caught. The prototype of both passed a test that builds a fake worktree (a temp directory with a `.git` file and a 200-line `docs/meta/long.md`) and checks `cat`, `cd … && cat`, `( cd … && cat )` and `sed -n` **[M]**; add those cases to `guard-long-output.test.ts`.
-- A new hook, `scripts/hooks/guard-worktree-cd.mjs`, refuses a Bash command with a bare `cd` (a statement starting with `cd`, not inside parentheses) whose target resolves under `<project>/tmp/worktrees/`, unless the hook input's `agent_type` is `proposal-worker`, `checkpoint-writer`, `style-editor` or `Explore`. Workers need `cd <wt> && …`, and their `cd` does not persist; in the orchestrator's session a bare `cd` moved the session into the worktree three times of three **[M]**. The message names the fix: `git -C <wt> …` or `( cd <wt> && … )`. It lets every other command through, and any internal error lets the call run. Tests: refused for no `agent_type` and for `phase-executor`; allowed in parentheses, for a worker type, and for a `cd` elsewhere.
-- **May edit:** `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/guard-long-output.test.ts`, `scripts/hooks/guard-worktree-cd.mjs` (new), `scripts/hooks/guard-worktree-cd.test.ts` (new). Report the `.claude/settings.json` entry as exact text.
-
-**O1 Wire the new hook.** *orchestrator*, after U3's commit. Add `guard-worktree-cd.mjs` to `.claude/settings.json` as a second `PreToolUse` command on the `Bash` matcher, next to `guard-long-output.mjs`, from U3's report. Check it with one refused and one allowed command in this session (`cd tmp/worktrees/x` with no such folder is enough for the refusal). Commit alone.
-
-**U4 One heavy run at a time.** `proposal-worker`, `model: opus`, effort `high`.
-- A new module, `scripts/lib/heavy-lock.mjs` (plain Node, importable from `build.mjs` and `test.mjs`), holds a lock on `heavy.lock` in the git common directory (`git rev-parse --path-format=absolute --git-common-dir`), which the main checkout and every worktree share. It re-runs the calling script under `flock`, first with `-n -E 75`; on 75 it prints one line, *waiting for another checkout's build to finish (<lock path>)*, then runs it under a blocking `flock`. The child gets `HEAVY_LOCK_HELD=1`, and a process that sees it takes no lock, so the build's own `npm test` does not deadlock. Without `flock` (macOS) or outside git, it runs unlocked. Pass an explicit `-E 75`: plain `flock -n` exits 1 on conflict, the same code as a failed build **[M]**.
-- `scripts/build.mjs` takes the lock before its first job. `scripts/test.mjs` takes it only for a full run (no file arguments), so `npm test -- FILE` never waits.
-- The lock is held by the process that owns the jobs: killing a prototype holder in `verify.ts` freed the lock while its build's jobs ran on as orphans **[M]**. `build.mjs` also forwards SIGINT and SIGTERM to its jobs, so a stopped build stops them.
-- Tests in `scripts/lib/heavy-lock.test.ts` use a short command under the lock, not a build: a second holder waits and then runs; `HEAVY_LOCK_HELD=1` skips the lock; a killed holder frees it.
-- **May edit:** `scripts/lib/heavy-lock.mjs` (new), `scripts/lib/heavy-lock.test.ts` (new), `scripts/build.mjs`, `scripts/test.mjs`.
-
-Phase 1 ends with the orchestrator's verify, commit, and consolidation.
+**Built in phase 1** (later units call these instead of searching for them):
+- `scripts/test.mjs` reads its shard count from `TEST_SHARDS` (positive integer, default 4); `scripts/build.mjs` passes `TEST_SHARDS=1` to its test job unless the caller set it, and creates `tmp/cache/`. The eslint cache is `tmp/cache/eslint`; the vitepress tsc build info is `tmp/cache/tsc-vitepress.tsbuildinfo`.
+- `scripts/verify.ts` `parseArgs` throws when npm swallowed `--fast`, `--baseline`, `--allow-generate` or `--changed` (`npm_config_*` set). U6 adds `--changed` to the flags `parseArgs` accepts; the swallow check already names it.
+- `scripts/lib/verify.ts`: `maskRoot` replaces the repo root and its `file://` form with `<repo>` before keying; `jobKeys(job)` uses the real root, `jobKeysUnder(job, root)` takes one. It imports `src/tmp-paths.ts` with the `.ts` extension (plain node in `npm test` needs it).
+- `src/tmp-paths.ts` has the tier `worktrees` (`tmpPath("worktrees", ID)`); `strayTmpEntries` ignores `tmp/worktrees`.
+- `.gitignore` ignores `node_modules` and `.venv` as files or symlinks.
+- `scripts/hooks/guard-long-output.mjs` judges a path by its own checkout and strips a subshell's parentheses. `scripts/hooks/guard-worktree-cd.mjs` refuses a bare `cd` under `tmp/worktrees/` unless `agent_type` is `proposal-worker`, `checkpoint-writer`, `style-editor` or `Explore`; it is wired in `.claude/settings.json` (checked: refused `cd tmp/worktrees/x`, allowed the subshell form).
+- `scripts/lib/heavy-lock.mjs`: `holdHeavyLock(root)` re-runs the calling script under `flock -n -E 75` on `heavy.lock` in the git common directory (`HEAVY_LOCK_PATH` overrides it, as the tests do), prints *waiting for another checkout's build to finish (<lock path>)* to stderr on a conflict and then waits under a blocking `flock`; the child gets `HEAVY_LOCK_HELD=1`. `flock` runs in its own process group and the parent forwards SIGINT, SIGTERM and SIGHUP to the group. `build.mjs` takes it before its first job and forwards SIGINT/SIGTERM to its jobs; `test.mjs` takes it only with no file arguments. `test.mjs` does not itself forward a direct SIGTERM to its shards (outside the lock); not planned work.
 
 ### Phase 2: worktree tool, scoped verify, policy, smoke wave
 
@@ -178,14 +126,33 @@ What U7 and O2 write. Items 1–7 go to the procedure pages, 8–9 to the files 
 ### Commits
 
 Each commit message starts with `parallel-unit-worktrees.md` and the unit ID, then `[skip-cd]`, then the co-author line. Only the orchestrator commits, staging only the unit's files.
-- Phase 1: U1, U2, U3, O1, U4, then the consolidated proposal: 6 commits.
 - Phase 2: U5, U6, U7, O2, then the consolidated proposal with the smoke wave's results: 5 commits. The smoke wave commits only on `smoke/parallel`, which is deleted.
 
 ## Open decisions
 
 None.
 
-## Decisions
+## Background
+
+### Problem
+
+Rule 9 forbids running two `proposal-worker`s at once because "parallel builds clash in `dist/`". That cause is wrong: each checkout builds into its own `dist/` and `tmp/` **[M]**. The real limit is memory. One `npm run verify` peaks at 7.4–7.9 GB, and two at once hit the cgroup limit: the kernel killed one checkout's site build, and that verify reported **FAIL with 6 new errors that were not real** **[M]**. A worker would then try to fix them. So units whose files do not overlap still run one after another, and a phase takes the sum of its units' times.
+
+### Goals
+
+1. Up to four units of a phase run at once, each in its own git worktree, with no out-of-memory kill and no false verify failure.
+2. One full verify peaks near 5 GB instead of 8, and only one runs at a time; a lock makes a second one wait instead of being killed.
+3. Workers check their work with a scoped verify (under a minute, under 1 GB); the orchestrator runs one full verify per phase, after the merge.
+4. The policy pages describe a phase as one wave of up to four parallel units plus an optional tail review, and steer plans toward smaller phases of that shape.
+5. The fixes worktrees need land with tests: the long-output hook, verify keys, cache paths, `.gitignore`, the `tmp/` tier, and a guard on the orchestrator's `cd`.
+
+### Non-goals
+
+- Shrinking the parser's lookahead cache (decision 5).
+- Running this proposal's own units in parallel: it builds the tools, so it runs under today's rules.
+- Measuring how often a scoped check passes and the full verify then fails. The smoke wave (O3) shows the mechanics work; the first real proposal run in waves records the rate on its Status line.
+
+### Decisions
 
 Settled by the user on 2026-11-30, each as recommended; the reasoning stays for the record.
 
@@ -196,7 +163,7 @@ Settled by the user on 2026-11-30, each as recommended; the reasoning stays for 
 5. **Shrink the parser cache itself?** Processes cannot share one parser: each Node process and each worker thread has its own heap. Dropping the parser every N sentences bounds the heap but not RSS, and is slow (every 25 sentences: 32.5 s against 4.7 s, RSS 708 MB against 560) **[M]**. Parsing only a changed page's sentences halves a process's memory, not more, because the cache is front-loaded (100 sentences: 310–340 MB RSS; all 1,480: 560) **[M]**. A parse-result cache on disk, keyed by text and a hash of the parser and data, would skip unchanged sentences across runs, but a stale key would hide failures, and every parser unit invalidates all of it. **Decided:** leave the cache as is; one shard already removes the duplication. Medium confidence.
 6. **What goes in the scoped check?** The prototype ran tsc, md balance, sidebar, forward links, anchors, prose style, agent summaries, cheat sheets (check mode), JSON format, cheat-sheet blocks (check mode), page readers, and `lint-ageben` on the changed pages: 13 s at 1.71 GB with jobs at once, 25 s at 0.78 GB one at a time **[M]**. It leaves out the site build (2.7 GB), `lint-game`, flashcards, eslint, the full test suite, and every whole-corpus check (learning order, word banks against `core`, level reviews, the ratchet, the round trip). Code units add `npm test -- FILE` for the test files beside the code they changed (a heavy test file alone: 635–851 MB **[M]**). **Decided:** jobs one at a time, so four workers' checks never compete with the executor's verify; medium-high confidence.
 
-## Measurements
+### Measurements
 
 All on 2026-11-30, commit `0b530ae`, clean baseline (0 error keys). Memory is the Bash cgroup's peak RSS (`memory.stat` total_rss, sampled each second; `max_usage_in_bytes` also counts page cache). Wall times of identical runs varied by up to 30%.
 
@@ -216,17 +183,17 @@ All on 2026-11-30, commit `0b530ae`, clean baseline (0 error keys). Memory is th
 | 2 verifies + 4 scoped checks | 312 s | 13.02 GB (usage at the limit) | all pass, no margin |
 | 6 haiku workers at once, each a scoped check (one at a time) in its own worktree | 38–40 s | 3.51 GB (usage) | all pass, all stayed in their worktrees |
 
-### Why verify is heavy
+#### Why verify is heavy
 
 `build.mjs` starts every job at once. At the 7.82 GB peak (66 s into a 4-shard verify) the tree held: four test shards 4.94 GB, the site build (`docs:publish`) 1.84 GB, `lint-ageben-docs` 0.81 GB. Peaks per job over the run: site build 2.66 GB; shards 1.27–1.56 GB each; `lint-ageben-docs` 0.92; `lint-game` 0.78; `flashcards` 0.76; every other job under 0.55, and the ~20 small lints finish within 36 s **[M]**.
 
 Importing the whole `src/` graph costs about 60 MB **[M]**, so the shards' size is runtime state. Run alone, 22 of 174 test files peak at 635–851 MB each (interpreter, parser, game, round-trip), with a common floor near 630 MB **[M]**. A sampling heap profile of one of them (`equal.test.ts`) puts about 290 of 359 MB live at exit in the ALL(*) lookahead (`closure`, `addDFAState`, `computeLookaheadTarget`) **[M]**: a DFA cache per grammar decision, filled as new sentence shapes are parsed and never cleared **[C]**. Each process that parses the doc corpus builds its own copy: four shards hold 4.9 GB together, all tests in one process 2.3–2.5 GB **[M]**. Over the whole suite in one process, the lookahead cache is about 410 of 1,114 MB live at exit; the rest is mostly V8 internals (121), CSV tables (92), the gloss-inverse root index (91) and the English helper's WordNet data (86) **[M]**.
 
-### Parser cache probes
+#### Parser cache probes
 
 All 1,480 unique doc examples parsed in one process: cold 4.7 s, warm 0.9 s; heap 21 → 174 MB after 250 sentences, 311 MB after all **[M]**. The round-trip `corpus()` holds about 26 MB once the parser is dropped **[M]**. `lint-ageben` on one or two pages: 2 s, 330 MB; on all pages: 34 s, 857 MB **[M]**. The site build imports the parser too (`config.ts`, `llm-context.data.ts`) **[C]**.
 
-### Other findings
+#### Other findings
 
 - Worktree builds write their own `dist/` and `tmp/` (`tmpPath()` finds the repo root from its own file) **[M]**. `pad-exercise-spoiler-blanks` uses `process.cwd()`, which `build.mjs` sets to the checkout **[C]**.
 - Tracked files a unit's verify wrote: only the cheat sheet holding the changed rows (`cheat-sheet-blocks --write`) **[M]**. On a clean tree it wrote nothing.
