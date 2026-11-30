@@ -60,7 +60,7 @@ const ALLOWLIST = join(REPO_ROOT, "docs", "meta", "procedures", "drill-generatio
 const DOC_READS = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const SHOW = 22;
 /** How long a full run takes, for its start line. */
-const FULL_RUN_TIME = "about 3 to 5 min warm, over 10 min on a cold cache";
+const FULL_RUN_TIME = "about 3 to 5 min; a cold cache or a busy machine can pass 10";
 /** Places listed under one new lint key; the rest are counted. */
 const LOCATIONS = 8;
 
