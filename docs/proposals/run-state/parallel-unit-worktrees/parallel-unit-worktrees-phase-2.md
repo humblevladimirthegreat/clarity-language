@@ -1,0 +1,11 @@
+- Outcome: DONE
+- Phase: phase 2 of `parallel-unit-worktrees.md`. All planned units are done, including the smoke wave. The proposal stays in `in-progress/` only for the two open decisions below.
+- Commits: 1046949 26f80c9 72f3596 68812c7 631eb78
+- Decided by agent: none
+- Blocking (no later phase needs either):
+  - A checkpoint-writer's gate under `--changed`, which runs no site build. The `--fast` bullet in `checkpoint-writer.md` was left unchanged.
+  - Stale generated cheat-sheet blocks in wave units: two smoke workers each had to regenerate and rerun once.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 565s)`. The baseline had 0 keys. No recall gate in this phase.
+- Smoke wave: no merge conflict; verify passed in 486s; peak memory 5.53 GB; the lock made the second build wait.
+- Units: 3 workers (U5, U6, U7), plus 3 haiku smoke workers, plus O2 and O3 done by me.
+- Inefficient: I checked O2 with `--changed` instead of a full verify; the final gate covered it.

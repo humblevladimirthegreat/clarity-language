@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 1 (build and hook changes), complete; phase 2 starts at U5. Proposal moved to `in-progress/`.
+- Commits: 74ac0c1 (U1 + move), 497e624 (U2), 3ee3d5e (U3), 8b2aaaa (O1), fa41dea (U4), 8baff6b (consolidation)
+- Decided by agent: none
+- Blocking: none
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 210s)` on the consolidated tree. Baseline had 0 keys and stood all phase. No recall gate (none planned). O1 hook check: refused `cd tmp/worktrees/x`, allowed the subshell form.
+- Units: 4 workers (U1–U4) plus O1
+- Inefficient: two small worker retries (U1's script hit a missing `tmp/scratch`; U2's first verify failed tsc on a `flatMap` signature). U1 added no test for the flag check, since its list held no test file. Note for phase 2: `test.mjs` doesn't forward a direct SIGTERM to its shards outside the lock (not planned work).
