@@ -188,7 +188,7 @@ The drill allowlist and the lexicon `core` column are registry files by rule ([s
 
 **Style.** Writers of grammar prose self-check against the [checklist](../../meta/doc-style.md#checklist).
 - **While `grammar-newcomer-rewrite.md` is unfinished:** no `style-editor` unit runs, since no unit creates a page.
-- **Once it is done:** P4 has a tail, **S1**, a `style-editor` unit (`model: opus`, effort `high`) over `npm run changed-sections -- <commit before P1>`. It runs after P4's merge, in the main checkout, and only if the run's grammar edits add a section or come to more than a few sentences on a page.
+- **Once it is done:** P4 has a tail, **S1**, a `style-editor` unit (`model: fable`, effort `high`) over `npm run changed-sections -- <commit before P1>`. It runs after P4's merge, in the main checkout, and only if the run's grammar edits add a section or come to more than a few sentences on a page.
 
 **Decisions.** All are settled by the user; no decision commits are needed. The brief carries the settled reading from the design section.
 

@@ -170,7 +170,7 @@ One paragraph on `inspect.md` saying what the Map view shows: the default two la
 **May edit:** `docs/grammar/inspect.md`.
 
 **U10 Style gate.**
-Agent `style-editor` (fresh, made none of the changes), `model: opus`, effort `high`.
+Agent `style-editor` (fresh, made none of the changes), `model: fable`, effort `high`.
 Style review of the `npm run changed-sections -- <rev>` list, `<rev>` being the commit before U1's.
 **May edit:** `docs/grammar/inspect.md`.
 

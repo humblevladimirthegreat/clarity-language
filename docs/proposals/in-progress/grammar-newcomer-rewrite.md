@@ -22,7 +22,7 @@ The run uses subagents. Each page reads its own owning sections, which other pag
 
 - **Rewrite unit:** `proposal-worker`, `model: opus`, `effort: high`. Rewrite the named pages per the stage digest, in reading order. **May edit:** the named pages.
 - **Audit unit:** `proposal-worker` (fresh), `model: opus`, `effort: high`. Run the [audit brief](#audit-brief) on the pages the named units changed. **May edit:** those pages.
-- **Style unit:** `style-editor` (fresh), `model: opus`, `effort: high`. Review the `npm run changed-sections -- <rev>` list for the named pages against [doc-style.md](../../meta/doc-style.md) (including [tone](../../meta/doc-style.md#tone)) and [explaining for a newcomer](../../meta/grammar-docs.md#newcomer). `<rev>` is 5cb1637b. Wording only. **May edit:** the named pages.
+- **Style unit:** `style-editor` (fresh), `model: fable`, `effort: high`. Review the `npm run changed-sections -- <rev>` list for the named pages against [doc-style.md](../../meta/doc-style.md) (including [tone](../../meta/doc-style.md#tone)) and [explaining for a newcomer](../../meta/grammar-docs.md#newcomer). `<rev>` is 5cb1637b. Wording only. **May edit:** the named pages.
 
 <a id="run-state"></a>
 **Run state.** The run may continue in a different environment, and neither the scratchpad nor `tmp/` travels with the repo. So the files the run carries from unit to unit are tracked in git, in `docs/proposals/run-state/grammar-newcomer-rewrite/`. For this run, that folder replaces the scratchpad that [running with subagents](../../meta/procedures/proposals.md#running-with-subagents), step 2, names for briefs.

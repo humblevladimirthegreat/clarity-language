@@ -2,6 +2,7 @@
 name: style-editor
 description: Edits the teaching English on given grammar pages or sections so it meets docs/meta/doc-style.md, wording only, from a fresh context. Used for the style pass and for the style-review gate that ends any proposal or restructure that touched grammar prose.
 tools: Bash, Read, Edit, Write
+model: fable
 omitClaudeMd: true
 ---
 
