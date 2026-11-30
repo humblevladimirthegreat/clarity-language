@@ -56,6 +56,14 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -phonology.md: that the consonant table is in alphabet order (stated only in an editor comment)
 -phonology.md: the lead says each letter has one pronunciation, beside the voiced and unvoiced variants in Consonants
 -tooling: `parse.mjs --check-lexicon --at word-endings.md#abstract-m` prints a learning-order line for every bare citation, because the citation construction's home is `#greeting`, later on the same page
+-dependents.md: an example for *a stance word alone does not fill `blarl`* (the parser's error text names exceptions the page does not teach)
+-dependents.md: how to say time-sense *since*
+-dependents.md: a default between `darl` and `derl`
+-root-tails.md: example roots for the feeling and action directions; *along a standing `o`* is opaque to a newcomer (the lexicon procedure says *toward a standing or what comes next*)
+-root-tails.md: an example of a tail-less country name; why whale and horse take their job vowels
+-pronouns.md: which to prefer, a resume or a role pointer (the page says only that the pointer is shorter)
+-pronouns.md: what `wu` adds beyond its table cell
+-interpreter: `edge:force` has no classification row, so `reading.mjs` gives *unknown* for `yam` / `yar` statements
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
