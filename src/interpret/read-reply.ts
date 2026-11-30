@@ -11,10 +11,15 @@
  * - Which clause (D8): a blank's filler goes where the blank is, inside a dependent or a clause-join member too; with no
  *   blank, the reply applies to the last main clause.
  *
+ * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds: the blank it answers, the
+ *   predicate adjective of a verbless claim, or the one gradable word, as if said before that word.
+ *
  * Carried terms and details are the earlier reading's own objects (pointers, never copies); a nested reading the reply
  * fills is copied along the path to it, so the earlier sentence's reading stays as it was said.
  */
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/resolve.js";
+import { ConstructionError } from "../parse/enforce.js";
+import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
 import type { LeftEdge, LexWord, ParseResult } from "../parse/types.js";
 import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
 
@@ -236,6 +241,82 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
   reply.claim = parts.claim;
 }
 
+/** A reply's `/w/` words, as their lexical reading gives them: frames with adjective reach and degree details. */
+type WParts = { frames: Frame[]; details: Detail[] };
+
+/** Take the frames and details of `words` out of a reply's own reading (D6), with the order pairs that name them. */
+function takeW(reply: Reading, words: ReadonlySet<LexWord>): WParts {
+  const mine = (said: readonly LexWord[]): boolean => said[0] !== undefined && words.has(said[0]);
+  const frames = reply.frames.filter((f) => mine(f.words));
+  const details = reply.claim.details.filter((d) => mine(d.words));
+  const moved = new Set<Frame>(frames);
+  reply.frames = reply.frames.filter((f) => !moved.has(f));
+  reply.order = reply.order.filter((o) => !moved.has(o.over) && !moved.has(o.under));
+  reply.unordered = reply.unordered.filter(([a, b]) => !moved.has(a) && !moved.has(b));
+  reply.claim = { ...reply.claim, details: reply.claim.details.filter((d) => !details.includes(d)) };
+  return { frames, details };
+}
+
+/** The first detail `value` holds that passes `test`, along its parts (never through a pointer field). */
+function findDetail(value: unknown, test: (detail: Detail) => boolean, seen = new Set<object>()): Detail | undefined {
+  if (value === null || typeof value !== "object" || seen.has(value)) return undefined;
+  seen.add(value);
+  if (typeof (value as { raw?: unknown }).raw === "string") return undefined;
+  if (!Array.isArray(value) && "construction" in value && "values" in value && !("family" in value) && test(value as Detail)) return value as Detail;
+  const children = Array.isArray(value) ? value : Object.entries(value).flatMap(([key, child]) => (POINTERS.has(key) ? [] : [child]));
+  for (const child of children) {
+    const found = findDetail(child, test, seen);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/**
+ * D6: put a `/w/` reply's words (`w`) on their host in the rebuilt reading, as `/w/` words said before it are: the
+ * detail that holds the blank they answer (the blank's frame or detail goes), the predicate adjective, or the host word's
+ * detail. A degree word replaces the host's degree word, and a restrictor its restrictor. With no such detail in the
+ * rebuilt clause, they cover it, as any added frame does.
+ */
+function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly LexWord[]): void {
+  const holds = (list: readonly { words: LexWord[] }[] | undefined): boolean => !!list?.some((x) => x.words.some((word) => blanks.includes(word)));
+  const target =
+    host.kind === "blank"
+      ? blanks.length > 0 ? findDetail([reply.frames, reply.claim], (d) => holds(d.frames) || holds(d.details)) : undefined
+      : host.kind === "predicate"
+        ? findDetail(reply.claim.predicate, (d) => d.words[0]?.pos === "g")
+        : findDetail([reply.frames, reply.claim], (d) => d.words[0] === host.word);
+  if (!target) {
+    const covers: FrameOrder[] = w.frames.flatMap((over) => reply.frames.map((under) => ({ over, under, kind: "rule" as const, anchors: [ANCHOR] })));
+    reply.order = [...covers, ...reply.order];
+    reply.frames = [...w.frames, ...reply.frames];
+    reply.claim = { ...reply.claim, details: [...w.details, ...reply.claim.details] };
+    return;
+  }
+  // A degree word replaces the one its host has (very-and-slightly.md), and a restrictor the restrictor, as in a clause.
+  const degree = w.details.some((d) => d.kind === "degree");
+  const restricts = w.frames.some(isRestrictor);
+  const kept = (x: { words: LexWord[] }): boolean => !x.words.some((word) => blanks.includes(word));
+  const frames = [...(target.frames ?? []).filter((f) => kept(f) && !(restricts && isRestrictor(f))), ...w.frames];
+  const details = [...(target.details ?? []).filter((d) => kept(d) && !(degree && d.kind === "degree")), ...w.details];
+  const graded: Detail = { ...target };
+  delete graded.frames;
+  delete graded.details;
+  if (frames.length) graded.frames = frames;
+  if (details.length) graded.details = details;
+  reply.frames = swap(reply.frames, target, graded);
+  reply.claim = swap(reply.claim, target, graded);
+}
+
+/** The parser's host for a `/w/` reply; none for a parse that skipped the check. */
+function hostOf(result: ParseResult, context: VerblessContext, ui: number, bi: number, words: readonly LexWord[]): WReplyHost | undefined {
+  try {
+    return wReplyHost(result, context, ui, bi, words);
+  } catch (error) {
+    if (error instanceof ConstructionError) return undefined;
+    throw error;
+  }
+}
+
 /**
  * Rebuild each short reply's reading (fill-ask-jobs.md#short-replies): a verbless body the parser reads as a short reply,
  * or a lone verb that fills a `var` blank. `readings` are the parse's sentence readings in text order, ids `<text>:<u>.<b>`.
@@ -254,7 +335,11 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const base = before && byId.get(`${text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
       const reply = byId.get(`${text}:${ui}.${bi}`);
       if (!base || !reply) return;
-      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), answer?.blanks ?? []);
+      const blanks = answer?.blanks ?? [];
+      const host = body.wReply && hostOf(result, context, ui, bi, body.wReply);
+      const w = host ? takeW(reply, new Set(body.wReply)) : undefined;
+      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks);
+      if (host && w) placeW(reply, host, w, blanks);
     });
   });
 }

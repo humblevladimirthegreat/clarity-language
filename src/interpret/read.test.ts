@@ -11,7 +11,7 @@ import { parse } from "../parse/index.js";
 import { PAIR_ROWS } from "../parse/scope.js";
 import { coverage } from "./coverage.js";
 import { allReadings, readParse, readText } from "./read.js";
-import type { Frame, Reading, StanceList, Term } from "./types.js";
+import type { Detail, Frame, Reading, StanceList, Term } from "./types.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -1368,21 +1368,40 @@ describe("reader: a reply of /w/ words alone", () => {
     return readings[1]!;
   }
 
-  it("fill-ask-jobs.md#short-replies: `wal.` after a `war` blank is a restrictor frame on the reply, and answers the blank", () => {
+  /** Each detail of a reading's claim, through terms and details, as `kind word {sub-details} (frames)`. */
+  function details(reading: Reading): string[] {
+    const show = (d: Detail): string =>
+      [`${d.kind} ${d.words[0]?.raw}`, ...(d.details ?? []).map((s) => `{${show(s)}}`), ...(d.frames ?? []).map((f) => `(${f.words[0]?.raw})`)].join(" ");
+    const { claim } = reading;
+    const terms = [claim.verb, ...Object.values(claim.roles), ...claim.predicate];
+    return [...terms.flatMap((t) => (t && "details" in t ? (t.details ?? []) : [])), ...claim.details].map(show);
+  }
+
+  it("fill-ask-jobs.md#short-replies: `wal.` fills a `war` blank where it stood, on the adjective it grades", () => {
     const reading = reply("yel war guzemel zazozon. wal.");
-    assert.deepEqual(
-      reading.frames.map((f) => [f.key, f.words[0]?.raw]),
-      [["lexReading:restrictor:w", "wal"]],
-    );
+    assert.deepEqual(reading.frames, []);
+    assert.deepEqual(details(reading), ["adjective guzemel (wal)"]);
     assert.equal(reading.links.find((l) => l.kind === "answer")?.to, "t:0.0");
   });
 
-  it("fill-ask-jobs.md#short-replies: `welazem.` after a verbless claim is a degree detail of the reply's own claim", () => {
+  it("fill-ask-jobs.md#short-replies: `welazem.` after a verbless claim grades its predicate adjective", () => {
     const reading = reply("yel zodozel gelazem. welazem.");
-    assert.deepEqual(
-      reading.claim.details.map((d) => [d.kind, d.key, d.words[0]?.raw]),
-      [["degree", "slot:w", "welazem"]],
-    );
+    assert.deepEqual(details(reading), ["adjective gelazem {degree welazem}"]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: `welazem.` grades the one gradable word of the clause before", () => {
+    const reading = reply("zazozon vowurol hadurom. welazem.");
+    assert.deepEqual(details(reading), ["adverb hadurom {degree welazem}"]);
+  });
+
+  it("very-and-slightly.md: a degree reply replaces the degree word its host has", () => {
+    const reading = reply("zodozer welazem gelazem. wamezem.");
+    assert.deepEqual(details(reading), ["adjective gelazem {degree wamezem}"]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: the earlier sentence's detail stays as it was said", () => {
+    const readings = readParse(parse("zazozon vowurol hadurom. welazem.", tables));
+    assert.deepEqual(details(readings[0]!), ["adverb hadurom"]);
   });
 });
 
@@ -1421,6 +1440,13 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["a /ɡ/ predicate replaces the predicate", "zodozer gelazem. gamezem.", "v:- z:zodozer g:gamezem"],
     ["the reply's own act word applies", "zahelan vowurol. yel hanurul.", "[yel] v:vowurol z:zahelan h:hanurul"],
     ["a lone verb fills a var blank", "yel var zazozon. vowurol.", "v:vowurol z:zazozon"],
+    ["a command reply reuses the command before", "yol zazozon vowurol. yol hadurom.", "[yol] v:vowurol z:zazozon h:hadurom"],
+    ["a command after a statement is an unsaid act", "zazozon vowurol. yol hadurom.", "[yol] v:- h:hadurom"],
+    ["a prohibition after a statement is an unsaid act", "zazozon vowurol. yul hadurom.", "[yul] v:- h:hadurom"],
+    ["a lone clause join is kept", "zazozon vowurol. xal.", "v:-"],
+    ["a lone topic word is kept", "zazozon vowurol. xanar.", "v:-"],
+    ["a lone sake word is kept", "zazozon vowurol. thomam thobathumum.", "[thomam] [thobathumum] v:-"],
+    ["a subject and an intention adverb with nothing before is a bare *can't*", "zazozon hodaxol.", "[hodaxol] v:- z:zazozon"],
   ];
   for (const [name, text, want] of cases) {
     it(`fill-ask-jobs.md#short-replies: ${name} (\`${text}\`)`, () => assert.equal(shape(last(text)), want));
@@ -1438,5 +1464,15 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       reading.order.map((o) => [o.over.words[0]?.raw, o.under.words[0]?.raw, o.anchors[0]]),
       [["thomam", "zodozel", "fill-ask-jobs.md#short-replies"]],
     );
+  });
+
+  it("fill-ask-jobs.md#short-replies: a verb denial carries, inside the reply's words", () => {
+    const readings = readParse(parse("yel zahelan vowurol vul. har.", tables));
+    const reading = readings[1]!;
+    const verb = reading.claim.verb;
+    assert.equal(verb, readings[0]!.claim.verb);
+    assert.equal(verb?.kind === "list" ? verb.join?.raw : undefined, "vul");
+    // `har` is the reply's one frame, so it covers the whole claim, the denied verb with it: *sometimes (she doesn't)*.
+    assert.deepEqual(reading.frames.map((f) => f.words[0]?.raw), ["har"]);
   });
 });

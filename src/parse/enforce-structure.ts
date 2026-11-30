@@ -673,7 +673,7 @@ export function enforceVerbless(result: ParseResult): void {
   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
     utterance.bodies.forEach((body, bodyIndex) => {
-      if (body.wReply) enforceWReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
+      if (body.wReply) wReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
       if (!body.punct || verblessKind(result.utterances, context, utteranceIndex, bodyIndex) !== "shortReply") return;
       const { units } = body.clause;
       const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
@@ -688,22 +688,26 @@ function isGradable(word: LexWord): boolean {
   return (word.pos === "g" || word.pos === "h") && word.family.kind === "content";
 }
 
+/** What a reply of `/w/` words alone grades (D6): the blank it answers, the predicate of a verbless claim, or one word. */
+export type WReplyHost = { kind: "blank" } | { kind: "predicate" } | { kind: "word"; word: LexWord };
+
 /**
- * A reply of `/w/` words alone (`wal.`, `welazem.`) grades a word of the sentence before (fill-ask-jobs.md#short-replies):
+ * The host of a reply of `/w/` words alone (`wal.`, `welazem.`, fill-ask-jobs.md#short-replies), in the sentence before:
  * the blank it answers, else the predicate adjective of a verbless claim, else the one gradable word in that clause.
- * With nothing before, no gradable word, or two or more, it has no host.
+ * With nothing before, no gradable word, or two or more, it has no host (`wReplyHostless`). The reader puts the reply's
+ * words on this host.
  */
-function enforceWReplyHost(result: ParseResult, context: VerblessContext, utteranceIndex: number, bodyIndex: number, words: LexWord[]): void {
+export function wReplyHost(result: ParseResult, context: VerblessContext, utteranceIndex: number, bodyIndex: number, words: readonly LexWord[]): WReplyHost {
   const reply = words.map((word) => word.raw).join(" ");
   const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
   if (!before || before.bodyIndex === undefined) throw new ConstructionError("wReplyHostless", `${reply} (no sentence before)`);
-  if (result.resolve?.answers?.some((answer) => answer.utteranceIndex === utteranceIndex && bodyIndex === 0)) return;
+  if (result.resolve?.answers?.some((answer) => answer.utteranceIndex === utteranceIndex && bodyIndex === 0)) return { kind: "blank" };
   const { clause } = result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex]!;
   const gradable: LexWord[] = [];
   visitClause(clause, { word: (word) => void (isGradable(word) && gradable.push(word)) });
   const claim = verblessKind(result.utterances, context, before.utteranceIndex, before.bodyIndex) === "claim";
-  if (claim && gradable.some((word) => word.pos === "g")) return;
-  if (gradable.length === 1) return;
+  if (claim && gradable.some((word) => word.pos === "g")) return { kind: "predicate" };
+  if (gradable.length === 1) return { kind: "word", word: gradable[0]! };
   const found = gradable.length === 0 ? "no word it can grade" : `${gradable.map((word) => word.raw).join(", ")}`;
   throw new ConstructionError("wReplyHostless", `${reply} (${found} before)`);
 }
