@@ -32,7 +32,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LIMIT = 150;
+export const LIMIT = 150;
 const PRINTERS = new Set(["cat", "less", "more", "bat", "nl"]);
 /** Subagent types the long-Markdown rule does not apply to. */
 const MARKDOWN_EXEMPT = new Set(["style-editor"]);
@@ -62,7 +62,7 @@ function tokens(stage) {
 }
 
 /** The checkout a file belongs to: the nearest directory above it holding `.git` (a directory, or a file in a worktree), else the project root. */
-function checkoutOf(file, root) {
+export function checkoutOf(file, root) {
   let dir = dirname(file);
   for (;;) {
     if (existsSync(join(dir, ".git"))) return dir;
@@ -72,14 +72,15 @@ function checkoutOf(file, root) {
   }
 }
 
-function guarded(file, root) {
+/** Whether `file` is Markdown the long-Markdown rule guards: under docs/, or AGENTS.md / TODO.md, of `root`. */
+export function guarded(file, root) {
   const rel = relative(root, file);
   if (rel.startsWith("..") || isAbsolute(rel)) return false;
   if (!rel.endsWith(".md")) return false;
   return rel.startsWith("docs/") || rel === "AGENTS.md" || rel === "TODO.md";
 }
 
-function lineCount(file) {
+export function lineCount(file) {
   try {
     if (!existsSync(file) || !statSync(file).isFile()) return 0;
     return readFileSync(file, "utf8").split("\n").length;

@@ -1134,18 +1134,18 @@ function movers(set: SetName, m: Metric, keys: readonly string[], was: Record<st
 }
 
 /**
- * The check's lines, and how many metrics are past tolerance. A set with per-sentence records in
+ * The check's lines, and the metrics past tolerance (`set label`). A set with per-sentence records in
  * the baseline is compared on the sentences both runs have; one without them (an older baseline),
  * and the prompt size, on all sentences.
  */
-function compareBaseline(baseline: Baseline, baselineItems: BaselineItems): { failed: number; moved: number; lines: string[] } {
+function compareBaseline(baseline: Baseline, baselineItems: BaselineItems): { failed: string[]; moved: number; lines: string[] } {
   const lines: string[] = [];
-  let failed = 0;
+  const failed: string[] = [];
   let moved = 0;
   for (const set of sets) {
     const before = baseline.sets[set];
     if (!before) {
-      failed++;
+      failed.push(`${set} (no baseline)`);
       lines.push(`  WORSE: ${set}: no baseline (run with --write-baseline)`);
       continue;
     }
@@ -1171,7 +1171,7 @@ function compareBaseline(baseline: Baseline, baselineItems: BaselineItems): { fa
       const all = pair && (a !== allWas || b !== allNow) ? ` (all sentences: ${allWas ?? "-"} → ${allNow ?? "-"})` : "";
       const loss = m.better === "higher" ? a - b : b - a;
       const worse = loss > m.tolerance;
-      if (worse) failed++;
+      if (worse) failed.push(`${set} ${m.label}`);
       else if (a !== b) moved++;
       const flips = pair ? movers(set, m, keys, was, worse) : [];
       if (a === b && !flips.length) {
@@ -1307,8 +1307,10 @@ else {
 if (check) {
   const { failed, moved, lines } = compareBaseline(readBaseline(), readBaselineItems());
   for (const line of lines) console.error(line);
-  if (failed) {
-    console.error(`baseline check failed: ${failed} metric${failed === 1 ? "" : "s"} past tolerance (src/generated/english-helper-baseline.json)`);
+  if (failed.length) {
+    // The closing line names every failing metric, so a run piped through `tail` still shows what failed.
+    const n = failed.length;
+    console.error(`baseline check failed: ${n} metric${n === 1 ? "" : "s"} past tolerance: ${failed.join(", ")} (src/generated/english-helper-baseline.json)`);
     process.exitCode = 1;
   } else console.error(`baseline check passed${moved ? "; --write-baseline to keep the new numbers" : ""}`);
 }
