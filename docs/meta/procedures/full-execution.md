@@ -29,7 +29,7 @@ The runner stays lean so that it can last the whole run:
 
 The 5-hour and 7-day usage windows are account-wide: every session, subagent, and claude.ai chat counts toward them. Before each phase the runner reads them with `npm run usage-window -- --label "before name.md phase N"`. That makes one minimal haiku call, under $0.001, and saves the reading to `tmp/state/rate-limits.jsonl`. After each phase it runs the same command with `after` in place of `before`. `npm run usage-window -- --deltas` then lists what each phase cost in both windows.
 
-**Forecast.** The next phase's cost is its unit count times the cost of a unit, plus a quarter for margin. The cost of a unit is the median of (phase delta ÷ the phase's units) over this run's finished phases, or over earlier full runs in `--deltas` when this run has none. A delta marked *window reset* doesn't count. With no history at all, assume a phase costs 5 points of the 5-hour window and 10 of the 7-day window.
+**Forecast.** The next phase's cost is its unit count times the cost of a unit, plus a quarter for margin. The cost of a unit is the median of (phase delta ÷ the phase's units) over this run's finished phases, or over earlier full runs in `--deltas` when this run has none. A delta marked *window reset* doesn't count. With no history at all, assume a phase costs 5 points of the 5-hour window and 1 of the 7-day window.
 
 **Limits.** Start the phase only when both hold:
 
