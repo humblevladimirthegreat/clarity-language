@@ -36,6 +36,13 @@
 - Pilot audit found these inventions; avoid them: a "so" clause that turns a mnemonic into a
   derivation (frame a memory aid as one); a summing-up line that answers a question the page leaves
   open; a contrast paraphrase that contradicts a rule elsewhere on the page.
+- P2's audit and style review found these; avoid them: a practice or paraphrase line that drifts from the
+  rule it restates (check it against the same H3); translations of a contrast pair in different tenses
+  (glosses.md default is present); "…and the listener takes it as X" as the effect clause (say what the
+  word means); human or figurative verbs on a form or on the language (the vowel picks, an abstract
+  grows out of, a pitch climbs, Ageben keeps apart); a "So" that does not follow from the sentence before.
+- The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
+  include its antecedent sentence; a single word passes alone.
 - Tone: a teacher talking one learner through it, in literal words. Read each paragraph aloud; if
   you would not say it that way to a learner next to you, rewrite it. Contractions are fine (doesn't,
   it's, that's why). Use a pronoun where the form was named a moment ago. Say each point in prose
