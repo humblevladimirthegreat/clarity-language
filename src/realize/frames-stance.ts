@@ -7,7 +7,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
 import { landmarkOf, roleTerm, unit } from "./terms.js";
-import { Unrealized } from "./gaps.js";
+import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
+import type { FrameSlots } from "./frames.js";
 
 /** The stance frames this file writes: MAY (knowing.md#may) and the channels (evidentiality.md#evidentiality, knowing.md#live-vs-memory). */
 const STANCE_WORDS = new Set(["overlay:may:th", "overlay:evidential:th"]);
@@ -126,4 +127,37 @@ export function isStandaloneJoin(frame: MeaningFrame): boolean {
 export function standaloneJoinGloss(view: MeaningReading, index: number): string {
   if (coverPairs(view).some(([over]) => over === index)) throw new Unrealized("noRule", "a standalone stance join that covers another frame");
   return joinLeaf(view.frames[index]!.values, "th", false);
+}
+
+// ── Frame realizers (frames.ts) ──
+
+/** The `stance` family: a MAY or channel word, kept by index until the framed nouns that place it are known. */
+export function stanceFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
+  if (!isStanceWord(frame)) return false;
+  slots.stances.push(index);
+  return true;
+}
+
+/** The `polarity` family: a standalone stance join, written last in the body in the stance list's place. */
+export function standaloneJoinFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
+  if (!isStandaloneJoin(frame)) return false;
+  if (slots.stanceList.length) throw new Unrealized("noRule", "a standalone stance join and a stance list");
+  slots.stanceList.push(standaloneJoinGloss(slots.view, index));
+  return true;
+}
+
+/**
+ * The stance words, each first in the body (`early`) or after the framed nouns that cover it (`late`,
+ * clause.md#which-covers-which), in the order they cover each other; a failed one leaves a placeholder late.
+ */
+export function placeStanceWords(slots: FrameSlots): { early: string[]; late: string[] } {
+  const { view, tables, holders } = slots;
+  const early: string[] = [];
+  const late: string[] = [];
+  const framedNouns = new Set(slots.framed.keys());
+  for (const index of stanceOrder(view, slots.stances)) {
+    const write = (): void => void (stancePlace(view, index, framedNouns) === "early" ? early : late).push(stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1]));
+    if (!attempt(view.frames[index]!.key, () => (write(), true), false)) late.push(PLACEHOLDER);
+  }
+  return { early, late };
 }

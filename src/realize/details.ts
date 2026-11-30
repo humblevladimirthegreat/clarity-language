@@ -9,6 +9,7 @@
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
+import type { FrameSlots } from "./frames.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -185,4 +186,12 @@ export function zoneGloss(frame: MeaningFrame): string | undefined {
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || rest.length) throw noRule("a zone that is not one stance");
   if (!inner || inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values.gloss) throw noRule("a zone that is not one stance");
   return `[${label} | th-${inner.values.gloss}]`;
+}
+
+/** The `contrary` family's frame realizer (frames.ts): a contrary-to zone, written late in the body. */
+export function zoneFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
+  const zone = zoneGloss(frame);
+  if (!zone) return false;
+  slots.zones.push(zone);
+  return true;
 }

@@ -1,0 +1,84 @@
+/**
+ * Binder frames for the realizer (joins.md#everything-ua, joins.md#new-member-in-a-statement): a join's binder frame,
+ * written by the list it closes, and a first mention's new-member frame, written by its noun on the frame's ending.
+ */
+import type { MeaningFrame, MeaningTerm, MeaningDetail } from "./meaning.js";
+import type { FrameSlots } from "./frames.js";
+import { Unrealized } from "./gaps.js";
+
+const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+/**
+ * A plain new member (joins.md#new-member-in-a-statement): the frame a first-mention noun in a role brings, hosting
+ * that role's term, which carries the noun's ending.
+ */
+export function newMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>): Role | undefined {
+  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
+  if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
+  const role = ROLES.find((r) => roles[r] === frame.hosted);
+  const term = role && roles[role]!;
+  // A new one (pronouns.md#a-new-one) brings in a new member, as the noun it copies does; so does an and-list of
+  // such nouns, as one phrase where the list stands (joins.md#everything-ua).
+  const newOne = term?.kind === "pronoun" && term.values?.ending === "l";
+  const andList = term?.kind === "list" && term.values.series === "a";
+  return term && (term.kind === "thing" || newOne || andList) ? role : undefined;
+}
+
+/** The thing a new-member frame hosts when it is a claim detail's hosted phrase (a hook's landmark), not a role's noun. */
+export function hostedNewMember(frame: MeaningFrame, details: readonly MeaningDetail[]): MeaningTerm | undefined {
+  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
+  if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
+  const hosted = frame.hosted;
+  return hosted?.kind === "thing" && details.some((d) => d.hosted === hosted) ? hosted : undefined;
+}
+
+/**
+ * A join's own binder frame (joins.md#everything-ua: `zual godozel`, *every dog*), hosting the list it closes in a role:
+ * the list's join writes it.
+ */
+export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>, details: readonly MeaningDetail[] = []): Role | "landmark" | undefined {
+  if (frame.family !== "binder" || !frame.key.startsWith("joinSeries:") || frame.hosted?.kind !== "list") return undefined;
+  if (frame.party || frame.content || frame.details?.length || frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
+  // *No K* (`zul godozel`, universals-domains.md#universals-domains-generics) holds its join's own denial, which the
+  // join word writes too.
+  const list = frame.hosted;
+  const ownDenial = (inner: MeaningFrame): boolean =>
+    inner.key === `joinSeries:${list.values.series}` && !inner.hosted && !inner.party && !inner.content && !inner.inner?.length && !inner.details?.length;
+  if (frame.inner?.length && (frame.key !== "joinSeries:u:kind" || !frame.inner.every(ownDenial))) return undefined;
+  if (details.some((d) => d.hosted === frame.hosted)) return "landmark";
+  return ROLES.find((r) => roles[r] === frame.hosted);
+}
+
+/** The noun roles in the default order Subject – Direct Object – Verb – Extra noun (clause.md#extra-nouns). */
+export const ROLES = ["z", "d", "b"] as const;
+
+export type Role = (typeof ROLES)[number];
+
+/**
+ * The `binder` family's frame realizer (frames.ts): a join's binder frame is written by the list it closes, in a role
+ * or as a hook's landmark (`el bual`, *everywhere*); a new member, by its noun or hosted phrase on the frame's ending
+ * (joins.md#new-member-in-a-statement).
+ */
+export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
+  const claim = slots.view.claim;
+  const binder = binderListOf(frame, claim.roles, claim.details);
+  if (binder === "landmark") return true;
+  if (binder) {
+    slots.framed.set(index, binder);
+    return true;
+  }
+  const ending = frame.values.ending;
+  // A hook's landmark or hosted phrase brings in a new member as a role's noun does (joins.md#new-member-in-a-statement).
+  const hosted = hostedNewMember(frame, claim.details);
+  if (hosted) {
+    if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
+    slots.hostedEndings.set(hosted, ending);
+    return true;
+  }
+  const role = newMemberOf(frame, claim.roles);
+  if (!role) return false;
+  if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
+  slots.endings.set(role, ending);
+  slots.framed.set(index, role);
+  return true;
+}
