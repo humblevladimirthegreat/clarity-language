@@ -27,6 +27,7 @@ Proposals may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and code. 
   - **Medium:** a judgment call with a clear reason, where another option is still defensible.
   - **Low:** a slight lean only, because the options are close or the agent lacks something that would settle it. Name what that is.
 - A settled reading goes on its grammar page. A rejection with a reason beyond *no reading yet* also gets an entry in [design-decisions.md](../design-decisions.md).
+- **Applying recommendations.** When the user says to apply or accept the recommendations (*apply the recs*, *do what you recommend*), the instruction covers the recommendation of **every** open decision in the proposal, blocking ones included, even when the conversation just discussed only one. It is narrower only when the user names the decisions to apply or to leave out. The agent applies them all in one pass, with one gate run, and records each on the Status line as the user's decision.
 
 ### Decision classes
 <a id="decision-classes"></a>
