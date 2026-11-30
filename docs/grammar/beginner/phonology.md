@@ -10,7 +10,7 @@ Inbound links: npm run page-refs -- phonology.md
 
 # Phonology {#phonology}
 
-Phonology is how a language sounds: this page teaches you to sound out Ageben. Each letter has one pronunciation, the same every time. A **syllable** is one beat with one vowel, and it ends with a consonant only at the end of a word, so you can hear where words stop. Every syllable takes an even beat, and a word is stressed on its first one. When you need a moment to think, a held sound fills the pause.
+Phonology is how a language sounds: this page teaches you to sound out Ageben. Each letter sounds the same every time, except that many consonants have a voiced and an unvoiced version, and the two count as the same letter. A **syllable** is one beat with one vowel, and it ends with a consonant only at the end of a word, so you can hear where words stop. Every syllable takes an even beat, and a word is stressed on its first one. When you need a moment to think, a held sound fills the pause.
 
 Write native Ageben in lowercase. A capital means nothing extra: read it as the same letter in lowercase. Two vowel letters in a row are two syllables. Say each vowel as its own beat.
 
@@ -43,7 +43,7 @@ The four vowels make two pairs of **opposites**: `u` with `a`, and `o` with `e`.
 
 To find `u`, start from `a`: keep the tongue centered, close the jaw, and round the lips. To find `o`, start from `e`: keep the jaw where it is, pull the tongue back, and round the lips.
 
-For practice, say `a` and then `u`, back and forth: the jaw closes and the lips round, and the tongue stays where it is.
+For practice, say `a` and then `u`, back and forth: the jaw closes and the lips round, and the tongue stays centered.
 
 #### Vowel pitch {#vowel-pitch}
 
