@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { compare, jobKeys, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { compare, jobKeys, jobKeysUnder, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -142,5 +142,23 @@ describe("splitFailedJobs", () => {
 
   it("skips passing jobs", () => {
     assert.deepEqual(splitFailedJobs([{ label: "tsc", ok: true, lines: [] }], [], undefined), { failed: [], baselineOnly: [] });
+  });
+});
+
+describe("checkout-free keys", () => {
+  const trace = (root: string) => [
+    `AssertionError at file://${root}/src/a.ts:3:9`,
+    `    at ${root}/node_modules/x/y.js:1:1`,
+    `Error: cannot open ${root}/data/z.json`,
+  ];
+  const keysUnder = (root: string) => jobKeysUnder({ label: "lint game", ok: false, lines: trace(root) }, root);
+
+  it("keys the same crash trace alike under two roots", () => {
+    assert.deepEqual(keysUnder("/home/a/repo"), keysUnder("/work/tmp/worktrees/u2"));
+    assert.ok(!keysUnder("/home/a/repo").join("\n").includes("/home/a/repo"));
+  });
+
+  it("masks the root and its file:// form", () => {
+    assert.equal(maskRoot("file:///r/x and /r/y", "/r"), "<repo>/x and <repo>/y");
   });
 });
