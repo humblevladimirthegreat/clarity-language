@@ -5,20 +5,36 @@
  *      npm run verify                        print PASS/FAIL, errors new since the baseline, and a resolved count
  *      npm run verify -- --allow-generate    also treat checkpoint errors on allowlist **generate** rows as expected
  *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
+ *      npm run verify -- --changed           check only this checkout's uncommitted change (see below)
  *
  * Steps: `cheat-sheet-blocks --write`, then `node scripts/build.mjs` (which runs `npm test` as one
  * of its jobs, so tests run once). Keys come from the build's full log, tmp/logs/build-last.log, not
  * its stdout. Output stays under about 30 lines; the full log is in tmp/logs/verify-last.log. Exit
  * code 0 means no new errors.
+ *
+ * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
+ * never commit, so that is the unit's whole change) and takes no heavy lock. It runs build.mjs's lint
+ * jobs one at a time under the same labels, `lint ageben` on the changed grammar pages, and one-shard
+ * `npm test` on the changed test files plus each changed source's sibling test (scripts/lib/changed-scope.ts);
+ * no site build, `lint game`, eslint, flashcards or full test suite, and no `cheat-sheet-blocks --write`.
+ * A change to checkpoint material (a page with a Practice section, the drill allowlist, a `core`
+ * column) runs `lint ageben` over the whole corpus, so a checkpoint unit sees its rows resolved.
+ * A stale generated cheat-sheet block whose inputs the change touches counts as expected: the
+ * orchestrator refreshes the blocks after the merge (`regeneratedBlockKeys`).
+ * Baseline keys of a job not run, or of a scoped job (`test`, and `lint ageben` on pages), count as not checked.
+ * It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank
+ * padding of the changed pages, as the build's own step would.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { allowlistRows } from "../src/lint/checkpoint-inventory.js";
+import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, testAssertions } from "./lib/build-output.ts";
+import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
 import { compare, jobKeys, jobOf, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
@@ -31,23 +47,42 @@ const SHOW = 22;
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[] };
 
 function parseArgs(argv: string[]) {
-  const flags = new Set(argv);
-  for (const flag of flags) {
-    if (!["--baseline", "--allow-generate", "--fast"].includes(flag)) {
-      throw new Error(`Unknown argument: ${flag}\nUsage: npm run verify -- [--baseline] [--allow-generate] [--fast]`);
+  for (const name of ["fast", "baseline", "allow_generate", "changed"]) {
+    if (process.env[`npm_config_${name}`]) {
+      const flag = `--${name.replace("_", "-")}`;
+      throw new Error(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
     }
   }
-  return { baseline: flags.has("--baseline"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast") };
+  const flags = new Set(argv);
+  for (const flag of flags) {
+    if (!["--baseline", "--allow-generate", "--fast", "--changed"].includes(flag)) {
+      throw new Error(`Unknown argument: ${flag}\nUsage: npm run verify -- [--baseline] [--allow-generate] [--fast | --changed]`);
+    }
+  }
+  const changed = flags.has("--changed");
+  const refused: [string, string][] = [
+    ["--baseline", "a baseline comes from a full run"],
+    ["--fast", "--changed already runs only the tests beside the change"],
+  ];
+  for (const [flag, why] of refused) {
+    if (changed && flags.has(flag)) throw new Error(`--changed cannot take ${flag}: ${why}`);
+  }
+  return { baseline: flags.has("--baseline"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed };
 }
 
-function sh(command: string, env: NodeJS.ProcessEnv = {}): { code: number; out: string } {
-  const result = spawnSync("sh", ["-c", `${command} 2>&1`], {
+function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = []): { code: number; out: string } {
+  const result = spawnSync("sh", ["-c", `${command} 2>&1`, ...args], {
     cwd: REPO_ROOT,
     env: { ...process.env, FORCE_COLOR: "0", ...env },
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
   });
   return { code: result.status ?? 1, out: stripAnsi(result.stdout ?? "") };
+}
+
+/** Run `cmd args` with stderr merged into stdout in order, as build.mjs logs a job. */
+function exec(cmd: string, args: readonly string[], env: Record<string, string> = {}): { code: number; out: string } {
+  return sh('exec "$0" "$@"', env, [cmd, ...args]);
 }
 
 function generatePages(): Set<string> {
@@ -72,20 +107,56 @@ function run(fast: boolean): Run {
   const jobs = splitJobs(buildOut);
   const label = "cheat-sheet-blocks --write";
   jobs.unshift({ label, ok: blocks.code === 0, lines: blocks.out.split("\n") });
-  const keys = jobs.flatMap(jobKeys);
+  const result = summarize(jobs, buildOut, new Set(jobs.map((j) => j.label)));
   if (build.code !== 0 && !jobs.slice(1).some((j) => !j.ok)) {
-    keys.push(`build | (failed) | exit ${build.code} with no failed job line; see ${LAST_LOG_REL}`);
+    result.keys.push(`build | (failed) | exit ${build.code} with no failed job line; see ${LAST_LOG_REL}`);
   }
+  return result;
+}
+
+/** Keys and notes for a run's jobs, read from its build-format log. */
+function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
+  const keys = jobs.flatMap(jobKeys);
   // The source-size lint only warns; show its lines so a file past the ceiling is seen on a passing run.
   const sizeWarnings = jobs.filter((j) => j.label === "lint source size").flatMap((j) => j.lines.filter((l) => l.startsWith("warning: ")));
-  const assertions = testAssertions(buildOut);
-  return { keys, ran: new Set(jobs.map((j) => j.label)), failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), sizeWarnings, jobs, assertions };
+  return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), sizeWarnings, jobs, assertions: testAssertions(log) };
+}
+
+/** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
+function runChanged(): Run & { scope: ChangedScope; paths: string[] } {
+  const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
+  if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
+  const hasPractice = (rel: string) => readFileSync(join(REPO_ROOT, rel), "utf8").split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
+  const paths = porcelainPaths(status.out);
+  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice);
+  const log: string[] = [];
+  for (const job of scopedJobs(scope)) {
+    const start = Date.now();
+    const result = exec(job.cmd, job.args, { BUILD_VERBOSE: "", ...job.env });
+    log.push(result.out, `${result.code === 0 ? "✓" : "✗"} ${job.label} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
+  }
+  const text = `${log.join("\n")}\n`;
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
+  writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
+  const jobs = splitJobs(text);
+  // A scoped job checked only part of the tree, so its baseline keys stay not checked.
+  const partial = partialJobs(scope);
+  const ran = new Set(jobs.map((j) => j.label).filter((label) => !partial.has(label)));
+  return { ...summarize(jobs, text, ran), scope, paths };
 }
 
 function main(): void {
   const options = parseArgs(process.argv.slice(2));
   const started = Date.now();
-  const { keys, ran, failedJobs, sizeWarnings, jobs, assertions } = run(options.fast);
+  const changed = options.changed ? runChanged() : undefined;
+  const whole = changed ?? run(options.fast);
+  const { ran, failedJobs, sizeWarnings, assertions } = whole;
+  // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
+  const regenerated = changed ? regeneratedBlockKeys(whole.keys, changed.paths) : new Set<ErrorKey>();
+  const keys = whole.keys.filter((k) => !regenerated.has(k));
+  const jobs = whole.jobs.map((j) => (!j.ok && jobKeys(j).length > 0 && jobKeys(j).every((k) => regenerated.has(k)) ? { ...j, ok: true } : j));
+  const staleBlocks = [...regenerated].filter((k) => /\| [\w.-]+\.md: /.test(k)).length;
   const secs = `${Math.round((Date.now() - started) / 1000)}s`;
   const failedNote = failedJobs.length ? `failed jobs: ${failedJobs.join(", ")}` : "every job passed";
 
@@ -112,13 +183,16 @@ function main(): void {
   ];
   if (options.allowGenerate) parts.push(`${result.generate} on generate rows (expected)`);
   if (result.unchecked) parts.push(`${result.unchecked} not checked (job skipped)`);
+  if (staleBlocks) parts.push(`${staleBlocks} stale generated block(s) (refreshed after the merge)`);
   const split = splitFailedJobs(jobs, baseline.keys, options.allowGenerate ? generatePages() : undefined);
   const notes = [
     ...(split.failed.length ? [`failed jobs: ${split.failed.join(", ")}`] : []),
     ...(split.baselineOnly.length ? [`baseline only: ${split.baselineOnly.join(", ")}`] : []),
-    ...(failedJobs.length ? [] : ["every job passed"]),
+    ...(jobs.some((j) => !j.ok) ? [] : ["every job passed"]),
   ];
-  console.log(`verify: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, secs].join("; ")})`);
+  const corpus = changed?.scope.corpus ? ", whole-corpus lint ageben" : "";
+  const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${corpus}`] : [];
+  console.log(`verify${changed ? " --changed" : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
   for (const line of sizeWarnings) console.log(`  ${line}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
   const byJob = new Map<string, ErrorKey[]>();

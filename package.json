@@ -73,7 +73,8 @@
     "class-row": "tsx scripts/class-row.ts",
     "deps": "tsx scripts/deps.ts",
     "move-decl": "tsx scripts/move-decl.ts",
-    "page-readers": "tsx scripts/page-readers.ts"
+    "page-readers": "tsx scripts/page-readers.ts",
+    "unit-worktree": "tsx scripts/unit-worktree.ts"
   },
   "engines": {
     "node": ">=24"

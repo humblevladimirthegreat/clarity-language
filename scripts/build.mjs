@@ -8,12 +8,15 @@
 // a Failures footer: each failing job's issue lines with file:line, last. BUILD_VERBOSE=1 also
 // prints every job's full output. BUILD_OFFLINE=1 (set by .claude/cloud-setup-script.sh) builds the
 // site without downloading the CMU dictionary when it isn't cached (docs/grammar/.vitepress/config.ts).
+// One build at a time across all checkouts: it runs under the heavy lock (scripts/lib/heavy-lock.mjs),
+// and SIGINT / SIGTERM stop its jobs too.
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildFooter } from "./lib/build-output.ts";
+import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { mtime } from "./lib/run-bundled.mjs";
 import { strayTmpEntries, sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
@@ -24,6 +27,15 @@ const WARNING_LIMIT = 20;
 const LOG = tmpRel("logs", "build-last.log");
 const verbose = Boolean(process.env.BUILD_VERBOSE);
 const log = [];
+const children = new Set();
+
+// A stopped build stops its jobs, so none runs on as an orphan.
+for (const [signal, number] of [["SIGINT", 2], ["SIGTERM", 15]]) {
+  process.on(signal, () => {
+    for (const child of children) child.kill(signal);
+    process.exit(128 + number);
+  });
+}
 
 /** A passing job's `warning:` lines: the first few, then how many more and where to see them all. */
 function printWarnings(label, out) {
@@ -42,10 +54,12 @@ function run(label, cmd, args, env = {}) {
       stdio: ["ignore", "pipe", "pipe"],
       env: { ...process.env, FORCE_COLOR: "0", ...env },
     });
+    children.add(child);
     let out = "";
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (out += d));
     child.on("close", (code) => {
+      children.delete(child);
       const secs = ((Date.now() - start) / 1000).toFixed(1);
       const status = `${code === 0 ? "✓" : "✗"} ${label} (${secs}s)`;
       if (verbose) process.stdout.write(out);
@@ -77,6 +91,8 @@ async function step(label, cmd, args) {
   if (result.code !== 0) finish([result]);
 }
 
+await holdHeavyLock(root);
+
 const t0 = Date.now();
 
 sweepScratch();
@@ -97,9 +113,12 @@ await step("tsc", bin("tsc"), []);
 
 await step("pad spoiler blanks", bin("tsx"), ["scripts/pad-exercise-spoiler-blanks.ts"]);
 
+mkdirSync(tmpPath("cache"), { recursive: true });
+
 const jobs = [
+  // Inside the build the other jobs already use the CPUs, so one test shard costs little time and holds 4.8 GB instead of 7.4-7.9.
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
-  ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw" })]),
+  ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw", TEST_SHARDS: process.env.TEST_SHARDS ?? "1" })]),
   run("tsc vitepress", bin("tsc"), ["-p", "docs/grammar/.vitepress"]),
   run("lint md balance", "node", ["scripts/lint-md-balance.mjs"]),
   run("lint sidebar", bin("tsx"), ["scripts/lint-sidebar-pages.ts"]),
@@ -115,7 +134,7 @@ const jobs = [
   run("cheat sheet blocks", bin("tsx"), ["scripts/cheat-sheet-blocks.ts"]),
   run("page readers", bin("tsx"), ["scripts/page-readers.ts"]),
   run("lint ageben", bin("tsx"), ["scripts/lint-ageben-docs.ts"]),
-  run("eslint", bin("eslint"), ["--cache", "--cache-location", "node_modules/.cache/eslint", "docs/grammar/.vitepress/components"]),
+  run("eslint", bin("eslint"), ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components"]),
   run("docs:publish", "npm", ["run", "-s", "docs:publish"]),
   run("flashcards", "npm", ["run", "-s", "flashcards"]),
 ];

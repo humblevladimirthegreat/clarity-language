@@ -11,6 +11,8 @@
  * - `state/`: files a later step reads, or results that cost money or hand work to redo (the
  *   verify baseline, the retie map, eval results, hand ratings). Never cleaned automatically.
  * - `prototypes/`: standalone experiments that are not repo tooling. Never cleaned automatically.
+ * - `worktrees/`: unit worktrees made by `npm run unit-worktree`; removed by its `remove`; never
+ *   cleaned automatically.
  *
  * `npm run build` warns about anything outside these tiers ({@link strayTmpEntries}).
  *
@@ -21,7 +23,7 @@ import { existsSync, lstatSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const TMP_TIERS = ["scratch", "logs", "out", "cache", "state", "prototypes"] as const;
+export const TMP_TIERS = ["scratch", "logs", "out", "cache", "state", "prototypes", "worktrees"] as const;
 export type TmpTier = (typeof TMP_TIERS)[number];
 
 /** How long a top-level entry in `tmp/scratch/` lasts after its newest file was written. */

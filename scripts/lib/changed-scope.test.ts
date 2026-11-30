@@ -1,0 +1,167 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs } from "./changed-scope.ts";
+
+/** A working tree holding exactly these files. */
+const tree = (...files: string[]) => {
+  const set = new Set(files);
+  return (rel: string) => set.has(rel);
+};
+
+describe("changedScope", () => {
+  it("a page edit selects the page for lint ageben and no tests", () => {
+    const page = "docs/grammar/basics/nouns.md";
+    assert.deepEqual(changedScope([page], tree(page)), { pages: [page], tests: [], corpus: false });
+  });
+
+  it("a src/ edit with a sibling test selects that test", () => {
+    const exists = tree("src/parse/word.ts", "src/parse/word.test.ts");
+    assert.deepEqual(changedScope(["src/parse/word.ts"], exists), { pages: [], tests: ["src/parse/word.test.ts"], corpus: false });
+  });
+
+  it("a src/ edit without a sibling test selects nothing", () => {
+    assert.deepEqual(changedScope(["src/parse/word.ts"], tree("src/parse/word.ts")), { pages: [], tests: [], corpus: false });
+  });
+
+  it("a changed test file runs once, even beside its changed source", () => {
+    const files = ["scripts/lib/changed-scope.ts", "scripts/lib/changed-scope.test.ts"];
+    assert.deepEqual(changedScope(files, tree(...files)).tests, ["scripts/lib/changed-scope.test.ts"]);
+  });
+
+  it("a .mjs edit selects its sibling test", () => {
+    const exists = tree("scripts/lib/heavy-lock.mjs", "scripts/lib/heavy-lock.test.ts");
+    assert.deepEqual(changedScope(["scripts/lib/heavy-lock.mjs"], exists).tests, ["scripts/lib/heavy-lock.test.ts"]);
+  });
+
+  it("a .vitepress edit selects its sibling test and is no page", () => {
+    const files = ["docs/grammar/.vitepress/lib/sidebar.ts", "docs/grammar/.vitepress/lib/sidebar.test.ts", "docs/grammar/.vitepress/notes.md"];
+    assert.deepEqual(changedScope([files[0]!, files[2]!], tree(...files)), { pages: [], tests: ["docs/grammar/.vitepress/lib/sidebar.test.ts"], corpus: false });
+  });
+
+  it("a data-only edit selects no page and no test", () => {
+    const exists = tree("data/lexicon.json", "docs/meta/interpreter.md");
+    assert.deepEqual(changedScope(["data/lexicon.json", "docs/meta/interpreter.md"], exists), { pages: [], tests: [], corpus: false });
+  });
+
+  it("a deleted file selects nothing", () => {
+    assert.deepEqual(changedScope(["src/gone.ts"], tree("src/gone.test.ts")), { pages: [], tests: [], corpus: false });
+  });
+
+  it("a page with a Practice section turns on the whole-corpus lint", () => {
+    const pages = ["docs/grammar/basics/nouns.md", "docs/grammar/basics/verbs.md"];
+    const scope = changedScope(pages, tree(...pages), (rel) => rel.endsWith("verbs.md"));
+    assert.deepEqual(scope, { pages, tests: [], corpus: true });
+  });
+
+  it("a page without a Practice section keeps the per-page lint", () => {
+    const page = "docs/grammar/basics/nouns.md";
+    assert.equal(changedScope([page], tree(page), () => false).corpus, false);
+  });
+
+  it("the drill allowlist or a core column turns on the whole-corpus lint", () => {
+    for (const path of ["docs/meta/procedures/drill-generation.md", "data/lexicon-published.csv", "data/lexicon-compounds.csv"]) {
+      assert.deepEqual(changedScope([path], tree(path)), { pages: [], tests: [], corpus: true }, path);
+    }
+  });
+
+  it("a deleted grammar page turns on the whole-corpus lint", () => {
+    assert.deepEqual(changedScope(["docs/grammar/gone.md"], tree()), { pages: [], tests: [], corpus: true });
+  });
+
+  it("a test file outside src/, scripts/ and .vitepress is not run", () => {
+    assert.deepEqual(changedScope(["tools/x.test.ts"], tree("tools/x.test.ts")).tests, []);
+  });
+});
+
+describe("porcelainPaths", () => {
+  it("reads modified, added, untracked and renamed entries", () => {
+    const out = [" M src/a.ts", "A  docs/grammar/b.md", "?? scripts/lib/new file.ts", "R  scripts/new.ts", "scripts/old.ts", ""].join("\0");
+    assert.deepEqual(porcelainPaths(out), ["src/a.ts", "docs/grammar/b.md", "scripts/lib/new file.ts", "scripts/new.ts"]);
+  });
+
+  it("reads nothing from a clean tree", () => {
+    assert.deepEqual(porcelainPaths(""), []);
+  });
+});
+
+describe("scopedJobs", () => {
+  it("runs only the lints when nothing is scoped", () => {
+    assert.deepEqual(
+      scopedJobs({ pages: [], tests: [], corpus: false }).map((j) => j.label),
+      LINT_JOBS.map((j) => j.label),
+    );
+  });
+
+  it("adds lint ageben on the pages, then one-shard tests on the files", () => {
+    const jobs = scopedJobs({ pages: ["docs/grammar/a.md"], tests: ["src/a.test.ts"], corpus: false });
+    const [ageben, test] = jobs.slice(-2);
+    assert.deepEqual(ageben!.args, ["scripts/lint-ageben-docs.ts", "docs/grammar/a.md"]);
+    assert.equal(test!.label, "test");
+    assert.deepEqual(test!.args, ["test", "--silent", "--", "src/a.test.ts"]);
+    assert.equal(test!.env?.TEST_SHARDS, "1");
+  });
+
+  it("pads spoiler blanks on the changed pages first", () => {
+    const [pad] = scopedJobs({ pages: ["docs/grammar/a.md"], tests: [], corpus: false });
+    assert.equal(pad!.label, "pad spoiler blanks");
+    assert.deepEqual(pad!.args, ["scripts/pad-exercise-spoiler-blanks.ts", "docs/grammar/a.md"]);
+    assert.ok(!scopedJobs({ pages: [], tests: [], corpus: false }).some((j) => j.label === "pad spoiler blanks"));
+  });
+
+  it("runs lint ageben with no page arguments for a checkpoint change, even with no pages", () => {
+    for (const pages of [["docs/grammar/a.md"], []]) {
+      const ageben = scopedJobs({ pages, tests: [], corpus: true }).find((j) => j.label === "lint ageben");
+      assert.deepEqual(ageben?.args, ["scripts/lint-ageben-docs.ts"]);
+    }
+  });
+
+  it("counts lint ageben as partial only when it ran on pages", () => {
+    assert.deepEqual([...partialJobs({ pages: ["docs/grammar/a.md"], tests: [], corpus: false })].sort(), ["lint ageben", "test"]);
+    assert.deepEqual([...partialJobs({ pages: ["docs/grammar/a.md"], tests: [], corpus: true })], ["test"]);
+  });
+
+  it("never writes cheat sheet blocks and runs no site build, game lint, eslint or flashcards", () => {
+    const jobs = scopedJobs({ pages: ["docs/grammar/a.md"], tests: ["src/a.test.ts"], corpus: false });
+    assert.ok(!jobs.some((j) => j.args.includes("--write")));
+    for (const label of ["docs:publish", "lint game", "eslint", "flashcards", "tsc vitepress"]) {
+      assert.ok(!jobs.some((j) => j.label === label), label);
+    }
+  });
+});
+
+describe("regeneratedBlockKeys", () => {
+  const head = "cheat sheet blocks | Cheat sheet generated blocks (N)";
+  const foot = "cheat sheet blocks | Run `npm run cheat-sheet-blocks -- --write` to refresh";
+  const stale = (sheet: string, source: string) => `${head} | ${sheet}: generated \`${source}\` block is stale`;
+  const closed = stale("to-english.md", "closed-words");
+
+  it("explains a stale block whose data input changed, with the job's header and footer", () => {
+    const keys = [head, closed, foot, "lint anchors | x"];
+    assert.deepEqual([...regeneratedBlockKeys(keys, ["data/closed-words.csv"])].sort(), [closed, foot, head].sort());
+  });
+
+  it("explains a stale block when a grammar page changed, since its links show section titles", () => {
+    const block = stale("hooks.md", "boundaries");
+    assert.ok(regeneratedBlockKeys([head, block, foot], ["docs/grammar/beginner/topic.md"]).has(block));
+  });
+
+  it("does not explain a block whose inputs the change leaves alone", () => {
+    assert.equal(regeneratedBlockKeys([head, closed, foot], ["data/lexicon-overlays.csv", "src/parse/word.ts"]).size, 0);
+  });
+
+  it("does not explain a stale block on a sheet the change edited", () => {
+    assert.equal(regeneratedBlockKeys([head, closed, foot], ["data/closed-words.csv", "docs/grammar/cheat-sheets/to-english.md"]).size, 0);
+  });
+
+  it("keeps the header and footer when another block error stays", () => {
+    const broken = `${head} | pronouns.md: anchor x.md#y lands in no section`;
+    const got = regeneratedBlockKeys([head, closed, broken, foot], ["data/closed-words.csv"]);
+    assert.deepEqual([...got], [closed]);
+  });
+
+  it("does not count a cheat sheet page as a changed grammar page", () => {
+    const block = stale("hooks.md", "boundaries");
+    assert.equal(regeneratedBlockKeys([head, block, foot], ["docs/grammar/cheat-sheets/other.md"]).size, 0);
+  });
+});

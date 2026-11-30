@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 dist/
 docs/grammar/.vitepress/cache
 docs/grammar/.vitepress/dist
@@ -15,7 +15,7 @@ docs/grammar/.vitepress/.temp/
 *.tsbuildinfo
 .eslintcache
 __pycache__/
-.venv/
+.venv
 
 data/lexicon-review/*.jsonl
 !data/lexicon-review/gold.jsonl

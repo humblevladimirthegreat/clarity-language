@@ -1,0 +1,156 @@
+/**
+ * Scope for `npm run verify -- --changed`: the checkout's uncommitted paths (modified, added and
+ * untracked, from `git status --porcelain`) mapped to the jobs that check them. The repo-wide lints
+ * always run, one at a time, under build.mjs's labels and commands so their keys compare against the
+ * phase baseline; `lint ageben` runs on the changed grammar pages and `test` on the changed test
+ * files plus the `X.test.ts` beside each changed `X.ts` / `X.mjs`. A change to checkpoint material
+ * (a page with a Practice section, a deleted grammar page, the drill allowlist, or a `core` column)
+ * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
+ * coverage, learning-order and level-review checks run only there. Changed pages get their spoiler
+ * blanks padded first, as the build's own step would.
+ */
+
+export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Record<string, string> };
+
+/** `corpus`: the change touches checkpoint material, so `lint ageben` runs over every page. */
+export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean };
+
+/** Files outside the grammar pages that the corpus-only checkpoint checks read: the drill allowlist and the `core` columns. */
+export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
+  "docs/meta/procedures/drill-generation.md",
+  "data/lexicon-published.csv",
+  "data/lexicon-compounds.csv",
+]);
+
+/** The lint jobs of scripts/build.mjs that need no site build, in build order; labels and commands match it. */
+export const LINT_JOBS: readonly ScopedJob[] = [
+  { label: "tsc", cmd: "node_modules/.bin/tsc", args: [] },
+  { label: "lint md balance", cmd: "node", args: ["scripts/lint-md-balance.mjs"] },
+  ...[
+    ["lint sidebar", "scripts/lint-sidebar-pages.ts"],
+    ["lint forward links", "scripts/lint-forward-links.ts"],
+    ["lint anchors", "scripts/lint-anchors.ts"],
+    ["lint source size", "scripts/lint-source-size.ts"],
+    ["lint prose style", "scripts/lint-prose-style.ts"],
+    ["lint agent summaries", "scripts/lint-agent-summaries.ts"],
+    ["lint cheat sheets", "scripts/lint-cheat-sheets.ts"],
+    ["lint claritish editor", "scripts/lint-claritish-editor.ts"],
+    ["lint json format", "scripts/format-json.ts", "--check"],
+    // Check mode: without `--write` it only reports stale blocks.
+    ["cheat sheet blocks", "scripts/cheat-sheet-blocks.ts"],
+    ["page readers", "scripts/page-readers.ts"],
+  ].map(([label, ...args]) => ({ label: label!, cmd: "node_modules/.bin/tsx", args })),
+];
+
+/** Jobs that checked only part of the tree: their baseline keys count as not checked, never resolved. */
+export function partialJobs(scope: ChangedScope): ReadonlySet<string> {
+  return new Set(scope.corpus ? ["test"] : ["lint ageben", "test"]);
+}
+
+/**
+ * Every job for a scope: spoiler-blank padding on the changed pages, the lints, then `lint ageben`
+ * (on the changed pages, or the whole corpus for a checkpoint change) and `test` on the test files.
+ */
+export function scopedJobs(scope: ChangedScope): ScopedJob[] {
+  const tsx = "node_modules/.bin/tsx";
+  const pad: ScopedJob[] = scope.pages.length ? [{ label: "pad spoiler blanks", cmd: tsx, args: ["scripts/pad-exercise-spoiler-blanks.ts", ...scope.pages] }] : [];
+  const jobs = [...pad, ...LINT_JOBS];
+  if (scope.corpus) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts"] });
+  else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages] });
+  if (scope.tests.length) {
+    jobs.push({ label: "test", cmd: "npm", args: ["test", "--silent", "--", ...scope.tests], env: { TEST_REPORT: "raw", TEST_SHARDS: "1" } });
+  }
+  return jobs;
+}
+
+/**
+ * Paths in `git status --porcelain -z --untracked-files=all` output, repo-relative. A rename or copy
+ * entry gives its new path (the old one follows it as a separate field and is skipped).
+ */
+export function porcelainPaths(output: string): string[] {
+  const fields = output.split("\0");
+  const paths: string[] = [];
+  for (let i = 0; i < fields.length; i += 1) {
+    const field = fields[i]!;
+    if (field.length < 4) continue;
+    paths.push(field.slice(3));
+    if (/[RC]/.test(field.slice(0, 2))) i += 1;
+  }
+  return paths;
+}
+
+const TEST_ROOTS = ["src/", "scripts/", "docs/grammar/.vitepress/"];
+const SOURCE = /\.(?:ts|mjs)$/;
+
+/**
+ * Changed grammar pages, the test files that cover the changed code, and whether the change touches
+ * checkpoint material; `exists` sees the working tree, and `hasPractice` says whether a page holds a
+ * Practice section.
+ */
+export function changedScope(
+  paths: readonly string[],
+  exists: (rel: string) => boolean,
+  hasPractice: (rel: string) => boolean = () => false,
+): ChangedScope {
+  const pages = new Set<string>();
+  const tests = new Set<string>();
+  let corpus = false;
+  for (const path of paths) {
+    const page = path.startsWith("docs/grammar/") && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md");
+    if (!exists(path)) {
+      // A deleted page can leave an allowlist row or a construction without its sitting.
+      if (page) corpus = true;
+      continue;
+    }
+    if (CHECKPOINT_INPUTS.has(path)) corpus = true;
+    if (page) {
+      pages.add(path);
+      if (hasPractice(path)) corpus = true;
+    }
+    if (!TEST_ROOTS.some((root) => path.startsWith(root)) || !SOURCE.test(path)) continue;
+    if (path.endsWith(".test.ts")) tests.add(path);
+    else if (!path.endsWith(".d.ts")) {
+      const sibling = path.replace(SOURCE, ".test.ts");
+      if (exists(sibling)) tests.add(sibling);
+    }
+  }
+  return { pages: [...pages].sort(), tests: [...tests].sort(), corpus };
+}
+
+/** Files each generated cheat-sheet source reads (scripts/cheat-sheet-blocks.ts), besides the grammar pages its links name. */
+export const BLOCK_INPUTS: Readonly<Record<string, readonly string[]>> = {
+  overlays: ["data/lexicon-overlays.csv"],
+  sakes: ["data/lexicon-overlays.csv"],
+  "closed-words": ["data/closed-words.csv"],
+  "scope-profiles": ["src/parse/scope-profiles.ts"],
+  boundaries: ["src/parse/boundaries.ts"],
+  "discourse-slots": ["src/parse/discourse-slots.ts"],
+};
+
+const BLOCKS_JOB = "cheat sheet blocks";
+const STALE_KEY = /^cheat sheet blocks \| .+ \| ([\w.-]+\.md): generated `([\w-]+)` block is stale$/;
+const SHEETS = "docs/grammar/cheat-sheets/";
+
+/**
+ * Keys of stale generated cheat-sheet blocks that the change explains, which the orchestrator's
+ * `cheat-sheet-blocks --write` after the merge refreshes (a worktree never commits generated output).
+ * A block is explained when the change touches one of its source's inputs, or a grammar page outside
+ * the cheat sheets (its links show section titles and stages), and leaves its sheet alone: a stale
+ * block on a sheet the unit edited may be a hand edit. When every block key of the job is explained,
+ * the job's header and footer keys are too.
+ */
+export function regeneratedBlockKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
+  const changed = new Set(changedPaths);
+  const pageChanged = changedPaths.some((p) => p.startsWith("docs/grammar/") && !p.startsWith(SHEETS) && !p.startsWith("docs/grammar/.vitepress/") && p.endsWith(".md"));
+  const jobKeys = keys.filter((k) => k.startsWith(`${BLOCKS_JOB} | `));
+  const explained = new Set<string>();
+  for (const key of jobKeys) {
+    const m = STALE_KEY.exec(key);
+    if (!m || changed.has(`${SHEETS}${m[1]}`)) continue;
+    if (pageChanged || (BLOCK_INPUTS[m[2]!] ?? []).some((input) => changed.has(input))) explained.add(key);
+  }
+  // Block-level keys name a sheet; the header and the "Run … --write" footer do not.
+  const blockKeys = jobKeys.filter((k) => /\| [\w.-]+\.md: /.test(k));
+  if (explained.size > 0 && blockKeys.every((k) => explained.has(k))) for (const k of jobKeys) explained.add(k);
+  return explained;
+}

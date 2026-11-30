@@ -6,13 +6,16 @@
 // and, on failure, each failing test's file:line, name, assertion, and the command to rerun it.
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
+// TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
 // Arguments pass through to the test runner; file arguments replace the default set.
+// A full run (no file arguments) takes the heavy lock (scripts/lib/heavy-lock.mjs); `npm test -- FILE` never waits.
 import { spawn } from "node:child_process";
 import { globSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { testFailureLines } from "./lib/build-output.ts";
+import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,7 +24,8 @@ const LOG = tmpRel("logs", "test-last.log");
 const verbose = Boolean(process.env.BUILD_VERBOSE);
 const raw = process.env.TEST_REPORT === "raw";
 
-const SHARDS = 4;
+const requested = Number(process.env.TEST_SHARDS);
+const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 const PATTERNS = [
   "src/**/*.test.ts",
   "docs/grammar/.vitepress/components/*.test.ts",
@@ -31,11 +35,13 @@ const PATTERNS = [
   "scripts/hooks/*.test.ts",
 ];
 
-sweepScratch();
-
 const args = process.argv.slice(2);
 const flags = args.filter((arg) => arg.startsWith("-"));
 const named = args.filter((arg) => !arg.startsWith("-"));
+if (!named.length) await holdHeavyLock(root);
+
+sweepScratch();
+
 const files = named.length ? named : globSync(PATTERNS, { cwd: root }).sort();
 const shards = Math.max(1, Math.min(SHARDS, files.length));
 

@@ -5,7 +5,7 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],
-    "tsBuildInfoFile": "../../../node_modules/.cache/tsc-vitepress.tsbuildinfo",
+    "tsBuildInfoFile": "../../../tmp/cache/tsc-vitepress.tsbuildinfo",
     "paths": {
       "@data/*": ["../../../data/*"],
       "@lexicon-search": ["../../../src/lexicon-search.ts"],

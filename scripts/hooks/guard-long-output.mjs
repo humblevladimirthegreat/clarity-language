@@ -23,7 +23,7 @@
  * the model; exit 0 lets it run. Any internal error lets the call run.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { basename, isAbsolute, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const LIMIT = 150;
@@ -53,6 +53,17 @@ function tokens(stage) {
   let m;
   while ((m = re.exec(stage)) !== null) result.push(m[1] ?? m[2] ?? m[3]);
   return result;
+}
+
+/** The checkout a file belongs to: the nearest directory above it holding `.git` (a directory, or a file in a worktree), else the project root. */
+function checkoutOf(file, root) {
+  let dir = dirname(file);
+  for (;;) {
+    if (existsSync(join(dir, ".git"))) return dir;
+    const up = dirname(dir);
+    if (up === dir) return root;
+    dir = up;
+  }
 }
 
 function guarded(file, root) {
@@ -89,7 +100,7 @@ export function check(command, cwd, root, agentType) {
   let rawTest = false;
   // Split into commands on ; && || and newlines, then each into pipeline stages.
   for (const statement of text.split(/;|&&|\|\||\n/)) {
-    const stages = statement.split("|");
+    const stages = statement.replace(/^\s*\(+\s*/, "").replace(/\s*\)+\s*$/, "").split("|");
     stages.forEach((stage, index) => {
       const words = tokens(stage);
       if (words.length === 0) return;
@@ -105,9 +116,10 @@ export function check(command, cwd, root, agentType) {
         .slice(1)
         .filter((w) => !w.startsWith("-"))
         .map((w) => resolve(dir, w))
-        .filter((f) => guarded(f, root));
+        .map((f) => [f, checkoutOf(f, root)])
+        .filter(([f, own]) => guarded(f, own));
       if (files.length === 0) return;
-      offenders.push(...files.map((f) => [relative(root, f), lineCount(f)]));
+      offenders.push(...files.map(([f, own]) => [relative(own, f), lineCount(f)]));
     });
   }
   // The limit applies to the whole call: two mid-size files in one command count together.

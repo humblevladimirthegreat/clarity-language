@@ -19,6 +19,7 @@ describe("tmp paths", () => {
   it("places a file in its tier", () => {
     assert.equal(tmpPath("cache", "cmudict.dict"), join(TMP_ROOT, "cache", "cmudict.dict"));
     assert.equal(tmpRel("logs", "build-last.log"), "tmp/logs/build-last.log");
+    assert.equal(tmpRel("worktrees", "u2"), "tmp/worktrees/u2");
   });
 
   it("sweeps scratch entries whose newest file is older than a week", () => {
@@ -42,6 +43,7 @@ describe("tmp paths", () => {
   it("lists what sits outside the tiers", () => {
     const dir = join(root, "tmp");
     mkdirSync(join(dir, "cache"), { recursive: true });
+    mkdirSync(join(dir, "worktrees"), { recursive: true });
     mkdirSync(join(dir, "loose-dir"), { recursive: true });
     writeFileSync(join(dir, "loose.txt"), "x");
     writeFileSync(join(dir, "state"), "a file named like a tier");

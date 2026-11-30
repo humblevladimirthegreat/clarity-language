@@ -4,7 +4,19 @@
  * numbers, durations and header counts stripped, so a key survives edits elsewhere on the page.
  */
 
+import { dirname } from "node:path";
+import { TMP_ROOT } from "../../src/tmp-paths.ts";
+
 export type ErrorKey = string;
+
+/** The checkout this module runs in; keys never hold it, so two checkouts of one tree key alike. */
+const REPO_ROOT = dirname(TMP_ROOT);
+const ROOT_TOKEN = "<repo>";
+
+/** Replace the repo root, and its `file://` form, with a fixed token. */
+export function maskRoot(text: string, root = REPO_ROOT): string {
+  return text.split(`file://${root}`).join(ROOT_TOKEN).split(root).join(ROOT_TOKEN);
+}
 
 /** Labels whose status line closes a job in build.mjs output. test.mjs shard lines are not jobs. */
 const STATUS = /^([✓✗]) (.+?) \(\d+(?:\.\d+)?s\)$/;
@@ -38,7 +50,13 @@ export function splitJobs(output: string): JobResult[] {
 
 /** Stable keys for one failed job's lines. */
 export function jobKeys(job: JobResult): ErrorKey[] {
-  if (job.ok) return [];
+  return jobKeysUnder(job, REPO_ROOT);
+}
+
+/** {@link jobKeys} for a checkout at `root`; the one-argument form is safe to pass to `flatMap`. */
+export function jobKeysUnder(rawJob: JobResult, root: string): ErrorKey[] {
+  if (rawJob.ok) return [];
+  const job = { ...rawJob, lines: rawJob.lines.map((line) => maskRoot(line, root)) };
   const keys = job.label === "test" ? testKeys(job.lines) : lintKeys(job.label, job.lines);
   if (keys.length) return [...new Set(keys)];
   const last = [...job.lines].reverse().find((l) => l.trim() && !NOISE.some((re) => re.test(l)));

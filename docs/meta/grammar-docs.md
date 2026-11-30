@@ -652,6 +652,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/english-helper-recall.ts`
 - `scripts/free-english-diff-guard.ts`
 - `scripts/free-english-review.ts`
+- `scripts/lib/changed-scope.ts`
 - `scripts/lib/grammar-git.ts`
 - `scripts/lib/ipa-clips.ts`
 - `scripts/lib/link-rewrite.ts`
