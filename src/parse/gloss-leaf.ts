@@ -11,6 +11,7 @@ import { holderCandidates } from "./gloss-leaf-holder.js";
 import { indexedLeaf } from "./gloss-leaf-indexed.js";
 import { nameLeaf } from "./gloss-leaf-name.js";
 import { resumeLeaf } from "./gloss-leaf-resume.js";
+import { sakeCandidates } from "./gloss-leaf-sake.js";
 import { scaleCandidates } from "./gloss-leaf-scale.js";
 import { tagLeaf } from "./gloss-leaf-tag.js";
 import { compoundCandidates, numberCandidates } from "./gloss-numbers.js";
@@ -49,6 +50,7 @@ export const LEAF_FAMILIES: readonly LeafFamily[] = [
   ofCore(compoundCandidates),
   ofCore(builtCandidates),
   ofCore(holderCandidates),
+  ofCore(sakeCandidates),
   resumeLeaf,
   nameLeaf,
 ];

@@ -206,6 +206,26 @@ describe("glossToAgeben", () => {
     }
   });
 
+  it("spells a sake word with no doc line to copy it from", () => {
+    const bare = buildGlossIndex(tables);
+    const cases: [string, string][] = [
+      // Met, motive, unmet and ought, each on its own grain ending.
+      ["z-Alazun | v-sing | th-understanding-met-immediate", "zalazun vozuyel thowethar"],
+      ["z-Azozon | v-walk | th-autonomy-motive-lasting", "zazozon vowurol thunathol"],
+      ["z-book | g-understanding-unmet-passing", "zanal gowethur"],
+      ["z-Alazun | v-cook | [th-pleasure-ought-tryout | bl-←episode-agent.self]", "zalazun vuguyol thodether blwuzor"],
+      // A plural, and feeling tails: a two-vowel urge on w-, and on th-.
+      ["z-candle | g-beneficence-motive-immediate-x", "zagewol gewathorx"],
+      ["z-memo | [w-beneficence-met-lasting-RELEASING-FLEETING | g-stimulus]", "zonal wewathaluar goyom"],
+      ["th-purpose-unmet-irreversible-HELD-SETTLED", "thurothulael"],
+    ];
+    for (const [gloss, ageben] of cases) {
+      const spelled = glossToAgeben(gloss, tables, bare);
+      assert.equal(spelled, ageben, gloss);
+      assert.equal(morphGlossLine(spelled, tables), gloss, ageben);
+    }
+  });
+
   it("rejects a gloss no Ageben line produces", () => {
     assert.throws(() => glossToAgeben("z-dog | v-not-a-real-sense", tables, index));
   });
@@ -216,7 +236,7 @@ describe("glossToAgeben", () => {
 });
 
 /** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */
-const SPELL_MISS_CEILING = 384;
+const SPELL_MISS_CEILING = 209;
 
 describe("spellDocMisses", () => {
   it(`leaves at most ${SPELL_MISS_CEILING} doc lines unspelled by the bare index`, () => {

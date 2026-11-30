@@ -42,6 +42,8 @@ export type GlossIndex = {
   forms: Map<string, Set<string>>;
   /** Sense label (no PoS) → content roots, for resumes. */
   roots: Map<string, Set<string>>;
+  /** Sake label → sake root (sakes.md#word-shape), for sake words. */
+  sakes?: Map<string, string>;
 };
 
 export type GlossCollision = { gloss: string; forms: string[] };
@@ -74,7 +76,7 @@ export function fillAskGloss(surface: string, tables: ClassifyTables): string | 
 
 /** Every content root × role letter × **-l/-m/-n**, and every closed join / hook form. */
 export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = []): GlossIndex {
-  const index: GlossIndex = { forms: new Map(), roots: new Map() };
+  const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables) };
   for (const root of new Set<string>([...tables.published.keys(), ...tables.compounds.keys()])) indexRootForms(index, root, tables);
   indexSeriesForms(index, tables);
   indexHookedJoinForms(index, tables);
@@ -87,13 +89,18 @@ export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = [
 
 /** Only the closed join / hook forms: callers that spell a few roots add them with {@link indexRootForms}. */
 export function seriesGlossIndex(tables: ClassifyTables): GlossIndex {
-  const index: GlossIndex = { forms: new Map(), roots: new Map() };
+  const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables) };
   indexSeriesForms(index, tables);
   indexHookedJoinForms(index, tables);
   indexSayForms(index, tables);
   indexSameRoleForms(index, tables);
   indexOverlayForms(index, tables);
   return index;
+}
+
+/** Each sake root under its sake label (lexicon-overlays.csv, sakes.md#word-shape): `competence` → `uwa`. */
+function sakeRoots(tables: ClassifyTables): Map<string, string> {
+  return new Map([...tables.sakeGloss].map(([root, label]) => [label, root]));
 }
 
 /** The same-role words (same-role-words.md): a listed citation glosses as its relation only inside a clause. */
