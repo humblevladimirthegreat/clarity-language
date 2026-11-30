@@ -103,7 +103,7 @@ zazozon veruvol.
 
 # R4a-3: verbless *no K* inside a holder's view. k11 + k12 clash in Azozon's view; k13 + k11 do not.
 @ k11
-zul godozel theyomazozon.
+zul godozel theyomazozon vuzuvem.
 = I gather Azozon thinks there are no dogs.
 
 @ k12

@@ -148,6 +148,8 @@ export class Translator {
   readonly turnOf = new Map<ReadingId, { entry: LogEntry; turn: number }>();
   /** The log's readings by id, for a link that names one (a backward stand-in's sentence). */
   readonly byId = new Map<ReadingId, Reading>();
+  /** D3: a short reply's person terms by the reading each was said in (`Reading.people`), written in that turn's people. */
+  readonly people = new Map<Term, ReadingId>();
   /** The accounting guard: the parts the current reading's rows used, and the readings whose claims they wrote. */
   used = new Set<object>();
   visited: Reading[] = [];
@@ -229,11 +231,11 @@ export class Translator {
       case "number":
         return this.value(t.word);
       case "speaker":
-        return this.speaker(ctx.reading);
+        return this.speaker(this.people.get(t) ?? ctx.reading);
       case "we":
-        return this.we(ctx.reading);
+        return this.we(this.people.get(t) ?? ctx.reading);
       case "listener":
-        return this.listener(ctx.reading);
+        return this.listener(this.people.get(t) ?? ctx.reading);
       case "pronoun": {
         // The generic pronoun in a role is written as the name its word is (pronouns.md#generic-pronoun); as a holder it is
         // `generic` (translate-say.ts).
@@ -1308,7 +1310,10 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
       t.turnOf.set(r.id, { entry, turn });
     }
   });
-  for (const reading of allReadings(log.readings)) t.byId.set(reading.id, reading);
+  for (const reading of allReadings(log.readings)) {
+    t.byId.set(reading.id, reading);
+    for (const [term, id] of reading.people ?? []) t.people.set(term, id);
+  }
   for (const reading of log.readings) t.reading(reading);
   const program = t.finish();
   return { program, readings: t.readings, terms: t.terms, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };

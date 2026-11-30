@@ -89,7 +89,7 @@ zerulal gohem blugalal.
 = There is rain if there are clouds.
 
 @ hg18
-zugalal.
+zugalal vuzuvem.
 = There are clouds.
 
 @ hg19
@@ -97,7 +97,7 @@ zerulal gebem blugalal.
 = There is rain only if there are clouds.
 
 @ hg20
-zerulal.
+zerulal vuzuvem.
 = There is rain.
 
 @ hg21

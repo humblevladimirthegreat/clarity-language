@@ -29,6 +29,12 @@ export type Reading = {
   links: Link[];
   /** Constructions the reader could not place. */
   unread: Unread[];
+  /**
+   * A short reply's person terms (speaker, listener, `zaya`) by the reading each was said in (fill-ask-jobs.md#short-replies):
+   * a carried pointer keeps the people of its own turn, so `hal.` after another speaker's `zuwen vowurol.` still means
+   * them. Absent when the reply holds none.
+   */
+  people?: Map<Term, ReadingId>;
 };
 
 /**

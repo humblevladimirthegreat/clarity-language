@@ -16,7 +16,7 @@
  */
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/resolve.js";
 import type { LeftEdge, LexWord, ParseResult } from "../parse/types.js";
-import type { Claim, Detail, Frame, FrameOrder, Reading, Term } from "./types.js";
+import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
 
@@ -184,8 +184,32 @@ function own(reading: Reading, carry: (frame: Frame) => boolean = () => true): P
   };
 }
 
+/** Each person term (speaker, listener, `zaya`) `value` holds, along its parts (never through a pointer field). */
+function personTerms(value: unknown, out: Set<Term> = new Set(), seen = new Set<object>()): Set<Term> {
+  if (value === null || typeof value !== "object" || seen.has(value)) return out;
+  seen.add(value);
+  if (typeof (value as { raw?: unknown }).raw === "string") return out;
+  const kind = (value as { kind?: unknown }).kind;
+  if ((kind === "speaker" || kind === "listener" || kind === "we") && "word" in value) out.add(value as Term);
+  if (Array.isArray(value)) value.forEach((item) => personTerms(item, out, seen));
+  else for (const [key, child] of Object.entries(value)) if (!POINTERS.has(key)) personTerms(child, out, seen);
+  return out;
+}
+
+/**
+ * D3: a person term keeps the people of the reading it was said in. The reply's own are its turn's; one carried from
+ * `base` is base's turn's, or, when base is itself a reply, the turn base recorded for it.
+ */
+function recordPeople(reply: Reading, base: Reading): void {
+  const people = new Map<Term, ReadingId>();
+  for (const term of personTerms([base.frames, base.claim])) people.set(term, base.people?.get(term) ?? base.id);
+  for (const term of personTerms([reply.frames, reply.claim])) people.set(term, reply.id);
+  if (people.size) reply.people = people;
+}
+
 /** Rebuild one reply's reading on the reading of the sentence before (`base`), filling `blanks` where they sit. */
 function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[]): void {
+  recordPeople(reply, base);
   const carry = (frame: Frame): boolean => carries(frame, edge);
   let parts: Parts;
   const holder = blanks.length ? holderOf(base, blanks[0]!) : undefined;
