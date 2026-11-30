@@ -1,10 +1,10 @@
 # Readings for six open cells
 
-**Status:** READY, 2026-11-25. R1 and R2 ran ahead of phase 1, on 2026-11-25. The user settled D1 to D10 on 2026-11-25 (see [Decisions](#decisions)); none is left open. 2026-11-30: the plan is being rewritten as waves and is unfinished; finish [the wave restructure](#wave-restructure-unfinished) before phase 1.
+**Status:** READY, 2026-11-25. R1 and R2 ran ahead of phase 1, on 2026-11-25. The user settled D1 to D10 on 2026-11-25 (see [Decisions](#decisions)); none is left open. 2026-11-30: the plan was rewritten as four waves, P1 to P4 ([implementation plan](#implementation-plan)); no phase has started. Next: *Carry out phase 1 of `open-cell-readings.md`*.
 
 **Related:** [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [special-values.md](../../grammar/advanced/special-values.md), [questions.md](../../grammar/beginner/questions.md), [relations.md](../../grammar/beginner/relations.md), [exactly-like.md](../../grammar/intermediate/exactly-like.md), [comparatives.md](../../grammar/beginner/comparatives.md), [as-of.md](../../grammar/advanced/as-of.md), [hooked-joins.md](../../grammar/advanced/hooked-joins.md), [ranges.md](../../grammar/intermediate/ranges.md), [because-and-iff.md](../../grammar/intermediate/because-and-iff.md), [interpreter.md § classification table](../../meta/interpreter.md#classification-table), [`enforce.ts`](../../../src/parse/enforce.ts), [`enforce-word.ts`](../../../src/parse/enforce-word.ts), [`tokens.ts`](../../../src/parse/tokens.ts), [`constructions.ts`](../../../src/parse/constructions.ts), [`detectors.ts`](../../../src/english-helper/detectors.ts).
 
-**Depends on:** none. **Order:** do not interleave with `parser-structure.md` phase 4. Its parse-neutral gate compares construction counts, and this proposal adds constructions. Land that phase first, or finish this one first. The working tree had uncommitted edits to `constructions.ts`, `enforce-word.ts` and `tokens.ts` when this was written. Commit or stash them before phase 1.
+**Depends on:** none. **Order:** none. `parser-structure.md`, which this once had to stay clear of, is no longer under `docs/proposals/`, and the working tree was clean on 2026-11-30.
 
 **Design authority:** gives readings to these spellings, which are open now:
 - `yrawul` / `yrawum` (`y+e-` / `y~+e-`)
@@ -94,7 +94,7 @@ Three more hooks bound an `/h/` restrictor by a time, each with its reading from
 | `am` | the busiest part of the span (the zone of `a`) | `hamxual blozulul` | *always, in the thick of the thunderstorm* |
 | `oem` | the stretch leading up to it (the zone of `oe`) | `hoemxual blozulul` | *always, in the run-up to the thunderstorm* |
 
-Page: the table and the Compare-with lines in [hooked-joins.md § bounding a time](../../grammar/advanced/hooked-joins.md#hooked-joins-time). The joins-hooks cheat sheet regenerates. Parser: `TIME_HOOKS` in `enforce-word.ts:29`, the `hookedJoinTime` summary, and the hook list in `detectors.ts:286` if it is spelled out there. All three go in (D5). The entry keeps the other hooks.
+Page: the table and the Compare-with lines in [hooked-joins.md § bounding a time](../../grammar/advanced/hooked-joins.md#hooked-joins-time). The joins-hooks cheat sheet regenerates. Parser: `TIME_HOOKS` in `src/parse/series.ts`, the `hookedJoinTime` summary, and the hook list in `detectors.ts:286` if it is spelled out there. All three go in (D5). The entry keeps the other hooks.
 
 ### 5. A range of labelled landmarks (D6)
 
@@ -143,64 +143,73 @@ The new root keeps the sense *if and only if* and needs a concrete seed with the
 
 ## Implementation plan
 
-Two phases, run through subagents. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates the proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
+Four phases, each one wave run through subagents ([step 9](../../meta/procedures/proposals.md#running-with-subagents)). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates the proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
+
+| Phase | Wave | Tail | Needs |
+|-------|------|------|-------|
+| P1 | U1, U2, U6a | none | nothing |
+| P2 | U3a, U5, U6b | none | U6a's report (U6b) |
+| P3 | U3b, U4, U7 | none | U3a's report (U3b); U6a and U6b landed (U7) |
+| P4 | C1a, C1b, C1c, C2 | S1, if it runs | every U unit |
 
 **Gates.**
 - At the start of each phase, the orchestrator:
   - saves `npm run verify -- --baseline`
   - notes the phase-start commit
   - writes the rule digest below, with that sha, to the scratchpad
-- Each unit ends with `npm run verify -- --allow-generate`, which passes before its commit.
-- A unit that lifts a rejection also runs `npm run grammar-check` (U3a adds grammar rules, so the LR(1) check matters there).
-- **Recall gate:** phase 1 edits `src/english-helper/detectors.ts` if U4 needs it. If so, run `npm run english-helper-recall -- --check` at phase 1's end and put the result on the Status line.
-- **Cheat sheets:** after a phase's hand units are committed, the orchestrator runs `npm run cheat-sheet-blocks -- --write` and commits its output alone ([fence automated rewrites](../../meta/procedures/proposals.md#fence-automated-rewrites)).
-- **The final gate** is a full `npm run verify` against an empty baseline at the end of phase 2.
+  - runs `npm run unit-worktree -- add <ID>…` for the wave, which copies the baseline into each worktree
+- Each unit ends with its scoped check, `npm run verify -- --changed --allow-generate`, run in its worktree. No unit runs the full `verify`, `npm run build` or a full `npm test`.
+- The orchestrator commits each unit in its worktree as its worker reports, staging only the files on its **May edit** list, then merges it with `npm run unit-worktree -- merge <ID>`.
+- After the last merge, in this order:
+  1. `npm run cheat-sheet-blocks -- --write`, committed alone ([fence automated rewrites](../../meta/procedures/proposals.md#fence-automated-rewrites)); no commit when it changes nothing
+  2. the [registry patches](#registry-files), committed together
+  3. `npm run round-trip -- --lower`
+  4. `npm run grammar-check`, in a phase whose wave lifted a rejection (P1, P2, P3)
+  5. the tail unit (P4 only)
+  6. one full `npm run verify -- --allow-generate` against the phase's baseline
+- Then `npm run unit-worktree -- remove <ID>…`.
+- **Recall gate:** if U4's commit touches `src/english-helper/`, run `npm run english-helper-recall -- --check` at P3's end and put the result on the Status line.
+- **The final gate** is a full `npm run verify` against an empty baseline at the end of P4. It replaces P4's phase verify.
+
+### Registry files
+
+Three files are edited by nearly every unit, so in this plan they count as registry files: `docs/meta/unassigned-reserved.md`, `docs/meta/interpreter.md` (the [classification table](../../meta/interpreter.md#classification-table)) and `src/interpret/classes.ts`. Where a unit lists one under **Registry patch:**
+
+- The worker edits the file in its own worktree, so its scoped check and its tests run with the entry and the rows in place. `classes.ts` has a sibling test, so the scoped check runs it.
+- As its last step the worker saves `git diff -- <its registry files>` to `<main checkout>/tmp/scratch/registry/<ID>.patch` (an absolute path, given in the brief) and names the file in its report.
+- The orchestrator never stages those files in the worktree. They go when the worktree is removed.
+- After the merge, the orchestrator applies each patch in the main checkout with `git apply --3way`, one at a time. When two patches add rows at the same place, it resolves the conflict by keeping both sets of rows. It commits the result once, as *registry*.
+
+A unit's own commit therefore lacks its entry and its interpreter rows. The coverage test sees them in the phase's full verify.
+
+Where only one unit of a wave touches such a file, it is on that unit's **May edit** list instead (U3a, U6b).
+
+The drill allowlist and the lexicon `core` column are registry files by rule ([step 9](../../meta/procedures/proposals.md#running-with-subagents)). The C units report their rows and cells in the `checkpoint-writer` report's registry field, and the orchestrator applies them after the merge in the order C1a, C1b, C1c, C2.
 
 **Style.** Writers of grammar prose self-check against the [checklist](../../meta/doc-style.md#checklist).
 - **While `grammar-newcomer-rewrite.md` is unfinished:** no `style-editor` unit runs, since no unit creates a page.
-- **Once it is done:** phase 2 ends with a `style-editor` unit (`model: opus`, effort `high`) over `npm run changed-sections -- <commit before phase 1>`, folded into that phase. It runs only if the run's grammar edits add a section or come to more than a few sentences on a page.
+- **Once it is done:** P4 has a tail, **S1**, a `style-editor` unit (`model: opus`, effort `high`) over `npm run changed-sections -- <commit before P1>`. It runs after P4's merge, in the main checkout, and only if the run's grammar edits add a section or come to more than a few sentences on a page.
 
 **Decisions.** All are settled by the user; no decision commits are needed. The brief carries the settled reading from the design section.
 
-### Wave restructure (unfinished)
+### Phase 1: the cheer, the citation, closed-hinge forms
 
-**Continue breaking this plan down before phase 1.** The phases below predate the wave rules ([step 9](../../meta/procedures/proposals.md#running-with-subagents), [phases](../../meta/procedures/proposal-plans.md#phases)): they run units one after another and end each unit with a full verify. Rewrite them as waves of up to four units that share no file and need none of each other's output, each unit gated by `npm run verify -- --changed --allow-generate`, with one full verify per phase after the merge. Notes so far, 2026-11-30:
+About 18 orchestrator turns: three units at four turns each, the merge, the cheat-sheet rewrite (U6a's overlay rows), three registry patches, and the full verify.
 
-**Files to take out of the units.** Nearly every unit edits `docs/meta/unassigned-reserved.md`, the [classification table](../../meta/interpreter.md#classification-table) and `src/interpret/classes.ts`. Proposed: treat all three as registry files for this plan. Each unit reports its exact entry and row edits, and the orchestrator applies them after the merge, before the full verify, as with the allowlist ([commits](../../meta/procedures/proposals.md#commits), step 2). A unit's own commit then lacks its interpreter rows; the coverage test is in the phase's full verify. Each C unit reports its allowlist rows the same way (the `checkpoint-writer` report already has a registry field).
-
-**Files that still force a phase cut.** `src/parse/constructions.ts` holds code entries the units' tests need, so it cannot be a registry file. U2, U4 and U3a all edit it, so they go in three different phases. U6a and U3a both edit `src/parse/enforce-structure.ts`. U2 and U6a both edit `src/parse/parse.test.ts`; proposed: U6a puts its tests in a new `src/parse/closed-hinges.test.ts`, which `--changed` runs because it is untracked. U2 and U4 both edit `src/parse/invalid-forms.test.ts`, which they already can't share because of `constructions.ts`.
-
-**Dependencies.** U6b needs U6a's report and U3b needs U3a's. C2 needs U1 and U4 (special-values, hooked-joins). C1 needs U2, U3b, U5, U6a and U6b. U7 must follow U6a and U6b, and must not share a wave with C1, since both edit `causation.md` and `because-and-iff.md`.
-
-**U7's retie set.** `node scripts/find.mjs --word root=eho --all` finds examples on these pages: causation, clause-sequence, because-and-iff, collectives, evidentiality, usually-vs-must, numeric-derivation, say-reasons, say-people-places, and five cheat sheets (knowing-intending, linking-clauses, people-pointing, to-english, why-allowed). A grep for `thehom` / `gehom` adds `drill-generation.md`, `solver.md`, `src/interpret/solve.test.ts` and `src/interpret/accounting.test.ts`. None of U1, U3b, U4 or U5's pages is in that set, so U7 can share a wave with them. Running U7 before C1 rather than after also works: C1 then writes the new spelling from a fresh pack.
-
-**U7's fence inside a worktree.** `unit-worktree merge` cherry-picks every commit on a unit's branch that the phase branch lacks ([unit-worktree.ts](../../../scripts/unit-worktree.ts), read in code), so the fence's three commits can all be made in U7's worktree. Still open: how the worker pauses for the orchestrator to commit before `retie-docs --write`. Options: split U7 into a worker step (seed, sense, `convert-word`, cue edits) and an orchestrator step (the retie and its commit), or brief a second worker for the hand fixes.
-
-**Draft layout, not yet checked against the 20-turn budget or the single-unit rule:**
-- P1: U1, U2, U5, U6a (with U6a's tests in their own file)
-- P2: U3a, U6b
-- P3: U4, U3b, U7. The recall gate moves here with U4.
-- P4: C1 and C2, plus the style tail if it runs. Two checkpoint writers at once may claim the same roots or settings from packs built at the same moment (inferred). Either the orchestrator assigns disjoint settings in the briefs, or C2 moves into P3 after U4, which a dependency forbids. Settle this before P4 is final.
-
-Also to rewrite: the Gates paragraph (scoped checks; the cheat-sheet rewrite and registry edits after each merge), each phase's turn estimate and commit count, the rule digest's **Verify** line (`--changed`, never the full verify, worktree path rules), and the Order lines, which a wave drops.
-
-### Phase 1: settled readings
-
-Phase 1 is roughly 35 orchestrator turns.
+**Why one wave.** No unit needs another's output. Outside the registry files, U1 edits one advanced page, U2 edits `enforce.ts`, `constructions.ts`, two parser tests and two beginner pages, and U6a edits the overlay data, `enforce-structure.ts`, a test file of its own and `because-and-iff.md`. No file is on two lists.
 
 **U1 Near-made-it cheer.** `proposal-worker`, `model: opus`, effort `high`.
 - Teaches [design § 1](#1-near-made-it-cheer-yrawul). Checks `yrawul` / `yrawum` with `--check-lexicon --at special-values.md#…`, and gives them interpreter rows if `npm run class-row` shows the cheers are keyed by form.
 - Narrows the Overlay `/y/` entry.
-- **May edit:** `docs/grammar/advanced/special-values.md`, `docs/meta/unassigned-reserved.md`, `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
+- **May edit:** `docs/grammar/advanced/special-values.md`.
+- **Registry patch:** `docs/meta/unassigned-reserved.md`, `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
 
 **U2 Citation after a question word.** `proposal-worker`, `model: opus`, effort `high`.
 - Teaches [design § 2](#2-a-citation-after-a-question-word): `yel` / `yem` + a citation, `yul` + a citation, and a call + a citation. Lifts the matching rejections.
 - Narrows the Role-letter structure entry to `yol azozon.`, with the reason in Non-goals.
-- **May edit:** `src/parse/enforce.ts`, `src/parse/constructions.ts`, `src/parse/invalid-forms.test.ts`, `src/parse/parse.test.ts`, `src/interpret/classes.ts`, `docs/meta/interpreter.md`, `docs/grammar/beginner/questions.md`, `docs/grammar/beginner/speech-moves.md`, `docs/meta/unassigned-reserved.md`.
-
-**U4 Time bounds.** `proposal-worker`, `model: opus`, effort `high`.
-- Teaches [design § 4](#4-time-bounds-throughout-in-the-thick-of-in-the-run-up-to), all three hooks, and narrows the Hooked joins entry.
-- **May edit:** `src/parse/enforce-word.ts`, `src/parse/constructions.ts`, `src/parse/invalid-forms.test.ts`, `src/english-helper/detectors.ts`, `src/interpret/classes.ts`, `docs/meta/interpreter.md`, `docs/grammar/advanced/hooked-joins.md`, `docs/meta/unassigned-reserved.md`.
+- Reports which page `yul azozon.` landed on, for C1a.
+- **May edit:** `src/parse/enforce.ts`, `src/parse/constructions.ts`, `src/parse/invalid-forms.test.ts`, `src/parse/parse.test.ts`, `docs/grammar/beginner/questions.md`, `docs/grammar/beginner/speech-moves.md`.
+- **Registry patch:** `docs/meta/unassigned-reserved.md`, `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
 
 **U6a Closed hinges: forms and section.** `proposal-worker`, `model: opus`, effort `high`.
 - Carries out the forms and the page section of [design § 6](#6-hinge--l-is-the-closed-ending-d7-d8):
@@ -209,7 +218,30 @@ Phase 1 is roughly 35 orchestrator turns.
   - adds `clause_hinge` rows to `src/interpret/classes.ts` and `interpreter.md`. `thohel` and `thebel` read as the same biconditional as `thehom`.
   - writes the *Closed hinges* section on `because-and-iff.md`, plus the Compare-with in *Choosing the hinge*
   - checks every new form with `--check-lexicon --at because-and-iff.md#closed-hinges`
-- **May edit:** `data/lexicon-overlays.csv`, `src/parse/enforce-structure.ts`, `src/parse/parse.test.ts`, `src/interpret/classes.ts`, `docs/meta/interpreter.md`, `docs/grammar/intermediate/because-and-iff.md`.
+- Puts its parser tests in a new file, `src/parse/closed-hinges.test.ts`, because U2 holds `parse.test.ts`. The scoped check runs an untracked test file. The file names no grammar path, so it needs no `page-readers.ts` row.
+- Reports the forms, glosses, ids and the section's anchor, which U6b and C1c are briefed from.
+- **May edit:** `data/lexicon-overlays.csv`, `src/parse/enforce-structure.ts`, `src/parse/closed-hinges.test.ts` (new), `docs/grammar/intermediate/because-and-iff.md`.
+- **Registry patch:** `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
+
+**Commits:** U1, U2, U6a, the cheat-sheet output, the registry patches, and the consolidated proposal: six.
+
+### Phase 2: `/w/` likeness code, the landmark range, closed-hinge prose
+
+About 18 orchestrator turns, and about 22 if U3a stops at its cap and a fresh worker takes its **left:** list.
+
+**Why one wave.** U6b is briefed from U6a's report, which P1 produced; nothing in P2 feeds another P2 unit. U3a edits parser files and the two interpreter registry files. U5 edits reader files under `src/interpret/`, `ranges.md` and `design-decisions.md`. U6b edits prose on three other pages and `unassigned-reserved.md`. Only `interpreter.md` and `unassigned-reserved.md` are on two lists (U3a with U5, U5 with U6b), so U5 sends both as patches.
+
+**U3a `/w/` likeness pair: code.** `proposal-worker`, `model: opus`, effort `high`.
+- Builds the parse in [design § 3](#3-as-big-as-a-house-wewem--b): `wewem` *about as … as*, `wewel` *exactly as … as*.
+- Before briefing, the orchestrator greps once for `isAsOfOverlay` and `asOfWPair` and adds any file the value reaches that is not listed here. On 2026-11-30 the grep found only files on this list.
+- Runs `npm run grammar-check` in its worktree, since it adds grammar rules.
+- Reports the forms, glosses and construction ids that U3b is briefed from.
+- **May edit:** `src/parse/tokens.ts`, `src/parse/classify.ts`, `src/parse/types.ts`, `src/parse/sentence-grammar.ts`, `src/parse/grammar/package-rules.ts`, `src/parse/sentence-build.ts`, `src/parse/construction-trace.ts`, `src/parse/enforce-structure.ts`, `src/parse/enforce-binding.ts`, `src/parse/gloss-structure.ts`, `src/parse/constructions.ts`, the tests under `src/parse/`, `src/interpret/classes.ts`, `docs/meta/interpreter.md`.
+
+**U5 Range of labelled landmarks.** `proposal-worker`, `model: opus`, effort `high`.
+- Carries out [design § 5](#5-a-range-of-labelled-landmarks-d6) in one unit: the reader fix and its prose, as listed under *Code* there. The design is settled, so it does not split.
+- **May edit:** `src/interpret/read.ts`, `src/interpret/translate-helpers.ts`, `src/interpret/fixtures/solve-numbers.txt` and its `solve-numbers.lp` golden, `src/interpret/read.test.ts`, `docs/grammar/intermediate/ranges.md`, `docs/meta/design-decisions.md` (the landmark bullet under hooks and relations).
+- **Registry patch:** `docs/meta/interpreter.md` (the `hookJob:span` row), `docs/meta/unassigned-reserved.md`.
 
 **U6b Closed hinges: entry, cue, `erol`.** `proposal-worker`, `model: opus`, effort `high`. Prose only, from U6a's report.
 - Rewrites the *Closed-root endings* lead and the clause-hinge **-l** entry in `unassigned-reserved.md` with the wording in design § 6, and drops the *by* `arul` mistake.
@@ -217,66 +249,97 @@ Phase 1 is roughly 35 orchestrator turns.
 - Teaches `erol` by its rule on `same-role-words.md`, with the Compare-with back to `herol` and closed hinges.
 - **May edit:** `docs/meta/unassigned-reserved.md`, `docs/grammar/beginner/causation.md`, `docs/grammar/intermediate/because-and-iff.md` (the cue row only), `docs/grammar/intermediate/same-role-words.md`.
 
-Order: U1, U2, U4, U6a, U6b, then the cheat-sheet rewrite, which also picks up U6a's overlay rows.
+**Commits:** U3a, U5, U6b, the cheat-sheet output if it changed, U5's registry patches, and the consolidated proposal: five or six.
 
-**Commits:** U1, U2, U4, U6a, U6b, the cheat-sheet output, and the consolidated proposal: about seven.
+### Phase 3: `/w/` likeness prose, time bounds, the respelling
 
-### Phase 2: likeness on `/w/`, the landmark range, Practice
+About 24 orchestrator turns. That is a few over the budget, because U7's fence costs the orchestrator about five turns and U7 fits no other phase: it must follow U6b (both edit `causation.md` and `because-and-iff.md`), it cannot share a wave with the C units for the same reason, and a phase never holds one unit.
 
-Phase 2 is roughly 38 orchestrator turns.
+**Why one wave.** U3b is briefed from U3a's report, which P2 produced. U4 edits the time-hook code and `hooked-joins.md`; U3b edits `relations.md`, `exactly-like.md` and `comparatives.md`. U7's retie set, measured on 2026-11-30 with `node scripts/find.mjs --word root=eho --all` and a grep for `thehom`, `gehom` and the bare root, holds none of those files:
+- grammar pages: causation, clause-sequence, because-and-iff, collectives, evidentiality, usually-vs-must, numeric-derivation, say-reasons, say-people-places
+- five cheat sheets: knowing-intending, linking-clauses, people-pointing, to-english, why-allowed
+- meta: `unassigned-reserved.md`, `drill-generation.md`, `solver.md`
+- code and data: `data/lexicon-published.csv`, `src/interpret/solve.test.ts`, `src/interpret/accounting.test.ts`, `src/interpret/fixtures/solve-maybe.txt`, `src/interpret/fixtures/solve-hinges.txt`, `src/lexicon-place.test.ts`, `src/game/recast.test.ts`
 
-**U3a `/w/` likeness pair: code.** `proposal-worker`, `model: opus`, effort `high`.
-- Builds the parse in [design § 3](#3-as-big-as-a-house-wewem--b): `wewem` *about as … as*, `wewel` *exactly as … as*.
-- Before briefing, the orchestrator greps once for `isAsOfOverlay` and `asOfWPair` and adds any file the value reaches that is not listed here.
-- Reports the forms, glosses and construction ids that U3b is briefed from.
-- **May edit:** `src/parse/tokens.ts`, `src/parse/classify.ts`, `src/parse/types.ts`, `src/parse/sentence-grammar.ts`, `src/parse/grammar/package-rules.ts`, `src/parse/sentence-build.ts`, `src/parse/construction-trace.ts`, `src/parse/enforce-structure.ts`, `src/parse/enforce-binding.ts`, `src/parse/gloss-structure.ts`, `src/parse/constructions.ts`, the parser tests, `src/interpret/classes.ts`, `docs/meta/interpreter.md`.
+The retie rewrites `unassigned-reserved.md`, so U3b and U4 send their entries as patches, which apply on top of the retied file after the merge. The orchestrator repeats the measurement before the wave starts; if a P1 or P2 unit put the root on one of U3b's or U4's pages, it stops and reports.
 
 **U3b `/w/` likeness pair: prose.** `proposal-worker`, `model: opus`, effort `high`.
 - Teaches U3a's result on the pages in [design § 3](#3-as-big-as-a-house-wewem--b).
 - Deletes the Hosted relations entry.
-- **May edit:** `docs/grammar/beginner/relations.md`, `docs/grammar/intermediate/exactly-like.md`, `docs/grammar/beginner/comparatives.md`, `docs/meta/unassigned-reserved.md`.
+- **May edit:** `docs/grammar/beginner/relations.md`, `docs/grammar/intermediate/exactly-like.md`, `docs/grammar/beginner/comparatives.md`.
+- **Registry patch:** `docs/meta/unassigned-reserved.md`.
 
-**U5 Range of labelled landmarks.** `proposal-worker`, `model: opus`, effort `high`.
-- Carries out [design § 5](#5-a-range-of-labelled-landmarks-d6) in one unit: the reader fix and its prose, as listed under *Code* there. The design is settled, so it does not split.
-- **May edit:** `src/interpret/read.ts`, `src/interpret/translate-helpers.ts`, `src/interpret/fixtures/solve-numbers.txt`, the reader tests, `docs/grammar/intermediate/ranges.md`, `docs/meta/interpreter.md`, `docs/meta/design-decisions.md` (the landmark bullet under hooks and relations), `docs/meta/unassigned-reserved.md`.
+**U4 Time bounds.** `proposal-worker`, `model: opus`, effort `high`.
+- Teaches [design § 4](#4-time-bounds-throughout-in-the-thick-of-in-the-run-up-to), all three hooks, and narrows the Hooked joins entry.
+- The change reads `TIME_HOOKS`, which lives in `src/parse/series.ts`. `enforce-word.ts` and `gloss-inverse.ts` import it, so the set is the only place the hook list changes; `gloss-inverse.ts` needs no edit (grep of 2026-11-30).
+- **May edit:** `src/parse/series.ts`, `src/parse/enforce-word.ts`, `src/parse/constructions.ts`, `src/parse/invalid-forms.test.ts`, `src/english-helper/detectors.ts`, `docs/grammar/advanced/hooked-joins.md`.
+- **Registry patch:** `docs/meta/unassigned-reserved.md`, `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
 
-**C1, C2 Practice top-up.** `checkpoint-writer`, `model: opus`, effort `high`.
-- C1 covers the beginner and intermediate sittings that gained a form: questions (and speech-moves if `yul azozon.` landed there), relations, exactly-like, ranges, because-and-iff (closed hinges). It also adds direction drills (D10) to the causation checkpoint and one or two items to the beginner [level review](../../meta/translation-exercises.md#level-reviews). These items put *if* and *only if* on the same two clauses (*Azozon walks if it rains* against *Azozon walks only if it rains*).
-- C2 covers the advanced ones: special-values, hooked-joins.
-- The orchestrator rebuilds the pack with `node scripts/checkpoint-pack.mjs` right before each. It skips a sitting where [drill-generation.md](../../meta/procedures/drill-generation.md) asks for no top-up.
-- **May edit:** the `### Practice` sections of its sittings, `docs/grammar/beginner/review.md` (C1), and the drill allowlist.
+**U7 Respell the *if and only if* root.** `proposal-worker`, `model: opus`, effort `high`. One unit in two steps, with the orchestrator's fence between them. All of it happens in U7's worktree, and `unit-worktree merge` cherry-picks every commit on the unit's branch.
 
-**U7 Respell the *if and only if* root.** `proposal-worker`, `model: opus`, effort `high`. It runs last, so the retie also moves the forms this proposal wrote.
-- Reads [lexicon.md](../../meta/procedures/lexicon.md) and [retie.md](../../meta/procedures/retie.md) in full first, then carries out [design § 7](#7-respell-the-if-and-only-if-root-d9).
-- Before choosing anything, checks `design-decisions.md` and the lexicon notes for a written reason behind the `ohe` / `eho` mirror. If one exists, stops and reports.
-- Picks the new seed and sense, gets the spelling from `npm run convert-word`, and updates the cue on every page that names it.
-- The orchestrator fences the `retie-docs --write`: commit before it, commit its output alone, then commit the hand fixes ([fence automated rewrites](../../meta/procedures/proposals.md#fence-automated-rewrites)).
+1. **Worker: the choice and the hand edits.**
+   - Reads [lexicon.md](../../meta/procedures/lexicon.md) and [retie.md](../../meta/procedures/retie.md) in full first, then carries out [design § 7](#7-respell-the-if-and-only-if-root-d9).
+   - Before choosing anything, checks `design-decisions.md` and the lexicon notes for a written reason behind the `ohe` / `eho` mirror. If one exists, stops and reports.
+   - Picks the new seed and sense and edits the row. Previews the spelling with `npm run convert-word -- <english>` (never `--lexicon`) and confirms it shares no vowel order with `ohe` or `ebe`.
+   - Updates the cue text on `causation.md` and `because-and-iff.md`.
+   - Runs no `--write` and no `--lexicon`, and no scoped check: the row and its root disagree until the orchestrator's step. Reports the seed, the sense, the previewed spelling and the literal for `--only`.
+2. **Orchestrator: the fence**, each step as `( cd <wt> && … )`:
+   - commits the worker's hand edits
+   - runs `npm run convert-word -- --lexicon --only <literal>` and commits its output alone
+   - runs `npm test -- src/root-tails.test.ts`, `npm test -- src/lexicon-published-lint.test.ts` and `node scripts/pegs.mjs --check` for seams the new spelling opens ([before the retie](../../meta/procedures/retie.md#before)), then the `npm run retie-docs` dry run, reading every `blocking`, `warning` and `review` line
+   - runs `npm run retie-docs -- --write`, then `npm run verify -- --changed --allow-generate`, and commits the tool's output alone
+3. **Hand fixes** from the `--write` review list ([what to read after `--write`](../../meta/procedures/retie.md#docs)). The orchestrator makes them when they are a few short edits. Otherwise it briefs a fresh `proposal-worker` in the same worktree from the review list, as it would from a **left:** list. They are U7's third commit.
+
 - **May edit:** what `lexicon.md` and `retie.md` list for a respelling, and the cue text in `causation.md` and `because-and-iff.md`.
 
-Order: U3a, U3b, U5, C1, C2, U7, the cheat-sheet rewrite, the final gate.
+**Commits:** U3b, U4, three for U7 (hand edits, `convert-word` output, `retie-docs` output) and a fourth if the review list asks for hand fixes, the cheat-sheet output, the registry patches, and the consolidated proposal: eight or nine.
 
-**Commits:** U3a, U3b, U5, C1, C2, U7 (its retie output and its hand fixes), the cheat-sheet output, and the consolidated proposal: about nine.
+### Phase 4: Practice
+
+About 22 orchestrator turns, and about 26 with the S1 tail.
+
+**Why one wave.** Each unit edits only the `### Practice` sections of its own sittings, and no sitting is in two units. C1b alone edits the level review. No unit needs another's output. The two shared resources are handled by rule:
+
+- **Roots.** Every sitting here has a checkpoint already, and a top-up keeps its setting and bank ([drill-generation.md](../../meta/procedures/drill-generation.md)). So no unit picks a setting or introduces a `core` root. A unit that cannot write an item from its bank and Review words reports the root it wants in its registry field and skips that item; the orchestrator grants the cells after the merge, in unit order, and a clash goes to the later unit as a **left:** item.
+- **Packs.** The orchestrator builds all four packs with `node scripts/checkpoint-pack.mjs` right before the wave, after the phase baseline, and gives each brief its pack's absolute path in the main checkout.
+
+All four are `checkpoint-writer`, `model: opus`, effort `high`. Each skips a sitting where [drill-generation.md](../../meta/procedures/drill-generation.md) asks for no top-up. **May edit**, for each: the `### Practice` sections of its sittings. Allowlist rows and `core` cells go in the report's registry field.
+
+**C1a Beginner: the citation and likeness.** Sittings: `questions.md`, `speech-moves.md` (only if `yul azozon.` landed there, per U2's report), `relations.md`.
+
+**C1b Beginner: *if* against *only if* (D10).** Sitting: `causation.md`. Adds direction drills to its checkpoint, and one or two items to the beginner [level review](../../meta/translation-exercises.md#level-reviews). These items put *if* and *only if* on the same two clauses (*Azozon walks if it rains* against *Azozon walks only if it rains*). **May edit** also: `docs/grammar/beginner/review.md`.
+
+**C1c Intermediate.** Sittings: `exactly-like.md`, `ranges.md`, `because-and-iff.md` (closed hinges).
+
+**C2 Advanced.** Sittings: `special-values.md`, `hooked-joins.md`.
+
+**S1 Style review (tail, conditional).** `style-editor`, `model: opus`, effort `high`. See **Style** above.
+
+**Commits:** C1a, C1b, C1c, C2, the cheat-sheet output if it changed, the registry edits (allowlist rows and `core` cells), S1 if it runs, and the consolidated proposal: six to eight.
 
 ### Rule digest (copied into every brief)
 
 - The language is **Ageben**. Grammar pages show only the current language.
 - **Phase-start sha:** `<sha>`. The `verify` baseline was saved there.
+- **Worktree:** yours is `<wt>` (an absolute path). Start every Bash command with `cd <wt> && ` and put `<wt>/` on every Read, Edit and Write path. Never touch the main checkout, except to write your registry patch.
 - **Parser and grammar:** a change to what the parser accepts or how it reads a form lands with the grammar edit that teaches it, and with an interpreter classification row for each new construction id (`npm run class-row -- KEY`).
 - **The entry:** remove or narrow the cell's entry in `docs/meta/unassigned-reserved.md` in the same unit. What stays open keeps a reason that is a cost or a real guess conflict, never another route.
-- **Tests:** change a test only where it expects the rejection this unit lifts. Turn such a case into one that stays rejected, or into a valid parse. Run tests with `npm test` (`npm test -- FILE`), never a bare `tsx --test` or `npx vitest`.
-- **Code:** run `.ts` with `npx --no-install tsx`. Keep files under 1,500 lines; measure with `npm run deps`, move with `npm run move-decl`. Never run `prettier`. After a grammar-rule change, `npm run grammar-check` passes.
+- **Registry patch:** for each file your brief lists under *Registry patch*, edit it in your worktree as usual. As your last step, after the scoped check passes, save `git diff -- <those files>` to the patch path in your brief and name it in your report.
+- **Tests:** change a test only where it expects the rejection this unit lifts. Turn such a case into one that stays rejected, or into a valid parse. Run tests with `npm test -- FILE`, never a bare `tsx --test` or `npx vitest`.
+- **Code:** run `.ts` with `npx --no-install tsx`. Keep files under 1,500 lines; measure with `npm run deps`, move with `npm run move-decl`. Never run `prettier`.
 - **Ageben:** check forms with `node scripts/parse.mjs --check-lexicon '<a>' '<b>' …` in one batched call, with `--at <page>#<id>` for a stage page. Use `--llm-prompt` only to work out what a sentence means. Search examples with `node scripts/find.mjs`, never grep. Batch probes in one `reading.mjs probe` file.
-- **Grammar prose:** follow the [checklist](../../meta/doc-style.md#checklist). No forward links on stage pages. Never link to a file under `docs/proposals/`. Find links into a page with `npm run page-refs`. Never edit text between `<!-- generated -->` markers; the orchestrator regenerates cheat sheets.
+- **Grammar prose:** follow the [checklist](../../meta/doc-style.md#checklist). No forward links on stage pages. Never link to a file under `docs/proposals/`. Find links into a page with `npm run page-refs`. Never edit text between `<!-- generated -->` markers and never run `cheat-sheet-blocks --write`; the orchestrator regenerates cheat sheets after the merge, and a stale block your change explains counts as expected.
 - **Reading:** list headings first, then read only the line ranges you need. When a result says *Output too large*, grep or slice the saved file.
-- **Scratch files** go in `tmp/scratch/`. Write a script that edits files with the Write tool and run it; a hook blocks heredoc and inline edit scripts.
-- **Verify:** end with `npm run verify -- --allow-generate`. When it reports a new error, read only that line of `tmp/logs/verify-last.log`.
+- **Scratch files** go in `<wt>/tmp/scratch/`. Write a script that edits files with the Write tool and run it.
+- **Verify:** end with `npm run verify -- --changed --allow-generate`. Never run the full `verify`, `npm run build`, a full `npm test`, or `npm run grammar-check` unless your brief says so. When the check reports a new error, read only that line of `tmp/logs/verify-last.log`. A job under *baseline only* is not yours to check.
 - **Never commit**, and never edit `AGENTS.md` or `.claude/`. Report the change as exact old and new text.
-- **Stop and report**, without working around it, when a premise no longer holds, later units would need a different design or order, or skipping would leave a broken state. Stop the same way when a needed file is outside the brief's list.
+- **Stop and report**, without working around it, when a premise no longer holds, later units would need a different design or order, or skipping would leave a broken state. Stop the same way when a needed file is outside the brief's lists.
 - **Decisions:** settle none the brief does not hand you. Write it up with a **Recommendation:** and a confidence, and skip the item.
 - At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls. If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a clean point, leave the tree green, and report: done, left (as steps), files touched.
 - **Report**, about 150 words, in fixed fields:
   - done, in one line
   - forms, glosses and construction ids added
+  - the registry patch file, or registry rows and cells
   - `AGENTS.md` lines to change
   - the `verify` line
   - skips, with reasons
@@ -286,7 +349,7 @@ Order: U3a, U3b, U5, C1, C2, U7, the cheat-sheet rewrite, the final gate.
 
 ### Commits
 
-Each commit message starts with `open-cell-readings.md` and the unit ID, then `[skip-cd]`, then the co-author line. A decision commit is named *`open-cell-readings.md`: decide <topic> (agent, <confidence>)*. Only the orchestrator commits, staging only the unit's files. The expected totals are under each phase.
+Each commit message starts with `open-cell-readings.md` and the unit ID (or *cheat sheets*, *registry*, or the tool's command for a fenced rewrite), then `[skip-cd]`, then the co-author line. A decision commit is named *`open-cell-readings.md`: decide <topic> (agent, <confidence>)*. Only the orchestrator commits, staging only the unit's **May edit** files. The expected totals are under each phase: 25 to 29 in all.
 
 ## Decisions
 <a id="decisions"></a>
