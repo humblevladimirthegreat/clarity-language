@@ -11,7 +11,9 @@
  * Steps: `cheat-sheet-blocks --write`, then `node scripts/build.mjs` (which runs `npm test` as one
  * of its jobs, so tests run once). Keys come from the build's full log, tmp/logs/build-last.log, not
  * its stdout. Output stays under about 30 lines; the full log is in tmp/logs/verify-last.log. Exit
- * code 0 means no new errors.
+ * code 0 means no new errors. A full run prints a start line at once and, while it runs, the log
+ * gains the cheat-sheet step's output and then the build's status lines, one per job as it
+ * finishes, so a run in the background shows progress; at the end the log holds the full output.
  *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
  * never commit, so that is the unit's whole change). It takes the heavy lock shared
@@ -35,7 +37,7 @@
  * padding of the changed pages, as the build's own step would.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, globSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { allowlistRows } from "../src/lint/checkpoint-inventory.js";
@@ -57,6 +59,8 @@ const BUILD_LOG = tmpPath("logs", "build-last.log");
 const ALLOWLIST = join(REPO_ROOT, "docs", "meta", "procedures", "drill-generation.md");
 const DOC_READS = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const SHOW = 22;
+/** How long a full run takes, for its start line. */
+const FULL_RUN_TIME = "about 3 to 5 min; a cold cache or a busy machine can pass 10";
 /** Places listed under one new lint key; the rest are counted. */
 const LOCATIONS = 8;
 
@@ -104,6 +108,18 @@ function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[
   return { code: result.status ?? 1, out: stripAnsi(result.stdout ?? "") };
 }
 
+/** Like `sh`, but the output is appended to `file` as it is written, so a long step shows progress there. */
+function shToFile(command: string, env: NodeJS.ProcessEnv, file: string): { code: number; out: string } {
+  const start = statSync(file).size;
+  const fd = openSync(file, "a");
+  try {
+    const result = spawnSync("sh", ["-c", command], { cwd: REPO_ROOT, env: { ...process.env, FORCE_COLOR: "0", ...env }, stdio: ["ignore", fd, fd] });
+    return { code: result.status ?? 1, out: stripAnsi(readFileSync(file).subarray(start).toString("utf8")) };
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** Run `cmd args` with stderr merged into stdout in order, as build.mjs logs a job. */
 function exec(cmd: string, args: readonly string[], env: Record<string, string> = {}): { code: number; out: string } {
   return sh('exec "$0" "$@"', env, [cmd, ...args]);
@@ -119,13 +135,18 @@ function generatePages(): Set<string> {
 
 type Run = { keys: ErrorKey[]; ran: Set<string>; failedJobs: string[]; sizeWarnings: string[]; jobs: JobResult[]; assertions: Map<string, string>; locations: Map<ErrorKey, string[]> };
 
-function run(fast: boolean): Run {
+function run(fast: boolean, baseline: boolean): Run {
+  // A full run takes minutes and is often started in the background: say so at once, and keep the log current.
+  const what = fast ? "cheat-sheet blocks, then the build without tests" : "cheat-sheet blocks, then the full build with tests";
+  console.log(`verify${baseline ? " --baseline" : ""}: started: ${what} (${FULL_RUN_TIME}); progress in ${LAST_LOG_REL}`);
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  writeFileSync(LAST_LOG, `$ verify${baseline ? " --baseline" : ""} started ${new Date().toISOString()}; this log is replaced by the full output at the end\n`);
   const blocks = sh("node_modules/.bin/tsx scripts/cheat-sheet-blocks.ts --write");
+  appendFileSync(LAST_LOG, `$ cheat-sheet-blocks --write (exit ${blocks.code})\n${blocks.out}\n$ build (one status line per job as it finishes)\n`);
   rmSync(BUILD_LOG, { force: true });
-  const build = sh("node scripts/build.mjs", fast ? { BUILD_SKIP_TEST: "1", BUILD_VERBOSE: "" } : { BUILD_VERBOSE: "" });
+  const build = shToFile("node scripts/build.mjs", fast ? { BUILD_SKIP_TEST: "1", BUILD_VERBOSE: "" } : { BUILD_VERBOSE: "" }, LAST_LOG);
   // build.mjs saves every job's full output; its stdout is only a footer. Fall back to stdout if it died before writing the log.
   const buildOut = existsSync(BUILD_LOG) ? stripAnsi(readFileSync(BUILD_LOG, "utf8")) : build.out;
-  mkdirSync(tmpPath("logs"), { recursive: true });
   writeFileSync(LAST_LOG, `$ cheat-sheet-blocks --write (exit ${blocks.code})\n${blocks.out}\n$ build (exit ${build.code})\n${buildOut}`);
 
   const jobs = splitJobs(buildOut);
@@ -198,7 +219,7 @@ function main(): void {
   const options = parseArgs(process.argv.slice(2));
   const started = Date.now();
   const changed = options.changed ? runChanged(options.since) : undefined;
-  const whole = changed ?? run(options.fast);
+  const whole = changed ?? run(options.fast, options.baseline);
   const { ran, failedJobs, sizeWarnings, assertions, locations } = whole;
   // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
   const regenerated = changed ? regeneratedBlockKeys(whole.keys, changed.paths) : new Set<ErrorKey>();
