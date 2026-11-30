@@ -1,0 +1,49 @@
+/**
+ * Reader fields (docs/meta/realizer.md#reader-fields): over the doc-example corpus, each reading part's word fields that
+ * its meaning view does not carry, per (part key, field) (src/round-trip/fields.ts). A report, not a test.
+ *
+ * Prints the renamed copies it found, then the top rows grouped by part key (count, carried, in key, carried
+ * elsewhere, distinct values, a sample); saves the full table to tmp/state/reader-fields.json.
+ *
+ * Options: --top N  rows to print (default 60)
+ *          --key PREFIX …  only rows whose part key starts with a prefix (`frame:`, `detail:hook`)
+ *
+ * Run: npm run reader-fields
+ *      npm run reader-fields -- --key detail: --top 100
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { loadDefaultTables } from "../src/parse/index.js";
+import { corpus } from "../src/round-trip/corpus.js";
+import { readerFields, type FieldRow } from "../src/round-trip/fields.js";
+import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+
+const args = process.argv.slice(2);
+const topAt = args.indexOf("--top");
+const top = topAt >= 0 ? Number(args[topAt + 1]) : 60;
+const keyAt = args.indexOf("--key");
+const prefixes = keyAt >= 0 ? args.slice(keyAt + 1).filter((arg) => !arg.startsWith("--")) : [];
+
+const tables = loadDefaultTables();
+const report = readerFields(corpus(tables).entries, tables);
+const out = tmpPath("state", "reader-fields.json");
+mkdirSync(dirname(out), { recursive: true });
+writeFileSync(out, JSON.stringify(report, null, 2) + "\n");
+
+const rows = report.rows.filter((row) => !prefixes.length || prefixes.some((prefix) => row.key.startsWith(prefix)));
+console.log(`${report.pairs} word-part pairs; ${report.rows.length} (part key, field) rows with an uncarried value`);
+console.log("\nRenamed copies (field → view key, pairs agreeing):");
+for (const alias of report.aliases) console.log(`  ${alias.field} → ${alias.viewKey} (${alias.agree})`);
+
+const shown = rows.slice(0, top);
+const byKey = new Map<string, FieldRow[]>();
+for (const row of shown) byKey.set(row.key, [...(byKey.get(row.key) ?? []), row]);
+console.log(`\nTop ${shown.length} rows by count, grouped by part key (count / carried / in key / elsewhere; values; sample):`);
+for (const [key, group] of byKey) {
+  console.log(`${key}`);
+  for (const row of group) {
+    const values = row.values.slice(0, 5).join(" ") + (row.values.length > 5 ? ` …(${row.values.length})` : "");
+    console.log(`  ${row.field.padEnd(12)} ${row.count} / ${row.carried} / ${row.inKey} / ${row.elsewhere}  [${values}]  ${row.sample}`);
+  }
+}
+console.log(`\nFull table: ${tmpRel("state", "reader-fields.json")}`);
