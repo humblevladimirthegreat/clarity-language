@@ -8,12 +8,15 @@
 // a Failures footer: each failing job's issue lines with file:line, last. BUILD_VERBOSE=1 also
 // prints every job's full output. BUILD_OFFLINE=1 (set by .claude/cloud-setup-script.sh) builds the
 // site without downloading the CMU dictionary when it isn't cached (docs/grammar/.vitepress/config.ts).
+// One build at a time across all checkouts: it runs under the heavy lock (scripts/lib/heavy-lock.mjs),
+// and SIGINT / SIGTERM stop its jobs too.
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildFooter } from "./lib/build-output.ts";
+import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { mtime } from "./lib/run-bundled.mjs";
 import { strayTmpEntries, sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
@@ -24,6 +27,15 @@ const WARNING_LIMIT = 20;
 const LOG = tmpRel("logs", "build-last.log");
 const verbose = Boolean(process.env.BUILD_VERBOSE);
 const log = [];
+const children = new Set();
+
+// A stopped build stops its jobs, so none runs on as an orphan.
+for (const [signal, number] of [["SIGINT", 2], ["SIGTERM", 15]]) {
+  process.on(signal, () => {
+    for (const child of children) child.kill(signal);
+    process.exit(128 + number);
+  });
+}
 
 /** A passing job's `warning:` lines: the first few, then how many more and where to see them all. */
 function printWarnings(label, out) {
@@ -42,10 +54,12 @@ function run(label, cmd, args, env = {}) {
       stdio: ["ignore", "pipe", "pipe"],
       env: { ...process.env, FORCE_COLOR: "0", ...env },
     });
+    children.add(child);
     let out = "";
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (out += d));
     child.on("close", (code) => {
+      children.delete(child);
       const secs = ((Date.now() - start) / 1000).toFixed(1);
       const status = `${code === 0 ? "✓" : "✗"} ${label} (${secs}s)`;
       if (verbose) process.stdout.write(out);
@@ -76,6 +90,8 @@ async function step(label, cmd, args) {
   const result = await run(label, cmd, args);
   if (result.code !== 0) finish([result]);
 }
+
+await holdHeavyLock(root);
 
 const t0 = Date.now();
 
