@@ -16,8 +16,8 @@ const row = (key: string, field: string) => report.rows.find((r) => r.key === ke
 
 describe("reader fields", () => {
   it("counts a field the part's view drops, with its values and a sample", () => {
-    const horizon = row("lexReading:sake:g", "horizon");
-    assert.ok(horizon, "a sake word's horizon is not in its frame's values");
+    const horizon = row("term:thing", "horizon");
+    assert.ok(horizon, "a sake word used as a predicate keeps its horizon out of its term's values");
     assert.equal(horizon.sample, "zobewom guwathamam.");
     assert.ok(horizon.values.length > 0);
     assert.ok(row("anaphor:pointer", "pointer"), "the pointer link drops its word's pointer vowel");

@@ -135,6 +135,7 @@ export function wordValues(word: LexWord): Record<string, string> {
   }
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
   if (family.kind === "x" && family.stanceVowel) values.stanceVowel = family.stanceVowel;
+  if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values.tag = family.vowels.join("");
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
@@ -143,6 +144,20 @@ export function wordValues(word: LexWord): Record<string, string> {
   if (word.ending && family.kind !== "say") values.ending = word.ending;
   // A plural `-x` on the word (plurality.md#associative).
   if (word.plural) values.plural = "x";
+  return values;
+}
+
+/**
+ * A sake word's meaning beyond its stance vowel and ending: which sake its `root` names (sakes.md#sake-inventory), its
+ * role letter `pos` (`/th/` the event, `/w/` the next adjective, `/ɡ/` a kept noun; sakes.md#word-shape,
+ * sakes.md#personal-possession), and a feeling word's `horizon` and `locus` (how-you-feel.md#feeling-word: the grain
+ * letter moved mid-word, and the urge vowels that say what the feeling pulls toward).
+ */
+function sakeValues(word: LexWord, family: Extract<LexWord["family"], { kind: "x" }>): Record<string, string> {
+  const values: Record<string, string> = { root: family.leftRoots.join("") };
+  if (word.pos) values.pos = word.pos;
+  if (family.horizon) values.horizon = family.horizon;
+  if (family.locus) values.locus = family.locus;
   return values;
 }
 

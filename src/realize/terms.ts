@@ -15,6 +15,7 @@ import { hookFront, joinLeaf, listGloss, type ListStyle, type ListWriters, type 
 import { tagLabel } from "./tags.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
+import { isSakeWord, sakeAdjective, sakeWordGloss } from "./frames-sake.js";
 
 /** Lists written with a join that has no items as the standalone join (joins.md#standalone-phrase). */
 const STANDALONE: ListStyle = { standalone: true };
@@ -149,11 +150,12 @@ function stemLabel(roots: string[], built: string, pos: string, ending: Ending, 
 
 /** A plain content word's detail (`slot:adj`, `unit:h`, `slot:w`) as one leaf under `pos`, its degree words before it. */
 export function plainWord(detail: MeaningDetail, pos: string, root: string | undefined, tables: ClassifyTables): string {
+  if (detail.key === "lexReading:sake:g" && pos === "g") return sakeAdjective(detail, tables);
   const ending = detail.values.ending;
   if (!root || !isEnding(ending) || ending === "n") throw noRule(`${detail.key} that is not a plain content word`);
   if (detail.content || (detail.hosted && !detail.values.built)) throw noRule(`${detail.key} with a hosted word or frame`);
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
-  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).map(moodWord);
+  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).map((frame) => moodWord(frame, tables));
   if (moods.length && (pos !== "g" || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
   // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`.
   const asOf = (detail.details ?? []).filter((d) => d.key === "slot:asOf");
@@ -194,7 +196,12 @@ function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: string, lis
  * A mood word on one adjective (universality.md#mood-on-adjective): the stance on `/w/` right before the `/ɡ/` word it
  * covers, glossed by the reader's gloss of its sense (`w-MEMORY`), which holds its ending's meaning.
  */
-function moodWord(frame: MeaningFrame): string {
+function moodWord(frame: MeaningFrame, tables: ClassifyTables): string {
+  // A sake word on `/w/` (sakes.md#personal-possession): about the property the next adjective names.
+  if (frame.family === "sake") {
+    if (frame.values.pos !== "w" || !isSakeWord(frame)) throw noRule(`a ${frame.key} frame on an adjective`);
+    return sakeWordGloss(frame, tables);
+  }
   const gloss = frame.values.gloss;
   const plain = !frame.party && !frame.content && !frame.inner?.length && !frame.details?.length && !frame.hosted && !frame.holderHost;
   if (!gloss || !plain || toneOf(frame) || !Object.keys(frame.values).every((key) => key === "gloss" || key === "ending")) {
@@ -236,7 +243,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === "slot:hosted" && detail.kind === "amount") return measureLeaf(detail);
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
   if (isTimeHinge(detail)) return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
-  if (detail.key !== "slot:adj") throw noRule(`term detail ${detail.key}`);
+  if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g") throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values.root, tables);
 }
 

@@ -85,6 +85,15 @@ export function restrictorGloss(surface: string, tables: ClassifyTables, listed:
   return glossOne(surface, tables, listed ? { restrictorListed: true } : {});
 }
 
+/**
+ * The gloss of a sake word (sakes.md#word-shape: `thuwatham` → `th-competence-met-any-term`; a feeling word,
+ * how-you-feel.md#feeling-word, with its urge and duration); `undefined` when the surface is not one such word. The
+ * index keeps sakes as roots (`GlossIndex.sakes`), not forms, so the realizer asks for one word's gloss here.
+ */
+export function sakeGloss(surface: string, tables: ClassifyTables): string | undefined {
+  return glossOne(surface, tables, {});
+}
+
 /** Every content root × role letter × **-l/-m/-n**, and every closed join / hook form. */
 export function buildGlossIndex(tables: ClassifyTables, extraLines: string[] = []): GlossIndex {
   const index: GlossIndex = { forms: new Map(), roots: new Map(), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };

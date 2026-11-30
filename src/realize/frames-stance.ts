@@ -10,12 +10,13 @@ import { landmarkOf, roleTerm, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { FrameSlots } from "./frames.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
+import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
 
 /**
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
  * the channels (evidentiality.md#evidentiality, knowing.md#live-vs-memory), the phase words
  * (already-still-yet.md#already-still-yet), residue and former (residue-and-former.md), the notional frame
- * (notional.md) and the mirative (mirative.md).
+ * (notional.md), the mirative (mirative.md) and a sake word on the event (sakes.md#word-shape, written by frames-sake.ts).
  */
 const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "th" | "h"]>> = {
   "overlay:may:th": ["stance", "th"],
@@ -26,6 +27,7 @@ const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "t
   "overlay:former_climate:h": ["residue", "h"],
   "overlay:notional:th": ["notional", "th"],
   "overlay:mirative:th": ["mirative", "th"],
+  "lexReading:sake": ["sake", "th"],
 };
 
 /**
@@ -34,6 +36,8 @@ const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "t
  */
 export function isStanceWord(frame: MeaningFrame): boolean {
   if (STANCE_WORDS[frame.key]?.[0] !== frame.family) return false;
+  // A sake word on the event (sakes.md#word-shape) is a `/th/` word placed as a stance word (clause.md#stance-th).
+  if (frame.family === "sake") return frame.values.pos === "th" && isSakeWord(frame);
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost));
 }
@@ -67,6 +71,10 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
  * its `bl-` word right after it (evidentiality.md#source, dated-channel.md#counting-from-now).
  */
 export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame): string {
+  if (frame.family === "sake") {
+    if (holder) throw new Unrealized("noRule", "a holder on a sake word");
+    return sakeWordGloss(frame, tables);
+  }
   const gloss = frame.values.gloss;
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");

@@ -415,6 +415,23 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes sake words: on /th/ as stance words with a stake holder after them, on /w/ before their adjective, on /ɡ/ after a kept noun", () => {
+    const cases: [string, string[]][] = [
+      ["thudathumum.", ["thudathumum."]],
+      ["zuwen vudurol thunatham thodethar.", ["zuwen thunatham thodethar vudurol."]],
+      ["thomam thobathumaom blalazun.", ["thomam thobathumaom blalazun."]],
+      ["zahelan vozuyel thobathel blwuzor.", ["zahelan thobathel blahelar vozuyel."]],
+      ["zedudal wodetham gohamul.", ["zedudal wodetham gohamul."]],
+      ["zanal godethur guwathal.", ["zanal godethur guwathal."]],
+      ["zonal zezuyol zol gurothal.", ["zonal zezuyol zol gurothal."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("files a part the bare clause has no rule for under the reading's first key", () => {
     const out = project(readTurn("zerulal gohem blugalal.", tables), tables).map((view) => realize(view, tables));
     assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "slot:newMember", JSON.stringify(out));
