@@ -282,6 +282,9 @@ export function detailOf(key: string, word: LexWord, kind: string): Detail {
   // A built word's stem is the root it builds on, and how it was built is meaning too (builtValues).
   const built = builtValues(word);
   if (built.built) Object.assign(values, built, { root: stemOf(word) });
+  // A key whose letter is `*` (a time hinge, `overlay:clause_hinge:*:after`) drops the word's role letter, which says what
+  // the word applies to (as-of.md#as-of: `/h/` the clause, `/th/` the stances, `/ɡ/` one noun), so the detail keeps it.
+  if (key.includes(":*:") && word.pos) values.pos = word.pos;
   return { kind, construction: constructionFor(key, word), key, anchor, words: [word], values };
 }
 

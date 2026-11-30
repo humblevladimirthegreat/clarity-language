@@ -10,6 +10,7 @@ import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
 import type { FrameSlots } from "./frames.js";
+import { timeHingeDetail } from "./details-hinge.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -101,9 +102,24 @@ export type DetailWriters = {
 
 /**
  * Where the claim's details go: `lead` after the subject and object, `before` right before the verb (adverbs,
- * relations), `after` it (extra nouns), or `attached` right after a part.
+ * relations), `after` it (extra nouns), `attached` right after a part, or `hinges` after the outcome, before the
+ * frame hinges (time hinges, details-hinge.ts).
  */
-export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<string, string[]> };
+export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<string, string[]>; hinges: string[] };
+
+/** What a detail family's realizer writes with: the detail writers, and a hosted term as a `bl-` landmark. */
+export type DetailContext = DetailWriters & { landmark: (term: MeaningTerm) => string };
+
+/**
+ * Writes one claim detail of its kind into the placed details: true when it wrote it, false when it has no rule for it,
+ * which files the detail as a `noRule` gap.
+ */
+export type DetailRealizer = (detail: MeaningDetail, out: PlacedDetails, context: DetailContext) => boolean;
+
+/** Each detail family (the detail's `kind`) with a realizer of its own file, by that realizer. */
+export const DETAIL_REALIZERS: Partial<Record<string, DetailRealizer>> = {
+  time: timeHingeDetail,
+};
 
 const unit = (pieces: string[]): string => (pieces.length === 1 ? pieces[0]! : `[${pieces.join(" | ")}]`);
 
@@ -142,10 +158,14 @@ function landmark(term: MeaningTerm, writers: DetailWriters): string {
  * a range or in-clause hook right after the part whose letter its hosted phrase shares (`values.part`).
  */
 export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters): PlacedDetails {
-  const out: PlacedDetails = { lead: [], before: [], after: [], attached: new Map() };
+  const out: PlacedDetails = { lead: [], before: [], after: [], attached: new Map(), hinges: [] };
   const extraNouns: string[][] = [];
+  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers) };
   const place = (detail: MeaningDetail): void => {
-    if (detail.key === "unit:h" || detail.key === "lexReading:number") {
+    const realizer = DETAIL_REALIZERS[detail.kind];
+    if (realizer) {
+      if (!realizer(detail, out, context)) throw noRule(`claim detail ${detail.key}`);
+    } else if (detail.key === "unit:h" || detail.key === "lexReading:number") {
       out.before.push(adverb(detail));
     } else if (isRelation(detail)) {
       const gloss = detail.values.gloss;

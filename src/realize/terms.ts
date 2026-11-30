@@ -14,6 +14,7 @@ import { builtLeaf, ROLE_REACH } from "./built.js";
 import { hookFront, joinLeaf, listGloss, type ListStyle, type ListWriters, type MemberWriter } from "./lists.js";
 import { tagLabel } from "./tags.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
+import { hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 
 /** Lists written with a join that has no items as the standalone join (joins.md#standalone-phrase). */
 const STANDALONE: ListStyle = { standalone: true };
@@ -154,7 +155,14 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
   const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).map(moodWord);
   if (moods.length && (pos !== "g" || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
-  const degrees = (detail.details ?? []).map((d) => {
+  // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`.
+  const asOf = (detail.details ?? []).filter((d) => d.key === "slot:asOf");
+  if (asOf.length > 1 || (asOf.length && (moods.length || restrictors.length))) throw noRule(`an as-of pair on ${detail.key} with another word before it`);
+  const asOfPairs = asOf.map((d) => {
+    if (!d.values.gloss || d.content || d.frames?.length || d.details?.length) throw noRule(`${d.key} that is not one as-of pair`);
+    return hingePair(`w-${d.values.gloss}`, d.hosted && roleTerm(d.hosted, "b", undefined, tables));
+  });
+  const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => {
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
     if (d.details?.length) throw noRule(`a degree word with its own detail`);
     return plainWord(d, "w", d.values.root, tables);
@@ -164,7 +172,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const head = built ? builtLeaf(detail.values, pos, stemLabel(root.split("x"), built, pos, ending, tables)) : leafOf(pos, root, ending, tables);
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
   const restrictor = restrictors.length ? [restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables)] : [];
-  return unit([...moods, ...degrees, ...restrictor, withPlural(head, detail.values), ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
+  return unit([...moods, ...degrees, ...restrictor, ...asOfPairs, withPlural(head, detail.values), ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
 }
 
 /**
@@ -226,6 +234,8 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === "lexReading:number") return numberDetailLeaf(detail);
   // A time noun's signed count, which dates a channel (dated-channel.md#counting-from-now).
   if (detail.key === "slot:hosted" && detail.kind === "amount") return measureLeaf(detail);
+  // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
+  if (isTimeHinge(detail)) return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
   if (detail.key !== "slot:adj") throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values.root, tables);
 }

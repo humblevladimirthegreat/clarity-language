@@ -356,6 +356,23 @@ describe("round trip", () => {
     }
   });
 
+  it("realizes time hinges on their letter with their time after them: after the outcome on the claim, with the adjectives on a noun", () => {
+    const cases: [string, string[]][] = [
+      ["zazozon vowurol herom blozulul.", ["zazozon vowurol herom blozulul."]],
+      ["zazozon vehohel halam blozulul.", ["zazozon vehohel halam blozulul."]],
+      // An as-of pair reads the same after the outcome (as-of.md#as-of), on `/h/` the clause's now, on `/th/` the stances'.
+      ["zazozon henam bludurul vehohel.", ["zazozon vehohel henam bludurul."]],
+      ["zazozon thenam bludurul thomam vehohel.", ["zazozon thomam vehohel thenam bludurul."]],
+      ["zaral haram henam bludurul.", ["zaral haram henam bludurul."]],
+      ["zalazun dowurol galam blozulul vayebel.", ["zalazun dowurol galam blozulul vayebel."]],
+    ];
+    for (const [text, want] of cases) {
+      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
+      assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
+    }
+  });
+
   it("realizes restrictors after the verb with their occasions before them, first when they cover a frame, and on one adjective", () => {
     const cases: [string, string[]][] = [
       ["zazozon vowurol herulal hal.", ["zazozon vowurol herulal hal."]],

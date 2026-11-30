@@ -176,7 +176,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail) && !occasions.has(detail)));
   const asked = placeAll(claim.details.filter(hostsBlank));
-  const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after];
+  const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after, ...asked.hinges];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).
   const withAttached = (part: string, piece: string): string[] => {
     const attached = details.attached.get(part) ?? [];
@@ -211,13 +211,13 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, stance: { early: string[
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
   // Adverbs and hosted relations right before the verb or predicate (clause.md#adverbs-h places them anywhere); extra
-  // nouns after it (clause.md#extra-nouns), hooked ones after the plain ones; a point-back hook after them, then the hinges
-  // (causation.md#if: the outcome first, then the hinge), a zone last.
+  // nouns after it (clause.md#extra-nouns), hooked ones after the plain ones; a point-back hook after them, then the time
+  // hinges and the hinges (causation.md#if: the outcome first, then the hinge), a zone last.
   // A restrictor that covers another frame first; else right after the verb and the words that stand with it, where
   // no other `/h/` word stands right before its occasions (restrictors.md#only-when-never-hal).
   const body = verbFirst.length
-    ? [...restrictors.early, ...early, ...askedFirst, ...verbFirst, ...restrictors.late, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...hinges, ...zones, ...stanceList]
-    : [...restrictors.early, ...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors.late, ...resumes, ...hinges, ...zones, ...stanceList];
+    ? [...restrictors.early, ...early, ...askedFirst, ...verbFirst, ...restrictors.late, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...details.hinges, ...hinges, ...zones, ...stanceList]
+    : [...restrictors.early, ...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors.late, ...resumes, ...details.hinges, ...hinges, ...zones, ...stanceList];
   return { body, restMarks };
 }
 

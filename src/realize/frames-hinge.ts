@@ -5,8 +5,9 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningFrame, MeaningReading } from "./meaning.js";
-import { landmarkOf, unit } from "./terms.js";
+import { landmarkOf } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
+import { hingePair } from "./details-hinge.js";
 import type { FrameSlots } from "./frames.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
@@ -39,7 +40,7 @@ function hingeWord(frame: MeaningFrame): string {
 
 /** A hinge with its condition as the `bl-` word right after it (causation.md#if: "keep the hinge and its `/b/` together"). */
 export function hingeGloss(frame: MeaningFrame, tables: ClassifyTables): string {
-  return unit([hingeWord(frame), landmarkOf(frame.hosted!, tables)]);
+  return hingePair(hingeWord(frame), landmarkOf(frame.hosted!, tables));
 }
 
 const sameTerm = (a: MeaningFrame, b: MeaningFrame): boolean => JSON.stringify(a.hosted) === JSON.stringify(b.hosted);
