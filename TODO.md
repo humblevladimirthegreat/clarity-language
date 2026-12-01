@@ -95,6 +95,13 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -fill-ask-jobs.md: what kind of question or offer `yael` answers (the page says only *take up an offered option*, with no example)
 -questions.md / fill-ask-jobs.md: whether a one-noun reply that keeps its letter (`zazozon.` after `zar`) is wrong; questions.md says a one-noun reply is a citation, fill-ask-jobs.md says a noun without its `/b/` after `bar` answers nothing
 -fill-ask-jobs.md: why `hewem` takes `blar` while hooks take `bar`
+-causation.md: which of the three hinges (`thohem`, `derl`, `thewum`) to use when unsure; no page states a default
+-causation.md: the *X is enough* near miss (*a book will do*) has no example; the inclusive join is taught on set-joins.md, later, and the link goes to joins.md#single-item-phrase, which does not teach it
+-comparatives.md: a form for *slightly more*; the Degree heading promises *slightly*, `zazozon zalazun zol wamezem gamahum.` parses, but no page states its reading and `wamezem` is taught on very-and-slightly.md, later
+-comparatives.md: which tie ending to use when unsure (`zoel` or `zoem`), whether name order matters in a tie, and whether a `/w/` word can go with a tie
+-relations.md: how *for* / *on behalf of* differ from the benefit hook `ol`, and what `geham` / `ganem` mean on a noun beyond the inline gloss
+-relations.md: *as if* has no example (not taught by this point); the H1's job line lists *between*, *part of*, *as of*, which the page does not teach
+-realizer: causation.md's new `thohem blarl` examples stop at `gap:noRule overlay:clause_hinge:th`, and the `derl` one at `gap:noRule lexReading:standIn`
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
