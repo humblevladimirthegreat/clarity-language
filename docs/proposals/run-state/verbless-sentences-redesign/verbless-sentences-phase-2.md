@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: 2 (teaching and parser readings), complete; next is phase 3.
-- Commits: c984e7f c469989 b18f552 0a3b102 c570fee (cheat-sheet output empty, no commit)
-- Decided by agent: blank answers are their own id, `reading.blankAnswer`, homed at `questions.md#fill-ask` (else learning order breaks), medium, not flagged. It shares commit 0a3b102, since the tree is green only with it.
-- Blocking: none.
-- Gate: verify PASS, 0 new. Recall gate not run this phase. Round trip `ok` 707 → 712; ratchet stored 705 → 712.
-- Units: 6 (L1 by me; workers F1a, F1b, F2a, F2a-2, P2C).
-- Inefficient: F2a ran 86 calls against a cap of 40. Phase 2's plan missed learning order and drill coverage, which added units F2a-2 and P2C. WordNet regeneration needed the GitHub mirror, because the proxy blocks en-word.net. Added F2b-0 (a doc sweep) to phase 3.

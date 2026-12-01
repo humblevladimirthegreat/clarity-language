@@ -1,8 +1,0 @@
-- Outcome: SPLIT, at the 90-minute boundary after F2b-W. Left in phase 3: F3a, F3b.
-- Phase: 3. F2b-K, F2b-0, F2b (part), F2b-2 (part) and F2b-W are done. `shortReplyNoSentence` moved to phase 4 as F2b-3, after F4b, because turning it on failed 64 tests (verbless test inputs; the realizer puts a period after phrases, ratchet 712→616; game input). Its patch is saved under run-state.
-- Commits: 8ad598a bb72389 d8f1271 6f2e27a 1566289 4343c82
-- Decided by agent: taught standalone verbless bodies (a predicate before its subject, a feeling with its stance words, a topic word, a reaction, `yul`) are not short replies; medium, not flagged, 8ad598a.
-- Blocking: none.
-- Gate: `verify: PASS, 0 new, 0 resolved` at 1566289. Round trip: ok 713, new ratchet keys `lexReading:restrictor:w` 1 and `slot:w` 1 (F4b). Recall gate not run.
-- Units: 7 workers.
-- Inefficient: F2b-2 and the first F2b-W stopped on missing files: briefs drawn from the plan's may-edit lists missed `src/parse/grammar/`, `src/lint/`, tests. The plan underestimated the doc sweep (78 hits, not ~10).

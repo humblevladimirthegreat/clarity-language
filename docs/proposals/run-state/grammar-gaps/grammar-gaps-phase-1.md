@@ -1,9 +1,0 @@
-- Outcome: DONE
-- Phase: 1 of `grammar-gaps.md`, finished (resumed after merge; ran the gate, fix, consolidation)
-- Commits: 33609298 60798331 2e076c24 0a060a23 6db7feb1 bd2fbf03 050af7e7 c96b1238 (earlier run); 38a07476 adf613b3 5e1fec2d 5fc12854
-- Decided by agent: `sequenceSeries` also rejects `xuen`/`xaon`/`xoen` (rest of the open entry), high, not flagged. Autonomous, folded into 2a/2b/2d: closed `… gal` classifier (medium), citation ties only on z/d/number blanks (high), `rebuiltGradable` follows citations (medium), V1's `gorel blazozon` remainder, the `xen` row.
-- Blocking: none
-- Gaps for the user (D9): solver pronoun questions always `unknown`; whole-list-denial questions `unknown`; `aor` blanks take unrebuilt citations
-- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 185s)`; first run failed in `src/english-helper/coverage.test.ts` (English-order `gonumul` first), fixed test-only. No recall gate.
-- Units: 4 (6 workers), all from the earlier run
-- Inefficient: the earlier executor ended its turn waiting on a background verify, which ended the process; worker reports had to be recovered from transcripts

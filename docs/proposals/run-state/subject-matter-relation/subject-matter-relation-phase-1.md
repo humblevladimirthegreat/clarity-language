@@ -1,9 +1,0 @@
-- Outcome: STOPPED
-- Phase: 1 of `subject-matter-relation.md`, stopped at P0 step 6, before the wave. P0 landed and was then reverted, so the tree matches the state before P0. The proposal is in `in-progress/` and its Status line records where it stopped.
-- Commits: 76699737 2d1eb513 fad7c19b (revert) 71f6d71d
-- Decided by agent: none
-- Blocking: (1) where `hehugom` is anchored. A later phase needs it: every unit builds on it. (2) The `overlay:of_relation:h` ratchet key, which P0 step 6 already planned for. Both are written up under Open decisions.
-- Stop: both overlay rows are anchored at of-relations.md, but topic.md comes earlier and teaches and drills `hehugom` *as for* (:124, :247, :253, :327, New words). So `lint ageben` flags each of those uses as taught later, and 1b's `yel hehugom blar.` would be flagged too. The `ehugo` core cell fails as well. Options: A, anchor the `h` row on `topic.md#topic-dependents` and drop the core claim (my recommendation, medium); B, move `hehugom` off topic.md; C, allowlist the flagged uses. For the ratchet key, the trip is topic.md:124, an `anaphor:topic` gap that was already there and is now filed under the new key. Options: fix that gap, or raise the key by hand (my recommendation, medium).
-- Gate: `verify --since f08f4a11: PASS, 0 new, 3 resolved`. No full verify after the revert. No recall gate.
-- Units: 0
-- Inefficient: the plan's trial ran `--at` only on of-relations.md, which is how the stop was missed. Another session has a staged `ideas/grammar-gaps.md → ready/` move in the shared checkout; I kept it out of my commits and left it staged.

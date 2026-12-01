@@ -1,9 +1,0 @@
-- Outcome: DONE
-- Phase: 1 (reader marks, parser fixes), complete; consolidated, next is phase 2
-- Commits: 6e10313 f4a56ab 1e0a014 f6bd1ff 957ad60 e24cf23
-- Decided by agent: none (review later). Autonomous: a realizer stopgap (frames-occasion.ts ignores the new restrictor `values.ask`) kept round-trip ok at 1074; without it say-tense.md:221 failed and the ratchet test would fail. P2 U4 replaces it.
-- Blocking: none
-- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (153s). Round trip `--lower`: nothing to lower; 10 keys stand above the stored ratchet because asked-restrictor trips get further (listed in the proposal for U4). No recall gate.
-- Units: 2 (U1, U2)
-- Deferred, unplanned (on Status): a lone vul after a verbless claim (no denied verbless claim to build); the parser and reader disagree on a /w/ host in an earlier join member, as before. Added § 3d (construction-trace for a lone vul) to U3.
-- Inefficient: the plan did not foresee U1's mark breaking an ok round trip; finding it needed a base worktree to diff trips.

@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: 1 (phase 1b: R4–R6, the cheat-sheet output, the recall gate). Phase 1 is complete; next is phase 2.
-- Commits: 93c14b3 d272ef3 e4db88e 36cecae de6109b fccd873 b50dcdb ec228c6. The cheat-sheet `--write` changed nothing, so it has no commit.
-- Decided by agent: none new. Autonomous: the `open-ranges.md` blank answers now follow their question.
-- Blocking: none.
-- Gate: last verify `PASS, 0 new` (R6). Round trip `ok` 707, the same as the phase-start save. **Recall gate fails:** 4 metrics are past tolerance, all on *there is* answers that now use `vuzuvem`, which the helper doesn't suggest yet. It's on the Status line and handed to F4a. No baseline was rewritten.
-- Units: 7 workers (R4a–d, R5a–b, R6).
-- Inefficient: R4d and R4b each ran verify twice because of the cheat-sheet word-in-section lint. R5b's verify hit a flaky `wordnet-index.test.ts` (JSON cache read), so one more verify ran. The *Something exists* row in `word-shape-clause.md` waits for F1a.
