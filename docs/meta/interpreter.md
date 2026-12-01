@@ -1162,9 +1162,9 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `overlay:clause_hinge:*:until` | `overlay.arum.h`, `overlay.arum.g` |
 | `overlay:clause_hinge:*:while` | `overlay.erom.h`, `overlay.erom.g`, `overlay.erom.cite`, `overlay.erol.cite` |
 | `overlay:clause_hinge:*:while.only` | `overlay.erol.h`, `overlay.erol.g` |
-| `overlay:clause_hinge:g` | `overlay.ohem.g`, `overlay.ohel.g`, `overlay.ehom.g`, `overlay.ahum.g`, `overlay.ebem.g`, `overlay.ebel.g`, `overlay.ezem.g`, `overlay.ovam.g`, `overlay.oval.g` |
+| `overlay:clause_hinge:g` | `overlay.ohem.g`, `overlay.ohel.g`, `overlay.ewum.g`, `overlay.ahum.g`, `overlay.ebem.g`, `overlay.ebel.g`, `overlay.ezem.g`, `overlay.ovam.g`, `overlay.oval.g` |
 | `overlay:clause_hinge:h` | `overlay.ezem.h`, `overlay.ahom.h` |
-| `overlay:clause_hinge:th` | `overlay.ohem.th`, `overlay.ohel.th`, `overlay.ehom.th`, `overlay.ahum.th`, `overlay.ahul.th`, `overlay.ahur.th`, `overlay.ebem.th`, `overlay.ebel.th`, `overlay.ezem.th`, `overlay.ovam.th`, `overlay.oval.th` |
+| `overlay:clause_hinge:th` | `overlay.ohem.th`, `overlay.ohel.th`, `overlay.ewum.th`, `overlay.ahum.th`, `overlay.ahul.th`, `overlay.ahur.th`, `overlay.ebem.th`, `overlay.ebel.th`, `overlay.ezem.th`, `overlay.ovam.th`, `overlay.oval.th` |
 | `overlay:decision:th` | `overlay.ogel.th`, `overlay.ogem.th`, `overlay.oger.th` |
 | `overlay:evidential:th` | `overlay.evum.th`, `overlay.evul.th`, `overlay.evur.th`, `overlay.ugem.th`, `overlay.ugel.th`, `overlay.uger.th`, `overlay.ubom.th`, `overlay.ubol.th`, `overlay.ubor.th`, `overlay.eyom.th`, `overlay.eyol.th`, `overlay.eyor.th`, `overlay.anam.th`, `overlay.anal.th`, `overlay.anar.th`, `overlay.ebam.th`, `overlay.ebal.th`, `overlay.ebar.th`, `overlay.abem.th`, `overlay.abel.th`, `overlay.aber.th` |
 | `overlay:evidential:w` | `overlay.evum.w`, `overlay.evul.w`, `overlay.evur.w`, `overlay.ugem.w`, `overlay.ugel.w`, `overlay.uger.w`, `overlay.ubom.w`, `overlay.ubol.w`, `overlay.ubor.w`, `overlay.eyom.w`, `overlay.eyol.w`, `overlay.eyor.w`, `overlay.anam.w`, `overlay.anal.w`, `overlay.anar.w`, `overlay.ebam.w`, `overlay.ebal.w`, `overlay.ebar.w`, `overlay.abem.w`, `overlay.abel.w`, `overlay.aber.w` |
