@@ -288,6 +288,8 @@ export type GPackage = {
   modifiers: LexWord[];
   /** `/w/` *as-of* pair immediately before this `/ɡ/` adjective. */
   asOf?: { word: LexWord; bound?: LexWord };
+  /** `/w/` likeness pair immediately before this `/ɡ/` adjective: *as … as* its `/b/` model (relations.md#likeness). */
+  likeness?: { word: LexWord; bound?: LexWord };
 };
 
 /** What describes one call or reaction: a `gl-` adjective before it, `/w/` words right before it, and the plain adjectives after it. */

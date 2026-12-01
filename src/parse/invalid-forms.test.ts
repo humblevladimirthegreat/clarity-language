@@ -260,6 +260,7 @@ const ROWS: Row[] = [
   { invalid: "zalazun gorel { blazozon }.", rejection: "blNoHost", valid: "zalazun gorel { bazozon balazun bal }" },
   { invalid: "zazozon henam vowurol.", rejection: "asOfIntroduceBound", valid: "zazozon henam bl_#22,7 vowurol." },
   { invalid: "zazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound", valid: "zazozon henar vowurol." },
+  { invalid: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel", valid: "zodozel wewem bohahal gelazem vowurol." },
   { invalid: "zazozon henam blrul vowurol.", rejection: "asOfOffset", valid: "zawan thenam blrul thudathem vezuyol." },
   { invalid: "zazozon zalazun zol wenam brul gamahum.", rejection: "asOfOffset", valid: "zazozon zalazun zol wenam b_#22,7 gamahum." },
   { invalid: "zazozon thevum blragel vowurol.", rejection: "channelOffsetSign", valid: "zazozon thevum blagorum grugel vowurol." },

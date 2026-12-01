@@ -65,6 +65,7 @@ import {
   Interjection,
   W,
   WAsOf,
+  WLikeness,
   WPairing,
   WritingSpanB,
   WritingSpanD,
@@ -241,10 +242,10 @@ function skipHosted(tokens: IToken[], next: number): number {
   return next;
 }
 
-/** Past a run of `/w/` words, each as-of one with its `/b/`, from `next`. */
+/** Past a run of `/w/` words, each as-of or likeness one with its `/b/`, from `next`. */
 function skipW(tokens: IToken[], next: number): number {
   while (tokens[next] && tokenIs(tokens[next]!, W)) {
-    const asOf = tokenIs(tokens[next]!, WAsOf);
+    const asOf = tokenIs(tokens[next]!, WAsOf, WLikeness);
     next += 1;
     if (asOf && tokens[next]?.tokenType === B) next += 1;
   }
@@ -296,7 +297,7 @@ function gListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
     if (tokens[next]?.tokenType === Amount) next += 1;
     let head = next;
     while (tokens[head] && tokenIs(tokens[head]!, W)) {
-      const asOf = tokenIs(tokens[head]!, WAsOf);
+      const asOf = tokenIs(tokens[head]!, WAsOf, WLikeness);
       head += 1;
       if (asOf && tokens[head]?.tokenType === B) head += 1;
     }
@@ -398,7 +399,7 @@ const W_TARGET_HEADS: [WTarget, TokenType[]][] = [
 ];
 
 /**
- * A `/w/` word grades the word after its run (past an as-of pair's `/b/`), so its type names that word ({@link WLeaf}):
+ * A `/w/` word grades the word after its run (past an as-of or likeness pair's `/b/`), so its type names that word ({@link WLeaf}):
  * the grammar then knows at the first `/w/` which word the run belongs to.
  */
 function wTypeAt(tokens: IToken[], at: number): TokenType | undefined {
@@ -406,13 +407,13 @@ function wTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   if (!tokenIs(token, W)) return undefined;
   let next = at;
   while (tokens[next] && tokenIs(tokens[next]!, W)) {
-    const asOf = tokenIs(tokens[next]!, WAsOf);
+    const asOf = tokenIs(tokens[next]!, WAsOf, WLikeness);
     next += 1;
     if (asOf && tokens[next]?.tokenType === B) next += 1;
   }
   const head = tokens[next];
   const target = (head && W_TARGET_HEADS.find(([, types]) => tokenIs(head, ...types))?.[0]) ?? "Other";
-  const kind = tokenIs(token, WAsOf) ? "AsOf" : tokenIs(token, WPairing) ? "Pairing" : "Plain";
+  const kind = tokenIs(token, WAsOf) ? "AsOf" : tokenIs(token, WLikeness) ? "Likeness" : tokenIs(token, WPairing) ? "Pairing" : "Plain";
   return WLeaf[kind][target];
 }
 

@@ -612,6 +612,24 @@ describe("parse — as-of hinges", () => {
     assert.equal(shared.word.raw, "gamahum");
   });
 
+  it("parses a /w/ likeness pair before an adjective, its model in /b/", () => {
+    for (const [word, gloss] of [["wewem", "like"], ["wewel", "exactly-like"]] as const) {
+      const result = parseText(`zodozel ${word} bohahal gelazem vowurol.`);
+      const np = result.utterances[0]!.bodies[0]!.clause.units[0];
+      assert.ok(np && np.kind === "np");
+      const item = np.coord.parts[0]!.items[0];
+      assert.ok(item?.kind === "package");
+      const g = item.package.adjs[0];
+      assert.equal(g?.word.raw, "gelazem");
+      assert.equal(g?.likeness?.word.raw, word);
+      assert.equal(g?.likeness?.word.overlay?.gloss, gloss);
+      assert.equal(g?.likeness?.bound?.raw, "bohahal");
+      assert.equal(g?.asOf, undefined);
+    }
+    // With nothing graded after the pair, the `/w/` word has no adjective to grade.
+    assert.throws(() => parseText("zodozel wewem bohahal vowurol."));
+  });
+
   it("parses bookmark as-of plus barl dependent", () => {
     const result = parseText("zohel galewum haram theyom bl+ hunom blarl zalazun vudurum.");
     const clause = result.utterances[0]!.bodies[0]!.clause;

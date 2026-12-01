@@ -1,4 +1,4 @@
-/** Binding checks on what resolve bound: tags, pointers and resumes, and an as-of word's bound noun. */
+/** Binding checks on what resolve bound: tags, pointers and resumes, an as-of word's bound noun, and a likeness pair's model. */
 import { type ClassifyTables, isAsOfOverlay } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
@@ -65,4 +65,9 @@ export function enforceAsOfWord(word: LexWord, bound: LexWord | undefined): void
   if (!isAsOfOverlay(word)) return;
   if (word.ending === "r" && bound) throw new ConstructionError("asOfResumeBound", `${word.raw} ${bound.raw}`);
   if (word.ending !== "r" && !bound) throw new ConstructionError("asOfIntroduceBound", word.raw);
+}
+
+/** A likeness `/w/` pair grades its adjective against the model in its `/b/`, so it needs one (relations.md#likeness). */
+export function enforceLikenessPair(word: LexWord, model: LexWord | undefined): void {
+  if (!model) throw new ConstructionError("likenessIntroduceModel", word.raw);
 }

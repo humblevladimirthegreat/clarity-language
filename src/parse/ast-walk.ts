@@ -44,6 +44,8 @@ export type WordSlot =
   | "modifier"
   | "asOf"
   | "asOfBound"
+  | "likeness"
+  | "likenessModel"
   | "head"
   | "bound"
   | "boundMember"
@@ -259,6 +261,10 @@ export function visitGPackage(pkg: GPackage, v: Visitor): void {
   if (pkg.asOf) {
     v.word?.(pkg.asOf.word, "asOf");
     if (pkg.asOf.bound) v.word?.(pkg.asOf.bound, "asOfBound");
+  }
+  if (pkg.likeness) {
+    v.word?.(pkg.likeness.word, "likeness");
+    if (pkg.likeness.bound) v.word?.(pkg.likeness.bound, "likenessModel");
   }
   v.word?.(pkg.word, "head");
   visitHosted(pkg.hosted, v);

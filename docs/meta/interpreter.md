@@ -151,6 +151,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | overlay | `locative:g` | detail:place | `locative-relations.md#locative-relations` |  |
 | overlay | `likeness:h` | detail:likeness | `clause.md#extra-nouns` |  |
 | overlay | `likeness:g` | detail:likeness | `relations.md#likeness` |  |
+| overlay | `likeness:w` | detail:likeness | `relations.md#likeness` | The `/w/` word of a likeness pair (`wewem`, `wewel`); the pair reads as `slot:likeness` |
 | overlay | `exchange:h` | detail:relation | `relations.md#exchange` |  |
 | overlay | `exchange:g` | detail:relation | `relations.md#exchange` |  |
 | overlay | `proxy:h` | detail:relation | `relations.md#proxy` |  |
@@ -209,6 +210,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | slot | `hosted` | structure | `clause.md#extra-nouns` | The hosted `/b/`: its host's landmark or content |
 | slot | `gl` | detail:adjective | `left-bound-adjectives.md#left-bound-adjectives` | |
 | slot | `asOf` | detail:time | `as-of.md#as-of` | |
+| slot | `likeness` | detail:likeness | `relations.md#likeness` | A `/w/` likeness pair before an adjective (`wewem bohahal gelazem` *as big as a house*): a detail of the adjective that hosts the `/b/` model |
 | slot | `grounds` | link | `evidentiality.md#evidence-clause` | `blarl`: the next sentence is the content of the frame it hosts on (see [links](#links)) |
 | slot | `boundJoin` | structure | `joins.md#standalone-phrase` | A join as a `bl-` partner (`blal` *nobody*) |
 | slot | `newMember` | frame:binder | `joins.md#everything-ua` | **Added.** A `/z/`, `/d/` or plain `/b/` phrase that brings in a new member (decided 2026-11-17): a lone first-mention noun, concrete `-l` or abstract `-m` (`word-endings.md#concrete-l`, `#abstract-m`), a root or an `x` compound, a tag may name it, or a "new one" pointer in `-l` (`pronouns.md#a-new-one`; settled 2026-11-19, `joins.md#new-member-in-a-statement`: it stands for the noun it copies written out, and after a name it is a new thing the name applies to; `sameReadings` spells the frame's word as the antecedent's head written out), and its adjectives (a number among them, `numbers.md`) sit inside the phrase; an and-list of such nouns, fenced or not, scoped as one phrase at its position; a phrase whose join is the unspecified member `-r` (`zar`, `joins.md#unspecified-member-r-phrase`). A hook's landmark counts (*at a house*). Not a new member (decided 2026-11-17): a fill-ask blank, which asks (`questions.md#fill-ask`; the resolve stage's ask gaps, so two blanks make no pair), a measure phrase, an `-m` unit noun carrying a `/ɡ/` number, which gives an amount (`measures-and-percent.md#units`; a counted `-l` noun and an `-m` noun with no number keep the frame), and the phrases on either side of a titling `-n` hook, a name's wording (`proper-names.md#titled-phrases`). A role phrase of a verb-list item is one of that item's reading, in the item's own scope record; one every verb shares is the clause's. The frame keeps the phrase's first word and hosts its term (the role's, or the hook's landmark). No construction id |
@@ -1176,6 +1178,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `overlay:likeness:cite` | `overlay.ewem.cite`, `overlay.ewel.cite` |
 | `overlay:likeness:g` | `overlay.ewem.g`, `overlay.ewel.g` |
 | `overlay:likeness:h` | `overlay.ewem.h`, `overlay.ewel.h` |
+| `overlay:likeness:w` | `overlay.ewem.w`, `overlay.ewel.w` |
 | `overlay:list_verb:v` | `overlay.an.v`, `overlay.on.v`, `overlay.aon.v`, `overlay.un.v`, `overlay.uan.v`, `overlay.uon.v`, `overlay.en.v`, `overlay.aen.v`, `overlay.oen.v`, `overlay.uen.v` |
 | `overlay:locative:g` | `overlay.edam.g`, `overlay.ohom.g`, `overlay.evam.g`, `overlay.egalom.g`, `overlay.erahom.g`, `overlay.avunam.g`, `overlay.uzurum.g` |
 | `overlay:locative:h` | `overlay.edam.h`, `overlay.ohom.h`, `overlay.evam.h`, `overlay.egalom.h`, `overlay.erahom.h`, `overlay.avunam.h`, `overlay.uzurum.h` |
@@ -1217,6 +1220,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `shared:scale` | `sentence.npJoinClose.factor`, `sentence.sharedAfterJoin.scale` |
 | `slot:adj` | `sentence.hUnitRule.gPackage`, `sentence.npPackage.gPackage`, `sentence.gPackage.gPackage`, `sentence.sharedAfterJoin.gPackage` |
 | `slot:asOf` | `sentence.asOfWPair.W`, `sentence.asOfWPair.B`, `sentence.gPackage.asOfWPair` |
+| `slot:likeness` | `sentence.likenessWPair.W`, `sentence.likenessWPair.B`, `sentence.gPackage.likenessWPair` |
 | `slot:bar` | `sentence.zCoordPart.bar`, `sentence.dCoordPart.bar`, `sentence.bCoordPart.bar` |
 | `slot:boundJoin` | `sentence.hUnitRule.boundJoinTail`, `sentence.gPackage.boundJoinTail`, `sentence.boundJoinTail.B`, `sentence.boundJoinTail.JoinB` |
 | `slot:dependent` | `sentence.hUnitRule.Odo`, `sentence.npPackage.Odo` |

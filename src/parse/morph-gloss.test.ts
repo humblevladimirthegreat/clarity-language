@@ -100,6 +100,10 @@ describe("morphGlossLine — SHARED only where it can describe the join", () => 
       "[z-dog | [[g-red | g-small | g-not] | g-big | g-and]] | v-walk",
     );
   });
+  it("reads a likeness /w/ pair as grading the adjective against its /b/ model", () => {
+    expectLine("zodozel wewem bohahal gelazem vowurol.", "[z-dog | [[w-like | b-house] | g-big]] | v-walk");
+    expectLine("zodozel wewel bohahal gelazem vowurol.", "[z-dog | [[w-exactly-like | b-house] | g-big]] | v-walk");
+  });
   it("leaves an /h/ after a /ɡ/ join on the verb", () => {
     expectLine("zodozel gerulol gamezem gal hahunom vowurol.", "[z-dog | [g-red | g-small | g-and]] | h-intensity | v-walk");
   });

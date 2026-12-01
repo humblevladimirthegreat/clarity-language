@@ -285,6 +285,12 @@ function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
     if (pkg.asOf.bound) asOf.hosted = headTerm(pkg.asOf.bound, here, clause);
     detail.details = [...(detail.details ?? []), asOf];
   }
+  if (pkg.likeness) {
+    // The likeness pair: the `/w/` word and its model, the `/b/` the adjective's degree matches (relations.md#likeness).
+    const likeness = detailOf("slot:likeness", pkg.likeness.word, "likeness");
+    if (pkg.likeness.bound) likeness.hosted = headTerm(pkg.likeness.bound, here, clause);
+    detail.details = [...(detail.details ?? []), likeness];
+  }
   // A digitless `-r` number under a question is the blank *how many? / how much?* (digitless-exponents.md#how-many): the detail
   // keeps the word and hosts the blank, so a blank on a count or a measure's amount binds like a role's.
   if (here.ctx.blanks.has(word) && word.family.kind === "number") detail.hosted = { kind: "blank", word };

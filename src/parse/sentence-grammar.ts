@@ -153,6 +153,7 @@ export class AgebenSentenceParser extends CstParser {
   public zoneUnitClosed!: ParserRule;
   public sameRolePair!: ParserRule;
   public asOfWPairs!: Record<WTarget | WGroupName, ParserRule>;
+  public likenessWPairs!: Record<WTarget | WGroupName, ParserRule>;
   public gPackageOpen!: ParserRule;
   public gPackageClosed!: ParserRule;
   public gLoneOpen!: ParserRule;

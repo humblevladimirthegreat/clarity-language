@@ -57,11 +57,12 @@ function group(kids: (GlossNode | undefined)[], label?: string): GlossNode | und
   return { t: "group", label, kids: present };
 }
 
-/** `/w/` + host + hosted `/b/`: `[[w | g] | b]`; as-of pair `[[w | b] | g]`; adjectives on `/b/` nest with it. */
+/** `/w/` + host + hosted `/b/`: `[[w | g] | b]`; as-of or likeness pair `[[w | b] | g]`; adjectives on `/b/` nest with it. */
 function gPackage(cur: Cursor, pack: GPackage): GlossNode | undefined {
   const mods = pack.modifiers.map((m) => cur.take(m));
   const asOf = pack.asOf ? group([cur.take(pack.asOf.word), cur.take(pack.asOf.bound)]) : undefined;
-  const host = group([...mods, asOf, cur.take(pack.word)]);
+  const likeness = pack.likeness ? group([cur.take(pack.likeness.word), cur.take(pack.likeness.bound)]) : undefined;
+  const host = group([...mods, asOf, likeness, cur.take(pack.word)]);
   if (!pack.hosted) return host;
   const bound = boundSlot(cur, pack.hosted.bound, pack.hosted.boundJoin);
   return group([host, group([bound, cur.take(pack.hosted.amount), ...(pack.hosted.adjs ?? []).map((adj) => gPackage(cur, adj))])]);

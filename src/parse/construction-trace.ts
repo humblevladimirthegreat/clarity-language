@@ -156,6 +156,7 @@ function traceRule(name: string): string {
   if (/^gCoord(Plain|Join)?Lead$/.test(name)) return "gCoord";
   if (name === "gJoinCloseRespectively") return "gJoinClose";
   if (/^asOfWPair[A-Z]/.test(name)) return "asOfWPair";
+  if (/^likenessWPair[A-Z]/.test(name)) return "likenessWPair";
   if (/^(g(Package|Lone|Shared)(Open|Closed)|gListItem|gRespItem|glPackage(Z|D|B|Turn|Citation))$/.test(name)) return "gPackage";
   if (/^hSingle(Open|Closed)?$/.test(name) || name === "hGrounds") return "hCoordPart";
   if (/^hUnit(Open|Closed)$/.test(name) || /^(hStandIn|hScale(Open|Closed)?|zoneUnit(Open|Closed)?|barUnit|fenceBarUnit|barStandIn)$/.test(name)) return "hUnitRule";

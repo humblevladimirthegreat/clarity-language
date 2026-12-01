@@ -164,11 +164,12 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
   const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).map((frame) => moodWord(frame, tables));
   if (moods.length && (pos !== "g" || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
-  // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`.
-  const asOf = (detail.details ?? []).filter((d) => d.key === "slot:asOf");
-  if (asOf.length > 1 || (asOf.length && (moods.length || restrictors.length))) throw noRule(`an as-of pair on ${detail.key} with another word before it`);
+  // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`; or a
+  // likeness pair (relations.md#likeness: `wewem bohahal gelazem`), its model in `/b/`.
+  const asOf = (detail.details ?? []).filter((d) => d.key === "slot:asOf" || d.key === "slot:likeness");
+  if (asOf.length > 1 || (asOf.length && (moods.length || restrictors.length))) throw noRule(`a /w/ pair on ${detail.key} with another word before it`);
   const asOfPairs = asOf.map((d) => {
-    if (!d.values.gloss || d.content || d.frames?.length || d.details?.length) throw noRule(`${d.key} that is not one as-of pair`);
+    if (!d.values.gloss || d.content || d.frames?.length || d.details?.length) throw noRule(`${d.key} that is not one /w/ pair`);
     return hingePair(`w-${d.values.gloss}`, d.hosted && roleTerm(d.hosted, "b", undefined, tables));
   });
   const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => {

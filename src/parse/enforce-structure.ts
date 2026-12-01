@@ -2,7 +2,7 @@
 import { CLOSED } from "../closed-roots.js";
 import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
-import { enforceAsOfWord } from "./enforce-binding.js";
+import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { isRankMarker } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
@@ -454,6 +454,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
             enforceAsOfWord(node.pkg.asOf.word, node.pkg.asOf.bound);
             if (offsetSign(node.pkg.asOf.bound)) throw new ConstructionError("asOfOffset", `${node.pkg.asOf.word.raw} ${node.pkg.asOf.bound!.raw}`);
           }
+          if (node.pkg.likeness) enforceLikenessPair(node.pkg.likeness.word, node.pkg.likeness.bound);
           return;
         case "hUnit":
           enforceHookedJoinLandmark(node.unit.word, node.unit.hosted?.bound);
