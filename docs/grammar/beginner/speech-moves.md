@@ -184,7 +184,7 @@ The first letter of each word already says its role, so the body can come in any
 >
 > "Don't punch the box."
 
-Only a command starts with its verb. English puts the verb in the same place in *Punch the box!* and *Don't punch the box*, but in Ageben you say a prohibition with its verb late, as in a statement. A question or prohibition whose act word gets lost sounds like a statement, never like an order to act.
+In the default orders, only a command starts with its verb. English puts the verb in the same place in *Punch the box!* and *Don't punch the box*, but in Ageben you say a prohibition with its verb late, as in a statement. A question or prohibition whose act word gets lost sounds like a statement, never like an order to act.
 
 <!-- cheat-sheet: talking -->
 | Act | Default order | Cue |
