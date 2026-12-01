@@ -299,12 +299,14 @@ z-Ahelan | [d-knife | [[w-like | b-hammer] | g-big]] | v-find
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `zalazun hanem blahelan varal.`
+**1.** `zagayul ganem blahelan dohowel vumewel.`
 
 ::: details Show answer
-z-Alazun | [h-on-behalf-of | bl-Ahelan] | v-pay
+[z-guard | [g-on-behalf-of | bl-Ahelan]] | d-hammer | v-find
 
-*Alazun pays on behalf of Ahelan.*
+*A guard acting on behalf of Ahelan finds a hammer.*
+
+On the noun, **`ganem`** makes the guard Ahelan's stand-in; `hanem` before the verb would put only the finding on Ahelan's behalf.
 :::
 
 **2.** `zazozon hadurom vowurol hewem blarl zadozal veruvol.`

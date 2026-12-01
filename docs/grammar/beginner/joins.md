@@ -565,6 +565,8 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *scream* | `vozumul` |
 | *big* | `gelazem` |
 | *ant* | `enezal` |
+| *Japanese* | `azabanam` |
+| *angry* | `onumul` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -700,16 +702,6 @@ The mango stands first, so it covers *every ant*: one mango serves for all of th
 Closed **-l** means pick one of these; **-m** leaves the pick open.
 :::
 
-**2.** *Azozon sees just bread.* `zazozon dobodel dal vayebel.` or `zazozon dobodel dam vayebel.`
-
-::: details Show answer
-`zazozon dobodel dal vayebel.`
-
-z-Azozon | [d-bread | d-and] | v-see
-
-One item before closed **`dal`** is the whole story; `dam` is *bread, for one*.
-:::
-
 #### Fix it {#beginner-fix-it}
 
 **1.** *Azozon and Alazun see a cart.* <!-- lint: error -->`zazozon zam zalazun dogowal vayebel.`
@@ -720,6 +712,16 @@ One item before closed **`dal`** is the whole story; `dam` is *bread, for one*.
 [z-Azozon | z-Alazun | z-and] | d-cart | v-see
 
 The join closes the list after **both** items, not between them as English *and* does.
+:::
+
+**2.** *Ahelan is Japanese and angry.* <!-- lint: error -->`zahelan gazabanam gonumul.`
+
+::: details Show answer
+`zahelan gazabanam gonumul gal.`
+
+z-Ahelan | [g-japanese | g-angry | g-and]
+
+With no verb and no join, only the last `/ɡ/` word is the claim, so the wrong form says *Japanese Ahelan is angry*; closed **`gal`** makes both qualities the claim.
 :::
 
 ## See also

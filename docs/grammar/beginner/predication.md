@@ -264,14 +264,14 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 
 #### English → Ageben {#beginner-english-to-ageben}
 
-**1.** *A police officer is angry.*
+**1.** *An angry police officer is Japanese.*
 
 ::: details Show answer
-`zebayol gonumul.`
+`zebayol gonumul gazabanam.`
 
-z-police | g-angry
+[z-police | g-angry | g-japanese]
 
-A new noun brings the officer in, so no `vuzuvem`: `zebayol gonumul vuzuvem.` says *There is an angry police officer.*
+Only the last `/ɡ/` word is the claim, and `gonumul` before it says which officer you mean. `zebayol gazabanam gonumul.` says *a Japanese police officer is angry*.
 :::
 
 **2.** *Ahelan is Japanese.*
@@ -332,12 +332,14 @@ z-page | v-exist
 *There is a page.*
 :::
 
-**3.** `zebayol geruvol.`
+**3.** `zazozon gebayol geruvol.`
 
 ::: details Show answer
-z-police | g-run
+[z-Azozon | g-police | g-run]
 
-*A police officer is running.*
+*Azozon the police officer is running.*
+
+The last `/ɡ/` word is the claim; `gebayol` before it only says who Azozon is.
 :::
 
 **4.** `zahelan dobonol gorel vayebel.`
