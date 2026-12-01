@@ -56,7 +56,7 @@ Change the degree word and you change how angry the dog is. The rest of the sent
 >
 > "A completely quiet dog walks."
 
-Each of the five works before an adverb as well, so you can grade how something is done as well as what it is like.
+Each of the five also goes before an adverb, so you can grade how something is done as well as what it is like.
 
 > `zodozel welazem hadurom vowurol.`
 >

@@ -44,7 +44,7 @@ Any other content word under `/x/` is a topic word: it names what you're about t
 >
 > "Back to the dog. Azozon walks."
 
-The last row is the [clause join](/joins#clause-joins) from Beginner, the `x` word that goes between two clauses of one sentence. In `-n` it puts the clauses in sequence, as `xan` *and then* does.
+The last row is the [clause join](/joins#clause-joins) from Beginner, the `x` word that goes between two clauses of one sentence. With `-n` it puts the clauses in sequence, as `xan` *and then* does.
 
 A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n` titles a [proper-name phrase](/proper-names#titled-phrases).
 
@@ -85,9 +85,9 @@ A call, a *yes* or *no*, or an interjection that you close with a period is a wh
 >
 > "Alazun! Azozon runs."
 
-The second statement isn't said to Alazun because of the call. Whether you're still talking to Alazun is up to the conversation. A *yes* or *no* and an interjection stop at the period in the same way: in `yaol. zazozon veruvol.` (*Yes. Azozon runs.*), the *yes* doesn't reach the claim about Azozon.
+In the second, the call doesn't make the statement one that's said to Alazun. Whether you're still talking to Alazun is up to the conversation. A *yes* or *no* and an interjection stop at the period in the same way: in `yaol. zazozon veruvol.` (*Yes. Azozon runs.*), the *yes* doesn't reach the claim about Azozon.
 
-Four kinds of word read the sentence right before them, whoever said it. They are a sentence linker (the next section), a [discourse hook](/hooks#discourse-hooks) at the front of a sentence, a [polar word](/questions#polar-particle) such as `yaol` *yes*, and a [short reply](/fill-ask-jobs#short-replies), the answer with no verb that adds its words to the sentence before. That sentence can be the other person's. A reply can open with *however* (`xezem`), `yaol` agrees with the other person's claim, and `har` (*sometimes*) answers their question. Here a second speaker replies with *however*, and then with *yes*:
+Four kinds of word read the sentence right before them, whoever said it: each takes that sentence as the one it links to, answers, or adds to. They are a sentence linker (the next section), a [discourse hook](/hooks#discourse-hooks) at the front of a sentence, a [polar word](/questions#polar-particle) such as `yaol` *yes*, and a [short reply](/fill-ask-jobs#short-replies), the answer with no verb that adds its words to the sentence before. So a reply can open with *however* (`xezem`), `yaol` agrees with the other person's claim, and `har` (*sometimes*) answers their question. Here a second speaker replies with *however*, and then with *yes*:
 
 > `zalazun veruvol. xezem zazozon vehohel.`
 >
@@ -117,14 +117,14 @@ The table lists each case with what you write, what you say, and which act follo
 | `/x/` linker after `.` (`xahom …`) | The period's rest, then the linker | Keep prior speech act; may start a new written sentence under that speech act | Linker glues; still the same act |
 | Stand-in hang | No rest until the last dependent | Next sentence fills the stand-in's role; period after the whole stretch | Same hang as `/x/` continue |
 
-Two words in the table come from earlier pages. *Soft* is the `-m` form of an act word or of *yes* / *no*. On those words, `-l` or `-m` says how firmly you stand behind what you say: `-l` is closed, and `-m` is soft and open. A firm *yes* or *no* implies `yal` for its turn and a soft one implies `yam`, and since the `-m` is heard in the word, a soft statement needs nothing extra in speech.
+Two words in the table come from earlier pages. *Soft* is the `-m` form of an act word or of *yes* / *no*. On those words, `-l` or `-m` says how firmly you stand behind what you say: `-l` is firm and closed, and `-m` is soft and open. A firm *yes* or *no* implies `yal` for its turn and a soft one implies `yam`, and since the `-m` is heard in the word, a soft statement needs nothing extra in speech.
 
 A [stand-in](/dependents#dependent-clauses) is the word that holds the place of a dependent clause in the main sentence, as `darl` does for *that …* and `blarl` does after a hinge such as *because*. The clause comes right after the stand-in and fills its role, so there's no rest until the last dependent is finished, and the period goes after the whole stretch, as it does with a clause join.
 
 ### Sentence linkers {#sentence-linkers}
 <!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (same settled-to-passing scale as MAY endings: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word sets the topic (`-l` / `-m` / `-n` introduce, `xazozon`; `-r` returns); `-r` on a linker = resume, the same linker again, likewise. Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`yem xevewom zawan vowurol.`, `yel xavedam zawan vebal.`). -->
 
-English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job: `/x/` words that connect a finished sentence to the one after it, including the *therefore* you used in Beginner. Each one uses its root's abstract sense, so it ends in `-m`. The linker you choose says how the next claim relates to the last one.
+English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one uses its root's abstract sense, so it ends in `-m`. The linker you choose says how the next claim relates to the last one.
 
 <!-- cheat-sheet: linking-clauses -->
 | English | Ageben | Abstract of | Cue | Example |
@@ -201,7 +201,7 @@ Here's *therefore* with each ending. With `xahom`, Alazun's fighting is why Azoz
 >
 > "Alazun fights. It follows that Azozon runs."
 
-`xezel` works the same way on a contrast. In the train pair above, `xezel` in place of `xezem` gives *Nevertheless, Azozon sits*: the contrast stands whatever the first sentence said. With `xugohul`, the English changes from *but* to *on the contrary*. Here it is after a denial:
+`xezel` does the same for a contrast. In the train pair above, `xezel` in place of `xezem` gives *Nevertheless, Azozon sits*: the contrast stands whatever the first sentence said. With `xugohul`, the English changes from *but* to *on the contrary*. Here it is after a denial:
 
 > `zalazun vezuvel vul. xugohul zalazun veruvol.`
 >

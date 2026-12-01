@@ -18,7 +18,7 @@ English *if*, *only if*, *if and only if*, and *because* each tie an outcome to 
 
 Beginner gave you a hinge for *if*, *only if*, *if and only if* and *because*. The table sets them side by side and adds *only because*. To pick one, ask two questions. Which way does the link run: is the condition enough for the outcome, does the outcome need it, or both? And do you claim that the condition is a fact?
 
-One word answers both questions. Hinges take `-m`, on `/th/` after a verb and on `/ɡ/` after a noun.
+The hinge you pick gives both answers. In the table, *asserted* means you claim the condition as a fact. Hinges take `-m`, on `/th/` after a verb and on `/ɡ/` after a noun.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -100,7 +100,7 @@ A stance word inside the sentence after `blarl` belongs to that sentence, and so
 >
 > "Azozon walks because Alazun may be asleep."
 
-Sometimes the reason is a fact and the outcome is the part that's only possible. Then put the hinge first with `blarth`, the stand-in that points back to the last statement, and put MAY after it. The reason is the statement that came before:
+Sometimes the reason is a fact and the outcome is the part that's only possible. Then say the reason as its own statement, start the next sentence with the hinge and `blarth`, the stand-in that points back to the last statement, and put MAY after it:
 
 > `zalazun vezuvel. thahum blarth thomam zazozon vowurol.`
 >
@@ -226,7 +226,7 @@ Closing *if* gives *if and only if*, because `thohel` still says B is enough. *O
 
 `thohel` and `thebel` make the same claim as `thewum`, so you have three ways to say *if and only if*. Pick `thohel` when you start from *B is enough*, `thebel` when you start from *B is needed*, and `thewum` when neither side comes first.
 
-The exception is `thahul`. You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that meets an English job.
+The exception to closing with `-l` is `thahul`. You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that meets an English job.
 
 ### Practice {#intermediate-practice}
 
