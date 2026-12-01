@@ -14,12 +14,12 @@ Inbound links: npm run page-refs -- topic.md
 
 # Topic {#discourse-topic}
 
-English *now, about Azozon…*, *speaking of dogs…*, and *so, back to Azozon…* say what the talk is about from here on, and every later *he* or *it* follows. Ageben makes that overt as a **topic**. This page shows how to set, return to, and clear a topic, the one pronoun that means it, what a change of topic resets, and how a topic meets groups, dependent clauses, and questions. Pointing back at someone already named, without setting what the talk is about, is in [pronouns](/pronouns).
+English *now, about Azozon…*, *speaking of dogs…*, and *so, back to Azozon…* say what the talk is about from here on, and a later *he* or *it* is taken to mean that person or thing. Ageben marks this with a word of its own, and what the talk is about is called the **topic**. This page shows how to set, return to, and clear a topic, the one pronoun that means it, what a change of topic resets, and how a topic works with groups, dependent clauses, and questions. Pointing back at someone already named, without setting what the talk is about, is in [pronouns](/pronouns).
 
 ### Topic {#topic}
 <!-- Agent summary: topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon). Conversation starts with none. Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`); noun keeps its ending; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om bazozon`); may stand alone (`xazozon.`). Return: `/x/` + whole stem of an earlier word + `-r` (`xazozor`, `xwuzeduyor`). Clear: `xevewom` / `xavedam` → no topic until the next introduce or return. Persists through clause joins, other linkers, agenda numbering; a goodbye clears. Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside. One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`. Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set. Topic word needs no voice of its own; speech move unchanged. -->
 
-A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending. That's the only way to set one. Being named first, being the subject, and [*as for*](/clause#adverbs-h) do not, so a listener or a tool can tell at every point what the topic is. An `/x/` word can introduce a topic, return to one, or clear it:
+A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending. That's the only way to set one. Being named first, being the subject, and [*as for*](/clause#adverbs-h) do not set one, so a listener or a tool can tell at every point what the topic is. An `/x/` word can introduce a topic, return to one, or clear it:
 
 <!-- cheat-sheet: people-pointing -->
 | Ageben | Use | English |
@@ -33,9 +33,9 @@ Six rules say what the topic is at any point in a talk:
 
 1. **No topic at the start.** A conversation opens with none.
 2. **Introduce.** An `/x/` word on `-l`, `-m`, `-n`, or `-ln` that is not one of the six sentence linkers makes its noun the topic.
-3. **Return.** `/x/` + the whole stem of an earlier word + **-r** makes that thing the topic again.
+3. **Return.** `/x/` + the whole stem of an earlier word + `-r` makes that thing the topic again.
 4. **Clear.** `xevewom` and `xavedam` each open a new frame. After either there is no topic until the next introduce or return.
-5. **Persist.** The topic holds until rule 2, 3, or 4 changes it. Clause joins, other linkers, and agenda numbering (numbering the points of a talk: *point 3*, or a sub-point under it) leave it alone. A goodbye ends the conversation and clears it.
+5. **Persist.** The topic holds until rule 2, 3, or 4 changes it. Clause joins, other linkers, and agenda numbering (numbering the points of a talk: *point 3*, or a sub-point under it) do not change it. A goodbye ends the conversation and clears it.
 6. **Where.** A topic word opens a sentence in your own talk, or in a quote. It never follows a clause join and never sits inside a dependent or an aside.
 
 Naming Azozon first, as the subject, sets no topic. Here's the same sentence without the `/x/` word and with it:
@@ -76,7 +76,7 @@ A topic word may also stand alone as a whole sentence, to announce a topic befor
 
 `/x/` takes the speaker, listener, interlocutors, or people in general like any noun: `xuwen` *now, about me*, `xawan` *now, about you*, `xayan` *now, about the two of us*, `xeyen` *now, about people in general*. The topic is fixed to that person (or the address set) at the moment it is set, so it is still the same person when the other speaker takes a turn.
 
-A topic word needs no voice of its own: the `/x/` word itself tells the listener that the subject changed. The speech move is unchanged, because a topic word after a period keeps the speech act of the sentence before it ([what carries past a period](sentence-linkers.md#past-a-period)). The listener hears a new subject, not a new act.
+A topic word needs no voice of its own: the `/x/` word itself marks the change of topic. The speech move is unchanged, because a topic word after a period keeps the speech act of the sentence before it ([what carries past a period](sentence-linkers.md#past-a-period)).
 
 ### The topic pronoun {#topic-pronoun}
 <!-- Agent summary: topic pronoun = `ale` *star* + `-n` in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; a thing topic works the same. Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om balen vowurol.`. After `xawan`, both speakers say `zalen` for the same person. Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`). Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`. No topic set → `zalen` is not a sentence. `-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility. `zalenx` = the topic and associates. *As for* (`hehugom`) leaves the topic alone; `xavedam` clears it → `xazozor` before the next `zalen`. -->
@@ -115,11 +115,11 @@ A sentence with a [dropped subject](/no-subject#no-subject) has no `/z/` word, a
 >
 > "Now, about Azozon: Azozon sees Alazun."
 
-The first leaves out who sees; it doesn't say Azozon sees. Write `zalen` whenever the topic is the doer, and `dalen` or `balen` in the other roles.
+So write `zalen` whenever the topic is the doer.
 
-The topic pronoun is the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences. To set the same topic afresh, name it again with `xazozor`. On **-l** and **-m** the star root keeps its ordinary senses: `zalel` *a star*, `zalem` *visibility*. `-x` adds associates: `zalenx` *the topic and associates*.
+The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences. To set the same topic afresh, name it again with `xazozor`. On `-l` and `-m` the star root keeps its ordinary senses: `zalel` *a star*, `zalem` *visibility*. `-x` adds associates: `zalenx` *the topic and associates*.
 
-Because `zalen` means whatever the topic is, you need to know which words change the topic. *As for* sets the scene for one sentence and leaves the topic alone, so the `zalen` in the last sentence here is still Azozon:
+Because `zalen` means whatever the topic is, you need to know which words change the topic. *As for* sets the scene for one sentence and doesn't change the topic, so the `zalen` in the last sentence here is still Azozon:
 
 > `xazozon zalen vowurol. hehugom blalazun zodozel veruvol. zalen vehohel.`
 >
@@ -134,8 +134,6 @@ A topic pronoun with no topic set is not a sentence. `xavedam` clears the topic,
 > x-Azozon | z-TOPIC | v-walk . x-by-the-way | z-dog | v-run . x-←Azozon | z-TOPIC | v-sit
 >
 > "Now, about Azozon: Azozon walks. By the way, a dog runs. Back to Azozon: Azozon sits."
-
-Without `xazozor`, the last sentence would have no topic and `zalen` would not be a sentence.
 
 ### What a topic change resets {#topic-resets}
 <!-- Agent summary: introduce, return, clear each start a new topic stretch = the sentences from that change to the next one. Resets: role pointer anchors (`zwuzer`, `zwuzar`, `zwuder` never reach into an earlier stretch): `xazozon zalen dalazun vayebel. zwuder veruvol.` = Alazun runs, but after a topic change pick someone up by name or whole-stem `-r` (`xazozon zalen dalazun vayebel. xodozel zalazur dalen vayebel.`). No reset: whole-stem `-r` (the explicit way back, `xazozor`, reaches across stretches); agenda numbering (`x#N`, outline depth; one item may hold several topics); speech move and line of talk (a topic word after a period keeps the prior speech act). `xazozor` while Azozon is already the topic = still a topic change: new stretch, same topic → clears the role pointers' anchors without leaving the topic. -->
@@ -170,7 +168,7 @@ Put a topic change between the two sentences, and `zwuder` can't reach Alazun an
 ### Return versus introduce {#topic-return}
 <!-- Agent summary: both set the topic; the difference = `-r` (already in the talk) vs a first mention (new). Names: `xazozon` and `xazozor` pick the same person → choose by what the listener should hear, something new or a way back. Kinds: `xodozel` = a dog new to the talk, `xodozer` = the dog from before; only the return reaches the earlier thing (`zazozon dodozel vayebel. xodozer zalen veruvol.` = that dog runs; `zazozon dodozel vayebel. xodozel zalen veruvol.` = a new dog runs). A return that resumes a sentence linker (`xahor` after `xahom`) = that linker again, sets no topic. A return makes no claim but sets the topic: leave it out → `zalen` is someone else, or has no topic (not a sentence). -->
 
-Both set the topic. The difference is the ordinary difference between `-r` and a first mention: `-r` picks up something from earlier in the talk, and a first mention brings in something new.
+A return and an introduce both set the topic. The difference is the ordinary difference between `-r` and a first mention: `-r` picks up something from earlier in the talk, and a first mention brings in something new.
 
 <!-- cheat-sheet: people-pointing -->
 | Ageben | Topic | English |
@@ -193,8 +191,6 @@ For names, the two pick the same person: choose by what the listener should hear
 > z-Azozon | d-dog | v-see . x-dog | z-TOPIC | v-run
 >
 > "Azozon sees a dog. Now, about a dog: it runs."
-
-With `xodozer`, the dog that runs is the one Azozon sees; with `xodozel`, it is a dog new to the talk.
 
 A return that resumes a [sentence linker](sentence-linkers.md#sentence-linkers) (`xahor` after `xahom`) is only that linker again, and sets no topic.
 
@@ -236,7 +232,7 @@ After the first, the group is the topic, so a later `zalen` means all of them. A
 ### Topic words and dependents {#topic-dependents}
 <!-- Agent summary: a topic word cannot sit inside a dependent (the sentence after a stand-in `darl`, `derl`, `dorl`, `durl`, `barl`): a topic change is your own act on the conversation, dependent content is not asserted by you. Instead: content about X in one sentence → `hehugom` + `/b/` *as for* inside the dependent (scene for that clause only, no reset); change the topic, then report → the `/x/` word first (`xalazun zazozon vezuyol darl zalen vowurol.`); report someone's own topic change → quote their wording. A quote keeps its own topic, which does not carry into yours. An aside uses your stretch, never changes the topic; real side topic → end the sentence, `xavedam`. Reading the topic inside a dependent is fine: `zalen` and role pointers there resolve to your current stretch. Clause join ≠ dependent, but no topic word after one either → change the topic after a period. -->
 
-A [dependent](/dependents#dependent-clauses) is the sentence after a stand-in (`darl`, `derl`, `dorl`, `durl`, `barl`), and it belongs to the outer sentence. A topic word can't sit inside one: a topic change is something you yourself do to the conversation, but the content of a dependent is not something you assert yourself. Change the topic before the outer sentence, or frame one clause with *as for*:
+A [dependent](/dependents#dependent-clauses) is the sentence after a stand-in (`darl`, `derl`, `dorl`, `durl`, `barl`), and it belongs to the outer sentence. A topic word can't sit inside one: a topic change is something you yourself do to the conversation, but the content of a dependent is not something you assert yourself. Change the topic before the outer sentence, or set the scene for one clause with *as for*:
 
 | Want | Use |
 |------|-----|
@@ -244,7 +240,7 @@ A [dependent](/dependents#dependent-clauses) is the sentence after a stand-in (`
 | Change the topic, then report | the `/x/` word first: `xalazun zazozon vezuyol darl zalen vowurol.` *Now, about Alazun: Azozon says that Alazun walks.* |
 | Report someone's own topic change | quote their wording |
 
-In the next run *as for* frames the clause Azozon reports. Nothing is reset, so the `zalen` in the last sentence is still Azozon:
+In the next run *as for* sets the scene for the clause Azozon reports. Nothing is reset, so the `zalen` in the last sentence is still Azozon:
 
 > `xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.`
 >
@@ -254,7 +250,7 @@ In the next run *as for* frames the clause Azozon reports. Nothing is reset, so 
 
 A quote is someone else's talk, so it keeps its own topic, which does not carry over into yours. An aside uses your stretch and never changes the topic. For a real side topic, end the sentence and use `xavedam`.
 
-Reading the topic from inside a dependent is fine: `zalen` and role pointers inside the content resolve to your current stretch. In the table's second row, the `zalen` after `darl` is your topic, Alazun, not a topic of Azozon's.
+You can still refer to the topic from inside a dependent: `zalen` and role pointers inside the content take their meaning from your current stretch. In the table's second row, the `zalen` after `darl` is your topic, Alazun, not a topic of Azozon's.
 
 A clause join is not a dependent, but it keeps the clauses in one written sentence, so a topic word cannot follow one either: change the topic after a period.
 
@@ -269,7 +265,7 @@ To ask what the talk is about, ask *which topic?*: the fill-ask blank `zar`, the
 >
 > "Azozon talks." "Which topic?"
 
-An answer of `xodozel` *now, about a dog* introduces a topic, and `xazozor` *back to Azozon* returns to one. Either way, the topic is then the same for the one who asked and the one who answered.
+An answer of `xodozel` *now, about a dog* introduces a topic, and `xazozor` *back to Azozon* returns to one.
 
 **Compare with:** English *topic* covers several jobs, and each has its own form in Ageben. Only `/x/` sets the topic:
 
