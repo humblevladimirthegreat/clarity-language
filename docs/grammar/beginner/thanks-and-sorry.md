@@ -13,8 +13,9 @@ Inbound links: npm run page-refs -- thanks-and-sorry.md
 You thank and apologize in Ageben by saying whose sake was served or harmed. For thanks, you say your own sake is met; for sorry, you say the other person's sake went unmet.
 
 ### Saying thanks {#saying-thanks}
+<!-- Agent summary: No set phrase for *thank you*. Thanks = a lone `/th/` sake word with stance vowel `a` (a met word): a whole sentence saying your sake is met, said to the one who acted. Pick the sake actually served: `thawetham.` (relatedness) vs `thuwatham.` (competence). Ending = time horizon of the payoff: `…thal` the help lasts, `…tham` unstated (default; use when unknown), `…thar` landed right when needed; neither end is better: `thuwathal.` vs `thuwathar.` Name who you thank with a call before it: `yalazun thawetham.` -->
 
-To thank someone in Ageben, you have no set phrase like *thank you*. Instead you say that your sake is met: a lone `/th/` met word is a whole sentence about you, and saying it to the one who acted is the thanks. Pick the sake that was actually served, so the thanks tells them what their help did for you; the ending says how long the payoff lasts ([endings on met](sakes.md#time-horizon-endings-on-met)). (cue: thanks = *my sake is met*)
+Ageben has no set phrase like *thank you*. To thank someone, you tell them that a sake of yours is met. The word is one you know: a [sake word on `/th/`](sakes.md#word-shape) with the stance vowel `a`, the word that says an event serves your sake. Alone, it's a whole sentence about you, and saying it to the one who acted is the thanks. (cue: thanks = *my sake is met*)
 
 > `thawetham.`
 >
@@ -22,11 +23,15 @@ To thank someone in Ageben, you have no set phrase like *thank you*. Instead you
 >
 > "Thank you, that meant a lot to me."
 
-> `thuwathal.`
+Pick the sake that was actually served, so the thanks tells them what their help did for you. `thawetham.` names relatedness: the help left you feeling connected to them. If the help was about getting something to go well, name competence:
+
+> `thuwatham.`
 >
-> th-competence-met-lasting
+> th-competence-met-any-term
 >
-> "Thanks, that sets me up for the long run."
+> "Thank you, that helped me get it right."
+
+The ending says how long the payoff lasts. It's the same [time horizon](sakes.md#time-horizon-endings-on-met) as on any met word: `-l` lasting, `-m` unstated, `-r` immediate.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English |
@@ -35,15 +40,58 @@ To thank someone in Ageben, you have no set phrase like *thank you*. Instead you
 | `…tham` | the help, horizon unstated (default) | *thank you* |
 | `…thar` | the help landed right when needed | *thanks, that got me through* |
 
-### Saying sorry {#saying-sorry}
+Here is thanks for competence at the two ends. With `-l` the help keeps paying off, and with `-r` it came right when you needed it:
 
-*Sorry* is about *their* sake, not yours. A lone unmet word would say *my* sake went unmet, so name whose sake in a `bl-` word right after it. The ending is the same [changeability](sakes.md#sake-changeability) as on any unmet word, so it says how serious the harm is. (cue: sorry = *that detracted from your sake*)
+> `thuwathal.`
+>
+> th-competence-met-lasting
+>
+> "Thanks, that sets me up for the long run."
+
+> `thuwathar.`
+>
+> th-competence-met-immediate
+>
+> "Thanks, that got me through."
+
+Neither end is better, so say the one that's true. If you don't know how long the help will last, use `-m`.
+
+To say who you're thanking, call them first. A [call](speech-moves.md#vocative) is `/y/` before the person's name, and it can come before a clause, as here:
+
+> `yalazun thawetham.`
+>
+> y-Alazun | th-relatedness-met-any-term
+>
+> "Alazun, thank you, that meant a lot to me."
+
+### Saying sorry {#saying-sorry}
+<!-- Agent summary: Sorry = a `/th/` sake word with stance vowel `u` (an unmet word) + a `bl-` word right after it naming whose sake was hurt; the person you're talking to = `blawan`: `thawethum blawan.` No `bl-` word → your own sake unmet: `thawethum.` (that hurt my sense of connection). Sake root = the sake that was hurt: `thuwathum blawan.` Ending = changeability, how lasting the harm is: `…thul blawan` irreversible (*I'm deeply sorry*), `…thum blawan` can be softened (default; use when unknown), `…thur blawan` passing (*my bad*). The `bl-` word can name anyone: `thawethum blalazun.` = a harm to Alazun, even told to someone else. Met word + `bl-` person ≠ thanks: `thawetham blalazun.` = the act met Alazun's sake (*Alazun appreciated it*). -->
+
+*Sorry* is about *their* sake, not yours: you say that it went unmet. The word for that is the sake word on `/th/` with the stance vowel `u`, followed right away by a `bl-` word that names the person. For the person you're talking to, the `bl-` word is `blawan`. (cue: sorry = *that detracted from your sake*)
 
 > `thawethum blawan.`
 >
 > [th-relatedness-unmet-modifiable | bl-listener]
 >
 > "I'm sorry; that hurt your sense of connection."
+
+Don't leave the `bl-` word out. You saw with [advice for a sake](ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake) that a sake word with no `/b/` is about *your* sake, and that holds here too. The lone word reports a harm to you:
+
+> `thawethum.`
+>
+> th-relatedness-unmet-modifiable
+>
+> "That hurt my sense of connection."
+
+As with thanks, the sake root says which sake it was. If what you did left them doubting they can do something, name competence:
+
+> `thuwathum blawan.`
+>
+> [th-competence-unmet-modifiable | bl-listener]
+>
+> "I'm sorry; that undermined your confidence."
+
+The ending is the same [changeability](sakes.md#sake-changeability) as on any unmet word: it says how lasting the harm is, and so how serious.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English |
@@ -52,9 +100,25 @@ To thank someone in Ageben, you have no set phrase like *thank you*. Instead you
 | `…thum blawan` | the harm can be softened (default) | *I'm sorry* |
 | `…thur blawan` | the harm is passing | *my bad* |
 
-The `/b/` can name anyone: `thawethum blalazun.` owns up to a harm to Alazun, even when you are telling someone else.
+Here is the first apology at the two ends. With `-l` the harm is fixed as far as you can tell, and with `-r` it has no lasting impact:
 
-**Compare with:** a met word with a `/b/` person (`thawetham blalazun.`) says the act met *Alazun's* sake: *Alazun appreciated it*, not your thanks.
+> `thawethul blawan.`
+>
+> [th-relatedness-unmet-irreversible | bl-listener]
+>
+> "I'm deeply sorry."
+
+> `thawethur blawan.`
+>
+> [th-relatedness-unmet-passing | bl-listener]
+>
+> "My bad."
+
+If you don't know how lasting the harm is, use `-m`.
+
+The `bl-` word can name anyone. `thawethum blalazun.` admits a harm to Alazun's sense of connection, even when you're telling someone else.
+
+A met word with a `bl-` person isn't your thanks. `thawetham blalazun.` says the act met Alazun's sake: *Alazun appreciated it*. Your own thanks is the lone word, `thawetham.`
 
 ### Practice {#beginner-practice}
 
