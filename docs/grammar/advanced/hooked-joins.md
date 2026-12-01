@@ -206,6 +206,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 | *boat* | `ubaval` |
 | *guard* | `agayul` |
 | *anchor* | `awul` |
+| *storm* | `ozulul` |
 
 #### English → Ageben {#advanced-english-to-ageben}
 
@@ -225,12 +226,20 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 [z-against-x-everything | bl-guard] | v-walk
 :::
 
-**3.** *Everyone on the boat walks.*
+**3.** *Everyone on the boat always walks in the run-up to the storm.*
 
 ::: details Show answer
-`zaexual blubaval vowurol.`
+`zaexual blubaval vowurol hoemxual blozulul.`
 
-[z-on-x-everything | bl-boat] | v-walk
+[z-on-x-everything | bl-boat] | v-walk | [h-in-the-direction-of-x-always | bl-storm]
+:::
+
+**4.** *The guard always walks, throughout the storm.*
+
+::: details Show answer
+`zagayul vowurol huexual blozulul.`
+
+z-guard | v-walk | [h-through-x-always | bl-storm]
 :::
 
 #### Ageben → English {#advanced-ageben-to-english}
@@ -257,6 +266,14 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 [z-at-x-everything | bl-ship] | v-walk
 
 *Everyone at the ship walks.*
+:::
+
+**4.** `zagayul vowurol hamxual blozulul.`
+
+::: details Show answer
+z-guard | v-walk | [h-amid-x-always | bl-storm]
+
+*The guard always walks in the thick of the storm.*
 :::
 
 #### Pick one {#advanced-pick-one}

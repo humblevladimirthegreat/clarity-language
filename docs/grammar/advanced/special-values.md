@@ -414,12 +414,14 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 z-Alazun | [th-MEMORY | bl---e-.about] | d-cloud-x | v-see
 :::
 
-**4.** *I just saw Azozon look at the telescope.*
+**4.** *Just made it! Azozon sees the sun.* (She reached the telescope a moment before sunset.)
 
 ::: details Show answer
-`zazozon thevum blruwul dudowol vayebel.`
+`yrawul. zazozon dezalol vayebel.`
 
-z-Azozon | [th-MEMORY | bl---e-] | d-telescope | v-see
+y-+-e- . z-Azozon | d-sun | v-see
+
+`yrawul` cheers a target cleared by a hair; `yruwul` (*so close!*) would mean she missed it.
 :::
 
 #### Ageben → English {#advanced-ageben-to-english}
@@ -448,12 +450,12 @@ x-starting-with | z-Ahelan | d-star | v-see
 *Starting with: Ahelan sees the star.*
 :::
 
-**4.** `zahelan thevum blruwum dezalol vayebel.`
+**4.** `yrawum. theyom blrawul zugalalx vuzuvem.`
 
 ::: details Show answer
-z-Ahelan | [th-MEMORY | bl---e-.about] | d-sun | v-see
+y-+-e-.about . [th-CLUES | bl-+-e-] | z-cloud-x | v-exist
 
-*I recently saw Ahelan look at the sun.*
+*Just about made it! It looks like there are about to be clouds.*
 :::
 
 #### Pick one {#advanced-pick-one}
