@@ -767,19 +767,7 @@ th-revelation | z-Azozon | v-cook
 **Rule:** [Enough and too](bars.md#sake-bars)
 :::
 
-**37.** *Ahelan swims very slowly.* `zahelan welazem huzezam vazuvol.` or `zahelan welazem guzezam vazuvol.`
-
-::: details Show answer
-`zahelan welazem huzezam vazuvol.`
-
-z-Ahelan | [w-very | h-slow] | v-swim
-
-A degree word works before an adverb too, so `welazem` grades `huzezam`; with `guzezam` it would be *a very slow Ahelan swims*.
-
-**Rule:** [Grading a quality](very-and-slightly.md#grading-a-quality)
-:::
-
-**38.** *Azozon said, “Don't climb.”* `zazozon d[yul voguvol] vezuyol.` or `yul zazozon d[voguvol] vezuyol.`
+**37.** *Azozon said, “Don't climb.”* `zazozon d[yul voguvol] vezuyol.` or `yul zazozon d[voguvol] vezuyol.`
 
 ::: details Show answer
 `zazozon d[yul voguvol] vezuyol.`
@@ -791,7 +779,7 @@ The ban belongs to the quoted words, so `yul` goes inside the cite; in front, it
 **Rule:** [Act words in a quote](quote-contents.md#quote-acts)
 :::
 
-**39.** *Azozon climbs first, then Ahelan.* (a turn order) `zazozon zahelan zaol voguvol.` or `zazozon zahelan zol voguvol.`
+**38.** *Azozon climbs first, then Ahelan.* (a turn order) `zazozon zahelan zaol voguvol.` or `zazozon zahelan zol voguvol.`
 
 ::: details Show answer
 `zazozon zahelan zaol voguvol.`

@@ -340,7 +340,7 @@ The adjective keeps its `/w/` and its `/b/` as usual. A degree word in front of 
 >
 > "A very happy birthday!"
 
-A reaction can also take a [degree word](very-and-slightly.md#grading-a-quality) right before it, to say how strongly it holds. A degree word grades the word right after it, so here it grades the reaction. Compare the bare reaction with the graded one:
+A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) right before it, to say how strongly it holds. A degree word grades the word right after it, so here it grades the reaction. Compare the bare reaction with the graded one:
 
 > `yemem.`
 >

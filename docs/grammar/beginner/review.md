@@ -49,6 +49,8 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *watermelon* | `owodel` |
 | *write* | `varuyol` |
 | *swim* | `vazuvol` |
+| *slow* | `uzezam` |
+| *very* | `welazem` |
 | *night* | `anurul` |
 | *intensity* | `ahunom` |
 | *helmet* | `ehobul` |
@@ -345,7 +347,19 @@ Closed **`hal`** says night is the only time; open **`ham`** leaves room for oth
 **Rule:** [Only when / never](restrictors.md#only-when-never-hal)
 :::
 
-**6.** *Azozon is more intense than Alazun.* `zazozon zalazun zol gahunom.` or `zalazun zazozon zol gahunom.`
+**6.** *Ahelan swims very slowly.* `zahelan welazem huzezam vazuvol.` or `zahelan welazem guzezam vazuvol.`
+
+::: details Show answer
+`zahelan welazem huzezam vazuvol.`
+
+z-Ahelan | [w-very | h-slow] | v-swim
+
+A degree word works before an adverb too, so `welazem` grades `huzezam`; with `guzezam` it would be *a very slow Ahelan swims*.
+
+**Rule:** [Grading a quality](very-and-slightly.md#grading-a-quality)
+:::
+
+**7.** *Azozon is more intense than Alazun.* `zazozon zalazun zol gahunom.` or `zalazun zazozon zol gahunom.`
 
 ::: details Show answer
 `zazozon zalazun zol gahunom.`
@@ -357,7 +371,7 @@ The first name before **`zol`** ranks higher.
 **Rule:** [Comparatives](comparatives.md#comparatives)
 :::
 
-**7.** *My helmet serves the physical sake in the long term.* `zehobul gobathal.` or `zehobul gobathul.`
+**8.** *My helmet serves the physical sake in the long term.* `zehobul gobathal.` or `zehobul gobathul.`
 
 ::: details Show answer
 `zehobul gobathal.`
@@ -369,7 +383,7 @@ z-helmet | g-physical-met-lasting
 **Rule:** [Met](sakes.md#met)
 :::
 
-**8.** *Azozon sees someone who was punched.* `zazozon dwudabuvul vayebel.` or `zazozon dwuzabuvul vayebel.`
+**9.** *Azozon sees someone who was punched.* `zazozon dwudabuvul vayebel.` or `zazozon dwuzabuvul vayebel.`
 
 ::: details Show answer
 `zazozon dwudabuvul vayebel.`
@@ -381,7 +395,7 @@ Part **`d`** names who the punch happens to; **`z`** is who punches.
 **Rule:** [The undergoer](roles.md#the-undergoer-d)
 :::
 
-**9.** *a wood basket* `zuloxabowal` or `zabowaxulol`
+**10.** *a wood basket* `zuloxabowal` or `zabowaxulol`
 
 ::: details Show answer
 `zuloxabowal`
@@ -393,7 +407,7 @@ A wood basket is a kind of basket, so *basket* comes last; `zabowaxulol` would b
 **Rule:** [Two roots, one word](compounds.md#two-roots-one-word)
 :::
 
-**10.** *Ahelan, please don't run.* `yahelan yum veruvol.` or `yahelan yul veruvol.`
+**11.** *Ahelan, please don't run.* `yahelan yum veruvol.` or `yahelan yul veruvol.`
 
 ::: details Show answer
 `yahelan yum veruvol.`
@@ -405,7 +419,7 @@ y-Ahelan | y-soft-prohibition | v-run
 **Rule:** [Standing behind or offering softly](firm-soft.md#firm-or-soft-act)
 :::
 
-**11.** *Alazun fights against a guard.* `zalazun vuvuvul uol bagayul.` or `zalazun vuvuvul ual bagayul.`
+**12.** *Alazun fights against a guard.* `zalazun vuvuvul uol bagayul.` or `zalazun vuvuvul ual bagayul.`
 
 ::: details Show answer
 `zalazun vuvuvul uol bagayul.`
@@ -417,7 +431,7 @@ z-Alazun | v-fight | [against | b-guard]
 **Rule:** [Extra noun: stacked vowels](extra-noun-hooks.md#extra-noun-intermediate)
 :::
 
-**12.** *Alazun can't sing yet.* `zalazun vozuyexel.` or `zalazun vozuyexol.`
+**13.** *Alazun can't sing yet.* `zalazun vozuyexel.` or `zalazun vozuyexol.`
 
 ::: details Show answer
 `zalazun vozuyexel.`
@@ -429,7 +443,7 @@ z-Alazun | v-sing-unable-modifiable
 **Rule:** [Ability and incapability](can-and-cant.md#ability)
 :::
 
-**13.** *Alazun is angry this time.* `zalazun gonumuthul.` or `zalazun gonumuthal.`
+**14.** *Alazun is angry this time.* `zalazun gonumuthul.` or `zalazun gonumuthal.`
 
 ::: details Show answer
 `zalazun gonumuthul.`
@@ -441,7 +455,7 @@ z-Alazun | g-angry-th-episode
 **Rule:** [Four reach vowels](label-seams.md#reach-vowels)
 :::
 
-**14.** *Ahelan could try cooking, to see whether it's good for their health.* `zahelan vuguyol thobather blwuzor.` or `zahelan vuguyol thobathem blwuzor.`
+**15.** *Ahelan could try cooking, to see whether it's good for their health.* `zahelan vuguyol thobather blwuzor.` or `zahelan vuguyol thobathem blwuzor.`
 
 ::: details Show answer
 `zahelan vuguyol thobather blwuzor.`
@@ -453,7 +467,7 @@ z-Ahelan | v-cook | [th-physical-ought-tryout | bl-←episode-agent.self]
 **Rule:** [Ought for a sake](ought-for-a-sake.md#sake-force)
 :::
 
-**15.** *Azozon is still walking.* `zazozon hawum vowurol.` or `zazozon hawur vowurol.`
+**16.** *Azozon is still walking.* `zazozon hawum vowurol.` or `zazozon hawur vowurol.`
 
 ::: details Show answer
 `zazozon hawum vowurol.`
@@ -465,7 +479,7 @@ z-Azozon | h-still | v-walk
 **Rule:** [Already, still, not yet, no longer](already-still-yet.md#stage-of-change)
 :::
 
-**16.** *Azozon left because Alazun spoke, and Alazun was wrong to.* `zazozon vudurul thahul blarl zalazun vezuyol.` or `zazozon vudurul thahum blarl zalazun vezuyol.`
+**17.** *Azozon left because Alazun spoke, and Alazun was wrong to.* `zazozon vudurul thahul blarl zalazun vezuyol.` or `zazozon vudurul thahum blarl zalazun vezuyol.`
 
 ::: details Show answer
 `zazozon vudurul thahul blarl zalazun vezuyol.`
@@ -477,7 +491,7 @@ z-Azozon | v-departure | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
 **Rule:** [Fault](fault.md#fault)
 :::
 
-**17.** *I'm proud that I'm dancing, and I want to savor it.* `zuwen vudurol thuwathamam.` or `zuwen vudurol thuwathamem.`
+**18.** *I'm proud that I'm dancing, and I want to savor it.* `zuwen vudurol thuwathamam.` or `zuwen vudurol thuwathamem.`
 
 ::: details Show answer
 `zuwen vudurol thuwathamam.`

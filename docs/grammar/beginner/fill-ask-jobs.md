@@ -162,7 +162,7 @@ To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in
 The third row asks for a condition in the same way: `yel thohem blar zazozon vowurol.` is *Under what condition does Azozon walk?*
 
 ### Short replies {#short-replies}
-<!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; only after `zar` or `dar` may one noun be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. Not carried over: the act word and `/th/` words, so the reply's own act word applies. A lone `vul` = the sentence before with its verb denied, or after a claim without a verb its `/ɡ/` word denied (`zodozer gelazem. vul.` = `zodozer gelazem gul.`); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role), which is how to correct; every other word is added and covers the whole sentence. A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
+<!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; only after `zar` or `dar` may one noun be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. Not carried over: the act word and `/th/` words, so the reply's own act word applies. A lone `vul` = the sentence before with its verb denied, or after a claim without a verb its `/ɡ/` word denied (`zodozer gelazem. vul.` = `zodozer gelazem gul.`); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big. No, slightly.), which is how to correct; every other word is added and covers the whole sentence. A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
 
 The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question.
 
@@ -240,6 +240,14 @@ Each word of the reply either replaces a word of the sentence before or is added
 | `zodozer gelazem. gamezem.` | *The dog is big.* *No, small.* |
 | `zazozon dodozel vayebel. dogozel.` | *Azozon sees a dog.* *No, a cat.* |
 
+A [degree word](very-and-slightly.md#grading-a-quality) is replaced in the same way. When the word a `/w/` reply describes already has a degree word, the reply's degree word replaces that one, so you can correct how much without saying the sentence again.
+
+> `zodozer welazem gelazem. wamezem.`
+>
+> z-←dog | [w-very | g-big] . w-small
+>
+> "The dog is very big." "No, slightly."
+
 Every other word is added, and covers the whole sentence as if it were said first in it: a noun in a role the sentence left empty, an `/h/` word such as `hadurom` *quickly*, or a stance word such as `thomam` *maybe*. In the next example the statement has no `/b/` noun, so `balazun` is added.
 
 > `zazozon varuyol. balazun.`
@@ -284,6 +292,8 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *night* | `anurul` |
 | *haste* | `hadurom` |
 | *sleepy* | `uzemel` |
+| *very* | `welazem` |
+| *small* | `wamezem` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -329,14 +339,16 @@ y-question | h-when | z-Ahelan | v-walk . h-night
 The reply fills the `har` blank, so it keeps the blank's `/h/`.
 :::
 
-**6.** *Ahelan never walks.* *No, sometimes.*
+**6.** *Ahelan is very sleepy.* *No, slightly.*
 
 ::: details Show answer
-`zahelan vowurol hal. har.`
+`zahelan welazem guzemel. wamezem.`
 
-z-Ahelan | v-walk | h-never . h-sometimes
+z-Ahelan | [w-very | g-sleepy] . w-small
 
-`har` replaces `hal`: the reply corrects how often.
+The reply's degree word replaces **`welazem`**, so the sentence need not be said again.
+
+**Also correct:** `zahelan welazem guzemel. zahelan wamezem guzemel.`
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}

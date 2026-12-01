@@ -103,7 +103,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ❤️,heart,abe,body,one,,,compassion,the heart feels for others; compassion is caring about their suffering,,center; middle; central,
 🩷,pink,ebule,nature,one,none,b,,the pink heart is pink,,,
 💋,lips,elebe,body,one,small,l,,,,,
-💯,hundred,ahura,counting,holds,none,h,completeness,a hundred out of a hundred is the whole mark,m.w:completely,totally; entirely; fully; altogether,very-and-slightly.md#intermediate-practice
+💯,hundred,ahura,counting,holds,none,h,completeness,a hundred out of a hundred is the whole mark,m.w:completely,totally; entirely; fully; altogether,very-and-slightly.md#beginner-practice
 💢,anger,anemu,mind,takes-away,,n,offense,anger symbol shows rage; offense is the offended person's sense of being wronged,,,
 🫯,fight,uvuvu,doing,takes-away,none,v,struggle,fighting stance pushes through opposition; struggle is pushing through what holds you back,,battle; tackle,knowing.md#beginner-practice
 💥,boom,ubuvu,doing,takes-away,none,b,consequence,collision bursts; consequence is the unobservable follow-on,,outcome; result; effect,
@@ -304,7 +304,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🦣,mammoth,omazu,creature,takes-away,big,m,enormity,mammoth is enormous in scale,,enormous; massive,
 🦏,rhinoceros,erazu,creature,takes-away,big,r,charge,rhino charges headlong,,,
 🦛,hippopotamus,uhaze,creature,one,big,h,bulk,hippo is sheer bulk,,majority; mass; fat,
-🐁,mouse,ameze,creature,one,small,m,small,a mouse is small beside larger animals; small is little size,,little; tiny; minor,very-and-slightly.md#intermediate-practice
+🐁,mouse,ameze,creature,one,small,m,small,a mouse is small beside larger animals; small is little size,,little; tiny; minor,very-and-slightly.md#beginner-practice
 🐀,rat,erezu,creature,takes-away,small,r,,,,,
 🐹,hamster,aheza,creature,holds,small,h,routine,hamster on a wheel of routine,,process; procedure; everyday; familiar,
 🐇,rabbit,aroze,creature,one,medium,r,,,,,residue-and-former.md#intermediate-practice
@@ -678,7 +678,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ☄️,comet,egalo,nature,order,big,g,passing,a comet swings by the sun and keeps going; passing is coming near and going on,,,
 🔥,fire,avulu,nature,takes-away,none,v,,,,burn,numeric-derivation.md#advanced-practice
 💧,droplet,odele,nature,one,small,d,beginning,one droplet starts the flow; beginning is a small start,,source; original; initial; wet; liquid,
-🌊,ocean,ohala,nature,holds,big,h,overwhelm,ocean is vast surging water; flood is high-arousal surge,,sea; flood,comparatives.md#beginner-practice
+🌊,ocean,ohala,nature,holds,big,h,overwhelm,ocean is vast surging water; flood is high-arousal surge,,sea; flood,very-and-slightly.md#beginner-practice
 🎃,jack-o-lantern,ohova,doing,holds,medium,h,concealment,jack-o-lantern hides a carved face; disguise hides true identity,,hide,
 🎄,christmas-tree,ogare,counting,one,big,g,tradition,christmas tree marks yearly ritual; tradition is repeated custom,,traditional; conservative; classic; convention; conventional; classical,abstract-landmarks.md#intermediate-practice
 🎆,fireworks,ovuva,doing,holds,none,v,year,fireworks greet each new year; year is the calendar-year unit,,,
@@ -801,7 +801,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 💎,gemstone,ohele,nature,one,small,h,preciousness,a gem is rare and held dear; preciousness is that quality of the stone,,jewel; gem,
 🔇,mute,emowu,tool,takes-away,medium,m,suppression,mute silences all sound; suppression is holding back expression,,,
 🔈,quiet,ugowu,tool,takes-away,medium,g,volume,quiet is sound turned low; volume is level of sound,,,spans.md#beginner-practice
-🔉,audio,adowe,tool,one,medium,d,voice,audio carries a speaking voice; voice is audible expression,m.w:quite,representative,very-and-slightly.md#intermediate-practice
+🔉,audio,adowe,tool,one,medium,d,voice,audio carries a speaking voice; voice is audible expression,m.w:quite,representative,very-and-slightly.md#beginner-practice
 🔊,sound,ezuwa,tool,holds,none,z,amplification,a loudspeaker sends out sound; amplification is making louder,v:shout,noise; loud,
 📣,megaphone,amowo,tool,order,medium,m,announcement,megaphone broadcasts to the crowd; announcement is public declaration,,announce; advertise; ad,
 📯,post-horn,oboro,counting,order,medium,b,summons,a posthorn calls people to gather; summons is calling to come,,,
@@ -897,7 +897,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 📅,calendar,agoro,counting,order,medium,g,week,a calendar page reads a week across each row; week is the seven-day unit,,date; schedule,sakes.md#beginner-practice
 🗒️,notepad,unena,title,holds,small,n,,,,,
 📇,index-card,eneno,title,order,small,n,lookup,card index sorts; lookup is the unobservable find-operation,,search; index,
-📈,uptrend,aburo,counting,order,none,b,degree,an uptrend marks more on the scale; degree is vague how-much,m.h:kind-of,level; step,very-and-slightly.md#intermediate-practice
+📈,uptrend,aburo,counting,order,none,b,degree,an uptrend marks more on the scale; degree is vague how-much,m.h:kind-of,level; step,very-and-slightly.md#beginner-practice
 📉,downtrend,aduru,counting,takes-away,none,d,loss,the chart falls; loss is having less than before,,deficit,
 📊,bar-chart,eburo,counting,order,none,b,analysis,bar chart compares quantities; analysis is examining data,,analyze; chart; statistic,
 📋,clipboard,ugowa,tool,holds,medium,g,accountability,clipboard tracks tasks to do; accountability is answerable tracking,,account,can-and-cant.md#beginner-practice

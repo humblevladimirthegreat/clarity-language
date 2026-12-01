@@ -68,6 +68,7 @@ export const beginnerUnits: Unit[] = [
     text: 'Counting and comparing',
     items: [
       { text: 'Numbers', link: '/numbers' },
+      { text: 'Very and slightly', link: '/very-and-slightly' },
       { text: 'Comparatives', link: '/comparatives' },
       { text: 'Digits and time', link: '/digit-strings' },
     ],
@@ -119,7 +120,6 @@ export const intermediateUnits: Unit[] = [
     text: 'Fuller sentences',
     items: [
       { text: 'Longer chains', link: '/longer-chains' },
-      { text: 'Very and slightly', link: '/very-and-slightly' },
       { text: 'How a label holds', link: '/label-reach' },
     ],
   },

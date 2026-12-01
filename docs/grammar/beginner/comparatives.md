@@ -72,17 +72,25 @@ Keep the adjective, too. On the Joins page, one name and `zol` with nothing afte
 
 ### Degree (*much* / *slightly*)
 <a id="degree"></a>
-<!-- Agent summary: size of the gap, without a number (*much more*, *slightly more*) = a `/w/` word immediately before the shared adjective, after `zol`: `zazozon zalazun zol wohalal gamahum.` = Azozon is much more challenging than Alazun (`wohalal` *ocean* = *much* before a quality). Without the `/w/` word, the sentence says who ranks higher and not by how much. -->
+<!-- Agent summary: size of the gap, without a number (*far more* / *much more*, *slightly more*) = a degree word (very-and-slightly.md#grading-a-quality) immediately before the shared adjective, after `zol`; after a comparative it sizes the gap: `zazozon zalazun zol wohalal gamahum.` = Azozon is far more challenging than Alazun (`wohalal` *extremely* → *far* / *much*); `zazozon zalazun zol wamezem gamahum.` = slightly more challenging. Without the degree word, the sentence says who ranks higher and not by how much. -->
 
-*Much more* and *slightly more* add how large the gap is, without giving a number. That detail is a `/w/` word, the kind that goes immediately before an adjective and describes it ([extra detail on an adjective](clause.md#adjective-detail-w)). In a comparison it goes between `zol` and the shared adjective. `wohalal` is built on the root for *ocean*, and before a quality it means *much*:
+*Much more* and *slightly more* add how large the gap is, without giving a number. That detail is one of the [degree words](very-and-slightly.md#grading-a-quality), which go on `/w/` right before an adjective. In a comparison it goes between `zol` and the shared adjective, and it says how big the gap between the two is. `wohalal` *extremely* says the gap is large, *far more* or *much more*:
 
 > `zazozon zalazun zol wohalal gamahum.`
 >
 > [z-Azozon | z-Alazun | z-rank/more | [w-ocean | g-challenge]]
 >
-> "Azozon is much more challenging than Alazun."
+> "Azozon is far more challenging than Alazun."
 
-Without `wohalal`, this is `zazozon zalazun zol gamahum.` again, which says who ranks higher and doesn't say by how much.
+`wamezem` *slightly* says the gap is small:
+
+> `zazozon zalazun zol wamezem gamahum.`
+>
+> [z-Azozon | z-Alazun | z-rank/more | [w-small | g-challenge]]
+>
+> "Azozon is slightly more challenging than Alazun."
+
+Without the degree word, this is `zazozon zalazun zol gamahum.` again, which says who ranks higher and doesn't say by how much.
 
 ### Equatives (`oe` + shared scale)
 <a id="equatives"></a>
@@ -97,6 +105,8 @@ With *as challenging as*, you don't rank anyone higher: you say two people have 
 > [z-Azozon | z-Alazun | z-equal-rank | g-challenge]
 >
 > "Azozon is as challenging as Alazun."
+
+A tie ranks no one, so the order of the names doesn't matter: `zalazun zazozon zoel gamahum.` says the same.
 
 > `zalazun zahelan zoel guzemel.`
 >
@@ -154,7 +164,6 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *slow* | `uzezam` | 🐌 from *snail* |
 | *agility* | `evunom` | 🏑 from *field hockey* |
 | *intensity* | `ahunom` | 🏒 from *hockey* |
-| *ocean* | `wohalal` | 🌊: an ocean of it, so *much* before a quality |
 | *challenge* | `amahum` | ⛰️ from *mountain* |
 
 **Review:**
@@ -167,6 +176,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *haste* | `hadurom` |
 | *angry* | `onumul` |
 | *sleepy* | `uzemel` |
+| *ocean* | `wohalal` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 

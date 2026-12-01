@@ -1,5 +1,5 @@
 ---
-band: intermediate
+band: beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
@@ -15,18 +15,22 @@ Inbound links: npm run page-refs -- very-and-slightly.md
 English grades with words like *very* and *kind of*, and Ageben puts such a word in one of two places. A degree word in `/w/`, right before an adjective or adverb, grades a quality or how something is done. One fixed word in `/h/` grades the action itself, saying it happened only to some degree, not fully.
 
 ### Grading a quality {#grading-a-quality}
-<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Five fixed words: `welazem` very, `wohalal` extremely, `wamezem` slightly, `wadowem` quite / fairly, `wahuram` completely. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). A degree word alone = short reply: `yel zodozel gelazem. wamezem.` = Is the dog big? Slightly. When the word it grades already has a degree word, the reply's degree word replaces that one: `zodozer welazem gelazem. wamezem.` = The dog is very big. No, slightly. -->
+<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Five fixed words, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wahuram` completely = the quality holds in full. No degree word = the quality holds, strength unstated (like English *angry*). Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). A degree word alone as a short reply: fill-ask-jobs.md#short-replies. -->
 
-English says how much of a quality something has with words like *very*, *slightly*, and *completely*. In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades. You've used one already: [Beginner](/clause#adjective-detail-w) put `welazem` *very* before an adjective to say how strongly it holds. Four more fixed words go in the same place.
+English says how much of a quality something has with words like *very*, *slightly*, and *completely*. In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades. You've used one already: [extra detail on an adjective](clause.md#adjective-detail-w) put `welazem` *very* before an adjective to say how strongly it holds. Four more fixed words go in the same place.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | English | Cue |
 |--------|---------|-----|
-| `welazem` | *very* | 🐘: big, as a degree |
-| `wohalal` | *extremely* / *overwhelmingly* | 🌊: an ocean of it |
 | `wamezem` | *slightly* / *a bit* | 🐁: small, as a degree |
 | `wadowem` | *quite* / *fairly* | 🔉: medium volume, not loud or soft |
+| `welazem` | *very* | 🐘: big, as a degree |
+| `wohalal` | *extremely* / *overwhelmingly* | 🌊: an ocean of it |
 | `wahuram` | *completely* / *totally* / *entirely* / *fully* | 💯: a hundred is the whole |
+
+From weakest to strongest: `wamezem`, `wadowem`, `welazem`, `wohalal`; `wahuram` says the quality holds in full.
+
+With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English *angry* does.
 
 Change the degree word and you change how angry the dog is. The rest of the sentence stays as it was.
 
@@ -78,16 +82,8 @@ A degree word grades the word right after it, so you choose what to grade by whe
 >
 > "An angry dog walks very hastily."
 
-A degree word can also stand alone as a [short reply](/fill-ask-jobs#short-replies), a sentence with no verb that adds its words to the sentence before it. English does the same with *Very.* or *Slightly.*, and `yel zodozel gelazem. wamezem.` means *Is the dog big? Slightly.* When the word it grades already has a degree word, the reply's degree word replaces that one, so you can correct how much without saying the sentence again.
-
-> `zodozer welazem gelazem. wamezem.`
->
-> z-←dog | [w-very | g-big] . w-small
->
-> "The dog is very big." "No, slightly."
-
 ### Grading the action itself {#grading-the-action}
-<!-- Agent summary: `haburom` (`/h/`) = kind of / sort of: grades the verb itself, the action happened only to some degree, not fully. The one fixed word for this. A `/w/` degree word grades the adjective or adverb after it and never the verb: `wamezem gonumul` = slightly angry, `zazozon gonumul haburom vowurol.` = an angry Azozon kind of walks. English *kind of angry* grades a quality → a `/w/` degree word such as `wamezem` or `wadowem`. -->
+<!-- Agent summary: `haburom` (`/h/`) = kind of / sort of: grades the verb itself, the action happened only to some degree, not fully. The one fixed word for this. Like any adverb it may stand anywhere: `zazozon vowurol haburom.` = `zazozon haburom vowurol.` A `/w/` degree word grades the adjective or adverb after it and never the verb: `wamezem gonumul` = slightly angry, `zazozon gonumul haburom vowurol.` = an angry Azozon kind of walks. English *kind of angry* grades a quality → a `/w/` degree word such as `wamezem` or `wadowem`. -->
 
 English *kind of* and *sort of* can go on a verb, as in *he kind of walks*. Ageben has one fixed word for this, **`haburom`**. It takes `/h/`, the letter for adverbs, because it grades the verb itself: it says the action happened only to some degree, not fully.
 
@@ -101,6 +97,8 @@ English *kind of* and *sort of* can go on a verb, as in *he kind of walks*. Ageb
 > z-Azozon | h-kind-of | v-walk
 >
 > "Azozon kind of walks."
+
+Like any adverb, `haburom` may stand anywhere in the sentence: `zazozon vowurol haburom.` means the same as `zazozon haburom vowurol.`
 
 A `/w/` degree word can't do this job, because it grades the adjective or adverb right after it and a verb takes no `/w/` word. Both sentences below have an angry Azozon walking. In the first, `wamezem` says how angry he is. In the second, `haburom` applies to the walking.
 
@@ -118,9 +116,9 @@ A `/w/` degree word can't do this job, because it grades the adjective or adverb
 
 English also puts *kind of* before an adjective, as in *kind of angry*. That grades a quality, so in Ageben it's a `/w/` degree word such as `wamezem` *slightly* or `wadowem` *fairly*.
 
-### Practice {#intermediate-practice}
+### Practice {#beginner-practice}
 
-Short drills for Intermediate. Try each item before opening **Show answer**.
+Short drills for Beginner. Try each item before opening **Show answer**.
 
 **Setting:** a wine tasting
 
@@ -132,6 +130,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *quite* | `wadowem` | 🔉 from *audio* |
 | *completely* | `wahuram` | 💯 from *hundred* |
 | *kind of* | `haburom` | 📈 from *uptrend* |
+| *ocean* | `wohalal` | 🌊: an ocean of it, so *extremely* before a quality |
 
 **Review:**
 
@@ -142,7 +141,6 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *Ahelan* | `ahelan` |
 | *very* | `welazem` |
 | *again* | `herugom` |
-| *ocean* | `wohalal` |
 | *wine* | `owudal` |
 | *drink* | `vududal` |
 | *pour* | `vobuvul` |
@@ -151,10 +149,9 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *haste* | `hadurom` |
 | *sleepy* | `uzemel` |
 | *angry* | `onumul` |
-| *anxious* | `anomul` |
 | *quiet* | `ugowul` |
 
-#### English → Ageben {#intermediate-english-to-ageben}
+#### English → Ageben {#beginner-english-to-ageben}
 
 **1.** *A slightly sleepy Ahelan drinks the wine.*
 
@@ -188,27 +185,7 @@ z-Azozon | d-wine | h-kind-of | v-drink
 [z-Azozon | [w-quite | g-sleepy]] | d-wine | h-again | v-pour
 :::
 
-**5.** *Is Ahelan sleepy?* *Very.*
-
-::: details Show answer
-`yel zahelan guzemel. welazem.`
-
-y-question | z-Ahelan | g-sleepy . w-very
-:::
-
-**6.** *Ahelan is very sleepy.* *No, slightly.*
-
-::: details Show answer
-`zahelan welazem guzemel. wamezem.`
-
-z-Ahelan | [w-very | g-sleepy] . w-small
-
-The reply's degree word replaces **`welazem`**, so the sentence need not be said again.
-
-**Also correct:** `zahelan welazem guzemel. zahelan wamezem guzemel.`
-:::
-
-#### Ageben → English {#intermediate-ageben-to-english}
+#### Ageben → English {#beginner-ageben-to-english}
 
 **1.** `zahelan wahuram gugowul vehohel.`
 
@@ -226,12 +203,12 @@ z-Alazun | d-wine | [w-ocean | h-haste] | v-drink
 *Alazun drinks the wine extremely hastily.*
 :::
 
-**3.** `zazozon welazem ganomul dowudal haburom vonebel.`
+**3.** `zazozon welazem guzemel dowudal haburom vonebel.`
 
 ::: details Show answer
-[z-Azozon | [w-very | g-anxious]] | d-wine | h-kind-of | v-smell
+[z-Azozon | [w-very | g-sleepy]] | d-wine | h-kind-of | v-smell
 
-*A very anxious Azozon sort of smells the wine.*
+*A very sleepy Azozon sort of smells the wine.*
 :::
 
 **4.** `zahelan dowudal wamezem hadurom vonebel.`
@@ -242,15 +219,7 @@ z-Ahelan | d-wine | [w-small | h-haste] | v-smell
 *Ahelan smells the wine a bit hastily.*
 :::
 
-**5.** `yel zalazun ganomul. wamezem.`
-
-::: details Show answer
-y-question | z-Alazun | g-anxious . w-small
-
-*Is Alazun anxious?* *Slightly.*
-:::
-
-#### Pick one {#intermediate-pick-one}
+#### Pick one {#beginner-pick-one}
 
 **1.** *A very angry Ahelan pours the wine hastily.* `zahelan welazem gonumul dowudal hadurom vobuvul.` or `zahelan gonumul dowudal welazem hadurom vobuvul.`
 
@@ -262,7 +231,7 @@ y-question | z-Alazun | g-anxious . w-small
 A `/w/` word grades the word right after it: before *angry* it says how angry, before *hastily* it says how hastily.
 :::
 
-#### What changes {#intermediate-what-changes}
+#### What changes {#beginner-what-changes}
 
 **1.** `zalazun wamezem guzemel vehohel.` / `zalazun wohalal guzemel vehohel.`
 
