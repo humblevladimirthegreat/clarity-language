@@ -87,7 +87,7 @@ With nothing listed, `-r` in the asked-about role is an open *who* / *what*. Bar
 > "When does Azozon walk?"
 
 ### A blank inside a dependent {#blank-in-dependent}
-<!-- Agent summary: a blank inside a dependent clause stays in the inner clause (it never moves to the front of the outer sentence); the vowel of the stand-in says which question the blank belongs to. `derl` (*whether*) is question-like → the blank belongs to it and the outer `yel` is yes/no: `yel zawan vanam derl zar vowurol.` = Do you know who walks? `darl` (*that*) is statement-like and cannot ask → the blank belongs to the outer `yel`: `yel zawan vevemel darl zar vowurol.` = Who do you think walks?; `yel zawan vanam darl zar vowurol.` = Who do you know walks? Outer sentence with a blank of its own → that blank is the main question and the inner one stays with `derl`: `yel zar vanam derl zar vowurol.` = Who knows who walks? Under a statement, `derl` + a blank = a reported question: `zazozon vanam derl zar vowurol.` = Azozon knows who walks; with `zer`, whether anyone walks. -->
+<!-- Agent summary: a blank inside a dependent clause stays in the inner clause (it never moves to the front of the outer sentence); the vowel of the stand-in says which question the blank belongs to. `derl` (*whether*) is question-like → the blank belongs to it and the outer `yel` is yes/no: `yel zawan vanam derl zar vowurol.` = Do you know who walks? `darl` (*that*) is statement-like and cannot ask → the blank belongs to the outer `yel`: `yel zawan vevemel darl zar vowurol.` = Who do you think walks?; `yel zawan vanam darl zar vowurol.` = Who do you know walks? Outer sentence with a blank of its own → that blank is the main question and the inner one stays with `derl`: `yel zar vanam derl zar vowurol.` = Who knows who walks? Under a statement, `derl` + a blank = a reported question: `zazozon vanam derl zar vowurol.` = Azozon knows who walks; with `zer`, whether anyone walks; a digitless number word is such a blank too (`zalazun vanam derl dogozelx grar zazozon vayebel.` = Alazun knows how many cats Azozon sees). -->
 
 English puts *who* in different places in *Do you know who walks?* and *Who do you think walks?* In the first, the inner clause asks; in the second, the main question asks. In Ageben the blank stays in the inner clause both times (it never moves to the front of the outer sentence), and the stand-in's vowel says which question it belongs to.
 
@@ -122,6 +122,8 @@ If the outer sentence has a blank of its own, that blank is the main question an
 > "Azozon knows who walks."
 
 With `zer` in place of `zar`, `zazozon vanam derl zer vowurol.` is *Azozon knows whether anyone walks*.
+
+A digitless number word such as `grar` stands for an unknown amount, so inside `derl` under a statement it is the reported question's blank too: `zalazun vanam derl dogozelx grar zazozon vayebel.` is *Alazun knows how many cats Azozon sees*.
 
 ### Practice {#intermediate-practice}
 
