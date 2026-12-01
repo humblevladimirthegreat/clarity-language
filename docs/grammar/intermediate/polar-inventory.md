@@ -289,7 +289,7 @@ y-question | z-Azozon | d-phone | v-see . y-decline-soft
 
 y-question | z-Alazun | [v-tell | v-not] . y-no . z-Alazun | v-tell | h-sometimes
 
-A short **`har.`** alone would carry the question's **`vul`** (*sometimes Alazun doesn't*), so restate the body to say *sometimes Alazun does*.
+The short reply **`yel zalazun vezuyol vul. har.`** would carry the question's **`vul`** (*sometimes Alazun doesn't*), so restate the body to say *sometimes Alazun does*.
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
