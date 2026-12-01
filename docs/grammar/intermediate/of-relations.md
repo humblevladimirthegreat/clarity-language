@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- of-relations.md
 ### Of relations (*part of*, *cup of*, *made of*, *from*) {#of-relations}
 <a id="noun-relations"></a>
 
-English *of* and *from* say how one noun sits toward another, without saying which tie: a part of a whole (*a hand of Alazun*), what fills a vessel (*a teapot of tea*), a material (*a house of wood*), or an origin (*Alazun from the city*). Ageben names the tie with the same hosted pair as *like*: the relation word on `/ɡ/` (or `/h/` on the event), and the extra noun in a `bl-` word right after it. The `/b/` word is what comes after *of* in English (the whole, the filling, the material, or the origin), not a recipient. So the listener hears which of the four ties you mean.
+English *of* and *from* say how one noun sits toward another, without saying which tie: a part of a whole (*a hand of Alazun*), what fills a vessel (*a teapot of tea*), a material (*a house of wood*), an origin (*Alazun from the city*), or what a picture shows (*a photo of us*). Ageben names the tie with the same hosted pair as *like*: the relation word on `/ɡ/` (or `/h/` on the event), and the extra noun in a `bl-` word right after it. The `/b/` word is what comes after *of* in English (the whole, the filling, the material, the origin, or the thing shown), not a recipient. So the listener hears which of the five ties you mean.
 
 > `zazozon dahebal gobom blalazun vayebel.`
 >
@@ -41,6 +41,12 @@ English *of* and *from* say how one noun sits toward another, without saying whi
 >
 > "Alazun, who is from the city, walks."
 
+> `zazozon dugewel guvam blayan vayebel.`
+>
+> z-Azozon | [d-camera | [g-depiction | bl-interlocutors]] | v-see
+>
+> "Azozon sees a photo of us."
+
 The same roots also work on an event, with `/h/`:
 
 | Ageben | English |
@@ -49,8 +55,9 @@ The same roots also work on an event, with `/h/`:
 | `zazozon vobuvul hadam bledudal` | *Azozon pours, filling something with tea* |
 | `zazozon vaguyel hulom blulol` | *Azozon crafts out of wood* |
 | `zalazun vowurol haham blazahol` | *Alazun walks, originating from the city* |
+| `zazozon vubewol huvam blalazun` | *Azozon paints, depicting Alazun* |
 
-On an event, `hadam` names what the act puts in as the filling. As plain nouns, the same roots name ordinary things (`zobol` *a bone*; `zadal` *a jar*; `zulol` *wood*; `zahal` *a country*).
+On an event, `hadam` names what the act puts in as the filling, and `huvam` what the act makes a picture of. As plain nouns, the same roots name ordinary things (`zobol` *a bone*; `zadal` *a jar*; `zulol` *wood*; `zahal` *a country*; `zuval` *figurines*).
 
 For *a piece of* a mass, put the substance first and `gozowum` right after it. With no `/b/`, the whole it was cut from is left open.
 
@@ -61,6 +68,14 @@ For *a piece of* a mass, put the substance first and `gozowum` right after it. W
 > "Azozon sees a piece of bread."
 
 Do not flip the pair: *tea of the teapot* (tea that sits in that pot) is the *in* hook (`al`), not `gadam`.
+
+English *her photo* is two things. The photo Alazun keeps is plain `om` (`zugewel om balazun`); the photo that shows her is `guvam` (`zugewel guvam blalazun`). `guvam` covers what an image or model shows (a photo, a statue, a drawing), not what a book or a talk is about. The person a photo shows is a `bl-` word inside the photo's phrase, not a role of the clause, so their yes to your posting it is still `hwevam` with a `bl-` word ([consent](permission-consent.md#consent)).
+
+> `zuwen dugewel guvam blayan vobohal hwevam blalazun.`
+>
+> z-speaker | [d-camera | [g-depiction | bl-interlocutors]] | v-post-box | [h-pair-event-ALLOW-said | bl-Alazun]
+>
+> "I posted the photo of us, and Alazun said yes."
 
 After a join, `gobom` and `gaham` can limit the set the join covers. They do it as SHARED words, written right after the join word so they describe every item ([every and none, by set](universals-domains.md#kind-domains)). `gobom` limits the set by membership, and `gaham` by origin.
 
@@ -79,6 +94,7 @@ After a join, `gobom` and `gaham` can limit the set the join covers. They do it 
 | **`hadam` / `gadam`** | filling of a vessel | *contents of* | `adal` *jar* | 🫙: the vessel named by what it stores |
 | **`hulom` / `gulom`** | constitution | *made of* | `ulol` *wood* | 🪵: the stuff the thing is made of |
 | **`haham` / `gaham`** | identity source / provenance | *from* (origin) | `ahal` *country* | 🗾: a map of one country as where it comes from |
+| **`huvam` / `guvam`** | what an image or model shows | *of* (depiction) | `uval` *figurines* | 🎎: small figures of the people they show |
 | **`hozowum` / `gozowum`** | portion cut from a whole | *a piece of* / *a slice of* | `ozowul` *saw* | 🪚: the saw cuts a piece off |
 
 **Compare with:**
@@ -87,6 +103,7 @@ After a join, `gobom` and `gaham` can limit the set the join covers. They do it 
 - Place *in* is the hook `al`; path *from* is the hook `ul` ([extra nouns](/extra-noun-hooks#extra-noun-intermediate)).
 - *A house like Azozon’s* is [likeness](/relations#likeness) (`gewem`), not *made of*. *A book for a hammer* as a swap is [exchange](/relations#exchange) (`geham`).
 - `gobom` is a part that belongs to the thing's structure (a bone of the body); `gozowum` is a piece taken off it (a slice of bread).
+- `guvam` is what a picture shows; a photo that looks like another photo is likeness (`gewem`).
 - *From* as the origin of a whole kind (`#e-xROOT`) is a numeric prefix, not this *from*, which is about one particular thing.
 
 ### Practice {#intermediate-practice}

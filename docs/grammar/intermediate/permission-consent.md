@@ -139,7 +139,7 @@ The role letter names whoever holds that role in this clause, and the say never 
 >
 > "I read your book, assuming you don't mind."
 
-The endings read as they do for consent: `hweval` they signed on (a release for a photo), `hwevam` they said yes and can take it back, `hwevar` you are assuming it. Because the letter never passes on, the yes of the one it's done to and the yes of the one it belongs to stay apart, and you can say both.
+The endings read as they do for consent: `hweval` they signed on (a release for a photo), `hwevam` they said yes and can take it back, `hwevar` you are assuming it. The person a photo shows is the same case: when you post the photo, they sit inside the photo's phrase, not in a role of the clause, so their yes is `hwevam` with a `bl-` word that names them. Because the letter never passes on, the yes of the one it's done to and the yes of the one it belongs to stay apart, and you can say both.
 
 > `zuwen dodozel om balazun vowurol hwudar hwevam blalazun.`
 >

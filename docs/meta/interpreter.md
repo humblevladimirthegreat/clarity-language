@@ -1189,8 +1189,8 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `overlay:mirative:th` | `overlay.emem.th`, `overlay.emel.th`, `overlay.emer.th` |
 | `overlay:notional:th` | `overlay.eyum.th`, `overlay.eyur.th`, `overlay.eyul.th` |
 | `overlay:notional:w` | `overlay.eyum.w`, `overlay.eyur.w`, `overlay.eyul.w` |
-| `overlay:of_relation:g` | `overlay.obom.g`, `overlay.adam.g`, `overlay.ulom.g`, `overlay.aham.g` |
-| `overlay:of_relation:h` | `overlay.obom.h`, `overlay.adam.h`, `overlay.ulom.h`, `overlay.aham.h` |
+| `overlay:of_relation:g` | `overlay.obom.g`, `overlay.adam.g`, `overlay.ulom.g`, `overlay.aham.g`, `overlay.uvam.g` |
+| `overlay:of_relation:h` | `overlay.obom.h`, `overlay.adam.h`, `overlay.ulom.h`, `overlay.aham.h`, `overlay.uvam.h` |
 | `overlay:pairing:w` | `overlay.ubam.w` |
 | `overlay:phasal:h` | `overlay.avel.h`, `overlay.avem.h`, `overlay.aver.h`, `overlay.awul.h`, `overlay.awum.h`, `overlay.awur.h`, `overlay.uvul.h`, `overlay.uvum.h`, `overlay.uvur.h` |
 | `overlay:phasal:th` | `overlay.elol.th`, `overlay.elom.th`, `overlay.elor.th` |
