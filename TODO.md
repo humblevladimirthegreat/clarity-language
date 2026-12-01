@@ -82,6 +82,12 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -joins.md: what a join in `-l` or `-m` with no items covers (A5 dropped *covers every member*, which no page states and `dal` *nothing* contradicts)
 -parser: the error for a `/ɡ/` word right after the verb links to predication.md#classification; the rule is taught under #classification-property
 -realizer: an opaque span under `/y/` with no `@` (`y<Wow>.`) stops at `gap:missingValue edge:interjection`; spans.md shows it inline, not as an example, until it round-trips
+-spans.md: what `th(hugowul)` (Practice E→A 6 and the `#asides-th` example) adds over a plain `hugowul`, which the H3 says a one-word comment needs
+-sakes.md: an example of `gegunum` with a `/b/` word (`zanal gegunum bazozon.` is not a sentence; social-ties.md, which teaches the genitive, comes later)
+-sakes.md: a default ending for a `the` word
+-restrictors.md: whether *always except when it rains* entails not walking in the rain (the page says only that the claim leaves those times out)
+-restrictors.md: what `huam` means with listed exceptions
+-parser: `hookStandIn` in `src/parse/constructions.ts` gives *contrary to an event* as `thezem blarl`, while the comment at `src/parse/invalid-forms.test.ts:352` says `hezom barl`
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
