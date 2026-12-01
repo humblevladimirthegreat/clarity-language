@@ -16,10 +16,19 @@ Inbound links: npm run page-refs -- proper-names.md
 This page puts the name ending from Beginner on every role letter, for titles, brands, and named events. It then shows how to mean one thing a name applies to (*an iPhone*), the four endings on a country or tradition root, names of several words (a store name or a title), and a given name with a family name.
 
 ### Proper name (`-n`) {#proper-name--n}
+<!-- Agent summary: `-n` on any role letter = the thing that bears that name, not the kind the root describes; the first letter still gives the role. `/z/` `/d/` `/b/` + `-n` = named entity (person, place, titled work, brand, product line); `/v/` + `-n` = named event, rite or titled action (`zahelan vozuyen.` sings Ozuyen vs `zahelan vozuyel.` sings); `/ɡ/` + `-n` = named style, brand, family or category (`zebahel gazozon.`); `/w/` + `-n` = named scale, grade or criterion on the following adjective; `/h/` + `-n` = named standard, channel or official frame; `/y/` + `-n` always calls (`yalazun.`, a kind as a title `yagayun.`). A brand, product line, work or yearly event = one named thing despite many units, copies or runnings; one of those → `-ln`. -->
 
-Beginner used `-n` for a person’s or place’s name. You can also mark a title, a brand, or another established name with `-n` on any role letter: a named race as the verb, a named style as the adjective, a named standard as the adverb. The first letter still says the word’s role in the clause; `-n` says you mean the thing that bears that name, not the kind the root describes.
+Beginner used `-n` for a person’s or place’s name. You can also mark a title, a brand, or another established name with `-n`, and you can do it on any role letter: a named race as the verb, a named style as the adjective, a named standard as the adverb. The first letter still says the word’s role in the clause; `-n` says you mean the thing that bears that name, not the kind the root describes.
 
-A brand, a product line, a work, or a yearly event counts as one named thing, even though it has many units, copies, or runnings. To mean one of those, use `-ln`.
+Watch the verb’s ending in this pair. With `-l`, the verb is the ordinary *sing*:
+
+> `zahelan vozuyel.`
+>
+> z-Ahelan | v-sing
+>
+> "Ahelan sings."
+
+With `-n`, the same root is the title of a song, and the verb means performing it:
 
 > `zahelan vozuyen.`
 >
@@ -38,9 +47,32 @@ The table shows `-n` on each role letter:
 | `/h/` + `-n` | named standard, channel, or official frame | *according to* **[GAAP]**, *in* **[Q3]** as the named quarter  |
 | `/y/` vocative + `-n` | address this named person, place, or title; on `/y/`, `-n` always calls | `yalazun`; a kind as a title (`yagayun`); titled group (*Team Alpha*) |
 
-### One of a name (`-ln`) {#name-instance--ln}
+On `/z/`, `/d/`, and `/b/`, the name is a named entity: a person or a place as in Beginner, and now also a titled work, a brand, or a product line. On `/ɡ/`, the name is a label for the noun it describes: a style, a brand, a family, or a category that the noun falls under.
 
-English *an iPhone*, *a copy of the Odyssey*, and *someone named Azozon* each mean one thing the name applies to, not the named thing itself. End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (below). Like `-l`, it brings a new thing into the conversation, and the **n** says which name it falls under. So you can mention one bed of a bed brand without a separate word for *bed*. (cue: `l` first mention, then `n` name)
+> `zebahel gazozon.`
+>
+> z-bed | g-Azozon
+>
+> "The bed is an Azozon." (the brand)
+
+On `/w/`, the name is a scale, a grade, or a criterion for the adjective that follows it (*large* on the King-size scale). On `/h/`, it’s a standard, a channel, or an official frame (*according to GAAP*). On `/y/`, a word that ends in `-n` always calls: `yalazun.` calls Alazun, and `yagayun.` calls someone by the title *Guard*.
+
+A brand, a product line, a work, or a yearly event counts as one named thing, even though it has many units, copies, or runnings. To mean one of those, use `-ln`.
+
+### One of a name (`-ln`) {#name-instance--ln}
+<!-- Agent summary: `-ln` in place of `-n` = one thing the name applies to, not the named thing itself; on `/z/`, `/d/`, `/b/`, `/x/`, `/y/`. A new mention like `-l`; the `n` says which name it falls under (cue: `l` first mention, then `n` name). `zalazun dazozon vayebel.` (sees Azozon) vs `zalazun dazozoln vayebel.` (sees an Azozon: one bed of that brand, no separate word for *bed*). One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name. `dazozolnx` = some Azozons; on a full name `zaloln golowon`. `zazozoln vuzuvem.` = there is an Azozon; a later `-r` resume (`dazozor`) = that same one, not the brand. Foreign name in a span → fence mark `^@`. `/x/` + `-ln` = topic, one thing the name applies to (`xazozoln zalazun dazozor vayebel.`). `/y/` + `-ln` calls one bearer (`yazozoln.`); only `-l` and `-m` under `/y/` give a reaction. Near misses: `gazozon` after a noun puts it in the brand (`zebahel gazozon`); `-l` on the root = the root's own sense (`dazozol` a swan). -->
+
+English *an iPhone*, *a copy of the Odyssey*, and *someone named Azozon* each mean one thing the name applies to, not the named thing itself. End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section). Like `-l`, it brings a new thing into the conversation, and the **n** says which name it falls under. (cue: `l` first mention, then `n` name)
+
+Watch the ending of the second word. With `-n`, Alazun sees the named one:
+
+> `zalazun dazozon vayebel.`
+>
+> z-Alazun | d-Azozon | v-see
+>
+> "Alazun sees Azozon."
+
+With `-ln`, Alazun sees one thing the name applies to. When Azozon is a bed brand, that’s one bed, so you can mention it without a separate word for *bed*:
 
 > `zalazun dazozoln vayebel.`
 >
@@ -57,6 +89,16 @@ What counts as one depends on what the name names:
 | a yearly event | one running of it |
 | a person | someone with that name (*another Azozon*) |
 
+Ozuyen is a titled song, which is a work, so one of it is one copy or one performance:
+
+> `zalazun dozuyeln vayebel.`
+>
+> z-Alazun | d-Ozuyen.instance | v-see
+>
+> "Alazun sees an Ozuyen." (one copy or one performance of that song)
+
+Here are the forms side by side:
+
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -64,6 +106,16 @@ What counts as one depends on what the name names:
 | `dazozoln` | one thing the name applies to | *an Azozon* |
 | `dazozolnx` | some things the name applies to ([plurality](/plurality)) | *some Azozons* |
 | `zaloln golowon` | the same on a full name | *someone named Alon Olowon* |
+
+For more than one, use `dazozolnx`:
+
+> `zalazun dazozolnx vayebel.`
+>
+> z-Alazun | d-Azozon.instance-x | v-see
+>
+> "Alazun sees some Azozons."
+
+On a full name, the given name takes `-ln` and the family name keeps `-n`, as in `zaloln golowon`.
 
 An `-ln` word is a new mention, so `zazozoln vuzuvem.` is *there is an Azozon*, and a later `-r` resume (`dazozor`) is that same bed, not the brand. A foreign name in a span uses the fence mark `^@` for the same job ([spans](/spans#when-required)).
 
@@ -83,9 +135,10 @@ On `/y/`, an `-ln` word [calls](/speech-moves#vocative) one bearer of the name, 
 >
 > "Hey, someone named Azozon!"
 
-**Compare with:** `gazozon` after a noun puts it in the brand (`zebahel gazozon` *the bed is an Azozon*), and `-l` on the root is the root’s own sense: `dazozol` is *a swan*.
+**Compare with:** two words look close to `dazozoln` and mean something else. `gazozon` after a noun puts that noun in the brand (`zebahel gazozon` *the bed is an Azozon*), so you still say the noun; `dazozoln` is the bed by itself. `-l` on the root is the root’s own sense: `dazozol` is *a swan*.
 
 ### Countries and traditions {#countries-traditions}
+<!-- Agent summary: a country root (`azabana`) or a tradition root (`uguge`) takes all four endings, one job each. `-n` = the named whole (`azabanan` Japan; Christianity); `-m` = belonging to its people (`gazabanam` Japanese; `gugugem` Christian); `-l` = its flag or symbol (`dazabanal` a Japanese flag; `dugugel` a crucifix); `-ln` = one thing that bears the name (`dazabanaln`, a ship named Japan). A nationality is no special case: a person, quality or thing from that people → `-m` (`zazozon gazabanam.`); `-n` on `/ɡ/` = a named label instead (style, brand, family name), so `zazozon gazabanan.` is not *Azozon is Japanese*. Country names are spelled from the English sound (`azabanan` from *Japan*); the lexicon shows that spelling for a name you type; a person's English name kept as written → a span. -->
 
 English uses separate words for a country, its people, and its flag (*Japan*, *Japanese*, *a Japanese flag*). In Ageben a country root or a tradition root takes all four endings, each with one job, so one root covers the country, its people, and its flag:
 
@@ -96,13 +149,37 @@ English uses separate words for a country, its people, and its flag (*Japan*, *J
 | `-l` | its flag: *a Japanese flag* | its symbol: *a crucifix* |
 | `-ln` | one thing that bears the name (*a ship named Japan*) | one thing that bears the name |
 
-`-n` names the whole and `-m` says someone or something belongs to it, so a nationality is not a special case. A person, a quality, or a thing from that people (*Japanese food*) takes `-m`; `-n` on `/ɡ/` is a named label instead: a style, a brand, or a family name (*Art Deco*, *iOS*, *Alon* **[Olowon]**).
+Here is the country root as the thing Azozon sees, with three of the endings. Watch the end of the second word:
+
+> `zazozon dazabanan vayebel.`
+>
+> z-Azozon | d-Azabanan | v-see
+>
+> "Azozon sees Japan."
+
+> `zazozon dazabanal vayebel.`
+>
+> z-Azozon | d-japan-flag | v-see
+>
+> "Azozon sees a Japanese flag."
+
+> `zazozon dazabanaln vayebel.`
+>
+> z-Azozon | d-Azabanan.instance | v-see
+>
+> "Azozon sees a Japan." (one thing that bears the name, such as a ship named Japan)
+
+`-n` names the whole and `-m` says someone or something belongs to it, so a nationality is not a special case. A person, a quality, or a thing from that people (*Japanese food*) takes `-m`:
 
 > `zazozon gazabanam.`
 >
 > z-Azozon | g-japanese
 >
 > "Azozon is Japanese."
+
+`-n` on `/ɡ/` is a named label instead: a style, a brand, or a family name (*Art Deco*, *iOS*, *Alon* **[Olowon]**). So `zazozon gazabanan.` gives Azozon the label *Japan*, and *Azozon is Japanese* needs `-m`.
+
+A tradition root takes the same endings. `zalazun gugugem.` is *Alazun is Christian*, and `dugugel` is *a crucifix*.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English |
@@ -115,8 +192,11 @@ Country names are spelled from the English sound (`azabanan` from *Japan*). The 
 
 ### Titled phrases (hook, join, span)
 <a id="titled-phrases"></a>
+<!-- Agent summary: a name of several words (store name, title, handle): put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase. Inner words keep their own endings: kind `-l`, abstract `-m`, resume `-r`, and a person or place that is itself a name `-n`. Hook: `dedudal el dogudal` = coffee instead of tea; `dedudal en dogudal` = the cafe name Coffee-Instead-of-Tea (`zalazun dedudal en dogudal vayebel.`). Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise. Span: the fence, `@` written / `-n` spoken (`zahelan d@[onuren alazun] vozuyel.`). A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`. -->
 
 A store name, a title, or a handle can be several words. Put `-n` on the hook, join, or span that holds those words together, and that ending names the whole phrase. Each inner word keeps its own ending: a kind stays `-l`, an abstract stays `-m`, a resume stays `-r`, and a person or place that is itself a name still takes `-n`.
+
+Take the hook `el`, where `A el B` means *B instead of A*. `dedudal el dogudal` is the ordinary phrase *coffee instead of tea*. Change the hook’s ending to `-n`, and the same words are a name:
 
 > `dedudal en dogudal`
 >
@@ -124,15 +204,38 @@ A store name, a title, or a handle can be several words. Put `-n` on the hook, j
 >
 > "Coffee-Instead-of-Tea" (a cafe name)
 
+Both nouns still end in `-l`, because tea and coffee are kinds here. Here is that name in a sentence:
+
+> `zalazun dedudal en dogudal vayebel.`
+>
+> z-Alazun | NAME[d-tea | instead | d-coffee] | v-see
+>
+> "Alazun sees Coffee-Instead-of-Tea."
+
+The table shows where `-n` goes in each of the three:
+
 | Package | Where `-n` sits | Inner words |
 |---------|-------------------|-------------|
 | hook | the hook (`en`, extra-noun `-n`, …) | sides keep `-l` / `-m` / `-r`, or `-n` if that side is a name |
 | join | the join (`zen`, …) | members keep their usual endings |
 | [span](/spans#when-required) | the fence (`@` / spoken `-n`) | inner words keep their usual endings |
 
+In a join, the list keeps its words, and the join word that closes it takes `-n`. `dogudal dedudal dal` is *coffee and tea*, and with `dan` it’s a name:
+
+> `zalazun dogudal dedudal dan vayebel.`
+>
+> z-Alazun | NAME[d-coffee | d-tea | d-and] | v-see
+>
+> "Alazun sees Coffee-and-Tea."
+
+The table’s `zen` is the same change on `zel`, the join for exactly one of the listed items.
+
+A span is named at its fence, which is `@` in writing and `-n` in speech. In `zahelan d@[onuren alazun] vozuyel.` (*Ahelan sang Onuren Alazun*), the span is the work that has that title.
+
 A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`.
 
 ### Multipart names {#multipart-names}
+<!-- Agent summary: full name = given name as the noun with `-n`, then the family name as a `/ɡ/` word with `-n` (`zalon golowon vowurol.`): like a brand, a family is a named group the person falls under; the person is one noun in one role. Given name first is usual; family name first, as an adjective before the noun (`golowon zalon`), only when your culture names people family first. A resume repeats the given name's stem (`zalor` = Alon Olowon); drop the family name once the person is known. Citation `alon golowon` has no role letter and only names; `alon golowon.` greets; `yalon golowon.` calls; `zalon golowon.` alone is a sentence, *Alon is an Olowon*. The family itself: `zuvayal golowon`; what it uses takes the *whose* hook (`dohahal om buvayal golowon`). A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`); only a `bl-` word would complete the family name. Two people in one role → a join after them (`zalon zolowon zal`). Hyphenated name = one word: roots joined left to right with mid-word `x`, `-n` names the whole (`zaloxolowon`, `zaloxolowon golowon`, `zogudaxedudan`). Business or product name: compact label = one `x` word; a maker = the product's `/ɡ/` name; a name with grammar inside = a titled phrase or a span. A nativized loan takes the same four endings as any content word. A dictionary compound is one stem with no mid-word `x` (`zebahehal`). -->
 
 English writes a given name and a family name as two words (*Alon Olowon*). Ageben does too. The given name is the noun, with `-n`, and the family name follows it as a `/ɡ/` word with `-n`: like a brand, a family is a named group the person falls under. Given name first is the usual order.
 
@@ -152,11 +255,13 @@ The family name describes the given name, so the person is still one noun in one
 | `zaloln golowon` | [one of a name](#name-instance--ln) | *someone named Alon Olowon* |
 | `zalor` | [resume](/pronouns) | *Alon* (the same person) |
 
-Put the family name first, as an adjective before the noun, only when your culture names people family first. The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om buvayal golowon` is *the Olowon family’s house*.
+Put the family name first, as an adjective before the noun (`golowon zalon`), only when your culture names people family first. Otherwise keep the given name first.
+
+The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om buvayal golowon` is *the Olowon family’s house*.
 
 A full name works as a [greeting](/word-endings#greeting) too: `alon golowon.` is Alon Olowon saying hello. A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*).
 
-A family name is an adjective, but the person who receives is a plain `/b/` word, so it may stand right after the family name: `zalon golowon balazun vezuyol.` is *Alon Olowon tells Alazun*, the same as `zalon golowon vezuyol balazun.` Only a [`bl-` word](/clause#extra-nouns) would complete it.
+What happens when a `/b/` word comes right after the family name? A family name is an adjective, and the only noun that completes an adjective is a [`bl-` word](/clause#extra-nouns), the second person or thing of a relation word, right after it. The person who receives is a plain `/b/` word, so it may stand right after the family name and still belongs to the verb: `zalon golowon balazun vezuyol.` is *Alon Olowon tells Alazun*, the same as `zalon golowon vezuyol balazun.`
 
 A **hyphenated name** (*Mary-Kate*, *Coffee-Tea*) is one word: roots join left to right with mid-word `x`, and `-n` names the whole.
 
@@ -176,7 +281,7 @@ A business or product name uses the same pieces. A compact label is one `x` word
 
 A nativized loan (a foreign word adapted into an Ageben root, plus an ordinary ending) takes the same four endings as any content word. A **dictionary compound** also fills one role: it is one stem, written without mid-word `x` (`zebahehal` *bedroom*).
 
-**Compare with:** `zalon golowon.` alone is a sentence: *Alon is an Olowon* ([classification](/predication#classification)). The citation `alon golowon` has no role letter, so it only names. Two people in one role take a [join](/joins#right-close) after them (`zalon zolowon zal`).
+**Compare with:** three forms look like a full name in a role and mean something else. `zalon golowon.` alone, with nothing after the family name, is a sentence: *Alon is an Olowon* ([classification](/predication#classification)). The citation `alon golowon` has no role letter, so it only names. Two people in one role are two nouns with the same letter and a [join](/joins#right-close) after them (`zalon zolowon zal`), which is *Alon and Olowon*.
 
 ### Practice {#intermediate-practice}
 
