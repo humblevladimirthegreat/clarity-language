@@ -740,7 +740,8 @@ function gradableParts(clause: Clause, tag: string): Map<string, LexWord[]> {
 
 /**
  * The gradable words of the clause a reply reaches back to (D2): the sentence before, or, when that is itself a short
- * reply, the clause the chain of replies rebuilt from the sentence it starts at. Each reply's part replaces the same part
+ * reply or a blank answer (a same-role reply or a citation, `yel zar vowurol hadurom. azozon. welazem.`), the clause the
+ * chain of replies rebuilt from the sentence it starts at. Each reply's part replaces the same part
  * of the clause (a `/ɡ/` predicate the predicate, a noun its role, a verb the verb) and its other words are added. Whether
  * that clause is a verbless claim is its first sentence's reading, unless a reply put a verb in it.
  */
@@ -749,7 +750,7 @@ function rebuiltGradable(result: ParseResult, context: VerblessContext, before: 
   for (;;) {
     const { utteranceIndex: ui, bodyIndex: bi } = chain[0]!;
     const kind = verblessKind(result.utterances, context, ui, bi);
-    const fills = kind === undefined && bi === 0 && result.resolve?.answers?.some((a) => a.utteranceIndex === ui && a.form === "sameRole");
+    const fills = kind === undefined && bi === 0 && result.resolve?.answers?.some((a) => a.utteranceIndex === ui && (a.form === "sameRole" || a.form === "citation"));
     if (kind !== "shortReply" && !fills) break;
     const earlier = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
     if (!earlier || earlier.bodyIndex === undefined) break;

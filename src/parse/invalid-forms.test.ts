@@ -252,6 +252,8 @@ const ROWS: Row[] = [
   { invalid: "yel zazozon vowurol. welazem.", rejection: "wReplyHostless", valid: "yel zodozel gelazem. welazem." },
   { invalid: "yel zazozon guzemel gelazem vowurol. wal.", rejection: "wReplyHostless", valid: "yel zazozon guzemel gelazem vowurol. wal guzemel." },
   { invalid: "zazozon vowurol hadurom. guzemel. welazem.", rejection: "wReplyHostless", valid: "zazozon vowurol hadurom. zodozel. welazem." },
+  // A citation answer carries the question's gradable word along, as a same-role reply does.
+  { invalid: "yel zar vowurol. azozon. welazem.", rejection: "wReplyHostless", valid: "yel zar vowurol hadurom. azozon. welazem." },
   { invalid: "zazozon vowurol xam zalazun guzemel veruvol. zalazun. welazem.", rejection: "wReplyHostless", valid: "zazozon vowurol xam zalazun guzemel veruvol hadurom. zalazun. welazem." },
   { invalid: "zazozon zol wrodol.", rejection: "wNoHost", valid: "zazozon zol wrodol gelazem." },
   { invalid: "zazozon vowurol yol zazozon vowurol.", rejection: "turnMidSentence", valid: "zazozon vowurol. yel zazozon vowurol." },

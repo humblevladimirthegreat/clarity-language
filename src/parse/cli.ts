@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 
+import { classifyAgebenSpan } from "../lint/ageben-docs.js";
 import { orderRegistry } from "../lint/construction-order.js";
 import { formatLater, laterConstructions, orderPoint, stageLearningOrder } from "../lint/draft-order.js";
 import { parseCliArgs } from "./cli-args.js";
@@ -86,6 +87,8 @@ if (llmPrompt) {
       let ids: readonly string[] = [];
       try {
         ids = parseWithTables(input, tables, { constructions: true }).constructions ?? [];
+        // A lone word (one word, no period) is a word span to lint:ageben, which counts only its own token and word ids.
+        if (classifyAgebenSpan(input) === "word") ids = ids.filter((id) => id.startsWith("token.") || id.startsWith("word."));
       } catch {
         // The report already shows the parse error.
       }

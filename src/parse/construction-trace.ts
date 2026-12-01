@@ -259,22 +259,48 @@ function joinAdverbUnits(root: CstNode): Set<CstNode> {
   return moved;
 }
 
+/**
+ * A lone `/ɡ/` join right after a plain adjective (`gonumul gelazem gal`): the grammar takes it as a standalone join
+ * (the path of `zodozel gar`, *what kind?*), but it closes the adjectives before it, so it traces as their right close
+ * (`gCoordPart.gJoinClose`). An `-r` join word stays a standalone join.
+ */
+function closingGJoins(root: CstNode): Set<CstNode> {
+  const closes = new Set<CstNode>();
+  const tokens = cstTokens(root).sort((a, b) => a.startOffset - b.startOffset);
+  const visit = (node: CstNode): void => {
+    for (const [key, elements] of Object.entries(node.children)) {
+      for (const element of elements) {
+        if (!isCstNode(element)) continue;
+        if (key === "standaloneJoin" && traceRule(node.name) === "gCoordPart") {
+          const join = tokenWord(element.children.JoinG?.[0]);
+          const start = firstOffset(element);
+          const before = tokenWord(tokens[tokens.findIndex((token) => token.startOffset === start) - 1]);
+          if (join && join.ending !== "r" && before?.pos === "g" && before.reading !== "join") closes.add(element);
+        }
+        visit(element);
+      }
+    }
+  };
+  visit(root);
+  return closes;
+}
+
 /** Collect `sentence.*` / `token.*` / `word.*` IDs from one sentence CST. */
 export function addCstConstructions(node: CstNode, out: Set<string>): void {
-  addCstNode(node, out, node.name, joinAdverbUnits(node));
+  addCstNode(node, out, node.name, joinAdverbUnits(node), closingGJoins(node));
 }
 
-function addMovedAdverb(unit: CstNode, out: Set<string>, moved: Set<CstNode>): void {
+function addMovedAdverb(unit: CstNode, out: Set<string>, moved: Set<CstNode>, closes: Set<CstNode>): void {
   out.add(traceId("vJoinClose", "sharedAfterJoin"));
   out.add(traceId("sharedAfterJoin", "hUnitRule"));
-  addCstNode(unit, out, unit.name, moved);
+  addCstNode(unit, out, unit.name, moved, closes);
 }
 
-function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<CstNode>): void {
+function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<CstNode>, closes: Set<CstNode>): void {
   for (const [key, all] of Object.entries(node.children)) {
     if (TRANSPARENT_KEYS.has(key)) {
       // A right-recursive rest of the same rule: its words trace as the rule's own.
-      for (const element of all) if (isCstNode(element)) addCstNode(element, out, rule, moved);
+      for (const element of all) if (isCstNode(element)) addCstNode(element, out, rule, moved, closes);
       continue;
     }
     // A phrase that is only a moved adverb traces as the join's shared slot alone.
@@ -282,7 +308,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
       if (!isCstNode(element)) return true;
       const unit = moved.has(element) ? element : key === "hCoord" ? firstHUnit(element) : undefined;
       if (!unit || !moved.has(unit) || cstTokens(element).length !== cstTokens(unit).length) return true;
-      addMovedAdverb(unit, out, moved);
+      addMovedAdverb(unit, out, moved, closes);
       return false;
     });
     if (elements.length === 0) continue;
@@ -291,9 +317,11 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
         const name = leadForceName(element, node.children.Force?.[0]);
         if (name) out.add(`sentence.leftEdge.${name}`);
       }
+    } else if (key === "standaloneJoin" && elements.every((element) => isCstNode(element) && closes.has(element))) {
+      out.add(traceId(rule, "gJoinClose"));
     } else out.add(traceId(rule, key));
     for (const element of elements) {
-      if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : element.name, moved);
+      if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : element.name, moved, closes);
       else addToken(element, out);
     }
   }

@@ -901,7 +901,7 @@ export const REJECTIONS = {
   hookStandIn: { anchor: "hooks.md#since", summary: "the only hook that takes a stand-in is `ul barl` (since); contrary to an event is `thezem blarl`" },
   dependentStanceOnly: {
     anchor: "dependents.md#hinges",
-    summary: "the sentence after a stand-in names an event or a thing; a stance word alone fills it only as a lone feeling, thanks, or sorry",
+    summary: "the sentence after a stand-in names an event or a thing (`zazozon vowurol thahum blarl. zodozel gerulol.`), so stance words alone do not fill it",
   },
   predicateAfterVerb: { anchor: "predication.md#property-is-adj", summary: "a /ɡ/ word right after the verb has no reading (no depictive or resultative); say the state in its own sentence, with `herom blarl`, or with the adjective as a verb under `thewom`" },
   blNoHost: { anchor: "clause.md#extra-nouns", summary: "a bl- word completes the /ɡ/ /h/ or /th/ word right before it, so it needs one there (`hewem blazozon`); a recipient is a plain /b/ (`balazun`)" },

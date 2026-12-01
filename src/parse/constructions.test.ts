@@ -78,6 +78,19 @@ describe("construction registry", () => {
     }
   });
 
+  it("traces a lone /ɡ/ join after a plain adjective as its right close, and one after a noun as a standalone join", () => {
+    const ids = (input: string): string[] => parse(input, undefined, { constructions: true }).constructions ?? [];
+    for (const input of ["zodozel gonumul gelazem gal vowurol.", "zodozel gonumul gelazem gam vowurol."]) {
+      assert.ok(ids(input).includes("sentence.gCoordPart.gJoinClose"), `${input} → ${ids(input).join(" ")}`);
+      assert.ok(!ids(input).includes("sentence.gCoordPart.standaloneJoin"), `${input} → ${ids(input).join(" ")}`);
+    }
+    // `zodozel gar` (what kind?) and an -r join after an adjective stay standalone joins.
+    for (const input of ["zodozel gar.", "zodozel gonumul gar."]) {
+      assert.ok(ids(input).includes("sentence.gCoordPart.standaloneJoin"), `${input} → ${ids(input).join(" ")}`);
+      assert.ok(!ids(input).includes("sentence.gCoordPart.gJoinClose"), `${input} → ${ids(input).join(" ")}`);
+    }
+  });
+
   it("reads a bl- after a feeling as whose stake on STAYING, HELD, UNPLACED, and as the landmark on every other urge", () => {
     const cases: [string, "reading.feelingStake" | "reading.feelingLandmark"][] = [
       ["thunathulam blazozon.", "reading.feelingStake"],

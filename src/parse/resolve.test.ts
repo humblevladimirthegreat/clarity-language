@@ -606,6 +606,9 @@ describe("resolve — fill answers (questions.md#fill-ask)", () => {
 
   it("ties a bare citation to one noun blank", () => {
     assert.deepEqual(answersOf("yel zar vowurol. yal azozon."), ["citation:zar"]);
+    assert.deepEqual(answersOf("yel dar zazozon vayebel. yal odozel."), ["citation:dar"]);
+    // The reader fills no `/b/` blank from a citation, so none is tied.
+    assert.deepEqual(answersOf("yel zazozon vowurol bar. alazun."), []);
   });
 
   it("ties a short reply that keeps the blanks' letters (fill-ask-jobs.md#short-replies)", () => {
