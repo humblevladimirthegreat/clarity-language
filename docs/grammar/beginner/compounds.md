@@ -102,9 +102,9 @@ Use the dictionary word whenever there is one. If the pairing is not in the dict
 
 ### One thing or two?
 <a id="compound-vs-separate"></a>
-<!-- Agent summary: count the things you mean. Two things → two words closed by a join (`zohowel zurewel zam` = a hammer and a wrench); one thing → one word with `x` (`zuwedaxubudal`); one familiar kind already in the dictionary → that entry, no `x` (`zebahehal` = bedroom, `zezalal` = sunflower). Contrast: `zazozon duwedaxubudal vumewel.` = Azozon finds peanut butter vs `zazozon duwedal dubudal dal vumewel.` = Azozon finds a peanut and butter; `zazozoxalazun vowurol.` = one person walks vs `zazozon zalazun zal vowurol.` = two people walk. A property is an adjective after the noun, not a second root (`zodozel gobulol` = a blue dog). Someone named from an event (*someone who teaches*) → a role compound. -->
+<!-- Agent summary: count the things you mean. Two things → two words; *and* between them → a join closing the list (`zohowel zurewel zam` = a hammer and a wrench); one thing → one word with `x` (`zuwedaxubudal`); one familiar kind already in the dictionary → that entry, no `x` (`zebahehal` = bedroom, `zezalal` = sunflower). Contrast: `zazozon duwedaxubudal vumewel.` = Azozon finds peanut butter vs `zazozon duwedal dubudal dal vumewel.` = Azozon finds a peanut and butter; `zazozoxalazun vowurol.` = one person walks vs `zazozon zalazun zal vowurol.` = two people walk. A property is an adjective after the noun, not a second root (`zodozel gobulol` = a blue dog). Someone named from an event (*someone who teaches*) → a role compound. -->
 
-Ask how many things you mean. *A hammer and a wrench* is two tools, so it's two Ageben words, closed by a [join](joins.md), the word after a list that says how its items combine. *Peanut butter* is one food, so it's one word. The same two roots can go either way:
+Ask how many things you mean. *A hammer and a wrench* is two tools, so it's two Ageben words, and *and* is a [join](joins.md) after them, the word after a list that says how its items combine. *Peanut butter* is one food, so it's one word. The same two roots can go either way:
 
 > `zazozon duwedaxubudal vumewel.`
 >

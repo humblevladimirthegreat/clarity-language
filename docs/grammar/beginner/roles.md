@@ -78,7 +78,7 @@ English *a teacher* says more than *someone who teaches*: teaching is that perso
 >
 > "A teacher runs."
 
-Every role compound has one of the two vowels, so you make this choice each time you write one. With `u`, the word never claims a practice, so one fight is enough for the first sentence below. The second claims that fighting is this person's practiced role, so after only one fight it's the wrong word.
+With `u`, the word never claims a practice, so one fight is enough for the first sentence below. The second claims that fighting is this person's practiced role, so after only one fight it's the wrong word.
 
 > `zwuzuvuvul vezuvel.`
 >
@@ -154,7 +154,7 @@ The seeing has two participants, and the part consonant says which of them you m
 
 What an event brings into being sits in `/d/` too (*Alazun builds a house*), so `d` names it as well: `dwudoguyol` is *something built*. A verb's `/d/` is either what it acts on (*see*) or what it makes (*construct*), and the verb says which.
 
-In the next example the role compound is itself a direct object. That's why it starts with `d` and then has `d` again as its part consonant:
+In the next example the role compound is itself a direct object, so it starts with `d`. It names what was built, so its part consonant is `d` too:
 
 > `zalazun voguyol. zazozon dwudoguyor vayebel.`
 >
@@ -210,7 +210,7 @@ Some stems name a relation (who is bound to whom), not an action. The other pers
 >
 > "Azozon pays money for Alazun."
 
-You now have all three part consonants. Each one is the role letter that the participant sat in during the event:
+Here are the three part consonants. Each one is the role letter that the participant sat in during the event:
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
