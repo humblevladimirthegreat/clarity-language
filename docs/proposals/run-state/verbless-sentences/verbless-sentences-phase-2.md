@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P2 of `verbless-sentences.md`. U3, U4 (plus U4b) and S1 all ran and merged. § 2 is not done (blocking). The proposal stays IN PROGRESS.
+- Commits: 43c9afb e10135c 37cce97 7115164 0c72530 a4a2d56 f763765
+- Decided by agent: none at review-later. One autonomous decision, high confidence, not flagged: a reply to an asked `/w/` restrictor is written as `wal.` (in 37cce97).
+- Blocking: should the verbless-list branch of `fragment()` be deleted? It is not dead code: end-mark-less phrases on `rank-joins.md` still reach it. Recommendation: keep it (high). No later phase needs it.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (148s). Round trip `ok` went from 1074 to 1084, with 7 P1 keys accepted. No recall gate ran.
+- Units: 4 (U3, U4, U4b, S1)
+- Inefficient: no `round-trip --save` was made at the run's start, so proving that no `ok` trip failed took a base-commit round-trip save in a worktree plus a comparison. U4 and U4b each ran round-trip twice.
