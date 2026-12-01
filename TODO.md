@@ -89,6 +89,12 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -restrictors.md: whether *always except when it rains* entails not walking in the rain (the page says only that the claim leaves those times out)
 -restrictors.md: what `huam` means with listed exceptions
 -parser: `hookStandIn` in `src/parse/constructions.ts` gives *contrary to an event* as `thezem blarl`, while the comment at `src/parse/invalid-forms.test.ts:352` says `hezom barl`
+-clause-sequence.md: what `xen` means beyond *or maybe* / *failing that* (the fallback rule is stated only on try.md, later)
+-clause-sequence.md: what `xun` denies (only the table's *and then not…* and the gloss `x-and-then-not` state it)
+-clause-sequence.md: which clause join to use when unsure, and whether `-n` goes on other join vowels
+-fill-ask-jobs.md: what kind of question or offer `yael` answers (the page says only *take up an offered option*, with no example)
+-questions.md / fill-ask-jobs.md: whether a one-noun reply that keeps its letter (`zazozon.` after `zar`) is wrong; questions.md says a one-noun reply is a citation, fill-ask-jobs.md says a noun without its `/b/` after `bar` answers nothing
+-fill-ask-jobs.md: why `hewem` takes `blar` while hooks take `bar`
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
