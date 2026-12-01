@@ -64,6 +64,10 @@ describe("realizer: short replies", () => {
     assert.deepEqual([out.verdict, out.realized], ["ok", "yel har zahelan vowurol."]);
   });
 
+  it("writes a reply to an asked /w/ restrictor as the restrictor word alone", () => {
+    assert.deepEqual(trip("yel war guzemel zazozon. wal."), { verdict: "ok", realized: "wal." });
+  });
+
   it("writes a stand-in for a clause an extra noun hosts as its word, the clause right after it", () => {
     for (const text of ["yel zazozon vowurol ul bar. ul barl zalazun vezuvel.", "zazozon vowurol ul barl zalazun vezuvel."]) {
       assert.deepEqual(trip(text), { verdict: "ok", realized: lastSentence(text) }, text);
