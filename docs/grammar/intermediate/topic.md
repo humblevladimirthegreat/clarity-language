@@ -79,7 +79,7 @@ A topic word may also stand alone as a whole sentence, to announce a topic befor
 A topic word needs no voice of its own: the `/x/` word itself marks the change of topic. The speech move is unchanged, because a topic word after a period keeps the speech act of the sentence before it ([what carries past a period](sentence-linkers.md#past-a-period)).
 
 ### The topic pronoun {#topic-pronoun}
-<!-- Agent summary: topic pronoun = `ale` *star* + `-n` in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; a thing topic works the same. Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om balen vowurol.`. After `xawan`, both speakers say `zalen` for the same person. Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`). Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`. No topic set → `zalen` is not a sentence. `-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility. `zalenx` = the topic and associates. *As for* (`hehugom`) leaves the topic alone; `xavedam` clears it → `xazozor` before the next `zalen`. -->
+<!-- Agent summary: topic pronoun = `ale` *star* + `-n` in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; a thing topic works the same. Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om balen vowurol.`. After `xawan`, both speakers say `zalen` for the same person. Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`). Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`. No topic set → `zalen` is not a sentence. `-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility. `zalenx` = the topic and associates. Another subject leaves the topic alone (`xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`); `xavedam` clears it → `xazozor` before the next `zalen`. -->
 
 English refers back to the topic with *he*, *her*, *it*, and so on, changing the word with the role. Ageben has one topic pronoun: **`ale`** *star* with `-n`, in `/z/`, `/d/`, or `/b/`. Only the role letter changes: `zalen` is the topic as subject, `dalen` as object, and `balen` as extra noun. With it you can keep talking about the topic in any role without repeating its name. (cue: same root as `alel` *star*: the topic is the star of the talk)
 
@@ -119,13 +119,13 @@ So write `zalen` whenever the topic is the doer.
 
 The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences. To set the same topic afresh, name it again with `xazozor`. On `-l` and `-m` the star root keeps its ordinary senses: `zalel` *a star*, `zalem` *visibility*. `-x` adds associates: `zalenx` *the topic and associates*.
 
-Because `zalen` means whatever the topic is, you need to know which words change the topic. *As for* sets the scene for one sentence and doesn't change the topic, so the `zalen` in the last sentence here is still Azozon:
+Because `zalen` means whatever the topic is, you need to know which words change the topic. Only an `/x/` word does. A sentence with another subject doesn't change the topic, so the `zalen` in the last sentence here is still Azozon:
 
-> `xazozon zalen vowurol. hehugom blalazun zodozel veruvol. zalen vehohel.`
+> `xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`
 >
-> x-Azozon | z-TOPIC | v-walk . [h-about | bl-Alazun] | z-dog | v-run . z-TOPIC | v-sit
+> x-Azozon | z-TOPIC | v-walk . z-Alazun | v-run . z-TOPIC | v-sit
 >
-> "Now, about Azozon: Azozon walks. As for Alazun, a dog runs. Azozon sits."
+> "Now, about Azozon: Azozon walks. Alazun runs. Azozon sits."
 
 A topic pronoun with no topic set is not a sentence. `xavedam` clears the topic, so after a side topic you return explicitly before the next `zalen`:
 
@@ -263,15 +263,15 @@ You can still refer to the topic from inside a dependent: `zalen` and role point
 A clause join is not a dependent, but it keeps the clauses in one written sentence, so a topic word cannot follow one either: change the topic after a period.
 
 ### Asking about the topic {#topic-question}
-<!-- Agent summary: ask *which topic?* = fill-ask blank `zar` + `gehugom` *topic*: `zazozon vezuyol. yel zar gehugom.`. Natural answer = a lone `/x/` introduce or return (`xodozel`, `xazozor`), which sets the topic for both speakers. English *topic* jobs: the discourse topic → `/x/` (only `/x/` sets the topic); setting the scene for one sentence → `hehugom` *as for*; contrasting one phrase → `&`; ranking among others → `zal` / `zom` / `zol`. -->
+<!-- Agent summary: ask *about what?* = `hehugom` + fill-ask blank `blar`: `zazozon vezuyol. yel hehugom blar.`; with a say act `hehugom` reads *about*, not *as for*. Natural answer = a lone `/x/` introduce or return (`xodozel`, `xazozor`), which sets the topic for both speakers. English *topic* jobs: the discourse topic → `/x/` (only `/x/` sets the topic); setting the scene for one sentence → `hehugom` *as for*; contrasting one phrase → `&`; ranking among others → `zal` / `zom` / `zol`. -->
 
-To ask what the talk is about, ask *which topic?*: the fill-ask blank `zar`, then `gehugom` *topic*. The natural answer is a lone `/x/` introduce or return, which sets the topic for both speakers.
+To ask what the talk is about, ask *about what?*: `hehugom`, then the fill-ask blank `blar`. With an act of saying, `hehugom` tells what the saying is about, so here it reads *about* rather than *as for*. The natural answer is a lone `/x/` introduce or return, which sets the topic for both speakers.
 
-> `zazozon vezuyol. yel zar gehugom.`
+> `zazozon vezuyol. yel hehugom blar.`
 >
-> z-Azozon | v-tell . y-question | [z-wh | g-about]
+> z-Azozon | v-tell . y-question | [h-about | bl-wh]
 >
-> "Azozon talks." "Which topic?"
+> "Azozon talks." "About what?"
 
 An answer of `xodozel` *now, about a dog* introduces a topic, and `xazozor` *back to Azozon* returns to one.
 
@@ -321,7 +321,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 x-Azozon | z-TOPIC | v-write . z-Alazun | d-TOPIC | v-see
 :::
 
-**2.** *As for the book, Alazun writes.*
+**2.** *Alazun writes about the book.*
 
 ::: details Show answer
 `hehugom blanal zalazun varuyol.`
@@ -371,12 +371,12 @@ x-Alazun | z-TOPIC | v-write . x-by-the-way | z-Azozon | d-book | v-see . x-←A
 *Now, about Alazun: Alazun writes. By the way, Azozon sees a book. Back to Alazun: Alazun tells.*
 :::
 
-**2.** `zazozon vezuyol. yel zar gehugom.`
+**2.** `zazozon vezuyol. yel hehugom blar.`
 
 ::: details Show answer
-z-Azozon | v-tell . y-question | [z-wh | g-about]
+z-Azozon | v-tell . y-question | [h-about | bl-wh]
 
-*Azozon talks. Which topic?* / *What are we talking about?*
+*Azozon talks. About what?* / *What are we talking about?*
 :::
 
 **3.** `xawan zalen varuyol.`

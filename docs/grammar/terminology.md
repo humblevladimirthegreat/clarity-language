@@ -112,6 +112,16 @@ Hosted *can* / *can’t* (`xa` / `xe` / `xo` / `xu`) and hostless **ABIL**.
 
 [Can and can't](/can-and-cant#ability)
 
+### About
+
+<a id="as-for"></a>
+
+The of-relation `gehugom` / `hehugom` + `/b/`: what a work or act is about (`danal gehugom blalazun` *a book about Alazun*, `zazozon vezuyol hehugom blalazun.` *Azozon talks about Alazun*). With acts other than saying, knowing or making, `hehugom` reads *as for X* and sets the scene for one sentence.
+
+[Part of, made of, from](/of-relations#of-relations) · [People and places](say-people-places.md#as-for)
+
+**Compare with:** sake [met](#met-unmet-motive-prescription-sakes) / unmet on `/ɡ/` is how a sake stands toward a noun, not *about*. *Now, about X* sets the [topic](#topic).
+
 ### Act word
 
 The written `/y/` word: `yal` / `yel` / `yol` / `yul` and soft `-m`.
@@ -173,14 +183,6 @@ The word a `-r` form points back to.
 How many items sit before a join: **list** (2+), **single-item** (1), **standalone** (0).
 
 [Joins](/joins#single-item-phrase)
-
-### As-for
-
-Complex `/h/` + `/b/` (`hehugom`) *as for X*: sets the scene for one sentence.
-
-[People and places](say-people-places.md#as-for)
-
-**Compare with:** sake [met](#met-unmet-motive-prescription-sakes) / unmet on `/ɡ/` is how a sake stands toward a noun, not *as for*. *Now, about X* sets the [topic](#topic).
 
 ### Aside
 
@@ -682,7 +684,7 @@ Sake stances `tha` / `thu` (Beginner); `the` (Beginner ought); `tho` (Intermedia
 
 [Sakes](/sakes)
 
-**Compare with:** [as-for](#as-for) is `hehugom`, not a sake stance.
+**Compare with:** [about](#as-for) is `hehugom`, not a sake stance.
 
 ### Named handle
 
@@ -1060,7 +1062,7 @@ What the talk is about from here on, set only by an `/x/` word: introduce (`xazo
 
 [Topic](/topic#topic)
 
-**Compare with:** [as-for](#as-for) sets the scene for one sentence only and sets no topic. A [topic stretch](#topic-stretch) restarts the role pointer anchors.
+**Compare with:** [about](#as-for) (`hehugom`, *as for*) sets the scene for one sentence only and sets no topic. A [topic stretch](#topic-stretch) restarts the role pointer anchors.
 
 ### Topic pronoun
 
