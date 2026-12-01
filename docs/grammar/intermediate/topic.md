@@ -123,7 +123,7 @@ Because `zalen` means whatever the topic is, you need to know which words change
 
 > `xazozon zalen vowurol. hehugom blalazun zodozel veruvol. zalen vehohel.`
 >
-> x-Azozon | z-TOPIC | v-walk . [h-as-for | bl-Alazun] | z-dog | v-run . z-TOPIC | v-sit
+> x-Azozon | z-TOPIC | v-walk . [h-about | bl-Alazun] | z-dog | v-run . z-TOPIC | v-sit
 >
 > "Now, about Azozon: Azozon walks. As for Alazun, a dog runs. Azozon sits."
 
@@ -252,7 +252,7 @@ In the next run *as for* sets the scene for the clause Azozon reports. Nothing i
 
 > `xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.`
 >
-> x-Azozon | z-TOPIC | v-tell | d-that-clause | [h-as-for | bl-Alazun] | z-dog | v-run . z-TOPIC | v-sit
+> x-Azozon | z-TOPIC | v-tell | d-that-clause | [h-about | bl-Alazun] | z-dog | v-run . z-TOPIC | v-sit
 >
 > "Now, about Azozon: Azozon says that, as for Alazun, a dog runs. Azozon sits."
 
@@ -269,7 +269,7 @@ To ask what the talk is about, ask *which topic?*: the fill-ask blank `zar`, the
 
 > `zazozon vezuyol. yel zar gehugom.`
 >
-> z-Azozon | v-tell . y-question | [z-wh | g-topic]
+> z-Azozon | v-tell . y-question | [z-wh | g-about]
 >
 > "Azozon talks." "Which topic?"
 
@@ -326,7 +326,7 @@ x-Azozon | z-TOPIC | v-write . z-Alazun | d-TOPIC | v-see
 ::: details Show answer
 `hehugom blanal zalazun varuyol.`
 
-[h-as-for | bl-book] | z-Alazun | v-write
+[h-about | bl-book] | z-Alazun | v-write
 :::
 
 **3.** *Now, about some books: Azozon sees them.*
@@ -374,7 +374,7 @@ x-Alazun | z-TOPIC | v-write . x-by-the-way | z-Azozon | d-book | v-see . x-←A
 **2.** `zazozon vezuyol. yel zar gehugom.`
 
 ::: details Show answer
-z-Azozon | v-tell . y-question | [z-wh | g-topic]
+z-Azozon | v-tell . y-question | [z-wh | g-about]
 
 *Azozon talks. Which topic?* / *What are we talking about?*
 :::
