@@ -210,13 +210,7 @@ And `derth` stands for a question:
 >
 > "Azozon sees whether Alazun walks. Ahelan sees that." (whether Alazun walks)
 
-The content can be anything a sentence says: a verbless sentence, a denied event, or several sentences chained with `/x/`. A [resume](/pronouns#resume-r), a word ending in `-r` that means the most recent word with the same stem, picks up one word, and `-rth` picks up what was said. Watch the object of *sees* in this pair:
-
-> `zodozel veruvol. zazozon dodozer vayebel.`
->
-> z-dog | v-run . z-Azozon | d-←dog | v-see
->
-> "A dog runs. Azozon sees the dog."
+The content can be anything a sentence says: a verbless sentence, a denied event, or several sentences chained with `/x/`. A [resume](/pronouns#resume-r), a word ending in `-r` that means the most recent word with the same stem, picks up one word, and `-rth` picks up what was said. Watch the object of *sees*: in `zodozel veruvol. zazozon dodozer vayebel.` (*A dog runs. Azozon sees the dog.*), `dodozer` picks up the dog. Here `darth` picks up the claim:
 
 > `zodozel veruvol. zazozon vayebel darth.`
 >
