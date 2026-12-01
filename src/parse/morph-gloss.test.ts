@@ -762,7 +762,7 @@ describe("morphGlossLine — topic and generic pronouns", () => {
   it("glosses a topic word with its own hooks, and the clearing linkers", () => {
     expectLine("xodozel om bazozon zalazun vayebel.", "x-dog | [used-by | b-Azozon] | z-Alazun | v-see");
     expectLine("xevewom zazozon vowurol.", "x-next | z-Azozon | v-walk");
-    expectLine("hehugom blazozon zalazun vowurol.", "[h-as-for | bl-Azozon] | z-Alazun | v-walk");
+    expectLine("hehugom blazozon zalazun vowurol.", "[h-about | bl-Azozon] | z-Alazun | v-walk");
   });
 });
 

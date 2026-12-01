@@ -1098,7 +1098,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ®️,registered,arunu,title,takes-away,none,r,,,,registration,
 ™️,trademark,edunu,title,takes-away,none,d,claim,trademark claims brand identity; claim is asserting as yours,,brand,
 🫟,splatter,azula,nature,holds,none,z,disorder,splatter makes a mess; disorder is the unobservable lack of order,,mess; stain,
-#️⃣,hash,ehugo,sign,order,none,h,topic,hash marks a topic,m.h:as-for,issue; theme; matter; subject,topic.md#intermediate-practice
+#️⃣,hash,ehugo,sign,order,none,h,topic,hash marks a topic,m.h:as-for,issue; theme; matter; subject,
 *️⃣,asterisk,azugu,sign,takes-away,none,z,wildcard,an asterisk stands in for any characters,,,
 🔠,upper-case,elugo,sign,order,none,b,,,,,
 🔡,lower-case,olugo,sign,order,none,l,casualness,lowercase skips the formality of capitals,,,
