@@ -23,8 +23,9 @@ English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it wil
 ### Evidentiality {#evidentiality}
 <a id="evidential"></a>
 <a id="content-readings"></a>
+<!-- Agent summary: seven channels, each a `/th/` stance word saying how you know; pick one. Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY. Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold). Received: `thebam` REPORTED (someone said or wrote it; a document counts). Internal: `thabem` INTUITION (a gut sense). Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.` Only LIVE and MEMORY place the event in time; another time on the other channels → a when-frame (time hinge, clock or date, signed offset on the channel); forecast = channel + later offset. Channel word alone = short reply (`yel zalazun varuyol. thebam.`). Heard it yourself → LIVE (`zalazun thugem vozuyel.`); told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act = `/v/` verb. Nothing behind the claim → MAY; a feeling ≠ INTUITION; what a schedule says → PLAN; a tale ≠ a report. -->
 
-You already pick [LIVE or MEMORY](/knowing#live-vs-memory) when the claim is in your senses now, or you remember sensing it. Five more channels complete the set: similar cases, clues about this case, a proof from premises, a report, or a gut sense. The same walk can then be reported seven ways, and the listener always knows what your claim rests on. Under other role letters the channel roots are ordinary words (`vugel` *to attest*, `debal` *an ear*).
+You already choose between [LIVE and MEMORY](/knowing#live-vs-memory): LIVE when the scene is in your senses as you speak, MEMORY when you remember sensing it. Five more channels complete the set, for a claim you know some other way: from similar cases, from clues about this case, from premises, from a report, or from a gut sense. With all seven you can report the same event seven ways, and each one says what your claim rests on.
 
 The seven channels come in four kinds:
 
@@ -35,9 +36,7 @@ The seven channels come in four kinds:
 | **Received** | REPORTED | someone else said or wrote it |
 | **Internal** | INTUITION | you have a sense you cannot fully spell out |
 
-The other channels do not place the event in time. When a reasoned or reported event happened at another time, add a when-frame: [*before* / *after* / *while*](/dependents#time-hinges), a clock or date, or a time offset with a plus or minus sign on the channel. A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know.
-
-**For *could be* with nothing behind it, use:** [MAY](/knowing#may). When English *I think* means you have reasons (you worked it out, you heard it, you sense it), pick the channel for those reasons instead.
+Each channel is one `/th/` word:
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -49,7 +48,33 @@ The other channels do not place the event in time. When a reasoned or reported e
 | **`thebam`** | REPORTED: someone else said or wrote it | *so they say* / *according to…* | `ebal` *ear* | 👂: you take in what others pass on |
 | **`thabem`** | INTUITION: a gut sense | *my gut says* | `abel` *heart* | ❤️: knowing you cannot fully spell out |
 
-Pick one channel for how you know.
+Under other role letters the channel roots are ordinary words (`vugel` *to attest*, `debal` *an ear*), and the *Same root as* column lists them to help you remember each channel.
+
+Pick one channel for how you know. The three reasoned channels are the ones to learn to tell apart, so here is one claim on each of them. A pattern comes from other cases like this one, so you could make the claim before you see anything of this case:
+
+> `zalazun thubom vezuvel.`
+>
+> z-Alazun | th-PATTERN | v-sleep
+>
+> "Alazun is asleep, going by the pattern." (Alazun sleeps at this hour every day)
+
+Clues come from this case. Something in front of you points to the claim:
+
+> `zalazun theyom vezuvel.`
+>
+> z-Alazun | th-CLUES | v-sleep
+>
+> "Alazun is asleep, apparently." (the light is off and the room is quiet)
+
+A deduction claims more than either. You hold premises, and if they hold, the claim must hold too:
+
+> `zalazun thanam vezuvel.`
+>
+> z-Alazun | th-DEDUCED | v-sleep
+>
+> "Alazun is asleep, it follows." (Alazun sleeps whenever the door is shut, and the door is shut)
+
+The last two channels are for what you didn't work out. REPORTED is for anything someone else said or wrote. A document is REPORTED: someone wrote it, so it reached you from someone else. INTUITION is for a sense you can't fully spell out.
 
 > `zalazun thebam varuyol.`
 >
@@ -63,7 +88,23 @@ Pick one channel for how you know.
 >
 > "Alazun is asleep, my gut says."
 
-A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as English *So I hear.* is: it backs the sentence before with your evidence, so you answer a yes/no question and say how you know in one word.
+English *I hear* does not always mean REPORTED. When you hear the singing yourself, your evidence is what you heard, so the channel is LIVE, which covers every sense. REPORTED is for when someone told you about it.
+
+> `zalazun thugem vozuyel.`
+>
+> z-Alazun | th-LIVE | v-sing
+>
+> "Alazun is singing, I can hear it."
+
+> `zalazun thebam vozuyel.`
+>
+> z-Alazun | th-REPORTED | v-sing
+>
+> "Alazun is singing, so I hear."
+
+LIVE and MEMORY also place the event in time: a LIVE claim is present, and a MEMORY claim is past. The other channels do not place the event in time. When a reasoned or reported event happened at another time, add a when-frame: [*before* / *after* / *while*](/dependents#time-hinges), a clock or date, or a time offset with a plus or minus sign on the channel. A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know.
+
+A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as English *So I hear.* is. It backs the sentence before it with your evidence, so one word answers a yes/no question and says how you know.
 
 > `yel zalazun varuyol. thebam.`
 >
@@ -71,21 +112,40 @@ A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as Englis
 >
 > "Does Alazun write?" "So I hear."
 
-A document is REPORTED: someone wrote it, so it reached you from someone else.
+**For *could be* with nothing behind it, use:** [MAY](/knowing#may). English *I think* covers both cases. When it means you have reasons (you worked it out, you heard it, you sense it), pick the channel for those reasons instead.
 
-**Compare with:** hearing a door is an ordinary `/v/` verb, not REPORTED. A feeling such as fear or hope is an [emotion compose](feelings.md#emotion-compose); INTUITION is a way of knowing, not a feeling about the event. Something a schedule says will happen is someone's [PLAN](/intention#plan-predict). A tale you tell for its own sake is an imagined scene, not a report of fact.
+**Compare with:** hearing a door is something you do, so it's an ordinary `/v/` verb. A feeling such as fear or hope is an [emotion compose](feelings.md#emotion-compose), while INTUITION is a way of knowing. Something a schedule says will happen is someone's [PLAN](/intention#plan-predict). A tale you tell for its own sake is an imagined scene, not a report of fact.
 
 ### Evidence strength {#evidence-strength}
+<!-- Agent summary: ending on a channel = how strong the evidence is; test = what you could offer if asked *how do you know?* `-l`: you could show it (something checkable apart from you); `-m` (default): you could describe it; `-r`: you could only gesture at it. `zalazun thebal vudurul.` (reliable source) / `zalazun thebam vudurul.` / `zalazun thebar vudurul.` (rumor). Graded per channel: LIVE clarity of view (`thugel` / `thugem` / `thuger`), MEMORY vividness (`thevul` / `thevum` / `thevur`), PATTERN number and consistency of cases (`thubol` / `thubom` / `thubor`), CLUES strength of clues (`theyol` / `theyom` / `theyor`), DEDUCED how far you checked the steps, not the premises (`thanal` / `thanam` / `thanar`), REPORTED reliability of the source (`thebal` / `thebam` / `thebar`), INTUITION how well you can state the basis (`thabel` / `thabem` / `thaber`). LIVE, MEMORY `-l` = could narrate in fine detail; INTUITION `-l` = can say what it rests on. Same order as the settled-to-passing scale. Strength ≠ how sure you feel, ≠ likelihood (stance number: `verulal thubol th+50.`, `zalazun thebar th+99 vudurul.`), ≠ distance from the event (`th#N`). -->
 
-English grades evidence with words like *clearly*, *a glimpse*, and *rumor has it*. In Ageben the ending on a channel says how strong the evidence is. Use `-m` by default. The test is what you could offer if someone asked *how do you know?*:
+English grades evidence with words like *clearly*, *a glimpse*, and *rumor has it*. In Ageben the ending on the channel word says how strong your evidence is. To choose the ending, ask what you could offer if someone asked *how do you know?*:
 
 - `-l`: you could **show** it. You can hand over something checkable apart from you (the document, the clues, the source), and the hearer can weigh it themselves.
 - `-m`: you could **describe** it. You can say what you saw, were told, or noticed, and the hearer takes your account on trust.
 - `-r`: you could only **gesture** at it. You can point toward it but cannot state it precisely, so a follow-up question would find little behind it.
 
-What counts as showing depends on the channel, so the table names what each channel grades. The three run in the order of the [settled-to-passing scale](/knowing#settled-to-passing), with `-l` the settled end and `-r` the passing end; on a channel, that scale reads as evidence strength.
+Use `-m` by default. Here is one report at each strength, strongest first:
 
-Strength grades your evidence, not how sure you feel and not how likely the event is. Likelihood is a separate [stance number](number-roles.md#number-as-stance-by-marker) (`th+70`), so a strong pattern can still give middling odds, and a rumor can claim certainty. Strength is also not distance from the event: that is `th#N`, so a compiled report that is several hands removed can still be `-l`.
+> `zalazun thebal vudurul.`
+>
+> z-Alazun | th-REPORTED.strong | v-departure
+>
+> "Alazun left, according to a reliable source."
+
+> `zalazun thebam vudurul.`
+>
+> z-Alazun | th-REPORTED | v-departure
+>
+> "Alazun left, so they say."
+
+> `zalazun thebar vudurul.`
+>
+> z-Alazun | th-REPORTED.weak | v-departure
+>
+> "Rumor has it Alazun left."
+
+What counts as showing depends on the channel, so the table names what each channel grades.
 
 <!-- cheat-sheet: knowing-intending -->
 | Channel | Graded on | `-l` show | `-m` (default) describe | `-r` gesture |
@@ -98,15 +158,7 @@ Strength grades your evidence, not how sure you feel and not how likely the even
 | REPORTED | reliability of the source | `thebal` a reliable source or an authoritative document | `thebam` | `thebar` a rumor or an unofficial note |
 | INTUITION | how well you can state the basis | `thabel` a strong gut sense | `thabem` | `thaber` a faint hunch |
 
-Two rows stretch the word *show*. A live view is gone once the moment passes, so for LIVE and MEMORY `-l` means you could narrate it in fine detail. INTUITION is private, so `-l` means you can say what the sense rests on, not that you can hand it over.
-
-DEDUCED grades how far you checked the steps, not the premises. A step can be airtight and still start from a false premise, so a deduction is only as good as what it was deduced from.
-
-> `zalazun thebar vudurul.`
->
-> z-Alazun | th-REPORTED.weak | v-departure
->
-> "Rumor has it Alazun left."
+On three rows you have nothing to hand over, so *show* means something else there. A live view is gone once the moment passes, so for LIVE and MEMORY `-l` means you could narrate it in fine detail.
 
 > `zazozon thevul vowurol.`
 >
@@ -114,11 +166,38 @@ DEDUCED grades how far you checked the steps, not the premises. A step can be ai
 >
 > "Azozon walked, I remember it clearly."
 
+INTUITION is private, so `-l` means you can say what the sense rests on. On DEDUCED, the ending grades how far you checked the steps, not the premises. A step can be airtight and still start from a false premise, so a deduction is only as good as what it was deduced from.
+
+The three endings run in the same order as on MAY, the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is the settled end, `-m` is the default in the middle, and `-r` is the passing end. On a channel, that scale reads as evidence strength.
+
+Strength grades your evidence. It doesn't say how sure you feel or how likely the event is. Likelihood is a separate [stance number](number-roles.md#number-as-stance-by-marker), a percent such as `th+70`, so a strong pattern can still give middling odds, and a rumor can claim certainty:
+
+> `verulal thubol th+50.`
+>
+> v-rain | th-PATTERN.strong | th-50-percent-likely
+>
+> "It's 50% likely that it rains, going by a well-established pattern."
+
+> `zalazun thebar th+99 vudurul.`
+>
+> z-Alazun | th-REPORTED.weak | th-99-percent-likely | v-departure
+>
+> "Rumor has it that it's 99% likely Alazun left."
+
+Strength is also not distance from the event. That is `th#N`, a count of the hands a claim passed through, so a compiled report that is several hands removed can still be `-l`.
+
 ### Second-hand and further (`th#N`) {#hand-depth}
+<!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES = cases / clues known only from reports. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
 
-English *second-hand*, *third-hand*, *a secondary source* and *a tertiary source* count the hands between the person who was there and you. A channel does not say that. Add a [stance number](number-roles.md#number-as-stance-by-marker) with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*.
+English *second-hand*, *third-hand*, *a secondary source* and *a tertiary source* count the hands between the person who was there and you. A channel does not say that. To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*.
 
-The channel says what form the claim reached you in, and the number says how far that is from the event. So `throdol` (`th#2`) is one step removed: told by someone who was there, or written by someone who asked them. `throgel` (`th#3`) is two steps removed: told by someone who was told, or compiled from reports. (cue: `o` ≈ rank, the place in the chain)
+The channel says what form the claim reached you in, and the number says how far that is from the event. So `throdol` (`th#2`) is one step removed: told by someone who was there, or written by someone who asked them. `throgel` (`th#3`) is two steps removed: told by someone who was told, or compiled from reports. (cue: `o` is rank, the place in the chain)
+
+> `zalazun thebam throdol vudurul.`
+>
+> z-Alazun | th-REPORTED | th-2nd-hand | v-departure
+>
+> "I heard second-hand that Alazun left."
 
 > `zalazun thebam throgel vudurul.`
 >
@@ -126,21 +205,32 @@ The channel says what form the claim reached you in, and the number says how far
 >
 > "I heard third-hand that Alazun left."
 
+The count is separate from how reliable your source is, which is the ending on the channel. In the next sentence the newspaper is a reliable source, so the channel is `thebal`, and the article is still second-hand:
+
 > `zalazun thebal blunonal throdol vudurul.`
 >
 > z-Alazun | [th-REPORTED.strong | bl-newspaper] | th-2nd-hand | v-departure
 >
 > "Alazun left, according to a newspaper article by someone who interviewed people who were there."
 
-Alone, `th#N` says the claim was passed on to you, without saying in what form. After a channel it adds the form: REPORTED (a retelling, a secondary source, or lore passed down), PATTERN (cases you know only from reports), or CLUES (clues you know only from reports). The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES. First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.
+Alone, `th#N` says the claim was passed on to you, without saying in what form:
+
+> `zalazun throdol vudurul.`
+>
+> z-Alazun | th-2nd-hand | v-departure
+>
+> "Alazun left, as it reached me second-hand."
+
+With a channel before it, you say the form too: REPORTED (a retelling, a secondary source, or lore passed down), PATTERN (cases you know only from reports), or CLUES (clues you know only from reports). The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES. First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.
 
 The usual number endings apply: `-m` *about N-th hand* (`throgem`), `-r` with a digit *the same depth as before* (`throger`). Digitless `thror` under a question asks *how many hands?*
 
 **Compare with:** `th_N` names *which* numbered source the claim rests on; `th#N` counts *how many hands* it passed through. Reliability of the one source you heard from is the ending on the channel (`thebal` / `thebar`).
 
 ### Source (`bl-` after the channel) {#source}
+<!-- Agent summary: source = who or what you got the claim from: a `bl-` noun right after the channel, its host (`zalazun thebam blazozon vudurul.` = according to Azozon; `zalazun thugem blugewel vezuvel.` = going by the camera). Speaker or document on REPORTED; screen or recording on LIVE and MEMORY. `bl-` after the channel = source; plain `b-` = who receives (`zalazun thebam blazozon vezuyol bahelan.` = Alazun tells Ahelan, according to Azozon). The claim is still yours to pass on. Numbered footnote source = `th_N`. Unnamed source: `thebam bleyel blar` = according to some person, leaves open whether you hold the name back or lost track; say which in a sentence of its own with written `yal`, in your own voice (`zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.` = I know who; with `vul` after `vanam` = I don't know who, a rumor). -->
 
-English *according to Azozon* and *going by the camera* name who or what you got the claim from, its **source**. Put that noun in a `bl-` word right after the channel. The channel is its [host](/clause#extra-nouns), so the `bl-` word is the source, not someone who receives anything.
+English *according to Azozon* and *going by the camera* name who or what you got the claim from, its **source**. Put that noun in a `bl-` word right after the channel. A `bl-` word belongs to the word right before it, its [host](/clause#extra-nouns), and here the host is the channel.
 
 > `zalazun thebam blazozon vudurul.`
 >
@@ -154,11 +244,19 @@ English *according to Azozon* and *going by the camera* name who or what you got
 >
 > "Alazun is asleep, going by the camera." (watching the feed now)
 
+Because its host is the channel, the `bl-` word is the source, not someone who receives anything. A receiver is a plain `b-` word. In the next sentence `blazozon` comes right after the channel, so Azozon is your source, and `bahelan` goes with the verb, so Ahelan is the one who is told.
+
+> `zalazun thebam blazozon vezuyol bahelan.`
+>
+> z-Alazun | [th-REPORTED | bl-Azozon] | v-tell | b-Ahelan
+>
+> "Alazun tells Ahelan, according to Azozon."
+
 What you put in that `/b/` decides what it does. A person or other noun is the source: a speaker or a document on REPORTED, a screen or a recording on LIVE and MEMORY.
 
 **Compare with:** the source is where the claim came to you from; the claim is still yours to pass on. A numbered footnote source is `th_N`.
 
-When you don't name the source, `thebam bleyel blar` (*according to some person*) leaves it open. Whether you are holding back who said it or have lost track changes how far to trust the report, and the channel alone does not say it. Say which in a sentence of its own, and write its `yal`: the written statement word puts that sentence in your own voice, so it is not taken as part of the report.
+To leave the source unnamed, say `thebam bleyel blar` (*according to some person*). That leaves open whether you are holding back who said it or have lost track, and the difference changes how far to trust the report. Say which in a sentence of its own, and write its `yal`: the written statement word puts that sentence in your own voice, so it is not taken as part of the report.
 
 | Ageben | English |
 |--------|---------|
@@ -173,8 +271,9 @@ When you don't name the source, `thebam bleyel blar` (*according to some person*
 > "Alazun left, according to someone. I know who."
 
 ### Forecasts (`blral`) {#forecast}
+<!-- Agent summary: forecast = a claim that something will happen = channel + `blral` right after it in `/b/` (plus sign, no digits: some time after now); no *will* word. Always names what it rests on; a hunch → INTUITION: `thubom blral verulal.`, `zalazun thaber blral vudurul.` Opposite `blrul` = some time before now, a past claim with no measured amount (`thubom blrul verulal.` = it rained, going by the pattern). In a question the channel asks what the listener's answer rests on (`yel thubom blral verulal.`); they answer with that channel or name another; pick the one you expect them to have (`theyom` worked out from clues, `thebam` heard or read). On a feeling word (before `goyom`) the channel and offset date the stimulus, and on a feeling with no object a stimulus left unnamed; the feeling stays now (`zezuyol wawethumel goyom thevum blrul.`). PLAN `thagom` = what you intend, no channel (`zuwen thagom vudurul.`) vs forecast = a claim about the world (`zuwen thubom blral vudurul.`). Nothing behind it → MAY. -->
 
-English *will* can make a forecast: a claim that something will happen. Ageben has no *will* word for this. Use a channel and put **`blral`** right after it in `/b/`: a number with a plus sign and no digits, meaning *some time after now*. Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION. Its opposite, **`blrul`**, is *some time before now*, for a past claim with no measured amount.
+English *will* can make a forecast: a claim that something will happen. Ageben has no *will* word for this. Use a channel and put **`blral`** right after it in `/b/`: a number with a plus sign and no digits, meaning *some time after now*. Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION.
 
 > `thubom blral verulal.`
 >
@@ -188,6 +287,14 @@ English *will* can make a forecast: a claim that something will happen. Ageben h
 >
 > "I have a faint hunch Alazun will leave."
 
+Its opposite, **`blrul`**, is *some time before now*, for a past claim with no measured amount. Put it where `blral` was in the first forecast, and the claim is about the past:
+
+> `thubom blrul verulal.`
+>
+> [th-PATTERN | bl-earlier] | v-rain
+>
+> "It rained, going by the pattern."
+
 <a id="forecast-question"></a>
 
 In a [question](/questions#question), the channel asks what the listener's answer rests on: *going by the pattern you see, will it rain?* The listener answers with that channel or names a different one. Pick the channel you expect them to have: CLUES (`theyom`) when they would work it out from clues, REPORTED (`thebam`) when they would go by what they heard or read.
@@ -198,13 +305,34 @@ In a [question](/questions#question), the channel asks what the listener's answe
 >
 > "Will it rain, going by the pattern you see?"
 
-On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a duration ending, before `goyom`), the channel and offset date the stimulus. On a [feeling with no object](how-you-feel.md#feeling-no-object), they date a stimulus you leave unnamed. The feeling itself stays now.
+On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a duration ending, before `goyom`), the channel and offset date the stimulus. On a [feeling with no object](how-you-feel.md#feeling-no-object), they date a stimulus you leave unnamed. The feeling itself stays now. In the next sentence you resent the dialogue now, and `thevum blrul` says the dialogue is over and you remember it:
 
-**Compare with:** [PLAN](/intention#plan-predict) (`thagom`) says what you intend to do. Your own intention needs no channel. A forecast is a claim about the world. *Could be* with nothing behind it is [MAY](/knowing#may), not a forecast.
+> `zezuyol wawethumel goyom thevum blrul.`
+>
+> [z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus]] | [th-MEMORY | bl-earlier]
+>
+> "I resent the dialogue, which is over, and the feeling has settled in; I was there."
+
+**Compare with:** [PLAN](/intention#plan-predict) (`thagom`) says what you intend to do. Your own intention needs no channel. A forecast is a claim about the world, so it needs one.
+
+> `zuwen thagom vudurul.`
+>
+> z-speaker | th-plan-itinerary | v-departure
+>
+> "I plan to leave."
+
+> `zuwen thubom blral vudurul.`
+>
+> z-speaker | [th-PATTERN | bl-later] | v-departure
+>
+> "I will leave, going by the pattern." (what you do in cases like this one)
+
+*Could be* with nothing behind it is [MAY](/knowing#may), not a forecast.
 
 ### Evidence clause (`blarl`) {#evidence-clause}
+<!-- Agent summary: grounds = the fact that tells you a claim holds (*judging by*, *going by*, *given that*). The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`; the main sentence stops after `blarl` and the next sentence is the grounds: `zalazun vabuvul theyom blarl zazozon vozumul.` Grounds ≠ cause: `thahum blarl` = what made it happen (`zazozon vozumul thahum blarl zalazun vabuvul.`); condition = `thohem blarl` / `thebem blarl` / `thewum blarl`. Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED. Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now. Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`). A channel backs the whole claim and is never under an attitude, surprise, cause or condition; MAY is part of the claim and keeps text order. Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning. A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY. -->
 
-English *judging by*, *going by*, and *given that* name the **grounds** for a claim: the fact that tells you it holds. The three reasoned channels take grounds: CLUES (`theyom`, from clues), PATTERN (`thubom`, from cases that repeat) and DEDUCED (`thanam`, from premises). Each one takes `blarl` as its `/b/`. The main sentence stops after `blarl`, and the next sentence is the grounds ([dependent clauses](/dependents#dependent-clauses)). You state the claim, the strength of your grounds, and the grounds themselves in one sentence.
+English *judging by*, *going by*, and *given that* name the **grounds** for a claim: the fact that tells you it holds. The three reasoned channels take grounds: CLUES (`theyom`, from clues), PATTERN (`thubom`, from cases that repeat) and DEDUCED (`thanam`, from premises). Each one takes `blarl` as its `/b/`. The main sentence stops after `blarl`, and the next sentence is the grounds, as in any [dependent clause](/dependents#dependent-clauses). That way one sentence holds the claim, the strength of your grounds, and the grounds themselves.
 
 > `zalazun vabuvul theyom blarl zazozon vozumul.`
 >
@@ -212,13 +340,15 @@ English *judging by*, *going by*, and *given that* name the **grounds** for a cl
 >
 > "Alazun punched, judging by the fact that Azozon is screaming."
 
-Grounds are not a cause. With [`thahum blarl`](because-and-iff.md#choosing-a-hinge), the clause after `blarl` is what made the event happen. With a reasoned channel, it is only how you know the event happened: the screaming did not make Alazun punch.
+Grounds are not a cause. The screaming did not make Alazun punch; it is how you know the punch happened. With [`thahum blarl`](because-and-iff.md#choosing-a-hinge), *because*, the clause after `blarl` is what made the event happen, so the same two events go the other way around:
 
 > `zazozon vozumul thahum blarl zalazun vabuvul.`
 >
 > z-Azozon | v-scream | [th-because | bl-that-clause] | z-Alazun | v-punch
 >
 > "Azozon screams because Alazun punches."
+
+The word before `blarl` says what the clause after it is. After `thahum` it is the cause, after a condition hinge (`thohem` *if*, `thebem` *only if*, `thewum` *if and only if*) it is a condition, and after a reasoned channel it is your grounds.
 
 <!-- cheat-sheet: knowing-intending -->
 | You say | The clause after `blarl` is | Form |
@@ -227,7 +357,7 @@ Grounds are not a cause. With [`thahum blarl`](because-and-iff.md#choosing-a-hin
 | what has to hold for it to happen | the condition | `thohem blarl` / `thebem blarl` / `thewum blarl` |
 | how you know it happened | your grounds | `theyom blarl` / `thubom blarl` / `thanam blarl` |
 
-The ending on the channel grades the grounds ([evidence strength](#evidence-strength)): `-l` for strong clues or a well-established pattern, `-m` by default, `-r` for a weak clue or a few cases. Strong clues still fall short of a proof: when the claim must hold if the grounds do, use DEDUCED.
+The ending on the channel grades the grounds ([evidence strength](#evidence-strength), what you could offer if asked how you know): `-l` for strong clues or a well-established pattern, `-m` by default, `-r` for a weak clue or a few cases. Strong clues still fall short of a proof: when the claim must hold if the grounds do, use DEDUCED.
 
 > `verulal theyol blarl zugalal gagulel.`
 >
@@ -235,7 +365,7 @@ The ending on the channel grades the grounds ([evidence strength](#evidence-stre
 >
 > "It is raining, judging by the gray clouds." (strong clues)
 
-For a forecast, keep the [offset](#forecast) and put `blarl` after it. The pattern is what you go by, and the grounds clause says what you see now.
+For a forecast, keep the [offset](#forecast) `blral` and put `blarl` after it. With PATTERN, the pattern is what you go by, and the grounds clause says what you see now.
 
 > `verulal thubol blral blarl zugalal gagulel.`
 >
@@ -251,15 +381,16 @@ You assert the grounds, the way you assert a cause. If you are not sure of them,
 >
 > "Alazun punched, judging by the fact that Azozon is screaming, which I can hear."
 
-A channel is not part of what you claim, only what backs it. So it is never under your feeling, your surprise or a cause: with an [attitude](feelings.md#speaker-attitude), a word of surprise, or a cause or condition anywhere in the sentence, the channel still says how you know the whole claim. [MAY](/knowing#may) is part of the claim, so it keeps [text order](/clause#which-covers-which): the earlier covers the later.
+A channel is not part of what you claim, only what backs it. That's why it is never under your feeling, your surprise or a cause: with an [attitude](feelings.md#speaker-attitude), a word of surprise, or a cause or condition anywhere in the sentence, the channel still says how you know the whole claim. [MAY](/knowing#may) is different. It is part of the claim, so it keeps [text order](/clause#which-covers-which), where the earlier word covers the later.
 
 To say both that you inferred it and that it was caused, use a channel and a cause or condition word in one sentence: `theyom thahum blarl`. A hinge with `blarth` may come first instead (`thahum blarth zalazun vabuvul theyom.` *so Alazun punched, judging by clues*). Both orders mean the same, and the channel first is the usual one.
 
-**Compare with:** a `bl-` noun after any channel is its [source](#source) (`thebam blazozon` *according to Azozon*), and no other channel takes `blarl`. *Could be* with no grounds is [MAY](/knowing#may).
+**Compare with:** a `bl-` noun after any channel is its [source](#source), who or what the claim came from (`thebam blazozon` *according to Azozon*), and no other channel takes `blarl`. *Could be* with no grounds is [MAY](/knowing#may).
 
 ### Carrying a channel forward {#carry-forward}
+<!-- Agent summary: frame = a channel on your claim that your later claims with no channel keep: `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard). The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it. Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol.`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands). Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting. An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word. Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`). Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY. A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone. Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye, which ends every speaker's frame. A quote keeps its speaker's frame; yours resumes after it. -->
 
-English tells a story with one *they say* or *I remember* at the start, and every sentence after it rests on the same ground. Ageben does the same. Once you put a channel on a claim, your later claims with no channel keep it: the channel is your **frame**. You name the channel once, then keep talking.
+English tells a story with one *they say* or *I remember* at the start, and every sentence after it rests on the same ground. Ageben does the same. Once you put a channel on a claim, your later claims with no channel keep it. That channel is your **frame**: you name it once, then keep talking.
 
 > `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.`
 >
@@ -267,9 +398,11 @@ English tells a story with one *they say* or *I remember* at the start, and ever
 >
 > "Alazun left, so they say. Alazun ran. Alazun sang." (all three are what you heard)
 
-The frame is yours. It covers only your own claims, and someone else who replies never inherits it. Their reply does not end it either: when you go on telling, your frame is still in force.
+Each sentence after the first does one of three things: it takes the frame, it passes without taking or ending it, or it ends it.
 
-Your statements with no channel of their own take the frame, including a statement after a call, an interjection, or an answer word (`yaol zalazun veruvol.` *yes, Alazun ran* keeps your frame). A [question](/questions#question) does not take it, because a channel in a question asks about the listener's grounds ([forecasts](#forecast-question)). A command, request, or prohibition does not take it, because it is not a claim. Neither ends the frame, so your next statement picks it up again.
+Your statements with no channel of their own take the frame, including a statement after a call, an interjection, or an answer word (`yaol zalazun veruvol.` *yes, Alazun ran* keeps your frame). The frame is yours. It covers only your own claims, and someone else who replies never inherits it. Their reply does not end it either: when you go on telling, your frame is still in force.
+
+A [question](/questions#question) does not take the frame, because a channel in a question asks about the listener's grounds, as it does in a [forecast question](#forecast-question). A command, request, or prohibition does not take it, because it is not a claim. Neither ends the frame, so your next statement picks it up again.
 
 > `zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel.`
 >
@@ -277,7 +410,7 @@ Your statements with no channel of their own take the frame, including a stateme
 >
 > "Alazun left, so they say. Did Alazun run? Alazun sang." (the singing is hearsay too)
 
-A command, request, or prohibition takes one channel, REPORTED: the order is someone else's, and you pass it on. A [hand count](#hand-depth) says how many hands it passed through. It does not start a frame or end yours. Every other channel has no reading on an order. To make an order gentler, use a [soft act word](/firm-soft#firm-or-soft-act) instead.
+A command, request, or prohibition takes one channel, REPORTED: the order is someone else's, and you pass it on. A [hand count](#hand-depth) says how many hands it passed through. A REPORTED order does not start a frame or end yours. Every other channel has no reading on an order. To make an order gentler, use a [soft act word](/firm-soft#firm-or-soft-act) instead.
 
 > `yol vowurol thebam.`
 >
@@ -285,7 +418,7 @@ A command, request, or prohibition takes one channel, REPORTED: the order is som
 >
 > "I'm told you should walk." (the order is someone else's)
 
-The frame says how you learned a claim, so it never covers your own [stance](/clause#stance-th). A sentence that only plans, wants, or decides claims nothing: it takes no frame and does not end it, and your next statement picks the frame up again. A [greeting](word-endings.md#greeting), like a plan, claims nothing: it takes no frame and does not end one. An [attitude or a feeling](feelings.md#speaker-attitude) about a claim leaves the claim under the frame, and the feeling stays yours, outside it.
+The frame says how you learned a claim, so it never covers your own [stance](/clause#stance-th). A sentence that only plans, wants, or decides claims nothing: it takes no frame and does not end it, and your next statement picks the frame up again. A [greeting](word-endings.md#greeting), like a plan, claims nothing: it takes no frame and does not end one.
 
 > `zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol.`
 >
@@ -293,13 +426,15 @@ The frame says how you learned a claim, so it never covers your own [stance](/cl
 >
 > "Alazun left, so they say. I plan to walk. Alazun ran." (the plan is yours; the running is hearsay)
 
+An [attitude or a feeling](feelings.md#speaker-attitude) about a claim leaves the claim under the frame, and the feeling stays yours, outside it.
+
 > `zalazun thebam vudurul. zalazun thonumum veruvol.`
 >
 > z-Alazun | th-REPORTED | v-departure . z-Alazun | th-hostility | v-run
 >
 > "Alazun left, so they say. I'm angry that, so they say, Alazun ran." (the running is hearsay; the anger is yours)
 
-The frame is not ended by a new [topic](topic.md#topic) or a return to one, the [sentence linkers](sentence-linkers.md#sentence-linkers) (*therefore*, *however*, *meanwhile*, *next*, *but*), clause joins, asides, or MAY. A story moves from one person to the next.
+A story moves from one person to the next, and the frame stays in force. It is not ended by a new [topic](topic.md#topic) or a return to one, the [sentence linkers](sentence-linkers.md#sentence-linkers) (*therefore*, *however*, *meanwhile*, *next*, *but*), clause joins, asides, or MAY.
 
 > `zazozon thebam vowurol. xalazun zalen vehohel.`
 >
@@ -316,6 +451,16 @@ Four things end the frame:
 - **`xavedam`** *by the way*: a digression leaves what you were telling. To go back, name the channel again.
 - A goodbye, which ends the conversation. Whoever says it, a goodbye ends every speaker's frame, yours included.
 
+Here is the opening story again with a new channel on its second sentence. The third sentence now takes the new frame:
+
+> `zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`
+>
+> z-Alazun | th-REPORTED | v-departure . z-Alazun | th-LIVE | v-run . z-Alazun | v-sing
+>
+> "Alazun left, so they say. Alazun is running, I can see it. Alazun is singing." (the singing is what you sense now)
+
+A written `yal` ends the frame without starting a new one:
+
 > `zalazun thebam vudurul. yal zalazun vezuvel.`
 >
 > z-Alazun | th-REPORTED | v-departure . y-statement | z-Alazun | v-sleep
@@ -328,12 +473,21 @@ Four things end the frame:
 >
 > "Alazun left, so they say. Who cares?" (your own claim; the report no longer carries)
 
+So does `xavedam`:
+
+> `zalazun thebam vudurul. xavedam zalazun vezuvel.`
+>
+> z-Alazun | th-REPORTED | v-departure . x-by-the-way | z-Alazun | v-sleep
+>
+> "Alazun left, so they say. By the way, Alazun is asleep." (the second claim no longer rests on the report)
+
 A [quote](/spans#writing) keeps its speaker's frame: nothing carries into it from outside, and your own frame resumes after it.
 
 ### Deduction (`thanam`) {#deduction}
 <a id="deduced"></a>
+<!-- Agent summary: DEDUCED `thanam` on the conclusion + the premises after `blarl` (an evidence clause) = *P, so Q*: if the premises hold, the conclusion must hold; you assert both: `zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.` Several premises → a clause join; a join after `blarl` stays in the dependent, so every premise is grounds. A hinge between the channel and `blarl` = you assert only the link: `thanam thohem blarl` = *Q follows from P*, premises not claimed; `thanam thewum blarl` = the link both ways, *P and Q come to the same thing*; Q denied with `vul`, then `thanam thohem blarl` = *P rules out Q*, only that P and Q cannot both hold. Ending = how far you checked the steps: `thanal` could write out every step, `thanam` could name the premises and the rule, `thanar` only seems to follow. Premises first → open the conclusion with the linker `xahol` *it follows that*; it reaches back one sentence, so join every premise into that sentence (`zual gwozeduyol veduyol xam zazozon gwozeduyol. xahol zazozon veduyol.`); a linker is not a channel, so the conclusion keeps your frame. Strong clues (`theyol`) can fail with every clue true; a deduction fails only if a premise does. `thahum` = what made it happen; a deduction = what must be true. -->
 
-English *it follows that*, *P, so Q* and *by deduction* claim more than good evidence: if the premises hold, the conclusion must hold. Put DEDUCED (`thanam`) on the conclusion and the premises after `blarl`, as in any [evidence clause](#evidence-clause). Join several premises with a [clause join](/joins#clause-joins); a join after a stand-in stays in the dependent, so every premise is grounds. You assert the premises and the conclusion.
+English *it follows that*, *P, so Q* and *by deduction* claim more than good evidence: if the premises hold, the conclusion must hold. Put DEDUCED (`thanam`) on the conclusion and the premises after `blarl`, as in any [evidence clause](#evidence-clause), where the sentence after `blarl` is your grounds. Join several premises with a [clause join](/joins#clause-joins); a join after `blarl` stays in the dependent, so every premise is grounds. You assert the premises and the conclusion.
 
 > `zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.`
 >
@@ -341,13 +495,15 @@ English *it follows that*, *P, so Q* and *by deduction* claim more than good evi
 >
 > "Azozon teaches, since every teacher teaches and Azozon is a teacher."
 
-To claim only that the conclusion follows, put a [hinge](because-and-iff.md#choosing-a-hinge) between the channel and `blarl`. The hinge is the ordinary *if*: the premises are enough for the conclusion, and you do not claim them. DEDUCED says you know that link by deduction. Now you assert nothing but the link.
+To claim only that the conclusion follows, put a [hinge](because-and-iff.md#choosing-a-hinge) between the channel and `blarl`. The hinge is the ordinary *if*, `thohem`: the premises are enough for the conclusion, and you do not claim them. DEDUCED says you know that link by deduction. Now you assert nothing but the link.
 
 > `zazozon veduyol thanam thohem blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.`
 >
 > z-Azozon | v-teach | th-DEDUCED | [th-if | bl-that-clause] | [[z-everything | g-role-agent-teach] | v-teach | x-and.open | z-Azozon | g-role-agent-teach]
 >
 > "If every teacher teaches and Azozon is a teacher, it follows that Azozon teaches."
+
+The table lists what you can claim this way, with Q for the conclusion and P for the premises:
 
 <!-- cheat-sheet: knowing-intending -->
 | You claim | Form | You assert |
@@ -356,6 +512,8 @@ To claim only that the conclusion follows, put a [hinge](because-and-iff.md#choo
 | *Q follows from P* | Q `thanam thohem blarl` P | only the link |
 | *P and Q come to the same thing* | Q `thanam thewum blarl` P | only the link, both ways |
 | *P rules out Q* | Q denied with `vul`, then `thanam thohem blarl` P | only that P and Q cannot both hold |
+
+The last two rows are small changes to the *if* sentence. With `thewum` *if and only if* as the hinge, the link runs both ways: `zazozon veduyol thanam thewum blarl zazozon gwozeduyol.` *Azozon teaches if and only if Azozon is a teacher, by deduction.* With `vul` after the verb of the conclusion, the premises rule the conclusion out: `zazozon veduyol vul thanam thohem blarl zazozon vezuvel.` *If Azozon is asleep, it follows that Azozon does not teach.*
 
 The ending grades how far you checked the steps ([evidence strength](#evidence-strength)): `thanal` when you could write out every step, `thanam` when you could name the premises and the rule, `thanar` when it only seems to follow.
 
@@ -367,9 +525,9 @@ When the premises come first, open the conclusion with the linker `xahol` *it fo
 >
 > "Every teacher teaches, and Azozon is a teacher. It follows that Azozon teaches."
 
-A linker is not a channel, so the conclusion keeps your [frame](#carry-forward): a deduction from a report is still REPORTED.
+A linker is not a channel, so the conclusion keeps your [frame](#carry-forward), the channel your earlier claim set: a deduction from a report is still REPORTED.
 
-**Compare with:** strong clues (`theyol`) make a claim likely, but it can still fail with every clue true. A deduction cannot fail unless a premise does. *Because* (`thahum`) says what made it happen; a deduction says only what must be true.
+**Compare with:** strong clues (`theyol`) make a claim likely, but it can still fail with every clue true: the clouds can be gray and no rain fall. A deduction cannot fail unless a premise does. *Because* (`thahum`) says what made it happen; a deduction says only what must be true.
 
 ### Practice {#intermediate-practice}
 
