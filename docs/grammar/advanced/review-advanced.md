@@ -220,7 +220,7 @@ z-Azozon | v-command | z-Alazun | v-cook
 
 [z-baguette | g-2nd-from-end] | v-exist
 
-**`rue`** counts from the end; **`re`** would be the second baguette from the start.
+**`ruo`** counts from the end; **`ro`** would be the second baguette from the start.
 
 **Rule:** [From the end](stacked-markers.md#from-the-end)
 :::

@@ -90,7 +90,7 @@ Word-initial `x` is the [continue](/speech-moves#continue-x) prefix, not a compo
 | Rule | Example | English | Stage |
 |------|---------|---------|-------|
 | [A role letter followed by `r` starts a number word](/phonotactics#number-word-exception) | `gragel` | *three* (`g` + `ra` + `ge` + `-l`) | I |
-| [Counting from the end](/phonotactics#number-word-exception) is spoken `rue` before the digits | | | I |
+| [Counting from the end](/phonotactics#number-word-exception) is spoken `ruo` before the digits | | | I |
 
 <PageBreak />
 
