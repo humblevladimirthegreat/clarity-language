@@ -1,0 +1,111 @@
+Brief: grammar-newcomer-rewrite, unit AH6 (audit unit)
+
+You are a fresh proposal-worker running one audit unit. You wrote none of these pages.
+
+## Pages (reading order), rewritten by I44, X5 and X13 in H5
+
+- docs/grammar/intermediate/word-reach.md
+- docs/grammar/advanced/special-values.md
+- docs/grammar/advanced/hooked-joins.md
+
+<rev> = 39416a7 (H5's briefs commit, right before the rewrite). Compare with `git show 39416a7:FILE`.
+
+## Worktree
+
+Your worktree is /home/user/clarity-language/tmp/worktrees/AH6. Work only there: start every Bash command with
+`cd /home/user/clarity-language/tmp/worktrees/AH6 && `, and put `/home/user/clarity-language/tmp/worktrees/AH6/` at the start of every Read, Edit and Write path
+(the page paths above are relative to it). A path without it edits the main checkout.
+Never run a bare `cd` without the `&&` chain.
+
+## May edit
+
+The three pages above. Nothing else; report anything else that needs a change.
+
+## Turn cap
+
+Stop at the first item boundary (a page) after 40 tool calls, leave the tree green, run
+`npm run verify -- --changed --allow-generate`, and report **left:** as steps for a fresh worker, who
+finishes in this same worktree. This replaces the 25 in the digest. Do the pages in the order above; each
+runs to 4500 to 5800 words, so read slices (outline first), never whole pages.
+
+## Claims the H5 writers added beyond a restatement (check each against its owner)
+
+- special-values.md (X5): the rank marker is now `ro` in prose, in four Anatomy cells and in the `#### Ordinal umpteenth / umpteenth-first` title (was `re`, the digit-string marker); check every other `re` / `ro` on the page against number-markers.md. Block examples grew from 6 to 28; most stop at exponent-number realizer gaps. The `yruwul.` / `yrawul.` cheer pair and `th+100` stay inline on purpose. Kept from the held proposals: `vuzuvem` on the existence examples, the `yrawul` / `yrawum` rows.
+- hooked-joins.md (X13): the hook-vowel labels were corrected to match their rows' words (Pieces table `e` *at*; the Which-hook Hook column; the time table; syllable italics *ze-xu-al*, *zem-xu-al*, *zer-xu-al*). New examples: `zexar bledohel vehohel.` / `zemxar bledohel vehohel.`, `doxar bluwen vuzuvem.`, `zazozon vehohel el bohahal. zalazun vehohel el buzahal. zerxual vezuvel.` (*there* is the school, resting on the page's *the latest one counts*; the interpreter has no row for `zerxual`), `zazozon vowurol harum blozulul.` (past tense, to pair with the `hoexual` example), `zazozon vozuyel haxual blozulul.` and the same with `huexual` and `hamxual`.
+- word-reach.md (I44): example cells in the two reach tables now carry translations copied from their owner pages; the fragment `theyom thahum blarl` has a writer's gloss, *(CLUES, then because)*, which no owner gives. New blocks: the island sentence, `yel zazozon vowurol uom thagom.`, `yel zahelan vowurol. har.`, and the clause-join pair `thevemem zazozon vowurol xam zalazun veruvol.` / `yel zazozon vowurol xam zalazun veruvol.` (a known realizer gap). `#past-the-period`'s short-reply row links fill-ask-jobs.md#short-replies and adds that a short reply skips a sentence with no clause. The writer did not check every Taught-in link against its owner section: check them.
+- New examples that stop the round trip at known realizer gaps (exponent numbers, number stand-ins,
+  landmarks, joins, clause joins) are expected, not yours to fix.
+- Closed-word cues: no row of data/closed-words.csv is anchored on these pages, but grep the csv for any
+  closed word whose cue a page quotes before you reword it; src/closed-words.test.ts needs it word for word.
+
+## Report
+
+Per the digest's last lines, plus: claims fixed (count per page), claims reported but not fixed.
+
+## Audit digest
+
+- Task: fact-check the rewrite of the pages in your brief. You wrote none of it. Compare each page
+  with its version at <rev>, the commit your brief names (git show <rev>:FILE), headings first, then the changed H3s.
+- Claims: list every rule, default, reading or near-miss claim in the new prose that neither the old
+  page nor the owning page states, with the line. Fix wording that overstates what the source says;
+  report a claim that would need a new rule, and do not fix it.
+- Examples: run every new example through one batched parse.mjs --check-lexicon call and compare
+  each gloss with the page's gloss line. Where the prose explains what an example means, check that
+  reading in one node scripts/reading.mjs probe file. Check that each new example uses only
+  constructions taught on the page or earlier (find.mjs).
+- Summaries: each teaching H3 has exactly one, and it states only what the H3 teaches.
+- Practice still agrees with the prose.
+- Patterns found so far, check for them: a paraphrase or practice line that drifts from the rule it
+  restates; translations of a contrast pair in different tenses; a claim taken from a recipe page or an
+  editor-only note instead of the owning page; "differ only here" for a pair that differs in
+  more than one place; an English translation (a cleft, *still*, *again*) that implies more than the
+  reader entails; a generalization over a whole table (*each row …*) that fails on some rows; a
+  sweeping line that opens a section (*A span is for X*) and contradicts an exception later on the page; a closing line on a
+  table that claims *the one row that …*; a sentence that ranks a contrast (*matters most when …*);
+  a lead-in that names one difference (*what moves is X*) when the examples differ in more; *X is what
+  makes this a Y* when two features together make it; *only X does Y* scoped wider than its table;
+  a choice rule simplified into a surface test that a valid sentence breaks; a translation that adds
+  *does* to a noun model; a gloss that narrows a general term to the example at hand; a gloss
+  that widens one example's framing into a rule; an adjacency or host rule turned into a *word right
+  before X* test, which fails when two `bl-` words stack on one host or a role-matched phrase is not
+  the nearest; a bare label in a table (a hook vowel, a marker) that no longer matches the words in its
+  own row (check it with parse.mjs).
+- Report also: any pattern of invention the next phase's digest should warn against.
+- Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
+  tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
+  grammar-docs.md sections only when a question comes up.
+- The page is the source of truth, so the rewrite does not change the language: no new form,
+  reading, rule, exception or default. Each rule the new prose states is on the page now or on the
+  page that owns that subsystem (AGENTS.md table). If a point you need is stated nowhere, leave it
+  out and report it.
+- Structure stays: the H1 and its one-line job; every H3, with its title, {#id} and order; Practice;
+  See also. Contrasts, near misses and new examples go inside the H3 they explain; add no heading.
+  Tables keep their columns and rows unless the read-by block says no tool reads them.
+- Examples: new ones parse (node scripts/parse.mjs --check-lexicon --at <page>#<id> '<a>' '<b>' …,
+  one batched call, <id> the H3 they go in), get a morph gloss line per glosses.md, use the house
+  cast, and use only constructions taught on this page or earlier in reading order (--at prints a
+  learning-order line for each one taught later). Keep every existing
+  example; the read-by block names the ones tools read.
+- Teach now: no previews of later pages, no forward links (the build lints them).
+- Overlay cue, inline: (cue: same root as `<-l citation>` *<English>*: <one short why>), no emoji
+  or scene literal (grammar-docs.md#when-to-state-a-scene-cue). Rewrite an old scene cue this way;
+  table Cue cells keep their scenes.
+- Pilot audit found these inventions; avoid them: a "so" clause that turns a mnemonic into a
+  derivation (frame a memory aid as one); a summing-up line that answers a question the page leaves
+  open; a contrast paraphrase that contradicts a rule elsewhere on the page.
+- Agent summary: directly under each teaching H3 (not Practice or See also), one comment
+  <!-- Agent summary: ... --> with the H3's rules, tersely: forms in backticks, notes style, ≈ and →
+  allowed. It states nothing the H3 does not teach.
+- Practice: leave it, except an item the new prose makes wrong; fix that item and report it.
+- Verify with npm run verify -- --changed --allow-generate (Bash timeout 300000). Never run the full
+  npm run verify, npm run build or a bare npm test: the orchestrator runs the one full verify after
+  the merge. Never paste raw build output. Clear any prose warning on your page; do not update the
+  baseline.
+- You work only in the worktree your brief names: start every Bash command with cd <wt> && , and put
+  <wt>/ at the start of every Read, Edit and Write path. cd does not carry over between calls.
+- Do not commit; the orchestrator commits. Never link to a file under docs/proposals/.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
+  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
+  clean point, leave the tree green, and report: done, left (as steps), files touched.
+- Report (about 150 words): done; teach words before → after per page; claims left out for want of
+  an owning statement; practice items fixed; verify line; skips with reasons; left; inefficient.
