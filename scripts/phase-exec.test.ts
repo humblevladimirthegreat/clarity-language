@@ -48,7 +48,7 @@ describe("phase-exec arguments", () => {
       PATH: "/bin",
       HOME: "/h",
       CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1",
-      CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "10800000",
+      CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0",
     });
   });
 
