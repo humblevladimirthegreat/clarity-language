@@ -234,6 +234,21 @@ function enforceStandInRole(word: LexWord): void {
   if (["g", "h", "w", "th"].includes(word.pos ?? "")) throw new ConstructionError("standInRole", word.raw);
 }
 
+/** `/x/` marks no role, so a `-rl` / `-rm` stand-in on it gives its clause nowhere to sit (stand-in-vowels.md#stand-in). */
+function enforceClauseStandIn(word: LexWord): void {
+  const family = word.family;
+  if (word.pos !== "x" || family.kind !== "joinMarker" || family.hook || family.series.length !== 1 || !"aoeu".includes(family.series)) return;
+  if (word.ending === "rl" || word.ending === "rm") throw new ConstructionError("standInClause", word.raw);
+}
+
+/** Sequence `-n` is on `xan` `xen` `xun` `xaen` `xuon` only; the other clause joins have no `-n` reading (clause-sequence.md#clause-sequence). */
+const SEQUENCE_SERIES = new Set(["a", "e", "u", "ae", "uo"]);
+function enforceSequenceSeries(word: LexWord): void {
+  const family = word.family;
+  if (word.pos !== "x" || family.kind !== "joinMarker" || family.hook || word.ending !== "n") return;
+  if (!SEQUENCE_SERIES.has(family.series)) throw new ConstructionError("sequenceSeries", word.raw);
+}
+
 /** Stacked range hook **-r** (`oer` / `uar` / `uor`) is only a range member between same-role words (ranges.md#ranges). `aor` / `aer` / `uer` with nothing on the right point back (extra noun); between same-role words `aor` / `uer` are range members. */
 export function enforceStackedHookR(word: LexWord, tokens: IToken[], i: number): void {
   if (word.family.kind !== "hook" || word.ending !== "r" || word.family.form.length < 3) return;
@@ -284,6 +299,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceNameInstance(word, slots);
   enforceStackedJoinR(word);
   enforceStandInRole(word);
+  enforceClauseStandIn(word);
+  enforceSequenceSeries(word);
   if (family.kind === "x" && family.xFamily === "sake") {
     if (word.pos && !slotAllows(slots, "sake word", word.pos)) throw new ConstructionError("sakeSlot", word.raw);
     if (family.stanceVowel && family.stanceVowel.length > 1) throw new ConstructionError("sakeStackedVowel", word.raw);

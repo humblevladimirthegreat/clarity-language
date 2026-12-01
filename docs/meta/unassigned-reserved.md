@@ -115,7 +115,7 @@ Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#st
 
 - **open:** **`/th/`…-n**. Join-relations frame a noun or an event, and a stance is neither, so no reading composes.
 - **open:** stacked **-r** outside a question on `/th/` (`thaer` … `thuor` are fill-asks only), and on `/z/` `/d/` `/b/` `/v/` `/x/` `/ɡ/` joins (`zuar`, `vaer`, `xuar`, `gaer`). No statement wants a stacked blank, and no question has asked for one on these joins. Parser: `stackedJoinResume`.
-- **open:** clause sequence **-n** beyond `xan` `xen` `xun` `xaen` `xuon` (`xuan`, `xuen`, `xon`, `xaon`, `xoen`). No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name.
+- **open:** clause sequence **-n** beyond `xan` `xen` `xun` `xaen` `xuon` (`xuan`, `xuen`, `xon`, `xaon`, `xoen`). No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name. Parser: `sequenceSeries`.
 - **closed (D-47):** a shared `/d/` or recipient `/b/` (before the subject or after the join) on a joined verb that has its own (`dabedal vugudol vozedal val daledel`).
 - **closed (D-39):** a single-item clause join (`A xul` *not the case that A*, `A xal` *only A happened*).
 - **open:** **-x** on a join **-l** / **-m** / **-n** off `/v/` (`zalx`, `zanx`). On an empty set it contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet. Parser: `joinPlural`.
@@ -290,7 +290,8 @@ An **-r** grade on a closed root without its own **-r** would take away the live
 Source: [dependents.md](/stand-in-vowels#stand-in)
 
 - **closed (D-32):** a stand-in on `/ɡ/` (`garl`).
-- **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/h/` `/w/` `/th/` (`harth`, `tharn`) and on `/x/` `/y/`. Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition, and `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`. Parser: `standInRole`.
+- **closed (D-82):** a forward stand-in on `/x/` (`xarl`, `xorl`, `xerl`, `xurl`, and `xarm` … `xurm`). `/x/` marks no role, so the clause would have nowhere to sit; clause *and* is `xal` / `xan`. Parser: `standInClause`.
+- **open:** forward, back and named stand-ins (`-rl` `-rm` `-rth` `-rn`) on `/h/` `/w/` `/th/` (`harth`, `tharn`) and on `/y/`, and back and named stand-ins (`-rth` `-rn`) on `/x/`. Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition, and `/x/` and `/y/` words already open sentences. *Such* is whole-stem **-r** and *like that* is `hewem blarth`. Parser: `standInRole`.
 - **open:** **-x** on a stand-in. A stand-in stands for what a sentence says, which is not a group.
 - **open:** a stance-only dependent (`dependentStanceOnly`): the sentence after a stand-in needs a noun or a verb, except a lone sake word. A lone stance there adds nothing: `thezem blarl hwavul` says what `uom hwuvul` says.
 

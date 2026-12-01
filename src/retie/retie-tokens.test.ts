@@ -524,7 +524,7 @@ describe("resume binds after a retie", () => {
     const moved = mapOf([walk, "ububu"]);
     const tables = bridgeTables(moved);
     const failures = verifyRetiedSpans(
-      [{ before: `z${swan}n v${walk}l xon z${lion}n v${walk}r.`, after: `z${swan}n vububul xon z${lion}n v${walk}r.`, index: 0, cls: "sentence" }],
+      [{ before: `z${swan}n v${walk}l xan z${lion}n v${walk}r.`, after: `z${swan}n vububul xan z${lion}n v${walk}r.`, index: 0, cls: "sentence" }],
       moved,
       tables,
     );

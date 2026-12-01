@@ -152,6 +152,10 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol tharl zalazun vehohel.", rejection: "standInRole", valid: "zazozon vowurol thahum blarl zalazun vehohel." },
   { invalid: "zalazun vudurul gadamul.", rejection: "predicateAfterVerb", valid: "zalazun gadamul. zenumur vudurul." },
   { invalid: "gonumul zodozel vowurol.", rejection: "predicateBeforeNoun", valid: "glonumul zodozel vowurol." },
+  { invalid: "zazozon vehohel xon zazozor vowurol.", rejection: "sequenceSeries", valid: "zazozon vehohel xan zazozor vowurol." },
+  { invalid: "zazozon vehohel xuan zazozor vowurol.", rejection: "sequenceSeries", valid: "zazozon vehohel xuon zazozor vowurol." },
+  { invalid: "zazozon vayebel xarl zalazun vowurol.", rejection: "standInClause", valid: "zazozon vayebel darl zalazun vowurol." },
+  { invalid: "zazozon vayebel xorm zalazun vowurol.", rejection: "standInClause", valid: "zazozon vayebel xal zalazun vowurol." },
   { invalid: "vwazeduyol.", rejection: "roleCompoundSlot", valid: "zwuzeduyol vowurol." },
   { invalid: "zazozon vuexuvuvul.", rejection: "hookPrefixSlot", valid: "zazozon guoxuvuvul." },
   { invalid: "thuexuvuvul zazozon vowurol.", rejection: "hookPrefixSlot", valid: "zazozon vowurol hoexohahal." },
@@ -360,7 +364,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol hadurom veruvol.", rejection: "joinlessRun", valid: "zazozon vowurol hadurom veruvol val." },
   // At the front too: `barl` right after the hook makes it an extra-noun hook, not glue (hooks.md#discourse-hooks).
   { invalid: "al barl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul barl zalazun vezuvel" },
-  // The sentence after `barl` needs more than a stance word (dependents.md#dependent-clauses).
+  // The sentence after `barl` needs more than a stance word (dependents.md#hinges).
   { invalid: "zazozon vowurol thezem blarl hwavul.", rejection: "dependentStanceOnly", valid: "zazozon vowurol uom hwuvul." },
   { invalid: "zazozon vowurol thezem blarl hwavul thebam.", rejection: "dependentStanceOnly", valid: "zazozon vowurol thezem blarl thuwathuruer." },
   // A second turn starts only after a period; only the legal force pairs stack.
