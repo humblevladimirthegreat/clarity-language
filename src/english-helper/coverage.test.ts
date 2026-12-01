@@ -24,10 +24,12 @@ const ordinary = (raw: string): TreeWord => ({ ...parseWord(raw), reading: "ordi
 describe("prompt coverage", () => {
   it("finds the words the analysis spells", () => {
     assert.ok(spelled.length >= 4);
-    const words = treeWords(parseWithTables(`${spelled.join(" ")}.`, tables));
+    // English order puts the adjective first, which a plain /ɡ/ word may not take (predicateBeforeNoun), so the noun leads.
+    const order = [...spelled.filter((w) => w.startsWith("z")), ...spelled.filter((w) => !w.startsWith("z"))];
+    const words = treeWords(parseWithTables(`${order.join(" ")}.`, tables));
     assert.deepEqual(
       words.map((w) => w.raw),
-      spelled,
+      order,
     );
     for (const word of words) assert.equal(coverWord(word, shows), "word", word.raw);
   });
