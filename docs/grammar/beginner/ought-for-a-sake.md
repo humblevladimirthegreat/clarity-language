@@ -14,8 +14,9 @@ Inbound links: npm run page-refs -- ought-for-a-sake.md
 
 ### Should do it for a sake (`the`) {#prescription-the-ought-this-act-for-this-sake}
 <a id="sake-force"></a>
+<!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th` + `e` + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-` word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose stake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds. None of the three applies → drop `the`. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
 
-When English puts *should* / *ought to* on doing something for a named sake (*Ahelan ought to sing; it's good for their health*), put a `/th/` word on the clause: sake root, mid-word `th`, **`e`**, then an ending. `e` is how much of the sake is in: you only have the advice (a **prescription**), not the act yet. The clause's verb names the act that ought to count toward the sake, and the sentence says the act *ought* to happen, not that it is already happening.
+When English puts *should* / *ought to* on doing something for a named sake (*Ahelan ought to sing; it's good for their health*), put a `/th/` word on the clause: sake root, mid-word `th`, **`e`**, then an ending. It is built like the [sake words](sakes.md#word-shape) for an event that serves a sake (`a`) or detracts from one (`u`), with a third stance vowel. With `e` you have only the advice (a **prescription**) and not the act yet. The clause's verb names the act that ought to count toward the sake:
 
 > `zahelan vozuyel thobathel blwuzor.`
 >
@@ -23,9 +24,31 @@ When English puts *should* / *ought to* on doing something for a named sake (*Ah
 >
 > "Ahelan ought to sing; it's good for their health." (Ahelan asked for advice)
 
-The ending says why you think the move is welcome. Use `-l` when the person invited this move, explicitly or through a clear standing invitation; `-m` for an unsolicited offer meant to serve the sake; and `-r` for a tryout, a move worth trying to see whether it serves the sake rather than a settled recommendation. These endings describe why you make the move and what it aims at, not whether it succeeds. If none of the three reasons applies, drop `the`.
+That sentence says the singing *ought* to happen. Without the last two words, it reports that the singing is happening:
 
-**Compare with:** a [command](speech-moves.md#speech-act-beginner) `yol` tells someone to act outright, without naming the sake or why the move is wanted. `the` is an *ought* tied to a sake (*ought to, to advance this sake*), with the reason on the ending. How firmly you put the act on the listener stays a separate choice, made by the speech-act word on `/y/` (`yol` / `yom`, `yal` / `yam`).
+> `zahelan vozuyel.`
+>
+> z-Ahelan | v-sing
+>
+> "Ahelan sings."
+
+The last word of the advice, `blwuzor`, says whose sake it is. A sake word with no `/b/` is about *your* sake, so advice for the other person's own good names them in a `bl-` word right after the sake word. For someone in the same sentence, that word is the [themself](pronouns.md#themself) pointer `blwuzor`, which points back to the one doing the act. Here is the same advice without it and with it:
+
+> `zazozon vezuyol thawethem.`
+>
+> z-Azozon | v-tell | th-relatedness-ought-unasked
+>
+> "Azozon ought to talk; it would help me feel connected." (unasked advice)
+
+> `zazozon vezuyol thawethem blwuzor.`
+>
+> z-Azozon | v-tell | [th-relatedness-ought-unasked | bl-←episode-agent.self]
+>
+> "Azozon ought to talk; it would help them feel connected." (unasked advice)
+
+The `/b/` says whose stake the act serves, not why they would do it.
+
+The ending says why you think the move is welcome. Use `-l` when the person invited this move, explicitly or through a clear standing invitation. Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation. These endings describe why you make the move and what it aims at, and they say nothing about whether it succeeds. If none of the three reasons applies, drop `the`.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
@@ -34,19 +57,23 @@ The ending says why you think the move is welcome. Use `-l` when the person invi
 | `…them` | an unsolicited offer meant to serve the sake | *unasked* | `-m` ≈ open offer |
 | `…ther` | a move worth trying, to see whether it serves the sake | *worth a try* | `-r` ≈ right now (a tryout) |
 
-A sake word with no `/b/` is about *your* sake, so advice for the other person's own good names them in a `bl-` word right after the sake word. In the same sentence, that is the [themself](pronouns.md#themself) pointer `bwuzor`. The `/b/` says whose stake the act serves, not why they would do it.
+The first example had `-l`, because Ahelan asked. Give Ahelan the same advice unasked, and the ending is `-m`:
 
-> `zazozon vezuyol thawethem blwuzor.`
+> `zahelan vozuyel thobathem blwuzor.`
 >
-> z-Azozon | v-tell | [th-relatedness-ought-unasked | bl-←episode-agent.self]
+> z-Ahelan | v-sing | [th-physical-ought-unasked | bl-←episode-agent.self]
 >
-> "Azozon ought to talk; it would help them feel connected." (unasked advice)
+> "Ahelan ought to sing; it's good for their health." (unasked advice)
+
+With `-r`, the English is closer to *could try* than to *ought to*:
 
 > `zalazun vabuyol thawether blwuzor.`
 >
 > z-Alazun | v-bow | [th-relatedness-ought-tryout | bl-←episode-agent.self]
 >
 > "Alazun could try bowing, to see whether it helps them feel connected."
+
+**Compare with:** a [command](speech-moves.md#speech-act-beginner) with `yol`, such as `yol vozuyel.` (*Sing!*), tells someone to act outright, without naming the sake or why the move is wanted. `the` is an *ought* tied to a sake (*ought to, to advance this sake*), with the reason on the ending. How firmly you put the act on the listener stays a separate choice, made by the speech-act word on `/y/` (`yol` / `yom`, `yal` / `yam`).
 
 ### Practice {#beginner-practice}
 
