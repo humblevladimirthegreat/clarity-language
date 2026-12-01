@@ -1,0 +1,43 @@
+Brief: grammar-newcomer-rewrite, unit SH2 (style unit, tail of phase H2)
+
+You are a fresh style-editor. Work in the main checkout, /home/user/clarity-language (no worktree).
+
+## What to review
+
+The changed sections of these four pages, in reading order: docs/grammar/beginner/speech-moves.md,
+docs/grammar/beginner/questions.md, docs/grammar/beginner/clause-sequence.md,
+docs/grammar/beginner/fill-ask-jobs.md (much later in reading order than the other three).
+List them with: npm run -s changed-sections -- a603b70 | grep -E 'speech-moves|/questions.md|clause-sequence|fill-ask-jobs'
+Review each line marked `changed` (lead and teaching H3s; Practice only for wording that the prose
+change made wrong). Ignore any other page the list names.
+
+They were rewritten by B3b, B9 and B8b in phase H1 and then fact-checked by an audit (AH2), which is
+merged. Check against docs/meta/doc-style.md (its checklist, and #tone) and
+docs/meta/grammar-docs.md#newcomer. List a page's headings first
+(npm run -s outline -- FILE --summaries) and read only the ranges you edit.
+
+## Rules
+
+- Wording only. No form, example, gloss, reading, rule, heading, id, table row or Practice answer changes.
+  Keep every claim's meaning: a section's agent summary is the meaning a wording edit keeps, so after
+  your edit the summary is still true of the prose. Change a summary only if it is wrong English.
+- Keep cue text that data/closed-words.csv quotes word for word (src/closed-words.test.ts checks it;
+  questions.md's `yem` cue "wondering rather than pressing" is one). Before rewording any cue or gloss
+  of a closed word, grep data/closed-words.csv for the phrase; if it is there, leave it.
+- Labels already glossed on earlier pages, so they need no gloss here: word ending, citation, concrete,
+  abstract, published, name; syllable, IPA, opposites, pitch, home note, voiced, content word, root;
+  scene, seam; act word, dependent clause, hinge, MAY. A label first used on one of the four pages is
+  glossed at its first use, in reading order.
+- Earlier audits flagged weak patterns; watch for them: a closing summary of a table that claims
+  "the one row that…" (exclusivity), a sentence that ranks a contrast ("matters most when…"), and a
+  paraphrase that drifts from the rule it restates.
+- May edit: the four pages, and the prose baseline (only if a warning there is a false positive).
+- Check with npm run verify -- --changed (Bash timeout 300000), in its own Bash call. Never run the
+  full verify, npm run build or a bare npm test. Do not commit.
+- Turn cap: stop at the first page boundary after 40 tool calls, leave the tree green, run the scoped
+  verify, and report **left:** as steps.
+
+## Report (about 150 words)
+
+Edits as a count per page; any summary changed and why; anything you saw that is a fact problem
+rather than wording (report, do not fix); verify line; left; inefficient.
