@@ -123,6 +123,32 @@ A hinge takes a B, the `/b/` word after it, just as a hook does, so the [closed 
 >
 > "Azozon walks only so that Alazun sleeps."
 
+Each closed hinge also has its `/ɡ/` form, which hangs the same reading on a noun or stands as the predicate, as `gehom` does:
+
+> `zalazun dowurol gerol blozulul vayebel.`
+>
+> z-Alazun | [d-walk | [g-while.only | bl-storm]] | v-see
+>
+> "Alazun sees the walk that happens only during the thunderstorm."
+
+> `zerulal gohel blugalal.`
+>
+> z-rain | [g-iff.enough | bl-cloud]
+>
+> "There is rain if and only if there are clouds."
+
+> `zerulal gebel blugalal.`
+>
+> z-rain | [g-iff.needed | bl-cloud]
+>
+> "All it takes for rain is clouds."
+
+> `zalazun goval blugalal.`
+>
+> z-Alazun | [g-so-that.only | bl-cloud]
+>
+> "Alazun is here only for the clouds."
+
 Closing *if* gives *if and only if*, not *only if*; for *only if*, keep `thebem`. `thohel` and `thebel` reach the claim `thehom` makes from either side. Pick `thohel` when you start from *B is enough*, `thebel` when you start from *B is needed*, and `thehom` when neither side comes first.
 
 The exception is `thahul`. You met it as *because*, where the reason broke a norm ([fault](/fault#fault)), and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that meets an English job.
