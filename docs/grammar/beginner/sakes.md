@@ -18,9 +18,9 @@ Inbound links: npm run page-refs -- sakes.md
 # Sakes {#sakes}
 <a id="sake-ascription"></a>
 
-English *good for me* and *costs me* say what something does for a person. Ageben names that payoff as a **sake**: something good for a person, a psychological payoff you can name (autonomy, competence, understanding, purpose, relatedness, beneficence, pleasure, physical, or an unspecified sake). It's the *sake* in *for your sake* (what is good for you), not the one in *for argument's sake*. A sake word also carries your **stance**, which is how the thing stands toward that sake: it **serves** the sake or **detracts from** it. A sake that something serves is called *met*, and one that something detracts from is called *unmet*, which is a cost you can name and doesn't mean anything is lacking in you.
+English *good for me* and *costs me* say what something does for a person. Ageben names that payoff as a **sake**: something good for a person, a psychological payoff you can name (autonomy, competence, understanding, purpose, relatedness, beneficence, pleasure, physical, or an unspecified sake). It's the *sake* in *for your sake* (what is good for you), not the one in *for argument's sake*. A sake word also says your **stance**, which is how the thing stands toward that sake: it **serves** the sake or **detracts from** it. A sake that something serves is called *met*, and one that something detracts from is called *unmet*, which is a cost you can name and doesn't mean anything is lacking in you.
 
-Put the sake word on `/ɡ/` after a noun you keep, to say how that belonging stands toward the sake. Put it on `/th/` to say how the whole event stands toward it. When the noun is not yours, personal possession shows how to point at it instead.
+Put the sake word on `/ɡ/` after the noun for something you keep, to say how that belonging stands toward the sake. Put it on `/th/` to say how the whole event stands toward it. When the noun is not yours, the last section, *Personal possession*, shows how to point at it instead.
 
 ### Sake inventory {#sake-inventory}
 <!-- Agent summary: Nine sake roots, a closed set; no other root takes the sake form: `una` autonomy, `uwa` competence, `owe` understanding, `uro` purpose, `awe` relatedness, `ewa` beneficence, `ode` pleasure, `oba` physical, `uda` unspecified (a sake without picking among the eight). Sake reading only with mid-word `th` + stance vowel; without it the root is its everyday object: `zunal` ballot, `gunal` ballot-like. Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`. -->
@@ -98,7 +98,7 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 <a id="sake-contact"></a>
 <!-- Agent summary: Ending on a `tha` word = time horizon of the payoff: `…thal` lasting, `…tham` unstated (use when unknown), `…thar` immediate. Same order as the settled-to-passing scale from MAY (`-l` settled end, `-m` middle and default, `-r` passing end); other sake endings reuse it. Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 
-On a *serves* word, the ending says when the payoff lands: `-l` lasting, `-m` unstated, `-r` immediate. You met this order on MAY as the [settled-to-passing scale](knowing.md#settled-to-passing): `-l` is the settled end, `-m` is the middle and the default, and `-r` is the passing end. Other sake endings reuse it. If you don't know the time horizon, use `-m`.
+On a *serves* word, the ending says when the payoff comes: `-l` lasting, `-m` unstated, `-r` immediate. You met this order on MAY as the [settled-to-passing scale](knowing.md#settled-to-passing): `-l` is the settled end, `-m` is the middle and the default, and `-r` is the passing end. Other sake endings reuse it. If you don't know the time horizon, use `-m`.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
