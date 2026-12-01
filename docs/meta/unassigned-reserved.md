@@ -174,7 +174,7 @@ Source: [hooks.md](/hooked-joins#hooked-joins)
 - **open:** a join after the seam on `/ɡ/` (`gexual`), `/v/`, `/w/`, `/th/`, `/x/`, or `/y/`, or as a hosted `bl-` word (`blexual`). An adjective, act, stance, clause, or call has no set a landmark could bound. Parser: `hookedJoinSlot`.
 - **open:** `r` before the seam on a hook whose free **-r** does not point back (`oe`, `ua`, `ue`: `zoerxual`). Those hooks' **-r** is a range. Parser: `hookedJoinPointBack`.
 - **open:** `blarl` after a `/z/` `/d/` `/b/` hooked join (`zoxual blarl`). No reading for a set bounded by a clause yet. Parser: `hookedJoinClause`.
-- **open:** on `/h/`, a hook with no time reading (`ua`, `uo`, `ao`, `e`, `ae`, `ue`: `hoxal`), or hook **-m** other than `em` (`hamxual`, `humxal`, `hoemxual`). `uo` (*throughout*) and `am` (*in the thick of*) read close to `a`, and `oem` (*in the run-up to*) close to `habam`; no reading is settled. Parser: `hookedJoinTime`.
+- **open:** on `/h/`, a hook with no time reading (`ua`, `ao`, `e`, `ae`, `ue`: `hoxal`), or hook **-m** other than `am`, `em`, `oem` (`humxal`, `huemxal`). *Away from*, *by way of*, or *over* a time has no reading a reader could guess. Parser: `hookedJoinTime`.
 - **open:** on `/h/`, a join other than a bare restrictor (`huxoel`, `huxel`). Parser: `hookedJoinRestrictor`.
 - **closed ([hooked joins](design-decisions.md#hooked-joins)):** a number body or a role-compound stem before **`x`** + a join (`zragexual`, `zwazuduyexual`). Parser: no word.
 
