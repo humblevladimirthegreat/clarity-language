@@ -85,3 +85,43 @@ export function collecting<T>(key: string, write: () => T): { value?: T; gaps: F
     active = outer;
   }
 }
+
+// ── Where a gap was raised ──
+
+/**
+ * Keep `error` on `target` as `error`, a non-enumerable property: deep-equality checks and `JSON.stringify` skip it, and
+ * nothing reads its stack until {@link gapSite} is asked for.
+ */
+export function keepError<T extends object>(target: T, error: Error | undefined): T & { error?: Error } {
+  if (error) Object.defineProperty(target, "error", { value: error, enumerable: false });
+  return target;
+}
+
+/**
+ * Frames that decide nothing: `term` and `attempt` pass a part on, so the site is the frame below them; `noRule`, the
+ * per-file maker of a `noRule` gap, is called by the frame that decided.
+ */
+const PASS_THROUGH = new Set(["term", "attempt", "noRule"]);
+
+/**
+ * Where a gap was raised (docs/meta/realizer.md#round-trip, *The script*): the first three frames of `error`'s stack
+ * whose file is under `src/realize/`, skipping `gaps.ts`, the pass-through helpers and any unnamed closure but the one
+ * that threw, as `at fn (file.ts:line) < …`; undefined when none.
+ */
+export function gapSite(error: Error): string | undefined {
+  const frames: string[] = [];
+  for (const line of (error.stack ?? "").split("\n")) {
+    const frame = /^\s*at (?:(?:async |new )?(\S+(?: \[as \S+\])?) \()?(.*?):(\d+):\d+\)?$/.exec(line);
+    if (!frame) continue;
+    const [, name, path, row] = frame as unknown as [string, string | undefined, string, string];
+    const at = path.replace(/\\/g, "/").lastIndexOf("/src/realize/");
+    if (at < 0) continue;
+    const file = path.slice(at + "/src/realize/".length);
+    const fn = (name ?? "<anonymous>").replace(/^Object\./, "").replace(/ \[as \S+\]$/, "");
+    // An unnamed closure past the first frame is the callback an item is written through (`attempt(key, () => …)`).
+    if (file === "gaps.ts" || PASS_THROUGH.has(fn) || (fn === "<anonymous>" && frames.length)) continue;
+    frames.push(`${fn} (${file}:${row})`);
+    if (frames.length === 3) break;
+  }
+  return frames.length ? `at ${frames.join(" < ")}` : undefined;
+}

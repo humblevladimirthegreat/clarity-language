@@ -3,7 +3,8 @@
  *
  *   view TEXT …   each text read as one turn: the parser's own morph gloss, each reading's meaning view (one JSON line per
  *                 reading), what the realizer writes for it (gloss and spelling, or its gap), and the trip's verdict with
- *                 its key, path and detail, as the round trip would judge it
+ *                 its key, path and detail, as the round trip would judge it; each gap also names where it was raised
+ *                 (`at …`, `gapSite`: the first src/realize/ frames that threw it)
  *   view --key KEY [--has TEXT]
  *                 the same for every text behind a round-trip key (as `npm run round-trip -- --texts KEY` lists them);
  *                 with --has, only the readings whose meaning-view JSON contains TEXT, and only texts with one. Prints a
@@ -18,6 +19,7 @@
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
+import { gapSite } from "../src/realize/gaps.js";
 import { realize, spellGloss } from "../src/realize/realize.js";
 import { isPhrase, readTurn } from "../src/round-trip/corpus.js";
 import { roundTrip, tripEntry } from "../src/round-trip/round-trip.js";
@@ -33,12 +35,20 @@ const usage = (): never => {
 if ((mode !== "view" && mode !== "spell") || items.length === 0) usage();
 const byKey = mode === "view" && items[0] === "--key";
 if (byKey && !((items.length === 2 && items[1]) || (items.length === 4 && items[2] === "--has" && items[3]))) usage();
+// A deep `term()` recursion can fill V8's default 10 frames before the frame that threw.
+if (mode === "view") Error.stackTraceLimit = 50;
 const tables = loadDefaultTables();
+
+/** A gap's site, as ` (at fn (file.ts:line) < …)`, or empty when it has none. */
+const siteOf = (error?: Error): string => {
+  const site = error && gapSite(error);
+  return site ? ` (${site})` : "";
+};
 
 if (mode === "spell") {
   for (const gloss of items) {
     const out = spellGloss(gloss, "probe", tables);
-    console.log("gap" in out ? `${gloss}\n  gap:${out.gap.kind} ${out.gap.detail}` : `${gloss}\n  → ${out.ageben}`);
+    console.log("gap" in out ? `${gloss}\n  gap:${out.gap.kind} ${out.gap.detail}${siteOf(out.gap.error)}` : `${gloss}\n  → ${out.ageben}`);
   }
   process.exit(0);
 }
@@ -80,11 +90,12 @@ function viewLines(text: string, has?: string): string[] {
     kept++;
     lines.push(`  view ${i}: ${json}`);
     const out = realize(view, tables, { phrase: isPhrase(text) && i === meanings.length - 1 });
-    lines.push("gap" in out ? `  realized ${i}: gap:${out.gap.kind} ${out.gap.key}: ${out.gap.detail}` : `  realized ${i}: ${out.gloss} → ${out.ageben}`);
+    lines.push("gap" in out ? `  realized ${i}: gap:${out.gap.kind} ${out.gap.key}: ${out.gap.detail}${siteOf(out.gap.error)}` : `  realized ${i}: ${out.gloss} → ${out.ageben}`);
   });
   if (has && !kept) return [];
   const trip = tripEntry({ ageben: text, source: "probe", readings, meanings }, tables);
-  const extra = [trip.path && `path ${trip.path}`, trip.detail && `detail ${trip.detail}`].filter(Boolean).join("; ");
+  const site = trip.error && gapSite(trip.error);
+  const extra = [trip.path && `path ${trip.path}`, trip.detail && `detail ${trip.detail}`, site].filter(Boolean).join("; ");
   lines.push(`  trip: ${trip.verdict} ${trip.key}${extra ? ` (${extra})` : ""}`);
   return lines;
 }

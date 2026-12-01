@@ -8,7 +8,7 @@ import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { project, type MeaningReading } from "../realize/meaning.js";
 import { allGaps, firstKey, realize, type GapKind, type Realized } from "../realize/realize.js";
-import type { FoundGap } from "../realize/gaps.js";
+import { keepError, type FoundGap } from "../realize/gaps.js";
 import { corpus, isPhrase, readTurn, type CorpusEntry } from "./corpus.js";
 
 /** Why an example is not judged: it does not parse, a reading has an `unread` entry, or its readings did not project. */
@@ -21,9 +21,10 @@ export type Verdict ="ok" | "different" | "unsettled" | `gap:${GapKind}` | `skip
  * One example's round trip. `key` files it for the counts: a gap's key, else the key (`firstKey`) of the first reading
  * that differs, or of the first reading; `(none)` when nothing was read. `path` is the first differing path of a
  * `different` verdict (`idempotence` when the realized text realizes to another gloss). `partKeys` is the key of every
- * part of every reading, which the ratchet counts: unlike `key`, it does not move as the realizer gets further.
+ * part of every reading, which the ratchet counts: unlike `key`, it does not move as the realizer gets further. A gap
+ * trip carries its gap's `error`, non-enumerable (`keepError`), for `gapSite`.
  */
-export type Trip = { source: string; ageben: string; verdict: Verdict; key: string; partKeys: string[]; gloss?: string; realized?: string; path?: string; detail?: string };
+export type Trip = { source: string; ageben: string; verdict: Verdict; key: string; partKeys: string[]; gloss?: string; realized?: string; path?: string; detail?: string; error?: Error };
 
 /** The key of a trip with no reading to file it under. */
 export const NO_KEY = "(none)";
@@ -86,7 +87,7 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   const keyAt = (index: number): string => (entry.meanings[index] ? firstKey(entry.meanings[index]) : NO_KEY);
   if (allReadings(entry.readings).some((r) => r.unread.length)) return { ...base, verdict: "skipped:unread", key: keyAt(0) };
   const out = realizeAll(entry.readings, tables, isPhrase(entry.ageben));
-  if ("gap" in out) return { ...base, verdict: `gap:${out.gap.kind}`, key: out.gap.key, detail: out.gap.detail };
+  if ("gap" in out) return keepError({ ...base, verdict: `gap:${out.gap.kind}` as const, key: out.gap.key, detail: out.gap.detail }, out.gap.error);
   const done = { ...base, gloss: out.gloss, realized: out.ageben };
   const judged = sameReadings(entry.ageben, out.ageben, tables);
   if (judged.verdict === "unsettled") return { ...done, verdict: "unsettled", key: keyAt(0), detail: judged.pairs?.map((p) => p.join(" / ")).join("; ") };

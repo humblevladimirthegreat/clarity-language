@@ -13,6 +13,8 @@
  *
  * The program keeps to the Clingo 5 / 6 common ground: no conditional literals in rule bodies, no `_` inside `not`, no
  * integer division.
+ *
+ * Adding a row: docs/meta/solver.md#adding-a-row lists every place a row touches.
  */
 import { CLOSED } from "../closed-roots.js";
 import type { LexWord } from "../parse/types.js";

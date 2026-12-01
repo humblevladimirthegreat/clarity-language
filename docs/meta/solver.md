@@ -17,6 +17,15 @@ Each new row is confirmed by the user when it is written: the row, its classific
 
 Every row keeps to the Clingo 5 / 6 common ground: no conditional literals in rule bodies, no `_` inside `not`, no integer division. Fitting is `match()`'s and step conditions are `steps.ts`'s; the translator never walks the parse tree. If a reading lacks what a row needs, the fix is a classification table row.
 
+A row touches these places; row 47, *while*, is the model:
+
+- **Module.** A pair of functions: `xOf(reading)` finds the construction and returns undefined, a `Why`, or what the row needs (it takes the `Translator` first when it marks parts used); `xRow(tr, …)` takes the `Translator` and writes the rules. Row 47's are `duringOf` and `duringRules` in `translate-links.ts`; a larger row gets its own `translate-<name>.ts`, as `sakeOf` / `sakeRow` do.
+- **Dispatch.** One call in `Translator.reading()` in `translate.ts`. A row that writes the whole reading returns early, after `nounHinge` and before `clauseSequence`, as `sakeRow` does; a row on the plain claim path, as `duringOf`, sits after `groundsOf` and before `body()`, and its rules run once `body()` succeeds. A row inside one term goes in `term()`.
+- **Parts.** Every part the row reads is marked with `tr.use(…)`, and a nested reading it writes is pushed onto `tr.visited`, so the unused-parts check at the end of `reading()` counts it. A row that returns early does that check itself, as `nounHinge` in `translate-conditions.ts` does: `tr.use(…)`, then `readingParts`, then `tr.accounting.set`.
+- **Name.** A new predicate name joins `RESERVED` in `translate-helpers.ts`, so a root with that name is written through `act/N`.
+- **Test.** `src/interpret/translate-<name>.test.ts`, as `translate-sake.test.ts`.
+- **Table.** A line in the [translation table](#translation-table) with the next free number.
+
 ## Encoding
 
 - **One predicate.** A claim is `holds(T)`, with every claim term inside it. A classification is `holds(isa(X, K))`, so a step rule can name the kind as a variable.

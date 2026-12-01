@@ -8,7 +8,7 @@ import { checkLine, spell } from "../interpret/reply.js";
 import { buildGlossIndex, glossToAgeben, type GlossIndex } from "../parse/gloss-inverse.js";
 import { claimGloss } from "./claim.js";
 import type { MeaningReading } from "./meaning.js";
-import { collecting, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
+import { collecting, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
 import { saidPart } from "./replies.js";
 
 /**
@@ -18,8 +18,11 @@ import { saidPart } from "./replies.js";
  */
 export type GapKind = "noRule" | "missingValue" | "noSpell" | "noParse";
 
-/** A gap: its kind, the key it is filed under (a frame, detail, stance-list or link key, or `claim`), and a detail. */
-export type Gap = { kind: GapKind; key: string; detail: string };
+/**
+ * A gap: its kind, the key it is filed under (a frame, detail, stance-list or link key, or `claim`), and a detail. `error`,
+ * non-enumerable (`keepError`), is the `Unrealized` it came from, for `gapSite` (gaps.ts).
+ */
+export type Gap = { kind: GapKind; key: string; detail: string; error?: Error };
 
 /** A realized reading, or a gap. */
 export type Realized = { gloss: string; ageben: string } | { gap: Gap };
@@ -51,7 +54,7 @@ export function realize(full: MeaningReading, tables: ClassifyTables, options: R
     gloss = claimGloss(view, tables);
   } catch (error) {
     if (!(error instanceof Unrealized)) throw error;
-    return { gap: { kind: error.kind, key, detail: `${key}: ${error.message}` } };
+    return { gap: keepError({ kind: error.kind, key, detail: `${key}: ${error.message}` }, error) };
   }
   if (full.replyTo && options.before === undefined) {
     const before = spelledWithBefore(full.replyTo, tables);

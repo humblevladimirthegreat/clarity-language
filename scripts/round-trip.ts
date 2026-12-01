@@ -18,7 +18,7 @@
  *          --texts KEY …  instead of counts, the examples behind each key: a verdict (`gap:noRule`, `skipped:unread`),
  *                  a key (`claim`, `edge:force`), or a type that heads keys (`edge`); each text with its count and file
  *          --detail KEY …  as --texts, but each trip in full: verdict, key, file, text, realized gloss and spelling,
- *                  path and detail. Prints the first 20 (`--limit N` for more; `--per-key N` for at most N from each key)
+ *                  path, detail, and for a gap `at:`, the src/realize/ frames that raised it (`gapSite`). Prints the first 20 (`--limit N` for more; `--per-key N` for at most N from each key)
  *                  and saves all to tmp/logs/round-trip-detail.txt
  *          --tally KEY …  per key, its trip count, then each reason in the trips' detail lines (`tripReason`: the text
  *                  after the key or gloss, the gloss as `…`) with its count and one sample text with its file:line, the
@@ -44,6 +44,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/index.js";
+import { gapSite } from "../src/realize/gaps.js";
 import {
   allTripGaps,
   failed,
@@ -114,6 +115,8 @@ const gapsMode = args.includes("--all-gaps");
 if (gapsMode && args.some((a) => a !== "--all-gaps" && a !== "--json")) fail("--all-gaps takes only --json.");
 if (args.includes("--json") && !gapsMode) fail("--json goes with --all-gaps.");
 
+// A deep `term()` recursion can fill V8's default 10 frames before the frame that threw; only --detail prints sites.
+if (listFlag === "--detail") Error.stackTraceLimit = 50;
 const started = Date.now();
 if (gapsMode) {
   printGaps(allTripGaps(loadDefaultTables()), args.includes("--json"));
@@ -163,16 +166,18 @@ if (save) console.log(`Saved to ${writeSnapshot(SAVE, counts)}`);
 /** Each matching trip in full; the first `max` on stdout (with `perKey`, at most that many from each key), all in a log file. */
 function printDetail(all: readonly Trip[], keys: readonly string[], max: number, perKey?: number): void {
   const hits = pickTrips(all, keys);
-  const blocks = hits.map((t) =>
-    [
+  const blocks = hits.map((t) => {
+    const site = t.error && gapSite(t.error);
+    return [
       `${t.verdict} ${t.key}  ${t.source}`,
       `  text:     ${t.ageben}`,
       ...(t.gloss ? [`  gloss:    ${t.gloss}`] : []),
       ...(t.realized ? [`  realized: ${t.realized}`] : []),
       ...(t.path ? [`  path:     ${t.path}`] : []),
       ...(t.detail ? [`  detail:   ${t.detail}`] : []),
-    ].join("\n"),
-  );
+      ...(site ? [`  at:       ${site.slice("at ".length)}`] : []),
+    ].join("\n");
+  });
   const file = writeLog("round-trip-detail.txt", blocks.join("\n\n").split("\n"));
   const shown = new Set(pickTrips(hits, keys, perKey).slice(0, max));
   const out = blocks.filter((_, i) => shown.has(hits[i]!));

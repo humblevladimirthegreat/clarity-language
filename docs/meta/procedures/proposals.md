@@ -194,7 +194,7 @@ For a wave ([step 9](#running-with-subagents)), the orchestrator commits each un
 1. `npm run cheat-sheet-blocks -- --write`, committed alone ([fence automated rewrites](#fence-automated-rewrites))
 2. `npm run realizer-tables -- --write`, committed alone, when it writes anything
 3. the registry edits
-4. `npm run round-trip -- --lower`
+4. `npm run round-trip -- --lower`. When it names a key that rose, sort the rise now, while it is this phase's alone: `npm run round-trip -- --texts KEY` lists its trips. A failing text on a page this phase changed and new in its diff is coverage: record it with `npm run round-trip -- --lower --accept KEY … --reason "coverage: PAGE"`. A text that was there before and now fails is a regression: send it back to its unit ([step 14](#running-with-subagents)), or record it on the Status line as a stop-and-alert finding when no unit owns it.
 5. the tail unit, if the phase has one
 6. the [rebase onto `main`](#rebase-before-the-final-check)
 7. the one full `verify` of the phase
