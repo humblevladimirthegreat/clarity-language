@@ -512,6 +512,14 @@ function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListSty
   return marked(term.frames, predicateWord(term, tables));
 }
 
+/** The identity overlay `gorel` as a predicate, by its gloss on **-l**, and the `bl-` word it hosts right after it. */
+function identityWord(detail: MeaningDetail, tables: ClassifyTables): string {
+  const gloss = detail.values.gloss;
+  if (!gloss || detail.values.ending !== "l" || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} that is not one plain overlay word`);
+  const word = `g-${gloss}`;
+  return detail.hosted ? unit([word, landmarkOf(detail.hosted, tables)]) : word;
+}
+
 /** A predicate thing's word, its word-scope tone mark aside. */
 function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
   const [self, ...rest] = term.details;
@@ -523,6 +531,8 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   if (self?.key === "lexReading:sake:g" && !rest.length && !term.named) return sakeAdjective(self, tables);
   if (self?.key === STIMULUS && !rest.length && !term.named) return stimulusAdjective(self, tables);
   if (term.named) throw noRule("a thing predicate");
+  // An identity predicate (predication.md#identity: `zalazun gorel blazozon.`): the overlay word, then its `bl-` word.
+  if (self?.key === "overlay:identity:g" && !rest.length) return identityWord(self, tables);
   if (!self || rest.length || self.key !== "slot:adj") throw noRule("a predicate that is not one plain adjective");
   const root = oneRoot(term, tables);
   if (self.values.root !== root) throw noRule("a predicate whose word is not its own root");

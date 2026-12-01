@@ -220,6 +220,7 @@ export class Translator {
         if (t.named) {
           const text = name(t.root);
           this.individuals.set(text, t);
+          if (ctx.asserted) this.namedAdjectives(t, text, ctx);
           return text;
         }
         if (ctx.asserted && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
@@ -300,6 +301,25 @@ export class Translator {
     return text;
   }
 
+  /**
+   * Row 1 (longer-chains.md): a plain `/ɡ/` adjective on a named thing in an asserted role is its property, written
+   * as the verbless claim `isa(Name, Adj)` is, once per reading, and pooled as a first mention's kind is.
+   */
+  namedAdjectives(t: Extract<Term, { kind: "thing" }>, text: string, ctx: Ctx): void {
+    for (const d of t.details) {
+      if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values.role || d.words.length !== 1) continue;
+      // The verbless claim's predicate carries its own adjective detail (`zazozon gadamul.`), so the pooled one does too.
+      const adj = { ...thing(d.words[0]!), details: [d] };
+      if (adj.kind !== "thing") continue;
+      const isa = `isa(${text},${name(adj.root)})`;
+      const probe: string[] = [];
+      this.rule({ ...ctx, out: probe }, isa, []);
+      if (ctx.out.includes(probe[0]!)) continue;
+      this.witness(ctx, isa);
+      if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { z: t }, predicate: [adj], details: [] } });
+    }
+  }
+
   detail(detail: Detail, ctx: Ctx): string {
     const number = detailNumber(detail);
     const words = number ? this.value(number) : str(raws(detail.words));
@@ -335,6 +355,10 @@ export class Translator {
     const t = throughAntecedent(term);
     if (t.kind === "thing") {
       this.kinds.set(name(t.root), t);
+      // A predicate whose word hosts a `bl-` landmark (predication.md#identity: `zalazun gorel blazozon.`) keeps it,
+      // `kd(K, w(D, ..))` as a hook-held landmark's kind does, so *is Azozon* and *is Emezen* stay apart.
+      const held = t.details.filter((d) => d.hosted);
+      if (held.length) return `kd(${name(t.root)},w(${held.map((d) => this.detail(d, ctx)).join(",")}))`;
       return name(t.root);
     }
     return this.term(t, place, { ...ctx, asserted: false });

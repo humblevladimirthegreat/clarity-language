@@ -48,7 +48,7 @@ Templates name things in English for reading; the program writes root ids. `T[X]
 
 | # | Row | Classification row | Grammar anchor | Program |
 |---|-----|--------------------|----------------|---------|
-| 1 | Plain claim | `unit:vp`, `unit:np`, `unit:predicate` | `clause.md#who-acts-and-the-action`, `predication.md#identity` | `holds(T) :- on(Id).` A predicate `/ɡ/` gives `holds(isa(X, K))` |
+| 1 | Plain claim | `unit:vp`, `unit:np`, `unit:predicate` | `clause.md#who-acts-and-the-action`, `predication.md#identity` | `holds(T) :- on(Id).` A predicate `/ɡ/` gives `holds(isa(X, K))`; one that hosts a `bl-` word keeps it, `isa(X, kd(K, w(D)))` (`zalazun gorel blazozon.`). A plain `/ɡ/` on a named thing in an asserted role is its property, `holds(isa(N, K))` as the verbless claim writes it (`zazozon gadamul vezuvel hewem blodozel.`, longer-chains.md) |
 | 2 | Denial on a verb or a term: each item denied, the rest of the clause stands | `joinSeries:u` (frame:polarity, list reach) | `joins.md#negation-u`, `verb-and-stance-joins.md#vp-clause-forms` | `holds(neg(T[item])) :- on(Id).` for each item; open `-m` denies the same items |
 | 3 | A clash: a claim and its denial | (generic, over rows 1 and 2) | `joins.md#negation-u` | `clash(P) :- holds(P), holds(neg(P)).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).` |
 | 4 | Whole-list denial (*not both*) | `joinSeries:u` over a closed list as its one item | `set-joins.md#exclusivity-and-denying-a-whole-list` | `clash(notall(Id)) :- fits(i(Id, 1), P1), holds(P1), fits(i(Id, 2), P2), holds(P2), on(Id).` |

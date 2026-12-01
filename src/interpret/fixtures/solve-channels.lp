@@ -79,6 +79,8 @@ holds(uduru(z(alazu))) :- on("t:0.1").
 fired("t:0.1",uduru(z(alazu))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
+holds(isa(azozo,uzeme)) :- on("t:0.2").
+fired("t:0.2",isa(azozo,uzeme)) :- on("t:0.2").
 holds(ezuve(z(azozo))) :- on("t:0.2").
 fired("t:0.2",ezuve(z(azozo))) :- on("t:0.2").
 % t:0.3
