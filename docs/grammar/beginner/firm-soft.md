@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- firm-soft.md
 In Ageben you change one ending to say how firmly you hold a statement, question, or request: with `-l` you stand behind it, and with `-m` you offer it softly. With a third ending, `-r`, you hold it for now and expect to revisit it.
 
 ### Standing behind or offering softly {#firm-or-soft-act}
-<!-- Agent summary: Act word = `y` + act vowel + ending; the ending says how firmly you hold the act. `-l` → you stand behind it; `-m` → you offer it, and the other person is free to take it up or not. Vowel picks the act as before (`a` statement, `e` question, `o` command, `u` prohibition) → four pairs: `yal` / `yam` (*for what it's worth*), `yel` / `yem` (wonder, gentle ask), `yol` / `yom` (request, *please*), `yul` / `yum` (*please don't*). Write the act word whenever the turn is not a plain statement; a period still lets you omit `yal`, so `zazozon vowurol.` is the firm statement and `yam zazozon vowurol.` the soft one. `yam` ≠ MAY: `yam` still states the claim; `thomam` says only *could be* (`zazozon thomam vowurol.`). *Let's* → `yom` with subject `zayan` (`yom vowurol zayan.`); *let's not* → `yum` (`yum zayan vezuvel.`). A hook (`al` / `am` / …) sits among the opening `/y/` words, immediately before the first act word (`al yom vowurol zayan.`), or before a body that defaults to a statement (`al zazozon vowurol.`). -->
+<!-- Agent summary: Act word = `y` + act vowel + ending; the ending says how firmly you hold the act. `-l` → you stand behind it; `-m` → you offer it, and the other person is free to take it up or not. Vowel picks the act as before (`a` statement, `e` question, `o` command, `u` prohibition) → four pairs: `yal` / `yam` (*for what it's worth*), `yel` / `yem` (wonder, gentle ask), `yol` / `yom` (request, *please*), `yul` / `yum` (*please don't*). Write the act word whenever the turn is not a plain statement; a period still lets you omit `yal`, so `zazozon vowurol.` is the firm statement and `yam zazozon vowurol.` the soft one. `yam` ≠ MAY: `yam` still states the claim; `thomam` says only *could be* (`zazozon thomam vowurol.`); the two combine (`yam zazozon thomam vowurol.` = for what it's worth, Azozon may walk). *Let's* → `yom` with subject `zayan` (`yom vowurol zayan.`); *let's not* → `yum` (`yum zayan vezuvel.`). `yael` takes up a request or offer, after `yom` or `yem` (`yom vowurol zayan. yael.`). A hook (`al` / `am` / …) sits among the opening `/y/` words, immediately before the first act word (`al yom vowurol zayan.`), or before a body that defaults to a statement (`al zazozon vowurol.`). -->
 
 Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`. English softens any of these with extra words (*please*, *perhaps*, *for what it's worth*), and Ageben does it by changing the act word's ending. With `-l` you stand behind the act, and with `-m` you offer it and leave the other person free to take it up or not.
 
@@ -74,7 +74,7 @@ In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` s
 >
 > "Please don't walk."
 
-**Compare with:** English *perhaps* can soften a claim or mark a guess, and Ageben has a different word for each. [MAY](knowing.md#may), the stance word `thomam`, says the scene could be so: `zazozon thomam vowurol.` is *Azozon may walk*, and it doesn't claim that Azozon walks. `yam zazozon vowurol.` is still a statement that Azozon walks. You put it forward without insisting that the other person take it up.
+**Compare with:** English *perhaps* can soften a claim or mark a guess, and Ageben has a different word for each. [MAY](knowing.md#may), the stance word `thomam`, says the scene could be so: `zazozon thomam vowurol.` is *Azozon may walk*, and it doesn't claim that Azozon walks. `yam zazozon vowurol.` is still a statement that Azozon walks. You put it forward without insisting that the other person take it up. The two combine: `yam zazozon thomam vowurol.` is *For what it's worth, Azozon may walk*: you offer, without insisting, that it could be so.
 
 For *let's*, make a soft request whose subject is inclusive *we*: `aya`, the [special pronoun](pronouns.md#special-pronouns) for you and the people you're talking to, together. *Let's not* is the soft prohibition with the same subject.
 
@@ -83,6 +83,16 @@ For *let's*, make a soft request whose subject is inclusive *we*: `aya`, the [sp
 > y-request | v-walk | z-interlocutors
 >
 > "Let's walk."
+
+The other person takes up a request or an offer with the polar word `yael` (*sure*), which so far you have seen after a question:
+
+> `yom vowurol zayan. yael.`
+>
+> y-request | v-walk | z-interlocutors . y-sure
+>
+> "Let's walk." "Sure."
+
+An offer made with `yem` takes it as well: `yem vowurol zayan. yael.` is *"Shall we walk, I wonder?" "Sure."*
 
 > `yum zayan vezuvel.`
 >
