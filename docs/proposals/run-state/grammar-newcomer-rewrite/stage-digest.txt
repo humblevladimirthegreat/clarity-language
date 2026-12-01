@@ -100,6 +100,9 @@
 - P12's audit (A12) found these; avoid them: a contrast sentence that adds a reading the owner
   never states (*says nothing about X*), which can contradict Practice; a translation copied from a
   recipe page that turns a fill-ask into a yes/no question (check it against questions.md).
+- P13's audit (A13) found these; avoid them: a definition in your own words that narrows the
+  owner's (a resume keeps *its* role letter, where the owner lets the letter change; *a dropped
+  subject is a sentence*); a closing line that calls a list *the* set when it names some members.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.

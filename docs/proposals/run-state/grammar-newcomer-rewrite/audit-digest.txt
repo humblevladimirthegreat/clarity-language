@@ -28,7 +28,8 @@
   fail on another row; a closing line that tells the reader they now have the whole set
   (*you now have all three*, *every X has one of the two*) when a later page adds members; a grammar
   term defined in the writer's own short appositive that narrows the owner's definition (compare it
-  with the owner's wording); a hedge that hardens the owner's *may* into *depends on whether*; a
+  with the owner's wording; A13 found *its* role letter for a resume, and *a dropped subject is a
+  sentence*); a hedge that hardens the owner's *may* into *depends on whether*; a
   table lead-in that says the rows *change* something when one row is the base form; a contrast
   sentence that adds a reading the owner never states (*says nothing about X*), which can contradict
   Practice; an English translation copied from a recipe page that changes the question type (a fill-ask
