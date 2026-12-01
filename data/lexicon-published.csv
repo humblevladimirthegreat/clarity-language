@@ -688,6 +688,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🎈,balloon,ebova,doing,holds,medium,b,,,,rubber,
 🎉,popper,ebeva,doing,holds,small,b,celebration,a party popper bursts at a party; celebration marks a joyful occasion,,occasion,
 🎊,confetti,ugeva,doing,holds,small,g,jubilation,confetti rains on victory; jubilation is winning celebration,,,
+🎎,figurines,ovova,doing,holds,medium,v,depiction,figurines are small figures of people; depiction is who or what an image or model shows,,portrait; representation; depict,
 🎐,chime,uhore,counting,one,medium,h,,,,,
 🧧,red-envelope,urena,title,holds,small,r,blessing,red envelope carries good wishes; blessing is wished well-being,,,
 🎀,ribbon,erebo,body,order,small,r,embellishment,ribbon adorns; embellishment is the unobservable extra,,,
@@ -1418,3 +1419,5 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ,whistle,eweru,counting,takes-away,small,w,,,,,
 ,chip,ehele,nature,one,small,h,,,,fragment; crisp,
 ,strip,azolo,nature,order,medium,z,,,,,
+,gauge,egero,counting,order,small,g,rating-scale,a gauge reads a value off its marked dial; a rating-scale is a named scale something is rated on,,scale; grade; index,
+,rulebook,urono,title,order,medium,r,standard,a rulebook sets out how a thing must be done; a standard is a named rulebook work follows,,norm; specification; code,
