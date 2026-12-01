@@ -231,7 +231,7 @@ Without mid-word `th`, the root keeps its everyday sense: `gunal` is *ballot-lik
 <a id="stimulus"></a>
 <!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + `/b/`, never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 
-A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*. When the noun is not yours (weather, a gathering, another person's church), follow it with the adjective **`goyom`**, *as stimulus*, which marks it as the thing you react to. Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it. (cue: same root as `oyol` *emphasis*: you point at the thing instead of keeping it) Here is one book both ways, first as yours and then as a book you react to:
+A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*. When the noun is not yours (weather, a gathering, another person's church), follow it with the adjective **`goyom`**, *as stimulus*, which marks it as the thing you react to (cue: same root as `oyol` *emphasis*: you point at the thing instead of keeping it). Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it. Here is one book both ways, first as yours and then as a book you react to:
 
 > `zanal guwatham.`
 >
@@ -309,7 +309,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *physical* | `obal` | 🫁 from *lungs*: breathing easy means the body is well |
 | *pleasure* | `odel` | 🍓 from *strawberry*: sweetness you enjoy |
 | *sake* | `udal` | 🥚 from *egg*: not yet a specific kind |
-| *stimulus* | `goyom` | ☝️ from *point*: you point at it rather than keep it |
+| *stimulus* | `goyom` | ☝️ from *emphasis*: you point at it rather than keep it |
 
 **Review:**
 

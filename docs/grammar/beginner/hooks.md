@@ -208,7 +208,7 @@ English can open a sentence with *Additionally*, *In other words*, *Instead*, or
 >
 > "Additionally, Azozon walks."
 
-The vowel matters most when the new sentence could either add to the last claim or replace it. Suppose the sentence before was *Azozon walks*, and compare two ways to go on:
+The vowel says whether the new sentence adds to the last claim or replaces it. Suppose the sentence before was *Azozon walks*, and compare two ways to go on:
 
 > `al zalazun vezuvel.`
 >
