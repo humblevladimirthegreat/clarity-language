@@ -17,8 +17,9 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 
 ### Property (*is ADJ*)
 <a id="classification-property"></a>
+<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese); `-n` names the country itself. -->
 
-To say someone *is* a quality (*Azozon is challenging*), use the pair you already write for *a blue dog*: the noun, then the quality on `/ɡ/`, with no verb. You do not add a separate *is*; the name plus the `/ɡ/` word already make the sentence. The `/ɡ/` word is the piece English would put after *is*.
+To say someone *is* a quality (*Azozon is challenging*), say the noun and then the quality on `/ɡ/`. It's the pair you already write for *a blue dog*, and you add nothing to it: there's no verb and no separate *is*. The `/ɡ/` word is the piece English would put after *is*.
 
 > `zazozon gamahum.`
 >
@@ -26,9 +27,21 @@ To say someone *is* a quality (*Azozon is challenging*), use the pair you alread
 >
 > "Azozon is challenging."
 
-A `/ɡ/` word after the verb does not describe the subject the way *tired* does in English *arrived tired*. Give the state its own sentence instead (`zalazun gadamul. zalazur vudurul.`).
+Those two words are also how you say *challenging Azozon*. With a period after them they're the full sentence above. With more of a sentence after them, they're a noun and its adjective:
 
-The same string is also the noun plus its adjective: `zazozon gamahum` is both the full sentence *Azozon is challenging* and the phrase *challenging Azozon*.
+> `zazozon gamahum dodozel vayebel.`
+>
+> [z-Azozon | g-challenge] | d-dog | v-see
+>
+> "Challenging Azozon sees a dog."
+
+English can also put the quality after the verb, as in *Alazun left tired*. In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`. Give the state its own sentence instead:
+
+> `zalazun gadamul. zalazur vudurul.`
+>
+> z-Alazun | g-tired . z-←Alazun | v-departure
+>
+> "Alazun is tired. Alazun leaves."
 
 To say someone belongs to a country or tradition (*Japanese*), use the `-m` ending, not the name ending `-n`. `-n` names the country itself (*Japan*), and `-m` says you belong to it.
 
@@ -39,10 +52,9 @@ To say someone belongs to a country or tradition (*Japanese*), use the `-m` endi
 > "Azozon is Japanese."
 
 ### Kind / role {#classification}
+<!-- Agent summary: *X is a KIND* / *X has a ROLE* = noun + the kind word on `/ɡ/` right after it, no word for *is* (`zazozon godozel.` = Azozon is a dog; `zazozon gagayul.` = Azozon is a guard). Called classification: it puts someone in a category. The same root on `/z/` is the one who acts, in a sentence with a verb (`zodozel vowurol.` = a dog walks). -->
 
-To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun. It is the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*.
-
-This use is called **classification**: it puts someone in a category rather than describing a quality.
+To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun. It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*. This use is called **classification**, because it puts someone in a category instead of describing a quality.
 
 > `zazozon godozel.`
 >
@@ -50,11 +62,26 @@ This use is called **classification**: it puts someone in a category rather than
 >
 > "Azozon is a dog."
 
-**Compare with:** *A dog walks* uses a noun plus a verb (`zodozel vowurol`). When the subject *is* that kind, keep the kind on `/ɡ/`.
+A role works the same way as a kind:
+
+> `zazozon gagayul.`
+>
+> z-Azozon | g-guard
+>
+> "Azozon is a guard."
+
+**Compare with:** on `/z/`, the kind word is the one who acts, and the sentence has a verb. When the subject *is* that kind, keep the kind word on `/ɡ/`.
+
+> `zodozel vowurol.`
+>
+> z-dog | v-walk
+>
+> "A dog walks."
 
 ### In the middle of an event {#in-progress}
+<!-- Agent summary: event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking). The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks). Ending picks the sense as always: `-l` everyday event, `-m` its abstract sense (`guvuvum` = struggling). After a noun in a longer sentence it works like any adjective, and the event is under way at the time the sentence talks about. A thing root on `/ɡ/` stays a kind (`godozel` = is a dog). -->
 
-Some roots name an event (*walk*, *fight*, *sing*). On `/ɡ/`, such a root says the noun is in the middle of that event, as the one doing it: English *walking*. The ending picks the sense as always, so `-l` is the everyday event and `-m` its abstract sense (`guvuvum`, *struggling*).
+Some roots name an event (*walk*, *fight*, *sing*). On `/ɡ/`, such a root says the noun is in the middle of that event, as the one doing it. English says this with *is walking*.
 
 > `zazozon gowurol.`
 >
@@ -62,7 +89,23 @@ Some roots name an event (*walk*, *fight*, *sing*). On `/ɡ/`, such a root says 
 >
 > "Azozon is walking."
 
-After a noun it works like any adjective. The event is under way at the time the sentence talks about, so the dog below is walking while Azozon sees it.
+Put the same root on `/v/`, and the sentence reports the walking without saying it's under way:
+
+> `zazozon vowurol.`
+>
+> z-Azozon | v-walk
+>
+> "Azozon walks."
+
+The ending picks the sense as always, so `-l` is the everyday event and `-m` is its abstract sense. The root for *fight* means *struggle* on `-m`:
+
+> `zazozon guvuvum.`
+>
+> z-Azozon | g-struggle
+>
+> "Azozon is struggling."
+
+After a noun in a longer sentence, the word works like any adjective. The event is under way at the time the sentence talks about, so the dog below is walking while Azozon sees it.
 
 > `zazozon dodozel gowurol vayebel.`
 >
@@ -72,17 +115,18 @@ After a noun it works like any adjective. The event is under way at the time the
 
 Only a sense that is an event reads this way. A thing root stays a kind (`godozel`, *is a dog*), even when English has a verb from the same picture.
 
-**Compare with:** the verb in `zazozon vowurol.` reports the walking without saying it is under way.
-
 ### Existence (`vuzuvem`) {#existence}
+<!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m` = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`) or resumed noun (`-r`) is already known (`zodozer gelazem.` = the dog is big). A count on the subject is a `/ɡ/` word (how many the set holds); English about how many there are → keep `vuzuvem`. -->
 
-To say that something exists or is here (English *there is …*, *exists*, *is here*), put the verb **`vuzuvem`** after the noun. It is the root `uzuve` *stand* with the abstract ending `-m`, so its sense is *presence*: the thing is there. Write the verb every time you mean *there is*; a noun with no verb and no `/ɡ/` word is not how Ageben says it. That holds when a feeling word comes with the noun too: a noun and a feeling word with no verb is not a sentence, so `vuzuvem` goes after the noun.
+To say that something exists or is here (English *there is …*, *exists*, *is here*), put the verb **`vuzuvem`** after the noun. It's the root `uzuve` *stand* with the abstract ending `-m`, so its sense is *presence*: the thing is there.
 
 > `zodozel vuzuvem.`
 >
 > z-dog | v-exist
 >
 > "There is a dog."
+
+Write the verb every time you mean *there is*. A noun with no verb and no `/ɡ/` word is not how Ageben says it. A feeling word next to the noun doesn't change that: a noun and a feeling word with no verb is not a sentence, so `vuzuvem` still goes after the noun.
 
 Ask about it with `yel` in front, as with any yes/no question.
 
@@ -92,7 +136,7 @@ Ask about it with `yel` in front, as with any yes/no question.
 >
 > "Is there a dog?"
 
-Pick `vuzuvem` when the point is that the thing is there. When the point is what it is like, give the `/ɡ/` word instead, as for a [property](#classification-property). A noun plus a `/ɡ/` word is that one claim whatever the noun's ending. A new noun, such as a common noun on `-l`, also brings its thing in, as it does in any sentence, so `zodozel gelazem.` needs no `vuzuvem`.
+When do you leave `vuzuvem` out? Pick it when the point is that the thing is there. When the point is what it's like, give the `/ɡ/` word instead, as for a [property](#classification-property): the noun and its `/ɡ/` word already make the sentence. A noun plus a `/ɡ/` word is that one claim whatever the noun's ending. A new noun, such as a common noun on `-l`, also brings its thing in, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:
 
 > `zodozel gelazem.`
 >
@@ -100,15 +144,24 @@ Pick `vuzuvem` when the point is that the thing is there. When the point is what
 >
 > "A dog is big."
 
-With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thing: `zodozer gelazem.` is *The dog is big*. A count on the subject works like any `/ɡ/` word: it says how many the set holds. So when the English is about how many there are, keep `vuzuvem`.
+With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thing:
+
+> `zodozer gelazem.`
+>
+> z-←dog | g-big
+>
+> "The dog is big."
+
+A count on the subject works like any `/ɡ/` word: it says how many the set holds. So when the English is about how many there are, keep `vuzuvem`.
 
 **Compare with:** `zodozel vowurol.` says what the dog does. `zazozon godozel.` puts Azozon in a kind.
 
 ### Identity {#identity}
+<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me). A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 
-When two names pick out the same person or thing (*Alazun is Azozon*), you are not putting Alazun in a kind. You are saying the two labels match: they are one individual. This is called **identity**.
+When two names pick out the same person or thing (*Alazun is Azozon*), you aren't putting Alazun in a kind: you're saying the two labels match, and they are one individual. This is called **identity**.
 
-Write the special adjective `gorel` (English name **IDENTITY**, root `ore`) after the first name, then an extra noun (`/b/`) for the other label, and keep `gorel` and that `/b/` word next to each other. (cue: 🪙 *coin*: two faces, one substance)
+Write the first label, then the special adjective `gorel` (English name **IDENTITY**, root `ore`), then the other label as an [extra noun](clause.md#extra-nouns) on `bl-`. A `bl-` word goes right after the word it completes, so keep it next to `gorel`. (cue: same root as `orel` *coin*: a coin has two faces and is one thing)
 
 > `zalazun gorel blazozon.`
 >
@@ -122,7 +175,7 @@ Write the special adjective `gorel` (English name **IDENTITY**, root `ore`) afte
 >
 > "The guard is Azozon."
 
-The second label is a `/b/` whatever it is: a common noun or a pronoun works as well as a name.
+The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name.
 
 > `zagayul gorel blebayol.`
 >
@@ -136,15 +189,29 @@ The second label is a `/b/` whatever it is: a common noun or a pronoun works as 
 >
 > "The guard is me."
 
-With *no* `/b/` after it, `gorel` points back to the one already mentioned: *the same one again*. Put `gorel` after the thing.
+Where the word for *police* goes decides between identity and [kind / role](#classification), which puts someone in a category. On `/ɡ/` it puts Azozon in the kind:
+
+> `zazozon gebayol.`
+>
+> z-Azozon | g-police
+>
+> "Azozon is a police officer."
+
+On `bl-` after `gorel`, Azozon and the officer are one person:
+
+> `zazozon gorel blebayol.`
+>
+> z-Azozon | [g-IDENTITY | bl-police]
+>
+> "Azozon is the police officer."
+
+With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*. Put `gorel` after the thing.
 
 > `zalazun danal gorel varuyol.`
 >
 > z-Alazun | [d-book | g-IDENTITY] | v-write
 >
 > "Alazun is writing the same book." (the book already mentioned)
-
-**Compare with:** *Azozon is a dog* uses [kind / role](#classification) (`godozel`). Use IDENTITY when two labels name one person.
 
 ### Practice {#beginner-practice}
 
