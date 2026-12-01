@@ -8,6 +8,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { pairRow } from "../parse/scope.js";
 import type { LexWord } from "../parse/types.js";
 import { readText } from "./read.js";
+import { impliedDenial } from "./read-clauses.js";
 import { numberBody, wordValues } from "./read-context.js";
 import type { Detail, Frame, FrameOrder, Link, Reading, StanceList, Term } from "./types.js";
 
@@ -95,19 +96,15 @@ const raw = (word: LexWord | { raw: string }): string => formOf(word);
 
 /**
  * How a list's join word compares. A join word read with values other than its own (`xun` read as `xan` between its
- * clauses and as `vul` on the verb it denies, clause-sequence.md#clause-sequence) compares as the word those values
- * spell: PoS letter, series and ending. A denial takes its PoS letter from the denied member's head (`v` or `g`; `v`
- * with no member), any other list from the join word.
+ * clauses, clause-sequence.md#clause-sequence) compares as the word those values spell: PoS letter, series and ending.
+ * The denial `xun` puts on its next clause has no join word; it compares as the word {@link impliedDenial} spells.
  */
 function joinForm(list: Extract<Term, { kind: "list" }>): (word: LexWord | { raw: string }) => string {
   const { join, values } = list;
   if (join?.family.kind !== "joinMarker" || !values.series || !values.ending) return raw;
   const own = wordValues(join);
   if (own.series === values.series && own.ending === values.ending) return raw;
-  const first = list.members[0];
-  const head = first?.kind === "thing" ? first.head.pos : undefined;
-  const pos = values.series === "u" && values.ending === "l" ? (head === "g" ? "g" : "v") : (join.pos ?? "");
-  const form = pos + values.series + values.ending;
+  const form = (join.pos ?? "") + values.series + values.ending;
   return (word) => (word === join ? form : raw(word));
 }
 
@@ -197,14 +194,14 @@ class Canon {
   }
 
   /** A frame; `as` writes its words (a list's frames write its join as {@link joinForm} does). */
-  frame(frame: Frame, as: (word: LexWord | { raw: string }) => string = raw): Json {
-    const known = as === raw ? this.frames.get(frame) : undefined;
+  frame(frame: Frame, as: (word: LexWord | { raw: string }) => string = raw, implied?: string): Json {
+    const known = as === raw && !implied ? this.frames.get(frame) : undefined;
     if (known !== undefined) return known;
     const value: Json = {
       family: frame.family,
       key: frame.key,
       construction: frame.construction,
-      words: this.frameWords(frame, as),
+      words: implied && frame.words.length === 0 ? [implied] : this.frameWords(frame, as),
       values: { ...frame.values },
       party: frame.party ? this.term(frame.party) : undefined,
       // A quote frame's content is talk with its own act word; other content is a nested clause.
@@ -217,7 +214,7 @@ class Canon {
       member: frame.member,
       holderHost: frame.holderHost,
     };
-    if (as === raw) this.frames.set(frame, value);
+    if (as === raw && !implied) this.frames.set(frame, value);
     return value;
   }
 
@@ -321,12 +318,14 @@ class Canon {
         return this.pronoun(term);
       case "list": {
         const as = joinForm(term);
+        // The denial `xun` puts on its next clause: its one part's join and its frame's word are the word it spells.
+        const implied = impliedDenial(term);
         return {
           kind: "list",
           values: { ...term.values },
-          parts: term.parts.map((part) => ({ members: part.members.map((m) => this.term(m)), join: part.join ? as(part.join) : undefined })),
+          parts: term.parts.map((part) => ({ members: part.members.map((m) => this.term(m)), join: part.join ? as(part.join) : implied })),
           shared: multiset(term.shared.map((s) => ({ join: raw(s.join), role: s.role }))),
-          frames: term.frames && term.frames.length > 0 ? multiset(term.frames.map((f) => this.frame(f, as))) : undefined,
+          frames: term.frames && term.frames.length > 0 ? multiset(term.frames.map((f) => this.frame(f, as, implied))) : undefined,
           bound: term.bound ? this.detail(term.bound) : undefined,
           sharedDetails: term.sharedDetails ? this.details(term.sharedDetails) : undefined,
         };

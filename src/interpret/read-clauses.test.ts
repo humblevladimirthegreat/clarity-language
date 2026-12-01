@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { houseTables } from "../lint/practice-fixtures.js";
+import { parse } from "../parse/index.js";
+import { coverage } from "./coverage.js";
 import { sameReadings } from "./equal.js";
-import { readText } from "./read.js";
+import { readParse, readText } from "./read.js";
 import type { Reading, Term } from "./types.js";
 
 const tables = houseTables();
@@ -31,16 +33,25 @@ describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`",
     assert.equal(member(0).claim.verb?.kind, "thing");
     const verb = member(1).claim.verb;
     if (verb?.kind !== "list") throw new Error("the verb after xun is not denied");
-    assert.equal(verb.join?.raw, "xun");
+    // The denial is the clause list's `xun` read again: no join word, and a frame with no words (one place for `xun`).
+    assert.deepEqual([verb.join, verb.parts.map((p) => p.join)], [undefined, [undefined]]);
     assert.deepEqual(verb.values, { series: "u", ending: "l" });
     assert.deepEqual(
       verb.members.map((m) => (m.kind === "thing" ? m.head.raw : m.kind)),
       ["vowurol"],
     );
     assert.deepEqual(
-      verb.frames?.map((f) => [f.key, f.values]),
-      [["joinSeries:u", { series: "u", ending: "l" }]],
+      verb.frames?.map((f) => [f.key, f.values, f.words.length]),
+      [["joinSeries:u", { series: "u", ending: "l" }, 0]],
     );
+  });
+
+  it("places `xun` once: the clause list's join, not the denial's too", () => {
+    for (const text of ["zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xun zalazun gonumuthal."]) {
+      const result = parse(text, tables);
+      const cover = coverage(result, readParse(result));
+      assert.deepEqual([cover.missing, cover.doubled], [[], []], text);
+    }
   });
 
   it("gives a verbless member an empty denial, as `zalazun gonumuthal vul.` reads", () => {

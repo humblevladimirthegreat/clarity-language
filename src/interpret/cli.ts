@@ -12,6 +12,7 @@ import { buildLog, readQuestion, type Log, type Turn } from "./log.js";
 import { throughAntecedent } from "./match.js";
 import { formatProbe, isFillAsk, parseProbe, probeJson, runProbeCase, type ProgramView } from "./probe.js";
 import { readText } from "./read.js";
+import { impliedDenial } from "./read-clauses.js";
 import { cannotSayDraft, clashReply, fillAnswerReply, firstReply, giveUpReply, noDraft, whyReply, yesDraft, type Reply } from "./reply.js";
 import { clashes, couldBe, fill, follows, giveUp, stands, type Answer, type Clash, type FillAnswer, type GiveUpResult, type Semantics, type SolveOptions, type StandsResult } from "./solve.js";
 import type { LeftOut } from "./translate-types.js";
@@ -86,10 +87,12 @@ export function formatTerm(term: Term | undefined): string {
 /**
  * A list by its parts (joins.md#right-close): each fence's join closes everything before it, so a whole-list denial
  * prints as `list gul(list gal(a, b))`, apart from a list of denied items, `list gul(a, b)`. A clause join stands
- * between its clauses, so its last part has no join: each join there takes the group so far and the next part.
+ * between its clauses, so its last part has no join: each join there takes the group so far and the next part. The
+ * denial `xun` puts on its next clause has no join word: it prints the word it spells in parentheses, `list (vul)(…)`.
  */
 function formatListTree(term: Extract<Term, { kind: "list" }>): string {
-  const group = (join: LexWord | undefined, items: string[]): string => `list ${join ? join.raw : "?"}(${items.join(", ")})`;
+  const implied = impliedDenial(term);
+  const group = (join: LexWord | undefined, items: string[]): string => `list ${join ? join.raw : implied ? `(${implied})` : "?"}(${items.join(", ")})`;
   const parts = term.parts;
   if (!parts.length) return group(term.join, term.members.map(formatTerm));
   let tree: string[] = [];
