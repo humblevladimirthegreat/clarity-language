@@ -105,7 +105,7 @@ English *they* can point back to someone from a recent sentence without repeatin
 | Piece | What it says |
 |-------|--------------|
 | Role letter | The person’s role in this sentence |
-| `wu` | The `u` after `w` is this episode: the latest act is enough |
+| `wu` | The `u` after `w` is this episode: the latest act is enough. It is the same `u` as in role compounds, where other vowels reach further; a role pointer always uses `u` |
 | **Part consonant** | The role letter they had in the earlier event |
 | **Pointer vowel** | Which earlier event: how far the pointing reaches (past the last person, this event, the last person, nobody) |
 | `-r` | The ending, as on a resume |
