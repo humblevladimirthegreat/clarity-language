@@ -116,6 +116,11 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -special-values.md: who or what changes with the `/v/` forms (`vrawal`, `vramowal`) (no sentence example); no default ending for hyperbole; `parse.mjs --check-lexicon 'g+3e'` glosses as `g-plus-infinity.short` and `g#3e` as `g-last-place.short`, dropping the mantissa 3
 -hooked-joins.md: no default between the closed and open join endings; Fix it 1's wrong sentence uses `uel` (*through*) where *against* is `uol`, a second error beside the one the item teaches; hook-compounds.md's syllable italics swap `e` and `o` (*gue-xa-vu-vul* beside `guoxuvuvul`), as hooked-joins.md's did before H5
 -word-reach.md: how to doubt the inner sentence of a dependent (a stance word inside it); a holder versus no-holder contrast for a sake word; an example of a channel in a question
+-here-there.md: no default between `em` and `el`; whether the place phrase's position separates *this* from *here*; `el ber` *anywhere* is stated only in a Fix it note
+-already-still-yet.md: how `huvul` *never again* differs from `hal` *never*
+-numbers.md / digit-strings.md: `-r` on a code or time has no in-reach example (`drerer` alone fails to parse); the written shorthand for `-n`, `-m`, `-r` on codes is not taught (`d_7@`, `h_15,30~`, `d_7=` do not parse); whether `oe` replaces or follows `re` in a date
+-digit-strings.md: the table row "put that noun in `/b/` after `herom`" has no example: `herom bovuvam g_1962` parses ungrouped and `herom blovuvam g_1962` is taught later (longer-chains.md#complex-chaining); the row may need to say `bl-`
+-word-reach.md: the holder row's example `zalazun theyomazozon vudurul.` comes from holder.md#naming-a-holder, but the row's Taught-in link is #what-the-holder-covers (where the rule is)
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
