@@ -99,7 +99,7 @@ The rule also tells you, as you listen, where a list starts. A second noun in th
 
 ### Choice (`e`) {#choice-e}
 <a id="empty-allowed-om"></a>
-<!-- Agent summary: a menu to pick from = the options, then a join with vowel `e`. Closed `-l` (`zel`) = the listener picks exactly one of the listed items (`zedudal zogudal zel`); English *or* sometimes allows both, `zel` never does. Open `-m` (`zem`) = the pick is optional, one of the items or none (`zedudal zogudal zem`; one item: `zogudal zem` = coffee, optional). Cue: `e` ≈ choice; same `e` as the root tail of one whole thing: the choice keeps one item. -->
+<!-- Agent summary: a menu to pick from = the options, then a join with vowel `e`. Closed `-l` (`zel`) = the listener picks exactly one of the listed items (`zedudal zogudal zel`); English *or* sometimes allows both, `zel` never does. Open `-m` (`zem`) = the pick is optional: the listener may also pick none (`zedudal zogudal zem`; one item: `zogudal zem` = coffee, optional). Cue: `e` ≈ choice; same `e` as the root tail of one whole thing: the choice keeps one item. -->
 
 When you offer a menu, such as *tea or coffee*, write the options and close them with a join in vowel `e`. With closed `-l` (`zel`), the listener picks exactly one of the listed items. English *or* sometimes allows both, and `zel` never does. (cue: think of `e` as *choice*)
 
@@ -109,7 +109,7 @@ When you offer a menu, such as *tea or coffee*, write the options and close them
 >
 > "tea or coffee" (pick one)
 
-Open `-m` (`zem`) makes the pick optional: the listener may take one of the items, or none.
+Open `-m` (`zem`) makes the pick optional, so the listener may also pick none.
 
 > `zedudal zogudal zem`
 >
@@ -220,7 +220,7 @@ Because the denial is a join, it reaches only the items in its list, and the res
 >
 > [z-Azozon | z-not] | v-walk
 >
-> "It isn't Azozon who walks."
+> "Azozon isn't one who walks."
 
 > `zazozon vowurol vul.`
 >
@@ -431,7 +431,7 @@ When English says *some of them* or *some people*, more than one, add [`-x`](plu
 >
 > "Some of Azozon, Alazun, and Ahelan walk."
 
-`-x` goes after `-r` only. A join in `-l` or `-m` with no items already covers every member.
+`-x` goes after `-r` only.
 
 **Compare with:** on a content word, `-r` [resumes](pronouns.md) the last match, so `zeyer` is *that person*, the one already mentioned. On a join, `-r` is a member you aren't naming: `zeyel zar` is *some person*, and you don't say who. Standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*.
 
@@ -457,7 +457,7 @@ The next two tables collect the join vowels and the join endings taught on this 
 
 The same vowels and endings work under `/d/` `/b/` (`dal`, `dam`, …), `/v/` (`val`, `vam`, …), `/ɡ/` (`gal`, `gul`, …), and `/x/` (`xal`, `xam`, …). Match the join's first letter to the items.
 
-With two or more items, each join reads as taught above. This table collects the readings for a join with only one item before it, or none. In the standalone rows, `-m` adds *as far as I know* to the `-l` reading. In the single-item rows, `-l` makes that one item the whole list (*just X*, *the only option is X*, *only X matters*), and each `-m` form is the open version of the `-l` form.
+With two or more items, each join reads as taught above. This table collects the readings for a join with only one item before it, or none. In the standalone rows, `-m` adds *as far as I know* to the `-l` reading. In the single-item rows for `a`, `e` and `o`, `-l` makes that one item the whole list (*just X*, *the only option is X*, *only X matters*), and each `-m` form is the open version of the `-l` form.
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English |

@@ -78,7 +78,7 @@ On `/h/`, a restrictor limits the whole sentence instead of the label:
 >
 > "Alazun walks only at night."
 
-**Compare with:** `hual` / `wual` says the claim holds at every time. `tha` says you're treating them as that type across scenes, which can still have exceptions. `wual gwozeduyol` is the practiced role at every time, and `ganomuthal` is the type-claim. Using both together makes the claim both ways, which strengthens it.
+**Compare with:** `hual` / `wual` says the claim holds at every time. `tha` says you're treating them as that type across scenes, which can still have exceptions. `wual gwozeduyol` is the practiced role at every time, and `ganomuthal` is the type-claim. Using both together makes both claims at once, which strengthens it.
 
 #### This episode (`thu`) {#reach-occasion}
 
