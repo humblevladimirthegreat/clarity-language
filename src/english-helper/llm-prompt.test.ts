@@ -195,7 +195,8 @@ describe("verifyDraft", () => {
     const abstract = verifyDraft("The cat sleeps.", `z${cat}m v${sleep}l.`, tables, data);
     assert.equal(abstract.words![0]!.check, "other-side");
     const lucky = rootOf("I am lucky.", "lucky", "alias");
-    const alias = verifyDraft("I am lucky.", `g${lucky}l.`, tables, data);
+    // A one-word draft is a phrase: with a period, a lone verbless body is a short reply (fill-ask-jobs.md#short-replies).
+    const alias = verifyDraft("I am lucky.", `g${lucky}l`, tables, data);
     assert.equal(alias.words![0]!.check, "alias");
   });
 
@@ -206,8 +207,9 @@ describe("verifyDraft", () => {
       .clauses.flatMap((c) => c.slots)
       .find((s) => s.text === "wheel")!
       .suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === "root")!.form;
-    assert.equal(verifyDraft(english, `z${wheel}l.`, tables, data).words![0]!.check, undefined);
-    assert.equal(verifyDraft(english, `z${wheel}m.`, tables, data).words![0]!.check, "other-side");
+    // One word with no end mark, a phrase: with a period it would be a short reply with nothing to answer.
+    assert.equal(verifyDraft(english, `z${wheel}l`, tables, data).words![0]!.check, undefined);
+    assert.equal(verifyDraft(english, `z${wheel}m`, tables, data).words![0]!.check, "other-side");
   });
 });
 

@@ -994,6 +994,10 @@ export const REJECTIONS = {
     anchor: "fill-ask-jobs.md#short-replies",
     summary: "a reply that answers a question's blank keeps the blank's letter: a /w/ word for a /w/ blank, an /h/ word for an /h/ blank, a /b/ noun for a /b/ blank, a lone verb for `var`",
   },
+  shortReplyNoSentence: {
+    anchor: "fill-ask-jobs.md#short-replies",
+    summary: "a body with no verb and no subject + predicate is a short reply, and a short reply needs a sentence before it to answer: write that sentence first, give the body a verb, or make it a subject + predicate (`zodozel gelazem.`)",
+  },
   turnMidSentence: { anchor: "speech-moves.md#turn-y", summary: "a /y/ word starts a turn, before its body; end the sentence before it with a period" },
   islandUnclosed: { anchor: "scope-islands.md#scope-islands", summary: "a scope island opened with { closes with } in the same sentence" },
   islandStrayClose: { anchor: "scope-islands.md#scope-islands", summary: "} closes a scope island, so a { must come before it" },

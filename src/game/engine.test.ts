@@ -118,7 +118,7 @@ describe("no dead ends", () => {
 
   it("a needed thing survives a fire", () => {
     const engine = fresh();
-    play(engine, "y-{guard}", "y-question | [at | b-wh] | z-←book", "z-speaker | d-←magnify | v-carry", "y-command | v-open | d-door", "z-speaker | v-go | [in | b-←room]", "z-speaker | d-←book | v-find");
+    play(engine, "y-{guard}", "y-question | z-←book | [at | b-wh]", "z-speaker | d-←magnify | v-carry", "y-command | v-open | d-door", "z-speaker | v-go | [in | b-←room]", "z-speaker | d-←book | v-find");
     assert.equal(engine.turn(spell("z-speaker | d-←book | v-fire")).outcome, "ok");
     engine.turn(spell("z-speaker | v-sleep"));
     const book = entity(engine.world, "book");

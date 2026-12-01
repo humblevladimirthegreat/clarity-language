@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #what-kind: 1 construction home
-- #short-replies: 1 construction home, 2 rejections, 1 interpreter row, 1 interpreter class
+- #short-replies: 1 construction home, 3 rejections, 1 interpreter row, 1 interpreter class, 4 canonical choices
 Inbound links: npm run page-refs -- fill-ask-jobs.md
 -->
 
@@ -138,7 +138,7 @@ To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in
 
 ### Short replies {#short-replies}
 
-The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. So you answer without repeating the question, and a short reply needs a sentence before it.
+The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question. A short reply needs that sentence: with nothing before it, its words have nothing to join, so to start a conversation give the sentence a verb, or a subject with a `/ɡ/` word.
 
 > `yel zahelan vowurol. har.`
 >
@@ -190,7 +190,7 @@ A `/w/` word can be a reply of its own. It grades one word of the sentence befor
 >
 > "Is the dog big?" "Very."
 
-With no blank and no claim, the reply grades the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, the listener cannot tell which word you mean, so write the word after the `/w/` word: `welazem gelazem.` *Very big.* A `/w/` reply with no sentence before it is not well formed either.
+With no blank and no claim, the reply grades the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, the listener cannot tell which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*. A `/w/` reply with no sentence before it is not well formed either.
 
 The verb, the nouns, the `/h/` words, and a denial with `vul` carry over from the sentence before. Person pointers keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*. The earlier sentence's act word and its `/th/` words do not carry over, so the reply's own act word applies: in `zahelan vowurol. yel hanurul.`, the reply asks *At night?*
 
@@ -243,6 +243,9 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *walk* | `vowurol` |
 | *sleep* | `vezuvel` |
 | *tell* | `vezuyol` |
+| *night* | `anurul` |
+| *haste* | `hadurom` |
+| *sleepy* | `uzemel` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -276,6 +279,26 @@ y-question | [d-map | [used-by | b-wh]] | z-Alazun | v-find
 `yel el bar zahelan vowurol.`
 
 y-question | [at | b-wh] | z-Ahelan | v-walk
+:::
+
+**5.** *When does Ahelan walk?* *At night.*
+
+::: details Show answer
+`yel har zahelan vowurol. hanurul.`
+
+y-question | h-when | z-Ahelan | v-walk . h-night
+
+The reply fills the `har` blank, so it keeps the blank's `/h/`.
+:::
+
+**6.** *Ahelan never walks.* *No, sometimes.*
+
+::: details Show answer
+`zahelan vowurol hal. har.`
+
+z-Ahelan | v-walk | h-never . h-sometimes
+
+`har` replaces `hal`: the reply corrects how often.
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
@@ -312,6 +335,22 @@ y-question | z-dog | v-sleep . th-MAY
 *Does the dog sleep?* *Maybe.*
 :::
 
+**5.** `yel zahelan vowurol. har.`
+
+::: details Show answer
+y-question | z-Ahelan | v-walk . h-sometimes
+
+*Does Ahelan walk?* *Sometimes.*
+:::
+
+**6.** `zazozon dagol vumewel. hadurom.`
+
+::: details Show answer
+z-Azozon | d-map | v-find . h-haste
+
+*Azozon finds a map.* *Quickly.*
+:::
+
 #### Pick one {#beginner-pick-one}
 
 **1.** *When does Azozon walk?* `yel har zazozon vowurol.` or `yel el bar zazozon vowurol.`
@@ -334,5 +373,15 @@ y-question | h-when | z-Azozon | v-walk
 y-question | [at | b-wh] | z-Alazun | v-sleep
 
 *Where?* needs the place hook before the blank; a bare **`bar`** is not *where?*
+:::
+
+**2.** *When is Azozon sleepy?* *Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`
+
+::: details Show answer
+`yel war guzemel zazozon. wal.`
+
+y-question | [w-when | g-sleepy] | z-Azozon . w-never
+
+A `war` blank takes a `/w/` word, so the reply is **`wal`**; an `/h/` word such as `hal` answers nothing here.
 :::
 

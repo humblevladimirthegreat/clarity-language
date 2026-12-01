@@ -9,7 +9,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { project, type MeaningReading } from "../realize/meaning.js";
 import { allGaps, firstKey, realize, type GapKind, type Realized } from "../realize/realize.js";
 import type { FoundGap } from "../realize/gaps.js";
-import { corpus, readTurn, type CorpusEntry } from "./corpus.js";
+import { corpus, isPhrase, readTurn, type CorpusEntry } from "./corpus.js";
 
 /** Why an example is not judged: it does not parse, a reading has an `unread` entry, or its readings did not project. */
 export type SkipReason = "noParse" | "unread" | "project";
@@ -37,12 +37,16 @@ export function partKeys(view: MeaningReading): string[] {
   return keys.length ? [...new Set(keys)] : ["claim"];
 }
 
-/** A text's readings realized in order: the joined glosses and spellings, or the first gap. */
-function realizeAll(readings: Reading[], tables: ClassifyTables): Realized {
+/**
+ * A text's readings realized in order: the joined glosses and spellings, or the first gap. When the text is a phrase
+ * (`isPhrase`), its last reading is spelled with no end mark.
+ */
+function realizeAll(readings: Reading[], tables: ClassifyTables, phrase: boolean): Realized {
   const glosses: string[] = [];
   const lines: string[] = [];
-  for (const view of project(readings, tables)) {
-    const out = realize(view, tables);
+  const views = project(readings, tables);
+  for (const [index, view] of views.entries()) {
+    const out = realize(view, tables, { phrase: phrase && index === views.length - 1 });
     if ("gap" in out) return out;
     glosses.push(out.gloss);
     lines.push(out.ageben);
@@ -81,7 +85,7 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   const base = { source: entry.source, ageben: entry.ageben, partKeys: [...new Set(entry.meanings.flatMap(partKeys))] };
   const keyAt = (index: number): string => (entry.meanings[index] ? firstKey(entry.meanings[index]) : NO_KEY);
   if (allReadings(entry.readings).some((r) => r.unread.length)) return { ...base, verdict: "skipped:unread", key: keyAt(0) };
-  const out = realizeAll(entry.readings, tables);
+  const out = realizeAll(entry.readings, tables, isPhrase(entry.ageben));
   if ("gap" in out) return { ...base, verdict: `gap:${out.gap.kind}`, key: out.gap.key, detail: out.gap.detail };
   const done = { ...base, gloss: out.gloss, realized: out.ageben };
   const judged = sameReadings(entry.ageben, out.ageben, tables);
@@ -93,7 +97,7 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   }
   let again: ReturnType<typeof realizeAll>;
   try {
-    again = realizeAll(readTurn(out.ageben, tables), tables);
+    again = realizeAll(readTurn(out.ageben, tables), tables, isPhrase(out.ageben));
   } catch (error) {
     return { ...done, verdict: "different", key: keyAt(0), path: "idempotence", detail: (error as Error).message };
   }

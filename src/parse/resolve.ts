@@ -37,7 +37,7 @@ import { clauseScopes, isBareEdge } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { endsAt, slotRow } from "./discourse-slots.js";
-import { linkerEnglish, topicEffect } from "./linkers.js";
+import { isTopicCompound, isTopicSpan, linkerEnglish, topicEffect } from "./linkers.js";
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
@@ -1446,9 +1446,14 @@ function isLoneSake(clause: Clause): boolean {
   return stances && clause.units.some((unit) => unit.kind === "h" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
 }
 
-/** A lone topic word: `/x/` on a name or noun with no clause after it, a sentence of its own (topic.md). */
+/**
+ * A lone topic word: `/x/` on a name or noun with no clause after it, a sentence of its own (topic.md): a content word,
+ * a compound (`xwuzeduyol`, `xazozoxalazun`), or a marked span (`glegol x<kimchi>`).
+ */
 function isLoneTopic(body: BodyClause): boolean {
-  return body.clause.units.length === 0 && body.linker?.pos === "x" && body.linker.family.kind === "content";
+  const word = body.linker;
+  if (body.clause.units.length > 0 || word?.pos !== "x") return false;
+  return word.family.kind === "content" || isTopicCompound(word) || isTopicSpan(word);
 }
 
 /** A reaction with its hook and `/b/`: what you react to (`yahumal ol bazozon.`, more-turn-words.md). */

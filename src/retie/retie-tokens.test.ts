@@ -365,7 +365,7 @@ describe("verifyRetiedSpans", () => {
 
   it("blocks a tree change with no new resume link", () => {
     const moved = mapOf(["obo", "azava"]);
-    const spans = [{ before: "goyuthol bohohul.", after: "gazavathol bohohul.", index: 0, cls: "sentence" }];
+    const spans = [{ before: "zazozon vowurol. goyuthol bohohul.", after: "zazozon vowurol. gazavathol bohohul.", index: 0, cls: "sentence" }];
     const failures = verifyRetiedSpans(spans, moved, bridgeTables(moved));
     assert.equal(failures.length, 1);
     assert.equal(failures[0]!.level, "blocking");

@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import { grammarHeadings } from "../lint/grammar-anchors.js";
 import { sentenceGrammarKeys } from "./construction-trace.js";
 import { constructionRegistry, REJECTIONS, SENTENCE_CONSTRUCTIONS } from "./constructions.js";
+import { ConstructionError } from "./enforce.js";
 import { loadDefaultTables, parse } from "./index.js";
 import { verblessKind } from "./resolve.js";
 import { grammarFile } from "../repo-paths.js";
@@ -125,8 +126,8 @@ describe("construction registry", () => {
     // A reply of `/w/` words alone grades the blank's host, a claim's predicate adjective, or the one gradable word before.
     for (const input of ["yel zodozel gelazem. welazem.", "yel zazozon guzemel hual vowurol. wamezem."]) assert.ok(has(input, "reading.shortReply"), input);
     assert.ok(has("yel war guzemel zazozon. wal.", "reading.blankAnswer"));
-    // With nothing before, a short reply gets no reading id yet; a reply that fills a blank is a blank answer.
-    for (const reply of replies) assert.ok(!has(reply, "reading.shortReply"), reply);
+    // With nothing before, a short reply is rejected (a bare can't is kept); a reply that fills a blank is a blank answer.
+    for (const reply of replies.slice(0, 6)) assert.throws(() => parse(reply), (error: unknown) => error instanceof ConstructionError && error.rejection === "shortReplyNoSentence", reply);
     assert.ok(has("yel zar vowurol. zazozon.", "reading.blankAnswer") && !has("yel zar vowurol. zazozon.", "reading.shortReply"));
     // A phrase with no end mark is no sentence.
     assert.ok(!has("zexual blohahal", "reading.shortReply"));
@@ -146,9 +147,12 @@ describe("construction registry", () => {
     // A feeling or sake word with its stance words, a lone topic word, a prohibition, a reaction's hook and `/b/`.
     const kept = ["thomam thobathumum.", "thudathumum thahum blerulal.", "thawethumam thahul blarl zuwen vezuyol.", "theyomazozon thawethumul blalazun.", "xazozon.", "xanal.", "yul gonumul.", "yahumal ol bazozon."];
     for (const input of kept) assert.equal(kind(input), "kept", input);
-    for (const input of ["gelazem.", "hal.", "dodozel.", "gamahum gul.", "thahum blerulal.", "zodozel thewom blazozon.", "zevelal thohem blerulal.", "ul barl zalazun vezuvel."]) {
-      assert.equal(kind(input), "shortReply", input);
+    // Any other verbless sentence with nothing before is a short reply with nothing to answer.
+    for (const input of ["gelazem.", "hal.", "dodozel.", "gamahum gul.", "thahum blerulal.", "zodozel thewom blazozon.", "zevelal thohem blerulal.", "thahum blarl zazozon vehohel.", "herom blarl zazozon vowurol.", "ul barl zalazun vezuvel."]) {
+      assert.throws(() => parse(input), (error: unknown) => error instanceof ConstructionError && error.rejection === "shortReplyNoSentence", input);
     }
+    // A hinge or hook with its stand-in clause and nothing else is a short reply (*Because Azozon sits.*): after a sentence it parses.
+    for (const input of ["zalazun veruvol. thahum blarl zazozon vehohel.", "zalazun veruvol. herom blarl zazozon vowurol.", "zalazun veruvol. ul barl zalazun vezuvel."]) assert.doesNotThrow(() => parse(input), input);
   });
 
   it("reads a label after a hosted /b/ as an adjective on the landmark, not an offset amount", () => {

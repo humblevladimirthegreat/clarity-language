@@ -83,7 +83,7 @@ zahelan vezuvel thohem blarl zalazun vehohel.
 = Ahelan sleeps if Alazun sits.
 
 # R4e-7: a noun outcome under a /ɡ/ hinge is the existence claim isa(nm(Id, z), K) (causation.md#if).
-# hg17 + hg18: ? zerulal. → yes. hg19 + hg20: ? zugalal. → yes. hg21 (row 10): ? zerulal. and ? zugalal. → yes.
+# hg17 + hg18: ? zerulal vuzuvem. → yes. hg19 + hg20: ? zugalal vuzuvem. → yes. hg21 (row 10): ? zerulal vuzuvem. and ? zugalal vuzuvem. → yes.
 @ hg17
 zerulal gohem blugalal.
 = There is rain if there are clouds.

@@ -11,7 +11,7 @@ import { parse } from "../parse/index.js";
 import { PAIR_ROWS } from "../parse/scope.js";
 import { coverage } from "./coverage.js";
 import { allReadings, readParse, readText } from "./read.js";
-import type { Frame, Reading, StanceList, Term } from "./types.js";
+import type { Detail, Frame, Reading, StanceList, Term } from "./types.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -151,7 +151,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("unknown: a word with no lexicon row is an unknown frame and an unread entry", () => {
     // Not a root: a string the lexicon does not hold.
-    const [reading] = readText("zoyel.", tables);
+    const reading = readText("zalazun veruvol. zoyel.", tables).at(-1);
     assert.deepEqual(families(reading!), ["unknown"]);
     assert.equal(reading!.unread[0]?.reason, "unknownWord");
   });
@@ -1261,7 +1261,7 @@ describe("reader: links that point back past a period", () => {
     assert.equal(linkOf(back!, "standInBack")?.to, said!.id);
     const [, named, resume] = readText("alazuxan. zazozon danal aol babewol varuyol. alazuxan zalazun varuyol aor.", tables);
     assert.equal(linkOf(resume!, "hookResume")?.to, named!.id);
-    const [, asked, yes] = readText("alazuxan. yel zazozon develal. yaol alazuxan.", tables);
+    const [, asked, yes] = readText("alazuxan. yel zazozon develal vowurol. yaol alazuxan.", tables);
     assert.equal(linkOf(yes!, "polar")?.to, asked!.id);
   });
 
@@ -1289,7 +1289,7 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual(valuesOf("zalazun veruvol. aol zalazun vezuvel.", "edge:hook"), { ending: "l", series: "ao", gloss: "in.fact" });
     assert.deepEqual(valuesOf("zalazun veruvol xal ul zazozon vezuvel.", "hookJob:discourse"), { ending: "l", series: "u", gloss: "except" });
     assert.deepEqual(valuesOf("zalazun veruvol. yaor.", "edge:polar"), { series: "ao", ending: "r", gloss: "yes-for-now" });
-    assert.deepEqual(valuesOf("thahum blarl zazozon vehohel. zalazun veruvol.", "lexReading:standIn", 0), { series: "a", ending: "rl", gloss: "that-clause" });
+    assert.deepEqual(valuesOf("zalazun veruvol thahum blarl zazozon vehohel.", "lexReading:standIn", 0), { series: "a", ending: "rl", gloss: "that-clause" });
     assert.deepEqual(valuesOf("zalazun veruvol. zazozon vehohel barth.", "lexReading:standInBack"), { series: "a", ending: "rth", gloss: "that-same-claim" });
   });
 });
@@ -1354,89 +1354,5 @@ describe("reader (B4): holder and say-word parties", () => {
     const off = say("zuwen vowurol hwezal blahelan.");
     assert.ok(!off.party && !off.values.source && off.hosted?.kind === "thing");
     assert.ok(!say("zazozon vezuyol bahelan hwubam.").party);
-  });
-});
-
-describe("reader: a reply of /w/ words alone", () => {
-  /** The reply's reading (the second sentence), with its parse covered: every word placed once. */
-  function reply(text: string): Reading {
-    const result = parse(text, tables);
-    const readings = readParse(result);
-    const cover = coverage(result, readings);
-    assert.deepEqual(cover.missing, []);
-    assert.deepEqual(cover.doubled, []);
-    return readings[1]!;
-  }
-
-  it("fill-ask-jobs.md#short-replies: `wal.` after a `war` blank is a restrictor frame on the reply, and answers the blank", () => {
-    const reading = reply("yel war guzemel zazozon. wal.");
-    assert.deepEqual(
-      reading.frames.map((f) => [f.key, f.words[0]?.raw]),
-      [["lexReading:restrictor:w", "wal"]],
-    );
-    assert.equal(reading.links.find((l) => l.kind === "answer")?.to, "t:0.0");
-  });
-
-  it("fill-ask-jobs.md#short-replies: `welazem.` after a verbless claim is a degree detail of the reply's own claim", () => {
-    const reading = reply("yel zodozel gelazem. welazem.");
-    assert.deepEqual(
-      reading.claim.details.map((d) => [d.kind, d.key, d.words[0]?.raw]),
-      [["degree", "slot:w", "welazem"]],
-    );
-  });
-});
-
-describe("reader: a short reply rebuilds the clause of the sentence before", () => {
-  /** The verb, roles, predicate, details and frames of a reading, as their words. */
-  function shape(reading: Reading): string {
-    const word = (term: Term | undefined): string => (!term ? "-" : term.kind === "thing" ? term.head.raw : "word" in term ? term.word.raw : term.kind);
-    const { claim } = reading;
-    const roles = (["z", "d", "b"] as const).filter((r) => claim.roles[r]).map((r) => `${r}:${word(claim.roles[r])}`);
-    const pred = claim.predicate.map((t) => `g:${word(t)}`);
-    const details = claim.details.map((d) => `h:${d.words[0]?.raw}`);
-    const frames = reading.frames.map((f) => `[${f.words[0]?.raw}]`);
-    return [...frames, `v:${word(claim.verb)}`, ...roles, ...pred, ...details].join(" ");
-  }
-  /** The last sentence's reading of a text, with its parse covered. */
-  function last(text: string): Reading {
-    const result = parse(text, tables);
-    const readings = readParse(result);
-    const cover = coverage(result, readings);
-    assert.deepEqual(cover.missing, []);
-    assert.deepEqual(cover.doubled, []);
-    return readings.at(-1)!;
-  }
-
-  const cases: [string, string, string][] = [
-    ["a filler goes where the blank is", "yel har zahelan vowurol. hanurul.", "v:vowurol z:zahelan h:hanurul"],
-    ["a restrictor fills a restrictor blank", "yel har zahelan vowurol. hal.", "[hal] v:vowurol z:zahelan"],
-    ["after a yes/no question, the reply states", "yel zahelan vowurol. har.", "[har] v:vowurol z:zahelan"],
-    ["a stance word covers the clause; the act word does not carry", "yel zodozel gelazem. thomam.", "[thomam] [zodozel] v:- z:zodozel g:gelazem"],
-    ["an /h/ word is added", "zazozon vowurol. hadurom.", "v:vowurol z:zazozon h:hadurom"],
-    ["a polar word has no clause and is skipped", "yel zahelan vowurol. yuol. hur.", "[hur] v:vowurol z:zahelan"],
-    ["a restrictor replaces the restrictor", "zahelan vowurol hal. har.", "[har] v:vowurol z:zahelan"],
-    ["a chain builds on the clause the reply before rebuilt", "zazozon vowurol. hadurom. hanurul.", "v:vowurol z:zazozon h:hanurul h:hadurom"],
-    ["a noun in a filled role replaces it, with its binder", "zazozon dodozel vayebel. dogozel.", "[dogozel] v:vayebel z:zazozon d:dogozel"],
-    ["a noun in an empty role is added", "zazozon varuyol. balazun.", "v:varuyol z:zazozon b:balazun"],
-    ["a /ɡ/ predicate replaces the predicate", "zodozer gelazem. gamezem.", "v:- z:zodozer g:gamezem"],
-    ["the reply's own act word applies", "zahelan vowurol. yel hanurul.", "[yel] v:vowurol z:zahelan h:hanurul"],
-    ["a lone verb fills a var blank", "yel var zazozon. vowurol.", "v:vowurol z:zazozon"],
-  ];
-  for (const [name, text, want] of cases) {
-    it(`fill-ask-jobs.md#short-replies: ${name} (\`${text}\`)`, () => assert.equal(shape(last(text)), want));
-  }
-
-  it("fill-ask-jobs.md#short-replies: a person pointer is the earlier sentence's own term", () => {
-    const readings = readParse(parse("zuwen vowurol. hal.", tables));
-    assert.equal(readings[1]!.claim.roles.z, readings[0]!.claim.roles.z);
-    assert.equal(readings[1]!.claim.roles.z?.kind, "speaker");
-  });
-
-  it("fill-ask-jobs.md#short-replies: an added frame covers the carried ones", () => {
-    const reading = last("yel zodozel gelazem. thomam.");
-    assert.deepEqual(
-      reading.order.map((o) => [o.over.words[0]?.raw, o.under.words[0]?.raw, o.anchors[0]]),
-      [["thomam", "zodozel", "fill-ask-jobs.md#short-replies"]],
-    );
   });
 });

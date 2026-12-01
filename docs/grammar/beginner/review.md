@@ -66,6 +66,10 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *competence* | `uwal` |
 | *eraser* | `erewul` |
 | *magnify* | `umewel` |
+| *exist* | `vuzuvem` |
+| *spider* | `azezul` |
+| *candy* | `agedal` |
+| *eat* | `vozedal` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -93,7 +97,17 @@ z-Ahelan | d-guard | v-see . z-←guard | v-run
 **Rule:** [Resume with -r](pronouns.md#resume-r)
 :::
 
-**3.** *Azozon sings like a duck.*
+**3.** *There are three spiders.*
+
+::: details Show answer
+`zazezulx gragel vuzuvem.`
+
+[z-spider-x | g-three] | v-exist
+
+**Rule:** [Existence](predication.md#existence)
+:::
+
+**4.** *Azozon sings like a duck.*
 
 ::: details Show answer
 `zazozon hewem bladozal vozuyel.`
@@ -103,7 +117,7 @@ z-Azozon | [h-like | bl-duck] | v-sing
 **Rule:** [Likeness (*like*)](relations.md#likeness)
 :::
 
-**4.** *Ahelan smells three tomatoes.*
+**5.** *Ahelan smells three tomatoes.*
 
 ::: details Show answer
 `zahelan dodedelx gragel vonebel.`
@@ -113,7 +127,7 @@ z-Ahelan | [d-tomato-x | g-three] | v-smell
 **Rule:** [Counts](numbers.md#counts)
 :::
 
-**5.** *Ahelan sings if there is wind.*
+**6.** *Ahelan sings if there is wind.*
 
 ::: details Show answer
 `zahelan vozuyel thohem blawulol.`
@@ -123,7 +137,7 @@ z-Ahelan | v-sing | [th-if | bl-wind]
 **Rule:** [If](causation.md#if)
 :::
 
-**6.** *An angry Alazun runs.* (*angry* first)
+**7.** *An angry Alazun runs.* (*angry* first)
 
 ::: details Show answer
 `glonumul zalazun veruvol.`
@@ -133,7 +147,7 @@ z-Ahelan | v-sing | [th-if | bl-wind]
 **Rule:** [Adjectives before the noun](left-bound-adjectives.md#left-bound-adjectives)
 :::
 
-**7.** *Ahelan is Alazun's friend.*
+**8.** *Ahelan is Alazun's friend.*
 
 ::: details Show answer
 `zahelan gamayam blalazun.`
@@ -143,7 +157,7 @@ z-Ahelan | [g-companionship | bl-Alazun]
 **Rule:** [Social relations](social-ties.md#social-relations)
 :::
 
-**8.** *Azozon punches, then Alazun screams.*
+**9.** *Azozon punches, then Alazun screams.*
 
 ::: details Show answer
 `zazozon vabuvul xan zalazun vozumul.`
@@ -215,7 +229,17 @@ y-question | [at | b-wh] | z-Ahelan | v-sit
 **Rule:** [Where?](fill-ask-jobs.md#where)
 :::
 
-**7.** `zedal em buwen.`
+**7.** `zazozon dagedal vozedal. dugedel.`
+
+::: details Show answer
+z-Azozon | d-candy | v-eat . d-cookie
+
+*Azozon eats candy.* *No, a cookie.*
+
+**Rule:** [Short replies](fill-ask-jobs.md#short-replies)
+:::
+
+**8.** `zedal em buwen.`
 
 ::: details Show answer
 z-sandwich | [near | b-speaker]
@@ -225,7 +249,7 @@ z-sandwich | [near | b-speaker]
 **Rule:** [Here and there](here-there.md#deixis)
 :::
 
-**8.** `thawethum blawan.`
+**9.** `thawethum blawan.`
 
 ::: details Show answer
 [th-relatedness-unmet-modifiable | bl-listener]

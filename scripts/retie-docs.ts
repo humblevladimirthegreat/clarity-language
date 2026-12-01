@@ -17,6 +17,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../src/claritish-keywords.js";
 import { CLOSED_ENTRIES, HOUSE_CAST, closedRootsIn, namedEnglish } from "../src/closed-roots.js";
 import { parseCompoundCsv, validateCompoundRows } from "../src/lexicon-compounds.js";
 import { ensureFrequencyFile, loadFrequencyRanks } from "../src/lexicon-place.js";
@@ -423,6 +424,19 @@ async function main(): Promise<void> {
       total += relinked.changes.length;
       written.push({ file: csvPath, text: relinked.text });
     }
+  }
+
+  // Claritish keywords: each form in the forms column is respelled as a backtick span in the docs is.
+  const keywordsPath = dataPath(CLARITISH_KEYWORDS_FILE);
+  const keywordForms = respellKeywordForms(readFileSync(keywordsPath, "utf8"), (form) =>
+    rewriteMarkdown(`\`${form}\``, map, tables, { english, keep }).text.slice(1, -1),
+  );
+  for (const change of keywordForms.changes) {
+    console.log(`${relative(REPO_ROOT, keywordsPath)}:${change.line}  ${change.from} → ${change.to}`);
+  }
+  if (keywordForms.changes.length > 0) {
+    total += keywordForms.changes.length;
+    written.push({ file: keywordsPath, text: keywordForms.text });
   }
 
   // Source: root tables, sample fillers, test fixtures; then backticked Ageben in comments.

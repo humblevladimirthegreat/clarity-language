@@ -34,7 +34,7 @@ describe("checkAmbiguity", () => {
       (o) => o.pos === "th" && /live evidential/i.test(o.definition),
     );
     assert.ok(sense);
-    const result = parse(`th${sense.senseForm}.`, tables, { checkAmbiguity: true });
+    const result = parse(`th${sense.senseForm}`, tables, { checkAmbiguity: true });
     assert.deepEqual(result.ambiguity, []);
   });
 
@@ -57,7 +57,7 @@ describe("checkAmbiguity", () => {
     const hits = classifyHits(parseWord("hal"), planted);
     assert.ok(hits.some((h) => h.source === "overlay"));
     assert.ok(hits.some((h) => h.source === "restrictor"));
-    const result = parse("hal.", planted, { checkAmbiguity: true });
+    const result = parse("hal", planted, { checkAmbiguity: true });
     assert.ok(result.ambiguity?.some((c) => c.stage === "classify" && c.sources.includes("overlay")));
   });
 });

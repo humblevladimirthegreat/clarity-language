@@ -104,7 +104,7 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
   it("follows and couldBe still answer a fill question beyond; a blank no fill row reads is beyond", async () => {
     assert.equal((await follows(log("fill", ["f1"]), q("yel zar vowurol."), base)).verdict, "beyond");
     assert.equal((await filled(["f1"], "yel zur vowurol.")).verdict, "beyond");
-    assert.equal((await filled(["f1"], "yel zazozon zar.")).verdict, "beyond");
+    assert.equal((await filled(["f1"], "yel zazozon zar vowurol.")).verdict, "beyond");
     // R4c decision 7 and R4c-13: …ur, a blank beside why, and other condition words with blar wait for their rows.
     assert.equal((await filled(["f4"], "yel gur zazozon.")).verdict, "beyond");
     assert.equal((await filled(["f9"], "yel thahum blar zar vowurol.")).verdict, "beyond");

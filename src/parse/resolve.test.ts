@@ -308,7 +308,7 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
     assert.deepEqual(tags("zual gogozel zwal vezuvel thohem blarl. zwar guzemel."), ["zwal→zual", "zwar→zual"]);
     assert.deepEqual(tags("zual gogozel zwal vezuvel thohem blarl. zwar guzemel darl. zwar vowurol."), ["zwal→zual", "zwar→zual", "zwar→zual"]);
     // A stand-in earlier in the written sentence takes the rest of that sentence as its content, so the reach covers it and stops there.
-    assert.deepEqual(tags("zual gogozel zwal thohem blarl vezuvel zwar guzemel."), ["zwal→zual", "zwar→zual"]);
+    assert.deepEqual(tags("zazozon vowurol. zual gogozel zwal thohem blarl vezuvel zwar guzemel."), ["zwal→zual", "zwar→zual"]);
     assert.throws(() => parseText("zual gogozel zwal thohem blarl vezuvel. zwar guzemel."), /expires at the end of that sentence/);
     // A stand-in that ends the dependent carries the reach one sentence further; one that points back (-rth) carries nothing.
     assert.deepEqual(tags("zual gogozel zwal vezuvel thohem blarl zwar vanam darl. zwar guzemel."), ["zwal→zual", "zwar→zual", "zwar→zual"]);
@@ -581,7 +581,7 @@ describe("resolve — SHARED (comparatives.md / numbers.md)", () => {
   });
 
   it("leaves bare z+3 z+5 zel without SHARED", () => {
-    const { shared } = resolveOf("z+3 z+5 zol.");
+    const { shared } = resolveOf("z+3 z+5 zol");
     assert.equal(shared.length, 0);
   });
 });

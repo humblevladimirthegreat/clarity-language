@@ -69,6 +69,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `data/claritish-triggers.csv` | Journal editor cues: the English patterns each Claritish lesson's gap names, their exclusions, flow, placement, and mirror wording, [cues](docs/meta/claritish-editor-data.md#cues). |
 | `data/claritish-flows.json` | Journal editor question flows and slash commands: each answer names a Claritish cheat sheet cell, never a spelling, [flows](docs/meta/claritish-editor-data.md#flows). |
 | `data/claritish-words.csv` | Journal editor word lists the cues name as `@list`: the trait words a label names, the emotion words a feeling names, and the degree words between, [word lists](docs/meta/claritish-editor-data.md#word-lists). |
+| `data/claritish-keywords.csv` | Sounds-like keywords for the Claritish drop-in stems and sakes: forms, English keyword, scene; shown in each lesson's Sounds like column and on the cards, [sounds-like keywords](docs/meta/claritish-style.md#sounds-like-keywords). |
 
 ### Editor notes (`docs/meta/`, not published)
 
