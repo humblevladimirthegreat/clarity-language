@@ -903,7 +903,7 @@ export const REJECTIONS = {
     anchor: "dependents.md#hinges",
     summary: "the sentence after a stand-in names an event or a thing; a stance word alone fills it only as a lone feeling, thanks, or sorry",
   },
-  predicateAfterVerb: { anchor: "predication.md#classification", summary: "a /ɡ/ word right after the verb has no reading (no depictive or resultative); say the state in its own sentence, with `herom blarl`, or with the adjective as a verb under `thewom`" },
+  predicateAfterVerb: { anchor: "predication.md#property-is-adj", summary: "a /ɡ/ word right after the verb has no reading (no depictive or resultative); say the state in its own sentence, with `herom blarl`, or with the adjective as a verb under `thewom`" },
   blNoHost: { anchor: "clause.md#extra-nouns", summary: "a bl- word completes the /ɡ/ /h/ or /th/ word right before it, so it needs one there (`hewem blazozon`); a recipient is a plain /b/ (`balazun`)" },
   blListItem: { anchor: "clause.md#extra-nouns", summary: "in a hosted list every /b/ item takes bl- (`hazam blodahal blozedel bal`); the join word does not" },
   predicateBeforeNoun: { anchor: "left-bound-adjectives.md#left-bound-adjectives", summary: "a plain /ɡ/ word describes the noun before it, so with no noun before it has no reading; to put the adjective first, use gl- (`glonumul zodozel`)" },

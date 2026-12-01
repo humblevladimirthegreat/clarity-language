@@ -115,6 +115,14 @@ describe("morphGlossLine — SHARED only where it can describe the join", () => 
     expectLine("zragel oem zrazal.", "z-three | through.approx | z-five");
     expectLine("zragel uem zrazal.", "z-three | through-excluding.approx | z-five");
   });
+  it("names infinity and last place only with no mantissa (special-values.md#gazillion)", () => {
+    expectLine("zogozelx grawal vuzuvem.", "[z-cat-x | g-plus-infinity] | v-exist");
+    expectLine("zogozelx growal vuzuvem.", "[z-cat-x | g-last-place] | v-exist");
+    expectLine("g+3e", "g-+-e-3.short");
+    expectLine("g#3e", "g-#-e-3.short");
+    expectLine("g+3e-", "g-+-e--3.short");
+    expectLine("zogozelx grazawal vuzuvem.", "[z-cat-x | g-+-e-5] | v-exist");
+  });
   it("keeps al / ul as including / except between numbers", () => {
     expectLine("zral al zrazal.", "z-more-than-one | including | z-five");
     expectLine("zragel al zrazal.", "z-three | including | z-five");

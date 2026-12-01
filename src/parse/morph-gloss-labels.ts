@@ -296,7 +296,7 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
     const stance = stanceNumberLabel(stem);
     if (stance) return stance;
   }
-  if (exp) {
+  if (exp && stem.groups.length === 0) {
     if (stem.marker === "#" && (exp === "e-" || exp === "-")) {
       return pos === "x" ? "starting-with" : "start-place";
     }

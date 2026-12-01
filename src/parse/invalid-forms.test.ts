@@ -357,7 +357,7 @@ const ROWS: Row[] = [
   // An in-clause hook pairs two phrases in the same clause role (hooks.md#including-am-al).
   { invalid: "zazozon al vowurol.", rejection: "hookSameRole", valid: "zuvayal al zazozon vowurol." },
   { invalid: "zazozon vowurol al heguyom.", rejection: "hookSameRole", valid: "zazozon vowurol uom theguyom." },
-  // Only `ul` takes `barl` (hooks.md#since); *contrary to* an event is `hezom barl`.
+  // Only `ul` takes `barl` (hooks.md#since); *contrary to* an event is `thezem blarl`.
   { invalid: "zazozon vowurol uom barl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol thezem blarl zalazun vezuvel." },
   { invalid: "zazozon vowurol el barl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol ul barl zalazun vezuvel." },
   // Two verbs in one clause take a join, even with other words between them (joins.md#right-close).
