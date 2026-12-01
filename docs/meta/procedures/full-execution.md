@@ -15,7 +15,7 @@ A process executor is a session of its own, so its workers sit one layer below i
 The runner stays lean so that it can last the whole run:
 
 - It reads the proposal's Status line and phase list only (`npm run outline -- <proposal>`, then that range), never the items, diffs, or worker reports.
-- It never edits the proposal or any other file, except for the move in [stopping early](#stopping-early).
+- It never edits the proposal or any other file, with two exceptions: the move in [stopping early](#stopping-early), and recording the user's answers in the proposal when a stopped run [resumes](#resuming-a-stopped-run).
 - It launches each executor with `npm run phase-exec -- <proposal> <phase>` in a background Bash call, adding `--rest` for the rest of a split phase, and `--model` or `--effort` when the plan names values other than `opus` and `high` for the phase. The launcher gives the process a one-line prompt that names the phase and the staging path for its report, `tmp/state/full-runs/<name>-phase-<N>.md`. The runner then ends its turn and waits for the call's completion notice, never polling or sleeping.
 - When the process starts, the launcher appends the phase to `tmp/state/full-runs.jsonl` with its session id and start time, so a running or crashed executor's session is on record; at exit it adds the end time, exit code and report path to that line. It then prints one line, `phase-exec: <report path> exit <code> session <uuid>`, or `phase-exec: FAIL report missing …` with the same fields. The process's own output goes to `tmp/logs/phase-exec-<name>-phase-<N>.log`, which the runner never reads whole.
 
@@ -98,7 +98,7 @@ The runner:
 4. Acts on the outcome:
    - `DONE`: the usage gate, then the next phase.
    - `SPLIT`: the usage gate, then a fresh executor for the rest (`--rest`).
-   - `STOPPED`: tells the user what the report says and waits.
+   - `STOPPED`: tells the user what the report says and waits. When the user answers, it [resumes the run](#resuming-a-stopped-run).
 5. When the proposal has been deleted or turned back into an idea ([consolidate](proposals.md#consolidate)), ends the run and tells the user:
    - the phases run
    - the *Decided by agent* list, flagged entries first
@@ -118,6 +118,18 @@ When the run terminates before completion, the runner moves the run state into t
 5. Tells the user the commit hash and the paths, and what stopped the run.
 
 A stop never moves a file that the build reads.
+
+## Resuming a stopped run
+<a id="resuming-a-stopped-run"></a>
+
+An executor learns a decision only from the proposal: the launcher passes no more than the phase and its flags, and a later session resumes from the proposal and its Status line ([resuming](proposals.md#resuming)). So when the user settles a blocking decision that stopped the run, the runner writes the answer there before it starts another executor:
+
+1. Reads the proposal's Open decisions section, and under each decision the user settled, adds a line that starts **User decision (date):** and names the option chosen, in a clause.
+2. Changes the restart note on the Status line to say the decision is settled and where the phase restarts.
+3. Commits the proposal alone: `git commit -m "name.md: record the user's decisions on <topics> [skip-cd]" -- <proposal>`, ending the message with the attribution line.
+4. Runs the [usage gate](#usage-gate), then launches the stopped phase with `--rest`, even when the executor reverted all of it and the phase starts over: the Status line says where it restarts.
+
+The executor then lands each decision the way any user decision lands ([settling a decision](proposals.md#settling-a-decision)). A decision the user leaves open stays blocking, and the run stays stopped while later phases need it.
 
 ## Keeping in step
 
