@@ -43,6 +43,8 @@ export type HelperData = {
   paradigms?: readonly ParadigmBlock[];
   /** `page.md#id` → `page.md#slug`, for each id that is not its section's slug; the blocks' links are slugs. */
   canonical?: ReadonlyMap<string, string>;
+  /** Page → its sections as `[slug, first line, end line]` (1-based, end exclusive): which sections enclose a doc example. */
+  sectionLines?: ReadonlyMap<string, readonly (readonly [string, number, number])[]>;
 };
 
 export type RootSuggestion = LexiconSuggestion & {

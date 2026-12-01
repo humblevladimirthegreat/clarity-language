@@ -10,7 +10,7 @@ import { BANDS } from "../lint/learning-order.js";
 import { GLOSS_READER, renderCore, type ExamplePair, type PromptContext } from "../parse/llm-prompt.js";
 import { analyzeEnglish, type Analysis, type AnalyzeOptions, type HelperData, type Suggestion } from "./analyze.js";
 import { analysisLines } from "./describe.js";
-import { paradigmLines } from "./paradigms.js";
+import { paradigmLines, type ParadigmBlock } from "./paradigms.js";
 
 export type HelperInput = { english: string; analysis: Analysis };
 export type HelperPromptOptions = {
@@ -22,8 +22,18 @@ export type HelperPromptOptions = {
 const LEAD_TIERS = new Set(["alias", "synonym", "broader", "route", "live"]);
 /** An English word counts for less than a root or construction: the doc sentences are short and share many. */
 const ENGLISH_WEIGHT = 0.5;
+/** Score lost per character an example adds: its Ageben and the reader notes it brings that are not shown yet. Tuned with the weights below. */
+const LENGTH_COST = 0.005;
 /** Shown even when nothing new is covered, so the model sees more than one sentence (when two share anything). */
 const MIN_EXAMPLES = 2;
+/**
+ * A construction some doc example uses in a section the analysis links, or in the section of a shown
+ * closed-forms row: wanted at these weights, since the analysis reaches a construction through its
+ * page more often than through its home anchor. Tuned on *frame shown* against prompt size
+ * (english-helper.md, free metrics); they choose examples but never add one.
+ */
+const TAUGHT_WEIGHT = 0.25;
+const BLOCK_TAUGHT_WEIGHT = 0.1;
 /**
  * Characters of cheat sheet lines the closed-forms section may hold. The bound on that section,
  * rather than characters per self-contained sentence (english-helper.md, decisions).
@@ -70,8 +80,25 @@ function suggestionLinks(s: Suggestion): string[] {
 
 const CONTENT = new Set(["noun", "verb", "adjective", "adverb"]);
 
-/** What the input asks of an example: feature → how much it counts (before rarity). */
-function inputFeatures(inputs: readonly HelperInput[], anchors: ReadonlyMap<string, string>): { wanted: Map<string, number>; links: Set<string> } {
+/** The sections (`page.md#slug`) that enclose a doc example, from its `page.md:line` source. */
+function exampleSections(pair: ExamplePair, data: HelperData): string[] {
+  const colon = pair.source.lastIndexOf(":");
+  const page = pair.source.slice(0, colon);
+  const line = Number(pair.source.slice(colon + 1));
+  return (data.sectionLines?.get(page) ?? []).filter(([, start, end]) => line >= start && line < end).map(([slug]) => `${page}#${slug}`);
+}
+
+/**
+ * What the input asks of an example: feature → how much it counts (before rarity). With `data` and
+ * `pool`, it also wants the constructions the pool's examples use in a linked section, and (less) in
+ * the section of a shown closed-forms row, links compared in canonical form.
+ */
+function inputFeatures(
+  inputs: readonly HelperInput[],
+  anchors: ReadonlyMap<string, string>,
+  data?: HelperData,
+  pool: readonly ExamplePair[] = [],
+): { wanted: Map<string, number>; links: Set<string>; secondary: Set<string> } {
   const wanted = new Map<string, number>();
   const want = (feature: string, weight: number) => wanted.set(feature, Math.max(weight, wanted.get(feature) ?? 0));
   const links = new Set<string>();
@@ -87,8 +114,26 @@ function inputFeatures(inputs: readonly HelperInput[], anchors: ReadonlyMap<stri
       }
     }
   }
-  for (const [id, anchor] of anchors) if (links.has(anchor)) want(`c:${id}`, 1);
-  return { wanted, links };
+  const canonical = data?.canonical ?? new Map<string, string>();
+  const canon = (link: string) => canonical.get(link) ?? link;
+  const linked = new Set([...links].map(canon));
+  for (const [id, anchor] of anchors) if (linked.has(canon(anchor))) want(`c:${id}`, 1);
+  // Wanted only to choose among examples: they never add one past what the features above call for.
+  const secondary = new Set<string>();
+  if (data?.sectionLines && pool.length) {
+    const blockLinks = new Set(shownBlockRows(inputs, data).flatMap((row) => row.links));
+    for (const pair of pool) {
+      const sections = exampleSections(pair, data);
+      const weight = sections.some((s) => linked.has(s)) ? TAUGHT_WEIGHT : sections.some((s) => blockLinks.has(s)) ? BLOCK_TAUGHT_WEIGHT : 0;
+      if (weight === 0) continue;
+      for (const id of pair.constructions) {
+        const feature = `c:${id}`;
+        if (!wanted.has(feature)) secondary.add(feature);
+        want(feature, weight);
+      }
+    }
+  }
+  return { wanted, links, secondary };
 }
 
 /** The sections the analysis links (`page.md#id`), without the role-letter link every noun and verb carries. */
@@ -103,7 +148,18 @@ export function promptLinks(inputs: readonly HelperInput[]): Set<string> {
  * A staged analysis keeps only the rows of its band and below.
  */
 export function closedFormLines(inputs: readonly HelperInput[], data: HelperData): string[] {
-  if (!data.paradigms?.length) return [];
+  return closedForms(inputs, data).lines;
+}
+
+/** The rows of the closed-forms section, with their links (canonical sections). */
+function shownBlockRows(inputs: readonly HelperInput[], data: HelperData): ParadigmBlock["rows"] {
+  const { lines, blocks } = closedForms(inputs, data);
+  const shown = new Set(lines);
+  return blocks.flatMap((b) => b.rows.filter((r) => shown.has(r.lean)));
+}
+
+function closedForms(inputs: readonly HelperInput[], data: HelperData): { lines: string[]; blocks: ParadigmBlock[] } {
+  if (!data.paradigms?.length) return { lines: [], blocks: [] };
   const canonical = data.canonical ?? new Map<string, string>();
   const links = [...promptLinks(inputs)].map((l) => canonical.get(l) ?? l);
   const bands = inputs.flatMap(({ analysis }) => (analysis.stage ? [BANDS.indexOf(analysis.stage)] : []));
@@ -111,7 +167,7 @@ export function closedFormLines(inputs: readonly HelperInput[], data: HelperData
   const blocks = data.paradigms
     .map((b) => ({ ...b, rows: b.rows.filter((r) => !r.band || BANDS.indexOf(r.band) <= max) }))
     .filter((b) => b.rows.length);
-  return paradigmLines(blocks, links, "sheet", "lean", PARADIGM_CAP, "nearest");
+  return { lines: paradigmLines(blocks, links, "sheet", "lean", PARADIGM_CAP, "nearest"), blocks };
 }
 
 type Indexed = { pair: ExamplePair; words: Set<string>; english: string[]; constructions: Set<string> };
@@ -154,14 +210,22 @@ function fragment(pair: ExamplePair): boolean {
  * rarity across the index, less a small cost for length. Stops when nothing new is covered, once
  * {@link MIN_EXAMPLES} are in; an example that shares no feature with the input is never picked.
  * A fragment counts only the features no whole sentence has, so it shows a form only when no
- * sentence can.
+ * sentence can. A `secondary` feature counts toward which examples are picked, but not how many:
+ * that is the number the other features alone would pick. `notes` gives the reader notes an example
+ * brings into the prompt; a note not yet shown counts toward its length.
  */
 export function selectHelperExamples(
   wanted: ReadonlyMap<string, number>,
   index: readonly ExamplePair[],
   count: number,
+  secondary: ReadonlySet<string> = new Set(),
+  notes: (pair: ExamplePair) => readonly string[] = () => [],
 ): ExamplePair[] {
   if (count <= 0 || index.length === 0) return [];
+  if (secondary.size > 0) {
+    const primary = new Map([...wanted].filter(([f]) => !secondary.has(f)));
+    return selectHelperExamples(wanted, index, selectHelperExamples(primary, index, count, new Set(), notes).length, new Set(), notes);
+  }
   const pool = index.map(indexed);
   const hits = new Map<Indexed, string[]>();
   const df = new Map<string, number>();
@@ -178,6 +242,9 @@ export function selectHelperExamples(
   const gain = (example: Indexed) => hits.get(example)!.reduce((sum, f) => sum + (covered.has(f) ? 0 : weight(f)), 0);
   const total = (example: Indexed) => hits.get(example)!.reduce((sum, f) => sum + weight(f), 0);
   const picked: Indexed[] = [];
+  const shownNotes = new Set<string>();
+  const length = (example: Indexed) =>
+    example.pair.ageben.length + [...new Set(notes(example.pair))].reduce((sum, note) => sum + (shownNotes.has(note) ? 0 : note.length), 0);
   while (picked.length < count) {
     let top: Indexed | undefined;
     let topScore = -Infinity;
@@ -187,7 +254,7 @@ export function selectHelperExamples(
       const g = gain(example);
       if (picked.length >= MIN_EXAMPLES && g <= 0) continue;
       // Past the new features, what the example repeats breaks ties; near-ties go to the shorter sentence.
-      const score = g + 0.1 * total(example) - 0.002 * example.pair.ageben.length;
+      const score = g + 0.1 * total(example) - LENGTH_COST * length(example);
       if (score > topScore) {
         top = example;
         topScore = score;
@@ -196,6 +263,7 @@ export function selectHelperExamples(
     if (!top) break;
     picked.push(top);
     for (const f of hits.get(top)!) covered.add(f);
+    for (const note of notes(top.pair)) shownNotes.add(note);
   }
   return picked.map((example) => example.pair);
 }
@@ -213,7 +281,16 @@ function illustration(inputs: readonly HelperInput[]): string | undefined {
   return undefined;
 }
 
-/** How to write a word and a clause (clause.md#who-acts-and-the-action, word-endings.md#concrete-l). Plain English, no fixed Ageben. */
+/**
+ * How to write a word and a clause (clause.md#who-acts-and-the-action, word-endings.md#concrete-l).
+ * Plain English: a fixed Ageben word here would count as shown for every input. The order clauses
+ * restate their pages: clause.md#adverbs-h and #stance-th (an `h` or `th` word sits anywhere),
+ * joins.md#joins (the join after its items), comparatives.md#comparatives (both names, the rank
+ * join, then the shared adjective), restrictors.md#restrictors (occasions
+ * first, the restrictor last; its occasions are the run of `h` words right before it; a `w`
+ * restrictor right before its adjective), comparative-arity.md#factor (the factor right after the
+ * adjective).
+ */
 function writingRules(inputs: readonly HelperInput[]): string[] {
   const example = illustration(inputs);
   return [
@@ -224,7 +301,8 @@ function writingRules(inputs: readonly HelperInput[]): string[] {
     "- A root line in the analysis gives the root, its sense, and (after `→`) the whole word when the analyzer could build it. It guesses the role letter and ending from the English, so change them to fit your sentence.",
     "- An `alias` line is a search word for the root, not one of its senses. It spells the word both ways, `-l` with the concrete sense and `-m` with the abstract one: use the word whose sense means what the English says (*lucky* is the abstract *luck*, not the concrete *ladybug*).",
     "- A grammar line gives an English cue, the form the teaching section writes for that job (in backticks), and the section. When the form is a pattern, or the line names no form, the `e.g.` line under it is a doc sentence that uses the job: copy its shape. The examples below show many more of these forms in sentences.",
-    "- Default order: subject, direct object, verb, then the extra noun that receives (who is given or told). An adjective goes right after its noun; a `w` word goes right before the word it grades; `h` and `th` words may go anywhere. A relation's object takes `bl` and goes right after its `g`, `h` or `th` word (`hewem blazozon`, like Azozon); a plain `b` word is always the recipient.",
+    "- Default order: subject, direct object, verb, then the extra noun that receives (who is given or told). An adjective goes right after its noun; a `w` word goes right before the word it grades; a plain `h` or `th` word may go anywhere. A relation's object takes `bl` and goes right after its `g`, `h` or `th` word (`hewem blazozon`, like Azozon); a plain `b` word is always the recipient.",
+    "- Fixed places: a join comes after all its items (in a comparison: both items, then the rank join, then their shared adjective). A restrictor (*only when*, *never*, *always*) comes after its occasions, which are the whole run of `h` words right before it; with none, *only when* is *never*. A factor (*twice as*) follows the shared adjective.",
     "- End each statement with a period. Words the analysis marks as having no word of their own (articles, bare auxiliaries) are not written.",
     "",
     ...commonMistakes(),
@@ -295,10 +373,11 @@ export function buildHelperPrompt(
   options: HelperPromptOptions = {},
 ): string {
   const several = inputs.length > 1;
-  const { wanted } = inputFeatures(inputs, context.anchors ?? new Map());
   const englishInputs = new Set(inputs.map((input) => input.english.trim().toLowerCase()));
   const pool = context.index.filter((pair) => !englishInputs.has(pair.sentence.trim().toLowerCase()));
-  const picked = selectHelperExamples(wanted, pool, options.examples ?? 6);
+  const { wanted, secondary } = inputFeatures(inputs, context.anchors ?? new Map(), data, pool);
+  const notes = (pair: ExamplePair) => pair.constructions.flatMap((id) => context.readers.get(id) ?? []);
+  const picked = selectHelperExamples(wanted, pool, options.examples ?? 6, secondary, notes);
   // The analysis's own `e.g.` sentences follow, glossed, so the model can read the shape it copies.
   const examples = options.examples === 0 ? picked : [...picked, ...inlineExamples(inputs, pool).filter((pair) => !picked.includes(pair))];
 

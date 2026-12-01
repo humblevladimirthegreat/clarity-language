@@ -49,6 +49,22 @@ export function loadCanonicalAnchors(): Map<string, string> {
 }
 
 /**
+ * Each grammar page's sections as `[slug, first line, end line]` (1-based, end exclusive), every
+ * heading level, so the prompt can tell which sections enclose a doc example (`page.md:line`).
+ */
+export function loadSectionLines(): [string, [string, number, number][]][] {
+  return grammarFiles().map((file) => {
+    const page = grammarPath(relative(REPO_ROOT, file));
+    const markdown = readFileSync(file, "utf8");
+    const lineAt = (offset: number) => markdown.slice(0, offset).split("\n").length;
+    const ranges = pageSections(page, markdown)
+      .sections.filter((s) => s.slug)
+      .map((s): [string, number, number] => [s.slug, lineAt(s.offset), lineAt(s.end) + (s.end === markdown.length ? 1 : 0)]);
+    return [page, ranges];
+  });
+}
+
+/**
  * Whether a cheat sheet code span is Ageben: a word or words the word parser takes, or a sentence
  * the full parser takes (spans such as `d[azozon]`). A `…` marks a shape with a hole, so notation.
  */
@@ -98,6 +114,7 @@ export function helperPayload(): HelperPayload {
     paradigms,
     // Only the ids that land in another section's slug; any other link is already canonical.
     canonical: [...canonical].filter(([id, slug]) => id !== slug),
+    sectionLines: loadSectionLines(),
     ...(wordnet ? { wordnet } : {}),
   };
 }

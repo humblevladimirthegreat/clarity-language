@@ -47,6 +47,8 @@ export type HelperPayload = {
   paradigms: ParadigmBlock[];
   /** `page.md#id` → `page.md#slug`, for each id that is not its section's slug. */
   canonical: [string, string][];
+  /** Each page's sections as `[slug, first line, end line]` (load.ts `loadSectionLines`). */
+  sectionLines?: [string, [string, number, number][]][];
   wordnet?: WordnetIndex;
 };
 
@@ -72,6 +74,7 @@ export function createHelperData(payload: HelperPayload, csv: LexiconCsvText, ta
     sections: new Map(payload.sections),
     paradigms: payload.paradigms,
     canonical: new Map(payload.canonical),
+    ...(payload.sectionLines ? { sectionLines: new Map(payload.sectionLines) } : {}),
     ...(payload.wordnet ? { wordnet: payload.wordnet } : {}),
     compoundParts: new Map(compounds.map((r) => [`${r.left}+${r.right}`, r])),
     wordParses: wordParsesWith(tables),

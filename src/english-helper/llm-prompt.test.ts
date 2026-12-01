@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/index.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import type { ExamplePair } from "../parse/llm-prompt.js";
-import { analyzeEnglish, type RootSuggestion } from "./analyze.js";
+import { analyzeEnglish, type HelperData, type RootSuggestion } from "./analyze.js";
 import { buildHelperPrompt, closedFormLines, PARADIGM_CAP, promptForEnglish, promptLinks, selectHelperExamples } from "./llm-prompt.js";
 import type { ParadigmBlock } from "./paradigms.js";
 import { loadHelperData } from "./load.js";
@@ -49,8 +49,11 @@ describe("English helper prompt", () => {
   it("explains only the constructions its examples use", () => {
     const prompt = promptForEnglish(["The cat sleeps on the green book."], data, context);
     const shown = new Set(context.index.filter((pair) => examplesIn(prompt).includes(pair.ageben)).flatMap((pair) => pair.constructions));
+    // Several constructions can share one reader note (the `bar` item in each role's list), and the note is printed once.
     for (const [id, reader] of context.readers) {
-      if (prompt.includes(`- ${reader}`)) assert.ok(shown.has(id), id);
+      if (!prompt.includes(`- ${reader}`)) continue;
+      const owners = [...context.readers].filter(([, text]) => text === reader).map(([other]) => other);
+      assert.ok(owners.some((owner) => shown.has(owner)), id);
     }
   });
 
@@ -87,6 +90,43 @@ describe("English helper prompt", () => {
     const prompt = buildHelperPrompt([{ english: "A dog walks.", analysis }], data, context, { examples: 0 });
     assert.ok(prompt.includes(`\`${dog.word}\` = role letter \`${dog.role}\` + root \`${dog.form}\``));
     assert.equal(examplesIn(prompt).length, 0);
+  });
+
+  it("among the examples it would show, prefers one with a construction an example in a linked section uses", () => {
+    const english = "The dog and the cat sleep.";
+    const analysis = analyzeEnglish(data, english);
+    const linked = [...promptLinks([{ english, analysis }])].find((l) => l.startsWith("joins.md#"))!;
+    assert.ok(linked, "the input links a joins.md section");
+    const [page, slug] = (data.canonical?.get(linked) ?? linked).split("#") as [string, string];
+    const dog = analysis.clauses[0]!.slots.find((s) => s.text === "dog")!.suggestions.find((s): s is RootSuggestion => s.kind === "lexicon")!;
+    // Each candidate shares the input's dog root; the longer one also uses what the linked section's example uses.
+    const index: ExamplePair[] = [
+      { ...pair("qqqqal rrrrl.", "Taught here."), source: `${page}:10`, constructions: ["test.taught"] },
+      { ...pair(`${dog.word} vuuuuuuuuuul.`, "Uses what the linked section teaches."), source: "other.md:10", constructions: ["test.taught"] },
+      { ...pair(`${dog.word} vaal.`, "A decoy."), source: "other.md:20" },
+      { ...pair(`${dog.word} vbbl.`, "Another decoy."), source: "other.md:21" },
+      { ...pair(`${dog.word} vccl.`, "Uses what only an unlinked section's example uses."), source: "other.md:22", constructions: ["test.elsewhere"] },
+      { ...pair("uuuual wwwwl.", "Taught elsewhere."), source: "other.md:30", constructions: ["test.elsewhere"] },
+    ];
+    const shown = (sectionLines: HelperData["sectionLines"]) =>
+      examplesIn(buildHelperPrompt([{ english, analysis }], { ...data, ...(sectionLines ? { sectionLines } : {}) }, { ...context, index }));
+    const lines = new Map([
+      [page, [[slug, 1, 20] as const]],
+      ["other.md", [["other", 1, 100] as const]],
+    ]);
+    const withSections = shown(lines);
+    const without = shown(undefined);
+    assert.equal(withSections.length, without.length, "the new constructions choose examples, but never add one");
+    assert.ok(withSections.includes(`${dog.word} vuuuuuuuuuul.`), withSections.join("\n"));
+    assert.ok(!without.includes(`${dog.word} vuuuuuuuuuul.`), "without section lines, the shorter decoys win");
+    assert.ok(!withSections.includes("qqqqal rrrrl."), "an example that shares only those constructions is not added");
+  });
+
+  it("places a doc example in the sections that enclose it", () => {
+    const example = context.index.find((p) => p.ageben === "zazozon zalazun zol gamahum.")!;
+    const [page, line] = example.source.split(":") as [string, string];
+    const enclosing = data.sectionLines!.get(page)!.filter(([, start, end]) => Number(line) >= start && Number(line) < end).map(([slug]) => slug);
+    assert.ok(enclosing.includes("comparatives"), enclosing.join(" "));
   });
 });
 
