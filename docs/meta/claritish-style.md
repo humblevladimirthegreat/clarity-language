@@ -27,6 +27,8 @@ These are the rules this page adds. *Build* means `npm run build` checks it. *Ju
 | No full Ageben sentence and no morph gloss in a lesson | Judgment | [No glosses](#no-glosses) |
 | No lesson numbers, no links between lessons or into the grammar | Judgment | [Back-references](#back-references) |
 | Card copy and mirror names never imply English is a mistake | Judgment | [Editor cues and cards](#editor-cards) |
+| Every keyword is on the cheat sheet, unique, and in its lesson's **Sounds like** column | Build, fails | [Sounds-like keywords](#sounds-like) |
+| A keyword keeps the stem's vowels, and its scene states the meaning with no added claim | Judgment | [Sounds-like keywords](#sounds-like) |
 
 ## Use the grammar's terms
 <a id="grammar-terms"></a>
@@ -125,6 +127,28 @@ Lessons carry no numbers. A lesson may name an earlier lesson by title, in itali
 <a id="agent-summaries"></a>
 
 Every teaching H2 of a lesson opens with one agent summary: `## The forms`, a further inventory section, and each explanatory section. `## The gap`, `## Examples` and `## Practice` get none, and neither do H3s. The H1 gets one when the lead itself states rules for the whole track, as on the intro page. The format, what a summary may say, and keeping it in step are in [agent summaries](grammar-docs.md#agent-summaries).
+
+## Sounds-like keywords
+<a id="sounds-like"></a>
+
+A **keyword** is an English word or short phrase that sounds like a drop-in's stem. The stem is the letters between the `th` (or `h`, `hw`) frame and the ending, since every drop-in shares the frame and the ending has its own scale: `thevum` is keyed on `evum`, the `hwuv-` words on *who've*. A sake is keyed whole. The **scene** is one short clause that joins the keyword to the drop-in's meaning. A keyword is a memory aid, not a form: it adds nothing to the language.
+
+A keyword must pass four tests:
+
+1. **Sound.** It covers the stressed first syllable of the stem and keeps the stem's vowels as the [sounds table](../grammar/claritish/cheat-sheet.md#sounds) gives them (`u` *you*, `o` *oh*, `e` *bet*, `a` *spa*). Many drop-ins differ by one vowel, so a keyword with the wrong vowel teaches a wrong form.
+2. **Meaning.** The scene states the drop-in's meaning in plain words and makes no claim the lesson doesn't make.
+3. **Distinct.** No two rows share a keyword or a scene. This matters most for the one-letter pairs (`thogem` / `thugem`, `thagom` / `thalom`, `thabem` / `thebam`, `hwuvam` / `hwudam`).
+4. **Blank over strained.** A stem with no natural keyword gets no row. A forced keyword costs more to learn than it saves.
+
+**The file:** `data/claritish-keywords.csv`, columns `forms,keyword,scene`. *forms* holds one or more cheat-sheet forms, space-separated, all with the same stem: a stance word's `-m` form, or a sake. Its ending variants (`thevul`, `thevur`) share the row. *keyword* is the English sound-alike in plain text; *scene* is one clause with no final period. Neither carries Ageben. Rows follow cheat-sheet order, and a stem with no keyword has no row. `retie-docs --write` respells the forms column as it does a backtick span.
+
+**In a lesson:** the lesson that first teaches a form (the one its flashcard is filed under) gives that form's table a **Sounds like** column. The cell is exactly the keyword in italics, a colon, and the scene: `*Eve, um…*: reaching back to remember Eve` for `thevum`. A row whose form has no keyword gets an empty cell, and no other lesson's table has the column. The intro page says in one short paragraph what the column is and how to use it: say the drop-in, hear the keyword, picture the scene; a keyword the reader makes up works as well.
+
+**On a card:** the back of a keyed form's note, or of one of its ending variants, adds a muted line below the meanings: *sounds like* the keyword in italics, a colon, and the scene ([Claritish notes](flashcards.md#claritish-notes)).
+
+**Not *Cue*:** the column header is *Sounds like*. On this track *cue* and *card* name parts of the journal editor ([editor cues and cards](#editor-cards)), so a lesson column called *Cue* would point the reader at the wrong thing.
+
+**Checks:** `scripts/lint-claritish-keywords.ts` runs in the build and fails when a form in the file is not on the cheat sheet, when forms in one row differ in stem, when a keyword or scene repeats (case and punctuation ignored), when a cell is empty, or when a keyed form's lesson table lacks the column with the exact cell, or another lesson table has it.
 
 ## Editor cues and cards
 <a id="editor-cards"></a>
