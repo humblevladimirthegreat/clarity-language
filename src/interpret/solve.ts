@@ -25,9 +25,9 @@ import clingo from "clingo-wasm";
 
 import type { Log } from "./log.js";
 import { match, throughAntecedent, type TermSite } from "./match.js";
-import type { StepLexicon } from "./steps.js";
-import { CONDITIONAL, detailRange, existenceClaim, inRange, notionalHolder } from "./translate-helpers.js";
-import { sayOf, unwrapText, type LeftOut, type Translation } from "./translate-types.js";
+import { asMember, type ListTerm, type StepLexicon } from "./steps.js";
+import { CONDITIONAL, detailRange, existenceClaim, inRange, joinOf, notionalHolder, replaceTerm } from "./translate-helpers.js";
+import { sayOf, unwrapText, type LeftOut, type Translation, type Wrap } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { detailNumber, wordValue } from "./value.js";
@@ -175,8 +175,11 @@ class Model {
   readonly used = new Map<string, string[]>();
   readonly fits = new Map<string, string[]>();
   readonly candidate = new Set<string>();
+  /** Every atom of the run, as Clingo prints it. */
+  readonly atoms: ReadonlySet<string>;
 
   constructor(atoms: readonly string[]) {
+    this.atoms = new Set(atoms);
     for (const atom of atoms) {
       const { name, args } = splitAtom(atom);
       const push = (map: Map<string, string[]>, key: string, value: string): void => void map.set(key, [...(map.get(key) ?? []), value]);
@@ -221,6 +224,9 @@ function explain(model: Model, start: readonly string[], ctx: Context): { becaus
     if (!by.length) {
       const inner = negOf(c);
       if (ctx.options.closedWorld && inner && model.candidate.has(inner) && !model.holds.has(inner)) switches.add("closedWorld");
+      // Row 4: a whole-list denial that answers a question ({@link covering}) names its reading.
+      const own = /^notall\(("(?:[^"\\]|\\.)*")\)$/.exec(c)?.[1];
+      if (own) ids.add(unquote(own));
     }
     for (const id of by) {
       if (id === "widen") switches.add("widen");
@@ -415,10 +421,9 @@ function positive(claim: Claim): { claim: Claim; negated: boolean } {
   return { claim, negated: false };
 }
 
-function hits(model: Model, p: Extract<Prepared, { ok: true }>): { yes: string[]; no: string[]; switches: SolveSwitch[] } {
-  const yes: string[] = [];
-  const no: string[] = [];
-  const switches = new Set<SolveSwitch>();
+type Hits = { yes: string[]; no: string[]; switches: SolveSwitch[] };
+
+function hits(model: Model, p: Extract<Prepared, { ok: true }>): Hits {
   // A wrapped question (a holder's view, a say word) is matched inside atoms with the same wrap; a plain one, outside any.
   const wrap = p.qid ? p.translation.wraps.get(p.qid) : undefined;
   // R4e-4: a question over a hinge asks for its conditional, matched through the R4e-2 fits between conditionals.
@@ -426,6 +431,8 @@ function hits(model: Model, p: Extract<Prepared, { ok: true }>): { yes: string[]
   if (asked) {
     const [tq, cq] = asked;
     const fits = p.translation.conditionalFits;
+    const yes: string[] = [];
+    const no: string[] = [];
     for (const held of model.holds) {
       const atom = wrap ? unwrapText(wrap, held) : held;
       if (atom === undefined) continue;
@@ -434,6 +441,26 @@ function hits(model: Model, p: Extract<Prepared, { ok: true }>): { yes: string[]
     }
     return cq.denied ? { yes: no, no: yes, switches: [] } : { yes, no, switches: [] };
   }
+  const flip = (h: Hits): Hits => (p.negated ? { yes: h.no, no: h.yes, switches: h.switches } : h);
+  // Row 4 and row 21 (set-joins.md#exclusivity-and-denying-a-whole-list): a question that denies a list asks about each item.
+  const listed = deniedList(p.claim!);
+  if (listed) return flip(listHits(model, p, wrap, listed));
+  const { yes, no, switches } = claimHits(model, p, p.claim!, wrap);
+  // Row 9 (predication.md#existence): a *no K* fence clashes with the existence question's witness, so it answers *no*.
+  if (p.self && !wrap) {
+    for (const c of model.clash) {
+      const id = /^none\(("(?:[^"\\]|\\.)*")\)$/.exec(c)?.[1];
+      if (id && (model.used.get(`${unquote(id)}|${c}`) ?? []).some((premise) => p.self!.has(premise))) no.push(c);
+    }
+  }
+  return flip({ yes, no, switches });
+}
+
+/** The `holds` atoms one claim of the question fits (yes) and the denials that rule it out (no), with any match switches. */
+function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Claim, wrap: Wrap | undefined): Hits {
+  const yes: string[] = [];
+  const no: string[] = [];
+  const switches = new Set<SolveSwitch>();
   for (const held of model.holds) {
     // A wrapped denial, `neg(say(..))` (a ban's denied permission), rules out the question inside the same wrap; R4a-13,
     // inside a holder's view too, `view(H, neg(say(..)))`.
@@ -449,20 +476,65 @@ function hits(model: Model, p: Extract<Prepared, { ok: true }>): { yes: string[]
     const asked = p.translation.site(p.qid ?? "?");
     const stated = p.translation.site(source.reading);
     const fit = inner
-      ? fitsQuestion(source.claim, p.claim!, p.ctx.options, { querySite: stated, targetSite: asked })
-      : fitsQuestion(p.claim!, source.claim, p.ctx.options, { querySite: asked, targetSite: stated });
+      ? fitsQuestion(source.claim, claim, p.ctx.options, { querySite: stated, targetSite: asked })
+      : fitsQuestion(claim, source.claim, p.ctx.options, { querySite: asked, targetSite: stated });
     if (!fit) continue;
     (inner ? no : yes).push(held);
     fit.forEach((s) => switches.add(s));
   }
-  // Row 9 (predication.md#existence): a *no K* fence clashes with the existence question's witness, so it answers *no*.
-  if (p.self && !wrap) {
-    for (const c of model.clash) {
-      const id = /^none\(("(?:[^"\\]|\\.)*")\)$/.exec(c)?.[1];
-      if (id && (model.used.get(`${unquote(id)}|${c}`) ?? []).some((premise) => p.self!.has(premise))) no.push(c);
-    }
+  return { yes, no, switches: [...switches] };
+}
+
+/**
+ * Row 4 and row 21 (set-joins.md#exclusivity-and-denying-a-whole-list): the question's one `u` list over two or more
+ * items, as its items, each the claim with the list replaced by it. `each`: every item is denied (*neither*: a plain
+ * `u` list, or `vael vul` / `vaem vul` by R4b-24); otherwise the items cannot all hold (*not both*, `val vul`). Row 21's
+ * `vel vul` and `vem vul`, and two `u` lists (R4c-4), are not read here.
+ */
+function deniedList(claim: Claim): { each: boolean; items: Claim[] } | undefined {
+  const lists = [claim.verb, claim.roles.z, claim.roles.d, claim.roles.b, ...claim.predicate].filter((t): t is ListTerm => t?.kind === "list" && !!t.frames?.some((f) => f.key === "joinSeries:u") && t.members.length > 1);
+  if (lists.length !== 1) return undefined;
+  const list = lists[0]!;
+  const inner = list.parts.length > 1 && list.parts.at(-1)!.members.length === 0 ? joinOf(list.parts[0]!.join) : undefined;
+  const each = !inner || (inner.series === "ae" && (inner.ending === "l" || inner.ending === "m"));
+  if (!each && (inner!.series === "e" || inner!.series === "ae")) return undefined;
+  return { each, items: list.members.map((m) => replaceTerm(claim, list, asMember(m, list))) };
+}
+
+/**
+ * A list-denying question ({@link deniedList}) from its items' hits. *Neither*: *yes* when every item's denial holds, *no*
+ * when any item holds. *Not both*: *yes* when any item's denial holds or a stated whole-list denial covers the question
+ * ({@link covering}), *no* when every item holds.
+ */
+function listHits(model: Model, p: Extract<Prepared, { ok: true }>, wrap: Wrap | undefined, listed: { each: boolean; items: Claim[] }): Hits {
+  const per = listed.items.map((c) => claimHits(model, p, c, wrap));
+  const held = per.map((h) => h.yes);
+  const denied = per.map((h) => h.no);
+  const switches = [...new Set(per.flatMap((h) => h.switches))];
+  if (listed.each) return { yes: denied.every((d) => d.length) ? denied.flat() : [], no: held.flat(), switches };
+  return { yes: [...denied.flat(), ...(wrap ? [] : covering(model, p, listed.items))], no: held.every((h) => h.length) ? held.flat() : [], switches };
+}
+
+/**
+ * Row 4: the stated whole-list denials that cover a *not both* question, as `notall(Id)`: each of the reading's items is
+ * said at least by one of the question's, so the question's items cannot all hold either. The rule's gates (`on(Id)`,
+ * MAY's `maybe(Id)`) must be in the model.
+ */
+function covering(model: Model, p: Extract<Prepared, { ok: true }>, items: readonly Claim[]): string[] {
+  const out: string[] = [];
+  const asked = p.translation.site(p.qid ?? "?");
+  for (const line of p.program.split("\n")) {
+    const rule = /^clash\(notall\(("(?:[^"\\]|\\.)*")\)\) :- (.*)\.$/.exec(line);
+    if (!rule) continue;
+    const id = unquote(rule[1]!);
+    const gates = splitAtom(`b(${rule[2]})`).args.map((a) => a.trim()).filter((a) => !/^(fits|holds)\(/.test(a));
+    if (id === p.qid || !gates.every((g) => model.atoms.has(g))) continue;
+    const slots = [...p.translation.slots].filter(([slot]) => slot.startsWith(`i(${rule[1]},`)).map(([, s]) => s);
+    const stated = p.translation.site(id);
+    const said = (s: (typeof slots)[number]): boolean => items.some((c) => !!fitsQuestion(s.claim, c, p.ctx.options, { querySite: stated, targetSite: asked }));
+    if (slots.length && slots.every(said)) out.push(`notall(${rule[1]})`);
   }
-  return p.negated ? { yes: no, no: yes, switches: [...switches] } : { yes, no, switches: [...switches] };
+  return out;
 }
 
 function answer(verdict: SolveVerdict, model: Model, start: string[], p: Extract<Prepared, { ok: true }>, extra: SolveSwitch[]): Answer {
