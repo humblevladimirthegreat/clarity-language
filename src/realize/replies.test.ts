@@ -55,6 +55,12 @@ describe("realizer: short replies", () => {
     }
   });
 
+  it("writes a lone vul after a verbless claim, a denied predicate or a joined verb as its denial alone", () => {
+    for (const text of ["zodozer gelazem. vul.", "zodozer gelazem gul. vul.", "zodozer gelazem gamahum gal. vul.", "zahelan vowurol veruvol val. vul."]) {
+      assert.deepEqual(trip(text), { verdict: "ok", realized: "vul." }, text);
+    }
+  });
+
   it("writes an asked restrictor by its fill-ask gloss, first in the body, and the reply after it", () => {
     for (const text of ["yel har zahelan vowurol. hanurul.", "yel har zahelan vowurol. hal.", "yel hor zayan vowurol.", "yel her zawan havem vowurol."]) {
       assert.equal(trip(text).verdict, "ok", text);

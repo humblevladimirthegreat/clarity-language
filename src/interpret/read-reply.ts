@@ -262,8 +262,16 @@ function loneDenial(reading: Reading): ListTerm | undefined {
   return bare && isDenial(claim.verb) && !claim.verb.members.length ? claim.verb : undefined;
 }
 
-/** The rebuilt verb with the reply's denial on it; a carried denial is the one the reply's replaces (agreement). */
+/** The rebuilt verb or `/ɡ/` predicate with the reply's denial on it; a carried denial is the one the reply's replaces (agreement). */
 function deny(vul: ListTerm, verb: Term): ListTerm {
+  const list: ListTerm | undefined = verb.kind === "list" ? verb : undefined;
+  const denied: boolean = isDenial(verb);
+  if (list && !denied) {
+    // A joined verb or predicate is denied whole, as written with the denial after its join (`val vul`, `gal gul`).
+    const frames = [...(list.frames ?? []), ...(vul.frames ?? [])];
+    const parts = [...list.parts, { members: [], ...(vul.join ? { join: vul.join } : {}), values: vul.values }];
+    return { ...list, ...(vul.join ? { join: vul.join } : {}), values: vul.values, parts, ...(frames.length ? { frames } : {}) };
+  }
   if (!isDenial(verb)) return { ...vul, members: [verb], parts: [{ ...vul.parts[0]!, members: [verb] }] };
   const frames = [...(vul.frames ?? []), ...(verb.frames ?? []).filter((f) => !verb.join || !f.words.includes(verb.join))];
   const parts = verb.parts.map((part, i) => (i === verb.parts.length - 1 ? { ...part, join: vul.join, values: vul.values } : part));
@@ -393,17 +401,19 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const kind = verblessKind(result.utterances, context, ui, bi);
       const answer = bi === 0 ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "sameRole") : undefined;
       const reply = byId.get(`${text}:${ui}.${bi}`);
-      // A lone `vul` after a sentence denies it; after a verbless claim there is no verb to deny, so it stays as read.
+      // A lone `vul` after a sentence denies its verb, or after a verbless claim its `/ɡ/` predicate (fill-ask-jobs.md#short-replies).
       const vul = kind === undefined && !answer && reply ? loneDenial(reply) : undefined;
       if (!(kind === "shortReply" || (kind === undefined && answer) || vul)) return;
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
       const base = before && byId.get(`${text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
       if (!base || !reply) return;
       if (vul) {
-        if (!lastMain(base).at(-1)!.claim.verb) return;
+        const main = lastMain(base).at(-1)!.claim;
+        if (!main.verb && main.predicate.length !== 1) return;
         delete reply.claim.verb;
         rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), []);
-        reply.claim = { ...reply.claim, verb: deny(vul, reply.claim.verb!) };
+        if (reply.claim.verb) reply.claim = { ...reply.claim, verb: deny(vul, reply.claim.verb) };
+        else reply.claim = { ...reply.claim, predicate: [deny(vul, reply.claim.predicate[0]!)] };
         return;
       }
       const blanks = answer?.blanks ?? [];

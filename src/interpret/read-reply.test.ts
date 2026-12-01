@@ -196,8 +196,30 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.deepEqual(reply.frames?.map((f) => f.words.map((w) => w.raw)), [["vul"]]);
   });
 
-  it("fill-ask-jobs.md#short-replies: a lone `vul` with no sentence before, or after a verbless claim, keeps its reading", () => {
-    for (const text of ["vul.", "zodozel gelazem. vul."]) {
+  it("fill-ask-jobs.md#short-replies: a lone `vul` after a verbless claim denies its predicate, a joined one whole", () => {
+    /** The last reading's predicate as `join(members)`, by its parts, and its subject. */
+    const denied = (text: string): string => {
+      const reading = last(text);
+      const word = (term: Term | undefined): string => (term?.kind === "thing" ? term.head.raw : (term?.kind ?? "-"));
+      const shown = (term: Term | undefined): string => {
+        if (term?.kind !== "list") return word(term);
+        let tree = "";
+        for (const part of term.parts) tree = `${part.join?.raw}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
+        return tree;
+      };
+      return [reading.claim.predicate.map(shown).join(" "), `z:${word(reading.claim.roles.z)}`, `verb:${word(reading.claim.verb)}`].join(" ");
+    };
+    assert.equal(denied("zazozon gelazem. vul."), "vul(gelazem) z:zazozon verb:-");
+    // A carried `gul` is the one the reply's `vul` replaces (agreement).
+    assert.equal(denied("zazozon gelazem gul. vul."), "vul(gelazem) z:zazozon verb:-");
+    assert.equal(denied("zazozon gelazem gamahum gal. vul."), "vul(gal(gelazem,gamahum)) z:zazozon verb:-");
+    // A joined verb is denied whole, as `val vul` writes it.
+    const verb = last("zahelan vowurol veruvol val. vul.").claim.verb;
+    assert.ok(verb?.kind === "list" && verb.parts.length === 2 && verb.parts[1]!.join?.raw === "vul" && verb.parts[1]!.members.length === 0);
+  });
+
+  it("fill-ask-jobs.md#short-replies: a lone `vul` with no sentence before keeps its reading", () => {
+    for (const text of ["vul."]) {
       const verb = last(text).claim.verb;
       assert.ok(verb?.kind === "list" && verb.join?.raw === "vul" && verb.members.length === 0, text);
       assert.deepEqual(last(text).claim.roles, {});

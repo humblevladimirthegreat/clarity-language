@@ -502,7 +502,9 @@ export function predicateTerm(term: MeaningTerm, tables: ClassifyTables, style: 
 
 /** A predicate term's words. */
 function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): string {
-  // A predicate list (joins.md#negation-u: `gamahum gul`): each predicate word, then the `/ɡ/` join.
+  // A predicate list (joins.md#negation-u: `gamahum gul`): each predicate word, then the `/ɡ/` join. One with no items is
+  // a reply's lone `vul` on the predicate before (fill-ask-jobs.md#short-replies, replies.ts), written as the verb's.
+  if (term.kind === "list" && !term.members.length) return verbWord(term, tables, style);
   if (term.kind === "list") return listGloss(term, "g", undefined, listWriters((m) => predicateTerm(m, tables), tables, style), { ...style, standalone: true });
   if (term.kind === "blank") return blankTerm(term, "g", tables, style);
   if (term.kind !== "thing") throw noRule(`a ${term.kind} predicate`);

@@ -17,7 +17,10 @@ import { claimTerms, type MeaningFrame, type MeaningReading, type MeaningTerm } 
 export function saidPart(view: MeaningReading): MeaningReading {
   const before = view.replyTo;
   if (!before) return view;
-  const carried = new Set<object>([...claimTerms(before), ...before.claim.details, ...before.frames, ...(before.stanceLists ?? [])]);
+  const terms = claimTerms(before);
+  // A carried list's members count as carried too: a reply's `vul` on a joined verb or a denied predicate holds them.
+  const members = terms.flatMap((term) => (term.kind === "list" ? term.members : []));
+  const carried = new Set<object>([...terms, ...members, ...before.claim.details, ...before.frames, ...(before.stanceLists ?? [])]);
   const own = <T extends object>(part: T): boolean => !carried.has(part);
   const said = (term: MeaningTerm): MeaningTerm => joinOnly(term, carried);
   const claim = view.claim;
@@ -46,10 +49,14 @@ export function saidPart(view: MeaningReading): MeaningReading {
   };
 }
 
-/** A reply's list as its join alone when every member comes from the sentence before, else the term itself. */
+/**
+ * A reply's list as its join alone when every member comes from the sentence before, else the term itself. The join is
+ * the last part's: the reply's `vul` closes a carried list (`val vul`) or replaces the join that closed it.
+ */
 function joinOnly(term: MeaningTerm, carried: ReadonlySet<object>): MeaningTerm {
   if (term.kind !== "list" || !term.members.length || !term.members.every((member) => carried.has(member))) return term;
-  return { ...term, members: [], parts: term.parts.map((part) => ({ ...part, members: [] })) };
+  const last = term.parts.at(-1);
+  return { ...term, members: [], parts: last ? [{ ...last, members: [] }] : [] };
 }
 
 /** A restrictor on an adjective (restrictors.md#on-the-following-adjective-w), as the reader keys it. */

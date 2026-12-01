@@ -75,12 +75,29 @@ export function formatTerm(term: Term | undefined): string {
     case "number":
       return `number ${term.word.raw}${tail(term.details)}`;
     case "list":
-      return `list ${term.join ? term.join.raw : "?"}(${term.members.map(formatTerm).join(", ")})${term.sharedDetails ? term.sharedDetails.map((d) => ` shared ${d.values.role ?? "-"} ${formatDetail(d)}`).join("") : term.shared.map((s) => ` shared ${s.role} ${s.shared.word.raw}`).join("")}${term.bound ? ` {${formatDetail(term.bound)}}` : ""}`;
+      return `${formatListTree(term)}${term.sharedDetails ? term.sharedDetails.map((d) => ` shared ${d.values.role ?? "-"} ${formatDetail(d)}`).join("") : term.shared.map((s) => ` shared ${s.role} ${s.shared.word.raw}`).join("")}${term.bound ? ` {${formatDetail(term.bound)}}` : ""}`;
     case "clause":
       return `clause ${term.reading.id}`;
     case "quote":
       return `quote ${term.word.raw} [${term.readings.map((r) => r.id).join(" ")}]${tail()}`;
   }
+}
+
+/**
+ * A list by its parts (joins.md#right-close): each fence's join closes everything before it, so a whole-list denial
+ * prints as `list gul(list gal(a, b))`, apart from a list of denied items, `list gul(a, b)`. A clause join stands
+ * between its clauses, so its last part has no join: each join there takes the group so far and the next part.
+ */
+function formatListTree(term: Extract<Term, { kind: "list" }>): string {
+  const group = (join: LexWord | undefined, items: string[]): string => `list ${join ? join.raw : "?"}(${items.join(", ")})`;
+  const parts = term.parts;
+  if (!parts.length) return group(term.join, term.members.map(formatTerm));
+  let tree: string[] = [];
+  if (parts.length > 1 && !parts.at(-1)!.join) {
+    tree = parts[0]!.members.map(formatTerm);
+    for (let i = 1; i < parts.length; i++) tree = [group(parts[i - 1]!.join, [...tree, ...parts[i]!.members.map(formatTerm)])];
+  } else for (const part of parts) tree = [group(part.join, [...tree, ...part.members.map(formatTerm)])];
+  return tree[0]!;
 }
 
 function formatDetail(d: Detail): string {
