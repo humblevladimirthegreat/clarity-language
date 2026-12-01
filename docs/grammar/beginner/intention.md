@@ -11,14 +11,14 @@ Inbound links: npm run page-refs -- intention.md
 
 # Intention {#intention}
 
-English *will* and *going to* can state either an **intention** (what someone means to do) or a **forecast** (what someone expects to happen later). Ageben marks intention with a `/th/` stance word before an ordinary verb. So a plan never reads as a claim that the event will happen, and the listener can tell a chosen course from a prediction.
+English *will* and *going to* can state either an **intention** (what someone means to do) or a **forecast** (what someone expects to happen later). Ageben marks intention with a `/th/` stance word before an ordinary verb. That lets you state a plan without claiming that the event will happen.
 
 
 ### Plan
 <a id="plan-predict"></a>
 <!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out or detail unstated (soft default); `thagor` (`-r`) sketch, direction only; `-n` → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
 
-To say what you mean to do (*I plan to walk*), keep the ordinary verb and put a [stance](clause.md#stance-th) word before it, the `/th/` word that says how you stand toward the whole claim. For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**. It is about a later act, and like any `/th/` word with nothing else marked, the plan is yours, the speaker's. (cue: same root as `agol` *map*: a map charts a course you mean to take)
+To say what you mean to do (*I plan to walk*), keep the ordinary verb and put a [stance](clause.md#stance-th) word before it, the `/th/` word that says how you stand toward the whole claim. For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**. It's about a later act, and as with any `/th/` word with nothing else marked, the plan is yours, the speaker's. (cue: same root as `agol` *map*: a map charts a course you mean to take)
 
 > `zuwen thagom vowurol.`
 >
@@ -38,7 +38,7 @@ With PLAN, the sentence says what you intend and doesn't claim that the walk hap
 
 English *plan to walk* looks like one verb in front of another. In Ageben the plan is the `/th/` word, and the sentence still has one verb, so don't write `vagol` in front of `vowurol`. As a plain noun or verb, the root keeps its own meaning (`zagol` *a map*; `vagol` *to plan*).
 
-The plan stays yours when someone else does the act. `zazozon thagom vowurol` is *I plan for Azozon to walk*: Azozon does the walking, and the plan is still the speaker's. It doesn't say that Azozon plans to walk. A plan is in a mind, so someone else's plan is their view, and you need to say how you know it. In a question, PLAN asks about the listener's plan: `yel zawan vowurol thagom.` is *Do you plan to walk?*
+The plan stays yours when someone else does the act: `zazozon thagom vowurol` is *I plan for Azozon to walk*. It doesn't say that Azozon plans to walk. A plan is in a mind, so someone else's plan is their view, and you need to say how you know it. In a question, PLAN asks about the listener's plan: `yel zawan vowurol thagom.` is *Do you plan to walk?*
 
 PLAN is about the whole sentence. Next to another word about the whole sentence, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which)).
 
@@ -46,7 +46,7 @@ PLAN is about the whole sentence. Next to another word about the whole sentence,
 <a id="plan-map-resolution"></a>
 <a id="plan-endings"></a>
 
-The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for just the direction. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY, one line from `-l` at the settled end to `-r` at the passing end. With `-n`, the word is an ordinary name. `thagom` is the soft default: it claims a plan without saying how much is worked out.
+The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for the direction only. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY, one line from `-l` at the settled end to `-r` at the passing end. With `-n`, the word is an ordinary name. `thagom` is the soft default: it says you have a plan without saying how much is worked out.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|

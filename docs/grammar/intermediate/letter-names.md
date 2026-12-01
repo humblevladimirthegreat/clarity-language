@@ -22,11 +22,11 @@ When you spell a word aloud or name a letter, say the Ageben name for it. A cons
 
 Keep each name short. The [thinking sound](/phonology#thinking-sounds) you make when you can't find a word holds its vowel well past one beat. A letter name is short and followed by a pause, so it doesn't sound like one.
 
-A [code](/phonotactics#number-word-exception) inside a number word spells its letters with these names too. There the pause before a vowel is required, and you write it `'` (`zre'ebal`).
+You also use these names to spell the letters of a [code](/phonotactics#number-word-exception) inside a number word. There the pause before a vowel is required, and you write it `'` (`zre'ebal`).
 
-Ten consonants are digit letters: each one starts a digit syllable. A digit letter's name keeps that consonant and takes the [opposite vowel](phonology.md#opposite-vowels) of the digit (`a`↔`u`, `o`↔`e`), so naming a letter never sounds like counting. `ba` is the digit 1, and `bu` is the letter `b`. The second table below sets each name beside its digit.
+Ten consonants are digit letters: each one starts a digit syllable. A digit letter's name keeps that consonant and takes the [opposite vowel](phonology.md#opposite-vowels) of the digit (`a` swaps with `u`, and `o` with `e`), so naming a letter never sounds like counting. `ba` is the digit 1, and `bu` is the letter `b`. The second table below sets each name beside its digit.
 
-The table is in alphabetical order. The ten letters that begin a digit syllable come first, in digit order (1 to 9, then 0), so `b` is the first letter and `m` the tenth. The other consonants follow, and the vowels come last.
+The first table is in alphabetical order. The ten letters that begin a digit syllable come first, in digit order (1 to 9, then 0), so `b` is the first letter and `m` the tenth. The other consonants follow, and the vowels come last.
 
 <!-- cheat-sheet: sounds-spelling -->
 | Ageben | Name | Cue |
@@ -60,7 +60,7 @@ To spell `ogoze`, the root of *cat*, you say five names with a pause after each:
 In a clause, a letter you talk about (such as `z`) is read aloud by its letter name (`zu`).
 
 <a id="digit-letters"></a>
-The ten digit letters are the consonants of the [digit syllables](/numbers#counts) you count with. This table sets each name beside its digit syllable, so you can see the [opposite vowel](/phonology#opposite-vowels) swap (`a`↔`u`, `o`↔`e`) in every row.
+The ten digit letters are the consonants of the [digit syllables](/numbers#counts) you count with. This table sets each name beside its digit syllable, so you can see the [opposite vowel](/phonology#opposite-vowels) swap (`a` with `u`, `o` with `e`) in every row.
 
 The swap also gives you a pattern to learn the names by. The digits in counting order go up the vowel pitches, `a` `o` `e` `u`, and then start again from `a`. The opposite vowels go down, so the ten names in the same order are `bu` `de` `go` `ha`, then `zu` `ve` `ro` `la`, then `nu` `me`. The other four names keep stepping down in the same order: … `nu` `me` `tho` `wa` `yu` `xe`.
 

@@ -80,14 +80,14 @@ The `r` and the vowel after it are the marker, which is `ra`, `ru`, `re`, or `ro
 
 `gragel` is `g` + `ra` + digit `ge` + `-l`.
 
-A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time. Its body may break the ordinary word shape in two ways. A vowel letter comes after a short break, written **`'`**: `zre'ebal` is `z` + `re` + `'e` + `ba` + `-l`, the letter `e` and then the digit 1. Two vowels may then sit side by side, even the same vowel twice: `zrebu'ul` spells the letters `b` and `u`, and because the name of `b` is `bu`, one `u` comes right after another.
+A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time. The part that holds them may break the ordinary word shape in two ways. A vowel letter comes after a short break, written **`'`**: `zre'ebal` is `z` + `re` + `'e` + `ba` + `-l`, the letter `e` and then the digit 1. Two vowels may then sit side by side, even the same vowel twice: `zrebu'ul` spells the letters `b` and `u`, and because the name of `b` is `bu`, one `u` comes right after another.
 
 The role letter plus `r` already tells you a number is coming, so a code never sounds like a root. You'll meet the `'` only inside a code.
 
 ### Syllabic `l` {#syllabic-l}
 <!-- Agent summary: a hosted extra noun writes `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon`). When the hosted word is a number (`r` next), the `l` is a beat of its own, like the end of English *bottle*, and `r` starts the next beat: `bral` /bɹäl/ vs `blral` /bl̩.ɹäl/; `blragel` = *bl-ra-gel*. So no syllable inside the word ends on a consonant, and a consonant that closes a beat still means the word has ended. The only beat with no vowel letter; it can be held like a vowel. -->
 
-A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, writes `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon` /blä.zo̞.zo̞n/). A number word has no vowel there, because its `r` comes next. When the hosted word is a number, say the `l` as a beat of its own, like the end of English *bottle* <IpaPlay file="En-us-bottle.mp3" label="bottle" />. The `r` then starts the next beat as usual.
+A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon` /blä.zo̞.zo̞n/). A number word has no vowel there, because its `r` comes next. When the hosted word is a number, say the `l` as a beat of its own, like the end of English *bottle* <IpaPlay file="En-us-bottle.mp3" label="bottle" />. The `r` then starts the next beat as usual.
 
 The table sets a plain `/b/` number word beside the same word with the `l`. The dot in the second row marks where one beat ends and the next starts:
 
@@ -100,6 +100,6 @@ A number with digits works the same way: `blragel` is *bl-ra-gel*.
 
 Because the `l` is a beat of its own, no syllable inside the word ends on a consonant. The rule from [Phonology](/phonology#word-edges) still holds: a consonant closes a beat only at the end of a word, so a closing consonant tells the listener the word has ended.
 
-This is the only beat with no vowel letter. Like a vowel, you can hold it.
+This is the only beat with no vowel letter. You can hold it as you would a vowel.
 
 Audio of *bottle* is from Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) by [Dvortygirl](https://commons.wikimedia.org/wiki/User:Dvortygirl).

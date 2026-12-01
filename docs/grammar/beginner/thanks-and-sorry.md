@@ -23,7 +23,7 @@ Ageben has no set phrase like *thank you*. To thank someone, you tell them that 
 >
 > "Thank you, that meant a lot to me."
 
-Pick the sake that was actually served, so the thanks tells them what their help did for you. `thawetham.` names relatedness: the help left you feeling connected to them. If the help was about getting something to go well, name competence:
+Pick the sake their help served, so the thanks tells them what it did for you. `thawetham.` names relatedness: the help left you feeling connected to them. If the help was about getting something to go well, name competence:
 
 > `thuwatham.`
 >
@@ -116,7 +116,7 @@ Here is the first apology at the two ends. With `-l` the harm is fixed as far as
 
 If you don't know how lasting the harm is, use `-m`.
 
-The `bl-` word can name anyone. `thawethum blalazun.` admits a harm to Alazun's sense of connection, even when you're telling someone else.
+The `bl-` word can name anyone. With `thawethum blalazun.` you admit a harm to Alazun's sense of connection, even when you're telling someone else.
 
 A met word with a `bl-` person isn't your thanks. `thawetham blalazun.` says the act met Alazun's sake: *Alazun appreciated it*. Your own thanks is the lone word, `thawetham.`
 

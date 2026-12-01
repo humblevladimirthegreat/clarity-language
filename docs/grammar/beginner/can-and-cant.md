@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- can-and-cant.md
 
 # Can and can't {#can-and-cant}
 
-Ageben puts English *can* and *can't* inside the verb or adjective: after the root you write `x` and a vowel, and the vowel also says whether a *can't* is for now, not yet, or never. When no single root names the activity, the special word `oda` takes the same `x` and vowel instead. Used for the whole clause, that word is an intention adverb, a word about the whole claim, so it can sit anywhere in the sentence with the same meaning.
+Ageben puts English *can* and *can't* inside the verb or adjective: after the root you write `x` and a vowel, and the vowel also says whether a *can't* is for now, not yet, or never. When no single root names the activity, the special word `oda` takes the same `x` and vowel instead. Used for the whole clause, that word is an intention adverb, a word about the whole claim, so it can sit anywhere in the sentence.
 
 ### Ability and incapability {#ability}
 <a id="incapability"></a>
@@ -44,7 +44,7 @@ The pieces of `vozuyexal` are `v`, the root `ozuye` (*sing*), `x`, `a`, and the 
 
 As a quality, the same word goes on `/ɡ/`: `zazozon gozuyexal` (*Azozon is able to sing*). Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*.
 
-The ending is the one the verb or adjective would have anyway (`-l` concrete, `-m` abstract, `-n` name, `-r` resume). It does not change what kind of *can* you mean:
+The ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume) doesn't change what kind of *can* you mean:
 
 > `zalazun vozuyexam.`
 >
@@ -63,7 +63,7 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 #### Can be (role + ability)
 <a id="role-ability"></a>
 
-*Can teach* is about doing the act, and *can be a teacher* is about being fit for the role. For the second (*can be the author*, *can be a teacher*), put the ability vowel on a [role compound](roles.md#role-compounds), the one word that names a participant from an event, on `/ɡ/`. Write the role compound, then `x` and the ability vowel, then the ending. This works only on `/ɡ/`, the same role that says *is a teacher* ([classification](predication.md#classification)). The role compound keeps its [reach](roles.md#one-time-or-a-practice) at the front, so reach and ability combine: `u` is the role this once (*can be the author* of this), `o` the role as a practice (*can be a teacher*).
+*Can teach* is about doing the act, and *can be a teacher* is about being fit for the role. For the second (*can be the author*, *can be a teacher*), put the ability vowel on a [role compound](roles.md#role-compounds), the one word that names a participant from an event: write the role compound, then `x` and the ability vowel, then the ending. This works only on `/ɡ/`, the same first letter that says *is a teacher* ([classification](predication.md#classification)). The role compound keeps its [reach](roles.md#one-time-or-a-practice) at the front, so reach and ability combine: `u` is the role this once (*can be the author* of this), `o` the role as a practice (*can be a teacher*).
 
 > `zalazun gwuzaruyoxam.`
 >
@@ -83,7 +83,7 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 <a id="ability-changeability"></a>
 <a id="ability-stance"></a>
 
-English *can't* does not say whether this is just for now, not yet, or never. After `x`, pick `e`, `o`, or `u` for that difference. If you are not sure how lasting it is, pick `e`.
+For *can't*, the vowel after `x` says which kind: `o` for *just for now*, `e` for *not yet*, `u` for *never*. If you aren't sure how lasting it is, pick `e`.
 
 > `zalazun vozuyexol.`
 >
@@ -99,7 +99,7 @@ English *can't* does not say whether this is just for now, not yet, or never. Af
 | **`xe`** | they can't yet (use this if you are not sure how lasting it is) | *can't yet* | `e` ≈ not yet |
 | **`xu`** | they can never / it is impossible | *can never* / *impossible* | `u` ≈ never |
 
-With `o`, Alazun can't sing just for now and usually can. Put `e` or `u` in the same sentence, and it says *not yet* or *never*:
+That example has `o`. Put `e` or `u` in its place, and the sentence says *not yet* or *never*:
 
 > `zalazun vozuyexel.`
 >
@@ -132,7 +132,7 @@ Two more, with other people and another verb:
 ### When there is no single verb (`oda`) {#ability-fallback}
 <!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
 
-Sometimes English *can* / *can't* is not about one named verb or quality: the activity takes more than one root, you just want a bare *can't*, or the *can* covers the whole sentence. With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades. That lets you say *can* / *can't* without naming the activity in that word. (cue: same root as `odal` *bowl*: it holds what you can do)
+Sometimes English *can* / *can't* is not about one named verb or quality: the activity takes more than one root, you want a bare *can't*, or the *can* covers the whole sentence. With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades. That lets you say *can* / *can't* without naming the activity in that word. (cue: same root as `odal` *bowl*: it holds what you can do)
 
 > `zazozon hodaxol.`
 >
@@ -140,7 +140,7 @@ Sometimes English *can* / *can't* is not about one named verb or quality: the ac
 >
 > "Azozon can't right now."
 
-That sentence doesn't say what Azozon can't do. Prefer the verb itself whenever one root is enough, with the same `x` and `o` inside it:
+Prefer the verb itself whenever one root is enough, with the same `x` and `o` inside it:
 
 > `zazozon vozuyexol.`
 >
@@ -169,7 +169,7 @@ An ordinary adverb tells how, when, or where the action happens: in `zazozon had
 >
 > "Azozon can't right now."
 
-This says the same as `zazozon hodaxol.` in the section above. Alone, an intention adverb means the same wherever it sits. Next to another word about the whole claim, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which)).
+This says the same as `zazozon hodaxol.` in the section above: alone, an intention adverb means the same wherever it sits. Next to another word about the whole claim, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which)).
 
 ### Practice {#beginner-practice}
 
