@@ -1,5 +1,5 @@
 {
-  "ok": 1394,
+  "ok": 1396,
   "keys": {
     "anaphor:content": 12,
     "anaphor:landmark": 2,
@@ -79,7 +79,7 @@
     "shared:scale": 9,
     "slot:dependent": 3,
     "slot:grounds": 12,
-    "slot:newMember": 130,
+    "slot:newMember": 175,
     "slot:tag": 12,
     "slot:th": 5,
     "slot:w": 0,
@@ -112,7 +112,7 @@
     "overlay:likeness:h": "18 → 24 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now.",
     "reading:greeting": "10 → 11 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now.",
     "shared:distribute": "7 → 8 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now.",
-    "slot:newMember": "127 → 130 (2026-12-01): open-cell-readings P1-P2 after rebase onto grammar-newcomer-rewrite P4-P6: per-key counts are exactly main + this branch's own change; the branch's new examples stop at later noRule gaps (closed hinges, landmark range); no ok trip failed (ok 1140 → 1149)",
+    "slot:newMember": "130 → 175 (2026-12-01): coverage: texts that phases 1-3 brought from earlier gaps into the realizer now stop at slot:newMember (calendar dates, special values); the regressions (how-you-feel.md:226, say-people-places.md:60, say-tense.md:307) are fixed",
     "unit:linker": "43 → 73 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now.",
     "unit:writingSpan": "18 → 19 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now.",
     "wordFamily:say": "3 → 4 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now."
