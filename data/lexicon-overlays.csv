@@ -91,8 +91,8 @@ ohem,th,🚪,clause_hinge,if,IF clause hinge (one-way conditional),door opens on
 ohem,g,🚪,clause_hinge,if,IF clause hinge (one-way conditional),door opens one way; opportunity is if without iff force,causation.md#if
 ohel,th,🚪,clause_hinge,iff.enough,IF clause hinge closed (B is enough and B is the only route: if and only if),door opens one way; -l makes it the only door,because-and-iff.md#closed-hinges
 ohel,g,🚪,clause_hinge,iff.enough,IF clause hinge closed (B is enough and B is the only route: if and only if),door opens one way; -l makes it the only door,because-and-iff.md#closed-hinges
-ehom,th,🔐,clause_hinge,iff,IFF clause hinge (biconditional),a lock opens only to its key and the key fits only that lock; if-and-only-if is each side holding only with the other,causation.md#only-if
-ehom,g,🔐,clause_hinge,iff,IFF clause hinge (biconditional),a lock opens only to its key and the key fits only that lock; if-and-only-if is each side holding only with the other,because-and-iff.md#choosing-a-hinge
+ewum,th,🔐,clause_hinge,iff,IFF clause hinge (biconditional),a lock opens only to its key and the key fits only that lock; if-and-only-if is each side holding only with the other,causation.md#only-if
+ewum,g,🔐,clause_hinge,iff,IFF clause hinge (biconditional),a lock opens only to its key and the key fits only that lock; if-and-only-if is each side holding only with the other,because-and-iff.md#choosing-a-hinge
 ahum,th,🧱,clause_hinge,because,BECAUSE clause hinge (explanatory reason),a wall stands on its foundation; foundation is because-reason under claim,dependents.md#hinges
 ahul,th,🧱,clause_hinge,because.fault,BECAUSE clause hinge with fault (the reason broke a norm the actor could have kept),a wall stands on its foundation; -l locks the blame on a broken norm,fault.md#fault
 ahur,th,🧱,clause_hinge,because.share,BECAUSE clause hinge with a share (the reason contributed among others),a wall stands on its foundation; -r is one wall among several holding it up,fault.md#fault

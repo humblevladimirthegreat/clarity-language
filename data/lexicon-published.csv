@@ -911,7 +911,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🗑️,wastebasket,owowu,tool,takes-away,medium,w,discard,trash bin holds what is thrown; discard is getting rid of,,rid; bin,
 🔒,locked,alewu,tool,takes-away,small,l,restriction,lock keeps the door shut; restriction is holding back access,v:shut,restrict; limitation; close; strict,
 🔓,unlocked,onewe,tool,one,small,n,access,unlock opens what was shut; access is ability to enter,,,
-🔐,lock-and-key,eho,tool,takes-away,,,reciprocity,a lock opens only to its key and the key fits only that lock; reciprocity is each side matching only the other,,mutual,clause-sequence.md#beginner-practice
+🔐,lock-and-key,ewu,tool,takes-away,,,reciprocity,a lock opens only to its key and the key fits only that lock; reciprocity is each side matching only the other,,mutual,clause-sequence.md#beginner-practice
 🔑,key,egewo,tool,order,small,g,solution,key opens what was locked; solution is what unlocks the problem,,solve; resolve; resolution,questions.md#beginner-practice
 🪍,hand-net,ahowa,tool,holds,medium,h,catch,a hand net scoops up what you chase; a catch is what you manage to get,,,
 🔨,hammer,ohowe,tool,one,medium,h,,,,,relations.md#beginner-practice
