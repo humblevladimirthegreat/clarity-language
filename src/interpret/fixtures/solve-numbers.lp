@@ -123,12 +123,12 @@ holds(more(dt("lexReading:number",w("gral")),ogoze,odoze)) :- on("t:0.6").
 fired("t:0.6",more(dt("lexReading:number",w("gral")),ogoze,odoze)) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
-holds(owuro(z(azozo),w(dt("hookJob:extraNoun","al",uraha,w)))) :- on("t:0.7").
-fired("t:0.7",owuro(z(azozo),w(dt("hookJob:extraNoun","al",uraha,w)))) :- on("t:0.7").
+holds(owuro(z(azozo),w(dt("hookJob:extraNoun","al",kd(uraha,w(dt("lexReading:number",rng(cd("3"),cd("5"),oel)))),w)))) :- on("t:0.7").
+fired("t:0.7",owuro(z(azozo),w(dt("hookJob:extraNoun","al",kd(uraha,w(dt("lexReading:number",rng(cd("3"),cd("5"),oel)))),w)))) :- on("t:0.7").
 % t:0.8
 on("t:0.8").
-holds(owuro(z(ahela),w(dt("hookJob:extraNoun","al",uraha,w)))) :- on("t:0.8").
-fired("t:0.8",owuro(z(ahela),w(dt("hookJob:extraNoun","al",uraha,w)))) :- on("t:0.8").
+holds(owuro(z(ahela),w(dt("hookJob:extraNoun","al",kd(uraha,w(dt("lexReading:number",rng(v(3),v(5),oel)))),w)))) :- on("t:0.8").
+fired("t:0.8",owuro(z(ahela),w(dt("hookJob:extraNoun","al",kd(uraha,w(dt("lexReading:number",rng(v(3),v(5),oel)))),w)))) :- on("t:0.8").
 
 % Number order, from compareValues().
 less(v(3),v(5)).

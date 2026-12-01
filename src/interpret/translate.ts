@@ -300,10 +300,29 @@ export class Translator {
   detail(detail: Detail, ctx: Ctx): string {
     const number = detailNumber(detail);
     const words = number ? this.value(number) : str(raws(detail.words));
-    const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
+    const held = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
+    const hosted = held && detail.hosted && detail.key.startsWith("hookJob:") ? this.landmark(detail.hosted, held, ctx) : held;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
     const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
     return `dt(${str(detail.key)},${words}${rest})`;
+  }
+
+  /**
+   * A hook-held landmark written as its kind keeps its own details, `kd(K, w(D, ..))`, so *in rooms 3 through 5* keeps
+   * its range (ranges.md#number-ranges): a number with a range is `dt(Key, rng(A, B, Hook))`, as row 14's count is. The
+   * landmark stays unasserted; a named one, a constant or a substituted term is written as it was.
+   */
+  landmark(term: Term, text: string, ctx: Ctx): string {
+    const t = throughAntecedent(term);
+    if (t.kind !== "thing" || t.named || !t.details.length || text !== name(t.root)) return text;
+    const details = t.details.map((d) => {
+      const range = detailNumber(d) ? detailRange(d) : undefined;
+      if (!range) return this.detail(d, ctx);
+      this.ranges.set(range.text, range.range);
+      range.ends.forEach((end) => this.value(end));
+      return `dt(${str(d.key)},${range.text})`;
+    });
+    return `kd(${text},w(${details.join(",")}))`;
   }
 
   kind(term: Term, place: string, ctx: Ctx): string {
