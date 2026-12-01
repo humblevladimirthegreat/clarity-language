@@ -1194,7 +1194,7 @@
     "reads": []
   },
   "src/interpret/solve.test.ts": {
-    "hash": "af157b216e61",
+    "hash": "33b28118c817",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1648,7 +1648,7 @@
     "reads": []
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "44764c3a2a2d",
+    "hash": "3e28e2f63323",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
