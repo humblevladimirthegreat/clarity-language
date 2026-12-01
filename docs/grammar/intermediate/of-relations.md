@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #of-relations: 8 overlay rows, 2 interpreter rows, 2 interpreter classes
+- #of-relations: 10 overlay rows, 2 interpreter rows, 2 interpreter classes
 Inbound links: npm run page-refs -- of-relations.md
 -->
 
