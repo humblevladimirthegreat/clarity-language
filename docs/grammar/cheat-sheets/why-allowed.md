@@ -115,7 +115,7 @@ The scale runs `-l` most settled, `-m` the default, `-r` most passing. When unsu
 | [Serves, on a noun](/sakes#met) | `zohahal guwatham.` | *My house serves competence.* | B |
 | [Serves, lasting](/sakes#time-horizon-endings-on-met) | `zewal gawethal.` | *My gift serves relatedness in the long term.* | B |
 | [Detracts](/sakes#sake-changeability) | `zanal guwathum.` | *My book detracts from competence.* (modifiable) | B |
-| [Costly now, good later](/sakes#sake-changeability) | `zanal godethur guwathal.` | *My book is a slog for now, but builds lasting competence.* | B |
+| [Costly now, good later](/sakes#sake-changeability) | `zanal godethur guwathal gal.` | *My book is a slog for now, but builds lasting competence.* | B |
 | [On the event](/sakes#word-shape) | `zazozon vezuyol thuwatham.` | *Azozon talks, and that boosts my confidence.* | B |
 | [Not your noun](/sakes#personal-possession): `goyom` | `zabowam wunathur goyom.` | *the gathering, passing harm to autonomy* | B |
 | [Ought](/ought-for-a-sake#sake-force) | `zazozon vezuyol thawethem blwuzor.` | *Azozon ought to talk; it would help them feel connected.* (unasked advice) | I |

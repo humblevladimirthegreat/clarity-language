@@ -35,7 +35,7 @@ Write a thing letter (`/z/` `/d/` `/b/`), `w`, a reach vowel, a part consonant, 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
 | [The one, from an earlier event](/roles#this-instance-r): `-r` | `zazozon vehohel. zwuzehoher vowurol.` | *Azozon sits. The one who sat walks.* | B |
-| [A noun in the stem](/roles#role-compounds): another `x` | `zwuzodozexowurol veruvol.` | *Someone who walks dogs runs.* | B |
+| [A noun in the stem](/compounds#two-roots-one-word): another `x` | `zwuzodozexowurol veruvol.` | *Someone who walks dogs runs.* | B |
 | [Is one who](/roles#saying-someone-is-a-teacher): on `/ɡ/` | `zazozon gwuzeduyol.` | *Azozon is someone who teaches.* | B |
 | [A practiced role](/roles#one-time-or-a-practice): reach `o` | `zwozeduyol veruvol.` | *A teacher runs.* | B |
 | [Is a teacher](/roles#saying-someone-is-a-teacher) | `zazozon gwozeduyol.` | *Azozon is a teacher.* | B |

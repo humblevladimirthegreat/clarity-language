@@ -40,7 +40,7 @@ SMALLCAPS labels as morph lines print them: psychological moods, evidentials, fe
 |-------|-------|---------|-------|
 | **ABIL** | Hostless *can* / *can’t* (no single verb) | `hodaxol` | [Can and can't](/can-and-cant#ability-fallback) |
 | **AIMED** | Feeling urge: act on a target | `thunathumem` | [How you feel](/how-you-feel#urges) |
-| **ASIDE** | An aside span | `th(hugowul)` | [Spans](/spans#asides) |
+| **ASIDE** | An aside span | `th(zemem gelazem)` | [Spans](/spans#asides) |
 | **ALLOW** | Say word answer: yes, allow (*may*, *they agreed*) | `hwuvam` | [Permission and consent](/permission-consent#say-words) |
 | **ATTEMPT** | Try mood: committed / unstated / trial run | `howam` | [Try](/try#trying) |
 | **AWAY** | Feeling urge: move off from a target | `thudathumum` | [How you feel](/how-you-feel#urges) |

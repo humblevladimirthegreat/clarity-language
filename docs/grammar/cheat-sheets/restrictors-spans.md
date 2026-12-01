@@ -104,7 +104,7 @@ A **span** is a role letter and a pair of brackets. The letter is the role of th
 |---------|-----------|-----|---------|-------|
 | [`[…]`](/spans#writing) | Ageben | cite: what someone said, a title | `zazozon d[azozon] vezuyol.` | B |
 | [<code>&lt;…&gt;</code>](/spans#loans) | not Ageben | opaque: a foreign word, code, a name | <code>zazozon d&lt;kimchi&gt; vayebel.</code> | B |
-| [`th(…)`](/spans#asides) | Ageben | aside: a side comment; `g(…)` on a noun, `w(…)` on the next word, `h(…)` on the action | `zazozon vowurol th(hugowul).` | B |
+| [`th(…)`](/spans#asides) | Ageben | aside: a side comment; `g(…)` on a noun, `w(…)` on the next word, `h(…)` on the action | `zazozon vowurol th(zemem gelazem).` | B |
 | [`{ … }`](/scope-islands#scope-islands) | Ageben | scope island: a binder (a word like *possibly*, or a join) inside reaches only that chunk | `zazozon { hogugem zodozel gerulol } vayebel.` | I |
 
 When the lexicon has a matching root, write the ordinary word, not a span. An aside takes its own act word (a statement when it has none) and never goes under `/y/`, `/z/`, `/d/`, `/b/`, or `/v/`.

@@ -79,7 +79,7 @@ Mid-word `th` is another family: a sake root and a vowel (`guwathal`), any other
 |--------|-----|---------|-------|
 | [two words](/compounds#compound-vs-separate) | two things, or a property marked another way | `zohowel zurewel zam` *a hammer and a wrench*; `zodozel gobulol` *a blue dog* | B |
 | [`x` in the middle](/compounds#compound-vs-separate) | one thing; both roots audible | `gagamaxolamal` *in love* (the crush kind); `zuwedaxubudal` *peanut butter*; `zazozoxalazun` (one person) | B |
-| [dictionary word](/compounds#compound-vs-separate) | one familiar kind, one entry | `zebahehal` *bedroom*; `zezalal` *sunflower* | B |
+| [dictionary word](/compounds#compound-vs-separate) | one familiar kind, one entry | `zerulalogobal` *raincoat*; `zoheleboral` *doorbell* | B |
 
 A dictionary compound joins its two roots with the left root's ending (`-l` everyday, `-m` abstract), never `x`. If the pairing is not listed, glue with `x` or use two words.
 
@@ -252,4 +252,4 @@ Root, mid-word `th`, a reach vowel, then the ending. It goes on `/ɡ/`, `/z/`, `
 | `zazozon vowurol.` *Azozon walks* ([the verb](/clause#who-acts-and-the-action)) | | `zazozon gowurol.` *Azozon is walking* ([under way](/predication#in-progress)) |
 | `dazozon vayebel.` *Azozon was seen* ([no subject named](/no-subject#no-subject)) | | `zeyel zar` *someone did it* ([an unnamed someone](/joins#unspecified-member-r-phrase)) |
 | `dazozol` *a swan* ([`-l`](/proper-names#proper-name--n)) | | `dazozoln` *an Azozon* ([`-ln`: one of the name](/proper-names#name-instance--ln)) |
-| `zebahehal` *bedroom* ([a dictionary word](/compounds#dictionary-compounds)) | | `zuwedaxubudal` *peanut butter* ([glued with `x`](/compounds#compound-vs-separate)) |
+| `zerulalogobal` *raincoat* ([a dictionary word](/compounds#dictionary-compounds)) | | `zuwedaxubudal` *peanut butter* ([glued with `x`](/compounds#compound-vs-separate)) |

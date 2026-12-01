@@ -192,7 +192,7 @@ Country names are spelled from the English sound (`azabanan` from *Japan*). The 
 
 ### Titled phrases (hook, join, span)
 <a id="titled-phrases"></a>
-<!-- Agent summary: a name of several words (store name, title, handle): put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase. Inner words keep their own endings: kind `-l`, abstract `-m`, resume `-r`, and a person or place that is itself a name `-n`. Hook: `dedudal el dogudal` = coffee instead of tea; `dedudal en dogudal` = the cafe name Coffee-Instead-of-Tea (`zalazun dedudal en dogudal vayebel.`). Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise. Span: the fence, `@` written / `-n` spoken (`zahelan d@[onuren alazun] vozuyel.`). A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`. -->
+<!-- Agent summary: a name of several words (store name, title, handle): put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase. Inner words keep their own endings: kind `-l`, abstract `-m`, resume `-r`, and a person or place that is itself a name `-n`. Hook: `dedudal el dogudal` = coffee instead of tea; `dedudal en dogudal` = the cafe name Coffee-Instead-of-Tea (`zalazun dedudal en dogudal vayebel.`). Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise. Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`). A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`. -->
 
 A store name, a title, or a handle can be several words. Put `-n` on the hook, join, or span that holds those words together, and that ending names the whole phrase. Each inner word keeps its own ending: a kind stays `-l`, an abstract stays `-m`, a resume stays `-r`, and a person or place that is itself a name still takes `-n`.
 
@@ -218,7 +218,7 @@ The table shows where `-n` goes in each of the three:
 |---------|-------------------|-------------|
 | hook | the hook (`en`, extra-noun `-n`, …) | sides keep `-l` / `-m` / `-r`, or `-n` if that side is a name |
 | join | the join (`zen`, …) | members keep their usual endings |
-| [span](/spans#when-required) | the fence (`@` / spoken `-n`) | inner words keep their usual endings |
+| [span](/spans#when-required) | the fence (written `@`) | inner words keep their usual endings |
 
 In a join, the list keeps its words, and the join word that closes it takes `-n`. `dogudal dedudal dal` is *coffee and tea*, and with `dan` it’s a name:
 
