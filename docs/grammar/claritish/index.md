@@ -17,9 +17,9 @@ Inbound links: npm run page-refs -- claritish/index.md
 
 `thomam` means *could be*. It applies to the whole clause it sits in, so the sentence says that the package might arrive Friday, and nothing more.
 
-In the lessons, the table that introduces a drop-in has a *Sounds like* column. Each cell gives a **keyword**, an English word or phrase that sounds like the drop-in, and then a short scene that connects the keyword to the drop-in's meaning. To learn a drop-in, say it aloud, hear the keyword in it, and picture the scene. A keyword you make up yourself works as well, and a cell is empty when no English phrase comes close.
-
 This helps you get a feel for how Ageben influences your thinking. Everything you learn in Claritish is exactly the same in Ageben so this also provides a smoother on-ramp into the full language.
+
+In the lessons, the table that introduces a drop-in has a *Sounds like* column. Each cell gives a **keyword**, an English word or phrase that sounds like the drop-in, and then a short scene that connects the keyword to the drop-in's meaning. To learn a drop-in, say it aloud, hear the keyword in it, and picture the scene. A cell is empty when no English phrase comes close. A keyword you make up yourself works too, for that drop-in or any other.
 
 ## The lessons {#lessons}
 <!-- Agent summary: eleven lessons in a fixed order, each with a few examples and a practice set; later lessons reuse earlier ones, so read them in order the first time. -->

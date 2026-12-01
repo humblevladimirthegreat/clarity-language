@@ -28,7 +28,7 @@ Each drop-in below names one channel. To choose, think of what you'd say if some
 | `theyom` | clues | you worked it out from clues in this case | *must have*, *apparently* | *hey, yo-yo*: a yo-yo on the stairs, so a kid must have been here |
 | `thanam` | deduced | it follows from things you already accept | *so it follows*, *so it must be* | *ah, not 'em*: they're ruled out, so it must be the other one |
 | `thebam` | reported | someone told you, or you read it | *I heard*, *they say* | *eh, balm*: someone told you this balm works wonders |
-| `thabem` | intuition | you have a gut sense you can't fully explain | *I feel like*, *my gut says* | *ah, belly*: a feeling in your belly that you can't fully explain |
+| `thabem` | intuition | you have a gut sense you can't fully explain | *I feel like*, *my gut says* | *ah, belly*: you sense it in your belly but can't fully explain it |
 
 Seven drop-ins are a lot to learn at once, so learn them in four groups: things you sensed yourself (live and memory), things you reasoned out (pattern, clues, deduced), things someone told you (reported), and things you sense but can't fully explain (intuition). Once you know which group a claim belongs to, you choose between at most three rows.
 
