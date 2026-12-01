@@ -97,6 +97,9 @@
   P11's full verify failed on a new block example with a resume (`zazozon dodozer vayebel.`): its
   gloss `d-←dog` spells back as the pinned `dodozerl`. Show a resume inline, or run the gloss round
   trip on it (npm test -- src/parse/gloss-inverse.test.ts) before you make it a block.
+- P12's audit (A12) found these; avoid them: a contrast sentence that adds a reading the owner
+  never states (*says nothing about X*), which can contradict Practice; a translation copied from a
+  recipe page that turns a fill-ask into a yes/no question (check it against questions.md).
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.
