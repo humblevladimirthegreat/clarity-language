@@ -233,9 +233,10 @@ describe("round trip", () => {
       assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
       assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
     }
-    // A role compound on -r resumes its event: it spells only after the verb it names.
+    // A role compound on -r resumes its event, or one the listener already knows: it spells on its own as well
+    // ([roles.md](../../docs/grammar/beginner/roles.md), its gloss keeps `←` with no antecedent).
     const role = project(readTurn("zazozon veduyol. zwuzeduyor vezuvel.", tables), tables).map((view) => realize(view, tables))[1];
-    assert.ok(role && "gap" in role && role.gap.kind === "noSpell" && role.gap.detail.includes("z-←episode-agent-teach"), JSON.stringify(role));
+    assert.ok(role && "ageben" in role && role.ageben === "zwuzeduyor vezuvel.", JSON.stringify(role));
   });
 
   it("realizes built words from values.built: role words, hook prefixes, numeric prefixes, label seams, listed hook compounds", () => {
