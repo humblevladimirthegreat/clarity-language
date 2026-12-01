@@ -272,6 +272,14 @@ z-Alazun | d-teapot | v-carry . z-Ahelan | d-ceremony | v-see . z-Azozon | d-←
 z-Ahelan | d-tea | v-pour . z-Alazun | v-←Ahelan
 :::
 
+**6.** *Now, about tea: Ahelan drinks a black one.*
+
+::: details Show answer
+`xedudal zahelan dar gedudar gubulel vududal.`
+
+x-tea | z-Ahelan | [d-something | g-←tea | g-black] | v-drink
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zalazun dedudal vududal. zahelan vududar.`
@@ -304,6 +312,14 @@ z-Azozon | d-teapot | v-carry . z-Ahelan | d-ceremony | v-see . z-Alazun | d-←
 z-Alazun | v-bow . z-Ahelan | d-←bow | v-see
 
 *Alazun bows. Ahelan sees that bow.*
+:::
+
+**5.** `zalazun dedodal gobulol velobal. zahelan dar gedodar gubulel vayebel.`
+
+::: details Show answer
+z-Alazun | [d-teapot | g-blue] | v-carry . z-Ahelan | [d-something | g-←teapot | g-black] | v-see
+
+*Alazun carries a blue teapot. Ahelan sees a black one.*
 :::
 
 #### Pick one {#intermediate-pick-one}

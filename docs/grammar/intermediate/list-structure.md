@@ -268,6 +268,8 @@ z-Alazun | [d-cake | d-doughnut | d-and | [g-ownership | bl-Ahelan]] | v-eat
 `zazozon zalazun zal doledel dazedal wubam dal vozedal.`
 
 [z-Azozon | z-Alazun | z-and] | [d-lollipop | d-ice-cream | w-respectively | d-and] | v-eat
+
+Also correct: `zazozon zalazun wubam zal doledel dazedal dal vozedal.` (**`wubam`** before the first list's join word)
 :::
 
 **5.** *Alazun eats either candy or chocolate, and an ice cream.*
@@ -312,6 +314,14 @@ z-ice-cream | [[g-red | g-small | g-not] | g-big | g-and]
 *The ice cream is big, and neither red nor small.*
 :::
 
+**5.** `zazozon zalazun wubam zal dohedel dazedal dal vozedal.`
+
+::: details Show answer
+[z-Azozon | z-Alazun | w-respectively | z-and] | [d-chocolate | d-ice-cream | d-and] | v-eat
+
+*Azozon and Alazun eat a chocolate and an ice cream, respectively.* (Azozon the chocolate, Alazun the ice cream)
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *Alazun eats the red lollipop and the candy.* `zalazun doledel gerulol dagedal dal vozedal.` or `zalazun doledel dagedal dal gerulol vozedal.`
@@ -331,7 +341,7 @@ A modifier for one item stays on that item. `gerulol` right after the join word 
 
 z-Ahelan | [d-cake | [d-doughnut | [used-by | b-←Ahelan]] | d-and] | v-eat
 
-Only the item just before the join word takes a hook this way. In the other form the hook follows the join word, so it is SHARED: the cake would be hers too.
+Only the item just before the join word takes a hook this way. In the other form the hook follows the join word, so it is SHARED: the cake would be hers too. A hook on the cake instead, before the doughnut, is not a sentence: an item with its own hook goes last.
 :::
 
 #### What changes {#intermediate-what-changes}

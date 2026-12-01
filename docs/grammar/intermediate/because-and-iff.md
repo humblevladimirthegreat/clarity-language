@@ -353,12 +353,12 @@ z-Ahelan | v-sit | [th-iff.needed | bl-that-clause] | z-Azozon | v-pour
 *All it takes for Ahelan to sit is for Azozon to pour.*
 :::
 
-**5.** `zegewam gerol blerulal.`
+**5.** `zegewam gebem gahum blerulal.`
 
 ::: details Show answer
-z-pressure | [g-while.only | bl-rain]
+[z-pressure | g-only-if | [g-because | bl-rain]]
 
-*There is pressure only while there is rain.*
+*There is pressure only because there is rain.*
 :::
 
 **6.** `zahelan vayebel beboral goval bludurul.`
