@@ -1,6 +1,6 @@
 # Claritish keywords: an English sound-alike for each drop-in stem
 
-**Status:** READY, 2026-12-01. User decisions, 2026-12-01: keywords for the 14 drop-in stems and the nine sakes; shown in each lesson's forms table and on the back of each Anki card, not on the cheat sheet; stored in a new `data/claritish-keywords.csv` keyed by form; an agent drafts every keyword and the user reviews the whole set once, at the end of the run, instead of approving each; the intro page adds that a keyword you make yourself also works; the Claritish track rule says a keyword is not a form.  
+**Status:** IN PROGRESS, 2026-12-01. Phase 1 started 2026-12-01 at base `3aa5384` (the style gate's `<rev>`). User decisions, 2026-12-01: keywords for the 14 drop-in stems and the nine sakes; shown in each lesson's forms table and on the back of each Anki card, not on the cheat sheet; stored in a new `data/claritish-keywords.csv` keyed by form; an agent drafts every keyword and the user reviews the whole set once, at the end of the run, instead of approving each; the intro page adds that a keyword you make yourself also works; the Claritish track rule says a keyword is not a form.  
 **Related:** [Claritish cheat sheet](../../grammar/claritish/cheat-sheet.md); the lessons [How sure are you?](../../grammar/claritish/could-be.md), [Decisions and tries](../../grammar/claritish/decisions-and-tries.md), [Wants and plans](../../grammar/claritish/wants-and-plans.md), [How do you know?](../../grammar/claritish/how-you-know.md), [Allowed and required](../../grammar/claritish/allowed-required-agreed.md), [Thanks and sorry](../../grammar/claritish/thanks-and-sorry.md); the [intro page](../../grammar/claritish/index.md) and [Claritish flashcards](../../grammar/claritish/flashcards.md); [Claritish track](../../meta/grammar-docs.md#claritish-track), [Claritish wording and voice](../../meta/claritish-style.md), [Claritish notes](../../meta/flashcards.md#claritish-notes); [`src/flashcards-claritish.ts`](../../../src/flashcards-claritish.ts), [`scripts/retie-docs.ts`](../../../scripts/retie-docs.ts), [`scripts/build.mjs`](../../../scripts/build.mjs), [`scripts/lib/changed-scope.ts`](../../../scripts/lib/changed-scope.ts).  
 **Depends on:** none.  
 **Design authority:** none. Memory aids only: adds no form and no reading.
@@ -127,7 +127,7 @@ Items: the `npm run changed-sections -- <rev>` list, where `<rev>` is the last c
 ### Rule digest (copied into every brief)
 
 ```
-Proposal: claritish-keywords.md (READY). Design authority: none.
+Proposal: claritish-keywords.md (IN PROGRESS). Design authority: none.
 Keyword tests: (1) sound: covers the stem's stressed first syllable, keeps its vowels
 (u "you", o "oh", e "bet", a "spa"); (2) meaning: the scene states the drop-in's meaning
 and claims nothing the lesson doesn't; (3) distinct: no shared keyword or scene; (4) blank
