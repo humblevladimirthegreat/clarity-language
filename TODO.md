@@ -16,6 +16,7 @@ https://discord.gg/CAMGw2Akhc
 -cheat sheet distinguish cue vs exact match
 -change llms.txt to download the reader instead of parser?
 -English to abegen cards
+-WordNet rerun, outside a cloud session (its proxy blocks en-word.net): `open-cell-readings.md` P1 and P3 changed the lexicon but only recomputed the inputs hash of `src/generated/english-wordnet.json`, so the index is stale. Run `npm run english-helper-wordnet`, commit the output, then `npm test -- src/english-helper/` and `npm run english-helper-recall -- --check`
 
 save for near end of limit resets:
 -review published-lexicon for consistency - are there conflicts with special forms, or do some words mean the same as another? Revise as needed. Don't modify roots used by lexicon-overlays.

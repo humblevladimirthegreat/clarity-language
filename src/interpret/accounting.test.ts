@@ -42,7 +42,7 @@ describe("accounting guard: the drops it catches", () => {
   });
 
   it("R4b-16, R4b-17: a resume pronoun under a universal hinge is the member; a denied one stays left (R4e decision 2)", () => {
-    assert.deepEqual(left("zual geyel gwozeduyol thehom blarl zeyer veduyol."), []);
+    assert.deepEqual(left("zual geyel gwozeduyol thewum blarl zeyer veduyol."), []);
     assert.deepEqual(left("zual gogozel vezuvel thohem thul blarl zogozer guzemel."), ["noRow overlay:clause_hinge:th"]);
   });
 

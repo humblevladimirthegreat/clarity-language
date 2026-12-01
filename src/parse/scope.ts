@@ -220,6 +220,13 @@ function orderPair(a: ScopeFrame, b: ScopeFrame, scope: ClauseScope): void {
 
 const TIME_HINGES = new Set(["while", "until", "by", "before", "after", "as-of.ledger", "as-of.bookmark"]);
 
+/** A closed hinge's gloss read as the plain hinge it narrows (because-and-iff.md#closed-hinges): `iff.enough` and
+ * `iff.needed` are `iff`, `while.only` is a `while` time hinge, `so-that.only` is `so-that`. Any other gloss is itself. */
+const CLOSED_HINGES: Record<string, string> = { "iff.enough": "iff", "iff.needed": "iff", "while.only": "while", "so-that.only": "so-that" };
+export function hingeSense(gloss: string): string {
+  return CLOSED_HINGES[gloss] ?? gloss;
+}
+
 function frame(key: string, word: LexWord, member?: FrameMember): ScopeFrame | undefined {
   const row = FRAME_KEYS[key];
   if (!row || row.reach !== "clause") return undefined;
@@ -227,7 +234,7 @@ function frame(key: string, word: LexWord, member?: FrameMember): ScopeFrame | u
 }
 
 function overlayFrame(word: LexWord, kind: string, pos: string): ScopeFrame | undefined {
-  if ((kind === "clause_hinge" || kind === "cause") && word.overlay && TIME_HINGES.has(word.overlay.gloss)) return undefined;
+  if ((kind === "clause_hinge" || kind === "cause") && word.overlay && TIME_HINGES.has(hingeSense(word.overlay.gloss))) return undefined;
   const member: FrameMember | undefined =
     kind === "may" ? "may" : kind === "evidential" ? "channel" : kind === "residue" ? "residue" : kind === "former_climate" ? "former" : undefined;
   return frame(`overlay:${kind}:${pos}`, word, member);

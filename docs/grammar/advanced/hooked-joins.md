@@ -145,10 +145,13 @@ English *never since …* and *always, until …* bound how often something happ
 | Hook | Times it bounds | Ageben | English |
 |------|-----------------|--------|---------|
 | `a` | within the landmark's span | `haxual blozulul` | *always, during the thunderstorm* |
+| `uo` (`ue`) | every part of the landmark's span | `huexual blozulul` | *always, throughout the thunderstorm* |
 | `o` | at that moment | `hexar blozulul` | *at some point at the thunderstorm* |
 | `u` | from that point on ([since](/hooks#since)) | `huxal blozulul` | *never since the thunderstorm* |
 | `oe` | up to that point | `hoexual blozulul` | *always, until the thunderstorm* |
+| `am` | the busiest part of the span (the zone of `a`) | `hamxual blozulul` | *always, in the thick of the thunderstorm* |
 | `em` | around that moment (the zone of `o`) | `hemxual blozulul` | *always, around the time of the thunderstorm* |
+| `oem` | the stretch leading up to it (the zone of `oe`) | `hoemxual blozulul` | *always, in the run-up to the thunderstorm* |
 
 > `zazozon vowurol hoexual blozulul.`
 >
@@ -164,7 +167,9 @@ English *never since …* and *always, until …* bound how often something happ
 
 A loose bound is often the honest one: *you always get like this at the holidays* usually means *around* them (`hemxual`), and the listener can check that.
 
-**Compare with:** [`harum`](/dependents#time-hinges) *until* places the event itself; `hoexual` bounds the *always*.
+**Compare with:** [`harum`](/dependents#time-hinges) *until* places the event itself; `hoexual` bounds the *always*. In the same way, [`habam`](/dependents#time-hinges) *before* places the event, and `hoemxual` bounds the *always* to the stretch leading up to the landmark.
+
+**Compare with:** `haxual` counts the times within the span, `huexual` says they fill every part of it, and `hamxual` keeps to its busiest part.
 
 With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time: to the latest *time* landmark, which is the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either. A place landmark does not count.
 
@@ -201,6 +206,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 | *boat* | `ubaval` |
 | *guard* | `agayul` |
 | *anchor* | `awul` |
+| *storm* | `ozulul` |
 
 #### English → Ageben {#advanced-english-to-ageben}
 
@@ -220,12 +226,20 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 [z-against-x-everything | bl-guard] | v-walk
 :::
 
-**3.** *Everyone on the boat walks.*
+**3.** *Everyone on the boat always walks in the run-up to the storm.*
 
 ::: details Show answer
-`zaexual blubaval vowurol.`
+`zaexual blubaval vowurol hoemxual blozulul.`
 
-[z-on-x-everything | bl-boat] | v-walk
+[z-on-x-everything | bl-boat] | v-walk | [h-in-the-direction-of-x-always | bl-storm]
+:::
+
+**4.** *The guard always walks, throughout the storm.*
+
+::: details Show answer
+`zagayul vowurol huexual blozulul.`
+
+z-guard | v-walk | [h-through-x-always | bl-storm]
 :::
 
 #### Ageben → English {#advanced-ageben-to-english}
@@ -252,6 +266,14 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 [z-at-x-everything | bl-ship] | v-walk
 
 *Everyone at the ship walks.*
+:::
+
+**4.** `zagayul vowurol hamxual blozulul.`
+
+::: details Show answer
+z-guard | v-walk | [h-amid-x-always | bl-storm]
+
+*The guard always walks in the thick of the storm.*
 :::
 
 #### Pick one {#advanced-pick-one}

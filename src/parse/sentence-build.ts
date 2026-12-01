@@ -267,6 +267,7 @@ function childTokens(parent: CstNode, key: string): IToken[] {
   return (parent.children[key] ?? []) as IToken[];
 }
 
+/** A `/w/` pair (as-of or likeness) and its `/b/`. */
 function buildAsOfPair(cst: CstNode): { word: LexWord; bound?: LexWord } {
   const wTok = childToken(cst, "W")!;
   const boundTok = childToken(cst, "B") ?? childToken(cst, "Odo");
@@ -293,12 +294,14 @@ function buildHosted(cst: CstNode, bound: IToken | undefined, amount: IToken | u
 function buildGPackage(cst: CstNode): GPackage {
   const gTok = childToken(cst, "G")!;
   const asOfCst = childNodes(cst, "asOfWPair")[0];
+  const likenessCst = childNodes(cst, "likenessWPair")[0];
   const hosted = buildHosted(cst, childToken(cst, "B"), childToken(cst, "G", 1));
   return {
     word: lexWordFromToken(gTok),
     modifiers: childTokens(cst, "W").map(lexWordFromToken),
     ...(hosted ? { hosted } : {}),
     asOf: asOfCst ? buildAsOfPair(asOfCst) : undefined,
+    ...(likenessCst ? { likeness: buildAsOfPair(likenessCst) } : {}),
   };
 }
 

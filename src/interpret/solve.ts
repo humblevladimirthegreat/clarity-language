@@ -26,7 +26,7 @@ import clingo from "clingo-wasm";
 import type { Log } from "./log.js";
 import { match, throughAntecedent, type TermSite } from "./match.js";
 import type { StepLexicon } from "./steps.js";
-import { detailRange, existenceClaim, inRange, notionalHolder } from "./translate-helpers.js";
+import { CONDITIONAL, detailRange, existenceClaim, inRange, notionalHolder } from "./translate-helpers.js";
 import { sayOf, unwrapText, type LeftOut, type Translation } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
@@ -349,7 +349,7 @@ function prepare(log: Pick<Log, "readings">, question: Reading | Claim | undefin
     // Decision 4 (notional.md#notional-as-if-framing): so is NOTIONAL, asked inside the view its `supposition` link names.
     const wrapping = (f: Reading["frames"][number]): boolean => f.key === "xFamily:holder" || f.key === "wordFamily:say" || f.key === "overlay:notional:th" || !!f.holderHost || (holder && f.key === "overlay:may:th");
     // R4e-4: a condition hinge on a question asks whether the conditional holds; the translator gives its term.
-    const conditional = (f: Reading["frames"][number]): boolean => (f.key === "overlay:clause_hinge:th" || f.key === "overlay:clause_hinge:g") && ["if", "only-if", "iff"].includes(f.values.gloss ?? "");
+    const conditional = (f: Reading["frames"][number]): boolean => (f.key === "overlay:clause_hinge:th" || f.key === "overlay:clause_hinge:g") && !!CONDITIONAL[f.values.gloss ?? ""];
     const beyond = frames.find((f) => f.key !== "slot:newMember" && !wrapping(f) && !conditional(f));
     if (beyond || question.unread.length) {
       const construction = beyond?.construction ?? question.unread[0]!.construction;

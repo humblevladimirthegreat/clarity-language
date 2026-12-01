@@ -16,7 +16,7 @@ English *if*, *only if*, and *if and only if* each tie a condition to an outcome
 
 ### If {#if}
 
-English *if* says a condition is enough for an outcome: whenever the condition holds, the outcome holds too (*Azozon walks if it rains*). Write the outcome first, then the *if* hinge (root **`ohe`**), then the condition as its `bl-` word. Saying *if* does not claim the condition is true, does not say how the condition leads to the outcome, and leaves room for other routes to it. (cue: 🚪 *door*: walk through only if it opens)
+English *if* says a condition is enough for an outcome: whenever the condition holds, the outcome holds too (*Azozon walks if it rains*). Write the outcome first, then the *if* hinge (root **`ohe`**), then the condition as its `bl-` word. Saying *if* does not claim the condition is true, does not say how the condition leads to the outcome, and leaves room for other routes to it. (cue: 🚪 *door*: open it and you're through)
 
 > `zazozon vowurol thohem blerulal.`
 >
@@ -82,15 +82,15 @@ English *only if* (or *needs*) says the outcome cannot hold without the conditio
 
 As a plain noun, the same root is `zebel` *a paper-roll*. With a whole sentence as the condition, write `thebem blarl`.
 
-English *if and only if* says both at once: the condition is enough, and the outcome needs it. Use the hinge **`thehom`** (root **`eho`**), as in `thehom blarl` with the condition as the next sentence. Again you do not claim the condition is true. (cue: ↔️ *east-west*: each side only with the other)
+English *if and only if* says both at once: the condition is enough, and the outcome needs it. Use the hinge **`thewum`** (root **`ewu`**), as in `thewum blarl` with the condition as the next sentence. Again you do not claim the condition is true. (cue: 🔐 *lock-and-key*: each works only with the other)
 
 **Compare with:** *if* (`thohem` / `gohem`) leaves other routes possible. *Only if* says the outcome needs this, and *if and only if* says both.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
-| **`thohem` / `gohem` / `thohem blarl`** | enough for the outcome; condition not asserted | *if* | `ohel` *door* | 🚪: walk through only if it opens |
+| **`thohem` / `gohem` / `thohem blarl`** | enough for the outcome; condition not asserted | *if* | `ohel` *door* | 🚪: open it and you're through |
 | **`thebem` / `gebem` / `thebem blarl`** | the outcome needs this; condition not asserted | *only if* / *needs* | `ebel` *paper-roll* | 🧻: without it the situation does not run |
-| **`thehom` / `thehom blarl`** | both ways; condition not asserted | *if and only if* | `ehol` *east-west* | ↔️: each side only with the other |
+| **`thewum` / `thewum blarl`** | both ways; condition not asserted | *if and only if* | `ewul` *lock-and-key* | 🔐: each works only with the other |
 
 ### Practice {#beginner-practice}
 
@@ -107,9 +107,9 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *flower* | `evelal` | 💮 |
 | *sun* | `ezalol` | ☀️ |
 | *bucket* | `obowal` | 🪣 |
-| *if* | `thohem` | 🚪 from *door*: walk through only if it opens |
+| *if* | `thohem` | 🚪 from *door*: open it and you're through |
 | *only if* | `thebem` | 🧻 from *paper-roll*: without it the situation does not run |
-| *iff* | `thehom` | ↔️ from *east-west*: each side only with the other |
+| *iff* | `thewum` | 🔐 from *lock-and-key*: each works only with the other |
 
 **Review:**
 
@@ -126,28 +126,30 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 
 #### English → Ageben {#beginner-english-to-ageben}
 
-**1.** *Azozon sings if there is sun.*
+**1.** *Ahelan sees a flower if there is sun.*
 
 ::: details Show answer
-`zazozon vozuyel thohem blezalol.`
+`zahelan develal vayebel thohem blezalol.`
 
-z-Azozon | v-sing | [th-if | bl-sun]
+z-Ahelan | d-flower | v-see | [th-if | bl-sun]
 :::
 
-**2.** *There is a flower only if there is a seedling.*
-
-::: details Show answer
-`zevelal gebem blelol.`
-
-z-flower | [g-only-if | bl-seedling]
-:::
-
-**3.** *Ahelan sees a flower only if there is sun.*
+**2.** *Ahelan sees a flower only if there is sun.*
 
 ::: details Show answer
 `zahelan develal vayebel thebem blezalol.`
 
 z-Ahelan | d-flower | v-see | [th-only-if | bl-sun]
+
+The same two clauses as item 1. With **`thohem`**, sun is enough for the seeing; with **`thebem`**, the seeing needs sun, and sun alone may not be enough.
+:::
+
+**3.** *There is a flower only if there is a seedling.*
+
+::: details Show answer
+`zevelal gebem blelol.`
+
+z-flower | [g-only-if | bl-seedling]
 :::
 
 **4.** *There are seedlings if there is rain.*
@@ -169,7 +171,7 @@ z-Alazun | d-bucket | v-find | [th-if | bl-that-clause] | z-Azozon | v-sing
 **6.** *Azozon sings if and only if Ahelan sees a flower.*
 
 ::: details Show answer
-`zazozon vozuyel thehom blarl zahelan develal vayebel.`
+`zazozon vozuyel thewum blarl zahelan develal vayebel.`
 
 z-Azozon | v-sing | [th-iff | bl-that-clause] | z-Ahelan | d-flower | v-see
 :::
@@ -208,7 +210,17 @@ z-Alazun | v-sing | [th-only-if | bl-that-clause] | z-Ahelan | d-flower | v-see
 *Alazun sings only if Ahelan sees a flower.*
 :::
 
-**5.** `yol vumewel dobowal hadurom thohem blerulal.`
+**5.** `zalazun vozuyel thohem blarl zahelan develal vayebel.`
+
+::: details Show answer
+z-Alazun | v-sing | [th-if | bl-that-clause] | z-Ahelan | d-flower | v-see
+
+*Alazun sings if Ahelan sees a flower.*
+
+The same two clauses as item 4: Ahelan seeing a flower is now enough for the singing, not needed for it.
+:::
+
+**6.** `yol vumewel dobowal hadurom thohem blerulal.`
 
 ::: details Show answer
 y-command | v-find | d-bucket | h-haste | [th-if | bl-rain]

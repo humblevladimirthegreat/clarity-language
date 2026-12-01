@@ -222,7 +222,7 @@ const SEAM_HOOK: Readonly<Record<string, string>> = {
 /** The bare restrictor each English time word spells (restrictors.md). */
 const BOUNDED_RESTRICTOR: Readonly<Record<string, string>> = { never: "al", always: "ual", sometimes: "ar" };
 /** The time hook a preposition names on an `/h/` hooked join (hooked-joins.md#hooked-joins-time). */
-const TIME_SEAM_HOOK: Readonly<Record<string, string>> = { since: "u", until: "oe", till: "oe", during: "a", around: "em", at: "e" };
+const TIME_SEAM_HOOK: Readonly<Record<string, string>> = { since: "u", until: "oe", till: "oe", during: "a", throughout: "ue", around: "em", at: "e" };
 
 /** A closed join with its open twin (`zexual` / `zexuam`), or the one form. */
 function withOpen(form: string): string {
@@ -238,7 +238,7 @@ export function hookedJoinSpelling(join: string, preposition: string, role: stri
 /** Restrictors whose times a hook can bound (*never since …*, *always until …*). */
 export const BOUNDABLE_RESTRICTORS = new Set(["never", "always", "sometimes"]);
 /** Prepositions with a time reading on an `/h/` hooked join. */
-const TIME_HOOK_WORDS = new Set(["since", "until", "till", "during", "around", "at"]);
+const TIME_HOOK_WORDS = new Set(["since", "until", "till", "during", "throughout", "around", "at"]);
 
 /** Words a hook can point back to with **-r** (*on it*, *through there*). */
 const RESUME_TARGETS = new Set(["it", "thom", "there"]);

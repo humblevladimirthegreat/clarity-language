@@ -6,7 +6,7 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #likeness: 1 overlay row, 1 interpreter row, 1 interpreter class
+- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter rows, 3 interpreter classes
 - #exchange: 2 overlay rows, 2 interpreter rows, 2 interpreter classes
 - #proxy: 2 overlay rows, 2 interpreter rows, 2 interpreter classes
 Inbound links: npm run page-refs -- relations.md
@@ -67,6 +67,14 @@ With no `bl-` word after a joined subject, the model is the other members: each 
 >
 > "Azozon and Alazun walk alike."
 
+When English says a thing has a quality about as much as a model has it (*a dog about as big as a house*), grade the adjective with the same root on `/w/`. Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun. Here the `/b/` word is the model, not a recipient, because `wewem` comes right before it. Without a `/b/` model the pair is not a sentence.
+
+> `zodozel wewem bohahal gelazem vowurol.`
+>
+> [z-dog | [[w-like | b-house] | g-big]] | v-walk
+>
+> "A dog about as big as a house walks."
+
 **Compare with:**
 
 | Example | What it is instead |
@@ -75,7 +83,7 @@ With no `bl-` word after a joined subject, the model is the other members: each 
 | *in a house* | a [hook](hooks.md#extra-noun) (`al bohahal`) |
 | *using* a tool | also a [hook](hooks.md#extra-noun) |
 | giving *one* person two labels | not resemblance, so not this pair |
-| *as sleepy as* | how far two things have a quality, not whether one resembles the other |
+| *as sleepy as* | how far two things have a quality, not whether one resembles the other: to tie two list items in a clause, use the [equative](comparatives.md#equatives) `zoel` / `zoem`; to grade one adjective against a model, use `wewem` and a `/b/` word |
 | *as if they walk* | the walk may not be real; with *like*, the walk is real |
 
 <!-- cheat-sheet: linking-clauses -->
@@ -165,11 +173,12 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *write* | `varuyol` |
 | *eraser* | `erewul` |
 | *find* | `vumewel` |
-| *very* | `welazem` |
+| *very* / *big* | `welazem` / `gelazem` |
 | *haste* | `hadurom` |
 | *run* | `veruvol` |
 | *tell* | `vezuyol` |
 | *walk* | `vowurol` |
+| *slow* | `uzezam` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -207,12 +216,16 @@ z-Alazun | [h-on-behalf-of | bl-Azozon] | v-write
 z-Ahelan | [d-eraser | [g-like | bl-Azozon]] | v-find
 :::
 
-**5.** *Alazun runs very much like a duck.*
+**5.** *Ahelan finds a knife about as big as a hammer.*
 
 ::: details Show answer
-`zalazun welazem hewem bladozal veruvol.`
+`zahelan danewul wewem bohowel gelazem vumewel.`
 
-z-Alazun | [[w-very | h-like] | bl-duck] | v-run
+z-Ahelan | [d-knife | [[w-like | b-hammer] | g-big]] | v-find
+
+**`wewem`** grades *big* against the model; the `/b/` word right after it is the hammer, not a recipient.
+
+**Also correct:** `zahelan vumewel danewul wewem bohowel gelazem.`
 :::
 
 **6.** *Azozon and Ahelan walk alike.*
@@ -263,6 +276,14 @@ z-guard | [h-like | bl-Azozon] | v-tell | b-Ahelan
 z-Azozon | [[w-very | g-like] | bl-duck]
 
 *Azozon is very much like a duck.*
+:::
+
+**6.** `zagayul wewem bazozon guzezam vowurol.`
+
+::: details Show answer
+[z-guard | [[w-like | b-Azozon] | g-slow]] | v-walk
+
+*A guard about as slow as Azozon walks.*
 :::
 
 #### Pick one {#beginner-pick-one}

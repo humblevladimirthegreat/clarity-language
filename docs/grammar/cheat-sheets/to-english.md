@@ -73,13 +73,13 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gaon` | join-relation starting with (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `garum` | UNTIL clause hinge (endpoint bound) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gavunam` | locative opposite (facing one landmark over a gap) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
+| `gebel` | ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gebem` | ONLY-IF clause hinge (necessary condition) | [Only if, and if and only if](/causation#only-if) | B |
 | `gedam` | locative between (two landmarks) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `gegalom` | locative past (comes near one landmark and goes on) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
 | `gegol` | mention marker (the span is a word or phrase as spelling) | [Mention](/spans-as-words#mention) | I |
 | `gegon` | name-string mention marker (the span is a name as spelling) | [Mention](/spans-as-words#mention) | I |
 | `geham` | exchange in-exchange-for (consideration / countervalue) | [Exchange (for)](/relations#exchange) | B |
-| `gehom` | IFF clause hinge (biconditional) | [Choosing the hinge](/because-and-iff#choosing-a-hinge) | I |
 | `gen` | join-relation exclusive for (sole pick adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `genam` | AS-OF clause hinge (asserted whose-now / dated ledger) | [As-of (whose now)](/as-of#as-of) | A |
 | `genar` | AS-OF clause hinge (asserted whose-now / dated ledger) resume | [As-of (whose now)](/as-of#as-of) | A |
@@ -93,17 +93,21 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=g skip=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `gerol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gerom` | WHILE clause hinge (concurrent) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `gewel` | likeness exactly like (type match) | [Exactly like (hewel / gewel)](/exactly-like#exactly-like) | I |
 | `gewem` | likeness like (type resemblance) | [Likeness (like)](/relations#likeness) | B |
+| `gewum` | IFF clause hinge (biconditional) | [Choosing the hinge](/because-and-iff#choosing-a-hinge) | I |
 | `gezem` | ALTHOUGH clause hinge (concession; NP despite) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gobom` | of-relation part-of (constitutive piece) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `goen` | join-relation on a par with (adjective) | [Join-relations](/join-relations#join-relations) | I |
+| `gohel` | IF clause hinge closed (B is enough and B is the only route: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gohem` | IF clause hinge (one-way conditional) | [If](/causation#if) | B |
 | `gohom` | locative across (edge to far edge of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `gon` | join-relation prioritizing (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `gorel` | IDENTITY copula (identical-to / same-as) | [Identity](/predication#identity) | B |
+| `goval` | SO-THAT clause hinge closed (B is the whole aim: only so that) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `govam` | SO-THAT clause hinge (the speaker's aim for the thing; NP for-goal) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `goyom` | stimulus (sake about a noun you do not possess) | [Personal possession](/sakes#personal-possession) | B |
 | `guan` | join-relation without or excluding (adjective) | [Join-relations](/join-relations#join-relations) | I |
@@ -159,6 +163,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `henam` | AS-OF clause hinge (asserted whose-now / dated ledger) | [As-of (whose now)](/as-of#as-of) | A |
 | `henar` | AS-OF clause hinge (asserted whose-now / dated ledger) resume | [As-of (whose now)](/as-of#as-of) | A |
 | `herahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
+| `herol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `herom` | WHILE clause hinge (concurrent) | [Because, although (hinges)](/dependents#hinges) | B |
 | `hevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `hewel` | likeness exactly like (manner match) | [Exactly like (hewel / gewel)](/exactly-like#exactly-like) | I |
@@ -176,7 +181,6 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `huen` | join-relation barring anything but (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `hulom` | of-relation material (constitution) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `hun` | join-relation refusing (adverb) | [Join-relations](/join-relations#join-relations) | I |
-| `hunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 <!-- /generated -->
 
 <PageBreak />
@@ -186,6 +190,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=h skip=44 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `hunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 | `hunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |
 | `huon` | join-relation deprioritizing (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `huvahum` | BY clause hinge (deadline: done at or before the endpoint) | [Because, although (hinges)](/dependents#hinges) | B |
@@ -220,8 +225,8 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `thebal` | reported evidential with strong evidence (reliable source) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thebam` | reported evidential (hearsay / said or written by someone else / reportative) | [Evidentiality](/evidentiality#evidentiality) | I |
 | `thebar` | reported evidential with weak evidence (rumor) | [Evidence strength](/evidentiality#evidence-strength) | I |
+| `thebel` | ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `thebem` | ONLY-IF clause hinge (necessary condition) | [Only if, and if and only if](/causation#only-if) | B |
-| `thehom` | IFF clause hinge (biconditional) | [Only if, and if and only if](/causation#only-if) | B |
 | `thelol` | NOT-YET phasal (the change has not happened; the speaker expects it); -l firmly expected: but it will | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `thelom` | NOT-YET phasal (the change has not happened; the speaker expects it); -m expected | [How far a change has come](/already-still-yet#stage-of-change) | B |
 <!-- /generated -->
@@ -243,6 +248,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `thevum` | memory evidential (remembered firsthand / reconstructive) | [Live vs memory](/knowing#live-vs-memory) | B |
 | `thevur` | memory evidential with weak evidence (hazy memory) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thewom` | CAUSE mood (mechanism framing); a hosted /b/ with no hinge is the causer (make) | [What makes it happen](/cause#mechanism) | I |
+| `thewum` | IFF clause hinge (biconditional) | [Only if, and if and only if](/causation#only-if) | B |
 | `theyol` | clues evidential with strong evidence (strong clues) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `theyom` | clues evidential (reasoned from clues about this case) | [Evidentiality](/evidentiality#evidentiality) | I |
 | `theyor` | clues evidential with weak evidence (a weak clue) | [Evidence strength](/evidentiality#evidence-strength) | I |
@@ -253,8 +259,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `thogel` | decision mood irreversible changeability (settled pick; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
 | `thogem` | decision mood modifiable changeability (open to revision; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
 | `thoger` | decision mood temporary changeability (pick for now; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
-| `thohem` | IF clause hinge (one-way conditional) | [If](/causation#if) | B |
-| `thomal` | may mood find-out follow-up (I'll / let's find out) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
+| `thohel` | IF clause hinge closed (B is enough and B is the only route: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 <!-- /generated -->
 
 <PageBreak />
@@ -264,8 +269,11 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=th skip=44 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `thohem` | IF clause hinge (one-way conditional) | [If](/causation#if) | B |
+| `thomal` | may mood find-out follow-up (I'll / let's find out) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
 | `thomam` | may mood (could be; default) | [MAY](/knowing#may) | B |
 | `thomar` | may mood who-knows follow-up (leave unsettled; may never know) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
+| `thoval` | SO-THAT clause hinge closed (B is the whole aim: only so that) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `thovam` | SO-THAT clause hinge (the speaker's aim; intended outcome; NP for-goal) | [Because, although (hinges)](/dependents#hinges) | B |
 | `thubol` | pattern evidential with strong evidence (well-established pattern) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thubom` | pattern evidential (from trail of cases) | [Evidentiality](/evidentiality#evidentiality) | I |
@@ -335,6 +343,8 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wevul` | memory evidential with strong evidence (vivid memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevum` | memory evidential (remembered firsthand / reconstructive) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevur` | memory evidential with weak evidence (hazy memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wewel` | likeness exactly like (exact degree match on the adjective after it) | [Exactly like (hewel / gewel)](/exactly-like#exactly-like) | I |
+| `wewem` | likeness like (degree match on the adjective after it) | [Likeness (like)](/relations#likeness) | B |
 | `wewom` | CAUSE mood (mechanism framing) | [What makes it happen](/cause#mechanism) | I |
 | `weyol` | clues evidential with strong evidence (strong clues) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `weyom` | clues evidential (reasoned from clues about this case) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
@@ -352,8 +362,6 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wubor` | pattern evidential with weak evidence (a few cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wugel` | live evidential with strong evidence (clear full view) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wugem` | live evidential (sensed now: in view / in earshot / on the skin) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wuger` | live evidential with weak evidence (a glimpse) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 <!-- /generated -->
 
 <PageBreak />
@@ -363,6 +371,8 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=w skip=44 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `wuger` | live evidential with weak evidence (a glimpse) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 | `wunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |
 | `wuvul` | NO-LONGER phasal (the state has stopped); -l not expected to change back | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `wuvum` | NO-LONGER phasal (the state has stopped); -m could change | [How far a change has come](/already-still-yet#stage-of-change) | B |

@@ -911,6 +911,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🗑️,wastebasket,owowu,tool,takes-away,medium,w,discard,trash bin holds what is thrown; discard is getting rid of,,rid; bin,
 🔒,locked,alewu,tool,takes-away,small,l,restriction,lock keeps the door shut; restriction is holding back access,v:shut,restrict; limitation; close; strict,
 🔓,unlocked,onewe,tool,one,small,n,access,unlock opens what was shut; access is ability to enter,,,
+🔐,lock-and-key,ewu,tool,takes-away,,,reciprocity,a lock opens only to its key and the key fits only that lock; reciprocity is each side matching only the other,,mutual,clause-sequence.md#beginner-practice
 🔑,key,egewo,tool,order,small,g,solution,key opens what was locked; solution is what unlocks the problem,,solve; resolve; resolution,questions.md#beginner-practice
 🪍,hand-net,ahowa,tool,holds,medium,h,catch,a hand net scoops up what you chase; a catch is what you manage to get,,,
 🔨,hammer,ohowe,tool,one,medium,h,,,,,relations.md#beginner-practice
@@ -1015,7 +1016,6 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ⬅️,west,ewuho,place,order,none,w,return,map-left is west; return is going back again,,western; react; reply; respond; response; answer,viewpoint.md#intermediate-practice
 ↖️,northwest,anuho,place,order,none,n,,,,,
 ↕️,vertical,evuho,place,order,none,v,hierarchy,up and down; hierarchy ranks higher and lower,,,
-↔️,east-west,eho,place,order,,,reciprocity,east-west arrow runs both ways; reciprocity is mutual give and take,,mutual,clause-sequence.md#beginner-practice
 ↩️,back,ebuho,place,order,none,b,revert,return arrow curves back left; revert is going back to before,,rear,
 ↪️,forward,uvuho,place,order,none,v,redirect,return arrow curves forward right; redirect is sending another way,,proceed; forth,
 ⤴️,curve-up,ogugo,sign,order,none,g,improvement,the arrow turns upward; improvement is getting better,,improve; enhance; reform; slope,
@@ -1402,7 +1402,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 𐃉,sword,uzowu,tool,takes-away,medium,z,warfare,a sword is made for war; warfare is waging war,,,
 𐃌,chariot,ehava,doing,holds,big,h,conquest,a chariot carries the conqueror; conquest is taking by force,,,
 𓄛,animal,anoza,creature,holds,medium,n,,the hide sign marks words for animals in hieroglyphs,,creature; beast,
-𓉐,room,uraha,place,holds,big,r,,the floor-plan sign is a walled space with a doorway,,chamber,
+𓉐,room,uraha,place,holds,big,r,,the floor-plan sign is a walled space with a doorway,,chamber,ranges.md#intermediate-practice
 𓊲,table,edohe,place,one,medium,d,,a low table set with offerings,,,hooks.md#beginner-practice
 𝄐,hold,ohuro,counting,order,none,h,lingering,a hold (fermata) keeps a note longer than its beat; lingering is staying past the expected time,,fermata,
 𝄒,breath-mark,oburu,counting,takes-away,none,b,breather,a breath mark gives the singer a moment to breathe; a breather is a short break to recover,,,

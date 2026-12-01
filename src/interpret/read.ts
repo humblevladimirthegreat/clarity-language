@@ -285,6 +285,12 @@ function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
     if (pkg.asOf.bound) asOf.hosted = headTerm(pkg.asOf.bound, here, clause);
     detail.details = [...(detail.details ?? []), asOf];
   }
+  if (pkg.likeness) {
+    // The likeness pair: the `/w/` word and its model, the `/b/` the adjective's degree matches (relations.md#likeness).
+    const likeness = detailOf("slot:likeness", pkg.likeness.word, "likeness");
+    if (pkg.likeness.bound) likeness.hosted = headTerm(pkg.likeness.bound, here, clause);
+    detail.details = [...(detail.details ?? []), likeness];
+  }
   // A digitless `-r` number under a question is the blank *how many? / how much?* (digitless-exponents.md#how-many): the detail
   // keeps the word and hosts the blank, so a blank on a count or a measure's amount binds like a role's.
   if (here.ctx.blanks.has(word) && word.family.kind === "number") detail.hosted = { kind: "blank", word };
@@ -870,7 +876,7 @@ function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boo
   const end = units[i + 1];
   const counted = countedNumber(units[i - 1]);
   if (hook?.kind !== "hook" || hook.job !== "span" || end?.kind !== "predicate" || !isNumberAdj(end.adj) || !counted) return false;
-  const noun = here.reading.claim.roles[counted.level];
+  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[counted.level];
   const number = noun?.kind === "thing" ? noun.details.find((d) => d.key === "lexReading:number" && d.words[0] === counted.number.word) : undefined;
   if (!number) return false;
   const range = detailOf("hookJob:span", hook.word, "range");
@@ -882,6 +888,12 @@ function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boo
   range.hosted = second;
   number.details = [...(number.details ?? []), range];
   return true;
+}
+
+/** The landmark a hook right before the counted noun hosts: `al burahal g_3 oel g_5` (ranges.md#number-ranges). */
+function landmark(unit: Unit | undefined, here: Here): Term | undefined {
+  if (unit?.kind !== "hook") return undefined;
+  return here.reading.claim.details.find((d) => d.words[0] === unit.word)?.hosted;
 }
 
 function readUnits(units: Unit[], here: Here, clause: Clause): void {

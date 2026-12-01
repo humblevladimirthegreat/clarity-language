@@ -97,6 +97,44 @@ Written after the question, the reply is a new [turn](speech-moves.md#turn-y), s
 >
 > "Who walks?" "Azozon, I think."
 
+A turn of one citation can also open with the question word. After a fill-ask, `yel azozon.` offers a guess and asks whether it is right, so the blank stays open until the asker confirms it. After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently.
+
+> `yel zar vowurol. yel azozon.`
+>
+> y-question | z-wh | v-walk . y-question | Azozon
+>
+> "Who walks?" "Azozon?"
+
+> `zalazun veruvol. yel alazun.`
+>
+> z-Alazun | v-run . y-question | Alazun
+>
+> "Alazun runs." "Alazun?"
+
+The prohibition word `yul` before a citation rules that one out. After a fill-ask, it says who or what should not fill the blank. That is a wish about what happens, not a claim, so it fills nothing. Anywhere else, it bans the thing: whatever someone would do with it, they should not.
+
+> `yel zar vowurol. yul azozon.`
+>
+> y-question | z-wh | v-walk . y-prohibition | Azozon
+>
+> "Who walks?" "Not Azozon!"
+
+> `yul odozel.`
+>
+> y-prohibition | dog
+>
+> "No dogs!"
+
+A call can open the turn too, with no act word after it: `yalazun azozon.` is a reply addressed to Alazun, read like `yalazun yal azozon.`
+
+> `yel zar vowurol. yalazun azozon.`
+>
+> y-question | z-wh | v-walk . y-Alazun | Azozon
+>
+> "Who walks?" "Alazun: Azozon."
+
+The command word `yol` does not open a turn of one citation. A command needs a verb, because a noun alone does not say what to do: *coffee* could mean *bring me coffee*, *make coffee* or *I want coffee*.
+
 Only the sentence right after the question fills the blank, whoever says it. Once another sentence or a new question comes between, the blank is closed. A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank. A reply that opens with a sentence linker, such as *by the way*, is a new remark, not the answer, and a name inside a quote is the quoted person's words, not your answer.
 
 A reply of more than one noun keeps its letters. It is a short reply: a sentence that only fills the blank. It reaches back to the question right before it, and each word fills the blank with its letter.
@@ -321,14 +359,16 @@ y-question | ? | z-Azozon | v-find | d-key
 **Also correct:** `yel ? zazozon degewol vumewel.`
 :::
 
-**2.** *Who sees the umbrella?*
+**2.** *Who sees the umbrella?* *Azozon.* (the reply is said to Alazun)
 
 ::: details Show answer
-`yel ?zar domobul vayebel.`
+`yel ?zar domobul vayebel. yalazun azozon.`
 
-y-question | ?z-wh | d-umbrella | v-see
+y-question | ?z-wh | d-umbrella | v-see . y-Alazun | Azozon
 
-**Also correct:** `yel ?zar vayebel domobul.`
+The call opens the reply turn; no act word follows it.
+
+**Also correct:** `yel ?zar vayebel domobul. yalazun azozon.`
 :::
 
 **3.** *Is Alazun saying something untrue, I wonder?*
@@ -357,12 +397,14 @@ y-question | z-wh | d-wh | v-find
 z-Ahelan | v-write . y-question | y-yes
 :::
 
-**6.** *No.* / *False.* (the claim does not match)
+**6.** *Who finds the coat?* *Ahelan?* (a guess, waiting to be confirmed)
 
 ::: details Show answer
-`yuol.`
+`yel zar dogobal vumewel. yel ahelan.`
 
-y-no
+y-question | z-wh | d-coat | v-find . y-question | Ahelan
+
+**Also correct:** `yel zar vumewel dogobal. yel ahelan.`
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
@@ -391,12 +433,12 @@ y-question | z-none | v-find | d-book
 *Does nobody find a book?*
 :::
 
-**4.** `zazozon vayebel derl zalazun degewol vumewel.`
+**4.** `zazozon vayebel derl zalazun degewol vumewel. yem alazun.`
 
 ::: details Show answer
-z-Azozon | v-see | d-whether-clause | z-Alazun | d-key | v-find
+z-Azozon | v-see | d-whether-clause | z-Alazun | d-key | v-find . y-soft-question | Alazun
 
-*Azozon sees whether Alazun finds the key.*
+*Azozon sees whether Alazun finds the key.* *Alazun, did you say?* (a gentle check on the name just heard)
 :::
 
 **5.** `yaem.`
@@ -407,12 +449,12 @@ y-sure-soft
 *Okay.* / *Sure, I guess.*
 :::
 
-**6.** `alazun.`
+**6.** `yel zar varuyol. yul alazun.`
 
 ::: details Show answer
-Alazun
+y-question | z-wh | v-write . y-prohibition | Alazun
 
-*Alazun.* (a one-word answer)
+*Who writes?* *Not Alazun!* (Alazun should not be the one; the blank is still open)
 :::
 
 #### Pick one {#beginner-pick-one}

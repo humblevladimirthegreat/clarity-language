@@ -1058,7 +1058,7 @@ describe("solve: MAY with hinges, holders and questions (R4b-25 to R4b-28, R4e-6
     assert.match(program, /^holds\(onlyif\(c\("t:0\.1"\),may\(o\("t:0\.1"\)\)\)\) :- on\("t:0\.1"\)\.$/m);
     assert.match(program, /^\{ holds\(owuro\(z\(azozo\)\)\) \} :- holds\(onlyif\(c\("t:0\.1"\),may\(o\("t:0\.1"\)\)\)\), fits\(c\("t:0\.1"\),P\), holds\(P\), on\("t:0\.1"\)\.$/m);
     // iff over MAY adds the if half as a choice.
-    assert.equal((await couldBe(m([], ["zalazun vezuvel. thehom blarth thomam zazozon vowurol."]), walks, base)).verdict, "yes");
+    assert.equal((await couldBe(m([], ["zalazun vezuvel. thewum blarth thomam zazozon vowurol."]), walks, base)).verdict, "yes");
   });
 
   it("R4b-27 (D6): my17, a carried holder on MAY is the holder's own MAY", async () => {

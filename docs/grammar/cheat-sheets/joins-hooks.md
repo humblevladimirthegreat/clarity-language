@@ -202,10 +202,13 @@ Role letter, the hook's vowels (`m` for its setting, `r` to point back), `x`, th
 | `zexuam blual` | [*people anywhere, in general*](/hooked-joins#hooked-joins-endings) |
 | `zerxual` | [*everyone there*](/hooked-joins#hooked-joins-point-back) (the place just named) |
 | `haxual blozulul` | [*always, during the thunderstorm*](/hooked-joins#hooked-joins-time) |
+| `huexual blozulul` | [*always, throughout the thunderstorm*](/hooked-joins#hooked-joins-time) |
 | `hexar blozulul` | [*at some point at the thunderstorm*](/hooked-joins#hooked-joins-time) |
 | `huxal blozulul` | [*never since the thunderstorm*](/hooked-joins#hooked-joins-time) |
 | `hoexual blozulul` | [*always, until the thunderstorm*](/hooked-joins#hooked-joins-time) |
+| `hamxual blozulul` | [*always, in the thick of the thunderstorm*](/hooked-joins#hooked-joins-time) |
 | `hemxual blozulul` | [*always, around the time of the thunderstorm*](/hooked-joins#hooked-joins-time) |
+| `hoemxual blozulul` | [*always, in the run-up to the thunderstorm*](/hooked-joins#hooked-joins-time) |
 | `hurxal` | [*never since then*](/hooked-joins#hooked-joins-time) |
 | `huxal blarl` + clause | [*never since* (that happened)](/hooked-joins#hooked-joins-clause) |
 

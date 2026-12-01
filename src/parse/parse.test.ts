@@ -51,6 +51,29 @@ describe("parse — clause.md beginner", () => {
     assert.equal(result.utterances[0]!.bodies[0]!.clause.units[0]!.kind, "np");
   });
 
+  // A question or prohibition word opens a turn of one citation: a guess or echo, and *not X!* (questions.md#fill-ask).
+  for (const [text, act] of [
+    ["yel zar vowurol. yel azozon.", "yel"],
+    ["zalazun veruvol. yem alazun.", "yem"],
+    ["yel zar vowurol. yul azozon.", "yul"],
+  ] as const) {
+    it(`parses ${text} as a citation turn after ${act}`, () => {
+      const turn = parseText(text).utterances.at(-1)!;
+      assert.equal(turn.left.force?.raw, act);
+      assert.equal(turn.bodies[0]!.fragment, true);
+    });
+  }
+
+  // A call may open a turn of one citation, a reply addressed to that person (questions.md#fill-ask).
+  for (const text of ["yalazun azozon.", "yel zar vowurol. yalazun azozon."]) {
+    it(`parses ${text} as a citation turn after a call`, () => {
+      const turn = parseText(text).utterances.at(-1)!;
+      assert.equal(turn.left.vocatives[0]?.raw, "yalazun");
+      assert.equal(turn.left.force, undefined);
+      assert.equal(turn.bodies[0]!.fragment, true);
+    });
+  }
+
   it("parses greeting bid azozoxan. as vocative-shaped left edge", () => {
     const result = parseText("azozoxan.");
     assert.equal(result.utterances[0]!.left.vocatives[0]?.raw, "azozoxan");
@@ -587,6 +610,24 @@ describe("parse — as-of hinges", () => {
     assert.equal(shared.asOf?.word.raw, "wenam");
     assert.equal(shared.asOf?.bound?.raw, "b_#22,7");
     assert.equal(shared.word.raw, "gamahum");
+  });
+
+  it("parses a /w/ likeness pair before an adjective, its model in /b/", () => {
+    for (const [word, gloss] of [["wewem", "like"], ["wewel", "exactly-like"]] as const) {
+      const result = parseText(`zodozel ${word} bohahal gelazem vowurol.`);
+      const np = result.utterances[0]!.bodies[0]!.clause.units[0];
+      assert.ok(np && np.kind === "np");
+      const item = np.coord.parts[0]!.items[0];
+      assert.ok(item?.kind === "package");
+      const g = item.package.adjs[0];
+      assert.equal(g?.word.raw, "gelazem");
+      assert.equal(g?.likeness?.word.raw, word);
+      assert.equal(g?.likeness?.word.overlay?.gloss, gloss);
+      assert.equal(g?.likeness?.bound?.raw, "bohahal");
+      assert.equal(g?.asOf, undefined);
+    }
+    // With nothing graded after the pair, the `/w/` word has no adjective to grade.
+    assert.throws(() => parseText("zodozel wewem bohahal vowurol."));
   });
 
   it("parses bookmark as-of plus barl dependent", () => {

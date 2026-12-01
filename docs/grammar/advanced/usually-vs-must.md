@@ -11,7 +11,7 @@ Inbound links: npm run page-refs -- usually-vs-must.md
 
 # Usually vs must {#usually-vs-must}
 
-For a general claim such as *usually* or *always*, a universal fence or restrictor says how far the claim reaches, and a channel before or after that word says how you know the whole claim or each case. A cause or condition on the claim says how things work, and `thehom` on a closed fence makes a definition, which needs no channel.
+For a general claim such as *usually* or *always*, a universal fence or restrictor says how far the claim reaches, and a channel before or after that word says how you know the whole claim or each case. A cause or condition on the claim says how things work, and `thewum` on a closed fence makes a definition, which needs no channel.
 
 ### A general claim and how you know it {#general-claims}
 
@@ -62,7 +62,7 @@ The fence says how far the claim reaches, and the channel says what it rests on.
 | *usually*, *as a rule* | `huam` / `zuam` | any, or none | `zazozon huam vowurol.` |
 | *always, as far as I have checked* | `hual` / `zual` | a weak channel, first | `thubor zazozon hual vowurol.` |
 | *it follows that every …* | `zual` | DEDUCED.strong `thanal`, first | `thanal zual gwozeduyol veduyol.` |
-| *by definition* | `zual` + `thehom blarl` | none | `zual geyel gwozeduyol thehom blarl zeyer veduyol.` |
+| *by definition* | `zual` + `thewum blarl` | none | `zual geyel gwozeduyol thewum blarl zeyer veduyol.` |
 | *under the rules of …* | `hal` / `hual` | REPORTED.strong with the rules in `/b/`, first | `thebal blezunal zalazun hal vabuvul.` |
 | *cats are sleepy* (in general) | `zuam` + kind | any, or none | `thubom zuam gogozel guzemel.` |
 
@@ -76,9 +76,9 @@ A [cause or condition](/causation) on a general claim says how things work. It h
 >
 > "Every cat sleeps when it is sleepy; that is how it works."
 
-A **definition** works both ways: whatever has the property is that kind, and every member of the kind has it. Write it on a closed fence with `thehom` (*if and only if*, from [causation](/because-and-iff#choosing-a-hinge)). The grounds sentence is the defining property. A definition needs no channel, because it is a decision about a word, not a report about the world.
+A **definition** works both ways: whatever has the property is that kind, and every member of the kind has it. Write it on a closed fence with `thewum` (*if and only if*, from [causation](/because-and-iff#choosing-a-hinge)). The grounds sentence is the defining property. A definition needs no channel, because it is a decision about a word, not a report about the world.
 
-> `zual geyel gwozeduyol thehom blarl zeyer veduyol.`
+> `zual geyel gwozeduyol thewum blarl zeyer veduyol.`
 >
 > [z-everything | g-person] | g-role-agent-teach | [th-iff | bl-that-clause] | z-←person | v-teach
 >

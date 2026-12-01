@@ -65,6 +65,7 @@ const OTHER_ROWS: Record<string, ClassRow> = {
   "xFamily:compound": { cls: "label", anchor: "compounds.md#two-roots-one-word" },
   "overlay:identity:g": { cls: "structure", anchor: "predication.md#identity" },
   "overlay:clause_hinge:*:while": { cls: "detail:time", anchor: "dependents.md#hinges" },
+  "overlay:clause_hinge:*:while.only": { cls: "detail:time", anchor: "because-and-iff.md#closed-hinges" },
   "overlay:clause_hinge:*:until": { cls: "detail:time", anchor: "dependents.md#hinges" },
   "overlay:clause_hinge:*:by": { cls: "detail:time", anchor: "dependents.md#hinges" },
   "overlay:clause_hinge:*:before": { cls: "detail:time", anchor: "dependents.md#hinges" },
@@ -78,6 +79,7 @@ const OTHER_ROWS: Record<string, ClassRow> = {
   "overlay:locative:g": { cls: "detail:place", anchor: "locative-relations.md#locative-relations" },
   "overlay:likeness:h": { cls: "detail:likeness", anchor: "clause.md#extra-nouns" },
   "overlay:likeness:g": { cls: "detail:likeness", anchor: "relations.md#likeness" },
+  "overlay:likeness:w": { cls: "detail:likeness", anchor: "relations.md#likeness" },
   "overlay:exchange:h": { cls: "detail:relation", anchor: "relations.md#exchange" },
   "overlay:exchange:g": { cls: "detail:relation", anchor: "relations.md#exchange" },
   "overlay:proxy:h": { cls: "detail:relation", anchor: "relations.md#proxy" },
@@ -122,6 +124,7 @@ const OTHER_ROWS: Record<string, ClassRow> = {
   "slot:hosted": { cls: "structure", anchor: "clause.md#extra-nouns" },
   "slot:gl": { cls: "detail:adjective", anchor: "left-bound-adjectives.md#left-bound-adjectives" },
   "slot:asOf": { cls: "detail:time", anchor: "as-of.md#as-of" },
+  "slot:likeness": { cls: "detail:likeness", anchor: "relations.md#likeness" },
   "slot:grounds": { cls: "link", anchor: "evidentiality.md#evidence-clause" },
   "slot:boundJoin": { cls: "structure", anchor: "joins.md#standalone-phrase" },
   "slot:tag": { cls: "link", anchor: "tag-pronouns.md#naming-with-a-tag" },
@@ -209,6 +212,7 @@ const SENTENCE: [RegExp, string][] = [
   [/^(npCoordPart\.groupTag|npPackage\.tag)$/, "slot:tag"],
   [/^(hUnitRule|gPackage)\.boundJoinTail$|^boundJoinTail\./, "slot:boundJoin"],
   [/^(asOfWPair\.|gPackage\.asOfWPair$)/, "slot:asOf"],
+  [/^(likenessWPair\.|gPackage\.likenessWPair$)/, "slot:likeness"],
 ];
 
 const TOKEN: Record<string, string> = {

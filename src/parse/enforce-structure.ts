@@ -2,7 +2,7 @@
 import { CLOSED } from "../closed-roots.js";
 import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
-import { enforceAsOfWord } from "./enforce-binding.js";
+import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { isRankMarker } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
@@ -11,6 +11,7 @@ import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply
 import { joinHook, KIND_SERIES, RANK_SERIES, actWord } from "./series.js";
 import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
+import { hingeSense } from "./scope.js";
 
 /** A hooked join's landmark: the `bl-` word after hook **-l** or **-m**, and none after point-back **-r** (hooked-joins.md#hooked-joins). */
 function enforceHookedJoinLandmark(join: LexWord, landmark: LexWord | undefined): void {
@@ -107,7 +108,7 @@ function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, tables:
   // `/h/` hooked join bounds (`huxal blarl`, hooked-joins.md#hooked-joins-clause).
   if (!hosted.grounds && (host.overlay?.kind === "likeness" || joinHook(host)) && bound.pos === "b" && s === "a") return;
   if (hosted.grounds || !isHinge(host)) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
-  const undoHost = host.overlay!.gloss === "so-that" || host.overlay!.gloss === "if";
+  const undoHost = hingeSense(host.overlay!.gloss) === "so-that" || host.overlay!.gloss === "if";
   if (bound.pos !== "b" || !(s === "a" || (s === "u" && undoHost))) {
     throw new ConstructionError(s === "u" ? "standInHostUndo" : "standInHost", `${host.raw} ${bound.raw}`);
   }
@@ -134,7 +135,7 @@ export function offsetSign(bound: LexWord | undefined, amount?: LexWord): "+" | 
 const TIME_HINGES = new Set(["until", "by", "before", "after", "while"]);
 
 function isTimeHinge(word: LexWord): boolean {
-  return word.pos === "h" && word.overlay?.kind === "clause_hinge" && TIME_HINGES.has(word.overlay.gloss);
+  return word.pos === "h" && word.overlay?.kind === "clause_hinge" && TIME_HINGES.has(hingeSense(word.overlay.gloss));
 }
 
 /** A `/th/` channel or PLAN: what licenses an offset from now (design-decisions D-10). */
@@ -453,6 +454,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
             enforceAsOfWord(node.pkg.asOf.word, node.pkg.asOf.bound);
             if (offsetSign(node.pkg.asOf.bound)) throw new ConstructionError("asOfOffset", `${node.pkg.asOf.word.raw} ${node.pkg.asOf.bound!.raw}`);
           }
+          if (node.pkg.likeness) enforceLikenessPair(node.pkg.likeness.word, node.pkg.likeness.bound);
           return;
         case "hUnit":
           enforceHookedJoinLandmark(node.unit.word, node.unit.hosted?.bound);

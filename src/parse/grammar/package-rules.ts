@@ -1,4 +1,4 @@
-/** Sentence-parser rules for noun and `/ɡ/` packages, as-of pairs, shared scales and shared adverbs. */
+/** Sentence-parser rules for noun and `/ɡ/` packages, as-of and likeness pairs, shared scales and shared adverbs. */
 
 import type { TokenType } from "chevrotain";
 import {
@@ -25,10 +25,11 @@ import { closedTail, hostedOrStandIn, joinedHosted, landmarkHosted, trailingAdjs
 export function definePackageRules(p: GrammarParser): void {
   /** An as-of `/w/` and its bound, by the adjective it grades (`asOfWPair` before any plain adjective). */
   p.asOfWPairs = Object.fromEntries(
-    (["G", "Shareable", "GAdj", "GInList", "GInRespList", "GlZ", "GlD", "GlB", "GlTurn", "GlCitation"] as const).map((target) => [
-      target,
-      asOfWPairRule(p, target === "G" ? "asOfWPair" : `asOfWPair${target}`, target),
-    ]),
+    PAIR_TARGETS.map((target) => [target, wPairRule(p, target === "G" ? "asOfWPair" : `asOfWPair${target}`, "AsOf", target)]),
+  ) as Record<WTarget | WGroupName, ParserRule>;
+  /** A likeness `/w/` and its model, by the adjective it grades (relations.md#likeness: `wewem bohahal gelazem`). */
+  p.likenessWPairs = Object.fromEntries(
+    PAIR_TARGETS.map((target) => [target, wPairRule(p, target === "G" ? "likenessWPair" : `likenessWPair${target}`, "Likeness", target)]),
   ) as Record<WTarget | WGroupName, ParserRule>;
 
   /**
@@ -143,24 +144,28 @@ export function npPackageBody(p: GrammarParser,
   if (tag && tagged === "required") p.CONSUME2(tag, { LABEL: "tag" });
 }
 
-function asOfWPairRule(p: GrammarParser, name: string, target: WTarget | WGroupName) {
+/** The adjectives a `/w/` pair can grade. */
+const PAIR_TARGETS = ["G", "Shareable", "GAdj", "GInList", "GInRespList", "GlZ", "GlD", "GlB", "GlTurn", "GlCitation"] as const;
+
+function wPairRule(p: GrammarParser, name: string, kind: "AsOf" | "Likeness", target: WTarget | WGroupName) {
   return p.RULE(name, () => {
-    p.CONSUME(wOf("AsOf", target), { LABEL: "W" });
-    // The as-of bound is a /b/ noun, never a stand-in (relations.md § as-of).
+    p.CONSUME(wOf(kind, target), { LABEL: "W" });
+    // The as-of bound or the likeness model is a /b/ noun, never a stand-in (relations.md § as-of).
     p.OPTION(() => p.CONSUME(B));
   });
 }
 
 function gPackageRule(p: GrammarParser, name: string, head: TokenType, shape: "any" | "open" | "closed" | "item") {
   return p.RULE(name, () => {
-    // Plain `/w/` words, then at most one as-of pair, which more plain `/w/` words may follow.
+    // Plain `/w/` words, then at most one as-of or likeness pair, which more plain `/w/` words may follow.
     const target = wTargetOfHead(head);
     const asOf = p.asOfWPairs[target];
+    const likeness = p.likenessWPairs[target];
     p.MANY(() => {
       p.CONSUME(wOf("Plain", target), { LABEL: "W" });
     });
     p.OPTION(() => {
-      p.SUBRULE(asOf, { LABEL: "asOfWPair" });
+      p.or(90, [{ ALT: () => p.SUBRULE(asOf, { LABEL: "asOfWPair" }) }, { ALT: () => p.SUBRULE2(likeness, { LABEL: "likenessWPair" }) }]);
       p.MANY2(() => {
         p.CONSUME2(wOf("Plain", target), { LABEL: "W" });
       });

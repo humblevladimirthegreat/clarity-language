@@ -77,14 +77,18 @@ export const GGl = wordToken("GGl", [G]);
 export const GL_TARGETS = ["Z", "D", "B", "Turn", "Citation", "Linker", "Other"] as const;
 export type GlTarget = (typeof GL_TARGETS)[number];
 export const GGlBefore = Object.fromEntries(GL_TARGETS.map((target) => [target, wordToken(`GGl${target}`, [GGl])])) as Record<GlTarget, AgebenTokenType>;
-/** A `/w/` word. An as-of `/w/` opens a pair with the `/b/` after it (as-of.md#as-of); every other `/w/` grades what follows. */
+/**
+ * A `/w/` word. An as-of `/w/` (as-of.md#as-of) or a likeness `/w/` (relations.md#likeness) opens a pair with the `/b/`
+ * after it; every other `/w/` grades what follows.
+ */
 export const W = wordToken("W");
 export const WPlain = wordToken("WPlain", [W]);
 export const WAsOf = wordToken("WAsOf", [W]);
+export const WLikeness = wordToken("WLikeness", [W]);
 /** Respectively `wazem`: right before a join word, it pairs the list item by item with an earlier one (list-structure.md#respectively). */
 export const WPairing = wordToken("WPairing", [W]);
 /**
- * What a `/w/` word grades: the word after its `/w/` run (past an as-of pair's `/b/`). Each `/w/` gets one leaf type
+ * What a `/w/` word grades: the word after its `/w/` run (past an as-of or likeness pair's `/b/`). Each `/w/` gets one leaf type
  * per kind and target (`WPlainH`, a plain `/w/` before an adverb), a member of its kind (`WPlain`) and of its target
  * (`WBefore.H`), so a rule takes exactly the `/w/` words that grade its head. A rule whose head is one of several
  * targets takes a group (`WBefore.G`: any plain adjective; `WGroup.Plain.G`: a plain `/w/` before one). Set by `markContext`.
@@ -120,7 +124,7 @@ export const W_GROUPS = {
   Hook: ["HookPlain", "HookHosting"],
 } as const satisfies Record<string, readonly WTarget[]>;
 export type WGroupName = keyof typeof W_GROUPS;
-const W_KINDS = { Plain: WPlain, AsOf: WAsOf, Pairing: WPairing } as const;
+const W_KINDS = { Plain: WPlain, AsOf: WAsOf, Likeness: WLikeness, Pairing: WPairing } as const;
 export type WKind = keyof typeof W_KINDS;
 const wGroupsOf = (target: WTarget) => (Object.keys(W_GROUPS) as WGroupName[]).filter((group) => (W_GROUPS[group] as readonly WTarget[]).includes(target));
 export const WBefore = {
@@ -287,6 +291,7 @@ export const allTokens = [
   W,
   WPlain,
   WAsOf,
+  WLikeness,
   WPairing,
   ...Object.values(WBefore),
   ...Object.values(WGroup).flatMap((byGroup) => Object.values(byGroup)),
@@ -454,6 +459,7 @@ export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; bra
   if (pos === "x" && isLinkerWord(word)) return { type: Linker, branch: "linker" };
 
   if (pos === "w" && isAsOfOverlay(word)) return { type: WAsOf, branch: "content" };
+  if (pos === "w" && word.overlay?.kind === "likeness") return { type: WLikeness, branch: "content" };
   if (pos === "w" && word.overlay?.kind === "pairing") return { type: WPairing, branch: "content" };
   // Tag **-l**, or a single tag **-n** (a pseudonym), can name the phrase before it (tag-pronouns.md#naming-with-a-tag).
   const assigns = word.ending === "l" || (word.ending === "n" && family.kind === "tag" && family.vowels.length === 1);

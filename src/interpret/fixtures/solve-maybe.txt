@@ -141,7 +141,7 @@ zazozon vowurol thebem blarl zalazun thomam vezuvel.
 = Azozon walks only if Alazun may be asleep.
 
 @ my15
-zazozon vowurol thehom blarl zalazun thomam vezuvel.
+zazozon vowurol thewum blarl zalazun thomam vezuvel.
 = Azozon walks if and only if Alazun may be asleep.
 
 # R4b-26 (D5, R4b decision 1, D19): only-if over MAY, onlyif(c, may(o)): no back rule, and the only-if half plain (without

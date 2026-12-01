@@ -20,7 +20,7 @@ zalazun vehohel thebem blarl zazozon vowurol.
 = Alazun sits only if Azozon walks.
 
 @ h1i
-zalazun vehohel thehom blarl zazozon vowurol.
+zalazun vehohel thewum blarl zazozon vowurol.
 = Alazun sits if and only if Azozon walks.
 
 @ h4
@@ -43,7 +43,7 @@ zazozon vowurol thebem blarl zalazun vehohel.
 = Azozon walks only if Alazun sits.
 
 @ hg4
-zalazun vehohel thehom blarl zazozon vowurol.
+zalazun vehohel thewum blarl zazozon vowurol.
 = Alazun sits if and only if Azozon walks.
 
 # R4e-2: conditionals meet by their slots. Under a hinge a first mention is written as its kind.
@@ -72,7 +72,7 @@ zazozon vowurol thebem thul blarl zalazun vehohel.
 = It isn't so that Azozon walks only if Alazun sits.
 
 @ hg10
-zalazun vehohel thehom thul blarl zazozon vowurol.
+zalazun vehohel thewum thul blarl zazozon vowurol.
 = It isn't so that Alazun sits if and only if Azozon walks.
 
 # R4e-4: a question over a hinge asks whether the conditional holds. hg1, ? zalazun vehohel thohem blarl zazozon vowurol.
@@ -148,7 +148,7 @@ zazozon vezuvel vul.
 # R4b-17: a definition both ways (usually-vs-must.md#how-things-work). bc37 + bc38 + bc39: ? zazozon gwozeduyol. → yes;
 # bc37 + bc38 + bc40: ? zazozon veduyol. → yes.
 @ bc37
-zual geyel gwozeduyol thehom blarl zeyer veduyol.
+zual geyel gwozeduyol thewum blarl zeyer veduyol.
 = By definition, a person is a teacher if and only if they teach.
 
 @ bc38

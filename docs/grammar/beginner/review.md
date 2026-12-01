@@ -219,7 +219,31 @@ z-Alazun | th-MAY | v-fight
 **Rule:** [MAY](knowing.md#may)
 :::
 
-**6.** `yel el bar zahelan vehohel.`
+**6.** `zazozon vowurol thohem blarl zalazun vehohel.`
+
+::: details Show answer
+z-Azozon | v-walk | [th-if | bl-that-clause] | z-Alazun | v-sit
+
+*Azozon walks if Alazun sits.*
+
+Alazun sitting is enough for the walking; Azozon may also walk for other reasons.
+
+**Rule:** [If](causation.md#if)
+:::
+
+**7.** `zazozon vowurol thebem blarl zalazun vehohel.`
+
+::: details Show answer
+z-Azozon | v-walk | [th-only-if | bl-that-clause] | z-Alazun | v-sit
+
+*Azozon walks only if Alazun sits.*
+
+The same two clauses as item 6, but now the walking needs Alazun to sit, and the sitting alone may not be enough.
+
+**Rule:** [Only if, and if and only if](causation.md#only-if)
+:::
+
+**8.** `yel el bar zahelan vehohel.`
 
 ::: details Show answer
 y-question | [at | b-wh] | z-Ahelan | v-sit
@@ -229,7 +253,7 @@ y-question | [at | b-wh] | z-Ahelan | v-sit
 **Rule:** [Where?](fill-ask-jobs.md#where)
 :::
 
-**7.** `zazozon dagedal vozedal. dugedel.`
+**9.** `zazozon dagedal vozedal. dugedel.`
 
 ::: details Show answer
 z-Azozon | d-candy | v-eat . d-cookie
@@ -239,7 +263,7 @@ z-Azozon | d-candy | v-eat . d-cookie
 **Rule:** [Short replies](fill-ask-jobs.md#short-replies)
 :::
 
-**8.** `zedal em buwen.`
+**10.** `zedal em buwen.`
 
 ::: details Show answer
 z-sandwich | [near | b-speaker]
@@ -249,7 +273,7 @@ z-sandwich | [near | b-speaker]
 **Rule:** [Here and there](here-there.md#deixis)
 :::
 
-**9.** `thawethum blawan.`
+**11.** `thawethum blawan.`
 
 ::: details Show answer
 [th-relatedness-unmet-modifiable | bl-listener]

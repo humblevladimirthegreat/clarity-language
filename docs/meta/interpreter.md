@@ -74,7 +74,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | hookJob | `extraNoun` | detail:place | `extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m` | On, through, using, near: a landmark for the clause or a hosted landmark; `hooks.md#since` is the time case |
 | hookJob | `genitive` | detail:relation | `social-ties.md#genitive` | `om` + `/b/` on the noun to its left: a detail of that term |
 | hookJob | `stray` | structure | `social-ties.md#genitive` | Rejected by enforce; never reaches a reading |
-| hookJob | `span` | detail:range | `ranges.md#ranges` | A hook between two endpoints of one kind: the first end fills the role and the detail hosts the second (`zragel oel zrazal`). On a counted noun (`ranges.md#number-ranges`, `open-ranges.md#rays`: "put the endpoints on the counted noun"), a span between the noun's number and a second number (`zodozel gragel oel grazal`, `dodozel grawal uel gragel`) is a detail of that number detail, with both ends there: the first end is that detail's own word, and the range hosts the second as a `number` term. No second number is read as the clause's predicate |
+| hookJob | `span` | detail:range | `ranges.md#ranges` | A hook between two endpoints of one kind: the first end fills the role and the detail hosts the second (`zragel oel zrazal`). On a counted noun (`ranges.md#number-ranges`, `open-ranges.md#rays`: "put the endpoints on the counted noun"), a span between the noun's number and a second number (`zodozel gragel oel grazal`, `dodozel grawal uel gragel`) is a detail of that number detail, with both ends there: the first end is that detail's own word, and the range hosts the second as a `number` term. A landmark a hook holds takes the same span on its own number (`al burahal g_3 oel g_5`, `al burahal gragel oel grazal`): the `/ɡ/` after the hook is the second end, not an extra noun, since only a `/b/` there is one. No second number is read as the clause's predicate |
 | hookJob | `resume` | link | `in-clause-hooks.md#hook-resume` | `-r` hook: points back to a landmark (see [links](#links)) |
 | hookJob | `zone` | frame:contrary | `contrary-to.md#contrary-to-stance` | `uom` + the stance it holds as the opposing zone; that stance is the frame's `content`, not a frame on the claim. A holder word there (`contrary-to.md#contrary-to-holder`) gives the holder frame with its `party`, and its host stance, with that stance's own gloss, in the holder's `inner`: no word-shape order is kept inside the zone, so the host nests (rule 2) |
 | lexReading | `ordinary` | structure | `clause.md#who-acts-and-the-action` | Read by its PoS slot |
@@ -135,6 +135,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | overlay | `clause_hinge:g` | frame:hinge | `causation.md#if` | on a noun; frame by default. Stacks the same way among one noun's details, *depends on* `gebem gahum` (`because-and-iff.md#choosing-a-hinge`): a hinge detail with no `/b/`, right before one that has one, shares its `hosted` term (`/ɡ/` takes no `blarl`) |
 | overlay | `clause_hinge:h` | frame:hinge | `dependents.md#hinges` | whereas, so … that; frame by default |
 | overlay | `clause_hinge:*:while` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
+| overlay | `clause_hinge:*:while.only` | detail:time | `because-and-iff.md#closed-hinges` | closed time hinge (*only while*), `/h/` or `/ɡ/` |
 | overlay | `clause_hinge:*:until` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
 | overlay | `clause_hinge:*:by` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
 | overlay | `clause_hinge:*:before` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
@@ -150,6 +151,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | overlay | `locative:g` | detail:place | `locative-relations.md#locative-relations` |  |
 | overlay | `likeness:h` | detail:likeness | `clause.md#extra-nouns` |  |
 | overlay | `likeness:g` | detail:likeness | `relations.md#likeness` |  |
+| overlay | `likeness:w` | detail:likeness | `relations.md#likeness` | The `/w/` word of a likeness pair (`wewem`, `wewel`); the pair reads as `slot:likeness` |
 | overlay | `exchange:h` | detail:relation | `relations.md#exchange` |  |
 | overlay | `exchange:g` | detail:relation | `relations.md#exchange` |  |
 | overlay | `proxy:h` | detail:relation | `relations.md#proxy` |  |
@@ -208,6 +210,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | slot | `hosted` | structure | `clause.md#extra-nouns` | The hosted `/b/`: its host's landmark or content |
 | slot | `gl` | detail:adjective | `left-bound-adjectives.md#left-bound-adjectives` | |
 | slot | `asOf` | detail:time | `as-of.md#as-of` | |
+| slot | `likeness` | detail:likeness | `relations.md#likeness` | A `/w/` likeness pair before an adjective (`wewem bohahal gelazem` *as big as a house*): a detail of the adjective that hosts the `/b/` model |
 | slot | `grounds` | link | `evidentiality.md#evidence-clause` | `blarl`: the next sentence is the content of the frame it hosts on (see [links](#links)) |
 | slot | `boundJoin` | structure | `joins.md#standalone-phrase` | A join as a `bl-` partner (`blal` *nobody*) |
 | slot | `newMember` | frame:binder | `joins.md#everything-ua` | **Added.** A `/z/`, `/d/` or plain `/b/` phrase that brings in a new member (decided 2026-11-17): a lone first-mention noun, concrete `-l` or abstract `-m` (`word-endings.md#concrete-l`, `#abstract-m`), a root or an `x` compound, a tag may name it, or a "new one" pointer in `-l` (`pronouns.md#a-new-one`; settled 2026-11-19, `joins.md#new-member-in-a-statement`: it stands for the noun it copies written out, and after a name it is a new thing the name applies to; `sameReadings` spells the frame's word as the antecedent's head written out), and its adjectives (a number among them, `numbers.md`) sit inside the phrase; an and-list of such nouns, fenced or not, scoped as one phrase at its position; a phrase whose join is the unspecified member `-r` (`zar`, `joins.md#unspecified-member-r-phrase`). A hook's landmark counts (*at a house*). Not a new member (decided 2026-11-17): a fill-ask blank, which asks (`questions.md#fill-ask`; the resolve stage's ask gaps, so two blanks make no pair), a measure phrase, an `-m` unit noun carrying a `/ɡ/` number, which gives an amount (`measures-and-percent.md#units`; a counted `-l` noun and an `-m` noun with no number keep the frame), and the phrases on either side of a titling `-n` hook, a name's wording (`proper-names.md#titled-phrases`). A role phrase of a verb-list item is one of that item's reading, in the item's own scope record; one every verb shares is the clause's. The frame keeps the phrase's first word and hosts its term (the role's, or the hook's landmark). No construction id |
@@ -1158,9 +1161,10 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `overlay:clause_hinge:*:by` | `overlay.uvahum.h`, `overlay.uvahum.g` |
 | `overlay:clause_hinge:*:until` | `overlay.arum.h`, `overlay.arum.g` |
 | `overlay:clause_hinge:*:while` | `overlay.erom.h`, `overlay.erom.g`, `overlay.erom.cite`, `overlay.erol.cite` |
-| `overlay:clause_hinge:g` | `overlay.ohem.g`, `overlay.ehom.g`, `overlay.ahum.g`, `overlay.ebem.g`, `overlay.ezem.g`, `overlay.ovam.g` |
+| `overlay:clause_hinge:*:while.only` | `overlay.erol.h`, `overlay.erol.g` |
+| `overlay:clause_hinge:g` | `overlay.ohem.g`, `overlay.ohel.g`, `overlay.ewum.g`, `overlay.ahum.g`, `overlay.ebem.g`, `overlay.ebel.g`, `overlay.ezem.g`, `overlay.ovam.g`, `overlay.oval.g` |
 | `overlay:clause_hinge:h` | `overlay.ezem.h`, `overlay.ahom.h` |
-| `overlay:clause_hinge:th` | `overlay.ohem.th`, `overlay.ehom.th`, `overlay.ahum.th`, `overlay.ahul.th`, `overlay.ahur.th`, `overlay.ebem.th`, `overlay.ezem.th`, `overlay.ovam.th` |
+| `overlay:clause_hinge:th` | `overlay.ohem.th`, `overlay.ohel.th`, `overlay.ewum.th`, `overlay.ahum.th`, `overlay.ahul.th`, `overlay.ahur.th`, `overlay.ebem.th`, `overlay.ebel.th`, `overlay.ezem.th`, `overlay.ovam.th`, `overlay.oval.th` |
 | `overlay:decision:th` | `overlay.ogel.th`, `overlay.ogem.th`, `overlay.oger.th` |
 | `overlay:evidential:th` | `overlay.evum.th`, `overlay.evul.th`, `overlay.evur.th`, `overlay.ugem.th`, `overlay.ugel.th`, `overlay.uger.th`, `overlay.ubom.th`, `overlay.ubol.th`, `overlay.ubor.th`, `overlay.eyom.th`, `overlay.eyol.th`, `overlay.eyor.th`, `overlay.anam.th`, `overlay.anal.th`, `overlay.anar.th`, `overlay.ebam.th`, `overlay.ebal.th`, `overlay.ebar.th`, `overlay.abem.th`, `overlay.abel.th`, `overlay.aber.th` |
 | `overlay:evidential:w` | `overlay.evum.w`, `overlay.evul.w`, `overlay.evur.w`, `overlay.ugem.w`, `overlay.ugel.w`, `overlay.uger.w`, `overlay.ubom.w`, `overlay.ubol.w`, `overlay.ubor.w`, `overlay.eyom.w`, `overlay.eyol.w`, `overlay.eyor.w`, `overlay.anam.w`, `overlay.anal.w`, `overlay.anar.w`, `overlay.ebam.w`, `overlay.ebal.w`, `overlay.ebar.w`, `overlay.abem.w`, `overlay.abel.w`, `overlay.aber.w` |
@@ -1174,6 +1178,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `overlay:likeness:cite` | `overlay.ewem.cite`, `overlay.ewel.cite` |
 | `overlay:likeness:g` | `overlay.ewem.g`, `overlay.ewel.g` |
 | `overlay:likeness:h` | `overlay.ewem.h`, `overlay.ewel.h` |
+| `overlay:likeness:w` | `overlay.ewem.w`, `overlay.ewel.w` |
 | `overlay:list_verb:v` | `overlay.an.v`, `overlay.on.v`, `overlay.aon.v`, `overlay.un.v`, `overlay.uan.v`, `overlay.uon.v`, `overlay.en.v`, `overlay.aen.v`, `overlay.oen.v`, `overlay.uen.v` |
 | `overlay:locative:g` | `overlay.edam.g`, `overlay.ohom.g`, `overlay.evam.g`, `overlay.egalom.g`, `overlay.erahom.g`, `overlay.avunam.g`, `overlay.uzurum.g` |
 | `overlay:locative:h` | `overlay.edam.h`, `overlay.ohom.h`, `overlay.evam.h`, `overlay.egalom.h`, `overlay.erahom.h`, `overlay.avunam.h`, `overlay.uzurum.h` |
@@ -1215,6 +1220,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `shared:scale` | `sentence.npJoinClose.factor`, `sentence.sharedAfterJoin.scale` |
 | `slot:adj` | `sentence.hUnitRule.gPackage`, `sentence.npPackage.gPackage`, `sentence.gPackage.gPackage`, `sentence.sharedAfterJoin.gPackage` |
 | `slot:asOf` | `sentence.asOfWPair.W`, `sentence.asOfWPair.B`, `sentence.gPackage.asOfWPair` |
+| `slot:likeness` | `sentence.likenessWPair.W`, `sentence.likenessWPair.B`, `sentence.gPackage.likenessWPair` |
 | `slot:bar` | `sentence.zCoordPart.bar`, `sentence.dCoordPart.bar`, `sentence.bCoordPart.bar` |
 | `slot:boundJoin` | `sentence.hUnitRule.boundJoinTail`, `sentence.gPackage.boundJoinTail`, `sentence.boundJoinTail.B`, `sentence.boundJoinTail.JoinB` |
 | `slot:dependent` | `sentence.hUnitRule.Odo`, `sentence.npPackage.Odo` |

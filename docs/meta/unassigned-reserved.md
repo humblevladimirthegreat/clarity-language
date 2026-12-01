@@ -48,7 +48,9 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 ### Overlay `/y/` — no-mantissa digitless exp
 
-- Beyond the defined table: **`y-e`**, **`y+e-`**, **`y_…`**, … No cheer has needed them. The nearest is **`y+e-`** *just made it!*, the mirror of **`y-e-`** *so close!*
+- **open:** **`y-e`** (`yruwal`) and soft **`y~-e`**, a cheer at −∞ or at a huge deficit. Readers' guesses pull apart: *never!*, *rock bottom!*, *down forever!*
+- **open:** **`y_…`**. In a code `e` is a letter, not an exponent (D-61), so there is no special value to cheer with.
+- **open:** the rest beyond the defined table (the `-n` and `-r` endings on `/y/`, …). A named or resumed special value is a thing to point at, and a cheer points at nothing; no cheer has needed them.
 
 ### Overlay `/y/` — zero-exp
 
@@ -130,7 +132,7 @@ Source: [bars.md](/bars#bars)
 
 Source: [relations.md](/relations)
 
-- **open:** a relation root on `/w/` with `/b/` (`wewem bazozon`). Only the as-of pair (`wenam` / `wunom`) takes `/b/` on `/w/`. No learner reaches for it: *as big as Azozon* is the equative, and *like Azozon* goes on the noun (`gewem`) or the verb (`hewem`).
+- **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
 
 ## Hooks — in-clause
@@ -138,7 +140,7 @@ Source: [relations.md](/relations)
 Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 
 - **open:** same-role **`ael`** (and **`aem`** / **`aen`** / **`aer`**) between two words. The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`. The parser rejects it (`hookSameRoleStack`); extra-noun and discourse uses are unaffected.
-- **open:** a range of landmarks (*walk in rooms 3 through 5*). A hook right after a landmark is an extra noun on it, so `al bX oel bY` is *in X toward Y*. For *from X to Y* use `ul bX oel bY`; otherwise state the range in its own role. A scope island cannot help: a hook is never a binder.
+- **open:** a range of named landmarks (`al bX oel bY` as *in everything from X through Y*). A hook and a `/b/` right after a landmark are an extra noun on it, so `al bX oel bY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al burahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul bX oel bY`. A scope island cannot help: a hook is never a binder.
 - **closed (D-63):** a range between two numbers of different kinds (`zragel oel zrodol`, `zrodol oel zrawal`). Parser: `rangeEndpointKind`.
 - **open:** stacked **-r** at the front of a sentence (`aor …`, `aer …`, `uor …`). Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*). Parser: `hookDiscourseStack`.
 - **open:** discourse **`oel`** / **`ual`** / **`uel`** / **`uol`** (and **-m** / **-n**) at the front of a sentence. *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue (guesses range from *Alternatively* to *Apart from that*). The parser rejects them.
@@ -172,7 +174,7 @@ Source: [hooks.md](/hooked-joins#hooked-joins)
 - **open:** a join after the seam on `/ɡ/` (`gexual`), `/v/`, `/w/`, `/th/`, `/x/`, or `/y/`, or as a hosted `bl-` word (`blexual`). An adjective, act, stance, clause, or call has no set a landmark could bound. Parser: `hookedJoinSlot`.
 - **open:** `r` before the seam on a hook whose free **-r** does not point back (`oe`, `ua`, `ue`: `zoerxual`). Those hooks' **-r** is a range. Parser: `hookedJoinPointBack`.
 - **open:** `blarl` after a `/z/` `/d/` `/b/` hooked join (`zoxual blarl`). No reading for a set bounded by a clause yet. Parser: `hookedJoinClause`.
-- **open:** on `/h/`, a hook with no time reading (`ua`, `uo`, `ao`, `e`, `ae`, `ue`: `hoxal`), or hook **-m** other than `em` (`hamxual`, `humxal`, `hoemxual`). `uo` (*throughout*) and `am` (*in the thick of*) read close to `a`, and `oem` (*in the run-up to*) close to `habam`; no reading is settled. Parser: `hookedJoinTime`.
+- **open:** on `/h/`, a hook with no time reading (`ua`, `ao`, `e`, `ae`, `ue`: `hoxal`), or hook **-m** other than `am`, `em`, `oem` (`humxal`, `huemxal`). *Away from*, *by way of*, or *over* a time has no reading a reader could guess. Parser: `hookedJoinTime`.
 - **open:** on `/h/`, a join other than a bare restrictor (`huxoel`, `huxel`). Parser: `hookedJoinRestrictor`.
 - **closed ([hooked joins](design-decisions.md#hooked-joins)):** a number body or a role-compound stem before **`x`** + a join (`zragexual`, `zwazuduyexual`). Parser: no word.
 
@@ -272,14 +274,14 @@ Source: [predication.md](/predication)
 
 Source: [causation.md](/because-and-iff#choosing-a-hinge), [relations.md](/relations), [dependents.md](/dependents#dependent-clauses), [knowing.md](/residue-and-former#residue)
 
-An **-r** grade on a closed root without its own **-r** would take away the live whole-stem resume ([design-decisions § Closed-root endings](design-decisions.md#closed-root-endings)). **-l** has two competing guesses (strongest, as on *exactly like* `hewel`, or broke a norm, as on *because*), so a family where neither fits has no guessable **-l**.
+An **-r** grade on a closed root without its own **-r** would take away the live whole-stem resume ([design-decisions § Closed-root endings](design-decisions.md#closed-root-endings)). **-l** on a closed root follows its family. On words that take a B (hooks, same-role words, clause hinges) it is the closed ending, *B is the whole of it*, except *because* (`thahul`, *broke a norm*). It is *strongest* on *exactly like* (`hewel`), and the settled end of the [settled-to-passing scale](/knowing#settled-to-passing) on the phasals and channels (`havel`, `ubol`).
 
-- **closed (closed-root -r):** clause-hinge **-r** as a grade on *iff* (`eho`), *although* (`eze`), *while* (`ero`), *before* (`aba`), *after* (`ala`), *until* / *by* (`aru`), and the result hinge (`aho`).
+- **closed (closed-root -r):** clause-hinge **-r** as a grade on *iff* (`ewu`), *although* (`eze`), *while* (`ero`), *before* (`aba`), *after* (`ala`), *until* / *by* (`aru`), and the result hinge (`aho`).
 - **closed (closed-root -r):** clause-hinge **-r** as *one of several* on *if* (`thoher`), *only if* (`theber`) and *so that* (`hovar`). The resume is the only route to *in that case* (`thoher`); *partly because* is `thahur`.
 - **closed (closed-root -r):** CAUSE **-r** as *one contributing push* (`thewor`); RESIDUE and FORMER **-r** as *for now* (`tharar`, `thelar`); likeness **-r** as *a bit like* (`hewer`, `gewer`).
-- **open:** clause-hinge **-l** beyond *because* (`thahul`) and *by* (`arul`). Neither guess fits these hinges. The nearest, *if* **-l** as *by rule* (`thohel`), is not a stronger *if* but a rule, which `thohem` plus a deontic says.
+- **open:** clause-hinge **-l** on *until*, *by*, *before*, *after*, *so* (result), *although*, *whereas* and the as-of hinges. The closed reading meets no English job on these.
 - **open:** CAUSE **-l** as *compel* (`thewol`). **-l** is not guessable here, and refused consent plus CAUSE ([consent](/permission-consent#consent)) says more: it names whose will was overridden.
-- **open:** RESIDUE and FORMER **-l** (`tharal`, `thelal`). Two guesses compete: *for good*, as on the phasals (`havel`), and *strong*, as on the channels.
+- **open:** RESIDUE and FORMER **-l** (`tharal`, `thelal`). Two guesses compete: *for good*, the settled end, as on the phasals and channels (`havel`, `ubol`), and *strongest*, as on *exactly like* (`hewel`).
 - **open:** **-l** on exchange (`eha`), proxy (`ane`), the of-relations, the locatives, stimulus (`oyo`), and *respectively* (`uba`). *Strongest* is the only guess, and none of these has needed it (*exactly between*?).
 
 ## Stand-ins and dependents
@@ -351,12 +353,12 @@ Source: [clause.md](/clause)
 - **closed (D-64):** `/h/` on the goal root with **-m** (`hovam`), as the purpose hinge or anything else, and a letterless same-role `ovam`. Purpose is `thovam`. Parser: `retiredPurposeHinge`.
 - **closed (D-76):** `/h/` `hezem` + a `bl-` noun (`zazozon vowurol hezem blalazun.`). `hezem blarl` is *whereas*, and *despite* is `thezem` + a `bl-` noun. Parser: `retiredDespiteHinge`.
 - **closed (D-76):** `/h/` on the seedling root, any ending but **-n** (`helom`, `helol`, `helor`). NOT YET waits on an expectation, so it is `/th/` (`thelom`). Parser: `retiredNotYet`.
-- **closed (D-65):** a word with no role letter inside a clause (`zazozon vowurol azozol.`), other than a listed same-role word. A citation stands only as a sentence of its own, or as a reply turn after a statement word (`yal azozon.`, `yam azozon.`, `yar azozon.`). Parser: `citationInClause`.
+- **closed (D-65):** a word with no role letter inside a clause (`zazozon vowurol azozol.`), other than a listed same-role word. A citation stands only as a sentence of its own, or as a turn after a statement, question or prohibition word or a call (`yal azozon.`, `yel azozon.`, `yul azozon.`, `yalazun azozon.`). Parser: `citationInClause`.
 - **closed (D-66):** a same-role word without a phrase of B's role on each side (`zazozon abam vowurol.`, `zazozon abam.`), at the front of a body before anything but the blank it asks for (`abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`), or as glue after a clause join (`zazozon vowurol xal abam zahelan vowurol.`). A lone listed word is the root's own citation (`abam.`). Parser: `sameRoleSides`.
 - **closed (D-66):** a same-role word followed by `/b/` (`zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`). A landmark goes on the `/h/` relation (`habam blahelan`). Parser: `sameRoleExtraNoun`.
 - **closed (D-67):** a same-role form of any other relation (`zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`). The list is the four words of D-66. Parser: `citationInClause`.
 - **open:** **-n** / **-r** on a same-role word in a clause (`zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`). No reading yet: **-m** is open and **-l** closed. Parser: `sameRoleEnding`.
-- **open:** a citation after any other act word (`yel azozon.` as an echo *Azozon?*, `yul azozon.`), or after a call (`yalazun azozon.`). No page teaches a reading, and a yes/no question or a command already keeps the letter (`yel zazozon.`). Parser: `citationTurn`, `citationInClause`.
+- **open:** a citation after the command word (`yol azozon.`). A request needs one action, and a bare noun does not name it: *Coffee!* can be *bring me coffee*, *I want coffee* or *make coffee*. Parser: `citationTurn`.
 - **closed (D-65):** a bare fragment of more than one phrase (`azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`). One citation with its adjectives, or a full name, is one phrase. Parser: `citationFragmentOnePhrase`.
 - **closed (D-79):** a reply that fills a question's blank with a word of another letter (`yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`). A blank answer keeps its blank's letter. Parser: `replyLetterMismatch`.
 - **closed (D-80):** a reply of `/w/` words alone with no host before it: nothing before (`welazem.`), no `/ɡ/`, `/h/` or `/th/` word in the sentence before (`yel zazozon vowurol. welazem.`), or two or more and no blank or claim to pick one (`yel zazozon guzemel gelazem vowurol. wal.`). The host is written after it (`wal guzemel.`). Parser: `wReplyHostless`.

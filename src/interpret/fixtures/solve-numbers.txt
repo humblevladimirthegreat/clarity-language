@@ -2,6 +2,7 @@
 # Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
 # n1, n2: exact counts. n3: a range. n4: a ray (follows from n2, not from n1). n5, n6: digitless, no order facts.
 # n7: more than, on the amount scale, with no counts.
+# n8, n9: a range on a landmark a hook holds, labelled and counted (ranges.md#number-ranges).
 
 @ n1
 zazozon dodozel gragel vayebel.
@@ -30,3 +31,11 @@ zahelan dodozel gral vayebel.
 @ n7
 zogozelx zodozelx zol gral.
 = There are more cats than dogs.
+
+@ n8
+zazozon al burahal g_3 oel g_5 vowurol.
+= Azozon walks in rooms 3 through 5.
+
+@ n9
+zahelan al burahal gragel oel grazal vowurol.
+= Ahelan walks in three to five rooms.

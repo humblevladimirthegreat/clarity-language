@@ -25,7 +25,7 @@ import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js"
 import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
-import { HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
+import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { excepted, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import {
@@ -417,7 +417,7 @@ export class Translator {
       // R4d decision O-6: NOTIONAL wraps the claim (notional.md#notional-as-if-framing).
       else if (f.key === "overlay:notional:th" && !out.notional) out.notional = f;
       else
-      if (HINGE_KEYS.has(f.key) && ["if", "only-if", "iff"].includes(f.values.gloss ?? "") && !out.hinge) out.hinge = f;
+      if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values.gloss ?? ""] && !out.hinge) out.hinge = f;
       else if ((f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && !out.universal) out.universal = f;
       else if (f.key === "lexReading:restrictor" && !out.restrictor) out.restrictor = f;
       else if (f.key === "joinSeries:u:standalone") out.standalone.push(f);

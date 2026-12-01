@@ -70,7 +70,7 @@ Every row uses forms the grammar teaches today. *Spec job* is what an English sp
 | Working assumption, for now | `theyur` | [notional](/notional#follow-up-endings-notional) |
 | Test scenario, rehearsed | `theyul` | [notional](/notional#follow-up-endings-notional) |
 | Open question the implementer must ask, not answer | fill-ask question | [fill ask](/questions#fill-ask), [which blank](/fill-ask-jobs#what-kind) |
-| Guard: if / only if / if and only if / unless / even if | `thohem`, `thebem`, `thehom`, `thohem blurl`, `hezem thohem` | [if](/causation#if), [only if](/causation#only-if), [iff and only because](/because-and-iff#choosing-a-hinge) |
+| Guard: if / only if / if and only if / unless / even if | `thohem`, `thebem`, `thewum`, `thohem blurl`, `hezem thohem` | [if](/causation#if), [only if](/causation#only-if), [iff and only because](/because-and-iff#choosing-a-hinge) |
 | Rationale | because `thahum`; whose need it serves: a sake | [because](/because-and-iff#choosing-a-hinge), [for a sake](/for-a-sake#whose-stake) |
 | Invariant over every member, no exceptions / with exceptions | `zual` / `zuam` fence, bound tag for *each one* | [universals](/universals-domains#universals-domains-generics), [bound tags](/universals-domains#bound-tags) |
 | Never / none | `zul`, `hal` | [universals](/universals-domains#universals-domains-generics), [never](/restrictors#only-when-never-hal) |

@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #exactly-like: 2 overlay rows
+- #exactly-like: 3 overlay rows
 Inbound links: npm run page-refs -- exactly-like.md
 -->
 
@@ -25,6 +25,14 @@ You already say *like* with `hewem` / `gewem`: the event or thing resembles the 
 > z-house | [g-exactly-like | bl-Azozon]
 >
 > "A house just like Azozon's."
+
+The degree pair takes the same `-l`. Where [`wewem`](/relations#likeness), a `/b/` model and a `/ɡ/` adjective say *about as … as*, **`wewel`** in the same place says *exactly as … as*.
+
+> `zodozel wewel badozal gelazem vowurol.`
+>
+> [z-dog | [[w-exactly-like | b-duck] | g-big]] | v-walk
+>
+> "A dog exactly as big as a duck walks."
 
 **Related form:** a degree word before `hewem` grades the match instead (`wamezem hewem bladozal` *a bit like a duck*).
 
@@ -52,6 +60,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *run* | `veruvol` |
 | *walk* | `vowurol` |
 | *see* | `vayebel` |
+| *big* | `gelazem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -77,6 +86,14 @@ z-house | [g-exactly-like | bl-Azozon]
 `zahelan hewel blalazun vowurol.`
 
 z-Ahelan | [h-exactly-like | bl-Alazun] | v-walk
+:::
+
+**4.** *Azozon sees a mirror exactly as big as a duck.*
+
+::: details Show answer
+`zazozon dewel wewel badozal gelazem vayebel.`
+
+z-Azozon | [d-mirror | [[w-exactly-like | b-duck] | g-big]] | v-see
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}

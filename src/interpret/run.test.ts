@@ -423,7 +423,7 @@ describe("run: a first-mention noun on a command (joins.md#new-member-in-a-comma
   });
 
   const STILL_BEYOND: [string, string][] = [
-    ["a universal", "y-command | v-open | [d-everything | g-door]"],
+    ["a universal", "y-command | v-open | [d-everything | g-box]"],
     ["an -r join", "y-command | v-open | d-something"],
     ["a numbered noun", "y-command | v-open | [d-door-x | g-three]"],
     ["an and-list", "y-command | v-open | [d-door | d-box | d-and]"],

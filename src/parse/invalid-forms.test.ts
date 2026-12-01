@@ -202,9 +202,10 @@ const ROWS: Row[] = [
     valid: "zazozon vowurol thebem thahum blarl zalazun vezuvel.",
   },
   { invalid: "zazozon vowurol azozol.", rejection: "citationInClause", valid: "azozon." },
+  { invalid: "yalazun azozon vowurol.", rejection: "citationInClause", valid: "yalazun azozon." },
   { invalid: "azozon ahelan al.", rejection: "citationFragmentOnePhrase", valid: "zazozon zahelan zal" },
   { invalid: "azozon odozel.", rejection: "citationFragmentOnePhrase", valid: "zazozon dodozel" },
-  { invalid: "yel zar vowurol. yel azozon.", rejection: "citationTurn", valid: "yel zar vowurol. yal azozon." },
+  { invalid: "yel zar vowurol. yol azozon.", rejection: "citationTurn", valid: "yel zar vowurol. yal azozon." },
   // A same-role word goes between two phrases of one role, B never on /b/, and only on -m / -l (same-role-words.md).
   { invalid: "zazozon abam vowurol.", rejection: "sameRoleSides", valid: "zazozon abam zahelan vowurol." },
   { invalid: "abam zahelan zazozon vowurol.", rejection: "sameRoleSides", valid: "abam." },
@@ -259,6 +260,7 @@ const ROWS: Row[] = [
   { invalid: "zalazun gorel { blazozon }.", rejection: "blNoHost", valid: "zalazun gorel { bazozon balazun bal }" },
   { invalid: "zazozon henam vowurol.", rejection: "asOfIntroduceBound", valid: "zazozon henam bl_#22,7 vowurol." },
   { invalid: "zazozon henar bl_#22,7 vowurol.", rejection: "asOfResumeBound", valid: "zazozon henar vowurol." },
+  { invalid: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel", valid: "zodozel wewem bohahal gelazem vowurol." },
   { invalid: "zazozon henam blrul vowurol.", rejection: "asOfOffset", valid: "zawan thenam blrul thudathem vezuyol." },
   { invalid: "zazozon zalazun zol wenam brul gamahum.", rejection: "asOfOffset", valid: "zazozon zalazun zol wenam b_#22,7 gamahum." },
   { invalid: "zazozon thevum blragel vowurol.", rejection: "channelOffsetSign", valid: "zazozon thevum blagorum grugel vowurol." },
@@ -371,6 +373,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon goxual blohahal.", rejection: "hookedJoinSlot", valid: "zazozon gexohahal." },
   { invalid: "zoxual blarl zazozon vezuvel.", rejection: "hookedJoinClause", valid: "zawan vebal huxal blarl zazozon vezuvel." },
   { invalid: "zawan vebal haexal blozulul.", rejection: "hookedJoinTime", valid: "zawan vebal huxal blozulul." },
+  { invalid: "zawan vebal humxal blozulul.", rejection: "hookedJoinTime", valid: "zawan vebal hoemxual blozulul." },
   { invalid: "zawan vebal huxoel blozulul.", rejection: "hookedJoinRestrictor", valid: "zawan vebal huxual blozulul." },
   { invalid: "zalazun theyomwar vudurul.", rejection: "holderSeamW", valid: "zalazun theyomeyel vudurul." },
 ];

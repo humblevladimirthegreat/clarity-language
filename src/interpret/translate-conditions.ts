@@ -259,8 +259,8 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   } else if (termed) tr.rule(ctx, w(term), []);
   if (termed && universal) tr.rule(ctx, w(member), [{ atom: `holds(${w(term)})`, premise: w(term) }, ...body]);
   if (zone?.first) tr.rule(ctx, `against(${term},${zone.term})`, []);
-  const enough = gloss === "if" || gloss === "iff";
-  const needs = gloss === "only-if" || gloss === "iff";
+  const enough = termName === "if" || termName === "iff";
+  const needs = termName === "onlyif" || termName === "iff";
   if (mayCond) {
     // R3-5: the body reads `may(P)`; a stated condition gives it too. No backward rule for *if*. R4b-25 (D5): *only if*
     // and *iff* add row 6 on `may(P)`, and its back rule gives the condition as MAY on a claim (row 15).

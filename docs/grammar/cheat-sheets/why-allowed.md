@@ -26,7 +26,7 @@ Write the outcome first, then the hinge, then the condition as the hinge's `/b/`
 | [`thebem` / `gebem`](/causation#only-if) | needed | not asserted | *only if* / *needs* | B |
 | [`thahum` / `gahum`](/because-and-iff#choosing-a-hinge) | enough | asserted as the reason | *because* | I |
 | [`thebem thahum` / `gebem gahum`](/because-and-iff#choosing-a-hinge) | needed | asserted | *only because* / *depends on* | I |
-| [`thehom` / `gehom`](/because-and-iff#choosing-a-hinge) | both ways | not asserted | *if and only if* | I |
+| [`thewum` / `gewum`](/because-and-iff#choosing-a-hinge) | both ways | not asserted | *if and only if* | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -34,7 +34,7 @@ Write the outcome first, then the hinge, then the condition as the hinge's `/b/`
 | [If, after a noun](/causation#if) | `zerulal gohem blugalal.` | *There is rain if there are clouds.* | B |
 | [Only if](/causation#only-if) | `zazozon vowurol thebem blerulal.` | *Azozon walks only if it rains.* | B |
 | [Because](/because-and-iff#choosing-a-hinge) | `zazozon vowurol thahum blarl zalazun vezuvel.` | *Azozon walks because Alazun is asleep.* | I |
-| [If and only if](/because-and-iff#choosing-a-hinge) | `zazozon vowurol thehom blarl zalazun vezuvel.` | *Azozon walks if and only if Alazun is asleep.* | I |
+| [If and only if](/because-and-iff#choosing-a-hinge) | `zazozon vowurol thewum blarl zalazun vezuvel.` | *Azozon walks if and only if Alazun is asleep.* | I |
 | [Only because](/because-and-iff#choosing-a-hinge) | `zazozon vowurol thebem thahum blerulal.` | *Azozon walks only because of the rain.* | I |
 | [Unless](/because-and-iff#unless-and-even-if): `blurl` for `blarl` | `zazozon vowurol thohem blurl zalazun vezuvel.` | *Azozon walks unless Alazun is asleep.* | I |
 | [Even if](/because-and-iff#unless-and-even-if) | `zazozon vowurol thezem thohem blarl zalazun vezuvel.` | *Azozon walks even if Alazun is asleep.* | I |

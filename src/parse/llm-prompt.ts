@@ -107,6 +107,9 @@ export const GLOSS_READER = {
     ".share": "one reason among others",
     ".ledger": "as of a stated time, as the records stood then",
     ".bookmark": "as of a supposed time the speaker is not claiming",
+    ".only": "closed: B is the whole of it (only while B, only so that B)",
+    ".enough": "closed if: B is enough and the only route (if and only if)",
+    ".needed": "closed only-if: B is needed and the only requirement (if and only if)",
   } as Record<string, string>,
   /** Capital labels that are not stance tags: always explained in the core. */
   labels: {
