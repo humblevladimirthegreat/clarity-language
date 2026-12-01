@@ -1,75 +1,20 @@
 # Readings for six open cells
 
-**Status:** IN PROGRESS, phase 1 started 2026-12-01 (from READY, 2026-11-25). R1 and R2 ran ahead of phase 1, on 2026-11-25. The user settled D1 to D10 on 2026-11-25 (see [Decisions](#decisions)); none is left open. 2026-11-30: the plan was rewritten as four waves, P1 to P4 ([implementation plan](#implementation-plan)); no phase has started. Next: *Carry out phase 1 of `open-cell-readings.md`*.
+**Status:** IN PROGRESS, 2026-12-01. Phase 1 done (U1, U2, U6a; 962b660..eb6b30c): `yrawul` / `yrawum` on special-values.md; `yel` / `yem` / `yul` + a citation and a call + a citation (D1 to D3) on questions.md § fill-ask, where `yul azozon.` landed; the closed-hinge overlay rows and *Closed hinges* `{#closed-hinges}` on because-and-iff.md. The user settled D1 to D10 on 2026-11-25; none is left open, and no agent decision was made. The commit before P1, for S1, is `0a82fd1`. Next: *Carry out phase 2 of `open-cell-readings.md`*.
 
 **Related:** [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [special-values.md](../../grammar/advanced/special-values.md), [questions.md](../../grammar/beginner/questions.md), [relations.md](../../grammar/beginner/relations.md), [exactly-like.md](../../grammar/intermediate/exactly-like.md), [comparatives.md](../../grammar/beginner/comparatives.md), [as-of.md](../../grammar/advanced/as-of.md), [hooked-joins.md](../../grammar/advanced/hooked-joins.md), [ranges.md](../../grammar/intermediate/ranges.md), [because-and-iff.md](../../grammar/intermediate/because-and-iff.md), [interpreter.md § classification table](../../meta/interpreter.md#classification-table), [`enforce.ts`](../../../src/parse/enforce.ts), [`enforce-word.ts`](../../../src/parse/enforce-word.ts), [`tokens.ts`](../../../src/parse/tokens.ts), [`constructions.ts`](../../../src/parse/constructions.ts), [`detectors.ts`](../../../src/english-helper/detectors.ts).
 
 **Depends on:** none. **Order:** none. `parser-structure.md`, which this once had to stay clear of, is no longer under `docs/proposals/`, and the working tree was clean on 2026-11-30.
 
 **Design authority:** gives readings to these spellings, which are open now:
-- `yrawul` / `yrawum` (`y+e-` / `y~+e-`)
-- `yel` / `yem` + a citation (`yel azozon.`); `yul` + a citation (`yul azozon.`), per D2; a call + a citation (`yalazun azozon.`), per D3
 - `/w/` likeness + `/b/` before an adjective (`wewem bohahal gelazem`, `wewel …`)
 - `/h/` hooked joins on `ue` *through*, `am` *amid*, `oem` *in the direction of* (`huexual`, `hamxual`, `hoemxual`)
 - a range of labelled landmarks (`al burahal g_3 oel g_5`), per D6
 - hinge **-l** as the closed ending, per D7 and D8: `herol` *only while*, `thohel` / `thebel` *if and only if*, `thoval` *only so that*
 - a respelling of the *if and only if* root `eho`, per D9
 
-`yol azozon.` stays open (D2).
-
-## Problem
-
-[unassigned-reserved.md](../../meta/unassigned-reserved.md) keeps a cell open when no reading is natural yet. Six entries fall short of that test. Either the entry names a natural reading itself, or it gives a second route as the reason, which line 10 of the page rules out ([two ways to say one thing](../../meta/design-decisions.md)):
-
-1. **`y+e-`**, Overlay `/y/`: "the nearest is `y+e-` *just made it!*, the mirror of `y-e-` *so close!*". `yrawul` already parses.
-2. **A citation after a question word** (`yel azozon.`), Role-letter structure: kept out because "no page teaches a reading" and the lettered `yel zazozon.` exists. A learner who knows the reply `yal azozon.` will ask with `yel azozon.`, and English echo questions (*Azozon?*) are everyday speech. The parser rejects it as `citationTurn`.
-3. **`wewem bazozon`**, Hosted relations: kept out because "*as big as Azozon* is the equative". The equative `zoel` only ties two list items in a clause. *A dog as big as a house* puts the comparison inside a noun phrase, and nothing says that today. The parser rejects `/w/` + `/b/` here (`clause.md#adjective-detail-w`); only the as-of pair (`wenam b_#22,7 gamahum`) has that shape.
-4. **`/h/` hooked joins on `ue` / `am` / `oem`**, Hooked joins: the entry gives *throughout*, *in the thick of* and *in the run-up to*, then keeps them out because they "read close to" `a` and `habam`. The parser rejects them as `hookedJoinTime`.
-5. **A range of landmarks** (*walk in rooms 3 through 5*), Hooks in-clause: a real English job, with only a clumsy workaround (`ul bX oel bY`, or the range in its own role). Borderline: it needs a design, not just a reading.
-6. **`thohel`**, Closed-root endings: half of its reason is a second route (`thohem` plus a deontic). The other half, that neither **-l** guess fits a hinge, may hold on its own. Borderline.
-
-## Goals
-
-- Teach readings for cells 1 to 4 on their owning pages. Lift each parser rejection in the same change, add its interpreter rows, and remove or narrow its entry in `unassigned-reserved.md`.
-- Settle cells 5 and 6 through research and a user decision. Then either teach them or reword their entries so each stands on a cost or a real guess conflict.
-- Top up Practice where [drill-generation.md](../../meta/procedures/drill-generation.md) calls for it on a sitting that gained a form.
-
-## Non-goals
-
-- Other open cells. Their notes hold up.
-- `yol azozon.` (a command + a citation). A request needs one action and a bare noun does not name it (*Coffee!* can be *bring me*, *I want* or *make*), so the cell stays open on that reason.
-- `wewem` with no landmark. `wewem gelazem` keeps its current parse.
-- Moving fault off `thahul` so that *only because* can take it.
-- Hooks with no time reading on `/h/` (`ua`, `ao`, `e`, `ae`, `ue` *against*, `humxal`).
 
 ## Design
-
-### 1. Near-made-it cheer (`yrawul`)
-
-On `/y/`, the *a hair over* special `+e-` (`grawul`) is a cheer, the mirror of `yruwul` *so close!*:
-
-| Form | Reading |
-|------|---------|
-| `yrawul` (`y+e-`) | *Just made it!* (cleared it by a hair) |
-| `yrawum` (`y~+e-`) | the soft form, following the `y~-e-` row (*just about made it!*) |
-
-Pages: the `/y/` cheer table in [special-values.md § number as interjection](../../grammar/advanced/special-values.md), and the role table under *Just short*, where `yruwul` sits. The numbers cheat sheet regenerates. The parser already accepts both forms, so the change is prose, interpreter rows (if the cheer reading is keyed by form), and the entry, which keeps `y-e`, `y_…` and the rest.
-
-### 2. A citation after a question word
-
-`yel azozon.` (and soft `yem azozon.`) asks whether a word is the one in play, the question twin of the reply `yal azozon.`:
-- After a fill-ask, it offers a guess and asks whether it is right: `yel zar vowurol. yel azozon.` *Who walks?* *Azozon?* It fills nothing until the asker confirms.
-- After any other sentence, it echoes a word from it: `zalazun veruvol. yel alazun.` *Alazun runs.* *Alazun?* (*did you say Alazun?*).
-
-The lettered `yel zazozon.` stays as it is. Both uses go in, as one reading (D1).
-
-`yul azozon.` is its prohibition twin, *not X!* (D2). `yul` is the prohibition act, so the citation names what is ruled out:
-- After a fill-ask about what should happen, it rules a candidate out as a wish: *Who should go?* *Not Azozon!* It fills nothing.
-- Anywhere else, it is a ban: *No phones!* Whatever one would do with the thing, don't.
-
-It is not `yuel` *not that*. `yuel` is a polar answer that rejects an option as false, while `yul azozon.` is a directive about what should happen and makes no claim.
-
-Page: [questions.md § fill-ask](../../grammar/beginner/questions.md), right after the paragraph that teaches `yal azozon.`. `yul azozon.` goes on the same page only if the prohibition act is taught at or before that point; otherwise it goes with `yul` in [speech-moves.md](../../grammar/beginner/speech-moves.md), whichever comes later in reading order. No example uses `?` or a polar reply, since both are taught later on questions.md. Parser: `enforce.ts:133` lets a question act or a prohibition act open a citation turn. The `citationTurn` summary in `constructions.ts` changes to match. Each new construction id gets an interpreter row. The `invalid-forms.test.ts:207` case changes to a `yol` turn, which stays rejected. Per D3, a call followed by a citation (`yalazun azozon.`) is a citation reply addressed to that person, like `yalazun yal azozon.` (which parses now). That one lifts a `citationInClause` rejection.
 
 ### 3. *As big as a house* (`wewem` + `/b/`)
 
@@ -111,6 +56,8 @@ Code:
 
 ### 6. Hinge -l is the closed ending (D7, D8)
 
+**Built in P1 (U6a):** the overlay rows, the *Closed hinges* section `{#closed-hinges}` on because-and-iff.md (after *Unless and even if*, with Practice items for seven of the eight forms; `gohel` is not drilled), and the Compare-with in *Choosing the hinge*. That Compare-with says to close *if* or *only if* with **-l** rather than naming `thohel` / `thebel`, which the learning-order lint flags there. Forms, glosses and ids (each closed form has its own dotted gloss, since a shared gloss broke the gloss inverse): `herol` / `gerol` `while.only` (`overlay.erol.h`, `.g`; key `overlay:clause_hinge:*:while.only`, detail:time); `thohel` / `gohel` `iff.enough` and `thebel` / `gebel` `iff.needed` (`overlay.ohel.*`, `overlay.ebel.*`; keys `overlay:clause_hinge:th` / `:g`, as `thehom`, and `CONDITIONAL` in `translate-helpers.ts` reads both as `iff`); `thoval` / `goval` `so-that.only` (`overlay.oval.*`). `hingeSense()` in `src/parse/scope.ts` maps a closed gloss to its plain hinge. `gohel` was the content word *door*; the overlay now takes it. The realizer writes no hosted clause (`… blarl` + a clause) on any hinge yet, and a new key with a failing trip cannot be accepted in the round-trip ratchet, so the section teaches `herol` with a noun time (`herol blozulul`); examples of `herol blarl` with a clause wait for that realizer work. The section also shows each `/ɡ/` form (`gerol` on a noun; `gohel`, `gebel`, `goval` as predicates). `src/generated/english-wordnet.json` had only its inputs hash recomputed, because the proxy blocks the OEWN download; rerun `npm run english-helper-wordnet` when it can fetch. Left: the entry and lead, the door cue, and `erol` by its rule (U6b).
+
 Clause hinges take a B (their `bl-` word or `blarl`), like hooks and same-role words. On those, [closed and open endings](../../grammar/beginner/hooks.md#closed-and-open-endings) is a beginner rule: `-m` *B may not be the only one*, `-l` *B is the whole of it*. Hinge **-l** follows the same rule: the hinge's own reading, plus *and B is the only one*. The pages already teach the open half in their own words: plain *if* "leaves room for other routes", and *only if* says "other things may also be required".
 
 | Form | Reading | English |
@@ -147,8 +94,7 @@ Four phases, each one wave run through subagents ([step 9](../../meta/procedures
 
 | Phase | Wave | Tail | Needs |
 |-------|------|------|-------|
-| P1 | U1, U2, U6a | none | nothing |
-| P2 | U3a, U5, U6b | none | U6a's report (U6b) |
+| P2 | U3a, U5, U6b | none | U6a's result, in design § 6 (U6b) |
 | P3 | U3b, U4, U7 | none | U3a's report (U3b); U6a and U6b landed (U7) |
 | P4 | C1a, C1b, C1c, C2 | S1, if it runs | every U unit |
 
@@ -164,7 +110,7 @@ Four phases, each one wave run through subagents ([step 9](../../meta/procedures
   1. `npm run cheat-sheet-blocks -- --write`, committed alone ([fence automated rewrites](../../meta/procedures/proposals.md#fence-automated-rewrites)); no commit when it changes nothing
   2. the [registry patches](#registry-files), committed together
   3. `npm run round-trip -- --lower`
-  4. `npm run grammar-check`, in a phase whose wave lifted a rejection (P1, P2, P3)
+  4. `npm run grammar-check`, in a phase whose wave lifted a rejection (P2, P3)
   5. the tail unit (P4 only)
   6. one full `npm run verify -- --allow-generate` against the phase's baseline
 - Then `npm run unit-worktree -- remove <ID>…`.
@@ -188,48 +134,15 @@ The drill allowlist and the lexicon `core` column are registry files by rule ([s
 
 **Style.** Writers of grammar prose self-check against the [checklist](../../meta/doc-style.md#checklist).
 - **While `grammar-newcomer-rewrite.md` is unfinished:** no `style-editor` unit runs, since no unit creates a page.
-- **Once it is done:** P4 has a tail, **S1**, a `style-editor` unit (`model: fable`, effort `high`) over `npm run changed-sections -- <commit before P1>`. It runs after P4's merge, in the main checkout, and only if the run's grammar edits add a section or come to more than a few sentences on a page.
+- **Once it is done:** P4 has a tail, **S1**, a `style-editor` unit (`model: fable`, effort `high`) over `npm run changed-sections -- 0a82fd1`. It runs after P4's merge, in the main checkout, and only if the run's grammar edits add a section or come to more than a few sentences on a page.
 
 **Decisions.** All are settled by the user; no decision commits are needed. The brief carries the settled reading from the design section.
-
-### Phase 1: the cheer, the citation, closed-hinge forms
-
-About 18 orchestrator turns: three units at four turns each, the merge, the cheat-sheet rewrite (U6a's overlay rows), three registry patches, and the full verify.
-
-**Why one wave.** No unit needs another's output. Outside the registry files, U1 edits one advanced page, U2 edits `enforce.ts`, `constructions.ts`, two parser tests and two beginner pages, and U6a edits the overlay data, `enforce-structure.ts`, a test file of its own and `because-and-iff.md`. No file is on two lists.
-
-**U1 Near-made-it cheer.** `proposal-worker`, `model: opus`, effort `high`.
-- Teaches [design § 1](#1-near-made-it-cheer-yrawul). Checks `yrawul` / `yrawum` with `--check-lexicon --at special-values.md#…`, and gives them interpreter rows if `npm run class-row` shows the cheers are keyed by form.
-- Narrows the Overlay `/y/` entry.
-- **May edit:** `docs/grammar/advanced/special-values.md`.
-- **Registry patch:** `docs/meta/unassigned-reserved.md`, `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
-
-**U2 Citation after a question word.** `proposal-worker`, `model: opus`, effort `high`.
-- Teaches [design § 2](#2-a-citation-after-a-question-word): `yel` / `yem` + a citation, `yul` + a citation, and a call + a citation. Lifts the matching rejections.
-- Narrows the Role-letter structure entry to `yol azozon.`, with the reason in Non-goals.
-- Reports which page `yul azozon.` landed on, for C1a.
-- **May edit:** `src/parse/enforce.ts`, `src/parse/constructions.ts`, `src/parse/invalid-forms.test.ts`, `src/parse/parse.test.ts`, `docs/grammar/beginner/questions.md`, `docs/grammar/beginner/speech-moves.md`.
-- **Registry patch:** `docs/meta/unassigned-reserved.md`, `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
-
-**U6a Closed hinges: forms and section.** `proposal-worker`, `model: opus`, effort `high`.
-- Carries out the forms and the page section of [design § 6](#6-hinge--l-is-the-closed-ending-d7-d8):
-  - adds `data/lexicon-overlays.csv` rows for `erol` (`h`, `g`), `ohel` (`th`, `g`), `ebel` (`th`, `g`) and `oval` (`th`, `g`), each anchored at `because-and-iff.md#closed-hinges`
-  - updates `isHinge` in `src/parse/enforce-structure.ts`, if the hinge list does not come from overlay data. `thohel blarl` must stop tripping `standInHost`.
-  - adds `clause_hinge` rows to `src/interpret/classes.ts` and `interpreter.md`. `thohel` and `thebel` read as the same biconditional as `thehom`.
-  - writes the *Closed hinges* section on `because-and-iff.md`, plus the Compare-with in *Choosing the hinge*
-  - checks every new form with `--check-lexicon --at because-and-iff.md#closed-hinges`
-- Puts its parser tests in a new file, `src/parse/closed-hinges.test.ts`, because U2 holds `parse.test.ts`. The scoped check runs an untracked test file. The file names no grammar path, so it needs no `page-readers.ts` row.
-- Reports the forms, glosses, ids and the section's anchor, which U6b and C1c are briefed from.
-- **May edit:** `data/lexicon-overlays.csv`, `src/parse/enforce-structure.ts`, `src/parse/closed-hinges.test.ts` (new), `docs/grammar/intermediate/because-and-iff.md`.
-- **Registry patch:** `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
-
-**Commits:** U1, U2, U6a, the cheat-sheet output, the registry patches, and the consolidated proposal: six.
 
 ### Phase 2: `/w/` likeness code, the landmark range, closed-hinge prose
 
 About 18 orchestrator turns, and about 22 if U3a stops at its cap and a fresh worker takes its **left:** list.
 
-**Why one wave.** U6b is briefed from U6a's report, which P1 produced; nothing in P2 feeds another P2 unit. U3a edits parser files and the two interpreter registry files. U5 edits reader files under `src/interpret/`, `ranges.md` and `design-decisions.md`. U6b edits prose on three other pages and `unassigned-reserved.md`. Only `interpreter.md` and `unassigned-reserved.md` are on two lists (U3a with U5, U5 with U6b), so U5 sends both as patches.
+**Why one wave.** U6b is briefed from U6a's result (design § 6); nothing in P2 feeds another P2 unit. U3a edits parser files and the two interpreter registry files. U5 edits reader files under `src/interpret/`, `ranges.md` and `design-decisions.md`. U6b edits prose on three other pages and `unassigned-reserved.md`. Only `interpreter.md` and `unassigned-reserved.md` are on two lists (U3a with U5, U5 with U6b), so U5 sends both as patches.
 
 **U3a `/w/` likeness pair: code.** `proposal-worker`, `model: opus`, effort `high`.
 - Builds the parse in [design § 3](#3-as-big-as-a-house-wewem--b): `wewem` *about as … as*, `wewel` *exactly as … as*.
@@ -243,7 +156,7 @@ About 18 orchestrator turns, and about 22 if U3a stops at its cap and a fresh wo
 - **May edit:** `src/interpret/read.ts`, `src/interpret/translate-helpers.ts`, `src/interpret/fixtures/solve-numbers.txt` and its `solve-numbers.lp` golden, `src/interpret/read.test.ts`, `docs/grammar/intermediate/ranges.md`, `docs/meta/design-decisions.md` (the landmark bullet under hooks and relations).
 - **Registry patch:** `docs/meta/interpreter.md` (the `hookJob:span` row), `docs/meta/unassigned-reserved.md`.
 
-**U6b Closed hinges: entry, cue, `erol`.** `proposal-worker`, `model: opus`, effort `high`. Prose only, from U6a's report.
+**U6b Closed hinges: entry, cue, `erol`.** `proposal-worker`, `model: opus`, effort `high`. Prose only, from U6a's result in design § 6.
 - Rewrites the *Closed-root endings* lead and the clause-hinge **-l** entry in `unassigned-reserved.md` with the wording in design § 6, and drops the *by* `arul` mistake.
 - Fixes the *if* door cue in all four places.
 - Teaches `erol` by its rule on `same-role-words.md`, with the Compare-with back to `herol` and closed hinges.
@@ -305,11 +218,11 @@ About 22 orchestrator turns, and about 26 with the S1 tail.
 
 All four are `checkpoint-writer`, `model: opus`, effort `high`. Each skips a sitting where [drill-generation.md](../../meta/procedures/drill-generation.md) asks for no top-up. **May edit**, for each: the `### Practice` sections of its sittings. Allowlist rows and `core` cells go in the report's registry field.
 
-**C1a Beginner: the citation and likeness.** Sittings: `questions.md`, `speech-moves.md` (only if `yul azozon.` landed there, per U2's report), `relations.md`.
+**C1a Beginner: the citation and likeness.** Sittings: `questions.md` (`yel` / `yem` / `yul` + a citation and a call + a citation, all on § fill-ask), `relations.md`.
 
 **C1b Beginner: *if* against *only if* (D10).** Sitting: `causation.md`. Adds direction drills to its checkpoint, and one or two items to the beginner [level review](../../meta/translation-exercises.md#level-reviews). These items put *if* and *only if* on the same two clauses (*Azozon walks if it rains* against *Azozon walks only if it rains*). **May edit** also: `docs/grammar/beginner/review.md`.
 
-**C1c Intermediate.** Sittings: `exactly-like.md`, `ranges.md`, `because-and-iff.md` (closed hinges).
+**C1c Intermediate.** Sittings: `exactly-like.md`, `ranges.md`, `because-and-iff.md` (closed hinges; U6a already drilled seven of the eight forms, so top up only `gohel` and what U6b adds).
 
 **C2 Advanced.** Sittings: `special-values.md`, `hooked-joins.md`.
 
@@ -349,16 +262,14 @@ All four are `checkpoint-writer`, `model: opus`, effort `high`. Each skips a sit
 
 ### Commits
 
-Each commit message starts with `open-cell-readings.md` and the unit ID (or *cheat sheets*, *registry*, or the tool's command for a fenced rewrite), then `[skip-cd]`, then the co-author line. A decision commit is named *`open-cell-readings.md`: decide <topic> (agent, <confidence>)*. Only the orchestrator commits, staging only the unit's **May edit** files. The expected totals are under each phase: 25 to 29 in all.
+Each commit message starts with `open-cell-readings.md` and the unit ID (or *cheat sheets*, *registry*, or the tool's command for a fenced rewrite), then `[skip-cd]`, then the co-author line. A decision commit is named *`open-cell-readings.md`: decide <topic> (agent, <confidence>)*. Only the orchestrator commits, staging only the unit's **May edit** files. The expected totals are under each phase; P1 made fourteen (two for the move, U1, two for U2, U6a, cheat sheets, registry, two U6a fixes after the phase verify, the WordNet inputs hash, and three ratchet lowerings) plus this consolidation.
 
 ## Decisions
 <a id="decisions"></a>
 
 Settled by the user, 2026-11-25. Each reading is written into the design section named.
 
-- **D1** `yel` + a citation: one reading, *is it this word?*, a guess after a fill-ask and an echo elsewhere ([§ 2](#2-a-citation-after-a-question-word)).
-- **D2** `yul` + a citation: *not X!*, ruling out a candidate after a fill-ask and a ban elsewhere ([§ 2](#2-a-citation-after-a-question-word)). `yol azozon.` stays open (Non-goals).
-- **D3** A call + a citation: a citation reply addressed to that person ([§ 2](#2-a-citation-after-a-question-word)).
+- **D1 to D3** (citations after `yel`, `yul` and a call) are taught on questions.md § fill-ask; `yol azozon.` stays open (Non-goals).
 - **D4** `wewem` *about as … as* at beginner in relations.md, `wewel` *exactly as … as* at intermediate in exactly-like.md; both in exactly-like.md if the forward-link lint requires it ([§ 3](#3-as-big-as-a-house-wewem--b)).
 - **D5** All three time hooks: `ue` *throughout*, `am` *in the thick of*, `oem` *in the run-up to* ([§ 4](#4-time-bounds-throughout-in-the-thick-of-in-the-run-up-to)).
 - **D6** A range on the landmark's `/ɡ/` label, through a reader fix; *a range of named landmarks* stays open ([§ 5](#5-a-range-of-labelled-landmarks-d6)).
@@ -366,3 +277,30 @@ Settled by the user, 2026-11-25. Each reading is written into the design section
 - **D8** `herol` + a `bl-` word or `blarl`: *only while* / *as long as* ([§ 6](#6-hinge--l-is-the-closed-ending-d7-d8)).
 - **D9** Respell the *if and only if* root `eho`, so it no longer mirrors `ohe` ([§ 7](#7-respell-the-if-and-only-if-root-d9)).
 - **D10** Drills that put *if* against *only if* go in both the causation checkpoint and the beginner level review (C1).
+
+## Background
+
+### Problem
+
+[unassigned-reserved.md](../../meta/unassigned-reserved.md) keeps a cell open when no reading is natural yet. Six entries fall short of that test. Either the entry names a natural reading itself, or it gives a second route as the reason, which line 10 of the page rules out ([two ways to say one thing](../../meta/design-decisions.md)):
+
+1. **`y+e-`**, Overlay `/y/`: "the nearest is `y+e-` *just made it!*, the mirror of `y-e-` *so close!*". `yrawul` already parses.
+2. **A citation after a question word** (`yel azozon.`), Role-letter structure: kept out because "no page teaches a reading" and the lettered `yel zazozon.` exists. A learner who knows the reply `yal azozon.` will ask with `yel azozon.`, and English echo questions (*Azozon?*) are everyday speech. The parser rejects it as `citationTurn`.
+3. **`wewem bazozon`**, Hosted relations: kept out because "*as big as Azozon* is the equative". The equative `zoel` only ties two list items in a clause. *A dog as big as a house* puts the comparison inside a noun phrase, and nothing says that today. The parser rejects `/w/` + `/b/` here (`clause.md#adjective-detail-w`); only the as-of pair (`wenam b_#22,7 gamahum`) has that shape.
+4. **`/h/` hooked joins on `ue` / `am` / `oem`**, Hooked joins: the entry gives *throughout*, *in the thick of* and *in the run-up to*, then keeps them out because they "read close to" `a` and `habam`. The parser rejects them as `hookedJoinTime`.
+5. **A range of landmarks** (*walk in rooms 3 through 5*), Hooks in-clause: a real English job, with only a clumsy workaround (`ul bX oel bY`, or the range in its own role). Borderline: it needs a design, not just a reading.
+6. **`thohel`**, Closed-root endings: half of its reason is a second route (`thohem` plus a deontic). The other half, that neither **-l** guess fits a hinge, may hold on its own. Borderline.
+
+### Goals
+
+- Teach readings for cells 1 to 4 on their owning pages. Lift each parser rejection in the same change, add its interpreter rows, and remove or narrow its entry in `unassigned-reserved.md`.
+- Settle cells 5 and 6 through research and a user decision. Then either teach them or reword their entries so each stands on a cost or a real guess conflict.
+- Top up Practice where [drill-generation.md](../../meta/procedures/drill-generation.md) calls for it on a sitting that gained a form.
+
+### Non-goals
+
+- Other open cells. Their notes hold up.
+- `yol azozon.` (a command + a citation). A request needs one action and a bare noun does not name it (*Coffee!* can be *bring me*, *I want* or *make*), so the cell stays open on that reason.
+- `wewem` with no landmark. `wewem gelazem` keeps its current parse.
+- Moving fault off `thahul` so that *only because* can take it.
+- Hooks with no time reading on `/h/` (`ua`, `ao`, `e`, `ae`, `ue` *against*, `humxal`).
