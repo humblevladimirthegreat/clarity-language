@@ -1,180 +1,341 @@
-# Grammar gaps from the newcomer rewrite
+# Grammar gaps, verbless replies and the depiction relation
 
-**Status:** IDEA, 2026-12-01. User decisions, 2026-12-01: (D1) this work does not wait for `grammar-newcomer-rewrite.md`, and lands wherever a page is in that rewrite; the only constraint is that the two never edit one page in the same wave. (D2) realizer items go to `reading-realizer.md`; code fixes and page errors form one small-fixes phase. (D3) items asking for a default go to `unsure-defaults.md`. (D4) forward references are triaged as below. (D5) the agent-settle rule below. (D6) an audit runs after this idea and `unsure-defaults.md` are written and before the proposal is planned; it ran on 2026-12-01, see [Audit findings](#audit-findings). (D10) every audit recommendation is accepted except the 14 in [Decisions for the user](#decisions-for-the-user). (D7, Q1) this idea owns the rewrite's two open decisions. (D8, Q2) only a ruling that adds a reading or allows a new form gets a checkpoint item. (D9, Q3) this work closes before `grammar-newcomer-rewrite.md` continues, so the rewrite logs no new gaps meanwhile; this supersedes D1's wave constraint, since the two never run at once. The *Grammar gaps* list moved here from `TODO.md` on 2026-12-01.
+**Status:** READY, 2026-12-01. Merged on 2026-12-01 from four ideas: `grammar-gaps.md` (this file), `verbless-sentences.md`, `depiction-relation.md` and `open-cell-readings.md`. The last had nothing left (its leftovers are `reading-realizer.md` U16b and U17b). The three others are deleted, and their content is in this file. **User decisions** (all 2026-12-01). *From grammar-gaps:* (D2) realizer items go to `reading-realizer.md`. (D3) default items go to `unsure-defaults.md`. (D4) forward references are triaged as in the [rule digest](#rule-digest). (D5) the agent-settle rule. (D6) the audit ran before planning ([Audit findings](#audit-findings)). (D7) this proposal owns the rewrite's two open decisions (the one-noun reply and `gebem gahum`). (D8) only a ruling that adds a reading or allows a new form gets a checkpoint item. (D9) this work closes before `grammar-newcomer-rewrite.md` continues, and the rewrite logs no new gaps meanwhile; this supersedes D1. (D10) every audit recommendation is accepted, except the 14 under [Rulings U1 to U14](#decisions-for-the-user). (D11) those 14 are accepted as the research pass revised them: U1 1 (with 3 as its reason), U2 1, U3 1, U4 1, U5 2, U6 1, U7 1 (just before comparatives.md), U8 1′, U9 2 + 3, U10 1, U11 1, U12 2, U13 2, U14 2, plus the pass's three new findings. *From verbless-sentences:* a reply with nothing before it gets no **Fix it** item on `fill-ask-jobs.md`. A lone `vul.` after a sentence carries that sentence in with a denial. The verbless-list branch of `fragment()` in [`translate-helpers.ts`](../../../src/interpret/translate-helpers.ts) stays. A lone `vul.` after a verbless claim denies the claim's predicate alone (V1). *At this merge, under "accept all recommendations":* depiction Q1, a dedicated root; Q2, an of-relation. The verbless redesign's seven *Decided by agent* entries (2026-11-30 to 2026-12-01: taught standalone verbless bodies are not short replies; a sentence-final `/ɡ/` after a closed list is the predicate; a lone clause join keeps its standalone reading; a reply tied to a blank is `reading.blankAnswer`; a lone `/w/` reply whose host is a `/th/` word brings that word in; a hinge or hook whose stand-in clause is the whole body is a short reply (`shortReplyNoSentence`); a reply to an asked `/w/` restrictor is that word alone) are accepted as they landed. *Later on 2026-12-01:* depiction Q3, *what a work is about* gets a separate relation, written up as the idea `subject-matter-relation.md`; depiction covers only what a work shows. **Style base rev:** recorded here when phase 1 starts (the commit before the proposal's first).
 
-**Related:** [TODO.md](../../../TODO.md) *Grammar gaps*, the grammar pages each item names, [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [read-ageben.md](../../meta/procedures/read-ageben.md), `src/parse/`, `src/interpret/`.
+**Related:** the grammar pages each unit names, [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [interpreter.md](../../meta/interpreter.md), [solver.md](../../meta/solver.md), [realizer.md](../../meta/realizer.md), [read-ageben.md](../../meta/procedures/read-ageben.md), [lexicon.md](../../meta/procedures/lexicon.md), [drill-generation.md](../../meta/procedures/drill-generation.md), [restructure-sittings.md](../../meta/procedures/restructure-sittings.md), [`data/lexicon-published.csv`](../../../data/lexicon-published.csv), [`data/lexicon-overlays.csv`](../../../data/lexicon-overlays.csv), `src/parse/`, `src/interpret/`, `src/realize/`. Earlier run state: `docs/proposals/run-state/verbless-sentences-redesign/`, `docs/proposals/run-state/verbless-sentences/`, `docs/proposals/run-state/open-cell-readings/`.
+
+**Depends on:** none. **Order:** runs before `grammar-newcomer-rewrite.md` resumes (D9). `reading-realizer.md` and `unsure-defaults.md` hold the items moved out under D2 and D3; neither has to land first.
+
+**Design authority:** exactly the forms and readings listed under [What changes](#what-changes): six new rejections, three forms newly read as sentences or accepted, the readings table, one new of-relation with three new roots, and very-and-slightly.md moving to Beginner. Agent-settled rows in [Audit findings](#audit-findings) state what the parser and the other pages already say; they change no reading.
 
 ## Problem
 
-While rewriting pages for newcomers, the writers of `grammar-newcomer-rewrite.md` logged points no grammar page states: a reading the docs never fix, two pages that disagree, an example that cannot be written yet, a parser answer no page reports. The list in `TODO.md` under *Grammar gaps* runs to about 96 lines and well over 100 sub-items. A learner who reaches one of these points has no answer, or two answers. These are not style issues: the rewrite deliberately takes no side on them, so they stay open until something owns them.
+While rewriting pages for newcomers, the writers of `grammar-newcomer-rewrite.md` logged points no grammar page states: a reading the docs never fix, two pages that disagree, an example that cannot be written yet, a parser answer no page reports. An audit split them into about 150 rows ([Audit findings](#audit-findings)). A learner who reaches one of these points finds no answer, or two answers.
 
-## Sketch
+Three reply shapes still read the way they did before the verbless-sentences redesign, so the tools disagree with the grammar on them, and the `reading` printout flattens a whole-list denial ([V1 to V4](#verbless-reply-items)).
 
-Each sub-item is one of these kinds:
+Ageben has no way to say who or what a picture shows (*a photo of us*, *a drawing of the house*), and in consent sentences nothing says why a depicted person's yes matters ([depiction](#depiction-relation)).
 
-| Kind | What resolves it | Who decides |
-|------|------------------|-------------|
-| **State** | The parser or another page already answers it; the owning page says so. Example: clause.md, a plain sentence with no `/th/` word states the claim as so. | Agent, under D5 |
-| **Example** | A missing example, written from forms already taught. Example: dependents.md, *a stance word alone does not fill `blarl`*. | Agent |
-| **Ruling** | A meaning nothing fixes yet. Example: no-subject.md, whether leaving out `/z/` also covers *I don't know who did it*. | User |
-| **Conflict** | Two pages, or a page and the parser, disagree. Example: more-turn-words.md and questions.md on `?` placement after stacked act words. | User |
-| **Forward reference** | An example or claim needs a form taught later. Triaged under D4. | Agent for (a) and (b), user for (c) |
-| **Small fix** | A page error or a code bug, with no grammar decision. | Agent |
-| **Realizer** | An example stops at a realizer gap, or stays inline until it round-trips. | Goes to `reading-realizer.md` |
-| **Default** | Which form to use when unsure. | Goes to `unsure-defaults.md` |
+## Goals
 
-**D5, the agent-settle rule.** The audit marks an item *settled by the parser or another page* only when the parser's answer is consistent with every page that touches it. Everything else goes to the user with a **Recommendation:** and a confidence.
+- Every audit row is resolved where its verdict or ruling says: a statement, an example, a fix, or a parser or reader change with its grammar edit.
+- The reader, solver and printout agree with the grammar on the four verbless reply shapes.
+- *A photo of X* has a form: an of-relation with its own root.
+- Each ruling that adds a reading or allows a form gets a checkpoint item (D8), and so does the depiction relation.
+- The tree ends green, with nothing left on a **generate** row.
 
-**D4, forward references.** In this order:
+## Non-goals
 
-- (a) Rewrite the example so it uses only earlier forms. For example, joins.md's clause-join example uses `xan`, from clause-sequence.md; another join may serve.
-- (b) If the example combines two features, it belongs on whichever page comes later, and the earlier page drops its promise. For example, *slightly more* needs comparatives.md and `wamezem` from very-and-slightly.md, so it goes on very-and-slightly.md, and comparatives.md's Degree heading stops promising *slightly*.
-- (c) If neither works, the feature is probably in the wrong place, and moving it is the user's call. The likely candidate is very-and-slightly.md: degree words come about 50 pages after comparatives.md, and both the comparatives heading and the *kind of angry* near miss on very-and-slightly.md point earlier. The audit checks its prerequisites.
+- Realizer items (`reading-realizer.md`, D2) and *which form when unsure* items (`unsure-defaults.md`, D3).
+- The style review of this work's prose. It waits until `grammar-newcomer-rewrite.md` is done ([closing](#closing)); each prose unit self-checks against the [doc-style checklist](../../meta/doc-style.md#checklist).
+- *A book about X*: a separate relation, in `subject-matter-relation.md` (depiction Q3). 6d teaches depiction only for what an image, model, recording or imitation shows, and says nothing about *about*.
+- Logging new gaps while this runs (D9). A gap found mid-run is written up in the unit's report and goes to the user at the phase's end.
 
-A ruling of *no reading* adds the spelling to unassigned-reserved.md. A reason beyond *no reading yet* also gets an entry in design-decisions.md. A parser change ships with its grammar edit, as always.
+## Design
 
-The first five items are Claritish lessons (wants and plans, decisions, feelings, tone marks). Each needs a ruling stated on its grammar page first; the lesson then teaches it, in the same item.
+### What changes
+<a id="what-changes"></a>
 
-The small fixes known now are listed under [Gaps](#gaps), in *Small fixes*; the audit adds any it finds. The realizer items moved to `reading-realizer.md` on 2026-12-01, each logged for the unit that owns its gap. The default items moved to `unsure-defaults.md`.
+The full reason for each change is in its audit row, or under [Rulings U1 to U14](#decisions-for-the-user). The unit that makes each change is in brackets.
 
-## Audit
+**Rejected** (parser error, `unassigned-reserved.md`, near miss on the page):
 
-Before planning, a read-only audit takes the list under [Gaps](#gaps) and splits every line into sub-items. No gaps were logged in `TODO.md` between the move and the audit, and under D9 none are logged until this work closes.
+- a plain `/ɡ/` word at the start of a sentence, with no noun before it (`gonumul zodozel vowurol.`); use `glonumul` (left-bound-adjectives.md) [1a]
+- `xon` / `xuan` between clauses; the error points to clause-sequence.md#clause-sequence, and the entry stays *open* [1a]
+- an `/x/` stand-in (`xarl`, `xorl`, `xerl`, `xurl` and the `-rm` forms), with a design-decisions.md entry giving the reason stand-in-vowels.md states [1a]
+- a `/w/` word between a tie and its adjective (U3), with a design-decisions.md entry [4a]
+- a hook after a list item that is not the last, with a design-decisions.md entry (list-structure.md) [4a]
+- a bare `gorem` with no `bl-` word (label-reach.md) [4a]
 
-For each sub-item it records:
+**Newly accepted or read as a sentence:**
 
-- the page and the anchor
-- the kind from the table above
-- the evidence: a `node scripts/parse.mjs --llm-prompt` probe, `node scripts/find.mjs` counts, or the conflicting lines, per [read-ageben.md](../../meta/procedures/read-ageben.md)
-- a verdict: *already answered* (dropped, with where), *agent-settled* (under D5, with the statement to write), or *needs user*
-- for *needs user*, the options and a **Recommendation:** with its confidence
-- for a forward reference, which of (a), (b) or (c) applies; for (c), the prerequisites of the move
+- `gul hual` on a kind word, in the order hedge, kind, `gul`, `hual`, as on a verb (`zazozon waburom godozel gul hual.`); `gul hual` is a second way to say `hal` (U8 1′) [4a]
+- `wubam` before the `a` join word of either list (list-structure.md) [4a]
+- `gebem gahum` after a noun as the predicate; `gebem` right before `gahum` is part of one hinge and shares its `bl-` partner (U13) [3a]
 
-The audit edits no page and no code. It runs in a few fresh units split by page group, so each probes one stretch of the reading order, and it writes its rows to a findings section at the end of this idea. The proposal is then planned from those rows: the user's rulings first, then the agent-settled statements and examples, with small fixes as one phase.
+**Readings:**
 
-## Open questions
+| Form | Reading | Page | Unit |
+|------|---------|------|------|
+| verbless noun + two or more bare `/ɡ/` words | the last `/ɡ/` word is the predicate; earlier ones describe the noun (`zodozel gonumul gelazem.` *an angry dog is big*; *a dog is angry and big* is `… gal.`); sakes.md's `zanal godethur guwathal.` gains `gal` | predication.md, sakes.md | 3a |
+| a lone `vul.` after a verbless claim | denies the claim's `/ɡ/` predicate (`zodozer gelazem. vul.` = `zodozer gelazem gul.`) (V1) | fill-ask-jobs.md | 1b |
+| a closed adjective list `… gal` | the same claim as the bare row, the qualities taken as one list; `gam` adds *(and possibly more)* (U1) | joins.md | 1d |
+| `A xun B` | A, and after it B does not happen: a second way to say `A xan B vul` (U2); the reader carries the denial | clause-sequence.md | 5c |
+| `ganem` on any noun | the noun stands or acts for B (U4) | relations.md | 3c |
+| a hand-built `x` spelling of a listed pair | the literal pairing, not the familiar kind (U5) | compounds.md | 3c |
+| a reach vowel on a `/z/`, `/d/`, `/b/` or `/h/` content word | how far the noun's label, the event or the manner holds (U6) | label-seams.md | 3d |
+| any `/w/` degree word before a kind word | grades how well the kind fits | label-reach.md | 4a |
+| `gorem … gul` | *not basically the same* | label-reach.md | 4a |
+| `?` after stacked act words | follows the sound: rhetorical stacks gain `?`; a fill-ask body takes it on the fill-ask word (`yel yal ?zar …`) (U9) | more-turn-words.md | 4b |
+| `derl` + a blank, under any act | `derl` owns the blank: `zazozon vanam derl zar vowurol.` *Azozon knows who walks*; *whether anyone* is `derl zer` (U10) | fill-ask-roles.md | 5c |
+| `dugowur` (adjective `-r` noun) | always *that quality*; *the quiet one* is `dar` + `gugowur` (U11) | resume-sense.md | 5b |
+| plain `-r` after a collective verb | resumes the action only; collective stays open, and `-rx` keeps it (U12) | collectives.md | 5b, gloss 2a |
+| DEDUCED + `th#N` | premises known only from reports; INTUITION takes no `th#N` (U14) | evidentiality.md | 4c |
+| a one-noun reply | a citation answers a who/what blank on `/z/` or `/d/`; a reply that keeps its letter is also right after any blank | questions.md, fill-ask-jobs.md | 1b |
+| no `/z/` | claims nothing about who acted, so it also fits *I don't know who* | no-subject.md | 1c |
+| `-r` role word with no matching event | an event the listener is assumed to know | roles.md | 3c |
+| `zwudayebel` | *someone seen*: a role compound's stem takes the root's verb sense | roles.md | 3c, gloss 2a |
+| `hodaxol` + a multi-root activity | one construction for both `#ability-fallback` uses | can-and-cant.md | 3d |
+| `thahul` + a thing noun | parses; a self-defeating usage, stated as such | fault.md | 3b |
+| *always except when it rains* | claims nothing about the excepted times | restrictors.md | 3b |
+| `zawan` after a period-closed call | the one called, until the next call | sentence-linkers.md | 2d |
+| a sentence linker | keeps the act (*only* dropped) | sentence-linkers.md | 2d |
+| `hahom` with no degree word | a plain result in the same sentence | more-hinges.md | 2d |
+| `hahom` + a `bl-` event noun | names the result event (`hahom blezuvel`) | more-hinges.md | 2d |
+| `govam` | the thing's purpose, held by no one's mind | more-hinges.md | 2d |
+| a two-vowel hook + `-n` (`aon`) | names the phrase, as `en` does | proper-names.md | 4b |
+| `zazozon gazabanan.` | the `-m` / `-n` contrast moves to proper-names.md#countries-traditions | predication.md, proper-names.md | 4b |
+| a stance word inside a dependent | belongs to the inner sentence's content | word-reach.md | 4c |
+| `dar` + a `/ɡ/` resume, then more `/ɡ/` words | every `/ɡ/` right after `dar` attaches to `dar` | resume-sense.md | 4a |
+| `zayam` | the noun *co-participation* only; collectives.md drops the clause | collectives.md | 5b |
+| `wohalal` | comparatives.md says *far* / *much*; very-and-slightly.md's *extremely* is sized to a gap | comparatives.md, very-and-slightly.md | 5a |
 
-Q1 to Q3 were decided on 2026-12-01 as D7 to D9 in the status line. The audit's open rulings are in [Decisions for the user](#decisions-for-the-user), at the end of this page.
+**New relation and roots:** a depiction of-relation on `/ɡ/` and `/h/`, from a dedicated root ([depiction](#depiction-relation)) [2c, 6d]; a named-scale root and a named-standard root for proper-names.md's `/w/` + `-n` and `/h/` + `-n` examples [2c, 4b].
 
-## Not yet
+**Band move:** very-and-slightly.md moves into Beginner *Counting and comparing*, just before comparatives.md. Its short-reply paragraph and three Practice items move to fill-ask-jobs.md#short-replies, and comparatives.md writes *slightly more* with `wamezem` (U7) [5a].
 
-The style gate for this work's prose waits until `grammar-newcomer-rewrite.md` is done, as `open-cell-readings.md`'s style gate does. That rule applies only to the style review.
+### Verbless reply items
+<a id="verbless-reply-items"></a>
 
-## Gaps
-<a id="gaps"></a>
+From `verbless-sentences.md`. The redesign is owned by [predication.md](../../grammar/beginner/predication.md), [fill-ask-jobs.md § short replies](../../grammar/beginner/fill-ask-jobs.md#short-replies), [interpreter.md](../../meta/interpreter.md) (Reader rules 9), [realizer.md](../../meta/realizer.md), [solver.md](../../meta/solver.md) and [design-decisions.md](../../meta/design-decisions.md) (D-79 to D-81). V1 and V4 were probed on 2026-12-01; V2 and V3 are from the follow-up run's notes and have not been probed.
 
-Moved from `TODO.md` on 2026-12-01, as the rewrite's writers logged them, with the default and realizer items taken out. Multi-page entries are split by page; the IDs in brackets (A5, I12, …) name the rewrite unit that logged each.
+- **V1. A lone `vul` after a verbless claim** (`zodozel gelazem. vul.`) keeps its old `vul()` reading. Give the reader a denied verbless claim: the carried-in claim with its predicate wrapped in the reply's `u` list, through the same `deny()` in [`read-reply.ts`](../../../src/interpret/read-reply.ts) that wraps a verb. A carried `gul` is the one the reply's `vul` replaces (agreement), and a joined predicate is wrapped whole, as `zahelan vowurol veruvol val. vul.` reads `vul(list val(vowurol, veruvol))`. The solver's program must match the written form: `zodozer gelazem. vul.` as `zodozer gelazem gul.`, `zodozer gelazem gul. vul.` the same, and `zalazun gorel blazozon. vul.` as `zalazun gorel blazozon gul.` (the `/ɡ/` word with its `bl-` word is the one item). The realizer writes it back as `vul.` after the claim. **Grammar edit:** fill-ask-jobs.md#short-replies and its agent summary say a lone `vul` is the sentence before "with its verb denied"; add that after a claim it denies the `/ɡ/` word, with an example such as `zodozer gelazem. vul.` (*The dog is big.* *It isn't.*). Why the predicate alone: the reader already builds the verbal case as a `u` list on the verb, and a denial of a whole clause has no written form.
+- **V2. A `/w/` reply after a clause join whose gradable word sits in an earlier member** (`zazozon vowurol hadurom xam zalazun veruvol. welazem.`): the reader puts `welazem` over the whole clause, and the parser and reader disagree on the host. Make the reader's `/w/` host search walk the join's members the way the parser's host count does, counting across **all** members: when two members each hold a gradable word, D-80 rejects the reply (`wReplyHostless`), and the reader must not pick one.
+- **V3. A stand-in that hosts a pronoun** (`zazozon vowurol. herom blarl.`) is a `noRule overlay:clause_hinge:*:while` gap in the solver: its link has no `to`. Let the link take the pronoun's antecedent as its `to`, then add the solver row for the `while` hinge, classified from the section that teaches it (the coverage test enforces the row).
+- **V4. The `reading` printout flattens a whole-list denial.** `zodozer gelazem gamahum gal gul.` (*not both*) prints as `pred list gul(gelazem, gamahum)`, the same as `zodozer gelazem gamahum gul.` (*neither*). The reader and solver are right (`notall(...)` against two `neg(...)` facts); only `formatTerm` in [`cli.ts`](../../../src/interpret/cli.ts) (case `"list"`) is wrong. Print a list by its `parts`, so a whole-list denial shows as `gul(list gal(gelazem, gamahum))`. V1 builds this shape, so V4 lands with it.
 
-### Small fixes
+### Depiction relation
+<a id="depiction-relation"></a>
 
-- reader: `reading.mjs` reads `thewathumum blalazun.` with `blalazun` as a whose-sake party, not the landmark the urge section teaches
-- tooling: `parse.mjs --check-lexicon --at word-endings.md#abstract-m` prints a learning-order line for every bare citation, because the citation construction's home is `#greeting`, later on the same page
-- interpreter: `edge:force` has no classification row, so `reading.mjs` gives *unknown* for `yam` / `yar` statements
-- parser: the error for a `/ɡ/` word right after the verb links to predication.md#classification; the rule is taught under #classification-property
-- parser: `hookStandIn` in `src/parse/constructions.ts` gives *contrary to an event* as `thezem blarl`, while the comment at `src/parse/invalid-forms.test.ts:352` says `hezom barl`
-- parser: `parse.mjs --check-lexicon 'g+3e'` glosses as `g-plus-infinity.short` and `g#3e` as `g-last-place.short`, dropping the mantissa 3 (special-values.md)
-- tests: `src/interpret/read.test.ts:557` is titled `stand-in-vowels.md:126`, an example now on line 259 (I8)
-- Solver: `zalazun dazozoln vayebel.` entails `zalazun dazozon vayebel.`, though `-ln` names a thing the name applies to (A11)
-- Solver: *tired Azozon* before the verb did not give `zazozon gadamul` (unknown), and both answers to a negative question left the polar edge unused (A12)
-- phonology.md: the lead says each letter has one pronunciation, beside the voiced and unvoiced variants in Consonants
-- relations.md: the H1's job line lists *between*, *part of*, *as of*, which the page does not teach
-- hooked-joins.md: Fix it 1's wrong sentence uses `uel` (*through*) where *against* is `uol`, a second error beside the one the item teaches
-- hook-compounds.md: the syllable italics swap `e` and `o` (*gue-xa-vu-vul* beside `guoxuvuvul`), as hooked-joins.md's did before H5
-- word-reach.md: the holder row's example `zalazun theyomazozon vudurul.` comes from holder.md#naming-a-holder, but the row's Taught-in link is #what-the-holder-covers (where the rule is)
-- roles.md: *Azozon sits. The one who sat walks.* mixes tenses
-- tone-marks.md: the Fix it answer says *before what it colors*, a word the rewritten prose no longer uses (I5)
+From `depiction-relation.md` (idea 2026-11-23, out of the consent question settled as D-78). Ageben has no way to say who or what a picture shows. The only camera in the grammar is an evidence channel (`thevum blugewel`, *remembered from a photo*), which says how you know a scene, not what an object shows. The gap shows most in consent: *I posted the photo of us, and Alazun said yes* is `zuwen dugewel vobohal hwevam blalazun`, but nothing says Alazun is in the photo. English *her photo* is also ambiguous between the photo she keeps (`om`) and the photo that shows her.
 
-### Grammar items
+**Design (Q1, Q2 decided):** a new of-relation, hosted like the others: an overlay on `/ɡ/` right after the noun, with the depicted thing in a `bl-` word, and on `/h/` for what an act depicts (*Azozon paints, depicting Alazun*). It comes from a **dedicated root** whose abstract sense is *depiction* (what an image or model shows), with a concrete seed such as a framed portrait. `gewem` (likeness) is a comparison of two things and does not fit, and `ugewe` (camera) fits *recording* better than *depicting*. It stays a noun relation and changes nothing about who a say word names: a depicted person is a `bl-` word inside the photo's phrase, so under D-78 their yes is still `hwevam bl-X`.
 
-- wants and plans: what a plan word (PLAN) means in a question (docs/grammar/claritish/wants-and-plans.md)
-- decisions: whether the drop-in is left off when the English already says how settled the decision is (*for now*, *for good*) (docs/grammar/claritish/decisions-and-tries.md)
-- feelings: whether an English strength word (*a little*) stays in the sentence beside a feeling word (docs/grammar/claritish/feelings.md)
-- tone marks: whether the mark is left off when the words make the tone plain; the journal editor's *laughing* cue offers a mark there (docs/grammar/claritish/tone-marks.md)
-- clause.md: a plain sentence with no `/th/` word states the claim as so
-- clause.md: whether a name, like a new noun, changes which word an adjective covers
-- how-you-feel.md: what a `bl-` word after an `a` feeling word means
-- how-you-feel.md: what the last-letter difference between `guremel` and `guremem` means
-- how-you-feel.md: whether a feeling word always reports the speaker's own feeling
-- firm-soft.md: whether `yam` and MAY combine
-- word-endings.md: what `-m` means on a root with no published abstract sense
-- no-subject.md: whether leaving out `/z/` also covers not knowing who acted
-- phonology.md: that Ageben has no letters *p*, *k*, *s*, *f* (the page states only that there is no `t`)
-- phonology.md: that the consonant table is in alphabet order (stated only in an editor comment)
-- dependents.md: an example for *a stance word alone does not fill `blarl`* (the parser's error text names exceptions the page does not teach)
-- dependents.md: how to say time-sense *since*
-- root-tails.md: example roots for the feeling and action directions; *along a standing `o`* is opaque to a newcomer (the lexicon procedure says *toward a standing or what comes next*)
-- root-tails.md: an example of a tail-less country name; why whale and horse take their job vowels
-- pronouns.md: what `wu` adds beyond its table cell
-- plurality.md: what plain `-r` means after a `-nx` group
-- predication.md: what `zazozon gazabanan.` means (it parses as `g-Azabanan`), so the `-m` / `-n` contrast has one example
-- left-bound-adjectives.md: what a plain `/ɡ/` word at the start of a sentence means (`gonumul zodozel vowurol.` parses)
-- label-seams.md: the reading of a reach vowel on a `/z/`, `/d/`, `/b/` or `/h/` content word beyond `zuwethul`
-- joins.md: what a closed adjective list (`… gal`) means against a bare row of adjectives
-- joins.md: why a group has to come last in a clause join, and the `-n` on `xan` in the existing example (`xan` is taught later, on clause-sequence.md)
-- joins.md: what a join in `-l` or `-m` with no items covers (A5 dropped *covers every member*, which no page states and `dal` *nothing* contradicts)
-- spans.md: when a cite and not an opaque span goes under `/y/`
-- spans.md: how `th(…)` and `h(…)` differ in one sentence, beyond *the action itself, not your claim*
-- spans.md: how a span is said aloud
-- spans.md: what `th(hugowul)` (Practice E→A 6 and the `#asides-th` example) adds over a plain `hugowul`, which the H3 says a one-word comment needs
-- fault.md: whether the fault endings `-l`, `-m`, `-r` sit on the settled-to-passing scale that knowing.md says later endings reuse
-- fault.md: what `thahul` with a thing noun in the `bl-` word means (`thahul blalazun` parses; the page's *never* is a usage rule)
-- sakes.md: an example of `gegunum` with a `/b/` word (`zanal gegunum bazozon.` is not a sentence; social-ties.md, which teaches the genitive, comes later)
-- restrictors.md: whether *always except when it rains* entails not walking in the rain (the page says only that the claim leaves those times out)
-- restrictors.md: what `huam` means with listed exceptions
-- clause-sequence.md: what `xen` means beyond *or maybe* / *failing that* (the fallback rule is stated only on try.md, later)
-- clause-sequence.md: what `xun` denies (only the table's *and then not…* and the gloss `x-and-then-not` state it)
-- clause-sequence.md: whether `-n` goes on join vowels other than `xan`
-- fill-ask-jobs.md: what kind of question or offer `yael` answers (the page says only *take up an offered option*, with no example)
-- questions.md / fill-ask-jobs.md: whether a one-noun reply that keeps its letter (`zazozon.` after `zar`) is wrong; questions.md says a one-noun reply is a citation, fill-ask-jobs.md says a noun without its `/b/` after `bar` answers nothing; the interpreter reads `azozon.` after `zar` as a greeting plus an answer link, and `zazozon.` as an answer. Moved from the rewrite's Open decisions under D7, with options (1) the citation rule covers only the who/what blanks on `/z/` and `/d/`, every other blank's reply keeps its letter; (2) both forms are accepted; (3) a citation everywhere; AH2 recommended (low) option 1
-- fill-ask-jobs.md: why `hewem` takes `blar` while hooks take `bar`
-- causation.md: the *X is enough* near miss (*a book will do*) has no example; the inclusive join is taught on set-joins.md, later, and the link goes to joins.md#single-item-phrase, which does not teach it
-- causation.md: the English test for *whether* (swap in *if*; same meaning means `derl`) is stated on no owning page
-- comparatives.md: a form for *slightly more*; the Degree heading promises *slightly*, `zazozon zalazun zol wamezem gamahum.` parses, but no page states its reading and `wamezem` is taught on very-and-slightly.md, later
-- comparatives.md: whether name order matters in a tie, and whether a `/w/` word can go with a tie
-- relations.md: how *for* / *on behalf of* differ from the benefit hook `ol`, and what `geham` / `ganem` mean on a noun beyond the inline gloss
-- relations.md: *as if* has no example (not taught by this point)
-- very-and-slightly.md: the order of the five degree words from weakest to strongest, whether leaving out a degree word leaves strength unstated, and where `haburom` may stand in the sentence
-- very-and-slightly.md: the near miss that English *kind of angry* takes a `/w/` degree word (`wamezem`, `wadowem`) follows from the quality / action split but no page states it
-- sentence-linkers.md: whether a topic word's `-l` / `-m` / `-n` is the word's own content ending; what `-r` on a linker means (`xahor` glosses `x-←east`); `yaol` with a goodbye has no example
-- sentence-linkers.md: a period-closed call leaves the addressee "up to the conversation", while speech-moves.md says `zawan` is the one called until the next call; reconcile
-- because-and-iff.md / parser: `zerulal gebem gahum blugalal.` parses as one noun phrase with no predicate, unlike `zerulal gahum blugalal.`, though the table lists `gebem gahum` as the after-a-noun form of *only because*: a parser gap or a table row to settle. The attached use works (`zalazun dowurol gebem gahum blugalal vayebel.`), and AH4 scoped the page's prose to it. Moved from the rewrite's Open decisions under D7, with options (1) the table says `gebem gahum` only describes a noun; (2) the parser accepts it as a predicate, with its grammar edit; AH3 and AH4 recommended (medium) option 1
-- evidentiality.md: what DEDUCED or INTUITION mean with `th#N`; how `thror` reads under `yel` (no example); `th_N` has no example
-- ranges.md: whether `ual` keeps or drops the two ends themselves; what `-n` on a range hook translates to (no example); what "a number with no digits" is
-- special-values.md: who or what changes with the `/v/` forms (`vrawal`, `vramowal`) (no sentence example)
-- word-reach.md: how to doubt the inner sentence of a dependent (a stance word inside it); a holder versus no-holder contrast for a sake word; an example of a channel in a question
-- here-there.md: whether the place phrase's position separates *this* from *here*; `el ber` *anywhere* is stated only in a Fix it note
-- already-still-yet.md: how `huvul` *never again* differs from `hal` *never*
-- numbers.md / digit-strings.md: `-r` on a code or time has no in-reach example (`drerer` alone fails to parse); the written shorthand for `-n`, `-m`, `-r` on codes is not taught (`d_7@`, `h_15,30~`, `d_7=` do not parse); whether `oe` replaces or follows `re` in a date
-- digit-strings.md: the table row "put that noun in `/b/` after `herom`" has no example: `herom bovuvam g_1962` parses ungrouped and `herom blovuvam g_1962` is taught later (longer-chains.md#complex-chaining); the row may need to say `bl-`
-- social-ties.md: the tables say `gegunum` + `/b/` (as does sakes.md), but the parser reads `gegunum bazozon` as a recipient and takes the owner as a `bl-` word (`gegunum blazozon`); how to point back to an act (*Azozon's walk*) has no owner (the link goes to dependents.md#which-noun, which teaches only repeating a noun); why `zodozel om buwen gelazem` fails as a sentence; *`om` + `/b/` is not a sentence at the start of a sentence* sits beside the short reply `om bazozon.` on fill-ask-jobs.md
-- roles.md: what `-r` means when no matching event exists; what `w` itself marks; no `-l` undergoer of *see* (`zwudayebel` glosses as `episode-patient-eye`); `#role-compounds` uses `/ɡ/` and `/y/` before the page teaches `/ɡ/`; `zwuzodozexowurol` uses an `x` compound, taught later on compounds.md
-- compounds.md: what a dictionary word with an empty join is (bedroom, `ebahe` + `ha` in data/lexicon-compounds.csv); what a hand-built `x` spelling means when a dictionary word exists (`zohexeboral`); no example of an `-n` or `-r` join (the lexicon has none)
-- compounds.md: its H3 2 says the left root's ending is always the join, but `zebahehal` *bedroom* has none (predates the rewrite; A9)
-- can-and-cant.md: `#ability-fallback` states the fallback for an activity of more than one root and for a *can* over the whole sentence, but no page gives either a reading or an example
-- intention.md: the rejection of `/h/` on a map root (`retiredIntentionRoot`, cited at `#plan`) is not taught; its fix goes through a holder, taught later
-- phonotactics.md: what `ru` marks is only listed (number-markers.md teaches it later); `bral` / `blral` have no meaning on any page (the parser glosses `b-later` / `bl-later`)
-- phonotactics.md: `zrebu'ul` is explained by *the name of `b` is `bu`*, which letter-names.md, the next page, teaches (A10)
-- proper-names.md: the Titled phrases table's hook row names an *extra-noun `-n`* that no page explains; `/w/` + `-n` and `/h/` + `-n` have no Ageben example (none in the docs, besides the Practice sound names for `/h/`). `zebahel gazozon.` is now a block example in `#proper-name--n` and also the answer to Practice English → Ageben 2 (I2)
-- more-turn-words.md and speech-manner.md: their Compare-with text names the tone mark `!`, which tone-marks.md teaches later (unlinked; predates the rewrite)
-- more-turn-words.md: the near miss of an act word after the body (`yul vozuyul yul.`, which does not parse) is in prose only (I4)
-- more-turn-words.md: the `?` placement rule says `?` follows any two stacked act words when either asks, but the rhetorical `yal yel` examples have no `?` and `yel yal ? zar …` sets a free `?` where questions.md writes `?zar` (predates the rewrite; A11 leans, low, to scoping it to stacks whose first word asks)
-- label-reach.md: which `/w/` words besides `waburom` count as a hedge before a kind word; whether a hedge, `hual` and `gul` combine on one kind word; whether `gorem` takes `gul`, or works with no `bl-` word
-- longer-chains.md: the *another sentence* route for two relations has no example (I3)
-- polar-inventory.md: `#yes-no-with-single-item-standalone`'s *(or usual `-n`)* and how `…um` / `…un` differ from `…ul` are unexplained in prose; what a body after `yuol` means
-- fill-ask-roles.md: `zazozon vanam derl zar vowurol.` glosses its blank as `z-something`, so the reported-question sentence has no example (I6)
-- stand-in-vowels.md: *Stand-ins are not joins.* gives no reason (I8)
-- more-hinges.md: whether `hahom` needs a degree word (the parser accepts `zazozon vowurol hahom blarl …` without one); when to choose `xahom` over `hahom blarl` beyond one sentence against two; whether `hahom` takes a `bl-` noun; whose aim `govam` names (I7)
-- resume-sense.md: when an adjective's `-r` noun is *the … one* and when *that quality* (`dugowur` shows both); no example for the `/w/`, `/y/` and `/x/` resume rows; whether `dar` + `/g/` resume is also right when a pointer does reach the noun; `zodozerm vowurol.` and `zodozerl vowurol.` both gloss `z-←dog`, though the page says `zodozerm` alone is *the loyalty* you both know (I10)
-- resume-sense.md: Practice Pick one 2 picks the `dar` form for a teapot a pointer could reach, which rests on the open `dar` + `/g/` question (A13)
-- topic.md: no example for *a topic word keeps the prior speech act* (the probe gave no verdict) (I9)
-- tag-pronouns.md: the old *Tags do not measure how much person is in* is dropped, since no page says what it denies (I11)
-- collectives.md: no example for `zayam` (only this page names it), for `-rx` on `/v/` or `/ɡ/` (the parser glosses `vozuyerx` as `v-←sing-x-x`, a doubled `-x`), or for the character trait + `hual` line (I12)
-- list-structure.md: the parser brackets a hook after a non-final list item with that item (`[z-dog | [used-by | b-Ahelan]] | [z-cat | z-and]`), while the page calls it an extra noun of the clause; the parser accepts `wubam` on the earlier list (`zazozon zalazun wubam zal dogozel dodozel dal vayebel.`), while the table puts it on the later list (I13)
+> `zuwen dugewel gREL blayan vobohal hwevam blalazun.` (REL: the new relation word)
+>
+> "I posted the photo of us, and Alazun said yes."
+
+Of-relations are overlay rows in `data/lexicon-overlays.csv` (kind `of_relation`, `g` and `h`), classified per kind in [`classes.ts`](../../../src/interpret/classes.ts) (`overlay:of_relation:g` / `:h`), so the new rows need no new classification row. The solver may need a translation row for the new overlay key.
+
+## Plan
+
+The run uses subagents, one wave per phase, in seven phases. At the end of each phase, and whenever the user says to stop partway, the orchestrator [consolidates this proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
+
+**Why these cuts.** Code lands before the prose that cites it, and checkpoint items come last, once their pages are settled (D8). Each phase holds at most one unit that edits `src/parse/` and at most one that edits `src/interpret/`; a unit that needs both directories is the only code unit in its wave (3a, 4a). Each registry file is on at most one unit's **May edit** list per wave. Any other unit that needs a registry change reports it as exact old and new text, and the orchestrator applies it after the merge. Registry files are `unassigned-reserved.md`, `design-decisions.md`, `interpreter.md`, `solver.md`, `realizer.md`, the drill allowlist in drill-generation.md, the level reviews, cheat-sheet hand rows, `reading-order.ts`, the lexicon CSVs, `scripts/lib/test-doc-reads.json`, `AGENTS.md` and `.claude/`. Phases 6 and 7 are checkpoint phases with their own digest, plus 6d, which needs phase 5's roots and the overlay data.
+
+**Probes the orchestrator runs before briefing** (one `reading.mjs probe` file per phase, results pasted into the briefs, [step 16](../../meta/procedures/proposals.md#running-with-subagents)): phase 1, V1's and the one-noun reply's shapes; phase 3, the verbless noun + two `/ɡ/` corpus (`find.mjs`) and the G3 rows its unit notes flag; phase 4, `gul hual` and `aon` after `en`; phase 5, G4c's `dar` example on a topic noun.
+
+### Rule digest
+<a id="rule-digest"></a>
+
+Copied into every brief, with the brief's own items, files and worktree path.
+
+> - The language is **Ageben**. Write only current forms and current English names.
+> - **Check forms** in one batched call: `node scripts/parse.mjs --check-lexicon '<a>' '<b>' … --at <page>#<id>` (a gloss or an error per input; `--at` flags constructions taught later). Use `--llm-prompt` only to work out what a sentence means. Reader shapes: one `node scripts/reading.mjs probe FILE` (cases split by `---`), rerun only what surprised you, and never add `--program` to a batch. Count examples with `node scripts/find.mjs`, never grep.
+> - **Roots** come from the lexicon or `npm run convert-word`; never spell one by hand.
+> - **A parser change ships with its grammar edit** on the owning page. A newly rejected spelling goes in `unassigned-reserved.md`; a reason beyond *no reading yet* also goes in `design-decisions.md`. A new construction id gets a row in the [classification table](../../meta/interpreter.md#classification-table).
+> - **Registry files** (`unassigned-reserved.md`, `design-decisions.md`, `interpreter.md`, `solver.md`, `realizer.md`, the drill allowlist, level reviews, cheat-sheet hand rows, `reading-order.ts`, lexicon CSVs, `scripts/lib/test-doc-reads.json`, `AGENTS.md`, `.claude/`): edit one only if your **May edit** names it. Otherwise report the exact old and new text. Report new or edited test files; the orchestrator records them. Never edit a `<!-- generated -->` block.
+> - **Forward references (D4)**, in this order: (a) rewrite the example with earlier forms; (b) put the example on the later of the two pages it combines, and the earlier page drops its promise; (c) a move is the user's.
+> - **Grammar prose:** follow the [doc-style checklist](../../meta/doc-style.md#checklist), the [house cast](../../meta/grammar-docs.md#house-cast) and [marking Ageben](../../meta/grammar-docs.md#marking-ageben). Stage pages never link forward or into `say-*.md`. Write `*a* / *b*`. No omissible leading assertion turn. When a section's rule changes, update its `<!-- Agent summary -->`. Before reshaping a table or rewording Practice, read the page's read-by block. When you change an existing Practice item, keep its count and kind.
+> - **Read slices:** `npm run -s outline -- FILE` first, then the line ranges you edit. Never read a whole long page.
+> - **Code:** match the surrounding style; no prettier. A source file stays under about 800 lines (1500 warns); split with `npm run move-decl`. Scripted edits go in a file under `tmp/scratch/`, never `node -e` or a heredoc.
+> - **Worktree:** start every Bash command with `cd <wt> && `, and give every Read, Edit and Write path as `<wt>/…`.
+> - **Check:** `npm run verify -- --changed` (add `--allow-generate` if your brief says so), plus `npm test -- FILE` for code you changed, each in its own Bash call. Never run a full `verify`, `npm run build` or a bare `npm test`. A failure that names only a registry change you are reporting is expected; say so.
+> - **Decisions:** settle none your brief does not settle. Write it up (problem, options, **Recommendation:** with (high), (medium) or (low)), skip the item, and go on.
+> - **Stop and report** instead of working around it, when: a premise of the item no longer holds; later items would need a different design or order; skipping would leave a broken state; or a file you need is not on your list.
+> - At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls. If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a clean point, leave the tree green, and report: done, left (as steps), files touched.
+> - **Report** (about 150 words; no narration, no file list): done (one line); forms, ids or glosses a later unit needs; files touched (count); registry edits (exact old/new); tests to record; `AGENTS.md` / `.claude/` lines; the `verify` line; skipped, with the write-up; lexicon choices; **left:**; **inefficient:**.
+
+### Gates
+
+- **Unit:** its scoped check, `npm run verify -- --changed` (`--allow-generate` for 5a and the checkpoint units), plus `npm test -- FILE` for code.
+- **Phase:** at the start, `npm run verify -- --baseline`, then `npm run unit-worktree -- add <ID>…`. After the last merge, in order: `npm run cheat-sheet-blocks -- --write`; the reported registry edits; `npm run test-doc-reads -- --write FILE…` for the reported tests; `npm run round-trip -- --lower`; the [rebase onto `main`](../../meta/procedures/proposals.md#rebase-before-the-final-check); one full `npm run verify -- --allow-generate` against the baseline.
+- **Final** (phase 7): a full `npm run verify` against an empty baseline, once no **generate** row is left. It runs the build and the tests, so nothing else runs after it.
+- **Recall gate:** none. No unit edits `say-*.md`, `english.md` or `src/english-helper/`; a unit that finds it must do so stops and reports.
+- **Style:** no style gate in this run (Non-goals). Each prose brief names the doc-style checklist.
+
+### Commits
+
+One commit per unit (26), made in its worktree on its scoped check, staging only its **May edit** files: `grammar-gaps.md <ID>: <name> [skip-cd]` and the co-author line. Each phase adds, when they change anything, the cheat-sheet blocks alone, the registry edits, the test-doc-reads record, and the round-trip ratchet, then the consolidated proposal (7). A review-later decision gets its own commit, *`grammar-gaps.md`: decide <topic> (agent, <confidence>)*. Expect about 33 commits plus up to 28 tool and registry commits.
+
+### Phase 1: first parser rejections, short replies, Beginner statements
+
+The wave's files are disjoint: 1a edits `src/parse/` and three pages, 1b edits `src/interpret/` and `src/realize/` and two other pages, and 1c and 1d edit six and two other pages. No unit reads another's output.
+
+**1a Parser rejections I.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+Items, with the audit row named by its heading: *left-bound-adjectives.md: a plain `/ɡ/` word at the start of a sentence* (accepted 1: reject it; near miss with `glonumul`); *clause-sequence.md: parser accepts `xon` / `xuan` between clauses* (accepted 1: reject, error to `#clause-sequence`, entry stays open); *stand-in-vowels.md: Stand-ins are not joins gives no reason* (accepted 1: reject the `/x/` stand-ins; the page states the reason, and design-decisions.md records it); *clause-sequence.md: `-n` on join vowels other than `xan`* (agent-settled statement); *clause-sequence.md: what `xun` denies* (U2 1: confirm the table, gloss and example state it; the reader fix is 5c's). Each rejection gets a test, and any existing example or Practice item that used a rejected form is rewritten.
+**May edit:** `src/parse/` and its tests, [left-bound-adjectives.md](../../grammar/beginner/left-bound-adjectives.md), [clause-sequence.md](../../grammar/beginner/clause-sequence.md), [stand-in-vowels.md](../../grammar/intermediate/stand-in-vowels.md), `unassigned-reserved.md`, `design-decisions.md`.
+
+**1b Reader: short replies.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+Items: V4, then V1 (with the fill-ask-jobs.md edit and the realizer write-back), then V2; *questions.md / fill-ask-jobs.md: one-noun reply that keeps its letter* (accepted option 4: questions.md scopes the citation to who/what blanks on `/z/` and `/d/`; fill-ask-jobs.md accepts the letter-keeping reply after any blank and drops *answers nothing*; the reader reads both); *fill-ask-jobs.md: why `hewem` takes `blar` while hooks take `bar`* (agent-settled). The brief carries the orchestrator's probe of V1 and the one-noun reply.
+**May edit:** `src/interpret/`, `src/realize/` and their tests, [fill-ask-jobs.md](../../grammar/beginner/fill-ask-jobs.md), [questions.md](../../grammar/beginner/questions.md), `interpreter.md`, `realizer.md`, `solver.md`.
+
+**1c Beginner statements I.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items (G1 rows): phonology.md, *no letters p, k, s, f*, *consonant table is in alphabet order*, *a consonant inside a word … vs place-name clusters*; word-endings.md, *`-m` on a root with no published abstract*; clause.md, *a plain sentence with no `/th/` word* and *whether a name … takes part*; no-subject.md, *leaving out `/z/`* (accepted 1, stated); dependents.md, *a stance word alone does not fill `blarl`* (with exceptions per (b)) and *time-sense since* (D4 (b): hooks.md comes later, so dependents.md drops its promise or names hooks without a link, since stage pages never link forward); causation.md, *the whether swap test* (the statement goes on dependents.md, and causation.md links to it); root-tails.md, both rows.
+**May edit:** [phonology.md](../../grammar/beginner/phonology.md), [word-endings.md](../../grammar/beginner/word-endings.md), [clause.md](../../grammar/beginner/clause.md), [no-subject.md](../../grammar/beginner/no-subject.md), [dependents.md](../../grammar/beginner/dependents.md), [causation.md](../../grammar/beginner/causation.md), [root-tails.md](../../grammar/beginner/root-tails.md).
+
+**1d Pronouns and joins.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items: pronouns.md, *what `wu` adds (finished)*; joins.md, U1 (with option 3 as its reason: `gal` is the fence that nesting and `wubam` need), *why a group has to come last, and the `-n` on `xan`* (D4 (a), `xal`). (*A `-l` or `-m` join with no items* is already answered and needs no edit.)
+**May edit:** [pronouns.md](../../grammar/beginner/pronouns.md), [joins.md](../../grammar/beginner/joins.md).
+
+### Phase 2: glosses and small parser fixes, solver fixes, new roots, linkers and hinges
+
+2a edits `src/parse/` and gloss lines on five pages, 2b edits `src/interpret/`, 2c edits the published lexicon, and 2d edits four pages that none of the others touch.
+
+**2a Parser small fixes and glosses.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+Items: *predication.md: `/ɡ/`-after-verb error links to #classification*; *parser: `hookStandIn` comment*; *word-endings.md: `--at word-endings.md#abstract-m` flags bare citations* (home the bare-citation constructions at `#concrete-l`); *Small fix: special-values.md `g+3e` / `g#3e` glosses*; resume glosses: *`zodozerm vowurol.` glosses `z-←dog`*, *`/w/` resume glosses the root's `/ɡ/` sense*, *`-rx` on `/v/` and `/ɡ/` glosses a doubled `-x`*, and the U12 gloss (a plain resume copies no marking after the stem: `vozuyer` → `v-←sing`, `vozuyerx` → `v-←sing-x`); the plurality.md orchestrator check (by the same rule, `zazozor` after `zazozonx` glosses `z-←Azozon`); *roles.md: no `-l` undergoer of see* (the gloss half: `zwudayebel` → *someone seen*).
+**May edit:** `src/parse/` and its tests; the gloss lines the morph-gloss lint flags on [resume-sense.md](../../grammar/intermediate/resume-sense.md), [collectives.md](../../grammar/intermediate/collectives.md), [roles.md](../../grammar/beginner/roles.md), [plurality.md](../../grammar/beginner/plurality.md), [special-values.md](../../grammar/advanced/special-values.md), glosses only.
+
+**2b Solver and reader fixes.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+Items: V3; *Small fix: Solver A11, `-ln` name*; *Solver A12, tired Azozon before the verb*; *Solver A12, negative question answers*; *reader: `thewathumum blalazun.`* (a `bl-` word after an `e`, `o` or `u` feeling word is the urge landmark); *Small fix: read.test.ts title*; restrictors.md *always except* (accepted 1): confirm the solver claims nothing about the excepted times, and fix it if it does.
+**May edit:** `src/interpret/` and its tests, `interpreter.md`, `solver.md`.
+
+**2c New roots.**
+Agent `proposal-worker`, `model: opus`, effort `medium`.
+Follow [lexicon.md](../../meta/procedures/lexicon.md) (adding a root, seeds, `core`). Coin three roots with `npm run convert-word`: the depiction root (abstract `-m` sense *depiction*, what an image or model shows, with a concrete seed such as a framed portrait, per [emoji seed policy](../../meta/procedures/lexicon.md#seeds-concrete-senses-and-pictographs)); a named-scale root (*Scoville*-like) and a named-standard root, for proper-names.md's `/w/` + `-n` and `/h/` + `-n` examples. Lexicon choices are autonomous; report each with its spelling. No overlay rows yet (6d adds them with the section their anchor names).
+**May edit:** `data/lexicon-published.csv`, and any file `convert-word` or the lexicon procedure writes for a new row.
+
+**2d Linkers, hinges and polar words.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items (G4b, G4c rows): polar-inventory.md, all three rows; sentence-linkers.md, *a topic word's `-l` / `-m` / `-n`*, *`-r` on a linker*, *`yaol` with a goodbye*, *a period-closed call and `zawan`* (accepted 1); topic.md / sentence-linkers.md, *only a linker keeps the act* (accepted 2: drop *only*, no forward link); topic.md, *a topic word keeps the prior speech act* (the example); more-hinges.md, *`hahom` with no degree word* (1), *`xahom` against `hahom blarl`*, *`hahom` with a `bl-` noun* (1, with `blezuvel`), *whose aim `govam` names* (1).
+**May edit:** [polar-inventory.md](../../grammar/intermediate/polar-inventory.md), [sentence-linkers.md](../../grammar/intermediate/sentence-linkers.md), [topic.md](../../grammar/intermediate/topic.md), [more-hinges.md](../../grammar/intermediate/more-hinges.md).
+
+### Phase 3: verbless predicates, Beginner statements II
+
+3a is the wave's only code unit and may edit both code directories; 3b to 3d edit disjoint pages, none of them 3a's.
+
+**3a Reader: verbless predicates and `gebem gahum`.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+Items: the research-pass finding *reader, verbless noun + two `/ɡ/` words* (the last `/ɡ/` word is the predicate; predication.md states it beside its rule that a `/ɡ/` word inside a longer sentence describes its noun, with the bare row against `… gal`); sakes.md:176 becomes `zanal godethur guwathal gal.`; U13 option 2 with the one-hinge statement (because-and-iff.md's table and its line 81 prose); *sakes.md: an example of `gegunum`* (`gegunum` plus a `bl-` word, with `zanal gegunum blazozon.`). The brief lists every docs example of a verbless noun + two bare `/ɡ/` words that the orchestrator's `find.mjs` run found, with the reading each now gets; an example whose meaning changes is rewritten.
+**May edit:** `src/interpret/`, `src/parse/`, `src/realize/` and their tests; [predication.md](../../grammar/beginner/predication.md), [sakes.md](../../grammar/beginner/sakes.md), [because-and-iff.md](../../grammar/intermediate/because-and-iff.md), and the pages the brief lists from the `find.mjs` run; `interpreter.md`, `realizer.md`, `solver.md`, `unassigned-reserved.md`, `design-decisions.md`.
+
+**3b Beginner statements II.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items (G2 rows): spans.md, all four (the `th(hugowul)` row by accepted 1, which settles the `th(…)` / `h(…)` row; *said aloud* is already answered, but the row's new conflict, the speech claim for `@`, is dropped from proper-names.md:233 per the accepted G2 row); fault.md, both (`thahul` by accepted 2); restrictors.md, both (*always except* by accepted 1); here-there.md, both; already-still-yet.md; digit-strings.md, all four (D4 (b) for the `-r` and shorthand rows puts the example on the later page the row names, and the `herom` row's small fix writes *a `bl-` word*).
+**May edit:** [spans.md](../../grammar/beginner/spans.md), [fault.md](../../grammar/beginner/fault.md), [restrictors.md](../../grammar/beginner/restrictors.md), [here-there.md](../../grammar/beginner/here-there.md), [already-still-yet.md](../../grammar/beginner/already-still-yet.md), [digit-strings.md](../../grammar/beginner/digit-strings.md), [proper-names.md](../../grammar/intermediate/proper-names.md) (line 233 only), and the later page each D4 (b) row names, which the orchestrator writes into the brief and which must not be on 3a, 3c or 3d's list.
+
+**3c Relations, roles, compounds, social ties.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items (G3 rows): relations.md, all four (U4 for `ganem`; *as if* by D4 (b) to the later page); roles.md, all six (*`-r` with no matching event* 1; *`-l` undergoer of see* 1, the prose half, since 2a fixed the gloss); compounds.md, all four (U5 option 2 with the reason in its Fix it; *no `-n` or `-r` join* 1: drop the sentence; `zezalal` → `zerulalogobal`); social-ties.md, all four. The brief carries the orchestrator's probe of the forms the G3 rows' unit notes flag.
+**May edit:** [relations.md](../../grammar/beginner/relations.md), [roles.md](../../grammar/beginner/roles.md), [compounds.md](../../grammar/beginner/compounds.md), [social-ties.md](../../grammar/beginner/social-ties.md), and the later pages the D4 (b) rows name (from the brief, not on 3a, 3b or 3d's list).
+
+**3d Seams, intention, ability, firm and soft, feelings.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items (G3 rows): label-seams.md (U6); intention.md, *the `/h/` map-root rejection is not taught*; can-and-cant.md, *`#ability-fallback`'s two uses* (1, `hodaxol`); firm-soft.md, *whether `yam` and MAY combine*; questions.md / firm-soft.md, *what `yael` answers* (D4 (b)); how-you-feel.md, all three (the third is already answered).
+**May edit:** [label-seams.md](../../grammar/beginner/label-seams.md), [intention.md](../../grammar/beginner/intention.md), [can-and-cant.md](../../grammar/beginner/can-and-cant.md), [firm-soft.md](../../grammar/beginner/firm-soft.md), [how-you-feel.md](../../grammar/beginner/how-you-feel.md), [questions.md](../../grammar/beginner/questions.md) (the `yael` promise only).
+
+### Phase 4: parser rejections II, Intermediate and Advanced statements, Claritish
+
+4a is the wave's only code unit. 4b, 4c and 4d edit disjoint pages, and none of them is on 4a's list. 4b needs 2c's roots and 3a's predication.md, both landed.
+
+**4a Parser II: label reach, ties, lists, `dar`.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+Items: label-reach.md, U8 1′ (the `gul hual` parser fix and the order hedge, kind, `gul`, `hual`), *which `/w/` words hedge a kind word* (1), *`gorem` with `gul`, or with no `bl-` word* (1 and b: reject bare `gorem`); comparatives.md, U3 (reject; design-decisions.md entry); list-structure.md, *a hook after a non-final list item* (1: reject; Pick one 2's wrong option becomes *not a sentence*) and *`wubam` on the earlier list* (1: the table's Where row says either list); resume-sense.md, *a second `/ɡ/` after `dar` + `/ɡ/` resume* (1: the parser and reader attach every `/ɡ/` right after `dar` to `dar`; the page states it).
+**May edit:** `src/parse/`, `src/interpret/` and their tests; [label-reach.md](../../grammar/intermediate/label-reach.md), [comparatives.md](../../grammar/beginner/comparatives.md), [list-structure.md](../../grammar/intermediate/list-structure.md), [resume-sense.md](../../grammar/intermediate/resume-sense.md) (that statement only); `interpreter.md`, `unassigned-reserved.md`, `design-decisions.md`.
+
+**4b Phonotactics, names, chains, turn words.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items (G4 rows): phonotactics.md, all three; proper-names.md, *extra-noun `-n` in the hook row* (1, with an `aon` example; its English names the phrase as a title), *no `/w/` + `-n` or `/h/` + `-n` example* (1, with 2c's roots), *`zebahel gazozon.` doubles as a Practice answer*; predication.md, *what `zazozon gazabanan.` means* (accepted 3: predication.md drops the `-n` contrast and changes the Pick one's wrong option; proper-names.md#countries-traditions takes `gazabanan` beside `gazabanam`); longer-chains.md; more-turn-words.md, *Compare-with names `!`* and U9 (2 + 3); *Small fix: tone-marks.md Fix it wording* (the grammar page).
+**May edit:** [phonotactics.md](../../grammar/intermediate/phonotactics.md), [proper-names.md](../../grammar/intermediate/proper-names.md), [predication.md](../../grammar/beginner/predication.md), [longer-chains.md](../../grammar/intermediate/longer-chains.md), [more-turn-words.md](../../grammar/intermediate/more-turn-words.md), [tone-marks.md](../../grammar/intermediate/tone-marks.md).
+
+**4c Knowing, ranges, reach, special values.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items (G5 rows): evidentiality.md, U14 option 2 and both example rows; ranges.md, all three (the `oen` example's English names the range as a title, per the orchestrator check); word-reach.md, *doubting the inner sentence of a dependent* (1), *a channel in a question*, *Small fix: word-reach.md holder row* (the holder-versus-none row is already answered); special-values.md, *`vrawal` / `vramowal`*; *Small fix: hook-compounds.md syllable italics*; *Small fix: hooked-joins.md Fix it 1*.
+**May edit:** [evidentiality.md](../../grammar/intermediate/evidentiality.md), [ranges.md](../../grammar/intermediate/ranges.md), [word-reach.md](../../grammar/intermediate/word-reach.md), [special-values.md](../../grammar/advanced/special-values.md), [hook-compounds.md](../../grammar/advanced/hook-compounds.md), [hooked-joins.md](../../grammar/advanced/hooked-joins.md).
+
+**4d Claritish lessons.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Follow [claritish-style.md](../../meta/claritish-style.md) and [claritish-editor-data.md](../../meta/claritish-editor-data.md). Items (G1b rows): *wants-and-plans.md: what PLAN (and WANT) means in a question*; *decisions-and-tries.md: drop-in … for now / for good* (accepted 3); *feelings.md: an English strength word*; *tone-marks.md: leave the mark off …; the laughing cue* (accepted 2: a written laugh or wink is English's makeshift tone mark, so `%` replaces it; words that state the tone need no mark). Each needs no grammar-page ruling beyond what its row states; the lesson teaches it.
+**May edit:** [wants-and-plans.md](../../grammar/claritish/wants-and-plans.md), [decisions-and-tries.md](../../grammar/claritish/decisions-and-tries.md), [feelings.md](../../grammar/claritish/feelings.md), [claritish/tone-marks.md](../../grammar/claritish/tone-marks.md), `data/claritish-triggers.csv`.
+
+### Phase 5: very-and-slightly to Beginner, resume and collectives, `derl` and `xun`
+
+5a edits the moved page, comparatives.md, fill-ask-jobs.md and the band registries; 5b edits two pages; 5c is the wave's only code unit, with one page. 5a needs 4a's comparatives.md and 1b's fill-ask-jobs.md; 5b needs 2a's glosses and 4a's `dar` rule.
+
+**5a Move very-and-slightly.md into Beginner.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+Follow [restructure-sittings.md](../../meta/procedures/restructure-sittings.md). Items: U7 option 1 (`git mv` into `beginner/`, place it just before comparatives.md in *Counting and comparing*, move its short-reply paragraph and three Practice items to fill-ask-jobs.md#short-replies, and move its allowlist row to the Beginner path); comparatives.md, *a form for slightly more* (with `wamezem`), *does name order matter in a tie*, and the `wohalal` orchestrator check (comparatives.md says *far* / *much*); very-and-slightly.md, *order of the five degree words*, *no degree word = strength unstated*, *where `haburom` may stand* (*kind of angry* is already answered). Run `npm run page-refs -- very-and-slightly.md` first; a link that breaks is fixed by the tools, never by hand.
+**May edit:** [very-and-slightly.md](../../grammar/intermediate/very-and-slightly.md) (moved), [comparatives.md](../../grammar/beginner/comparatives.md), [fill-ask-jobs.md](../../grammar/beginner/fill-ask-jobs.md), `docs/grammar/.vitepress/lib/reading-order.ts`, the drill allowlist, the level reviews, [learning-levels.md](../../meta/learning-levels.md), and the files `move-heading` rewrites.
+
+**5b Resume and collectives.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items (G4c rows): resume-sense.md, U11 option 1, the `/w/`, `/y/` and `/x/` resume examples, *`dar` + `/ɡ/` resume where a pointer reaches the noun* (with the orchestrator's topic-noun probe), and *Practice Pick one 2* (accepted 2); collectives.md, *`zayam`* (1: drop the clause), U12 option 2 (state that plain `-r` leaves *together* open and `-rx` keeps it), *character trait + `hual`*.
+**May edit:** [resume-sense.md](../../grammar/intermediate/resume-sense.md), [collectives.md](../../grammar/intermediate/collectives.md).
+
+**5c Reader: `derl` blanks and `xun`.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+Items: U10 option 1 (the reader gives `derl` its blank under any act; fill-ask-roles.md writes the reported-question sentence and *whether anyone* with `derl zer`); U2's reader bug (`A xun B` reads as `A xan B vul`).
+**May edit:** `src/interpret/`, `src/realize/` and their tests, [fill-ask-roles.md](../../grammar/intermediate/fill-ask-roles.md), `interpreter.md`, `realizer.md`, `solver.md`.
+
+### Phase 6: checkpoints I, the depiction relation
+
+The checkpoint units each edit only their sittings' Practice sections and report allowlist rows. 6d edits of-relations.md and permission-consent.md, which no checkpoint unit in this wave touches.
+
+The checkpoint brief, for every checkpoint unit: follow [drill-generation.md](../../meta/procedures/drill-generation.md) (Execute, Recycle) as a **top-up**. Add at least one item for each reading the brief names, in a direction and kind the sitting is short of, and keep each section's counts within the procedure's limits. The orchestrator rebuilds the pack (`node scripts/checkpoint-pack.mjs`) right before each launch.
+
+**6a Checkpoints: predication, joins, relations.**
+Agent `checkpoint-writer`, `model: opus`, effort `high`.
+Readings: predication.md, the verbless last-`/ɡ/` predicate; joins.md, U1; relations.md, U4.
+**May edit:** the Practice sections of [predication.md](../../grammar/beginner/predication.md), [joins.md](../../grammar/beginner/joins.md), [relations.md](../../grammar/beginner/relations.md).
+
+**6b Checkpoints: roles, compounds, label seams.**
+Agent `checkpoint-writer`, `model: opus`, effort `high`.
+Readings: roles.md, `-r` with no matching event and `zwudayebel`; compounds.md, U5; label-seams.md, U6.
+**May edit:** the Practice sections of [roles.md](../../grammar/beginner/roles.md), [compounds.md](../../grammar/beginner/compounds.md), [label-seams.md](../../grammar/beginner/label-seams.md).
+
+**6c Checkpoints: ability, short replies, names.**
+Agent `checkpoint-writer`, `model: opus`, effort `high`.
+Readings: can-and-cant.md, `hodaxol` over a multi-root activity; fill-ask-jobs.md, V1 and the letter-keeping one-noun reply; proper-names.md, a two-vowel hook + `-n`.
+**May edit:** the Practice sections of [can-and-cant.md](../../grammar/beginner/can-and-cant.md), [fill-ask-jobs.md](../../grammar/beginner/fill-ask-jobs.md), [proper-names.md](../../grammar/intermediate/proper-names.md).
+
+**6d The depiction relation.**
+Agent `proposal-worker`, `model: fable`, effort `high`.
+Items: add the depiction overlay rows (`g` and `h`, kind `of_relation`, on 2c's root) to `data/lexicon-overlays.csv`, anchored at a new H3 or row on [of-relations.md](../../grammar/intermediate/of-relations.md); teach it there beside *part of* and *made of*, with *a photo of us*, a `/h/` example (*paints, depicting Alazun*), and the *her photo* contrast with `om`; give [permission-consent.md](../../grammar/intermediate/permission-consent.md#consent) the consent example from [depiction](#depiction-relation). If the solver leaves the new key as `noRule`, add its translation row and the solver test. Check that `npm run sweep -- --diff` shows no new left reading beyond the new key's.
+**May edit:** `data/lexicon-overlays.csv`, [of-relations.md](../../grammar/intermediate/of-relations.md) (not its Practice), [permission-consent.md](../../grammar/intermediate/permission-consent.md), `src/interpret/` and its tests, `solver.md`, `interpreter.md`.
+
+### Phase 7: checkpoints II and closing
+
+Three checkpoint units on disjoint sittings, using the checkpoint brief of phase 6.
+
+**7a Checkpoints: label reach, fill-ask roles, hinges.**
+Agent `checkpoint-writer`, `model: opus`, effort `high`.
+Readings: label-reach.md, U8 1′, any `/w/` degree word before a kind word, and `gorem … gul`; fill-ask-roles.md, U10; more-hinges.md, `hahom` with no degree word and `hahom` + a `bl-` event noun.
+**May edit:** the Practice sections of [label-reach.md](../../grammar/intermediate/label-reach.md), [fill-ask-roles.md](../../grammar/intermediate/fill-ask-roles.md), [more-hinges.md](../../grammar/intermediate/more-hinges.md).
+
+**7b Checkpoints: resume, list structure, because.**
+Agent `checkpoint-writer`, `model: opus`, effort `high`.
+Readings: resume-sense.md, `/ɡ/` words after `dar`; list-structure.md, `wubam` on either list; because-and-iff.md, U13.
+**May edit:** the Practice sections of [resume-sense.md](../../grammar/intermediate/resume-sense.md), [list-structure.md](../../grammar/intermediate/list-structure.md), [because-and-iff.md](../../grammar/intermediate/because-and-iff.md).
+
+**7c Checkpoints: evidentiality, of-relations.**
+Agent `checkpoint-writer`, `model: opus`, effort `high`.
+Readings: evidentiality.md, U14; of-relations.md, the depiction relation (new word).
+**May edit:** the Practice sections of [evidentiality.md](../../grammar/intermediate/evidentiality.md), [of-relations.md](../../grammar/intermediate/of-relations.md).
+
+### Closing
+<a id="closing"></a>
+
+After phase 7's gate, the orchestrator:
+
+1. Checks that every audit row and V1 to V4 is done, skipped with a write-up, or already answered.
+2. Adds one item to `grammar-newcomer-rewrite.md`'s plan: a `style-editor` review (`model: fable`, effort `high`) of `npm run changed-sections -- <style base rev>`, to run once that rewrite is done.
+3. Deletes this file with `git rm`, since the grammar pages, meta notes and data now own every result ([folder and links](../../meta/procedures/proposals.md#folder-and-links)), and tells the user that `grammar-newcomer-rewrite.md` may resume (D9).
+
+## Open decisions
+<a id="open-decisions"></a>
+
+None. Depiction Q3 was decided on 2026-12-01 (Status line).
 
 ## Audit findings
 <a id="audit-findings"></a>
 
-Run 2026-12-01, read-only, in eight units by reading order (G1, G1b, G2, G3, G4, G4b, G4c, G5); G1, G4 and G5 hit the tool-call cap and their remaining lines went to G1b, G4b and G4c, or a second pass. Each unit's rows are below as written, under its own heading. Every line under [Gaps](#gaps) has a row; a line's *Left* or *partial* note in G1 or G4 is covered by the unit named there.
+Run 2026-12-01, read-only, in eight units by reading order (G1, G1b, G2, G3, G4, G4b, G4c, G5); G1, G4 and G5 hit the tool-call cap and their remaining lines went to G1b, G4b and G4c, or a second pass. Each unit's rows are below as written, under its own heading. Every line of the *Gaps* list that seeded the audit has a row (the list was dropped at the merge, 2026-12-01); a line's *Left* or *partial* note in G1 or G4 is covered by the unit named there.
 
 **Totals** (approximate, from the units' reports): about 150 rows. Already answered about 15, agent-settled about 70, needs user 46 (32 accepted under D10, 14 in [Decisions for the user](#decisions-for-the-user)), small fixes confirmed about 30 (several new), already fixed 3 (the phonology.md opening, `edge:force`, speech-manner.md's `!`). No row moved to `reading-realizer.md` or `unsure-defaults.md`.
 
@@ -1367,10 +1528,12 @@ Probe inputs: `tmp/scratch/grammar-gaps-audit/g4c/forms.txt` (one `parse.mjs --c
 
 **Unit notes:** The small-fix rows sit after the grammar rows, not by reading order. The English for the `oen` example ("group") is the agent's own reading of *names the range as a whole* on ranges.md:85. *(new)* The special-values gloss bug also hits the spelled `grazawal` and the `wu` form `g+3e-`, beyond the shorthand the gap line names (folded into that row). The `edge:force` noRow on `yel` in the A12 probes is the separate interpreter small fix, not A12's.
 
-## Decisions for the user
+## Rulings U1 to U14 (D11)
 <a id="decisions-for-the-user"></a>
 
 These 14 rulings are kept for the user under D10. Each one adds or changes a meaning when the alternatives are real, rests on a low-confidence call about meaning, has two units recommending opposite options, or is a D4 (c) move. The evidence is in the unit's row above. A second research pass on 2026-12-01 checked each recommendation against the pages its row named and probed the forms it cites; each **Research:** line says what that pass found, and the recommendation after it replaces the unit's.
+
+**Decided (D11, 2026-12-01):** the user accepted every recommendation below, as revised: U1 option 1 (with 3 as its reason), U2 1, U3 1, U4 1, U5 2, U6 1, U7 1, U8 1′, U9 2 + 3, U10 1, U11 1, U12 2, U13 2, U14 2. The three new findings at the end are accepted as recommended: in a verbless body the last `/ɡ/` word is the predicate, the `gul hual` parser fix goes in U8's unit, and the resume gloss is a small fix after U12.
 
 **U1. joins.md: a closed adjective list (`… gal`) against a bare row (G1).** (1) The same claim as the bare row, with the qualities taken as one unit. (2) Closed means exhaustive: *a dog that is just angry and big*, like single-item *just X*. (3) `gal` only groups the adjectives, so that a join or a `/w/` word applies to all of them. **Research:** option 2 misreads the closed ending. Exhaustive *just X* is the single-item reading only (joins.md:460, :469); with two or more items, joins.md's ending table gives `-l` *the listed items are the only ones in play* with English *(no extra words)*. Every closed `/ɡ/` or `/v/` list in the docs reads as plain *and*: `gerulol gamezem gul gelazem gal` *big, and neither red nor small* (list-structure.md:201), `vowurol dahelan vayebel val` *walks and sees Ahelan* (verb-and-stance-joins.md). What `gal` adds is grouping: it is the fence that nesting and `wubam` need, and it stops a `/ɡ/` after a noun join from being SHARED (list-structure.md:164); in a verbless body, a `/ɡ/` after a closed list is the predicate (verbless-sentences.md). `zodozel gonumul gelazem gam vowurol.` parses with `g-and.open`. **Recommendation:** (medium-high) option 1, with option 3 as its reason: the same claim as the bare row, the qualities taken as one list, and `gam` adds *(and possibly more)*.
 
@@ -1402,6 +1565,6 @@ These 14 rulings are kept for the user under D10. Each one adds or changes a mea
 
 **Found in the research pass (new):**
 
-- *Reader, verbless noun + two `/ɡ/` words (needs user):* the reader gives no predicate to `zodozel gonumul gelazem.` or to sakes.md:176's `zanal godethur guwathal.`. Before the U13 fix, someone must rule which reading a bare row has in a verbless body: both words are predicates (sakes.md's reading), or the last word is the predicate and the earlier ones describe the noun (*an angry dog is big*). verbless-sentences.md settled only the closed-list case (`… gal`).
-- *Parser:* `zazozon godozel gul hual.` errors as a short reply while `zazozon vowurol vul hual.` parses (U8).
-- *Gloss:* a plain `-r` resume of a collective verb carries the antecedent's `-x` in its gloss, and `-rx` doubles it (U12).
+- *Reader, verbless noun + two `/ɡ/` words (needs user):* the reader gives no predicate to `zodozel gonumul gelazem.` or to sakes.md:176's `zanal godethur guwathal.`. Before the U13 fix, someone must rule which reading a bare row has in a verbless body: both words are predicates (sakes.md's reading), or the last word is the predicate and the earlier ones describe the noun (*an angry dog is big*). verbless-sentences.md settled only the closed-list case (`… gal`). **Recommendation:** (medium) the last word is the predicate. Each meaning then has its own one-sentence form: the bare row is *an angry dog is big*, and `zodozel gonumul gelazem gal.` (parses, `z-dog | [g-angry | g-big | g-and]`) is *a dog is angry and big*. If both words were predicates, the bare row would only repeat the `gal` form, and *the angry dog is big* would need a verb or two sentences. It also extends predication.md's rule that a `/ɡ/` word inside a longer sentence describes its noun. The cost is in the docs only: sakes.md:176 becomes `zanal godethur guwathal gal.` (parses), and a learner's `zazozon godozel gelazem.` reads *Azozon the dog is big*, so *Azozon is a big dog* takes `gal`. With this rule, U13 option 2 needs one more statement: `gebem` right before `gahum` is part of one hinge and shares its `bl-` partner, so the pair is the predicate.
+- *Parser:* `zazozon godozel gul hual.` errors as a short reply while `zazozon vowurol vul hual.` parses (U8). **Recommendation:** fix it in U8's unit, with label-reach.md's edit that states the order, not in the small-fixes phase, because it changes what the parser accepts.
+- *Gloss:* a plain `-r` resume of a collective verb carries the antecedent's `-x` in its gloss, and `-rx` doubles it (U12). **Recommendation:** a small fix after the U12 ruling. Under option 2, `vozuyer` glosses `v-←sing` and `vozuyerx` glosses `v-←sing-x`.
