@@ -13,7 +13,7 @@
   restates; translations of a contrast pair in different tenses; a claim taken from a recipe page or an
   editor-only note instead of the owning page; "differ only here" for a pair that differs in
   more than one place; an English translation (a cleft, *still*, *again*) that implies more than the
-  reader entails.
+  reader entails; a generalization over a whole table (*each row …*) that fails on some rows.
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

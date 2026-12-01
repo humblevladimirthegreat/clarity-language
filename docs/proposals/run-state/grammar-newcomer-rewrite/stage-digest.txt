@@ -46,6 +46,11 @@
   forms differ in more than one place; a claim resting on an editor-only page (rest it on what the
   learner page shows). P4's writers lost a verify run to a same-page link to a later H3 (the build
   rejects it) and to a parenthesis inside a translation.
+- P4's audit found these; avoid them: a generalization over a whole table (*each row …*, *in the
+  single-item rows …*) that fails on some rows; an English cleft (*It isn't X who …*) that implies more
+  than the reader entails. beginner-lead counts the sentences up to the H3's first table or example.
+  A form the old page showed only inline may fail the full verify's round trip as a standalone example
+  (the scoped check in a worktree does not run it); keep such a form inline.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence; a single word passes alone.
 - Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner
