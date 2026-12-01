@@ -1,0 +1,90 @@
+Brief: grammar-newcomer-rewrite, unit A6 (audit unit)
+
+You are a proposal-worker running one fact audit. You wrote none of these pages.
+
+## Pages (rewritten in P5 by B10, B11), in reading order
+
+- docs/grammar/beginner/spans.md (B10)
+- docs/grammar/beginner/fault.md (B11)
+
+<rev> is 31f7a35 (P5's briefs commit, before the rewrite). Compare with `git show 31f7a35:FILE`.
+After the rewrite, the P5 orchestrator changed spans.md `#y-spans` to show `y<Wow>` inline, as the
+old page did, because that example fails the realizer's round trip; leave that as it is.
+
+## Claims the writers flagged: check each against its owner
+
+- fault.md: new `zazozon vudurul thomam thahul blarl zalazun vezuyol.` translated *It may be that Azozon left because Alazun spoke, and that Alazun was wrong to*, MAY covering the whole claim per clause.md#which-covers-which; the page itself only says MAY hedges the fault. Check the scope against the owner.
+- fault.md: the rule *the act goes in the `bl-` word, not the person* is now the page's own (the old prose credited dependents.md#hinges, which does not state it); `thahul blalazun` parses, so "never" is a usage rule only. The sentence that a thing is fine in the `bl-` word (tied to `thahur blerulal`) is kept; no page says whether `thahul` + a thing noun is meaningful.
+- fault.md: new `zazozon vudurul thahur blarl zalazun vezuyol.` completes the `-l`/`-m`/`-r` set.
+- spans.md #loans: "`~` goes on a word you aren't sure of" (reworded from the `/y/` wording about names).
+- spans.md #pos: "a cite as the verb = the action is saying those words" (from the translation and the table's "echo the act as wording"); "a loan word sits where a native word with its letter sits".
+- spans.md #asides-th: new `zodozel gerulol vowurol th(zazozon vezuyol).` read as the whole sentence being what Azozon says.
+- spans.md Practice E→A 6 answers `th(hugowul)`, while the H3 says a one-word comment takes a plain word; check which is right.
+
+## Worktree
+
+Your worktree is /home/user/clarity-language/tmp/worktrees/A6. Work only there: start every Bash command with `cd /home/user/clarity-language/tmp/worktrees/A6 && `, and put `/home/user/clarity-language/tmp/worktrees/A6/` at the start of every Read, Edit and Write path. A path without it edits the main checkout.
+
+## May edit
+
+The two pages above. Nothing else; report anything else that needs a change.
+
+Turn cap: count your tool calls. Stop at the first item boundary (a finished page) after 40 tool calls, leave the tree green, run `npm run verify -- --changed --allow-generate`, and report **left:** as steps. The orchestrator briefs a fresh worker from that list.
+
+## Digest
+
+- Task: fact-check the rewrite of the pages in your brief. You wrote none of it. Compare each page
+  with its version at <rev>, the commit your brief names (git show <rev>:FILE), headings first, then the changed H3s.
+- Claims: list every rule, default, reading or near-miss claim in the new prose that neither the old
+  page nor the owning page states, with the line. Fix wording that overstates what the source says;
+  report a claim that would need a new rule, and do not fix it.
+- Examples: run every new example through one batched parse.mjs --check-lexicon call and compare
+  each gloss with the page's gloss line. Where the prose explains what an example means, check that
+  reading in one node scripts/reading.mjs probe file. Check that each new example uses only
+  constructions taught on the page or earlier (find.mjs).
+- Summaries: each teaching H3 has exactly one, and it states only what the H3 teaches.
+- Practice still agrees with the prose.
+- Patterns found so far, check for them: a paraphrase or practice line that drifts from the rule it
+  restates; translations of a contrast pair in different tenses; a claim taken from a recipe page or an
+  editor-only note instead of the owning page; "differ only here" for a pair that differs in
+  more than one place; an English translation (a cleft, *still*, *again*) that implies more than the
+  reader entails; a generalization over a whole table (*each row …*) that fails on some rows.
+- Report also: any pattern of invention the next phase's digest should warn against.
+- Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
+  tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
+  grammar-docs.md sections only when a question comes up.
+- The page is the source of truth, so the rewrite does not change the language: no new form,
+  reading, rule, exception or default. Each rule the new prose states is on the page now or on the
+  page that owns that subsystem (AGENTS.md table). If a point you need is stated nowhere, leave it
+  out and report it.
+- Structure stays: the H1 and its one-line job; every H3, with its title, {#id} and order; Practice;
+  See also. Contrasts, near misses and new examples go inside the H3 they explain; add no heading.
+  Tables keep their columns and rows unless the read-by block says no tool reads them.
+- Examples: new ones parse (node scripts/parse.mjs --check-lexicon --at <page>#<id> '<a>' '<b>' …,
+  one batched call, <id> the H3 they go in), get a morph gloss line per glosses.md, use the house
+  cast, and use only constructions taught on this page or earlier in reading order (--at prints a
+  learning-order line for each one taught later). Keep every existing
+  example; the read-by block names the ones tools read.
+- Teach now: no previews of later pages, no forward links (the build lints them).
+- Overlay cue, inline: (cue: same root as `<-l citation>` *<English>*: <one short why>), no emoji
+  or scene literal (grammar-docs.md#when-to-state-a-scene-cue). Rewrite an old scene cue this way;
+  table Cue cells keep their scenes.
+- Pilot audit found these inventions; avoid them: a "so" clause that turns a mnemonic into a
+  derivation (frame a memory aid as one); a summing-up line that answers a question the page leaves
+  open; a contrast paraphrase that contradicts a rule elsewhere on the page.
+- Agent summary: directly under each teaching H3 (not Practice or See also), one comment
+  <!-- Agent summary: ... --> with the H3's rules, tersely: forms in backticks, notes style, ≈ and →
+  allowed. It states nothing the H3 does not teach.
+- Practice: leave it, except an item the new prose makes wrong; fix that item and report it.
+- Verify with npm run verify -- --changed --allow-generate (Bash timeout 300000). Never run the full
+  npm run verify, npm run build or a bare npm test: the orchestrator runs the one full verify after
+  the merge. Never paste raw build output. Clear any prose warning on your page; do not update the
+  baseline.
+- You work only in the worktree your brief names: start every Bash command with cd <wt> && , and put
+  <wt>/ at the start of every Read, Edit and Write path. cd does not carry over between calls.
+- Do not commit; the orchestrator commits. Never link to a file under docs/proposals/.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
+  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
+  clean point, leave the tree green, and report: done, left (as steps), files touched.
+- Report (about 150 words): done; teach words before → after per page; claims left out for want of
+  an owning statement; practice items fixed; verify line; skips with reasons; left; inefficient.
