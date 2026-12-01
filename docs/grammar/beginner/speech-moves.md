@@ -21,9 +21,9 @@ Inbound links: npm run page-refs -- speech-moves.md
 How to start a new speech move (one statement, question, command, or other act) with `/y/`: call someone, react, or say whether you are stating, asking, commanding, or forbidding. You can also keep the move you started going with `/x/`.
 
 ### Turn (`/y/`): start a new speech move {#turn-y}
-<!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → it sits at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. -->
+<!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. -->
 
-A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself. A `/y/` word starts a new turn, so it goes at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause). A period closes the body. Spoken, a period is a **rest**: one silent beat.
+A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself. A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause). A period closes the body. Spoken, a period is a **rest**: one silent beat.
 
 > `zodozel vowurol.`
 >
@@ -44,7 +44,7 @@ To call someone into the turn, put `/y/` before their name, which ends in `-n`. 
 >
 > "Alazun!" (calling Alazun)
 
-The first letter is what makes this a call. Put `/z/` on the same name and you're no longer talking to Alazun: Alazun is the subject, the one who acts.
+Change the first letter and it's no longer a call. Put `/z/` on the same name and you're no longer talking to Alazun: Alazun is the subject, the one who acts.
 
 > `zalazun vowurol.`
 >
@@ -158,7 +158,7 @@ A call can come first in the same turn, before the act word:
 ### Word order for each act {#act-word-order}
 <!-- Agent summary: the role letters already say who did what → the body can come in any order with the same meaning; still use each act's default order (the act word is one short syllable; if the listener misses it, the order still shows the act). Statement: verb late (subject, object, verb) `zazozon dubogal vabuvul.`; question: verb second (one word, the verb, the rest) `yel zazozon vabuvul dubogal.`; command: verb first `yol vabuvul dubogal.`; prohibition: verb late, as in a statement `yul dubogal vabuvul.`. Only a command starts with its verb; a question or prohibition whose act word gets lost sounds like a statement. `/b/` (who receives) stays right after the verb wherever the verb goes: `yol varal bazozon.`. Question with no subject: another word goes before the verb, so it still does not start with the verb: `yel dubogal vabuvul.`. -->
 
-The first letter of each word already says its role, so the body can come in any order and who did what stays the same. Each act still has a **default order**, and you should use it. The act word is one short syllable, and if a listener misses it, the order still tells them which act you meant. Here is one sentence as each act, and what moves is the verb `vabuvul`:
+The first letter of each word already says its role, so the body can come in any order and who did what stays the same. Each act still has a **default order**, and you should use it. The act word is one short syllable, and if a listener misses it, the order still tells them which act you meant. Here is the same action as each act. Watch where the verb `vabuvul` goes:
 
 > `zazozon dubogal vabuvul.`
 >
