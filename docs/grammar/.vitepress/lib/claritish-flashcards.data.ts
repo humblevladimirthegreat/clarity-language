@@ -30,7 +30,7 @@ declare const data: ClaritishFlashcardsData
 export { data }
 
 export default {
-  watch: ['../../claritish/*.md'],
+  watch: ['../../claritish/*.md', '../../../../data/claritish-keywords.csv'],
   load(): ClaritishFlashcardsData {
     const pack = loadClaritishPack(claritishLessons)
     return {
