@@ -48,7 +48,7 @@ To report a *who* / *what* question inside a claim (*Azozon asks who walks*), pu
 
 > `zazozon vezuyol derl zar vowurol.`
 >
-> z-Azozon | v-tell | d-whether-clause | z-something | v-walk
+> z-Azozon | v-tell | d-whether-clause | z-wh | v-walk
 >
 > "Azozon asks who walks."
 

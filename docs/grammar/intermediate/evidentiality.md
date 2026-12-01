@@ -286,7 +286,7 @@ To leave the source unnamed, say `thebam bleyel blar` (*according to some person
 
 > `zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.`
 >
-> z-Alazun | [th-REPORTED | [bl-person | bl-something]] | v-departure . y-statement | z-speaker | v-knowledge | d-whether-clause | z-something
+> z-Alazun | [th-REPORTED | [bl-person | bl-something]] | v-departure . y-statement | z-speaker | v-knowledge | d-whether-clause | z-wh
 >
 > "Alazun left, according to someone. I know who."
 
