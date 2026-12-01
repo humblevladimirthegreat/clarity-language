@@ -831,7 +831,7 @@
     ]
   },
   "src/english-helper/plant.test.ts": {
-    "hash": "2605116952cb",
+    "hash": "08ae4ae8ff6f",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -879,7 +879,7 @@
     "reads": []
   },
   "src/find/query.test.ts": {
-    "hash": "0f48d6e4fdb3",
+    "hash": "f8e9b4899905",
     "reads": []
   },
   "src/find/rewrite.test.ts": {
@@ -1054,7 +1054,7 @@
     "reads": []
   },
   "src/game/engine.test.ts": {
-    "hash": "8500c0ca1015",
+    "hash": "9863847fc5bb",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1081,7 +1081,7 @@
     "reads": []
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "53069227d1d7",
+    "hash": "85f4793289d5",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1153,7 +1153,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "6652ae57d4c0",
+    "hash": "4fd8d3f72365",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1167,7 +1167,7 @@
     ]
   },
   "src/interpret/run.test.ts": {
-    "hash": "54f1db5c5841",
+    "hash": "606b918ae0a4",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1182,11 +1182,11 @@
     "reads": []
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "8e2ee953ed9c",
+    "hash": "a96a529c8497",
     "reads": []
   },
   "src/interpret/solve.test.ts": {
-    "hash": "af157b216e61",
+    "hash": "aac56a171a64",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1366,7 +1366,7 @@
     "reads": []
   },
   "src/parse/ambiguity.test.ts": {
-    "hash": "3061323c8c82",
+    "hash": "e8aa8efa7779",
     "reads": []
   },
   "src/parse/boundaries.test.ts": {
@@ -1386,7 +1386,7 @@
     "reads": []
   },
   "src/parse/constructions.test.ts": {
-    "hash": "d90efbfd3592",
+    "hash": "16c5788f6df4",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -1496,11 +1496,11 @@
     ]
   },
   "src/parse/inspect.test.ts": {
-    "hash": "2fc804122958",
+    "hash": "463fc4cd5a18",
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "3998c7240a14",
+    "hash": "2d55246ae581",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1525,11 +1525,11 @@
     "reads": []
   },
   "src/parse/parse.test.ts": {
-    "hash": "b2442112b0c4",
+    "hash": "c9d715c3b21e",
     "reads": []
   },
   "src/parse/resolve.test.ts": {
-    "hash": "4ec29765425c",
+    "hash": "eff56a403ae2",
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
@@ -1595,6 +1595,10 @@
       "docs/grammar/"
     ]
   },
+  "src/realize/replies.test.ts": {
+    "hash": "3b0b104e3cf0",
+    "reads": []
+  },
   "src/retie/comments.test.ts": {
     "hash": "2f95c7ff45ad",
     "reads": []
@@ -1620,7 +1624,7 @@
     "reads": []
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "dd00f0a35c01",
+    "hash": "caa48eb959d2",
     "reads": []
   },
   "src/retie/unreadable.test.ts": {

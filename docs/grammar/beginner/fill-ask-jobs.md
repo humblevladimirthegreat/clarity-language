@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #what-kind: 1 construction home
-- #short-replies: 1 construction home, 3 rejections, 1 interpreter row, 1 interpreter class, 2 canonical choices
+- #short-replies: 1 construction home, 3 rejections, 1 interpreter row, 1 interpreter class, 4 canonical choices
 Inbound links: npm run page-refs -- fill-ask-jobs.md
 -->
 
