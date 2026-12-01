@@ -141,9 +141,14 @@ function stemLabel(roots: string[], built: string, pos: string, ending: Ending, 
     if (!listed) throw noRule("an unlisted hook compound");
     return strip(listed);
   }
-  if (roots.length === 1) return strip(leafOf(pos, roots[0]!, ending, tables));
-  const labels = roots.map((root) => strip(leafOf(pos, root, "l", tables)));
-  const last = strip(leafOf(pos, roots.at(-1)!, ending, tables));
+  // A role word's stem is an event, so its last root takes the root's verb sense when it has one
+  // (glosses.md#round-trip: `gwudayebexal`, `g-episode-patient-see-able`, not `-eye`), as the glosser writes it.
+  const head = roots.at(-1)!;
+  const verb = built === "role" && tables.published.get(head)?.posEnglish[ending === "m" ? "abstract" : "concrete"].v;
+  const headLabel = (): string => (verb ? leafOf("v", head, ending, tables).slice(2) : strip(leafOf(pos, head, ending, tables)));
+  if (roots.length === 1) return headLabel();
+  const labels = roots.map((root, i) => (i === roots.length - 1 && verb ? leafOf("v", root, "l", tables).slice(2) : strip(leafOf(pos, root, "l", tables))));
+  const last = headLabel();
   if (!last.startsWith(labels.at(-1)!)) throw noRule("a compound whose last part's ending changes its label");
   return `${labels.join("-x-")}${last.slice(labels.at(-1)!.length)}`;
 }

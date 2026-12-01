@@ -251,6 +251,9 @@ describe("round trip", () => {
       ["zazozon venumuthol.", ["zazozon venumuthol."]],
       ["zazozon dezahol vowurolul.", ["zazozon dezahol vowurolul."]],
       ["zual gwuzowurol vozuyel.", ["zual gwuzowurol vozuyel."]],
+      // A role word's stem takes its root's verb sense (`g-episode-agent-sit`, `g-episode-patient-see-able`), not its noun sense.
+      ["zazozon dagayul gwuzehohel vayebel.", ["zazozon dagayul gwuzehohel vayebel."]],
+      ["zodozel gwudayebexal.", ["zodozel gwudayebexal."]],
       // A party a built word hosts is its bl- word, right after it.
       ["zazozon venumuthel blalazun.", ["zazozon venumuthel blalazun."]],
       ["zalazun gonumuthael blerulal.", ["zalazun gonumuthael blerulal."]],
