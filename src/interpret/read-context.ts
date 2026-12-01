@@ -225,7 +225,7 @@ const STAKE_URGES = new Set(["a", "ae", "ue"]);
  * After a feeling word whose urge moves you relative to someone (`e`, `o`, `u` and their pairs), the `bl-` word is the urge's
  * landmark instead, held as `hosted` (how-you-feel.md#urge-landmark: "`thewathumum blalazun.`" gets away from Alazun).
  */
-export function takesParty(frame: Frame): boolean {
+export function takesParty(frame: Pick<Frame, "family" | "values">): boolean {
   if (frame.family === "holder") return true;
   if (frame.family !== "sake") return false;
   return !frame.values.horizon || STAKE_URGES.has(frame.values.locus ?? "");
