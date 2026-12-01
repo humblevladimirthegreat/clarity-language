@@ -137,7 +137,19 @@ export function answerable(reading: Reading): boolean {
   if (force && !(force.values.series === "a" || force.values.ask === "yesNo")) return false;
   if (reading.unread.length || reading.claim.clauses || isEmptyClaim(reading.claim)) return false;
   if (!reading.frames.every((f) => f.key === "edge:force" || f.key === "slot:newMember" || f.key === "edge:vocative")) return false;
-  return !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "blank" || t.kind === "clause" || t.kind === "quote");
+  const negative = negativeBody(reading.claim);
+  return !claimTerms(reading.claim).some((t) => (t.kind === "list" && t !== negative) || t.kind === "blank" || t.kind === "clause" || t.kind === "quote");
+}
+
+/**
+ * A negative body a verdict answers (polar-inventory.md#polar-endings): the claim's one plain `u` denial of one listed
+ * item (`yel zazozon veruvol vul.`), the claim's only list.
+ */
+export function negativeBody(claim: Claim): ListTerm | undefined {
+  const lists = claimTerms(claim).filter((t): t is ListTerm => t.kind === "list");
+  const only = lists.length === 1 ? lists[0]! : undefined;
+  if (!only || only.parts.length !== 1 || only.members.length !== 1 || only.shared.length || only.bound) return undefined;
+  return only.frames?.length && only.frames.every((f) => f.key === "joinSeries:u") ? only : undefined;
 }
 
 export function isEmptyClaim(claim: Claim): boolean {

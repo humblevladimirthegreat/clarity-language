@@ -12,7 +12,7 @@
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import type { Translator } from "./translate.js";
 import { pool as poolClaim } from "./translate-conditions.js";
-import { answerable, name, str } from "./translate-helpers.js";
+import { answerable, name, negativeBody, str } from "./translate-helpers.js";
 import type { Ctx, Talk } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 
@@ -145,18 +145,22 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
  * R4d-2: a verdict takes the claim T of the reading it answers, written at that reading's sites (so its `zawan` stays
  * the one answering): `holds(T) :- on(Id).` for `ao`, row 2's `holds(neg(T)) :- on(Id).` for `uo`. A first mention in
  * T takes the answer's own constants under `ao` (row 14; its witness lines are the answer's) and its kind under `uo`.
+ * A negative body ({@link negativeBody}) flips the sign, with T the claim with its denied item.
  * R4d decision O-1: `xahom` between two plain claims adds row 10's `holds(cause(Prior, Next)) :- on(Id).`
  */
 export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: string[]): void {
   if (talk.withdraws) tr.withdrawn.add(talk.withdraws);
   if (talk.answer) {
-    const { to, sign } = talk.answer;
+    const { to } = talk.answer;
+    // A negative body: `yaol` asserts it (the item denied), `yuol` its denial (the item).
+    const negative = negativeBody(to.claim);
+    const sign = negative ? -talk.answer.sign : talk.answer.sign;
     if (sign > 0) for (const f of to.frames) if (f.key === "slot:newMember" && f.hosted) tr.newMembers.add(f.hosted);
     const had = tr.witnesses.get(to.id);
     const ctx: Ctx = { reading: to, id: str(reading.id), subst: new Map(), asserted: sign > 0, out };
-    const t = tr.claim(to.claim, ctx);
+    const { text: t, claim } = negative ? tr.substituted(to.claim, negative, negative.members[0]!, ctx) : { text: tr.claim(to.claim, ctx), claim: to.claim };
     tr.rule(ctx, sign > 0 ? t : `neg(${t})`, []);
-    poolClaim(tr, reading, t, to.claim, sign);
+    poolClaim(tr, reading, t, claim, sign);
     const lines = tr.witnesses.get(to.id);
     if (!had && lines) {
       tr.witnesses.delete(to.id);

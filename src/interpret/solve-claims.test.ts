@@ -1,4 +1,4 @@
-/** Solver tests: what a named thing's words claim (docs/meta/solver.md row 14; proper-names.md, longer-chains.md, predication.md#identity). */
+/** Solver tests: what a named thing's words claim (docs/meta/solver.md row 14), always-except (restrictors.md#always-hual) and verdicts on a negative question (row 34). */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -41,5 +41,26 @@ describe("solve: what a named thing's words claim", () => {
     assert.equal(await verdict(["zalazun gorel blazozon."], "zalazun gorel blalazun."), "unknown");
     // An identity with one landmark and a denied identity with another do not clash.
     assert.deepEqual((await clashes(said("zalazun gorel blazozon.", "zalazun gorel blalazun gul."), base)).clashes, []);
+  });
+});
+
+describe("solve: always except, and verdicts on a negative question", () => {
+  it("always except when it rains claims nothing about the rainy times (restrictors.md#always-hual)", async () => {
+    const said1 = ["zazozon vowurol herulal hual."];
+    assert.equal(await verdict(said1, "zazozon vowurol herulal."), "unknown");
+    assert.equal(await verdict(said1, "herulal zazozon vowurol vul."), "unknown");
+    assert.equal(await verdict(said1, "zazozon vowurol."), "unknown");
+    // Neither walking in the rain nor not walking then clashes with it.
+    assert.deepEqual((await clashes(said("zazozon vowurol herulal hual.", "zazozon vowurol herulal."), base)).clashes, []);
+    assert.deepEqual((await clashes(said("zazozon vowurol herulal hual.", "herulal zazozon vowurol vul."), base)).clashes, []);
+  });
+
+  it("yaol on a negative question asserts its body, yuol denies it (polar-inventory.md#polar-endings)", async () => {
+    assert.equal(await verdict(["yel zazozon veruvol vul. yaol."], "zazozon veruvol vul."), "yes");
+    assert.equal(await verdict(["yel zazozon veruvol vul. yaol."], "zazozon veruvol."), "no");
+    assert.equal(await verdict(["yel zazozon veruvol vul. yuol."], "zazozon veruvol."), "yes");
+    assert.equal(await verdict(["yel zazozon veruvol vul. yuol."], "zazozon veruvol vul."), "no");
+    // A plain question keeps its verdicts.
+    assert.equal(await verdict(["yel zazozon veruvol. yuol."], "zazozon veruvol vul."), "yes");
   });
 });
