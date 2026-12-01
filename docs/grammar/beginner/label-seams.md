@@ -303,6 +303,9 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *angry* | `onumul` |
 | *misstate* | `venumul` |
 | *see* | `vayebel` |
+| *guard* | `agayul` |
+| *run* | `veruvol` |
+| *haste* | `hadurom` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -338,6 +341,14 @@ z-Ahelan | v-misstate-th-situation
 z-Ahelan | [g-anxious-th-situation | bl-map]
 :::
 
+**5.** *A guard, this time, runs.* (someone in a guard costume, acting as one on this occasion)
+
+::: details Show answer
+`zagayuthul veruvol.`
+
+z-guard-th-episode | v-run
+:::
+
 #### Ageben → English {#beginner-ageben-to-english}
 
 **1.** `zazozon ganomuthal.`
@@ -370,6 +381,22 @@ z-type-agent-teach | d-frame | v-see
 z-Alazun | g-toward-role-agent-teach
 
 *Alazun is becoming a teacher.*
+:::
+
+**5.** `zazozon devogathul vayebel.`
+
+::: details Show answer
+z-Azozon | d-frame-th-episode | v-see
+
+*Azozon sees something serving as a frame this time.*
+:::
+
+**6.** `zalazun hadurothum venumul.`
+
+::: details Show answer
+z-Alazun | h-haste-th-episode | v-misstate
+
+*Alazun hastily says something untrue, this time.*
 :::
 
 #### Pick one {#beginner-pick-one}

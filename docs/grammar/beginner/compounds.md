@@ -166,6 +166,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *Ahelan* | `ahelan` |
 | *hammer* | `ohowel` |
 | *bell* | `eboral` |
+| *door* | `ohel` |
 | *find* | `vumewel` |
 | *see* | `vayebel` |
 
@@ -253,12 +254,12 @@ z-Ahelan | d-wood-x-saw | v-see
 *a wrench and a bell* (and possibly more)
 :::
 
-**5.** `zazozon derulalogobal vayebel.`
+**5.** `zazozon dohexeboral vayebel.`
 
 ::: details Show answer
-z-Azozon | d-raincoat | v-see
+z-Azozon | d-door-x-bell | v-see
 
-*Azozon sees a raincoat.*
+*Azozon sees a bell on a door.* (any bell hanging there, not a doorbell)
 :::
 
 **6.** `zahelan dohowexurewel vumewel.`

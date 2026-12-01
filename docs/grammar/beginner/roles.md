@@ -371,12 +371,14 @@ z-Ahelan | d-construction | v-see
 z-Azozon | g-role-agent-construct
 :::
 
-**6.** *Alazun sees a fight.*
+**6.** *The one building sleeps.* (your first words; you both know which building job you mean)
 
 ::: details Show answer
-`zalazun duvuvul vayebel.`
+`zwuzoguyor vezuvel.`
 
-z-Alazun | d-fight | v-see
+z-episode-agent-construct | v-sleep
+
+With no earlier building in the conversation, **`-r`** points at the building you both already know.
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
@@ -413,12 +415,12 @@ z-Alazun | [d-guard | g-episode-agent-sleep] | v-see
 *Alazun sees a guard who sleeps.*
 :::
 
-**5.** `zwudabuvul vozumul.`
+**5.** `zwuzayebel vezuyol bagayul.`
 
 ::: details Show answer
-z-episode-patient-punch | v-scream
+z-episode-agent-see | v-tell | b-guard
 
-*Someone who gets punched screams.*
+*Someone who sees speaks to the guard.* (someone seeing, not an eye)
 :::
 
 **6.** `zahelan dehobul voguyol. zalazun dwuder vayebel.`
