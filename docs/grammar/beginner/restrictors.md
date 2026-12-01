@@ -16,13 +16,14 @@ Inbound links: npm run page-refs -- restrictors.md
 # Restrictors {#restrictors}
 
 
-Use a **restrictor** when you want to say *when* a claim counts: *only when it rains*, *never*, *always*. Restrictors take the adverb letter `h` (or `w` immediately before the adjective they limit) plus the same vowels and endings you already use on [joins](joins.md). Time or case words sit *before* the restrictor. Together they limit when the verb's claim (or that adjective) holds; they do not describe how it happens.
+Use a **restrictor** when you want to say *when* a claim counts: *only when it rains*, *never*, *always*. A restrictor is built like a [join](joins.md) word, with the adverb letter `h` in front of the same vowels and endings a join takes, and the times or cases it's about go right before it, as a join's items do. Together they say when the verb's claim holds. That's a different job from an ordinary adverb's, which is to say how the action happens. On the letter `w`, right before an adjective, a restrictor limits that adjective instead of the whole clause.
 
 **Compare with:** a [sake](sakes.md) names what a claim is *for*. A restrictor on `/h/` says *when* it counts.
 
 ### Only when / never (`hal`)
+<!-- Agent summary: *only when X* = occasion words (times or cases, each a content word on `/h/`), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
 
-To say *only when it rains*, list the **occasions** (times or cases) when the verb's claim is true, then end the list with the restrictor **`hal`**. All of these words are adverbs (`/h/`): occasion words first, the restrictor last, the way a join word ends a list. Closed `-l` means these are all the times you stand behind. (cue: `a` ≈ add, adding up the times.)
+English *only when it rains* names the times when a claim is true and rules out every other time. In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**. It comes last, the way a [join](joins.md) word comes after its items, and its closed `-l` means what it means on a join: the list is complete, so these are all the times the claim holds. (cue: think of `a` as *add*: the listed times add up to all the times you mean)
 
 > `zazozon vowurol herulal hal.`
 >
@@ -30,7 +31,9 @@ To say *only when it rains*, list the **occasions** (times or cases) when the ve
 >
 > "Azozon walks only when it rains."
 
-With *no* occasion before it, the list of times is empty and closed, so the claim holds at no time: bare `hal` is *never*. (cue: `a` ≈ add, but nothing added, and `-l` closes the list.)
+Here the occasion is `herulal`, the word for *rain* on `h`.
+
+Now leave the occasion out. The list of times is empty and still closed, so there's no time when the claim holds, and bare `hal` means *never*:
 
 > `zalazun vowurol hal.`
 >
@@ -38,7 +41,7 @@ With *no* occasion before it, the list of times is empty and closed, so the clai
 >
 > "Alazun never walks."
 
-**Compare with:** English *the guard who sits* picks out which person ([which person or thing](dependents.md#which-noun)); that is not a restrictor. Bundling items into one list uses a [join](joins.md). Two manner adverbs in a row, with no restrictor, both describe the walk (*quickly and quietly*): they say how it happens, not when it counts. With a restrictor after them, they would be its occasions instead, since a restrictor's list is the whole run of `/h/` words right before it.
+What makes an `/h/` word an occasion is the restrictor after it. [Adverbs](clause.md#adverbs-h) on `/h/` normally say how the action happens, and two in a row with no restrictor both describe the walk:
 
 > `zazozon vowurol hadurom halozum.`
 >
@@ -46,9 +49,22 @@ With *no* occasion before it, the list of times is empty and closed, so the clai
 >
 > "Azozon walks quickly and quietly."
 
-### Always (`hual`)
+Put `hal` after those two and they'd be its occasions, because a restrictor's list is the whole run of `/h/` words right before it.
 
-To say the verb's claim holds at every time, use **`hual`**. Bare `hual` is *always*. With occasion words before it, those times are the exceptions (*always except when…*). Open **`huam`** leaves room for exceptions you have not listed, as `-m` leaves any list open: *always, as far as I know*, which English usually says as *usually* or *as a rule*. (cue: `u` ≈ undo then `a` ≈ add.)
+English *only* has another use that isn't about time. *Only Azozon walks* limits who walks, and for that you put a join after the one name, where closed `-l` says that this one item is the whole list ([how many items](joins.md#standalone-phrase)):
+
+> `zazozon zal vowurol.`
+>
+> [z-Azozon | z-and] | v-walk
+>
+> "Just Azozon walks."
+
+**Compare with:** English *the guard who sits* picks out which person you mean ([which person or thing](dependents.md#which-noun)). It says nothing about when a claim holds, so it isn't a restrictor.
+
+### Always (`hual`)
+<!-- Agent summary: *always* = bare `hual` (vowels `u` then `a`, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u` ≈ undo, then `a` ≈ add. -->
+
+To say a claim holds at every time, use **`hual`**, the restrictor with the two vowels `u` then `a`. It works like the join `zual` *everything* ([everything](joins.md#everything-ua)): on its own it covers every time, and items before it are the ones left out. (cue: think of `u` as *undo*, then `a` as *add*)
 
 > `zahelan vozuyel hual.`
 >
@@ -56,11 +72,15 @@ To say the verb's claim holds at every time, use **`hual`**. Bare `hual` is *alw
 >
 > "Ahelan always sings."
 
+Closed `-l` leaves no room for exceptions you haven't listed. When there may be some, use open **`huam`**, since `-m` leaves this list open as it does any other. That's *always, as far as I know*, which English usually says as *usually* or *as a rule*:
+
 > `zahelan vozuyel huam.`
 >
 > z-Ahelan | v-sing | h-always.open
 >
 > "Ahelan usually sings."
+
+Occasion words before `hual` are the exceptions. The next sentence has the same words as *Azozon walks only when it rains*, with `hual` in place of `hal`, and the rainy times are now the ones the claim leaves out:
 
 > `zazozon vowurol herulal hual.`
 >
@@ -68,13 +88,14 @@ To say the verb's claim holds at every time, use **`hual`**. Bare `hual` is *alw
 >
 > "Azozon always walks except when it rains."
 
-Because bare `hual` covers every time, it also covers whatever time a plain sentence is about: *Ahelan always sings* and *Ahelan doesn't sing* cannot both be true. With exceptions listed, or with open `huam`, the plain denial may fall in a gap, so the two can stand together.
+How much does bare `hual` claim? It covers every time, including whatever time a plain sentence is about, so *Ahelan always sings* and *Ahelan doesn't sing* can't both be true. With exceptions listed, or with open `huam`, the time the plain denial is about may be one the claim doesn't cover, and then both can be true.
 
-Put `hual` before [MAY](/knowing#may) and it says the thing is possible on every occasion: `hual zazozon vowurol thomam.` is *Azozon may walk any time*. That cannot stand with *Azozon never walks* (`zazozon vowurol hal.`). It can stand with *Azozon is not walking* (`zazozon vowurol vul.`), since *Azozon may walk any time* does not say Azozon walks now.
+You can use `hual` together with [MAY](/knowing#may), the stance word `thomam` that says something could be so without claiming it is. Both words are about the whole claim, and the earlier of two such words covers the later ([which word covers which](clause.md#which-covers-which)). So put `hual` first to say the thing is possible on every occasion: `hual zazozon vowurol thomam.` is *Azozon may walk any time*. That can't be true together with *Azozon never walks* (`zazozon vowurol hal.`). It can be true together with *Azozon is not walking* (`zazozon vowurol vul.`), because it doesn't say Azozon walks now.
 
 ### Sometimes / anytime / some other time
+<!-- Agent summary: no occasion named = ending `-r` on the restrictor, some time you aren't naming, as `-r` on a join makes *something*; vowels as on joins (`zar` / `zer` / `zur`). `har` = *sometimes*: there is some occasion, not *often* (`zalazun veruvol har.`). `her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`). `hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`). Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general. Table: `har` / `her` / `hur`. -->
 
-To say *sometimes*, *anytime*, or *some other time* without naming the occasion (no *rain*, no *night*), put ending `-r` on the restrictor: `har`, `her`, `hur`. `-r` points at some time without saying which, so nothing needs to come before it.
+To say *sometimes*, *anytime* or *some other time*, you don't name an occasion at all. Put the ending `-r` on the restrictor: `har`, `her`, `hur`. On a join, `-r` makes *something*, one member of the list that you aren't naming ([unspecified member](joins.md#unspecified-member-r-phrase)), and on a restrictor it makes some time that you aren't naming. The vowels keep their join meanings as well, so learn the three words alongside `zar` *something*, `zer` *anything* and `zur` *something else*.
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
@@ -89,7 +110,9 @@ To say *sometimes*, *anytime*, or *some other time* without naming the occasion 
 >
 > "Alazun runs sometimes."
 
-*Sometimes* is the usual English for `har`, alongside *never* and *always*. It says only that there is *some* such occasion, as *something* does on a [join](joins.md). It does not mean *often*.
+`har` says there is some occasion when Alazun runs, the way *something* says there is some thing. It's the usual word for English *sometimes*, alongside *never* and *always*, and it doesn't mean *often*.
+
+Don't read *anytime* as *at all times*. `her` says any one particular time will do, whichever you pick, and the claim about every time is `hual`:
 
 > `zahelan vowurol her.`
 >
@@ -97,9 +120,13 @@ To say *sometimes*, *anytime*, or *some other time* without naming the occasion 
 >
 > "Ahelan walks anytime." (whichever time you pick)
 
-*Anytime* (`her`) means any one particular time will do, not *at all times* (that is *always*, `hual`).
+> `zahelan vowurol hual.`
+>
+> z-Ahelan | v-walk | h-always
+>
+> "Ahelan always walks."
 
-`hur` names an occasion *outside* the times already under discussion. With occasion words before it, that is a time other than the listed ones. With none, it is a time other than the ones the conversation is already about, as in the reply below. Bare `hur` only says some such other occasion exists (*at some other time*). It does not say the claim holds at other times in general.
+`hur` is about an occasion outside the times already under discussion. On its own, that's a time other than the ones the conversation is about, as in this question and its reply:
 
 > `yel zahelan vowurol herulal.`
 >
@@ -113,9 +140,20 @@ To say *sometimes*, *anytime*, or *some other time* without naming the occasion 
 >
 > "No. Ahelan walks at some other time."
 
-### Again {#again}
+Bare `hur` says only that some such other occasion exists. It doesn't say the claim holds at other times in general.
 
-To say the same thing happens once more, put the fixed word **`herugom`** *again* in the clause as an adverb (`/h/`). It describes the verb itself, so no occasion words come before it.
+With occasion words before it, `hur` means a time other than the listed ones, so you can also name the occasion yourself:
+
+> `zahelan vowurol herulal hur.`
+>
+> z-Ahelan | v-walk | h-rain | h-some-other-time
+>
+> "Ahelan walks at some time other than when it rains."
+
+### Again {#again}
+<!-- Agent summary: *again* = the fixed word `herugom`, an ordinary `/h/` adverb: it describes the action itself, takes no occasion words before it, and goes anywhere in the sentence (`zodozel herugom veruvol.`). Near miss: `hur` *some other time* = an occasion outside the times under discussion, with nothing about a repeat (`zodozel hur veruvol.`). -->
+
+To say the same thing happens once more, use the fixed word **`herugom`** *again*. It's an ordinary adverb on `/h/`: it describes the action itself, so no occasion words come before it, and like any adverb it can go anywhere in the sentence.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | English | Cue |
@@ -128,11 +166,20 @@ To say the same thing happens once more, put the fixed word **`herugom`** *again
 >
 > "The dog runs again."
 
-**Compare with:** `hur` *some other time* points at an occasion outside the times already under discussion. `herugom` *again* says the same thing happens once more.
+**Compare with:** `hur` *some other time* is about an occasion outside the times already under discussion. In place of `herugom`, it says when the dog runs and nothing about a repeat:
+
+> `zodozel hur veruvol.`
+>
+> z-dog | h-some-other-time | v-run
+>
+> "The dog runs at some other time."
 
 ### On the following adjective (`/w/`)
+<!-- Agent summary: a restrictor on `w` right before an adjective limits when that adjective holds, with the same vowels and endings as on `h`: `wal` never, `wual` always, `war` sometimes, `wer` anytime, `wur` some other time (`zazozon wal guzemel.`). Its occasion words take `w` too, right before the restrictor (`zazozon werulal wal guzemel.` = sleepy only when it rains). An `/h/` restrictor limits the whole clause: `zodozel wal guzemel veruvol.` (never sleepy, runs) vs `zodozel guzemel veruvol hal.` (sleepy, never runs). Near miss: an ordinary `/w/` word adds detail to the adjective (`zazozon welazem guzemel.` = very sleepy), not when it holds. Table: `/h/` vs `/w/`. -->
 
-To say *never sleepy* or *sometimes sleepy*, limit only the adjective, not the whole sentence. Use the same restrictor vowels and endings with letter `w` instead of `h`, right before the adjective. Occasion words for that adjective also take `w` and sit immediately before the restrictor. An `/h/` restrictor, by contrast, limits the whole clause.
+An `/h/` restrictor limits the whole clause. To limit one adjective instead, as in *never sleepy* or *sometimes sleepy*, use the same vowels and endings on the letter `w`, and put the word right before the adjective. Occasion words for that adjective take `w` too and sit immediately before the restrictor.
+
+The bare restrictors mean what they mean on `h`:
 
 > `zazozon wal guzemel.`
 >
@@ -152,11 +199,15 @@ To say *never sleepy* or *sometimes sleepy*, limit only the adjective, not the w
 >
 > "Ahelan is sometimes sleepy."
 
+An occasion goes in front of the restrictor, on `w` like it:
+
 > `zazozon werulal wal guzemel.`
 >
 > z-Azozon | [w-rain | w-only-when | g-sleepy]
 >
 > "Azozon is sleepy only when it rains."
+
+The `-r` words for *anytime* and *some other time* work here too:
 
 > `zalazun wer guzemel.`
 >
@@ -175,11 +226,26 @@ To say *never sleepy* or *sometimes sleepy*, limit only the adjective, not the w
 | `/h/` | limits the clause | *when the verb claim counts* | `h` starts *how* / *when* / *where* |
 | `/w/` | same map on the next adjective | *never sleepy* | `w` ≈ with (stuck to that host) |
 
-**Compare with:** ordinary `/w/` adds extra detail to an adjective ([clause](clause.md#adjective-detail-w)). A restrictor on `/w/` says *when that adjective holds*.
+When a sentence has a verb as well as an adjective, the letter says which of them is limited. On `w`, *never* is about *sleepy*. On `h`, it's about the running:
+
+> `zodozel wal guzemel veruvol.`
+>
+> [z-dog | [w-never | g-sleepy]] | v-run
+>
+> "The dog that is never sleepy runs."
+
+> `zodozel guzemel veruvol hal.`
+>
+> [z-dog | g-sleepy] | v-run | h-never
+>
+> "The sleepy dog never runs."
+
+**Compare with:** an ordinary `/w/` word adds detail to the adjective after it ([extra detail on an adjective](clause.md#adjective-detail-w)), as `welazem` *very* does in `zazozon welazem guzemel.` (*Azozon is very sleepy*). A `/w/` restrictor says when the adjective holds.
 
 ### Listed occasions (open)
+<!-- Agent summary: open `ham` in place of closed `hal` = *when X, among other times*: `-m` leaves room for unlisted occasions, so not *only when* (`zazozon vezuvel herulal hanurul hal.` vs `zazozon vezuvel herulal hanurul ham.`). Same choice as on a join, where unsure the list is complete → `-m`. Bare `ham` = *never, as far as I know* (`zalazun vowurol ham.`). Each listed occasion = one simple content word with the restrictor's role letter (`/h/`, or `/w/` before an adjective). Same ending choice on `hual` / `huam`. Table: `hal` / `ham`, `hual` / `huam`. -->
 
-To say *when it rains, among other times*, end the list with open **`ham`** instead of closed `hal`. Open `-m` leaves room for occasions you did not list, so the claim no longer means *only when*. Each listed occasion is one simple content word, and every occasion takes the same role letter as the restrictor (`/h/`, or `/w/` before an adjective). Bare `ham` is *never, as far as I know*. (cue: `a` ≈ add; `ua` ≈ undo then add.)
+To say *when it rains, among other times*, end the list with open **`ham`** instead of closed `hal`. Open `-m` leaves room for occasions you didn't list, so the claim no longer means *only when*. It's the same choice as on a join, where you use `-m` when you aren't sure the list is complete.
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
@@ -187,11 +253,31 @@ To say *when it rains, among other times*, end the list with open **`ham`** inst
 | `hal` / `ham` | listed times; empty list is *never* | *only when…* / *when…, among other occasions* · bare *never* / *never, as far as I know* | `a` ≈ add |
 | `hual` / `huam` | every time minus listed exceptions | *always except when…* · bare *always* / *usually* (*always, as far as I know*) | `u` ≈ undo then `a` ≈ add |
 
+A list can hold more than one occasion. Here are two, closed with `hal` and then left open with `ham`:
+
+> `zazozon vezuvel herulal hanurul hal.`
+>
+> z-Azozon | v-sleep | h-rain | h-night | h-only-when
+>
+> "Azozon sleeps only when it rains and at night."
+
 > `zazozon vezuvel herulal hanurul ham.`
 >
 > z-Azozon | v-sleep | h-rain | h-night | h-when.open
 >
 > "Azozon sleeps when it rains and at night, among other times."
+
+Each listed occasion is one simple content word, and each takes the same role letter as the restrictor: `h`, or `w` before an adjective.
+
+With no occasion before it, `ham` is the open form of *never*:
+
+> `zalazun vowurol ham.`
+>
+> z-Alazun | v-walk | h-never.open
+>
+> "Alazun never walks, as far as I know."
+
+The table's second row is the same choice for [always](#always-hual): closed `hual`, with or without exceptions, and open `huam`, which leaves room for exceptions you haven't listed.
 
 ### Practice {#beginner-practice}
 
