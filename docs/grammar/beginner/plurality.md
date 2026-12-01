@@ -16,8 +16,15 @@ English *they* and *the Smiths* often mean a named person plus people around the
 
 
 ### Associative group (`-x`) {#associative}
+<!-- Agent summary: `-x` after the ending = associative group; no `-x` → one person or thing. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` adds the people around it. Resume `-rx` = a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); a role pointer takes `-x` the same way (`zazozon vowurol. zwuzerx vehohel.`), = the whole group when that part held a joined list. First mention `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-lnx` = a set of things one name applies to. `-x` goes on the word whose group it is, in any role (`balazunx`). Cue: `-x` ≈ set with the named anchor. -->
 
-Without `-x`, the word picks *one* person or thing. With `-x` after the ending, you name an **anchor plus nearby associates** (family, coworkers, unit, household, and so on), without listing them. Who counts as an associate comes from the conversation and the situation; on a name it reads as *Azozon and associates*. (cue: `-x` ≈ set with the named anchor)
+Without `-x`, a word means one person or thing. With `-x` after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on. You don't list the associates, and who counts as one comes from the conversation and the situation. (cue: think of `-x` as a set with the named anchor in it)
+
+> `zazozon vowurol.`
+>
+> z-Azozon | v-walk
+>
+> "Azozon walks."
 
 > `zazozonx vowurol.`
 >
@@ -25,9 +32,15 @@ Without `-x`, the word picks *one* person or thing. With `-x` after the ending, 
 >
 > "Azozon and associates walk."
 
-A name already ends in `-n`, so a name plus associates is `-nx` (`zazozonx`). A group with its own name or title (*Team Alpha*) is one named thing, so it takes plain `-n`; `-nx` on it adds the people around the group.
+A name already ends in `-n`, so a name plus associates ends in `-nx`. A group with its own name or title (*Team Alpha*) is one named thing, so it takes plain `-n`. If you put `-nx` on it, you add the people around the group.
 
-To point back to that group (or to a prior person and their associates), add `-x` after resume `-r`:
+To point back to Azozon and associates in a later sentence, use a [resume](pronouns.md#resume-r), the word that repeats an earlier word's stem with `-r` to mean the same one again, and put `-x` after the `-r`. Plain `zazozor` is Azozon alone:
+
+> `zazozor vehohel.`
+>
+> z-←Azozon | v-sit
+>
+> "Azozon sits."
 
 > `zazozorx vehohel.`
 >
@@ -35,7 +48,9 @@ To point back to that group (or to a prior person and their associates), add `-x
 >
 > "They sit." (Azozon and associates)
 
-A [role pointer](pronouns.md#role-pointers) takes `-x` the same way: that one and associates, or the whole group when the earlier sentence had a joined list in that part.
+The earlier word can be the group `zazozonx` or plain `zazozon`. With `-rx` you mean the earlier group, or the earlier person and their associates.
+
+A [role pointer](pronouns.md#role-pointers) is the short word for whoever had a given part in an earlier sentence, such as `zwuzer` for its doer. It takes `-x` the same way, and then it means that one and associates:
 
 > `zazozon vowurol. zwuzerx vehohel.`
 >
@@ -43,7 +58,15 @@ A [role pointer](pronouns.md#role-pointers) takes `-x` the same way: that one an
 >
 > "Azozon walks. They sit." (Azozon and associates)
 
-To introduce several things of one kind (English *some cats*), use `-lx` (concrete) or `-mx` (abstract). Plain `-l` / `-m` introduce one thing. With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates.
+If the earlier sentence had a joined list in that part, the pointer with `-x` means the whole group.
+
+On a first mention, `-x` has a different job. Plain `-l` (concrete) and `-m` (abstract) introduce one thing. With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates. That's how you say English *some cats*:
+
+> `zogozel vehohel.`
+>
+> z-cat | v-sit
+>
+> "A cat sits."
 
 > `zogozelx vehohel.`
 >
@@ -57,15 +80,23 @@ To introduce several things of one kind (English *some cats*), use `-lx` (concre
 >
 > "Azozon sees some dogs."
 
-An extra noun takes `-x` the same way. Here the recipient is Alazun and associates:
+An abstract word works the same way with `-mx`:
+
+> `zazozon dobevamx vayebel.`
+>
+> z-Azozon | d-problem-x | v-see
+>
+> "Azozon sees some problems."
+
+**Compare with:** English *cats* can also mean the kind in general, as in *cats sit a lot*. `-lx` doesn't mean that. `zogozelx vehohel.` is about one set of cats that are sitting in this situation, and it says nothing about cats as a kind.
+
+You put `-x` on the word whose group it is, whatever its role. So far that has been a subject or a direct object. Here it's an extra noun, the one Azozon talks to:
 
 > `zazozon vezuyol balazunx.`
 >
 > z-Azozon | v-tell | b-Alazun-x
 >
 > "Azozon talks to Alazun and associates."
-
-**Compare with:** English *cats* can mean the kind in general. `-lx` means only a set in this situation.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -77,8 +108,15 @@ An extra noun takes `-x` the same way. Here the recipient is Alazun and associat
 
 ### Person-role **-x** {#person-role-x}
 <a id="clusivity"></a>
+<!-- Agent summary: `-x` on the speaker and listener roots still adds associates; each root's place in the conversation fixes who is in the group, so the word says whether the listener is in it (clusivity). `awanx` = address set: everyone you are talking to right now, speaker out (`zawan vowurol.` = you walk; `zawanx vowurol.` = you all walk). `uwenx` = the speaker + the speaker's people, listener out (`zuwenx vehohel.`). Listener in → `ayan`, you and I, no `-x` (`zayan vowurol.`); `ayanx` = both + their shared people beyond this conversation (`zayanx vowurol.`). Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`. English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`. *You and yours* (one listener + that person's people) → `-x` on the listener's name (`zalazunx vehohel.`); `awanx` = only the address set. -->
 
-English *we* and *you* do not say whether the listener is in the group (the split between *we including you* and *we without you* is called **clusivity**). Ageben puts `-x` on the speaker and listener roots. It still adds associates, but who is in the group follows each root's place in the conversation, so the form says whether the listener is in the group. Listener `-x` is the **address set**: everyone you are talking to right now, and not the speaker.
+English *we* and *you* don't say whether the listener is in the group (the split between *we including you* and *we without you* is called **clusivity**). In Ageben you put `-x` on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*). Take the listener first. Plain `awan` is the person you're talking to, and with `-x` it's the **address set**: everyone you're talking to right now, and not the speaker.
+
+> `zawan vowurol.`
+>
+> z-listener | v-walk
+>
+> "You walk."
 
 > `zawanx vowurol.`
 >
@@ -86,7 +124,7 @@ English *we* and *you* do not say whether the listener is in the group (the spli
 >
 > "You all walk." (everyone I'm talking to)
 
-Speaker `-x` is the speaker plus that person’s people, without the listener.
+On these roots `-x` still adds associates, and who is in the group follows from each root's place in the conversation, so the word says whether the listener is in it. On the speaker root, you get the speaker plus that person's people, without the listener.
 
 > `zuwenx vehohel.`
 >
@@ -94,13 +132,7 @@ Speaker `-x` is the speaker plus that person’s people, without the listener.
 >
 > "My people and I sit." (not you)
 
-> `zalazunx vehohel.`
->
-> z-Alazun-x | v-sit
->
-> "You and your associates sit." (said to Alazun)
-
-Inclusive *you and I* is `aya` ([special pronouns](pronouns.md#special-pronouns)). With `-x` it adds the speaker’s and listener’s shared people.
+When the listener is in the group, the word is `aya` instead, the [special pronoun](pronouns.md#special-pronouns) for the speaker and the people being addressed together. It means *you and I* with no `-x`. Add `-x`, and it takes in the people the two of you share as well.
 
 > `zayan vowurol.`
 >
@@ -108,7 +140,13 @@ Inclusive *you and I* is `aya` ([special pronouns](pronouns.md#special-pronouns)
 >
 > "We walk." (you and I)
 
-The same roots take the role letter of their role. As a direct object they are **`duwenx`**, **`dawanx`**, **`dayan`**:
+> `zayanx vowurol.`
+>
+> z-interlocutors-x | v-walk
+>
+> "We all walk." (you, I and our people)
+
+These words take the role letter of their role, like any noun. As a direct object they are `duwenx`, `dawanx` and `dayan`. In the next three sentences, watch who Azozon sees and who is left out:
 
 > `zazozon duwenx vayebel.`
 >
@@ -137,15 +175,15 @@ The same roots take the role letter of their role. As a direct object they are *
 | **`ayanx`** | the interlocutor set plus associates beyond this conversation | *we all*, *us and our people* (you included) |
 | name **-nx** / resume **-rx** | that person plus associates | *X and associates* |
 
-> `zayanx vowurol.`
->
-> z-interlocutors-x | v-walk
->
-> "We all walk." (you, I and our people)
+**Compare with:** to put English *we* into Ageben, ask whether the person you're talking to is in the group. If they are, use `ayan`, or `ayanx` when you also mean the people around the two of you. If they aren't, use `uwenx`, which leaves the listener out in the same way that `awanx` leaves the speaker out.
 
-**Compare with:** inclusive *we* uses `aya` (`zayan`), not `uwenx`. `uwenx` leaves you out, `awanx` leaves the speaker out, and `ayanx` takes in both and the people around you.
+English *you and yours* looks like a case for `awanx`, but `awanx` means only the address set, the people you're talking to. *You and yours* is one listener plus that person's people. For that, put `-x` on the listener's name, as you would for [anyone and their associates](#associative):
 
-For *you and yours* (one listener plus that person's people), put `-x` on the listener's name (`zalazunx`). `awanx` means only the address set.
+> `zalazunx vehohel.`
+>
+> z-Alazun-x | v-sit
+>
+> "You and your associates sit." (said to Alazun)
 
 ### Practice {#beginner-practice}
 
