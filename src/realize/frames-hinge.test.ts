@@ -1,0 +1,36 @@
+/**
+ * The realizer on clause hinges (frames-hinge.ts): a hinge after the outcome with its condition as the `bl-` word right
+ * after it; a condition that is a clause is its stand-in word (`blarl`), with the clause after the body
+ * (dependents.md#dependent-clauses).
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { loadDefaultTables } from "../parse/index.js";
+import { readTurn } from "../round-trip/corpus.js";
+import { project } from "./meaning.js";
+import { realize } from "./realize.js";
+
+const tables = loadDefaultTables();
+
+/** Each reading of a text realized: its spelling, or its gap's detail. */
+function realized(text: string): string[] {
+  return project(readTurn(text, tables), tables).map((view) => {
+    const out = realize(view, tables);
+    return "ageben" in out ? out.ageben : out.gap.detail;
+  });
+}
+
+describe("realizer: clause hinges", () => {
+  it("spells a /th/ hinge whose bl- word stands for a clause, with the clause after it (say-reasons.md)", () => {
+    for (const text of ["zazozon vudurul thahul blarl zalazun vezuyol.", "zuwen vowurol thovam blarl zalazun vehohel."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
+
+  it("spells a feeling word before a hinge whose bl- word stands for a clause (say-reasons.md)", () => {
+    for (const text of ["thawethumam thahul blarl zuwen vezuyol.", "thawethumar thahum blarl zalazun vezuyol."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
+});

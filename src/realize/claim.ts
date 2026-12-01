@@ -158,7 +158,21 @@ function clauseFrames(slots: FrameSlots): void {
 function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body: string[]; restMarks: Map<string, string> } {
   const { view, tables, acts, framed, endings, hostedEndings, zones, stanceList, occasions, restrictors } = slots;
   const { style, tags, resumes } = said;
-  const hinges = placeHinges(slots);
+  // A clause an extra noun or a hinge hosts is its stand-in word on `/b/` (`ul barl`, hooks.md#extra-noun; `thahul blarl`,
+  // dependents.md#dependent-clauses), and the clause last.
+  const standIns = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.gloss);
+  const trailing: string[] = [];
+  const writtenStandIns = new Set<string>();
+  let standInWord = "";
+  const standIn = (term: Extract<MeaningTerm, { kind: "clause" }>, letter: string): string => {
+    const link = standIns.find((one) => one.to === term.reading.id);
+    if (!link) throw noRule("a hosted clause with no stand-in word");
+    if (writtenStandIns.size) throw noRule("two stand-in clauses");
+    writtenStandIns.add(link.to!);
+    trailing.push(claimGloss(term.reading, tables, style));
+    return (standInWord = `${letter}-${link.values!.gloss}`);
+  };
+  const hinges = placeHinges(slots, (term) => standIn(term, "bl"));
   const says = placeSays(slots);
   const early = earlyPieces(view, slots.early, new Set(framed.keys()));
   const claim = view.claim;
@@ -167,21 +181,9 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
   const placed = roles.map((r) => (rank.has(r) ? inFrameOrder.shift()! : r));
-  // A clause an extra noun hosts is its stand-in word on `/b/` (`ul barl`, hooks.md#extra-noun), and the clause last.
-  const standIns = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.gloss);
-  const trailing: string[] = [];
-  const writtenStandIns = new Set<string>();
-  let standInWord = "";
   const writers: DetailWriters = {
     phrase: (term, part, ending) => {
-      if (term.kind === "clause" && part === "b") {
-        const link = standIns.find((one) => one.to === term.reading.id);
-        if (!link) throw noRule("a hosted clause with no stand-in word");
-        if (writtenStandIns.size) throw noRule("two stand-in clauses");
-        writtenStandIns.add(link.to!);
-        trailing.push(claimGloss(term.reading, tables, style));
-        return (standInWord = `b-${link.values!.gloss}`);
-      }
+      if (term.kind === "clause" && part === "b") return standIn(term, "b");
       if (part === "z" || part === "d" || part === "b") return roleTerm(term, part, ending, tables, style);
       if (part === "v") return verbTerm(term, tables, style);
       if (part === "g") return predicateTerm(term, tables, style);
