@@ -130,9 +130,9 @@ When the lexicon already has a matching root, write the ordinary word, not a spa
 On its own, outside a sentence, a foreign name or word is written with no role letter: only the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms), which have no first letter either. In a sentence the span fills a role, so it takes a role letter (<code>z@&lt;Sam&gt;</code>). A person’s or place’s name can also take an Ageben spelling that follows the English sound, which you type in the [lexicon](lexicon.md#respell). Keep the span when the original spelling matters.
 
 ### Calls and reactions (`/y/`) {#y-spans}
-<!-- Agent summary: a span under `/y/` calls someone by a foreign name or reacts with a foreign word. Only an opaque span or a cite goes there, and it opens the turn, before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. -->
+<!-- Agent summary: a span under `/y/` calls someone by a name of several words or a foreign one, or reacts with a foreign word. Only an opaque span or a cite goes there, and it opens the turn, before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. Cite when the name or word is Ageben (`y@[azozon alazun].` calls someone named *Azozon Alazun*), opaque when it is foreign. -->
 
-To call someone by a foreign name (*Sam!*) or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command).
+To call someone by a name of several words, or a foreign one (*Sam!*), or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command).
 
 On a native word under `/y/`, the ending says which of the two you mean: `-n` [calls](speech-moves.md#vocative) a person, and `-l` or `-m` gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark says which. With it, the span calls the person:
 
@@ -146,6 +146,14 @@ Without it, the span is a foreign interjection: <code>y&lt;Wow&gt;.</code> is *W
 
 `~` goes on either one. <code>y~@&lt;Sam&gt;</code> calls someone whose name you aren’t sure of, and <code>y~&lt;Wow&gt;</code> gives the gist of a reaction where <code>y&lt;Wow&gt;</code> gives the exact word.
 
+Which bracket you use depends on the words inside, as everywhere on this page. Use a cite `[…]` when the name or word is Ageben, and an opaque span when it is foreign. Here the cite holds a two-word Ageben name:
+
+> `y@[azozon alazun].`
+>
+> y-NAME.CITE[Azozon | Alazun]
+>
+> "Azozon Alazun!" (calling someone whose name is the phrase *Azozon Alazun*)
+
 When a clause follows, the span still comes first, before the question word `yel`:
 
 > <code>y@&lt;Sam&gt; yel zazozon vowurol.</code>
@@ -156,7 +164,7 @@ When a clause follows, the span still comes first, before the question word `yel
 
 ### Asides (`th(…)`) {#asides-th}
 <a id="asides"></a>
-<!-- Agent summary: aside = role letter + `(…)`, a side comment; the letter says what it comments on, and the aside sits where a word with that letter sits. `th(…)` = the whole sentence, anywhere a stance word may sit; `g(…)` = the noun before it; `w(…)` = the next `/ɡ/`, `/h/` or `/th/` word; `h(…)` = the action, anywhere an adverb may sit. Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb). Inside = ordinary Ageben, a fragment or a clause, self-contained: a pointer inside may point back to the outer sentence or the sentences before it, nothing else crosses in either direction, and dropping the aside leaves the sentence's meaning the same. Own act word, a statement when none; a question inside is wondered aloud and a reply answers the outer sentence. `g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does). `w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says. One-word comment with nothing to package → a plain word (`zazozon vowurol hugowul.`). *Because* → hinge word + `blarl`; a second name for the same person → identity. -->
+<!-- Agent summary: aside = role letter + `(…)`, a side comment; the letter says what it comments on, and the aside sits where a word with that letter sits. `th(…)` = the whole sentence, anywhere a stance word may sit; `g(…)` = the noun before it; `w(…)` = the next `/ɡ/`, `/h/` or `/th/` word; `h(…)` = the action, anywhere an adverb may sit. `th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would. Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb). Inside = ordinary Ageben, a fragment or a clause, self-contained: a pointer inside may point back to the outer sentence or the sentences before it, nothing else crosses in either direction, and dropping the aside leaves the sentence's meaning the same. Own act word, a statement when none; a question inside is wondered aloud and a reply answers the outer sentence. `g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does). `w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says. One-word comment with nothing to package → a plain word (`zazozon vowurol hugowul.`). *Because* → hinge word + `blarl`; a second name for the same person → identity. -->
 
 To add a side comment in parentheses, write a role letter, then **`(`** … **`)`**. That span is an **aside**. The role letter says what the comment is about, and the aside sits where a word with that letter sits. (cue: round parentheses, as in English)
 
@@ -169,11 +177,11 @@ To add a side comment in parentheses, write a role letter, then **`(`** … **`)
 
 Start with `th(…)`, the comment on the whole sentence. What goes inside is ordinary Ageben, either a fragment or a clause:
 
-> `zazozon vowurol th(hugowul).`
+> `zazozon vowurol th(zemem gelazem).`
 >
-> z-Azozon | v-walk | th-ASIDE[h-quiet]
+> z-Azozon | v-walk | th-ASIDE[z-amazement | g-big]
 >
-> "Azozon walks (quietly)."
+> "Azozon walks (a big surprise)."
 
 > `zazozon vowurol th(zalazun vezuvel).`
 >
@@ -235,7 +243,7 @@ A `w(…)` aside narrows the comment to the one word after it. Put *so Azozon sa
 >
 > "A (so Azozon says) red dog walks."
 
-An `h(…)` aside gives a side detail about the action itself, where `th(…)` is about your claim. Here it says where the walking happens:
+An `h(…)` aside adds a side detail of the action (how, where, when), as an adverb would, where `th(…)` adds a remark about the whole claim (what goes with it, why you say it). Here it says where the walking happens:
 
 > `zazozon vowurol h(al babahal).`
 >
@@ -384,12 +392,12 @@ y-prohibition | z-Azozon | v-CITE[v-stop]
 y-NAME.OPAQUE["Sam"] | y-question | z-Azozon | v-dance
 :::
 
-**6.** *Alazun walks (quietly).*
+**6.** *Alazun walks quietly (Azozon is dancing).*
 
 ::: details Show answer
-`zalazun vowurol th(hugowul).`
+`zalazun vowurol hugowul th(zazozon vudurol).`
 
-z-Alazun | v-walk | th-ASIDE[h-quiet]
+z-Alazun | v-walk | h-quiet | th-ASIDE[z-Azozon | v-dance]
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}

@@ -11,7 +11,7 @@ Inbound links: npm run page-refs -- longer-chains.md
 # Longer chains {#longer-chains}
 
 ### Complex chaining {#complex-chaining}
-<!-- Agent summary: relation word (host) in `/ɡ/`, `/h/` or `/th/` + its `bl-` word = one unit; a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`). A plain adjective after the unit describes the `bl-` noun (`zagayul gorel blazozon guzemel` = a guard who is the same person as sleepy Azozon); before the unit it describes the first noun (`zagayul guzemel gorel blazozon`). Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog). A second relation word after the unit attaches to the `bl-` noun → no two relation words after one noun: put one before the noun with `gl-`, its `bl-` word still after it (`glorel blazozon zagayul gorel blebayol`), or use another sentence. A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-` word (+ any `/w/` before the host) = one unit. Near miss: hook + plain `/b/` = *in* / *at* / *for*, not the receiver and never a `bl-` word. -->
+<!-- Agent summary: relation word (host) in `/ɡ/`, `/h/` or `/th/` + its `bl-` word = one unit; a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`). A plain adjective after the unit describes the `bl-` noun (`zagayul gorel blazozon guzemel` = a guard who is the same person as sleepy Azozon); before the unit it describes the first noun (`zagayul guzemel gorel blazozon`). Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-` noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March). A second relation word after the unit attaches to the `bl-` noun → no two relation words after one noun: put one before the noun with `gl-`, its `bl-` word still after it (`glorel blazozon zagayul gorel blebayol`), or use another sentence. A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-` word (+ any `/w/` before the host) = one unit. Near miss: hook + plain `/b/` = *in* / *at* / *for*, not the receiver and never a `bl-` word. -->
 
 A relation word and the `bl-` word that completes it stay side by side, as in `gorel blazozon` (*the same as Azozon*) from [Identity](/predication#identity). After a noun, the two work as one unit that describes it. (cue: same root as `orel` *coin*: two faces of one thing) This section covers the words you can add around that unit: a `/w/` word, an adjective, and a second relation word.
 
@@ -62,6 +62,20 @@ For a `/th/` host, take `thezem`, which with a `bl-` noun is *despite*. The adje
 > z-Azozon | v-walk | [th-although | [bl-storm | g-big]]
 >
 > "Azozon walks despite a big thunderstorm."
+
+A label or a rank on the `bl-` noun goes in the same spot. *During 1962* with the noun *year* kept puts the year's label after `blovuvam`, and a month takes its rank after `blamalom`:
+
+> `zazozon vowurol herom blovuvam g_1962.`
+>
+> z-Azozon | v-walk | [h-while | [bl-year | g-_1962]]
+>
+> "Azozon walked during the year 1962."
+
+> `zazozon vowurol herom blamalom grogel.`
+>
+> z-Azozon | v-walk | [h-while | [bl-month | g-3rd]]
+>
+> "Azozon walked during March."
 
 A second relation word after the pair attaches to the extra noun as well. In this phrase the second `gorel` is about Azozon, and the guard has only the first one:
 

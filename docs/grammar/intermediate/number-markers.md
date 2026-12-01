@@ -98,6 +98,14 @@ A resume needs at least one digit: `grager` = *that three again*; `grodor` = *th
 >
 > "Alazun sees three. Azozon sees those three too."
 
+A code resumes the same way, with the digit-string marker kept:
+
+> `zazozon d_7 vayebel. zalazun d=_7 vayebel.`
+>
+> z-Azozon | d-_7 | v-see . z-Alazun | d-←_7 | v-see
+>
+> "Azozon sees code 7. Alazun sees that same code."
+
 ### Writing (preferred shorthand) {#writing-preferred-shorthand}
 
 Beginner spelled every number out (`gragel`, `gradomol`). Writing also has a **shorthand** for the ending, marker, and body: `g+3` for `gragel`, `g+20` for `gradomol`. Both writings name the same word, so the choice changes only how the page looks, never what you say aloud. The style table at the end of this section says which writing to use.
@@ -119,6 +127,20 @@ These are the same marks, with the same meanings, as on [spans](/spans#writing):
 | `=` | `-r` | resume (digit) / blank | `g=+3`, `g=#2`, `g=+` |
 
 A hedged named number (both `@` and `~`) is written with `@` only, as on spans. `=` is never combined with another mark. A spelled word shows its ending as the last letter (`gragel`, `gram`) instead of a mark.
+
+The marks sit on a code or a clock time the same way. Beginner spelled these out (`dreren`, `hrebazathegemom`); in shorthand the mark comes right after the role letter:
+
+> `zazozon d@_7 vayebel.`
+>
+> z-Azozon | d-_7.named | v-see
+>
+> "Azozon sees Code 7." (its official designation)
+
+> `h~_15,30 zazozon vowurol.`
+>
+> h-_15,30.about | z-Azozon | v-walk
+>
+> "Around 15:30 Azozon walks."
 
 #### Marker (not written as `r`+V)
 

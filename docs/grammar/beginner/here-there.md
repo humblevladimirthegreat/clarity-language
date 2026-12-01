@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- here-there.md
 English *somewhere*, *nowhere*, *here*, *there*, *this*, and *that* point to a place or a thing without naming it. Ageben says both with a place hook: followed by an unnamed place for *somewhere*, or by a person in the conversation for *here* and *there*.
 
 ### Somewhere, nowhere, everywhere {#place-indefinites}
-<!-- Agent summary: *somewhere* / *nowhere* / *everywhere* = place hook + standalone join on `/b/`; the join keeps its meaning from other roles (`dar`, `dur`, `dal`, `dual`). `el bar` = *somewhere*, some unnamed place, as `zar` = *someone* (under `yel`: the *where?* blank); `el bur` = *somewhere else*; `el bal` = *nowhere*, also English *not … anywhere*; `el bual` = *everywhere*. Contrast set: `zodozel vezuvel el bar.`, `zodozel vezuvel el bur.`, `zodozel vezuvel el bal.`; `zazozon vowurol el bual.` -->
+<!-- Agent summary: *somewhere* / *nowhere* / *everywhere* = place hook + standalone join on `/b/`; the join keeps its meaning from other roles (`dar`, `dur`, `dal`, `dual`). `el bar` = *somewhere*, some unnamed place, as `zar` = *someone* (under `yel`: the *where?* blank); `el bur` = *somewhere else*; `el bal` = *nowhere*, also English *not … anywhere*; `el bual` = *everywhere*; `el ber` = *anywhere*, any one place will do (under `yel`: *anywhere?*). Contrast set: `zodozel vezuvel el bar.`, `zodozel vezuvel el bur.`, `zodozel vezuvel el bal.`; `zazozon vowurol el bual.`; `zazozon vehohel el ber.` -->
 
 For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](joins.md#standalone-phrase), a join with no items before it, as the `/b/` word after a place hook such as `el` *at*. That way you build these place words from words you already know. Outside a question, **`bar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank.
 
@@ -23,8 +23,9 @@ For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](jo
 | **`el bur`** | *somewhere else* |
 | **`el bal`** | *nowhere* |
 | **`el bual`** | *everywhere* |
+| **`el ber`** | *anywhere* (any one place will do; under `yel`: *anywhere?*) |
 
-These are the `/b/` forms of `dar` *something*, `dur` *something else*, `dal` *nothing*, and `dual` *everything*. After a place hook, the thing they stand for is a place. Here are the first three, each in the same sentence:
+These are the `/b/` forms of `dar` *something*, `dur` *something else*, `dal` *nothing*, `dual` *everything*, and `der` *anything*. After a place hook, the thing they stand for is a place. Here are the first three, each in the same sentence:
 
 > `zodozel vezuvel el bar.`
 >
@@ -54,8 +55,16 @@ For *everywhere*, use `el bual`:
 >
 > "Azozon walks everywhere."
 
+For *anywhere*, any one place will do, use `el ber`, the place form of `der` *anything*:
+
+> `zazozon vehohel el ber.`
+>
+> z-Azozon | v-sit | [at | b-anything]
+>
+> "Azozon will sit anywhere." (any place will do)
+
 ### Here and there, this and that {#deixis}
-<!-- Agent summary: *here* / *there* / *this* / *that* = place hook + a conversation person in `/b/`; the one phrase is both the place word and the pointing word. `em buwen` near the speaker = *here* / *this*; `em bawan` near the listener = *there* / *that* (by you); `em bayan` near both = *here* (with us); `um bayan` away from both = *over there*. `el` in place of `em` = the exact spot (`zanal em buwen.` vs `zanal el buwen.`). Prefer a name as the landmark when known (`em bazozon`); speaker / listener when the conversation role matters or there is no name. vs `el bar` *somewhere*: which place is left unsaid. *Come* / *go* = plain `vavobol` + path hook + landmark: `oel` toward (*come*), `ul` from (*go away*): `zazozon vavobol oel buwen.`, `zalazun vavobol oel bawan.`, `zazozon vavobol ul buwen.` `vavobol` says no manner (`vowurol` / `veruvol` only when the manner matters). With an object, `vavobol` moves something else (`zazozon dehohel vavobol.`); the mover goes along → `velobal` *carry*: *bring* = `zazozon dubogal velobal oel buwen.`, *take* = `zazozon dubogal velobal ul buwen.` Reported speech: after `darl`, the speaker is whoever says the whole sentence (`zalazun vezuyol darl zodozel vehohel em buwen.` = near the reporter); inside a cite span, the quoted person (`zalazun d[zodozel vehohel em buwen] vezuyol.` = near Alazun). Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em bawan vezuvel.` = the dog by you). -->
+<!-- Agent summary: *here* / *there* / *this* / *that* = place hook + a conversation person in `/b/`; the one phrase is both the place word and the pointing word, wherever it stands (`zodozel vehohel em buwen.` = `zodozel em buwen vehohel.`). `em buwen` near the speaker = *here* / *this*; `em bawan` near the listener = *there* / *that* (by you); `em bayan` near both = *here* (with us); `um bayan` away from both = *over there*. `el` in place of `em` = the exact spot (`zanal em buwen.` vs `zanal el buwen.`). Prefer a name as the landmark when known (`em bazozon`); speaker / listener when the conversation role matters or there is no name. vs `el bar` *somewhere*: which place is left unsaid. *Come* / *go* = plain `vavobol` + path hook + landmark: `oel` toward (*come*), `ul` from (*go away*): `zazozon vavobol oel buwen.`, `zalazun vavobol oel bawan.`, `zazozon vavobol ul buwen.` `vavobol` says no manner (`vowurol` / `veruvol` only when the manner matters). With an object, `vavobol` moves something else (`zazozon dehohel vavobol.`); the mover goes along → `velobal` *carry*: *bring* = `zazozon dubogal velobal oel buwen.`, *take* = `zazozon dubogal velobal ul buwen.` Reported speech: after `darl`, the speaker is whoever says the whole sentence (`zalazun vezuyol darl zodozel vehohel em buwen.` = near the reporter); inside a cite span, the quoted person (`zalazun d[zodozel vehohel em buwen] vezuyol.` = near Alazun). Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em bawan vezuvel.` = the dog by you). -->
 
 English *here*, *there*, *this*, and *that* point at things by their distance from the speaker. In Ageben you point from a person in the conversation instead: put a place hook before the [speaker, listener, or interlocutors](pronouns.md#special-pronouns) in `/b/`. Those are the words for the person speaking (`uwen`), the person listening (`awan`), and the two together (`ayan`), so the landmark is always someone in the conversation.
 
@@ -93,7 +102,7 @@ Three rows use `em` *near*, and the last uses `um` *away from*. Both are [loose 
 >
 > "That dog sits over there."
 
-The next two have the phrase after an object and at the end of the sentence:
+Where the phrase stands doesn't change this: `zodozel vehohel em buwen.` says the same as `zodozel em buwen vehohel.` The next two have the phrase after an object and at the end of the sentence:
 
 > `zazozon danal em bawan vayebel.`
 >

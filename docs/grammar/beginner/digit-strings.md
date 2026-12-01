@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- digit-strings.md
 English writes some numbers as codes rather than amounts, such as a phone or room number, and writes clock times and dates in digits too. A code takes the digit-string marker `re` (written `_`), so it stays a code rather than an amount and can stand in any role. A clock time or a date is the same kind of digit string with no relation word before it, and its numbers are read by position, so the word already says which one is the hour or the month.
 
 ### Digit-strings {#digit-strings}
-<!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re` for `ra`: role letter + `re` + digit syllables + ending; a comma is spoken `the`. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-` word after a relation word. Endings: `-l` exact label (usual), `-n` official designation, `-r` with digits repeats a code already mentioned. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`. -->
+<!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re` for `ra`: role letter + `re` + digit syllables + ending; a comma is spoken `the`. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-` word after a relation word. Endings: `-l` exact label (usual), `-n` official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`. -->
 
 When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**). After the `_` you write the digits as they are. The code can then fill whatever role the clause needs (`/d/`, `/b/`, `/ɡ/`).
 
@@ -53,9 +53,8 @@ Pick the ending by what the code does:
 |--------|-----|
 | `-l` | an exact label (the usual ending) |
 | `-n` | an official designation |
-| `-r` | with digits, repeats a code already mentioned |
 
-Every code so far ends in `-l`. The other two go in the same place: code 7 as an official designation is `dreren`, and `-r` after the digits says the same code again once you've mentioned it.
+Every code so far ends in `-l`. The other goes in the same place: code 7 as an official designation is `dreren`.
 
 A label keeps its digits exactly as written, so `d_007` and `d_7` are different codes.
 
@@ -86,7 +85,7 @@ English makes a label plural to name the whole run of labels that start with it:
 Only a label with digits takes `-x`; a count does not. For *three books* the `-x` goes on the noun and the number word stays as it is: `danalx gragel`.
 
 ### Time {#time}
-<!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`, spoken `hre`, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`, spoken `hroe`, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a month or year → that noun in `/b/` after `herom`. Endings: `-l` exact, `-m` fuzzy, `-n` named schedule or date, `-r` with digits repeats one already mentioned. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
+<!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`, spoken `hre`, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`, spoken `hroe`, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-` word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade. Endings: `-l` exact, `-m` fuzzy, `-n` named schedule or date. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
 
 To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it. A clock time takes the marker `re`, so it's spoken **`hre`** and written `h_…`. Its fields are read by position, the hour and then the minute, so the word already says which number is which.
 
@@ -98,7 +97,7 @@ To say when something happens by the clock or the calendar (*at 15:30*, *on 22 J
 >
 > "At 15:30 Azozon walks."
 
-A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`). Its fields are the day and then the month:
+A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`). `oe` takes the place of the `e` in `re`, so a date starts `hroe…` where a clock time starts `hre…`. Its fields are the day and then the month:
 
 > `h_#22,7 zazozon vowurol.`
 >
@@ -127,10 +126,18 @@ The first two rows below gather the clock and the date, and the rest add the wee
 | **Clock / schedule** | Digit-string `re` as bare `/h/`. Default 24h. Fields left to right: hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). |
 | **Calendar date** | Digit-string `_` with `oe` (spoken `hroe`, written `h_#…`). Fields: day, month, optional year (`h_#22,7`, `h_#22,7,2026`; modifier `g_#22,7`). Zero-padding is optional. Write a year as one digit group (`2026` is one group). A date may stop after the day (`h_#12`, *on the 12th*); context gives the month. You may also name the relation with a *date* word plus `/b/`, but you do not need to. |
 | **Day of the week** | Ordinal on **`olero`** *weekday*, counting from Monday: `zolerom grobal` is *Monday*, `zolerom grorel` is *Sunday* (the seventh). |
-| **Month or year alone** | A month is an ordinal on **`amalo`** *month*, counting from January, the same way as weekdays: *March* is the third month (`zamalom grogel`). A year is a label on **`ovuva`** *year* (`zovuvam g_1962`). To place an event in one, put that noun in `/b/` after **`herom`** *during*. |
+| **Month or year alone** | A month is an ordinal on **`amalo`** *month*, counting from January, the same way as weekdays: *March* is the third month (`zamalom grogel`). A year is a label on **`ovuva`** *year* (`zovuvam g_1962`). To place an event in a year, put the year's label in a `bl-` word after **`herom`** *during*, as the decade does (`herom bl_1962`). |
 | **When-frame** | Ordinary lexicon `/h/` (*until*, *before*, recency), clock/date above, or a signed offset (*three hours ago* / *in three hours*). There is no past or future ending. An amount of time (*for 3 days*) is a relation word plus a measure phrase. |
 
-The weekday and month rows use the [rank](numbers.md#ordinals) words with `ro`: `zolerom grobal` is word for word *the first weekday*, and `zamalom grogel` is *the third month*. The year row puts a code on a noun, the way *book 3* does.
+The weekday and month rows use the [rank](numbers.md#ordinals) words with `ro`: `zolerom grobal` is word for word *the first weekday*, and `zamalom grogel` is *the third month*. The year row puts a code on a noun, the way *book 3* does. To place an event in a year, the bare label is enough, as it is for a [decade](#plural-labels):
+
+> `zazozon vowurol herom bl_1962.`
+>
+> 🔊 `zazozon vowurol herom blrebanavodol.`
+>
+> z-Azozon | v-walk | [h-while | bl-_1962]
+>
+> "Azozon walked during 1962."
 
 The endings work as on a code, with one more:
 
@@ -139,7 +146,6 @@ The endings work as on a code, with one more:
 | `-l` | exact |
 | `-m` | fuzzy (*around 15:30*) |
 | `-n` | a named schedule or date |
-| `-r` | with digits, repeats a clock time or date already mentioned |
 
 The ending is the last letter of the spoken word, so *at 15:30* exactly is `hrebazathegemol`, and *around 15:30* is `hrebazathegemom`.
 

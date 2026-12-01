@@ -62,7 +62,7 @@ English *only* has another use that isn't about time. *Only Azozon walks* limits
 **Compare with:** English *the guard who sits* picks out which person you mean ([which person or thing](dependents.md#which-noun)). It says nothing about when a claim holds, so it isn't a restrictor.
 
 ### Always (`hual`)
-<!-- Agent summary: *always* = bare `hual` (vowels `u` then `a`, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u` ≈ undo, then `a` ≈ add. -->
+<!-- Agent summary: *always* = bare `hual` (vowels `u` then `a`, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u` ≈ undo, then `a` ≈ add. -->
 
 To say a claim holds at every time, use **`hual`**, the restrictor with the two vowels `u` then `a`. It works like the join `zual` *everything* ([everything](joins.md#everything-ua)): on its own it covers every time, and items before it are the ones left out. (cue: think of `u` as *undo*, then `a` as *add*)
 
@@ -87,6 +87,14 @@ Occasion words before `hual` are the exceptions. The next sentence has the same 
 > z-Azozon | v-walk | h-rain | h-always-except
 >
 > "Azozon always walks except when it rains."
+
+The excepted times are left out, not denied: the sentence claims nothing about rainy days, so whether Azozon walks in the rain is left open. (English *except when* often hints that he doesn't; in Ageben that is context, as it is with `ham`.) With open `huam`, the listed exception is one of possibly several:
+
+> `zazozon vowurol herulal huam.`
+>
+> z-Azozon | v-walk | h-rain | h-always-except.open
+>
+> "As a rule Azozon walks, except when it rains." (rain is one exception, and there may be others)
 
 How much does bare `hual` claim? It covers every time, including whatever time a plain sentence is about, so *Ahelan always sings* and *Ahelan doesn't sing* can't both be true. With exceptions listed, or with open `huam`, the time the plain denial is about may be one the claim doesn't cover, and then both can be true.
 

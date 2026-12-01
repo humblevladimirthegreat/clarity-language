@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- fault.md
 # Fault {#fault-sitting}
 
 ### Fault {#fault}
-<!-- Agent summary: the ending on the *because* hinge says how much you claim about the reason. `thahum` (`-m`): plain cause, no fault claimed, the ordinary case. `thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed). `thahur` (`-r`): one share among others (*partly because*). Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.` Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame. Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person: never `thahul blalazun`; fault belongs to the act (*did a wrong thing* ≠ *is bad*). Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`. Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too. Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`). -->
+<!-- Agent summary: the ending on the *because* hinge says how much you claim about the reason. `thahum` (`-m`): plain cause, no fault claimed, the ordinary case. `thahul` (`-l`): fault = the reason broke a rule and whoever acted could have done otherwise (both needed). `thahur` (`-r`): one share among others (*partly because*). Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.` The three endings are the hinge's own set, not the settled-to-passing scale (`-l` fault, `-m` plain cause, `-r` one share). Thing or circumstance → a `bl-` noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame; after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`. Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person: never `thahul blalazun`; fault belongs to the act (*did a wrong thing* ≠ *is bad*). Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`. Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too. Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`). -->
 
 English *because* names what made something happen without saying anyone did wrong, and *it was their fault* adds the blame. In Ageben you say both with the *because* [hinge](dependents.md#hinges), the word that links a reason to the main sentence, and you change only its ending. You know `thahum`, with `-m`, as the plain cause. With `-l` you say the reason broke a rule that whoever acted could have kept (someone did wrong), and with `-r` you say it was one cause among others.
 
@@ -23,6 +23,8 @@ English *because* names what made something happen without saying anyone did wro
 | **`thahul`** | the reason broke a norm, and whoever acted could have done otherwise | *it's their fault* / *to blame* | `-l` ≈ locked on a broken rule |
 | **`thahum`** | the reason made it happen; no fault claimed | *because* | `-m` ≈ the ordinary case |
 | **`thahur`** | the reason is one share among others | *partly because* / *played a part* | `-r` ≈ one wall of several holding it up |
+
+These three endings are the hinge's own set, not the settled-to-passing scale you met on [MAY](knowing.md#may): `-l` adds fault, `-m` is the plain cause, and `-r` is one share.
 
 Watch the last letter of the hinge in the same sentence three ways:
 
@@ -53,6 +55,8 @@ The `bl-` word after the hinge doesn't have to be `blarl` with a clause. A thing
 > "The rain is part of why Azozon left."
 
 When the cause is something a person did, put the act in the `bl-` word. English says *it's Alazun's fault* and names Alazun. In Ageben you name what Alazun did: `thahul blarl zalazun vezuyol` *Alazun's speaking is to blame*, never `thahul blalazun`. The fault then belongs to the act, so you can say *Alazun did a wrong thing* without saying *Alazun is bad*. The rain can be a noun there because there's no person in it to blame.
+
+That is also why a thing noun defeats itself after `thahul`: `zazozon vudurul thahul blerulal.` claims that the rain broke a rule nobody could have kept, which is no fault at all. A thing or a circumstance takes `-m` or `-r`.
 
 Before you choose `-l`, check two things: the act broke a rule, and whoever did it could have done otherwise. If they couldn't (they slipped, or nobody had told them the rule), the act is a plain cause, `-m`, or one share among others, `-r`. After something goes badly, people tend to believe it could have been avoided, so ask whether it really could. Ask the same about your own acts.
 

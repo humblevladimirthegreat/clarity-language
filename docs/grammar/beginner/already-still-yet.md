@@ -161,7 +161,7 @@ The other three words, *already*, *not yet*, and *no longer*, work the same way.
 | `zazozon dogozel wuvum guzemel vayebel.` | *Azozon sees a cat that is no longer sleepy.* |
 
 ### Ever and never {#ever-never}
-<!-- Agent summary: *has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`). *Has never* = bare `hal` *never*, alone, no `havem` (`zazozon vazuvol hal.`). Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). -->
+<!-- Agent summary: *has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`). *Has never* = bare `hal` *never*, alone, no `havem` (`zazozon vazuvol hal.`). Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). vs `huvul` *never again* (`zazozon huvul vowurol.` = walked until a change and won't again) against `hal` *never* (`zazozon vowurol hal.` = no time, before or after). -->
 
 English *has ever* and *has never* are about whether something happened at least once, at no particular time. For *has ever*, use *already* `havem` with *sometimes* `har`, the [restrictor](restrictors.md) for some occasion you aren't naming: the change has come, on some unnamed occasion. For *has never*, use `hal` (*never*) alone, with no `havem`.
 
@@ -186,6 +186,8 @@ Leave `havem` out of the first sentence, and `har` is plain *sometimes*:
 > "Azozon swims sometimes."
 
 That sentence says there is some occasion when Azozon swims. With `havem`, it says such an occasion has already come.
+
+**Compare with:** [`huvul`](#stage-of-change) *never again*. `zazozon huvul vowurol.` says Azozon walked until a change and won't again; `zazozon vowurol hal.` (*never*) says there's no time Azozon walks, before or after.
 
 ### Practice {#beginner-practice}
 

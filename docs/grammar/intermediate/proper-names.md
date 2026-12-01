@@ -230,7 +230,7 @@ In a join, the list keeps its words, and the join word that closes it takes `-n`
 
 The table’s `zen` is the same change on `zel`, the join for exactly one of the listed items.
 
-A span is named at its fence, which is `@` in writing and `-n` in speech. In `zahelan d@[onuren alazun] vozuyel.` (*Ahelan sang Onuren Alazun*), the span is the work that has that title.
+A span is named at its fence, the `@` mark; a span exists only in writing, and aloud you say its marks as words. In `zahelan d@[onuren alazun] vozuyel.` (*Ahelan sang Onuren Alazun*), the span is the work that has that title.
 
 A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`.
 
