@@ -18,8 +18,9 @@ Sometimes one Ageben word is two smaller meanings with `x` in the middle. The la
 
 
 ### Two roots, one word
+<!-- Agent summary: two roots in one word with `x` between them = one thing: one role letter in front, one ending for the whole word, no ending on the root before `x` (`uwedal` + `ubudal` → `zuwedaxubudal` = peanut butter). The last root = the kind of thing; the root before `x` specifies it (its field, an extra label): `zodozexohahal` = a dog house, `zohahaxodozel` = a house dog. The word fills one role under any role letter: `zazozon dodozexohahal vayebel.` = Azozon sees a dog house; `gagamaxolamal` = in love (the crush kind). Two names join the same way: `zazozoxalazun` = one person. Not this: a role compound (`zwuzeduyol`: opens with `w`, a reach vowel and a part consonant; only a noun inside its stem takes `x`); a word that starts with `x` (continues the speech move); mid-word `th` (the second piece is your view: `guwathal`). Cue: `x` ≈ plus. -->
 
-English often treats two words as one idea (*peanut butter*), or joins two names with a hyphen. In Ageben you write both dictionary roots in *one* word and put `x` between them. The first letter of the word is still the [role letter](clause.md) (subject, verb, and so on). The [ending](word-endings.md) belongs to the whole word, not to the piece before `x` alone. (cue: `x` ≈ plus: two pieces make one word)
+English often names one thing with two words (*peanut butter*), or joins two names with a hyphen. In Ageben you write both roots in one word and put `x` between them. The word still has one [role letter](clause.md) at the front, for its part in the sentence, and one [ending](word-endings.md) at the end, for the whole word. The root before `x` is written without an ending: `uwedal` *peanut* and `ubudal` *butter* make `uwedaxubudal`. (cue: `x` ≈ plus: two pieces make one word)
 
 > `zuwedaxubudal`
 >
@@ -27,13 +28,37 @@ English often treats two words as one idea (*peanut butter*), or joins two names
 >
 > "peanut butter"
 
-The last root is the kind of thing; the left root specifies it (what field, what extra label). You get one thing in the sentence, not two.
+The last root is the kind of thing, and the root before `x` specifies it, by its field or by an extra label. Peanut butter is a butter. English orders *dog house* and *house dog* the same way, and swapping the roots changes which thing you mean:
+
+> `zodozexohahal`
+>
+> z-dog-x-house
+>
+> "a dog house"
+
+> `zohahaxodozel`
+>
+> z-house-x-dog
+>
+> "a house dog"
+
+A compound is one thing in the sentence, not two, and it fills one role like any other word. Here the dog house is the direct object, so the word starts with `d`:
+
+> `zazozon dodozexohahal vayebel.`
+>
+> z-Azozon | d-dog-x-house | v-see
+>
+> "Azozon sees a dog house."
+
+The roots don't have to name objects. Under `/ɡ/`, the adjective letter, two feelings make one describing word, love of the crush kind:
 
 > `gagamaxolamal`
 >
 > g-crush-x-love
 >
 > "in love" (the crush kind)
+
+Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -43,14 +68,15 @@ The last root is the kind of thing; the left root specifies it (what field, what
 
 | Form | What it does instead |
 |------|----------------------|
-| a [role compound](roles.md#role-compounds) (`zwuzeduyol`) | opens with `w`, a reach vowel, and a part consonant; only a noun inside its stem takes `x` |
-| a word that *starts* with `x` | [keeps the same speech move going](speech-moves.md#continue-x); that `x` is not this glue in the middle |
-| mid-word `th` | the [stance](clause.md#stance-th) letter joins pieces when the second piece is *your view* rather than more of the same thing, such as a sake and how it stands ([sakes](sakes.md): `guwathal`); `x` adds, `th` says from where you see it (cue: `th` ≈ *think*) |
+| a [role compound](roles.md#role-compounds) (`zwuzeduyol` *someone who teaches*) | names someone from an event. It opens with `w`, a reach vowel, and a part consonant; only a noun inside its stem takes `x` (`zwuzodozexowurol` *someone who walks dogs*) |
+| a word that *starts* with `x` | [keeps the same speech move going](speech-moves.md#continue-x), as `xahom` *therefore* does in `zodozel vowurol. xahom zogozel veruvol.`; that `x` is the word's first letter, and it joins no roots |
+| mid-word `th` | the [stance](clause.md#stance-th) letter joins two pieces when the second is *your view* of the first and not more of the same thing, such as a sake and how something stands toward it ([sakes](sakes.md): `guwathal`). `x` adds a root, and `th` adds how you see it (cue: `th` ≈ *think*) |
 
 ### Words you look up, not build
 <a id="dictionary-compounds"></a>
+<!-- Agent summary: dictionary word = a two-root word listed as one entry: look it up, never build it with `x`; role letter + the entry's ending, as on any word (`zoheleboral` = a doorbell). Inside, the left root keeps its own ending, and that ending is the join: `-l` everyday sense (`ohel` + `eboral` → `oheleboral`; `anal` + `ayebel` → `analayebel` = read), `-m` abstract sense (`anam` + `urewel` → `anamurewel` = technology); left piece a name or a resume → its `-n` or `-r`. Last letter = ending of the whole entry. Right root = the kind of thing, so the word keeps that root's tail (`eboral`, `oheleboral`: `ra`). A dictionary word exists → use it; pairing not in the dictionary → join with `x` or use two words. Cue: `m` ≈ meaning. -->
 
-English *bedroom*, *doorbell*, and *textbook* feel like one word, and Ageben lists those as one **dictionary word** too: you look the word up rather than making it on the spot by putting `x` between *door* and *bell*. Inside the spelling you can still see the two old roots, joined by the [word ending](word-endings.md) of the *left* root instead of `x`: `-l` when that piece is the everyday kind, `-m` when it is the abstract sense. The last letter is still the ending of the *whole* entry, so in a sentence you add a role letter and that ending, the same way you do for *dog* or *hammer*. The right root names what kind of thing the word is (a doorbell is a bell), so the word keeps that root's [tail](/root-tails#root-tails), the two letters that hint at its kind and job.
+English *doorbell*, *raincoat* and *textbook* feel like one word, and Ageben lists each of them as one **dictionary word** too. You look the word up rather than making it on the spot by putting `x` between *door* and *bell*. In a sentence you add a role letter in front and keep the entry's ending, the same way you do for *dog* or *hammer*.
 
 > `zoheleboral`
 >
@@ -58,7 +84,11 @@ English *bedroom*, *doorbell*, and *textbook* feel like one word, and Ageben lis
 >
 > "a doorbell"
 
-If the left piece is a name or a resume, the join letter is its named `-n` or resume `-r`.
+Inside the spelling you can still see both roots: `ohel` *door* and `eboral` *bell* make `oheleboral`. The left root keeps its own [word ending](word-endings.md), and that ending joins it to the right root, where a word you build has `x`. The last letter is still the ending of the whole entry.
+
+From the join letter you can read which sense of the left root the word uses. It's `-l` for the everyday sense, as with the door, and `-m` for the abstract sense. The root `ana` has both, `anal` *book* and `anam` *knowledge*, and each is the left piece of a dictionary word: `analayebel` *read* is `anal` and `ayebel` *eye*, and `anamurewel` *technology* is `anam` and `urewel` *wrench*. If the left piece is a name or a resume, the join letter is its named `-n` or resume `-r`.
+
+The right root names what kind of thing the word is (a doorbell is a bell), so the word keeps that root's [tail](/root-tails#root-tails), the two letters before the ending that hint at its kind and job. `eboral` and `oheleboral` both have `ra` there.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
@@ -68,21 +98,38 @@ If the left piece is a name or a resume, the join letter is its named `-n` or re
 | `zerulalogobal` | rain `-l` coat | raincoat | left piece everyday |
 | `…m…` | left root in its [abstract](word-endings.md#abstract-m) sense | same two roots, join `-m` | `m` ≈ meaning |
 
-If the pairing is not in the dictionary, either glue with `x` (`zuwedaxubudal` *peanut butter*) or use two words.
+Use the dictionary word whenever there is one. If the pairing is not in the dictionary, either join the roots with `x` (`zuwedaxubudal` *peanut butter*) or use two words.
 
 ### One thing or two?
 <a id="compound-vs-separate"></a>
+<!-- Agent summary: count the things you mean. Two things → two words closed by a join (`zohowel zurewel zam` = a hammer and a wrench); one thing → one word with `x` (`zuwedaxubudal`); one familiar kind already in the dictionary → that entry, no `x` (`zebahehal` = bedroom, `zezalal` = sunflower). Contrast: `zazozon duwedaxubudal vumewel.` = Azozon finds peanut butter vs `zazozon duwedal dubudal dal vumewel.` = Azozon finds a peanut and butter; `zazozoxalazun vowurol.` = one person walks vs `zazozon zalazun zal vowurol.` = two people walk. A property is an adjective after the noun, not a second root (`zodozel gobulol` = a blue dog). Someone named from an event (*someone who teaches*) → a role compound. -->
 
-Ask how many things you mean. *A hammer and a wrench* is two tools, so two Ageben words (and a [join](joins.md) if you need *and*). *Peanut butter* is one food, so one word. *Bedroom* is also one thing, but that spelling is already in the dictionary, so there is no `x`.
+Ask how many things you mean. *A hammer and a wrench* is two tools, so it's two Ageben words, closed by a [join](joins.md), the word after a list that says how its items combine. *Peanut butter* is one food, so it's one word. The same two roots can go either way:
+
+> `zazozon duwedaxubudal vumewel.`
+>
+> z-Azozon | d-peanut-x-butter | v-find
+>
+> "Azozon finds peanut butter."
+
+> `zazozon duwedal dubudal dal vumewel.`
+>
+> z-Azozon | [d-peanut | d-butter | d-and] | v-find
+>
+> "Azozon finds a peanut and butter."
+
+Two names work the same way. Joined with `x` they name one person, and as two words with a join they name two people: `zazozoxalazun vowurol.` is *Azozon-Alazun walks*, and `zazozon zalazun zal vowurol.` is *Azozon and Alazun walk*.
+
+One thing doesn't always take an `x`. *Bedroom* is one thing, but that word is already in the dictionary, so you use the entry: `zebahehal`. *A blue dog* is one thing with a property, and a property is an adjective after the noun: `zodozel gobulol`.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | two words | two things, or a property already marked another way | `zohowel zurewel zam` *a hammer and a wrench*; `zodozel gobulol` *a blue dog* (`/ɡ/`) | |
 | `x` in the middle | one thing; you can still hear both roots | `gagamaxolamal` *in love* (the crush kind); `zuwedaxubudal` *peanut butter*; `zazozoxalazun` (one person) | `x` ≈ plus |
-| dictionary word | one familiar kind, listed as a single entry | `zebahehal` *bedroom*; `zezalal` *sunflower* | join letter in the entry, not `x` |
+| dictionary word | one familiar kind, listed as a single entry | `zebahehal` *bedroom*; `zezalal` *sunflower* | in the dictionary, no `x` |
 
-**Compare with:** a property on a noun uses `/ɡ/` (or `/w/`). A list uses a [join](joins.md).
+**Compare with:** a property on a noun uses `/ɡ/`, the adjective right after the noun (or `/w/`, the detail word before that adjective). A list uses a [join](joins.md).
 
 **Related form:** *someone who teaches* (who does / where it happens / who undergoes / who is told; `-r` *the one teaching*) uses a [role compound](roles.md#role-compounds).
 
