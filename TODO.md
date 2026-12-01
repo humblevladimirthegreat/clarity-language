@@ -113,6 +113,9 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -ranges.md: whether `ual` keeps or drops the two ends themselves; what `-n` on a range hook translates to (no example); what "a number with no digits" is; no default range hook when unsure
 -exactly-like.md / relations.md#likeness: which of `hewem` / `hewel` to use when unsure (no default stated)
 -very-and-slightly.md: the near miss that English *kind of angry* takes a `/w/` degree word (`wamezem`, `wadowem`) follows from the quality / action split but no page states it
+-special-values.md: who or what changes with the `/v/` forms (`vrawal`, `vramowal`) (no sentence example); no default ending for hyperbole; `parse.mjs --check-lexicon 'g+3e'` glosses as `g-plus-infinity.short` and `g#3e` as `g-last-place.short`, dropping the mantissa 3
+-hooked-joins.md: no default between the closed and open join endings; Fix it 1's wrong sentence uses `uel` (*through*) where *against* is `uol`, a second error beside the one the item teaches; hook-compounds.md's syllable italics swap `e` and `o` (*gue-xa-vu-vul* beside `guoxuvuvul`), as hooked-joins.md's did before H5
+-word-reach.md: how to doubt the inner sentence of a dependent (a stance word inside it); a holder versus no-holder contrast for a sake word; an example of a channel in a question
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
