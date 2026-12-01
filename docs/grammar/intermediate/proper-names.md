@@ -62,7 +62,7 @@ A brand, a product line, a work, or a yearly event counts as one named thing, ev
 ### One of a name (`-ln`) {#name-instance--ln}
 <!-- Agent summary: `-ln` in place of `-n` = one thing the name applies to, not the named thing itself; on `/z/`, `/d/`, `/b/`, `/x/`, `/y/`. A new mention like `-l`; the `n` says which name it falls under (cue: `l` first mention, then `n` name). `zalazun dazozon vayebel.` (sees Azozon) vs `zalazun dazozoln vayebel.` (sees an Azozon: one bed of that brand, no separate word for *bed*). One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name. `dazozolnx` = some Azozons; on a full name `zaloln golowon`. `zazozoln vuzuvem.` = there is an Azozon; a later `-r` resume (`dazozor`) = that same one, not the brand. Foreign name in a span → fence mark `^@`. `/x/` + `-ln` = topic, one thing the name applies to (`xazozoln zalazun dazozor vayebel.`). `/y/` + `-ln` calls one bearer (`yazozoln.`); only `-l` and `-m` under `/y/` give a reaction. Near misses: `gazozon` after a noun puts it in the brand (`zebahel gazozon`); `-l` on the root = the root's own sense (`dazozol` a swan). -->
 
-English *an iPhone*, *a copy of the Odyssey*, and *someone named Azozon* each mean one thing the name applies to, not the named thing itself. End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section). Like `-l`, it brings a new thing into the conversation, and the **n** says which name it falls under. (cue: `l` first mention, then `n` name)
+English *an iPhone*, *a copy of the Odyssey*, and *someone named Azozon* each mean one thing the name applies to, not the named thing itself. End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section). Like `-l`, it brings a new thing into the conversation, and the `n` says which name it falls under. (cue: `l` first mention, then `n` name)
 
 Watch the ending of the second word. With `-n`, Alazun sees the named one:
 
@@ -259,7 +259,7 @@ Put the family name first, as an adjective before the noun (`golowon zalon`), on
 
 The same family name can describe the family itself (`zuvayal golowon` *the Olowon family*), and what the family uses takes the ordinary *whose* hook: `dohahal om buvayal golowon` is *the Olowon family’s house*.
 
-A full name works as a [greeting](/word-endings#greeting) too: `alon golowon.` is Alon Olowon saying hello. A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*).
+A full name can be a [greeting](/word-endings#greeting) too: `alon golowon.` is Alon Olowon saying hello. A [call](/speech-moves#vocative) takes the family name the same way (`yalon golowon.` *Alon Olowon!*).
 
 What happens when a `/b/` word comes right after the family name? A family name is an adjective, and the only noun that completes an adjective is a [`bl-` word](/clause#extra-nouns), the second person or thing of a relation word, right after it. The person who receives is a plain `/b/` word, so it may stand right after the family name and still belongs to the verb: `zalon golowon balazun vezuyol.` is *Alon Olowon tells Alazun*, the same as `zalon golowon vezuyol balazun.`
 

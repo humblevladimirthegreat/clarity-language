@@ -17,7 +17,7 @@ Inbound links: npm run page-refs -- conversation-length.md
 
 English *I can stay a while* or *I only have a minute* tells the other person how long you can talk. In Ageben, add `x` and one vowel before `-n` on a [greeting](/word-endings#greeting) (your own name with a period, `SELFn.`) or a [call](/speech-moves#vocative) (their name under `/y/`, `yalazun.`). A name with this vowel is a **bid**: your offer of how much time you have. The vowel is about the conversation, not a grade of the person.
 
-Put `xa` before the `-n` of your own name, and your greeting also offers open-ended time:
+Put `xa` before the `-n` of your own name, and your greeting also says you have open-ended time:
 
 > `SELFxan.`
 >
@@ -61,11 +61,11 @@ At arrival, the other person can answer with their own bid. The lesser bid sets 
 >
 > "Alazun here. I only have time for one thing."
 
-**Compare with:** on a verb or adjective, the same `x` + vowel is ability (*can’t sing right now*), and a [sake](/sakes) word takes `th` + vowel instead (`guwathal`). A bid sits only on a named citation or a `/y/` call, with `-n`. In a clause body, a name with `x`, a vowel, and `-n` is not a word.
+**Compare with:** on a verb or adjective, the same `x` + vowel is ability (*can’t sing right now*), and a [sake](/sakes) word takes `th` + vowel instead (`guwathal`). A bid goes only on a named citation or a `/y/` call, with `-n`. In a clause body, a name with `x`, a vowel, and `-n` is not a word.
 
 **Compare with:** without the vowel, a named citation with a period is the basic hello (`SELFn.`). The bid adds how much conversation the person is open to.
 
-These forms use the same scale throughout a conversation: a smaller level narrows the remaining time. At departure, use your own name with the reduced level. The table gives `a` no departure reading, so there are three forms for leaving:
+These forms use the same scale throughout a conversation: a vowel lower on the scale narrows the remaining time. At departure, use your own name with that lower vowel. The table gives `a` no departure reading, so there are three forms for leaving:
 
 > `SELFxon.`
 >

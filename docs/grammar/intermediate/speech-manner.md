@@ -35,7 +35,7 @@ English *frankly* and *to be clear* say in words how you are speaking. A tone ma
 >
 > "Honestly, Alazun is sleeping."
 
-Like any stance word, it may sit anywhere in the sentence; the start is usual. `zazozon thagebem vowurol.` says the same as the first example.
+Like any stance word, it may go anywhere in the sentence; the start is usual. `zazozon thagebem vowurol.` says the same as the first example.
 
 **Compare with:** the stance word describes your way of saying the claim, not the action. `/h/` on the same root (`hagebem`) would describe how the action itself is done. Here's the first example again with the root on `/h/`:
 

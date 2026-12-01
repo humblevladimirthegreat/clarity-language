@@ -21,7 +21,7 @@ This page does more with the act words that open a turn. Saying an act word twic
 ### Doubling an act word {#doubled-act}
 <!-- Agent summary: the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid). `yal yal` insisted statement, `yel yel` pressing question, `yol yol` urgent command, `yul yul` emphatic prohibition. Both words take the same ending: `yom yom` insistent plea, `yur yur` really, hold off for now. Contrast: `yul vozuyul.` = Don't sneak; `yul yul vozuyul.` = Don't sneak, I mean it. Use it most where a missed *don't* would be dangerous. `yal` alone is usually left out; `yal yal` is always written. Repeat only the opening act word: an act word after the body starts a new turn. Tone mark `!` = louder, more stressed voice; a doubled act word = a more insistent act, also in a calm voice; the two can go together. -->
 
-English insists with extra words: *I mean it*, *I'm telling you*, *now*. Ageben says the act word twice among the opening `/y/` words. The act is still the same one, and you mean it more insistently. The repeat never cancels it, so two prohibition words still forbid.
+In English you insist with extra words: *I mean it*, *I'm telling you*, *now*. In Ageben you say the act word twice among the opening `/y/` words. The act is still the same one, and you mean it more insistently. The repeat never cancels it, so two prohibition words still forbid.
 
 Here's a prohibition said once, and then doubled:
 
@@ -132,7 +132,7 @@ Four of these haven't had an example yet. `yol yal` gives an order and sounds li
 
 `yul yel` forbids and sounds like a question, as *Must you?* does. The two `yal` pairs really state something. `yal yol` is a statement that sounds like an instruction (*Note that…*), and `yal yul` is a statement that sounds like a prohibition: *I won't even mention that he lied* says that he lied.
 
-Each word's ending describes its own act. The endings are the ones you know from single act words: with `-l` you [stand behind the act](/firm-soft#firm-or-soft-act), with `-m` you offer it and the other person is free not to take it up, and with `-r` you [hold it for now](/firm-soft#act-for-now). In a stack, the first ending says how firmly you really mean the act, and the second says how it sounds. So a stack can show a soft sound over a firm act, which is the pressure that is hardest to name in English. Watch the two endings in this pair:
+Each word's ending describes its own act. The endings are the ones you know from single act words: with `-l` you [stand behind the act](/firm-soft#firm-or-soft-act), with `-m` you offer it and the other person is free not to take it up, and with `-r` you [hold it for now](/firm-soft#act-for-now). In a stack of two act words, the first ending says how firmly you really mean the act, and the second says how it sounds. So a stack can show a soft sound over a firm act, a kind of pressure that is hard to name in English. Watch the two endings in this pair:
 
 > `yom yel vabuvul dubogal zawan.`
 >
@@ -196,7 +196,7 @@ The listener may still reply to the second one, but no reply is owed. A yes/no q
 >
 > "Doesn't Azozon walk?" (of course Azozon does)
 
-Soft **`yam yel`** muses rather than insists: you lean toward an answer but put it forward lightly, as if thinking aloud.
+With soft **`yam yel`** you muse rather than insist: you lean toward an answer but put it forward lightly, as if thinking aloud.
 
 > `yam yel zar vegemal.`
 >
@@ -230,7 +230,7 @@ A **quiz** asks something you already know, because you want the other person to
 >
 > "So who punched the box?" (I know who; you say it)
 
-The answer is the one the asker already holds. Soft **`yem yal`** is a gentle quiz: *I think you know this one…*
+Soft **`yem yal`** is a gentle quiz: *I think you know this one…*
 
 A quiz has the same two act words as a rhetorical question, so watch which one comes first. With the question word first, you ask:
 
@@ -242,7 +242,7 @@ A quiz has the same two act words as a rhetorical question, so watch which one c
 
 With the statement word first, `yal yel zazozon vowurol.` is the rhetorical *Doesn't Azozon walk?* of the section before.
 
-**Compare with:** a [rhetorical question](#rhetorical) (`yal yel`) puts the statement first. You state the answer and ask for nothing. A quiz asks, and the other person gives the answer you already know.
+**Compare with:** in a [rhetorical question](#rhetorical) (`yal yel`) you state the answer and ask for nothing. A quiz asks, and the other person gives the answer you already know.
 
 ### Questions that sound like another act {#stacked-questions}
 <!-- Agent summary: question word first = the turn really asks, whatever it sounds like. `yel yal` quiz (you know the answer); `yel yol` question demanded as an order (an answer is required; you do not know it); `yel yul` question that hopes for *no*. When either of two stacked act words is a question word, the question tone `?` goes right after both. Contrast: `yel ? zawan vudurul.` = Are you leaving?; `yel yol ? zawan vudurul.` = Tell me: are you leaving?; `yel yul ? zawan vudurul.` = You're not leaving, are you? Word order matters: `yul yel` (prohibition first) forbids and only sounds like a question, so no answer is owed (`yul yel ? zawan vudurul.` = Must you leave?); `yel yul` really asks and shows which answer you want. ≠ check-back, which asks the listener to confirm a claim you have already made. -->
@@ -332,7 +332,7 @@ English puts adjectives on calls and reactions: *Dear Alazun!*, *Happy birthday!
 >
 > "Happy birthday!"
 
-The adjective's `/w/` and its `/b/` come along as usual. A degree word in front of the adjective grades the adjective:
+The adjective keeps its `/w/` and its `/b/` as usual. A degree word in front of the adjective grades the adjective:
 
 > `welazem glugomam yuburol.`
 >

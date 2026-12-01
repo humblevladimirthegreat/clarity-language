@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- place-name-roots.md
 
 A country or territory name is spelled from the English sound. The root still starts and ends with a vowel, and it has one of two shapes. Which one depends on whether the root keeps a consonant cluster (two consonants in a row).
 
-A root may keep a cluster from the English name: `avranza`, from *France*, has `vr` and `nz`. A name with no cluster is at least seven letters and ends in `n` plus that last vowel, so `azabana`, from *Japan*, ends in `na`. At that length it does not look like a three- or five-letter dictionary root.
+A root may keep a cluster from the English name: `avranza`, from *France*, has `vr` and `nz`. A name with no cluster is at least seven letters and ends in `n` plus its last vowel, so `azabana`, from *Japan*, ends in `na`. At that length it does not look like a three- or five-letter dictionary root.
 
 The endings are the ones any country root takes: `azabanan` is *Japan*, `azabanam` is *Japanese* (belonging to its people), and `azabanal` is its flag ([countries](/proper-names#countries-traditions)). A root with a cluster takes them the same way:
 

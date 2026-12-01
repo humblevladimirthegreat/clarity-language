@@ -30,8 +30,6 @@ A tone mark changes how the words sound. It never changes the speech act, becaus
 | `&` | Contrast: this one, not another | Stressed and slowed | *and* not the other |
 | `;` | Warm, affectionate | Soft, gentle | A soft pause |
 
-`!` marks a strong feeling of either kind, and the words of the sentence say whether you're excited or upset.
-
 To learn the five, sort them by what each does to your voice. `!` and `;` change how loud you are: louder for `!`, softer for `;`. `&` adds length to loudness, so you stress the word and slow down on it. `%` changes the quality of your voice to a light, smiling one.
 
 `?` is the only mark that uses pitch: it raises the whole word it applies to. Each vowel can be said on its own [pitch](/phonology#vowel-pitch), from low `a` up to high `u`, and the vowels of a raised word keep that order inside it.
@@ -74,7 +72,7 @@ A free-standing mark at the start applies to the whole sentence, because every w
 >
 > "Azozon walks!"
 
-English puts its *!* at the end. Here the mark comes first, and the sentence still ends in a period.
+English puts its *!* at the end. Here the mark comes first.
 
 `&` marks the word you're setting against others:
 
@@ -111,7 +109,7 @@ Doubling a mark makes it stronger, and combining two marks mixes their tones:
 | `%;` | teasing but fond |
 | `&!` | *this* one, and you feel strongly about it |
 
-A stack has no spaces, and its order doesn't matter: `?!` and `!?` sound the same. Each mark can appear at most twice, so `!!!` isn't a mark. Marks in a row with a space between them (`! !`) aren't one either.
+Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same. Each mark can appear at most twice, so `!!!` isn't a mark. Marks in a row with a space between them (`! !`) aren't one either.
 
 A stack goes wherever a single mark goes. Here is each mark doubled. After the first, each sentence is one from above with its mark doubled, so compare the two translations:
 
@@ -195,12 +193,12 @@ To mix tones on one word, stack them there: `! zazozon ?!vowurol.` makes the wal
 
 **Compare with:** `yel` asks a question; `?` only sounds unsure. `yel zazozon vowurol.` asks *Does Azozon walk?*, while `? zazozon vowurol.` above states that Azozon walks, in an unsure voice. A mark can go on any word, including an act word, and the act stays the same: `!yel zazozon vowurol.` is still that question, with the louder voice on `yel`.
 
-Speech adds no syllables for a mark: you voice the mark over its words. Moving a word adds no stress, so `&` is the only way to single out one word.
+A mark adds no syllables in speech: you say the words it applies to in that voice. Moving a word adds no stress, so `&` is the only way to single out one word.
 
 ### Singling out a word {#emphasis-and-clefts}
 <!-- Agent summary: word order carries no emphasis: the speech act sets the default order, and any other order means the same. English emphasis that sets one person or thing against others → `&` on that word: subject `&zazozon dogozel vayebel.`, object `zazozon &dogozel vayebel.`, act `zazozon dogozel &vayebel.` English emphasis that only puts the new part first (answering *what?*) → the plain sentence `zazozon dogozel vayebel.`; what came before shows which part is new. Ageben in an unusual order → a plain English sentence. -->
 
-English moves or stresses a word to single it out: *It's a cat that Azozon sees*, *It was Azozon who saw the cat*, or a stressed *Azozon saw the cat*. Moving a word does none of that in Ageben. The [speech act](/speech-moves#act-word-order) sets a default order, and a sentence in any other order means the same, so word order carries no emphasis. Before you translate an emphatic English sentence, ask what its emphasis is doing:
+English moves or stresses a word to single it out: *It's a cat that Azozon sees*, *It was Azozon who saw the cat*, or a stressed *Azozon saw the cat*. Moving a word does none of that in Ageben. The [speech act](/speech-moves#act-word-order) sets a default order, and a sentence in any other order means the same, so word order carries no emphasis. Before you translate an emphatic English sentence, ask what the emphasis is for:
 
 - If it sets one person or thing against others (*Azozon, not someone else*), put `&` on that word.
 - If it only puts the new part first, with nothing to set it against (answering *What does Azozon see?* with *It's a cat that Azozon sees*), write the plain sentence. What came before already shows which part is new.
