@@ -76,6 +76,13 @@
   host; state the page's rule (the host, the phrase with the matching role letter). H5's writers found
   stale bare labels in tables (hook vowels, a number marker) that disagreed with the words in the same
   row: check a label with parse.mjs and fix it to the parser and the owning page; report the fix.
+- P7's audit (AH6) found this; avoid it: a gloss or reading put in your own words (*CLUES, then
+  because*; *your own voice*; *next statement*) where the owning page has wording; copy the owner's.
+  P7's writers lost a verify run to `<!-- lint: error -->` outside Practice: the marker is allowed only
+  in a Practice Fix it prompt, so state a near miss in prose instead.
+  P7's full verify failed on a new block example whose gloss line matched another block's on the page
+  (`h_#9` and `h_9` both gloss `h-_9`; the gloss drops a date's `#`): the gloss round trip spells it
+  back as the other form. Show such a form inline.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence; a single word passes alone.
 - Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner

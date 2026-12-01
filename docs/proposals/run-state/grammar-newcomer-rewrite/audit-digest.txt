@@ -23,7 +23,8 @@
   that widens one example's framing into a rule; an adjacency or host rule turned into a *word right
   before X* test, which fails when two `bl-` words stack on one host or a role-matched phrase is not
   the nearest; a bare label in a table (a hook vowel, a marker) that no longer matches the words in its
-  own row (check it with parse.mjs).
+  own row (check it with parse.mjs); a gloss or reading in the writer's own words where the owner
+  page has wording (compare it with the owner).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
