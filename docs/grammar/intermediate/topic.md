@@ -136,7 +136,7 @@ A topic pronoun with no topic set is not a sentence. `xavedam` clears the topic,
 > "Now, about Azozon: Azozon walks. By the way, a dog runs. Back to Azozon: Azozon sits."
 
 ### What a topic change resets {#topic-resets}
-<!-- Agent summary: introduce, return, clear each start a new topic stretch = the sentences from that change to the next one. Resets: role pointer anchors (`zwuzer`, `zwuzar`, `zwuder` never reach into an earlier stretch): `xazozon zalen dalazun vayebel. zwuder veruvol.` = Alazun runs, but after a topic change pick someone up by name or whole-stem `-r` (`xazozon zalen dalazun vayebel. xodozel zalazur dalen vayebel.`). No reset: whole-stem `-r` (the explicit way back, `xazozor`, reaches across stretches); agenda numbering (`x#N`, outline depth; one item may hold several topics); speech move and line of talk (a topic word after a period keeps the prior speech act). `xazozor` while Azozon is already the topic = still a topic change: new stretch, same topic → clears the role pointers' anchors without leaving the topic. -->
+<!-- Agent summary: introduce, return, clear each start a new topic stretch = the sentences from that change to the next one. Resets: role pointer anchors (`zwuzer`, `zwuzar`, `zwuder` never reach into an earlier stretch): `xazozon zalen dalazun vayebel. zwuder veruvol.` = Alazun runs, but after a topic change pick someone up by name or whole-stem `-r` (`xazozon zalen dalazun vayebel. xodozel zalazur dalen vayebel.`). No reset: whole-stem `-r` (the explicit way back, `xazozor`, reaches across stretches); agenda numbering (`x#N`, outline depth; one item may hold several topics); speech move and line of talk (a topic word after a period keeps the prior speech act: `yel zodozel vowurol. xazozon zazozon veruvol.` = both asked). `xazozor` while Azozon is already the topic = still a topic change: new stretch, same topic → clears the role pointers' anchors without leaving the topic. -->
 
 Introduce, return, and clear each start a new **topic stretch**: the run of sentences from that change to the next one. The table shows what starts fresh with each stretch and what carries over, so you know what a pointer word can still reach.
 
@@ -146,6 +146,14 @@ Introduce, return, and clear each start a new **topic stretch**: the run of sent
 | Whole-stem `-r` | no | It is the explicit way back (`xazozor`), so it reaches across stretches. |
 | Agenda numbering (`x#N`, outline depth) | no | Agenda items sit above topics; one item may hold several. |
 | Speech move, line of talk | no | They track the move and the line of talk, not people. A topic word after a period (`xazozon …`) follows the period's rest and keeps the prior speech act. |
+
+Here a question's act carries into the topic sentence, so both sentences ask:
+
+> `yel zodozel vowurol. xazozon zazozon veruvol.`
+>
+> y-question | z-dog | v-walk . x-Azozon | z-Azozon | v-run
+>
+> "Does the dog walk? Now, about Azozon: does Azozon run?"
 
 A role pointer such as `zwuder` names someone by the part they played in an earlier event, and a topic change is the one thing that stops it from looking further back. Inside one stretch, `zwuder` reaches Alazun, the one it happened to in the latest sentence:
 

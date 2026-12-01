@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- clause-sequence.md
 
 ### Sequence (`-n`, clause only) {#clause-sequence}
 <a id="sequence"></a>
-<!-- Agent summary: events told in time order (*and then*) = ending `-n` on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step. Contrast: `xam` adds a clause without saying which came first (`zazozon vehohel xam zalazun vowurol.`); `xan` says the clauses happened in the order told (`zazozon vehohel xan zalazun vowurol.`). Table: `xan` *and then* (`a` ≈ add), `xen` *or maybe* / *failing that* (`e` ≈ choice; `zazozon vowurol xen zazozor veruvol.`), `xun` *and then not* (`u` ≈ undo; `zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen). Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`; `xon` / `xuan` between clauses have no reading (`sequenceSeries`). On a join that is not a clause join, `-n` is the name ending (`zazozon zalazun zan` as a name). All the clauses share one speech act: an act word on `/y/` goes before the first clause only (`yol vehohel xan vowurol.`). Near miss: on a clause join `-n` orders the clauses and does not mark a name. -->
+<!-- Agent summary: events told in time order (*and then*) = ending `-n` on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step. Contrast: `xam` adds a clause without saying which came first (`zazozon vehohel xam zalazun vowurol.`); `xan` says the clauses happened in the order told (`zazozon vehohel xan zalazun vowurol.`). Table: `xan` *and then* (`a` ≈ add), `xen` *failing that* / *otherwise* (`e` ≈ choice; `zazozon vowurol xen zazozor veruvol.`; the later clause comes into play only if the one before it fails, so exactly one holds, and the first is the preferred one), `xun` *and then not* (`u` ≈ undo; `zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen). Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`; `xon` / `xuan` between clauses have no reading (`sequenceSeries`). On a join that is not a clause join, `-n` is the name ending (`zazozon zalazun zan` as a name). All the clauses share one speech act: an act word on `/y/` goes before the first clause only (`yol vehohel xan vowurol.`). Near miss: on a clause join `-n` orders the clauses and does not mark a name. -->
 
 When you tell events in the order they happened, English says *and then*. In Ageben, put the ending `-n` on a clause join, the join that starts with `x`: *and then* is **`xan`**. Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause.
 
@@ -46,18 +46,20 @@ The table below puts the same ending on two more join vowels. To remember the th
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `xan` | sequence add | *and then…* | `a` ≈ add |
-| `xen` | sequence menu | *or maybe…*; *failing that…* | `e` ≈ choice |
+| `xen` | sequence fallback | *failing that…*; *otherwise…* | `e` ≈ choice |
 | `xun` | sequence deny | *and then not…* | `u` ≈ undo |
 
 Only these three one-vowel joins take the sequence `-n`, and two two-vowel ones come later. Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`. On a join that is not a clause join, `-n` is the name ending, as in `zazozon zalazun zan` used as a name.
 
-Use `xen` where English says *or maybe* or *failing that*:
+Use `xen` where English says *failing that* or *otherwise*:
 
 > `zazozon vowurol xen zazozor veruvol.`
 >
 > [z-Azozon | v-walk | x-or-else | z-←Azozon | v-run]
 >
 > "Azozon walks; failing that, they run."
+
+The later clause comes into play only if the one before it fails, so exactly one of them holds, and the first is the one you prefer.
 
 Use `xun` where English says *and then not*:
 

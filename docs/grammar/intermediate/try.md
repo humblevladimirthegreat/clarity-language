@@ -54,7 +54,7 @@ A trial run (`-r`) plans for failure: if it fails, that is what the probe was fo
 ### Failing that: a backup {#fallback}
 <a id="or-else"></a>
 
-For *try A; failing that, B*, put the clause join **`xen`** between the attempt and the backup. The backup comes into play only if the attempt before it fails, so exactly one of them ends up holding.
+For *try A; failing that, B*, put the clause join `xen` ([clause sequence](/clause-sequence#clause-sequence)) between the attempt and the backup. As with any `xen`, the backup comes into play only if the attempt before it fails, so exactly one of them ends up holding.
 
 > `zazozon howar vowurol xen zazozor vozuyel.`
 >

@@ -217,7 +217,7 @@ This table sums up which words answer which kind of turn:
 | Loaded question | `yual` | `yuam` |
 | Declined question | `yoel` | `yoem` |
 
-A polar word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol.`), or come as a confirming check-back in the next turn after `.`. After a polar word plus a body, continue with `/x/`, and write a second polar word only in a new turn. When you think aloud on your own, `yuol` can mark a correction, `yael` the next step, and `yaol` a point you settle.
+A polar word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol.`), or come as a confirming check-back in the next turn after `.`. After a polar word plus a body, continue with `/x/`, and write a second polar word only in a new turn. After `yuol`, as after `yaol`, the body is your own claim: restate the denial (`yuol zalazun vezuvel vul.` *No, Alazun isn't asleep*), or say what holds instead (`yuol zalazun vehohel.` *No, Alazun is sitting*). When you think aloud on your own, `yuol` can mark a correction, `yael` the next step, and `yaol` a point you settle.
 
 **Compare with:** *not* inside the clause uses `zul` / `vul`. Polar `yuol` / `yuel` answer a *yes* / *no* or an offer.
 
@@ -330,15 +330,15 @@ Offer words (`yael` / `yuel`) still answer *take this?*, not true/false.
 ### Checking one guess (*Just Azozon?*) {#yes-no-with-single-item-standalone}
 <a id="yes-no-single-item-standalone"></a>
 <a id="under-question"></a>
-<!-- Agent summary: a yes/no question can check one named item: `yel` + a single-item join in place of a fill-ask blank; the join's ending says what you ask. Single-item `-l` (or usual `-n`) = confirm that this one item alone is meant (`zazozon vowurol. yel zazozon zal.` *Just Azozon?*); single-item `-m` = take up the item you offer (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?*); `…ul` / `…um` / `…un` = confirm or take up a denial (`yel zarx vowurol. yel zazozon zul.` *Not Azozon?*); standalone `-l` / `-m` = confirm there is nothing (`yel dar zazozon vayebel. yel dal.` *Nothing?*). *who* / *which* still uses join `-r` (fill-ask): a blank to fill, not a yes/no check. -->
+<!-- Agent summary: a yes/no question can check one named item: `yel` + a single-item join in place of a fill-ask blank; the join's ending says what you ask. Single-item `-l` = confirm that this one item alone is meant (`zazozon vowurol. yel zazozon zal.` *Just Azozon?*); single-item `-m` = take up the item you offer (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?*); `…ul` / `…um` = confirm or take up a denial (`yel zarx vowurol. yel zazozon zul.` *Not Azozon?*; `zum` leaves room for more left out); standalone `-l` / `-m` = confirm there is nothing (`yel dar zazozon vayebel. yel dal.` *Nothing?*). *who* / *which* still uses join `-r` (fill-ask): a blank to fill, not a yes/no check. -->
 
 English checks one guess with a short question: *Just Azozon?*, *How about Ahelan?*, *Nothing?* A *yes/no* question can also check a *named* item: put a single-item join after `yel` instead of a fill-ask blank. A single-item join is a join after one item (`zazozon zal` *just Azozon*), and a standalone join has no items before it (`dal` *nothing*). The join's ending says what you ask:
 
 | Join after the question | Asks the listener to | Example |
 |-------------------------|----------------------|---------|
-| Single-item `-l` (or usual `-n`) | confirm that this one item alone is meant | *Just Azozon?*, *Has to be Azozon?* |
+| Single-item `-l` | confirm that this one item alone is meant | *Just Azozon?*, *Has to be Azozon?* |
 | Single-item `-m` | take up the item you offer | *How about Ahelan?* |
-| `…ul` / `…um` / `…un` | confirm or take up a denial | *Not Azozon?* |
+| `…ul` / `…um` | confirm or take up a denial | *Not Azozon?* |
 | Standalone `-l` / `-m` | confirm there is nothing | *Nothing?*, *Got nothing?* |
 
 With `-l`, you ask the listener to confirm that this one item alone is meant:
@@ -370,6 +370,8 @@ A join with the vowel `u` denies its item (`zazozon zul` *not Azozon*), so the q
 > y-question | z-wh-x | v-walk . y-question | [z-Azozon | z-not]
 >
 > "Who all walks?" "Not Azozon?"
+
+With `-m` in place of `-l`, the question leaves room for others to leave out too: `yel zarx vowurol. yel zazozon zum.` *Not Azozon, for one?*
 
 A standalone join checks that there is nothing:
 

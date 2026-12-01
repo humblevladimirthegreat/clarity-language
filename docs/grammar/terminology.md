@@ -938,7 +938,7 @@ A sibling parent map with no parent of its own. On `a` / `o` / `e` / `u`, **size
 
 ### Sequence
 
-Clause join `-n` (`xan` *and then*; `xen` *or maybe*; `xun` *and then not*).
+Clause join `-n` (`xan` *and then*; `xen` *failing that*; `xun` *and then not*).
 
 [Clause sequence](/clause-sequence#sequence)
 
