@@ -124,6 +124,8 @@ By P33 every stage page, recipe page and Claritish lesson has summaries, the hel
 
 **P34.** Wave: **L2**, **L4**, **L7**. Tail: **S34**, style for T4 and T5. Then the orchestrator applies L4's two reported lines and the `AGENTS.md` and agent-file lines L2 reported, runs the recall gate, and runs **F1**. The cut between the two phases follows the dependencies: L7 measures L6, L4 and L5 both edit `src/lint/agent-summaries.ts`, and L2 and L5 both edit the *Agent summaries* section of grammar-docs.md. Inside P34 the three units share no file once L4 reports its two doc lines instead of editing them. The `AGENTS.md` lines go in last, after L3 and L4 have landed, so no agent is told to rely on summaries that retie cannot fix and the build cannot check.
 
+**GG1** (after F1, once this rewrite is done; from `grammar-gaps.md`, which ran with no style gate): `style-editor` (fresh), `model: fable`, `effort: high`. Review the `npm run changed-sections -- 97441608` list: the grammar prose `grammar-gaps.md` changed from that rev to its close. Its own phase, with the full `verify` as its gate.
+
 **L1 Lint on.** *Orchestrator*, at the start of P33, before the baseline and the worktrees. Turn on the agent-summary lint's coverage check for every stage page, recipe page and Claritish lesson (add `"stage"`, `"recipe"` and `"lesson"` to `COVERAGE_REQUIRED` in `src/lint/agent-summaries.ts`), so that a new page cannot ship without summaries. If a page fails, it missed a summary: send it back to the unit that wrote it (or a fresh rewrite unit). Never add a page to an exemption list. In [grammar-docs.md](../../meta/grammar-docs.md), make the stage-checklist line about summaries unconditional, and cut the sentence in *Agent summaries* that says not every page has them.
 **May edit:** the lint's page-kind setting, `docs/meta/grammar-docs.md` (those two sentences).
 
@@ -198,7 +200,7 @@ That comes to about six commits in each phase, and about 230 still to come. `AGE
 
 ## Open decisions
 
-None. The two found by AH2, AH3 and AH4 (`gebem gahum` after a noun; the one-noun reply) moved to `grammar-gaps.md` on 2026-12-01 (user). **Paused, 2026-12-01 (user):** the rewrite continues only after `grammar-gaps.md` closes, so no new gaps are logged meanwhile.
+None. The two found by AH2, AH3 and AH4 (`gebem gahum` after a noun; the one-noun reply) moved to `grammar-gaps.md` on 2026-12-01 (user). **Paused, 2026-12-01 (user):** the rewrite continues only after `grammar-gaps.md` closes, so no new gaps are logged meanwhile. `grammar-gaps.md` closed on 2026-12-01; the rewrite may resume.
 
 ## Background
 
