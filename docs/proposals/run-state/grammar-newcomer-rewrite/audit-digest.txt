@@ -28,7 +28,8 @@
   fail on another row; a closing line that tells the reader they now have the whole set
   (*you now have all three*, *every X has one of the two*) when a later page adds members; a grammar
   term defined in the writer's own short appositive that narrows the owner's definition (compare it
-  with the owner's wording).
+  with the owner's wording); a hedge that hardens the owner's *may* into *depends on whether*; a
+  table lead-in that says the rows *change* something when one row is the base form.
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
