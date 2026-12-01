@@ -58,7 +58,7 @@ An echo is the same letter in a different place, and the two letters don't affec
 >
 > "The cat sees Ahelan."
 
-The echo is a memory aid, and so is the whole tail. No rule of grammar depends on either one, and you never build a root from its tail: you learn each root as a word, and the tail helps you remember it. A country or territory name has no tail, because it's spelled from the English sound.
+The echo is a memory aid, and so is the whole tail. No rule of grammar depends on either one, and you never build a root from its tail: you learn each root as a word. A country or territory name has no tail, because it's spelled from the English sound.
 
 The tail vowel gives the job:
 
@@ -88,9 +88,9 @@ A five-letter root such as `ogoze` has three vowels, and the one in the middle, 
 
 Three creatures with the same tail `ze` show the sizes: `elaze` *elephant* has `a`, `ogoze` *cat* has `o`, and `ameze` *mouse* has `e`. The `u` goes on roots such as `aruda` *rice*, a stuff, and `eruvo` *run*, an act.
 
-Treat the size as a hint, because a few roots take another vowel to stay apart from a neighbor. Feelings have no size, so the middle `e` of `evemu` *fear* carries no meaning. A three-letter root, such as the `eze` of `ezel` *zebra*, has only two vowels, so it has no middle vowel.
+Treat the size as a hint, because a few roots take another vowel to stay apart from a neighbor. Feelings have no size, so the middle `e` of `evemu` *fear* has no meaning. A three-letter root, such as the `eze` of `ezel` *zebra*, has only two vowels and no middle vowel.
 
-With all three letters you can tell roughly what a word names before you have learned it. Say you meet `ovewel` for the first time. The `w` says a tool, the last `e` says one whole thing, and the middle `e` says it's no bigger than your hand. You still have to learn that it means *phone*, but you already know it isn't a place, an animal or a tool as big as you.
+With all three letters you can tell roughly what a word names before you've learned it. Say you meet `ovewel` for the first time. The `w` says a tool, the last `e` says one whole thing, and the middle `e` says it's no bigger than your hand. You still have to learn that it means *phone*, but you already know it isn't a place, an animal or a tool as big as you.
 
 The short three-letter roots that grammar words are built on have tails too. There the tail describes the root's everyday thing, and that thing is what reminds you of the grammar meaning. For example, `thezem` is the [hinge](/dependents#hinges) for *although*, a word that attaches a second sentence to the first (cue: same root as `ezel` *zebra*: two kinds of stripe on one animal). Its tail `ze` says a creature that is one whole animal, which is true of a zebra and says nothing about *although*.
 
