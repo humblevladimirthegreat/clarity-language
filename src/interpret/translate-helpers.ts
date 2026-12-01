@@ -305,8 +305,8 @@ export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {
 }
 
 export const HINGE_KEYS = new Set(["overlay:clause_hinge:th", "overlay:clause_hinge:g"]);
-/** R4e-1: a condition hinge's gloss and its conditional term's name. */
-export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "only-if": "onlyif", iff: "iff" };
+/** R4e-1: a condition hinge's gloss and its conditional term's name; the closed `thohel` and `thebel` are `iff` (because-and-iff.md#closed-hinges). */
+export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "only-if": "onlyif", iff: "iff", "iff.enough": "iff", "iff.needed": "iff" };
 
 /** The existence verb `vuzuvem` (predication.md#existence): `uzuve` on `v` with `-m`. */
 function isExistenceVerb(term: Term | undefined): boolean {

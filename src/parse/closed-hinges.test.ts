@@ -11,12 +11,12 @@ const tables = loadDefaultTables();
 
 describe("closed hinges", () => {
   const cases: [string, string][] = [
-    ["zazozon vowurol herol blarl zalazun vezuvel.", "z-Azozon | v-walk | [h-while | bl-that-clause] | z-Alazun | v-sleep"],
-    ["zazozon vowurol thohel blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-iff | bl-that-clause] | z-Alazun | v-sleep"],
-    ["zazozon vowurol thebel blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-iff | bl-that-clause] | z-Alazun | v-sleep"],
-    ["zazozon vowurol thoval blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-so-that | bl-that-clause] | z-Alazun | v-sleep"],
-    ["zerulal gohel blugalal.", "z-rain | [g-iff | bl-cloud]"],
-    ["zerulal gebel blugalal.", "z-rain | [g-iff | bl-cloud]"],
+    ["zazozon vowurol herol blarl zalazun vezuvel.", "z-Azozon | v-walk | [h-while.only | bl-that-clause] | z-Alazun | v-sleep"],
+    ["zazozon vowurol thohel blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-iff.enough | bl-that-clause] | z-Alazun | v-sleep"],
+    ["zazozon vowurol thebel blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-iff.needed | bl-that-clause] | z-Alazun | v-sleep"],
+    ["zazozon vowurol thoval blarl zalazun vezuvel.", "z-Azozon | v-walk | [th-so-that.only | bl-that-clause] | z-Alazun | v-sleep"],
+    ["zerulal gohel blugalal.", "z-rain | [g-iff.enough | bl-cloud]"],
+    ["zerulal gebel blugalal.", "z-rain | [g-iff.needed | bl-cloud]"],
   ];
   for (const [text, gloss] of cases) {
     it(`reads ${text}`, () => {

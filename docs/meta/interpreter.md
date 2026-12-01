@@ -135,6 +135,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | overlay | `clause_hinge:g` | frame:hinge | `causation.md#if` | on a noun; frame by default. Stacks the same way among one noun's details, *depends on* `gebem gahum` (`because-and-iff.md#choosing-a-hinge`): a hinge detail with no `/b/`, right before one that has one, shares its `hosted` term (`/ɡ/` takes no `blarl`) |
 | overlay | `clause_hinge:h` | frame:hinge | `dependents.md#hinges` | whereas, so … that; frame by default |
 | overlay | `clause_hinge:*:while` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
+| overlay | `clause_hinge:*:while.only` | detail:time | `because-and-iff.md#closed-hinges` | closed time hinge (*only while*), `/h/` or `/ɡ/` |
 | overlay | `clause_hinge:*:until` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
 | overlay | `clause_hinge:*:by` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
 | overlay | `clause_hinge:*:before` | detail:time | `dependents.md#hinges` | time hinge, any PoS |
@@ -1157,7 +1158,8 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `overlay:clause_hinge:*:before` | `overlay.abam.h`, `overlay.abam.g`, `overlay.abam.cite`, `overlay.abal.cite` |
 | `overlay:clause_hinge:*:by` | `overlay.uvahum.h`, `overlay.uvahum.g` |
 | `overlay:clause_hinge:*:until` | `overlay.arum.h`, `overlay.arum.g` |
-| `overlay:clause_hinge:*:while` | `overlay.erom.h`, `overlay.erom.g`, `overlay.erol.h`, `overlay.erol.g`, `overlay.erom.cite`, `overlay.erol.cite` |
+| `overlay:clause_hinge:*:while` | `overlay.erom.h`, `overlay.erom.g`, `overlay.erom.cite`, `overlay.erol.cite` |
+| `overlay:clause_hinge:*:while.only` | `overlay.erol.h`, `overlay.erol.g` |
 | `overlay:clause_hinge:g` | `overlay.ohem.g`, `overlay.ohel.g`, `overlay.ehom.g`, `overlay.ahum.g`, `overlay.ebem.g`, `overlay.ebel.g`, `overlay.ezem.g`, `overlay.ovam.g`, `overlay.oval.g` |
 | `overlay:clause_hinge:h` | `overlay.ezem.h`, `overlay.ahom.h` |
 | `overlay:clause_hinge:th` | `overlay.ohem.th`, `overlay.ohel.th`, `overlay.ehom.th`, `overlay.ahum.th`, `overlay.ahul.th`, `overlay.ahur.th`, `overlay.ebem.th`, `overlay.ebel.th`, `overlay.ezem.th`, `overlay.ovam.th`, `overlay.oval.th` |

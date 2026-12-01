@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 canonical choice
-- #closed-hinges: 8 overlay rows
+- #closed-hinges: 8 overlay rows, 1 interpreter row, 1 interpreter class
 Inbound links: npm run page-refs -- because-and-iff.md
 -->
 
@@ -101,15 +101,27 @@ A hinge takes a B, the `/b/` word after it, just as a hook does, so the [closed 
 
 > `zazozon vowurol thohel blarl zalazun vezuvel.`
 >
-> z-Azozon | v-walk | [th-iff | bl-that-clause] | z-Alazun | v-sleep
+> z-Azozon | v-walk | [th-iff.enough | bl-that-clause] | z-Alazun | v-sleep
 >
 > "Azozon walks if and only if Alazun is asleep."
 
-> `zazozon vowurol herol blarl zalazun vezuvel.`
+> `zazozon vowurol herol blozulul.`
 >
-> z-Azozon | v-walk | [h-while | bl-that-clause] | z-Alazun | v-sleep
+> z-Azozon | v-walk | [h-while.only | bl-storm]
 >
-> "Azozon walks only while Alazun is asleep."
+> "Azozon walks only while the thunderstorm lasts."
+
+> `zazozon vowurol thebel blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [th-iff.needed | bl-that-clause] | z-Alazun | v-sleep
+>
+> "All it takes for Azozon to walk is that Alazun is asleep."
+
+> `zazozon vowurol thoval blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [th-so-that.only | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks only so that Alazun sleeps."
 
 Closing *if* gives *if and only if*, not *only if*; for *only if*, keep `thebem`. `thohel` and `thebel` reach the claim `thehom` makes from either side. Pick `thohel` when you start from *B is enough*, `thebel` when you start from *B is needed*, and `thehom` when neither side comes first.
 
@@ -187,7 +199,7 @@ z-Azozon | v-pour | [th-if | bl-lest-clause] | z-Alazun | v-sit
 ::: details Show answer
 `zazozon veruvol herol blarl zalazun vehohel.`
 
-z-Azozon | v-run | [h-while | bl-that-clause] | z-Alazun | v-sit
+z-Azozon | v-run | [h-while.only | bl-that-clause] | z-Alazun | v-sit
 :::
 
 **6.** *Azozon pours only so that Alazun sits.*
@@ -195,7 +207,7 @@ z-Azozon | v-run | [h-while | bl-that-clause] | z-Alazun | v-sit
 ::: details Show answer
 `zazozon vobuvul thoval blarl zalazun vehohel.`
 
-z-Azozon | v-pour | [th-so-that | bl-that-clause] | z-Alazun | v-sit
+z-Azozon | v-pour | [th-so-that.only | bl-that-clause] | z-Alazun | v-sit
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
@@ -227,7 +239,7 @@ z-Azozon | v-sit | [th-because | bl-that-clause] | z-Alazun | d-bell | v-see
 **4.** `zahelan vehohel thebel blarl zazozon vobuvul.`
 
 ::: details Show answer
-z-Ahelan | v-sit | [th-iff | bl-that-clause] | z-Azozon | v-pour
+z-Ahelan | v-sit | [th-iff.needed | bl-that-clause] | z-Azozon | v-pour
 
 *All it takes for Ahelan to sit is for Azozon to pour.*
 :::
@@ -235,7 +247,7 @@ z-Ahelan | v-sit | [th-iff | bl-that-clause] | z-Azozon | v-pour
 **5.** `zegewam gerol blerulal.`
 
 ::: details Show answer
-z-pressure | [g-while | bl-rain]
+z-pressure | [g-while.only | bl-rain]
 
 *There is pressure only while there is rain.*
 :::
@@ -243,7 +255,7 @@ z-pressure | [g-while | bl-rain]
 **6.** `zahelan vayebel beboral goval bludurul.`
 
 ::: details Show answer
-z-Ahelan | v-see | [b-bell | [g-so-that | bl-departure]]
+z-Ahelan | v-see | [b-bell | [g-so-that.only | bl-departure]]
 
 *Ahelan sees the bell that is only for the departure.*
 :::
@@ -265,7 +277,7 @@ z-Alazun | v-run | [th-if | bl-lest-clause] | z-Ahelan | v-tell
 ::: details Show answer
 `zegewam gebel blerulal.`
 
-z-pressure | [g-iff | bl-rain]
+z-pressure | [g-iff.needed | bl-rain]
 
 `gebem` only says rain is needed. *All it takes* also says nothing else is needed, so close it with `-l`.
 :::

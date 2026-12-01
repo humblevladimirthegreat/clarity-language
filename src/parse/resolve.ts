@@ -33,7 +33,7 @@ import { isGreeting, isNoKindFence, isScaleShared, isSharedGPackage, isSharedHUn
 import { ConstructionError } from "./enforce.js";
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import { isClauseAdverb, type ClassifyTables } from "./classify.js";
-import { clauseScopes, isBareEdge } from "./scope.js";
+import { clauseScopes, hingeSense, isBareEdge } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { endsAt, slotRow } from "./discourse-slots.js";
@@ -438,7 +438,7 @@ function isMannerWord(word: LexWord): boolean {
   if (word.reading === "restrictor" || word.reading === "joinRelation") return false;
   if (word.family.kind === "number") return false;
   if (isClauseAdverb(word)) return false;
-  if (word.overlay?.kind === "clause_hinge" && TIME_HINGES.has(word.overlay.gloss)) return false;
+  if (word.overlay?.kind === "clause_hinge" && TIME_HINGES.has(hingeSense(word.overlay.gloss))) return false;
   return word.family.kind === "content" || word.family.kind === "x";
 }
 
@@ -969,7 +969,7 @@ function harvest(ctx: Ctx, word: LexWord): void {
 function hostsTime(host: LexWord | undefined): boolean {
   if (!host || host.pos !== "h") return false;
   if (joinHook(host)) return true;
-  return host.overlay?.kind === "clause_hinge" && TIME_HINGES.has(host.overlay.gloss);
+  return host.overlay?.kind === "clause_hinge" && TIME_HINGES.has(hingeSense(host.overlay.gloss));
 }
 
 /** The `/b/` heads right after extra-noun hooks in one unit list: those hooks' landmarks. */

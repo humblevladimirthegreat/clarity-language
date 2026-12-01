@@ -65,6 +65,7 @@ const OTHER_ROWS: Record<string, ClassRow> = {
   "xFamily:compound": { cls: "label", anchor: "compounds.md#two-roots-one-word" },
   "overlay:identity:g": { cls: "structure", anchor: "predication.md#identity" },
   "overlay:clause_hinge:*:while": { cls: "detail:time", anchor: "dependents.md#hinges" },
+  "overlay:clause_hinge:*:while.only": { cls: "detail:time", anchor: "because-and-iff.md#closed-hinges" },
   "overlay:clause_hinge:*:until": { cls: "detail:time", anchor: "dependents.md#hinges" },
   "overlay:clause_hinge:*:by": { cls: "detail:time", anchor: "dependents.md#hinges" },
   "overlay:clause_hinge:*:before": { cls: "detail:time", anchor: "dependents.md#hinges" },
