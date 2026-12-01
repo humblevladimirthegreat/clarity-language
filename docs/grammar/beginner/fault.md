@@ -24,7 +24,7 @@ English *because* names what made something happen without saying anyone did wro
 | **`thahum`** | the reason made it happen; no fault claimed | *because* | `-m` ≈ the ordinary case |
 | **`thahur`** | the reason is one share among others | *partly because* / *played a part* | `-r` ≈ one wall of several holding it up |
 
-Here is the same sentence with each ending. Only the last letter of the hinge changes.
+Watch the last letter of the hinge in the same sentence three ways:
 
 > `zazozon vudurul thahul blarl zalazun vezuyol.`
 >
@@ -52,7 +52,7 @@ The `bl-` word after the hinge doesn't have to be `blarl` with a clause. A thing
 >
 > "The rain is part of why Azozon left."
 
-When the cause is something a person did, put the act in the `bl-` word, not the person. English says *it's Alazun's fault* and names Alazun. In Ageben you name what Alazun did: `thahul blarl zalazun vezuyol` *Alazun's speaking is to blame*, never `thahul blalazun`. The fault then belongs to the act, which leaves room for *Alazun did a wrong thing* without *Alazun is bad*. The rain can be a noun there because there's no person in it to blame.
+When the cause is something a person did, put the act in the `bl-` word. English says *it's Alazun's fault* and names Alazun. In Ageben you name what Alazun did: `thahul blarl zalazun vezuyol` *Alazun's speaking is to blame*, never `thahul blalazun`. The fault then belongs to the act, so you can say *Alazun did a wrong thing* without saying *Alazun is bad*. The rain can be a noun there because there's no person in it to blame.
 
 Before you choose `-l`, check two things: the act broke a rule, and whoever did it could have done otherwise. If they couldn't (they slipped, or nobody had told them the rule), the act is a plain cause, `-m`, or one share among others, `-r`. After something goes badly, people tend to believe it could have been avoided, so ask whether it really could. Ask the same about your own acts.
 

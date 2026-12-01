@@ -17,10 +17,7 @@ Inbound links: npm run page-refs -- spans.md
 
 # Spans
 
-Some parts of a sentence aren't ordinary Ageben words: a quote of what someone said, a word from another language, a comment in parentheses. Ageben sets such a part apart as a **span**: a role letter, then a pair of brackets around the words. The kind of bracket says what is inside, and the role letter says what the whole bracketed chunk does in the sentence (subject, object, verb, adverb, and so on), so the rest of the sentence reads as usual. A span is written only: speech has no word for its open or close.
-
-
-Start with a quote of what someone said.
+Some parts of a sentence aren't ordinary Ageben words: a quote of what someone said, a word from another language, a comment in parentheses. Ageben sets such a part apart as a **span**: a role letter, then a pair of brackets around the words. The kind of bracket says what is inside, and the role letter says what the whole bracketed chunk does in the sentence (subject, object, verb, adverb, and so on), so the rest of the sentence reads as usual. A span exists only in writing: there’s no spoken word for its opening or closing bracket.
 
 ### Cite (`[…]`) {#writing}
 <a id="writing-vs-speech"></a>
@@ -59,7 +56,7 @@ English shows how closely a quote follows the original with extra words, such as
 | **`~`** | approximate | roughly the words: a few may be wrong | `~` looks like “about / approximately” |
 | **`@`** | proper | the work known by that title | `@` like a social media handle |
 
-`~` makes an **approximate** quote: the words as near as you recall them, a few perhaps wrong. Use it when you aren’t sure of every word. Watch for the mark before the bracket:
+`~` makes an **approximate** quote, for when you aren’t sure of every word. Watch for the mark before the bracket:
 
 > `zalazun d[zazozon vozuyel] varuyol.`
 >
@@ -75,7 +72,7 @@ English shows how closely a quote follows the original with extra words, such as
 
 An approximate quote is still the quoted person’s own sentence, as an exact one is, so *I* inside it is the person quoted. You claim its whole meaning, and its words only roughly.
 
-When you give only the meaning, in your own words, don’t quote at all. Use a [dependent clause](dependents.md#dependent-clauses), a whole sentence that fills one role in another: `darl` for what they said, `derl` for what they asked. Here you report what Alazun wrote in words of your own:
+When you give only the meaning, in your own words, don’t quote at all. Use a [dependent clause](dependents.md#dependent-clauses), a whole sentence that fills one role in another: `darl` for what they said, `derl` for what they asked. Here you report what Alazun wrote without quoting it:
 
 > `zalazun varuyol darl zazozon vozuyel.`
 >
@@ -83,7 +80,7 @@ When you give only the meaning, in your own words, don’t quote at all. Use a [
 >
 > "Alazun wrote that Azozon sings."
 
-`@` makes a **proper** span. It names a work whose title has several words, such as a song, a proverb, or a book, and the span then means the work itself. With bare brackets, the same two words are a quote of the title. Compare what Ahelan sings:
+`@` makes a **proper** span. It names a work whose title has several words, such as a song, a proverb, or a book, and the span then means the work itself. With bare brackets, the same words are a quote of the title. Compare what Ahelan sings:
 
 > `zahelan d@[onuren alazun] vozuyel.`
 >
@@ -99,7 +96,7 @@ When you give only the meaning, in your own words, don’t quote at all. Use a [
 
 A work or a person with a one-word name needs no span. The name is an ordinary `-n` word, so *Ahelan sang Onuren* is `zahelan donuren vozuyel.`, not `d@[onuren]`. The exception is a title that has a role letter or an ending as part of the title itself. The mark belongs to the brackets, and the words inside keep their usual endings.
 
-`~` and `@` combine, `~` first. The span still names the work, but the title is only roughly that, so use the pair when you remember a title loosely.
+`~` and `@` combine, `~` first. The span still names the work, so use the pair when you remember its title only roughly.
 
 > `zahelan d~@[onuren alazun] vozuyel.`
 >
@@ -130,14 +127,14 @@ Inside <code>&lt;&gt;</code>, keep the source’s capital letters when its writi
 
 When the lexicon already has a matching root, write the ordinary word, not a span: *Azozon saw a cat* is `zazozon dogozel vayebel.`, with no span around an English *cat*.
 
-On its own, outside a sentence, a foreign name or word is written with no role letter: only the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms), which have no first letter either. In a sentence the span fills a role, so it takes a role letter (<code>z@&lt;Sam&gt;</code>). A person’s or place’s name can also take an Ageben spelling that follows the English sound, which you type in the [lexicon](lexicon.md#respell). Keep the span when the original spelling is the point.
+On its own, outside a sentence, a foreign name or word is written with no role letter: only the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms), which have no first letter either. In a sentence the span fills a role, so it takes a role letter (<code>z@&lt;Sam&gt;</code>). A person’s or place’s name can also take an Ageben spelling that follows the English sound, which you type in the [lexicon](lexicon.md#respell). Keep the span when the original spelling matters.
 
 ### Calls and reactions (`/y/`) {#y-spans}
 <!-- Agent summary: a span under `/y/` calls someone by a foreign name or reacts with a foreign word. Only an opaque span or a cite goes there, and it opens the turn, before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. -->
 
 To call someone by a foreign name (*Sam!*) or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command).
 
-On a native word under `/y/`, the ending says which of the two you mean: `-n` [calls](speech-moves.md#vocative) a person, and `-l` or `-m` gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark does that job. With it, the span calls the person:
+On a native word under `/y/`, the ending says which of the two you mean: `-n` [calls](speech-moves.md#vocative) a person, and `-l` or `-m` gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark says which. With it, the span calls the person:
 
 > <code>y@&lt;Sam&gt;.</code>
 >
@@ -147,7 +144,7 @@ On a native word under `/y/`, the ending says which of the two you mean: `-n` [c
 
 Without it, the span is a foreign interjection: <code>y&lt;Wow&gt;.</code> is *Wow!*, the foreign word itself.
 
-Add `~` to either one when you aren’t sure of it. <code>y~@&lt;Sam&gt;</code> calls someone whose name you aren’t sure of, and <code>y~&lt;Wow&gt;</code> gives the gist of a reaction where <code>y&lt;Wow&gt;</code> gives the exact word.
+`~` goes on either one. <code>y~@&lt;Sam&gt;</code> calls someone whose name you aren’t sure of, and <code>y~&lt;Wow&gt;</code> gives the gist of a reaction where <code>y&lt;Wow&gt;</code> gives the exact word.
 
 When a clause follows, the span still comes first, before the question word `yel`:
 
@@ -250,7 +247,7 @@ A one-word comment with nothing to package needs no aside. Write a plain word wi
 
 **For *because*, use:** a [hinge word and `blarl`](dependents.md#hinges), the pair that attaches a sentence as the reason.
 
-**Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gorel` + a `bl-` word), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](dependents.md#which-noun), not a noun aside.
+**Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gorel` with a `bl-` word), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](dependents.md#which-noun), not a noun aside.
 
 ### A span's role in the sentence {#pos}
 <!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. -->
