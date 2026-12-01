@@ -23,7 +23,7 @@ The drop-ins in this lesson come in two sets of three. A want word says that you
 | Drop-in | Meaning | Sounds like |
 |---------|---------|-------------|
 | `thalol` / `thalom` / `thalor` | want to: for a long time / for no stated length (the default) / right now, and it will pass | *shalom*: a wish for peace: something you want to happen |
-| `thagol` / `thagom` / `thagor` | mean to: with backups ready / with the steps laid out (the default) / with only the direction | *ah, goal*: a goal you mean to reach |
+| `thagol` / `thagom` / `thagor` | mean to: with backups ready / with the steps laid out (the default) / with only the direction | *ah, go home*: you know every turn on the way home |
 
 Put the drop-in where English would put an adverb or a tag, usually at the end of the clause. Wherever it goes, it applies to the whole clause it sits in. When no ending clearly fits, use the middle one. `thalom` says you want to and leaves out how long, and `thagom` says you mean to without saying how much of the plan is worked out.
 

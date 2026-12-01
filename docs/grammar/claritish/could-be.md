@@ -24,9 +24,9 @@ The three differ only in their last letter, which says what you will do about th
 
 | Drop-in | Meaning | What you'll do about the guess | Sounds like |
 |---------|---------|--------------------------------|-------------|
-| `thomal` | could be, and I'll find out | find out | *oh, Mom*: oh, Mom, it could be, I'm only guessing |
-| `thomam` | could be (the default) | say nothing about it | *oh, Mom*: oh, Mom, it could be, I'm only guessing |
-| `thomar` | could be, who knows | not follow it up | *oh, Mom*: oh, Mom, it could be, I'm only guessing |
+| `thomal` | could be, and I'll find out | find out | *oh, Mom*: oh, Mom, could be: I'm only guessing |
+| `thomam` | could be (the default) | say nothing about it | *oh, Mom*: oh, Mom, could be: I'm only guessing |
+| `thomar` | could be, who knows | not follow it up | *oh, Mom*: oh, Mom, could be: I'm only guessing |
 
 Put the drop-in where English would put *probably*: at the end of the clause, at the start, or next to the word you are unsure of. Wherever it goes, it applies to the whole clause it sits in. When you can't tell which ending fits, use `thomam`, which says *could be* and nothing about a next step.
 

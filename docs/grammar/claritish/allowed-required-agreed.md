@@ -25,7 +25,7 @@ Each drop-in below says what someone said about an act. The first three come fro
 | `hwuvam` | someone allows the act | *you may*, *I'm letting you* | *who've*: who've got the say over this: they allow it, forbid it or require it |
 | `hwuvum` | someone forbids the act | *you may not* | *who've*: who've got the say over this: they allow it, forbid it or require it |
 | `hwuvom` | someone requires the act | *you have to* | *who've*: who've got the say over this: they allow it, forbid it or require it |
-| `hwudam` | the person it's done to agreed | *they agreed* | *who'd*: the person it's done to is who'd agree, and they did |
+| `hwudam` | the person it's done to agreed | *they agreed* | *who'd*: who'd it be done to? Them, and they said yes |
 
 The drop-in goes where English would put an adverb: after the clause, before it, or beside the word it's about. Wherever it goes, it applies to the whole clause, so *you can leave early `hwuvam`* gives permission for the leaving, not only for the word next to it.
 
