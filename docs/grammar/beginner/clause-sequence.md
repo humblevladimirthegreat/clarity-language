@@ -12,8 +12,33 @@ Inbound links: npm run page-refs -- clause-sequence.md
 
 ### Sequence (`-n`, clause only) {#clause-sequence}
 <a id="sequence"></a>
+<!-- Agent summary: events told in time order (*and then*) = ending `-n` on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step. Contrast: `xam` adds a clause without saying which came first (`zazozon vehohel xam zalazun vowurol.`); `xan` says the clauses happened in the order told (`zazozon vehohel xan zalazun vowurol.`). Table: `xan` *and then* (`a` ≈ add), `xen` *or maybe* / *failing that* (`e` ≈ choice; `zazozon vowurol xen zazozor veruvol.`), `xun` *and then not* (`u` ≈ undo; `zazozon vehohel xun zazozor vowurol.`). All the clauses share one speech act: an act word on `/y/` goes before the first clause only (`yol vehohel xan vowurol.`). Near miss: on a clause join `-n` orders the clauses and does not mark a name. -->
 
-When English tells events in time order (*and then*), put ending `-n` on a clause join (`/x/`), so narrative *and then* is **`xan`**. Like every clause join, it goes [between](joins.md#clause-joins) the clauses, so `A xan B xan C` reads one step at a time. All the clauses share one speech act: an act word on `/y/` goes before the first clause only, and the later clauses leave it out. Here `-n` orders the clauses; it does not mark a name.
+When you tell events in the order they happened, English says *and then*. In Ageben, put the ending `-n` on a clause join, the join that starts with `x`: narrative *and then* is **`xan`**. Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause.
+
+> `zazozon vehohel xan zazozor vowurol.`
+>
+> [z-Azozon | v-sit | x-and-then | z-←Azozon | v-walk]
+>
+> "Azozon sits, and then they walk."
+
+You already have a clause join for *and*, `xam`, and it's the ending that tells the two apart. `xam` adds a clause without saying which came first. `xan` says the clauses happened in the order you tell them:
+
+> `zazozon vehohel xam zalazun vowurol.`
+>
+> [z-Azozon | v-sit | x-and.open | z-Alazun | v-walk]
+>
+> "Azozon sits and Alazun walks." (and possibly more)
+
+> `zazozon vehohel xan zalazun vowurol.`
+>
+> [z-Azozon | v-sit | x-and-then | z-Alazun | v-walk]
+>
+> "Azozon sits, and then Alazun walks."
+
+For a longer story, say the join again before each new step: `A xan B xan C` reads one step at a time.
+
+The table below puts the same ending on two more join vowels. To remember the three words, use what you know about each vowel from the other joins: `a` adds, `e` is a choice, `u` undoes.
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |
@@ -22,11 +47,31 @@ When English tells events in time order (*and then*), put ending `-n` on a claus
 | `xen` | sequence menu | *or maybe…*; *failing that…* | `e` ≈ choice |
 | `xun` | sequence deny | *and then not…* | `u` ≈ undo |
 
-> `zazozon vehohel xan zazozor vowurol.`
+Use `xen` where English says *or maybe* or *failing that*:
+
+> `zazozon vowurol xen zazozor veruvol.`
 >
-> [z-Azozon | v-sit | x-and-then | z-←Azozon | v-walk]
+> [z-Azozon | v-walk | x-or-else | z-←Azozon | v-run]
 >
-> "Azozon sat, and then they walked."
+> "Azozon walks; failing that, they run."
+
+Use `xun` where English says *and then not*:
+
+> `zazozon vehohel xun zazozor vowurol.`
+>
+> [z-Azozon | v-sit | x-and-then-not | z-←Azozon | v-walk]
+>
+> "Azozon sits, and then they do not walk."
+
+All the clauses in a sequence share one speech act. An act word, the `/y/` word that names the act (a command, a question), goes before the first clause only, and the later clauses leave it out:
+
+> `yol vehohel xan vowurol.`
+>
+> y-command | [v-sit | x-and-then | v-walk]
+>
+> "Sit, and then walk!"
+
+You've also seen `-n` at the end of a name such as `azozon`. `xan` isn't a name: on a clause join, `-n` means the clauses come in the order you tell them.
 
 ### Practice {#beginner-practice}
 
