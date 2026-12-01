@@ -169,6 +169,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["a citation after `zar` fills it and carries the verb", "yel zar vowurol. azozon.", "v:vowurol z:azozon"],
     ["a citation after `zar` with a statement word", "yel zar vowurol. yal azozon.", "[yal] v:vowurol z:azozon"],
     ["a citation after `dar` fills `d`, not `z`", "yel zazozon dar vayebel. ogozel.", "[ogozel] v:vayebel z:zazozon d:ogozel"],
+    ["a citation after a range blank fills the ends' role (ranges.md#ranges)", "yel zazozon aor zahelan varuyol. yal alazun.", "[yal] v:varuyol z:alazun"],
   ];
   for (const [name, text, want] of citations) {
     it(`questions.md#fill-ask: ${name} (\`${text}\`)`, () => assert.equal(shape(last(text)), want));

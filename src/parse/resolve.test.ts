@@ -542,6 +542,21 @@ describe("resolve — yes/no vs fill-ask (questions.md)", () => {
     assert.deepEqual(reported.inner?.map((g) => g.raw), ["zar"]);
     assert.equal(resolveOf("zazozon vanam darl zar vowurol.").asks[0]!.inner, undefined);
   });
+
+  it("gives a digitless number blank in a derl dependent to the dependent, as zar (fill-ask-roles.md#blank-in-dependent)", () => {
+    for (const [text, blank] of [
+      ["yel zawan vanam derl drar zazozon vayebel.", "drar"],
+      ["yel zawan vanam derl dogozelx grar zazozon vayebel.", "grar"],
+    ] as const) {
+      const ask = resolveOf(text).asks[0]!;
+      assert.equal(ask.kind, "yesNo", text);
+      assert.deepEqual(ask.gaps, [], text);
+      assert.deepEqual(ask.inner?.map((g) => g.raw), [blank], text);
+    }
+    const reported = resolveOf("zalazun vanam derl drar zazozon vayebel.").asks[0]!;
+    assert.equal(reported.kind, "none");
+    assert.deepEqual(reported.inner?.map((g) => g.raw), ["drar"]);
+  });
 });
 
 describe("resolve — SHARED (comparatives.md / numbers.md)", () => {

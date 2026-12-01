@@ -17,7 +17,8 @@
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds: the blank it answers, the
  *   predicate adjective of a verbless claim, or the one gradable word, as if said before that word. In a clause join it
  *   applies to the member that holds that word; with no single host (D-80) the reply stays as it was read.
- * - A citation tied to a `zar` or `dar` blank (questions.md#fill-ask) fills that blank's role and carries the rest.
+ * - A citation tied to a `zar` or `dar` blank (questions.md#fill-ask), or to a range blank whose ends are `/z/` or `/d/`
+ *   (ranges.md#ranges), fills that blank's role and carries the rest.
  *
  * Carried terms and details are the earlier reading's own objects (pointers, never copies); a nested reading the reply
  * fills is copied along the path to it, so the earlier sentence's reading stays as it was said.
@@ -384,8 +385,17 @@ function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Fr
   return undefined;
 }
 
-/** A citation answer's one blank is a who/what blank on `/z/` or `/d/` (questions.md#fill-ask). */
-const citesNoun = (blanks: readonly LexWord[]): boolean => blanks.length === 1 && (blanks[0]!.pos === "z" || blanks[0]!.pos === "d");
+/**
+ * The letter a citation answer's one blank fills: a who/what blank's own on `/z/` or `/d/` (questions.md#fill-ask), or
+ * a range blank's ends' role (ranges.md#ranges), which its span detail keeps in `values.part`.
+ */
+function citedLetter(base: Reading, blanks: readonly LexWord[]): "z" | "d" | undefined {
+  const blank = blanks.length === 1 ? blanks[0]! : undefined;
+  if (!blank) return undefined;
+  const span = blank.family.kind === "hook" ? holderOf(base, blank)?.claim.details.find((d) => d.words[0] === blank) : undefined;
+  const letter = span ? span.values.part : blank.pos;
+  return letter === "z" || letter === "d" ? letter : undefined;
+}
 
 /**
  * A citation that answers a `zar` or `dar` blank (questions.md#fill-ask) fills it: its noun moves to the blank's letter,
@@ -427,13 +437,15 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       if (!body.punct) return;
       const kind = verblessKind(result.utterances, context, ui, bi);
       const answer = bi === 0 ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "sameRole") : undefined;
-      const cited = bi === 0 && !answer ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation" && citesNoun(a.blanks)) : undefined;
       const reply = byId.get(`${text}:${ui}.${bi}`);
+      const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
+      const base = before && byId.get(`${text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
+      const citation = bi === 0 && !answer && base ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation") : undefined;
+      const letter = citation && base ? citedLetter(base, citation.blanks) : undefined;
+      const cited = letter ? citation : undefined;
       // A lone `vul` after a sentence denies its verb, or after a verbless claim its `/ɡ/` predicate (fill-ask-jobs.md#short-replies).
       const vul = kind === undefined && !answer && reply ? loneDenial(reply) : undefined;
       if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return;
-      const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
-      const base = before && byId.get(`${text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
       if (!base || !reply) return;
       if (vul) {
         const main = lastMain(base).at(-1)!.claim;
@@ -444,8 +456,8 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
         else reply.claim = { ...reply.claim, predicate: [deny(vul, reply.claim.predicate[0]!)] };
         return;
       }
-      if (cited) {
-        cite(reply, cited.blanks[0]!.pos as "z" | "d");
+      if (cited && letter) {
+        cite(reply, letter);
         rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), cited.blanks);
         return;
       }

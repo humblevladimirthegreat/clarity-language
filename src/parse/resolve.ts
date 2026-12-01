@@ -1034,7 +1034,7 @@ function considerWord(ctx: Ctx, word: LexWord, slot?: WordSlot): void {
   else bindLandmark(ctx, word);
   noteLandmark(ctx, word, slot);
 
-  if (ctx.question && isJoinGap(word)) ctx.gaps.push(word);
+  if (isJoinGap(word)) pushGap(ctx, word);
   if (slot === "hook" && ctx.rangeBlanks.has(word)) pushGap(ctx, word);
 
   const name = ctx.goodbye ? undefined : nameKey(word);
