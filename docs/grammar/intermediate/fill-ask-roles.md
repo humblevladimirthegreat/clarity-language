@@ -168,6 +168,14 @@ z-Azozon | d-map | v-find . y-question | [d-map | d-wh]
 z-Azozon | [d-map | d-ticket | d-and] | v-find . y-question | [d-map | d-ticket | d-wh]
 :::
 
+**4.** *Azozon knows who finds the ticket.*
+
+::: details Show answer
+`zazozon vanam derl zar dodenol vumewel.`
+
+z-Azozon | v-knowledge | d-whether-clause | z-wh | d-ticket | v-find
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zazozon dagol dodenol dal vumewel. yel dagol dodenol der.`
@@ -216,6 +224,18 @@ z-Azozon | d-map | v-find . y-question | [d-map | d-any]
 y-question | z-listener | v-knowledge | d-whether-clause | z-wh | d-map | v-find
 
 Under **`darl`** the blank belongs to the outer question (*who do you know finds the map?*); **`derl`** keeps it in the inner one.
+:::
+
+#### What changes {#intermediate-what-changes}
+
+**1.** `zazozon vanam derl zar dagol vumewel.` / `zazozon vanam derl zer dagol vumewel.`
+
+::: details Show answer
+z-Azozon | v-knowledge | d-whether-clause | z-wh | d-map | v-find
+
+z-Azozon | v-knowledge | d-whether-clause | z-any | d-map | v-find
+
+With **`zar`**, Azozon knows *who* finds the map. With **`zer`**, Azozon knows only *whether anyone* finds it. Neither sentence asks you anything.
 :::
 
 ## See also

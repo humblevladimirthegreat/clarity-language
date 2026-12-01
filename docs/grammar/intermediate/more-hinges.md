@@ -184,6 +184,14 @@ z-Azozon | [d-cocktail | [g-after | bl-dance]] | v-drink
 z-Alazun | [w-very | h-haste] | v-dance | [h-so-result | bl-that-clause] | z-Ahelan | v-cry
 :::
 
+**4.** *Azozon dances, and as a result Alazun drinks a cocktail.*
+
+::: details Show answer
+`zazozon vudurol hahom blarl zalazun dagudal vududal.`
+
+z-Azozon | v-dance | [h-so-result | bl-that-clause] | z-Alazun | d-cocktail | v-drink
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zahelan dagudal gabam bludurol vududal vul.`
@@ -210,6 +218,14 @@ z-Alazun | v-dance . x-however | [z-Azozon | [w-very | g-slow]] | [h-so-result |
 *Alazun dances. However, Azozon is so slow that they sit down.*
 :::
 
+**4.** `zazozon welazem gonumul hahom blagamul.`
+
+::: details Show answer
+[z-Azozon | [w-very | g-angry]] | [h-so-result | bl-cry]
+
+*Azozon is so angry that crying follows.*
+:::
+
 #### Fix it {#intermediate-fix-it}
 
 **1.** *Ahelan dances so hastily that Azozon sits down.* <!-- lint: error -->`zahelan welazem hadurom vudurol thovam blarl zazozon vehohel.`
@@ -219,7 +235,7 @@ z-Alazun | v-dance . x-however | [z-Azozon | [w-very | g-slow]] | [h-so-result |
 
 z-Ahelan | [w-very | h-haste] | v-dance | [h-so-result | bl-that-clause] | z-Azozon | v-sit
 
-English *so … that* is not *so that*: **`thovam`** makes the sitting only Ahelan's aim, while **`hahom`** says Azozon really sits as a result of the haste.
+English *so … that* is not *so that*: **`thovam`** makes the sitting only the speaker's aim, while **`hahom`** says Azozon really sits as a result of the haste.
 :::
 
 #### What changes {#intermediate-what-changes}
@@ -232,4 +248,14 @@ z-Alazun | [d-cocktail | [g-after | bl-dance]] | v-drink
 z-Alazun | d-cocktail | [h-after | bl-dance] | v-drink
 
 With **`galam`**, *after the dance* says which cocktail: Alazun drinks the one from after the dance. With **`halam`**, it says when Alazun drinks.
+:::
+
+**2.** `zahelan vudurol hahom blarl zalazun vagamul.` / `zahelan vudurol thovam blarl zalazun vagamul.`
+
+::: details Show answer
+z-Ahelan | v-dance | [h-so-result | bl-that-clause] | z-Alazun | v-cry
+
+z-Ahelan | v-dance | [th-so-that | bl-that-clause] | z-Alazun | v-cry
+
+With **`hahom`**, Ahelan dances and Alazun really cries because of it. With **`thovam`**, the crying is only the speaker's aim, and nobody says Alazun cries.
 :::

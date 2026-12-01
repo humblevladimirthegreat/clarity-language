@@ -148,6 +148,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *guard* | `agayul` |
 | *quiet* | `ugowul` |
 | *kind of* | `waburom` |
+| *very* | `welazem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -181,6 +182,14 @@ z-Ahelan | [w-degree | g-statue]
 `zagayul gorel blalazun gul.`
 
 z-guard | [[g-IDENTITY | bl-Alazun] | g-not]
+:::
+
+**5.** *The statue is never a guard.*
+
+::: details Show answer
+`zezahel gagayul gul hual.`
+
+z-statue | [g-guard | g-not] | h-always
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
@@ -217,6 +226,22 @@ z-Ahelan | [g-IDENTITY | bl-guard]
 *Ahelan is the guard.* (the same person)
 :::
 
+**5.** `zalazun welazem gagayul.`
+
+::: details Show answer
+z-Alazun | [w-very | g-guard]
+
+*Alazun is very much a guard.*
+:::
+
+**6.** `zahelan gorem blazozon gul.`
+
+::: details Show answer
+z-Ahelan | [[g-same | bl-Azozon] | g-not]
+
+*Ahelan is not basically Azozon.* (not even the same for practical purposes)
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *Azozon is not the same person as Alazun.* `zazozon gorel blalazun gul.` or `zazozon gorem blalazun.`
@@ -227,6 +252,18 @@ z-Ahelan | [g-IDENTITY | bl-guard]
 z-Azozon | [[g-IDENTITY | bl-Alazun] | g-not]
 
 **`gul`** denies the match; **`gorem`** says they are basically the same.
+:::
+
+#### Fix it {#intermediate-fix-it}
+
+**1.** *Ahelan is basically the guard.* <!-- lint: error -->`zahelan gorem.`
+
+::: details Show answer
+`zahelan gorem blagayul.`
+
+z-Ahelan | [g-same | bl-guard]
+
+**`gorem`** needs the other label right after it: with nothing to match, the sentence is not finished.
 :::
 
 #### What changes {#intermediate-what-changes}
