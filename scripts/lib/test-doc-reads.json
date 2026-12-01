@@ -1197,6 +1197,10 @@
     "hash": "8e2ee953ed9c",
     "reads": []
   },
+  "src/interpret/solve-rounds.test.ts": {
+    "hash": "7a6b3dc5ddce",
+    "reads": []
+  },
   "src/interpret/solve.test.ts": {
     "hash": "33b28118c817",
     "reads": [
@@ -1217,6 +1221,14 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "src/interpret/translate-clauses.test.ts": {
+    "hash": "ae4f43ae2add",
+    "reads": []
+  },
+  "src/interpret/translate-sake.test.ts": {
+    "hash": "9c2f607a54d8",
+    "reads": []
   },
   "src/interpret/translate.test.ts": {
     "hash": "ed28402e575b",
@@ -1598,6 +1610,14 @@
   },
   "src/place-root.test.ts": {
     "hash": "29bf13e7aa64",
+    "reads": []
+  },
+  "src/realize/frames-hinge.test.ts": {
+    "hash": "f56dd3866871",
+    "reads": []
+  },
+  "src/realize/frames-sake.test.ts": {
+    "hash": "bd3918f78162",
     "reads": []
   },
   "src/realize/meaning.test.ts": {
