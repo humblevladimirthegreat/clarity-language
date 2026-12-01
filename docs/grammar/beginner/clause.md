@@ -143,7 +143,7 @@ The same root with `/ɡ/` describes the dog, and then the sentence says nothing 
 Use `/h/` when the word says how the action happens. Use `/ɡ/`, right after the noun, when it says what the person or thing is like.
 
 ### Stance (`/th/`) {#stance-th}
-<!-- Agent summary: stance word = `/th/`: how the speaker stands toward the whole claim (how sure, how known, why it holds, only imagined); place it as freely as `/h/`. `thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks. Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully). `/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak. -->
+<!-- Agent summary: stance word = `/th/`: how the speaker stands toward the whole claim (how sure, how known, why it holds, only imagined); place it as freely as `/h/`. `thevemem zodozel vowurol.` = I doubt a dog is walking; without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it. Same root in `/h/` describes the action instead (`zodozel hevemem vowurol.` = a dog walks doubtfully). `/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak. -->
 
 An adverb describes the action. A **stance** word describes how you, the speaker, stand toward the whole claim: how sure you are, how you know it, why it holds, or whether it's only imagined. Mark it with `/th/` (`th` counts as one letter, [phonology](phonology.md#consonants)), and place it as freely as an `/h/` word.
 
@@ -153,7 +153,7 @@ An adverb describes the action. A **stance** word describes how you, the speaker
 >
 > "I doubt a dog is walking."
 
-The claim is still `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence.
+The claim is still `zodozel vowurol.`, *a dog walks*, and `thevemem` adds your stance on it in the same sentence. With no stance word, the sentence states that claim as so: a dog walks, with no doubt or other stance on it.
 
 As an `/h/` adverb, the same root says how the dog walks:
 
@@ -168,7 +168,7 @@ With `/th/`, the doubt is yours, and it's about whether the dog walks at all. So
 `/th/` marks what is in a mind, and with nothing else marked, that mind is yours, at the moment you speak.
 
 ### Which word covers which {#which-covers-which}
-<!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; own feeling, surprise, benefit, or the plan or expectation the event goes against stays the speaker's; whose-view word covers the whole clause; join word right after stance words works only on them). -->
+<!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`). With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; own feeling, surprise, benefit, or the plan or expectation the event goes against stays the speaker's; whose-view word covers the whole clause; join word right after stance words works only on them). -->
 
 A stance word is about the whole claim, and so are a few other words you'll meet later, such as *always* and *I plan*. When one sentence has two such words, the earlier one **covers** the later one: it's about the later word and the claim together. So swapping the two changes what you say.
 
@@ -195,6 +195,8 @@ A noun that brings someone or something new into the talk, such as *a dog* the f
 > "There is a dog that I doubt is walking."
 
 You say there is a dog, and what you doubt is its walking. In `thevemem zodozel vowurol.` the doubt comes first and covers the dog too: *I doubt a dog is walking*. That's why the examples above put the stance words before the dog.
+
+A name doesn't bring anyone new in, so it takes no part: `zazozon thevemem vowurol.` and `thevemem zazozon vowurol.` say the same.
 
 With one such word in the sentence, its place changes nothing. An ordinary adverb (how, when, or where) never takes part, so it can sit anywhere, before or after a stance word.
 

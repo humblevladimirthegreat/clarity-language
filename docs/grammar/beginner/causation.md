@@ -89,7 +89,7 @@ As a plain noun, the same root is `zohel` *a door*.
 >
 > "Alazun sees whether Azozon walks."
 
-To check which one you mean, put *whether* in place of *if*. When the meaning stays the same, use `derl`. With `thohem blarl`, the same words set a condition on the seeing:
+To check which one you mean, put *whether* in place of *if*, the test from [dependent clauses](dependents.md#dependent-clauses). When the meaning stays the same, use `derl`. With `thohem blarl`, the same words set a condition on the seeing:
 
 > `zalazun vayebel thohem blarl zazozon vowurol.`
 >

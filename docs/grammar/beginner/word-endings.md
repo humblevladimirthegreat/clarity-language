@@ -30,7 +30,7 @@ A root's everyday meaning is **concrete**: a thing or a scene you could point at
 
 ### First mention, abstract (`-m`) {#abstract-m}
 <a id="metaphor-m"></a>
-<!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
+<!-- Agent summary: `-m` = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. A root with no published abstract has no `-m` word (`ovemel` *face*, nothing on `-m`). Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m` ≈ meaning. -->
 
 Many roots also have one **abstract** sense: an idea you can't point at, which comes from the concrete picture. The lexicon lists it as the root's **published** abstract, and for `azozo`, the swan root, it's *grace*. When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture. (cue: think of `m` as *meaning*: an idea, where `-l` is a thing you could look at)
 
@@ -49,6 +49,8 @@ The root `ana` gives the same kind of pair: a book with `-l`, and its published 
 > `anam`
 >
 > "knowledge"
+
+A root with no published abstract has no `-m` word at all. `oveme`, the face root, gives `ovemel` *face* and nothing on `-m`: that form is no more a word than one built on a root the lexicon doesn't have.
 
 ### Named (`-n`)
 <a id="named-n-beginner"></a>

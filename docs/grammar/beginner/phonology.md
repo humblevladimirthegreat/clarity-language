@@ -82,20 +82,22 @@ Many consonants come in two versions: a **voiced** one, with your vocal cords bu
 | `y` | /j/ <IpaPlay file="Palatal_approximant.mp3" label="y" /> | *yes* | |
 | `x` | /ʒ/ <IpaPlay file="Voiced_palato-alveolar_sibilant.mp3" label="x" /> | *vision* (the *si*) | /ʃ/ <IpaPlay file="Voiceless_palato-alveolar_sibilant.mp3" label="unvoiced x" />, *shy* |
 
-Learn the table as two groups. Eight letters have both sounds: `b`, `d`, `g`, `h`, `z`, `v`, `th` and `x`. English writes most of their unvoiced sounds with other letters, so think of *p*, *t*, *k*, *s* and *f* as other ways to say `b`, `d`, `g`, `z` and `v`: a word is the same word whether you say its `d` and `z` as in *do* and *zoo* or as in *toe* and *sea*. The other six letters, `r`, `l`, `n`, `m`, `w` and `y`, have one sound each.
+The table is in alphabet order: the ten letters that start a digit come first, then `th`, `w`, `y`, `x`; the letter names page, later, gives the whole alphabet.
+
+Learn the table as two groups. Eight letters have both sounds: `b`, `d`, `g`, `h`, `z`, `v`, `th` and `x`. Ageben has no letters *p*, *t*, *k*, *s* or *f*: English writes most of their unvoiced sounds with other letters, so think of *p*, *t*, *k*, *s* and *f* as other ways to say `b`, `d`, `g`, `z` and `v`: a word is the same word whether you say its `d` and `z` as in *do* and *zoo* or as in *toe* and *sea*. The other six letters, `r`, `l`, `n`, `m`, `w` and `y`, have one sound each.
 
 ::: tip Remember
 Two letters differ from English. `x` is the sound in the middle of *vision*, never the *ks* of *box*. `y` is always the consonant of *yes*, never a vowel as in *happy*. The rest sound the way their cue words show.
 :::
 
-`th` is one letter written with two characters. Ageben has no `t`, so `th` never means `t` followed by `h`.
+`th` is one letter written with two characters, so it never means `t` followed by `h`.
 
 Audio is from Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) by [Peter Isotalo](https://commons.wikimedia.org/wiki/User:Peter_Isotalo), except /ɹ/ by [Erutuon](https://commons.wikimedia.org/wiki/File:Alveolar_approximant.ogg).
 
 ### Word edges
 <!-- Agent summary: a content word ends in one of `-l`, `-m`, `-n`, `-r`. Inside a word a consonant only starts a syllable and never closes one → split just before each consonant: `azozon` = *a-zo-zon*, `odozel` = *o-do-zel*. The final consonant closes the last syllable and is the audible end of the word. -->
 
-A consonant inside a word always starts a syllable and never closes one, so to split a word into beats, start a new beat just before each consonant. The last letter is different. A content word (a word built on a root, the part that carries its meaning, such as a noun or a verb) ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable.
+A consonant inside an ordinary word always starts a syllable and never closes one (a place name may keep a cluster from English, as the place-name roots page shows later), so to split a word into beats, start a new beat just before each consonant. The last letter is different. A content word (a word built on a root, the part that carries its meaning, such as a noun or a verb) ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable.
 
 `azozon` = *a-zo-zon*. `odozel` = *o-do-zel*.
 

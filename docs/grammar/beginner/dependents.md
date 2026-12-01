@@ -45,7 +45,7 @@ You need the second sentence only when the description is a clause. A descriptio
 **Compare with:** English *that* has a second job. In *Azozon tells Alazun **that** a dog runs*, the part after *that* is what Azozon tells, and it doesn't describe the dog. That's a dependent clause (next section).
 
 ### Dependent clauses {#dependent-clauses}
-<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open. Stand-in goes last: the main sentence stops after it and the next full sentence is its content; main word order is otherwise free, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = two sentences, never `darl` on a noun; *because …* = hinge + stand-in. -->
+<!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in goes last: the main sentence stops after it and the next full sentence is its content; main word order is otherwise free, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = two sentences, never `darl` on a noun; *because …* = hinge + stand-in. -->
 
 Sometimes a whole sentence fills one role in another sentence. In *Azozon tells Alazun **that the dog runs***, the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**. In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`. Put `darl` last and start the dependent clause right after it: the main sentence stops after `darl`, and the next full sentence is the content that `darl` stands for.
 
@@ -75,6 +75,8 @@ For English *whether*, change the stand-in's vowel to `e`: **`derl`**. Watch the
 
 After `derl` the inner sentence is question-like, because it leaves a yes or no open. The outer sentence is still a statement, so the whole stretch ends with a period.
 
+English sometimes says *if* for *whether* (*Azozon sees if Alazun walks*). If *whether* fits in its place with the same meaning, use `derl`.
+
 The inner sentence only fills a role. The main sentence's act word (the word that names a statement, question, or command) and your stance words in it are about the main claim, not about the inner sentence. Put `thevemem` *I doubt* in front, and what you doubt is the telling:
 
 > `thevemem zazozon vezuyol balazun darl zodozel veruvol.`
@@ -86,7 +88,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 **Compare with:** in *the dog that runs*, *that* says which dog, so it's [two sentences](#which-noun), and `darl` never goes on the noun. *Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section).
 
 ### Because, although (hinges) {#hinges}
-<!-- Agent summary: *because*, *although*, time links = a pair kept together last in the main sentence: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`; the inner sentence starts right after `blarl`. `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Pair is last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it. *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
+<!-- Agent summary: *because*, *although*, time links = a pair kept together last in the main sentence: hinge word (names the link, ends `-m`: abstract sense of its root) + stand-in `blarl`; the inner sentence starts right after `blarl`. `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Pair is last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *since* as *because* = `thahum blarl`; the time sense comes later with the hooks (no link). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
 
 Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time. Ageben uses two words for this, kept together at the end of the main sentence: a **hinge** word that names the link, then the stand-in **`blarl`**. The inner sentence starts right after `blarl`, as it does after `darl`.
 
@@ -162,7 +164,13 @@ As with *although*, the obstacle is taken as fact, and you add no second word fo
 >
 > "Alazun sits although a guard runs."
 
-The sentence after `blarl` has to name an event or a thing, so it needs a noun or a verb. A stance word by itself doesn't fill it.
+The sentence after `blarl` has to name an event or a thing, so it needs a noun or a verb. A stance word by itself doesn't fill it: `thahum blarl` followed by `thevemem` and nothing else isn't a sentence. Give the doubt a claim with a verb to be about:
+
+> `zalazun vehohel thahum blarl thevemem zazozon vowurol.`
+>
+> z-Alazun | v-sit | [th-because | bl-that-clause] | th-doubt | z-Azozon | v-walk
+>
+> "Alazun sits because I doubt Azozon walks."
 
 **Compare with:** *however* and *therefore* start a new sentence after a finished claim, so they aren't *although*. A hinge attaches a clause to the sentence it's in.
 
@@ -223,7 +231,7 @@ For *as soon as* / *once*, keep `halam` *after* and put the haste word **`waduro
 >
 > "Azozon walks as soon as Alazun sits."
 
-English *since* is sometimes a time word and sometimes means *because*. When it means *because*, it's `thahum blarl`.
+English *since* is sometimes a time word and sometimes means *because*. When it means *because*, it's `thahum blarl`. The time sense has a word of its own, which comes later, with the hooks.
 
 Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until* place this event in time relative to the `bl-` noun or, with `blarl`, to the next sentence.
 

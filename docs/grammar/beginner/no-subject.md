@@ -9,9 +9,9 @@ Inbound links: npm run page-refs -- no-subject.md
 # Leaving out who acts {#leaving-out-who-acts}
 
 ### Leaving out who acts {#no-subject}
-<!-- Agent summary: no `/z/` word → the sentence says nothing about who acted (English passive: *is seen*). The verb and its object stay the same: `zalazun dazozon vayebel.` (Alazun sees Azozon) → `dazozon vayebel.` (Azozon is seen). Near miss: English makes the one acted on the subject; Ageben keeps their letter. What is acted on stays `/d/` (`zazozon vayebel.` = Azozon sees), and the one paid stays plain `/b/` (`varal balazun.` = Alazun is paid). -->
+<!-- Agent summary: no `/z/` word → the sentence says nothing about who acted (English passive: *is seen*); it fits whether or not the speaker knows who did it. The verb and its object stay the same: `zalazun dazozon vayebel.` (Alazun sees Azozon) → `dazozon vayebel.` (Azozon is seen). Near miss: English makes the one acted on the subject; Ageben keeps their letter. What is acted on stays `/d/` (`zazozon vayebel.` = Azozon sees), and the one paid stays plain `/b/` (`varal balazun.` = Alazun is paid). -->
 
-English uses the passive (*The cat was seen*, *Mistakes were made*) to avoid naming who acted. Ageben leaves out the `/z/` word, the subject. The verb and its object stay the same, and the sentence says nothing about who did it. Start with a sentence that names the one who sees:
+English uses the passive (*The cat was seen*, *Mistakes were made*) to avoid naming who acted. Ageben leaves out the `/z/` word, the subject. The verb and its object stay the same, and the sentence says nothing about who did it: it fits whether or not you know. Start with a sentence that names the one who sees:
 
 > `zalazun dazozon vayebel.`
 >
