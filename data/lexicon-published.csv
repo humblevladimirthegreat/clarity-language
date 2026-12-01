@@ -688,7 +688,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🎈,balloon,ebova,doing,holds,medium,b,,,,rubber,
 🎉,popper,ebeva,doing,holds,small,b,celebration,a party popper bursts at a party; celebration marks a joyful occasion,,occasion,
 🎊,confetti,ugeva,doing,holds,small,g,jubilation,confetti rains on victory; jubilation is winning celebration,,,
-🎎,figurines,uva,doing,holds,,,depiction,figurines are small figures of people; depiction is who or what an image or model shows,,portrait; representation; depict,
+🎎,figurines,uva,doing,holds,,,depiction,figurines are small figures of people; depiction is who or what an image or model shows,,portrait; representation; depict,of-relations.md#intermediate-practice
 🎐,chime,uhore,counting,one,medium,h,,,,,
 🧧,red-envelope,urena,title,holds,small,r,blessing,red envelope carries good wishes; blessing is wished well-being,,,
 🎀,ribbon,erebo,body,order,small,r,embellishment,ribbon adorns; embellishment is the unobservable extra,,,
