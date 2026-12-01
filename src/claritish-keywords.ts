@@ -81,15 +81,20 @@ const lastCell = (line: string) => cells(line).at(-1) ?? "";
 const firstSpans = (line: string) => spans(cells(line)[0] ?? "");
 
 /**
- * The lesson check: a keyed form's lesson (its flashcard note's) has the column as the last of its
+ * Each flashcard note's form and the page of the lesson it is filed under: the lesson check's input.
+ */
+export function noteLessons(sheetMarkdown: string, lessons: readonly ClaritishLessonPage[]): Map<string, string> {
+  return new Map(buildClaritishPack(sheetMarkdown, lessons).notes.map((n) => [n.form, n.lesson.page]));
+}
+
+/**
+ * The lesson check: a keyed form's lesson (its flashcard note's, from `noteLessons`) has the column as the last of its
  * forms table, and the row holding the form has the exact cell; a row holding only an ending
  * variant of a keyed form has that cell or none; any other row has none. No other table whose
  * first column holds the lesson's drop-ins has the column (a letters table is not one).
  */
-export function lessonTableProblems(rows: readonly ClaritishKeyword[], sheetMarkdown: string, lessons: readonly ClaritishLessonPage[]): string[] {
+export function lessonTableProblems(rows: readonly ClaritishKeyword[], lessonOf: ReadonlyMap<string, string>, lessons: readonly ClaritishLessonPage[]): string[] {
   const problems: string[] = [];
-  const notes = buildClaritishPack(sheetMarkdown, lessons).notes;
-  const lessonOf = new Map(notes.map((n) => [n.form, n.lesson.page]));
   const keyedLessons = new Set<string>();
   for (const row of rows) {
     for (const form of row.forms) {
@@ -102,7 +107,7 @@ export function lessonTableProblems(rows: readonly ClaritishKeyword[], sheetMark
   const variant = new Map(rows.flatMap((r) => r.forms.flatMap((f) => swapEnding(f).filter((v) => v !== f).map((v) => [v, keywordCell(r)] as const))));
 
   for (const lesson of lessons) {
-    const own = new Set(notes.filter((n) => n.lesson.page === lesson.page).flatMap((n) => endingVariants(n.form)));
+    const own = new Set([...lessonOf].filter(([, page]) => page === lesson.page).flatMap(([form]) => endingVariants(form)));
     const formTables = tables(lesson.markdown).filter((t) => t.rows.some((r) => firstSpans(r.text).some((s) => own.has(s))));
     const where = (t: Table) => `${lesson.page} table "${t.header.trim()}"`;
     formTables.forEach((t, i) => {

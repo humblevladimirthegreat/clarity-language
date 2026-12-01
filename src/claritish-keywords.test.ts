@@ -1,12 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { claritishLessons } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { keywordCell, keywordFileProblems, keywordFor, keywordStem, lessonTableProblems, parseClaritishKeywords, respellKeywordForms, SOUNDS_LIKE } from "./claritish-keywords.js";
-import { claritishLessonList, type ClaritishLessonPage } from "./flashcards-claritish.js";
-import { REPO_ROOT } from "./repo-paths.js";
+import type { ClaritishLessonPage } from "./flashcards-claritish.js";
 
 const CSV = `forms,keyword,scene
 thomam,"oh, Mom","oh, Mom, it could be, I'm only guessing"
@@ -15,9 +11,24 @@ una,"ooh, nah","you turn it down, because the choice is yours"
 `;
 const rows = parseClaritishKeywords(CSV);
 
-const dir = join(REPO_ROOT, "docs", "grammar", "claritish");
-const sheet = readFileSync(join(dir, "cheat-sheet.md"), "utf8");
-const realLessons: ClaritishLessonPage[] = claritishLessonList(claritishLessons).map((l) => ({ ...l, markdown: readFileSync(join(dir, l.page), "utf8") }));
+// Fixtures only, so the real pages' own Sounds like columns never reach these tests.
+const sheet = "| Drop-in | Form |\n|---|---|\n| could be | `thomam` |\n| live | `thugem` |\n| allowed | `hwuvam` `hwuvum` `hwuvom` |\n| sakes | `una` `uda` `uwa` |\n";
+const lesson = (page: string, markdown: string): ClaritishLessonPage => ({ title: page, slug: page.replace(/\.md$/, ""), page, markdown });
+const fixtureLessons: ClaritishLessonPage[] = [
+  lesson("could-be.md", "# How sure are you?\n\n| Drop-in | Meaning |\n|---|---|\n| `thomal` | could be, and I'll find out |\n| `thomam` | could be (the default) |\n| `thomar` | could be, who knows |\n\n| Letter | Sounds like |\n|---|---|\n| `o` | *no*, without the glide |\n"),
+  lesson("how-you-know.md", "# How do you know?\n\n| Drop-in | Channel |\n|---|---|\n| `thugem` | live |\n| `thevum` | memory |\n"),
+  lesson("thanks-and-sorry.md", "# Thanks and sorry\n\n| Sake | Need |\n|---|---|\n| `una` | autonomy |\n| `uda` | relatedness |\n"),
+  lesson("allowed-required-agreed.md", "# Allowed and required\n\n| Drop-in | What was said |\n|---|---|\n| `hwuvam` | someone allows the act |\n| `hwuvum` | someone forbids the act |\n| `hwuvom` | someone requires the act |\n| `hwudam` | the person it's done to agreed |\n"),
+];
+/** Each flashcard note's form and its lesson page, as `noteLessons` reads them off the sheet. */
+const lessonOf = new Map(
+  Object.entries({
+    "could-be.md": ["thomal", "thomam", "thomar"],
+    "how-you-know.md": ["thugem", "thevum"],
+    "thanks-and-sorry.md": ["una", "uda"],
+    "allowed-required-agreed.md": ["hwuvam", "hwuvum", "hwuvom", "hwudam"],
+  }).flatMap(([page, forms]) => forms.map((form) => [form, page] as const)),
+);
 
 /** The first table whose header starts with `header`, with a last column whose cell comes from the row's first cell. */
 function addColumn(markdown: string, header: string, cell: (first: string) => string, title = SOUNDS_LIKE): string {
@@ -30,9 +41,9 @@ function addColumn(markdown: string, header: string, cell: (first: string) => st
   return lines.join("\n");
 }
 
-/** Lessons with only `rows`' tables in play: could-be, allowed-required-agreed and thanks-and-sorry get `edit`. */
+/** The fixture lessons, each run through its `edit`. */
 function lessonsWith(edit: Partial<Record<string, (md: string) => string>>): ClaritishLessonPage[] {
-  return realLessons.map((l) => ({ ...l, markdown: (edit[l.page] ?? ((md: string) => md))(l.markdown) }));
+  return fixtureLessons.map((l) => ({ ...l, markdown: (edit[l.page] ?? ((md: string) => md))(l.markdown) }));
 }
 
 const cellOf = (first: string) => {
@@ -64,7 +75,7 @@ describe("Claritish keyword file", () => {
     assert.deepEqual(["hwuvam", "hwuvum", "thevum", "howam", "una"].map(keywordStem), ["uv", "uv", "ev", "ow", "una"]);
   });
 
-  it("passes the real sheet, and flags an off-sheet form, a mixed stem, a repeat and an empty cell", () => {
+  it("passes forms on the sheet, and flags an off-sheet form, a mixed stem, a repeat and an empty cell", () => {
     assert.deepEqual(keywordFileProblems(rows, sheet), []);
     const bad = parseClaritishKeywords(`${CSV}thomazz,zz,zz scene
 thogem thugem,"Oh, MOM!",a scene
@@ -81,11 +92,11 @@ uwa,,"Oh mom, it could be; I'm only guessing"
 
 describe("Claritish keyword lesson tables", () => {
   it("passes when each keyed lesson's forms table has the column with the exact cells", () => {
-    assert.deepEqual(lessonTableProblems(rows, sheet, lessonsWith(good)), []);
+    assert.deepEqual(lessonTableProblems(rows, lessonOf, lessonsWith(good)), []);
   });
 
   it("asks for the column where a keyed form's flashcard is filed", () => {
-    const problems = lessonTableProblems(rows, sheet, realLessons);
+    const problems = lessonTableProblems(rows, lessonOf, fixtureLessons);
     assert.equal(problems.length, 3);
     assert.match(problems.join("\n"), /could-be\.md table .*needs a last column `Sounds like`/);
   });
@@ -97,7 +108,7 @@ describe("Claritish keyword lesson tables", () => {
       "thanks-and-sorry.md": (md) => addColumn(md, "| Sake | Need |", (f) => (f === "`uda`" ? "*ooh, nah*: no" : cellOf(f))),
       "how-you-know.md": (md) => addColumn(md, "| Drop-in | Channel |", () => ""),
     });
-    const problems = lessonTableProblems(rows, sheet, edited).join("\n");
+    const problems = lessonTableProblems(rows, lessonOf, edited).join("\n");
     assert.match(problems, /could-be\.md .* row `thomam`: Sounds like cell is "\*oh, Mom\*: a guess"/);
     assert.doesNotMatch(problems, /row `thomal`/, "an ending variant's row may carry its stem's cell");
     assert.match(problems, /thanks-and-sorry\.md .* row `uda`: Sounds like cell should be empty/);
@@ -106,9 +117,9 @@ describe("Claritish keyword lesson tables", () => {
   });
 
   it("leaves a letters table's own Sounds like column alone", () => {
-    const md = realLessons.find((l) => l.page === "could-be.md")!.markdown;
+    const md = fixtureLessons.find((l) => l.page === "could-be.md")!.markdown;
     assert.match(md, /\| Letter \| Sounds like \|/);
-    assert.doesNotMatch(lessonTableProblems(rows, sheet, lessonsWith(good)).join("\n"), /Letter/);
+    assert.doesNotMatch(lessonTableProblems(rows, lessonOf, lessonsWith(good)).join("\n"), /Letter/);
   });
 });
 
