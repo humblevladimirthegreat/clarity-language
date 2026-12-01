@@ -73,6 +73,8 @@ Same under `/z/` `/d/` `/b/` (`zrawal` = +∞ as subject; `drowul` = start-place
 | `hruwul` | *almost* |
 | `yruwul` | *so close!* |
 
+The mirror on `/y/` is **`yrawul`**, a hair over the line: the cheer *just made it!* for clearing a target by the smallest margin. Soft **`yrawum`** is *just about made it!*
+
 **Endings** (no-mantissa specials):
 
 | Ending | Sense |
@@ -175,6 +177,8 @@ On `/y/`, the special values are cheers:
 | **`y~#e-`** | soft onset cheer |
 | **`y-e-`** | *So close!* / *Almost!* (near-miss cheer) |
 | **`y~-e-`** | soft *nearly!* |
+| **`y+e-`** | *Just made it!* (cleared it by a hair), the mirror of `y-e-` |
+| **`y~+e-`** | soft *just about made it!* |
 
 #### Number as discourse {#special-number-as-discourse}
 
