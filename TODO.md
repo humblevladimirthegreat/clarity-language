@@ -72,6 +72,15 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -label-seams.md: the reading of a reach vowel on a `/z/`, `/d/`, `/b/` or `/h/` content word beyond `zuwethul`
 -joins.md: what a closed adjective list (`… gal`) means against a bare row of adjectives
 -joins.md: why a group has to come last in a clause join, and the `-n` on `xan` in the existing example (`xan` is taught later, on clause-sequence.md)
+-spans.md: when a cite and not an opaque span goes under `/y/`
+-spans.md: how `th(…)` and `h(…)` differ in one sentence, beyond *the action itself, not your claim*
+-spans.md: whether a name defaults to a span or to an Ageben respelling
+-spans.md: how a span is said aloud
+-fault.md: whether the fault endings `-l`, `-m`, `-r` sit on the settled-to-passing scale that knowing.md says later endings reuse
+-fault.md: which fault ending to use when unsure
+-fault.md: what `thahul` with a thing noun in the `bl-` word means (`thahul blalazun` parses; the page's *never* is a usage rule)
+-joins.md: what a join in `-l` or `-m` with no items covers (A5 dropped *covers every member*, which no page states and `dal` *nothing* contradicts)
+-parser: the error for a `/ɡ/` word right after the verb links to predication.md#classification; the rule is taught under #classification-property
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
