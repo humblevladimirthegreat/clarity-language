@@ -12,20 +12,35 @@ Inbound links: npm run page-refs -- comparatives.md
 
 # Comparatives {#comparatives-page}
 
-English splits three nearby jobs on a quality like *challenging*. *More … than* and *the most* put people in order on that quality. *As … as* says they sit at the same height, that is, they have the quality to the same degree. *Both are challenging* only says each has the quality; it does not say who ranks higher or whether they match. Ageben writes the first two with a rank join (the join from the Joins page that puts items in order) followed by the shared adjective, and the third with an ordinary *and*-list.
+English does three different things with a quality like *challenging*. *More … than* and *the most* put people in order on it, and *as … as* says two people have it to the same degree. In Ageben, both of those are a rank join (the join from the Joins page that puts items in order) followed by the adjective the people share. *Both are challenging* compares nobody: it says each one has the quality, and it's an ordinary *and*-list.
 
 <a id="overview"></a>
 
 ### Comparatives (`o`) {#comparatives}
 <a id="comparative-shared-scale"></a>
+<!-- Agent summary: *A is more ADJ than B* = both names, then the rank join `zol` (vowel `o`), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality: `zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun; `zalazun zazozon zol gamahum.` = the reverse. `zol` goes after both names, never between them like *than*. Says only who ranks higher: both may have the quality. Cue: `o` ≈ rank; the shared `/ɡ/` is the ladder. -->
 
-When English would say *Azozon is more challenging than Alazun*, you put two people in order on one quality. Write both names, then the rank join **`zol`** (vowel `o`), then the adjective they share (`/ɡ/`). The first name sits higher on that quality than the second. Both may still sit high; the join only says who ranks higher. (cue: `o` ≈ rank; the shared `/ɡ/` is the ladder)
+To say *Azozon is more challenging than Alazun*, you put two people in order on one quality. The [rank join](joins.md#rank-o) already puts items in order: in `zedudal zogudal zol`, *tea before coffee*, the earlier item outranks the later one. Write both names, then **`zol`**, then the adjective they share (`/ɡ/`), and the first name ranks higher on that quality than the second. (cue: think of `o` as *rank*, and of the shared adjective as the ladder the two stand on)
 
 > `zazozon zalazun zol gamahum.`
 >
 > [z-Azozon | z-Alazun | z-rank/more | g-challenge]
 >
 > "Azozon is more challenging than Alazun."
+
+The order of the names is the ranking. Swap them and you've ranked the two the other way:
+
+> `zalazun zazozon zol gamahum.`
+>
+> [z-Alazun | z-Azozon | z-rank/more | g-challenge]
+>
+> "Alazun is more challenging than Azozon."
+
+English puts *than* between the two names. `zol` is a join, and a join comes after the last item of its list, so it goes after both names and the adjective follows it.
+
+The sentence only says who ranks higher: both people may be very challenging.
+
+Change the adjective and the ranking is on a different quality:
 
 > `zahelan zazozon zol gelazem.`
 >
@@ -35,14 +50,19 @@ When English would say *Azozon is more challenging than Alazun*, you put two peo
 
 ### Superlatives (`zol` + one name)
 <a id="superlatives"></a>
+<!-- Agent summary: *the most ADJ* / *the ADJ-est* = one name, then `zol`, then the adjective: that one ranks highest on the quality, in the group you have in mind (`zazozon zol gamahum.` = Azozon is the most challenging). Count the names before `zol`: one = *the most*; two = *more than* (`zazozon zalazun zol gamahum.`). With no adjective, `zazozon zol` = only Azozon matters. -->
 
-When English would say *the most challenging*, you are still ranking, but you name only the winner. One name before `zol`, then the same shared adjective, means that person ranks highest in the group you have in mind.
+*The most challenging* is still a ranking, but you name only the one at the top. Write one name before `zol`, then the adjective. That person ranks highest on the quality, in whatever group you have in mind.
 
 > `zazozon zol gamahum.`
 >
 > [z-Azozon | z-rank/more | g-challenge]
 >
 > "Azozon is the most challenging."
+
+Count the names before `zol` to tell this from a comparative: one name is *the most*, and two names, as in `zazozon zalazun zol gamahum.`, is *more than*.
+
+Keep the adjective, too. On the Joins page, one name and `zol` with nothing after them, `zazozon zol`, means *only Azozon matters*. With an adjective after the join, the sentence says who ranks highest on that quality:
 
 > `zahelan zol guzemel.`
 >
@@ -52,8 +72,9 @@ When English would say *the most challenging*, you are still ranking, but you na
 
 ### Degree (*much* / *slightly*)
 <a id="degree"></a>
+<!-- Agent summary: size of the gap, without a number (*much more*, *slightly more*) = a `/w/` word immediately before the shared adjective, after `zol`: `zazozon zalazun zol wohalal gamahum.` = Azozon is much more challenging than Alazun (`wohalal` *ocean* = *much* before a quality). Without the `/w/` word, the sentence says who ranks higher and not by how much. -->
 
-English *much more* / *slightly more* adds how large the gap is, without giving a number. Write that extra detail as `/w/` immediately before the same shared adjective, so the sentence says both who ranks higher and by about how much.
+*Much more* and *slightly more* add how large the gap is, without giving a number. That detail is a `/w/` word, the kind that goes immediately before an adjective and describes it ([extra detail on an adjective](clause.md#adjective-detail-w)). In a comparison it goes between `zol` and the shared adjective. `wohalal` is the word for *ocean*, and before a quality it means *much*:
 
 > `zazozon zalazun zol wohalal gamahum.`
 >
@@ -61,12 +82,15 @@ English *much more* / *slightly more* adds how large the gap is, without giving 
 >
 > "Azozon is much more challenging than Alazun."
 
+Without `wohalal`, this is `zazozon zalazun zol gamahum.` again, which says who ranks higher and doesn't say by how much.
+
 ### Equatives (`oe` + shared scale)
 <a id="equatives"></a>
 <a id="equative"></a>
 <a id="as-as"></a>
+<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). A tie says only that the two match, not that either has the quality. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe` ≈ rank then choice (one shared rank). -->
 
-When English would say *as challenging as*, you say two people have the quality to the same degree instead of picking a winner. Write both names, then the tie **`zoel`** (rank-join vowels `oe`), then the shared adjective (`/ɡ/`). The ending says how close the match is: closed `-l` (`zoel`) is exact, and open `-m` (`zoem`) is *about as … as*. (cue: `oe` ≈ rank then choice; they share one rank)
+With *as challenging as*, you don't rank anyone higher: you say two people have the quality to the same degree. Write both names, then the tie **`zoel`**, then the shared adjective (`/ɡ/`). A tie is a rank join with two vowels, `o` then `e`. (cue: think of `oe` as *rank*, then *choice*: the two share one rank)
 
 > `zazozon zalazun zoel gamahum.`
 >
@@ -80,17 +104,27 @@ When English would say *as challenging as*, you say two people have the quality 
 >
 > "Alazun is as sleepy as Ahelan."
 
+Watch the join when you read a comparison, because the names and the adjective can be the same in both kinds. `zazozon zalazun zol gamahum.` ranks Azozon higher, and `zazozon zalazun zoel gamahum.` says the two match.
+
+The ending says how close the match is. Closed `-l` (`zoel`) is an exact match, and open `-m` (`zoem`) is *about as … as*:
+
+> `zazozon zalazun zoem gamahum.`
+>
+> [z-Azozon | z-Alazun | z-equal-rank.open | g-challenge]
+>
+> "Azozon is about as challenging as Alazun."
+
 > `zazozon zalazun zoem gobulel.`
 >
 > [z-Azozon | z-Alazun | z-equal-rank.open | g-bright]
 >
 > "Azozon is about as bright as Alazun."
 
-A tie says only that the two match. It does not say that either one has the quality: `zazozon zalazun zoel gamahum` can describe two people who are both hardly challenging.
+A tie says only that the two match. It doesn't say that either one has the quality: `zazozon zalazun zoel gamahum` can describe two people who are both hardly challenging.
 
-**Compare with:** English *is ADJ* with no *as … as* is [classification](predication.md#classification): `zazozon gamahum` *Azozon is challenging*. Use `oe` when two people share a height on the quality. *Walks like a duck* is resemblance ([*like*](clause.md#extra-nouns) `hewem`), not the same score on a named quality.
+Three English sentences are close to *as … as* and take a different form. *Azozon is challenging*, with nobody to compare with, is the name followed by the adjective ([property](predication.md#classification-property)): `zazozon gamahum`. *Both are challenging* is an *and*-list followed by the shared adjective, `zazozon zalazun zal gamahum`: each one has the quality, and the sentence doesn't rank them or say they match. *Azozon walks like Alazun* is resemblance, [*like*](clause.md#extra-nouns) `hewem` and then the other person: `zazozon vowurol hewem blalazun.` is about how Azozon walks, not about two people having the same degree of a named quality.
 
-**Compare with:** English *both are challenging* is an *and*-list plus a shared adjective (`zazozon zalazun zal gamahum`): each has the quality. It does not rank them or say they match. Use `oe` only for *as … as*.
+The two joins on this page, side by side:
 
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English | Cue |
