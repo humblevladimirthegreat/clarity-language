@@ -45,6 +45,8 @@ const ofCore =
 
 /** The leaf families, in the order they are tried; a leaf's candidates keep this order. */
 export const LEAF_FAMILIES: readonly LeafFamily[] = [
+  // A resume first, so a plain **-r** comes before a doc line's pinned **-rl** of the same gloss (`d-←dog-x` → `dodozerx`).
+  resumeLeaf,
   indexedLeaf,
   tagLeaf,
   ofCore(numberCandidates),
@@ -58,14 +60,13 @@ export const LEAF_FAMILIES: readonly LeafFamily[] = [
   ofCore(sakeCandidates),
   ofCore(abilityCandidates),
   ofCore(lateralCandidates),
-  resumeLeaf,
   nameLeaf,
   ofCore(greetingCandidates),
 ];
 
 /** Every form a leaf gloss may spell as, each family's in list order, without repeats. */
 export function leafCandidates(text: string, index: GlossIndex, named: boolean): string[] {
-  const plural = /[^-]-x$/.test(text) && !text.endsWith("-x-x");
+  const plural = /[^-]-x$/.test(text);
   const core = plural ? text.slice(0, -2) : text;
   const leaf: Leaf = {
     text,

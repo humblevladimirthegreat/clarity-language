@@ -174,16 +174,31 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("zahelan. zahelar", "z-Ahelan . z-←Ahelan");
   });
 
+  it("a resume copies its antecedent's stem gloss and adds only its own marking", () => {
+    expectLine("zazozonx vozuyelx. zalazunx vozuyerx.", "z-Azozon-x | v-sing-x . z-Alazun-x | v-←sing-x");
+    expectLine("zavonalx garolemx. zanalx garolerx.", "z-file-box-x | g-heavy-x . z-book-x | g-←heavy-x");
+    expectLine("zazozonx vozuyelx. zalazunx vozuyer.", "z-Azozon-x | v-sing-x . z-Alazun-x | v-←sing");
+    expectLine("zazozonx vowurol. zazozor vozuyel.", "z-Azozon-x | v-walk . z-←Azozon | v-sing");
+    expectLine("zodozelx vowurol. dodozerx vozuyel.", "z-dog-x | v-walk . d-←dog-x | v-sing");
+    // A pinned resume with no antecedent of that sense glosses the root in the pinned sense.
+    expectLine("zodozerm vowurol.", "z-←loyalty | v-walk");
+    expectLine("dugowurm vowurol.", "d-←volume | v-walk");
+  });
+
   it("mid-word x families", () => {
     expectLine("aloxolowon", "wish-x-guidance");
     expectLine("yaboduxezalan", "y-Abodu-x-Ezalan");
     expectLine("zozedexogudaxedudan", "z-Ozede-x-Oguda-x-Edudan");
     expectLine("vowuroxol", "v-walk-unable-temporary");
     expectLine("thuwathem", "th-competence-ought-unasked");
-    expectLine("zwuzezuyor", "z-episode-agent-speech");
+    expectLine("zwuzezuyor", "z-episode-agent-tell");
     expectLine("zwuzuvuvul", "z-episode-agent-fight");
     expectLine("zwuzuvuvum", "z-episode-agent-struggle");
-    expectLine("zwubezuyol", "z-episode-recipient-speech");
+    expectLine("zwubezuyol", "z-episode-recipient-tell");
+    // A role compound's stem is an event: the root's verb sense when it has one.
+    expectLine("zwudayebel", "z-episode-patient-see");
+    expectLine("zwudayeber", "z-episode-patient-see");
+    expectLine("gwudayebexal", "g-episode-patient-see-able");
     expectLine("xrowul", "x-starting-with");
   });
 

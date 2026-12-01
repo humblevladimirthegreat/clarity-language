@@ -358,12 +358,10 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
 
   if (family.xFamily === "role") {
     // Reach, part, then the stem; a stem compound keeps its `-x-` (`episode-agent-dog-x-walk`).
-    const host = (family.rightRoots ?? []).map((root) =>
-      rootSense(root, word.ending, tables, {
-        named: isNameEnding(word.ending),
-        pos: word.pos,
-      }),
-    );
+    const host = roleStemPieces(family.rightRoots ?? [], word.ending, tables, {
+      named: isNameEnding(word.ending),
+      pos: word.pos,
+    });
     const ability = family.stanceVowel ? `-${ABILITY_STANCE[family.stanceVowel] ?? family.stanceVowel}` : "";
     return [`${roleFront(family.reachVowel, family.part)}-${host.join("-x-")}${ability}`];
   }
@@ -552,6 +550,24 @@ function packedRoleLemma(
   if (!pos) return undefined;
   const bank = ending === "m" ? row.posEnglish.abstract : row.posEnglish.concrete;
   return bank[pos];
+}
+
+/**
+ * A role compound's stem roots, glossed: the stem is an event, so its head (the last root) takes the root's verb sense
+ * when the root has one (`zwudayebel` → `episode-patient-see`, not `-eye`; glosses.md#round-trip), and an earlier
+ * root of a stem compound keeps the sense the role letter picks (`episode-agent-dog-x-walk`).
+ */
+export function roleStemPieces(
+  roots: readonly string[],
+  ending: Ending | undefined,
+  tables: ClassifyTables,
+  opts: { named?: boolean; pos?: Pos } = {},
+): string[] {
+  return roots.map((root, i) => {
+    const row = i === roots.length - 1 ? tables.published.get(root) : undefined;
+    const verb = row && !opts.named && ending !== "n" ? packedRoleLemma(row, ending, "v") : undefined;
+    return rootSense(root, ending, tables, { ...opts, pos: verb ? "v" : opts.pos });
+  });
 }
 
 export function rootSense(

@@ -40,7 +40,7 @@ import { parseWords } from "./word.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
 import { houseCast, NUMBER_BLANK, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, type MorphGlossContext, ordinalEnglish } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
-import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, rootSense, markShorthandRuns, numberSurfaceSuffix } from "./morph-gloss-labels.js";
+import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix } from "./morph-gloss-labels.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
 export function morphGlossFor(
@@ -440,17 +440,19 @@ export function sensePieces(
       return [`←${pointerFront(family.reachVowel, family.part)}.${POINTER_VOWEL[family.pointerVowel ?? ""] ?? "pointer"}${POINTER_ENDING[word.ending ?? ""] ?? ""}`];
     }
     if (ctx.antecedent) {
+      // The antecedent's own stem gloss, never its plural `-x`: the resume adds only its own marking (`v-←sing-x`; glosses.md § Anaphors).
+      const antecedent: LexWord = { ...ctx.antecedent, plural: false };
       // A role-compound resume keeps its reach and part, so the doer and undergoer of one event stay apart (glosses.md § Round trip).
       if (family.kind === "x" && family.xFamily === "role" && !word.overlay) {
         // After an earlier role compound of the same event, only its stem (`←episode-agent-walk`).
-        const prior = ctx.antecedent.family;
+        const prior = antecedent.family;
         const stem =
           prior.kind === "x" && prior.xFamily === "role"
-            ? (prior.rightRoots ?? []).map((root) => rootSense(root, ctx.antecedent!.ending, tables, { pos: ctx.antecedent!.pos })).join("-x-")
-            : senseLabel(ctx.antecedent, tables, {});
+            ? roleStemPieces(prior.rightRoots ?? [], antecedent.ending, tables, { pos: antecedent.pos }).join("-x-")
+            : senseLabel(antecedent, tables, {});
         return [`←${roleFront(family.reachVowel, family.part)}-${stem}`];
       }
-      return [`←${senseLabel(ctx.antecedent, tables, {})}`];
+      return [`←${senseLabel(antecedent, tables, {})}`];
     }
     if (family.kind === "content") {
       const house = family.roots.map((root) => houseCast()[root]).find(Boolean);
@@ -459,7 +461,8 @@ export function sensePieces(
       // Overlay -r (map resolution, changeability, …) is an ending, not a resume.
       if (!word.overlay) {
         const stem = family.roots.join("");
-        const body = contentBody(word, family.roots, tables);
+        // A pinned resume (**-rl** / **-rm**) with no antecedent of that sense glosses the root in the pinned sense (`z-←loyalty`).
+        const body = contentBody(word.resumeSense ? { ...word, ending: word.resumeSense } : word, family.roots, tables);
         if (body === stem) return [`←${quotePayload(stem)}`];
         return [`←${body}`];
       }

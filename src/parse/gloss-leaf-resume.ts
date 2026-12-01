@@ -27,9 +27,6 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
     roleFront = `w${REACH_BY_LABEL[front[1]!]}${PART_BY_LABEL[front[2]!]}`;
     body = front[3]!.slice(1);
   }
-  // A plural antecedent keeps its `-x` in the label (`d-←dog-x-x` → `dodozerx`, say-people-places.md#reflexive): resume its root, plural.
-  const plural = !suffix && !roleFront ? body.match(/^(.+)-x-x$/) : null;
-  if (plural) for (const root of index.roots.get(plural[1]!) ?? []) forms.push(`${pos}${root}rx`);
   const quoted = unquote(body);
   const roots = quoted !== undefined ? [quoted] : [...(index.roots.get(body) ?? [])];
   // A resume of **-ln** keeps the instance label (`←Azawan.instance`); the stem is the name's.

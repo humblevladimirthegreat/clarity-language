@@ -281,7 +281,16 @@ describe("glossToAgeben", () => {
       ["y-command | v-run | z-listener | h-south-th-listener", "yol veruvol zawan hazuhothawan"],
       ["z-cat | v-sit | [g-west-th-landmark | bl-tree]", "zogozel vehohel gewuhothel bledalol"],
       // A plural antecedent's resume, a pinned resume, a name compound, a mention.
-      ["z-cat-x | v-run . [z-←cat-x-x | g-three] | v-sit", "zogozelx veruvol. zogozerx gragel vehohel"],
+      ["z-cat-x | v-run . [z-←cat-x | g-three] | v-sit", "zogozelx veruvol. zogozerx gragel vehohel"],
+      ["z-Azozon-x | v-sing-x . z-Alazun-x | v-←sing-x", "zazozonx vozuyelx. zalazunx vozuyerx"],
+      ["z-file-box-x | g-heavy-x . z-book-x | g-←heavy-x", "zavonalx garolemx. zanalx garolerx"],
+      ["z-Azozon-x | v-sing-x . z-Alazun-x | v-←sing", "zazozonx vozuyelx. zalazunx vozuyer"],
+      ["z-dog-x | v-walk . d-←dog-x | v-sing", "zodozelx vowurol. dodozerx vozuyel"],
+      ["z-←loyalty | v-walk", "zodozerm vowurol"],
+      ["d-←volume | v-walk", "dugowurm vowurol"],
+      // A role compound's stem in its verb sense.
+      ["z-episode-patient-see | v-walk", "zwudayebel vowurol"],
+      ["g-episode-patient-see-able", "gwudayebexal"],
       ["z-Ahelan | d-dog | v-see . z-Azozon | d-loyalty | v-carry . z-Ahelan | d-←dog | v-carry", "zahelan dodozel vayebel. zazozon dodozem velobal. zahelan dodozerl velobal"],
       ["z-Ahelan-x-Azozon | v-walk", "zahelaxazozon vowurol"],
       ["[gl-MENTION | z-CITE[d-cat]] | g-big", "glegol z[dogozel] gelazem"],
