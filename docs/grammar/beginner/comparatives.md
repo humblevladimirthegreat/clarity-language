@@ -122,7 +122,13 @@ The ending says how close the match is. Closed `-l` (`zoel`) is an exact match, 
 
 A tie says only that the two match. It doesn't say that either one has the quality: `zazozon zalazun zoel gamahum` can describe two people who are both hardly challenging.
 
-Three English sentences are close to *as … as* and take a different form. *Azozon is challenging*, with nobody to compare with, is the name followed by the adjective ([property](predication.md#classification-property)): `zazozon gamahum`. *Both are challenging* is an *and*-list followed by the shared adjective, `zazozon zalazun zal gamahum`: each one has the quality, and the sentence doesn't rank them or say they match. *Azozon walks like Alazun* is resemblance, [*like*](clause.md#extra-nouns) `hewem` and then the other person: `zazozon vowurol hewem blalazun.` is about how Azozon walks, not about two people having the same degree of a named quality.
+Three English sentences are close to *as … as* and take a different form:
+
+| English | Ageben form | What the sentence says |
+|---------|-------------|------------------------|
+| *Azozon is challenging* | the name followed by the adjective ([property](predication.md#classification-property)): `zazozon gamahum` | one person has the quality, with nobody to compare with |
+| *Both are challenging* | an *and*-list followed by the shared adjective: `zazozon zalazun zal gamahum` | each one has the quality, with no ranking and no match |
+| *Azozon walks like Alazun* | resemblance, [*like*](clause.md#extra-nouns) `hewem` and then the other person: `zazozon vowurol hewem blalazun.` | how Azozon walks, not two people having the same degree of a named quality |
 
 The two joins on this page, side by side:
 
