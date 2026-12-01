@@ -20,12 +20,12 @@ English *can*, *may*, *should*, and *OK* do not say who allowed something, or wh
 
 Each drop-in below says what someone said about an act. The first three come from someone outside the act, such as a rule or a person with the standing to decide, and they say it's allowed, forbidden, or required. The fourth is consent, which comes from the person the act is done to. It says that this person said yes: the one examined, hugged, photographed, or signed up.
 
-| Drop-in | What was said | English often says |
-|---------|---------------|--------------------|
-| `hwuvam` | someone allows the act | *you may*, *I'm letting you* |
-| `hwuvum` | someone forbids the act | *you may not* |
-| `hwuvom` | someone requires the act | *you have to* |
-| `hwudam` | the person it's done to agreed | *they agreed* |
+| Drop-in | What was said | English often says | Sounds like |
+|---------|---------------|--------------------|-------------|
+| `hwuvam` | someone allows the act | *you may*, *I'm letting you* | *who've*: who've got the say over this: they allow it, forbid it or require it |
+| `hwuvum` | someone forbids the act | *you may not* | *who've*: who've got the say over this: they allow it, forbid it or require it |
+| `hwuvom` | someone requires the act | *you have to* | *who've*: who've got the say over this: they allow it, forbid it or require it |
+| `hwudam` | the person it's done to agreed | *they agreed* | *who'd*: who'd it be done to? Them, and they said yes |
 
 The drop-in goes where English would put an adverb: after the clause, before it, or beside the word it's about. Wherever it goes, it applies to the whole clause, so *you can leave early `hwuvam`* gives permission for the leaving, not only for the word next to it.
 

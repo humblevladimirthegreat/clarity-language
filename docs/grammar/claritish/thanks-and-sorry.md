@@ -20,17 +20,17 @@ Inbound links: npm run page-refs -- claritish/thanks-and-sorry.md
 
 Every thanks or sorry word is built on one of nine sakes. To pick one, think about what the act did, and find the row whose *What pays off* line says it.
 
-| Sake | Need | What pays off |
-|------|------|---------------|
-| `una` | autonomy | *I chose it.* |
-| `uwa` | competence | *It worked; I can do this.* |
-| `owe` | understanding | *It makes sense; I learned something.* |
-| `uro` | purpose | *It matters.* |
-| `awe` | relatedness | *We're connected.* |
-| `ewa` | beneficence | *Someone is better off because of me.* |
-| `ode` | pleasure | *It feels good.* |
-| `oba` | physical (health, rest, safety) | *My body is cared for and safe.* |
-| `uda` | a sake, unspecified | |
+| Sake | Need | What pays off | Sounds like |
+|------|------|---------------|-------------|
+| `una` | autonomy | *I chose it.* | *ooh, nah*: you turn it down, because the choice is yours |
+| `uwa` | competence | *It worked; I can do this.* | *hoo-ah*: the cheer when it worked: I can do this |
+| `owe` | understanding | *It makes sense; I learned something.* | *oh, when*: oh, when you put it that way, it makes sense |
+| `uro` | purpose | *It matters.* | *ooh, role*: you have a role to play, so what you do matters |
+| `awe` | relatedness | *We're connected.* | *ah, welcome*: you're welcomed in, and you feel connected |
+| `ewa` | beneficence | *Someone is better off because of me.* | *eh, wallet*: you hand back a lost wallet, and someone is better off because of you |
+| `ode` | pleasure | *It feels good.* | *oh, decadent*: the chocolate cake is so good |
+| `oba` | physical (health, rest, safety) | *My body is cared for and safe.* | *oh, body*: your body is rested, cared for and safe |
+| `uda` | a sake, unspecified | | *ooh, da-da-da*: like humming da-da-da when you don't know the words |
 
 Nine sakes are easier to learn as four groups, and the table lists them in group order. The first four are about you as someone who chooses, does, learns, and aims: autonomy, competence, understanding, and purpose. The next two are about other people, because relatedness is your connection to them and beneficence is leaving someone better off. Pleasure and physical are about your body and senses, from enjoying a meal to sleeping well. The last row, `uda`, is for when you can't pick or would rather not, so `thudatham` thanks someone for doing you good without saying how.
 

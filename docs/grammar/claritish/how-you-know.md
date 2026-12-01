@@ -20,15 +20,15 @@ English often doesn't say how you know something, and when it does, the words ar
 
 Each drop-in below names one channel. To choose, think of what you'd say if someone asked *how do you know?*, and pick the row that matches your answer.
 
-| Drop-in | Channel | You know it because | English often says |
-|---------|---------|---------------------|--------------------|
-| `thugem` | live | you're seeing, hearing, or feeling it right now | *look*, *listen* |
-| `thevum` | memory | you sensed it yourself earlier and remember it | *I remember*, *I saw* |
-| `thubom` | pattern | it's what usually happens in cases like this | *usually*, *as always* |
-| `theyom` | clues | you worked it out from clues in this case | *must have*, *apparently* |
-| `thanam` | deduced | it follows from things you already accept | *so it follows*, *so it must be* |
-| `thebam` | reported | someone told you, or you read it | *I heard*, *they say* |
-| `thabem` | intuition | you have a gut sense you can't fully explain | *I feel like*, *my gut says* |
+| Drop-in | Channel | You know it because | English often says | Sounds like |
+|---------|---------|---------------------|--------------------|-------------|
+| `thugem` | live | you're seeing, hearing, or feeling it right now | *look*, *listen* | *ooh, gecko*: ooh, a gecko on the wall: you're looking at it right now |
+| `thevum` | memory | you sensed it yourself earlier and remember it | *I remember*, *I saw* | *every room*: you walked through every room yourself, and you remember it |
+| `thubom` | pattern | it's what usually happens in cases like this | *usually*, *as always* | *tube home*: the tube home is packed at six, as it usually is |
+| `theyom` | clues | you worked it out from clues in this case | *must have*, *apparently* | *hey, yo-yo*: a yo-yo on the stairs, so a kid must have been here |
+| `thanam` | deduced | it follows from things you already accept | *so it follows*, *so it must be* | *ah, not 'em*: they're ruled out, so it must be the other one |
+| `thebam` | reported | someone told you, or you read it | *I heard*, *they say* | *eh, balm*: someone told you this balm works wonders |
+| `thabem` | intuition | you have a gut sense you can't fully explain | *I feel like*, *my gut says* | *ah, belly*: you sense it in your belly but can't fully explain it |
 
 Seven drop-ins are a lot to learn at once, so learn them in four groups: things you sensed yourself (live and memory), things you reasoned out (pattern, clues, deduced), things someone told you (reported), and things you sense but can't fully explain (intuition). Once you know which group a claim belongs to, you choose between at most three rows.
 

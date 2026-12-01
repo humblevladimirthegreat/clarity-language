@@ -8,7 +8,7 @@ Inbound links: npm run page-refs -- claritish/flashcards.md
 
 # Flashcards {#flashcards}
 
-The Claritish flashcards put every drop-in from the lessons into Anki, a flashcard app. Each flashcard shows a drop-in on the front, and on the back what it means and which lesson teaches it. Each lesson has its own deck, so you can study a lesson's drop-ins right after you read it.
+The Claritish flashcards put every drop-in from the lessons into Anki, a flashcard app. Each flashcard shows a drop-in on the front, and on the back what it means and which lesson teaches it. For many drop-ins, the back also says what the word sounds like in English, to help you remember it. Each lesson has its own deck, so you can study a lesson's drop-ins right after you read it.
 
 <ClaritishFlashcards part="download" />
 

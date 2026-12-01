@@ -112,6 +112,8 @@ An `.apkg` import matches notes by GUID only. A GUID never comes from row order:
 
 Card text comes only from the [Claritish cheat sheet](../grammar/claritish/cheat-sheet.md), read through [`sheet.ts`](../../src/claritish-editor/sheet.ts) and [`cheat-sheet-tables.ts`](../../src/lint/cheat-sheet-tables.ts). The generator never types a form or a meaning; a sheet edit reaches the cards with no code change. Fronts show the form only.
 
+The one exception is the keyword line: the back of a note whose form is in a row of `data/claritish-keywords.csv`, or is an ending variant of one, gains a muted `.also` line below the meanings, *sounds like* `<i>keyword</i>`: scene, read from that file through `src/claritish-keywords.ts`. It needs no CSS change, and like any content change it changes the release id. What a keyword must be: [sounds-like keywords](claritish-style.md#sounds-like).
+
 | Sheet section | Notes |
 |---------------|-------|
 | `#sounds` (vowels and `x`) | none: sounds, not meanings |

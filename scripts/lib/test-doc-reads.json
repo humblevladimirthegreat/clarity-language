@@ -651,6 +651,10 @@
       "docs/grammar/claritish/what-a-feeling-wants.md"
     ]
   },
+  "src/claritish-keywords.test.ts": {
+    "hash": "5e6238263f27",
+    "reads": []
+  },
   "src/closed-roots.test.ts": {
     "hash": "be972417e63b",
     "reads": []
@@ -899,7 +903,7 @@
     "reads": []
   },
   "src/flashcards-claritish.test.ts": {
-    "hash": "741ca4828eff",
+    "hash": "7106826c86a7",
     "reads": [
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",

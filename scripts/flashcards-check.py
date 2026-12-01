@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 from anki.collection import Collection, ImportAnkiPackageOptions, ImportAnkiPackageRequest
 from anki.import_export_pb2 import ImportAnkiPackageUpdateCondition
@@ -72,6 +73,10 @@ def drop_one(paths: list[str], prefix: str, keep: set[str], work: str) -> tuple[
             d["notes"] = [n for n in d["notes"] if n["guid"] != dropped]
     rid = release_id([d for pack in packs for d in pack["decks"]])
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "flashcards-package.py")
+    # genanki stamps every note with the write time in whole seconds, and Anki's ALWAYS update still
+    # skips a note whose modified time equals the one in the collection. Start the next second, so the
+    # copies are newer than the pack under check, which was written before this call.
+    time.sleep(1 - time.time() % 1)
     outs = []
     for path, pack in zip(paths, packs):
         for d in pack["decks"]:
