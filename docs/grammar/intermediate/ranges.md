@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- ranges.md
 English *A through B*, *up to but not including B*, *strictly between*, *outside A–B*, and *from 3 to 5* name a stretch along an ordered line. Ageben writes each with one hook between the two ends. The first section uses these hooks on people, days, and other ordered items; the second uses the same hooks on numbers.
 
 ### Ranges (`oel` / `uel` / `ual` / `uol` / `aol`) {#ranges}
-<!-- Agent summary: range = two same-role words on one ordered line with a stacked hook between them, `A HOOK B`, running from A to B in the order said. `oel` = A, B and everything between (`zazozon oel zahelan vowurol.`); `uel` = the end said second left out (`zahelan uel zazozon` leaves out Azozon); `uol` = both ends out; `ual` = only what lies outside; `aol` = A through B one after another, in the order said (`oel` = a set, all at once). Endings as on other hooks: `-m` soft ends (`oem`), `-n` names the range as a whole, `-r` = one member not named (`uor`, `uer`); on `aol`, `-r` = whoever's turn it is now (`aor`). Under a question `-r` on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`). A range `-r` has a word on each side; with nothing on the right the hook is the point-back hook. Ends share any role (`bazozon oel bahelan`); with `/b/` on the right and no `/b/` on the left the hook is an extra-noun hook (`zazozon vowurol uel bohahal.` = walks through the house). A word right after B describes B alone; `/w/` right before the hook describes the range (`zazozon wemem oel zahelan vowurol.`). *Through* in a range = `oel`. `zal` join = the two ends only; `zaol` join = an order that names every member. A hook and a `/b/` right after a landmark describe the landmark (`al bohahal oel bobewol`); *from X to Y* = `ul` … `oel` with a `/b/` after each. -->
+<!-- Agent summary: range = two same-role words on one ordered line with a stacked hook between them, `A HOOK B`, running from A to B in the order said. `oel` = A, B and everything between (`zazozon oel zahelan vowurol.`); `uel` = the end said second left out (`zahelan uel zazozon` leaves out Azozon); `uol` = both ends out; `ual` = only what lies outside, the ends left out with the stretch (everything `oel` does not keep); `aol` = A through B one after another, in the order said (`oel` = a set, all at once). Endings as on other hooks: `-m` soft ends (`oem`), `-n` names the range as a whole as a title (`zazozon oen zahelan vowurol.` = Azozon-Through-Ahelan walks), `-r` = one member not named (`uor`, `uer`); on `aol`, `-r` = whoever's turn it is now (`aor`). Under a question `-r` on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`). A range `-r` has a word on each side; with nothing on the right the hook is the point-back hook. Ends share any role (`bazozon oel bahelan`); with `/b/` on the right and no `/b/` on the left the hook is an extra-noun hook (`zazozon vowurol uel bohahal.` = walks through the house). A word right after B describes B alone; `/w/` right before the hook describes the range (`zazozon wemem oel zahelan vowurol.`). *Through* in a range = `oel`. `zal` join = the two ends only; `zaol` join = an order that names every member. A hook and a `/b/` right after a landmark describe the landmark (`al bohahal oel bobewol`); *from X to Y* = `ul` … `oel` with a `/b/` after each. -->
 
 When people or things sit on a line with an order (people in a queue, days, chapters, numbers), English *A through B* names a **range**: A, B, and everything between. To say one, put a stacked hook, one with two vowels, between two words in the same role: `A HOOK B`. The hook says which ends are in, and whether the members count all at once or one after another.
 
@@ -66,6 +66,8 @@ The range runs from A to B, in the order you say them. `uel` leaves out the end 
 >
 > "Everyone outside Azozon–Ahelan walks."
 
+The ends belong to the stretch, so `ual` leaves them out too: it keeps everything `oel` does not.
+
 `oel` names a set: everyone in it, all at once. `zazozon oel zahelan varuyol.` is *Everyone from Azozon through Ahelan writes.* With `aol` the members go one after another, in the order you say:
 
 > `zazozon aol zahelan varuyol.`
@@ -82,7 +84,15 @@ The hook's ending works as it does on other hooks. `-m` makes the ends soft, so 
 >
 > "Everyone from roughly Azozon through roughly Ahelan walks."
 
-`-n` names the range as a whole. `-r` stands in for one member you are not naming:
+`-n` names the range as a whole, the way `-n` on any hook turns the phrase into a [title](proper-names.md#titled-phrases): the name belongs to the range, not to each member.
+
+> `zazozon oen zahelan vowurol.`
+>
+> NAME[z-Azozon | through | z-Ahelan] | v-walk
+>
+> "Azozon-Through-Ahelan walks."
+
+`-r` stands in for one member you are not naming:
 
 > `zazozon uor zahelan vezuvel.`
 >
@@ -202,7 +212,7 @@ The other range hooks and endings work the same way on numbers. `uel` still leav
 
 `-m` on the hook makes the ends soft (`oem`) or the exclusion soft (`uem`). An endpoint can still be fuzzy on its own, with `-m` on that one number: `zragel oel zrazam` is *3 to about 5*.
 
-Both ends are the same kind of number. A range needs one ordered line, and each number's [marker](number-markers.md#marker-vowel-referential-identity) says which line it is on: amounts (`+` / `-`), ordinals (`#`), or labels and times (`_`). A number with no digits is an end too. Two ordinals are on one line, so `zrogel oel zrozal` is *3rd through 5th*, but an amount through an ordinal (*three through 2nd*) has no reading. A name pairs with any number: `zazozon oel zrogel` is *from Azozon through the 3rd in line*.
+Both ends are the same kind of number. A range needs one ordered line, and each number's [marker](number-markers.md#marker-vowel-referential-identity) says which line it is on: amounts (`+` / `-`), ordinals (`#`), or labels and times (`_`). Two ordinals are on one line, so `zrogel oel zrozal` is *3rd through 5th*, but an amount through an ordinal (*three through 2nd*) has no reading. A name pairs with any number: `zazozon oel zrogel` is *from Azozon through the 3rd in line*.
 
 **Compare with:** `zragel al zrazal` is *3, including 5*. `al` is the ordinary [*including* hook](/hooks#including), which adds B in A's role, and it names no range.
 

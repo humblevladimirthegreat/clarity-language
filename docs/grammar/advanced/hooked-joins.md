@@ -376,7 +376,7 @@ The hooked join bounds who counts; a free hook after the verb says where the wal
 
 #### Fix it {#advanced-fix-it}
 
-**1.** *Everyone against the anchor walks.* <!-- lint: error -->`zual vowurol uel bawul.`
+**1.** *Everyone against the anchor walks.* <!-- lint: error -->`zual vowurol uol bawul.`
 
 ::: details Show answer
 `zuoxual blawul vowurol.`

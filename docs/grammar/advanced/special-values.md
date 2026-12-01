@@ -182,7 +182,19 @@ On `/v/` and `/h/`, these special values (infinity, last, start, a tiny amount) 
 | **`h-e-`** | **almost**: the action falls a hair short of one full time (`zazozon h-e- vehohel.` *Azozon almost sits*) |
 | **`h~-e-`** | *came close*: it fell short despite a real effort |
 
-On `/v/`, the amount is a change. `vrawal` and `vruwal` increase and decrease without bound, soft `vrawam` and `vruwam` change by a lot that is still finite, and `vrawul` and `vruwul` nudge up and down by a hair. Soft `vruwum` is *ease down a little*.
+On `/v/`, the amount is a change. `vrawal` and `vruwal` increase and decrease without bound, soft `vrawam` and `vruwam` change by a lot that is still finite, and `vrawul` and `vruwul` nudge up and down by a hair. Soft `vruwum` is *ease down a little*. As on any `ra` verb, the object is what changes, or the subject when there is no object:
+
+> `zalazun degewam vrawal.`
+>
+> z-Alazun | d-pressure | v-plus-infinity
+>
+> "Alazun raises the pressure without bound."
+
+> `zegewam vrawal.`
+>
+> z-pressure | v-plus-infinity
+>
+> "The pressure rises without bound."
 
 On `/h/`, the amount is a number of times. With `wa` there is no bound on it:
 
@@ -389,7 +401,15 @@ On `/v/`, each of these zeros is an act, and on `/h/` it frames how many times s
 | **`h-0e`** | with irreducible residual repetition |
 | **`h-0e-1`** | residual repetition **at OoM −1** |
 
-The `/v/` rows repeat the amounts as acts: `vramowal` is *annihilate*, to wipe totally, and `vrumowal` is to leave a residue that will not wipe. On `/h/`, `zazozon hramowal vehohel.` is *Azozon sits zero times, totally*. The *never* that is a restrictor is a different word, `hal`.
+The `/v/` rows repeat the amounts as acts: `vramowal` is *annihilate*, to wipe totally, and `vrumowal` is to leave a residue that will not wipe. The object is what gets wiped, as on any `ra` verb:
+
+> `zalazun degewam vramowal.`
+>
+> z-Alazun | d-pressure | v-+-0e
+>
+> "Alazun wipes out the pressure completely."
+
+On `/h/`, `zazozon hramowal vehohel.` is *Azozon sits zero times, totally*. The *never* that is a restrictor is a different word, `hal`.
 
 The ones band and the asserting `e0` work as verb, adverb, interjection, and discourse in the ordinary bare-OoM way (`Ne0`, `vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost deci-null*, …).
 

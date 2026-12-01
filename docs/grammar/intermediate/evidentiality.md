@@ -187,7 +187,7 @@ Strength grades your evidence. It doesn't say how sure you feel or how likely th
 Strength is also not distance from the event. That is `th#N`, a count of the hands a claim passed through, so a compiled report that is several hands removed can still be `-l`.
 
 ### Second-hand and further (`th#N`) {#hand-depth}
-<!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES = cases / clues known only from reports. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
+<!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises). Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel; not used with INTUITION (`thabem`): a hunch hands nothing on. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
 
 English *second-hand*, *third-hand*, *a secondary source* and *a tertiary source* count the hands between the person who was there and you. A channel does not say that. To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*.
 
@@ -221,14 +221,28 @@ Alone, `th#N` says the claim was passed on to you, without saying in what form:
 >
 > "Alazun left, as it reached me second-hand."
 
-With a channel before it, you say the form too: REPORTED (a retelling, a secondary source, or lore passed down), PATTERN (cases you know only from reports), or CLUES (clues you know only from reports). The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES. First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.
+With a channel before it, you say the form too: REPORTED (a retelling, a secondary source, or lore passed down), PATTERN (cases you know only from reports), CLUES (clues you know only from reports), or DEDUCED (premises you know only from reports). The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES, and a deduction from premises you saw yourself is plain DEDUCED.
 
-The usual number endings apply: `-m` *about N-th hand* (`throgem`), `-r` with a digit *the same depth as before* (`throger`). Digitless `thror` under a question asks *how many hands?*
+> `zalazun thanam throdol vudurul.`
+>
+> z-Alazun | th-DEDUCED | th-2nd-hand | v-departure
+>
+> "Alazun must have left, going by premises I have second-hand."
+
+First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used. Nor is it used with INTUITION (`thabem`): a hunch is your own work and hands nothing on.
+
+The usual number endings apply: `-m` *about N-th hand* (`throgem`), `-r` with a digit *the same depth as before* (`throger`). Digitless `thror` under a question asks *how many hands?*, and the answer is a `th#N` word such as `throdol`:
+
+> `yel zalazun thebam thror vudurul.`
+>
+> y-question | z-Alazun | th-REPORTED | th-which-place | v-departure
+>
+> "How many hands did the report that Alazun left pass through?"
 
 **Compare with:** `th_N` names *which* numbered source the claim rests on; `th#N` counts *how many hands* it passed through. Reliability of the one source you heard from is the ending on the channel (`thebal` / `thebar`).
 
 ### Source (`bl-` after the channel) {#source}
-<!-- Agent summary: source = who or what you got the claim from: a `bl-` noun right after the channel, its host (`zalazun thebam blazozon vudurul.` = according to Azozon; `zalazun thugem blugewel vezuvel.` = going by the camera). Speaker or document on REPORTED; screen or recording on LIVE and MEMORY. `bl-` after the channel = source; plain `b-` = who receives (`zalazun thebam blazozon vezuyol bahelan.` = Alazun tells Ahelan, according to Azozon). The claim is still yours to pass on. Numbered footnote source = `th_N`. Unnamed source: `thebam bleyel blar` = according to some person, leaves open whether you hold the name back or lost track; say which in a sentence of its own with written `yal`, in your own voice (`zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.` = I know who; with `vul` after `vanam` = I don't know who, a rumor). -->
+<!-- Agent summary: source = who or what you got the claim from: a `bl-` noun right after the channel, its host (`zalazun thebam blazozon vudurul.` = according to Azozon; `zalazun thugem blugewel vezuvel.` = going by the camera). Speaker or document on REPORTED; screen or recording on LIVE and MEMORY. `bl-` after the channel = source; plain `b-` = who receives (`zalazun thebam blazozon vezuyol bahelan.` = Alazun tells Ahelan, according to Azozon). The claim is still yours to pass on. Numbered footnote source = `th_N` (`zalazun thebam threbal vudurul.` = per source [1]). Unnamed source: `thebam bleyel blar` = according to some person, leaves open whether you hold the name back or lost track; say which in a sentence of its own with written `yal`, in your own voice (`zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.` = I know who; with `vul` after `vanam` = I don't know who, a rumor). -->
 
 English *according to Azozon* and *going by the camera* name who or what you got the claim from, its **source**. Put that noun in a `bl-` word right after the channel. A `bl-` word comes right after the word it belongs to, its [host](/clause#extra-nouns), and here the host is the channel.
 
@@ -254,7 +268,13 @@ Because its host is the channel, the `bl-` word is the source, not someone who r
 
 What you put in that `/b/` decides what it does. A person or other noun is the source: a speaker or a document on REPORTED, a screen or a recording on LIVE and MEMORY.
 
-**Compare with:** the source is where the claim came to you from; the claim is still yours to pass on. A numbered footnote source is `th_N`.
+**Compare with:** the source is where the claim came to you from; the claim is still yours to pass on. A numbered footnote source is `th_N`, a [label number on `/th/`](number-roles.md#number-as-stance-by-marker):
+
+> `zalazun thebam threbal vudurul.`
+>
+> z-Alazun | th-REPORTED | th-per-source-1.spelled | v-departure
+>
+> "Alazun left, I heard, per source [1]."
 
 To leave the source unnamed, say `thebam bleyel blar` (*according to some person*). That leaves open whether you are holding back who said it or have lost track, and the difference changes how far to trust the report. Say which in a sentence of its own, and write its `yal`: the written statement word puts that sentence in your own voice, so it is not taken as part of the report.
 
