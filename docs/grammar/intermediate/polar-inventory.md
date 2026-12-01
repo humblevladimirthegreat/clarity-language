@@ -21,7 +21,7 @@ This page completes the short answer words. Six polar words let you agree, deny,
 
 English answers a yes/no question with more than *yes* and *no*: *not that one*, *the question doesn't apply*, *I'd rather not say*. Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`). Three more polar words reject an option (`yuel`), reject the question itself (`yual`), and decline to answer (`yoel`), so you can turn down an option or a loaded question, or not answer, without saying *no*.
 
-To learn the six, read the two vowels one at a time. The first vowel names the family: `u` not, `a` add, `o` pass. The second vowel says what you are answering: `o` the claim or the order, `e` this option, `a` the question's own premise. You can also hear the family. Each vowel has its own pitch and `u` is the highest, so the three undo answers (the *not* family) [fall](phonotactics.md#phonotactics) and the other three rise.
+To learn the six, read the two vowels one at a time. The first vowel names the family: `u` not, `a` add, `o` pass. The second vowel says what you are answering: `o` the claim or the order, `e` this option, `a` the question's own premise. You can also hear the family. Each vowel has its own pitch and `u` is the highest, so the three words of the *not* family [fall](phonotactics.md#phonotactics) and the other three rise.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -66,7 +66,7 @@ To learn the six, read the two vowels one at a time. The first vowel names the f
 
 #### Three endings {#polar-endings}
 
-Each polar word takes one of three endings. They follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` holds the stance firmly and `-m` is the soft form. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
+Each polar word takes one of three endings. They follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` is the firm form and `-m` is the soft one. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
 
 <!-- cheat-sheet: talking -->
 | | `-l` firm | `-m` soft | `-r` for now |
@@ -78,7 +78,7 @@ Each polar word takes one of three endings. They follow the [settled-to-passing 
 | `ua` | `yual` *the question doesn't apply* | `yuam` *it's more complicated than that* | `yuar` *it doesn't apply, for now* (the premise fails at the moment) |
 | `oe` | `yoel` *I won't answer* | `yoem` *I'd rather not say* | `yoer` *pass, for now* |
 
-The table is the six words from above, each with the three endings. Here's *no* with each ending, as an answer to the same question:
+Here's *no* with each ending, as an answer to the same question:
 
 > `yel zalazun vezuvel. yuol.`
 >
@@ -98,7 +98,7 @@ The table is the six words from above, each with the three endings. Here's *no* 
 >
 > "Is Alazun asleep?" "Not so, for now."
 
-**`yaor`** accepts a claim for now without committing to it. English *oh, I see* often sounds like agreement, but `yaor` says only that you hold the claim for now. You can restate the claim after the polar word:
+**`yaor`** accepts a claim for now without committing to it. English *oh, I see* often sounds like agreement, but `yaor` is not agreement. You can restate the claim after the polar word:
 
 > `yaor zazozon vowurol.`
 >
@@ -118,7 +118,7 @@ The `ua` words reject what the question assumes, and they take the same three en
 >
 > "Is Azozon walking away from the house?" "It's more complicated than that."
 
-**`yuar`** says the question's premise fails at the moment, though it may hold later. `yuor` holds off on the claim, and `yuar` holds off on what the question took for granted.
+**`yuar`** says the question's premise fails at the moment, though it may hold later. With `yuor` you hold off on the claim, and with `yuar` you hold off on what the question took for granted.
 
 > `yel zazozon vowurol ul bohahal. yuar.`
 >
@@ -126,7 +126,7 @@ The `ua` words reject what the question assumes, and they take the same three en
 >
 > "Is Azozon walking away from the house?" "The question doesn't apply, for now." (Azozon isn't at the house yet)
 
-`yoel`, `yoem` and `yoer` decline to answer without saying *no* and without judging the question. `yoel` is the firm *I won't answer*, `yoem` is the softer *I'd rather not say*, and `yoer` passes for now:
+`yoel`, `yoem` and `yoer` decline to answer without saying *no* and without judging the question. `yoel` is the firm *I won't answer*, `yoem` is the softer *I'd rather not say*, and `yoer` is a pass for now:
 
 > `yel zalazun vezuvel. yoer.`
 >
@@ -147,7 +147,7 @@ A command (`yol`) or request (`yom`) is not a claim, so *true* and *false* do no
 | `ua` reject the premise | `yual` *that can't be done* | `yuam` *it's more complicated than that* | `yuar` *it doesn't apply, for now* |
 | `oe` decline to answer | `yoel` *I won't say* | `yoem` *I'd rather not say* | `yoer` *pass, for now* |
 
-After a flat command, `yaol` and `yuol` are the plain comply and refuse:
+After a flat command, `yaol` says you will do it and `yuol` says you won't:
 
 > `yol vowurol zawan. yaol.`
 >
@@ -217,7 +217,7 @@ This table sums up which words answer which kind of turn:
 | Loaded question | `yual` | `yuam` |
 | Declined question | `yoel` | `yoem` |
 
-A polar word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol.`), or come as a confirming check-back in the next turn after `.`. After a polar word plus a body, continue with `/x/`. Write a second polar word only in a new turn. When you think aloud on your own, `yuol` can mark a correction, `yael` the next step, and `yaol` a point you settle.
+A polar word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol.`), or come as a confirming check-back in the next turn after `.`. After a polar word plus a body, continue with `/x/`, and write a second polar word only in a new turn. When you think aloud on your own, `yuol` can mark a correction, `yael` the next step, and `yaol` a point you settle.
 
 **Compare with:** *not* inside the clause uses `zul` / `vul`. Polar `yuol` / `yuel` answer a *yes* / *no* or an offer.
 
@@ -240,7 +240,7 @@ After a claim, `yel yaol.` leans toward agreement. **`yel yuol.`** asks *or am I
 >
 > "Azozon walked, or am I wrong?"
 
-After a request or a suggestion, **`yel yael.`** asks *okay?*: will they take it up? **`yel yuel.`** asks *or would you rather not?*, so they can turn it down without having to push back.
+After a request or a suggestion, **`yel yael.`** asks *okay?*: will they take it up? **`yel yuel.`** asks *or would you rather not?*, which makes turning it down the easy answer.
 
 > `yom vowurol zayan. yel yael.`
 >
@@ -332,7 +332,7 @@ Offer words (`yael` / `yuel`) still answer *take this?*, not true/false.
 <a id="under-question"></a>
 <!-- Agent summary: a yes/no question can check one named item: `yel` + a single-item join in place of a fill-ask blank; the join's ending says what you ask. Single-item `-l` (or usual `-n`) = confirm that this one item alone is meant (`zazozon vowurol. yel zazozon zal.` *Just Azozon?*); single-item `-m` = take up the item you offer (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?*); `…ul` / `…um` / `…un` = confirm or take up a denial (`yel zarx vowurol. yel zazozon zul.` *Not Azozon?*); standalone `-l` / `-m` = confirm there is nothing (`yel dar zazozon vayebel. yel dal.` *Nothing?*). *who* / *which* still uses join `-r` (fill-ask): a blank to fill, not a yes/no check. -->
 
-English checks one guess with a short question: *Just Azozon?*, *How about Ahelan?*, *Nothing?* A *yes/no* question can also check a *named* item: put a single-item join after it instead of a fill-ask blank. A single-item join is a join after one item (`zazozon zal` *just Azozon*), and a standalone join has no items before it (`dal` *nothing*). The join's ending says what you ask:
+English checks one guess with a short question: *Just Azozon?*, *How about Ahelan?*, *Nothing?* A *yes/no* question can also check a *named* item: put a single-item join after `yel` instead of a fill-ask blank. A single-item join is a join after one item (`zazozon zal` *just Azozon*), and a standalone join has no items before it (`dal` *nothing*). The join's ending says what you ask:
 
 | Join after the question | Asks the listener to | Example |
 |-------------------------|----------------------|---------|

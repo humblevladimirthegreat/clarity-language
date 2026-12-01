@@ -15,7 +15,7 @@ The fill-ask vowels and how many items you list before the blank complete the *w
 ### Fill-ask vowels and how many items you list {#fill-ask-arity}
 <!-- Agent summary: fill-ask blank = a join in `-r`; its vowel says what you ask, and the number of items listed before it (0, 1, 2+) is the same count as on single-item / standalone joins. `…ar`: 0 *who/what?*, 1 *what/which (unknown) X?*, 2+ *which of these?* `…er`: *anything?*, *any X?*, *any of these?* `…or`: *what's the priority?*, *which X is first?*, *which ranks highest?* `…ur`: *what else?*, *what else (besides X)?*, *what else?* / *other than these?* One item names the kind you ask within; several items are the ones you ask among. Contrast: `zazozon dodozel vayebel. yel dodozel dar.` (*Which dog?*), and the same with `der` (*Any dog?*), `dor` (*Which dog is first?*), `dur` (*What else besides the dog?*). Nothing listed: `-r` in the asked-about role = open *who* / *what*; bare `var` / `xar` = *what did they do?* / *what happened?*; bare `har` = *when?* -->
 
-English asks for a blank in many ways: *who?*, *anything?*, *which comes first?*, *which of these?* Beginner already used *who/what* (`…ar`) and *what else* (`…ur`). Two more vowels (`…er`, `…or`) and the number of items listed before the blank (none, one, or several) complete the map. The three counts are the ones you met on [single-item / standalone](/joins#single-item-phrase) joins, where a join closes a list of several items, of one, or of none. Pick the column for what you ask and the row for how many items you name.
+English asks a listener to fill a blank in many ways: *who?*, *anything?*, *which comes first?*, *which of these?* Beginner already used *who/what* (`…ar`) and *what else* (`…ur`). Two more vowels (`…er`, `…or`) and the number of items listed before the blank (none, one, or several) complete the map. The three counts are the ones you met on [single-item / standalone](/joins#single-item-phrase) joins, where a join closes a list of several items, of one, or of none. Pick the column for what you ask and the row for how many items you name.
 
 <!-- cheat-sheet: talking -->
 | Items listed | `…ar` | `…er` | `…or` | `…ur` |
@@ -78,7 +78,7 @@ The other vowels take the same three counts. After two items, `…or` asks which
 >
 > "What does Azozon see? Anything will do."
 
-With nothing listed, `-r` in the asked-about role is an open *who* / *what*. Bare `var` / `xar` is *what did they do?* / *what happened?*. Bare **`har`** is *when?*:
+With nothing listed, `-r` in the asked-about role is an open *who* / *what*. Bare `var` / `xar` is *what did they do?* / *what happened?*, and bare **`har`** is *when?*:
 
 > `yel har zazozon vowurol.`
 >
@@ -89,7 +89,7 @@ With nothing listed, `-r` in the asked-about role is an open *who* / *what*. Bar
 ### A blank inside a dependent {#blank-in-dependent}
 <!-- Agent summary: a blank inside a dependent clause stays in the inner clause (it never moves to the front of the outer sentence); the vowel of the stand-in says which question the blank belongs to. `derl` (*whether*) is question-like → the blank belongs to it and the outer `yel` is yes/no: `yel zawan vanam derl zar vowurol.` = Do you know who walks? `darl` (*that*) is statement-like and cannot ask → the blank belongs to the outer `yel`: `yel zawan vevemel darl zar vowurol.` = Who do you think walks?; `yel zawan vanam darl zar vowurol.` = Who do you know walks? Outer sentence with a blank of its own → that blank is the main question and the inner one stays with `derl`: `yel zar vanam derl zar vowurol.` = Who knows who walks? Under a statement, `derl` + a blank = a reported question. -->
 
-English puts *who* in different places in *Do you know who walks?* and *Who do you think walks?*. In the first, the inner clause asks; in the second, the main question asks. In Ageben the blank stays in the inner clause both times (it never moves to the front of the outer sentence), and the stand-in's vowel says which question it belongs to.
+English puts *who* in different places in *Do you know who walks?* and *Who do you think walks?* In the first, the inner clause asks; in the second, the main question asks. In Ageben the blank stays in the inner clause both times (it never moves to the front of the outer sentence), and the stand-in's vowel says which question it belongs to.
 
 `derl` (*whether*) is itself question-like, so its blank belongs to it, and the outer `yel` is yes/no. `darl` (*that*) is statement-like and cannot ask, so its blank belongs to the outer `yel`.
 

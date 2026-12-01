@@ -10,7 +10,7 @@ Inbound links: npm run page-refs -- label-reach.md
 
 # How a label holds {#how-a-label-holds}
 
-This page adds two choices about how firmly a label fits. The first section softens a kind, holds it at every time, or denies it, without changing the kind word. The second section uses the ending of the *is the same as* word to claim a match outright or leave it open.
+This page adds two choices about how firmly a label fits. In the first section, one added word softens a kind, holds it at every time, or denies it, and the kind word doesn't change. In the second, you use the ending of the *is the same as* word to claim a match outright or leave it open.
 
 ### Classification packaging {#classification-packaging}
 <!-- Agent summary: the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog); one more word says how firmly the kind holds. Softening `/w/` word right before the kind word = soft / hedged class (`zazozon waburom godozel.` = something of a dog / a dog, sort of). `hual` after the kind word = the kind holds at every time (`zazozon godozel hual.` = always a dog). `gul` after the kind word = the kind is denied (`zazozon godozel gul.` = not a dog). English can put all three before *a dog*; here the `/w/` word goes before the kind word, `hual` and `gul` after it. -->
@@ -63,7 +63,7 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 ### The same, or basically the same {#identity-endings}
 <!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed. `-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`; only *basically* → `-m`. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial. Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
 
-To say two names pick out the same person, Beginner used `gorel` (*is the same as*) followed by a `/b/` word for the other label. The ending of that word says how firmly you claim the match. With `-l` you stand behind it: the two names pick out one person. With the ending `-m` instead, **`gorem`** says they are basically the same, the same for practical purposes, and leaves the match open.
+To say two names pick out the same person, Beginner used `gorel` (*is the same as*) followed by a `/b/` word for the other label. The ending of the *is the same as* word says how firmly you claim the match. With `-l` you stand behind it: the two names pick out one person. With the ending `-m` instead, **`gorem`** says they are basically the same, the same for practical purposes, and leaves the match open.
 
 | Ageben | Use | English |
 |--------|-----|---------|
