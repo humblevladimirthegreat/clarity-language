@@ -62,6 +62,9 @@
   data/closed-words.csv (last column) must stay word for word on the word's anchor page
   (src/closed-words.test.ts; the scoped check in a worktree does not run it). grep the csv for
   each closed word on your page and keep its cue text verbatim.
+- H2's audit and style unit found these; avoid them: a lead-in that names one difference (*what
+  moves is X*) when the examples differ in more; *X is what makes this a Y* when two features together
+  make it; *only X does Y* that holds only inside the table it follows (scope it: *in the default orders*).
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence; a single word passes alone.
 - Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner
