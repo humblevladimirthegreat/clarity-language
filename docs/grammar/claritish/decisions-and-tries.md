@@ -20,10 +20,10 @@ Inbound links: npm run page-refs -- claritish/decisions-and-tries.md
 
 The drop-ins in this lesson come in two sets of three. A **decision** word says that you have made a choice to do the act. A **try** word says that someone attempts the act, and it says nothing about whether the attempt works.
 
-| Drop-in | Meaning |
-|---------|---------|
-| `thogel` / `thogem` / `thoger` | have decided: for good / and can still change it (the default) / for now |
-| `howal` / `howam` / `howar` | try: until it works or is ruled out / with the commitment unsaid (the default) / as a trial run |
+| Drop-in | Meaning | Sounds like |
+|---------|---------|-------------|
+| `thogel` / `thogem` / `thoger` | have decided: for good / and can still change it (the default) / for now | *oh, get 'em*: you've decided to buy the shoes: oh, get 'em |
+| `howal` / `howam` / `howar` | try: until it works or is ruled out / with the commitment unsaid (the default) / as a trial run | *oh, wobble*: a first try on a bike, wobbling, with no word yet on whether it works |
 
 Put the drop-in where English would put an adverb or a tag, usually at the end of the clause. Wherever it goes, it applies to the whole clause it sits in.
 
