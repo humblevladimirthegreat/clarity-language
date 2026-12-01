@@ -14,8 +14,9 @@ This page lays out the full shape of a content word, part by part. It then gives
 
 ### Phonotactics (word shape)
 <a id="phonotactics"></a>
+<!-- Agent summary: content word = one lowercase word, parts in this order: role letter; optional `l` after `g` (`gl-`, adjective before its noun) or after `b` (`bl-`, hosted extra noun); root(s), each V(CV)+; mid-word `x` = compound seam; mid-word `th` = stance seam (sake + stance vowel); dictionary compound = one stem, no `x`; ending `-l` / `-m` / `-n` / `-r`; optional plural `-x` after the ending; a stand-in ends `-rl` / `-rm`. A consonant closes a syllable only at the end of the word; `l` and `r` inside a root always have a vowel after them (`zobulol` = `z` + `obulo` + `-l`). One pronunciation per spelling. Vowel stack (some short grammar words) = two vowels side by side, two syllables, alphabetical order (`u`, `a`, `o`, `e`) → six: `ua`, `uo`, `ue`, `ao`, `ae`, `oe`. Each vowel keeps its pitch → the three `u` stacks fall, the other three rise; a `u` stack is usually the undo or set-aside member of its family; direction and vowels disagree → trust the vowels. `x` at the start of a word = the continue prefix, not a compound seam. -->
 
-In Beginner, every content word ended in `-l` / `-m` / `-n` / `-r`. The table below gives the full shape of that word, part by part in order, written as one lowercase word with no spaces (`zazozon`). Use it to split any content word into its parts.
+Every content word you met in Beginner had a role letter, a root, and one of the endings `-l` / `-m` / `-n` / `-r`: `zazozon` is `z` + `azozo` + `-n`. Some had another part as well, such as the `l` of a `gl-` adjective or a plural `-x`. The table below gives the full shape, part by part in the order the parts come, so you can split any content word into its parts. However many parts it has, you write it as one lowercase word with no spaces.
 
 <!-- cheat-sheet: sounds-spelling -->
 | Ageben | Use | English |
@@ -31,11 +32,25 @@ In Beginner, every content word ended in `-l` / `-m` / `-n` / `-r`. The table be
 | Optional `-x` | [plural](/plurality) after the ending | word-final `-lx` / `-mx` / `-nx` / `-rx` / `-lnx` (letter `x`) |
 | Stand-in `-rl` / `-rm` | [dependent clauses](/dependents#dependent-clauses) | word-final `rl` / `rm` |
 
-A syllable ends with a consonant only at the end of the word. Inside a root, `l` and `r` always have a vowel after them, so they start a syllable rather than sounding like a suffix (`zobulol`: prefix `z`, root `obulo`, ending `-l`). Each spelling has only one pronunciation.
+Here are words from Beginner split that way. Between them they use every row of the table:
+
+| Word | Parts | English |
+|------|-------|---------|
+| `glonumul` | `g` + `l` + `onumu` + `-l` | *angry*, before its noun: `glonumul zodozel` *an angry dog* |
+| `blazozon` | `b` + `l` + `azozo` + `-n` | *Azozon*, completing the word right before it: `hewem blazozon` *like Azozon* |
+| `zodozexohahal` | `z` + `odoze` + `x` + `ohaha` + `-l` | *a dog house*, two roots with one role letter and one ending |
+| `thunatham` | `th` + `una` + `th` + `a` + `-m` | *that serves autonomy*, a sake root joined to its stance vowel |
+| `zebahehal` | `z` + `ebaheha` + `-l` | *a bedroom*, a dictionary compound with no `x` to split at |
+| `zogozelx` | `z` + `ogoze` + `-l` + `-x` | *some cats*, with the plural `-x` after the ending |
+| `darl` | `d` + `a` + `-rl` | *that …*, a stand-in for a dependent clause |
+
+In `thunatham` the first `th` is the role letter and the second is the seam. You can tell them apart by position, because a seam is always in the middle of a word.
+
+A syllable ends with a consonant only at the end of the word. `l` and `r` are endings too, so you might expect one in the middle of a word to close a syllable. Inside a root they always have a vowel after them, so they start a syllable there: `zobulol` is role letter `z`, root `obulo`, ending `-l`, said *zo-bu-lol*, and only the last `l` is the ending. Each spelling has only one pronunciation.
 
 Some short grammar words put two vowels side by side, a **vowel stack** (a join such as `ua`). A stack always puts its vowels in alphabetical order (`u`, `a`, `o`, `e`): `u` comes first and `e` comes last. That gives six stacks: `ua`, `uo`, `ue`, `ao`, `ae`, and `oe`. The two vowels stay two separate syllables.
 
-Each vowel keeps its [pitch](/phonology#vowel-pitch) in a stack, so every stack is a small melody. The alphabet's vowel order drops from `u` to the lowest vowel and then climbs back, so the stacks mix falls and rises:
+Each vowel keeps its [pitch](/phonology#vowel-pitch) in a stack: `a` is low, `o` mid-low, `e` mid-high, and `u` high. That means you say a stack as two notes. Alphabetical order starts on the highest vowel, `u`, goes to the lowest, `a`, and then goes up through `o` and `e`, so some stacks fall and the others rise:
 
 | Stack | Pitch | Contour |
 |-------|-------|------|
@@ -46,15 +61,16 @@ Each vowel keeps its [pitch](/phonology#vowel-pitch) in a stack, so every stack 
 | `ae` | low → mid-high | medium rise |
 | `oe` | mid-low → mid-high | small rise, mid |
 
-Every stack that starts with `u` falls, and every other stack rises (cue: a fall means `u`). In grammar words a `u` stack is usually the *undo* or *set aside* member of its family, so you can hear which side a stack is on from its direction alone, before the second vowel is clear. The direction only confirms what the vowels say; when the two disagree, trust the vowels.
+The three stacks that start with `u` fall, and the other three rise (cue: a fall means `u`). In grammar words a `u` stack is usually the *undo* or *set aside* member of its family, so you can hear which side a stack is on from its direction alone, before the second vowel is clear. You've said one such pair already: `yaol` *yes* rises, and `yuol` *no* falls. Pitch is optional, so the direction only confirms what the vowels say; when the two disagree, trust the vowels.
 
-**Related form:** a word that starts with `x` carries the [continue](/speech-moves#continue-x) prefix, which adds a sentence to the speech move you already started. It is not a compound seam.
+**Related form:** an `x` at the start of a word is not a compound seam. That word carries the [continue](/speech-moves#continue-x) prefix, which adds a sentence to the speech move you already started, as in `xahom` *therefore*. A seam `x` always has a root on each side of it.
 
 ### Number-word exception {#number-word-exception}
+<!-- Agent summary: number word = `r` right after the role letter; ordinary words never have that cluster (their roots start with a vowel) → role letter + `r` = a number is coming (`gonumul` angry vs `gragel` three). Marker = `ra`, `ru`, `re` or `ro`: `gragel` = `g` + `ra` + digit `ge` + `-l`. Count from the end: `#-` before the digits, spelled and spoken `ruo`; its two vowels = two syllables. Code (marker `re`): may hold letters as well as digits, spelled aloud one letter name at a time; its body may break the word shape two ways: a vowel letter after a short break written `'` (`zre'ebal`), and then two vowels side by side, even the same vowel twice (`zrebu'ul`). A code never sounds like a root (role letter + `r` comes first). `'` only inside a code. -->
 
-When English says *how many* or *which place*, Ageben uses a [number word](/numbers). A number word puts `r` right after the role letter. Ordinary words never have that cluster, because their roots start with a vowel, so a role letter followed directly by `r` tells you a number is coming.
+When English says *how many* or *which place*, Ageben uses a [number word](/numbers). A number word puts `r` right after the role letter. Ordinary words never have that cluster, because their roots start with a vowel, so a role letter followed directly by `r` tells you a number is coming. Compare `gonumul` *angry* with `gragel` *three*: after the `g`, the first word has the vowel that starts its root, and the second has `r`.
 
-The marker is `ra`, `ru`, `re`, or `ro`. To count from the end, write `#-` before the digits; it is spelled and spoken `rue`. Two vowels in a row stay two separate syllables.
+The `r` and the vowel after it are the marker, which is `ra`, `ru`, `re`, or `ro`. You've used three of them: `ra` on a count (`gragel` *three*), `ro` on a rank (`grogel` *third*), and `re` on a code (`gregel`, written `g_3`). To count from the end, write `#-` before the digits; it is spelled and spoken `ruo`. As in a vowel stack, the two vowels stay two separate syllables.
 
 > `zogozelx gragel vuzuvem.`
 >
@@ -64,19 +80,26 @@ The marker is `ra`, `ru`, `re`, or `ro`. To count from the end, write `#-` befor
 
 `gragel` is `g` + `ra` + digit `ge` + `-l`.
 
-A code (marker `re`) may hold letters as well as digits, and is spelled aloud one letter name at a time. Its body may break the ordinary word shape in two ways: a vowel letter comes after a short break, written **`'`** (`zre'ebal`), and two vowels may then sit side by side, even the same vowel twice (`zrebu'ul`). The role letter plus `r` already tells you a number is coming, so a code never sounds like a root. The `'` appears only inside a code.
+A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time. Its body may break the ordinary word shape in two ways. A vowel letter comes after a short break, written **`'`**: `zre'ebal` is `z` + `re` + `'e` + `ba` + `-l`, the letter `e` and then the digit 1. Two vowels may then sit side by side, even the same vowel twice: `zrebu'ul` spells the letters `b` and `u`, and because the name of `b` is `bu`, one `u` comes right after another.
+
+The role letter plus `r` already tells you a number is coming, so a code never sounds like a root. You'll meet the `'` only inside a code.
 
 ### Syllabic `l` {#syllabic-l}
+<!-- Agent summary: a hosted extra noun writes `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon`). When the hosted word is a number (`r` next), the `l` is a beat of its own, like the end of English *bottle*, and `r` starts the next beat: `bral` /bɹäl/ vs `blral` /bl̩.ɹäl/; `blragel` = *bl-ra-gel*. So no syllable inside the word ends on a consonant, and a consonant that closes a beat still means the word has ended. The only beat with no vowel letter; it can be held like a vowel. -->
 
-A [hosted extra noun](/clause#extra-nouns) writes `l` after its `b`. When that word is a number (`r` next), say the `l` as a beat of its own, like the end of English *bottle* <IpaPlay file="En-us-bottle.mp3" label="bottle" />. The `r` then starts the next beat as usual.
+A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, writes `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon` /blä.zo̞.zo̞n/). A number word has no vowel there, because its `r` comes next. When the hosted word is a number, say the `l` as a beat of its own, like the end of English *bottle* <IpaPlay file="En-us-bottle.mp3" label="bottle" />. The `r` then starts the next beat as usual.
+
+The table sets a plain `/b/` number word beside the same word with the `l`. The dot in the second row marks where one beat ends and the next starts:
 
 | Ageben | IPA |
 |--------|-----|
 | `bral` | /bɹäl/ |
 | `blral` | /bl̩.ɹäl/ |
 
-Because the `l` is a beat of its own, no syllable inside the word ends on a consonant, so a consonant that closes a beat still tells the listener the word has ended ([Phonology](/phonology)).
+A number with digits works the same way: `blragel` is *bl-ra-gel*.
 
-This is the only beat with no vowel letter. Like a vowel, you can hold it. Before a vowel, `bl` is one ordinary start of a beat (`blazozon` /blʉ.zo̞.ze̞n/).
+Because the `l` is a beat of its own, no syllable inside the word ends on a consonant. The rule from [Phonology](/phonology#word-edges) still holds: a consonant closes a beat only at the end of a word, so a closing consonant tells the listener the word has ended.
+
+This is the only beat with no vowel letter. Like a vowel, you can hold it.
 
 Audio of *bottle* is from Wikimedia Commons under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) by [Dvortygirl](https://commons.wikimedia.org/wiki/User:Dvortygirl).
