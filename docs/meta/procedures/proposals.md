@@ -189,14 +189,15 @@ A proposal carried out with subagents is exempt from the usual rule that agents 
 
 A workstream whose items were all skipped makes no commit.
 
-For a wave ([step 9](#running-with-subagents)), the orchestrator commits each unit in its own worktree as its worker reports. It stages only the files on the unit's **May edit** list (`git -C <wt> add …`, then `git -C <wt> commit`), and never commits generated output from a worktree: that stays uncommitted and goes with the worktree. Then `npm run unit-worktree -- merge <ID>` cherry-picks the unit's branch onto the phase branch; since the units share no file, the order of merges does not matter. After the last merge, in this order:
+For a wave ([step 9](#running-with-subagents)), the orchestrator commits each unit in its own worktree as its worker reports. It stages only the files on the unit's **May edit** list (`git -C <wt> add …`, then `git -C <wt> commit`), and never commits generated output from a worktree: that stays uncommitted and goes with the worktree. `unit-worktree merge` refuses, before it picks any commit, when a pending unit commit touches a `*.generated.ts` file. Then `npm run unit-worktree -- merge <ID>` cherry-picks the unit's branch onto the phase branch; since the units share no file, the order of merges does not matter. After the last merge, in this order:
 
 1. `npm run cheat-sheet-blocks -- --write`, committed alone ([fence automated rewrites](#fence-automated-rewrites))
-2. the registry edits
-3. `npm run round-trip -- --lower`
-4. the tail unit, if the phase has one
-5. the [rebase onto `main`](#rebase-before-the-final-check)
-6. the one full `verify` of the phase
+2. `npm run realizer-tables -- --write`, committed alone, when it writes anything
+3. the registry edits
+4. `npm run round-trip -- --lower`
+5. the tail unit, if the phase has one
+6. the [rebase onto `main`](#rebase-before-the-final-check)
+7. the one full `verify` of the phase
 
 Then `npm run unit-worktree -- remove <ID>…` deletes the worktrees and their branches.
 
@@ -205,7 +206,7 @@ Then `npm run unit-worktree -- remove <ID>…` deletes the worktrees and their b
 
 The phase's gate runs on the branch as it will merge, so other work that landed on `main` during the phase meets this phase's work before the gate, not after it. Right before the gate (the full `verify`, or the gate the plan names for a phase without a wave), the orchestrator runs `git fetch origin main` and, when `origin/main` has commits the branch lacks, `git rebase origin/main`. At each conflict:
 
-- **A file a tool writes** (a generated cheat sheet block, `scripts/lib/test-doc-reads.json`, a file under `src/generated/`, the round-trip ratchet): take `main`'s side and go on. During a rebase, git's *ours* is the branch being rebased onto, so `git checkout --ours FILE` takes `main`'s side. After the rebase, rerun each tool that writes such a file (`cheat-sheet-blocks --write`, `test-doc-reads --write FILE…`, the baseline's `--write-baseline`) and commit its output alone ([fence automated rewrites](#fence-automated-rewrites)).
+- **A file a tool writes** (a generated cheat sheet block, `scripts/lib/test-doc-reads.json`, a file under `src/generated/`, a `*.generated.ts` realizer table, the round-trip ratchet): take `main`'s side and go on. During a rebase, git's *ours* is the branch being rebased onto, so `git checkout --ours FILE` takes `main`'s side. After the rebase, rerun each tool that writes such a file (`cheat-sheet-blocks --write`, `realizer-tables --write`, `test-doc-reads --write FILE…`, the baseline's `--write-baseline`) and commit its output alone ([fence automated rewrites](#fence-automated-rewrites)).
 - **A file written by hand:** keep both sides' changes. When both sides changed the same rule, reading or teaching, so that keeping both means choosing between them, run `git rebase --abort` and treat it as a [stop-and-alert](#stop-and-alert) finding.
 
 After the rebase, the gate runs as usual. Its baseline predates the rebase, so an error in a file the phase did not change (outside `git diff --name-only origin/main...HEAD`) came from `main`: name it in the phase's report and leave it. Rerun any other gate the plan names that reads what `main` changed (such as recall `--check`). When the branch was pushed before the rebase, its next push is `git push --force-with-lease`, to the phase's own branch only, never to `main` or a branch someone else pushes to.

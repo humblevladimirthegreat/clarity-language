@@ -65,6 +65,7 @@
     "outline": "tsx scripts/outline.ts",
     "round-trip": "tsx scripts/round-trip.ts",
     "realize": "tsx scripts/realize.ts",
+    "realizer-tables": "tsx scripts/realizer-tables.ts",
     "reader-fields": "tsx scripts/reader-fields.ts",
     "spell-docs": "tsx scripts/spell-docs.ts",
     "sweep": "tsx scripts/sweep.ts",

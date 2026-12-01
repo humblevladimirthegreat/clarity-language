@@ -1,0 +1,31 @@
+/**
+ * Hosted relations for the realizer (relations.md, locative-relations.md, of-relations.md, join-relations.md): a
+ * relation's `/h/` word from its `values.gloss`, with its hosted phrase as the `bl-` landmark right after it, written
+ * right before the verb.
+ */
+import type { MeaningDetail } from "./meaning.js";
+import { Unrealized } from "./gaps.js";
+import { hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
+import { detailEntry } from "./entries.js";
+
+const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+/** A hosted relation (relations.md, locative-relations.md, of-relations.md, join-relations.md): its `/h/` word. */
+export const isRelation = (detail: MeaningDetail): boolean =>
+  detail.key === "lexReading:joinRelation" || (detail.key.startsWith("overlay:") && detail.key.endsWith(":h") && (detail.kind === "place" || detail.kind === "relation"));
+
+/**
+ * The `relation` detail realizer (details.ts), and the locative half of the `place` one (details-place.ts): `h-GLOSS`
+ * and its landmark, before the verb. A relation on `/g/` or by a hook (`hookJob:genitive`) has no rule here.
+ */
+export function relationDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
+  if (!isRelation(detail)) return false;
+  const gloss = detail.values.gloss;
+  if (!gloss) throw noRule(`${detail.key} with no gloss`);
+  if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
+  out.before.push(unit([`h-${gloss}`, context.landmark(hostedOf(detail))]));
+  return true;
+}
+
+/** Hosted relations among the claim's details. */
+export const RELATION_DETAILS = detailEntry(["relation"], relationDetail);

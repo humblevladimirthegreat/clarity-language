@@ -1,6 +1,7 @@
 /** Leaf family: names ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { nameRoots } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
+import { leafEntry } from "./gloss-leaf-entry.js";
 
 /** A name on **-n**; `Azawan.instance` is **-ln**, one thing the name applies to (proper-names.md#name-instance--ln). */
 export function nameLeaf({ core, suffix }: Leaf): LeafForms {
@@ -10,3 +11,6 @@ export function nameLeaf({ core, suffix }: Leaf): LeafForms {
     forms: nameRoots(named[2]!).map((root) => `${(named[1] ?? "").replace(/-$/, "")}${root}${named[3] ? "ln" : "n"}${suffix}`),
   };
 }
+
+/** The family's leaf entry: tried at order 150 among the leaf families (gloss-leaf.ts). */
+export const NAME_LEAVES = leafEntry(150, nameLeaf);

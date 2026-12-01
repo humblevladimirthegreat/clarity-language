@@ -1,6 +1,7 @@
 /** Leaf family: names with a greeting suffix ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { nameRoot } from "./gloss-labels.js";
 import { GREETING_STANCE } from "./morph-gloss-tables.js";
+import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /** Greeting stance label → its vowel (`minutes` → `o`), the glosser's table read backward. */
 const VOWEL_BY_STANCE = new Map(Object.entries(GREETING_STANCE).map(([vowel, label]) => [label, vowel]));
@@ -16,3 +17,6 @@ export function greetingCandidates(core: string): string[] {
   if (!greeting || !root || !vowel) return [];
   return [`${(greeting[1] ?? "").replace(/-$/, "")}${root}x${vowel}n`];
 }
+
+/** The family's leaf entry: tried at order 160 among the leaf families (gloss-leaf.ts). */
+export const GREETING_LEAVES = leafEntry(160, ofCore(greetingCandidates));

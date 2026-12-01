@@ -10,6 +10,7 @@ import { landmarkOf, ownFrames, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
+import { frameEntry } from "./entries.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -86,3 +87,6 @@ export function placeSays(slots: FrameSlots): string[] {
   }
   return late;
 }
+
+/** Say words, written after the outcome. */
+export const SAY_FRAMES = frameEntry(["say"], sayFrame);

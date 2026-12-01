@@ -1,6 +1,7 @@
 /** Leaf family: stance words with a holder seam ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import type { GlossIndex } from "./gloss-inverse.js";
 import { leafCandidates } from "./gloss-leaf.js";
+import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /**
  * A stance word with a holder seam (holder.md#naming-a-holder): the channel or MAY word keeps its own **-l**, **-m** or
@@ -19,3 +20,6 @@ export function holderCandidates(core: string, index: GlossIndex): string[] {
   }
   return out;
 }
+
+/** The family's leaf entry: tried at order 110 among the leaf families (gloss-leaf.ts). */
+export const HOLDER_LEAVES = leafEntry(110, ofCore(holderCandidates));

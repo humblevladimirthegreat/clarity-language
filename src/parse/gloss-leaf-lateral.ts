@@ -1,6 +1,7 @@
 /** Leaf family: viewpoint laterals ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { ENDINGS, type GlossIndex } from "./gloss-inverse.js";
 import { leafCandidates } from "./gloss-leaf.js";
+import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /**
  * A viewpoint lateral (viewpoint.md#viewpoint-laterals): the direction root, `th`, then the anchor as its noun would be
@@ -18,3 +19,6 @@ export function lateralCandidates(core: string, index: GlossIndex): string[] {
       : leafCandidates(`z-${leaf[3]}`, index, false).flatMap((form) => (form.startsWith("z") ? [form.slice(1)] : []));
   return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => `${pos}${root}th${anchor}`));
 }
+
+/** The family's leaf entry: tried at order 140 among the leaf families (gloss-leaf.ts). */
+export const LATERAL_LEAVES = leafEntry(140, ofCore(lateralCandidates));

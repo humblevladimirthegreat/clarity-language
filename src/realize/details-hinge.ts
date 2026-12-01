@@ -8,6 +8,7 @@
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
+import { detailEntry } from "./entries.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -40,3 +41,6 @@ export function timeHingeDetail(detail: MeaningDetail, out: PlacedDetails, conte
   out.hinges.push(timeHingeGloss(detail, ["h", "th"], context.landmark));
   return true;
 }
+
+/** Time hinges among the claim's details, placed after the outcome. */
+export const TIME_HINGE_DETAILS = detailEntry(["time"], timeHingeDetail);

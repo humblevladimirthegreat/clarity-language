@@ -2,7 +2,18 @@
 // directory, never against this repo's own worktrees.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -72,6 +83,19 @@ describe("unit-worktree add", () => {
     assert.ok(!existsSync(join(path, "tmp", "state", "full-runs")), "only top-level files");
   });
 
+  it("seeds from the checkout it runs in, linking the real package directories", () => {
+    const run = join(repo, "run");
+    git(repo, "worktree", "add", "--quiet", "-b", "run/x", run);
+    symlinkSync(join(repo, "node_modules"), join(run, "node_modules"), "dir");
+    write(join(run, "tmp", "state", "verify-baseline.json"), '{"run":true}');
+    write(join(run, "tmp", "cache", "eslint"), "run cache");
+    const [path] = add(run, "U1");
+    assert.equal(path, join(repo, "tmp", "worktrees", "U1"), "under the main checkout");
+    assert.equal(readFileSync(join(path, "tmp", "state", "verify-baseline.json"), "utf8"), '{"run":true}');
+    assert.equal(readFileSync(join(path, "tmp", "cache", "eslint"), "utf8"), "run cache");
+    assert.equal(readlinkSync(join(path, "node_modules")), join(repo, "node_modules"));
+  });
+
   it("links .venv when the main checkout has one", () => {
     mkdirSync(join(repo, ".venv"));
     const [path] = add(repo, "U1");
@@ -130,6 +154,19 @@ describe("unit-worktree merge", () => {
 
   it("refuses a missing branch", () => {
     assert.throws(() => mergeUnits(repo, ["U9"]), /no branch unit\/U9/);
+  });
+
+  it("refuses, before picking any, a pending commit that touches a generated file, naming the commit and file", () => {
+    const [u1, u2] = add(repo, "U1", "U2");
+    commit(u1, "b.txt", "b\n");
+    commit(u2, "src/tables.generated.ts", "export const T = [];\n");
+    const sha = git(u2, "rev-parse", "HEAD").slice(0, 12);
+    const head = git(repo, "rev-parse", "HEAD");
+    assert.throws(
+      () => mergeUnits(repo, ["U1", "U2"]),
+      (error: Error) => error instanceof UnitWorktreeError && error.message.includes(`unit/U2 ${sha} src/tables.generated.ts`),
+    );
+    assert.equal(git(repo, "rev-parse", "HEAD"), head);
   });
 });
 

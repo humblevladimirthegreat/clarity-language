@@ -1,0 +1,33 @@
+/**
+ * Place details for the realizer: the `place` kind holds both a locative relation (locative-relations.md), an `/h/`
+ * word before the verb (details-relation.ts), and an extra-noun hook (extra-noun-hooks.md), its hook and a `/b/`
+ * landmark, an extra noun after the verb. The entry is keyed by kind, so it branches on the detail's key.
+ */
+import type { MeaningDetail } from "./meaning.js";
+import { Unrealized } from "./gaps.js";
+import { EXTRA_NOUN, hookWord, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
+import { relationDetail } from "./details-relation.js";
+import { detailEntry } from "./entries.js";
+
+const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+/**
+ * An extra-noun hook (extra-noun-hooks.md): its hook word and its hosted phrase as a `b-` word, buffered in
+ * `context.extraNouns` for `placeDetails` to split around the verb.
+ */
+export function extraNounDetail(detail: MeaningDetail, _out: PlacedDetails, context: DetailContext): boolean {
+  if (detail.key !== "hookJob:extraNoun") return false;
+  if (detail.values.onLeft) throw noRule("an extra-noun hook on the left");
+  const piece = unit([hookWord(detail, EXTRA_NOUN, context), context.phrase(hostedOf(detail), "b", context.endingOf(hostedOf(detail)))]);
+  // The second hook of *from X to Y* (hooks.md#extra-noun) stays with the first.
+  if (detail.values.fromTo && context.extraNouns.length) context.extraNouns.at(-1)!.push(piece);
+  else context.extraNouns.push([piece]);
+  return true;
+}
+
+/** The `place` detail realizer (details.ts): a locative relation, or an extra-noun hook. */
+export const placeDetail = (detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean =>
+  relationDetail(detail, out, context) || extraNounDetail(detail, out, context);
+
+/** Locative relations and extra-noun hooks among the claim's details. */
+export const PLACE_DETAILS = detailEntry(["place"], placeDetail);

@@ -46,6 +46,7 @@ export const LINT_JOBS: readonly ScopedJob[] = [
     ["lint claritish editor", "scripts/lint-claritish-editor.ts"],
     ["lint claritish keywords", "scripts/lint-claritish-keywords.ts"],
     ["lint json format", "scripts/format-json.ts", "--check"],
+    ["realizer tables", "scripts/realizer-tables.ts", "--check"],
     // Check mode: without `--write` it only reports stale blocks.
     ["cheat sheet blocks", "scripts/cheat-sheet-blocks.ts"],
     ["page readers", "scripts/page-readers.ts"],

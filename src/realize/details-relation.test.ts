@@ -1,0 +1,30 @@
+/** The hosted-relation detail entry (details-relation.ts): `h-GLOSS` and its landmark, before the verb. */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import type { MeaningDetail, MeaningTerm } from "./meaning.js";
+import type { DetailContext, PlacedDetails } from "./details.js";
+
+const HOSTED = { kind: "thing", stem: [], named: false, values: {}, details: [] } as MeaningTerm;
+const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });
+const context = (): DetailContext => ({
+  phrase: (_term, part) => `${part}-x`,
+  degree: () => "w-very",
+  endingOf: () => undefined,
+  landmark: () => "bl-x",
+  adverb: (detail) => `h-${detail.values.gloss ?? "?"}`,
+  extraNouns: [],
+});
+const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
+import { relationDetail } from "./details-relation.js";
+
+describe("relationDetail", () => {
+  it("writes the relation word and its landmark before the verb", () => {
+    const placed = out();
+    assert.equal(relationDetail(detail("relation", "overlay:of_relation:h", { gloss: "of" }, HOSTED), placed, context()), true);
+    assert.deepEqual(placed.before, ["[h-of | bl-x]"]);
+  });
+  it("has no rule for a genitive hook or a /g/ relation", () => {
+    assert.equal(relationDetail(detail("relation", "hookJob:genitive"), out(), context()), false);
+    assert.equal(relationDetail(detail("relation", "overlay:of_relation:g", { gloss: "of" }, HOSTED), out(), context()), false);
+  });
+});

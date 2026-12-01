@@ -10,6 +10,7 @@ import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { hingePair } from "./details-hinge.js";
 import type { FrameSlots } from "./frames.js";
 import { coversLater, type EarlyFrame } from "./frames-order.js";
+import { frameEntry } from "./entries.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -123,3 +124,6 @@ export function placeHinges(slots: FrameSlots, clause?: ClauseLandmark): string[
   const key = slots.view.frames[slots.hinges[0]!]!.key;
   return attempt(key, () => hingePieces(slots.view, slots.hinges, slots.tables, slots.early, clause), [PLACEHOLDER]);
 }
+
+/** Frame hinges, written after the outcome. */
+export const HINGE_FRAMES = frameEntry(["hinge"], hingeFrame);

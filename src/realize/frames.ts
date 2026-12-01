@@ -1,21 +1,16 @@
 /**
  * The frame registry (docs/meta/realizer.md#round-trip): each whole-clause frame family the meaning view reports, by
- * the realizer that writes its frames. A new family is a `frames-<family>.ts` file and one line in
- * {@link FRAME_REALIZERS}.
+ * the realizer that writes its frames. A new family is a `frames-<family>.ts` file that exports its `frameEntry`
+ * (entries.ts); `npm run realizer-tables -- --write` lists it for {@link frameRealizers}.
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import type { FrameFamily, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import type { Ending } from "./words.js";
 import type { Role } from "./frames-binder.js";
 import { Unrealized } from "./gaps.js";
-import { attitudeFrame, callFrame, forceFrame } from "./acts.js";
-import { stanceFrame, standaloneJoinFrame } from "./frames-stance.js";
-import { binderFrame } from "./frames-binder.js";
-import { zoneFrame } from "./details.js";
 import type { EarlyFrame } from "./frames-order.js";
-import { hingeFrame } from "./frames-hinge.js";
-import { occasionFrame } from "./frames-occasion.js";
-import { sayFrame } from "./frames-say.js";
+import { tableOf } from "./entries.js";
+import { FRAME_ENTRIES } from "./tables.generated.js";
 
 /** What the frame stage collects from the reading's frames, for the later stages to place around the body. */
 export type FrameSlots = {
@@ -61,29 +56,19 @@ export type FrameSlots = {
  */
 export type FrameRealizer = (frame: MeaningFrame, index: number, slots: FrameSlots) => boolean;
 
-/** Each frame family (the `family` the meaning view reports) the realizer writes, by its realizer. */
-export const FRAME_REALIZERS: Readonly<Partial<Record<FrameFamily, FrameRealizer>>> = {
-  stance: stanceFrame,
-  phase: stanceFrame,
-  residue: stanceFrame,
-  notional: stanceFrame,
-  mirative: stanceFrame,
-  sake: stanceFrame,
-  intention: stanceFrame,
-  ability: stanceFrame,
-  polarity: standaloneJoinFrame,
-  force: forceFrame,
-  attitude: attitudeFrame,
-  call: callFrame,
-  binder: binderFrame,
-  contrary: zoneFrame,
-  hinge: hingeFrame,
-  occasion: occasionFrame,
-  say: sayFrame,
-};
+let frameTable: Readonly<Partial<Record<FrameFamily, FrameRealizer>>> | undefined;
+
+/**
+ * Each frame family (the `family` the meaning view reports) the realizer writes, by its realizer: the `frameEntry`
+ * constants of the `frames-*.ts` files, from the generated list (`npm run realizer-tables -- --write`). Built on first
+ * use, since a family file loaded first reaches this file before its own entry is set.
+ */
+export function frameRealizers(): Readonly<Partial<Record<FrameFamily, FrameRealizer>>> {
+  return (frameTable ??= tableOf(FRAME_ENTRIES));
+}
 
 /** Write one frame by its family's realizer, or throw a `noRule` gap. */
 export function writeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): void {
   if (slots.written.has(index)) return;
-  if (!FRAME_REALIZERS[frame.family]?.(frame, index, slots)) throw new Unrealized("noRule", `frame ${frame.key}`);
+  if (!frameRealizers()[frame.family]?.(frame, index, slots)) throw new Unrealized("noRule", `frame ${frame.key}`);
 }

@@ -1,5 +1,6 @@
 /** Leaf family: tag pronouns ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
+import { leafEntry } from "./gloss-leaf-entry.js";
 
 /**
  * Tag pronoun: `tag.A` → `wa` + **-l**; `←tag.A` is **-r**, `←tag.A.part` is **-m**, `tag.A.name` (a pseudonym) is
@@ -14,3 +15,6 @@ export function tagLeaf({ core, suffix }: Leaf): LeafForms {
     last: true,
   };
 }
+
+/** The family's leaf entry: tried at order 30 among the leaf families (gloss-leaf.ts). */
+export const TAG_LEAVES = leafEntry(30, tagLeaf);

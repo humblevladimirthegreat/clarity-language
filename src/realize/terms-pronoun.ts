@@ -1,0 +1,100 @@
+/**
+ * Pronouns as role terms (pronouns.md): the `TERM_REALIZERS` entry for the `pronoun` kind, with its head word's
+ * helpers: the generic and topic pronouns, tag pronouns, resumes, role pointers and role compounds.
+ */
+import { CLOSED } from "../closed-roots.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { ROLE_REACH } from "./built.js";
+import { Unrealized } from "./gaps.js";
+import { termEntry } from "./entries.js";
+import type { MeaningTerm } from "./meaning.js";
+import { resumedNumberLabel } from "./numbers.js";
+import { tagLabel } from "./tags.js";
+import { SPECIAL_ROOT } from "./terms-special.js";
+import { type RolePos, unit, withPlural, adjectives, noRule, thingLeaf, leafOf } from "./terms.js";
+import type { Ending } from "./words.js";
+
+/** A pronoun term: its head word, then its adjectives. */
+function pronounRoleWord(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables): string {
+  return unit([withPlural(pronounLeaf(term, pos, ending, tables), term.values), ...adjectives(term.details, tables)]);
+}
+
+export const PRONOUN_TERMS = termEntry(["pronoun"], pronounRoleWord);
+
+type Thing = Extract<MeaningTerm, { kind: "thing" }>;
+
+type Resumable = Thing | { kind: keyof typeof SPECIAL_ROOT };
+
+/** The one a `-r` pronoun names, through a chain of plain `-r` resumes and pointers, when it is a thing or a special. */
+function referent(term: MeaningTerm): Resumable | undefined {
+  if (term.kind === "thing" || term.kind === "speaker" || term.kind === "listener" || term.kind === "we") return term as Resumable;
+  const plain = term.kind === "pronoun" && term.values?.ending === "r" && !term.values.sense && term.bind !== "role" && term.bind !== "tag";
+  return plain && term.antecedent ? referent(term.antecedent) : undefined;
+}
+
+/** A role pointer's part consonant and pointer vowel, as the glosser labels them (pronouns.md#role-pointers). */
+const POINTER_PART: Record<string, string> = { z: "agent", d: "patient", b: "recipient" };
+
+const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self", u: "unsaid" };
+
+/** A role pointer on **-r** (`zwuzer`, *the latest doer*): this episode's part, how far back, as the reader records them. */
+function pointerLeaf(values: Record<string, string>, pos: string): string {
+  const part = POINTER_PART[values.part ?? ""];
+  const reach = POINTER_VOWEL[values.pointer ?? ""];
+  if (!part || !reach) throw new Unrealized("missingValue", "a role pointer with no part or pointer vowel in the view");
+  return `${pos}-←episode-${part}.${reach}`;
+}
+
+/**
+ * A role compound on **-r** (roles.md#role-compounds: `zwuzeduyor`, *the one teaching*): the party its part names, in
+ * the capacity its reach vowel says, of the event it resumes, which is the verb it names.
+ */
+function roleResumeLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, values: Record<string, string>, pos: string, tables: ClassifyTables): string {
+  const part = POINTER_PART[values.part ?? ""];
+  const reach = ROLE_REACH[values.reach ?? ""];
+  if (!part || !reach) throw new Unrealized("missingValue", "a role compound with no part or reach vowel in the view");
+  if (values.ending !== "r") throw noRule(`a role compound on -${values.ending ?? "?"}`);
+  const event = term.antecedent;
+  if (event?.kind !== "thing" || event.named || event.details.length || event.frames?.length) throw noRule("a role compound after an event that is not a plain verb");
+  const verb = thingLeaf(event, "v", "l", tables);
+  return `${pos}-←${reach}-${part}-${verb.slice(verb.indexOf("-") + 1)}`;
+}
+
+/**
+ * A pronoun's head word under `pos`: the generic (pronouns.md#generic-pronoun) and the topic pronoun
+ * (topic.md#topic-pronoun) by their roots on **-n**; a bound `-r` pronoun, resume or role pointer, as the resume of
+ * the thing it names (pronouns.md#resume-r); a new one on **-l** as the noun it copies, written out on `ending`
+ * (pronouns.md#a-new-one).
+ */
+function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: string, ending: Ending | undefined, tables: ClassifyTables): string {
+  if (term.sort === "generic") return leafOf(pos, CLOSED.person, "n", tables);
+  if (term.sort === "topic") return leafOf(pos, CLOSED.star, "n", tables);
+  const values = term.values ?? {};
+  // A tag pronoun is its tag vowels and ending (tag-pronouns.md#naming-with-a-tag); reading it binds it again.
+  if (values.tag) return `${pos}-${tagLabel(values)}`;
+  // A `-r` that reaches nothing earlier, the one you both already know (pronouns.md#resume-r), by its own root.
+  if (!term.antecedent && values.ending === "r" && values.root && !values.sense) {
+    const known = leafOf(pos, values.root, "l", tables);
+    return `${pos}-←${known.slice(pos.length + 1)}`;
+  }
+  if (!term.antecedent) throw noRule("a pronoun with no antecedent");
+  if (term.bind === "role") return roleResumeLeaf(term, values, pos, tables);
+  if (values.sense) throw noRule("a resume pinned to a sense");
+  if (values.ending === "l") {
+    const copied = term.antecedent;
+    if (copied.kind !== "thing" || copied.named) throw noRule(`a new one after a ${copied.kind === "thing" ? "name" : `${copied.kind} term`}`);
+    return thingLeaf(copied, pos, ending, tables);
+  }
+  if (values.ending !== "r") throw noRule(`a pronoun on -${values.ending ?? "?"}`);
+  // A number resumed on -r glosses as `←` and the number's label (number-markers.md#number-endings). It parses only
+  // after the number it resumes, so it spells only in a line that holds that number.
+  if (term.antecedent.kind === "number") return `${pos}-←${resumedNumberLabel(term.antecedent)}`;
+  const thing = referent(term.antecedent);
+  // A list has no resume (joins.md#and-lists-a): "A role pointer back to that role picks up the whole group."
+  if (!thing && term.antecedent.kind === "list" && term.bind === "pointer") return pointerLeaf(values, pos);
+  if (!thing) throw noRule(`a resume of a ${term.antecedent.kind} term`);
+  // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
+  const named =
+    thing.kind === "thing" ? thingLeaf(thing, pos, thing.named ? undefined : "l", tables) : leafOf(pos, SPECIAL_ROOT[thing.kind], "n", tables);
+  return `${pos}-←${named.slice(named.indexOf("-") + 1)}`;
+}

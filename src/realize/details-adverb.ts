@@ -1,0 +1,23 @@
+/**
+ * Plain adverbs for the realizer (clause.md#adverbs-h): an `/h/` word (`unit:h`) or a number read as an adverb
+ * (number-roles.md#number-as-verb-by-marker), written right before the verb by the claim's `adverb` writer (terms.ts).
+ */
+import type { MeaningDetail } from "./meaning.js";
+import type { DetailContext, PlacedDetails } from "./details.js";
+import { detailEntry } from "./entries.js";
+
+/** The keys a plain adverb comes under. */
+export const isPlainAdverb = (detail: MeaningDetail): boolean => detail.key === "unit:h" || detail.key === "lexReading:number";
+
+/** The `adverb` and `degree` detail realizer (details.ts): a plain adverb, before the verb. */
+export function adverbDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
+  if (!isPlainAdverb(detail)) return false;
+  out.before.push(context.adverb(detail));
+  return true;
+}
+
+/**
+ * Plain adverbs among the claim's details. A number word is `adverb`, or `degree` on `/w/` (read.ts), and either is
+ * written as an adverb on the claim, so the entry takes both kinds and keys on the detail's key.
+ */
+export const ADVERB_DETAILS = detailEntry(["adverb", "degree"], adverbDetail);

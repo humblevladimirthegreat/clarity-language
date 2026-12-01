@@ -12,7 +12,8 @@ import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
-import { timeHingeDetail } from "./details-hinge.js";
+import { tableOf } from "./entries.js";
+import { DETAIL_ENTRIES } from "./tables.generated.js";
 import { sayGloss } from "./frames-say.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
@@ -22,7 +23,7 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * itself, as it does a join's (lists.ts), so it imports no glosser table; `spell` keeps only a line that glosses back to
  * it, so a label that drifts fails the round trip.
  */
-const SPAN: Record<string, string> = {
+export const SPAN: Record<string, string> = {
   oel: "through",
   oem: "through.approx",
   oen: "through.named",
@@ -45,7 +46,7 @@ const SPAN: Record<string, string> = {
   aor: "some.taking-turns",
 };
 
-const IN_CLAUSE: Record<string, string> = {
+export const IN_CLAUSE: Record<string, string> = {
   al: "including",
   am: "including.open",
   an: "including.named",
@@ -110,8 +111,16 @@ export type DetailWriters = {
  */
 export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<string, string[]>; hinges: string[]; named: Set<string> };
 
-/** What a detail family's realizer writes with: the detail writers, and a hosted term as a `bl-` landmark. */
-export type DetailContext = DetailWriters & { landmark: (term: MeaningTerm) => string };
+/**
+ * What a detail family's realizer writes with: the detail writers, a hosted term as a `bl-` landmark, a plain adverb's
+ * word, and the extra-noun hooks so far, grouped (a *from X to Y* pair is one group), which `placeDetails` splits
+ * around the verb once every detail is placed.
+ */
+export type DetailContext = DetailWriters & {
+  landmark: (term: MeaningTerm) => string;
+  adverb: (detail: MeaningDetail) => string;
+  extraNouns: string[][];
+};
 
 /**
  * Writes one claim detail of its kind into the placed details: true when it wrote it, false when it has no rule for it,
@@ -119,19 +128,20 @@ export type DetailContext = DetailWriters & { landmark: (term: MeaningTerm) => s
  */
 export type DetailRealizer = (detail: MeaningDetail, out: PlacedDetails, context: DetailContext) => boolean;
 
-/** Each detail family (the detail's `kind`) with a realizer of its own file, by that realizer. */
-export const DETAIL_REALIZERS: Partial<Record<string, DetailRealizer>> = {
-  time: timeHingeDetail,
-};
+let detailTable: Readonly<Partial<Record<string, DetailRealizer>>> | undefined;
 
-const unit = (pieces: string[]): string => (pieces.length === 1 ? pieces[0]! : `[${pieces.join(" | ")}]`);
+/**
+ * Each detail family (the detail's `kind`) with a realizer of its own file, by that realizer: the `detailEntry`
+ * constants, from the generated list. Built on first use, as `frameRealizers` (frames.ts) is.
+ */
+export function detailRealizers(): Readonly<Partial<Record<string, DetailRealizer>>> {
+  return (detailTable ??= tableOf(DETAIL_ENTRIES));
+}
 
-/** A hosted relation (relations.md, locative-relations.md, of-relations.md, join-relations.md): its `/h/` word. */
-const isRelation = (detail: MeaningDetail): boolean =>
-  detail.key === "lexReading:joinRelation" || (detail.key.startsWith("overlay:") && detail.key.endsWith(":h") && (detail.kind === "place" || detail.kind === "relation"));
+export const unit = (pieces: string[]): string => (pieces.length === 1 ? pieces[0]! : `[${pieces.join(" | ")}]`);
 
 /** A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). */
-function hookWord(detail: MeaningDetail, table: Record<string, string>, writers: DetailWriters): string {
+export function hookWord(detail: MeaningDetail, table: Record<string, string>, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;
   // A same-role word (same-role-words.md) glosses by its own sense, closed on -l and open on -m.
   const label = gloss ? `${gloss}${{ l: ".closed", m: ".open", n: ".named" }[ending ?? ""] ?? ""}` : table[`${series ?? "?"}${ending ?? "?"}`];
@@ -144,7 +154,7 @@ function hookWord(detail: MeaningDetail, table: Record<string, string>, writers:
 }
 
 /** A detail's hosted term, or a gap: a hook with nothing hosted, or one with its own frame. */
-function hostedOf(detail: MeaningDetail): MeaningTerm {
+export function hostedOf(detail: MeaningDetail): MeaningTerm {
   if (!detail.hosted) throw noRule(`${detail.key} with no hosted phrase`);
   if (detail.content || detail.frames?.length) throw noRule(`${detail.key} with its own frame`);
   return detail.hosted;
@@ -157,41 +167,18 @@ function landmark(term: MeaningTerm, writers: DetailWriters): string {
 }
 
 /**
- * The claim's details, placed: a plain adverb by `adverb`, a relation before the verb, an extra-noun hook after it, and
- * a range or in-clause hook right after the part whose letter its hosted phrase shares (`values.part`).
+ * The claim's details, placed, each by its kind's entry: a plain adverb by `adverb` (details-adverb.ts), a relation
+ * before the verb (details-relation.ts), an extra-noun hook after it (details-place.ts), and a range or in-clause hook
+ * right after the part whose letter its hosted phrase shares (details-range.ts).
  */
 export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters): PlacedDetails {
   const out: PlacedDetails = { lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() };
   const extraNouns: string[][] = [];
-  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers) };
+  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers), adverb, extraNouns };
+  // Each detail goes to its kind's entry (details-*.ts); a kind with no entry, or an entry with no rule for its key, is a gap.
   const place = (detail: MeaningDetail): void => {
-    const realizer = DETAIL_REALIZERS[detail.kind];
-    if (realizer) {
-      if (!realizer(detail, out, context)) throw noRule(`claim detail ${detail.key}`);
-    } else if (detail.key === "unit:h" || detail.key === "lexReading:number") {
-      out.before.push(adverb(detail));
-    } else if (isRelation(detail)) {
-      const gloss = detail.values.gloss;
-      if (!gloss) throw noRule(`${detail.key} with no gloss`);
-      if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
-      out.before.push(unit([`h-${gloss}`, landmark(hostedOf(detail), writers)]));
-    } else if (detail.key === "hookJob:extraNoun") {
-      if (detail.values.onLeft) throw noRule("an extra-noun hook on the left");
-      const piece = unit([hookWord(detail, EXTRA_NOUN, writers), writers.phrase(hostedOf(detail), "b", writers.endingOf(hostedOf(detail)))]);
-      // The second hook of *from X to Y* (hooks.md#extra-noun) stays with the first.
-      if (detail.values.fromTo && extraNouns.length) extraNouns.at(-1)!.push(piece);
-      else extraNouns.push([piece]);
-    } else if (detail.key === "hookJob:span" || detail.key === "hookJob:clause") {
-      const part = detail.values.part;
-      const hosted = hostedOf(detail);
-      if (!part) throw new Unrealized("missingValue", `${detail.key} with no part letter in the view`);
-      const pieces = out.attached.get(part) ?? out.attached.set(part, []).get(part)!;
-      // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n.
-      const named = detail.key === "hookJob:clause" && detail.values.ending === "n" && !detail.values.gloss;
-      if (named) out.named.add(part);
-      const word = hookWord(named ? { ...detail, values: { ...detail.values, ending: "l" } } : detail, detail.key === "hookJob:span" ? SPAN : IN_CLAUSE, writers);
-      pieces.push(word, writers.phrase(hosted, part, writers.endingOf(hosted)));
-    } else throw noRule(`claim detail ${detail.key}`);
+    const realizer = detailRealizers()[detail.kind];
+    if (!realizer || !realizer(detail, out, context)) throw noRule(`claim detail ${detail.key}`);
   };
   for (const detail of details) if (!attempt(detail.key, () => (place(detail), true), false)) out.before.push(PLACEHOLDER);
   // A hook right after a landmark describes that landmark (ranges.md#ranges), so two extra nouns sit apart: the first

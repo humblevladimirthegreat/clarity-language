@@ -3,6 +3,7 @@ import { builtStems } from "./gloss-built.js";
 import { nameRoot, PART_BY_LABEL, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { unquote } from "./gloss-tree.js";
+import { leafEntry } from "./gloss-leaf-entry.js";
 
 /** A resume's forms: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
 export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
@@ -42,3 +43,6 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   if (!roleFront) for (const stem of builtStems(body, index)) forms.push(`${pos}${stem}r${suffix}`);
   return { forms };
 }
+
+/** A resume first, so a plain **-r** comes before a doc line's pinned **-rl** of the same gloss (`d-←dog-x` → `dodozerx`). */
+export const RESUME_LEAVES = leafEntry(10, resumeLeaf);

@@ -13,6 +13,7 @@ import type { FrameSlots } from "./frames.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
+import { frameEntry } from "./entries.js";
 
 /**
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
@@ -228,3 +229,9 @@ export function placeStanceWords(slots: FrameSlots): string[] {
   }
   return late;
 }
+
+/** The stance-word families, written by their stance word or in the stance list. */
+export const STANCE_FRAMES = frameEntry(["stance", "phase", "residue", "notional", "mirative", "sake", "intention", "ability"], stanceFrame);
+
+/** A standalone stance join (`polarity`), written last in the body. */
+export const STANDALONE_JOIN_FRAMES = frameEntry(["polarity"], standaloneJoinFrame);

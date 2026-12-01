@@ -1,6 +1,7 @@
 /** Leaf family: sake words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import type { GlossIndex } from "./gloss-inverse.js";
 import { EMOTION_DURATION, EMOTION_URGE, SAKE_GRAIN, SAKE_STANCE } from "./morph-gloss-tables.js";
+import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /** Label → its letters, from a letters → label table. */
 function byLabel(table: Record<string, string>): Map<string, string> {
@@ -42,3 +43,6 @@ export function sakeCandidates(core: string, index: GlossIndex): string[] {
   }
   return out;
 }
+
+/** The family's leaf entry: tried at order 120 among the leaf families (gloss-leaf.ts). */
+export const SAKE_LEAVES = leafEntry(120, ofCore(sakeCandidates));

@@ -1,5 +1,6 @@
 /** Leaf family: fractions ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { DIGIT_SYLLABLE } from "./gloss-numbers.js";
+import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 const FRACTION_DIGITS: Record<string, string> = { half: "2", third: "3", quarter: "4" };
 
@@ -14,3 +15,6 @@ export function fractionCandidates(core: string): string[] {
   const spelled = `gru${[...digits].map((digit) => DIGIT_SYLLABLE[Number(digit)]).join("")}l`;
   return digits.length > 1 ? [`g-${digits}`, spelled] : [spelled, `g-${digits}`];
 }
+
+/** The family's leaf entry: tried at order 80 among the leaf families (gloss-leaf.ts). */
+export const FRACTION_LEAVES = leafEntry(80, ofCore(fractionCandidates));

@@ -9,13 +9,17 @@ import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
 import type { ListStyle } from "./lists.js";
 import { assignedTags } from "./tags.js";
-import { actOrder, isStatementAct, polarGloss } from "./acts.js";
+import { actOrder, isStatementAct } from "./acts.js";
 import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
 import { placeHinges } from "./frames-hinge.js";
 import { placeSays } from "./frames-say.js";
 import { earlyPieces } from "./frames-order.js";
 import { type Role, ROLES } from "./frames-binder.js";
 import { writeFrame, type FrameSlots } from "./frames.js";
+import { OPENING_ORDER, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
+import { standInWords } from "./body-stand-in.js";
+import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
+import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -78,19 +82,6 @@ function withRestMarks(pieces: readonly string[], marks: ReadonlyMap<string, str
 
 // ── Stages ──
 
-/** The links the claim writes as words, and the list style its tags and *respectively* give. */
-type LinkWords = {
-  /** Discourse hooks, at the left edge right before the first act word. */
-  front: string[];
-  /** Point-back hooks, extra nouns after the verb. */
-  resumes: string[];
-  /** Polar words, after the act words and before the body. */
-  polar: string[];
-  /** The assigning tags, by the term each names. */
-  tags: ReturnType<typeof assignedTags>["tags"];
-  style: ListStyle;
-};
-
 /**
  * The frame stage's slots, with the stance list already written: it goes last in the body, its join right after its
  * stance words (verb-and-stance-joins.md#stance-joins); a standalone stance join goes there in its place.
@@ -108,35 +99,29 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables): FrameSlots {
   return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], stanceList, occasions: new Set(), restrictors: [], early: [] };
 }
 
+let linkTable: Readonly<Partial<Record<LinkKind, LinkRealizer>>> | undefined;
+
+/**
+ * Each link kind the realizer writes, by its realizer: the `linkEntry` constants of the `link-*.ts` files, from the
+ * generated list (`npm run realizer-tables -- --write`). Built on first use, since a link file loaded first reaches
+ * this file before its own entry is set. A kind with no entry is a `noRule` gap.
+ */
+function linkRealizers(): Readonly<Partial<Record<LinkKind, LinkRealizer>>> {
+  return (linkTable ??= tableOf(LINK_ENTRIES));
+}
+
 /** Opening and closing words from the links: discourse and point-back hooks, polar words, tags and *respectively*. */
 function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyle): LinkWords {
-  // A pronoun's anaphor link is the bind its term carries; reading the realized pronoun makes it again.
-  // A shared link is the list's shared word (list-structure.md#shared-after-the-join); writing the word makes it again.
-  // A pairing link is the *respectively* word its list's join writes (list-structure.md#respectively).
-  // An answer link ties a reply to the question before it (questions.md#fill-ask); reading the reply after it ties it again.
-  // A discourse hook (hooks.md#discourse-hooks) is its word at the left edge, which ties the sentence to prior talk
-  // again when read; its link carries its gloss.
+  // Each link kind's entry (link-*.ts) writes its words into these, or writes none when reading the realized sentence
+  // makes the link again.
   const front: string[] = [];
-  // A point-back hook (in-clause-hooks.md#hook-resume) is its word, an extra noun; reading it finds its landmark again.
   const resumes: string[] = [];
-  // A carried frame (evidentiality.md#carry-forward, notional.md) is the earlier sentence's word, which a later
-  // statement with none keeps; reading the realized sentence after its realized source carries it again. A carried
-  // frame with the reading's own attitudes over it is not written this way.
-  // A polar word (questions.md#polar-particle) stands after the act words and before the body; its link is the word.
   const polar: string[] = [];
   // An assigning tag is its word right after the term it names (tag-pronouns.md#naming-with-a-tag).
   const { tags, rest } = assignedTags(view.links);
   if (tags.size) style = { ...style, tags };
-  const links = rest.filter((link) => {
-    if (link.kind === "discourse" && link.values?.gloss && !link.frame && !link.resumed) return void front.push(link.values.gloss);
-    if (link.kind === "hookResume" && link.values?.gloss && !link.frame) return void resumes.push(link.values.gloss);
-    if (link.kind === "polar") return void polar.push(attempt(link.key, () => polarGloss(link, tables), PLACEHOLDER));
-    if (link.kind === "carriedFrame" && !link.coveredBy?.length) return false;
-    // A stand-in for a clause (dependents.md#dependent-clauses) is its word where the clause's term stands, with the
-    // clause after the body (bodyPieces), which reading them ties again.
-    if (link.kind === "standIn" && link.to !== undefined && link.values?.gloss) return false;
-    return link.kind !== "anaphor" && link.kind !== "shared" && link.kind !== "pairing" && link.kind !== "answer";
-  });
+  const words = { front, resumes, polar };
+  const links = rest.filter((link) => !linkRealizers()[link.kind]?.(link, words, tables));
   for (const link of links) skip(link.key, noRule(`a ${link.kind} link`));
   const pairing = view.links.find((link) => link.kind === "pairing")?.key ?? "claim";
   const respectively = attempt(pairing, () => respectivelyLists(view), new Set<MeaningTerm>());
@@ -151,28 +136,29 @@ function clauseFrames(slots: FrameSlots): void {
   });
 }
 
+let pieceTable: Readonly<Partial<Record<string, BodyPiece>>> | undefined;
+
+/**
+ * Each body position a piece fills, by its piece: the `pieceEntry` constants of the `body-*.ts` files, from the
+ * generated list (`npm run realizer-tables -- --write`). Built on first use, since a piece file loaded first reaches
+ * this file before its own entry is set.
+ */
+function bodyPieceTable(): Readonly<Partial<Record<string, BodyPiece>>> {
+  return (pieceTable ??= tableOf(PIECE_ENTRIES as readonly Sourced<PieceEntry<BodyPiece>>[]));
+}
+
 /**
  * The body (clause.md): its roles, verb, predicate and details in the default order, or the order its act word or a
  * fill-ask sets, with the stance words, zones and stance list around them; and the tone mark each written term carries.
+ * The core here fills the role, verb and predicate positions and builds the {@link BodyContext} in the order a part's
+ * gap is found in; each other position is a piece that reads the context, and the positions join in the order
+ * body-order.ts gives.
  */
 function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body: string[]; restMarks: Map<string, string> } {
-  const { view, tables, acts, framed, endings, hostedEndings, zones, stanceList, occasions, restrictors } = slots;
-  const { style, tags, resumes } = said;
-  // A clause an extra noun or a hinge hosts is its stand-in word on `/b/` (`ul barl`, hooks.md#extra-noun; `thahul blarl`,
-  // dependents.md#dependent-clauses), and the clause last.
-  const standIns = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.gloss);
-  const trailing: string[] = [];
-  const writtenStandIns = new Set<string>();
-  let standInWord = "";
-  const standIn = (term: Extract<MeaningTerm, { kind: "clause" }>, letter: string): string => {
-    const link = standIns.find((one) => one.to === term.reading.id);
-    if (!link) throw noRule("a hosted clause with no stand-in word");
-    if (writtenStandIns.size) throw noRule("two stand-in clauses");
-    writtenStandIns.add(link.to!);
-    trailing.push(claimGloss(term.reading, tables, style));
-    return (standInWord = `${letter}-${link.values!.gloss}`);
-  };
-  const hinges = placeHinges(slots, (term) => standIn(term, "bl"));
+  const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
+  const { style, tags } = said;
+  const standIns = standInWords(view, (reading) => claimGloss(reading, tables, style));
+  const hinges = placeHinges(slots, (term) => standIns.clause(term, "bl"));
   const says = placeSays(slots);
   const early = earlyPieces(view, slots.early, new Set(framed.keys()));
   const claim = view.claim;
@@ -183,7 +169,8 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   const placed = roles.map((r) => (rank.has(r) ? inFrameOrder.shift()! : r));
   const writers: DetailWriters = {
     phrase: (term, part, ending) => {
-      if (term.kind === "clause" && part === "b") return standIn(term, "b");
+      const standIn = standIns.phrase(term, part);
+      if (standIn !== undefined) return standIn;
       if (part === "z" || part === "d" || part === "b") return roleTerm(term, part, ending, tables, style);
       if (part === "v") return verbTerm(term, tables, style);
       if (part === "g") return predicateTerm(term, tables, style);
@@ -241,7 +228,6 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   const blankFirst = actOrdered !== "command" && (askedFirst.length > 0 || blankRole >= 0 || claim.predicate.some((term) => term.kind === "blank"));
   const order = blankFirst ? "statement" : actOrdered;
   const lead = order === "question" ? (groups.shift() ?? []) : blankRole >= 0 && blankFirst ? groups.splice(blankRole, 1)[0]! : [];
-  const verbFirst = order === "statement" ? [] : [...lead, ...verb, ...after];
   const before = groups.flat();
   const written = claim.predicate.map((term) => carrying(term, predicateTerm(term, tables, style)));
   let predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
@@ -255,19 +241,20 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   const blankPredicate = blankFirst && blankRole < 0 ? predicate.splice(0) : [];
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
-  // Adverbs and hosted relations right before the verb or predicate (clause.md#adverbs-h places them anywhere); extra
-  // nouns after it (clause.md#extra-nouns), hooked ones after the plain ones; a point-back hook after them, then the time
-  // hinges and the hinges (causation.md#if: the outcome first, then the hinge), the say words
-  // (permission-consent.md#say-words), a zone last.
-  // A frame that covers one whose own place is later goes first (frames-order.ts); a restrictor that does not, right after the verb and the words that stand with it, where
-  // no other `/h/` word stands right before its occasions (restrictors.md#only-when-never-hal).
-  for (const link of standIns) if (!writtenStandIns.has(link.to!)) skip(link.key, noRule(`a ${link.kind} link`));
-  const body = verbFirst.length
-    ? [...early, ...askedFirst, ...verbFirst, ...restrictors, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList]
-    : [...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList];
-  // The stand-in word's clause follows the body, so the stand-in must end it (the word right before the clause).
-  if (trailing.length && !body.at(-1)?.replace(/\]+$/, "").endsWith(standInWord)) throw noRule("a stand-in word that does not end the body");
-  return { body: [...body, ...trailing], restMarks };
+  standIns.skipUnwritten();
+  const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, lead, blankPredicate, before, verb, predicate, after, standInClause: standIns.trailing };
+  const context: BodyContext = { slots, said, early, late, hinges, says, details, asked, writers, carrying, restMarks, withAttached, order };
+  const fill = (position: BodyPosition): readonly string[] => {
+    const filled = core[position] ?? bodyPieceTable()[position]?.(context);
+    if (!filled) throw new Error(`bodyPieces: no core value or piece for the body position ${position}`);
+    return filled;
+  };
+  // A question or command (a verb, so `lead`, `verb` and `after` are not all empty) takes the verb-first order.
+  const positions = order === "statement" ? STATEMENT_ORDER : VERB_FIRST_ORDER;
+  const clauseAt = positions.indexOf("standInClause");
+  const body = positions.slice(0, clauseAt).flatMap(fill);
+  standIns.check(body);
+  return { body: [...body, ...positions.slice(clauseAt).flatMap(fill)], restMarks };
 }
 
 /**
@@ -278,7 +265,8 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
 function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[], restMarks: ReadonlyMap<string, string>): string {
   const { opening, actWords, sentenceMark } = slots;
   const { front, polar } = said;
-  const pieces = [...opening, ...front, ...actWords, ...polar, ...body];
+  const words: Record<OpeningPosition, readonly string[]> = { opening, front, actWords, polar, body };
+  const pieces = OPENING_ORDER.flatMap((position) => words[position]);
   if (!pieces.length) throw noRule("an empty claim");
   if (sentenceMark && (opening.length || actWords.length || polar.length)) throw noRule("a sentence tone mark before the opening /y/ words");
   return [...(sentenceMark ? [sentenceMark] : []), ...withRestMarks(pieces, restMarks)].join(" | ");

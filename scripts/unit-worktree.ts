@@ -3,8 +3,9 @@
  *
  * - `add <ID>…`: a worktree at `tmp/worktrees/<ID>` of the main checkout, on a new branch `unit/<ID>`
  *   from the current HEAD. Refuses while the checkout has uncommitted changes to tracked files (the
- *   worktree would not see them). Symlinks `node_modules` and `.venv` to the main checkout, copies
- *   `tmp/cache/` and the top-level `tmp/state/*.json`, and prints each worktree's absolute path.
+ *   worktree would not see them). From the checkout it runs in (the main checkout or a run checkout),
+ *   symlinks `node_modules` and `.venv` (to their real directories) and copies `tmp/cache/` and the
+ *   top-level `tmp/state/*.json`, and prints each worktree's absolute path.
  * - `merge <ID>…`: cherry-picks each unit branch's commits not yet on the current branch, in the order
  *   given. Stops at the first conflict, names the files, and leaves the cherry-pick to resolve or abort.
  * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<ID>`. Refuses while the branch
@@ -15,7 +16,7 @@
  * directory. Every path it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, symlinkSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync, symlinkSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -92,15 +93,20 @@ export function pendingCommits(checkout: string, id: string): string[] {
   return lines(git(checkout, ["rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", `HEAD...${unitBranch(id)}`]));
 }
 
-/** Copy the main checkout's caches and saved state into a new worktree; link its installed packages. */
-function seedWorktree(main: string, path: string): void {
+/**
+ * Copy the caches and saved state of `source`, the checkout the unit forks from, into a new worktree,
+ * and link its installed packages. A run checkout saves its own baseline and round-trip snapshot, so
+ * they come from there, not from the main checkout. A link points at the real directory, so a unit
+ * made from a run checkout whose packages are links still works after that checkout is removed.
+ */
+function seedWorktree(source: string, path: string): void {
   for (const name of LINKED) {
-    const target = join(main, name);
-    if (existsSync(target) && !existsSync(join(path, name))) symlinkSync(target, join(path, name), "dir");
+    const target = join(source, name);
+    if (existsSync(target) && !existsSync(join(path, name))) symlinkSync(realpathSync(target), join(path, name), "dir");
   }
-  const cache = join(main, tmpRel("cache"));
+  const cache = join(source, tmpRel("cache"));
   if (existsSync(cache)) cpSync(cache, join(path, tmpRel("cache")), { recursive: true });
-  const state = join(main, tmpRel("state"));
+  const state = join(source, tmpRel("state"));
   if (!existsSync(state)) return;
   for (const name of readdirSync(state)) {
     const from = join(state, name);
@@ -130,7 +136,7 @@ export function addUnits(cwd: string, ids: string[]): string[] {
     const path = worktreePath(main, id);
     mkdirSync(dirname(path), { recursive: true });
     git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(id), path, head]);
-    seedWorktree(main, path);
+    seedWorktree(checkout, path);
     return path;
   });
 }
@@ -139,7 +145,19 @@ export type MergeResult =
   | { ok: true; picked: { id: string; commits: number }[] }
   | { ok: false; picked: { id: string; commits: number }[]; id: string; files: string[]; message: string };
 
-/** Cherry-pick each unit's pending commits onto the current branch of the checkout `cwd` is in, in order. */
+/** A `*.generated.ts` file each pending commit touches, as `<sha> <file>`: a unit never commits a generator's output. */
+export function generatedFiles(checkout: string, commits: readonly string[]): string[] {
+  return commits.flatMap((sha) =>
+    lines(git(checkout, ["diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", "--root", sha]))
+      .filter((file) => file.endsWith(".generated.ts"))
+      .map((file) => `${sha.slice(0, 12)} ${file}`),
+  );
+}
+
+/**
+ * Cherry-pick each unit's pending commits onto the current branch of the checkout `cwd` is in, in order. Refuses,
+ * before picking any, when a pending commit touches a `*.generated.ts` file: the merged branch regenerates those.
+ */
 export function mergeUnits(cwd: string, ids: string[]): MergeResult {
   checkIds(ids);
   const checkout = checkoutRoot(cwd);
@@ -148,9 +166,16 @@ export function mergeUnits(cwd: string, ids: string[]): MergeResult {
   }
   const dirty = trackedChanges(checkout);
   if (dirty.length) throw new UnitWorktreeError(`${checkout} has uncommitted changes to tracked files; commit or stash first:\n${dirty.join("\n")}`);
+  const pending = new Map(ids.map((id) => [id, pendingCommits(checkout, id)]));
+  const generated = ids.flatMap((id) => generatedFiles(checkout, pending.get(id)!).map((hit) => `${unitBranch(id)} ${hit}`));
+  if (generated.length) {
+    throw new UnitWorktreeError(
+      `a pending unit commit touches a generated file; drop it from the commit (the generator's output stays unstaged) and rerun:\n${generated.join("\n")}`,
+    );
+  }
   const picked: { id: string; commits: number }[] = [];
   for (const id of ids) {
-    const commits = pendingCommits(checkout, id);
+    const commits = pending.get(id)!;
     if (commits.length) {
       const run = gitRaw(checkout, ["cherry-pick", "--allow-empty", ...commits]);
       if (run.status !== 0) {

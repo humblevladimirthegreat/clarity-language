@@ -1,5 +1,6 @@
 /** Leaf family: digitless number words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { MARKER_VOWEL } from "./gloss-numbers.js";
+import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /**
  * A mid-word `x` compound (compounds.md): its parts' senses joined at `-x-` (`z-peanut-x-butter` → `zuwedaxubudal`).
@@ -22,3 +23,6 @@ export function digitlessCandidates(core: string): string[] {
   const pos = (exp[1] ?? "").replace(/-$/, "");
   return [`${pos}r${MARKER_VOWEL[exp[2]!]}${EXPONENT_SYLLABLE[exp[3]!]}${exp[4] ? "m" : "l"}`];
 }
+
+/** The family's leaf entry: tried at order 70 among the leaf families (gloss-leaf.ts). */
+export const DIGITLESS_LEAVES = leafEntry(70, ofCore(digitlessCandidates));

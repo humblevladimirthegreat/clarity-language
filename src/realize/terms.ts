@@ -2,25 +2,30 @@
  * Terms and their plain details for the realizer (docs/meta/realizer.md#canonical-choices): a `thing`, `speaker`,
  * `listener` or `we` term under a role letter, with its plain adjectives (clause.md#adjectives-ɡ) and their degree
  * words (clause.md#adjective-detail-w); a plain adverb (clause.md#adverbs-h). Each part is a morph-gloss piece; a part
- * with no rule yet throws a {@link Unrealized}.
+ * with no rule yet throws a {@link Unrealized}. A role term's own words come from its kind's entry in a `terms-*.ts`
+ * file (`termRealizers`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { CLOSED } from "../closed-roots.js";
-import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
+import { seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
-import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberTermLeaf, resumedNumberLabel, sharedNumberLeaf } from "./numbers.js";
+import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf } from "./numbers.js";
 import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.js";
-import { abilityLabel, builtLeaf, ROLE_REACH } from "./built.js";
-import { hookFront, joinLeaf, listGloss, type ListStyle, type ListWriters, type MemberWriter } from "./lists.js";
-import { tagLabel } from "./tags.js";
+import { abilityLabel, builtLeaf } from "./built.js";
+import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
+import { tableOf } from "./entries.js";
+import { TERM_ENTRIES } from "./tables.generated.js";
+import { blankTerm } from "./terms-blank.js";
+import { listWriters } from "./terms-list.js";
+
+export { blankTerm } from "./terms-blank.js";
 
 /** Lists written with a join that has no items as the standalone join (joins.md#standalone-phrase). */
-const STANDALONE: ListStyle = { standalone: true };
+export const STANDALONE: ListStyle = { standalone: true };
 
-const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+export const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 // ── Tone marks ──
 
@@ -58,9 +63,6 @@ export function marked(frames: readonly MeaningFrame[] | undefined, gloss: strin
 
 // ── Terms ──
 
-/** The discourse specials by term kind (speech-roles: the microphone, headphones and handshake roots on **-n**). */
-const SPECIAL_ROOT = { speaker: CLOSED.microphone, listener: CLOSED.headphones, we: CLOSED.handshake } as const;
-
 const isEnding = (value: string | undefined): value is Ending => value === "l" || value === "m" || value === "n";
 
 /** A morph-gloss unit: one piece alone, several in brackets (glosses.md#phrase-brackets). */
@@ -70,7 +72,7 @@ export const unit = (pieces: string[]): string => (pieces.length === 1 ? pieces[
 export const withPlural = (gloss: string, values: Record<string, string> | undefined): string => (values?.plural ? `${gloss}-x` : gloss);
 
 /** A bare citation's leaf, with no role letter (word-endings.md#citation-forms: `azozol`, glossed `swan`). */
-const cited = (gloss: string, values: Record<string, string> | undefined): string => (values?.citation ? gloss.slice(gloss.indexOf("-") + 1) : gloss);
+export const cited = (gloss: string, values: Record<string, string> | undefined): string => (values?.citation ? gloss.slice(gloss.indexOf("-") + 1) : gloss);
 
 /** The leaf for a root, or a `noSpell` part when the gloss index has no such form. */
 export function leafOf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string {
@@ -238,7 +240,7 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
 }
 
 /** A term's plain adjectives, each with its degree words, after the head (clause.md#adjectives-ɡ). */
-function adjectives(details: readonly MeaningDetail[] | undefined, tables: ClassifyTables, plainNoun = false): string[] {
+export function adjectives(details: readonly MeaningDetail[] | undefined, tables: ClassifyTables, plainNoun = false): string[] {
   return (details ?? []).map((detail, i, all) =>
     attempt(detail.key, () => adjective(detail, all[i - 1], plainNoun, tables), PLACEHOLDER),
   );
@@ -260,26 +262,6 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === STIMULUS) return stimulusAdjective(detail, tables);
   if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g") throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values.root, tables);
-}
-
-/**
- * A list's writers (lists.ts): its members by `member`; a SHARED word on its own letter, an `/h/` adverb or a `/ɡ/`
- * word (list-structure.md#shared-after-the-join); a hooked join's landmark as a `b` term on `bl-`, the letter of a
- * word that completes the one before it (hooked-joins.md#hooked-joins).
- */
-function listWriters(member: MemberWriter, tables: ClassifyTables, style: ListStyle): ListWriters {
-  return {
-    member,
-    // A vague amount on a scale (vague-amounts.md: `zol gral`, *more*) is a number word; a factor on the scale word
-    // (comparative-arity.md#factor) is an `/h/` number right after it.
-    shared: (detail) => {
-      if (detail.key === "lexReading:number" && !detail.values.built) return sharedNumberLeaf(detail);
-      const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
-      const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
-      return [plainWord(word, detail.key === "unit:h" ? "h" : "g", detail.values.root, tables), ...factors.map(hNumberLeaf)].join(" | ");
-    },
-    landmark: (term) => landmarkOf(term, tables, style),
-  };
 }
 
 /**
@@ -348,128 +330,31 @@ function roleWord(term: MeaningTerm, pos: "z" | "d" | "b", ending: Ending | unde
   const bar = term.kind === "thing" ? barLeaf(term, tables) : undefined;
   if (bar) return bar;
   if (term.kind !== "list" && "frames" in term) for (const frame of ownFrames(term.frames)) skip(frame.key, noRule(`a ${term.kind} term with its own frame`));
-  switch (term.kind) {
-    case "list":
-      return listGloss(term, pos, ending, listWriters((m, own) => roleTerm(m, pos, own, tables, style), tables, style), style);
-    case "thing":
-      return unit([
-        cited(withPlural(thingLeaf(term, pos, ending, tables), term.values), term.values),
-        ...adjectives(term.details, tables, !term.named && ending === "l" && term.stem.length === 1 && !term.values.built),
-      ]);
-    case "speaker":
-    case "listener":
-    case "we":
-      return unit([withPlural(leafOf(pos, SPECIAL_ROOT[term.kind], "n", tables), term.values), ...adjectives(term.details, tables)]);
-    case "pronoun":
-      return unit([withPlural(pronounLeaf(term, pos, ending, tables), term.values), ...adjectives(term.details, tables)]);
-    case "number":
-      return unit([cited(numberTermLeaf(term, pos), term.values), ...adjectives(term.details, tables)]);
-    case "blank":
-      return blankTerm(term, pos, tables, style);
-    default:
-      throw noRule(`a ${term.kind} term`);
-  }
+  const realize = termRealizers()[term.kind];
+  if (!realize) throw noRule(`a ${term.kind} term`);
+  return realize(term, pos, ending, tables, style);
 }
+
+/** The role letters a term stands under. */
+export type RolePos = "z" | "d" | "b";
+
+/** How a term of kind `K` is written under a role letter (`TERM_REALIZERS`, keyed by the term's `kind`). */
+export type TermRealizer<K extends MeaningTerm["kind"] = MeaningTerm["kind"]> = (
+  term: Extract<MeaningTerm, { kind: K }>,
+  pos: RolePos,
+  ending: Ending | undefined,
+  tables: ClassifyTables,
+  style: ListStyle,
+) => string;
+
+let termTable: Readonly<Partial<Record<string, TermRealizer>>> | undefined;
 
 /**
- * A fill-ask blank (questions.md#fill-ask, fill-ask-roles.md#fill-ask-arity): its join word under `pos`, glossed as the
- * blank it asks for; a hooked one (`[d-for-x-wh | bl-speaker]`, hooked-joins.md#hooked-joins) has its landmark right
- * after it, then any adjectives.
+ * Each role term kind with a realizer of its own file, by that realizer: the `termEntry` constants (`TERM_REALIZERS`),
+ * from the generated list. Built on first use, as `detailRealizers` (details.ts) is.
  */
-export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: string, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
-  const { series, ending, hook, plural, ...rest } = term.values ?? {};
-  void plural;
-  if (Object.keys(rest).length || ownFrames(term.frames).length) throw noRule("a blank with its own frame");
-  // A number blank (`grar`, digitless-exponents.md#how-many) keeps its number word, not a join.
-  if (!series || ending !== "r") throw noRule("a number blank");
-  const plain = fillAskGloss(`${pos}${series}${ending}`, tables);
-  if (!plain?.startsWith(`${pos}-`)) throw noRule(`a blank of series ${series} under /${pos}/`);
-  const head = marked(term.frames, withPlural(`${hookFront(pos, hook)}-${plain.slice(pos.length + 1)}`, term.values));
-  const details = [...(term.details ?? [])];
-  const landmark: string[] = [];
-  if (hook !== undefined) {
-    const bound = details.shift();
-    if (bound?.kind !== "bound" || !bound.hosted || bound.details?.length || bound.frames?.length || bound.content) throw noRule("a hooked blank with no landmark");
-    landmark.push(landmarkOf(bound.hosted, tables, style));
-  }
-  return unit([head, ...landmark, ...adjectives(details, tables)]);
-}
-
-type Thing = Extract<MeaningTerm, { kind: "thing" }>;
-
-type Resumable = Thing | { kind: keyof typeof SPECIAL_ROOT };
-
-/** The one a `-r` pronoun names, through a chain of plain `-r` resumes and pointers, when it is a thing or a special. */
-function referent(term: MeaningTerm): Resumable | undefined {
-  if (term.kind === "thing" || term.kind === "speaker" || term.kind === "listener" || term.kind === "we") return term as Resumable;
-  const plain = term.kind === "pronoun" && term.values?.ending === "r" && !term.values.sense && term.bind !== "role" && term.bind !== "tag";
-  return plain && term.antecedent ? referent(term.antecedent) : undefined;
-}
-
-/** A role pointer's part consonant and pointer vowel, as the glosser labels them (pronouns.md#role-pointers). */
-const POINTER_PART: Record<string, string> = { z: "agent", d: "patient", b: "recipient" };
-const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self", u: "unsaid" };
-
-/** A role pointer on **-r** (`zwuzer`, *the latest doer*): this episode's part, how far back, as the reader records them. */
-function pointerLeaf(values: Record<string, string>, pos: string): string {
-  const part = POINTER_PART[values.part ?? ""];
-  const reach = POINTER_VOWEL[values.pointer ?? ""];
-  if (!part || !reach) throw new Unrealized("missingValue", "a role pointer with no part or pointer vowel in the view");
-  return `${pos}-←episode-${part}.${reach}`;
-}
-
-/**
- * A role compound on **-r** (roles.md#role-compounds: `zwuzeduyor`, *the one teaching*): the party its part names, in
- * the capacity its reach vowel says, of the event it resumes, which is the verb it names.
- */
-function roleResumeLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, values: Record<string, string>, pos: string, tables: ClassifyTables): string {
-  const part = POINTER_PART[values.part ?? ""];
-  const reach = ROLE_REACH[values.reach ?? ""];
-  if (!part || !reach) throw new Unrealized("missingValue", "a role compound with no part or reach vowel in the view");
-  if (values.ending !== "r") throw noRule(`a role compound on -${values.ending ?? "?"}`);
-  const event = term.antecedent;
-  if (event?.kind !== "thing" || event.named || event.details.length || event.frames?.length) throw noRule("a role compound after an event that is not a plain verb");
-  const verb = thingLeaf(event, "v", "l", tables);
-  return `${pos}-←${reach}-${part}-${verb.slice(verb.indexOf("-") + 1)}`;
-}
-
-/**
- * A pronoun's head word under `pos`: the generic (pronouns.md#generic-pronoun) and the topic pronoun
- * (topic.md#topic-pronoun) by their roots on **-n**; a bound `-r` pronoun, resume or role pointer, as the resume of
- * the thing it names (pronouns.md#resume-r); a new one on **-l** as the noun it copies, written out on `ending`
- * (pronouns.md#a-new-one).
- */
-function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: string, ending: Ending | undefined, tables: ClassifyTables): string {
-  if (term.sort === "generic") return leafOf(pos, CLOSED.person, "n", tables);
-  if (term.sort === "topic") return leafOf(pos, CLOSED.star, "n", tables);
-  const values = term.values ?? {};
-  // A tag pronoun is its tag vowels and ending (tag-pronouns.md#naming-with-a-tag); reading it binds it again.
-  if (values.tag) return `${pos}-${tagLabel(values)}`;
-  // A `-r` that reaches nothing earlier, the one you both already know (pronouns.md#resume-r), by its own root.
-  if (!term.antecedent && values.ending === "r" && values.root && !values.sense) {
-    const known = leafOf(pos, values.root, "l", tables);
-    return `${pos}-←${known.slice(pos.length + 1)}`;
-  }
-  if (!term.antecedent) throw noRule("a pronoun with no antecedent");
-  if (term.bind === "role") return roleResumeLeaf(term, values, pos, tables);
-  if (values.sense) throw noRule("a resume pinned to a sense");
-  if (values.ending === "l") {
-    const copied = term.antecedent;
-    if (copied.kind !== "thing" || copied.named) throw noRule(`a new one after a ${copied.kind === "thing" ? "name" : `${copied.kind} term`}`);
-    return thingLeaf(copied, pos, ending, tables);
-  }
-  if (values.ending !== "r") throw noRule(`a pronoun on -${values.ending ?? "?"}`);
-  // A number resumed on -r glosses as `←` and the number's label (number-markers.md#number-endings). It parses only
-  // after the number it resumes, so it spells only in a line that holds that number.
-  if (term.antecedent.kind === "number") return `${pos}-←${resumedNumberLabel(term.antecedent)}`;
-  const thing = referent(term.antecedent);
-  // A list has no resume (joins.md#and-lists-a): "A role pointer back to that role picks up the whole group."
-  if (!thing && term.antecedent.kind === "list" && term.bind === "pointer") return pointerLeaf(values, pos);
-  if (!thing) throw noRule(`a resume of a ${term.antecedent.kind} term`);
-  // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
-  const named =
-    thing.kind === "thing" ? thingLeaf(thing, pos, thing.named ? undefined : "l", tables) : leafOf(pos, SPECIAL_ROOT[thing.kind], "n", tables);
-  return `${pos}-←${named.slice(named.indexOf("-") + 1)}`;
+export function termRealizers(): Readonly<Partial<Record<string, TermRealizer>>> {
+  return (termTable ??= tableOf(TERM_ENTRIES) as Readonly<Partial<Record<string, TermRealizer>>>);
 }
 
 /** The verb: a thing on `/v/`, named or on **-l**, with no frame or detail of its own; while collecting, a gap files under `term:KIND`. */

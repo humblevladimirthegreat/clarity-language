@@ -1,0 +1,38 @@
+/**
+ * Lists as role terms (joins.md#and-lists-a): the `TERM_REALIZERS` entry for the `list` kind, and the writers a
+ * list's members and shared words are written with (lists.ts).
+ */
+import type { ClassifyTables } from "../parse/classify.js";
+import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "./lists.js";
+import { termEntry } from "./entries.js";
+import type { MeaningTerm } from "./meaning.js";
+import { sharedNumberLeaf, hNumberLeaf } from "./numbers.js";
+import { plainWord, landmarkOf, type RolePos, roleTerm } from "./terms.js";
+import type { Ending } from "./words.js";
+
+/**
+ * A list's writers (lists.ts): its members by `member`; a SHARED word on its own letter, an `/h/` adverb or a `/ɡ/`
+ * word (list-structure.md#shared-after-the-join); a hooked join's landmark as a `b` term on `bl-`, the letter of a
+ * word that completes the one before it (hooked-joins.md#hooked-joins).
+ */
+export function listWriters(member: MemberWriter, tables: ClassifyTables, style: ListStyle): ListWriters {
+  return {
+    member,
+    // A vague amount on a scale (vague-amounts.md: `zol gral`, *more*) is a number word; a factor on the scale word
+    // (comparative-arity.md#factor) is an `/h/` number right after it.
+    shared: (detail) => {
+      if (detail.key === "lexReading:number" && !detail.values.built) return sharedNumberLeaf(detail);
+      const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
+      const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
+      return [plainWord(word, detail.key === "unit:h" ? "h" : "g", detail.values.root, tables), ...factors.map(hNumberLeaf)].join(" | ");
+    },
+    landmark: (term) => landmarkOf(term, tables, style),
+  };
+}
+
+/** A list term: each member under the list's letter, then its join (lists.ts). */
+function listRoleWord(term: Extract<MeaningTerm, { kind: "list" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
+  return listGloss(term, pos, ending, listWriters((m, own) => roleTerm(m, pos, own, tables, style), tables, style), style);
+}
+
+export const LIST_TERMS = termEntry(["list"], listRoleWord);

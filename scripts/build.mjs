@@ -137,6 +137,7 @@ const jobs = [
   run("lint claritish editor", bin("tsx"), ["scripts/lint-claritish-editor.ts"]),
   run("lint claritish keywords", bin("tsx"), ["scripts/lint-claritish-keywords.ts"]),
   run("lint json format", bin("tsx"), ["scripts/format-json.ts", "--check"]),
+  run("realizer tables", bin("tsx"), ["scripts/realizer-tables.ts", "--check"]),
   run("lint game", bin("tsx"), ["scripts/lint-game.ts"]),
   run("cheat sheet blocks", bin("tsx"), ["scripts/cheat-sheet-blocks.ts"]),
   run("page readers", bin("tsx"), ["scripts/page-readers.ts"]),

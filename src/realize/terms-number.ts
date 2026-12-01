@@ -1,0 +1,16 @@
+/**
+ * Numbers as role terms (numbers.md): the `TERM_REALIZERS` entry for the `number` kind.
+ */
+import type { ClassifyTables } from "../parse/classify.js";
+import { termEntry } from "./entries.js";
+import type { MeaningTerm } from "./meaning.js";
+import { numberTermLeaf } from "./numbers.js";
+import { type RolePos, unit, cited, adjectives } from "./terms.js";
+import type { Ending } from "./words.js";
+
+/** A number term: its number word, cited or under `pos`, then its adjectives. */
+function numberRoleWord(term: Extract<MeaningTerm, { kind: "number" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
+  return unit([cited(numberTermLeaf(term, pos), term.values), ...adjectives(term.details, tables)]);
+}
+
+export const NUMBER_TERMS = termEntry(["number"], numberRoleWord);

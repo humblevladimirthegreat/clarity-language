@@ -1,0 +1,34 @@
+/** The place detail entry (details-place.ts): a locative relation before the verb, or an extra-noun hook, buffered. */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import type { MeaningDetail, MeaningTerm } from "./meaning.js";
+import type { DetailContext, PlacedDetails } from "./details.js";
+
+const HOSTED = { kind: "thing", stem: [], named: false, values: {}, details: [] } as MeaningTerm;
+const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });
+const context = (): DetailContext => ({
+  phrase: (_term, part) => `${part}-x`,
+  degree: () => "w-very",
+  endingOf: () => undefined,
+  landmark: () => "bl-x",
+  adverb: (detail) => `h-${detail.values.gloss ?? "?"}`,
+  extraNouns: [],
+});
+const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
+import { placeDetail } from "./details-place.js";
+
+describe("placeDetail", () => {
+  it("writes a locative relation before the verb", () => {
+    const placed = out();
+    assert.equal(placeDetail(detail("place", "overlay:locative:h", { gloss: "in" }, HOSTED), placed, context()), true);
+    assert.deepEqual(placed.before, ["[h-in | bl-x]"]);
+  });
+  it("buffers an extra-noun hook, keeping a from-to pair together", () => {
+    const placed = out();
+    const ctx = context();
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "u", ending: "l" }, HOSTED), placed, ctx), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "oe", ending: "l", fromTo: "1" }, HOSTED), placed, ctx), true);
+    assert.deepEqual(ctx.extraNouns, [["[from | b-x]", "[toward | b-x]"]]);
+    assert.deepEqual(placed.before, []);
+  });
+});

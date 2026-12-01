@@ -1,6 +1,6 @@
 # Full execution (editors)
 
-How one session carries out a whole proposal, every phase, without the user starting each one. This is optional. The default is one phase per session, per [proposals.md](proposals.md#phases), and every other procedure page assumes it. Run a proposal this way only when the user asks for it (*Run all of `name.md`*); any `READY` or `IN PROGRESS` plan may run this way. Everything in [proposals.md](proposals.md) still holds except where this page says otherwise.
+How one session carries out a whole proposal, every phase, without the user starting each one. This is optional. The default is one phase per session, per [proposals.md](proposals.md#phases), and every other procedure page assumes it. Run a proposal this way only when the user asks for it (*Run all of `name.md`*); any `READY` or `IN PROGRESS` plan may run this way. The run goes in the main checkout unless the user asks for a worktree ([running in a worktree](#running-in-a-worktree)). Everything in [proposals.md](proposals.md) still holds except where this page says otherwise.
 
 ## Roles
 
@@ -23,6 +23,17 @@ The runner stays lean so that it can last the whole run:
 
 <a id="subagent-fallback"></a>
 **Subagent fallback.** The runner starts the executor as a subagent instead when the plan names a subagent executor for the phase, or when the launcher fails without running an executor: `claude` would not start (`FAIL report missing …` with `exit 127`; the log says why), or the launcher itself failed in a way the runner can't fix. It launches it with `subagent_type: "phase-executor"`, `model: "opus"` and `effort: "high"`, unless the plan names other values, and a one-line prompt: *Carry out phase N of `name.md` as a full-run phase executor.* The subagent returns its report instead of staging it. Its workers sit two layers below the runner, inside Claude Code's default nesting limit of three.
+
+## Running in a worktree
+<a id="running-in-a-worktree"></a>
+
+A run can go in a checkout of its own, so the main checkout stays free for other work while it runs. Do this only when the user asks for it (*do the full run in a worktree*). Otherwise everything on this page holds as written, with *the main checkout* read as the run checkout.
+
+1. **Where.** Make the run checkout with `git worktree add -b run/<name> .claude/worktrees/<name> main`. It must not sit under `tmp/worktrees/`: a checkout there counts as a unit worktree, so heavy builds refuse to start in it. `.claude/worktrees/` is ignored by git.
+2. **Seed it.** Link `node_modules` and `.venv` to the main checkout's. Copy `tmp/cache/` and `tmp/state/`; the copied `rate-limits.jsonl` and `full-runs.jsonl` give the [forecast](#usage-gate) its history.
+3. **Run from it.** The runner runs every command in the run checkout, `usage-window` and `phase-exec` included. The launcher starts the executor in the checkout it runs from, so reports, logs and the launch log land in that checkout's `tmp/`. Unit worktrees still go under the main checkout's `tmp/worktrees/`, seeded from the run checkout, and merge onto the run branch. Every checkout shares one heavy-build lock, so a heavy build in the run waits for one in the main checkout, and the other way round.
+4. **Stops.** A [stop](#stopping-early) commits its run state on the run branch, and a [resumed run](#resuming-a-stopped-run) continues in the same checkout. The stop message names the branch and the checkout's path.
+5. **End.** The runner merges nothing into `main`. Its [end-of-run message](#after-each-phase) also gives the branch, its commits ahead of `main`, and how many commits `main` has gained since the last phase's rebase. It gives the token-report command to run from the run checkout, because the launch log is there. The user merges the branch, then removes the checkout and the branch.
 
 ## Usage gate
 <a id="usage-gate"></a>

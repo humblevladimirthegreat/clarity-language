@@ -2,6 +2,7 @@
 import type { GlossIndex } from "./gloss-inverse.js";
 import { ENDINGS } from "./gloss-inverse.js";
 import { ABILITY_STANCE } from "./morph-gloss-tables.js";
+import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /** Ability stance label → its vowel after the `x` seam (can-and-cant.md#ability), reversed from `ABILITY_STANCE`. */
 const ABILITY_VOWEL = new Map(Object.entries(ABILITY_STANCE).map(([vowel, label]) => [label, vowel]));
@@ -29,3 +30,6 @@ export function abilityCandidates(core: string, index: GlossIndex): string[] {
   const endings = leaf[2] ? ["r"] : ENDINGS;
   return roots.flatMap((root) => endings.map((ending) => `${pos}${root}x${tail.vowel}${ending}`));
 }
+
+/** The family's leaf entry: tried at order 130 among the leaf families (gloss-leaf.ts). */
+export const ABILITY_LEAVES = leafEntry(130, ofCore(abilityCandidates));

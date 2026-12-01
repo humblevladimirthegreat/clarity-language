@@ -10,6 +10,7 @@ import { adverb, landmarkOf, unit } from "./terms.js";
 import { restrictorLeaf } from "./words.js";
 import { Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
+import { frameEntry } from "./entries.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -49,3 +50,6 @@ export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSl
   else slots.restrictors.push(...pieces);
   return true;
 }
+
+/** Restrictors with their occasions. */
+export const OCCASION_FRAMES = frameEntry(["occasion"], occasionFrame);

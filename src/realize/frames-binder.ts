@@ -5,6 +5,7 @@
 import type { MeaningFrame, MeaningTerm, MeaningDetail } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
+import { frameEntry } from "./entries.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -82,3 +83,6 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
   slots.framed.set(index, role);
   return true;
 }
+
+/** Binder frames: a join's binder, written by the list it closes, or a new member, by its noun. */
+export const BINDER_FRAMES = frameEntry(["binder"], binderFrame);

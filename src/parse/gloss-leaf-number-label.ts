@@ -4,6 +4,7 @@
  */
 import { DIGIT_SYLLABLE, NUMBER_ENDING } from "./gloss-numbers.js";
 import { NUMBER_BLANK } from "./morph-gloss-tables.js";
+import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /** Marker symbol → its spoken marker (number-markers.md#writing-preferred-shorthand). */
 const MARKER_SPEECH: Record<string, string> = {
@@ -167,3 +168,6 @@ function blankCandidates(core: string): string[] {
   if (!marker) return [];
   return [`${(leaf[1] ?? "").replace(/-$/, "")}${MARKER_SPEECH[marker]}r`];
 }
+
+/** The family's leaf entry: tried at order 50 among the leaf families (gloss-leaf.ts). */
+export const NUMBER_LABEL_LEAVES = leafEntry(50, ofCore(numberLabelCandidates));

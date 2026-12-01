@@ -1612,12 +1612,44 @@
     "hash": "29bf13e7aa64",
     "reads": []
   },
+  "src/realize/body-order.test.ts": {
+    "hash": "f1dd0f2bf8f3",
+    "reads": []
+  },
+  "src/realize/body-pieces.test.ts": {
+    "hash": "8d3fa16097cf",
+    "reads": []
+  },
+  "src/realize/body-stand-in.test.ts": {
+    "hash": "3ec5f7921f04",
+    "reads": []
+  },
+  "src/realize/details-adverb.test.ts": {
+    "hash": "26c6ea864d30",
+    "reads": []
+  },
+  "src/realize/details-place.test.ts": {
+    "hash": "bfde4d8348c4",
+    "reads": []
+  },
+  "src/realize/details-range.test.ts": {
+    "hash": "fe2c22d30a4b",
+    "reads": []
+  },
+  "src/realize/details-relation.test.ts": {
+    "hash": "afd210413007",
+    "reads": []
+  },
   "src/realize/frames-hinge.test.ts": {
     "hash": "f56dd3866871",
     "reads": []
   },
   "src/realize/frames-sake.test.ts": {
     "hash": "bd3918f78162",
+    "reads": []
+  },
+  "src/realize/link-entries.test.ts": {
+    "hash": "4fb716c2bf5f",
     "reads": []
   },
   "src/realize/meaning.test.ts": {
