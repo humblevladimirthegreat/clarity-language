@@ -1069,6 +1069,26 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
     assert.equal(reading.claim.details[0]?.hosted?.kind, "blank");
   });
 
+  it("fill-ask-jobs.md#when: the asked `har` / `war` restrictor carries the question type; `har` *sometimes* does not", () => {
+    const asked = (text: string, at: number): (string | undefined)[] => {
+      const frames: Frame[] = [];
+      const walk = (value: unknown, seen = new Set<object>()): void => {
+        if (value === null || typeof value !== "object" || seen.has(value) || "raw" in value) return;
+        seen.add(value);
+        const f = value as Frame;
+        if (typeof f.key === "string" && f.key.startsWith("lexReading:restrictor")) frames.push(f);
+        for (const [key, child] of Object.entries(value)) if (key !== "source" && key !== "links") walk(child, seen);
+      };
+      walk(readText(text, tables)[at]);
+      return frames.map((f) => f.values.ask);
+    };
+    assert.deepEqual(asked("yel har zahelan vowurol.", 0), ["fillAsk"]);
+    assert.deepEqual(asked("yel war guzemel zazozon.", 0), ["fillAsk"]);
+    assert.deepEqual(asked("zahelan vowurol har.", 0), [undefined]);
+    // A short reply's `har` is a statement's *sometimes*, not the question's blank.
+    assert.deepEqual(asked("yel zahelan vowurol. har.", 1), [undefined]);
+  });
+
   it("verb-and-stance-joins.md:252: MAY covers a standalone *no judgment* by text order", () => {
     const reading = one("th-MAY | z-Azozon | v-walk | th-not");
     assert.deepEqual(orders(reading), ["stance>polarity rule"]);

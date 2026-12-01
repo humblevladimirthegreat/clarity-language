@@ -194,6 +194,14 @@ With no blank and no claim, the reply grades the one `/ɡ/`, `/h/` or `/th/` wor
 
 The verb, the nouns, the `/h/` words, and a denial with `vul` carry over from the sentence before. Person pointers keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*. The earlier sentence's act word and its `/th/` words do not carry over, so the reply's own act word applies: in `zahelan vowurol. yel hanurul.`, the reply asks *At night?*
 
+A reply can also be `vul` alone. It says the sentence before again with its verb denied, so it answers a yes/no question as English *She doesn't* does. If that sentence already denies its verb, the reply's `vul` takes the place of that denial: `zahelan vowurol vul. vul.` means *Ahelan doesn't walk.* *She doesn't.*, so the reply agrees, and the two denials never cancel out.
+
+> `yel zahelan vowurol. vul.`
+>
+> y-question | z-Ahelan | v-walk . v-no
+>
+> "Does Ahelan walk?" "She doesn't."
+
 Each word of the reply either replaces a word of the sentence before or is added to it. A word for something the sentence holds only once replaces it: a restrictor replaces the restrictor, a `/ɡ/` word replaces the `/ɡ/` word, a filler replaces the blank, and a noun in a role the sentence already fills replaces that noun. That is how you correct someone.
 
 | Ageben | English |
