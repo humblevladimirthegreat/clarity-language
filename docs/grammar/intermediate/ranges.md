@@ -36,7 +36,7 @@ When people or things sit on a line with an order (people in a queue, days, chap
 
 To learn the five, start from `oel`, which keeps both ends and everything between them. The three hooks that begin with `u` each leave a part out: `uel` one end, `uol` both ends, and `ual` the stretch itself. `aol` has the members of `oel` and adds an order.
 
-The range runs from A to B, in the order you say them. That matters for `uel`, because it leaves out the end you say second. To leave out the low end, say it second:
+The range runs from A to B, in the order you say them. `uel` leaves out the end you say second, so to leave out the low end, say it second:
 
 > `zazozon uel zahelan vowurol.`
 >
@@ -80,7 +80,7 @@ The hook's ending works as it does on other hooks. `-m` makes the ends soft, so 
 >
 > z-Azozon | through.approx | z-Ahelan | v-walk
 >
-> "Roughly everyone from Azozon through Ahelan walks."
+> "Everyone from roughly Azozon through roughly Ahelan walks."
 
 `-n` names the range as a whole. `-r` stands in for one member you are not naming:
 
@@ -132,7 +132,7 @@ The two ends are two points on one ordered line, in any role the two share. Here
 >
 > "Alazun pays everyone from Azozon through Ahelan."
 
-The same five hooks have a second job. With a `/b/` word on the right and no `/b/` word on the left, they are [extra-noun hooks](/hooks#extra-noun) (*toward*, *through*, *out of*, *against*, *using*), which say how the act relates to a place or thing. Between two words in the same role, as in the example above, they always name a range.
+The same five hooks have a second job. With a `/b/` word on the right and no `/b/` word on the left, they are [extra-noun hooks](/hooks#extra-noun) (*toward*, *through*, *out of*, *against*, *using*), which say how the act relates to a place or thing. Between two words in the same role, as in the example above, they name a range, unless the first is a landmark (below).
 
 A word right after B describes B alone, so here Ahelan is the tired one:
 

@@ -50,7 +50,7 @@ Each channel is one `/th/` word:
 
 Under other role letters the channel roots are ordinary words (`vugel` *to attest*, `debal` *an ear*), and the *Same root as* column lists them to help you remember each channel.
 
-Pick one channel for how you know. The three reasoned channels are the ones to learn to tell apart, so here is one claim on each of them. A pattern comes from other cases like this one, so you could make the claim before you see anything of this case:
+Pick one channel for how you know. The three reasoned channels are the ones to learn to tell apart, so here is one claim on each of them. A pattern comes from other cases like this one, not from anything about this case:
 
 > `zalazun thubom vezuvel.`
 >
@@ -230,7 +230,7 @@ The usual number endings apply: `-m` *about N-th hand* (`throgem`), `-r` with a 
 ### Source (`bl-` after the channel) {#source}
 <!-- Agent summary: source = who or what you got the claim from: a `bl-` noun right after the channel, its host (`zalazun thebam blazozon vudurul.` = according to Azozon; `zalazun thugem blugewel vezuvel.` = going by the camera). Speaker or document on REPORTED; screen or recording on LIVE and MEMORY. `bl-` after the channel = source; plain `b-` = who receives (`zalazun thebam blazozon vezuyol bahelan.` = Alazun tells Ahelan, according to Azozon). The claim is still yours to pass on. Numbered footnote source = `th_N`. Unnamed source: `thebam bleyel blar` = according to some person, leaves open whether you hold the name back or lost track; say which in a sentence of its own with written `yal`, in your own voice (`zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar.` = I know who; with `vul` after `vanam` = I don't know who, a rumor). -->
 
-English *according to Azozon* and *going by the camera* name who or what you got the claim from, its **source**. Put that noun in a `bl-` word right after the channel. A `bl-` word belongs to the word right before it, its [host](/clause#extra-nouns), and here the host is the channel.
+English *according to Azozon* and *going by the camera* name who or what you got the claim from, its **source**. Put that noun in a `bl-` word right after the channel. A `bl-` word comes right after the word it belongs to, its [host](/clause#extra-nouns), and here the host is the channel.
 
 > `zalazun thebam blazozon vudurul.`
 >
@@ -348,7 +348,7 @@ Grounds are not a cause. The screaming did not make Alazun punch; it is how you 
 >
 > "Azozon screams because Alazun punches."
 
-The word before `blarl` says what the clause after it is. After `thahum` it is the cause, after a condition hinge (`thohem` *if*, `thebem` *only if*, `thewum` *if and only if*) it is a condition, and after a reasoned channel it is your grounds.
+The `/th/` word that hosts `blarl` says what the clause after it is. After `thahum` it is the cause, after a condition hinge (`thohem` *if*, `thebem` *only if*, `thewum` *if and only if*) it is a condition, and after a reasoned channel it is your grounds.
 
 <!-- cheat-sheet: knowing-intending -->
 | You say | The clause after `blarl` is | Form |
