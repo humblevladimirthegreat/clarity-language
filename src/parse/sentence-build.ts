@@ -209,9 +209,9 @@ function splitResolved(resolved: Unit[]): Clause {
 }
 
 /**
- * Every plain `/ɡ/` right after a lone `dar` describes it, as after a plain noun:
+ * Every plain `/ɡ/` right after a lone unspecified member (`zar`, `dar`, `bar`) describes it, as after a plain noun:
  * `zalazun dar godozer gubulel vayebel.` is a black something of the dog kind (resume-sense.md#cross-role-recast).
- * In a verbless clause the last one stays the predicate (a verbless body with `dar`), as the last after a noun does. A
+ * In a verbless clause the last one stays the predicate (`zar godozer gelazem.`), as the last after a noun does. A
  * run that holds a `/ɡ/` join is left as it is.
  */
 function foldBlankAdjs(clause: Clause): Clause {
@@ -223,7 +223,6 @@ function foldBlankAdjs(clause: Clause): Clause {
     const join = part?.join;
     const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
     if (!part || part.items.length > 0 || part.landmark || join?.ending !== "r" || series !== "a") continue;
-    if (unit.kind !== "np" || unit.coord.level !== "d") continue;
     if (part.shared.length !== 1 || part.shared[0]!.word.pos !== "g") continue;
     let end = i + 1;
     while (isPlainAdjUnit(units[end])) end += 1;

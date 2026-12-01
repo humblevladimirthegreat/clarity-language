@@ -93,8 +93,11 @@ describe("morphGlossLine — SHARED only where it can describe the join", () => 
   });
   it("keeps every /ɡ/ right after a lone dar on it, but only one after a join with items", () => {
     expectLine("zalazun dar godozer gubulel vayebel.", "z-Alazun | [d-something | g-←dog | g-black] | v-see");
+    expectLine("zazozon bar godozer gubulel vozuyel.", "z-Azozon | [b-something | g-←dog | g-black] | v-sing");
     expectLine("zalazun dodozel dar godozer gubulel vayebel.", "z-Alazun | [d-dog | d-something | g-←dog] | g-black | v-see");
     expectLine("zodozel zogozel zal gamahum gerulol vowurol.", "[z-dog | z-cat | z-and | g-challenge] | g-red | v-walk");
+    // Verbless, the last one stays the predicate.
+    expectLine("zar godozer gerulol gelazem.", "[z-something | g-←dog | g-red] | g-big");
   });
   it("keeps an /h/ after a rank noun join as the scale", () => {
     expectLine("zazozon zalazun zol hahunom vowurol.", "[z-Azozon | z-Alazun | z-rank/more | h-intensity] | v-walk");
