@@ -17,10 +17,11 @@ Inbound links: npm run page-refs -- polar-inventory.md
 This page completes the short answer words. Six polar words let you agree, deny, take up or turn down an option, reject a loaded question, or decline to answer, each firmly, softly, or for now, and they answer a command as well as a claim. Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer. A question that already contains *not* is answered about that negative claim. A yes/no question can also check one named item with a join.
 
 ### Polar particle: fuller inventory
+<!-- Agent summary: six polar words = `y` + two vowels + ending. First vowel = family: `u` not, `a` add, `o` pass; second = what you answer: `o` the claim or the order, `e` this option, `a` the question's own premise; the three `u` words fall, the others rise. New here: `yuel` reject this option (*not that*), partner of `yael`; `yual` reject the question's premise (*the question doesn't apply*; judges the question, is not a refusal to answer; `yuol` says only that the claim is false); `yoel` decline to answer (no denial, no judgment of the question). Endings on the settled-to-passing scale: `-l` firm, `-m` soft, `-r` for now (provisional, you expect to revisit it): `yuol` / `yuom` / `yuor`; `yaor` accepts a claim for now without committing (≠ agreement); `yuor` holds off on the claim, `yuar` on what the question took for granted; `yoem` *I'd rather not say*, `yoer` *pass, for now*. Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*; after a request the `e` words fit better (`yael`, `yaer`, `yuel`, `yuer`); `yual` *that can't be done*; `yoel` *I won't say*. Two stacked act words → answer the first, the real act: `yol yel vowurol zawan. yael.` Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`). Placement: alone (`yaol.`), before a body (`yaol zazozon vowurol.`), or as a check-back in the next turn; after polar word + body continue with `/x/`; a second polar word only in a new turn. Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle. *not* inside the clause = `zul` / `vul`. -->
 
-English answers a yes/no question with more than *yes* and *no*: *not that one*, *the question doesn't apply*, *I'd rather not say*. Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`). Three more polar words cover *reject this option*, *reject the question itself*, and *decline to answer*, so you can turn down an option or a loaded question, or not answer, without saying *no*.
+English answers a yes/no question with more than *yes* and *no*: *not that one*, *the question doesn't apply*, *I'd rather not say*. Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`). Three more polar words reject an option (`yuel`), reject the question itself (`yual`), and decline to answer (`yoel`), so you can turn down an option or a loaded question, or not answer, without saying *no*.
 
-In each word, the first vowel names the family: `u` not, `a` add, `o` pass. The second vowel says what you are answering: `o` the claim or the order, `e` this option, `a` the question's own premise. You can also hear the family: the three undo answers (the *not* family) [fall](phonotactics.md#phonotactics) and the other three rise.
+To learn the six, read the two vowels one at a time. The first vowel names the family: `u` not, `a` add, `o` pass. The second vowel says what you are answering: `o` the claim or the order, `e` this option, `a` the question's own premise. You can also hear the family. Each vowel has its own pitch and `u` is the highest, so the three undo answers (the *not* family) [fall](phonotactics.md#phonotactics) and the other three rise.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -31,7 +32,21 @@ In each word, the first vowel names the family: `u` not, `a` add, `o` pass. The 
 | **`ua`** (`yual`) | reject the question's premise | *neither: the question doesn't apply* | `u` ≈ not + `a` ≈ add (undo what the question added) |
 | **`oe`** (`yoel`) | decline to answer | *I won't answer* | `o` ≈ rank + `e` ≈ choice (pass to the next one in line) |
 
-`yual` answers a question that assumes something false. *Have you stopped saying untrue things?* has no honest *yes* or *no* if you never did. `yual.` says so in one word, without accepting the frame. It judges the question, not the speaker's willingness: for a refusal to answer, use `yoel` (below).
+`yuel` turns down an option that someone puts to you, such as a suggestion made with the request word `yom`. It's the *not* partner of `yael`, which takes the option up:
+
+> `yom vowurol zayan. yael.`
+>
+> y-request | v-walk | z-interlocutors . y-sure
+>
+> "Let's walk." "Sure."
+
+> `yom vowurol zayan. yuel.`
+>
+> y-request | v-walk | z-interlocutors . y-refuse-option
+>
+> "Let's walk." "Not that."
+
+`yual` answers a question that assumes something false. *Have you stopped saying untrue things?* has no honest *yes* or *no* if you never did. `yual.` says so in one word, and you don't have to accept what the question assumed.
 
 > `yel zazozon vowurol ul bohahal. yual.`
 >
@@ -39,9 +54,19 @@ In each word, the first vowel names the family: `u` not, `a` add, `o` pass. The 
 >
 > "Did Azozon walk away from the house?" "The question doesn't apply." (Azozon was never at the house)
 
+`yuol` after the same question says that the claim is false. It says nothing about what the question assumed:
+
+> `yel zazozon vowurol ul bohahal. yuol.`
+>
+> y-question | z-Azozon | v-walk | [from | b-house] . y-no
+>
+> "Did Azozon walk away from the house?" "No."
+
+`yual` judges the question. It isn't a refusal to answer: for that, use `yoel` (below).
+
 #### Three endings {#polar-endings}
 
-Each stance word takes one of three endings, on the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY. `-l` holds the stance firmly. `-m` is the soft twin. `-r` marks a stance you hold only *for now*: provisional, and you expect to revisit it.
+Each polar word takes one of three endings. They follow the [settled-to-passing scale](/knowing#settled-to-passing) that you met on MAY, where `-l` is the settled end, `-m` the middle and `-r` the passing end. On a polar word, `-l` holds the stance firmly and `-m` is the soft form. `-r` marks a stance you hold only *for now*: it's provisional, and you expect to revisit it.
 
 <!-- cheat-sheet: talking -->
 | | `-l` firm | `-m` soft | `-r` for now |
@@ -53,7 +78,27 @@ Each stance word takes one of three endings, on the same [settled-to-passing sca
 | `ua` | `yual` *the question doesn't apply* | `yuam` *it's more complicated than that* | `yuar` *it doesn't apply, for now* (the premise fails at the moment) |
 | `oe` | `yoel` *I won't answer* | `yoem` *I'd rather not say* | `yoer` *pass, for now* |
 
-**`yaor`** takes a claim on board without committing to it. English *oh, I see* often sounds like agreement; `yaor` says only that you hold the claim for now. You can restate the claim after the stance word:
+The table is the six words from above, each with the three endings. Here's *no* with each ending, as an answer to the same question:
+
+> `yel zalazun vezuvel. yuol.`
+>
+> y-question | z-Alazun | v-sleep . y-no
+>
+> "Is Alazun asleep?" "No."
+
+> `yel zalazun vezuvel. yuom.`
+>
+> y-question | z-Alazun | v-sleep . y-no-soft
+>
+> "Is Alazun asleep?" "I don't think so."
+
+> `yel zalazun vezuvel. yuor.`
+>
+> y-question | z-Alazun | v-sleep . y-no-for-now
+>
+> "Is Alazun asleep?" "Not so, for now."
+
+**`yaor`** accepts a claim for now without committing to it. English *oh, I see* often sounds like agreement, but `yaor` says only that you hold the claim for now. You can restate the claim after the polar word:
 
 > `yaor zazozon vowurol.`
 >
@@ -61,7 +106,19 @@ Each stance word takes one of three endings, on the same [settled-to-passing sca
 >
 > "All right, so Azozon walks, for now."
 
-**`yuar`** says the question's premise fails at the moment, though it may hold later (cue: a door that is not there yet). `yuor` holds off on the claim; `yuar` holds off on what the question took for granted.
+Compare the firm `yaol zazozon vowurol.` *Yes, Azozon walks.*
+
+The option words take the endings too. `yaem` is *okay*, and `yaer` is *fine, for now* or *let's try it*. On the other side, `yuem` is *nah* and `yuer` is *not right now*.
+
+The `ua` words reject what the question assumes, and the ending says how firmly. `yuam` is the soft form:
+
+> `yel zazozon vowurol ul bohahal. yuam.`
+>
+> y-question | z-Azozon | v-walk | [from | b-house] . y-reject-frame-soft
+>
+> "Is Azozon walking away from the house?" "It's more complicated than that."
+
+**`yuar`** says the question's premise fails at the moment, though it may hold later. `yuor` holds off on the claim, and `yuar` holds off on what the question took for granted.
 
 > `yel zazozon vowurol ul bohahal. yuar.`
 >
@@ -69,7 +126,7 @@ Each stance word takes one of three endings, on the same [settled-to-passing sca
 >
 > "Is Azozon walking away from the house?" "The question doesn't apply, for now." (Azozon isn't at the house yet)
 
-`yoel`, `yoem` and `yoer` decline to answer without saying *no* and without judging the question. Nobody should hear them as a denial or as a rejected frame.
+`yoel`, `yoem` and `yoer` decline to answer without saying *no* and without judging the question. `yoel` is the firm *I won't answer*, `yoem` is the softer *I'd rather not say*, and `yoer` passes for now:
 
 > `yel zalazun vezuvel. yoer.`
 >
@@ -79,7 +136,7 @@ Each stance word takes one of three endings, on the same [settled-to-passing sca
 
 #### Answering a command or request {#answer-command}
 
-A command (`yol`) or request (`yom`) is not a claim, so *true* and *false* do not fit it. The same stance words answer it, but now they say whether you will do what was asked. The `o` in `yaol` / `yuol` is the command vowel of `yol` itself.
+A command (`yol`) or request (`yom`) is not a claim, so *true* and *false* do not fit it. The same polar words answer it, but now they say whether you will do what was asked. The `o` in `yaol` / `yuol` is the command vowel of `yol` itself.
 
 | Stance | `-l` firm | `-m` soft | `-r` for now |
 |--------|-------------|-------------|----------------|
@@ -90,9 +147,7 @@ A command (`yol`) or request (`yom`) is not a claim, so *true* and *false* do no
 | `ua` reject the premise | `yual` *that can't be done* | `yuam` *it's more complicated than that* | `yuar` *it doesn't apply, for now* |
 | `oe` decline to answer | `yoel` *I won't say* | `yoem` *I'd rather not say* | `yoer` *pass, for now* |
 
-After a flat command, `yaol` / `yuol` are the plain comply / refuse. After a request (`yom`), the `e` words fit better, because you are choosing whether to take it on.
-
-After [two stacked act words](more-turn-words.md#stacked-acts), answer the first one, the act the speaker really does. A request that sounds like a question (`yol yel …`) takes `yael` / `yuel`, not a *yes* or *no* about whether you could.
+After a flat command, `yaol` and `yuol` are the plain comply and refuse:
 
 > `yol vowurol zawan. yaol.`
 >
@@ -100,13 +155,45 @@ After [two stacked act words](more-turn-words.md#stacked-acts), answer the first
 >
 > "Walk." "Will do."
 
+> `yol vowurol zawan. yuol.`
+>
+> y-command | v-walk | z-listener . y-no
+>
+> "Walk." "I won't."
+
+After a request (`yom`), the `e` words fit better, because you are choosing whether to take it on:
+
+> `yom vowurol zawan. yaer.`
+>
+> y-request | v-walk | z-listener . y-sure-for-now
+>
+> "Please walk." "Fine, for now."
+
 > `yom vowurol zawan. yuer.`
 >
 > y-request | v-walk | z-listener . y-refuse-option-for-now
 >
 > "Please walk." "Not right now."
 
-For a stronger stance, use the [tone mark](tone-marks.md#showing-your-tone) `!!`, not a different word. `!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*
+`yual` rejects the premise of the order, which in English is *that can't be done*:
+
+> `yol vowurol zawan. yual.`
+>
+> y-command | v-walk | z-listener . y-reject-frame
+>
+> "Walk." "That can't be done."
+
+The `oe` words still decline to answer, and `yoel` here is *I won't say*.
+
+After [two stacked act words](more-turn-words.md#stacked-acts), answer the first one, the act the speaker really does. The second word only says how the turn sounds. A request that sounds like a question (`yol yel …`) takes `yael` / `yuel`, not a *yes* or *no* about whether you could.
+
+> `yol yel vowurol zawan. yael.`
+>
+> y-command | y-question | v-walk | z-listener . y-sure
+>
+> "Could you walk?" "Sure."
+
+For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it. `!!yael` is *Absolutely!* / *Yes, please!*, and `!!yuel` is *Hell no!*
 
 > `yom vowurol zawan. !!yael.`
 >
@@ -120,6 +207,8 @@ For a stronger stance, use the [tone mark](tone-marks.md#showing-your-tone) `!!`
 >
 > "Please walk." "Hell no!"
 
+This table sums up which words answer which kind of turn:
+
 | Ask flavor | Firm (`-l`) | Soft (`-m`) |
 |------------|----------------|----------------|
 | *Is it so?* / confirm the claim | `yaol`, deny with `yuol` | `yaom`, deny with `yuom` |
@@ -128,15 +217,30 @@ For a stronger stance, use the [tone mark](tone-marks.md#showing-your-tone) `!!`
 | Loaded question | `yual` | `yuam` |
 | Declined question | `yoel` | `yoem` |
 
-A stance word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol.`), or come as a confirming check-back in the next turn after `.`. After a stance word plus a body, continue with `/x/`; write a second polar word only in a new turn. When you think aloud on your own, `yuol` can mark a correction, `yael` the next step, and `yaol` a point you settle.
+A polar word can stand alone (`yaol.`), sit before a body (`yaol zazozon vowurol.`), or come as a confirming check-back in the next turn after `.`. After a polar word plus a body, continue with `/x/`. Write a second polar word only in a new turn. When you think aloud on your own, `yuol` can mark a correction, `yael` the next step, and `yaol` a point you settle.
 
 **Compare with:** *not* inside the clause uses `zul` / `vul`. Polar `yuol` / `yuel` answer a *yes* / *no* or an offer.
 
 ### Check-backs: asking for an answer {#check-backs}
+<!-- Agent summary: check-back = `yel` + a polar word as a turn of its own, after your sentence and its period; it asks the listener for that answer, so name the answer you want to make easy to give. After a claim: `yel yaol.` *…, right?* (leans toward agreement), `yel yuol.` *…, or am I wrong?* (invites a correction), `yel yaor.` *…, can we go with that for now?* After a request or a suggestion: `yel yael.` *…, okay?* / *…, deal?*, `yel yuel.` *…, or would you rather not?* After a question: `yel yoem.` *…, or would you rather not say?* Soft `yem` asks more gently (`yem yael.` *…, if that's okay?*); the other polar words and endings make check-backs the same way. After two stacked act words the check-back asks about the first, the real act: `yol yem vowurol zawan. yel yael.` is an order; `yom vowurol zawan. yel yael.` is a real request the listener may turn down. Polar word alone (`yael.`) = the answer itself; `yel` first = asks for that answer. -->
 
-English adds a short tag to ask for an answer: *…, right?*, *…, okay?*, *…, or am I wrong?* Beginner closed a claim with the check-back `yel yaol.` (*…, right?*). Every polar word works as a check-back the same way: after your sentence, write `yel` and the polar word as a turn of their own. The check-back asks the listener for that answer. Naming an answer makes it easy to give, so pick the one you want to make easy.
+English adds a short tag to ask for an answer: *…, right?*, *…, okay?*, *…, or am I wrong?* Beginner closed a claim with the check-back `yel yaol.` (*…, right?*). Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own. The check-back asks the listener for that answer. Naming an answer makes it easy to give, so pick the one you want to make easy.
 
-After a request or a suggestion, **`yel yael.`** asks *okay?*: will they take it up? **`yel yuel.`** asks *or would you rather not?*, so they can turn it down without having to push back. After a claim, **`yel yuol.`** asks *or am I wrong?*: it invites a correction, where `yel yaol.` leans toward agreement.
+After a claim, `yel yaol.` leans toward agreement. **`yel yuol.`** asks *or am I wrong?*, which invites a correction:
+
+> `zazozon vowurol. yel yaol.`
+>
+> z-Azozon | v-walk . y-question | y-yes
+>
+> "Azozon walked, right?"
+
+> `zazozon vowurol. yel yuol.`
+>
+> z-Azozon | v-walk . y-question | y-no
+>
+> "Azozon walked, or am I wrong?"
+
+After a request or a suggestion, **`yel yael.`** asks *okay?*: will they take it up? **`yel yuel.`** asks *or would you rather not?*, so they can turn it down without having to push back.
 
 > `yom vowurol zayan. yel yael.`
 >
@@ -150,12 +254,6 @@ After a request or a suggestion, **`yel yael.`** asks *okay?*: will they take it
 >
 > "Please walk, or would you rather not?"
 
-> `zazozon vowurol. yel yuol.`
->
-> z-Azozon | v-walk . y-question | y-no
->
-> "Azozon walked, or am I wrong?"
-
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -166,9 +264,31 @@ After a request or a suggestion, **`yel yael.`** asks *okay?*: will they take it
 | `yel yaor.` | ask them to accept it for now | *…, can we go with that for now?* |
 | `yel yoem.` | after a question, offer them a pass | *…, or would you rather not say?* |
 
+The last two rows work the same way. `yel yaor.` asks the listener to accept your claim for now:
+
+> `zazozon vowurol. yel yaor.`
+>
+> z-Azozon | v-walk . y-question | y-yes-for-now
+>
+> "Azozon walks, can we go with that for now?"
+
+`yel yoem.` goes after a question of yours and offers the listener the choice not to answer it:
+
+> `yel zalazun vezuvel. yel yoem.`
+>
+> y-question | z-Alazun | v-sleep . y-question | y-decline-soft
+>
+> "Is Alazun asleep, or would you rather not say?"
+
 Soft `yem` asks more gently (`yem yael.` *…, if that's okay?*), and the other polar words and endings make check-backs the same way.
 
-After [two stacked act words](more-turn-words.md#stacked-acts), a check-back asks about the first one, the real act. So *okay?* after a command that sounds gentle shows that the gentle sound was only a surface:
+> `yom vowurol zayan. yem yael.`
+>
+> y-request | v-walk | z-interlocutors . y-soft-question | y-sure
+>
+> "Let's walk, if that's okay?"
+
+After [two stacked act words](more-turn-words.md#stacked-acts), a check-back asks about the first one, the real act. A command that sounds gentle is still a command, so *okay?* after it asks about an order:
 
 > `yol yem vowurol zawan. yel yael.`
 >
@@ -181,8 +301,9 @@ After [two stacked act words](more-turn-words.md#stacked-acts), a check-back ask
 **Compare with:** the answer itself is the polar word alone (`yael.` *sure*). The check-back puts `yel` first, so it asks for that answer instead of giving it.
 
 ### Confirming a negative {#confirming-a-negative}
+<!-- Agent summary: question that already contains *not* → `yaol` / `yuol` still say whether that negative claim matches: `yaol` confirms the denial (*true: they didn't*), `yuol` says the denial is false (*they did*). Contrast: `yel zazozon veruvol vul. yaol.` vs `yel zazozon veruvol vul. yuol.` Restate the body after the polar word to make the answer unmistakable (`yaol veruvol vul.`). Offer words `yael` / `yuel` still answer *take this?*, not true/false. -->
 
-When the question already contains *not* (*Didn’t Azozon run?*), *yes* and *no* still say whether *that claim* matches. `yaol` confirms the denial (*true: they didn’t*). `yuol` says the denial is false (*they did*). Restate the body after the stance word to make the answer unmistakable. Offer words (`yael` / `yuel`) still answer *take this?*, not true/false.
+When the question already contains *not* (*Didn’t Azozon run?*), *yes* and *no* still say whether *that claim* matches. `yaol` confirms the denial (*true: they didn’t*). `yuol` says the denial is false (*they did*).
 
 > `yel zazozon veruvol vul. yaol.`
 >
@@ -190,17 +311,28 @@ When the question already contains *not* (*Didn’t Azozon run?*), *yes* and *no
 >
 > "Didn’t Azozon run?" "True, Azozon didn’t."
 
+> `yel zazozon veruvol vul. yuol.`
+>
+> y-question | z-Azozon | [v-run | v-not] . y-no
+>
+> "Didn’t Azozon run?" "False, Azozon did."
+
+Restate the body after the polar word to make the answer unmistakable:
+
 > `yaol veruvol vul.`
 >
 > y-yes | [v-run | v-not]
 >
 > "True, they didn’t run."
 
+Offer words (`yael` / `yuel`) still answer *take this?*, not true/false.
+
 ### Checking one guess (*Just Azozon?*) {#yes-no-with-single-item-standalone}
 <a id="yes-no-single-item-standalone"></a>
 <a id="under-question"></a>
+<!-- Agent summary: a yes/no question can check one named item: `yel` + a single-item join in place of a fill-ask blank; the join's ending says what you ask. Single-item `-l` (or usual `-n`) = confirm that this one item alone is meant (`zazozon vowurol. yel zazozon zal.` *Just Azozon?*); single-item `-m` = take up the item you offer (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?*); `…ul` / `…um` / `…un` = confirm or take up a denial (`yel zarx vowurol. yel zazozon zul.` *Not Azozon?*); standalone `-l` / `-m` = confirm there is nothing (`yel dar zazozon vayebel. yel dal.` *Nothing?*). *who* / *which* still uses join `-r` (fill-ask): a blank to fill, not a yes/no check. -->
 
-English checks one guess with a short question: *Just Azozon?*, *How about Ahelan?*, *Nothing?* A *yes/no* question can also check a *named* item: put a single-item join after it instead of a fill-ask blank. The join's ending says what you ask:
+English checks one guess with a short question: *Just Azozon?*, *How about Ahelan?*, *Nothing?* A *yes/no* question can also check a *named* item: put a single-item join after it instead of a fill-ask blank. A single-item join is a join after one item (`zazozon zal` *just Azozon*), and a standalone join has no items before it (`dal` *nothing*). The join's ending says what you ask:
 
 | Join after the question | Asks the listener to | Example |
 |-------------------------|----------------------|---------|
@@ -209,11 +341,15 @@ English checks one guess with a short question: *Just Azozon?*, *How about Ahela
 | `…ul` / `…um` / `…un` | confirm or take up a denial | *Not Azozon?* |
 | Standalone `-l` / `-m` | confirm there is nothing | *Nothing?*, *Got nothing?* |
 
+With `-l`, you ask the listener to confirm that this one item alone is meant:
+
 > `zazozon vowurol. yel zazozon zal.`
 >
 > z-Azozon | v-walk . y-question | [z-Azozon | z-and]
 >
 > "Azozon walks." "Just Azozon?"
+
+With `-m`, you offer an item for the listener to take up. Watch the join's ending in this pair:
 
 > `yel zarx vowurol. yel zahelan zam.`
 >
@@ -221,7 +357,29 @@ English checks one guess with a short question: *Just Azozon?*, *How about Ahela
 >
 > "Who all walks?" "How about Ahelan?"
 
-**Compare with:** *who* / *which* still uses join `-r` ([fill-ask](/questions#fill-ask-r)).
+> `yel zarx vowurol. yel zahelan zal.`
+>
+> y-question | z-wh-x | v-walk . y-question | [z-Ahelan | z-and]
+>
+> "Who all walks?" "Just Ahelan?"
+
+A join with the vowel `u` denies its item (`zazozon zul` *not Azozon*), so the question checks a denial:
+
+> `yel zarx vowurol. yel zazozon zul.`
+>
+> y-question | z-wh-x | v-walk . y-question | [z-Azozon | z-not]
+>
+> "Who all walks?" "Not Azozon?"
+
+A standalone join checks that there is nothing:
+
+> `yel dar zazozon vayebel. yel dal.`
+>
+> y-question | d-wh | z-Azozon | v-see . y-question | d-none
+>
+> "What does Azozon see?" "Nothing?"
+
+**Compare with:** *who* / *which* still uses join `-r` ([fill-ask](/questions#fill-ask-r)). There the join is a blank for the listener to fill, and here it names the item and asks only for *yes* or *no*.
 
 ### Practice {#intermediate-practice}
 
