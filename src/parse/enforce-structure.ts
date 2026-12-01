@@ -493,6 +493,19 @@ export function enforceVerbPredicate(units: Unit[]): void {
 }
 
 /**
+ * A plain `/ɡ/` describes the noun before it; one ahead of every noun in a clause with a verb has no reading
+ * (left-bound-adjectives.md#left-bound-adjectives). A verbless clause may lead with its predicate (`yel war guzemel
+ * zazozon.`), and a stand-in clause after it is that predicate's subject (`gunugem zarl …`).
+ */
+export function enforceLeadingPredicate(units: Unit[]): void {
+  const at = units.findIndex((unit) => unit.kind === "predicate" || unit.kind === "np" || unit.kind === "vp");
+  const unit = units[at];
+  if (unit?.kind !== "predicate" || unit.adj.hosted) return;
+  if (!units.slice(at + 1).some((later) => later.kind === "vp")) return;
+  throw new ConstructionError("predicateBeforeNoun", unit.adj.word.raw);
+}
+
+/**
  * A tag right after a `zual` / `zuam` / `zul` fence binds each member in turn (universals-domains.md#bound-tags): a
  * pseudonym (**-n**) is a constant, so it cannot be bound; and on the `zul` that denies a `zual` fence (not every) the
  * denial leaves no member for the tag to name.

@@ -269,6 +269,7 @@ Source: [predication.md](/predication)
 - **open:** **-x** on `gorel`. No guessable reading (*the same as a group*?); on a joined subject, plain `gorel` already compares the members.
 - **open:** a `/z/` or `/d/` as the second identity label. The label is a hosted `/b/`; a `/z/` or `/d/` there is a new participant.
 - **closed (D-33):** a bare `/ɡ/` right after the verb (depictive / resultative).
+- **open:** a plain `/ɡ/` ahead of every noun in a clause with a verb (`gonumul zodozel vowurol.`). A plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first ([left-bound-adjectives.md](/left-bound-adjectives#left-bound-adjectives)). Parser: `predicateBeforeNoun`.
 
 ## Closed-root endings
 

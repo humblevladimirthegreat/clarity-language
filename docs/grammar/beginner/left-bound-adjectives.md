@@ -4,14 +4,14 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #left-bound-adjectives: 2 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class
+- #left-bound-adjectives: 2 construction homes, 2 rejections, 1 interpreter row, 1 interpreter class
 Inbound links: npm run page-refs -- left-bound-adjectives.md
 -->
 
 # Adjectives first {#adjectives-before-the-noun}
 
 ### Adjectives before the noun (`gl-`) {#left-bound-adjectives}
-<!-- Agent summary: `gl-` adjective = `/ɡ/` + `l` + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). Use it for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Between two nouns the `l` decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-` word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yodozel.`). On `/b/`, `bl-` is a different job, not a different order. -->
+<!-- Agent summary: `gl-` adjective = `/ɡ/` + `l` + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). Use it for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Between two nouns the `l` decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-` (`glonumul zodozel vowurol.`). A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-` word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yodozel.`). On `/b/`, `bl-` is a different job, not a different order. -->
 
 English puts the adjective before the noun (*an angry dog*). You can do that in Ageben too: add `l` as the second letter (`/ɡ/` + `l` + root + ending), and the adjective describes the *next* noun instead of the one before it. The extra `l` only moves the adjective, so the phrase below means the same as `zodozel gonumul`. (cue: `l` ≈ lean: the word leans toward the noun ahead.)
 
@@ -42,6 +42,14 @@ Between two nouns, the `l` is what says which one the adjective describes. Witho
 > z-dog | [gl-angry | d-cat] | v-see
 >
 > "A dog sees an angry cat."
+
+A plain `/ɡ/` word describes the noun before it, so in a sentence with a verb it can't come before every noun: `gonumul` can't start `zodozel vowurol.` To put the adjective first, add the `l`:
+
+> `glonumul zodozel vowurol.`
+>
+> [gl-angry | z-dog] | v-walk
+>
+> "An angry dog walks."
 
 The words that go with an adjective keep their places around a `gl-` word. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`, *a very angry dog*), and a `bl-` word that completes the adjective still follows it.
 

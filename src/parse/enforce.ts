@@ -71,7 +71,7 @@ import { actWord } from "./series.js";
 import type { LexWord, ParseResult } from "./types.js";
 import { enforceWord, enforceStackedHookR, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { DIRECTIVE_ACT, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceVerbless } from "./enforce-structure.js";
+import { DIRECTIVE_ACT, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
 export class ConstructionError extends SentenceParseError {
   readonly rejection: RejectionId;
@@ -146,6 +146,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables): void
     enter(node) {
       enforceTagHost(node);
       enforceFenceTag(node);
+      if (node.kind === "clause") enforceLeadingPredicate(node.clause.units);
     },
   });
   enforceSaySpeaker(result);

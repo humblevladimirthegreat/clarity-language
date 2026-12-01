@@ -87,7 +87,7 @@ A degree word can also stand alone as a [short reply](/fill-ask-jobs#short-repli
 > "The dog is very big." "No, slightly."
 
 ### Grading the action itself {#grading-the-action}
-<!-- Agent summary: `haburom` (`/h/`) = kind of / sort of: grades the verb itself, the action happened only to some degree, not fully. The one fixed word for this. A `/w/` degree word grades the adjective or adverb after it and never the verb: `wamezem gonumul` = slightly angry, `gonumul haburom vowurol` = angry, kind of walks. English *kind of angry* grades a quality → a `/w/` degree word such as `wamezem` or `wadowem`. -->
+<!-- Agent summary: `haburom` (`/h/`) = kind of / sort of: grades the verb itself, the action happened only to some degree, not fully. The one fixed word for this. A `/w/` degree word grades the adjective or adverb after it and never the verb: `wamezem gonumul` = slightly angry, `zazozon gonumul haburom vowurol.` = an angry Azozon kind of walks. English *kind of angry* grades a quality → a `/w/` degree word such as `wamezem` or `wadowem`. -->
 
 English *kind of* and *sort of* can go on a verb, as in *he kind of walks*. Ageben has one fixed word for this, **`haburom`**. It takes `/h/`, the letter for adverbs, because it grades the verb itself: it says the action happened only to some degree, not fully.
 
