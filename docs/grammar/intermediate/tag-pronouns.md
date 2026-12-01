@@ -16,12 +16,13 @@ Inbound links: npm run page-refs -- tag-pronouns.md
 When English labels people *A* and *O* to keep them apart, Ageben gives each one a tag, a label word that stays on the same person or thing however many others come and go. To refer to two tagged people or things together, one word stacks both tags.
 
 ### Naming with a tag {#naming-with-a-tag}
+<!-- Agent summary: tag = role letter + `w` + tag vowel + ending, in `/z/`, `/d/`, `/b/` only. Vowels `a` `o` `e` `u` = tags A O E U; assign in that order by default, skipping allowed; the vowel is only a label. `-l` right after a same-role phrase (noun + `/ɡ/` describers, name, resume, role pointer) assigns: `zodozel zwal`; a resume too (`dodozer dwol`). `-l` with no phrase = a placeholder, someone new, no one in particular: `zwal vezuyol bwol. zwor dugedel vozedal.` `-r` recalls = whole-stem resume of the latest `zwal`; it stays on its referent where a role pointer picks the latest: `zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.` = the dog walks; `zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwuzer vowurol.` = the cat walks. Tag = only vowels after `w` (`zwur`); role pointer = `wu` + consonant (`zwuzer`). A newer `zwal`, or a phrase + `zwan`, reassigns A. Tag `-r` / `-m` with no assignment earlier in the conversation = not a sentence (no "one you both know" reading). `-n` = pseudonym: one real person, name kept back; people only (company, town, dog → `zwal`). Bare `zwan` brings the person in while A is free, recalls while a `zwan` holds A; after a person phrase it assigns (`zeyel zwan`); while a `-l` holds A, bare `zwan` = not a sentence; `zwar` recalls a pseudonym too; `zwan` is never a name. `-x` only on `-r` and `-n`: `zwarx`, `zwanx` = A and associates (`zwanx` brings in / recalls like `zwan`; then `zwan`, `zwar` = that one person); a group → tag its phrase (`zodozelx zwal`). Lists: inside a join fence a tag names the item right before it (`zodozel zwal zogozel zwol zam`); after an ordinary list's join word, the whole group (`zodozel zogozel zam zwal`); after a `zual`, `zuam`, or `zul` fence, each member in turn, lasting to the end of its sentence and the sentences its stand-ins point to; a new tag in a list goes first (`zwal zodozel zam`). `-m` = share: A's part in the latest earlier sentence where A filled a part, any role; `zwam` picks the event by who, `zwuzem` by role: `zazozon zwal dalazun vabuvul. zahelan vowurol. zalazun dwam vayebel.` = what A did (the punch) vs `zazozon zwal dalazun vabuvul. zahelan vowurol. zalazun dwuzem vayebel.` = what Ahelan did. No tag on a special pronoun, the generic pronoun, a topic pronoun, or a tag; a resume and a role pointer take one. To call someone → their name (`yalazun`). A tag lasts until reassigned or a goodbye: distance, a topic change and a dependent don't end it; a quote keeps its own tags. Leave it out when a name does the job (`zazozor` resumes from anywhere); use it for something with no name, a long compound stem, two of the same kind, or where a role pointer would pick someone newer. Cue: `w` ≈ *we call it*. -->
 
 English sometimes labels people to keep them apart: *call the first one A*, *suppose A tells O*. A **tag** is that label. You choose it, and it stays on the same person or thing however many others come and go. Write the role letter, `w`, a tag vowel, and an ending. (cue: `w` ≈ *we call it*: the label you and the listener agree on)
 
-The four vowels are four tags, named by the vowel's [letter name](letter-names.md#letter-names): A, O, E, U. Assign `a` first, then `o`, then `e`, last `u`: the same assignment queue as [digit vowels](numbers.md#counts). That is a teaching default, not a ban: a skipped tag still names that letter. Tags do not measure how much person is in, and they are not how far a [role pointer](/pronouns#role-pointers) reaches.
+The four vowels are four tags. Each is named by its vowel's [letter name](letter-names.md#letter-names), which for a vowel is the vowel itself: A, O, E, U. Assign `a` first, then `o`, then `e`, and `u` last, the same order the vowels have in the [digits](numbers.md#counts) from one to four. That order is a teaching default. If you skip one, the tag you use is still named by its own letter.
 
-Roots start with a vowel, so a consonant right after the role letter, or after the `l` of a [hosted](/clause#extra-nouns) `bl-` word, is always a marker: `r` starts a [number word](/numbers), and `w` followed by vowels and an ending is a tag (`blwar` completes the word before it, with a [syllabic `l`](phonotactics.md#syllabic-l)).
+The ending says what you're doing with the tag. The table shows tag A:
 
 <!-- cheat-sheet: people-pointing -->
 | Ageben | Use | English |
@@ -35,23 +36,41 @@ Roots start with a vowel, so a consonant right after the role letter, or after t
 
 The other tags follow the same pattern: `zwol` / `zwor` / `zwom`, `zwel` / `zwer` / `zwem`, `zwul` / `zwur` / `zwum`.
 
+With `-l` after a phrase you assign the tag, and with `-r` you bring the tagged one back. Here a dog gets A and a cookie gets O:
+
 > `zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.`
 >
 > [z-dog | z-tag.A] | [d-cookie | d-tag.O] | v-see . z-cat | d-←tag.A | v-see . z-←tag.A | v-walk
 >
 > "A dog (A) sees a cookie (O). A cat sees A. A walks."
 
-The last `zwar` is still the dog, though the cat is the newer doer. `zwuzer` would pick the cat. The tag vowel is only the label you chose. How far a role pointer reaches is a different job.
+The cat is the newer doer, and the last `zwar` is still the dog. A [role pointer](/pronouns#role-pointers), the short word that finds someone by the part they had in an earlier sentence, wouldn't stay on the dog. End the same three sentences with `zwuzer`, the doer of the latest sentence that has one, and the one walking is the cat:
 
-- **Assign.** A tag with `-l` right after a phrase in the same role names that phrase: a noun with its `/ɡ/` describers, a name, a resume, or a role pointer. With no phrase before it, it brings in someone new.
-- **Recall.** A tag with `-r` is the ordinary [whole-stem resume](/pronouns#resume-r): `zwar` resumes `zwal`, so it picks the latest word with that stem, which is the one that assigned the tag.
-- **Pseudonym.** A tag with `-n` names a real, specific person whose name you keep back. It names people only: for a company, a town, or a dog, use `zwal`. Alone, `zwan` brings that person in and calls them A while A is free, and recalls them while a `zwan` holds A. After a person phrase in the same role (`zeyel`, a kin or role noun), it assigns: `zeyel zwan` is *a person, call her A*. While a `-l` holds A, bare `zwan` is not a sentence, so it never reads as a recall of someone else; to move A to a real person, put a phrase before it. `zwar` recalls a pseudonym too. With `-x`, `zwanx` is that person and their associates, and works the same way: it brings them in while A is free, and recalls them while a `zwan` holds A. `zwan` is always the tag and never a name, as no root begins with `w`.
-- **Reassign.** A newer `zwal`, or a phrase with `zwan`, takes A over from anyone.
-- **Tag later.** A tag can go on a resume: `dodozer dwol` is *the dog, call it O*.
-- **Lists.** Inside a [join fence](/joins#right-close), each tag names the item right before it: `zodozel zwal zogozel zwol zam` is *a dog (A) and a cat (O)*. After an ordinary list's join word, a tag names the whole group: `zodozel zogozel zam zwal` is *a dog and a cat, call them A*. A tag after a `zual`, `zuam`, or `zul` fence is different: it names each member in turn, and lasts only to the end of its sentence and the sentences its stand-ins point to. A new tag listed with something else goes first: `zwal zodozel zam` is *A and a dog*.
-- **No fallback.** An ordinary `-r` can mean the one you both know. A tag `-r` or `-m` with no assignment earlier in the conversation is not a sentence.
+> `zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwuzer vowurol.`
+>
+> [z-dog | z-tag.A] | [d-cookie | d-tag.O] | v-see . z-cat | d-←tag.A | v-see . z-←episode-agent.same | v-walk
+>
+> "A dog (A) sees a cookie (O). A cat sees A. They walk." (the cat)
 
-With no phrase to tag, a tag holds a placeholder, as in *suppose A tells O*:
+The two kinds of word look alike, because both have `w` after the role letter. A role pointer has a consonant after `wu` (`zwuzer`), and a tag has only vowels between `w` and its ending (`zwur`). The vowels have different jobs too: in a role pointer the vowel says where to look, and in a tag it's only the label you chose.
+
+A tag can't be mistaken for an ordinary word either. Roots start with a vowel, so a consonant right after the role letter, or after the `l` of a [hosted](/clause#extra-nouns) `bl-` word, is always a marker: `r` starts a [number word](/numbers), and `w` followed by vowels and an ending is a tag. So `blwar` is tag A as a hosted extra noun, the `/b/` word that completes the relation word right before it. Its `l` is a [syllabic `l`](phonotactics.md#syllabic-l), said as a beat of its own.
+
+You don't need a tag for everyone. A name already resumes from anywhere (`zazozor`), and two people rarely share a name. Use a tag when the person or thing has no name, when its stem is a long compound, when you're talking about two of the same kind, or when a role pointer would pick someone newer.
+
+A tag with `-l` right after a phrase in the same role names that phrase. The phrase can be a noun with its `/ɡ/` describers, a name, a resume, or a role pointer. Tagging a resume lets you give a tag to something you've already mentioned: `dodozer dwol` is *the dog, call it O*.
+
+A tag with `-r` is the ordinary [whole-stem resume](/pronouns#resume-r), the `-r` word that means the most recent word with the same stem. `zwar` resumes `zwal`, so it picks the latest `zwal`, which is the one that assigned the tag. That's also how a tag moves: a newer `zwal`, or a phrase with `zwan`, takes A over from anyone. Here A goes to a dog and then to a cat, so the last sentence is about the cat:
+
+> `zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.`
+>
+> [z-dog | z-tag.A] | v-walk . [z-cat | z-tag.A] | v-run . z-←tag.A | v-sit
+>
+> "A dog (A) walks. A cat (A) runs. A sits."
+
+An ordinary resume with no earlier match can mean the one you both know, which is why `zodozer` can open a conversation. A tag has no reading like that. A tag with `-r` or `-m` and no assignment earlier in the conversation is not a sentence.
+
+With no phrase before it, a tag with `-l` brings in someone new. It holds a placeholder, as in *suppose A tells O*:
 
 > `zwal vezuyol bwol. zwor dugedel vozedal.`
 >
@@ -59,7 +78,15 @@ With no phrase to tag, a tag holds a placeholder, as in *suppose A tells O*:
 >
 > "A talks to O. O eats a cookie."
 
-A placeholder claims no one in particular: `zwal` is *suppose A*, a variable. A pseudonym claims one real person: `zwan` is *a friend, call her A*, a constant. A name means the same one every time, so the same word brings the person in and recalls them:
+A placeholder claims no one in particular: `zwal` is *suppose A*, a variable. A tag with `-n` is a pseudonym, and it claims one real, specific person whose name you keep back: `zwan` is *a friend, call her A*, a constant. A name means the same one every time, so the same word brings the person in and recalls them. Alone, `zwan` brings that person in and calls them A while A is free, and it recalls them while a `zwan` holds A. Here are the same two sentences about two real people:
+
+> `zwan vezuyol bwon. zwon dugedel vozedal.`
+>
+> z-tag.A.name | v-tell | b-tag.O.name . z-tag.O.name | d-cookie | v-eat
+>
+> "A talks to O. O eats a cookie." (two real people, their names kept back)
+
+A pseudonym names people only. For a company, a town, or a dog, use `zwal`. After a person phrase in the same role (`zeyel`, or a kin or role noun), `zwan` assigns the way `zwal` does, so `zeyel zwan` is *a person, call her A*:
 
 > `zeyel zwan vowurol. zwan dodozel vayebel.`
 >
@@ -67,7 +94,9 @@ A placeholder claims no one in particular: `zwal` is *suppose A*, a variable. A 
 >
 > "A person (A) walks. A sees a dog."
 
-To begin with someone and the people around them, use `zwanx` on a free tag. The tag names the one person, so `zwan` and `zwar` return to that person alone:
+While a `-l` holds A, bare `zwan` is not a sentence, so it never reads as a recall of someone else. To move A to a real person, put a phrase before it, as in the last example. `zwar` recalls a pseudonym too. And `zwan` is always the tag and never someone's name, as no root begins with `w`.
+
+`-x` after the ending adds the person's associates, the people around them. To begin with someone and the people around them, use `zwanx` on a free tag. It works the same way as `zwan`: it brings them in while A is free, and recalls them while a `zwan` holds A. The tag names the one person, so `zwan` and `zwar` return to that person alone:
 
 > `zwanx vowurol. zwan dodozel vayebel.`
 >
@@ -75,7 +104,19 @@ To begin with someone and the people around them, use `zwanx` on a free tag. The
 >
 > "A and associates walk. A sees a dog."
 
-A tag with `-m` is a [share](/pronouns#share): A's part in the latest earlier sentence where A filled a part, in whatever role. `zwuzem` picks the event by role; `zwam` picks it by who.
+For a tag you assigned with `-l`, the word is `zwarx`:
+
+> `zazozon zwal vowurol. zwarx veruvol.`
+>
+> [z-Azozon | z-tag.A] | v-walk . z-←tag.A-x | v-run
+>
+> "Azozon (A) walks. A and associates run."
+
+`-x` goes only on `-r` and `-n`. To tag a group, tag its phrase (`zodozelx zwal`).
+
+In a list, where you put the tag decides what it names. Inside a [join fence](/joins#right-close), the row of items closed by one join word, each tag names the item right before it: `zodozel zwal zogozel zwol zam` is *a dog (A) and a cat (O)*. After an ordinary list's join word, a tag names the whole group: `zodozel zogozel zam zwal` is *a dog and a cat, call them A*. A tag that brings in someone new goes first when it's listed with something else, because after an item it would name that item: `zwal zodozel zam` is *A and a dog*. A tag after a `zual`, `zuam`, or `zul` fence is different: it names each member in turn, and lasts only to the end of its sentence and the sentences its stand-ins point to.
+
+A tag with `-m` is a [share](/pronouns#share), which names a participant's part in an event and not the participant. `zwam` is A's part in the latest earlier sentence where A filled a part, in whatever role:
 
 > `zazozon zwal dalazun vabuvul. zahelan dwam vayebel.`
 >
@@ -83,13 +124,34 @@ A tag with `-m` is a [share](/pronouns#share): A's part in the latest earlier se
 >
 > "Azozon (A) punches Alazun. Ahelan sees what A did."
 
-Tags fill `/z/`, `/d/`, and `/b/` only. To call someone, use their name (`yalazun`). A word that is already a pronoun with one fixed form takes no tag: the [special pronouns](/pronouns#special-pronouns), the generic pronoun, a topic pronoun, and a tag itself. A resume and a role pointer do take one, because a tag keeps them fixed while they would otherwise follow the latest match. `-x` goes only on `-r` and `-n`: a share is a part, not a group of people, and to tag a group, tag its phrase (`zodozelx zwal`).
+A role pointer's share, `zwuzem`, picks the event by role, and `zwam` picks it by who. In that example both find the punch. Put a sentence in between and they differ. `dwam` still finds the punch, because that's the latest sentence A had a part in:
 
-A tag on a phrase, a list, or nothing lasts until it is assigned again or the conversation ends with a [goodbye](/word-endings#greeting). Distance does not blur it, and a [topic change](topic.md#topic-resets) does not reset it, so placeholder reasoning can run through other sentences, or a side topic, and back. A tag assigned inside a [dependent](/dependents#dependent-clauses) holds after it, because the dependent is the same talk. A quote keeps its own tags.
+> `zazozon zwal dalazun vabuvul. zahelan vowurol. zalazun dwam vayebel.`
+>
+> [z-Azozon | z-tag.A] | d-Alazun | v-punch . z-Ahelan | v-walk . z-Alazun | d-←tag.A.part | v-see
+>
+> "Azozon (A) punches Alazun. Ahelan walks. Alazun sees what A did."
+
+`dwuzem` finds the latest sentence with a doer, which is now the one about Ahelan:
+
+> `zazozon zwal dalazun vabuvul. zahelan vowurol. zalazun dwuzem vayebel.`
+>
+> [z-Azozon | z-tag.A] | d-Alazun | v-punch . z-Ahelan | v-walk . z-Alazun | d-←episode-agent.same.part | v-see
+>
+> "Azozon (A) punches Alazun. Ahelan walks. Alazun sees what they did." (Ahelan's walking)
+
+Because a share is a part of an event, `-m` takes no `-x`.
+
+Tags fill `/z/`, `/d/`, and `/b/` only. To call someone, use their name (`yalazun`). A word that is already a pronoun with one fixed form takes no tag: the [special pronouns](/pronouns#special-pronouns) which name people by their part in this conversation, the generic pronoun, a topic pronoun, and a tag itself. A resume and a role pointer do take one, because a tag keeps them fixed while they would otherwise follow the latest match.
+
+A tag on a phrase, a list, or nothing lasts until it is assigned again or the conversation ends with a [goodbye](/word-endings#greeting). Distance does not blur it, and a [topic change](topic.md#topic-resets), which a role pointer can't reach back across, does not reset it. So placeholder reasoning can run through other sentences, or a side topic, and back. A tag assigned inside a [dependent](/dependents#dependent-clauses), a whole sentence that fills one role in another, holds after it, because the dependent is the same talk. A quote keeps its own tags.
 
 ### Two tags at once {#tag-pairs}
+<!-- Agent summary: pair = role letter + `w` + two stacked tag vowels + ending: one word for two tagged people or things together. Six stacks, one spelling each whichever tag you name first: `zwaor` A+O (the everyday pair), `zwaer` A+E, `zwoer` O+E, `zwuar` U+A, `zwuor` U+O, `zwuer` U+E (memory aid: `u` first, otherwise `a` before `o` before `e`). `-r` = both together: `zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.` says what `zodozel zwal zogozel zwol zam vowurol. zwar zwor zam veruvol.` says. `-m` (`zwaom`) = their parts in the latest earlier event both took part in. `zwaorx` = A, O, and associates. On `-r` and `-m` both tags must already be assigned. A pair never names a phrase → tag each item (`zodozel zwal zogozel zwol zam`) or the group as one (`zodozel zogozel zam zwal`). `-n` (`zwaon`) = two pseudonyms: both tags free → brings in two real people, and each letter then recalls its own person (`zwaon vowurol. zwan dwon vayebel.`); a `zwan` holds each → recalls both; one held and one free = not a sentence → recall the one and tag the other (`zwan zeyel zwon zam`); a `-l` holds either tag = not a sentence. -->
 
 To refer to two tagged people or things together (*A and O*) in one word, stack their two tag vowels. There are six stacks, one for each pair of tags. The everyday pair is the first two: `zwaor` is *A and O*. The others are `zwaer` *A and E*, `zwoer` *O and E*, `zwuar` *U and A*, `zwuor` *U and O*, and `zwuer` *U and E*. Each pair has this one spelling, whichever tag you name first.
+
+To remember the six spellings, put `u` first whenever it's in the pair, and otherwise keep `a` before `o` before `e`. The table shows the pair A and O:
 
 <!-- cheat-sheet: people-pointing -->
 | Ageben | Use | English |
@@ -99,13 +161,23 @@ To refer to two tagged people or things together (*A and O*) in one word, stack 
 | `zwaom` | pair + `-m`: their parts in the latest earlier event both took part in | *what A and O did* |
 | `zwaorx` | pair `-r` + `-x` | *A, O, and associates* |
 
+Here a dog and a cat each get a tag inside a list. After that, one word brings both back, and one word names what both did:
+
 > `zodozel zwal zogozel zwol zam vowurol. zwaor veruvol. zazozon dwaom vayebel.`
 >
 > [[z-dog | z-tag.A] | [z-cat | z-tag.O] | z-and.open] | v-walk . z-←tag.A+O | v-run . z-Azozon | d-←tag.A+O.part | v-see
 >
 > "A dog (A) and a cat (O) walk. A and O run. Azozon sees what A and O did."
 
-On `-r` and `-m`, both tags must already be assigned. A pair never names a phrase: to tag two things, tag each one (`zodozel zwal zogozel zwol zam`), or tag the group as one (`zodozel zogozel zam zwal`).
+`zwaor` says in one word what a list of `zwar` and `zwor` closed by `zam` says. This is the longer way to say the first two sentences:
+
+> `zodozel zwal zogozel zwol zam vowurol. zwar zwor zam veruvol.`
+>
+> [[z-dog | z-tag.A] | [z-cat | z-tag.O] | z-and.open] | v-walk . [z-←tag.A | z-←tag.O | z-and.open] | v-run
+>
+> "A dog (A) and a cat (O) walk. A and O run."
+
+On `-r` and `-m`, both tags must already be assigned. A pair never names a phrase: to tag two things, tag each one (`zodozel zwal zogozel zwol zam`), or tag the group as one (`zodozel zogozel zam zwal`). With `-x` after `-r`, `zwaorx` is the two and the people around them.
 
 On `-n`, a pair with both tags free brings in two real people and calls them by its two letters. Every pair does this, and each letter then recalls its own person:
 
@@ -115,11 +187,7 @@ On `-n`, a pair with both tags free brings in two real people and calls them by 
 >
 > "Two people, A and O, walk. A sees O."
 
-The two tags of a pair on `-n` must be in the same state: both free, so the pair brings two people in, or both held by a `zwan`, so it recalls them. With one held and one free it is not a sentence, because `zwaon` alone could not tell the listener whether A is someone already met. To add a new person beside one already named, recall the one and tag the other: `zwan zeyel zwon zam` is *A and a person, call her O*. While a `-l` holds either tag, a pair on `-n` is not a sentence either, like a bare `zwan`.
-
-**Compare with:** `zwaor` says in one word what a list of `zwar` and `zwor` closed by `zam` says.
-
-**Compare with:** a name already resumes from anywhere (`zazozor`), and two people rarely share a name. Reach for a tag when the person or thing has no name, when its stem is a long compound, when two of the same kind are in play, or when a role pointer would pick someone newer.
+The two tags of a pair on `-n` must be in the same state. Either both are free, and the pair brings two people in, or a `zwan` holds each, and the pair recalls them. With one held and one free it is not a sentence, because `zwaon` alone wouldn't say whether A is someone already met. To add a new person beside one already named, recall the one and tag the other: `zwan zeyel zwon zam` is *A and a person, call her O*. While a `-l` holds either tag, a pair on `-n` is not a sentence either, like a bare `zwan`.
 
 ### Practice {#intermediate-practice}
 
