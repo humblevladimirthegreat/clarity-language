@@ -55,7 +55,23 @@ On `/z/`, `/d/`, and `/b/`, the name is a named entity: a person or a place as i
 >
 > "The bed is an Azozon." (the brand)
 
-On `/w/`, the name is a scale, a grade, or a criterion for the adjective that follows it (*large* on the King-size scale). On `/h/`, it’s a standard, a channel, or an official frame (*according to GAAP*). On `/y/`, a word that ends in `-n` always calls: `yalazun.` calls Alazun, and `yagayun.` calls someone by the title *Guard*.
+On `/w/`, the name is a scale, a grade, or a criterion for the adjective that follows it (*large* on the King-size scale):
+
+> `zededel wegeron gabedul.`
+>
+> z-doughnut | [w-Egeron | g-pepper]
+>
+> "The doughnut is peppery on the Egeron scale."
+
+On `/h/`, it’s a standard, a channel, or an official frame (*according to GAAP*):
+
+> `zalazun vozuyel huronon.`
+>
+> z-Alazun | v-sing | h-Uronon
+>
+> "Alazun sings according to Uronon." (the named rulebook)
+
+On `/y/`, a word that ends in `-n` always calls: `yalazun.` calls Alazun, and `yagayun.` calls someone by the title *Guard*.
 
 A brand, a product line, a work, or a yearly event counts as one named thing, even though it has many units, copies, or runnings. To mean one of those, use `-ln`.
 
@@ -192,7 +208,7 @@ Country names are spelled from the English sound (`azabanan` from *Japan*). The 
 
 ### Titled phrases (hook, join, span)
 <a id="titled-phrases"></a>
-<!-- Agent summary: a name of several words (store name, title, handle): put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase. Inner words keep their own endings: kind `-l`, abstract `-m`, resume `-r`, and a person or place that is itself a name `-n`. Hook: `dedudal el dogudal` = coffee instead of tea; `dedudal en dogudal` = the cafe name Coffee-Instead-of-Tea (`zalazun dedudal en dogudal vayebel.`). Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise. Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`). A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`. -->
+<!-- Agent summary: a name of several words (store name, title, handle): put `-n` on the hook, join or span that holds the words together, and that ending names the whole phrase. Inner words keep their own endings: kind `-l`, abstract `-m`, resume `-r`, and a person or place that is itself a name `-n`. Hook: `dedudal el dogudal` = coffee instead of tea; `dedudal en dogudal` = the cafe name Coffee-Instead-of-Tea (`zalazun dedudal en dogudal vayebel.`); a two-vowel hook likewise, verb + landmark as a titled act (`zazozon vozuyel aon bedudal.`). Join: `-n` on the join word, `dogudal dedudal dal` coffee and tea → `dogudal dedudal dan` Coffee-and-Tea; `zen` likewise. Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`). A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`. -->
 
 A store name, a title, or a handle can be several words. Put `-n` on the hook, join, or span that holds those words together, and that ending names the whole phrase. Each inner word keeps its own ending: a kind stays `-l`, an abstract stays `-m`, a resume stays `-r`, and a person or place that is itself a name still takes `-n`.
 
@@ -212,11 +228,19 @@ Both nouns still end in `-l`, because tea and coffee are kinds here. Here is tha
 >
 > "Alazun sees Coffee-Instead-of-Tea."
 
+A two-vowel hook, the kind that brings in a landmark after the verb, names its phrase the same way. `aol` is *using*; with `aon`, the verb and its landmark together are the title of an act:
+
+> `zazozon vozuyel aon bedudal.`
+>
+> z-Azozon | NAME[v-sing | using | b-tea]
+>
+> "Azozon performs Singing-Using-Tea." (a titled act)
+
 The table shows where `-n` goes in each of the three:
 
 | Package | Where `-n` sits | Inner words |
 |---------|-------------------|-------------|
-| hook | the hook (`en`, extra-noun `-n`, …) | sides keep `-l` / `-m` / `-r`, or `-n` if that side is a name |
+| hook | the hook (`en`, `aon`, …) | sides keep `-l` / `-m` / `-r`, or `-n` if that side is a name |
 | join | the join (`zen`, …) | members keep their usual endings |
 | [span](/spans#when-required) | the fence (written `@`) | inner words keep their usual endings |
 
@@ -323,12 +347,12 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 z-Azozon | v-sit | h-Uhahan
 :::
 
-**2.** *The bed is an Azozon.* (the brand)
+**2.** *The bed is an Alazun.* (the brand)
 
 ::: details Show answer
-`zebahel gazozon.`
+`zebahel galazun.`
 
-z-bed | g-Azozon
+z-bed | g-Alazun
 :::
 
 **3.** *Ahelan observes Sleep.* (the ward's titled rest hour)

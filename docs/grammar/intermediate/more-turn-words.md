@@ -65,7 +65,7 @@ Both words take the same ending: **`yom yom`** is an insistent plea (*please, pl
 
 English can also insist at the end: *Don't sneak, don't!* In Ageben, repeat only the opening act word. A `/y/` word after the body [starts a new turn](/speech-moves#turn-y), so a second `yul` placed after `vozuyul` would open another turn instead of adding emphasis to this one.
 
-**Compare with:** the tone mark `!` makes your voice louder and more stressed. A doubled act word makes the act itself more insistent, so it also fits a calm voice. The two can go together.
+**Compare with:** a doubled act word makes the act itself more insistent, not your voice louder, so it also fits a calm voice.
 
 ### Stacking two act words {#stacked-acts}
 <!-- Agent summary: two different act words in a row: the first = what you really do, the second = how it sounds. The listener knows the real act from the first word and answers that act. The body takes the first word's default order; the second word never moves the verb: `yol yul vabuvul dubogal.` (command that sounds like a prohibition, verb first) vs `yul yol dubogal vabuvul.` (prohibition that sounds like a command, verb late). Firm pairs: `yol yel` command → question (`yol yel vabuvul dubogal zawan.` = Could you punch the box?), `yol yal` command → statement, `yol yul` command → prohibition (teasing: do), `yul yal` prohibition → statement (house rule), `yul yel` prohibition → question (*Must you?*), `yul yol` prohibition → command (sarcastic: don't), `yal yol` statement → command (*Note that…*), `yal yul` statement → prohibition (said anyway). Each word's ending describes its own act: first ending = how firmly you really mean the act, second = how it sounds. `yom yel` soft request that sounds like a question (they may say no); `yol yem` firm command that sounds like a gentle ask (they may not say no); `yol yom` command with a *please* that is not optional; `yom yol` soft offer that sounds like a command; `yor yal` rule for now that sounds like a description; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*. Two act words at most, nothing between them; a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). The first word is always written, even `yal`: without it the second word would be the act. -->
@@ -170,7 +170,7 @@ The last three rows read the same way with other act words. `yor yal` is a comma
 A stack has two act words at most, with nothing between them. A call, a reaction, or a hook goes before the first act word: `yalazun yol yel vabuvul dubogal.` (*Alazun, could you punch the box?*) The first word is always written, even `yal`. Without the `yal` of `yal yol`, the second word would be the act, and the turn would be a plain command.
 
 ### Rhetorical question {#rhetorical}
-<!-- Agent summary: rhetorical question = statement word then question word (`yal yel`): a claim is what you really make, a question is how it sounds; you think the answer is obvious and wait for no reply. Body = an ordinary yes/no question or fill-ask, in a statement's default order. Contrast: `yel zar vegemal.` = Who cares? (asks) vs `yal yel zar vegemal.` = Who cares? (nobody does); `yal yel zazozon vowurol.` = Doesn't Azozon walk? (of course). The listener may still reply, but no reply is owed. First word's ending = how you hold the claim: `yam yel` musing (lean toward an answer, put it forward lightly), `yar yel` rhetorical for now. Second word's ending = how the question sounds: `yal yem` sounds like idle wondering, `yal yer` sounds like a check (you know the answer). ≠ check-back (`yel yaol.` after a claim), which asks the listener to confirm; a rhetorical question asks for nothing. -->
+<!-- Agent summary: rhetorical question = statement word then question word (`yal yel`): a claim is what you really make, a question is how it sounds; you think the answer is obvious and wait for no reply. Body = an ordinary yes/no question or fill-ask, in a statement's default order. Contrast: `yel zar vegemal.` = Who cares? (asks) vs `yal yel ?zar vegemal.` = Who cares? (nobody does); `yal yel ? zazozon vowurol.` = Doesn't Azozon walk? (of course). It sounds like a question, so it takes `?` where a plain question does (on the fill-ask word, or after both act words in a yes/no body). The listener may still reply, but no reply is owed. First word's ending = how you hold the claim: `yam yel` musing (lean toward an answer, put it forward lightly), `yar yel` rhetorical for now. Second word's ending = how the question sounds: `yal yem` sounds like idle wondering, `yal yer` sounds like a check (you know the answer). ≠ check-back (`yel yaol.` after a claim), which asks the listener to confirm; a rhetorical question asks for nothing. -->
 
 A **rhetorical question** sounds like a question, but you are not waiting for a reply: you think the answer is obvious. It [stacks two act words](#stacked-acts), the first for what you really do and the second for how it sounds. The statement word goes first, because a claim is what you really make, and the question word follows. The body is an ordinary yes/no question or fill-ask, in a statement's default order.
 
@@ -182,25 +182,25 @@ Here's a real question, and then the same words as a rhetorical one:
 >
 > "Who cares?" (tell me who)
 
-> `yal yel zar vegemal.`
+> `yal yel ?zar vegemal.`
 >
-> y-statement | y-question | z-wh | v-care
+> y-statement | y-question | ?z-wh | v-care
 >
 > "Who cares?" (nobody does)
 
 The listener may still reply to the second one, but no reply is owed. A yes/no question becomes rhetorical the same way:
 
-> `yal yel zazozon vowurol.`
+> `yal yel ? zazozon vowurol.`
 >
-> y-statement | y-question | z-Azozon | v-walk
+> y-statement | y-question | ? | z-Azozon | v-walk
 >
 > "Doesn't Azozon walk?" (of course Azozon does)
 
 With soft **`yam yel`** you muse rather than insist: you lean toward an answer but put it forward lightly, as if thinking aloud.
 
-> `yam yel zar vegemal.`
+> `yam yel ?zar vegemal.`
 >
-> y-soft-statement | y-question | z-wh | v-care
+> y-soft-statement | y-question | ?z-wh | v-care
 >
 > "Who really cares, though?"
 
@@ -220,13 +220,13 @@ As in any stack, each word's ending describes its own act. The first three rows 
 **Compare with:** a [check-back](/questions#polar-particle) after the sentence (`yel yaol.` after a claim) asks the listener to confirm: `zazozon vowurol. yel yaol.` (*Azozon walks, right?*) A rhetorical question asks for nothing.
 
 ### Quiz {#quiz}
-<!-- Agent summary: quiz = question word then statement word (`yel yal`): a question is what you really ask, and you already hold the answer; you want the other person to say it. Body = an ordinary yes/no question or fill-ask, in a question's default order: `yel yal ? zar dubogal vabuvul.` = So who punched the box? (I know who; you say it). The answer is the one the asker already holds. Soft `yem yal` = gentle quiz (*I think you know this one…*). ≠ rhetorical `yal yel` (statement first: you state the answer and ask for nothing): `yel yal ? zazozon vowurol.` (quiz) vs `yal yel zazozon vowurol.` (rhetorical). -->
+<!-- Agent summary: quiz = question word then statement word (`yel yal`): a question is what you really ask, and you already hold the answer; you want the other person to say it. Body = an ordinary yes/no question or fill-ask, in a question's default order: `yel yal ?zar dubogal vabuvul.` = So who punched the box? (I know who; you say it). The answer is the one the asker already holds. Soft `yem yal` = gentle quiz (*I think you know this one…*). ≠ rhetorical `yal yel` (statement first: you state the answer and ask for nothing): `yel yal ? zazozon vowurol.` (quiz) vs `yal yel zazozon vowurol.` (rhetorical). -->
 
 A **quiz** asks something you already know, because you want the other person to say it. Put the question word first, because a question is what you really ask, then the statement word: you already hold the answer. The body is an ordinary yes/no question or fill-ask, in a question's default order.
 
-> `yel yal ? zar dubogal vabuvul.`
+> `yel yal ?zar dubogal vabuvul.`
 >
-> y-question | y-statement | ? | z-wh | d-box | v-punch
+> y-question | y-statement | ?z-wh | d-box | v-punch
 >
 > "So who punched the box?" (I know who; you say it)
 
@@ -240,14 +240,14 @@ A quiz has the same two act words as a rhetorical question, so watch which one c
 >
 > "Does Azozon walk?" (I know the answer; you say it)
 
-With the statement word first, `yal yel zazozon vowurol.` is the rhetorical *Doesn't Azozon walk?* of the section before.
+With the statement word first, `yal yel ? zazozon vowurol.` is the rhetorical *Doesn't Azozon walk?* of the section before.
 
 **Compare with:** in a [rhetorical question](#rhetorical) (`yal yel`) you state the answer and ask for nothing. A quiz asks, and the other person gives the answer you already know.
 
 ### Questions that sound like another act {#stacked-questions}
-<!-- Agent summary: question word first = the turn really asks, whatever it sounds like. `yel yal` quiz (you know the answer); `yel yol` question demanded as an order (an answer is required; you do not know it); `yel yul` question that hopes for *no*. When either of two stacked act words is a question word, the question tone `?` goes right after both. Contrast: `yel ? zawan vudurul.` = Are you leaving?; `yel yol ? zawan vudurul.` = Tell me: are you leaving?; `yel yul ? zawan vudurul.` = You're not leaving, are you? Word order matters: `yul yel` (prohibition first) forbids and only sounds like a question, so no answer is owed (`yul yel ? zawan vudurul.` = Must you leave?); `yel yul` really asks and shows which answer you want. ≠ check-back, which asks the listener to confirm a claim you have already made. -->
+<!-- Agent summary: question word first = the turn really asks, whatever it sounds like. `yel yal` quiz (you know the answer); `yel yol` question demanded as an order (an answer is required; you do not know it); `yel yul` question that hopes for *no*. When either of two stacked act words is a question word, the turn takes the question tone `?` where a plain question does: right after both act words in a yes/no body, on the front of the fill-ask word in a fill-ask body (`yel yal ?zar dubogal vabuvul.`). Contrast: `yel ? zawan vudurul.` = Are you leaving?; `yel yol ? zawan vudurul.` = Tell me: are you leaving?; `yel yul ? zawan vudurul.` = You're not leaving, are you? Word order matters: `yul yel` (prohibition first) forbids and only sounds like a question, so no answer is owed (`yul yel ? zawan vudurul.` = Must you leave?); `yel yul` really asks and shows which answer you want. ≠ check-back, which asks the listener to confirm a claim you have already made. -->
 
-A question can also sound like a command or a prohibition. It still asks, and the first word says so. Whenever either of two stacked act words is a question word, the [question tone](/questions#question-tone) `?`, the written mark for a question's raised voice, goes right after both of them.
+A question can also sound like a command or a prohibition. It still asks, and the first word says so. Whenever either of two stacked act words is a question word, the turn sounds like a question, so it takes the [question tone](/questions#question-tone) `?`, the written mark for a question's raised voice. The mark goes where it goes in a plain question: right after both act words when the body is a yes/no question, and on the front of the fill-ask word when the body is a fill-ask (`yel yal ?zar dubogal vabuvul.`, the quiz above).
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English |
@@ -420,9 +420,9 @@ y-command | g-quiet
 **5.** *Who even claps?* (nobody does)
 
 ::: details Show answer
-`yal yel zar vaguyal.`
+`yal yel ?zar vaguyal.`
 
-y-statement | y-question | z-wh | v-clap
+y-statement | y-question | ?z-wh | v-clap
 :::
 
 **6.** *Tell me who stopped.* (an answer is required)
@@ -467,10 +467,10 @@ y-prohibition | g-angry
 *Don't be angry!*
 :::
 
-**5.** `yel yal ? zar valamal.`
+**5.** `yel yal ?zar valamal.`
 
 ::: details Show answer
-y-question | y-statement | ? | z-wh | v-laugh
+y-question | y-statement | ?z-wh | v-laugh
 
 *So who laughed?* (I know who; you say it)
 :::
@@ -495,12 +495,12 @@ y-prohibition | y-command | v-stop
 Two different act words stack as one sarcastic turn; repeating **`yol`** only insists on the command.
 :::
 
-**2.** *Who laughs?* (nobody does; no reply is owed) `yal yel zar valamal.` or `yel yal ? zar valamal.`
+**2.** *Who laughs?* (nobody does; no reply is owed) `yal yel ?zar valamal.` or `yel yal ?zar valamal.`
 
 ::: details Show answer
-`yal yel zar valamal.`
+`yal yel ?zar valamal.`
 
-y-statement | y-question | z-wh | v-laugh
+y-statement | y-question | ?z-wh | v-laugh
 
 A rhetorical question puts the statement word first; **`yel yal`** is a quiz and wants the answer said.
 :::

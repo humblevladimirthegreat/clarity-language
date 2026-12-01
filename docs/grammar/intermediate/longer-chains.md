@@ -93,6 +93,12 @@ That's why you cannot put two relation words *after* the same first noun. To kee
 >
 > "a guard who is both Azozon and the police officer"
 
+> `zagayul gorel blazozon. zagayul gorel blebayol.`
+>
+> z-guard | [g-IDENTITY | bl-Azozon] . z-guard | [g-IDENTITY | bl-police]
+>
+> "A guard is the same person as Azozon. The guard is the same person as the police officer."
+
 A verb can take several `/h/` or `/th/` units. Each plain word counts as one unit, and so does a host with its `/b/` (plus any `/w/` before it). This sentence has two `/h/` units, `hadurom` and the `hewem` pair:
 
 > `zazozon hadurom hewem blodozel vowurol.`

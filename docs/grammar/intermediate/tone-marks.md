@@ -304,6 +304,6 @@ z-Azozon | v-see | ?d-trumpet
 
 ! | z-Azozon | d-trumpet | v-find
 
-The tone mark goes before what it colors, not after the period.
+The tone mark goes before what it applies to, not after the period.
 :::
 

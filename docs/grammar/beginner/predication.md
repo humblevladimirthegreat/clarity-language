@@ -17,7 +17,7 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 
 ### Property (*is ADJ*)
 <a id="classification-property"></a>
-<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* takes a closing `gal` (joins.md). A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese); `-n` names the country itself. -->
+<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* takes a closing `gal` (joins.md). A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese). -->
 
 To say someone *is* a quality (*Azozon is challenging*), say the noun and then the quality on `/ɡ/`. It's the pair you already write for *a blue dog*, and you add nothing to it: there's no verb and no separate *is*. The `/ɡ/` word is the piece English would put after *is*.
 
@@ -53,7 +53,7 @@ English can also put the quality after the verb, as in *Alazun left tired*. In A
 >
 > "Alazun is tired. Alazun leaves."
 
-To say someone belongs to a country or tradition (*Japanese*), use the `-m` ending. The name ending `-n` names the country itself (*Japan*).
+To say someone belongs to a country or tradition (*Japanese*), use the `-m` ending.
 
 > `zazozon gazabanam.`
 >
@@ -366,14 +366,14 @@ y-question | z-police | v-exist
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *Alazun is Japanese.* `zalazun gazabanam.` or `zalazun gazabanan.`
+**1.** *Alazun is Japanese.* `zalazun gazabanam.` or `zalazun vazabanam.`
 
 ::: details Show answer
 `zalazun gazabanam.`
 
 z-Alazun | g-japanese
 
-Belonging to a country takes **-m**; **-n** names the country itself.
+A quality that describes the noun is a `/ɡ/` word right after it, and belonging to a country takes **-m**; on `/v/` the root would be a verb, something Alazun does.
 :::
 
 **2.** *The guard is angry.* (the guard already mentioned) `zagayul gonumul.` or `zagayur gonumul.`

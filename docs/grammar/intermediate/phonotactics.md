@@ -66,11 +66,11 @@ The three stacks that start with `u` fall, and the other three rise (cue: a fall
 **Related form:** an `x` at the start of a word is not a compound seam. That word carries the [continue](/speech-moves#continue-x) prefix, which adds a sentence to the speech move you already started, as in `xahom` *therefore*. A seam `x` always has a root on each side of it.
 
 ### Number-word exception {#number-word-exception}
-<!-- Agent summary: number word = `r` right after the role letter; ordinary words never have that cluster (their roots start with a vowel) → role letter + `r` = a number is coming (`gonumul` angry vs `gragel` three). Marker = `ra`, `ru`, `re` or `ro`: `gragel` = `g` + `ra` + digit `ge` + `-l`. Count from the end: `#-` before the digits, spelled and spoken `ruo`; its two vowels = two syllables. Code (marker `re`): may hold letters as well as digits, spelled aloud one letter name at a time; its body may break the word shape two ways: a vowel letter after a short break written `'` (`zre'ebal`), and then two vowels side by side, even the same vowel twice (`zrebu'ul`). A code never sounds like a root (role letter + `r` comes first). `'` only inside a code. -->
+<!-- Agent summary: number word = `r` right after the role letter; ordinary words never have that cluster (their roots start with a vowel) → role letter + `r` = a number is coming (`gonumul` angry vs `gragel` three). Marker = `ra`, `ru`, `re` or `ro` (`ru` = below zero, taught later): `gragel` = `g` + `ra` + digit `ge` + `-l`. Count from the end: `#-` before the digits, spelled and spoken `ruo`; its two vowels = two syllables. Code (marker `re`): may hold letters as well as digits, spelled aloud one letter name at a time; its body may break the word shape two ways: a vowel letter after a short break written `'` (`zre'ebal`), and then two vowels side by side, even the same vowel twice (`zre'e'el`). A code never sounds like a root (role letter + `r` comes first). `'` only inside a code. -->
 
 When English says *how many* or *which place*, Ageben uses a [number word](/numbers). A number word puts `r` right after the role letter. Ordinary words never have that cluster, because their roots start with a vowel, so a role letter followed directly by `r` tells you a number is coming. Compare `gonumul` *angry* with `gragel` *three*: after the `g`, the first word has the vowel that starts its root, and the second has `r`.
 
-The `r` and the vowel after it are the marker, which is `ra`, `ru`, `re`, or `ro`. You've used three of them: `ra` on a count (`gragel` *three*), `ro` on a rank (`grogel` *third*), and `re` on a code (`gregel`, written `g_3`). To count from the end, write `#-` before the digits; it is spelled and spoken `ruo`. As in a vowel stack, the two vowels stay two separate syllables.
+The `r` and the vowel after it are the marker, which is `ra`, `ru`, `re`, or `ro`. You've used three of them: `ra` on a count (`gragel` *three*), `ro` on a rank (`grogel` *third*), and `re` on a code (`gregel`, written `g_3`). `ru` marks a number below zero, which comes later. To count from the end, write `#-` before the digits; it is spelled and spoken `ruo`. As in a vowel stack, the two vowels stay two separate syllables.
 
 > `zogozelx gragel vuzuvem.`
 >
@@ -80,12 +80,12 @@ The `r` and the vowel after it are the marker, which is `ra`, `ru`, `re`, or `ro
 
 `gragel` is `g` + `ra` + digit `ge` + `-l`.
 
-A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time. The part that holds them may break the ordinary word shape in two ways. A vowel letter comes after a short break, written **`'`**: `zre'ebal` is `z` + `re` + `'e` + `ba` + `-l`, the letter `e` and then the digit 1. Two vowels may then sit side by side, even the same vowel twice: `zrebu'ul` spells the letters `b` and `u`, and because the name of `b` is `bu`, one `u` comes right after another.
+A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time. The part that holds them may break the ordinary word shape in two ways. A vowel letter comes after a short break, written **`'`**: `zre'ebal` is `z` + `re` + `'e` + `ba` + `-l`, the letter `e` and then the digit 1. Two vowels may then sit side by side, even the same vowel twice: `zre'e'el` spells the letter `e` twice, so one `e` comes right after another.
 
 The role letter plus `r` already tells you a number is coming, so a code never sounds like a root. You'll meet the `'` only inside a code.
 
 ### Syllabic `l` {#syllabic-l}
-<!-- Agent summary: a hosted extra noun writes `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon`). When the hosted word is a number (`r` next), the `l` is a beat of its own, like the end of English *bottle*, and `r` starts the next beat: `bral` /bɹäl/ vs `blral` /bl̩.ɹäl/; `blragel` = *bl-ra-gel*. So no syllable inside the word ends on a consonant, and a consonant that closes a beat still means the word has ended. The only beat with no vowel letter; it can be held like a vowel. -->
+<!-- Agent summary: a hosted extra noun writes `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon`). When the hosted word is a number (`r` next), the `l` is a beat of its own, like the end of English *bottle*, and `r` starts the next beat: `bragel` /bɹä.ɡe̞l/ vs `blragel` /bl̩.ɹä.ɡe̞l/ = *bl-ra-gel*. So no syllable inside the word ends on a consonant, and a consonant that closes a beat still means the word has ended. The only beat with no vowel letter; it can be held like a vowel. -->
 
 A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l` after its `b`. Before a vowel, `bl` is one ordinary start of a beat (`blazozon` /blä.zo̞.zo̞n/). A number word has no vowel there, because its `r` comes next. When the hosted word is a number, say the `l` as a beat of its own, like the end of English *bottle* <IpaPlay file="En-us-bottle.mp3" label="bottle" />. The `r` then starts the next beat as usual.
 
@@ -93,10 +93,10 @@ The table sets a plain `/b/` number word beside the same word with the `l`. The 
 
 | Ageben | IPA |
 |--------|-----|
-| `bral` | /bɹäl/ |
-| `blral` | /bl̩.ɹäl/ |
+| `bragel` | /bɹä.ɡe̞l/ |
+| `blragel` | /bl̩.ɹä.ɡe̞l/ |
 
-A number with digits works the same way: `blragel` is *bl-ra-gel*.
+Spelled out beat by beat, `blragel` is *bl-ra-gel*.
 
 Because the `l` is a beat of its own, no syllable inside the word ends on a consonant. The rule from [Phonology](/phonology#word-edges) still holds: a consonant closes a beat only at the end of a word, so a closing consonant tells the listener the word has ended.
 
