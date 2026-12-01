@@ -15,8 +15,9 @@ Inbound links: npm run page-refs -- digit-strings.md
 English writes some numbers as codes rather than amounts, such as a phone or room number, and writes clock times and dates in digits too. A code takes the digit-string marker `re` (written `_`), so it stays a code rather than an amount and can stand in any role. A clock time or a date is the same kind of digit string with no relation word before it, and its numbers are read by position, so the word already says which one is the hour or the month.
 
 ### Digit-strings {#digit-strings}
+<!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re` for `ra`: role letter + `re` + digit syllables + ending; a comma is spoken `the`. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-` word after a relation word. Endings: `-l` exact label (usual), `-n` official designation, `-r` with digits repeats a code already mentioned. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`. -->
 
-When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**). A code takes no exponent (power of ten) and no percent. The code can then fill whatever role the clause needs (`/d/`, `/b/`, `/ɡ/`).
+When English uses a number as a **code** (a phone, room, channel, or serial number) rather than an amount, write it with the digit-string marker **`re`** (written **`_`**). After the `_` you write the digits as they are. The code can then fill whatever role the clause needs (`/d/`, `/b/`, `/ɡ/`).
 
 > `zazozon d_555,123,4567 vayebel.`
 >
@@ -26,6 +27,26 @@ When English uses a number as a **code** (a phone, room, channel, or serial numb
 >
 > "Azozon sees 555-123-4567."
 
+The 🔊 line is how you say it. The word is built like a [count](numbers.md#counts) word, with `re` where a count has `ra`: the role letter `d`, the marker `re`, one syllable for each digit, and the ending `-l`. Each comma is said as `the`. A code takes no exponent (power of ten) and no percent.
+
+The marker is how a listener tells a code from an amount. With `ra` the number says how many books there are, and with `_` it's the label on one book:
+
+> `zazozon danalx gragel vayebel.`
+>
+> z-Azozon | [d-book-x | g-three] | v-see
+>
+> "Azozon sees three books."
+
+> `zazozon danal g_3 vayebel.`
+>
+> 🔊 `zazozon danal gregel vayebel.`
+>
+> z-Azozon | [d-book | g-_3] | v-see
+>
+> "Azozon sees book 3."
+
+In *book 3* the code sits on the noun it labels, as `/ɡ/`. Do that whenever you keep the noun (*channel* `g_7`). To place an event by a code (*on channel 7*), put the code in a `bl-` word after a relation word (`/h/` *on* + `bl_7`).
+
 Pick the ending by what the code does:
 
 | Ending | Use |
@@ -34,13 +55,13 @@ Pick the ending by what the code does:
 | `-n` | an official designation |
 | `-r` | with digits, repeats a code already mentioned |
 
-A label keeps its digits exactly as written.
+Every code so far ends in `-l`, the usual ending. The other two go in the same place: code 7 as an official designation is `dreren`, and `-r` after the digits says the same code again once you've mentioned it.
 
-To place an event by a code (*on channel 7*), put the code in a `bl-` word after a relation word (`/h/` *on* + `bl_7`). To keep the noun the code labels, put the code on that noun as `/ɡ/` (*channel* `g_7`).
+A label keeps its digits exactly as written, so `d_007` and `d_7` are different codes.
 
 #### Fields {#code-fields}
 
-A comma in a code marks a **field**: a part that is a value of its own, such as the area code in a phone number or the hour in a clock time. The comma is part of the code, so `d_15,30` and `d_1530` are different words.
+A comma in a code marks a **field**: a part that is a value of its own, such as the area code in a phone number or the hour in a clock time. The comma is part of the code, so `d_15,30` and `d_1530` are different words. You hear the difference as well, because the comma is said as `the`: `drebazathegemol` has it and `drebazagemol` doesn't.
 
 | Rule | Examples |
 |------|----------|
@@ -52,7 +73,7 @@ A comma in a code marks a **field**: a part that is a value of its own, such as 
 
 #### Plural labels {#plural-labels}
 
-English makes a label plural to name the whole run of labels that start with it: *the ’90s* are the years 90 through 99, and *the 1800s* are 1800 through 1899. Put plural `-x` on the label: `z_90x`. The final zeros stand for any digit, so `_90x` covers 90 to 99. Only a label with digits takes `-x`; a count does not.
+English makes a label plural to name the whole run of labels that start with it: *the ’90s* are the years 90 through 99, and *the 1800s* are 1800 through 1899. Put plural `-x` on the label: `z_90x`. The final zeros stand for any digit, so `_90x` covers 90 to 99, and `z_1800x` covers 1800 to 1899.
 
 > `zazozon vowurol herom bl_90x.`
 >
@@ -62,9 +83,12 @@ English makes a label plural to name the whole run of labels that start with it:
 >
 > "Azozon walked in the ’90s."
 
-### Time {#time}
+Only a label with digits takes `-x`; a count does not. For *three books* the `-x` goes on the noun and the number word stays as it is: `danalx gragel`.
 
-To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it. Clock takes marker `re` (spoken **`hre`**, written `h_…`). Date takes calendar-ordinal **`oe`** (spoken **`hroe`**, written `h_#…`). Fields are read by position, so the word already says which number is the hour or the month.
+### Time {#time}
+<!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`, spoken `hre`, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`, spoken `hroe`, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a month or year → that noun in `/b/` after `herom`. Endings: `-l` exact, `-m` fuzzy, `-n` named schedule or date, `-r` with digits repeats one already mentioned. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
+
+To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it. A clock time takes the marker `re`, so it's spoken **`hre`** and written `h_…`. Its fields are read by position, the hour and then the minute, so the word already says which number is which.
 
 > `h_15,30 zazozon vowurol.`
 >
@@ -73,6 +97,34 @@ To say when something happens by the clock or the calendar (*at 15:30*, *on 22 J
 > h-_15,30 | z-Azozon | v-walk
 >
 > "At 15:30 Azozon walks."
+
+A date takes the calendar-ordinal **`oe`** (spoken **`hroe`**, written `h_#…`). Its fields are the day and then the month:
+
+> `h_#22,7 zazozon vowurol.`
+>
+> 🔊 `hroedodotherel zazozon vowurol.`
+>
+> h-_22,7 | z-Azozon | v-walk
+>
+> "On 22 July Azozon walks."
+
+In writing, the `#` tells a date from a clock time, and in speech it's `hroe` against `hre`. Here the same digit is an hour and then a day of the month:
+
+> `h_9 zazozon vowurol.`
+>
+> 🔊 `hrenal zazozon vowurol.`
+>
+> h-_9 | z-Azozon | v-walk
+>
+> "At 9:00 Azozon walks."
+
+> `h_#9 zazozon vowurol.`
+>
+> 🔊 `hroenal zazozon vowurol.`
+>
+> h-_9 | z-Azozon | v-walk
+>
+> "On the 9th Azozon walks."
 
 Clock and date together:
 
@@ -84,6 +136,8 @@ Clock and date together:
 | **Month or year alone** | A month is an ordinal on **`amalo`** *month*, counting from January, the same way as weekdays: *March* is the third month (`zamalom grogel`). A year is a label on **`ovuva`** *year* (`zovuvam g_1962`). To place an event in one, put that noun in `/b/` after **`herom`** *during*. |
 | **When-frame** | Ordinary lexicon `/h/` (*until*, *before*, recency), clock/date above, or a signed offset (*three hours ago* / *in three hours*). There is no past or future ending. An amount of time (*for 3 days*) is a relation word plus a measure phrase. |
 
+The weekday and month rows use the [rank](numbers.md#ordinals) words with `ro`: `zolerom grobal` is word for word *the first weekday*, and `zamalom grogel` is *the third month*. The year row puts a code on a noun, the way *book 3* does.
+
 The endings work as on a code, with one more:
 
 | Ending | Use |
@@ -92,6 +146,8 @@ The endings work as on a code, with one more:
 | `-m` | fuzzy (*around 15:30*) |
 | `-n` | a named schedule or date |
 | `-r` | with digits, repeats a clock time or date already mentioned |
+
+The ending is the last letter of the spoken word, so *at 15:30* exactly is `hrebazathegemol`, and *around 15:30* is `hrebazathegemom`.
 
 Timezone, era, and calendar system are ordinary lexicon `/h/` beside the number word.
 
@@ -115,11 +171,25 @@ With one verb, the two halves may also sit on either side of it, as two extra no
 >
 > "Azozon walks from 9:00 to 17:00."
 
-For a decade (*the ’90s*), use a [plural label](#plural-labels).
+For a decade (*the ’90s*), use a [plural label](#plural-labels), a label with `-x` on it (`bl_90x`).
 
 **Compare with:** a phone or room code uses the same `_` marker under `/d/` `/b/` `/ɡ/`, not bare `/h/`. Restrictor `har` is *sometimes*.
 
-**Not the same job as:** `hragel` (*three times*) and `hrogel` (*for the third time*). Clock time `h_15,30` is still a digit-string.
+**Not the same job as:** `hragel` (*three times*) and `hrogel` (*for the third time*). Those are a count and a rank under `/h/`, with `ra` and `ro` where a clock time has `re`. Clock time `h_15,30` is still a digit-string. Here are a count and a clock time with the same digit:
+
+> `hragel zazozon vowurol.`
+>
+> h-three | z-Azozon | v-walk
+>
+> "Azozon walks three times."
+
+> `h_3 zazozon vowurol.`
+>
+> 🔊 `hregel zazozon vowurol.`
+>
+> h-_3 | z-Azozon | v-walk
+>
+> "At 3:00 Azozon walks."
 
 ### Practice {#beginner-practice}
 
