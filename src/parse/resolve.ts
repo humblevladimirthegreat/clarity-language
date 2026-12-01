@@ -127,7 +127,7 @@ type Ctx = {
   asks: AskRecord[];
   shared: SharedRecord[];
   gaps: LexWord[];
-  /** Blanks owned by a `dorl` dependent (the rest of the sentence after it). */
+  /** Blanks owned by a `derl` dependent (the rest of the sentence after it), under any act. */
   innerGaps: LexWord[];
   /** The stand-in of the dependent the walk is inside, if any. */
   standIn?: LexWord;
@@ -1001,10 +1001,10 @@ function noteRangeBlanks(ctx: Ctx, units: Unit[]): void {
   });
 }
 
-/** A blank under a question: the outer ask's, or in a `derl` (question-like) dependent its own (questions.md#embedded-whether). */
+/** A blank in a `derl` (question-like) dependent is its own under any act, else the question's (fill-ask-roles.md#blank-in-dependent). */
 function pushGap(ctx: Ctx, word: LexWord): void {
   if (ctx.standIn?.raw[1] === "e") ctx.innerGaps.push(word);
-  else ctx.gaps.push(word);
+  else if (ctx.question) ctx.gaps.push(word);
 }
 
 /** Note a landmark this word puts in play, by the slot it fills. */
@@ -1035,7 +1035,7 @@ function considerWord(ctx: Ctx, word: LexWord, slot?: WordSlot): void {
   noteLandmark(ctx, word, slot);
 
   if (ctx.question && isJoinGap(word)) ctx.gaps.push(word);
-  if (ctx.question && slot === "hook" && ctx.rangeBlanks.has(word)) pushGap(ctx, word);
+  if (slot === "hook" && ctx.rangeBlanks.has(word)) pushGap(ctx, word);
 
   const name = ctx.goodbye ? undefined : nameKey(word);
   if (name) ctx.named.add(name);
@@ -1063,8 +1063,7 @@ function resolveVisitor(ctx: Ctx): Visitor {
     },
     join(join, site) {
       bindLandmark(ctx, join);
-      if (!ctx.question || !isJoinGap(join)) return;
-      pushGap(ctx, join);
+      if (isJoinGap(join)) pushGap(ctx, join);
     },
     enter(node) {
       if (node.kind === "npPackage") ctx.packageHead = node.pkg.head;

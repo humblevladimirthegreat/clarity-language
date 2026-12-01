@@ -534,6 +534,14 @@ describe("resolve — yes/no vs fill-ask (questions.md)", () => {
     assert.deepEqual(both.gaps.map((g) => g.raw), ["zar"]);
     assert.equal(both.inner?.length, 1);
   });
+
+  it("gives a blank in a derl dependent to the dependent under a statement too (fill-ask-roles.md#blank-in-dependent)", () => {
+    const reported = resolveOf("zazozon vanam derl zar vowurol.").asks[0]!;
+    assert.equal(reported.kind, "none");
+    assert.deepEqual(reported.gaps, []);
+    assert.deepEqual(reported.inner?.map((g) => g.raw), ["zar"]);
+    assert.equal(resolveOf("zazozon vanam darl zar vowurol.").asks[0]!.inner, undefined);
+  });
 });
 
 describe("resolve — SHARED (comparatives.md / numbers.md)", () => {

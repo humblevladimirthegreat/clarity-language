@@ -524,7 +524,10 @@ export type AskRecord = {
   kind: AskKind;
   /** Join `-r` gaps in spoken order (fill-all). */
   gaps: LexWord[];
-  /** Blanks inside a `dorl` dependent under a question: the dependent's own question, not the outer ask (questions.md#embedded-whether). */
+  /**
+   * Blanks inside a `derl` dependent, under any act: the dependent's own question, not the outer ask
+   * (fill-ask-roles.md#blank-in-dependent). A reply never fills them; under a statement the ask's kind stays `none`.
+   */
   inner?: LexWord[];
 };
 
