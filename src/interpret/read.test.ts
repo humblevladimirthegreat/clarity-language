@@ -1208,6 +1208,21 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
     assert.equal(range?.words[0]!.raw, "uel");
     assert.ok(range?.hosted?.kind === "number" && range.hosted.word.raw === "gragel");
   });
+
+  it("ranges.md#number-ranges: a range on a hooked landmark's label sits on its number, no stray predicate", () => {
+    const [reading] = readText("zazozon al burahal g_3 oel g_5 vowurol.", tables);
+    assert.deepEqual(reading!.claim.predicate, []);
+    const landmark = reading!.claim.details.find((d) => d.key === "hookJob:extraNoun")?.hosted;
+    assert.ok(landmark?.kind === "thing");
+    const number = landmark.details.find((d) => d.key === "lexReading:number")!;
+    assert.equal(number.words[0]!.raw, "g_3");
+    const range = number.details?.find((d) => d.kind === "range");
+    assert.equal(range?.key, "hookJob:span");
+    assert.ok(range?.hosted?.kind === "number" && range.hosted.word.raw === "g_5");
+    // A `/b/` on the right is the path's other end, from room 3 to room 5.
+    const [path] = readText("zazozon ul burahal g_3 oel burahal g_5 vowurol.", tables);
+    assert.deepEqual(path!.claim.details.map((d) => d.key), ["hookJob:extraNoun", "hookJob:extraNoun"]);
+  });
 });
 
 describe("reader: links that point back past a period", () => {

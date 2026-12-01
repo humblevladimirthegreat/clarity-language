@@ -125,7 +125,7 @@ A word right after B describes B alone, not the range. To describe the range its
 
 **Compare with:** for *through* in a range, use `oel`; `uel` leaves B out. As an extra noun, `uel` + `/b/` is *through* a place.
 
-**Compare with:** a hook right after a [landmark](/extra-noun-hooks#extra-noun-intermediate) describes that landmark, never a range: `al bohahal oel bobewol` is *in the house toward the pencil*. For *from X to Y*, use `ul` … `oel` with a `/b/` after each (`zazozon ul b_9 oel b_17 vowurol`, *Azozon walks from 9:00 to 17:00*).
+**Compare with:** a hook and a `/b/` right after a [landmark](/extra-noun-hooks#extra-noun-intermediate) describe that landmark, never a range: `al bohahal oel bobewol` is *in the house toward the pencil*. For *from X to Y*, use `ul` … `oel` with a `/b/` after each (`zazozon ul b_9 oel b_17 vowurol`, *Azozon walks from 9:00 to 17:00*). The role letter after the hook decides: a `/ɡ/` number there is the other end of a range on the landmark's own number, as the next section shows.
 
 ### Ranges of numbers {#number-ranges}
 
@@ -146,6 +146,18 @@ To count a range of things, put the endpoints on the counted noun, the same way 
 > "Three to five dogs walk."
 
 A word on the counted noun describes the whole range. A word after B still describes B alone, as with any range.
+
+A landmark's number takes a range the same way. *Room 3* is `burahal g_3`, the noun and then its `/ɡ/` [label](number-markers.md#marker-vowel-referential-identity). Put the range hook and the second label after it to name every room from 3 through 5:
+
+> `zazozon al burahal g_3 oel g_5 vowurol.`
+>
+> z-Azozon | [in | [b-room | g-_3]] | through | g-_5 | v-walk
+>
+> "Azozon walks in rooms 3 through 5."
+
+A count works the same on a landmark (`al burahal gragel oel grazal`, *in three to five rooms*), and so do ordinals (`al burahal g#3 oel g#5`, *in the 3rd through 5th rooms*).
+
+**Compare with:** `zazozon ul burahal g_3 oel g_5 vowurol.` is *Azozon walks from rooms 3 through 5*, one range of rooms. For the path *from room 3 to room 5*, keep a `/b/` on the right: `zazozon ul burahal g_3 oel burahal g_5 vowurol.` The second end is then a second landmark, not a label.
 
 The other range hooks and endings work the same way. `uel` still leaves out the end you say second:
 
