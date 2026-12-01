@@ -17,8 +17,9 @@ Inbound links: npm run page-refs -- same-role-words.md
 English *ahead of*, *while*, and *like* can relate two people or two acts that share the rest of one sentence: *Azozon walks ahead of Ahelan*, *walks while singing*, *Azozon, like Ahelan, walks*. Ageben puts one word between the two, and the first section gives the shape all four such words share. *Before* and *after* then put one of the two first, *while* puts them at the same time, and *like* holds one up as the case the other matches.
 
 ### Same-role words {#same-role-words}
+<!-- Agent summary: same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B. B, right after the word, keeps A's role letter and is a second member of A's role in the same event. A = the nearest phrase before the word with B's role letter; B a verb → A is the verb before it, not the subject. The part the two share is said once; a hinge (`habam blarl`) relates two whole events instead. No role letter, like a hook, but a whole root + ending (four letters or more). Four words, open `-m` / closed `-l`: `abam` / `abal` *before*, *ahead of*; `alam` / `alal` *after*, *behind*; `erom` / `erol` *while*, *at the same time as*; `ewem` / `ewel` *like*. Ending as on the same-role hooks: `-m` = B may not be the only one, `-l` = B is the whole of it; unsure → `-m`. Alone as a one-word reply the word is its root's citation (`abal` = *backpack*). A same-role hook sits in the same place (`zuvayal am zazozon`) but changes who fills the role; a same-role word keeps both members and says how B relates to A. -->
 
-English *Azozon walks ahead of Ahelan* says that two people walk and puts one ahead of the other. A **same-role word** relates two phrases that play the same role in one sentence (two subjects, two objects, or two verbs). It is a relation word you already know with its role letter dropped: `habam` *before* becomes `abam`. So the part the two share is said once. A [hinge](/dependents#hinges) such as `habam blarl` relates two whole events instead, so the walking would be said twice, once in each sentence.
+English *Azozon walks ahead of Ahelan* says that two people walk and puts one ahead of the other. For that, Ageben has the **same-role word**: one word between two phrases that play the same role in one sentence (two subjects, two objects, or two verbs). It's a relation word you already know with its role letter dropped, so `habam` *before* becomes `abam`. The part the two phrases share is said once. A [hinge](/dependents#hinges) such as `habam blarl` relates two whole events instead, so the walking would be said twice, once in each sentence.
 
 ```text
 A WORD B
@@ -26,9 +27,9 @@ A WORD B
 
 - **B**, the phrase right after the word, keeps A's role letter. B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too.
 - **A** is the nearest phrase before the word that has B's role letter. When B is a verb, A is the verb before it, not the subject.
-- The word has no role letter, like a hook, but it is a whole root plus an ending (four letters or more), so it never looks like a two- or three-letter hook.
+- The word itself has no role letter, like a hook. You can still tell the two apart by length: a same-role word is a whole root plus an ending, four letters or more, and a hook is two or three letters.
 
-Four relation words have a same-role form:
+Four relation words have a same-role form. To make one, take the relation word in the **From** column and drop its `h`:
 
 <!-- cheat-sheet: to-english -->
 | Open `-m` | Closed `-l` | From | English |
@@ -38,15 +39,18 @@ Four relation words have a same-role form:
 | `erom` | `erol` | `herom` | *while*, *at the same time as* |
 | `ewem` | `ewel` | `hewem` | *like* |
 
-The ending says whether B is the whole of it, as on the [same-role hooks](/hooks#closed-and-open-endings). `-m` says B may not be the only one (*and maybe others*). `-l` says B is the whole of it. When you are unsure, prefer `-m`. On its own as a one-word reply, the word is just its root's citation: `abal` is *backpack*.
+The ending says whether B is the whole of it, as it does on the [same-role hooks](/hooks#closed-and-open-endings). `-m` says B may not be the only one (*and maybe others*). `-l` says B is the whole of it. When you're unsure, prefer `-m`.
+
+A same-role word said on its own, as a one-word reply, is just its root's citation: `abal` is *backpack*.
 
 **Related form:** the [same-role hooks](/hooks#including) sit in the same place, between two phrases of one role (`zuvayal am zazozon` *the family, including Azozon*). A hook changes who fills the role. A same-role word keeps both members and says how B relates to A: earlier, later, at the same time, or alike.
 
 <!-- Examples of the four words start in the next section: the learning-order check homes each word in its own section, so none can appear here first. -->
 
 ### Before and after (`abam` / `alam`) {#before-and-after}
+<!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`: B may not be the only one; `-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). Between two verbs = two acts of the same doer in order, A = the nearest verb before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
 
-English *before* and *ahead of* put A first; *after* and *behind* put A second. Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B. B fills the same role: in a line of walkers, both walk.
+English *before* and *ahead of* put A first; *after* and *behind* put A second. Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B. B fills the same role, so in a line of walkers both walk.
 
 > `zazozon abam zahelan vowurol.`
 >
@@ -60,7 +64,7 @@ English *before* and *ahead of* put A first; *after* and *behind* put A second. 
 >
 > "Azozon walks behind Ahelan." (Ahelan walks too)
 
-With `-l`, Ahelan is the only one Azozon walks ahead of or behind:
+Both of these end in `-m`, so Ahelan may not be the only one Azozon walks ahead of or behind. With `-l`, Ahelan is the only one:
 
 > `zazozon abal zahelan vowurol.`
 >
@@ -74,7 +78,7 @@ With `-l`, Ahelan is the only one Azozon walks ahead of or behind:
 >
 > "Azozon walks behind just Ahelan."
 
-Between two verbs, the word orders two acts of the same doer. A is `vowurol`, the nearest verb before `abam`:
+Between two verbs, the word puts two acts of the same doer in order. A is the nearest verb before the word, which is `vowurol` in both sentences below, so with `abam` the walking comes first, and with `alam` it comes second:
 
 > `zazozon vowurol abam vazuvol.`
 >
@@ -82,7 +86,13 @@ Between two verbs, the word orders two acts of the same doer. A is `vowurol`, th
 >
 > "Azozon walks before swimming."
 
-To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first, as with any blank that completes a word. A is then the nearest phrase with the blank's role letter after the pair:
+> `zazozon vowurol alam vazuvol.`
+>
+> z-Azozon | v-walk | after.open | v-swim
+>
+> "Azozon walks after swimming."
+
+To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first. That's where any blank goes when it completes a word: at the front, together with that word. A is then the nearest phrase with the blank's role letter after the pair:
 
 > `yel abam zar zazozon vowurol.`
 >
@@ -92,11 +102,12 @@ To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first, 
 
 When the blank is A, it already comes first, and nothing moves: `yel zar abam zazozon vowurol.` asks *Who walks ahead of Azozon?*
 
-**Compare with:** a [route join](/rank-joins#route-ao) and an [ordered range](/ranges#ranges) also put members in order. `zazozon zahelan zaol` lists every member in order (*Azozon, then Ahelan*). `zazozon aol zahelan` walks from one end to the other, taking in everyone between. `zazozon abam zahelan` relates just the two, with Ahelan as the background.
+**Compare with:** a [route join](/rank-joins#route-ao) and an [ordered range](/ranges#ranges) also put members in order. `zazozon zahelan zaol` lists every member in order (*Azozon, then Ahelan*). `zazozon aol zahelan` is the range from one end to the other, with everyone between. `zazozon abam zahelan` relates just the two, with Ahelan as the background.
 
 **Compare with:** [the landmark's own front](/viewpoint#landmark-facing) places A against something that stays put: `gazuhothel blohahal` *behind the house*. Use `alam` for behind someone who is moving too.
 
 ### While (`erom`) {#same-role-while}
+<!-- Agent summary: `erom` = A and B happen at the same time. Most often B is a second verb of the same doer (`zazozon vowurol erom vozuyel.` = Azozon walks while singing); between two subjects = *at the same time as* (`zazozon erom zahelan vozuyel.`). `erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while* (`zazozon vezuyol erol vowurol.` = talks only while walking; `zazozon vezuyol erom vowurol.` = talks while walking, and B may not be the only time). Two events with their own doers and verbs → the hinge, each event its own sentence after `blarl` (`zazozon vowurol herom blarl zahelan vozuyel.`); `erom` when the two share the rest of the sentence. Closed hinges close the same way: `herol` = during B and at no other time (`zazozon vowurol herol blozulul.`); closing *if* keeps *enough* and adds *no other route* → `thohel` = *if and only if*; a condition that is only needed, *only if* = `thebem`. -->
 
 English *while* and *at the same time as* say that two things happen together. Use `erom` when A and B happen at the same time. Most often B is a second verb of the same doer:
 
@@ -108,7 +119,13 @@ English *while* and *at the same time as* say that two things happen together. U
 
 Between two subjects, it is *at the same time as*: `zazozon erom zahelan vozuyel.` *Azozon sings at the same time as Ahelan.*
 
-With `-l`, `erol` keeps the reading of *while* and adds that B is the whole of it: A happens during B and at no other time. English says *only while*.
+With `-l`, `erol` keeps the reading of *while* and adds that B is the whole of it: A happens during B and at no other time. English says *only while*. Here is one sentence with each ending:
+
+> `zazozon vezuyol erom vowurol.`
+>
+> z-Azozon | v-tell | while.open | v-walk
+>
+> "Azozon talks while walking."
 
 > `zazozon vezuyol erol vowurol.`
 >
@@ -116,13 +133,16 @@ With `-l`, `erol` keeps the reading of *while* and adds that B is the whole of i
 >
 > "Azozon talks only while walking."
 
+With `erom`, the walking may not be the only time Azozon talks.
+
 **Compare with:** a [hinge](/dependents#hinges) relates two whole events, each its own sentence after `blarl`, so the two can have different doers and different verbs: `zazozon vowurol herom blarl zahelan vozuyel.` *Azozon walks while Ahelan sings.* Use `erom` when the two share the rest of the sentence, so it is said once.
 
 **Compare with:** [closed hinges](/because-and-iff#closed-hinges) close the same way. The *while* hinge `herol` is *during B and at no other time* (`zazozon vowurol herol blozulul.` *Azozon walks only while the thunderstorm lasts.*). Closing *if* keeps *enough* and adds *no other route*, so `thohel` is *if and only if*. A condition that is only needed, English *only if*, is `thebem`.
 
 ### Like (`ewem`) {#same-role-like}
+<!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `ewel` ≠ *exactly like*: an exact match = `hewel` + a `bl-` model, which says how the act is done (`zazozon hewel blahelan vowurol.` = Azozon walks exactly like Ahelan). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
 
-English *Azozon, like Ahelan, walks* says that both walk, and holds up Ahelan as the case Azozon matches. Use `ewem` between the two: B is a second member of the same role, so Ahelan walks too, and B is the case held up for A to match.
+English *Azozon, like Ahelan, walks* says that both walk, and holds up Ahelan as the case Azozon matches. Use `ewem` between the two. B is a second member of the same role, so Ahelan walks too, and B is the case held up for A to match.
 
 > `zazozon ewem zahelan vowurol.`
 >
@@ -130,13 +150,23 @@ English *Azozon, like Ahelan, walks* says that both walk, and holds up Ahelan as
 >
 > "Azozon, like Ahelan, walks." (Ahelan walks too)
 
-With `-l`, `ewel` is *like B, and B alone*. It is not *exactly like*: an exact match is [`hewel`](/exactly-like#exactly-like) with a `bl-` model.
+With `-l`, `ewel` is *like B, and B alone*. The English sentence comes out the same, and the note after it says what the ending adds:
 
 > `zazozon ewel zahelan vowurol.`
 >
 > z-Azozon | like.closed | z-Ahelan | v-walk
 >
 > "Azozon, like Ahelan, walks." (Ahelan alone, no others)
+
+`ewel` isn't *exactly like*. An exact match is [`hewel`](/exactly-like#exactly-like) with a `bl-` model, which describes how Azozon walks:
+
+> `zazozon hewel blahelan vowurol.`
+>
+> z-Azozon | [h-exactly-like | bl-Ahelan] | v-walk
+>
+> "Azozon walks exactly like Ahelan."
+
+To tell the two apart, look at the first letter and at the next word. `hewel` has the role letter `h` and a `bl-` word after it. `ewel` has no role letter, and the phrase after it keeps the role letter of the phrase before, here `z`.
 
 A reply to a fill-ask may use the word too. As in any [reply of more than one noun](/questions#fill-ask), both members keep the blank's role letter:
 
