@@ -132,8 +132,7 @@ Source: [bars.md](/bars#bars)
 
 Source: [relations.md](/relations)
 
-- **open:** a relation root on `/w/` with `/b/` (`wewem bazozon`). Only the as-of pair (`wenam` / `wunom`) takes `/b/` on `/w/`. No learner reaches for it: *as big as Azozon* is the equative, and *like Azozon* goes on the noun (`gewem`) or the verb (`hewem`).
-- **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context, and the plain `/w/` reading of the same word would clash with the pair.
+- **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
 
 ## Hooks — in-clause

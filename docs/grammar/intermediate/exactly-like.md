@@ -26,6 +26,14 @@ You already say *like* with `hewem` / `gewem`: the event or thing resembles the 
 >
 > "A house just like Azozon's."
 
+The degree pair takes the same `-l`. Where [`wewem`](/relations#likeness), a `/b/` model and a `/ɡ/` adjective say *about as … as*, **`wewel`** in the same place says *exactly as … as*.
+
+> `zodozel wewel badozal gelazem vowurol.`
+>
+> [z-dog | [[w-exactly-like | b-duck] | g-big]] | v-walk
+>
+> "A dog exactly as big as a duck walks."
+
 **Related form:** a degree word before `hewem` grades the match instead (`wamezem hewem bladozal` *a bit like a duck*).
 
 ### Practice {#intermediate-practice}
