@@ -1,5 +1,5 @@
 {
-  "ok": 1024,
+  "ok": 1061,
   "keys": {
     "anaphor:content": 11,
     "anaphor:landmark": 1,
@@ -91,7 +91,7 @@
     "xFamily:holder": 1
   },
   "accepted": {
-    "unit:linker": "42 → 43 (2026-11-30): known offset carried since phase 2 of reading-realizer.md: trips that stopped at earlier frames now get further and stop at a linker; no ok trip failed",
-    "answer:answer": "0 → 7 (2026-11-30): verbless-sentences.md short-reply and blank-answer examples (fill-ask-jobs.md:41-54, :181, hooks.md:251) meet this realizer, which spells the question before as `yen … har`; F4b-2 of that proposal owns them"
+    "answer:answer": "0 → 7 (2026-11-30): verbless-sentences.md short-reply and blank-answer examples (fill-ask-jobs.md:41-54, :181, hooks.md:251) meet this realizer, which spells the question before as `yen … har`; F4b-2 of that proposal owns them",
+    "unit:linker": "42 → 43 (2026-11-30): known offset carried since phase 2 of reading-realizer.md: trips that stopped at earlier frames now get further and stop at a linker; no ok trip failed"
   }
 }
