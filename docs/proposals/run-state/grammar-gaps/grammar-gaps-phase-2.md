@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 2 of `grammar-gaps.md`, done (merged, gate passed, consolidated). Phase 3 is next.
+- Commits: 1b5b5c07 d2d7afec 512ded19 a3c825e5 2239ada2 87abfcd5 673d6454 610db1aa 22167125 ee8ec99c 300b3f5d 28a17b4b 5a7e0ff2 842a6d43 bbdb4b3f 554d6422 8b9f6088 6651e439
+- Decided by agent: none review-later. Autonomous: `--at` on a lone word counts only what the lint counts, instead of rehoming citations (medium); only the last stem root takes its verb sense (medium); anchor `#property-is-adj` (high).
+- Blocking: V3, a trailing `herom blarl.` (the premise fails: a stand-in points forward). Recommendation (a). No later phase needs it.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open (every job passed; 133s)`; first run failed on the realizer import allowlist, a doubled sake `bl-` word and a stale WordNet index, all fixed. round-trip ok 1316 → 1322. No recall gate; regloss touched gloss lines only on say-amounts.md, say-people-places.md and say-tense.md.
+- Units: 4 (9 workers: 2a ×3, 2b ×5, 2c, 2d)
+- Inefficient: 2a and 2b briefs held 8 to 14 items each and hit the 40-call cap; they should have been split up front. The Agent tool takes no effort setting.
