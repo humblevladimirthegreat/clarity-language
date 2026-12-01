@@ -359,14 +359,16 @@ y-question | ? | z-Azozon | v-find | d-key
 **Also correct:** `yel ? zazozon degewol vumewel.`
 :::
 
-**2.** *Who sees the umbrella?*
+**2.** *Who sees the umbrella?* *Azozon.* (the reply is said to Alazun)
 
 ::: details Show answer
-`yel ?zar domobul vayebel.`
+`yel ?zar domobul vayebel. yalazun azozon.`
 
-y-question | ?z-wh | d-umbrella | v-see
+y-question | ?z-wh | d-umbrella | v-see . y-Alazun | Azozon
 
-**Also correct:** `yel ?zar vayebel domobul.`
+The call opens the reply turn; no act word follows it.
+
+**Also correct:** `yel ?zar vayebel domobul. yalazun azozon.`
 :::
 
 **3.** *Is Alazun saying something untrue, I wonder?*
@@ -395,12 +397,14 @@ y-question | z-wh | d-wh | v-find
 z-Ahelan | v-write . y-question | y-yes
 :::
 
-**6.** *No.* / *False.* (the claim does not match)
+**6.** *Who finds the coat?* *Ahelan?* (a guess, waiting to be confirmed)
 
 ::: details Show answer
-`yuol.`
+`yel zar dogobal vumewel. yel ahelan.`
 
-y-no
+y-question | z-wh | d-coat | v-find . y-question | Ahelan
+
+**Also correct:** `yel zar vumewel dogobal. yel ahelan.`
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
@@ -429,12 +433,12 @@ y-question | z-none | v-find | d-book
 *Does nobody find a book?*
 :::
 
-**4.** `zazozon vayebel derl zalazun degewol vumewel.`
+**4.** `zazozon vayebel derl zalazun degewol vumewel. yem alazun.`
 
 ::: details Show answer
-z-Azozon | v-see | d-whether-clause | z-Alazun | d-key | v-find
+z-Azozon | v-see | d-whether-clause | z-Alazun | d-key | v-find . y-soft-question | Alazun
 
-*Azozon sees whether Alazun finds the key.*
+*Azozon sees whether Alazun finds the key.* *Alazun, did you say?* (a gentle check on the name just heard)
 :::
 
 **5.** `yaem.`
@@ -445,12 +449,12 @@ y-sure-soft
 *Okay.* / *Sure, I guess.*
 :::
 
-**6.** `alazun.`
+**6.** `yel zar varuyol. yul alazun.`
 
 ::: details Show answer
-Alazun
+y-question | z-wh | v-write . y-prohibition | Alazun
 
-*Alazun.* (a one-word answer)
+*Who writes?* *Not Alazun!* (Alazun should not be the one; the blank is still open)
 :::
 
 #### Pick one {#beginner-pick-one}

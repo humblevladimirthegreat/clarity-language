@@ -173,7 +173,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *write* | `varuyol` |
 | *eraser* | `erewul` |
 | *find* | `vumewel` |
-| *very* | `welazem` |
+| *very* / *big* | `welazem` / `gelazem` |
 | *haste* | `hadurom` |
 | *run* | `veruvol` |
 | *tell* | `vezuyol` |
@@ -216,12 +216,16 @@ z-Alazun | [h-on-behalf-of | bl-Azozon] | v-write
 z-Ahelan | [d-eraser | [g-like | bl-Azozon]] | v-find
 :::
 
-**5.** *Alazun runs very much like a duck.*
+**5.** *Ahelan finds a knife about as big as a hammer.*
 
 ::: details Show answer
-`zalazun welazem hewem bladozal veruvol.`
+`zahelan danewul wewem bohowel gelazem vumewel.`
 
-z-Alazun | [[w-very | h-like] | bl-duck] | v-run
+z-Ahelan | [d-knife | [[w-like | b-hammer] | g-big]] | v-find
+
+**`wewem`** grades *big* against the model; the `/b/` word right after it is the hammer, not a recipient.
+
+**Also correct:** `zahelan vumewel danewul wewem bohowel gelazem.`
 :::
 
 **6.** *Azozon and Ahelan walk alike.*
