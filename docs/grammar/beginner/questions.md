@@ -45,7 +45,7 @@ What does change is the default order. A statement's default order is subject, o
 >
 > "Does Azozon see a cat?"
 
-Soft **`yem`** asks the same question more gently: you're wondering about it rather than pressing for an answer. Here is one question with each word:
+Soft **`yem`** asks the same question more gently: wondering rather than pressing for an answer. Here is one question with each word:
 
 > `yel zalazun vezuvel.`
 >
