@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: P1 (U1, U2, U6a) complete; proposal consolidated, next is phase 2.
+- Commits: 962b660 06404fe e4a4a26 6c56725 daa7261 4fcd08d 845d8e6 936dbce 1d83a1e 563834b 2f7ff44 fd71cef e4adaaa eb6b30c 9638566
+- Decided by agent: none review-later. Autonomous: closed-hinge glosses `while.only`, `iff.enough`, `iff.needed`, `so-that.only` (shared glosses broke the gloss inverse); `herol` taught with a noun time, because the realizer writes no hosted clause and the ratchet can't accept a new key.
+- Blocking: none.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (after two fix rounds); `grammar-check` passed. No recall gate this phase.
+- Units: 5 workers (U1, U2, U2 follow-up for D3, two U6a fixes).
+- Notes: `english-wordnet.json` got only its inputs hash recomputed, because the proxy 403s en-word.net; rerun `npm run english-helper-wordnet`. U1 says `y_…` in the `/y/` entry may already be closed by D-61 (left open).
+- Inefficient: the U2 brief missed `clause-rules.ts`, so D3 took a second worker. U6a reused glosses, a fault only the full verify caught, so the fix took two rounds.
