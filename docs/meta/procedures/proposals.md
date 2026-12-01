@@ -234,3 +234,5 @@ At the end of each [phase](#phases), and when the user says to stop partway, the
 Commit the consolidated proposal as the phase's last commit when the run commits ([commits](#commits)); otherwise leave it in the tree.
 
 When nothing planned is left, delete the proposal. When the run stops for good with work left that nobody has planned (a later version, a deferred item), cut the proposal down to an idea per [ideas.md](ideas.md): drop the plan, keep Problem, Sketch, and Open questions for what is left, set Status to `IDEA` with one clause naming what shipped and the doc that owns it, and `git mv` it to `ideas/`.
+
+Either way, also remove the proposal's run-state folder, `docs/proposals/run-state/<name>/`, if it has one: `git rm -r` it in the same commit. The git log keeps it. A cut-down idea that still needs one of its files names that file and keeps it; the rest go.
