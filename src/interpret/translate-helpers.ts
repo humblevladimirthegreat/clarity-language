@@ -202,6 +202,8 @@ export function nounHinge(reading: Reading): NounHinge | undefined {
   if (reading.unread.length || reading.stanceLists?.length || reading.frames.some((f) => f.key !== "slot:newMember")) return undefined;
   if (!c.predicate.length) return stackedNounHinge(z);
   if (c.predicate.length !== 1 || pred?.kind !== "thing") return undefined;
+  // A stacked pair is one hinge predicate (`zerulal gebem gahum blugalal.`, because-and-iff.md#choosing-a-hinge).
+  if (pred.details.length === 2 && !z.details.length) return stackedNounHinge({ ...z, details: pred.details });
   const detail = pred.details.length === 1 ? pred.details[0]! : undefined;
   const frame = detail?.frames?.length === 1 ? detail.frames[0]! : undefined;
   const cond = detail?.hosted;
@@ -212,7 +214,8 @@ export function nounHinge(reading: Reading): NounHinge | undefined {
 
 /**
  * R4b-3 (because-and-iff.md#choosing-a-hinge): *only because* on a noun, `zerulal gebem gahum blugalal.`: the outcome
- * noun's two details, `gebem` then `gahum`, sharing one `hosted` noun (the reader's stacked hinge).
+ * noun's two details, `gebem` then `gahum`, sharing one `hosted` noun (the reader's stacked hinge); `nounHinge` passes the
+ * pair from the one hinge predicate that holds them.
  */
 export function stackedNounHinge(z: Extract<Term, { kind: "thing" }>): NounHinge | undefined {
   const [needs, fact] = z.details;

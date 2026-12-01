@@ -242,7 +242,14 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   const verbFirst = order === "statement" ? [] : [...lead, ...verb, ...after];
   const before = groups.flat();
   const written = claim.predicate.map((term) => carrying(term, predicateTerm(term, tables, style)));
-  const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
+  let predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
+  // A lone noun's own `/ɡ/` words and the predicate are one package, the last `/ɡ/` the predicate
+  // (predication.md#property-is-adj: `zodozel gonumul gelazem.` = [z-dog | g-angry | g-big]).
+  const kept = !claim.verb && roles.length === 1 && claim.roles.z?.kind === "thing" && !late.length && !details.lead.length && !details.before.length;
+  if (kept && before.length === 1 && predicate.length === 1 && isGPackage(before[0]!) && /^g-[^\s|[\]]+$/.test(predicate[0]!)) {
+    before[0] = `${before[0]!.slice(0, -1)} | ${predicate[0]}]`;
+    predicate = [];
+  }
   const blankPredicate = blankFirst && blankRole < 0 ? predicate.splice(0) : [];
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
@@ -287,4 +294,22 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   clauseFrames(slots);
   const { body, restMarks } = bodyPieces(slots, said, placeStanceWords(slots));
   return toneMarked(slots, said, body, restMarks);
+}
+
+/** A noun package with only `/ɡ/` words after its head, one bracket (`[z-dog | g-angry]`, `[z-dog | [g-if | bl-cloud]]`). */
+function isGPackage(piece: string): boolean {
+  if (!piece.startsWith("[z-") || !piece.endsWith("]")) return false;
+  const items: string[] = [];
+  let depth = 0;
+  let start = 1;
+  for (let i = 1; i < piece.length - 1; i++) {
+    if (piece[i] === "[") depth++;
+    else if (piece[i] === "]" && --depth < 0) return false;
+    else if (depth === 0 && piece.startsWith(" | ", i)) {
+      items.push(piece.slice(start, i));
+      start = i + 3;
+    }
+  }
+  items.push(piece.slice(start, -1));
+  return depth === 0 && items.length > 1 && items.slice(1).every((item) => /^\[?g-/.test(item));
 }

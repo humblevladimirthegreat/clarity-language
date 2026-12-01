@@ -442,6 +442,7 @@ describe("round trip", () => {
       ["zahelan vozuyel thobathel blwuzor.", ["zahelan thobathel blahelar vozuyel."]],
       ["zedudal wodetham gohamul.", ["zedudal wodetham gohamul."]],
       ["zanal godethur guwathal.", ["zanal godethur guwathal."]],
+      ["zanal godethur guwathal gal.", ["zanal godethur guwathal gal."]],
       ["zonal zezuyol zol gurothal.", ["zonal zezuyol zol gurothal."]],
     ];
     for (const [text, want] of cases) {

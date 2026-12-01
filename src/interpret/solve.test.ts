@@ -892,7 +892,7 @@ describe("solve: because with a holder, MAY, a restrictor or or; the /ɡ/ stack 
 
   it("R4b-3: the /ɡ/ stack on a noun is row 13 on the kinds; no clouds clashes", async () => {
     assert.equal(await verdict(["bc7"], "zerulal vuzuvem."), "yes");
-    assert.deepEqual(await pairs(["bc7"], ["zul gugalal."]), [["t:0.0", "t:0.1"]]);
+    assert.deepEqual(await pairs(["bc7"], ["zul gugalal vuzuvem."]), [["t:0.0", "t:0.1"]]);
     assert.match(translate(b(["bc7"]), { lexicon: tables }).program, /^holds\(onlyif\(c\("t:0.0"\),o\("t:0.0"\)\)\) :- on\("t:0.0"\)\.$/m);
   });
 
