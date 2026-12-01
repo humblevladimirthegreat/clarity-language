@@ -32,7 +32,7 @@ Without `-x`, a word means one person or thing. With `-x` after the ending, it m
 >
 > "Azozon and associates walk."
 
-A name already ends in `-n`, so a name plus associates ends in `-nx`. A group with its own name or title (*Team Alpha*) is one named thing, so it takes plain `-n`. If you put `-nx` on it, you add the people around the group.
+A name already ends in `-n`, so a name plus associates ends in `-nx`. A group with its own name or title (*Team Alpha*) is one named thing and takes plain `-n`. If you put `-nx` on it, you add the people around the group.
 
 To point back to Azozon and associates in a later sentence, use a [resume](pronouns.md#resume-r), the word that repeats an earlier word's stem with `-r` to mean the same one again, and put `-x` after the `-r`. Plain `zazozor` is Azozon alone:
 
@@ -88,7 +88,7 @@ An abstract word works the same way with `-mx`:
 >
 > "Azozon sees some problems."
 
-**Compare with:** English *cats* can also mean the kind in general, as in *cats sit a lot*. `-lx` doesn't mean that. `zogozelx vehohel.` is about one set of cats that are sitting in this situation, and it says nothing about cats as a kind.
+**Compare with:** English *cats* can also mean the kind in general, as in *cats sit a lot*. `-lx` doesn't mean that. `zogozelx vehohel.` is about one set of cats, the ones sitting in this situation.
 
 You put `-x` on the word whose group it is, whatever its role. So far that has been a subject or a direct object. Here it's an extra noun, the one Azozon talks to:
 
@@ -132,7 +132,7 @@ On these roots `-x` still adds associates, and who is in the group follows from 
 >
 > "My people and I sit." (not you)
 
-When the listener is in the group, the word is `aya` instead, the [special pronoun](pronouns.md#special-pronouns) for the speaker and the people being addressed together. It means *you and I* with no `-x`. Add `-x`, and it takes in the people the two of you share as well.
+When the listener is in the group, the word is `aya` instead, the [special pronoun](pronouns.md#special-pronouns) for the speaker and the people being addressed together. It means *you and I* with no `-x`. Add `-x`, and it also means the people the two of you share.
 
 > `zayan vowurol.`
 >

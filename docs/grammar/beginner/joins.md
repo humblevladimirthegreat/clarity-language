@@ -95,7 +95,7 @@ Here `dal` applies to the dog and the cat, and it doesn't reach `zazozon`, becau
 
 Two verbs in one clause need the join even with other words between them. Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them.
 
-The rule also tells you, as you listen, where a list starts. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started, and the join at its end then says how the items combine. Adjectives, adverbs and stance words are different. A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list. A single word you deny is a list of one, and its join comes right after it.
+The rule also tells you, as you listen, where a list starts. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started. Adjectives, adverbs and stance words are different. A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list. A single word you deny is a list of one, and its join comes right after it.
 
 ### Choice (`e`) {#choice-e}
 <a id="empty-allowed-om"></a>
@@ -131,7 +131,7 @@ This `e` is the same `e` that ends a root, as its [tail](/root-tails#root-tails)
 <a id="single-item-phrase"></a>
 <!-- Agent summary: a join can close a list of one item, or of none, and still comes last; the number of items before it = its arity. List (2+): ordinary *and* / *or*. Single-item (1): closed `-l` = that item is the whole list, *just X*, also *just* as *merely* (`zazozon zal`; `zazozon dogozel dal vayebel.` = sees just a cat); open `-m` leaves room for others, *X, for one* (`zazozon zam`). Standalone (0): the join fills its role with no items: `dal` = *nothing*, `bal` = *nobody* (`zazozon dal vayebel.`, `zazozon vezuyol bal.`); open `-m` adds *as far as I know* (`zazozon dam vayebel.`). Right after a word that takes a `bl-` partner, a standalone join is that whole partner and takes `bl-` too (`zazozon vowurol hewem blal.` = walks like nobody); with plain `b` it would be the one who receives. -->
 
-A join can close a list of one item, or of none, and it still comes last, so one join word can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**, and the table gives the reading for each.
+A join can close a list of one item, or of none, and it still comes last, so a join after one item can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**, and the table gives the reading for each.
 
 | Arity | Ageben | Use | English |
 |-------|--------|-----|---------|
@@ -263,7 +263,7 @@ A word next to `zual` changes what it covers, and which side the word is on matt
 >
 > "every dog"
 
-A phrase like *every dog*, and a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence, so whatever comes later is inside it. That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which. Watch the cat in this pair. When it comes after *every dog*, each dog can have its own cat, and when it comes first, one cat serves for all the dogs:
+A phrase like *every dog*, and a phrase that brings in a new member (*a cat*, someone or something you haven't mentioned yet), reaches from where it stands to the end of its sentence, so whatever comes later is inside it. That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which. Watch the cat in this pair. When it comes after *every dog*, each dog can have its own cat, and when it comes first, it's one cat for all the dogs:
 
 > `zual godozel dogozel vayebel.`
 >
@@ -279,7 +279,7 @@ A phrase like *every dog*, and a phrase that brings in a new member (*a cat*), r
 
 Who did what never changes: in both, the dogs see and the cat is seen. With only one such phrase in the sentence, the order changes nothing.
 
-The reach also runs on into the sentence that a [stand-in](/dependents#dependent-clauses) points to. A stand-in holds the place of a whole sentence that comes right after it. Here `blarl` points to the next sentence, so `zogozer` there is each cat in turn:
+The reach also continues into the sentence that a [stand-in](/dependents#dependent-clauses) points to. A stand-in holds the place of a whole sentence that comes right after it. Here `blarl` points to the next sentence, so `zogozer` there is each cat in turn:
 
 > `zual gogozel vezuvel thahum blarl. zogozer guzemel.`
 >
@@ -287,7 +287,7 @@ The reach also runs on into the sentence that a [stand-in](/dependents#dependent
 >
 > "Every cat sleeps because it is sleepy." (each cat, because that cat is sleepy)
 
-Which phrases take part in this order? The ones that bring in a new member, someone or something you haven't mentioned yet. The last three rows of the table bring nobody in, so they stay out of it:
+Which phrases take part in this order? The ones that bring in a new member. The last three rows of the table bring nobody in, so they stay out of it:
 
 | Phrase | Example | Takes part in the order? |
 |--------|---------|--------------------------|
@@ -331,7 +331,7 @@ In a command, a noun you mention for the first time, such as *a door*, asks the 
 
 When you rank items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`: the earlier item outranks the later one. The *and*, *or* and *not* joins above are set joins: their items share a role as a group, and writing one before the other doesn't rank them. (cue: think of `o` as *rank*)
 
-Under `zol`, swap two items and you've ranked them the other way:
+With `zol`, swap two items and you've ranked them the other way:
 
 > `zedudal zogudal zol`
 >
@@ -502,7 +502,7 @@ Repeating the same join word keeps the list flat, as in the three clauses above.
 >
 > "Either Azozon walks or Alazun runs, and Ahelan sleeps."
 
-As a pattern, `A xel B xal C` is *(A or B) and C*, so a group always sits on the left. With the set joins `a` / `e` / `u`, order doesn't matter, so you can usually move the group to the front. When the group has to come last, end the sentence and start the next one with the join. The join then takes the whole next sentence:
+As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the left. With the set joins `a` / `e` / `u`, order doesn't matter, so you can usually move the group to the front. When the group has to come last, end the sentence and start the next one with the join. The join then takes the whole next sentence:
 
 > `zazozon vowurol. xan zalazun veruvol xel zahelan vezuvel.`
 >
@@ -512,7 +512,7 @@ As a pattern, `A xel B xal C` is *(A or B) and C*, so a group always sits on the
 
 The same holds after a stand-in such as `derl` or `blarl`, the word that holds the place of the sentence after it. Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too.
 
-Each clause in a join is a claim of its own. The act word at the start of the turn is about every clause in it, but a stance word sits in one clause and is about that clause alone: `thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks.
+Each clause in a join is a claim of its own. The act word at the start of the turn is about every clause in it, but a stance word sits in one clause and is about that clause alone. In `thevemem zazozon vowurol xam zalazun veruvol.` the doubt is only about Azozon walking.
 
 A clause join never sits on one clause alone. To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*.
 

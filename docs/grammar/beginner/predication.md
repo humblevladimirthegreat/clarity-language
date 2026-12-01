@@ -43,7 +43,7 @@ English can also put the quality after the verb, as in *Alazun left tired*. In A
 >
 > "Alazun is tired. Alazun leaves."
 
-To say someone belongs to a country or tradition (*Japanese*), use the `-m` ending, not the name ending `-n`. `-n` names the country itself (*Japan*), and `-m` says you belong to it.
+To say someone belongs to a country or tradition (*Japanese*), use the `-m` ending. The name ending `-n` names the country itself (*Japan*).
 
 > `zazozon gazabanam.`
 >
@@ -113,7 +113,7 @@ After a noun in a longer sentence, the word works like any adjective. The event 
 >
 > "Azozon sees a walking dog."
 
-Only a sense that is an event reads this way. A thing root stays a kind (`godozel`, *is a dog*), even when English has a verb from the same picture.
+Only a sense that is an event has this meaning. A thing root stays a kind (`godozel`, *is a dog*), even when English also uses its word as a verb.
 
 ### Existence (`vuzuvem`) {#existence}
 <!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m` = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`) or resumed noun (`-r`) is already known (`zodozer gelazem.` = the dog is big). A count on the subject is a `/ɡ/` word (how many the set holds); English about how many there are → keep `vuzuvem`. -->
@@ -126,7 +126,7 @@ To say that something exists or is here (English *there is …*, *exists*, *is h
 >
 > "There is a dog."
 
-Write the verb every time you mean *there is*. A noun with no verb and no `/ɡ/` word is not how Ageben says it. A feeling word next to the noun doesn't change that: a noun and a feeling word with no verb is not a sentence, so `vuzuvem` still goes after the noun.
+Write the verb every time you mean *there is*. A noun with no verb and no `/ɡ/` word isn't a sentence. Neither is a noun and a feeling word with no verb, so `vuzuvem` still goes after the noun.
 
 Ask about it with `yel` in front, as with any yes/no question.
 
@@ -136,7 +136,7 @@ Ask about it with `yel` in front, as with any yes/no question.
 >
 > "Is there a dog?"
 
-When do you leave `vuzuvem` out? Pick it when the point is that the thing is there. When the point is what it's like, give the `/ɡ/` word instead, as for a [property](#classification-property): the noun and its `/ɡ/` word already make the sentence. A noun plus a `/ɡ/` word is that one claim whatever the noun's ending. A new noun, such as a common noun on `-l`, also brings its thing in, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:
+When do you leave `vuzuvem` out? Use it when the point is that the thing is there. When the point is what the thing is like, give the `/ɡ/` word instead, as for a [property](#classification-property): the noun and its `/ɡ/` word already make the sentence. That sentence makes the same one claim whatever the noun's ending. A new noun, such as a common noun on `-l`, also introduces its thing, as it does in any sentence, so *a dog is big* needs no `vuzuvem`:
 
 > `zodozel gelazem.`
 >
@@ -205,7 +205,7 @@ On `bl-` after `gorel`, Azozon and the officer are one person:
 >
 > "Azozon is the police officer."
 
-With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*. Put `gorel` after the thing.
+With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*. Put `gorel` after the noun.
 
 > `zalazun danal gorel varuyol.`
 >

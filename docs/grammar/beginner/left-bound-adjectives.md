@@ -43,7 +43,7 @@ Between two nouns, the `l` is what says which one the adjective describes. Witho
 >
 > "A dog sees an angry cat."
 
-The words that go with an adjective keep their places around a `gl-` word. A `/w/` word still sits immediately before it (`welazem glonumul zodozel`, *a very angry dog*), and a `bl-` word the adjective hosts still follows it.
+The words that go with an adjective keep their places around a `gl-` word. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`, *a very angry dog*), and a `bl-` word that completes the adjective still follows it.
 
 A noun must come after a `gl-` word. With no noun after it, write a plain `/ɡ/` adjective after the noun instead (`zodozel gonumul`).
 
