@@ -187,7 +187,7 @@ Strength grades your evidence. It doesn't say how sure you feel or how likely th
 Strength is also not distance from the event. That is `th#N`, a count of the hands a claim passed through, so a compiled report that is several hands removed can still be `-l`.
 
 ### Second-hand and further (`th#N`) {#hand-depth}
-<!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises). Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel; not used with INTUITION (`thabem`): a hunch hands nothing on. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
+<!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
 
 English *second-hand*, *third-hand*, *a secondary source* and *a tertiary source* count the hands between the person who was there and you. A channel does not say that. To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*.
 
@@ -221,7 +221,7 @@ Alone, `th#N` says the claim was passed on to you, without saying in what form:
 >
 > "Alazun left, as it reached me second-hand."
 
-With a channel before it, you say the form too: REPORTED (a retelling, a secondary source, or lore passed down), PATTERN (cases you know only from reports), CLUES (clues you know only from reports), or DEDUCED (premises you know only from reports). The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES, and a deduction from premises you saw yourself is plain DEDUCED.
+With a channel before it, you say the form too: REPORTED (a retelling, a secondary source, or lore passed down), PATTERN (cases you know only from reports), CLUES (clues you know only from reports), DEDUCED (premises you know only from reports), or INTUITION (a gut sense formed from impressions you know only from reports). The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES, and a deduction from premises you saw yourself is plain DEDUCED.
 
 > `zalazun thanam throdol vudurul.`
 >
@@ -229,7 +229,15 @@ With a channel before it, you say the form too: REPORTED (a retelling, a seconda
 >
 > "Alazun must have left, going by premises I have second-hand."
 
-First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used. Nor is it used with INTUITION (`thabem`): a hunch is your own work and hands nothing on.
+With REPORTED and a number, someone passed the claim itself on to you. With INTUITION and a number, nobody told you the claim: your gut formed it from impressions that reached you through other people.
+
+> `zalazun thabem throdol vudurul.`
+>
+> z-Alazun | th-INTUITION | th-2nd-hand | v-departure
+>
+> "My gut says Alazun left, going by what I have heard second-hand."
+
+First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.
 
 The usual number endings apply: `-m` *about N-th hand* (`throgem`), `-r` with a digit *the same depth as before* (`throger`). Digitless `thror` under a question asks *how many hands?*, and the answer is a `th#N` word such as `throdol`:
 
