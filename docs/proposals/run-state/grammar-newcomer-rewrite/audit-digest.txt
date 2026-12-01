@@ -20,7 +20,10 @@
   makes this a Y* when two features together make it; *only X does Y* scoped wider than its table;
   a choice rule simplified into a surface test that a valid sentence breaks; a translation that adds
   *does* to a noun model; a gloss that narrows a general term to the example at hand; a gloss
-  that widens one example's framing into a rule.
+  that widens one example's framing into a rule; an adjacency or host rule turned into a *word right
+  before X* test, which fails when two `bl-` words stack on one host or a role-matched phrase is not
+  the nearest; a bare label in a table (a hook vowel, a marker) that no longer matches the words in its
+  own row (check it with parse.mjs).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

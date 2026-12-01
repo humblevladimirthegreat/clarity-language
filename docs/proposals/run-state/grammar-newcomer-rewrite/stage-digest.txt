@@ -71,6 +71,11 @@
 - H4's audit found these; avoid them: a gloss that narrows a general term to the example at hand
   (a stand-in "after a hinge", when `darl` is one too); a gloss that widens one example's framing into
   a rule ("after a noun with no verb, the hinge takes /ɡ/", which a reader carries to `gebem gahum`).
+- H5's audit found this; avoid it: an adjacency or host rule turned into a *word right before X* test
+  (*the `bl-` word belongs to the word right before it*), which fails when two `bl-` words stack on one
+  host; state the page's rule (the host, the phrase with the matching role letter). H5's writers found
+  stale bare labels in tables (hook vowels, a number marker) that disagreed with the words in the same
+  row: check a label with parse.mjs and fix it to the parser and the owning page; report the fix.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence; a single word passes alone.
 - Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner
