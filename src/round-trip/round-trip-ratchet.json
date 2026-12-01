@@ -1,11 +1,11 @@
 {
-  "ok": 1337,
+  "ok": 1346,
   "keys": {
     "anaphor:content": 12,
     "anaphor:landmark": 1,
     "anaphor:number": 2,
     "anaphor:pointer": 5,
-    "anaphor:role": 7,
+    "anaphor:role": 1,
     "anaphor:tag": 6,
     "anaphor:topic": 11,
     "answer:answer": 0,
