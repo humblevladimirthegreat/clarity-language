@@ -16,8 +16,9 @@ English *will* and *going to* can state either an **intention** (what someone me
 
 ### Plan
 <a id="plan-predict"></a>
+<!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out or detail unstated (soft default); `thagor` (`-r`) sketch, direction only; `-n` → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
 
-To say what you mean to do (*I plan to walk*), put **`thago`** plus an ending on `/th/` before the ordinary verb. This `/th/` word is called **PLAN**, and it is about a later act. Like any `/th/` word with nothing else marked, the plan is yours, the speaker's. The sentence now says what you intend, not that the walk happens. (Cue: 🗺️ A map charts a course you mean to take.)
+To say what you mean to do (*I plan to walk*), keep the ordinary verb and put a [stance](clause.md#stance-th) word before it, the `/th/` word that says how you stand toward the whole claim. For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**. It is about a later act, and like any `/th/` word with nothing else marked, the plan is yours, the speaker's. (cue: same root as `agol` *map*: a map charts a course you mean to take)
 
 > `zuwen thagom vowurol.`
 >
@@ -25,21 +26,35 @@ To say what you mean to do (*I plan to walk*), put **`thago`** plus an ending on
 >
 > "I plan to walk."
 
-PLAN is about the whole sentence. Next to another word about the whole sentence, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which)). The plan stays yours when someone else does the act: `zazozon thagom vowurol` is *I plan for Azozon to walk*, not Azozon's own plan. A plan is in a mind, so someone else's plan is their view, and you need to say how you know it. In a question, PLAN asks about the listener's plan: `yel zawan vowurol thagom.` is *Do you plan to walk?*
+Take `thagom` out, and the same words report the walk as happening:
 
-As a plain noun or verb, the root keeps its own meaning (`zagol` *a map*; `vagol` *to plan*). Leave PLAN out when you are only saying what happens.
+> `zuwen vowurol.`
+>
+> z-speaker | v-walk
+>
+> "I walk."
+
+With PLAN, the sentence says what you intend and doesn't claim that the walk happens. Leave PLAN out when you are only saying what happens.
+
+English *plan to walk* looks like one verb in front of another. In Ageben the plan is the `/th/` word, and the sentence still has one verb, so don't write `vagol` in front of `vowurol`. As a plain noun or verb, the root keeps its own meaning (`zagol` *a map*; `vagol` *to plan*).
+
+The plan stays yours when someone else does the act. `zazozon thagom vowurol` is *I plan for Azozon to walk*: Azozon does the walking, and the plan is still the speaker's. It doesn't say that Azozon plans to walk. A plan is in a mind, so someone else's plan is their view, and you need to say how you know it. In a question, PLAN asks about the listener's plan: `yel zawan vowurol thagom.` is *Do you plan to walk?*
+
+PLAN is about the whole sentence. Next to another word about the whole sentence, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which)).
 
 #### Endings: map resolution
 <a id="plan-map-resolution"></a>
 <a id="plan-endings"></a>
 
-The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for just the direction. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY. With `-n`, the word is an ordinary name. `thagom` is the soft default: it claims a plan without saying how much is worked out.
+The ending on PLAN says how fully you have planned it: `-l` for a plan with backups ready, `-m` for the steps, `-r` for just the direction. The three run on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY, one line from `-l` at the settled end to `-r` at the passing end. With `-n`, the word is an ordinary name. `thagom` is the soft default: it claims a plan without saying how much is worked out.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
-| **`thagol`** | **atlas** | *am fully prepared to …*: hurdles are anticipated and prepared for | `agol` *plan-atlas* | `-l` ≈ lasting (detours already drawn, so it holds up) |
-| **`thagom`** | **itinerary** (soft default) | *plan to …*: steps laid out, or detail unstated | `agom` *plan-itinerary* | `-m` ≈ middle (the route, no backups) |
-| **`thagor`** | **sketch** | *intend to …*: the direction, details left open | `agor` *plan-sketch* | `-r` ≈ right now (a rough direction) |
+| **`thagol`** | **atlas** | *am fully prepared to …*: hurdles are anticipated and prepared for | `agol` *map* | `-l` ≈ lasting (detours already drawn, so it holds up) |
+| **`thagom`** | **itinerary** (soft default) | *plan to …*: steps laid out, or detail unstated | `agol` *map* | `-m` ≈ middle (the route, no backups) |
+| **`thagor`** | **sketch** | *intend to …*: the direction, details left open | `agol` *map* | `-r` ≈ right now (a rough direction) |
+
+The names come from maps, from the most detailed to the least: an atlas, an itinerary, a sketch. The first example on this page used `thagom`. Here is the same plan with the other two endings:
 
 > `zuwen thagor vowurol.`
 >
@@ -53,7 +68,7 @@ The ending on PLAN says how fully you have planned it: `-l` for a plan with back
 >
 > "I'm fully prepared to walk."
 
-Saying *I will* in English can hide whether you have a direction, the steps, or backups too. Picking the ending makes that level of detail audible. No level is better: match the detail to the plan, and a sketch is often all a small or early plan needs. For a plan that matters, the atlas ending is a prompt to ask what could go wrong and have an answer ready.
+English *I will* doesn't say whether you have a direction, the steps, or backups too, and the ending does. No level is better: match the detail to the plan, and a sketch is often all a small or early plan needs. For a plan that matters, the atlas ending is a prompt to ask what could go wrong and have an answer ready.
 
 You know how far your own plan is worked out, so a listener takes `thagom` from you to mean you have no backups yet: if you had them, you would have said `thagol`. You can still say outright that you have not thought about backups.
 
