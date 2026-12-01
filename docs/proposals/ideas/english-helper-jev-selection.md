@@ -4,7 +4,7 @@
 
 **Related:** [English helper quality](../meta/procedures/english-helper.md) ([free metrics](../meta/procedures/english-helper.md#free-metrics), [the worklist](../meta/procedures/english-helper.md#the-worklist-and-where-each-fix-goes), [model eval](../meta/procedures/english-helper.md#model-eval-paid), [next round](../meta/procedures/english-helper.md#next-round)), [`src/english-helper/paradigms.ts`](../../src/english-helper/paradigms.ts), [`src/english-helper/llm-prompt.ts`](../../src/english-helper/llm-prompt.ts), [`scripts/english-helper-recall.ts`](../../scripts/english-helper-recall.ts), [`scripts/english-helper-eval.ts`](../../scripts/english-helper-eval.ts), [`docs/grammar/cheat-sheets/`](../grammar/cheat-sheets/), [`TODO.md`](../../TODO.md) (*use jev for translation?*). Jev: [docs index](https://docs.typesafe.ai/llms.txt), [models and price](https://docs.typesafe.ai/models.md), [known limits](https://docs.typesafe.ai/model-jaggedness.md), [Noul](https://docs.typesafe.ai/primitives/noul.md), [JavaScript SDK](https://docs.typesafe.ai/sdk/javascript.md).
 
-**Depends on:** `english-helper-closed-forms.md`, Phase 1 code (in the tree). **Order:** Phase 1 here runs before that proposal's Phase 2 step 3, which strips the dry measure this one reuses. Phase 2 here runs after that proposal's Phase 2.
+**Depends on:** `english-helper-closed-forms.md`, Phase 1 code (in the tree). **Order:** Phase 1 here runs before that proposal's deferred step, which strips the dry measure this one reuses. That proposal's other phases are done (2026-12-01).
 
 **Design authority:** none. Every change is tool code. Jev chooses among blocks, examples and rows that the docs already hold. It never supplies a form.
 
@@ -82,7 +82,7 @@ A and B share one request per sentence. D and E are separate requests.
 |---|---|---|
 | A | Self-contained on the held-out half at the 6,000 cap under the `ranked` fill, against 71.4%. Per-block precision and recall. How many of the 24 never-linked words it recovers. | 75% or more |
 | A | The same run twice, and with two phrasings (statement and question, with and without `criteria`) | Answers that cross the threshold between runs stay under 2% |
-| B | *Frame shown* with the wanted set widened by Jev, against 71.4% and against the doc-example widening in `english-helper-closed-forms.md` part B | It beats the doc-example widening, or adds to it |
+| B | *Frame shown* with the wanted set widened by Jev, against the doc-example widening that shipped (checkpoint 75.0% on 2026-12-01, `english-helper.md` decisions: example selection) | It beats the doc-example widening, or adds to it |
 | C | A person reads the top 30 labeled wild rows | Most rows are real misses |
 | E | Agreement with the stored judge verdicts, at a threshold where Jev's *yes* and *no* are each at least 95% right | It settles at least half the drafts |
 
@@ -103,7 +103,7 @@ Four phases. Each is one session in the orchestrator's own context with no subag
 
 1. Add the `ranked` fill to `paradigmLines` and pass the probabilities from `buildHelperPrompt` when `--jev` is set.
 2. Add `llm-prompt.test.ts` cases with fixed probabilities: a ranked block comes first, a block on an unlinked sheet is shown, and the output without probabilities equals the `nearest` fill.
-3. Rerun recall with and without `--jev`. Run a plain model eval on the stored 20 items with `--jev`, against the result `english-helper-closed-forms.md` records for its own Phase 2.
+3. Rerun recall with and without `--jev`. Run a plain model eval with `--jev` on the 2026-12-01 sample (`--only` with the list under `english-helper.md` batches; the stored 20 items were lost), against that batch's 36% miss.
 
 **Gate:** `npm test`, then recall `--check` with Jev off, with its result on the Status line.
 
