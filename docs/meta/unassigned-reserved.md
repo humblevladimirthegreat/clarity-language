@@ -48,7 +48,9 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 ### Overlay `/y/` — no-mantissa digitless exp
 
-- Beyond the defined table: **`y-e`**, **`y+e-`**, **`y_…`**, … No cheer has needed them. The nearest is **`y+e-`** *just made it!*, the mirror of **`y-e-`** *so close!*
+- **open:** **`y-e`** (`yruwal`) and soft **`y~-e`**, a cheer at −∞ or at a huge deficit. Readers' guesses pull apart: *never!*, *rock bottom!*, *down forever!*
+- **open:** **`y_…`**. In a code `e` is a letter, not an exponent (D-61), so there is no special value to cheer with.
+- **open:** the rest beyond the defined table (the `-n` and `-r` endings on `/y/`, …). A named or resumed special value is a thing to point at, and a cheer points at nothing; no cheer has needed them.
 
 ### Overlay `/y/` — zero-exp
 
@@ -351,12 +353,12 @@ Source: [clause.md](/clause)
 - **closed (D-64):** `/h/` on the goal root with **-m** (`hovam`), as the purpose hinge or anything else, and a letterless same-role `ovam`. Purpose is `thovam`. Parser: `retiredPurposeHinge`.
 - **closed (D-76):** `/h/` `hezem` + a `bl-` noun (`zazozon vowurol hezem blalazun.`). `hezem blarl` is *whereas*, and *despite* is `thezem` + a `bl-` noun. Parser: `retiredDespiteHinge`.
 - **closed (D-76):** `/h/` on the seedling root, any ending but **-n** (`helom`, `helol`, `helor`). NOT YET waits on an expectation, so it is `/th/` (`thelom`). Parser: `retiredNotYet`.
-- **closed (D-65):** a word with no role letter inside a clause (`zazozon vowurol azozol.`), other than a listed same-role word. A citation stands only as a sentence of its own, or as a reply turn after a statement word (`yal azozon.`, `yam azozon.`, `yar azozon.`). Parser: `citationInClause`.
+- **closed (D-65):** a word with no role letter inside a clause (`zazozon vowurol azozol.`), other than a listed same-role word. A citation stands only as a sentence of its own, or as a turn after a statement, question or prohibition word or a call (`yal azozon.`, `yel azozon.`, `yul azozon.`, `yalazun azozon.`). Parser: `citationInClause`.
 - **closed (D-66):** a same-role word without a phrase of B's role on each side (`zazozon abam vowurol.`, `zazozon abam.`), at the front of a body before anything but the blank it asks for (`abam zahelan zazozon vowurol.`, `yel abam zahelan zazozon vowurol.`), or as glue after a clause join (`zazozon vowurol xal abam zahelan vowurol.`). A lone listed word is the root's own citation (`abam.`). Parser: `sameRoleSides`.
 - **closed (D-66):** a same-role word followed by `/b/` (`zazozon vowurol abam bahelan.`, `bazozon abam bahelan.`). A landmark goes on the `/h/` relation (`habam blahelan`). Parser: `sameRoleExtraNoun`.
 - **closed (D-67):** a same-role form of any other relation (`zazozon vowurol ahom vezuvel.`, `zazozon arum zahelan vowurol.`, `zazozon anem zahelan vowurol.`, `zazozon ezem zahelan vowurol.`, `zazozon edam zahelan vowurol.`, `zazozon eham zahelan vowurol.`). The list is the four words of D-66. Parser: `citationInClause`.
 - **open:** **-n** / **-r** on a same-role word in a clause (`zazozon aban zahelan vowurol.`, `zazozon ewer zahelan vowurol.`). No reading yet: **-m** is open and **-l** closed. Parser: `sameRoleEnding`.
-- **open:** a citation after any other act word (`yel azozon.` as an echo *Azozon?*, `yul azozon.`), or after a call (`yalazun azozon.`). No page teaches a reading, and a yes/no question or a command already keeps the letter (`yel zazozon.`). Parser: `citationTurn`, `citationInClause`.
+- **open:** a citation after the command word (`yol azozon.`). A request needs one action, and a bare noun does not name it: *Coffee!* can be *bring me coffee*, *I want coffee* or *make coffee*. Parser: `citationTurn`.
 - **closed (D-65):** a bare fragment of more than one phrase (`azozon ewem ahelan.`, `azozon ahelan al.`, `azozon odozel.`). One citation with its adjectives, or a full name, is one phrase. Parser: `citationFragmentOnePhrase`.
 - **closed (D-79):** a reply that fills a question's blank with a word of another letter (`yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`). A blank answer keeps its blank's letter. Parser: `replyLetterMismatch`.
 - **closed (D-80):** a reply of `/w/` words alone with no host before it: nothing before (`welazem.`), no `/ɡ/`, `/h/` or `/th/` word in the sentence before (`yel zazozon vowurol. welazem.`), or two or more and no blank or claim to pick one (`yel zazozon guzemel gelazem vowurol. wal.`). The host is written after it (`wal guzemel.`). Parser: `wReplyHostless`.
