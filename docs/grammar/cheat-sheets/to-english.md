@@ -80,10 +80,10 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gegol` | mention marker (the span is a word or phrase as spelling) | [Mention](/spans-as-words#mention) | I |
 | `gegon` | name-string mention marker (the span is a name as spelling) | [Mention](/spans-as-words#mention) | I |
 | `geham` | exchange in-exchange-for (consideration / countervalue) | [Exchange (for)](/relations#exchange) | B |
-| `gehom` | IFF clause hinge (biconditional) | [Choosing the hinge](/because-and-iff#choosing-a-hinge) | I |
 | `gen` | join-relation exclusive for (sole pick adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `genam` | AS-OF clause hinge (asserted whose-now / dated ledger) | [As-of (whose now)](/as-of#as-of) | A |
 | `genar` | AS-OF clause hinge (asserted whose-now / dated ledger) resume | [As-of (whose now)](/as-of#as-of) | A |
+| `gerahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
 <!-- /generated -->
 
 <PageBreak />
@@ -93,12 +93,12 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=g skip=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
-| `gerahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
 | `gerol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gerom` | WHILE clause hinge (concurrent) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `gewel` | likeness exactly like (type match) | [Exactly like (hewel / gewel)](/exactly-like#exactly-like) | I |
 | `gewem` | likeness like (type resemblance) | [Likeness (like)](/relations#likeness) | B |
+| `gewum` | IFF clause hinge (biconditional) | [Choosing the hinge](/because-and-iff#choosing-a-hinge) | I |
 | `gezem` | ALTHOUGH clause hinge (concession; NP despite) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gobom` | of-relation part-of (constitutive piece) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `goen` | join-relation on a par with (adjective) | [Join-relations](/join-relations#join-relations) | I |
@@ -227,8 +227,8 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `thebar` | reported evidential with weak evidence (rumor) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thebel` | ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `thebem` | ONLY-IF clause hinge (necessary condition) | [Only if, and if and only if](/causation#only-if) | B |
-| `thehom` | IFF clause hinge (biconditional) | [Only if, and if and only if](/causation#only-if) | B |
 | `thelol` | NOT-YET phasal (the change has not happened; the speaker expects it); -l firmly expected: but it will | [How far a change has come](/already-still-yet#stage-of-change) | B |
+| `thelom` | NOT-YET phasal (the change has not happened; the speaker expects it); -m expected | [How far a change has come](/already-still-yet#stage-of-change) | B |
 <!-- /generated -->
 
 <PageBreak />
@@ -238,7 +238,6 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=th skip=22 take=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
-| `thelom` | NOT-YET phasal (the change has not happened; the speaker expects it); -m expected | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `thelor` | NOT-YET phasal (the change has not happened); -r the change may never come | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `themel` | mirative mood overturning a firm expectation | [It turns out (themem)](/mirative#mirative) | I |
 | `themem` | mirative mood (newly found out and not expected) | [It turns out (themem)](/mirative#mirative) | I |
@@ -249,6 +248,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `thevum` | memory evidential (remembered firsthand / reconstructive) | [Live vs memory](/knowing#live-vs-memory) | B |
 | `thevur` | memory evidential with weak evidence (hazy memory) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thewom` | CAUSE mood (mechanism framing); a hosted /b/ with no hinge is the causer (make) | [What makes it happen](/cause#mechanism) | I |
+| `thewum` | IFF clause hinge (biconditional) | [Only if, and if and only if](/causation#only-if) | B |
 | `theyol` | clues evidential with strong evidence (strong clues) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `theyom` | clues evidential (reasoned from clues about this case) | [Evidentiality](/evidentiality#evidentiality) | I |
 | `theyor` | clues evidential with weak evidence (a weak clue) | [Evidence strength](/evidentiality#evidence-strength) | I |

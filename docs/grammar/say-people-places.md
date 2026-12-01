@@ -758,7 +758,7 @@ English *himself*, *herself*, *itself* and *themself* say the object is the same
 >
 > "We hear ourselves." (you and I)
 
-**Compare with:** for *each other*, join the people and put `hehom` after the verb ([pronouns](/pronouns#resume-r)).
+**Compare with:** for *each other*, join the people and put `hewum` after the verb ([pronouns](/pronouns#resume-r)).
 
 ### Cross-role inventory {#cross-role-inventory}
 

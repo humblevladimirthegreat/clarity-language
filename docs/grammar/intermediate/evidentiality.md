@@ -224,7 +224,7 @@ Grounds are not a cause. With [`thahum blarl`](because-and-iff.md#choosing-a-hin
 | You say | The clause after `blarl` is | Form |
 |---------|----------------------------|------|
 | what made it happen | the cause | `thahum blarl` |
-| what has to hold for it to happen | the condition | `thohem blarl` / `thebem blarl` / `thehom blarl` |
+| what has to hold for it to happen | the condition | `thohem blarl` / `thebem blarl` / `thewum blarl` |
 | how you know it happened | your grounds | `theyom blarl` / `thubom blarl` / `thanam blarl` |
 
 The ending on the channel grades the grounds ([evidence strength](#evidence-strength)): `-l` for strong clues or a well-established pattern, `-m` by default, `-r` for a weak clue or a few cases. Strong clues still fall short of a proof: when the claim must hold if the grounds do, use DEDUCED.
@@ -354,7 +354,7 @@ To claim only that the conclusion follows, put a [hinge](because-and-iff.md#choo
 |-----------|------|------------|
 | *P, so Q* | Q `thanam blarl` P | P and Q |
 | *Q follows from P* | Q `thanam thohem blarl` P | only the link |
-| *P and Q come to the same thing* | Q `thanam thehom blarl` P | only the link, both ways |
+| *P and Q come to the same thing* | Q `thanam thewum blarl` P | only the link, both ways |
 | *P rules out Q* | Q denied with `vul`, then `thanam thohem blarl` P | only that P and Q cannot both hold |
 
 The ending grades how far you checked the steps ([evidence strength](#evidence-strength)): `thanal` when you could write out every step, `thanam` when you could name the premises and the rule, `thanar` when it only seems to follow.

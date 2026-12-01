@@ -427,7 +427,7 @@ An argument has three parts, and each has its own slot. The *link* between premi
 |---------|--------|------------|
 | *P, so Q* / *since P, Q* (a proof) / *a sound argument* | Q **`thanam blarl`** P | P and Q |
 | *P implies Q* / *Q follows from P* / *P entails Q* / *a valid argument* | Q **`thanam thohem blarl`** P | only the link |
-| *P is equivalent to Q* / *P just means Q* | Q **`thanam thehom blarl`** P | only the link, both ways |
+| *P is equivalent to Q* / *P just means Q* | Q **`thanam thewum blarl`** P | only the link, both ways |
 | *P contradicts Q* / *P rules out Q* / *P and Q are inconsistent* | Q **`vul thanam thohem blarl`** P | only that they cannot both hold |
 | *Q doesn't follow from P* / *that's a non sequitur* / *an invalid argument* | Q **`thanam thohem thul blarl`** P | only that the link fails |
 | several premises (*P and R, so Q*) | one [clause join](/joins#clause-joins) after **`blarl`**: P **`xam`** R | as above |

@@ -39,7 +39,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | English | Ageben | Cue |
 |---------|--------|-----|
 | *rain* | `erulal` | 🌧️ |
-| *east-west* | `ehol` | ↔️ |
+| *east-west* | `ewul` | ↔️ |
 
 **Review:**
 
@@ -94,7 +94,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 **5.** *Ahelan sits, then Azozon sees the east-west train.*
 
 ::: details Show answer
-`zahelan vehohel xan zazozon dedavol gehol vayebel.`
+`zahelan vehohel xan zazozon dedavol gewul vayebel.`
 
 [z-Ahelan | v-sit | x-and-then | z-Azozon | [d-train | g-east-west] | v-see]
 :::
@@ -125,7 +125,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 *Alazun sits, then Ahelan runs.*
 :::
 
-**4.** `zalazun dedavol gehol vayebel xan zahelan veruvol.`
+**4.** `zalazun dedavol gewul vayebel xan zahelan veruvol.`
 
 ::: details Show answer
 [z-Alazun | [d-train | g-east-west] | v-see | x-and-then | z-Ahelan | v-run]

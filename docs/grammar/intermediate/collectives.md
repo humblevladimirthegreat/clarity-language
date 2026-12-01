@@ -91,17 +91,17 @@ A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we
 
 ### Each other {#reciprocal}
 
-For *each other*, join the people in `/z/` and add **`hehom`** after the verb. The root is `eho` *reciprocity*: each one does it to the others. Do not write a resume in `/d/` (`dazozor` would just mean Azozon again).
+For *each other*, join the people in `/z/` and add **`hewum`** after the verb. The root is `ewu` *reciprocity*: each one does it to the others. Do not write a resume in `/d/` (`dazozor` would just mean Azozon again).
 
-> `zazozon zalazun zal vayebel hehom.`
+> `zazozon zalazun zal vayebel hewum.`
 >
 > [z-Azozon | z-Alazun | z-and] | v-see | h-reciprocity
 >
 > "Azozon and Alazun see each other."
 
-With `-l`, **`hehol`** is strictly pairwise: every one of them does it to every other one. `-m` is the everyday *each other* / *one another*, where it only has to go both ways in general.
+With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one. `-m` is the everyday *each other* / *one another*, where it only has to go both ways in general.
 
-**Compare with:** `thehom blarl` on `/th/` is *if and only if* ([causation](/causation#only-if)). On `/h/` with no `/b/`, the same root is *each other*.
+**Compare with:** `thewum blarl` on `/th/` is *if and only if* ([causation](/causation#only-if)). On `/h/` with no `/b/`, the same root is *each other*.
 
 ### Adjectives (`/ɡ/`): collective {#adjectives-g}
 <a id="collective"></a>
@@ -210,7 +210,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *page* | `obonol` |
 | *sing* | `vozuyel` |
 | *see* | `vayebel` |
-| *reciprocity* | `hehom` |
+| *reciprocity* | `hewum` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -257,7 +257,7 @@ z-Ahelan-x | except | z-listener | v-sing
 **6.** *Azozon and Alazun see each other.*
 
 ::: details Show answer
-`zazozon zalazun zal vayebel hehom.`
+`zazozon zalazun zal vayebel hewum.`
 
 [z-Azozon | z-Alazun | z-and] | v-see | h-reciprocity
 :::

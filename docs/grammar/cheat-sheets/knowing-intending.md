@@ -75,7 +75,7 @@ After a channel, a `bl-` person or thing is the [source](/evidentiality#source);
 | You say | Clause after `blarl` is | Form | Stage |
 |---------|------------------------|------|-------|
 | what made it happen | the cause | [`thahum blarl`](/evidentiality#evidence-clause) | I |
-| what must hold for it | the condition | [`thohem blarl`](/evidentiality#evidence-clause) / `thebem blarl` / `thehom blarl` | I |
+| what must hold for it | the condition | [`thohem blarl`](/evidentiality#evidence-clause) / `thebem blarl` / `thewum blarl` | I |
 | how you know it happened | your grounds | [`theyom blarl`](/evidentiality#evidence-clause) / `thubom blarl` / `thanam blarl` | I |
 
 <PageBreak />
@@ -89,7 +89,7 @@ What sits before `blarl` is what you assert: the channel alone asserts the premi
 |-----------|------|------------|-------|
 | *P, so Q* | Q [`thanam blarl`](/evidentiality#deduction) P | P and Q | I |
 | *Q follows from P* | Q [`thanam thohem blarl`](/evidentiality#deduction) P | only the link | I |
-| *P and Q come to the same thing* | Q [`thanam thehom blarl`](/evidentiality#deduction) P | only the link, both ways | I |
+| *P and Q come to the same thing* | Q [`thanam thewum blarl`](/evidentiality#deduction) P | only the link, both ways | I |
 | *P rules out Q* | Q denied with `vul`, then [`thanam thohem blarl`](/evidentiality#deduction) P | only that P and Q cannot both hold | I |
 
 ### Whose view {#holder}

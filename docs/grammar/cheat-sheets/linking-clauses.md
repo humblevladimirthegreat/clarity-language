@@ -113,7 +113,7 @@ A **hinge** names the link and takes the stand-in `blarl` as its `/b/`. Keep the
 | [`thahum blarl`](/dependents#hinges) | *because* | B |
 | [`thohem blarl`](/causation#if) | *if* | B |
 | [`thebem blarl`](/causation#only-if) | *only if* | B |
-| [`thehom blarl`](/causation#only-if) | *if and only if* | B |
+| [`thewum blarl`](/causation#only-if) | *if and only if* | B |
 | [`thovam blarl`](/dependents#hinges) | *so that* / *in order to* | B |
 | [`thezem blarl`](/dependents#hinges) | *although* / *even though* | B |
 | [`hezem blarl`](/dependents#hinges) | *whereas* | B |
@@ -298,7 +298,7 @@ Each hinge, linker, and relation word is the abstract sense of an ordinary root.
 
 | Forms | Same root as | Stage |
 |-------|--------------|-------|
-| [`thahum`](/dependents#hinges) *because*, [`thohem`](/causation#if) *if*, [`thebem`](/causation#only-if) *only if*, [`thehom`](/causation#only-if) *if and only if* | `ahul` 🧱, `ohel` 🚪, `ebel` 🧻, `ehol` ↔️ | B |
+| [`thahum`](/dependents#hinges) *because*, [`thohem`](/causation#if) *if*, [`thebem`](/causation#only-if) *only if*, [`thewum`](/causation#only-if) *if and only if* | `ahul` 🧱, `ohel` 🚪, `ebel` 🧻, `ewul` ↔️ | B |
 | [`thezem`](/dependents#hinges) *although*, [`hezem`](/dependents#hinges) *whereas* | `ezel` 🦓 | B |
 | [`herom`](/dependents#hinges) *while*, [`harum`](/dependents#hinges) *until*, [`huvahum`](/dependents#hinges) *by the time* | `erol` ♊, `arul` ⏲️, `uvahul` 🏁 | B |
 | [`habam`](/dependents#hinges) *before*, [`halam`](/dependents#hinges) *after*, [`thovam`](/dependents#hinges) *so that* | `abal` 🎒, `alal` ⌛, `oval` 🥅 | B |

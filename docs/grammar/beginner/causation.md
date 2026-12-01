@@ -82,7 +82,7 @@ English *only if* (or *needs*) says the outcome cannot hold without the conditio
 
 As a plain noun, the same root is `zebel` *a paper-roll*. With a whole sentence as the condition, write `thebem blarl`.
 
-English *if and only if* says both at once: the condition is enough, and the outcome needs it. Use the hinge **`thehom`** (root **`eho`**), as in `thehom blarl` with the condition as the next sentence. Again you do not claim the condition is true. (cue: 🔐 *lock-and-key*: each works only with the other)
+English *if and only if* says both at once: the condition is enough, and the outcome needs it. Use the hinge **`thewum`** (root **`ewu`**), as in `thewum blarl` with the condition as the next sentence. Again you do not claim the condition is true. (cue: 🔐 *lock-and-key*: each works only with the other)
 
 **Compare with:** *if* (`thohem` / `gohem`) leaves other routes possible. *Only if* says the outcome needs this, and *if and only if* says both.
 
@@ -90,7 +90,7 @@ English *if and only if* says both at once: the condition is enough, and the out
 |--------|-----|---------|--------------|-----|
 | **`thohem` / `gohem` / `thohem blarl`** | enough for the outcome; condition not asserted | *if* | `ohel` *door* | 🚪: open it and you're through |
 | **`thebem` / `gebem` / `thebem blarl`** | the outcome needs this; condition not asserted | *only if* / *needs* | `ebel` *paper-roll* | 🧻: without it the situation does not run |
-| **`thehom` / `thehom blarl`** | both ways; condition not asserted | *if and only if* | `ehol` *lock-and-key* | 🔐: each works only with the other |
+| **`thewum` / `thewum blarl`** | both ways; condition not asserted | *if and only if* | `ewul` *lock-and-key* | 🔐: each works only with the other |
 
 ### Practice {#beginner-practice}
 
@@ -109,7 +109,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *bucket* | `obowal` | 🪣 |
 | *if* | `thohem` | 🚪 from *door*: open it and you're through |
 | *only if* | `thebem` | 🧻 from *paper-roll*: without it the situation does not run |
-| *iff* | `thehom` | 🔐 from *lock-and-key*: each works only with the other |
+| *iff* | `thewum` | 🔐 from *lock-and-key*: each works only with the other |
 
 **Review:**
 
@@ -169,7 +169,7 @@ z-Alazun | d-bucket | v-find | [th-if | bl-that-clause] | z-Azozon | v-sing
 **6.** *Azozon sings if and only if Ahelan sees a flower.*
 
 ::: details Show answer
-`zazozon vozuyel thehom blarl zahelan develal vayebel.`
+`zazozon vozuyel thewum blarl zahelan develal vayebel.`
 
 z-Azozon | v-sing | [th-iff | bl-that-clause] | z-Ahelan | d-flower | v-see
 :::

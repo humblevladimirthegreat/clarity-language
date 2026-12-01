@@ -60,7 +60,7 @@ type FlowSpec = {
   forms: {
     when?: Record<string, string>;
     placement?: Placement;
-    /** Join the parts with nothing, as one word (a feeling), not with a space (`thanathum blehon`). */
+    /** Join the parts with nothing, as one word (a feeling), not with a space (`thanathum blewun`). */
     oneWord?: boolean;
     /** A word of its own before the parts, then a space (`thomam` before a feeling word). */
     lead?: SheetRef;
