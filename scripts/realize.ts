@@ -19,7 +19,7 @@ import { morphGlossLine } from "../src/parse/morph-gloss.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
 import { realize, spellGloss } from "../src/realize/realize.js";
-import { readTurn } from "../src/round-trip/corpus.js";
+import { isPhrase, readTurn } from "../src/round-trip/corpus.js";
 import { roundTrip, tripEntry } from "../src/round-trip/round-trip.js";
 import { tripTexts } from "./lib/sweep.ts";
 import { shortLines, writeLog } from "./lib/trip-triage.ts";
@@ -79,7 +79,7 @@ function viewLines(text: string, has?: string): string[] {
     if (has && !json.includes(has)) return;
     kept++;
     lines.push(`  view ${i}: ${json}`);
-    const out = realize(view, tables);
+    const out = realize(view, tables, { phrase: isPhrase(text) && i === meanings.length - 1 });
     lines.push("gap" in out ? `  realized ${i}: gap:${out.gap.kind} ${out.gap.key}: ${out.gap.detail}` : `  realized ${i}: ${out.gloss} → ${out.ageben}`);
   });
   if (has && !kept) return [];

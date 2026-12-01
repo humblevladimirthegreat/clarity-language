@@ -67,7 +67,7 @@ describe("regex conditions", () => {
   it("match roots inside mid-word x compounds", () => {
     // Two roots picked from the lexicon, so the terms and the word move together in a retie.
     const [left, right] = [...tables.published.keys()].filter((root) => /^[aeou][^aeou][aeou][^aeou][aeou]$/.test(root));
-    const [word] = sentence(`z${left}x${right}l.`).words;
+    const [word] = sentence(`z${left}x${right}l`).words;
     assert.ok(matchesTerm(word!, parseTerm(`root=${right}`)));
     assert.ok(matchesTerm(word!, parseTerm(`family=compound,root=${left}`)));
   });
@@ -179,7 +179,7 @@ describe("parse field keys", () => {
   });
 
   it("matches hook form on a prefix", () => {
-    assert.deepEqual(raws("guoxuvuvul.", "form=uol"), ["guoxuvuvul"]);
+    assert.deepEqual(raws("guoxuvuvul", "form=uol"), ["guoxuvuvul"]);
   });
 
   it("treats writing and speech number markers as twins, not a digit re", () => {
@@ -252,7 +252,7 @@ describe("parse field keys", () => {
   });
 
   it("matches hooked-join form and a feeling urge", () => {
-    assert.deepEqual(raws("zexual blohahal.", "family=joinMarker,form=el"), ["zexual"]);
+    assert.deepEqual(raws("zexual blohahal", "family=joinMarker,form=el"), ["zexual"]);
     const locus = { word: classify(parseWord("wuwathuraer"), tables), unit: "", position: 0 };
     assert.ok(matchesTerm(locus, parseTerm("xFamily=sake,locus=ae")));
   });

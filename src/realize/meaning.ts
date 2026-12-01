@@ -28,6 +28,12 @@ export type MeaningReading = {
   links: MeaningLink[];
   /** The reader left a construction unplaced: the round trip skips the reading, with the reason `unread`. */
   unread?: true;
+  /**
+   * A short reply's sentence before (fill-ask-jobs.md#short-replies, questions.md#fill-ask): the view of the turn's
+   * reading before this one, set when this reading's claim holds a role, verb or predicate term of that one. Each part
+   * both views hold is one object, carried by the reader from the sentence before; the reply said the rest.
+   */
+  replyTo?: MeaningReading;
 };
 
 /** The bare clause: its verb, its `z`, `d` and `b` roles by letter, its predicate words, its details and its clause-join members. */
@@ -135,7 +141,20 @@ export type MeaningLink = {
 /** Every reading of a text, projected. One `Projector` per call, so an object met twice projects to one object. */
 export function project(readings: readonly Reading[], tables: ClassifyTables): MeaningReading[] {
   const projector = new Projector(tables);
-  return readings.map((reading) => projector.reading(reading));
+  const views = readings.map((reading) => projector.reading(reading));
+  views.forEach((view, index) => {
+    const before = views[index - 1];
+    if (!before) return;
+    const theirs = new Set(claimTerms(before));
+    if (claimTerms(view).some((term) => theirs.has(term))) view.replyTo = before;
+  });
+  return views;
+}
+
+/** A claim's role, verb and predicate terms. */
+export function claimTerms(view: MeaningReading): MeaningTerm[] {
+  const claim = view.claim;
+  return [...Object.values(claim.roles), ...(claim.verb ? [claim.verb] : []), ...claim.predicate];
 }
 
 const opt = <T, U>(value: T | undefined, fn: (value: T) => U): U | undefined => (value === undefined ? undefined : fn(value));

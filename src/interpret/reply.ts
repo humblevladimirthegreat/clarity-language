@@ -52,21 +52,34 @@ export function checkLine(ageben: string, tables: ClassifyTables): LineCheck {
 /** End a spelled line with a period unless it has its own end mark. */
 export const closed = (ageben: string): string => (/[.?!]$/.test(ageben) ? ageben : `${ageben}.`);
 
-/** Spell a draft and parse it; undefined unless it reads as one tree. */
-export function spell(draft: Draft, tables: ClassifyTables): string | undefined {
+/**
+ * How a draft is spelled and checked. `phrase`: no end mark (with one, a verbless phrase would be a short reply,
+ * fill-ask-jobs.md#short-replies). `before`: the line the reply answers; the reply is checked after it, since a
+ * verbless reply line reaches back to the sentence before and is not well formed alone.
+ */
+export type SpellOptions = { phrase?: boolean; before?: string };
+
+/**
+ * Spell a draft and parse it; undefined unless it reads as one tree. The line ends with a period (`closed`), unless
+ * `phrase` is set. With `before`, the line is checked after that line (closed), and only the reply's own text is
+ * returned.
+ */
+export function spell(draft: Draft, tables: ClassifyTables, options: SpellOptions = {}): string | undefined {
   let ageben: string;
   try {
-    ageben = closed(glossToAgeben(draft.gloss, tables, indexFor(tables)));
+    const line = glossToAgeben(draft.gloss, tables, indexFor(tables));
+    ageben = options.phrase ? line : closed(line);
   } catch {
     return undefined;
   }
-  return checkLine(ageben, tables).ok ? ageben : undefined;
+  const checked = options.before?.trim() ? `${closed(options.before.trim())} ${ageben}` : ageben;
+  return checkLine(checked, tables).ok ? ageben : undefined;
 }
 
 /** The first draft that spells and parses, as a reply of the given shape. */
-export function firstReply(shape: ReplyShape, drafts: readonly Draft[], tables: ClassifyTables): Reply | undefined {
+export function firstReply(shape: ReplyShape, drafts: readonly Draft[], tables: ClassifyTables, options: SpellOptions = {}): Reply | undefined {
   for (const draft of drafts) {
-    const ageben = spell(draft, tables);
+    const ageben = spell(draft, tables, options);
     if (ageben) return { shape, english: draft.english, ageben, gloss: draft.gloss };
   }
   return undefined;
@@ -176,7 +189,7 @@ export function heldLeaf(answer: { leaf: string; english: string }, place?: Plac
   return place ? placeLeaf(answer, place) : answer;
 }
 
-/** A fill answer as a fragment: the answer word alone. */
+/** A fill answer as a fragment: the answer word alone, a phrase (spelled with `{ phrase: true }`, no end mark). */
 export function fillFragmentDrafts(answers: readonly { leaf: string; english: string }[]): Draft[] {
   if (answers.length === 0) return [];
   return [{ gloss: listGroup(answers.map((a) => a.leaf)), english: `${answers.map((a) => a.english).join(" and ")}.` }];
@@ -206,7 +219,7 @@ export function fillAnswerReply(answer: { verdict: string; fillers: readonly { a
     if (at.length === 1) leaf = leaf.replace(/^[zdb]-/, `${at}-`);
     if (!leaves.some((l) => l.leaf === leaf)) leaves.push({ leaf, english: leaf.replace(/^[a-z]+-/, "") });
   }
-  return firstReply("fillFragment", fillFragmentDrafts(leaves), tables);
+  return firstReply("fillFragment", fillFragmentDrafts(leaves), tables, { phrase: true });
 }
 
 /**

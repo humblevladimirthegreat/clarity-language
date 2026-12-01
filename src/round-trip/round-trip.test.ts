@@ -14,7 +14,7 @@ import { loadDefaultTables } from "../parse/index.js";
 import { allGaps, realize, spellGloss } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
-import { corpus, readTurn } from "./corpus.js";
+import { corpus, isPhrase, readTurn } from "./corpus.js";
 import { firstDifference, lowerRatchet, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -93,18 +93,18 @@ describe("round trip", () => {
     const cases: [string, string][] = [
       ["zazozon zalazun zal vowurol.", "zazozon zalazun zal vowurol."],
       ["zazozon dal vayebel.", "zazozon dal vayebel."],
-      ["zual.", "zual."],
+      ["zual", "zual"],
       ["zual godozel dogozel vayebel.", "zual godozel dogozel vayebel."],
       ["dogozel zual godozel vayebel.", "dogozel zual godozel vayebel."],
       ["zuam gogozel guzemel.", "zuam gogozel guzemel."],
-      ["zazozon zol.", "zazozon zol."],
+      ["zazozon zol", "zazozon zol"],
       ["vowurol veruvol vam.", "vowurol veruvol vam."],
       ["zazozon gamahum gul.", "zazozon gamahum gul."],
       // A later unnamed member on its own ending, which the reader keeps in the term's values.
-      ["zodozel zogozel zal.", "zodozel zogozel zal."],
+      ["zodozel zogozel zal", "zodozel zogozel zal"],
     ];
     for (const [text, want] of cases) {
-      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      const out = project(readTurn(text, tables), tables).map((view, i, all) => realize(view, tables, { phrase: isPhrase(text) && i === all.length - 1 }));
       assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), [want], text);
       assert.equal(sameReadings(text, want, tables).verdict, "same", text);
     }
@@ -130,7 +130,7 @@ describe("round trip", () => {
   it("realizes hooks and relations: ranges, in-clause and extra-noun hooks, point-back and discourse hooks, relations, zones", () => {
     const cases: [string, string[]][] = [
       ["zalazun varal bazozon oel bahelan.", ["zalazun varal bazozon oel bahelan."]],
-      ["zragel oel zrazal.", ["zragel oel zrazal."]],
+      ["zragel oel zrazal", ["zragel oel zrazal"]],
       ["zalazun wemem al zazozon vowurol.", ["zalazun wemem al zazozon vowurol."]],
       ["zazozon veruvol el vowurol.", ["zazozon veruvol el vowurol."]],
       ["zazozon abal zahelan vowurol.", ["zazozon abal zahelan vowurol."]],
@@ -144,7 +144,7 @@ describe("round trip", () => {
       ["zazozon vowurol hohom blezahol.", ["zazozon hohom blezahol vowurol."]],
     ];
     for (const [text, want] of cases) {
-      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      const out = project(readTurn(text, tables), tables).map((view, i, all) => realize(view, tables, { phrase: isPhrase(text) && i === all.length - 1 }));
       assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
       assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
     }
@@ -224,12 +224,12 @@ describe("round trip", () => {
       // A digitless scale word, from `values.scale`; a mid-word x compound; a fraction after a plain noun or a count.
       ["zazozon zalazun zol hral vowurol.", ["zazozon zalazun zol hral vowurol."]],
       ["zazozon thagom zol bral vavurol.", ["zazozon thagom zol bral vavurol."]],
-      ["zuwedaxubudal.", ["zuwedaxubudal."]],
+      ["zuwedaxubudal", ["zuwedaxubudal"]],
       ["zedudal grugel vehohel.", ["zedudal grugel vehohel."]],
       ["zedudal gradol grugel vehohel.", ["zedudal gradol grugel vehohel."]],
     ];
     for (const [text, want] of cases) {
-      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      const out = project(readTurn(text, tables), tables).map((view, i, all) => realize(view, tables, { phrase: isPhrase(text) && i === all.length - 1 }));
       assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
       assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
     }
@@ -382,11 +382,11 @@ describe("round trip", () => {
       // An as-of pair reads the same after the outcome (as-of.md#as-of), on `/h/` the clause's now, on `/th/` the stances'.
       ["zazozon henam bludurul vehohel.", ["zazozon vehohel henam bludurul."]],
       ["zazozon thenam bludurul thomam vehohel.", ["zazozon thomam vehohel thenam bludurul."]],
-      ["zaral haram henam bludurul.", ["zaral haram henam bludurul."]],
+      ["zaral haram henam bludurul", ["zaral haram henam bludurul"]],
       ["zalazun dowurol galam blozulul vayebel.", ["zalazun dowurol galam blozulul vayebel."]],
     ];
     for (const [text, want] of cases) {
-      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      const out = project(readTurn(text, tables), tables).map((view, i, all) => realize(view, tables, { phrase: isPhrase(text) && i === all.length - 1 }));
       assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
       assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
     }
@@ -507,14 +507,14 @@ describe("round trip", () => {
 
   it("realizes joins and same-role hooks on -n as names, the kind itself, a hook between two /ɡ/ words, and a recast on /h/", () => {
     const cases: [string, string[]][] = [
-      ["zobodel zubudal zan.", ["zobodel zubudal zan."]],
+      ["zobodel zubudal zan", ["zobodel zubudal zan"]],
       ["zuan gedozel gedozem.", ["zuan gedozel gedozem."]],
-      ["dedudal en dogudal.", ["dedudal en dogudal."]],
+      ["dedudal en dogudal", ["dedudal en dogudal"]],
       ["zazozon gadamul ol guzemel.", ["zazozon gadamul ol guzemel."]],
       ["zarowel gerulol. zazozon herulor varowem.", ["zarowel gerulol.", "zazozon herulor varowem."]],
     ];
     for (const [text, want] of cases) {
-      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      const out = project(readTurn(text, tables), tables).map((view, i, all) => realize(view, tables, { phrase: isPhrase(text) && i === all.length - 1 }));
       assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
       assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
     }

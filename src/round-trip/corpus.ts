@@ -3,9 +3,11 @@
  * example read as a one-turn log and projected, once per process.
  */
 import { buildLog } from "../interpret/log.js";
+import { readParse } from "../interpret/read.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
+import { parseWithTables } from "../parse/parse-core.js";
 import { buildExampleIndex } from "../parse/llm-examples.js";
 import { type MeaningReading, project } from "../realize/meaning.js";
 import { GRAMMAR_DIR } from "../repo-paths.js";
@@ -23,10 +25,25 @@ export type Corpus = { entries: CorpusEntry[]; unparsed: Unparsed[]; failures: s
 const SPEAKER = "A";
 
 /**
+ * True when a text is a phrase: its last sentence has no end mark (`ael bonam`, `zragel oel zrazal`). The realizer spells
+ * that sentence with none (docs/meta/realizer.md#canonical-choices), since with a period a verbless phrase is a short
+ * reply (fill-ask-jobs.md#short-replies).
+ */
+export const isPhrase = (text: string): boolean => !/[.?!]$/.test(text.trim());
+
+/**
  * A text's top-level readings, read as one turn of a log (`buildLog`), so links and pronouns cross its sentences. Throws
- * with the log's reason when the turn is rejected.
+ * with the log's reason when the turn is rejected. A phrase is read as written: the log closes a turn with `.`, which
+ * would make the phrase a sentence. One turn has one speaker, as a parse with no `speakers` reads it.
  */
 export function readTurn(text: string, tables: ClassifyTables, source?: string): Reading[] {
+  if (text.trim() && isPhrase(text)) {
+    try {
+      return readParse(parseWithTables(text.trim(), tables), { tables, text: source ?? "t" });
+    } catch (error) {
+      throw new Error((error as Error).message.split("\n")[0]);
+    }
+  }
   const log = buildLog([{ speaker: SPEAKER, at: 0, text }], tables, source === undefined ? {} : { text: source });
   const rejected = log.rejected[0];
   if (rejected) throw new Error(rejected.error.split("\n")[0]);

@@ -361,6 +361,8 @@ Source: [clause.md](/clause)
 - **closed (D-79):** a reply that fills a question's blank with a word of another letter (`yel bar zahelan vowurol. zazozon.`, `yel war guzemel zazozon. hanurul.`). A blank answer keeps its blank's letter. Parser: `replyLetterMismatch`.
 - **closed (D-80):** a reply of `/w/` words alone with no host before it: nothing before (`welazem.`), no `/ɡ/`, `/h/` or `/th/` word in the sentence before (`yel zazozon vowurol. welazem.`), or two or more and no blank or claim to pick one (`yel zazozon guzemel gelazem vowurol. wal.`). The host is written after it (`wal guzemel.`). Parser: `wReplyHostless`.
 - **open:** nouns with a feeling or sake word and no verb (`zalazun thudathumum.`). No claim and no short reply; existence is `zalazun vuzuvem thudathumum.`. Parser: `feelingNounNoVerb`.
+- **closed (D-81):** a short reply with no sentence before it (`hanurul.` alone, `zevelal thohem blerulal.` as the first sentence): a verbless body that is not a claim and not a kept reading. Give it the sentence it answers, a verb, or a subject + predicate. Parser: `shortReplyNoSentence`.
+- **open:** a lone `/b/` noun with nothing before it (`bazozon.`, as on a gift tag: *For Azozon.*). Rejected for now as a short reply with no sentence (`shortReplyNoSentence`); no reading of its own is assigned.
 
 ## Vowel series and tone marks
 
