@@ -11,8 +11,11 @@ Inbound links: npm run page-refs -- longer-chains.md
 # Longer chains {#longer-chains}
 
 ### Complex chaining {#complex-chaining}
+<!-- Agent summary: relation word (host) in `/ɡ/`, `/h/` or `/th/` + its `bl-` word = one unit; a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`). A plain adjective after the unit describes the `bl-` noun (`zagayul gorel blazozon guzemel` = a guard who is the same person as sleepy Azozon); before the unit it describes the first noun (`zagayul guzemel gorel blazozon`). Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog). A second relation word after the unit attaches to the `bl-` noun → no two relation words after one noun: put one before the noun with `gl-`, its `bl-` word still after it (`glorel blazozon zagayul gorel blebayol`), or use another sentence. A verb takes several `/h/` or `/th/` units: a plain word = one unit; a host + its `bl-` word (+ any `/w/` before the host) = one unit. Near miss: hook + plain `/b/` = *in* / *at* / *for*, not the receiver and never a `bl-` word. -->
 
-English can describe a person by how they relate to someone else (*a guard who is the same person as Azozon*), and can then describe that other person too (*sleepy Azozon*). In Ageben, a relation word in `/ɡ/` and its `bl-` word (*the same as Azozon*: `gorel` + `bl-`) work as one unit after the noun, and a `/w/` word that grades the relation goes right before the `/ɡ/` word, as usual. A plain adjective after that pair describes the extra noun, not the first noun, so you can keep chaining and describe both people in one phrase. (cue: 🪙 *coin*: two faces of one thing.)
+A relation word and the `bl-` word that completes it stay side by side, as in `gorel blazozon` (*the same as Azozon*) from [Identity](/predication#identity). After a noun, the two work as one unit that describes it. (cue: same root as `orel` *coin*: two faces of one thing) This section covers the words you can add around that unit: a `/w/` word, an adjective, and a second relation word.
+
+A `/w/` word that grades the relation goes right before the relation word, as usual, so the pair stays together:
 
 > `zagayul welazem gorel blazozon`
 >
@@ -20,13 +23,25 @@ English can describe a person by how they relate to someone else (*a guard who i
 >
 > "a guard who is the very same person as Azozon"
 
+A plain adjective after the pair describes the extra noun, the one on `bl-`. Here *sleepy* comes after `blazozon`, and it's Azozon who is sleepy:
+
 > `zagayul gorel blazozon guzemel`
 >
 > z-guard | [g-IDENTITY | [bl-Azozon | g-sleepy]]
 >
 > "a guard who is the same person as sleepy Azozon"
 
-The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` describes that extra noun.
+To make the guard the sleepy one, put the adjective before the pair, right after `zagayul`:
+
+> `zagayul guzemel gorel blazozon`
+>
+> [z-guard | g-sleepy | [g-IDENTITY | bl-Azozon]]
+>
+> "a sleepy guard who is the same person as Azozon"
+
+The two spots describe two different people, so you can keep chaining and describe both of them in one phrase.
+
+The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` describes that extra noun. In the first sentence below the dog is tired, and in the second Azozon is:
 
 > `zazozon vezuvel hewem blodozel gadamul.`
 >
@@ -34,7 +49,29 @@ The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` descr
 >
 > "Azozon sleeps like a tired dog."
 
-Because a second relation after the pair would attach to the extra noun, you cannot put two relation words *after* the same first noun. To keep both on that noun in one clause, put one [before the noun](/left-bound-adjectives#left-bound-adjectives) with `gl-`; its `/b/` still follows it. Otherwise use [another sentence](/dependents#which-noun).
+> `zazozon gadamul vezuvel hewem blodozel.`
+>
+> [z-Azozon | g-tired] | v-sleep | [h-like | bl-dog]
+>
+> "Tired Azozon sleeps like a dog."
+
+For a `/th/` host, take `thezem`, which with a `bl-` noun is *despite*. The adjective after that noun describes it:
+
+> `zazozon vowurol thezem blozulul gelazem.`
+>
+> z-Azozon | v-walk | [th-although | [bl-storm | g-big]]
+>
+> "Azozon walks despite a big thunderstorm."
+
+A second relation word after the pair attaches to the extra noun as well. In this phrase the second `gorel` is about Azozon, and the guard has only the first one:
+
+> `zagayul gorel blazozon gorel blebayol`
+>
+> z-guard | [g-IDENTITY | [bl-Azozon | [g-IDENTITY | bl-police]]]
+>
+> "a guard who is the same person as Azozon, who is the same person as the police officer"
+
+That's why you cannot put two relation words *after* the same first noun. To keep both on that noun in one clause, put one [before the noun](/left-bound-adjectives#left-bound-adjectives) with `gl-`, the form of an adjective that describes the next noun; its `bl-` word still follows it. Otherwise use [another sentence](/dependents#which-noun): give the second relation its own sentence, and repeat the noun there.
 
 > `glorel blazozon zagayul gorel blebayol`
 >
@@ -42,9 +79,15 @@ Because a second relation after the pair would attach to the extra noun, you can
 >
 > "a guard who is both Azozon and the police officer"
 
-A verb can take several `/h/` or `/th/` units. Each plain word counts as one unit, and so does a host with its `/b/` (plus any `/w/` before it).
+A verb can take several `/h/` or `/th/` units. Each plain word counts as one unit, and so does a host with its `/b/` (plus any `/w/` before it). This sentence has two `/h/` units, `hadurom` and the `hewem` pair:
 
-**Compare with:** a [hook](/hooks#extra-noun) followed by `/b/` means *in* / *at* / *for*, not the person who receives.
+> `zazozon hadurom hewem blodozel vowurol.`
+>
+> z-Azozon | h-haste | [h-like | bl-dog] | v-walk
+>
+> "Azozon hastily walks like a dog."
+
+**Compare with:** a [hook](/hooks#extra-noun) is a short word such as `al` right before a plain `/b/` word, as in `al bohahal` (*in a house*). With a hook, the `/b/` noun is a landmark (*in* / *at* / *for* it), not the person who receives. A landmark is never a `bl-` word.
 
 ### Practice {#intermediate-practice}
 
