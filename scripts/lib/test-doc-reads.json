@@ -1152,8 +1152,12 @@
       "docs/grammar/"
     ]
   },
+  "src/interpret/read-reply.test.ts": {
+    "hash": "ba5c810a47f8",
+    "reads": []
+  },
   "src/interpret/read.test.ts": {
-    "hash": "43e2e687d74b",
+    "hash": "c411a41eb1bb",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1207,7 +1211,7 @@
     ]
   },
   "src/interpret/translate.test.ts": {
-    "hash": "3d914e619802",
+    "hash": "ed28402e575b",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1386,7 +1390,7 @@
     "reads": []
   },
   "src/parse/constructions.test.ts": {
-    "hash": "d90efbfd3592",
+    "hash": "de1d969c151b",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -1500,7 +1504,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "3998c7240a14",
+    "hash": "1ec5ddf20b40",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1590,6 +1594,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "src/realize/replies.test.ts": {
+    "hash": "c85b1c9dcc57",
+    "reads": []
   },
   "src/retie/comments.test.ts": {
     "hash": "2f95c7ff45ad",

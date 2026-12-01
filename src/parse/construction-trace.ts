@@ -6,7 +6,7 @@ import { actWord, isDigitless, stackKind } from "./series.js";
 import { isGreeting, isKindReference, isScaleShared, visitResult, vpUnitLists } from "./ast-walk.js";
 import { greetingHead } from "./scope.js";
 import { numberMarkerIdentity, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
-import type { Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
+import type { BodyClause, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
 export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
@@ -355,6 +355,15 @@ function addFeelingHost(words: LexWord[], hosted: Hosted | undefined, out: Set<s
   }
 }
 
+/** A body that is `vul` alone: a plain `u` / `l` join with no members and no hook, and nothing else (fill-ask-jobs.md#short-replies). */
+function isLoneDenial(body: BodyClause): boolean {
+  const [unit, ...rest] = body.clause.units;
+  if (rest.length || unit?.kind !== "vp" || unit.coord.parts.length !== 1) return false;
+  const [part] = unit.coord.parts;
+  const join = part?.join;
+  return !part?.items.length && join?.family.kind === "joinMarker" && join.family.series === "u" && !join.family.hook && join.ending === "l";
+}
+
 /** Collect `reading.*` IDs from utterance and clause shapes and shared scales, and `rangeMember.*` from range hooks on -r. */
 export function addReadingConstructions(result: ParseResult, out: Set<string>): void {
   const rangeMembers = new Set<string>();
@@ -373,6 +382,11 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>): 
         const fills = bodyIndex === 0 && result.resolve?.answers?.some((answer) => answer.utteranceIndex === utteranceIndex && answer.form === "sameRole");
         if (fills) out.add("reading.blankAnswer");
         else if (sentenceBeforeReply(result.utterances, verbless.goodbyes, utteranceIndex, bodyIndex)) out.add("reading.shortReply");
+      } else if (body.punct && isLoneDenial(body)) {
+        // A lone `vul` denies the sentence before when that sentence has a verb (or is a short reply rebuilt with one).
+        const before = sentenceBeforeReply(result.utterances, verbless.goodbyes, utteranceIndex, bodyIndex);
+        const kind = before && verblessKind(result.utterances, verbless, before.utteranceIndex, before.bodyIndex ?? 0);
+        if (before && (kind === undefined || kind === "shortReply")) out.add("reading.shortReply");
       }
     });
   });

@@ -175,4 +175,32 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     // `har` is the reply's one frame, so it covers the whole claim, the denied verb with it: *sometimes (she doesn't)*.
     assert.deepEqual(reading.frames.map((f) => f.words[0]?.raw), ["har"]);
   });
+
+  it("fill-ask-jobs.md#short-replies: a lone `vul` rebuilds the sentence before and denies its verb", () => {
+    /** The last reading's verb as `join(members)`, its subject, and its frames. */
+    const denied = (text: string): string => {
+      const reading = last(text);
+      const verb = reading.claim.verb;
+      const word = (term: Term | undefined): string => (term?.kind === "thing" ? term.head.raw : (term?.kind ?? "-"));
+      const shown = verb?.kind === "list" ? `${verb.join?.raw}(${verb.members.map(word).join(",")})` : word(verb);
+      return [shown, `z:${word(reading.claim.roles.z)}`, ...reading.frames.map((f) => `[${f.words[0]?.raw}]`)].join(" ");
+    };
+    assert.equal(denied("zazozon vowurol. vul."), "vul(vowurol) z:zazozon");
+    // After a question it answers it, a statement: the act word does not carry.
+    assert.equal(denied("yel zazozon vowurol. vul."), "vul(vowurol) z:zazozon");
+    // The reply's `vul` replaces the carried one: agreement, never a double denial.
+    assert.equal(denied("zazozon vowurol vul. vul."), "vul(vowurol) z:zazozon");
+    const twice = readParse(parse("zazozon vowurol vul. vul.", tables));
+    const [said, reply] = [twice[0]!.claim.verb, twice[1]!.claim.verb];
+    assert.ok(said?.kind === "list" && reply?.kind === "list" && reply.join !== said.join && reply.members[0] === said.members[0]);
+    assert.deepEqual(reply.frames?.map((f) => f.words.map((w) => w.raw)), [["vul"]]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: a lone `vul` with no sentence before, or after a verbless claim, keeps its reading", () => {
+    for (const text of ["vul.", "zodozel gelazem. vul."]) {
+      const verb = last(text).claim.verb;
+      assert.ok(verb?.kind === "list" && verb.join?.raw === "vul" && verb.members.length === 0, text);
+      assert.deepEqual(last(text).claim.roles, {});
+    }
+  });
 });

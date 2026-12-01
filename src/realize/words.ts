@@ -5,7 +5,7 @@
  * `MeaningRoot`); a detail's root as its spelling in `values.root`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { indexRootForms, restrictorGloss, type GlossIndex } from "../parse/gloss-inverse.js";
+import { fillAskGloss, indexRootForms, restrictorGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
@@ -74,11 +74,13 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
 /**
  * A restrictor's leaf under `pos` (`h` on the clause, `w` on the next adjective; restrictors.md#on-the-following-adjective-w):
  * `pos`, the series and the ending, a hooked one's hook before the seam (`hoexual`, hooked-joins.md#hooked-joins), read
- * off the gloss index as it reads with occasions before it (`listed`) or bare (restrictors.md#only-when-never-hal).
+ * off the gloss index as it reads with occasions before it (`listed`) or bare (restrictors.md#only-when-never-hal); an
+ * asked one (`values.ask`, questions.md#fill-ask, fill-ask-jobs.md#when) by its fill-ask gloss (`har` → `h-when`).
  */
 export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: string, listed: boolean, tables: ClassifyTables): string | undefined {
   const { series, ending, hook } = values;
   if (!series || !ending) return undefined;
   const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
-  return restrictorGloss(`${front}${series}${ending}`, tables, listed);
+  const surface = `${front}${series}${ending}`;
+  return values.ask === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

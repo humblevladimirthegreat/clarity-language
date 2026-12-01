@@ -187,11 +187,12 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
 /**
  * A restrictor on the next adjective (restrictors.md#on-the-following-adjective-w): `w`, its series and ending, right
  * before the adjective, so every `/w/` word before it is one of its occasions; it reads as listed when there are any.
+ * An asked one (`yel war guzemel zazozon`, *How sleepy?*) is its fill-ask gloss, `w-when` (restrictorLeaf).
  */
 function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: string, listed: boolean, tables: ClassifyTables): string {
   const [frame, ...more] = frames;
   const plain = !frame!.party && !frame!.content && !frame!.inner?.length && !frame!.details?.length && !frame!.hosted && !frame!.occasions?.length;
-  if (more.length || pos !== "g" || !plain || !Object.keys(frame!.values).every((key) => key === "series" || key === "ending")) {
+  if (more.length || pos !== "g" || !plain || !Object.keys(frame!.values).every((key) => key === "series" || key === "ending" || key === "ask")) {
     throw noRule(`a ${frame!.key} frame on an adjective`);
   }
   const leaf = restrictorLeaf(frame!.values, "w", listed, tables);
@@ -472,8 +473,9 @@ export function verbTerm(term: MeaningTerm, tables: ClassifyTables, style: ListS
 
 /** The verb's words. */
 function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): string {
-  // A verb list (joins.md#and-lists-a): each verb, then the `/v/` join.
-  if (term.kind === "list") return listGloss(term, "v", undefined, listWriters((m) => verbTerm(m, tables), tables, style), { ...style, standalone: true });
+  // A verb list (joins.md#and-lists-a): each verb, then the `/v/` join; one with no items (a reply's lone `vul`,
+  // replies.ts) by the claim's style, standalone first, then listed.
+  if (term.kind === "list") return listGloss(term, "v", undefined, listWriters((m) => verbTerm(m, tables), tables, style), term.members.length ? { ...style, standalone: true } : style);
   if (term.kind === "blank") return blankTerm(term, "v", tables, style);
   if (term.kind !== "thing") throw noRule(`a ${term.kind} verb`);
   // A built verb's hosted party (label-seams.md: `venumuthel blalazun`) is its `bl-` word, right after it.

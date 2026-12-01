@@ -2,7 +2,7 @@
  * Restrictors for the realizer (restrictors.md#restrictors, more-occasions.md): a `/h/` restrictor with its occasions,
  * the run of `/h/` words right before it (restrictors.md#only-when-never-hal), written after the verb as the pages write
  * it (`zazozon vowurol herulal hal`), or first in the body when it covers another frame (restrictors.md#always-hual:
- * `hual zazozon vowurol thomam`).
+ * `hual zazozon vowurol thomam`) or when it is asked (fill-ask-jobs.md#when: `yel har zahelan vowurol`).
  */
 import type { MeaningFrame } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
@@ -16,19 +16,20 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 /**
  * A restrictor's pieces: its occasions in their order, then the restrictor, read with occasions or bare
  * (restrictors.md#only-when-never-hal: `h-only-when`, `h-never`); a hooked one (hooked-joins.md#hooked-joins) with its
- * landmark as the `bl-` word right after it.
+ * landmark as the `bl-` word right after it; an asked one (`values.ask`) by its fill-ask gloss (restrictorLeaf).
  */
-function restrictorPieces(frame: MeaningFrame, slots: FrameSlots): string[] {
-  const { series, ending, hook, ...rest } = frame.values;
+function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots): string[] {
+  const { series, ending, hook, ask, ...rest } = frame.values;
   void series;
   void ending;
+  void ask;
   if (Object.keys(rest).length || frame.party || frame.content || frame.inner?.length || frame.details?.length) {
     throw noRule("a restrictor with its own parts");
   }
   if ((hook === undefined) !== !frame.hosted) throw noRule("a restrictor whose hook and landmark do not match");
   const occasions = frame.occasions ?? [];
   if (hook !== undefined && occasions.length) throw noRule("a hooked restrictor with occasions");
-  const leaf = restrictorLeaf(frame.values, "h", occasions.length > 0, slots.tables);
+  const leaf = restrictorLeaf(frame.values, pos, occasions.length > 0, slots.tables);
   if (!leaf) throw noRule(`a restrictor of series ${frame.values.series ?? "?"} on -${frame.values.ending ?? "?"}`);
   const pieces = occasions.map((detail) => adverb(detail, slots.tables));
   for (const detail of occasions) slots.occasions.add(detail);
@@ -37,12 +38,14 @@ function restrictorPieces(frame: MeaningFrame, slots: FrameSlots): string[] {
 
 /**
  * The `occasion` family's frame realizer (frames.ts): a restrictor and its occasions, first in the body when the
- * restrictor covers another frame (the earlier word covers the later, clause.md#which-covers-which), else after the verb.
+ * restrictor covers another frame (the earlier word covers the later, clause.md#which-covers-which) or is asked
+ * (fill-ask-jobs.md#when: `yel har zahelan vowurol`, as a fill-ask blank goes first), else after the verb. A `/w/` one
+ * stands in the clause only as a reply's answer to an asked one (replies.ts: `yel war guzemel zazozon. wal.`).
  */
 export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
-  if (frame.key !== "lexReading:restrictor") return false;
-  const pieces = restrictorPieces(frame, slots);
-  if (coversLater(slots.view, index)) slots.early.push({ index, pieces });
+  if (frame.key !== "lexReading:restrictor" && frame.key !== "lexReading:restrictor:w") return false;
+  const pieces = restrictorPieces(frame, frame.key === "lexReading:restrictor" ? "h" : "w", slots);
+  if (frame.values.ask !== undefined || coversLater(slots.view, index)) slots.early.push({ index, pieces });
   else slots.restrictors.push(...pieces);
   return true;
 }

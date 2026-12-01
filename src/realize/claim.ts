@@ -132,6 +132,9 @@ function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyl
     if (link.kind === "hookResume" && link.values?.gloss && !link.frame) return void resumes.push(link.values.gloss);
     if (link.kind === "polar") return void polar.push(attempt(link.key, () => polarGloss(link, tables), PLACEHOLDER));
     if (link.kind === "carriedFrame" && !link.coveredBy?.length) return false;
+    // A stand-in for a clause (dependents.md#dependent-clauses) is its word where the clause's term stands, with the
+    // clause after the body (bodyPieces), which reading them ties again.
+    if (link.kind === "standIn" && link.to !== undefined && link.values?.gloss) return false;
     return link.kind !== "anaphor" && link.kind !== "shared" && link.kind !== "pairing" && link.kind !== "answer";
   });
   for (const link of links) skip(link.key, noRule(`a ${link.kind} link`));
@@ -164,8 +167,21 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
   const placed = roles.map((r) => (rank.has(r) ? inFrameOrder.shift()! : r));
+  // A clause an extra noun hosts is its stand-in word on `/b/` (`ul barl`, hooks.md#extra-noun), and the clause last.
+  const standIns = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.gloss);
+  const trailing: string[] = [];
+  const writtenStandIns = new Set<string>();
+  let standInWord = "";
   const writers: DetailWriters = {
     phrase: (term, part, ending) => {
+      if (term.kind === "clause" && part === "b") {
+        const link = standIns.find((one) => one.to === term.reading.id);
+        if (!link) throw noRule("a hosted clause with no stand-in word");
+        if (writtenStandIns.size) throw noRule("two stand-in clauses");
+        writtenStandIns.add(link.to!);
+        trailing.push(claimGloss(term.reading, tables, style));
+        return (standInWord = `b-${link.values!.gloss}`);
+      }
       if (part === "z" || part === "d" || part === "b") return roleTerm(term, part, ending, tables, style);
       if (part === "v") return verbTerm(term, tables, style);
       if (part === "g") return predicateTerm(term, tables, style);
@@ -236,10 +252,13 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[]): { body:
   // (permission-consent.md#say-words), a zone last.
   // A frame that covers one whose own place is later goes first (frames-order.ts); a restrictor that does not, right after the verb and the words that stand with it, where
   // no other `/h/` word stands right before its occasions (restrictors.md#only-when-never-hal).
+  for (const link of standIns) if (!writtenStandIns.has(link.to!)) skip(link.key, noRule(`a ${link.kind} link`));
   const body = verbFirst.length
     ? [...early, ...askedFirst, ...verbFirst, ...restrictors, ...before, ...late, ...details.lead, ...details.before, ...predicate, ...details.after, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList]
     : [...early, ...askedFirst, ...lead, ...blankPredicate, ...before, ...late, ...details.lead, ...details.before, ...verb, ...predicate, ...after, ...details.after, ...restrictors, ...resumes, ...details.hinges, ...hinges, ...says, ...zones, ...stanceList];
-  return { body, restMarks };
+  // The stand-in word's clause follows the body, so the stand-in must end it (the word right before the clause).
+  if (trailing.length && !body.at(-1)?.replace(/\]+$/, "").endsWith(standInWord)) throw noRule("a stand-in word that does not end the body");
+  return { body: [...body, ...trailing], restMarks };
 }
 
 /**
