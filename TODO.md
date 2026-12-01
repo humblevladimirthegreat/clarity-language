@@ -64,6 +64,14 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -pronouns.md: which to prefer, a resume or a role pointer (the page says only that the pointer is shorter)
 -pronouns.md: what `wu` adds beyond its table cell
 -interpreter: `edge:force` has no classification row, so `reading.mjs` gives *unknown* for `yam` / `yar` statements
+-plurality.md: what plain `-r` means after a `-nx` group
+-plurality.md: which form to use when unsure whether to add `-x`
+-predication.md: what `zazozon gazabanan.` means (it parses as `g-Azabanan`), so the `-m` / `-n` contrast has one example
+-left-bound-adjectives.md: which order is the default, `gl-` first or plain `/ɡ/` after
+-left-bound-adjectives.md: what a plain `/ɡ/` word at the start of a sentence means (`gonumul zodozel vowurol.` parses)
+-label-seams.md: the reading of a reach vowel on a `/z/`, `/d/`, `/b/` or `/h/` content word beyond `zuwethul`
+-joins.md: what a closed adjective list (`… gal`) means against a bare row of adjectives
+-joins.md: why a group has to come last in a clause join, and the `-n` on `xan` in the existing example (`xan` is taught later, on clause-sequence.md)
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
