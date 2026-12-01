@@ -1211,7 +1211,7 @@
     ]
   },
   "src/interpret/translate.test.ts": {
-    "hash": "3d914e619802",
+    "hash": "ed28402e575b",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1390,7 +1390,7 @@
     "reads": []
   },
   "src/parse/constructions.test.ts": {
-    "hash": "a6cd6943c74c",
+    "hash": "de1d969c151b",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -1594,6 +1594,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "src/realize/replies.test.ts": {
+    "hash": "c85b1c9dcc57",
+    "reads": []
   },
   "src/retie/comments.test.ts": {
     "hash": "2f95c7ff45ad",
