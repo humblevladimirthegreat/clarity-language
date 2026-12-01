@@ -204,7 +204,7 @@ Soft **`yam yel`** muses rather than insists: you lean toward an answer but put 
 >
 > "Who really cares, though?"
 
-As in any stack, each word's ending describes its own act. The first three rows below change the statement word's ending, and with it how you hold the claim. The last two change the question word's ending, and with it how the question sounds:
+As in any stack, each word's ending describes its own act. The first three rows below give the statement word each of its three endings, and with them how you hold the claim. The last two change the question word's ending, and with it how the question sounds:
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English |
