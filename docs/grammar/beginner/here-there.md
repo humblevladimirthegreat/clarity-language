@@ -24,7 +24,7 @@ For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](jo
 | **`el bal`** | *nowhere* |
 | **`el bual`** | *everywhere* |
 
-These are the `/b/` forms of `dar` *something*, `dur` *something else*, `dal` *nothing*, and `dual` *everything*. After a place hook, the thing they stand for is a place. Here are the first three in one sentence:
+These are the `/b/` forms of `dar` *something*, `dur` *something else*, `dal` *nothing*, and `dual` *everything*. After a place hook, the thing they stand for is a place. Here are the first three, each in the same sentence:
 
 > `zodozel vezuvel el bar.`
 >
@@ -57,7 +57,7 @@ For *everywhere*, use `el bual`:
 ### Here and there, this and that {#deixis}
 <!-- Agent summary: *here* / *there* / *this* / *that* = place hook + a conversation person in `/b/`; the one phrase is both the place word and the pointing word. `em buwen` near the speaker = *here* / *this*; `em bawan` near the listener = *there* / *that* (by you); `em bayan` near both = *here* (with us); `um bayan` away from both = *over there*. `el` in place of `em` = the exact spot (`zanal em buwen.` vs `zanal el buwen.`). Prefer a name as the landmark when known (`em bazozon`); speaker / listener when the conversation role matters or there is no name. vs `el bar` *somewhere*: which place is left unsaid. *Come* / *go* = plain `vavobol` + path hook + landmark: `oel` toward (*come*), `ul` from (*go away*): `zazozon vavobol oel buwen.`, `zalazun vavobol oel bawan.`, `zazozon vavobol ul buwen.` `vavobol` says no manner (`vowurol` / `veruvol` only when the manner matters). With an object, `vavobol` moves something else (`zazozon dehohel vavobol.`); the mover goes along → `velobal` *carry*: *bring* = `zazozon dubogal velobal oel buwen.`, *take* = `zazozon dubogal velobal ul buwen.` Reported speech: after `darl`, the speaker is whoever says the whole sentence (`zalazun vezuyol darl zodozel vehohel em buwen.` = near the reporter); inside a cite span, the quoted person (`zalazun d[zodozel vehohel em buwen] vezuyol.` = near Alazun). Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em bawan vezuvel.` = the dog by you). -->
 
-English *here*, *there*, *this*, and *that* point at things by their distance from the speaker. Ageben points from a person in the conversation instead: put a place hook before the [speaker, listener, or interlocutors](pronouns.md#special-pronouns) in `/b/`. Those are the words for the person speaking (`uwen`), the person listening (`awan`), and the two together (`ayan`), so the phrase names the person the thing is near.
+English *here*, *there*, *this*, and *that* point at things by their distance from the speaker. Ageben points from a person in the conversation instead: put a place hook before the [speaker, listener, or interlocutors](pronouns.md#special-pronouns) in `/b/`. Those are the words for the person speaking (`uwen`), the person listening (`awan`), and the two together (`ayan`), so the landmark is always someone in the conversation.
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Landmark | English |
@@ -169,7 +169,7 @@ With an object, `vavobol` moves something else: `zazozon dehohel vavobol.` *Azoz
 >
 > "Azozon takes the box away." (away from where I am)
 
-In reported speech, the speaker is still whoever says the whole sentence. After *that* (`darl`, the [stand-in](dependents.md#which-noun) that makes the next sentence the thing said), `em buwen` is near the person talking now. Inside a quoted [cite span](spans.md), the quoted person is the speaker, as in English direct quotes. Here is one remark of Alazun's, first reported and then quoted:
+In reported speech, the speaker is still whoever says the whole sentence. After *that* (`darl`, the [stand-in](dependents.md#which-noun) that holds the object's place, so the sentence after it is what is said), `em buwen` is near the person talking now. Inside a quoted [cite span](spans.md), the quoted person is the speaker, as in English direct quotes. Here is one remark of Alazun's, first reported and then quoted:
 
 > `zalazun vezuyol darl zodozel vehohel em buwen.`
 >

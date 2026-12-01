@@ -187,7 +187,7 @@ Leave `havem` out of the first sentence, and `har` is plain *sometimes*:
 >
 > "Azozon swims sometimes."
 
-That sentence says there are occasions when Azozon swims. With `havem`, it says such an occasion has already come.
+That sentence says there is some occasion when Azozon swims. With `havem`, it says such an occasion has already come.
 
 ### Practice {#beginner-practice}
 

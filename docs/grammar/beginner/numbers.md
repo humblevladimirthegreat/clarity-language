@@ -110,7 +110,7 @@ The noun changes too. Three books are a group, so `danalx` has [`-x`](plurality.
 | `ra` | count | *how many* | `a` ≈ add |
 | `ro` | rank | *which place* | `o` ≈ rank |
 
-You can tell any number word by the `r` right after its role letter, because no other word has a consonant there.
+When `r` comes right after the role letter, the word is a number: no other word has a consonant there.
 
 ### More than one (`gral`) {#more-than-one}
 <!-- Agent summary: `gral` = count marker `ra` with no digits = more than one, count not named. Not the same as `-x` on the noun: `-x` = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → noun + `-x` (`zogozelx vuzuvem.`); `gral` when the amount being more than one is what you mean. -->
