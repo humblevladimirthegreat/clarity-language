@@ -39,7 +39,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | English | Ageben | Cue |
 |---------|--------|-----|
 | *rain* | `erulal` | 🌧️ |
-| *east-west* | `ewul` | ↔️ |
+| *lock-and-key* | `ewul` | 🔐 |
 
 **Review:**
 
@@ -55,7 +55,6 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *window* | `uwohel` |
 | *open* | `vohel` |
 | *see* | `vayebel` |
-| *train* | `edavol` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -91,12 +90,12 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 [z-Ahelan | d-window | v-open | x-and-then | z-Azozon | d-rain | v-see]
 :::
 
-**5.** *Ahelan sits, then Azozon sees the east-west train.*
+**5.** *Ahelan sits, then Azozon sees the lock and key.*
 
 ::: details Show answer
-`zahelan vehohel xan zazozon dedavol gewul vayebel.`
+`zahelan vehohel xan zazozon dewul vayebel.`
 
-[z-Ahelan | v-sit | x-and-then | z-Azozon | [d-train | g-east-west] | v-see]
+[z-Ahelan | v-sit | x-and-then | z-Azozon | d-lock-and-key | v-see]
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
@@ -125,12 +124,12 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 *Alazun sits, then Ahelan runs.*
 :::
 
-**4.** `zalazun dedavol gewul vayebel xan zahelan veruvol.`
+**4.** `zalazun dewul vayebel xan zahelan veruvol.`
 
 ::: details Show answer
-[z-Alazun | [d-train | g-east-west] | v-see | x-and-then | z-Ahelan | v-run]
+[z-Alazun | d-lock-and-key | v-see | x-and-then | z-Ahelan | v-run]
 
-*Alazun sees the east-west train, then Ahelan runs.*
+*Alazun sees the lock and key, then Ahelan runs.*
 :::
 
 #### Pick one {#beginner-pick-one}

@@ -298,7 +298,7 @@ Each hinge, linker, and relation word is the abstract sense of an ordinary root.
 
 | Forms | Same root as | Stage |
 |-------|--------------|-------|
-| [`thahum`](/dependents#hinges) *because*, [`thohem`](/causation#if) *if*, [`thebem`](/causation#only-if) *only if*, [`thewum`](/causation#only-if) *if and only if* | `ahul` 🧱, `ohel` 🚪, `ebel` 🧻, `ewul` ↔️ | B |
+| [`thahum`](/dependents#hinges) *because*, [`thohem`](/causation#if) *if*, [`thebem`](/causation#only-if) *only if*, [`thewum`](/causation#only-if) *if and only if* | `ahul` 🧱, `ohel` 🚪, `ebel` 🧻, `ewul` 🔐 | B |
 | [`thezem`](/dependents#hinges) *although*, [`hezem`](/dependents#hinges) *whereas* | `ezel` 🦓 | B |
 | [`herom`](/dependents#hinges) *while*, [`harum`](/dependents#hinges) *until*, [`huvahum`](/dependents#hinges) *by the time* | `erol` ♊, `arul` ⏲️, `uvahul` 🏁 | B |
 | [`habam`](/dependents#hinges) *before*, [`halam`](/dependents#hinges) *after*, [`thovam`](/dependents#hinges) *so that* | `abal` 🎒, `alal` ⌛, `oval` 🥅 | B |
