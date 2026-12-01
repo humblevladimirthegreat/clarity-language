@@ -19,7 +19,7 @@ Beginner gave you a hinge for each of these four; the table sets them side by si
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
-| `thohem` / `gohem` | enough; condition not asserted | *if* | `ohel` *door* | 🚪: walk through only if it opens |
+| `thohem` / `gohem` | enough; condition not asserted | *if* | `ohel` *door* | 🚪: open it and you're through |
 | **`thahum` / `gahum`** | enough; condition asserted as the reason | *because* | `ahul` *wall* | 🧱: the cause is what the result sits on |
 | `thebem` / `gebem` | needed; condition not asserted | *only if* / *needs* | `ebel` *paper-roll* | 🧻: without it the situation does not run |
 | **`thebem thahum` / `gebem gahum`** | needed; condition asserted | *only because* / *depends on* | | 🧻 then 🧱: needed, and named as a fact |

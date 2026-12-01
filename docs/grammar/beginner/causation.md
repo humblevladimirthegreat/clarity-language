@@ -16,7 +16,7 @@ English *if*, *only if*, and *if and only if* each tie a condition to an outcome
 
 ### If {#if}
 
-English *if* says a condition is enough for an outcome: whenever the condition holds, the outcome holds too (*Azozon walks if it rains*). Write the outcome first, then the *if* hinge (root **`ohe`**), then the condition as its `bl-` word. Saying *if* does not claim the condition is true, does not say how the condition leads to the outcome, and leaves room for other routes to it. (cue: 🚪 *door*: walk through only if it opens)
+English *if* says a condition is enough for an outcome: whenever the condition holds, the outcome holds too (*Azozon walks if it rains*). Write the outcome first, then the *if* hinge (root **`ohe`**), then the condition as its `bl-` word. Saying *if* does not claim the condition is true, does not say how the condition leads to the outcome, and leaves room for other routes to it. (cue: 🚪 *door*: open it and you're through)
 
 > `zazozon vowurol thohem blerulal.`
 >
@@ -88,7 +88,7 @@ English *if and only if* says both at once: the condition is enough, and the out
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
-| **`thohem` / `gohem` / `thohem blarl`** | enough for the outcome; condition not asserted | *if* | `ohel` *door* | 🚪: walk through only if it opens |
+| **`thohem` / `gohem` / `thohem blarl`** | enough for the outcome; condition not asserted | *if* | `ohel` *door* | 🚪: open it and you're through |
 | **`thebem` / `gebem` / `thebem blarl`** | the outcome needs this; condition not asserted | *only if* / *needs* | `ebel` *paper-roll* | 🧻: without it the situation does not run |
 | **`thehom` / `thehom blarl`** | both ways; condition not asserted | *if and only if* | `ehol` *east-west* | ↔️: each side only with the other |
 
@@ -107,7 +107,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *flower* | `evelal` | 💮 |
 | *sun* | `ezalol` | ☀️ |
 | *bucket* | `obowal` | 🪣 |
-| *if* | `thohem` | 🚪 from *door*: walk through only if it opens |
+| *if* | `thohem` | 🚪 from *door*: open it and you're through |
 | *only if* | `thebem` | 🧻 from *paper-roll*: without it the situation does not run |
 | *iff* | `thehom` | ↔️ from *east-west*: each side only with the other |
 

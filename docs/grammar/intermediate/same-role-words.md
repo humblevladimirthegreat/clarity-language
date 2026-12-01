@@ -108,7 +108,7 @@ English *while* and *at the same time as* say that two things happen together. U
 
 Between two subjects, it is *at the same time as*: `zazozon erom zahelan vozuyel.` *Azozon sings at the same time as Ahelan.*
 
-With `-l`, `erol` is *only while*: A happens during B and at no other time.
+With `-l`, `erol` keeps the reading of *while* and adds that B is the whole of it: A happens during B and at no other time. English says *only while*.
 
 > `zazozon vezuyol erol vowurol.`
 >
@@ -117,6 +117,8 @@ With `-l`, `erol` is *only while*: A happens during B and at no other time.
 > "Azozon talks only while walking."
 
 **Compare with:** a [hinge](/dependents#hinges) relates two whole events, each its own sentence after `blarl`, so the two can have different doers and different verbs: `zazozon vowurol herom blarl zahelan vozuyel.` *Azozon walks while Ahelan sings.* Use `erom` when the two share the rest of the sentence, so it is said once.
+
+**Compare with:** [closed hinges](/because-and-iff#closed-hinges) close the same way. The *while* hinge `herol` is *during B and at no other time* (`zazozon vowurol herol blozulul.` *Azozon walks only while the thunderstorm lasts.*). Closing *if* keeps *enough* and adds *no other route*, so `thohel` is *if and only if*. A condition that is only needed, English *only if*, is `thebem`.
 
 ### Like (`ewem`) {#same-role-like}
 
