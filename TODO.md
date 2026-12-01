@@ -109,6 +109,10 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -because-and-iff.md / parser: `zerulal gebem gahum blugalal.` parses as one noun phrase with no predicate, unlike `zerulal gahum blugalal.`, though the table lists `gebem gahum` as the after-a-noun form of *only because*: a parser gap or a table row to settle
 -causation.md: the English test for *whether* (swap in *if*; same meaning means `derl`) is stated on no owning page
 -realizer: the new clause-hinge examples on because-and-iff.md and the clause-join example on sentence-linkers.md stop at `gap:noRule overlay:clause_hinge:th` and the clause-join gap
+-evidentiality.md: a default channel, or when to leave the channel out; what DEDUCED or INTUITION mean with `th#N`; how `thror` reads under `yel` (no example); `th_N` has no example
+-ranges.md: whether `ual` keeps or drops the two ends themselves; what `-n` on a range hook translates to (no example); what "a number with no digits" is; no default range hook when unsure
+-exactly-like.md / relations.md#likeness: which of `hewem` / `hewel` to use when unsure (no default stated)
+-very-and-slightly.md: the near miss that English *kind of angry* takes a `/w/` degree word (`wamezem`, `wadowem`) follows from the quality / action split but no page states it
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
