@@ -4,15 +4,21 @@ Inbound links: npm run page-refs -- say-people-places.md
 
 # People and places
 
-Recipes for English *as for*, *whose*, *different from*, official titles, and pointing back across roles. Every form here is taught on a grammar page; each recipe links what it needs.
+Recipes for English *about* and *as for*, *whose*, *different from*, official titles, and pointing back across roles. Every form here is taught on a grammar page; each recipe links what it needs.
 
 ## Talking about someone {#someone}
 
-### As for (`hehugom`) {#as-for}
+### About and as for (`hehugom`) {#as-for}
 
-**Needs:** [Adverbs](/clause#adverbs-h) · [Extra nouns](/clause#extra-nouns)
+**Needs:** [Adverbs](/clause#adverbs-h) · [Extra nouns](/clause#extra-nouns) · [Of relations](/of-relations#of-relations)
 
-English *as for X* or *regarding X* names who or what the sentence is about, even when X is not the subject or object. In Ageben, put **`hehugom`** *as for* in `/h/` and X in a `bl-` word right after it: `hehugom blazozon` is *as for Azozon*. The rest of the sentence keeps its free order. (cue: #️⃣ *hash*: a hashtag marks what the post is about.)
+English *about X*, *regarding X* and *as for X* name what a sentence concerns, even when X is not the subject or object. In Ageben, put **`hehugom`** *about* in `/h/` and X in a `bl-` word right after it. With a verb of saying, knowing or making, that is what the act is about: `hehugom blalazun` after *talk* is *about Alazun*. With any other verb it reads as *as for*, and the rest of the sentence keeps its free order. (cue: #️⃣ *hash*: a hashtag marks what the post is about.)
+
+> `zazozon vezuyol hehugom blalazun.`
+>
+> z-Azozon | v-tell | [h-about | bl-Alazun]
+>
+> "Azozon talks about Alazun."
 
 > `hehugom blazozon zalazun dogozel vayebel.`
 >
@@ -20,7 +26,15 @@ English *as for X* or *regarding X* names who or what the sentence is about, eve
 >
 > "As for Azozon, Alazun sees a cat."
 
-**Compare with:** *as for* sets the scene for this one sentence and leaves the talk's topic alone. English *now, about Azozon* sets the [topic](/topic#topic) from here on (`xazozon`).
+For a thing that is about X, such as *a book about Alazun*, put the same word on `/ɡ/` right after the noun: **`gehugom`** + a `bl-` word, one of the [of relations](/of-relations#of-relations).
+
+> `zazozon danal gehugom blalazun vayebel.`
+>
+> z-Azozon | [d-book | [g-about | bl-Alazun]] | v-see
+>
+> "Azozon sees a book about Alazun."
+
+**Compare with:** `hehugom` covers this one sentence and leaves the talk's topic alone. English *now, about Azozon* sets the [topic](/topic#topic) from here on (`xazozon`).
 
 ### Which noun, with resume and kinds
 <a id="which-noun-intermediate"></a>
@@ -1274,7 +1288,7 @@ z-Ahelan | g-red . z-Azozon | v-←red
 *Ahelan is red. Azozon goes red too.*
 :::
 
-### As for {#people-as-for-practice}
+### About and as for {#people-as-for-practice}
 
 Short drills for these recipes. Try each item before opening **Show answer**.
 
@@ -1290,7 +1304,7 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 | *ticket* | `odenol` |
 | *see* | `vayebel` |
 | *tell* | `vezuyol` |
-| *as for* | `hehugom` |
+| *about*, *as for* | `hehugom` |
 
 #### English → Ageben {#people-as-for-english-to-ageben}
 
@@ -1299,7 +1313,7 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 ::: details Show answer
 `hehugom blazozon zalazun dodenol vayebel.`
 
-[h-topic | b-Azozon] | z-Alazun | d-ticket | v-see
+[h-about | bl-Azozon] | z-Alazun | d-ticket | v-see
 :::
 
 #### Ageben → English {#people-as-for-ageben-to-english}
@@ -1308,9 +1322,9 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 
 ::: details Show answer
 
-[h-topic | b-Ahelan] | z-Azozon | b-Alazun | v-tell
+[h-about | bl-Ahelan] | z-Azozon | v-tell | b-Alazun
 
-*As for Ahelan, Azozon tells Alazun.*
+*Azozon tells Alazun about Ahelan.*
 :::
 
 ### Office handles {#people-handles-practice}

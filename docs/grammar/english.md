@@ -8,7 +8,7 @@ These pages are recipes, not lessons. Each one shows how forms you already learn
 
 | Page | For English like |
 |------|------------------|
-| [People and places](say-people-places.md) | *as for X*, *whose*, *someone's act*, *would rather*, *different from*, office titles, *sister*, *puppy* / *mare*, *do the same to it* |
+| [People and places](say-people-places.md) | *about X*, *as for X*, *whose*, *someone's act*, *would rather*, *different from*, office titles, *sister*, *puppy* / *mare*, *do the same to it* |
 | [Amounts, sizes and time](say-amounts.md) | *from least to most*, *both are*, *two meters taller*, *most of*, *25% of*, *hard to*, units, dates |
 | [Reasons and plans](say-reasons.md) | *because* vs *if*, *judging by*, *know*, *biased*, *overconfident*, *would have*, habits, *start / stop doing*, *as of 22 July*, *dreading* / *I felt then* / *it's their fault* |
 | [Asking and answering](say-questions.md) | *You saw WHAT?*, *Really?*, *asks who*, *ask her to*, *Just X?* / *How about X?*, *admittedly*, *What a big dog!*, *by the way* |
@@ -44,7 +44,7 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | someone's sake (*for Alazun's sake*, *good for Alazun*) | sake word + `/b/` | [Whose stake](/for-a-sake#whose-stake) |
 | *my* belonging + sake (*my tent serves the physical sake*) | sake **`tha` / `thu`** on `/ɡ/` | [Sakes](/sakes#personal-possession) |
 | duration (*for three hours*) | measure phrase | [Measure phrases](/measures-and-percent#measure-phrases) |
-| set the scene for one sentence (*as for Azozon*) | **`hehugom`** + `/b/` | [As-for](say-people-places.md#as-for) |
+| what one sentence concerns: *about*, *regarding*, *as for* (*as for Azozon*) | **`hehugom`** + `/b/` | [About and as for](say-people-places.md#as-for), [of relations](/of-relations#of-relations) |
 
 ### *to*
 
@@ -69,6 +69,7 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | social tie (*Azozon's friend*) | tie root on `/ɡ/` `-m` + `/b/` | [Social relations](/social-ties#social-relations) |
 | part / contents / material (*a hand of Alazun*, *a teapot of tea*) | **`gobom`** / **`gadam`** / **`gulom`** + `/b/` | [Of relations](/of-relations#of-relations) |
 | origin (*Alazun of the city*, *the sound of the drums*) | **`gaham`** + `/b/` | [Of relations](/of-relations#of-relations) |
+| made from it, not about it (*a transcript of the speech*) | origin **`gaham`** + `/b/` | [Of relations](/of-relations#of-relations) |
 | someone's act (*Azozon's walk*, *the monkey's tricks*) | the act as a sentence, then its verb root in `-r` | [Someone's act](say-people-places.md#someones-act) |
 | a family's (*the Olowon family's house*) | hook **`om`** + the family with its name: `om buvayal golowon` | [Whose](/social-ties#genitive), [multipart names](/proper-names#multipart-names) |
 | *personal* / *private* (*a personal matter*) | hook **`om`** + the owner: `om buwen` | [Whose](/social-ties#genitive) |
@@ -78,7 +79,8 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
-| regarding / as for (*about Azozon*) | **`hehugom`** + `/b/` | [As-for](say-people-places.md#as-for) |
+| about / regarding / as for (*talks about Azozon*, *as for Azozon*) | **`hehugom`** + `/b/` | [About and as for](say-people-places.md#as-for), [of relations](/of-relations#of-relations) |
+| a thing about X (*a book about Azozon*) | **`gehugom`** + `/b/` right after the noun | [Of relations](/of-relations#of-relations), [about and as for](say-people-places.md#as-for) |
 | now, about (*now, about Azozon*; *speaking of Azozon*) | `/x/` + the noun: **`xazozon`** | [Topic](/topic#topic) |
 | what was said (*tells that the dog runs*) | stand-in **`darl`** (often `/d/`) | [Dependent clauses](/dependents#dependent-clauses) |
 | approximate amount (*about three*) | number `-m` (`~`) | [Number endings](/number-markers#number-endings) |
@@ -98,7 +100,7 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | equal degree (*as sleepy as*) | equative **`oe`** | [Equatives](/comparatives#equatives) |
 | falls short (*not as sleepy as*) | reverse rank **`ue`** | [Reverse rank](/comparative-arity#full-comparative-arity) |
 | most that can be done (*as fast as possible*, *as small as you can*) | ABIL bar **`hodaxal`** + tie **`oe`** | [Every bar](/stance-bars#limits-and-hopes) |
-| set the scene for one sentence (*as for Azozon*) | **`hehugom`** + `/b/` | [As-for](say-people-places.md#as-for) |
+| what one sentence concerns: *about*, *regarding*, *as for* (*as for Azozon*) | **`hehugom`** + `/b/` | [About and as for](say-people-places.md#as-for), [of relations](/of-relations#of-relations) |
 | role one acts in (*as a teacher, I …*) | role compound on `/h/`: `hwozeduyol` | [Acting as](/role-parts#acting-as) |
 | not in that role (*not as a teacher*, off duty) | reach `ue` on `/h/`: `hwuozeduyol` | [Acting as](/role-parts#acting-as) |
 | resemblance (*walks as / like a duck*) | **`hewem`** + `/b/` | [Likeness](/relations#likeness) |
@@ -365,7 +367,7 @@ English builds several words from one verb: *walking*, *walker*, *walked*. Agebe
 | *back to Azozon*, *as I was saying about Azozon* | `/x/` + whole stem + `-r`: **`xazozor`** | [Return](/topic#topic-return) |
 | *anyway, Azozon …* (after a side topic) | **`er xazozor …`** | [Return](/topic#topic-return), [resume hooks](/discourse-hooks#discourse) |
 | *paraphrase*, *gist*, *in other words* (what someone said, in your own words) | stand-in **`darl`** + the sentence; **`derl`** for what they asked | [Dependent clauses](/dependents#dependent-clauses) |
-| *what are we talking about?* | **`zazozon vezuyol. yel zar gehugom.`** | [Asking about the topic](/topic#topic-question) |
+| *what are we talking about?* | **`zazozon vezuyol. yel hehugom blar.`** | [Asking about the topic](/topic#topic-question) |
 | *one*, generic *you*, *people* (in general) | **`eyen`** | [Generic pronoun](/pronouns#generic-pronoun) |
 | *the latter* / *the former* (of two just named in the same role) | role pointer **`zwuzer`** (*the latter*) / **`zwuzar`** (*the other one*); to keep two apart for longer, tag them when you name them (`zodozel zwal`, then `zwar`) | [Role pointers](/pronouns#role-pointers), [tag pronouns](/tag-pronouns#naming-with-a-tag) |
 | *call it A*, *let A be a dog*, *suppose A tells O* | tag + `-l` after the phrase (**`zodozel zwal`**) or alone for a placeholder (**`zwal`**); then **`zwar`** | [Tag pronouns](/tag-pronouns#naming-with-a-tag) |
