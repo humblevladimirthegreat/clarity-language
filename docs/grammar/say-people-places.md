@@ -16,7 +16,7 @@ English *as for X* or *regarding X* names who or what the sentence is about, eve
 
 > `hehugom blazozon zalazun dogozel vayebel.`
 >
-> [h-about | bl-Azozon] | z-Alazun | d-cat | v-see
+> [h-as-for | bl-Azozon] | z-Alazun | d-cat | v-see
 >
 > "As for Azozon, Alazun sees a cat."
 
