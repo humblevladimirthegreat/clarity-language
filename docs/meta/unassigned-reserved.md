@@ -133,6 +133,7 @@ Source: [bars.md](/bars#bars)
 Source: [relations.md](/relations)
 
 - **open:** a relation root on `/w/` with `/b/` (`wewem bazozon`). Only the as-of pair (`wenam` / `wunom`) takes `/b/` on `/w/`. No learner reaches for it: *as big as Azozon* is the equative, and *like Azozon* goes on the noun (`gewem`) or the verb (`hewem`).
+- **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context, and the plain `/w/` reading of the same word would clash with the pair.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
 
 ## Hooks — in-clause
@@ -140,7 +141,7 @@ Source: [relations.md](/relations)
 Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 
 - **open:** same-role **`ael`** (and **`aem`** / **`aen`** / **`aer`**) between two words. The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`. The parser rejects it (`hookSameRoleStack`); extra-noun and discourse uses are unaffected.
-- **open:** a range of landmarks (*walk in rooms 3 through 5*). A hook right after a landmark is an extra noun on it, so `al bX oel bY` is *in X toward Y*. For *from X to Y* use `ul bX oel bY`; otherwise state the range in its own role. A scope island cannot help: a hook is never a binder.
+- **open:** a range of named landmarks (`al bX oel bY` as *in everything from X through Y*). A hook and a `/b/` right after a landmark are an extra noun on it, so `al bX oel bY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al burahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul bX oel bY`. A scope island cannot help: a hook is never a binder.
 - **closed (D-63):** a range between two numbers of different kinds (`zragel oel zrodol`, `zrodol oel zrawal`). Parser: `rangeEndpointKind`.
 - **open:** stacked **-r** at the front of a sentence (`aor …`, `aer …`, `uor …`). Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*). Parser: `hookDiscourseStack`.
 - **open:** discourse **`oel`** / **`ual`** / **`uel`** / **`uol`** (and **-m** / **-n**) at the front of a sentence. *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue (guesses range from *Alternatively* to *Apart from that*). The parser rejects them.
@@ -281,7 +282,7 @@ An **-r** grade on a closed root without its own **-r** would take away the live
 - **closed (closed-root -r):** CAUSE **-r** as *one contributing push* (`thewor`); RESIDUE and FORMER **-r** as *for now* (`tharar`, `thelar`); likeness **-r** as *a bit like* (`hewer`, `gewer`).
 - **open:** clause-hinge **-l** on *until*, *by*, *before*, *after*, *so* (result), *although*, *whereas* and the as-of hinges. The closed reading meets no English job on these.
 - **open:** CAUSE **-l** as *compel* (`thewol`). **-l** is not guessable here, and refused consent plus CAUSE ([consent](/permission-consent#consent)) says more: it names whose will was overridden.
-- **open:** RESIDUE and FORMER **-l** (`tharal`, `thelal`). Two guesses compete: *for good*, as on the phasals (`havel`), and *strong*, as on the channels.
+- **open:** RESIDUE and FORMER **-l** (`tharal`, `thelal`). Two guesses compete: *for good*, the settled end, as on the phasals and channels (`havel`, `ubol`), and *strongest*, as on *exactly like* (`hewel`).
 - **open:** **-l** on exchange (`eha`), proxy (`ane`), the of-relations, the locatives, stimulus (`oyo`), and *respectively* (`uba`). *Strongest* is the only guess, and none of these has needed it (*exactly between*?).
 
 ## Stand-ins and dependents
