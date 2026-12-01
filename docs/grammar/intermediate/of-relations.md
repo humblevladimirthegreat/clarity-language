@@ -120,6 +120,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *hand* | `ahebal` | ✋ |
 | *contents* | `gadam` | 🫙 from *jar*: the vessel named by what it stores |
 | *origin* | `gaham` | 🗾 from *country*: where it comes from |
+| *depiction* | `guvam` | 🎎 from *figurines*: small figures of the people they show |
 
 **Review:**
 
@@ -136,6 +137,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *bread* | `obodel` |
 | *wood* | `ulol` |
 | *saw* | `ozowul` |
+| *camera* | `ugewel` |
 | *smell* | `vonebel` |
 | *see* | `vayebel` |
 | *find* | `vumewel` |
@@ -166,6 +168,14 @@ z-Alazun | [d-ticket | [g-origin | bl-station]] | v-find
 z-Azozon | [d-house | [g-material | bl-wood]] | v-see
 :::
 
+**4.** *Ahelan sees a photo of the station.*
+
+::: details Show answer
+`zahelan dugewel guvam blezahol vayebel.`
+
+z-Ahelan | [d-camera | [g-depiction | bl-station]] | v-see
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zazozon dahebal gobom blalazun vayebel.`
@@ -192,6 +202,14 @@ z-Alazun | [d-luggage | [g-origin | bl-station]] | v-find
 *Alazun finds luggage from the station.*
 :::
 
+**4.** `zalazun dugewel guvam blahelan vumewel.`
+
+::: details Show answer
+z-Alazun | [d-camera | [g-depiction | bl-Ahelan]] | v-find
+
+*Alazun finds a photo of Ahelan.*
+:::
+
 #### Fix it {#intermediate-fix-it}
 
 **1.** *Azozon sees a teapot full of wine.* <!-- lint: error -->`zazozon dowudal gadam bledodal vayebel.`
@@ -202,6 +220,16 @@ z-Alazun | [d-luggage | [g-origin | bl-station]] | v-find
 z-Azozon | [d-teapot | [g-contents | bl-wine]] | v-see
 
 The vessel takes **`gadam`**; the filling sits in `/b/`.
+:::
+
+**2.** *Ahelan sees a photo of Alazun, one that shows her.* <!-- lint: error -->`zahelan dugewel om balazun vayebel.`
+
+::: details Show answer
+`zahelan dugewel guvam blalazun vayebel.`
+
+z-Ahelan | [d-camera | [g-depiction | bl-Alazun]] | v-see
+
+With **`om`** it is Alazun's photo, the one she keeps, whatever it shows. What a photo shows takes **`guvam`**, with the person shown in `/bl/`.
 :::
 
 #### What changes {#intermediate-what-changes}

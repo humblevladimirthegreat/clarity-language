@@ -635,6 +635,14 @@ z-Ahelan | th-REPORTED | v-sleep
 *Ahelan is asleep, so they say.*
 :::
 
+**4.** `zazozon thanam throdol vezuyol bahelan.`
+
+::: details Show answer
+z-Azozon | th-DEDUCED | th-2nd-hand | v-tell | b-Ahelan
+
+*Azozon must have told Ahelan, going by facts I only heard from someone who was there.*
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *There are gray clouds, and there is rain if there are gray clouds; so there is rain, and you could write out every step.* `zerulal vuzuvem thanal blarl zugalal gagulel xam zerulal gohem blugalal gagulel.` or `zerulal vuzuvem thanam blarl zugalal gagulel xam zerulal gohem blugalal gagulel.`
@@ -645,6 +653,16 @@ z-Ahelan | th-REPORTED | v-sleep
 z-rain | v-exist | [th-DEDUCED.strong | bl-that-clause] | [[z-cloud | g-gray] | x-and.open | z-rain | [g-if | [bl-cloud | g-gray]]]
 
 DEDUCED with **-l** means you could show every step; **-m** means you could name the premises and the rule.
+:::
+
+**2.** *Ahelan must be asleep: I worked it out in two steps from facts I saw myself.* `zahelan thanam vezuvel.` or `zahelan thanam throdol vezuvel.`
+
+::: details Show answer
+`zahelan thanam vezuvel.`
+
+z-Ahelan | th-DEDUCED | v-sleep
+
+You saw the premises yourself, so DEDUCED stands alone. **`throdol`** counts the hands the facts passed through before reaching you, never the steps of your reasoning.
 :::
 
 #### Fix it {#intermediate-fix-it}
