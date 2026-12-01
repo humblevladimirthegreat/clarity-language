@@ -119,7 +119,7 @@ Items: the same column on [Wants and plans](../../grammar/claritish/wants-and-pl
 
 **P2-S Style gate (tail).**  
 Agent `style-editor`, `model: fable`, effort `high`, fresh.  
-Items: the `npm run changed-sections -- 0d8f0c9` list (the commit before this proposal's first), against [doc-style.md](../../meta/doc-style.md) and [claritish-style.md](../../meta/claritish-style.md). Keyword and scene text is data: it may flag one, but edits the CSV and the matching lesson cell together or not at all.  
+Items: the `npm run changed-sections -- <rev>` list, where `<rev>` is the last commit before P1-U1 lands (recorded on the Status line when phase 1 starts), against [doc-style.md](../../meta/doc-style.md) and [claritish-style.md](../../meta/claritish-style.md). Keyword and scene text is data: it may flag one, but edits the CSV and the matching lesson cell together or not at all.  
 **May edit:** the listed pages and `data/claritish-keywords.csv`.
 
 **User review.** After the final gate, the orchestrator gives the user the whole keyword table (forms, keyword, scene, the audit's notes on close calls), plus the stems left blank. Changes go into the CSV and the lesson cells in one commit, checked with `npm run verify -- --since origin/main`.
