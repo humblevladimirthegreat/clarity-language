@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: H3, complete (I3b, I7b, I18b, AH3, SH3); next is H4
+- Commits: 0369046 f5089e4 4d26609 3354261 f6abb92 77d917d 2f6f069 2b9353a 4ae6170 8640702
+- Decided by agent: none review-later. Autonomous, medium: causation.md's See also drops the `…aem` / `…ael` line that pointed to joins.md#single-item-phrase (in f6abb92)
+- Blocking: none new. The existing one-noun-reply decision is still open; no later phase needs it
+- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (165s); no rebase needed (main had no new commits); recall gate not in this phase
+- Units: 5 (4 in the wave + SH3 tail)
+- For the user: 6 items under "Left from H3" on the Status line, among them a `gebem gahum` parse gap and a sentence-linkers/speech-moves call-scope tension. Round-trip keys rose (`overlay:clause_hinge:th` 61→68, `unit:linker` 43→54); stored counts kept
+- Inefficient: none

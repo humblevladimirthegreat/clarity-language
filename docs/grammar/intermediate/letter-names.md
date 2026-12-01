@@ -16,12 +16,17 @@ This page gives the Ageben name of every letter, for spelling a word aloud. A dr
 
 ### Letter names {#letter-names}
 <a id="letter-names-and-digits"></a>
+<!-- Agent summary: spelling a word aloud or naming a letter → say the letter's Ageben name; pause between names so two names don't run into one syllable. Consonant name = the consonant + one vowel; vowel name = the vowel itself. Names in alphabetical order: `bu` `de` `go` `ha` `zu` `ve` `ro` `la` `nu` `me` `tho` `wa` `yu` `xe`, then `u` `a` `o` `e`. A name is short and followed by a pause ≠ a thinking sound (vowel held well past one beat). A code inside a number word spells its letters with these names; there the pause before a vowel is required (`zre'ebal`). Alphabet: the ten digit letters first, in digit order (1 to 9, then 0), then the other consonants, then the vowels. Digit letter name = the digit syllable's consonant + the opposite vowel (`a` ↔ `u`, `o` ↔ `e`): `ba` (1) → `bu` … `mo` (0) → `me`, so naming a letter never sounds like counting. Counting goes up the vowel pitches → the names in alphabetical order go down them, in fours (`u` `e` `o` `a`); the other four consonants continue in the same order. `ogoze` → `o` `go` `o` `zu` `e`. In a clause, a letter you talk about (such as `z`) is read aloud by its name (`zu`). -->
 
-When you spell a word aloud or name a letter, say the Ageben name for it. Pause between names so two names do not run into one syllable. A letter name is short and followed by a pause, so it does not sound like a [thinking sound](/phonology#thinking-sounds), which holds a vowel well past one beat. A code inside a number word spells its letters with these names too, and makes the pause required before a vowel (`zro'ebal`).
+When you spell a word aloud or name a letter, say the Ageben name for it. A consonant's name is the consonant and one vowel (`b` is `bu`), and a vowel's name is the vowel itself. Pause between names so two names don't run into one syllable.
 
-Each digit letter keeps its consonant and takes the [opposite vowel](phonology.md#opposite-vowels) of the digit (`a`↔`u`, `o`↔`e`), so naming a letter never sounds like counting. The second table below sets each name beside its digit.
+Keep each name short. The [thinking sound](/phonology#thinking-sounds) you make when you can't find a word holds its vowel well past one beat. A letter name is short and followed by a pause, so it doesn't sound like one.
 
-The table is in alphabetical order. The ten letters that begin a digit syllable come first, in digit order (1 to 9, then 0), so `b` is the first letter and `m` the tenth. The other consonants follow, and the vowels come last.
+You also use these names to spell the letters of a [code](/phonotactics#number-word-exception) inside a number word. There the pause before a vowel is required, and you write it `'` (`zre'ebal`).
+
+Ten consonants are digit letters: each one starts a digit syllable. A digit letter's name keeps that consonant and takes the [opposite vowel](phonology.md#opposite-vowels) of the digit (`a` swaps with `u`, and `o` with `e`), so naming a letter never sounds like counting. `ba` is the digit 1, and `bu` is the letter `b`. The second table below sets each name beside its digit.
+
+The first table is in alphabetical order. The ten letters that begin a digit syllable come first, in digit order (1 to 9, then 0), so `b` is the first letter and `m` the tenth. The other consonants follow, and the vowels come last.
 
 <!-- cheat-sheet: sounds-spelling -->
 | Ageben | Name | Cue |
@@ -45,6 +50,8 @@ The table is in alphabetical order. The ten letters that begin a digit syllable 
 | `o` | `o` | *Cambodia* (no glide) |
 | `e` | `e` | *bet* |
 
+To spell `ogoze`, the root of *cat*, you say five names with a pause after each:
+
 <!-- retie: letter-names -->
 ```text
 `ogoze` → `o` `go` `o` `zu` `e`
@@ -53,7 +60,11 @@ The table is in alphabetical order. The ten letters that begin a digit syllable 
 In a clause, a letter you talk about (such as `z`) is read aloud by its letter name (`zu`).
 
 <a id="digit-letters"></a>
-The ten digit letters are the consonants of the [digit syllables](/numbers#counts) you count with. This table sets each name beside its digit syllable, so you can see the [opposite vowel](/phonology#opposite-vowels) swap (`a`↔`u`, `o`↔`e`) described above. Counting climbs the vowel pitches, so reciting these ten names steps back down them. The other four names keep stepping down in the same order, so the whole alphabet recited by name keeps falling through the vowel pitches: … `nu` `me` `tho` `wa` `yu` `xe`.
+The ten digit letters are the consonants of the [digit syllables](/numbers#counts) you count with. This table sets each name beside its digit syllable, so you can see the [opposite vowel](/phonology#opposite-vowels) swap (`a` with `u`, `o` with `e`) in every row.
+
+The swap also gives you a pattern to learn the names by. The digits in counting order go up the vowel pitches, `a` `o` `e` `u`, and then start again from `a`. The opposite vowels go down, so the ten names in the same order are `bu` `de` `go` `ha`, then `zu` `ve` `ro` `la`, then `nu` `me`. The other four names keep stepping down in the same order: … `nu` `me` `tho` `wa` `yu` `xe`.
+
+Learn the fourteen consonant names in fours, each four going down from `u` to `a`. The last two, `yu` `xe`, start a fourth run and stop halfway.
 
 <!-- cheat-sheet: sounds-spelling -->
 | Ageben | Digit syllable | Name | Cue |
@@ -70,8 +81,9 @@ The ten digit letters are the consonants of the [digit syllables](/numbers#count
 | `m` | `mo` (0) | `me` | `o` ↔ `e` |
 
 ### Vowel pitch practice {#vowel-pitch-practice}
+<!-- Agent summary: drill that plays vowel stacks and runs of letter names on their vowel pitches: choose a pattern, say each note back on its pitch; the voice sings only the vowels and the learner adds the consonants. Patterns: Stacks (each vowel stack against the home note), Digits (the ten digits in digit order, `ba` `do` `ge` `hu` …, up the vowel pitches), Alphabet (every letter name in alphabet order, `bu` `de` `go` `ha` …, back down). Check me = matches each note within about a semitone; Strict = about half a semitone. -->
 
-Sing along with the drill below to hear each vowel stack and each run of letter names as a melody. Choose a pattern, then say each note back on its pitch. The voice sings only the vowels, and you add the consonants.
+Sing along with the drill below to hear each [vowel stack](/phonotactics#phonotactics) (two vowels side by side, such as `ua`) and each run of letter names as a melody. Choose a pattern, then say each note back on its pitch. The voice sings only the vowels, and you add the consonants: when it sings `u` `e` `o` `a` in the **Alphabet** pattern, you say `bu` `de` `go` `ha`.
 
 | Control | What it does |
 |---------|--------------|

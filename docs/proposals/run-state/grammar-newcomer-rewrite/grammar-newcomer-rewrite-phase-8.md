@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P8 of `grammar-newcomer-rewrite.md`, complete; Status says Next: P9.
+- Commits: e5323aa f99685a f5acde5 1408a81 0665907 2eead21 efb0fc1 185d773 d20569f 876c035
+- Decided by agent: none review-later. One autonomous decision (following the grammar, high): compounds.md's dictionary-word Cue cell and lead now rest on data/lexicon-compounds.csv (an empty join for bedroom, now *raincoat*).
+- Blocking: none new. Two are still open from earlier phases (`gebem gahum` after a noun; the one-noun reply), and no later phase needs either.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (171s). Not rebased: `origin/main` had no new commits. The phase ran no recall gate, since it touched no recipe page.
+- Units: 5 (B18, B19, B20, A8, then the S8 tail).
+- Inefficient: B20 lost one Bash call to a chained round-trip run, and S8 needed two second passes. Otherwise none.

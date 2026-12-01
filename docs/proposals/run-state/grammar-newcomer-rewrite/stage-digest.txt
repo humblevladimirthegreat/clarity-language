@@ -54,8 +54,58 @@
 - P5's audit found this; avoid it: a sweeping line that opens a section (*A span is for X*) and
   contradicts an exception later on the same page. A link to a later page fails the forward-link lint;
   name a later form without a link, or leave it out.
+- P6's audit (A7) found these; avoid them: a closing line on a table that claims *the one row
+  that …* (an exclusivity claim the other rows' cues don't back); a sentence that ranks a contrast
+  (*matters most when …*) where the page only states the contrast. A new clause-join example (`xam`,
+  `xan` …) stops the round trip at a known realizer gap; that is expected, not yours to fix.
+- H1's full verify failed on a closed word's cue the rewrite paraphrased: each cue in
+  data/closed-words.csv (last column) must stay word for word on the word's anchor page
+  (src/closed-words.test.ts; the scoped check in a worktree does not run it). grep the csv for
+  each closed word on your page and keep its cue text verbatim.
+- H2's audit and style unit found these; avoid them: a lead-in that names one difference (*what
+  moves is X*) when the examples differ in more; *X is what makes this a Y* when two features together
+  make it; *only X does Y* that holds only inside the table it follows (scope it: *in the default orders*).
+- H3's audit found these; avoid them: a choice rule simplified into a surface test (*a sentence with a
+  verb takes X*) that a valid sentence breaks (state the page's own rule); an English translation that
+  adds *does* to a noun model (*like Ahelan does*), which claims the model does the act too.
+- H4's audit found these; avoid them: a gloss that narrows a general term to the example at hand
+  (a stand-in "after a hinge", when `darl` is one too); a gloss that widens one example's framing into
+  a rule ("after a noun with no verb, the hinge takes /ɡ/", which a reader carries to `gebem gahum`).
+- H5's audit found this; avoid it: an adjacency or host rule turned into a *word right before X* test
+  (*the `bl-` word belongs to the word right before it*), which fails when two `bl-` words stack on one
+  host; state the page's rule (the host, the phrase with the matching role letter). H5's writers found
+  stale bare labels in tables (hook vowels, a number marker) that disagreed with the words in the same
+  row: check a label with parse.mjs and fix it to the parser and the owning page; report the fix.
+- P7's audit (AH6) found this; avoid it: a gloss or reading put in your own words (*CLUES, then
+  because*; *your own voice*; *next statement*) where the owning page has wording; copy the owner's.
+  P7's writers lost a verify run to `<!-- lint: error -->` outside Practice: the marker is allowed only
+  in a Practice Fix it prompt, so state a near miss in prose instead.
+  P7's full verify failed on a new block example whose gloss line matched another block's on the page
+  (`h_#9` and `h_9` both gloss `h-_9`; the gloss drops a date's `#`): the gloss round trip spells it
+  back as the other form. Show such a form inline.
+- P8's audit (A8) found this; avoid it: a sentence that explains one table row in words that fail on
+  another row (*the person the thing is near* against the `um` row); test such a line on every row.
+- P9's audit (A9) found this; avoid it: a closing line that tells the reader they now have the whole
+  set (*you now have all three*, *every X has one of the two*) when a later page adds members.
+- P10's audit (A10) found this; avoid it: a grammar term defined in your own short appositive
+  (*the word that names someone from what they do*) that narrows the owner's definition (roles.md says
+  *names a participant from an event*); copy the owner's definition or link back to it.
+  P10's full verify failed on a block example with a tone mark inside a cite bracket
+  (`zazozon d[?azozon] vezuyol.`): its gloss does not spell back. Show such a form inline.
+- P11's audit (A11) found these; avoid them: a hedge that hardens the owner's *may* into *depends on
+  whether*; a table lead-in that says the rows *change* something when one row is the base form.
+  P11's full verify failed on a new block example with a resume (`zazozon dodozer vayebel.`): its
+  gloss `d-←dog` spells back as the pinned `dodozerl`. Show a resume inline, or run the gloss round
+  trip on it (npm test -- src/parse/gloss-inverse.test.ts) before you make it a block.
+- P12's audit (A12) found these; avoid them: a contrast sentence that adds a reading the owner
+  never states (*says nothing about X*), which can contradict Practice; a translation copied from a
+  recipe page that turns a fill-ask into a yes/no question (check it against questions.md).
+- P13's audit (A13) found these; avoid them: a definition in your own words that narrows the
+  owner's (a resume keeps *its* role letter, where the owner lets the letter change; *a dropped
+  subject is a sentence*); a closing line that calls a list *the* set when it names some members.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
-  include its antecedent sentence; a single word passes alone.
+  include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
+  sentence it asks about); a single word passes alone.
 - Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner
   H3 takes two to four sentences before its first example (beginner-lead); an example sentence keeps
   its act's default word order, or carries <!-- lint: moved --> when it leaves it on purpose

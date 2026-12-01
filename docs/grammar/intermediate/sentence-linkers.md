@@ -17,8 +17,9 @@ This page shows how one sentence connects to the next. The first section lists w
 
 ### Continue (`/x/`): overview
 <a id="continue-x"></a>
+<!-- Agent summary: on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning). One of six linker roots + `-m` (three also firm `-l`) = sentence linker, glues a finished sentence to the next (`xahom` therefore). Any other content word under `/x/` = topic word: `-l` / `-m` / `-n` introduce a topic (`xodozel. zazozon vowurol.` = Now, about the dog. …), `-r` returns to one the talk moved away from (`xodozer. zazozon vowurol.` = Back to the dog. …). Clause join + `-n` = sequence (`xan` and then), between two clauses of one sentence. Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n` titles a proper-name phrase. -->
 
-Beginner used the ending to say how to take a content word’s meaning. On an `/x/` continue word, the ending instead picks what the word does, so the last letter tells you whether the word links two sentences, changes the topic, or chains clauses:
+In Beginner, an `/x/` word continued the speech move you had already started, and the ending on a content word said how to take the word's meaning. On an `/x/` word the ending has a different job: together with the root, it says what the word does. An `/x/` word does one of four things:
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -27,17 +28,84 @@ Beginner used the ending to say how to take a content word’s meaning. On an `/
 | `/x/` root + `-r` | return to a topic | *back to X* |
 | clause join + `-n` | sequence | *and then* `xan`, … ([joins](/joins)) |
 
-[Discourse hooks](/hooks#discourse-hooks), which have no first letter, use hook endings. Hook `-n` titles a [proper-name phrase](/proper-names#titled-phrases).
+The first row is the kind you met in Beginner with `xahom` *therefore*. Six roots make linkers, and the last section of this page teaches them.
+
+Any other content word under `/x/` is a topic word: it names what you're about to talk about. Watch the ending in the next pair. With `-l`, `-m` or `-n` the word brings the topic up, and with `-r` it goes back to a topic the talk has moved away from.
+
+> `xodozel. zazozon vowurol.`
+>
+> x-dog . z-Azozon | v-walk
+>
+> "Now, about the dog. Azozon walks."
+
+> `xodozer. zazozon vowurol.`
+>
+> x-←dog . z-Azozon | v-walk
+>
+> "Back to the dog. Azozon walks."
+
+The last row is the [clause join](/joins#clause-joins) from Beginner, the `x` word that goes between two clauses of one sentence. With `-n` it puts the clauses in sequence, as `xan` *and then* does.
+
+A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n` titles a [proper-name phrase](/proper-names#titled-phrases).
 
 ### What carries past a period {#past-a-period}
+<!-- Agent summary: period `.` closes the sentence body whatever the speech act; spoken = a rest, one silent beat. The act word sets question / command, not the punctuation; `?` and `!` = tone marks, before the words they apply to. After a rest: new `/y/` turn word (yes / no, call, act word) → new act; bare body (or hook + body) → a statement whatever came before, implied `yal` (`yam` only if a written `yam` said so); sentence linker → keeps the prior act, the only one that does (`yel zodozel vowurol. zogozel veruvol.` = question, then statement; `yel zodozel vowurol. xezem zogozel veruvol.` = both asked). No rest (clause join, stand-in) → the same sentence goes on, same act, period after the whole stretch. Call, yes / no, interjection closed by a period = a whole move, reaches only its own turn: in `yalazun. zazozon veruvol.` the statement is not said to Alazun because of the call (vs one turn: `yalazun zazozon veruvol.`); still talking to that person or not = up to the conversation. Sentence linker, discourse hook, polar word, short reply read the sentence right before them, whoever said it (`zalazun veruvol. xezem zazozon vehohel.`, `zalazun veruvol. yaol.`); a written statement word before a linker changes nothing; `xavedam` reads it too. After a goodbye: no sentence before to read; the goodbye sentence itself still reads the one before it. In a quote: the sentence before = a quoted sentence; the first quoted sentence has none. `-l` / `-m` on an act word or yes / no = how firmly you stand behind it (closed / soft, open); firm implies `yal`, soft implies `yam`. -->
 
-When you say several sentences in a row, the listener needs to hear where each one ends and whether the next is still the same statement, question, or command. A **period** closes the sentence body in writing, whatever the speech act. Speech matches that edge with a **rest**: one silent beat.
+When you say several sentences in a row, the listener needs to hear where each one ends, and whether the next is still the same statement, question, or command. In writing, a **period** closes the sentence body, whatever the speech act. In speech you leave a **rest** there: one silent beat.
 
-The act word, not the punctuation, sets question or command. `?` and `!` are [tone marks](tone-marks.md#showing-your-tone) that go before the words they color. Whether a rest comes, and which word follows it, tells the listener if the speech act goes on or a new one starts. After a rest, a new `/y/` turn word (*yes*, *no*, a call, or an act word) starts a new act, a bare body is a statement whatever came before it, and only a sentence linker keeps the prior act. With no rest, as after an `/x/` continue, the same sentence goes on.
+A question and a command end in a period too, because the act word says which act a sentence is and the punctuation doesn't. `?` and `!` are [tone marks](tone-marks.md#showing-your-tone), and they go before the words they apply to.
 
-A call, a *yes* / *no*, or an interjection closed by a period is a whole move and reaches only its own turn. The next body is its own statement: it is not said to that person because of the call, and the *yes* / *no* or interjection does not reach it either. Whether you are still talking to that person is up to the conversation.
+Whether a rest comes, and which word follows it, tells the listener if the speech act goes on or a new one starts. After a rest, a new `/y/` turn word (*yes*, *no*, a call, or an act word) starts a new act. A bare body, with no `/y/` word and no linker, is a statement, whatever came before it. A sentence linker is the only word after a rest that keeps the act of the sentence before. Here's a question followed by the same second sentence, first bare and then after the linker `xezem` *however*:
 
-A sentence linker (below), a [discourse hook](/hooks#discourse-hooks), a [polar word](/questions#polar-particle), and a [short reply](/fill-ask-jobs#short-replies) read the sentence right before them, whoever said it: a reply can open with *however* (`xezem`), `yaol` agrees with the other person's claim, and `har` (*sometimes*) answers their question. A written statement word before a linker does not change that, and *by the way* is itself a linker that reads the sentence before. A [goodbye](/word-endings#greeting) ends the conversation, so the sentence after a goodbye has no sentence before it to read. The goodbye sentence itself still reads the one before it, so `yaol` with a goodbye agrees and leaves at once. Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences; the first sentence in a quote has none.
+> `yel zodozel vowurol. zogozel veruvol.`
+>
+> y-question | z-dog | v-walk . z-cat | v-run
+>
+> "Does the dog walk? The cat runs."
+
+> `yel zodozel vowurol. xezem zogozel veruvol.`
+>
+> y-question | z-dog | v-walk . x-however | z-cat | v-run
+>
+> "Does the dog walk? However, does the cat run?"
+
+A clause join is a different case, because there's no period and no rest before it. The sentence is still going, so its act still holds.
+
+A call, a *yes* or *no*, or an interjection that you close with a period is a whole move, and it reaches only its own turn. English suggests more: after *Alazun!* you'd take the next sentence as said to Alazun. That's so when the call opens the same turn, with no period after it. Once a period closes the call, the body after it is its own statement:
+
+> `yalazun zazozon veruvol.`
+>
+> y-Alazun | z-Azozon | v-run
+>
+> "Alazun, Azozon runs."
+
+> `yalazun. zazozon veruvol.`
+>
+> y-Alazun . z-Azozon | v-run
+>
+> "Alazun! Azozon runs."
+
+In the second, the call doesn't make the statement one that's said to Alazun. Whether you're still talking to Alazun is up to the conversation. A *yes* or *no* and an interjection stop at the period in the same way: in `yaol. zazozon veruvol.` (*Yes. Azozon runs.*), the *yes* doesn't reach the claim about Azozon.
+
+Four kinds of word read the sentence right before them, whoever said it: each takes that sentence as the one it links to, answers, or adds to. They are a sentence linker (the next section), a [discourse hook](/hooks#discourse-hooks) at the front of a sentence, a [polar word](/questions#polar-particle) such as `yaol` *yes*, and a [short reply](/fill-ask-jobs#short-replies), the answer with no verb that adds its words to the sentence before. So a reply can open with *however* (`xezem`), `yaol` agrees with the other person's claim, and `har` (*sometimes*) answers their question. Here a second speaker replies with *however*, and then with *yes*:
+
+> `zalazun veruvol. xezem zazozon vehohel.`
+>
+> z-Alazun | v-run . x-however | z-Azozon | v-sit
+>
+> "Alazun runs." "However, Azozon sits."
+
+> `zalazun veruvol. yaol.`
+>
+> z-Alazun | v-run . y-yes
+>
+> "Alazun runs." "Yes."
+
+A written statement word before a linker doesn't change which sentence the linker reads. *By the way* is itself a linker, so it reads the sentence before as the others do.
+
+A [goodbye](/word-endings#greeting) ends the conversation, so the sentence after a goodbye has no sentence before it to read. The goodbye sentence itself still reads the one before it, so `yaol` with a goodbye agrees and leaves at once. Inside a [quote](/spans#writing), the sentence before is one of the quoted sentences, and the first sentence in a quote has none.
+
+The table lists each case with what you write, what you say, and which act follows:
 
 | Writing | Speech | Use | Cue |
 |---------|--------|-----|-----|
@@ -49,11 +117,14 @@ A sentence linker (below), a [discourse hook](/hooks#discourse-hooks), a [polar 
 | `/x/` linker after `.` (`xahom …`) | The period's rest, then the linker | Keep prior speech act; may start a new written sentence under that speech act | Linker glues; still the same act |
 | Stand-in hang | No rest until the last dependent | Next sentence fills the stand-in's role; period after the whole stretch | Same hang as `/x/` continue |
 
-`-l` vs `-m` on the act word / *yes* / *no* is how firmly you stand behind it (closed vs soft / open).
+Two words in the table come from earlier pages. *Soft* is the `-m` form of an act word or of *yes* / *no*. On those words, `-l` or `-m` says how firmly you stand behind what you say: `-l` is firm and closed, and `-m` is soft and open. A firm *yes* or *no* implies `yal` for its turn and a soft one implies `yam`, and since the `-m` is heard in the word, a soft statement needs nothing extra in speech.
+
+A [stand-in](/dependents#dependent-clauses) is the word that holds the place of a dependent clause in the main sentence, as `darl` does for *that …* and `blarl` does after a hinge such as *because*. The clause comes right after the stand-in and fills its role, so there's no rest until the last dependent is finished, and the period goes after the whole stretch, as it does with a clause join.
 
 ### Sentence linkers {#sentence-linkers}
+<!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (same settled-to-passing scale as MAY endings: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word sets the topic (`-l` / `-m` / `-n` introduce, `xazozon`; `-r` returns); `-r` on a linker = resume, the same linker again, likewise. Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`yem xevewom zawan vowurol.`, `yel xavedam zawan vebal.`). -->
 
-English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job: `/x/` words that connect a finished sentence to the one after it, including the *therefore* you used in Beginner. Each one uses its root's abstract sense, so it ends in `-m`. The linker you pick tells the listener how the next claim relates to the last one.
+English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one uses its root's abstract sense, so it ends in `-m`. The linker you choose says how the next claim relates to the last one.
 
 <!-- cheat-sheet: linking-clauses -->
 | English | Ageben | Abstract of | Cue | Example |
@@ -75,11 +146,39 @@ What each linker says about the next claim:
 | *next* | is the next frame |
 | *but* | goes against the continuation the last claim led you to expect: harder push-back than *however* |
 
-Those same roots keep their ordinary content readings under other role letters.
+A way to keep the six apart is to sort them by what the next claim does. It follows from the last claim (*therefore*), it's set against the last claim (*however*, *but*), it's placed beside the last claim or after it (*meanwhile*, *next*), or it's on a side topic (*by the way*). Under other role letters, the same roots keep their ordinary content readings.
 
-A linker reaches back to one sentence: the one that ends at the period before it. To link back to several claims at once, join them into that sentence with a [clause join](/joins#clause-joins).
+*However* and *but* are close in English, so here's one pair of sentences with each. `xezem` says the second claim contrasts with the first. `xugohum` is the stronger of the two: the first claim led you to expect something, and the second claim goes against it.
 
-Three linkers also take `-l` for a **firm** link: use it when the link holds with no room for doubt. This is the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY. (cue: `-l` ≈ lasting: the link holds)
+> `zazozon dedavol vayebel. xezem zazozon vehohel.`
+>
+> z-Azozon | d-train | v-see . x-however | z-Azozon | v-sit
+>
+> "Azozon sees the train. However, Azozon sits."
+
+> `zazozon dedavol vayebel. xugohum zazozon vehohel.`
+>
+> z-Azozon | d-train | v-see . x-but | z-Azozon | v-sit
+>
+> "Azozon sees the train. But Azozon sits."
+
+`xugorom` says the two claims hold at the same time:
+
+> `zalazun vezuvel. xugorom zazozon veruvol.`
+>
+> z-Alazun | v-sleep . x-meanwhile | z-Azozon | v-run
+>
+> "Alazun sleeps. Meanwhile, Azozon runs."
+
+A linker reaches back to one sentence: the one that ends at the period before it. To link back to several claims at once, join them into that sentence with a [clause join](/joins#clause-joins), the `x` word that goes between two clauses:
+
+> `zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`
+>
+> [z-dog | v-walk | x-and.open | z-cat | v-run] . x-therefore | z-Alazun | v-sit
+>
+> "The dog walks and the cat runs. Therefore Alazun sits."
+
+Three of the linkers, *therefore*, *however* and *but*, also take `-l` for a **firm** link. Use it when the link holds with no room for doubt, and keep `-m` otherwise. This is the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY, where `-l` is the settled end and `-m` is the middle. Think of `-l` as *lasting*: the link holds.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English |
@@ -88,17 +187,33 @@ Three linkers also take `-l` for a **firm** link: use it when the link holds wit
 | **`xezel`** | the contrast stands whatever the last claim said | *nevertheless* / *even so* |
 | **`xugohul`** | the last claim is blocked outright; the next claim replaces it | *on the contrary* |
 
+Here's *therefore* with each ending. With `xahom`, Alazun's fighting is why Azozon runs. With `xahol`, you're deducing it: if it's true that Alazun fights, it must be true that Azozon runs.
+
+> `zalazun vuvuvul. xahom zazozon veruvol.`
+>
+> z-Alazun | v-fight . x-therefore | z-Azozon | v-run
+>
+> "Alazun fights. Therefore Azozon runs."
+
+> `zalazun vuvuvul. xahol zazozon veruvol.`
+>
+> z-Alazun | v-fight . x-it-follows | z-Azozon | v-run
+>
+> "Alazun fights. It follows that Azozon runs."
+
+`xezel` does the same for a contrast. In the train pair above, `xezel` in place of `xezem` gives *Nevertheless, Azozon sits*: the contrast stands whatever the first sentence said. With `xugohul`, the English changes from *but* to *on the contrary*. Here it is after a denial:
+
 > `zalazun vezuvel vul. xugohul zalazun veruvol.`
 >
 > z-Alazun | [v-sleep | v-not] . x-on-the-contrary | z-Alazun | v-run
 >
 > "Alazun isn't sleeping. On the contrary, Alazun is running."
 
-No other root makes a linker. Any other `/x/` content word sets the topic: `-l` / `-m` / `-n` introduce it (`xazozon` *now, about Azozon*) and `-r` returns to it. `-r` on a linker is still a [resume](/pronouns#resume-r) (the same linker again, *likewise*).
+No other root makes a linker. Any other `/x/` content word sets the topic, as the overview showed: `-l` / `-m` / `-n` introduce it (`xazozon` *now, about Azozon*) and `-r` returns to it. On a linker, `-r` is still a [resume](/pronouns#resume-r), the ending that points back to the most recent word with the same stem: the same linker again, *likewise*.
 
-All of these `/x/` words, and the topic words, come only at the start of a sentence: only `/y/` turn words or a [fronted discourse hook](/hooks#discourse-hooks) may come before them. They never follow a [clause join](/joins#clause-joins), and they never open the sentence after a [stand-in](/dependents#dependent-clauses), because that sentence belongs to the dependent.
+Linkers and topic words come only at the start of a sentence. Only `/y/` turn words or a [fronted discourse hook](/hooks#discourse-hooks) may come before them. They never follow a [clause join](/joins#clause-joins), and they never open the sentence after a [stand-in](/dependents#dependent-clauses), because that sentence belongs to the dependent.
 
-A linker and a topic word do not share a sentence. To change the topic and also use a linker, write the topic word as its own sentence, then start the next sentence with the linker (*Now, about Azozon. However, Alazun runs.*):
+A linker and a topic word don't share a sentence. To change the topic and also use a linker, write the topic word as its own sentence, then start the next sentence with the linker:
 
 > `xazozon. xezem zalazun veruvol.`
 >
@@ -106,7 +221,7 @@ A linker and a topic word do not share a sentence. To change the topic and also 
 >
 > "Now, about Azozon. However, Alazun runs."
 
-`xevewom` also opens a new frame, like English *so, …* at the start of a turn: the talk moves on and the topic is cleared.
+Two of the linkers also clear the topic. `xevewom` opens a new frame, like English *so, …* at the start of a turn: the talk moves on and the topic is cleared.
 
 > `zodozel vowurol. xevewom zazozon veruvol.`
 >
@@ -115,6 +230,12 @@ A linker and a topic word do not share a sentence. To change the topic and also 
 > "The dog walks. So, Azozon runs."
 
 `xavedam` opens a side topic, like English *by the way, …*, and clears the topic too.
+
+> `zalazun veruvol. xavedam zodozel vezuvel.`
+>
+> z-Alazun | v-run . x-by-the-way | z-dog | v-sleep
+>
+> "Alazun runs. By the way, the dog sleeps."
 
 In a new turn with its own act word, the act word comes first and the linker starts the body:
 

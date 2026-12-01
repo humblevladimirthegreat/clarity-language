@@ -13,14 +13,15 @@ Inbound links: npm run page-refs -- stand-in-vowels.md
 
 # Stand-in vowels {#stand-in-vowels}
 
-This page gives the stand-in word more to say. In the first section its vowel says what kind of content the next sentence is (a statement, an instruction, a question, or something to avoid), and its ending says how much that sentence covers. The second section points back at content already said, like English *so* in *Azozon says so*.
+This page adds to what a stand-in word says. In the first section its vowel says what kind of content the next sentence is (a statement, an instruction, a question, or something to avoid), and its ending says how much that sentence covers. In the second section, a stand-in points back at content already said, like English *so* in *Azozon says so*.
 
 ### Stand-in vowels (`-rl` / `-rm`) {#stand-in}
 <a id="clause-member"></a>
+<!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers: `-rl` the whole content (locked), `-rm` only the gist or not the only thing (open): `darm`, `dorm`, `derm`, `durm`. A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/` (clause *and* = `xal` / `xan`). Inner `/z/` may be left out only when all three hold: the stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told) → the missing subject is that `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`). Otherwise write it: after `darl` / `derl`, after any hinge, with no plain `/b/` (`zazozon valom dorl zazozon vehohel.`), and when the doer is someone other than that `/b/` (resume `-r` if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join. Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
 
-In English a dependent clause can report a statement (*that …*), a question (*whether …*), an instruction (*to …*), or something to avoid (*not to …*). Beginner used `darl` / `barl` for *that …* and `derl` for *whether …*. A stand-in's vowel says which of these kinds the next sentence is, with the same four vowels as the [act words](/speech-moves#speech-act-beginner): `a` a statement, `o` an instruction, `e` a question, `u` something to avoid. So a dependent clause can carry an instruction (*tells Alazun to sit*) or a warning (*tells Alazun not to sit*).
+In English a dependent clause can report a statement (*that …*), a question (*whether …*), an instruction (*to …*), or something to avoid (*not to …*). Beginner used `darl` / `barl` for *that …* and `derl` for *whether …*. A stand-in's vowel says which of these kinds the next sentence is, with the same four vowels as the [act words](/speech-moves#speech-act-beginner) `yal`, `yol`, `yel` and `yul`: `a` a statement, `o` an instruction, `e` a question, `u` something to avoid. With `o` and `u`, a dependent clause can report an instruction (*tells Alazun to sit*) or a warning (*tells Alazun not to sit*).
 
-Unlike a `/y/` act word, a stand-in does not itself state, ask, or command: it only lets that kind of content fill a role in the outer sentence. Stand-ins are not joins. The ending says how much the next sentence covers: use `-rl` when it is the whole content (locked), and `-rm` when it gives only the gist or is not the only thing (open).
+Unlike a `/y/` act word, a stand-in does not itself state, ask, or command: it only lets that kind of content fill a role in the outer sentence. The ending says how much the next sentence covers: use `-rl` when it is the whole content (locked), and `-rm` when it gives only the gist or is not the only thing (open).
 
 <!-- cheat-sheet: linking-clauses -->
 | Stand-in | Content type | `-rl` locked | `-rm` open |
@@ -30,15 +31,21 @@ Unlike a `/y/` act word, a stand-in does not itself state, ask, or command: it o
 | `e` choice | question-like (compare `yel`) | `derl` *whether …* | `derm` *whether …* (open) |
 | `u` not | avoidance-like (compare `yul`) | `durl` *that not / lest …* | `durm` *lest …* (open) |
 
-You may leave out the dependent clause's `/z/` only when all of these hold:
+The `a` and `e` rows are the two kinds you know from Beginner. Here is *tell* with each of them, and only the stand-in's vowel differs:
 
-1. The stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*.
-2. It fills the outer sentence's `/d/` role.
-3. The outer sentence has one plain `/b/` (the person told).
+> `zazozon vezuyol balazun darl zalazun vehohel.`
+>
+> z-Azozon | v-tell | b-Alazun | d-that-clause | z-Alazun | v-sit
+>
+> "Azozon tells Alazun that Alazun sits."
 
-The missing subject is then that `/b/`. It is never the listener and never the outer `/z/`. In every other case, write the inner `/z/`: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/` (*wants to sit*, *tries to sit*). When the doer is someone other than that `/b/`, write them too, using resume `-r` if the name would repeat.
+> `zazozon vezuyol balazun derl zalazun vehohel.`
+>
+> z-Azozon | v-tell | b-Alazun | d-whether-clause | z-Alazun | v-sit
+>
+> "Azozon tells Alazun whether Alazun sits."
 
-After a hinge, the dependent is `blarl` (or **`blarm`** for gist): *because* / *if* / *although* / *so that* all use it. There are two exceptions, both with **`blurl`**: purpose-not `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*). Stand-ins never take `/x/`; clause *and* is `xal` / `xan`.
+With `o`, what Azozon tells Alazun is an instruction, and the dependent clause can be one word shorter:
 
 > `zazozon vezuyol balazun dorl vehohel.`
 >
@@ -46,7 +53,15 @@ After a hinge, the dependent is `blarl` (or **`blarm`** for gist): *because* / *
 >
 > "Azozon tells Alazun to sit."
 
-The person told is plain `/b/`, so `dorl vehohel` can leave out its subject: the sitter is Alazun. The outer sentence stays a statement. With no plain `/b/`, write the sitter:
+No `/z/` word follows `dorl` here. You may leave out the dependent clause's `/z/` only when all of these hold:
+
+1. The stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*.
+2. It fills the outer sentence's `/d/` role.
+3. The outer sentence has one plain `/b/` (the person told).
+
+The missing subject is then that `/b/`, never the listener and never the outer `/z/`. In `dorl vehohel`, the sitter is Alazun. The outer sentence stays a statement: you're reporting Azozon's instruction and giving none yourself.
+
+In every other case, write the inner `/z/`: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/` (*wants to sit*, *tries to sit*). Here the outer sentence has no plain `/b/`, so you write the sitter:
 
 > `zazozon valom dorl zazozon vehohel.`
 >
@@ -54,11 +69,25 @@ The person told is plain `/b/`, so `dorl vehohel` can leave out its subject: the
 >
 > "Azozon wishes to sit."
 
-To quote someone's exact words instead, use a [span](/spans).
+When the doer is someone other than that `/b/`, write them too, using resume `-r` if the name would repeat. Here Alazun is told, and Ahelan is the one who is to sit:
 
-English *lest* / *not to* (keep this from happening) uses vowel `u`: `durl`. The outer sentence stays a statement. *Don't sit!* as the whole move is still a [prohibition](/speech-moves#speech-act-beginner) (`yul`), not this stand-in.
+> `zazozon vezuyol balazun dorl zahelan vehohel.`
+>
+> z-Azozon | v-tell | b-Alazun | d-to-clause | z-Ahelan | v-sit
+>
+> "Azozon tells Alazun that Ahelan is to sit."
 
-The list above says when the inner `/z/` may be left out: the person told (`/b/`) can be the missing subject, as with `dorl`.
+The ending is a separate choice from the vowel. In *Azozon tells Alazun to sit* above, `dorl` says that sitting is the whole instruction. With `-rm`, sitting is the gist of it, or not the only thing Azozon said:
+
+> `zazozon vezuyol balazun dorm vehohel.`
+>
+> z-Azozon | v-tell | b-Alazun | d-to-clause.open | v-sit
+>
+> "Azozon tells Alazun to sit, and maybe more."
+
+`darm`, `derm` and `durm` do the same for a statement, a question, and something to avoid. To quote someone's exact words instead, use a [span](/spans).
+
+English *lest* / *not to* (keep this from happening) uses vowel `u`: `durl`. The list above says when the inner `/z/` may be left out: the person told (`/b/`) can be the missing subject, as with `dorl`.
 
 > `zazozon vezuyol balazun durl vehohel.`
 >
@@ -66,7 +95,23 @@ The list above says when the inner `/z/` may be left out: the person told (`/b/`
 >
 > "Azozon tells Alazun not to sit."
 
-When *so that* aims at keeping an outcome off, keep `thovam` and type `/b/` with `blurl`:
+*Don't sit!* as the whole move is still a [prohibition](/speech-moves#speech-act-beginner) (`yul`), not this stand-in. With `yul` you're the one forbidding:
+
+> `yul vehohel.`
+>
+> y-prohibition | v-sit
+>
+> "Don't sit."
+
+After a [hinge](/dependents#hinges), the word that names a link such as *because*, the stand-in is `blarl` (or **`blarm`** for gist): *because* / *if* / *although* / *so that* all use it. There are two exceptions, both with **`blurl`**: `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*). A stand-in is not a join and never takes `/x/`; clause *and* is `xal` / `xan`.
+
+When *so that* aims at keeping an outcome from happening, keep `thovam` and change the stand-in after it to `blurl`. Watch the stand-in's vowel in this pair:
+
+> `zuwen vowurol thovam blarl zuwen vehohel.`
+>
+> z-speaker | v-walk | [th-so-that | bl-that-clause] | z-speaker | v-sit
+>
+> "I walk so as to sit."
 
 > `zuwen vowurol thovam blurl zuwen vehohel.`
 >
@@ -74,7 +119,13 @@ When *so that* aims at keeping an outcome off, keep `thovam` and type `/b/` with
 >
 > "I walk so as not to sit."
 
-English *unless* is *if … not*: keep the *if* hinge `thohem` and type `/b/` with `blurl`. The following sentence is the condition that must not hold.
+English *unless* is *if … not*: keep the *if* hinge `thohem` and use `blurl` after it in the same way. The sentence after `blurl` is the condition that must not hold:
+
+> `zazozon vowurol thohem blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [th-if | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks if Alazun sleeps."
 
 > `zazozon vowurol thohem blurl zalazun vezuvel.`
 >
@@ -90,9 +141,15 @@ The sentence after a stand-in runs to the end of the written sentence, so a [cla
 >
 > "Azozon sees whether Alazun walks or Ahelan runs."
 
-To join another clause to the main sentence instead, end the sentence and start the next one with the join.
+To join another clause to the main sentence instead, end the sentence and start the next one with the join. Now Ahelan's running is no part of what Azozon sees:
 
-**Compare with:** three English phrases that look alike take different forms:
+> `zazozon vayebel derl zalazun vowurol. xel zahelan veruvol.`
+>
+> z-Azozon | v-see | d-whether-clause | z-Alazun | v-walk . x-or-exactly-one | z-Ahelan | v-run
+>
+> "Azozon sees whether Alazun walks. Or Ahelan runs."
+
+**Compare with:** three English phrases that look alike take different forms. The first reports a claim, the second reports an instruction, and the third gives a purpose, which takes a hinge:
 
 | English | Ageben |
 |---------|--------|
@@ -101,8 +158,23 @@ To join another clause to the main sentence instead, end the sentence and start 
 | *so that Azozon sits* | `thovam blarl` |
 
 ### Pointing back (`-rth`) {#stand-in-back}
+<!-- Agent summary: `-rth` on a stand-in points back at content already said: nothing follows it, and the content is not said again (`zalazun vehohel. zazozon vezuyol darth.` = Alazun sits. Azozon says so). `-rl` / `-rm` hold a place for the next sentence instead. The vowel says the kind, and the word stands for the most recent content of that kind: `darth` the last statement (*so* / *that*), `derth` the last question, `dorth` the last instruction, `durth` the last *not* / *lest* content (*I hope not*). The content can be anything a sentence says: a verbless sentence, a denied event, several sentences chained with `/x/`. Resume `-r` picks up one word ≠ `-rth` picks up what was said. Inside a quote: only within the quoted words, never what was said before the quote. Otherwise over everything said, by either speaker; a written `yal` or a *by the way* in between does not clear what was said before it. After a goodbye: never the goodbye or anything said before it; in the goodbye sentence itself it still points back. A greeting claims nothing → a hello is skipped; a bare name that answers a question is content. Other role letters: `blarth` after a hinge (*because of that*) or after `hewem` (*like that*), `zarth` as the subject; stand-ins fill `/z/` `/d/` `/b/` only, none on `/ɡ/` `/h/` `/w/` `/th/`. *Such* = whole-stem `-r`; *then* / *so* = a hinge + `blarth`. Order: a hinge with `blarl` stays last → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); a hinge with `blarth` may come first and cover the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan). -->
 
-English points back at something already said with *so* (*Azozon says so*) or *that* (*Alazun doubts that*). A stand-in on `-rl` / `-rm` holds a place for the sentence that comes next. To point back instead, end the stand-in in **`-rth`**. Nothing follows it, so the sentence ends as usual and the content is not said again.
+English points back at something already said with *so* (*Azozon says so*) or *that* (*Alazun doubts that*). A stand-in on `-rl` / `-rm` holds a place for the sentence that comes next. To point back instead, end the stand-in in `-rth`. Nothing follows it, so the sentence ends as usual and the content is not said again.
+
+Here is one report both ways. With `darl` the content comes after the stand-in, and with `darth` it has already been said:
+
+> `zazozon vezuyol darl zalazun vehohel.`
+>
+> z-Azozon | v-tell | d-that-clause | z-Alazun | v-sit
+>
+> "Azozon says that Alazun sits."
+
+> `zalazun vehohel. zazozon vezuyol darth.`
+>
+> z-Alazun | v-sit . z-Azozon | v-tell | d-that-same-claim
+>
+> "Alazun sits. Azozon says so."
 
 The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:
 
@@ -114,11 +186,7 @@ The vowel still says what kind of content it is, and the word stands for the mos
 | **`dorth`** | the last instruction | *that (instruction)* |
 | **`durth`** | the last *not* / *lest* content | *not* (*I hope not*) |
 
-> `zalazun vehohel. zazozon vezuyol darth.`
->
-> z-Alazun | v-sit . z-Azozon | v-tell | d-that-same-claim
->
-> "Alazun sits. Azozon says so."
+In the next example the content is the dependent clause after `durl`, and `durth` stands for it:
 
 > `zazozon vezuyol balazun durl vehohel. zalazun valom durth.`
 >
@@ -126,11 +194,59 @@ The vowel still says what kind of content it is, and the word stands for the mos
 >
 > "Azozon tells Alazun not to sit. Alazun wishes not to." (not to sit)
 
-The content can be anything a sentence says: a verbless sentence, a denied event, or several sentences chained with `/x/`. A [resume](/pronouns#resume-r) `-r` picks up one word; `-rth` picks up what was said. Inside a [quote](/spans#writing), `-rth` looks only within the quoted words, never at what was said before the quote.
+With `o` in both stand-ins, the same two sentences are about an instruction:
 
-`-rth` looks back over everything said, by either speaker, so you can take up the other person's claim (*I know that*). A written statement word such as `yal`, or a [*by the way*](sentence-linkers.md#sentence-linkers) in between, does not clear what was said before it: `-rth` still finds the latest content of its kind. A [goodbye](/word-endings#greeting) ends the conversation: `-rth` after one never points to the goodbye or to anything said before it. In the goodbye sentence itself, `-rth` still looks back, so you can take up a claim as you leave. A greeting claims nothing, so `-rth` skips a hello and finds the content before it; a bare name that answers a question is content, since it says who.
+> `zazozon vezuyol balazun dorl vehohel. zalazun valom dorth.`
+>
+> z-Azozon | v-tell | b-Alazun | d-to-clause | v-sit . z-Alazun | v-wish | d-that-same-instruction
+>
+> "Azozon tells Alazun to sit. Alazun wishes to." (to sit)
 
-Other role letters work the same way as the forward stand-in: **`blarth`** after a hinge (*because of that*) or after [*like*](/relations#likeness) `hewem` (*like that*), **`zarth`** as the subject. Stand-ins fill `/z/` `/d/` `/b/` only; there is no stand-in on `/ɡ/` `/h/` `/w/` `/th/`. *Such* is [whole-stem `-r`](/pronouns#resume-r), and *then* or *so* is a hinge + `blarth`.
+And `derth` stands for a question:
+
+> `zazozon vayebel derl zalazun vowurol. zahelan vayebel derth.`
+>
+> z-Azozon | v-see | d-whether-clause | z-Alazun | v-walk . z-Ahelan | v-see | d-that-same-question
+>
+> "Azozon sees whether Alazun walks. Ahelan sees that." (whether Alazun walks)
+
+The content can be anything a sentence says: a verbless sentence, a denied event, or several sentences chained with `/x/`. A [resume](/pronouns#resume-r), a word ending in `-r` that means the most recent word with the same stem, picks up one word, and `-rth` picks up what was said. Watch the object of *sees*: in `zodozel veruvol. zazozon dodozer vayebel.` (*A dog runs. Azozon sees the dog.*), `dodozer` picks up the dog. Here `darth` picks up the claim:
+
+> `zodozel veruvol. zazozon vayebel darth.`
+>
+> z-dog | v-run . z-Azozon | v-see | d-that-same-claim
+>
+> "A dog runs. Azozon sees that." (that a dog runs)
+
+Inside a [quote](/spans#writing), the content has to be within the quoted words: `-rth` there never stands for something said before the quote.
+
+The content can come from anything said so far, by either speaker, so you can take up the other person's claim (*I know that*). A written statement word such as `yal`, or a [*by the way*](sentence-linkers.md#sentence-linkers) in between, does not clear what was said before it: `-rth` still stands for the latest content of its kind.
+
+A [goodbye](/word-endings#greeting) ends the conversation: `-rth` after one never points to the goodbye or to anything said before it. In the goodbye sentence itself, `-rth` still points back, so you can take up a claim as you leave. A greeting claims nothing, so a hello is passed over and `-rth` stands for the content before it. A bare name that answers a question is content, since it says who.
+
+The other role letters work as they do on a stand-in in `-rl` / `-rm`. **`zarth`** is the content as the subject:
+
+> `zazozon vowurol. zarth gunugem.`
+>
+> z-Azozon | v-walk . z-that-same-claim | g-fact
+>
+> "Azozon walks. That is a fact."
+
+**`blarth`** goes after a hinge (*because of that*) or after [*like*](/relations#likeness) `hewem` (*like that*):
+
+> `zalazun vezuyol. zazozon vowurol thahum blarth.`
+>
+> z-Alazun | v-tell . z-Azozon | v-walk | [th-because | bl-that-same-claim]
+>
+> "Alazun talks. Azozon walks because of that."
+
+> `zazozon vowurol. zalazun vowurol hewem blarth.`
+>
+> z-Azozon | v-walk . z-Alazun | v-walk | [h-like | bl-that-same-claim]
+>
+> "Azozon walks. Alazun walks like that."
+
+Stand-ins fill `/z/` `/d/` `/b/` only; there is no stand-in on `/ɡ/` `/h/` `/w/` `/th/`. *Such* is [whole-stem `-r`](/pronouns#resume-r), and *then* or *so* is a hinge plus `blarth`.
 
 A hinge with `blarl` stays last, so any word about the whole claim that comes before it covers the hinge. A hinge with `blarth` has nothing after it, so it may come first and cover the words after it ([which word covers which](/clause#which-covers-which)). With PLAN, the order says whether the reason is part of the plan or the reason for it:
 

@@ -13,10 +13,11 @@ Inbound links: npm run page-refs -- conversation-length.md
 # Conversation length {#how-long-to-talk}
 
 ### Saying how long you can talk {#conversation-length}
+<!-- Agent summary: bid = `x` + one vowel before `-n` on a greeting (your own name + period) or a call (their name under `/y/`): your offer of how much time you have; about the conversation, not a grade of the person. At arrival the vowel sets how long you expect the conversation to last: `a` open-ended (`SELFxan.` we can stay), `o` a few minutes (`yalazuxon.`), `e` one slot, one ask or comment (`alazuxen.`), `u` passing, just acknowledging and not opening a talk (`yalazuxun.`). At departure, your own name with the reduced level says how soon you are leaving: `SELFxon.` leaving soon, `SELFxen.` about to leave, `SELFxun.` leaving right now; `a` has no departure reading. The other person can answer with their own bid; the lesser bid sets the shared limit, `a` > `o` > `e` > `u`. One scale throughout a conversation: a smaller level narrows the remaining time. Only one of these vowels per name; on a full name the vowel goes on the given name (`aloxon golowon.`), and a family name takes no bid (`x` + vowel on a `/ɡ/` word is ability). `-n` is still the named ending; without the vowel, `SELFn.` is the basic hello. Near misses: on a verb or adjective `x` + vowel is ability; a sake word takes `th` + vowel (`guwathal`); a bid sits only on a named citation or a `/y/` call with `-n`; in a clause body, a name with `x`, a vowel and `-n` is not a word. -->
 
-English *I can stay a while* or *I only have a minute* tells the other person how long you can talk. In Ageben, add `x` and one vowel before `-n` on a [greeting](/word-endings#greeting) (your own name with a period, `SELFn.`) or a [call](/speech-moves#vocative) (their name under `/y/`, `yalazun.`). At arrival, the vowel sets how long you expect the conversation to last. At departure, the same form says how soon you are leaving. The vowel is about the conversation, not a grade of the person.
+English *I can stay a while* or *I only have a minute* tells the other person how long you can talk. In Ageben, add `x` and one vowel before `-n` on a [greeting](/word-endings#greeting) (your own name with a period, `SELFn.`) or a [call](/speech-moves#vocative) (their name under `/y/`, `yalazun.`). A name with this vowel is a **bid**: your offer of how much time you have. The vowel is about the conversation, not a grade of the person.
 
-A name with this vowel is a **bid**: your offer of how much time you have. The four vowels run from open-ended time down to none, as the table shows.
+Put `xa` before the `-n` of your own name, and your greeting also says you have open-ended time:
 
 > `SELFxan.`
 >
@@ -24,11 +25,15 @@ A name with this vowel is a **bid**: your offer of how much time you have. The f
 >
 > "I have time; we can stay."
 
+On a call, the vowel goes in the same place in the other person’s name:
+
 > `yalazuxon.`
 >
 > y-Alazun-minutes
 >
 > "Alazun, I have a few minutes."
+
+The four vowels run from open-ended time down to none, as the table shows. At arrival, the vowel sets how long you expect the conversation to last. At departure, the same form says how soon you are leaving.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Form | At arrival | At departure | Cue |
@@ -38,7 +43,9 @@ A name with this vowel is a **bid**: your offer of how much time you have. The f
 | `SELFxen` | one slot: *one ask or comment* | about to leave | `e` ≈ one slot |
 | `SELFxun` | passing: *just acknowledging; not opening a talk* | leaving right now | `u` ≈ passing |
 
-On a [full name](proper-names.md#multipart-names), the vowel goes on the given name (`aloxon golowon.`); a family name takes no bid, since `x` + vowel on a `/ɡ/` word is ability. Only one of these vowels per name. These forms use the same scale throughout a conversation: a smaller level narrows the remaining time. `-n` is still the [named](/word-endings#named-n-beginner) ending.
+The `u` bid is for when you won’t stop to talk. `yalazuxun.` calls Alazun in passing: you’re acknowledging Alazun and not opening a talk.
+
+A name takes only one of these vowels. On a [full name](proper-names.md#multipart-names), a given name with the family name after it as a `/ɡ/` word, the vowel goes on the given name (`aloxon golowon.`). A family name takes no bid, since `x` + vowel on a `/ɡ/` word is ability. `-n` is still the [named](/word-endings#named-n-beginner) ending.
 
 At arrival, the other person can answer with their own bid. The lesser bid sets the shared limit: `a` (open-ended) is more than `o` (a few minutes), `o` is more than `e` (one slot), and `e` is more than `u` (passing). If you offer open-ended time and Alazun offers one slot, you have one slot.
 
@@ -54,11 +61,11 @@ At arrival, the other person can answer with their own bid. The lesser bid sets 
 >
 > "Alazun here. I only have time for one thing."
 
-**Compare with:** on a verb or adjective, the same `x` + vowel is ability (*can’t sing right now*), and a [sake](/sakes) word takes `th` + vowel instead (`guwathal`). A bid sits only on a named citation or a `/y/` call, with `-n`. In a clause body, a name with `x`, a vowel, and `-n` is not a word.
+**Compare with:** on a verb or adjective, the same `x` + vowel is ability (*can’t sing right now*), and a [sake](/sakes) word takes `th` + vowel instead (`guwathal`). A bid goes only on a named citation or a `/y/` call, with `-n`. In a clause body, a name with `x`, a vowel, and `-n` is not a word.
 
 **Compare with:** without the vowel, a named citation with a period is the basic hello (`SELFn.`). The bid adds how much conversation the person is open to.
 
-At departure, use your own name with the reduced level:
+These forms use the same scale throughout a conversation: a vowel lower on the scale narrows the remaining time. At departure, use your own name with that lower vowel. The table gives `a` no departure reading, so there are three forms for leaving:
 
 > `SELFxon.`
 >

@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P10 of `grammar-newcomer-rewrite.md`, complete; the Status line says Next: P11.
+- Commits: 79ba64c 01ac143 f37f671 be943ff 9e70708 c7fb032 c2c5955 c657907 325fa9c f6fba57 035c2bc
+- Decided by agent: none.
+- Blocking: no new ones. The two still open (`gebem gahum` after a noun; the one-noun reply) are unchanged, and no later phase needs them.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` on the second run. The first run failed the gloss round trip and spell-docs on I5's new block example `zazozon d[?azozon] vezuyol.` (a tone mark inside a cite). I moved it inline, and the stage digest now warns about this. No recall gate this phase. main had no new commits, so no rebase.
+- Units: 5 (I2, I4, I5, A10, tail S10).
+- Inefficient: the round-trip failure cost a second full verify. Workers spent a few calls on path guesses and round-trip options.

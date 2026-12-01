@@ -21,16 +21,22 @@ Inbound links: npm run page-refs -- speech-moves.md
 How to start a new speech move (one statement, question, command, or other act) with `/y/`: call someone, react, or say whether you are stating, asking, commanding, or forbidding. You can also keep the move you started going with `/x/`.
 
 ### Turn (`/y/`): start a new speech move {#turn-y}
+<!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. -->
 
-A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself. A `/y/` word starts a new turn.
+A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself. A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause). A period closes the body. Spoken, a period is a **rest**: one silent beat.
 
-The `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause). So a `/y/` word after a finished body never belongs to that body: it starts the next turn.
+> `zodozel vowurol.`
+>
+> z-dog | v-walk
+>
+> "A dog walks."
 
-A period closes the body. Spoken, a period is a **rest**: one silent beat.
+Both words here are the body, so a `/y/` word for this turn goes in front of `zodozel`. One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn.
 
 ### Call someone (`/y/` + name) {#vocative}
+<!-- Agent summary: call = `/y/` + a name in `-n`; the whole turn, or before a clause. A `/y/` word in `-n` is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`: `yagayun`. A call only says who is addressed, never changes the claim → before or after a stance word, same meaning. *you*: `zawan` = the one called, until the next call (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
 
-To call someone into the turn, put `/y/` before their name, which ends in `-n`. The call can be the whole turn or come before a clause. A `/y/` word that ends in `-n` is always a call.
+To call someone, put `/y/` before their name, which ends in `-n`. The call can be the whole turn or come before a clause. A `/y/` word that ends in `-n` is always a call.
 
 > `yalazun.`
 >
@@ -38,7 +44,17 @@ To call someone into the turn, put `/y/` before their name, which ends in `-n`. 
 >
 > "Alazun!" (calling Alazun)
 
-A `/ɡ/` word right after the call describes the person you call, as it would after any noun. So a full name calls with its family name (`yalon golowon.` *Alon Olowon!*), and `yalazun guzemel.` is *sleepy Alazun!*.
+Change the first letter and it's no longer a call. With `/z/` on the same name, you aren't talking to Alazun: Alazun is the subject, the one who acts.
+
+> `zalazun vowurol.`
+>
+> z-Alazun | v-walk
+>
+> "Alazun walks."
+
+A [greeting](word-endings.md#greeting) is different again. There you say your own name as a citation, with no role letter (`SELFn.`).
+
+A `/ɡ/` word right after the call describes the person you call, as it would after any noun. That's how you call someone by their full name: the family name follows the call as a `/ɡ/` word.
 
 > `yalon golowon.`
 >
@@ -46,17 +62,26 @@ A `/ɡ/` word right after the call describes the person you call, as it would af
 >
 > "Alon Olowon!" (calling Alon Olowon)
 
+In the same way, `yalazun guzemel.` is *sleepy Alazun!*.
+
 To call someone by what they are (*Waiter!*, *Doctor!*), use the kind as a title: it still ends in `-n`, so `yagayun` calls the guard.
 
-A call only picks who you are talking to; it does not change what the sentence claims. So it may sit before or after a stance word, and you say the same thing.
+A call only says who you're talking to, and it doesn't change what the sentence claims. So when the clause has a stance word (the `/th/` word that says how you stand toward the claim), the call may sit before it or after it, and you say the same thing.
 
-A call also settles who *you* is. After a call, `zawan` (*you*) is the one you called, until you call someone else. In a turn with no call, it is whoever you last called; if you have called no one and only two people are talking, it is the other one.
+A call also settles who *you* is. After a call, `zawan` (*you*) is the one you called, until you call someone else.
 
-**Compare with:** a [greeting](word-endings.md#greeting) is the speaker’s name as a citation (`SELFn.`). Calling Alazun uses `/y/`; saying Alazun walks uses `/z/` (`zalazun vowurol`).
+> `yalazun. zawan vowurol.`
+>
+> y-Alazun . z-listener | v-walk
+>
+> "Alazun! You walk."
+
+The second sentence has no call of its own, and its `zawan` is still Alazun: in a turn with no call, *you* is whoever you last called. If you have called no one and only two people are talking, it's the other one.
 
 ### Interjections: reactions
+<!-- Agent summary: interjection = a short reaction or exclamation standing on its own: the reaction under `/y/` with an ordinary ending, `-l` everyday sense, `-m` abstract sense: `yemel.` = What a surprise!, `yemem.` = Amazing!. The ending tells a reaction from a call: `-n` calls (`yalazun`, `yagayun`), `-l` / `-m` react: `yagayul` = Guard! shouted as an alarm, `yagayun` calls the guard over. A `/ɡ/` word right after a reaction describes it: `yemel gelazem.` = What a big surprise!, still one reaction. To react and then say something is big: period after the reaction, then a new sentence. -->
 
-An **interjection** is a short reaction or exclamation that stands on its own. Write the reaction under `/y/` with an ordinary ending: `-l` for the everyday sense, `-m` for the abstract sense, just as on any [first mention](word-endings.md).
+An **interjection** is a short reaction or exclamation that stands on its own. Write the reaction as a `/y/` word with an ordinary ending: `-l` for the everyday sense, `-m` for the abstract sense, as on any [first mention](word-endings.md). Here is one root with each ending:
 
 > `yemel.`
 >
@@ -70,7 +95,7 @@ An **interjection** is a short reaction or exclamation that stands on its own. W
 >
 > "Amazing!"
 
-The ending tells a reaction from a call: `-n` calls someone (`yalazun`, `yagayun`), and `-l` / `-m` give the reaction itself. So `yagayul` is *Guard!* shouted as an alarm, and `yagayun` calls the guard over.
+A call is a `/y/` word too, so listen for the ending to tell the two apart. With `-n` you call someone (`yalazun`, `yagayun`), and with `-l` or `-m` you give the reaction itself. So `yagayul` is *Guard!* shouted as an alarm, and `yagayun` calls the guard over.
 
 A `/ɡ/` word right after a reaction describes it, as one after a call describes the person called.
 
@@ -80,14 +105,13 @@ A `/ɡ/` word right after a reaction describes it, as one after a call describes
 >
 > "What a big surprise!"
 
-**Compare with:** to react and then say that something is big, end the reaction with a period and start a new sentence.
+That's still one reaction, and it doesn't say that anything is big. To react and then say that something is big, end the reaction with a period and start a new sentence.
 
 ### Speech act: statement, question, command
 <a id="speech-act-beginner"></a>
+<!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 
-Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it (`y`, a vowel, and `-l`), so the listener hears which act you mean. The statement word is **`yal`**, but a period already marks a statement, so you usually leave `yal` out.
-
-When the turn is not a statement, put its act word immediately before the body:
+Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it, so the listener hears which act you mean. Every act word is `y`, a vowel, and `-l`, and you put it immediately before the body:
 
 > `yol vowurol.`
 >
@@ -95,7 +119,7 @@ When the turn is not a statement, put its act word immediately before the body:
 >
 > "Walk!"
 
-The vowel picks the act:
+The vowel tells you which act it is:
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | Cue |
@@ -105,9 +129,36 @@ The vowel picks the act:
 | **`yol`** | command / instruction | `o` ≈ rank (this is what to do) |
 | **`yul`** | prohibition: *don’t…* | `u` ≈ not (take the act away) |
 
-### Word order for each act {#act-word-order}
+Change the `o` to `u`, and you forbid the same action:
 
-The first letter of each word already says its role, so the body can come in any order and who did what stays the same. Each act still has a **default order**. Use it: the act word is one short syllable, and if a listener misses it, the order still tells them which act you meant.
+> `yul vowurol.`
+>
+> y-prohibition | v-walk
+>
+> "Don't walk."
+
+With `yel` you ask. This is a yes/no question:
+
+> `yel zodozel vowurol.`
+>
+> y-question | z-dog | v-walk
+>
+> "Does a dog walk?"
+
+The statement word is `yal`, but a period already marks a statement, so you usually leave `yal` out. `yal zodozel vowurol.` and `zodozel vowurol.` both say *A dog walks.*
+
+A call can come first in the same turn, before the act word:
+
+> `yalazun yol vowurol.`
+>
+> y-Alazun | y-command | v-walk
+>
+> "Alazun, walk!"
+
+### Word order for each act {#act-word-order}
+<!-- Agent summary: the role letters already say who did what → the body can come in any order with the same meaning; still use each act's default order (the act word is one short syllable; if the listener misses it, the order still shows the act). Statement: verb late (subject, object, verb) `zazozon dubogal vabuvul.`; question: verb second (one word, the verb, the rest) `yel zazozon vabuvul dubogal.`; command: verb first `yol vabuvul dubogal.`; prohibition: verb late, as in a statement `yul dubogal vabuvul.`. Only a command starts with its verb; a question or prohibition whose act word gets lost sounds like a statement. `/b/` (who receives) stays right after the verb wherever the verb goes: `yol varal bazozon.`. Question with no subject: another word goes before the verb, so it still does not start with the verb: `yel dubogal vabuvul.`. -->
+
+The first letter of each word already says its role, so the body can come in any order and who did what stays the same. Each act still has a **default order**, and you should use it: the act word is one short syllable, and if a listener misses it, the order still tells them which act you meant. Here is the same action as each act. Watch where the verb `vabuvul` goes:
 
 > `zazozon dubogal vabuvul.`
 >
@@ -133,7 +184,7 @@ The first letter of each word already says its role, so the body can come in any
 >
 > "Don't punch the box."
 
-Only a command starts with its verb. A question or prohibition whose act word gets lost sounds like a statement, never like an order to act.
+In the default orders, only a command starts with its verb. English puts the verb in the same place in *Punch the box!* and *Don't punch the box*, but in Ageben you say a prohibition with its verb late, as in a statement. A question or prohibition whose act word gets lost sounds like a statement, never like an order to act.
 
 <!-- cheat-sheet: talking -->
 | Act | Default order | Cue |
@@ -143,9 +194,18 @@ Only a command starts with its verb. A question or prohibition whose act word ge
 | command | verb first | the action comes first: do it |
 | prohibition | verb late, as in a statement | the action is held back |
 
-The person who receives (`/b/`) stays right after the verb, wherever the verb goes: `yol varal bazozon.` *Pay Azozon!* A question with no subject puts another word before its verb, so that it still does not start with the verb.
+The person who receives (`/b/`) stays right after the verb, wherever the verb goes: `yol varal bazozon.` *Pay Azozon!*
+
+In the question above, the one word before the verb is the subject. When a question has no subject, put another word there, so that it still doesn't start with its verb:
+
+> `yel dubogal vabuvul.`
+>
+> y-question | d-box | v-punch
+>
+> "Is the box punched?"
 
 ### Continue (`/x/`): keep the same speech move {#continue-x}
+<!-- Agent summary: an `/x/` word continues the speech move already started instead of starting a new one → the new sentence keeps that move's speech act and takes no act word, not even `yal`. Linker = an `/x/` word that connects one sentence to the next (therefore, however): the first sentence may end with a period, and the linker starts the next written sentence under the same act: `zodozel vowurol. xahom zogozel veruvol.` = A dog walks. Therefore a cat runs. Contrast `/y/`: starts a new speech move with its own act: `zodozel vowurol. yel zogozel veruvol.` = A dog walks. Does a cat run? -->
 
 Often you want to add another sentence to the same statement, question, or command, such as *therefore …* after a claim. An `/x/` word **continues** the speech move you already started instead of starting a new one, so the new sentence keeps that move's speech act and needs no act word of its own, not even `yal`.
 
@@ -157,7 +217,15 @@ A **linker** is an `/x/` word that connects one sentence to the next, like Engli
 >
 > "A dog walks. Therefore a cat runs."
 
-**Compare with:** [`/y/`](#turn-y) starts a new speech move (a new statement, question, or command). `/x/` keeps the move you already started.
+Compare a [`/y/`](#turn-y) word in the same place. It starts a new speech move, and that move has its own act:
+
+> `zodozel vowurol. yel zogozel veruvol.`
+>
+> z-dog | v-walk . y-question | z-cat | v-run
+>
+> "A dog walks. Does a cat run?"
+
+With `xahom`, the two sentences are one statement. With `yel`, the statement ends at the period and a question starts.
 
 ### Practice {#beginner-practice}
 

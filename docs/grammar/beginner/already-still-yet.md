@@ -15,8 +15,9 @@ Inbound links: npm run page-refs -- already-still-yet.md
 You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*. For *has ever*, you pair *already* with *sometimes*; for *has never*, you use *never* alone.
 
 ### How far a change has come {#stage-of-change}
+<!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. -->
 
-English *already*, *still*, *not yet*, and *no longer* do not place an event in time; each compares what is true *now* with a change that has or has not come. Ageben uses four words for them, not a tense, so you can say how things stand now without saying when anything happened. Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched. *Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: it waits on a change that someone expects, and an expectation is in a mind. (cue: each root pictures the stage the change is at)
+English *already*, *still*, *not yet*, and *no longer* don't place an event in time: each compares what is true *now* with a change that has or hasn't come. Ageben uses four words for them, not a tense, so you can say how things stand now without saying when anything happened. Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched. *Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind. (cue: each root pictures the stage the change is at)
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -24,6 +25,14 @@ English *already*, *still*, *not yet*, and *no longer* do not place an event in 
 | **`hawum`** | the state goes on | *still* | `awul` *anchor* | ⚓: the ship is held where it was |
 | **`thelom`** | the change is expected but has not come | *not yet* | `elol` *seedling* | 🌱: not grown yet |
 | **`huvum`** | the state has stopped | *no longer* / *not anymore* | `uvul` *wilt* | 🥀: no longer fresh |
+
+Here are the four with Azozon's walking:
+
+> `zazozon havem vowurol.`
+>
+> z-Azozon | h-already | v-walk
+>
+> "Azozon has already walked."
 
 > `zazozon hawum vowurol.`
 >
@@ -43,9 +52,9 @@ English *already*, *still*, *not yet*, and *no longer* do not place an event in 
 >
 > "Azozon doesn't walk at the house anymore."
 
-The ending says how settled the current stage is, on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY. Use `-m` when it could change back, or when you do not know. Use `-l` when it is not expected to. Use `-r` when it holds only for now: it is likely to change back soon.
+The ending says how settled the current stage is, on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY: `-l` at the settled end, `-m` in the middle, `-r` at the passing end. Use `-m` when it could change back, or when you don't know. Use `-l` when it is not expected to. Use `-r` when it holds only for now: it is likely to change back soon.
 
-On *not yet*, the ending says how firmly you expect the change instead. Use `-m` when you expect it, or when you do not say how firmly. Use `-l` when you are sure it will come: *not yet, but it will*. Use `-r` when it may never come.
+On *not yet*, the ending says how firmly you expect the change instead. Use `-m` when you expect it, or when you don't say how firmly. Use `-l` when you are sure it will come: *not yet, but it will*. Use `-r` when it may never come.
 
 <!-- cheat-sheet: knowing-intending -->
 | Ageben | Use | English |
@@ -59,17 +68,53 @@ On *not yet*, the ending says how firmly you expect the change instead. Use `-m`
 | `thelor` | not yet, and it may never come | *not yet, maybe never* |
 | `huvur` | stopped for now; expected to resume | *paused* / *not for now* |
 
+The table has the four `-l` words first and then the four `-r` words, each group in the order of the first table. Here is *already* with all three endings, with Alazun's leaving as the change:
+
+> `zalazun havem vudurul.`
+>
+> z-Alazun | h-already | v-departure
+>
+> "Alazun has already left."
+
 > `zalazun havel vudurul.`
 >
 > z-Alazun | h-already.lasting | v-departure
 >
 > "Alazun has already left, for good."
 
+> `zalazun haver vudurul.`
+>
+> z-Alazun | h-already.for-now | v-departure
+>
+> "Alazun has already left, for now."
+
+*Still* and *no longer* take `-l` and `-r` the same way:
+
+> `zazozon hawul vowurol.`
+>
+> z-Azozon | h-still.lasting | v-walk
+>
+> "Azozon is still walking, and will keep on."
+
+> `zazozon hawur vowurol.`
+>
+> z-Azozon | h-still.for-now | v-walk
+>
+> "Azozon is still walking, for now."
+
+> `zazozon huvul vowurol.`
+>
+> z-Azozon | h-no-longer.lasting | v-walk
+>
+> "Azozon has stopped walking for good."
+
 > `zazozon huvur vowurol.`
 >
 > z-Azozon | h-no-longer.for-now | v-walk
 >
 > "Azozon has stopped walking for now." (expected to start again)
+
+Here is *not yet* with `-l` and then with `-r`:
 
 > `zalazun thelol vudurul.`
 >
@@ -91,7 +136,13 @@ Like any stance, *not yet* can take MAY in front of it, when you are not sure th
 >
 > "Alazun may not have left yet."
 
-When only one `/ɡ/` adjective is still or no longer so, write the same word under `/w/` immediately before that adjective.
+When only one `/ɡ/` adjective is still or no longer so, write the same word under `/w/` immediately before that adjective. In this pair, watch where *still* goes: first as the `/h/` word, then as a `/w/` word right before `guzemel`:
+
+> `zazozon hawum dogozel guzemel vayebel.`
+>
+> z-Azozon | h-still | [d-cat | g-sleepy] | v-see
+>
+> "Azozon still sees a sleepy cat."
 
 > `zazozon dogozel wawum guzemel vayebel.`
 >
@@ -99,7 +150,7 @@ When only one `/ɡ/` adjective is still or no longer so, write the same word und
 >
 > "Azozon sees a cat that is still sleepy."
 
-The other three words, *already*, *not yet*, and *no longer*, work the same way:
+The other three words, *already*, *not yet*, and *no longer*, work the same way. The `w` replaces the word's own role letter, so *not yet* is `welom`:
 
 | Ageben | English |
 |--------|---------|
@@ -110,8 +161,9 @@ The other three words, *already*, *not yet*, and *no longer*, work the same way:
 | `zazozon dogozel wuvum guzemel vayebel.` | *Azozon sees a cat that is no longer sleepy.* |
 
 ### Ever and never {#ever-never}
+<!-- Agent summary: *has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`). *Has never* = bare `hal` *never*, alone, no `havem` (`zazozon vazuvol hal.`). Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). -->
 
-English *has ever* / *has never* asks whether something happened at least once, at no particular time. Use *already* `havem` with *sometimes* `har` ([restrictors](restrictors.md)): the change has come, on some unnamed occasion. For *has never*, use bare `hal` (*never*).
+English *has ever* and *has never* are about whether something happened at least once, at no particular time. For *has ever*, use *already* `havem` with *sometimes* `har`, the [restrictor](restrictors.md) for some occasion you aren't naming: the change has come, on some unnamed occasion. For *has never*, use `hal` (*never*) alone, with no `havem`.
 
 > `zazozon havem vazuvol har.`
 >
@@ -124,6 +176,16 @@ English *has ever* / *has never* asks whether something happened at least once, 
 > z-Azozon | v-swim | h-never
 >
 > "Azozon has never swum."
+
+Leave `havem` out of the first sentence, and `har` is plain *sometimes*:
+
+> `zazozon vazuvol har.`
+>
+> z-Azozon | v-swim | h-sometimes
+>
+> "Azozon swims sometimes."
+
+That sentence says there is some occasion when Azozon swims. With `havem`, it says such an occasion has already come.
 
 ### Practice {#beginner-practice}
 

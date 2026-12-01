@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: H4, complete (I27, I31, I36b, AH4, SH4); next is H5
+- Commits: 663dbdc 590cc51 c22e141 23a2402 dbb474b 6428892 358025c 296a6da 623b4f4 3129032
+- Decided by agent: none review-later. Autonomous (writing): evidentiality.md wording calls (*three rows stretch show*; `#hand-depth` cue), accepted
+- Blocking: new: `gebem gahum` after a noun (table note vs parser change; rec. medium, table note) is now under Open decisions; no later phase needs it. One-noun reply still open; no later phase needs it
+- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (167s); no rebase needed (main had no new commits); recall gate not in this phase
+- Units: 5 (4 in the wave + SH4 tail)
+- For the user: 3 items under "Left from H4" on the Status line. Existing round-trip keys rose (`overlay:evidential:th` 30→34, `lexReading:number:th` 3→7); stored counts kept
+- Inefficient: none

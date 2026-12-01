@@ -128,7 +128,7 @@ With `-m`, `aom` names the channel, such as a way of traveling, and `uom` names 
 >
 > "Azozon walks despite the rain."
 
-`om` is the one `-m` hook that names no setting. It goes right after a noun, and its `/b/` noun is whoever uses that thing, which English says with *'s*. (cue: what was meant *for* B with `ol` is now in B's use)
+`om` doesn't name a setting the way most `-m` hooks do. It goes right after a noun, and its `/b/` noun is whoever uses that thing, which English says with *'s*. (cue: what was meant *for* B with `ol` is now in B's use)
 
 > `zazozon danal om balazun vayebel.`
 >

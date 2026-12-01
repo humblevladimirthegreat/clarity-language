@@ -11,11 +11,12 @@ Inbound links: npm run page-refs -- more-hinges.md
 
 # Hinges on a degree or a noun {#hinges-on-a-degree-or-a-noun}
 
-In Beginner a hinge word tied a dependent clause to the whole main sentence. Here it attaches to a single word instead. The first section ties a result to how much of a quality there is (*so tired that they sleep*). The second places one thing in time (*the walk after the thunderstorm*) rather than the whole event, and also hangs *despite* and *so that* on a single noun.
+In Beginner a hinge word tied a dependent clause to the whole main sentence. Here it attaches to a single word instead. The first section teaches *so … that*, which ties a result to how much of a quality there is (*so tired that they sleep*). The second shows how to place one thing in time (*the walk after the thunderstorm*) rather than the whole event, and how to put *despite* and *so that* on a single noun the same way.
 
 ### Result (*so … that*) {#result-hinge}
+<!-- Agent summary: *so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`, kept together at the end of the main sentence, same pair shape as *because*; the main sentence says how much (`welazem` on an adjective or an adverb) and the result is the sentence after `blarl`: `zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.` = Azozon walks so hastily that Alazun runs. The result really happened. Near misses: `thovam` *so that* = only your aim, outcome not claimed (`zazozon welazem hadurom vowurol thovam blarl zalazun veruvol.`); `xahom` *therefore* = same root, a linker that starts a new sentence after a finished one (`zazozon welazem hadurom vowurol. xahom zalazun veruvol.`). Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun. -->
 
-English *so … that* ties a result to how much of something there is (*so tired that they sleep*), all in one sentence. Put the hinge **`hahom`** after the word that carries the degree, then `blarl`, then the result as the next sentence. `hahom` uses the same root as *therefore*, which needs two sentences. Unlike `thovam` *so that*, which names only your aim, the result really happened.
+English *so … that* ties a result to how much of something there is (*so tired that they sleep*), all in one sentence. In Ageben the main sentence says how much, and in the examples here it does that with the degree word `welazem` *very*. Then come the hinge **`hahom`** and the stand-in `blarl`, kept together at the end of the main sentence the way *because* and its `blarl` are, and the result is the sentence after `blarl`. (cue: same root as `ahol` *east*: east is the way things move on, and the result is what the first event led to)
 
 > `zazozon welazem gadamul hahom blarl zazozor vezuvel.`
 >
@@ -29,7 +30,27 @@ English *so … that* ties a result to how much of something there is (*so tired
 >
 > "Azozon walks so hastily that Alazun runs."
 
-**Compare with:** nearby words that tie two clauses together attach in other ways:
+In the first example `welazem` is on an adjective, and in the second it's on an adverb. `hahom` comes after the verb there, because the pair goes at the end of the main sentence.
+
+With `hahom`, the result really happened: in the second example, Alazun runs. English *so that* looks similar and is a different hinge, `thovam`, which names only your aim. Here is the second example again with `thovam`:
+
+> `zazozon welazem hadurom vowurol thovam blarl zalazun veruvol.`
+>
+> z-Azozon | [w-very | h-haste] | v-walk | [th-so-that | bl-that-clause] | z-Alazun | v-run
+>
+> "Azozon walks very hastily, and my aim is for Alazun to run."
+
+This sentence doesn't claim that Alazun runs.
+
+`hahom` has the same root as the linker `xahom` *therefore*. `xahom` starts a new sentence after a finished one, so with it the same two events take two sentences:
+
+> `zazozon welazem hadurom vowurol. xahom zalazun veruvol.`
+>
+> z-Azozon | [w-very | h-haste] | v-walk . x-therefore | z-Alazun | v-run
+>
+> "Azozon walks very hastily. Therefore Alazun runs."
+
+**Compare with:** other words that tie two clauses together. The first three rows are hinges from Beginner, and the last row is three sentence linkers:
 
 | English | Ageben | How it attaches |
 |---------|--------|-----------------|
@@ -39,8 +60,9 @@ English *so … that* ties a result to how much of something there is (*so tired
 | *however* / *meanwhile* / *therefore* | `xezem` / `xugorom` / `xahom` | Discourse words that glue a finished sentence to the next one |
 
 ### Time hinges on a noun {#time-hinge-on-noun}
+<!-- Agent summary: a time hinge with `g` in place of `h`, right after a noun, + `bl-` event or period = places that one thing in time (says which thing), not the main event: `gerom` during, `gabam` before, `galam` after, `garum` until (lasts up to the endpoint), `guvahum` by (done at the endpoint or sooner). `zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when). Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word; `zalazun dowurol govam bluvodal vayebel.` = sees the walk for fruit); both describe the noun, and an obstacle to the main event stays `thezem`. `gabam` has the root of `abal` backpack; `zabal` still = a backpack. -->
 
-English can place one thing in time rather than the whole event (*the walk after the thunderstorm*). To do this, put the [time hinge](/dependents#dependent-clauses) on `/ɡ/` right after that noun. The `/b/` after it is the event or period, as with the `/h/` hinge. The time phrase then says which thing you mean, not when the main event happened.
+English can place one thing in time rather than the whole event (*the walk after the thunderstorm*). To do this, take the [time hinge](/dependents#time-hinges) you'd use for the whole event, give it `g` as its first letter in place of `h`, and put it right after the noun for that thing. `g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it: the time phrase says which thing you mean, not when the main event happens. The event or period still goes in a `bl-` word right after the hinge, as with the `/h/` hinge.
 
 | English | Ageben |
 |---------|--------|
@@ -50,11 +72,21 @@ English can place one thing in time rather than the whole event (*the walk after
 | *until* | **`garum`** |
 | *by* | **`guvahum`** |
 
+The roots are the ones you learned with `h`. *Before*, for example, is `gabam` (cue: same root as `abal` *backpack*: you pack it ahead of time), and as an ordinary noun `zabal` still means *a backpack*.
+
+The next two sentences have the same words, apart from the hinge's first letter. Watch what *after the thunderstorm* describes:
+
 > `zalazun dowurol galam blozulul vayebel.`
 >
 > z-Alazun | [d-walk | [g-after | bl-storm]] | v-see
 >
 > "Alazun sees the walk after the thunderstorm." (*after the thunderstorm* says which walk)
+
+> `zalazun dowurol halam blozulul vayebel.`
+>
+> z-Alazun | d-walk | [h-after | bl-storm] | v-see
+>
+> "After the thunderstorm, Alazun sees the walk." (*after the thunderstorm* says when Alazun sees it)
 
 The other time hinges work the same way:
 
@@ -65,14 +97,16 @@ The other time hinges work the same way:
 | `zalazun dowurol garum blozulul vayebel.` | *Alazun sees the walk that lasts until the thunderstorm.* |
 | `zalazun dowurol guvahum blozulul vayebel.` | *Alazun sees the walk that is done by the time of the thunderstorm.* |
 
-The [*despite*](/dependents#hinges) and [*so that*](/dependents#so-that) hinges take a noun the same way: **`gezem`** puts the obstacle in `/b/`, and **`govam`** puts the goal there.
+`garum` and `guvahum` keep their Beginner difference: with `garum` the walk lasts up to the thunderstorm, and with `guvahum` it's done at the thunderstorm or sooner.
+
+Two more Beginner hinges go after a noun the same way, with `g` in place of `th`. `thezem` with a `bl-` noun was [*despite*](/dependents#hinges), and `thovam` named the aim in [*so that*](/dependents#so-that). After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there.
 
 | Ageben | English |
 |--------|---------|
 | `zalazun dowurol gezem blozulul vayebel.` | *Alazun sees the walk despite the thunderstorm.* |
 | `zalazun dowurol govam bluvodal vayebel.` | *Alazun sees the walk for fruit.* (the fruit is what the walk is for) |
 
-**Compare with:** *before* `gabam` is built on the root of `zabal` (*a backpack*, packed ahead of time). As an ordinary noun, `zabal` still means *a backpack*.
+Both phrases describe the walk, as the time phrases do: the thunderstorm is an obstacle to the walk. For an obstacle to the seeing itself, use `thezem` as in Beginner.
 
 ### Practice {#intermediate-practice}
 

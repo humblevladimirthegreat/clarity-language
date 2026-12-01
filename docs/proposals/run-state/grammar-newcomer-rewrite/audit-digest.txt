@@ -14,7 +14,26 @@
   editor-only note instead of the owning page; "differ only here" for a pair that differs in
   more than one place; an English translation (a cleft, *still*, *again*) that implies more than the
   reader entails; a generalization over a whole table (*each row …*) that fails on some rows; a
-  sweeping line that opens a section (*A span is for X*) and contradicts an exception later on the page.
+  sweeping line that opens a section (*A span is for X*) and contradicts an exception later on the page; a closing line on a
+  table that claims *the one row that …*; a sentence that ranks a contrast (*matters most when …*);
+  a lead-in that names one difference (*what moves is X*) when the examples differ in more; *X is what
+  makes this a Y* when two features together make it; *only X does Y* scoped wider than its table;
+  a choice rule simplified into a surface test that a valid sentence breaks; a translation that adds
+  *does* to a noun model; a gloss that narrows a general term to the example at hand; a gloss
+  that widens one example's framing into a rule; an adjacency or host rule turned into a *word right
+  before X* test, which fails when two `bl-` words stack on one host or a role-matched phrase is not
+  the nearest; a bare label in a table (a hook vowel, a marker) that no longer matches the words in its
+  own row (check it with parse.mjs); a gloss or reading in the writer's own words where the owner
+  page has wording (compare it with the owner); a sentence that explains one table row in words that
+  fail on another row; a closing line that tells the reader they now have the whole set
+  (*you now have all three*, *every X has one of the two*) when a later page adds members; a grammar
+  term defined in the writer's own short appositive that narrows the owner's definition (compare it
+  with the owner's wording; A13 found *its* role letter for a resume, and *a dropped subject is a
+  sentence*); a hedge that hardens the owner's *may* into *depends on whether*; a
+  table lead-in that says the rows *change* something when one row is the base form; a contrast
+  sentence that adds a reading the owner never states (*says nothing about X*), which can contradict
+  Practice; an English translation copied from a recipe page that changes the question type (a fill-ask
+  translated as a yes/no question).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

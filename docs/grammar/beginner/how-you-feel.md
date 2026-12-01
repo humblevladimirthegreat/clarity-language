@@ -260,7 +260,7 @@ To make the rain what the feeling is about, put the feeling word on the rain its
 >
 > "The rain costs me something, and I want to get away from it."
 
-When the feeling is about something that happens, put the feeling word on that clause. The feeling is then about the clause's event, as in English *moved that …* or *glad that …*:
+When the feeling is about something that happens, put the feeling word on the clause that says it. The feeling is then about the clause's event, as in English *moved that …* or *glad that …*:
 
 > `zalazun vowurol thawethamam.`
 >

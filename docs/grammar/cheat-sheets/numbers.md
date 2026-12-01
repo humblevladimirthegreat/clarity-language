@@ -416,7 +416,7 @@ Plain zero is `g+0` and the bare band at 10⁻¹ is `g+e-1`. `gramol` is plain z
 
 ## From the end, stacked, and generations {#end-stacked}
 
-Marker `ue` (written `#-`, spoken `rue`) counts from the last place within the same generation.
+Marker `uo` (written `#-`, spoken `ruo`) counts from the last place within the same generation.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading | Stage |
