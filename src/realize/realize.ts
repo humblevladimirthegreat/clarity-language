@@ -34,9 +34,10 @@ export function firstKey(view: MeaningReading): string {
 
 /**
  * How to spell a reading: `phrase`, the reading is a phrase (its source has no end mark), so its line gets none
- * (docs/meta/realizer.md#canonical-choices). Unset: the line ends with a period.
+ * (docs/meta/realizer.md#canonical-choices). Unset: the line ends with a period. `before`, the line a short reply follows:
+ * the reply is checked after it, since a reply with nothing before it is rejected (fill-ask-jobs.md#short-replies).
  */
-export type RealizeOptions = { phrase?: boolean };
+export type RealizeOptions = { phrase?: boolean; before?: string };
 
 /**
  * Realize one reading of the meaning view: the bare clause (`claim.ts`), a short reply as the parts it said
@@ -52,6 +53,10 @@ export function realize(full: MeaningReading, tables: ClassifyTables, options: R
     if (!(error instanceof Unrealized)) throw error;
     return { gap: { kind: error.kind, key, detail: `${key}: ${error.message}` } };
   }
+  if (full.replyTo && options.before === undefined) {
+    const before = spelledWithBefore(full.replyTo, tables);
+    if (before !== undefined) options = { ...options, before };
+  }
   const out = spellGloss(gloss, key, tables, options);
   if (!("gap" in out)) return out;
   // A join with no items glosses by its standalone job (*none*, *everything*) in a clause, and by its listed job in a
@@ -60,6 +65,15 @@ export function realize(full: MeaningReading, tables: ClassifyTables, options: R
   if (listed === gloss) return out;
   const again = spellGloss(listed, key, tables, options);
   return "gap" in again ? out : again;
+}
+
+/** A reading's line with the lines its chain of replies reaches back to (`a. b. c.`), or undefined when one has a gap. */
+function spelledWithBefore(view: MeaningReading, tables: ClassifyTables): string | undefined {
+  const before = view.replyTo ? spelledWithBefore(view.replyTo, tables) : undefined;
+  if (view.replyTo && before === undefined) return undefined;
+  const out = realize(view, tables, before === undefined ? {} : { before });
+  if ("gap" in out) return undefined;
+  return before === undefined ? out.ageben : `${before} ${out.ageben}`;
 }
 
 const indexes = new WeakMap<ClassifyTables, GlossIndex>();
@@ -79,7 +93,8 @@ export function spellGloss(gloss: string, key: string, tables: ClassifyTables, o
   } catch (error) {
     return { gap: { kind: "noSpell", key, detail: `${gloss}: ${(error as Error).message.split("\n")[0]}` } };
   }
-  const check = checkLine(options.phrase || /[.?!]$/.test(line) ? line : `${line}.`, tables);
+  const closedLine = options.phrase || /[.?!]$/.test(line) ? line : `${line}.`;
+  const check = checkLine(options.before?.trim() ? `${options.before.trim()} ${closedLine}` : closedLine, tables);
   return { gap: { kind: "noParse", key, detail: `${gloss} → ${line}: ${check.ok ? "does not spell" : check.why}` } };
 }
 
