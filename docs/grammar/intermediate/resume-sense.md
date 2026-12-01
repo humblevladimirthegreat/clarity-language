@@ -89,7 +89,7 @@ Pinning is optional. Write plain `-r` when only one sense has come up, or when t
 **Compare with:** a [stand-in](stand-in-vowels.md#stand-in) such as `darl` ends in the same letters, but it's a different word: it has a vowel and no root, and it holds a place for the sentence that follows it.
 
 ### Cross-role recast
-<!-- Agent summary: recast = the antecedent's whole stem + `-r` under a role letter of another kind; change only the first letter. Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too). Noun → `/ɡ/`: *of that kind*, not possession. Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds. Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`). Adjective → noun: *the … one* / *that quality* (`dugowur`). English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`). `/d/` resume + property = the same dog, now black. -->
+<!-- Agent summary: recast = the antecedent's whole stem + `-r` under a role letter of another kind; change only the first letter. Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too). Noun → `/ɡ/`: *of that kind*, not possession. Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds. Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`). Adjective → noun: *the … one* / *that quality* (`dugowur`). English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`); every `/ɡ/` right after `dar` describes it, as after a plain noun. `/d/` resume + property = the same dog, now black. -->
 
 Sometimes you still mean the same person or thing, but in a different role: as the doing, the kind, or the manner. To recast it, change only the first letter to the new role letter, and keep the whole stem and `-r`. English uses a longer phrase for this (*do the same with him*, *of that kind*) instead of *he* / *him*.
 
@@ -145,11 +145,11 @@ For English *one* (*a black one*, *the red one*) of a noun a [role pointer](/pro
 >
 > "Azozon sees a red dog. Alazun sees a black one."
 
-For a noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant), write the unspecified **`dar`** *something* and resume the noun as a kind on `/ɡ/`, then add the new property:
+For a noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant), write the unspecified **`dar`** *something* and resume the noun as a kind on `/ɡ/`, then add the new property. Every `/ɡ/` word right after `dar` describes it, as after a plain noun, so both `godozer` and `gubulel` are about the new thing:
 
 > `zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`
 >
-> z-Azozon | [d-dog | g-red] | v-see . z-Alazun | [d-something | g-←dog] | g-black | v-see
+> z-Azozon | [d-dog | g-red] | v-see . z-Alazun | [d-something | g-←dog | g-black] | v-see
 >
 > "Azozon sees a red dog. Alazun sees a black one."
 
@@ -277,7 +277,7 @@ The teapot came up last, so **-rm** reaches back past it to the ceremony; **-rl*
 ::: details Show answer
 `zalazun dedodal gobulol velobal. zazozon dar gedodar gubulel velobal.`
 
-z-Alazun | [d-teapot | g-blue] | v-carry . z-Azozon | [d-something | g-←teapot] | g-black | v-carry
+z-Alazun | [d-teapot | g-blue] | v-carry . z-Azozon | [d-something | g-←teapot | g-black] | v-carry
 
 *One* is another teapot: **`dar`** with the teapot as a kind on `/ɡ/`. `dedodar` is the same teapot, now black.
 :::

@@ -205,7 +205,40 @@ function splitClause(units: Unit[]): Clause {
 
 /** Split resolved units at the first forward stand-in ({@link splitAtStandIn}). */
 function splitResolved(resolved: Unit[]): Clause {
-  return markPredicateAdj(splitUnits(resolved));
+  return markPredicateAdj(foldBlankAdjs(splitUnits(resolved)));
+}
+
+/**
+ * Every plain `/ɡ/` right after a lone `dar` describes it, as after a plain noun:
+ * `zalazun dar godozer gubulel vayebel.` is a black something of the dog kind (resume-sense.md#cross-role-recast).
+ * In a verbless clause the last one stays the predicate (a verbless body with `dar`), as the last after a noun does. A
+ * run that holds a `/ɡ/` join is left as it is.
+ */
+function foldBlankAdjs(clause: Clause): Clause {
+  const units = clause.units;
+  const hasVerb = units.some((unit) => unit.kind === "vp");
+  for (let i = 0; i < units.length; i++) {
+    const unit = units[i]!;
+    const part = unit.kind === "np" && unit.coord.parts.length === 1 ? unit.coord.parts[0] : undefined;
+    const join = part?.join;
+    const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
+    if (!part || part.items.length > 0 || part.landmark || join?.ending !== "r" || series !== "a") continue;
+    if (unit.kind !== "np" || unit.coord.level !== "d") continue;
+    if (part.shared.length !== 1 || part.shared[0]!.word.pos !== "g") continue;
+    let end = i + 1;
+    while (isPlainAdjUnit(units[end])) end += 1;
+    if (isGMaterial(units[end])) continue;
+    if (!hasVerb) end -= 1;
+    const run = units.slice(i + 1, end);
+    if (run.length === 0) continue;
+    part.shared.push(...run.map((adj) => (adj as Extract<Unit, { kind: "predicate" }>).adj));
+    units.splice(i + 1, run.length);
+  }
+  return clause;
+}
+
+function isPlainAdjUnit(unit: Unit | undefined): boolean {
+  return unit?.kind === "predicate" && unit.adj.word.pos === "g" && unit.adj.word.family.kind !== "joinMarker" && !unit.adj.word.gl;
 }
 
 /**
