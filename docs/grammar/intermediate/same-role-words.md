@@ -166,7 +166,7 @@ With `-l`, `ewel` is *like B, and B alone*. The English sentence comes out the s
 >
 > "Azozon walks exactly like Ahelan."
 
-To tell the two apart, look at the first letter and at the next word. `hewel` has the role letter `h` and a `bl-` word after it. `ewel` has no role letter, and the phrase after it keeps the role letter of the phrase before, here `z`.
+To tell the two apart, look at the first letter and at the next word. `hewel` has the role letter `h` and a `bl-` word after it. `ewel` has no role letter, and the phrase after it keeps A's role letter, here `z`.
 
 A reply to a fill-ask may use the word too. As in any [reply of more than one noun](/questions#fill-ask), both members keep the blank's role letter:
 
