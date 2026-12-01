@@ -1153,7 +1153,7 @@
     ]
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "ba5c810a47f8",
+    "hash": "281276ba0dc8",
     "reads": []
   },
   "src/interpret/read.test.ts": {
@@ -1508,7 +1508,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "1ec5ddf20b40",
+    "hash": "3d3b33e23182",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1600,7 +1600,7 @@
     ]
   },
   "src/realize/replies.test.ts": {
-    "hash": "c85b1c9dcc57",
+    "hash": "97782ef939c4",
     "reads": []
   },
   "src/retie/comments.test.ts": {
@@ -1628,7 +1628,7 @@
     "reads": []
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "dd00f0a35c01",
+    "hash": "0c93fd094ac6",
     "reads": []
   },
   "src/retie/unreadable.test.ts": {
