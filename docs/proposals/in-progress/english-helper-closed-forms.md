@@ -1,6 +1,6 @@
 # English helper: spell the closed forms, show the frame
 
-**Status:** IN PROGRESS: Phase 1 done (2026-11-13). Phase 2 done (2026-12-01, commit `8b2fe79`) except step 3 (deferred, below) and its paid run (blocked on open decision 1). Gate: `npm test` passed; recall `--check` passed. Checkpoint *self-contained* rose from 61.6% to 71.2%, characters per self-contained sentence are 30,855 (ceiling about 31,000), and the wild gap rate held at 4.8%. The baseline took the new median prompt (about +6,000 characters) once.
+**Status:** IN PROGRESS: Phase 1 done (2026-11-13). Phase 2 done (2026-12-01, commit `8b2fe79`) except step 3 (deferred, below) and its paid run (dropped by decision 6). Gate: `npm test` passed; recall `--check` passed. Checkpoint *self-contained* rose from 61.6% to 71.2%, characters per self-contained sentence are 30,855 (ceiling about 31,000), and the wild gap rate held at 4.8%. The baseline took the new median prompt (about +6,000 characters) once.
 
 Settled decisions (2026-11-13, unless dated):
 1. **Reach:** whole sheet, filled nearest first, lean rendering, capped at 6,000 characters (`PARADIGM_CAP`).
@@ -8,8 +8,9 @@ Settled decisions (2026-11-13, unless dated):
 3. **Source:** the blocks are read from the cheat sheets.
 4. **Forms no reach recovers:** no always-shown core block. They go to the helper's Next round.
 5. **Stage cells** (agent, 2026-12-01): a cell naming two bands (`B / I`, `I–A`) counts as its lower one.
+6. **Paid runs** (user, 2026-12-01, replacing the runs on the stored 20 items, whose list and drafts were lost with a gitignored `tmp/state/`): no ablation runs. One plain run after Phase 3, `--n 40 --seed 1` (about $4.50), compared with the 2026-11-04 batches (44% miss) for direction only. Its sampled `page.md:line` list is committed so a later round can rerun the same items.
 
-Next: open decision 1, then Phase 3.
+Next: Phase 3.
 
 **Follow-on:** `english-helper-jev-selection.md` (IDEA 2026-11-13, in `ideas/`; its Phase 1 waits on its decision 1) would have the Jev model rank the blocks under the same cap and widen the wanted frames. It builds on this proposal's selection and replaces none of it. Its Phase 1 reuses the dry measure, which now runs on top of a prompt that already shows the blocks: its *now* line includes them.
 
@@ -38,8 +39,8 @@ Next: open decision 1, then Phase 3.
 
 | Part | Free | Paid |
 |---|---|---|
-| Frames | *Frame shown* up from 71.3%; nothing else past tolerance | per open decision 1 |
-| Both parts | `--check` passes | per open decision 1 |
+| Frames | *Frame shown* up from 71.3%; nothing else past tolerance | none of its own |
+| Both parts | `--check` passes | plain run of 40, miss below the 2026-11-04 batches' 44% |
 
 ## Implementation plan
 
@@ -50,7 +51,7 @@ One phase remains, plus one deferred step. Phase 3 is one session in the orchest
 1. Rewrite the order rule from the owning pages, and log any page that does not state its order.
 2. Widen the wanted constructions as in Design. Add tests that a construction used by a linked section's example gets an example that uses it.
 3. Guard *frame shown*: add a checkpoint `HEADLINE` entry that reads `frame`, then run `--write-baseline`.
-4. Paid runs per open decision 1.
+4. Run the plain eval: `npm run english-helper-eval -- --n 40 --seed 1` (about $4.50; the results file is new, so nothing needs copying aside). Put the miss rate, by level and self-contained or not, in the [batches](../../meta/procedures/english-helper.md#batches) table of `english-helper.md`, with the sampled `page.md:line` list (from `--dry`) under it. Report the cost.
 5. Update [english-helper.md](../../meta/procedures/english-helper.md): the new metric, the closed-forms section and the order rule in Next round items 1 and 2, rows in the ablation table, and Next round. Next round takes these follow-ups:
    - the 20 closed words that are on a sheet but never linked (act words `yom` and `yol`, say words `hwubam` and `hwuvam`, `grawal`, `howar`), as *feature not reached*
    - the 62 built forms on no sheet: stance and sake stacks, the ought, the instance ending, spans and number codes, each needing a speller or a frame
@@ -67,12 +68,7 @@ After Phase 1 of `english-helper-jev-selection.md` has run, or that idea is reje
 
 ## Open decisions
 
-1. **Paid runs.** The approved runs were on *the stored 20 items*, compared against the 2026-11-13 drafts. Those drafts and the list of the 20 items lived in `tmp/state/english-helper-eval/`, which is gitignored and does not survive a fresh container, and the list is recorded nowhere in the repo. So `oracle-gloss` after Phase 2, and `oracle-words` and a plain run after Phase 3, cannot run as approved.
-   - **A. A new fixed 20.** Pick 20 checkpoint items, half self-contained on the pre-Phase-2 prompt and half not, and commit their `page.md:line` list to this proposal. Run `oracle-gloss` on the prompt before `8b2fe79` and on today's, about $4. After Phase 3, `oracle-words` and a plain run, each before and after, about $8.
-   - **B. One plain run after Phase 3.** `--n 40 --seed 1`, about $4.50, compared with the 2026-11-04 batches (44% miss) for direction only, as Next round item 10 already plans. No per-part attribution.
-   - **C. No paid run.** Rely on the free metrics.
-
-   **Recommendation (medium):** B. Self-contained moved exactly as the dry measure predicted, and samples of 20 move by 5 points per item, so per-part attribution from them is weak. One run of 40 answers the goal that counts (translation miss falls) at about a third of A's cost. Commit the sampled list, whatever is chosen, so the next round can rerun the same items.
+None open. Decision 6 settled the paid runs.
 
 ## Background
 
