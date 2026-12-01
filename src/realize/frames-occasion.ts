@@ -19,9 +19,12 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * landmark as the `bl-` word right after it.
  */
 function restrictorPieces(frame: MeaningFrame, slots: FrameSlots): string[] {
-  const { series, ending, hook, ...rest } = frame.values;
+  // `ask` marks an asked restrictor as a fill-ask blank (interpreter.md, Reader rule 9); until a row writes it with
+  // its fill-ask gloss, the restrictor is written as an unasked one, as before the mark.
+  const { series, ending, hook, ask, ...rest } = frame.values;
   void series;
   void ending;
+  void ask;
   if (Object.keys(rest).length || frame.party || frame.content || frame.inner?.length || frame.details?.length) {
     throw noRule("a restrictor with its own parts");
   }
