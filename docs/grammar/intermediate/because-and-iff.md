@@ -23,7 +23,7 @@ Beginner gave you a hinge for each of these four; the table sets them side by si
 | **`thahum` / `gahum`** | enough; condition asserted as the reason | *because* | `ahul` *wall* | 🧱: the cause is what the result sits on |
 | `thebem` / `gebem` | needed; condition not asserted | *only if* / *needs* | `ebel` *paper-roll* | 🧻: without it the situation does not run |
 | **`thebem thahum` / `gebem gahum`** | needed; condition asserted | *only because* / *depends on* | | 🧻 then 🧱: needed, and named as a fact |
-| **`thehom` / `gehom`** | both ways; condition not asserted | *if and only if* | `ehol` *east-west* | ↔️: each side only with the other |
+| **`thehom` / `gehom`** | both ways; condition not asserted | *if and only if* | `ehol` *lock-and-key* | 🔐: each works only with the other |
 
 Several conditions can sit inside `/b/` as a [join](/joins) (`thohem blugalal blozulal baem` *if clouds and/or snow*).
 
@@ -164,7 +164,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | English | Ageben | Cue |
 |---------|--------|-----|
 | *pressure* | `egewam` | 🗜️ from *clamp* |
-| *iff* | `thehom` | ↔️ from *east-west*: each side only with the other |
+| *iff* | `thehom` | 🔐 from *lock-and-key*: each works only with the other |
 
 **Review:**
 
