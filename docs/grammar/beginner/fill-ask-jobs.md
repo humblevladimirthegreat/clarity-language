@@ -17,9 +17,9 @@ Inbound links: npm run page-refs -- fill-ask-jobs.md
 To ask *what kind*, *when*, *where*, *whose*, *how*, or *why*, you put the blank, the word that the answer fills, in the role that fits the question. For *what kind* the blank is an adjective (`gar`), and for *when* it sits in the role that names an occasion (`har`). For *where* and *whose* it is a noun after a short word: *at* or *in* for a place, *used by* for whose. For *how* and *why* it follows a word that says which kind of answer you mean: *like* for manner, or a condition word such as *because* for a reason. The answer is usually a short reply: a piece of a sentence that adds its words to the question before it.
 
 ### What kind? {#what-kind}
-<!-- Agent summary: *what kind?* / *what is it like?* = the blank on an adjective, `gar` (`yel gar zodozel.`). Reply = the adjective alone, keeping its letter; only a one-noun answer drops its letter. `gur` = what else is it like; `ger` = like anything in particular. `hewem blar` (*like what?*) is the likeness blank: it asks for a model to resemble, not a property. -->
+<!-- Agent summary: *what kind?* / *what is it like?* = the blank on an adjective, `gar` (`yel gar zodozel.`). Reply = the adjective alone, keeping its letter; only a one-noun answer to `zar` or `dar` may drop its letter. `gur` = what else is it like; `ger` = like anything in particular. `hewem blar` (*like what?*) is the likeness blank: it asks for a model to resemble, not a property. -->
 
-To ask what something is like (*What color is it?*, *What kind of dog?*), make the blank an adjective: **`gar`**. Answer with the adjective alone. It keeps its `g`, because only a [one-noun answer](questions.md#fill-ask) is written as a citation with no letter.
+To ask what something is like (*What color is it?*, *What kind of dog?*), make the blank an adjective: **`gar`**. Answer with the adjective alone. It keeps its `g`, because only a [one-noun answer](questions.md#fill-ask) to `zar` or `dar` may be written as a citation with no letter.
 
 > `yel gar zodozel. gelazem.`
 >
@@ -119,7 +119,7 @@ To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank
 Answer with the hook and the user, keeping the `/b/` letter: `yel zodozel om bar vowurol. om bazozon.` ("Whose dog walks?" "Azozon's.").
 
 ### How? {#how}
-<!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). Means (*with what?*) = the *using* hook + the blank, `aol bar` (`yel aol bar zazozon varuyol.`). -->
+<!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). `hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`; a hook takes a plain `/b/` noun, so its blank is `bar`; `bar` after `hewem` asks for the recipient. Means (*with what?*) = the *using* hook + the blank, `aol bar` (`yel aol bar zazozon varuyol.`). -->
 
 To ask *how?*, use the same shape as *where?*: a word that says how the answer relates to the event, then the blank. English *how* can ask about manner or about means, and each has its own word. For manner (*in what way?*), that word is [`hewem`](relations.md) *like* and the blank is `blar`, so the question asks *like what?*
 
@@ -128,6 +128,8 @@ To ask *how?*, use the same shape as *where?*: a word that says how the answer r
 > y-question | [h-like | bl-wh] | z-Azozon | v-walk
 >
 > "How does Azozon walk?" (*like what?*)
+
+`hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`. A hook takes a plain `/b/` noun, so its blank is `bar`. With `bar` after `hewem`, the blank is the recipient.
 
 To ask about means (*with what?*), use the *using* hook with the blank: `aol bar`. So `yel aol bar zazozon varuyol.` asks *What does Azozon write with?*
 
@@ -160,7 +162,7 @@ To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in
 The third row asks for a condition in the same way: `yel thohem blar zazozon vowurol.` is *Under what condition does Azozon walk?*
 
 ### Short replies {#short-replies}
-<!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter: a `/b/` noun after `bar`, an `/h/` word after `har`; anything else answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. Not carried over: the act word and `/th/` words, so the reply's own act word applies. A lone `vul` = the sentence before with its verb denied, or after a claim without a verb its `/ɡ/` word denied (`zodozer gelazem. vul.` = `zodozer gelazem gul.`); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role), which is how to correct; every other word is added and covers the whole sentence. A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
+<!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; only after `zar` or `dar` may one noun be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. Not carried over: the act word and `/th/` words, so the reply's own act word applies. A lone `vul` = the sentence before with its verb denied, or after a claim without a verb its `/ɡ/` word denied (`zodozer gelazem. vul.` = `zodozer gelazem gul.`); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role), which is how to correct; every other word is added and covers the whole sentence. A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
 
 The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question.
 
@@ -194,7 +196,7 @@ A short reply does one of three jobs. It fills a question's blank, as the answer
 >
 > "Azozon walks." "Quickly."
 
-A reply that fills a blank keeps the blank's letter. A `bar` blank takes a `/b/` noun, and a `har` blank takes an `/h/` word. A noun without its `/b/`, or an `/h/` word after `bar`, answers nothing.
+A reply that fills a blank keeps the blank's letter. A `bar` blank takes a `/b/` noun, and a `har` blank takes an `/h/` word. A noun after `bar` keeps its `/b/`, and an `/h/` word after `bar` answers nothing. Keeping the letter is right after any blank: `yel zar vowurol. zazozon.` answers as well as `yel zar vowurol. azozon.`
 
 > `yel bar zahelan vowurol. bazozon.`
 >

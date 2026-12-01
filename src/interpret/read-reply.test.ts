@@ -61,6 +61,19 @@ describe("reader: a reply of /w/ words alone", () => {
     assert.deepEqual(details(reading), ["adverb hadurom {degree welazem}"]);
   });
 
+  it("fill-ask-jobs.md#short-replies: after a clause join, `welazem.` grades the one gradable word in whichever member holds it", () => {
+    const first = reply("zazozon vowurol hadurom xam zalazun veruvol. welazem.");
+    assert.equal(first.claim.verb?.kind === "thing" ? first.claim.verb.head.raw : undefined, "vowurol");
+    assert.deepEqual(details(first), ["adverb hadurom {degree welazem}"]);
+    const second = reply("zazozon vowurol xam zalazun veruvol hadurom. welazem.");
+    assert.equal(second.claim.verb?.kind === "thing" ? second.claim.verb.head.raw : undefined, "veruvol");
+    assert.deepEqual(details(second), ["adverb hadurom {degree welazem}"]);
+  });
+
+  it("fill-ask-jobs.md#short-replies: `welazem.` after a clause join with a gradable word in two members has no host", () => {
+    assert.throws(() => parse("zazozon vowurol hadurom xam zalazun veruvol hadurom. welazem.", tables), /hadurom, hadurom before/);
+  });
+
   it("fill-ask-jobs.md#short-replies: a reply's `/ɡ/` replaces the claim's predicate, which a later `welazem.` grades", () => {
     const reading = reply("zodozel gelazem. guzemel. welazem.");
     assert.deepEqual(details(reading), ["adjective guzemel {degree welazem}"]);
@@ -150,6 +163,15 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   ];
   for (const [name, text, want] of cases) {
     it(`fill-ask-jobs.md#short-replies: ${name} (\`${text}\`)`, () => assert.equal(shape(last(text)), want));
+  }
+
+  const citations: [string, string, string][] = [
+    ["a citation after `zar` fills it and carries the verb", "yel zar vowurol. azozon.", "v:vowurol z:azozon"],
+    ["a citation after `zar` with a statement word", "yel zar vowurol. yal azozon.", "[yal] v:vowurol z:azozon"],
+    ["a citation after `dar` fills `d`, not `z`", "yel zazozon dar vayebel. ogozel.", "[ogozel] v:vayebel z:zazozon d:ogozel"],
+  ];
+  for (const [name, text, want] of citations) {
+    it(`questions.md#fill-ask: ${name} (\`${text}\`)`, () => assert.equal(shape(last(text)), want));
   }
 
   it("fill-ask-jobs.md#short-replies: a person pointer is the earlier sentence's own term", () => {

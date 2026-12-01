@@ -15,7 +15,9 @@
  * - A reply of `vul` alone denies the rebuilt clause's verb; a denial the clause already has is the one it replaces, so
  *   the reply agrees and never denies twice. A verbless clause before keeps the reply as it was read.
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds: the blank it answers, the
- *   predicate adjective of a verbless claim, or the one gradable word, as if said before that word.
+ *   predicate adjective of a verbless claim, or the one gradable word, as if said before that word. In a clause join it
+ *   applies to the member that holds that word; with no single host (D-80) the reply stays as it was read.
+ * - A citation tied to a `zar` or `dar` blank (questions.md#fill-ask) fills that blank's role and carries the rest.
  *
  * Carried terms and details are the earlier reading's own objects (pointers, never copies); a nested reading the reply
  * fills is copied along the path to it, so the earlier sentence's reading stays as it was said.
@@ -56,11 +58,16 @@ function carries(frame: Frame, edge: Set<LexWord>): boolean {
   return !word || (!edge.has(word) && word.pos !== "th");
 }
 
-/** The clause a reply with no blank applies to (D8): the last member of a clause join, through nested joins. */
-function lastMain(reading: Reading): Reading[] {
+/**
+ * The clause a reply with no blank applies to (D8): the last member of a clause join, through nested joins. A lone `/w/`
+ * reply's host word in an earlier member picks that member instead, as the parser counts hosts across every member (D6).
+ */
+function lastMain(reading: Reading, host?: LexWord): Reading[] {
   const clauses = reading.claim.clauses;
-  const last = clauses?.kind === "list" ? clauses.members.at(-1) : undefined;
-  return last?.kind === "clause" ? [reading, ...lastMain(last.reading)] : [reading];
+  const members = clauses?.kind === "list" ? clauses.members : [];
+  const held = host ? members.find((m) => m.kind === "clause" && holderOf(m.reading, host)) : undefined;
+  const next = held ?? members.at(-1);
+  return next?.kind === "clause" ? [reading, ...lastMain(next.reading, host)] : [reading];
 }
 
 /** The reading under `top` whose own frames or claim hold `word`, through dependents, islands and clause-join members. */
@@ -218,9 +225,9 @@ function recordPeople(reply: Reading, base: Reading): void {
 /**
  * Rebuild one reply's reading on the reading of the sentence before (`base`), filling `blanks` where they sit. `keep`
  * is the frame of the `/th/` word a lone `/w/` reply grades: it carries, from `base` or, after a chain of replies,
- * from the sentence that said it.
+ * from the sentence that said it. `host` is the word a lone `/w/` reply grades, which picks the clause-join member.
  */
-function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[], keep?: Frame): void {
+function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[], keep?: Frame, host?: LexWord): void {
   recordPeople(reply, base);
   const carry = (frame: Frame): boolean => frame === keep || carries(frame, edge);
   let parts: Parts;
@@ -236,8 +243,8 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
   } else if (holder) {
     parts = merge(own(base, carry), own(reply), blanks);
   } else {
-    // D8: with no blank, the last main clause; the frames over the whole join carry too.
-    const chain = lastMain(base);
+    // D8: with no blank, the last main clause, or the member that holds the host; the frames over the whole join carry too.
+    const chain = lastMain(base, host);
     const main = chain.at(-1)!;
     const above = chain.flatMap((reading) => own(reading, carry).frames);
     parts = merge({ ...own(main, carry), frames: above }, own(reply), []);
@@ -377,6 +384,26 @@ function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Fr
   return undefined;
 }
 
+/** A citation answer's one blank is a who/what blank on `/z/` or `/d/` (questions.md#fill-ask). */
+const citesNoun = (blanks: readonly LexWord[]): boolean => blanks.length === 1 && (blanks[0]!.pos === "z" || blanks[0]!.pos === "d");
+
+/**
+ * A citation that answers a `zar` or `dar` blank (questions.md#fill-ask) fills it: its noun moves to the blank's letter,
+ * and a bare name answering a blank is no greeting.
+ */
+function cite(reply: Reading, letter: "z" | "d"): void {
+  const term = reply.claim.roles.z;
+  if (!term) return;
+  reply.frames = reply.frames.filter((f) => !(f.key === "reading:greeting" && f.hosted === term));
+  const kept = new Set(reply.frames);
+  reply.order = reply.order.filter((o) => kept.has(o.over) && kept.has(o.under));
+  reply.unordered = reply.unordered.filter(([a, b]) => kept.has(a) && kept.has(b));
+  const roles: Claim["roles"] = { ...reply.claim.roles };
+  delete roles.z;
+  roles[letter] = term;
+  reply.claim = { ...reply.claim, roles };
+}
+
 /** The parser's host for a `/w/` reply; none for a parse that skipped the check. */
 function hostOf(result: ParseResult, context: VerblessContext, ui: number, bi: number, words: readonly LexWord[]): WReplyHost | undefined {
   try {
@@ -400,10 +427,11 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       if (!body.punct) return;
       const kind = verblessKind(result.utterances, context, ui, bi);
       const answer = bi === 0 ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "sameRole") : undefined;
+      const cited = bi === 0 && !answer ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation" && citesNoun(a.blanks)) : undefined;
       const reply = byId.get(`${text}:${ui}.${bi}`);
       // A lone `vul` after a sentence denies its verb, or after a verbless claim its `/ɡ/` predicate (fill-ask-jobs.md#short-replies).
       const vul = kind === undefined && !answer && reply ? loneDenial(reply) : undefined;
-      if (!(kind === "shortReply" || (kind === undefined && answer) || vul)) return;
+      if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return;
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
       const base = before && byId.get(`${text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
       if (!base || !reply) return;
@@ -416,10 +444,18 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
         else reply.claim = { ...reply.claim, predicate: [deny(vul, reply.claim.predicate[0]!)] };
         return;
       }
+      if (cited) {
+        cite(reply, cited.blanks[0]!.pos as "z" | "d");
+        rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), cited.blanks);
+        return;
+      }
       const blanks = answer?.blanks ?? [];
       const host = body.wReply && hostOf(result, context, ui, bi, body.wReply);
+      // D-80: a `/w/` reply with no single host stays as it was read; the reader never picks one.
+      if (body.wReply && !host) return;
       const w = host ? takeW(reply, new Set(body.wReply)) : undefined;
-      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, thFrame(readings, host || undefined));
+      const word = host && host.kind === "word" ? host.word : undefined;
+      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, thFrame(readings, host || undefined), word);
       if (host && w) placeW(reply, host, w, blanks);
     });
   });
