@@ -1,74 +1,17 @@
 # Claritish keywords: an English sound-alike for each drop-in stem
 
-**Status:** IN PROGRESS, 2026-12-01. Phase 1 started 2026-12-01 at base `3aa5384` (the style gate's `<rev>`). User decisions, 2026-12-01: keywords for the 14 drop-in stems and the nine sakes; shown in each lesson's forms table and on the back of each Anki card, not on the cheat sheet; stored in a new `data/claritish-keywords.csv` keyed by form; an agent drafts every keyword and the user reviews the whole set once, at the end of the run, instead of approving each; the intro page adds that a keyword you make yourself also works; the Claritish track rule says a keyword is not a form.  
+**Status:** IN PROGRESS, 2026-12-01. Phase 1 done 2026-12-01 (P1-U1, P1-U2, P1-A1): `data/claritish-keywords.csv` holds 22 rows (14 stems, 8 sakes; `uda` blank), and the policy is in [claritish-style.md](../../meta/claritish-style.md#sounds-like-keywords), the Claritish track of [grammar-docs.md](../../meta/grammar-docs.md#claritish-track), [Claritish notes](../../meta/flashcards.md#claritish-notes) and the learner [flashcards page](../../grammar/claritish/flashcards.md). Next: phase 2. Agent readings in phase 1 (part of the keyword set the user reviews at the end, so no *Decided by agent* entries): test 1 is judged by sound, not spelling, so six worked drafts were replaced (*ma'am*, *how am*, *Eve, um*, *boom*, *hey, yawn*, *bam*) and the audit replaced *ode* with *oh, deli*; `g` is hard (*go*, per phonology.md); the sakes table reads down its columns. User decisions, 2026-12-01: keywords for the 14 drop-in stems and the nine sakes; shown in each lesson's forms table and on the back of each Anki card, not on the cheat sheet; stored in a new `data/claritish-keywords.csv` keyed by form; an agent drafts every keyword and the user reviews the whole set once, at the end of the run, instead of approving each; the intro page adds that a keyword you make yourself also works; the Claritish track rule says a keyword is not a form.  
 **Related:** [Claritish cheat sheet](../../grammar/claritish/cheat-sheet.md); the lessons [How sure are you?](../../grammar/claritish/could-be.md), [Decisions and tries](../../grammar/claritish/decisions-and-tries.md), [Wants and plans](../../grammar/claritish/wants-and-plans.md), [How do you know?](../../grammar/claritish/how-you-know.md), [Allowed and required](../../grammar/claritish/allowed-required-agreed.md), [Thanks and sorry](../../grammar/claritish/thanks-and-sorry.md); the [intro page](../../grammar/claritish/index.md) and [Claritish flashcards](../../grammar/claritish/flashcards.md); [Claritish track](../../meta/grammar-docs.md#claritish-track), [Claritish wording and voice](../../meta/claritish-style.md), [Claritish notes](../../meta/flashcards.md#claritish-notes); [`src/flashcards-claritish.ts`](../../../src/flashcards-claritish.ts), [`scripts/retie-docs.ts`](../../../scripts/retie-docs.ts), [`scripts/build.mjs`](../../../scripts/build.mjs), [`scripts/lib/changed-scope.ts`](../../../scripts/lib/changed-scope.ts).  
 **Depends on:** none.  
 **Design authority:** none. Memory aids only: adds no form and no reading.
 
-## Problem
-
-In full Ageben, a root is easy to remember for two reasons. It has a concrete sense with a picture (`evum` is fishing), and a five-letter root's tail spells its kind. Claritish drop-ins get neither. Their stems are four-letter overlay roots with no tail, and the learner never meets the concrete sense. So `thevum` *from memory*, `thubom` *from the pattern*, `thalom` *want* and `thagom` *plan* are arbitrary letter strings tied to an English meaning. That holds for all 14 stems behind the 16 `-m` forms on the cheat sheet (`hwuvam`, `hwuvum` and `hwuvom` share one) and for the nine three-letter sakes.
-
-The endings and the `a` … `u` vowels already have cues. The stems have none, so the only way the track gives a learner to recall one is rote repetition. The style guide asks for drop-ins that come to mind as you speak ([claritish-style.md](../../meta/claritish-style.md)).
-
-## Goals
-
-- Every stem that has a natural English sound-alike gets a **keyword** and a one-line **scene** joining it to the meaning.
-- The learner sees the keyword where the stem is taught (the lesson's forms table) and where it is reviewed (the Anki card back).
-- One file holds the keywords; a lint keeps the lessons in step with it, and a respelling reaches it through `retie-docs`.
-
-## Non-goals
-
-- Seed emoji, a named `a` … `u` vowel scale, production (meaning → form) cards: separate ideas.
-- Keywords on the cheat sheet, in the journal editor, or on grammar pages.
-- Keywords for the endings, the stance syllables (`tha`, `thu`, `tho`, `the`), the suffixes, the urges or the tone marks: they have cues already.
-
 ## Design
 
-### What a keyword is
-
-A keyword is an English word or short phrase that sounds like the stem: the letters between the `th` (or `h`, `hw`) frame and the ending, since every drop-in shares the frame and the ending has its own scale (`thevum` → `evum`; the `hwuv-` words → *who've*). A sake's keyword covers the whole sake (`ode`). The **scene** is one short clause that joins the keyword to the drop-in's meaning.
-
-**Tests a keyword must pass:**
-
-1. **Sound.** It covers the stressed first syllable of the stem and keeps the stem's vowels as the [sounds table](../../grammar/claritish/cheat-sheet.md#sounds) gives them (`u` *you*, `o` *oh*, `e` *bet*, `a` *spa*). Many drop-ins differ by one vowel, so a keyword with the wrong vowel teaches a wrong form.
-2. **Meaning.** The scene states the drop-in's meaning in plain words and makes no claim the lesson doesn't make.
-3. **Distinct.** No two rows share a keyword or a scene. This matters most for the one-letter pairs (`thogem` / `thugem`, `thagom` / `thalom`, `thabem` / `thebam`, `hwuvam` / `hwudam`).
-4. **Blank over strained.** A stem with no natural keyword gets no row. A forced keyword costs more to learn than it saves.
-
-In lessons the column header is **Sounds like**, never *Cue*: on the Claritish track *cue* and *card* name parts of the journal editor ([claritish-style.md](../../meta/claritish-style.md#editor-cards)).
-
-**Worked drafts**, run against the tests. Unit P1-U1 starts from these and may replace any of them.
-
-| Forms | Meaning | Keyword → scene | Verdict |
-|-------|---------|-----------------|---------|
-| `thebam` | reported | *eh, BAM* → someone told me there was a bam | passes |
-| `theyom` | worked out from clues | *hey, yawn* → you're yawning, so you must be tired | passes |
-| `thubom` | from the pattern | *boom* → boom every night, as always | passes |
-| `thevum` | from memory | *Eve, um…* → reaching back to remember Eve | passes |
-| `howam` | tries | *how am…* → how am I going to do this? I'll try | passes |
-| `thomam` | could be | *oh, ma'am* → oh, ma'am, it could be | passes, weak scene |
-| `hwuvam` `hwuvum` `hwuvom` | allowed, forbidden, required | *who've* → who've got the say over this | passes |
-| `hwudam` | they agreed | *who'd* → who'd agree? they did | passes |
-| `ode` | pleasure | *ode* → an ode to joy | passes |
-| `thalom` | want | *shalom* → a wish for peace | sound borderline (`th` ≠ *sh*) |
-| `thugem`, `thogem` | live, decided | *huge gem*, *oh, gem* | fails **distinct**: one needs a non-gem keyword |
-| `thagom` | planned | *game plan* | fails **sound**: wrong vowel |
-| `thanam`, `thabem` | deduced, intuition | none found | blank |
-
-### The data file
-
-`data/claritish-keywords.csv`, columns `forms,keyword,scene`:
-
-- **forms:** one or more forms from the cheat sheet, space-separated, all with the same stem; a stance word's `-m` form, or a sake. Its ending variants (`thevul`, `thevur`) share the row.
-- **keyword:** the English sound-alike, plain text, no Ageben.
-- **scene:** one clause, no final period, no Ageben.
-
-A stem with no keyword has no row. Rows follow cheat-sheet order.
+The keyword tests, the file format, the lesson cell, the card line and why the header is not *Cue* are policy now: [Sounds-like keywords](../../meta/claritish-style.md#sounds-like-keywords). The checklist rows there already say the build checks the file and the lesson columns; P2-U3 makes that true.
 
 ### Where it shows
 
-- **Lessons.** The lesson that first teaches a form (the one the flashcard generator files its note under) gets a **Sounds like** column in that form's table. The cell is exactly *`*keyword*`: scene*, rendered as `*Eve, um…*: reaching back to remember Eve`; a row whose form has no keyword gets an empty cell.
+- **Lessons.** The lesson that first teaches a form (the one the flashcard generator files its note under) gets a **Sounds like** column in that form's table. The cell is exactly *`*keyword*`: scene*, rendered as `*every room*: you walked through every room yourself, and you remember it`; a row whose form has no keyword gets an empty cell.
 - **Intro page.** One short paragraph: what the Sounds like column is, how to use it (say the drop-in, hear the keyword, picture the scene), and that a keyword you make yourself also works.
 - **Anki.** The back of a note whose form is in a row, or is an ending variant of one, gains a muted line, *sounds like* `<i>keyword</i>`: scene, below the meanings. It reuses the `.also` class, so no CSS changes. The release id changes, as it does for any content change.
 - **Checks** (a new `scripts/lint-claritish-keywords.ts`, run by the build): every form in the file is on the cheat sheet; forms in one row share a stem; no keyword or scene repeats (case and punctuation ignored); no cell is empty; every keyed form's lesson table has the column with the exact cell, and no other lesson table has it.
@@ -76,27 +19,7 @@ A stem with no keyword has no row. Rows follow cheat-sheet order.
 
 ## Plan
 
-Two phases. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
-
-### Phase 1: keywords and policy
-
-**Wave:** P1-U1, P1-U2. They share no file (U1 writes only the CSV, U2 only prose under `docs/meta/` and the learner flashcards page), and U2 needs no keyword text. **Tail:** P1-A1, after both merge. **Gate:** each unit's `npm run verify -- --changed`; after the tail and any fixes, one full `npm run verify -- --allow-generate` against the phase's baseline. The CSV is not read by any code until phase 2, so the build ignores it here.
-
-**P1-U1 Draft keywords.**  
-Agent `proposal-worker`, `model: fable`, effort `high`.  
-Items: write a keyword and scene, or no row, for each of the 14 stems and nine sakes, against the four tests in the digest. Start from the worked drafts; fix the three failures (give `thugem` or `thogem` a non-gem keyword; find a right-vowel keyword for `thagom` or leave it blank; decide `thalom`). Read only the cheat sheet, the six lessons' forms tables (slices, listed in the brief) and the [sounds table](../../grammar/claritish/cheat-sheet.md#sounds). Report the final table: forms, keyword, scene, and one clause on each test that was close.  
-**May edit:** `data/claritish-keywords.csv`.
-
-**P1-U2 Policy pages.**  
-Agent `proposal-worker`, `model: opus`, effort `medium`.  
-Items: (a) [claritish-style.md](../../meta/claritish-style.md): a `## Sounds-like keywords` section holding the four tests, the file format, the lesson cell format, the card line, and why the header is not *Cue*; a checklist row pointing to it. (b) [grammar-docs.md](../../meta/grammar-docs.md#claritish-track), Claritish track: one sentence that a keyword is English, is not a form, and shows in lesson tables and on card backs. (c) [flashcards.md](../../meta/flashcards.md#claritish-notes), Claritish notes: the back's keyword line and its source, as the one exception to *card text comes only from the sheet*. (d) [Claritish flashcards](../../grammar/claritish/flashcards.md): one sentence that a card's back can show what the stem sounds like.  
-**May edit:** `docs/meta/claritish-style.md`, `docs/meta/grammar-docs.md`, `docs/meta/flashcards.md`, `docs/grammar/claritish/flashcards.md`.
-
-**P1-A1 Keyword audit (tail).**  
-Agent `proposal-worker`, `model: fable`, effort `high`, fresh, made none of the changes.  
-Items: check every row of the merged CSV against the four tests and against the lesson that teaches the form (forms tables only). Report each failure with the test it fails and one suggested replacement or *blank*. Edits nothing.  
-**May edit:** none.  
-The orchestrator settles each failure (class *Writing*, autonomous) and sends the fixes to P1-U1 if it is under its limits, otherwise to a fresh worker with the same brief and the audit's list.
+One phase left. At its end, and if the user says to stop partway, the orchestrator [consolidates this proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
 
 ### Phase 2: code, lessons, style
 
@@ -119,15 +42,19 @@ Items: the same column on [Wants and plans](../../grammar/claritish/wants-and-pl
 
 **P2-S Style gate (tail).**  
 Agent `style-editor`, `model: fable`, effort `high`, fresh.  
-Items: the `npm run changed-sections -- <rev>` list, where `<rev>` is the last commit before P1-U1 lands (recorded on the Status line when phase 1 starts), against [doc-style.md](../../meta/doc-style.md) and [claritish-style.md](../../meta/claritish-style.md). Keyword and scene text is data: it may flag one, but edits the CSV and the matching lesson cell together or not at all.  
+Items: the `npm run changed-sections -- <rev>` list, with `<rev>` = `3aa5384`, the last commit before phase 1, against [doc-style.md](../../meta/doc-style.md) and [claritish-style.md](../../meta/claritish-style.md). Keyword and scene text is data: it may flag one, but edits the CSV and the matching lesson cell together or not at all.  
 **May edit:** the listed pages and `data/claritish-keywords.csv`.
 
 **User review.** After the final gate, the orchestrator gives the user the whole keyword table (forms, keyword, scene, the audit's notes on close calls), plus the stems left blank. Changes go into the CSV and the lesson cells in one commit, checked with `npm run verify -- --since origin/main`.
 
+**Notes for the user review** (from the P1-A1 audit; give these with the table). Close calls that pass: `thagom` *ah, goal* ends in /l/, so it sounds like `thagol` (fallback *ah, go home*, weaker); `howam` *oh, wobble* and `thabem` *ah, belly* echo an `-l` ending; `thogem` and `thanam` share the *X, Y 'em* shape; *every room* adds a syllable; *shalom* stresses its second syllable; *who've* covers three forms whose `a` / `u` / `o` it cannot help with; *hoo-ah* is a US Army cheer; *Mom*, *wobble*, *not*, *body*, *wallet* give the *spa* vowel only in American English, and British *tube* adds a *y* glide; *eh* is read as the *bet* shrug. The sounds table's `o` cue is *Cambodia* (no glide), while every *oh* keyword glides. `uda` stays blank: no candidate passed without strain.
+
 ### Rule digest (copied into every brief)
 
 ```
-Proposal: claritish-keywords.md (IN PROGRESS). Design authority: none.
+Proposal: claritish-keywords.md (IN PROGRESS, phase 2). Design authority: none.
+Policy: docs/meta/claritish-style.md#sounds-like-keywords. Keywords: data/claritish-keywords.csv
+(22 rows; a stem or sake with no row gets an empty lesson cell). Copy cells from it verbatim.
 Keyword tests: (1) sound: covers the stem's stressed first syllable, keeps its vowels
 (u "you", o "oh", e "bet", a "spa"); (2) meaning: the scene states the drop-in's meaning
 and claims nothing the lesson doesn't; (3) distinct: no shared keyword or scene; (4) blank
@@ -161,7 +88,7 @@ skips with reasons; left:; inefficient:.
 
 ### Commits
 
-About nine: P1-U1, P1-U2, audit fixes (if any), phase 1 consolidation; P2-U3, P2-U4a, P2-U4b, `page-readers --write` (alone), registry edits and `AGENTS.md`, style gate, phase 2 consolidation; plus one for the user's review changes. Each message starts `claritish-keywords.md <ID>` and ends with `[skip-cd]` and the co-author lines.
+About seven left: P2-U3, P2-U4a, P2-U4b, `page-readers --write` (alone), registry edits and `AGENTS.md`, style gate, phase 2 consolidation; plus one for the user's review changes. Each message starts `claritish-keywords.md <ID>` and ends with `[skip-cd]` and the co-author lines.
 
 ## Open decisions
 
@@ -169,7 +96,28 @@ None blocks a phase.
 
 - **The keyword set** (*review later*, per the user's 2026-12-01 decision). The orchestrator settles each keyword during the run and the user reviews all of them once, after the final gate. No per-keyword *Decided by agent* entries: the review table replaces them.
 
-## Research
+## Background
+
+### Problem
+
+In full Ageben, a root is easy to remember for two reasons. It has a concrete sense with a picture (`evum` is fishing), and a five-letter root's tail spells its kind. Claritish drop-ins get neither. Their stems are four-letter overlay roots with no tail, and the learner never meets the concrete sense. So `thevum` *from memory*, `thubom` *from the pattern*, `thalom` *want* and `thagom` *plan* are arbitrary letter strings tied to an English meaning. That holds for all 14 stems behind the 16 `-m` forms on the cheat sheet (`hwuvam`, `hwuvum` and `hwuvom` share one) and for the nine three-letter sakes.
+
+The endings and the `a` … `u` vowels already have cues. The stems have none, so the only way the track gives a learner to recall one is rote repetition. The style guide asks for drop-ins that come to mind as you speak ([claritish-style.md](../../meta/claritish-style.md)).
+
+### Goals
+
+- Every stem that has a natural English sound-alike gets a **keyword** and a one-line **scene** joining it to the meaning.
+- The learner sees the keyword where the stem is taught (the lesson's forms table) and where it is reviewed (the Anki card back).
+- One file holds the keywords; a lint keeps the lessons in step with it, and a respelling reaches it through `retie-docs`.
+
+### Non-goals
+
+- Seed emoji, a named `a` … `u` vowel scale, production (meaning → form) cards: separate ideas.
+- Keywords on the cheat sheet, in the journal editor, or on grammar pages.
+- Keywords for the endings, the stance syllables (`tha`, `thu`, `tho`, `the`), the suffixes, the urges or the tone marks: they have cues already.
+
+
+### Research
 
 From memory and not re-checked; verify before citing anywhere a learner reads.
 
