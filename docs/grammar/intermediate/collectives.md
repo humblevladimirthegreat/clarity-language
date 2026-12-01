@@ -64,7 +64,7 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 **Compare with:** a [topic word](topic.md#topic-groups) takes `-x` like any noun (`xazozonx`, *now, about Azozon and associates*). The published [linkers](sentence-linkers.md#sentence-linkers) take no `-x`.
 
 ### Verbs (`/v/`): collective {#verbs-v}
-<!-- Agent summary: `-x` on a verb, after its ending = collective: one shared act. No verb `-x` → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), except with a counted object. Noun `-x` = who is in the group; verb `-x` = they did it as one act. Named person + verb `-x` = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x` = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object: singular verb → the count goes to each member (apiece); verb `-x` → the count is the total for the shared act. `-rx` on `/v/` resumes a prior collective verb. *Three times* = a number under `/h/`; *always* = `hual`. -->
+<!-- Agent summary: `-x` on a verb, after its ending = collective: one shared act. No verb `-x` → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), except with a counted object. Noun `-x` = who is in the group; verb `-x` = they did it as one act. Named person + verb `-x` = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x` = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object: singular verb → the count goes to each member (apiece); verb `-x` → the count is the total for the shared act. A resume drops the marking after the stem, so a plain `-r` after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
 
 English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, except with a counted object (below).
 
@@ -129,7 +129,21 @@ A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we
 >
 > "Azozon and Alazun see three cats between them."
 
-`-rx` on `/v/` resumes a prior collective verb (*still as one shared act*).
+A resume copies the stem and drops whatever followed it, as a plain resume of a verb with *can* in it drops the *can* ([can and can't](/can-and-cant#can)). So a plain `-r` resume after a collective verb resumes the action only, and leaves open whether the new subject sang together or separately:
+
+> `zazozon vozuyelx. zalazun vozuyer.`
+>
+> z-Azozon | v-sing-x . z-Alazun | v-←sing
+>
+> "Azozon sings jointly. Alazun sings too."
+
+To keep it collective, keep the `-x` on the resume as well, `-rx` (*still as one shared act*):
+
+> `zazozon vozuyelx. zalazun vozuyerx.`
+>
+> z-Azozon | v-sing-x . z-Alazun | v-←sing-x
+>
+> "Azozon sings jointly. Alazun sings jointly too."
 
 **Related form:** *three times* uses a [number](/numbers) under `/h/`; *always* uses `hual`.
 
@@ -166,7 +180,7 @@ In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l` word on thi
 
 ### Adjectives (`/ɡ/`): collective {#adjectives-g}
 <a id="collective"></a>
-<!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `zuvayal gagalam.` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`. Who is in the set = `-x` on the noun. A scale in a comparative is one line → singular adjective. -->
+<!-- Agent summary: `-x` on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x` → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`: one plain `/ɡ/` word applies to each member; with `-x` it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `zuvayal gagalam.` = the family is vast, group-level size with no `-x`. `-rx` on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x` on the noun. A scale in a comparative is one line → singular adjective. -->
 
 English *the boxes are heavy* can mean each box or the pile. Put `-x` on the adjective, after its ending, when the property holds of the noun's group as one unit. Without `-x`, the adjective leaves open whether it holds of each member or of the whole pile.
 
@@ -220,14 +234,20 @@ For *red books*, put `-x` on the noun and leave the color word plain, since each
 >
 > "The books are red."
 
-A character trait is likewise a plain `/ɡ/` word, plus `hual`.
+A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. The trait belongs to one person, so nothing takes `-x`:
+
+> `zazozon gugowul hual.`
+>
+> [z-Azozon | g-quiet] | h-always
+>
+> "Azozon is always quiet."
 
 **Related form:** who is in the set uses `-x` on the noun.
 
 **Compare with:** a scale in [comparatives](/comparatives) is one line, so that adjective is singular.
 
 ### Addressing several people
-<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`). Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
+<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`). Inclusive *shall we* is still `aya`. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 
 English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.
 
@@ -251,7 +271,7 @@ English *you* doesn't say whether you are talking to one person or several. Ageb
 >
 > "Azozon, Alazun, you all sit."
 
-Inclusive *shall we* is still `aya`, and soft **`zayam`** hedges whether you really share the act.
+Inclusive *shall we* is still `aya`.
 
 **Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x` ([plurality](/plurality#associative)).
 

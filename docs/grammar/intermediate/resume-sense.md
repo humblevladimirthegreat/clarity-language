@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- resume-sense.md
 These sections take the whole-stem resume from Beginner further: the English it stands for in each role, how to refer back to one sense of a root that has two, and how to change only the role letter to recast the same thing as a doing, a kind, or a manner.
 
 ### English words for *the same one again* {#how-english-approximates-r}
-<!-- Agent summary: same-role resume (the antecedent's role letter + whole stem + `-r`) → English by role: `/z/` *he / she / it / they*, *that one*; `/d/` *him / her / it / them*, *that one*; `/b/` *him / her / it / them* as recipient or as a relation's argument; `/v/` *do so / do that*; `/ɡ/` *such / that / so* (`zazozon gugowul. zalazun gugowur.` = so is Alazun); `/w/` *that* degree or frame; `/h/` *thus / so / that way / then* (`zazozon vowurol hugowul. zalazun veruvol hugowur.` = runs that way); `/th/` *if so / in that case*; `/x/` *and so / likewise*; `/y/` = call the same person again, or repeat the exclamation. Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r` is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume. *too / also* → resume the action: new subject + resumed verb (`zalazun vowurol. zazozon vowuror.` = Azozon does too); same subject + new object + resumed verb (`zazozon dogozel vayebel. zazozon dodozel vayeber.` = sees a dog too). *that* pointing at a quoted title, proverb or aside → role pointer `dwuder`, not whole-stem `-r`. -->
+<!-- Agent summary: same-role resume (the antecedent's role letter + whole stem + `-r`) → English by role: `/z/` *he / she / it / they*, *that one*; `/d/` *him / her / it / them*, *that one*; `/b/` *him / her / it / them* as recipient or as a relation's argument; `/v/` *do so / do that*; `/ɡ/` *such / that / so* (`zazozon gugowul. zalazun gugowur.` = so is Alazun); `/w/` *that* degree or frame (`zazozon welazem gugowul. zalazun welazer gerulol.` = very red too; roots differ, so `welazer` reaches `welazem`); `/h/` *thus / so / that way / then* (`zazozon vowurol hugowul. zalazun veruvol hugowur.` = runs that way); `/th/` *if so / in that case*; `/x/` = that linker again (`zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/y/` = call the same person again (`yazozon … yazozor`), or repeat the exclamation (`yemel. yemer.`). Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r` is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume. *too / also* → resume the action: new subject + resumed verb (`zalazun vowurol. zazozon vowuror.` = Azozon does too); same subject + new object + resumed verb (`zazozon dogozel vayebel. zazozon dodozel vayeber.` = sees a dog too). *that* pointing at a quoted title, proverb or aside → role pointer `dwuder`, not whole-stem `-r`. -->
 
 A [resume](/pronouns#resume-r) is a role letter, then the whole stem of an earlier word (everything between its role letter and its ending), then `-r`. It means the most recent word with that stem, the same one again. English has no single word for that, and uses a different one in each role: *he* for a subject, *him* for an object, *do so* for an action. In Ageben you write whole-stem `-r` in the same role as the earlier word, keeping its role letter, so one ending covers all of these. Use the table to find the English for a resume in each role:
 
@@ -29,7 +29,7 @@ A [resume](/pronouns#resume-r) is a role letter, then the whole stem of an earli
 | `/th/` … `-r` after `/th/` | same stance again | *if so* / *in that case* (a resumed *if*) |
 | `/y/` vocative … `-r` | same addressee again | calling that person again |
 | `/y/` interjection … `-r` | same exclamation again | repeating that call-out |
-| `/x/` … `-r` after `/x/` | same linker again | *and so* / *likewise* |
+| `/x/` … `-r` after `/x/` | same linker again | that linker again (*however* again, *so* again) |
 
 You can learn the rows in three groups. The first three (`/z/`, `/d/`, `/b/`) hold nouns, and there English uses a pronoun: after `zodozel` *a dog*, `zodozer` is *the dog*, and it's also how you say *it*. The two `/y/` rows have no English word of their own: you call the same person again, or repeat the same exclamation. In every other row English can use a short phrase with *so* or *that*. Here are two of those, a property and then an adverb:
 
@@ -44,6 +44,36 @@ You can learn the rows in three groups. The first three (`/z/`, `/d/`, `/b/`) ho
 > z-Azozon | v-walk | h-quiet . z-Alazun | v-run | h-←quiet
 >
 > "Azozon walks quietly. Alazun runs that way."
+
+A `/w/` resume is the same degree again. Like every resume, it takes the most recent word with its stem, so after `welazem` *very*, `welazer` is *very* once more:
+
+> `zazozon welazem gugowul. zalazun welazer gerulol.`
+>
+> z-Azozon | [w-very | g-quiet] . z-Alazun | [w-←very | g-red]
+>
+> "Azozon is very quiet. Alazun is very red too."
+
+On `/y/`, `yazozor` after `yazozon` calls Azozon a second time, and `yemer` after `yemel` repeats the same exclamation:
+
+> `yazozon zawan vehohel. yazozor zawan vowurol.`
+>
+> y-Azozon | z-listener | v-sit . y-←Azozon | z-listener | v-walk
+>
+> "Azozon, you sit. Azozon, you walk."
+
+> `yemel. yemer.`
+>
+> y-surprise . y-←surprise
+>
+> "Wow! Wow again!"
+
+An `/x/` resume is the same linker again, so `xezer` after `xezem` *however* is a second *however*:
+
+> `zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.`
+>
+> z-Alazun | v-run . x-however | z-Azozon | v-sit . x-←however | z-Ahelan | v-walk
+>
+> "Alazun runs. However, Azozon sits. Ahelan, however, walks."
 
 A few [closed roots](/pronouns#special-pronouns) give `-r` a meaning of their own: the light end of a scale (`thomar` *may, who knows*, `thagor` *plan-sketch*). On those, `-r` is that meaning, not a resume, so `thomar` doesn't refer back to an earlier word. Every other closed root resumes with `-r` like any content root, so `thoher` after `thohem` is the same condition again:
 
@@ -89,7 +119,7 @@ Pinning is optional. Write plain `-r` when only one sense has come up, or when t
 **Compare with:** a [stand-in](stand-in-vowels.md#stand-in) such as `darl` ends in the same letters, but it's a different word: it has a vowel and no root, and it holds a place for the sentence that follows it.
 
 ### Cross-role recast
-<!-- Agent summary: recast = the antecedent's whole stem + `-r` under a role letter of another kind; change only the first letter. Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too). Noun → `/ɡ/`: *of that kind*, not possession. Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds. Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`). Adjective → noun: *the … one* / *that quality* (`dugowur`). English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`); every `/ɡ/` right after `dar` describes it, as after a plain noun. `/d/` resume + property = the same dog, now black. -->
+<!-- Agent summary: recast = the antecedent's whole stem + `-r` under a role letter of another kind; change only the first letter. Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too). Noun → `/ɡ/`: *of that kind*, not possession. Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds. Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`). Adjective → noun: always *that quality*, the property as a thing (`zazozon gugowul. zalazun dugowur vayebel.` = sees that quiet), never the one who has it; *the quiet one* = `dar` + the adjective resumed on `/ɡ/` (`zalazun dar gugowur vayebel.`). English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`; `xodozel zazozon dar godozer gubulel vayebel.` with the dog as a topic); every `/ɡ/` right after `dar` describes it, as after a plain noun. `dar` + `/ɡ/` resume works for any noun; where a pointer reaches it, `dwudel` is shorter. `/d/` resume + property = the same dog, now black. -->
 
 Sometimes you still mean the same person or thing, but in a different role: as the doing, the kind, or the manner. To recast it, change only the first letter to the new role letter, and keep the whole stem and `-r`. English uses a longer phrase for this (*do the same with him*, *of that kind*) instead of *he* / *him*.
 
@@ -115,7 +145,7 @@ The table lists each recast and its English:
 | noun antecedent, `/ɡ/` … `-r` | recast as kind | *of that kind* (not possession) |
 | verb antecedent, noun … `-r` | recast as event | *that action / event*: the same event, with its participants (*that* = what just happened; the doing, not the doer; [role compounds](/roles#role-compounds) name agent/place/patient/recipient) |
 | verb antecedent, `/h/` … `-r` | recast as manner | *by doing so* / *thereby* |
-| adjective antecedent, noun … `-r` | recast as entity | *the … one* / *that quality* |
+| adjective antecedent, noun … `-r` | recast as entity | *that quality* (the property as a thing; *the … one* is `dar` + the `/ɡ/` resume) |
 
 A recast as a kind says what sort of thing something is. After `dodozel`, `godozer` is *of the dog kind*, and it doesn't say that anything belongs to the dog.
 
@@ -135,7 +165,15 @@ A noun resume of a verb is the event that just happened, with its participants:
 >
 > "Alazun walks. Alazun sees a dog by doing so."
 
-After an adjective, a noun resume recasts the property as an entity: with `gugowul` *quiet* earlier, `dugowur` is *the quiet one* or *that quality*.
+After an adjective, a noun resume is the property as a thing, *that quality*, the way a noun resume of a verb is the doing and not the doer. With `gugowul` *quiet* earlier, `dugowur` is the quiet itself, not the quiet person:
+
+> `zazozon gugowul. zalazun dugowur vayebel.`
+>
+> z-Azozon | g-quiet . z-Alazun | d-←quiet | v-see
+>
+> "Azozon is quiet. Alazun sees that quiet."
+
+For *the quiet one*, the person or thing that has the property, use `dar` with the adjective resumed on `/ɡ/`, the same shape as *a black one* below.
 
 For English *one* (*a black one*, *the red one*) of a noun a [role pointer](/pronouns#a-new-one) reaches, write that pointer with `-l`, which makes it a new one of the kind the pointer reaches, and put the new property on `/ɡ/`:
 
@@ -153,7 +191,15 @@ For a noun no pointer reaches (a topic, a noun inside a quote, a hook landmark w
 >
 > "Azozon sees a red dog. Alazun sees a black one."
 
-Don't resume the dog on `/d/` for *one*. In the second sentence, `zalazun dodozer gubulel vayebel.` would be the same dog, now black; `dar` with a `/ɡ/` resume is another thing of the dog kind.
+`dar` with a `/ɡ/` resume works for any noun; where a pointer reaches the noun, as here, `dwudel` is the shorter way. With the dog as a [topic](topic.md#topic), which no pointer reaches, it is the only way: `xodozel zazozon dar godozer gubulel vayebel.` is *now, about dogs: Azozon sees a black one*. The same shape gives *the quiet one* after an adjective, with the adjective resumed on `/ɡ/`:
+
+> `zalazun dar gugowur vayebel.`
+>
+> z-Alazun | [d-something | g-←quiet] | v-see
+>
+> "Alazun sees one that is quiet."
+
+Don't resume the noun on `/d/` for *one*. After `dodozel gerulol`, `zalazun dodozer gubulel vayebel.` would be the same dog, now black; `dar` with a `/ɡ/` resume is another thing of the dog kind.
 
 ### Practice {#intermediate-practice}
 
@@ -272,14 +318,14 @@ z-Alazun | d-ceremony | v-see . z-Azozon | d-teapot | v-carry . z-Ahelan | d-←
 The teapot came up last, so **-rm** reaches back past it to the ceremony; **-rl** would be the teapot.
 :::
 
-**2.** *Alazun carries a blue teapot. Azozon carries a black one.* `zalazun dedodal gobulol velobal. zazozon dar gedodar gubulel velobal.` or `zalazun dedodal gobulol velobal. zazozon dedodar gubulel velobal.`
+**2.** *Alazun carries a blue teapot. Azozon carries a black one.* `zalazun dedodal gobulol velobal. zazozon dwudel gubulel velobal.` or `zalazun dedodal gobulol velobal. zazozon dwuder gubulel velobal.`
 
 ::: details Show answer
-`zalazun dedodal gobulol velobal. zazozon dar gedodar gubulel velobal.`
+`zalazun dedodal gobulol velobal. zazozon dwudel gubulel velobal.`
 
-z-Alazun | [d-teapot | g-blue] | v-carry . z-Azozon | [d-something | g-←teapot | g-black] | v-carry
+z-Alazun | [d-teapot | g-blue] | v-carry . z-Azozon | [d-←episode-patient.same.new | g-black] | v-carry
 
-*One* is another teapot: **`dar`** with the teapot as a kind on `/ɡ/`. `dedodar` is the same teapot, now black.
+*One* is another teapot, and a pointer reaches it: **`dwudel`**, with `-l` for a new one of the same kind. `dwuder` is the same teapot, now black.
 :::
 
 #### What changes {#intermediate-what-changes}
