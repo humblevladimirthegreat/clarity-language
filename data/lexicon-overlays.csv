@@ -89,6 +89,8 @@ odam,w,🥣,ability,ABIL,hostless ability fallback (capacity),bowl holds what it
 orel,g,🪙,identity,IDENTITY,IDENTITY copula (identical-to / same-as),coin has two faces one substance; identity is one referent two labels,predication.md#identity
 ohem,th,🚪,clause_hinge,if,IF clause hinge (one-way conditional),door opens one way; opportunity is if without iff force,causation.md#if
 ohem,g,🚪,clause_hinge,if,IF clause hinge (one-way conditional),door opens one way; opportunity is if without iff force,causation.md#if
+ohel,th,🚪,clause_hinge,iff,IF clause hinge closed (B is enough and B is the only route: if and only if),door opens one way; -l makes it the only door,because-and-iff.md#closed-hinges
+ohel,g,🚪,clause_hinge,iff,IF clause hinge closed (B is enough and B is the only route: if and only if),door opens one way; -l makes it the only door,because-and-iff.md#closed-hinges
 ehom,th,↔️,clause_hinge,iff,IFF clause hinge (biconditional),left-right arrow goes both ways; reciprocity is if-and-only-if,causation.md#only-if
 ehom,g,↔️,clause_hinge,iff,IFF clause hinge (biconditional),left-right arrow goes both ways; reciprocity is if-and-only-if,because-and-iff.md#choosing-a-hinge
 ahum,th,🧱,clause_hinge,because,BECAUSE clause hinge (explanatory reason),a wall stands on its foundation; foundation is because-reason under claim,dependents.md#hinges
@@ -97,11 +99,15 @@ ahur,th,🧱,clause_hinge,because.share,BECAUSE clause hinge with a share (the r
 ahum,g,🧱,clause_hinge,because,BECAUSE clause hinge (explanatory reason),a wall stands on its foundation; foundation is because-reason under claim,because-and-iff.md#choosing-a-hinge
 ebem,th,🧻,clause_hinge,only-if,ONLY-IF clause hinge (necessary condition),toilet paper is what you must have; necessity is the condition you cannot drop,causation.md#only-if
 ebem,g,🧻,clause_hinge,only-if,ONLY-IF clause hinge (necessary condition),toilet paper is what you must have; necessity is the condition you cannot drop,causation.md#only-if
+ebel,th,🧻,clause_hinge,iff,ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if),toilet paper is what you must have; -l makes it all you need,because-and-iff.md#closed-hinges
+ebel,g,🧻,clause_hinge,iff,ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if),toilet paper is what you must have; -l makes it all you need,because-and-iff.md#closed-hinges
 ezem,h,🦓,clause_hinge,whereas,WHEREAS clause hinge (contrast; no expectation),zebra stripes show contrast; whereas sets two facts side by side,dependents.md#hinges
 ezem,th,🦓,clause_hinge,although,ALTHOUGH clause hinge (concession; the speaker's expectation; NP despite),zebra stripes show contrast; contrast is although against expectation; a noun in /b/ is English despite,dependents.md#hinges
 ezem,g,🦓,clause_hinge,although,ALTHOUGH clause hinge (concession; NP despite),zebra stripes show contrast; contrast is although against expectation; a noun in /b/ is English despite,more-hinges.md#time-hinge-on-noun
 erom,h,♊,clause_hinge,while,WHILE clause hinge (concurrent),gemini twins mirror two sides; duality is while both sides at once,dependents.md#hinges
 erom,g,♊,clause_hinge,while,WHILE clause hinge (concurrent),gemini twins mirror two sides; duality is while both sides at once,more-hinges.md#time-hinge-on-noun
+erol,h,♊,clause_hinge,while,WHILE clause hinge closed (during B and at no other time: only while),gemini twins mirror two sides; -l keeps the host to the time of B alone,because-and-iff.md#closed-hinges
+erol,g,♊,clause_hinge,while,WHILE clause hinge closed (during B and at no other time: only while),gemini twins mirror two sides; -l keeps the host to the time of B alone,because-and-iff.md#closed-hinges
 arum,h,⏲️,clause_hinge,until,UNTIL clause hinge (endpoint bound),timer counts down to zero; deadline is until the endpoint,dependents.md#hinges
 arum,g,⏲️,clause_hinge,until,UNTIL clause hinge (endpoint bound),timer counts down to zero; deadline is until the endpoint,more-hinges.md#time-hinge-on-noun
 uvahum,h,🏁,clause_hinge,by,BY clause hinge (deadline: done at or before the endpoint),the checkered flag marks the finish; the event is done by the time it is reached,dependents.md#hinges
@@ -112,6 +118,8 @@ alam,h,⌛,clause_hinge,after,AFTER clause hinge (just-after),the sand has just 
 alam,g,⌛,clause_hinge,after,AFTER clause hinge (just-after),the sand has just run through; recency is after the prior edge,more-hinges.md#time-hinge-on-noun
 ovam,th,🥅,clause_hinge,so-that,SO-THAT clause hinge (the speaker's aim; intended outcome; NP for-goal),goal net is what you aim for; so-that is the event or thing the host is for,dependents.md#hinges
 ovam,g,🥅,clause_hinge,so-that,SO-THAT clause hinge (the speaker's aim for the thing; NP for-goal),goal net is what you aim for; so-that is the event or thing the host is for,more-hinges.md#time-hinge-on-noun
+oval,th,🥅,clause_hinge,so-that,SO-THAT clause hinge closed (B is the whole aim: only so that),goal net is what you aim for; -l makes it the only goal,because-and-iff.md#closed-hinges
+oval,g,🥅,clause_hinge,so-that,SO-THAT clause hinge closed (B is the whole aim: only so that),goal net is what you aim for; -l makes it the only goal,because-and-iff.md#closed-hinges
 ahom,h,➡️,clause_hinge,so-result,SO-THAT-RESULT clause hinge (outcome that follows from the host),east is the way things move on; the dependent is what the host led to,more-hinges.md#result-hinge
 enam,h,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#as-of
 enam,g,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#as-of

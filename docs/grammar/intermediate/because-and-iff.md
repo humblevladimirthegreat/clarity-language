@@ -5,6 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 canonical choice
+- #closed-hinges: 8 overlay rows
 Inbound links: npm run page-refs -- because-and-iff.md
 -->
 
@@ -62,6 +63,8 @@ A noun after a because hinge names an act or a thing, not a person. For *because
 
 A stance word inside the sentence after `blarl`, or a word there that says whose view the claim is, belongs to that sentence: *because Alazun may be asleep* gives the guess as the reason, not the sleeping. When a fact is the reason and the outcome is only possible, put the hinge first with `blarth`, then MAY (`thahum blarth thomam …`).
 
+**Compare with:** *if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`, as *Closed hinges* shows. `thehom` says both ways in one word.
+
 ### Unless and even if {#unless-and-even-if}
 
 English *unless* means *if … not*. Keep `thohem`, but use the stand-in `blurl` instead of `blarl` ([stand-in vowels](stand-in-vowels.md#stand-in)): the outcome holds unless the next sentence is true.
@@ -84,6 +87,33 @@ For *even if*, put the *although* hinge `thezem` right before `thohem`. You stil
 |--------|---------|
 | **`thohem blurl`** | *unless* |
 | **`thezem thohem blarl`** | *even if* |
+
+### Closed hinges {#closed-hinges}
+
+A hinge takes a B, the `/b/` word after it, just as a hook does, so the [closed and open endings](/hooks#closed-and-open-endings) of hooks apply to hinges too. `-m` leaves room for more than B, and `-l` says B is the whole of it. A hinge with `-l` keeps its own reading and adds *and B is the only one*. Plain `thohem` leaves room for other routes to the outcome; `thohel` says B is enough and no other route leads there. Use `-l` when you want to rule the other conditions out in the same word.
+
+| Ageben | Reading | English |
+|--------|---------|---------|
+| **`herol` / `gerol`** | during B, and at no other time | *only while*, *as long as* |
+| **`thohel` / `gohel`** | B is enough, and B is the only route | *if and only if* |
+| **`thebel` / `gebel`** | B is needed, and B is the only requirement | *all it takes is B*, so also *if and only if* |
+| **`thoval` / `goval`** | B is the whole aim | *only so that*, *just so that* |
+
+> `zazozon vowurol thohel blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [th-iff | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks if and only if Alazun is asleep."
+
+> `zazozon vowurol herol blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [h-while | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks only while Alazun is asleep."
+
+Closing *if* gives *if and only if*, not *only if*; for *only if*, keep `thebem`. `thohel` and `thebel` reach the claim `thehom` makes from either side. Pick `thohel` when you start from *B is enough*, `thebel` when you start from *B is needed*, and `thehom` when neither side comes first.
+
+The exception is `thahul`. You met it as *because*, where the reason broke a norm ([fault](/fault#fault)), and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that meets an English job.
 
 ### Practice {#intermediate-practice}
 
@@ -152,6 +182,22 @@ z-Ahelan | v-sit | th-only-if | [th-because | bl-rain]
 z-Azozon | v-pour | [th-if | bl-lest-clause] | z-Alazun | v-sit
 :::
 
+**5.** *Azozon runs only while Alazun sits.*
+
+::: details Show answer
+`zazozon veruvol herol blarl zalazun vehohel.`
+
+z-Azozon | v-run | [h-while | bl-that-clause] | z-Alazun | v-sit
+:::
+
+**6.** *Azozon pours only so that Alazun sits.*
+
+::: details Show answer
+`zazozon vobuvul thoval blarl zalazun vehohel.`
+
+z-Azozon | v-pour | [th-so-that | bl-that-clause] | z-Alazun | v-sit
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zazozon vehohel thehom blarl zalazun vobuvul.`
@@ -178,6 +224,30 @@ z-Azozon | v-sit | [th-because | bl-that-clause] | z-Alazun | d-bell | v-see
 *Azozon sits because Alazun sees the bell.*
 :::
 
+**4.** `zahelan vehohel thebel blarl zazozon vobuvul.`
+
+::: details Show answer
+z-Ahelan | v-sit | [th-iff | bl-that-clause] | z-Azozon | v-pour
+
+*All it takes for Ahelan to sit is for Azozon to pour.*
+:::
+
+**5.** `zegewam gerol blerulal.`
+
+::: details Show answer
+z-pressure | [g-while | bl-rain]
+
+*There is pressure only while there is rain.*
+:::
+
+**6.** `zahelan vayebel beboral goval bludurul.`
+
+::: details Show answer
+z-Ahelan | v-see | [b-bell | [g-so-that | bl-departure]]
+
+*Ahelan sees the bell that is only for the departure.*
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *Alazun runs unless Ahelan speaks.* `zalazun veruvol thohem blurl zahelan vezuyol.` or `zalazun veruvol thohem blarl zahelan vezuyol.`
@@ -188,6 +258,16 @@ z-Azozon | v-sit | [th-because | bl-that-clause] | z-Alazun | d-bell | v-see
 z-Alazun | v-run | [th-if | bl-lest-clause] | z-Ahelan | v-tell
 
 *Unless* is *if … not*: keep **`thohem`** and use **`blurl`**.
+:::
+
+**2.** *All it takes for pressure is rain.* `zegewam gebel blerulal.` or `zegewam gebem blerulal.`
+
+::: details Show answer
+`zegewam gebel blerulal.`
+
+z-pressure | [g-iff | bl-rain]
+
+`gebem` only says rain is needed. *All it takes* also says nothing else is needed, so close it with `-l`.
 :::
 
 #### Fix it {#intermediate-fix-it}
