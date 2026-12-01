@@ -139,7 +139,7 @@ An immediate payoff is often exactly what is needed:
 
 ### Unmet (`thu`): detracts from the sake
 <a id="sake-changeability"></a>
-<!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `u` + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu` word = changeability, how lasting the harm is, on the same settled-to-passing scale: `…thul` irreversible (fixed as far as you can tell), `…thum` modifiable (effort or circumstance may soften it; use when unknown), `…thur` passing (no lasting impact). One noun can carry a `tha` word and a `thu` word, in either pairing: `zanal godethur guwathal.` (costly now, good later). -->
+<!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `u` + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu` word = changeability, how lasting the harm is, on the same settled-to-passing scale: `…thul` irreversible (fixed as far as you can tell), `…thum` modifiable (effort or circumstance may soften it; use when unknown), `…thur` passing (no lasting impact). One noun can carry a `tha` word and a `thu` word, in either pairing, joined by a closing `gal` so both say what the noun is: `zanal godethur guwathal gal.` (costly now, good later). Without `gal`, only the last word is the predicate. -->
 
 To say that a belonging of yours *detracts from* a sake, write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `u`, then an ending. That's the *serves* word with `u` in place of `a`. Here is one book and one sake, first with `a` and then with `u`:
 
@@ -171,11 +171,11 @@ At the settled end, `-l`, the harm is fixed as far as you can tell:
 >
 > "My book does lasting harm to competence."
 
-One noun can carry both a `tha` word and a `thu` word. The pair can run either way: *good now, costly later* (an immediate `tha` word and a lasting `thu` word), or *costly now, good later*, as here with a passing `thu` word and a lasting `tha` word:
+One noun can carry both a `tha` word and a `thu` word. The pair can run either way: *good now, costly later* (an immediate `tha` word and a lasting `thu` word), or *costly now, good later*, as here with a passing `thu` word and a lasting `tha` word. A closing `gal` joins the two, so that both say what the book is:
 
-> `zanal godethur guwathal.`
+> `zanal godethur guwathal gal.`
 >
-> [z-book | g-pleasure-unmet-passing | g-competence-met-lasting]
+> z-book | [g-pleasure-unmet-passing | g-competence-met-lasting | g-and]
 >
 > "My book is a slog for now, but it builds lasting competence."
 
@@ -229,7 +229,7 @@ Without mid-word `th`, the root keeps its everyday sense: `gunal` is *ballot-lik
 
 ### Personal possession {#personal-possession}
 <a id="stimulus"></a>
-<!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + `/b/`, never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
+<!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-` word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 
 A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*. When the noun is not yours (weather, a gathering, another person's church), follow it with the adjective **`goyom`**, *as stimulus*, which marks it as the thing you react to (cue: same root as `oyol` *emphasis*: you point at the thing instead of keeping it). Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it. Here is one book both ways, first as yours and then as a book you react to:
 
@@ -245,7 +245,13 @@ A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my
 >
 > "The book serves competence."
 
-To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` plus `/b/`, and never a sake word alone on `/ɡ/`.
+To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` plus a `bl-` word for the owner, and never a sake word alone on `/ɡ/`:
+
+> `zanal gegunum blazozon.`
+>
+> z-book | [g-ownership | bl-Azozon]
+>
+> "The book is Azozon's." (Azozon owns it.)
 
 The stance vowel and the ending mean what they mean on `/ɡ/`:
 
@@ -408,10 +414,10 @@ z-Azozon | v-sing | th-competence-unmet-modifiable
 *Azozon sings, and that knocks my confidence.* (modifiable)
 :::
 
-**5.** `zodahal godethur gobathal.`
+**5.** `zodahal godethur gobathal gal.`
 
 ::: details Show answer
-[z-tent | g-pleasure-unmet-passing | g-physical-met-lasting]
+z-tent | [g-pleasure-unmet-passing | g-physical-met-lasting | g-and]
 
 *My tent is unpleasant for now, but it serves the physical sake in the long term.*
 :::

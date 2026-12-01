@@ -17,7 +17,7 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 
 ### Property (*is ADJ*)
 <a id="classification-property"></a>
-<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese); `-n` names the country itself. -->
+<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* takes a closing `gal` (joins.md). A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese); `-n` names the country itself. -->
 
 To say someone *is* a quality (*Azozon is challenging*), say the noun and then the quality on `/ɡ/`. It's the pair you already write for *a blue dog*, and you add nothing to it: there's no verb and no separate *is*. The `/ɡ/` word is the piece English would put after *is*.
 
@@ -34,6 +34,16 @@ Those two words are also how you say *challenging Azozon*. With a period after t
 > [z-Azozon | g-challenge] | d-dog | v-see
 >
 > "Challenging Azozon sees a dog."
+
+The same holds when a noun has two `/ɡ/` words and a period. Only the last one is the predicate, and the ones before it describe the noun, as they would in a longer sentence:
+
+> `zodozel gonumul gelazem.`
+>
+> [z-dog | g-angry | g-big]
+>
+> "An angry dog is big."
+
+Here *angry* only says which dog you mean. To say that a dog is both angry and big, the two words need a join word after them, which comes with lists later.
 
 English can also put the quality after the verb, as in *Alazun left tired*. In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`. Give the state its own sentence instead:
 
@@ -52,7 +62,7 @@ To say someone belongs to a country or tradition (*Japanese*), use the `-m` endi
 > "Azozon is Japanese."
 
 ### Kind / role {#classification}
-<!-- Agent summary: *X is a KIND* / *X has a ROLE* = noun + the kind word on `/ɡ/` right after it, no word for *is* (`zazozon godozel.` = Azozon is a dog; `zazozon gagayul.` = Azozon is a guard). Called classification: it puts someone in a category. The same root on `/z/` is the one who acts, in a sentence with a verb (`zodozel vowurol.` = a dog walks). -->
+<!-- Agent summary: *X is a KIND* / *X has a ROLE* = noun + the kind word on `/ɡ/` right after it, no word for *is* (`zazozon godozel.` = Azozon is a dog; `zazozon gagayul.` = Azozon is a guard). With a quality after it, the quality is the predicate: `zazozon godozel gelazem.` = Azozon the dog is big (*Azozon is a big dog* takes a closing `gal`). Called classification: it puts someone in a category. The same root on `/z/` is the one who acts, in a sentence with a verb (`zodozel vowurol.` = a dog walks). -->
 
 To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun. It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*. This use is called **classification**, because it puts someone in a category instead of describing a quality.
 
@@ -69,6 +79,14 @@ A role works the same way as a kind:
 > z-Azozon | g-guard
 >
 > "Azozon is a guard."
+
+A kind word followed by a quality is the case above: the last `/ɡ/` word is the predicate, so the kind word only describes the noun. This says Azozon the dog is big, not that Azozon is a big dog:
+
+> `zazozon godozel gelazem.`
+>
+> [z-Azozon | g-dog | g-big]
+>
+> "Azozon the dog is big."
 
 **Compare with:** on `/z/`, the kind word is the one who acts, and the sentence has a verb. When the subject *is* that kind, keep the kind word on `/ɡ/`.
 

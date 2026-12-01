@@ -118,6 +118,25 @@ export function isKindReference(part: NpCoord["parts"][number]): boolean {
 }
 
 /**
+ * A `/ɡ/` clause hinge with no `/b/` of its own right before one that has one: one hinge, sharing that `/b/`
+ * (`gebem gahum blugalal`, because-and-iff.md#choosing-a-hinge).
+ */
+function stacksGHinge(lead: GPackage | undefined, hinge: GPackage | undefined): boolean {
+  const isHinge = (adj: GPackage | undefined) => adj?.word.pos === "g" && adj.word.reading === "overlay" && adj.word.overlay?.kind === "clause_hinge";
+  return isHinge(lead) && !lead!.hosted && isHinge(hinge) && !!hinge!.hosted;
+}
+
+/**
+ * The `/ɡ/` words a verbless clause's predicate holds among a noun's adjectives: its `predicateAdj`, with a stacked hinge
+ * right before it ({@link stacksGHinge}); none when the noun does not hold it (predication.md#property-is-adj).
+ */
+export function predicateAdjs(clause: Clause, adjs: readonly GPackage[]): GPackage[] {
+  const at = clause.predicateAdj ? adjs.indexOf(clause.predicateAdj) : -1;
+  if (at < 0) return [];
+  return stacksGHinge(adjs[at - 1], adjs[at]) ? [adjs[at - 1]!, adjs[at]!] : [adjs[at]!];
+}
+
+/**
  * *No K*: a `zul` fence with no items + the kind on shared `/ɡ/` (universals-domains.md#universals-domains-generics): the
  * same shape as *every K*, so its kind is the shared kind and its fence a binder (interpreter.md `joinSeries:u:kind`).
  */

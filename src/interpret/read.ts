@@ -12,7 +12,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
 import { titledPhrases } from "../parse/scope.js";
-import { isNoKindFence } from "../parse/ast-walk.js";
+import { isNoKindFence, predicateAdjs } from "../parse/ast-walk.js";
 import { isGenericPronoun, isTopicPronoun } from "../parse/resolve.js";
 import type {
   BodyCarry,
@@ -309,13 +309,13 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
   // adjectives flat, so only the ones outside it are read one by one.
   const inList = pkg.adjCoord ? gPackagesOf(pkg.adjCoord) : new Set<GPackage>();
-  // The parser's `predicateAdj`: the `/ɡ/` that says what a verbless clause's noun is (predication.md#classification-property).
-  const predicate = clause.predicateAdj && pkg.adjs.includes(clause.predicateAdj) ? clause.predicateAdj : undefined;
-  const own = pkg.adjs.filter((adj) => !inList.has(adj) && adj !== predicate);
+  // The parser's `predicateAdj`, a stacked hinge pair's lead with it: what a verbless clause's noun is (predication.md#property-is-adj).
+  const predicate = predicateAdjs(clause, pkg.adjs);
+  const own = pkg.adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj));
   const details = [...(pkg.glAdj ? [pkg.glAdj] : []), ...own].map((adj) => adjDetail(adj, here, clause));
-  if (predicate) {
-    const claim = thing(predicate.word);
-    addDetails(claim, [adjDetail(predicate, here, clause)]);
+  if (predicate.length) {
+    const claim = thing(predicate.at(-1)!.word);
+    addDetails(claim, predicate.map((adj) => adjDetail(adj, here, clause)));
     here.reading.claim.predicate.push(claim);
   }
   if (pkg.adjCoord) {

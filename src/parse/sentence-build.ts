@@ -133,6 +133,7 @@ function disambiguateClause(units: Unit[]): Unit[] {
   const item = part.items[0]!;
   if (item.kind !== "package") return units;
   const pkg = item.package;
+  // Several `/ɡ/` words stay in the package, so a phrase with no end mark keeps its tree; `markPredicateAdj` marks the last.
   if (pkg.adjs.length !== 1) return units;
   // A named citation keeps its `/ɡ/` words: `ohun galuden` is a full name, not *Ohu is an Aluden* (proper-names.md#multipart-names).
   if (rest.length === 0 && !pkg.head.pos && pkg.head.ending === "n") return units;
@@ -202,9 +203,9 @@ function splitResolved(resolved: Unit[]): Clause {
 }
 
 /**
- * A verbless clause of one noun with one `/ɡ/`, then only `/h/` words: the `/ɡ/` is the clause's predicate, as in the
- * bare `zazozon gamahum.` ({@link disambiguateClause}), which splits it off only when nothing follows
- * (predication.md#classification-property). A dependent's clause is not disambiguated, so a bare one is marked here too.
+ * A verbless clause of one noun with `/ɡ/` words, then only `/h/` words: the last `/ɡ/` is the clause's predicate (a
+ * stacked hinge before it joins it, `predicateAdjs` in ast-walk.ts), as in the bare `zazozon gamahum.`
+ * ({@link disambiguateClause}), which splits it off only when nothing follows (predication.md#property-is-adj). A dependent's clause is not disambiguated, so a bare one is marked here too.
  */
 function markPredicateAdj(clause: Clause): Clause {
   const [first, ...rest] = clause.units;
@@ -212,10 +213,10 @@ function markPredicateAdj(clause: Clause): Clause {
   const part = first.coord.parts[0];
   if (first.coord.parts.length !== 1 || !part || part.join || part.items.length !== 1) return clause;
   const item = part.items[0]!;
-  if (item.kind !== "package" || item.package.adjCoord || item.package.adjs.length !== 1) return clause;
+  if (item.kind !== "package" || item.package.adjCoord || item.package.adjs.length === 0) return clause;
   // A named citation keeps its `/ɡ/` words (proper-names.md#multipart-names), as in disambiguateClause.
   if (rest.length === 0 && !item.package.head.pos && item.package.head.ending === "n") return clause;
-  clause.predicateAdj = item.package.adjs[0]!;
+  clause.predicateAdj = item.package.adjs.at(-1)!;
   return clause;
 }
 

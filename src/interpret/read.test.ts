@@ -358,10 +358,11 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(make?.hosted?.kind === "thing" && make.hosted.root === "azozo");
   });
 
-  it("because-and-iff.md:18: a stacked `gebem` on a noun takes the `gahum` detail's condition", () => {
+  it("because-and-iff.md:18: a stacked `gebem` on a noun takes the `gahum` detail's condition, the pair one predicate", () => {
     const hinges = (reading: Reading) => {
-      const z = reading.claim.roles.z;
-      return z?.kind === "thing" ? z.details.filter((d) => d.key === "overlay:clause_hinge:g") : [];
+      const [pred, more] = reading.claim.predicate;
+      assert.equal(more, undefined);
+      return pred?.kind === "thing" ? pred.details.filter((d) => d.key === "overlay:clause_hinge:g") : [];
     };
     const [needs, fact] = hinges(readText("zazozon gebem gahum blalazun.", tables)[0]!);
     assert.equal(needs?.values.gloss, "only-if");
@@ -447,6 +448,15 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     // A noun with its adjective under a verb keeps it as a detail.
     const described = one("[z-Azozon | g-sleepy] | v-walk");
     assert.equal(described.claim.predicate.length, 0);
+  });
+
+  it("predication.md#property-is-adj: of several bare `/ɡ/` words with no verb, the last is the predicate", () => {
+    for (const text of ["zodozel gonumul gelazem.", "zodozel gonumul gelazem hahom blezuvel."]) {
+      const { claim } = readText(text, tables)[0]!;
+      const [pred, more] = claim.predicate;
+      assert.ok(pred?.kind === "thing" && pred.root === "elaze" && !more, text);
+      assert.ok(claim.roles.z?.kind === "thing" && claim.roles.z.details.map((d) => d.words[0]?.raw).join() === "gonumul", text);
+    }
   });
 
   it("list-structure.md:113: *respectively* names its partner list", () => {

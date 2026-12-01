@@ -1421,8 +1421,8 @@ function isVerblessClaim(clause: Clause, shared: readonly SharedRecord[]): boole
   if (next?.kind === "hook" && next.job === "genitive") {
     if (last?.kind === "package" && last.package.adjs.at(-1)?.word.pos === "g") return true;
   }
-  // A lone content noun whose package keeps several `/ɡ/` words, with nothing but `/h/` words after: they are its
-  // predicate (`zanal godethur guwathal.`), as one `/ɡ/` is (`markPredicateAdj`).
+  // A lone content noun whose package keeps several `/ɡ/` words, with nothing but `/h/` words after: the last is its
+  // predicate (`zodozel gonumul gelazem.`), as one `/ɡ/` is (`markPredicateAdj`).
   if (onePart && last?.kind === "package" && last.package.head.family.kind === "content" && last.package.adjs.length > 1) {
     if (last.package.adjs.every((adj) => adj.word.pos === "g") && rest.every((unit) => unit.kind === "h")) return true;
   }
