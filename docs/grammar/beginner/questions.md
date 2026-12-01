@@ -97,6 +97,36 @@ Written after the question, the reply is a new [turn](speech-moves.md#turn-y), s
 >
 > "Who walks?" "Azozon, I think."
 
+A turn of one citation can also open with the question word. After a fill-ask, `yel azozon.` offers a guess and asks whether it is right, so the blank stays open until the asker confirms it. After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently.
+
+> `yel zar vowurol. yel azozon.`
+>
+> y-question | z-wh | v-walk . y-question | Azozon
+>
+> "Who walks?" "Azozon?"
+
+> `zalazun veruvol. yel alazun.`
+>
+> z-Alazun | v-run . y-question | Alazun
+>
+> "Alazun runs." "Alazun?"
+
+The prohibition word `yul` before a citation rules that one out. After a fill-ask, it says who or what should not fill the blank. That is a wish about what happens, not a claim, so it fills nothing. Anywhere else, it bans the thing: whatever someone would do with it, they should not.
+
+> `yel zar vowurol. yul azozon.`
+>
+> y-question | z-wh | v-walk . y-prohibition | Azozon
+>
+> "Who walks?" "Not Azozon!"
+
+> `yul odozel.`
+>
+> y-prohibition | dog
+>
+> "No dogs!"
+
+The command word `yol` does not open a turn of one citation. A command needs a verb, because a noun alone does not say what to do: *coffee* could mean *bring me coffee*, *make coffee* or *I want coffee*.
+
 Only the sentence right after the question fills the blank, whoever says it. Once another sentence or a new question comes between, the blank is closed. A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank. A reply that opens with a sentence linker, such as *by the way*, is a new remark, not the answer, and a name inside a quote is the quoted person's words, not your answer.
 
 A reply of more than one noun keeps its letters. It is a short reply: a sentence that only fills the blank. It reaches back to the question right before it, and each word fills the blank with its letter.

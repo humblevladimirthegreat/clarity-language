@@ -51,6 +51,19 @@ describe("parse — clause.md beginner", () => {
     assert.equal(result.utterances[0]!.bodies[0]!.clause.units[0]!.kind, "np");
   });
 
+  // A question or prohibition word opens a turn of one citation: a guess or echo, and *not X!* (questions.md#fill-ask).
+  for (const [text, act] of [
+    ["yel zar vowurol. yel azozon.", "yel"],
+    ["zalazun veruvol. yem alazun.", "yem"],
+    ["yel zar vowurol. yul azozon.", "yul"],
+  ] as const) {
+    it(`parses ${text} as a citation turn after ${act}`, () => {
+      const turn = parseText(text).utterances.at(-1)!;
+      assert.equal(turn.left.force?.raw, act);
+      assert.equal(turn.bodies[0]!.fragment, true);
+    });
+  }
+
   it("parses greeting bid azozoxan. as vocative-shaped left edge", () => {
     const result = parseText("azozoxan.");
     assert.equal(result.utterances[0]!.left.vocatives[0]?.raw, "azozoxan");

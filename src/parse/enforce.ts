@@ -127,10 +127,13 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables): void
       if (body.linker && body.clause.units.length === 0 && topicEffect(body.linker) === "none") {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
-      // A reply turn of one citation opens with a statement word (`yal azozon.`, `yam azozon.`, questions.md#fill-ask).
+      // A turn of one citation opens with a statement word (`yal azozon.`, a reply), a question word (`yel azozon.`, a guess
+      // or an echo) or a prohibition word (`yul azozon.`, *not Azozon!*); a command needs an action a bare noun does not
+      // name (questions.md#fill-ask).
       const act = actWord(left);
-      const statement = act?.family.kind === "joinMarker" && act.family.series === "a";
-      if (body.fragment && act && !statement) throw new ConstructionError("citationTurn", act.raw);
+      const series = act?.family.kind === "joinMarker" ? act.family.series : undefined;
+      const citable = series === "a" || series === "e" || series === "u";
+      if (body.fragment && act && !citable) throw new ConstructionError("citationTurn", act.raw);
       enforceOffsets(body.clause.units, directive);
       enforceHandDepthChannel(body.clause.units);
     }
@@ -273,7 +276,7 @@ function enforceCitationSentences(tokens: IToken[]): void {
     start = end + 1;
     const citations = sentence.filter((token) => tokenMatcher(token, Citation));
     if (citations.length === 0) continue;
-    // An act word may open a reply turn of one citation (`yal azozon.`).
+    // An act word may open a turn of one citation (`yal azozon.`, `yel azozon.`).
     while (sentence[0] && isAny(sentence[0], [Force, Tone])) sentence.shift();
     const run = sentence.map((token) => token.image).join(" ");
     if (citations.length > 1) throw new ConstructionError("citationFragmentOnePhrase", run);

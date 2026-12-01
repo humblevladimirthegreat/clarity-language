@@ -204,7 +204,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol azozol.", rejection: "citationInClause", valid: "azozon." },
   { invalid: "azozon ahelan al.", rejection: "citationFragmentOnePhrase", valid: "zazozon zahelan zal" },
   { invalid: "azozon odozel.", rejection: "citationFragmentOnePhrase", valid: "zazozon dodozel" },
-  { invalid: "yel zar vowurol. yel azozon.", rejection: "citationTurn", valid: "yel zar vowurol. yal azozon." },
+  { invalid: "yel zar vowurol. yol azozon.", rejection: "citationTurn", valid: "yel zar vowurol. yal azozon." },
   // A same-role word goes between two phrases of one role, B never on /b/, and only on -m / -l (same-role-words.md).
   { invalid: "zazozon abam vowurol.", rejection: "sameRoleSides", valid: "zazozon abam zahelan vowurol." },
   { invalid: "abam zahelan zazozon vowurol.", rejection: "sameRoleSides", valid: "abam." },
