@@ -1,6 +1,7 @@
 # Grammar gaps: what is left
 
-**Status:** IN PROGRESS 2026-12-01: phase 1 done (GL1 `th#N` after INTUITION taught; GL2 the `/h/` hinge's stand-in links to the next sentence, solver row 47 `while`; GL3 the relations.md allowlist row; GL4 the gap map; 31 coverage rises accepted in the ratchet). Next: phase 2. G1 was already fixed (dropped). G8 waits on D1 and G10 on D3, both blocking; no later unit builds on them. GL8's role-compound regression moved to a new phase 3 unit, GL9, since its likely file (`morph-gloss.ts`) is also GL7's. `solve.test.ts` is 1519 lines (over the 1500 ceiling, a warning); GL5 splits it first.  
+**Status:** IN PROGRESS 2026-12-01: phases 1 and 2 done. Phase 2: GL5 split `solve.test.ts` (new `solve-rounds.test.ts`) and fixed G2 in `solve.ts` (a question over a `u` list answers item by item, and from a stated whole-list denial); GL6 added solver rows 48–50 (the sake frame in new `translate-sake.ts`; a reported question's blank inside `derl`; a `xan`/`xun` clause sequence); GL7 fixed G3 (`read-reply.ts`, a citation reply fills an `aor` range blank's role) and G9 (`resolve.ts`, a number blank inside `derl` stays with the inner clause, glossed `d-how-many`); GL8 fixed G5 (`frames-hinge.ts`, `claim.ts`: a hinge whose `bl-` word stands for a clause) and the how-you-feel.md:226 `slot:newMember` regression (`frames-sake.ts`). 14 ratchet keys fell. Next: phase 3 (GL9). G8 waits on D1 and G10 on D3, both blocking; no later unit builds on them.  
+**Found in phase 2, not planned (for the idea this plan becomes):** (a) a verbless noun-plus-`/ɡ/` clause with words after it is bracketed by the parse gloss (`[z-Azozon | g-sleepy]`) but not by the realizer, so 5 texts that now pass the clause hinge stop at `noSpell` (nested-dependents.md:15, special-values.md:187/193/406, usually-vs-must.md:73; also `zazozon guzemel hwuzel.`); the fix matches the parser's bracketing in `claim.ts`'s noun-package logic. (b) `zohahal guwathal.` then `? zohahal guwatham.` answers `unknown`: no page says whether a question's `-m` matches any horizon (worker's recommendation, medium: leave it). (c) The `xan`/`xun` row does not encode clause order (medium: fine until a question asks about order). (d) `zazozon vanam darl zar vowurol.` encodes `cl(owuro(z(ls("t:0.0",z))))`, an odd reading that predates phase 2. (e) A hinge inside a stance list (`frames-stance.ts`) still has no clause-landmark path.  
 **Decided by agent:** 2026-12-01: a digitless number word inside `derl` under a statement is the reported question's blank, as `zar` is (D2, for G9; taught in [fill-ask-roles.md § blank-in-dependent](../../grammar/intermediate/fill-ask-roles.md#blank-in-dependent)); medium; not flagged; `fbea3f10`.  
 **Earlier user decisions (2026-12-01):** ratchet rises that the map sorts as coverage are accepted with a reason, and each regression is fixed. A trailing hinge stand-in stays unread and is not rejected. The plan was cut down on 2026-12-01 from the plan of the same name, whose seven phases shipped (D-79 to D-84).  
 **Related:** [sentence-linkers.md](../../grammar/intermediate/sentence-linkers.md), [clause-sequence.md](../../grammar/beginner/clause-sequence.md), [fill-ask-roles.md](../../grammar/intermediate/fill-ask-roles.md), [resume-sense.md](../../grammar/intermediate/resume-sense.md), [sakes.md](../../grammar/beginner/sakes.md), [ranges.md](../../grammar/intermediate/ranges.md), [say-reasons.md](../../grammar/say-reasons.md), [solver.md](../../meta/solver.md), [interpreter.md](../../meta/interpreter.md), [`round-trip-ratchet.json`](../../../src/round-trip/round-trip-ratchet.json).  
@@ -15,37 +16,13 @@ The gap map, `docs/proposals/run-state/grammar-gaps/gap-map.md`, holds each gap'
 
 **Style.** The grammar edits come to a few sentences and add no section, so there is no style gate: whoever writes them checks them against the [checklist](../../meta/doc-style.md#checklist).
 
-### Phase 2: the gap fixes
-
-**Wave.** GL5 to GL8, each in its own worktree; their files do not overlap. No tail.
-
-**GL5. Solver questions (G2), and the `solve.test.ts` split.**  
-Agent `proposal-worker`, `model: opus`, effort `high`.  
-First split `src/interpret/solve.test.ts` (1519 lines) at a clean seam into a new `src/interpret/solve-*.test.ts`, moving tests only. Then G2: a question that asks a whole-list denial answers from row 4 when the log holds the same sentence (`zazozon vowurol veruvol val vul.` then the same as a question → `yes`, now `unknown`); the *neither* form (row 21, `vaem vul`) now answers `no`, which is wrong, and is fixed with it ([set-joins.md § exclusivity](../../grammar/intermediate/set-joins.md#exclusivity-and-denying-a-whole-list)). The map places the fault in `fits` on `i(Id, K)` for the question's own list. If the fix needs a `translate*.ts` file, stop and report (GL6 owns them this phase). A `run.test.ts` or `src/game/` test, or a solver golden, that changes outcome is a stop. The new test file needs `npm run test-doc-reads -- --write FILE` after the merge (the orchestrator's).  
-**May edit:** `src/interpret/match.ts`, `src/interpret/solve.ts`, `src/interpret/match.test.ts`, `src/interpret/solve.test.ts`, a new `src/interpret/solve-*.test.ts`.
-
-**GL6. Solver rows (G4, G7, G8b).**  
-Agent `proposal-worker`, `model: opus`, effort `high`.  
-G4: a row for the sake frame (`zohahal guwatham.` → `noRow lexReading:sake:g`), from [sakes.md](../../grammar/beginner/sakes.md) (examples :81–126), in a new `src/interpret/translate-sake.ts` that `translate.ts` imports (`translate.ts` is 1377 lines); the term shape is the unit's call. G7: a row for a reported question, so `zazozon vanam derl zar vowurol.` encodes the say claim with an open blank inside its content ([fill-ask-roles.md § blank-in-dependent](../../grammar/intermediate/fill-ask-roles.md#blank-in-dependent)); a digitless number blank there reads the same way (D2), but GL7 builds that reading this phase, so test G7 with `zar` only. G8b: the inline `xun` (`zazozon vehohel xun zazozor vowurol.`, `noRow clauseJoin` at `translate.ts:433`) gets a row, so `? zazozor vowurol.` answers `no` ([clause-sequence.md](../../grammar/beginner/clause-sequence.md) :50–66). Each row gets its line in [solver.md](../../meta/solver.md#translation-table).  
-**May edit:** `src/interpret/translate.ts`, a new `src/interpret/translate-sake.ts`, `src/interpret/translate-say.ts`, `src/interpret/translate-helpers.ts`, `src/interpret/translate-links.ts`, `src/interpret/translate.test.ts`, a new `src/interpret/translate-*.test.ts`, `docs/meta/solver.md` (the new rows only).
-
-**GL7. Reader and parser (G3, G9).**  
-Agent `proposal-worker`, `model: opus`, effort `high`.  
-G3: the reader rebuilds a citation reply to an `aor` blank (`yel zazozon aor zahelan varuyol.` / `Alazun: yal alazun.` reads `claim verb -`), per [ranges.md](../../grammar/intermediate/ranges.md) :133, in `read-reply.ts`. G9: a bare number blank inside `derl` stays with the inner clause. Under a question (`yel zawan vanam derl drar zazozon vayebel.`, now `ask: fillAsk`), `src/parse/resolve.ts:1037` pushes `isJoinGap` words straight to `ctx.gaps`, bypassing `pushGap` (:1005); route them through it (`resolve.ts` is 1498 lines: no growth). Under a statement (D2, decided): `zalazun vanam derl dogozelx grar zazozon vayebel.` reads as a reported question's blank, not *some amount*; `morph-gloss.ts` imports `isDigitlessNumberBlank` from `resolve.ts`. A parser change ships with its grammar edit: the reading is already on fill-ask-roles.md; classify any new construction in [interpreter.md § classification table](../../meta/interpreter.md#classification-table).  
-**May edit:** `src/interpret/read-reply.ts`, `src/interpret/read.ts`, `src/parse/resolve.ts`, `src/parse/morph-gloss.ts`, their tests (`read-reply.test.ts`, `read-clauses.test.ts`, `read.test.ts`, the `src/parse/` tests of those files), `docs/meta/interpreter.md` (the rules these change).
-
-**GL8. Round trip (G5, and the sake regression).**  
-Agent `proposal-worker`, `model: opus`, effort `high`.  
-G5: say-reasons.md:170 and :178 fail at `lexReading:sake` (`npm run realize -- view 'thawethumam thahul blarl zuwen vezuyol.'`): the stance path for a `/th/` sake word has no rule for a hinge whose landmark is a clause (`src/realize/frames-stance.ts:90`, with `frames-sake.ts`). The page's sentences are right; fix the code. The `slot:newMember` regression at how-you-feel.md:226: `src/realize/frames-sake.ts:77` has no rule for a `/ɡ/` sake word with more than its sake frame.  
-**May edit:** `src/realize/frames-stance.ts`, `src/realize/frames-sake.ts`, their tests.
-
 ### Phase 3: the role-compound regression
 
 **GL9. Role compounds come back as their noun sense.**  
 Agent `proposal-worker`, `model: opus`, effort `high`.  
 Two `slot:newMember` regressions: at say-people-places.md:60 and say-tense.md:307 a role compound's root comes back as its noun sense (`sit` → `chair`, `see` → `eye`). They first failed after `67e95330`; the map guesses `src/parse/morph-gloss.ts`, changed by `68c3c7a2` and `eee8b20c` (low confidence). Find the layer with `npm run round-trip -- --detail slot:newMember --per-key 3` and `git show` on those commits, then fix it. If the fix is in the realizer, it edits only the file the cause is in.  
 **May edit:** `src/parse/morph-gloss.ts` or the one `src/realize/` file the cause is in, and its tests.  
-**Close.** With GL8 and GL9 merged, the orchestrator accepts what is left of `slot:newMember`'s rise (55 new texts, per the map) with `npm run round-trip -- --lower --accept slot:newMember --reason TEXT`, step 3 of [commits](#commits). Phase 3 runs the final gate.
+**Close.** With GL8 and GL9 merged, the orchestrator accepts what is left of `slot:newMember`'s rise (130 → 177 after phase 2's `--lower`) with `npm run round-trip -- --lower --accept slot:newMember --reason TEXT`, step 3 of [commits](#commits). Phase 3 runs the final gate.
 
 ### Rule digest (copied into every brief)
 
@@ -71,7 +48,7 @@ The orchestrator commits each worktree unit as its worker reports, staging only 
 4. The [rebase onto `main`](../../meta/procedures/proposals.md#rebase-before-the-final-check) and the full `verify`.
 5. The consolidated proposal, one commit.
 
-Expected: phase 2 has up to 4 unit commits, up to 3 tool commits and 1 consolidation commit; phase 3 has 1 unit commit, up to 3 tool commits and the commit that deletes the proposal and its run-state folder.
+Expected: phase 3 has 1 unit commit, up to 3 tool commits and the commit that cuts the proposal down to an idea (D1, D3 and the *Found in phase 2* list are left) and removes its run-state folder.
 
 ## Open decisions
 
