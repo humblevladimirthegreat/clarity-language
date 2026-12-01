@@ -1512,7 +1512,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "3d3b33e23182",
+    "hash": "7e5340b85fb4",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1527,7 +1527,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "6d096d87145e",
+    "hash": "57d0417cd9f2",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -1556,7 +1556,7 @@
     ]
   },
   "src/parse/sentence-parser.test.ts": {
-    "hash": "672fc5c9283a",
+    "hash": "1e70ed6de7dc",
     "reads": []
   },
   "src/parse/series.test.ts": {
