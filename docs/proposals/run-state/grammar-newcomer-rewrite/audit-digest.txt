@@ -17,7 +17,9 @@
   sweeping line that opens a section (*A span is for X*) and contradicts an exception later on the page; a closing line on a
   table that claims *the one row that …*; a sentence that ranks a contrast (*matters most when …*);
   a lead-in that names one difference (*what moves is X*) when the examples differ in more; *X is what
-  makes this a Y* when two features together make it; *only X does Y* scoped wider than its table.
+  makes this a Y* when two features together make it; *only X does Y* scoped wider than its table;
+  a choice rule simplified into a surface test that a valid sentence breaks; a translation that adds
+  *does* to a noun model.
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

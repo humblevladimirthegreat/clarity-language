@@ -65,6 +65,9 @@
 - H2's audit and style unit found these; avoid them: a lead-in that names one difference (*what
   moves is X*) when the examples differ in more; *X is what makes this a Y* when two features together
   make it; *only X does Y* that holds only inside the table it follows (scope it: *in the default orders*).
+- H3's audit found these; avoid them: a choice rule simplified into a surface test (*a sentence with a
+  verb takes X*) that a valid sentence breaks (state the page's own rule); an English translation that
+  adds *does* to a noun model (*like Ahelan does*), which claims the model does the act too.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence; a single word passes alone.
 - Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner
