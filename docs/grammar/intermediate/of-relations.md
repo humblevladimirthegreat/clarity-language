@@ -140,6 +140,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *contents* | `gadam` | 🫙 from *jar*: the vessel named by what it stores |
 | *origin* | `gaham` | 🗾 from *country*: where it comes from |
 | *depiction* | `guvam` | 🎎 from *figurines*: small figures of the people they show |
+| *about* | `gehugom` | #️⃣ from *hash mark*: a hashtag marks what a post is about |
 
 **Review:**
 
@@ -157,7 +158,9 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *wood* | `ulol` |
 | *saw* | `ozowul` |
 | *camera* | `ugewel` |
+| *book* | `anal` |
 | *smell* | `vonebel` |
+| *tell* | `vezuyol` |
 | *see* | `vayebel` |
 | *find* | `vumewel` |
 
@@ -195,6 +198,14 @@ z-Azozon | [d-house | [g-material | bl-wood]] | v-see
 z-Ahelan | [d-camera | [g-depiction | bl-station]] | v-see
 :::
 
+**5.** *Azozon finds a book about wine.*
+
+::: details Show answer
+`zazozon danal gehugom blowudal vumewel.`
+
+z-Azozon | [d-book | [g-about | bl-wine]] | v-find
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zazozon dahebal gobom blalazun vayebel.`
@@ -227,6 +238,14 @@ z-Alazun | [d-luggage | [g-origin | bl-station]] | v-find
 z-Alazun | [d-camera | [g-depiction | bl-Ahelan]] | v-find
 
 *Alazun finds a photo of Ahelan.*
+:::
+
+**5.** `zahelan bazozon vezuyol hehugom blezahol.`
+
+::: details Show answer
+z-Ahelan | b-Azozon | v-tell | [h-about | bl-station]
+
+*Ahelan tells Azozon about the station.*
 :::
 
 #### Fix it {#intermediate-fix-it}
