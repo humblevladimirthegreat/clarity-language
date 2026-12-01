@@ -109,17 +109,21 @@ function allowsImpliedSubject(word: LexWord): boolean {
 
 function disambiguateClause(units: Unit[]): Unit[] {
   // Verbless `zazawan godogol gul` / `zazawan garedel gumuzem gal`: the joined list is the predicate. `/h/` words may
-  // follow it, as after a verb's `vul` (`zazozon godozel gul hual.`, *never a dog*: label-reach.md#classification-packaging).
-  if (units[0]?.kind === "np" && units.slice(1).every((unit) => unit.kind === "h")) {
-    const coord = units[0].coord;
+  // stand before or after it, as around a verb's `vul` (`zazozon godozel gul hual.` / `hual zazozon godozel gul.`,
+  // *never a dog*: label-reach.md#classification-packaging).
+  const npAt = units.findIndex((unit) => unit.kind !== "h");
+  const subject = units[npAt];
+  if (subject?.kind === "np" && units.every((unit, i) => i === npAt || unit.kind === "h")) {
+    const coord = subject.coord;
     const part = coord.parts[0];
     const item = coord.parts.length === 1 && part && !part.join && part.items.length === 1 ? part.items[0] : undefined;
     if (item?.kind === "package" && item.package.adjCoord) {
       const { adjCoord, ...pkg } = item.package;
       return [
+        ...units.slice(0, npAt),
         { kind: "np", coord: { level: coord.level, parts: [{ items: [{ kind: "package", package: { ...pkg, adjs: [] } }], shared: [] }] } },
         { kind: "gCoord", coord: adjCoord },
-        ...units.slice(1),
+        ...units.slice(npAt + 1),
       ];
     }
   }

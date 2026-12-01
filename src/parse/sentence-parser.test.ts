@@ -176,6 +176,16 @@ describe("sentence-parser synthetic", () => {
     assert.deepEqual(units.map((u) => u.kind), ["predicate"]);
   });
 
+  it("splits a kind word's joined predicate from its noun with /h/ words before or after (label-reach.md#classification-packaging)", () => {
+    for (const [text, kinds] of [
+      ["zazozon godozel gul hual.", ["np", "gCoord", "h"]],
+      ["hual zazozon godozel gul.", ["h", "np", "gCoord"]],
+    ] as const) {
+      const units = parseSentenceTokens(tokens(text)).utterances[0]!.bodies[0]!.clause.units;
+      assert.deepEqual(units.map((u) => u.kind), kinds, text);
+    }
+  });
+
   it("keeps a stance join fence after /th/ words", () => {
     const units = parseSentenceTokens(tokens("zazozon vuwalal thuvuvum thul.")).utterances[0]!.bodies[0]!.clause.units;
     const raws = units.flatMap((u) => (u.kind === "h" ? [u.unit.word.raw] : []));

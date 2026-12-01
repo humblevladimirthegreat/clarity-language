@@ -6,7 +6,7 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #equatives-oe-shared-scale: 1 construction home
+- #equatives-oe-shared-scale: 1 construction home, 1 rejection
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
@@ -88,7 +88,7 @@ Without `wohalal`, this is `zazozon zalazun zol gamahum.` again, which says who 
 <a id="equatives"></a>
 <a id="equative"></a>
 <a id="as-as"></a>
-<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). A tie says only that the two match, not that either has the quality. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe` ≈ rank then choice (one shared rank). -->
+<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe` ≈ rank then choice (one shared rank). -->
 
 With *as challenging as*, you don't rank anyone higher: you say two people have the quality to the same degree. Write both names, then the tie **`zoel`**, then the shared adjective (`/ɡ/`). A tie is a rank join with two vowels, `o` then `e`. (cue: think of `oe` as *rank*, then *choice*: the two share one rank)
 
@@ -122,12 +122,15 @@ The ending says how close the match is. Closed `-l` (`zoel`) is an exact match, 
 
 A tie says only that the two match. It doesn't say that either one has the quality: `zazozon zalazun zoel gamahum` can describe two people who are both hardly challenging.
 
-Three English sentences are close to *as … as* and take a different form:
+A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`. How close the match is is already the tie's ending.
+
+Four English sentences are close to *as … as* and take a different form:
 
 | English | Ageben form | What the sentence says |
 |---------|-------------|------------------------|
 | *Azozon is challenging* | the name followed by the adjective ([property](predication.md#classification-property)): `zazozon gamahum` | one person has the quality, with nobody to compare with |
 | *Both are challenging* | an *and*-list followed by the shared adjective: `zazozon zalazun zal gamahum` | each one has the quality, with no ranking and no match |
+| *Both are very challenging* | the `/w/` word on the *and*-list's adjective: `zazozon zalazun zal welazem gamahum`. After a tie a `/w/` word is not a sentence | each one has the quality to a high degree |
 | *Azozon walks like Alazun* | resemblance, [*like*](clause.md#extra-nouns) `hewem` and then the other person: `zazozon vowurol hewem blalazun.` | how Azozon walks, not two people having the same degree of a named quality |
 
 The two joins on this page, side by side:

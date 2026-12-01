@@ -41,6 +41,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol om buwen.", rejection: "genitiveHost", valid: "zazozon vowurol bazozor om buwen." },
   { invalid: "zazozon vowurol thohem om buwen.", rejection: "genitiveHost", valid: "zodozel om buwen vowurol." },
   { invalid: "om buwen vowurol.", rejection: "genitiveHost", valid: "zazozon vowurol." },
+  // A hook on a list item follows the last item only (list-structure.md#shared-after-the-join).
+  { invalid: "zodozel om bahelan zogozel zal vowurol.", rejection: "listHookNotLast", valid: "zogozel zodozel om bahelan zal vowurol." },
   { invalid: "zazozon vowurol?", rejection: "sentenceEndMark", valid: "zazozon vowurol." },
   { invalid: "yel vuyahal!", rejection: "sentenceEndMark", valid: "yol vuyahal." },
   { invalid: "zazozon !!!vowurol.", rejection: "toneStack", valid: "zazozon !!vowurol." },
@@ -119,6 +121,8 @@ const ROWS: Row[] = [
   { invalid: "uel zalazun veruvol.", rejection: "hookDiscourseStack", valid: "xugohul zalazun veruvol." },
   { invalid: "zuvayal ar zazozon.", rejection: "hookResumeNoun", valid: "zuvayal al zazozon" },
   { invalid: "zazozon zol h+2 vowurol.", rejection: "rankJoinNumberManner", valid: "zazozon zalazun zol h+ vowurol." },
+  // A tie has no gap to size: no /w/ word between it and its adjective (comparatives.md#equatives).
+  { invalid: "zazozon zalazun zoel wohalal gamahum.", rejection: "tieDegree", valid: "zazozon zalazun zol wohalal gamahum." },
   { invalid: "zazozon vowurol th-3.", rejection: "stanceNumber", valid: "zazozon vowurol th+70." },
   { invalid: "zazozon vowurol th#-2.", rejection: "stanceNumber", valid: "zazozon vowurol th#2." },
   { invalid: "zazozon vowurol th#1.", rejection: "handDepth", valid: "zazozon vowurol thebam th#2." },

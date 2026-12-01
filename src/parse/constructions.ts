@@ -839,6 +839,7 @@ export function constructionRegistry(overlays: Iterable<OverlayEntrySource>): Ma
 export const REJECTIONS = {
   verbSharedOwn: { anchor: "verb-and-stance-joins.md#vp-clause-forms", summary: "a joined verb with its own object or recipient takes no shared one: say it in that verb's item, or share it and drop the item's own" },
   genitiveHost: { anchor: "social-ties.md#genitive", summary: "`om` + `/b/` follows the noun B uses" },
+  listHookNotLast: { anchor: "list-structure.md#shared-after-the-join", summary: "a hook + `/b/` on a list item follows the last item, right before the join word: put the item with the hook last (`zogozel zodozel om bahelan zal`)" },
   turnSeriesCall: { anchor: "speech-moves.md#vocative", summary: "an act or polar series word takes -l / -m / -r, never the call ending -n (`yan`, `yaen`)" },
   polarOrder: { anchor: "questions.md#polar-particle", summary: "a polar word is one answer or one check-back: not two in a row, and not before an act word (an answer and then a question are two turns)" },
   checkBackBody: { anchor: "polar-inventory.md#check-backs", summary: "a check-back (`yel` and a polar word) is a turn of its own: end it with a period (`zazozon vowurol. yol yael.`)" },
@@ -888,6 +889,7 @@ export const REJECTIONS = {
   },
   barCount: { anchor: "bars.md#bars", summary: "a rank fence ranks one item against one bar; with a bar there is no second comparee, noun or bar" },
   rankJoinNumberManner: { anchor: "comparative-arity.md#manner-scale", summary: "the /h/ after a rank join is a manner word; the only number there is digitless h+ (how often)" },
+  tieDegree: { anchor: "comparatives.md#equatives-oe-shared-scale", summary: "no /w/ word between a tie (zoel / zoem) and its adjective: a tie has no gap to size; a factor goes on /h/ after the adjective" },
   zoneKind: {
     anchor: "contrary-to.md#contrary-to-stance",
     summary: "the stance after uom says what the event goes against: a channel, PLAN, DECISION, WANT, a ban, a requirement, a refusal, or a speaker attitude",

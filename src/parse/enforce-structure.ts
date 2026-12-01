@@ -87,6 +87,10 @@ function enforceShared(join: LexWord | undefined, shared: CoordShared[]): void {
     if (RANK_SERIES.has(s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
+    // A tie (`zoel` / `zoem`) has no gap to size, so no `/w/` word grades its shared adjective (comparatives.md#equatives).
+    if (s === "oe" && isSharedGPackage(item) && item.modifiers.length > 0) {
+      throw new ConstructionError("tieDegree", `${join!.raw} ${item.modifiers[0]!.raw}`);
+    }
   }
 }
 
@@ -365,6 +369,10 @@ function enforceDependentContent(clause: Clause): void {
 }
 
 /** Checks over one unit list (a clause body or an island): hosts, stand-ins, hooks, as-of counts. */
+function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
+  return prev?.kind === "np" && next?.kind === "np" && prev.coord.level === next.coord.level;
+}
+
 function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
@@ -386,6 +394,8 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
       return;
     }
     if (unit.kind === "hook" && unit.job === "stray") throw new ConstructionError("genitiveHost", unit.word.raw);
+    // A hook on a noun ends its list: the same role after its landmark would be a list going on past the hook (list-structure.md#shared-after-the-join).
+    if (unit.kind === "hook" && unit.onLeft && sameRoleNps(units[i - 1], units[i + 2])) throw new ConstructionError("listHookNotLast", unit.word.raw);
     if (unit.kind === "hook" && unit.job === "clause") enforceSameRole(unit.word, units[i - 1], units[i + 1]);
     if (unit.kind === "hook" && unit.job === "span") enforceSpanEnds(unit.word, units[i - 1], units[i + 1]);
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
