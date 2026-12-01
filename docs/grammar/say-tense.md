@@ -306,7 +306,7 @@ English adjectives and verbs built on *can* and *may* take the same forms as the
 
 > `zodozel gwudayebexal.`
 >
-> z-dog | g-episode-patient-eye-able
+> z-dog | g-episode-patient-see-able
 >
 > "The dog is visible."
 

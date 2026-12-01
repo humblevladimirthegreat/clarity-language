@@ -440,7 +440,7 @@ z-Ahelan | d-helmet | v-construct . z-Alazun | d-←episode-patient.same | v-see
 ::: details Show answer
 `zahelan dwubezuyol vayebel.`
 
-z-Ahelan | d-episode-recipient-speech | v-see
+z-Ahelan | d-episode-recipient-tell | v-see
 
 Part **`b`** names who is told; **`d`** would be what is told.
 :::

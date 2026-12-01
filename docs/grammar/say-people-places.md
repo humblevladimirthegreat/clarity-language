@@ -45,7 +45,7 @@ A place, tool, or *of*-relation on the noun is still an extra-noun [hook](/hooks
 
 > `zazozon dagayul gwuzehohel vayebel.`
 >
-> z-Azozon | [d-guard | g-episode-agent-chair] | v-see
+> z-Azozon | [d-guard | g-episode-agent-sit] | v-see
 >
 > "Azozon sees a guard who sits."
 
@@ -748,7 +748,7 @@ English *himself*, *herself*, *itself* and *themself* say the object is the same
 
 > `zodozelx dodozerx vayebel.`
 >
-> z-dog-x | d-←dog-x-x | v-see
+> z-dog-x | d-←dog-x | v-see
 >
 > "The dogs see themselves."
 

@@ -103,7 +103,7 @@ English *25% of the cats* takes a share of a named group. Write the group as the
 For a count out of a group already named (*three of them*), resume the group and give the count.
 
 > `zogozelx vehohel. zogozerx gragel veruvol.`
-> z-cat-x | v-sit . [z-←cat-x-x | g-three] | v-run
+> z-cat-x | v-sit . [z-←cat-x | g-three] | v-run
 >
 > "The cats sit. Three of them run."
 

@@ -172,7 +172,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 ::: details Show answer
 `zalazun gwozarozum.`
 
-z-Alazun | g-role-agent-theft
+z-Alazun | g-role-agent-steal
 :::
 
 **2.** *Azozon goes as a thief.*
@@ -180,7 +180,7 @@ z-Alazun | g-role-agent-theft
 ::: details Show answer
 `zazozon vavobol hwozarozum.`
 
-z-Azozon | v-go | h-role-agent-theft
+z-Azozon | v-go | h-role-agent-steal
 :::
 
 **3.** *Alazun goes toward the mask. Azozon sees the mask.*
@@ -204,7 +204,7 @@ z-Ahelan | v-punch . z-Azozon | d-←episode-manner.same | v-see
 **1.** `zahelan dwuharozum vayebel.`
 
 ::: details Show answer
-z-Ahelan | d-episode-manner-theft | v-see
+z-Ahelan | d-episode-manner-steal | v-see
 
 *Ahelan sees a way of stealing.*
 :::
@@ -244,7 +244,7 @@ z-Ahelan | d-episode-manner-walk | v-see
 ::: details Show answer
 `zalazun vowurol hwozarozum.`
 
-z-Alazun | v-walk | h-role-agent-theft
+z-Alazun | v-walk | h-role-agent-steal
 
 The role the act is done in sits on `/h/`; `/ɡ/` would say Alazun **is** a thief.
 :::
