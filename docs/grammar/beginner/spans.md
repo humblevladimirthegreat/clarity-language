@@ -137,7 +137,7 @@ On its own, outside a sentence, a foreign name or word is written with no role l
 
 To call someone by a foreign name (*Sam!*) or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command).
 
-On a native word under `/y/`, the ending says which of the two you mean: `-n` [calls](speech-moves.md#vocative) a person, and `-l` or `-m` gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark does that job. With it, the span calls the person, and without it the span is a foreign interjection:
+On a native word under `/y/`, the ending says which of the two you mean: `-n` [calls](speech-moves.md#vocative) a person, and `-l` or `-m` gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark does that job. With it, the span calls the person:
 
 > <code>y@&lt;Sam&gt;.</code>
 >
@@ -145,11 +145,7 @@ On a native word under `/y/`, the ending says which of the two you mean: `-n` [c
 >
 > "Sam!" (calling Sam)
 
-> <code>y&lt;Wow&gt;.</code>
->
-> y-OPAQUE["Wow"]
->
-> "Wow!" (a foreign word)
+Without it, the span is a foreign interjection: <code>y&lt;Wow&gt;.</code> is *Wow!*, the foreign word itself.
 
 Add `~` to either one when you aren’t sure of it. <code>y~@&lt;Sam&gt;</code> calls someone whose name you aren’t sure of, and <code>y~&lt;Wow&gt;</code> gives the gist of a reaction where <code>y&lt;Wow&gt;</code> gives the exact word.
 

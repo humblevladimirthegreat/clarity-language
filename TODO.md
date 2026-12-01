@@ -81,6 +81,7 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -fault.md: what `thahul` with a thing noun in the `bl-` word means (`thahul blalazun` parses; the page's *never* is a usage rule)
 -joins.md: what a join in `-l` or `-m` with no items covers (A5 dropped *covers every member*, which no page states and `dal` *nothing* contradicts)
 -parser: the error for a `/ɡ/` word right after the verb links to predication.md#classification; the rule is taught under #classification-property
+-realizer: an opaque span under `/y/` with no `@` (`y<Wow>.`) stops at `gap:missingValue edge:interjection`; spans.md shows it inline, not as an example, until it round-trips
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
