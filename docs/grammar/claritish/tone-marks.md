@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/tone-marks.md
 In writing, the reader cannot hear the voice that shows how you mean your words. A text that says *You're the worst* could be a joke or a fight, and the reader has to guess which. An Ageben tone mark, a symbol written before the words, says how you mean them.
 
 ## The marks {#forms}
-<!-- Agent summary: five tone marks (table), written right before the English they apply to: `%` joking, teasing (not meant literally); `;` warm, affectionate; `&` contrast, this one not another; `?` unsure; `!` strong feeling, the words say which. Each stands for a change of voice in speech. Changes the tone only: the sentence says the same and does the same job (statement, request). No default mark; a mark is never required, and without one the sentence means the same with its tone unwritten. -->
+<!-- Agent summary: five tone marks (table), written right before the English they apply to: `%` joking, teasing (not meant literally); `;` warm, affectionate; `&` contrast, this one not another; `?` unsure; `!` strong feeling, the words say which. Each stands for a change of voice in speech. Changes the tone only: the sentence says the same and does the same job (statement, request). No default mark; a mark is never required, and without one the sentence means the same with its tone unwritten. A written laugh or wink (*lol*, 😉) is English's makeshift tone mark, so `%` takes its place (*You're the worst lol* → *% You're the worst*); words that state the tone (*I'm only teasing*) need no mark. -->
 
 A **tone mark** is a symbol written in front of words to say how you mean them: as a joke, warmly, in contrast to something else, unsure, or with strong feeling. In speech, your voice shows these tones, and each mark stands for one change in your voice. Write the mark right before the words it applies to. A space after the mark changes how far it reaches, as the next section shows.
 
@@ -29,6 +29,8 @@ A **tone mark** is a symbol written in front of words to say how you mean them: 
 | `!` | strong feeling (the words say which) | louder, stressed |
 
 The `%` mark says that you are teasing and do not mean the words literally. For example, *You're the worst* with no mark leaves the reader to tell a joke from a fight, while *% You're the worst* says it is teasing. Without a mark the sentence means the same thing, and its tone is not written down, so a mark is never required. None of the five is a default, because each says a different tone. Choose the one that matches how you mean the words, or write none.
+
+English already has a makeshift tone mark: a written laugh or wink, as in *You're the worst lol* or *You're the worst 😉*, which says the words are a joke. The `%` mark does the same job in one symbol, so it takes the laugh's place: *% You're the worst*. When words state the tone, as in *I'm only teasing, you're the worst*, they already do the mark's job, and the sentence needs no mark.
 
 A mark changes only the tone of the words. The sentence still says the same thing and does the same job, so *; Call me when you land* is still a request, made warmly.
 

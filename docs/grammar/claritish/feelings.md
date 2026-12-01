@@ -114,7 +114,7 @@ The first sentence says you are in danger. The second says only that you may be.
 In the review sentence, `thomam` says the review may cost you competence, so the sentence does not say it has gone badly, and `-r` says the wish to get away will pass. `thawethuluar` pairs a loss that is for good with a feeling that comes and goes. `thobathumaor` names the urge to calm your boss down before you follow it, so you can still choose whether to follow it.
 
 ## Telling the parts apart {#telling-apart}
-<!-- Agent summary: near misses. `a` = no pull; `ae` = a pull, holding still; `ue` = a pull, direction unknown. Middle ending = the situation (sorry word: `-l` for good, `-m` can still change, `-r` passed); last ending = the feeling; when they disagree (settled feeling over a passed cost) the feeling no longer matches the situation. Last ending = how long, never how strong: a strong flash takes `-r`, a mild lasting feeling `-l`. -->
+<!-- Agent summary: near misses. `a` = no pull; `ae` = a pull, holding still; `ue` = a pull, direction unknown. Middle ending = the situation (sorry word: `-l` for good, `-m` can still change, `-r` passed); last ending = the feeling; when they disagree (settled feeling over a passed cost) the feeling no longer matches the situation. Last ending = how long, never how strong: a strong flash takes `-r`, a mild lasting feeling `-l`; the word has no part for strength, so the English strength word (*a little*, *furious*) stays in the sentence. -->
 
 Three things in a feeling word are easily confused: the three urges that leave you where you are, the middle and last endings, and how long a feeling lasts against how strong it is.
 
@@ -144,6 +144,8 @@ The last ending says nothing about how strong a feeling is. A strong feeling can
 
 > For a second I was furious `thunathumuor`.  
 > I've been a little irritated all week `thunathumuol`.
+
+The feeling word has no part for strength, so say how strong the feeling is in English: keep *a little*, *so* or *furious* in the sentence beside the drop-in.
 
 ## Practice {#practice}
 
