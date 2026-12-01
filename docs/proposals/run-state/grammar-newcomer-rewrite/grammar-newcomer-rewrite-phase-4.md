@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: P4 of `grammar-newcomer-rewrite.md`, complete; next is P5.
+- Commits: bdd261c 58ae7b2 77c14cf a227d23 10514ee 19f7c8f b3dbaad c9c4c95 976db50
+- Decided by agent: none review-later. One autonomous decision (writing): plurality.md drops a prose line that only restated the `-lnx` table row and leaned on `-ln`, which is taught later.
+- Blocking: none.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (147s). No recall gate this phase (no recipe page).
+- Units: 5 (B6, B7, B8, A4 in the wave; S4 as the tail).
+- Notes: P3's briefs commit ead6e3b had been squashed away, so A4 and S4 used c920cd3 as `<rev>`. The proposal now says to fall back the same way. A5's brief lists the claims P4's writers flagged, the main one being the cleft translation of `zazozon zul vowurol.` in joins.md. Eight grammar gaps are logged in TODO.md. Round-trip keys rose with the new examples; only `ok` was lowered, and nothing was accepted.
+- Inefficient: the first consolidation script tried to delete the P4 line a second time, so it needed one rerun. Otherwise none.
