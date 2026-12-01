@@ -105,6 +105,7 @@ const ROWS: Row[] = [
   { invalid: "zabowam wawethel goyom.", rejection: "prescriptionSlot", valid: "zalazun vabuyol thawethel." },
   // A feeling word takes one bl-: its landmark or whose stake, never both (how-you-feel.md#urge-landmark).
   { invalid: "thudathumem blazozon blalazun.", rejection: "blNoHost", valid: "thudathumem blazozon." },
+  { invalid: "zalazun gorem.", rejection: "looseIdentityNoLabel", valid: "zalazun gorem blazozon." },
   { invalid: "zazozon wonumuthul gamahum.", rejection: "labelReachSlot", valid: "zazozon gonumuthal." },
   { invalid: "zazozon guwathaol.", rejection: "sakeStackedVowel", valid: "zazozon guwathal." },
   { invalid: "zazozon gewuhothal.", rejection: "labelReachArrow", valid: "zazozon gewuhothel blohahal." },

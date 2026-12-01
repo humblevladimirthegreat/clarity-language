@@ -1,7 +1,7 @@
 /** Word-shape checks, run on the token stream before the sentence grammar: each word's slot, ending and plural, tone marks, and `bl-` hosts. */
 import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
-import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, isHolderSeamW, arrowRoots } from "./classify.js";
+import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, isHolderSeamW, arrowRoots, overlayKey } from "./classify.js";
 import { enforceRetiredWord } from "./enforce-retired.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
@@ -258,6 +258,17 @@ export function enforceStackedHookR(word: LexWord, tokens: IToken[], i: number):
   const prev = tokenWord(tokens[j]);
   const next = tokenWord(tokens[i + 1]);
   if (!prev?.pos || prev.pos !== next?.pos) throw new ConstructionError("stackedHookResume", word.raw);
+}
+
+/**
+ * `gorem` (*basically the same as*) needs its `bl-` label right after it: a one-sided loose match has nothing to match
+ * (label-reach.md#identity-endings). It is the `-m` of the identity overlay's root, found from that overlay's row.
+ */
+export function enforceLooseIdentity(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
+  const family = word.family;
+  if (word.pos !== "g" || word.ending !== "m" || family.kind !== "content" || family.roots.length !== 1) return;
+  if (tables.overlays.get(overlayKey("g", `${family.roots[0]}l`))?.kind !== "identity") return;
+  if (!tokenWord(tokens[i + 1])?.bl) throw new ConstructionError("looseIdentityNoLabel", word.raw);
 }
 
 export function enforceWord(word: LexWord, tables: ClassifyTables): void {

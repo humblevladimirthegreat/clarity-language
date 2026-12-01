@@ -855,6 +855,7 @@ export const REJECTIONS = {
   sakeStackedVowel: { anchor: "sakes.md#word-shape", summary: "a sake stance is one vowel; stacked vowels after th are the emotion urge after the horizon letter" },
   prescriptionSlot: { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", summary: "prescription (the) goes on /th/ only: it is about an act, not a noun" },
   labelReachSlot: { anchor: "label-seams.md#reach-vowels", summary: "label reach goes on /ɡ/, /z/, /d/, /b/, /v/, or /h/ only" },
+  looseIdentityNoLabel: { anchor: "label-reach.md#identity-endings", summary: "`gorem` (basically the same as) takes its `bl-` label right after it (`zalazun gorem blazozon.`)" },
   labelReachStem: { anchor: "label-seams.md#reach-vowels", summary: "a reach seam labels a content root, not a special pronoun" },
   roleCompoundSlot: { anchor: "roles.md#role-compounds", summary: "a role compound goes on /z/, /d/, /b/, /ɡ/, as a topic under /x/, as a call under /y/ (-n / -r), or under /h/ with a slot part (acting as); not on /v/, /w/, or /th/, and not a content part on /h/" },
   hookPrefixSlot: { anchor: "hook-compounds.md#hook-prefixes", summary: "a hook prefix goes on /ɡ/, /z/, /d/, /b/, or /h/; not on /v/, /w/, /th/, /x/, or /y/" },

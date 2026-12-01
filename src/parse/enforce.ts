@@ -69,7 +69,7 @@ import {
 import { visitResult } from "./ast-walk.js";
 import { actWord } from "./series.js";
 import type { LexWord, ParseResult } from "./types.js";
-import { enforceWord, enforceStackedHookR, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
+import { enforceWord, enforceStackedHookR, enforceLooseIdentity, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { DIRECTIVE_ACT, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
@@ -112,6 +112,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     if (!payload || !isLexWordPayload(payload)) return;
     enforceWord(payload, tables);
     enforceStackedHookR(payload, tokens, i);
+    enforceLooseIdentity(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);
   enforceLocks(markContext(tokens));
