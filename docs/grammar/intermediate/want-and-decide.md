@@ -92,7 +92,7 @@ Unlike PLAN, DECISION carries no time. It says what you chose, not that the act 
 #### Endings: how final the decision is {#endings-changeability}
 <a id="decision-changeability"></a>
 
-The endings on DECISION take the two ends of the [settled-to-passing scale](/knowing#settled-to-passing), as [changeability](/sakes#sake-changeability) on an unmet sake does: `-l` irreversible and `-r` temporary. `-m` is modifiable: it claims that the decision can still change, so it is not a default that leaves the question open. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n). If you do not know whether the decision is final, use `-m`: until you know a choice is final, it can still change.
+The endings on DECISION take the two ends of the [settled-to-passing scale](/knowing#settled-to-passing), as [changeability](/sakes#sake-changeability) on an unmet sake does: `-l` irreversible and `-r` temporary. The ending says how final the decision is, not how long the act lasts. `-m` is modifiable: it claims that the decision can still change, so it is not a default that leaves the question open. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n). If you do not know whether the decision is final, use `-m`: until you know a choice is final, it can still change.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
