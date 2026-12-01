@@ -409,7 +409,6 @@
       "docs/grammar/intermediate/usually-vs-must.md",
       "docs/grammar/intermediate/vague-amounts.md",
       "docs/grammar/intermediate/verb-and-stance-joins.md",
-      "docs/grammar/intermediate/very-and-slightly.md",
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md",
@@ -721,6 +720,7 @@
       "docs/grammar/beginner/social-ties.md",
       "docs/grammar/beginner/spans.md",
       "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/beginner/very-and-slightly.md",
       "docs/grammar/beginner/word-endings.md",
       "docs/grammar/intermediate/abstract-landmarks.md",
       "docs/grammar/intermediate/bars.md",
@@ -757,6 +757,7 @@
       "docs/grammar/intermediate/polar-inventory.md",
       "docs/grammar/intermediate/proper-names.md",
       "docs/grammar/intermediate/quote-contents.md",
+      "docs/grammar/intermediate/ranges.md",
       "docs/grammar/intermediate/rank-joins.md",
       "docs/grammar/intermediate/residue-and-former.md",
       "docs/grammar/intermediate/resume-sense.md",
@@ -770,7 +771,6 @@
       "docs/grammar/intermediate/stand-in-vowels.md",
       "docs/grammar/intermediate/tag-pronouns.md",
       "docs/grammar/intermediate/topic.md",
-      "docs/grammar/intermediate/very-and-slightly.md",
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md"
@@ -982,6 +982,7 @@
       "docs/grammar/beginner/spans.md",
       "docs/grammar/beginner/speech-moves.md",
       "docs/grammar/beginner/thanks-and-sorry.md",
+      "docs/grammar/beginner/very-and-slightly.md",
       "docs/grammar/beginner/word-endings.md",
       "docs/grammar/cheat-sheets/consonants.md",
       "docs/grammar/index.md",
@@ -1046,7 +1047,6 @@
       "docs/grammar/intermediate/universals-domains.md",
       "docs/grammar/intermediate/vague-amounts.md",
       "docs/grammar/intermediate/verb-and-stance-joins.md",
-      "docs/grammar/intermediate/very-and-slightly.md",
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md",
@@ -1152,12 +1152,16 @@
       "docs/grammar/"
     ]
   },
+  "src/interpret/read-clauses.test.ts": {
+    "hash": "5dffdd83ff9c",
+    "reads": []
+  },
   "src/interpret/read-reply.test.ts": {
     "hash": "281276ba0dc8",
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "f52bec913261",
+    "hash": "99225c48dbb5",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1541,7 +1545,7 @@
     "reads": []
   },
   "src/parse/resolve.test.ts": {
-    "hash": "4ec29765425c",
+    "hash": "68b0dfe9d53f",
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
