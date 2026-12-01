@@ -21,8 +21,9 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 
 
 ### Ask (`yel` / `yem`) {#question}
+<!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
 
-A **question** asks for a reply instead of stating a fact, and English marks it by moving words around (*Azozon walks* → *Does Azozon walk?*). Ageben puts the act word **`yel`** at the start of the turn, followed by the body (subject, verb, and so on), and every word keeps the form it would have in a statement. Only the default order changes: the verb comes [second](speech-moves.md#act-word-order), right after the subject. When every person and action in the clause is already named, the expected reply is *yes* or *no*. (cue: `e` ≈ choice: collapse to an answer.)
+A **question** asks for a reply instead of stating a fact, and English marks one by moving words around (*Azozon walks* becomes *Does Azozon walk?*). Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement. When the body names every person and action, the reply you're asking for is *yes* or *no*. (cue: think of `e` as *choice*: the reply chooses an answer.)
 
 > `yel zazozon vowurol.`
 >
@@ -30,13 +31,13 @@ A **question** asks for a reply instead of stating a fact, and English marks it 
 >
 > "Does Azozon walk?"
 
-Soft **`yem`** asks the same question more gently (wondering rather than pressing). End a written question with a period, like any sentence.
+What does change is the default order. A statement's default order is subject, object, verb. After `yel`, the verb comes [second](speech-moves.md#act-word-order), right after the subject. Watch where `vayebel` *see* stands in this pair:
 
-> `yem zalazun vezuvel.`
+> `zazozon dogozel vayebel.`
 >
-> y-soft-question | z-Alazun | v-sleep
+> z-Azozon | d-cat | v-see
 >
-> "Is Alazun sleeping, I wonder?"
+> "Azozon sees a cat."
 
 > `yel zazozon vayebel dogozel.`
 >
@@ -44,7 +45,23 @@ Soft **`yem`** asks the same question more gently (wondering rather than pressin
 >
 > "Does Azozon see a cat?"
 
-With no body at all, the question asks about what was just said: *Huh?* / *What?* Soft `yem.` is gentler (*Hm?*).
+Soft **`yem`** asks the same question more gently: you're wondering about it rather than pressing for an answer. Here is one question with each word:
+
+> `yel zalazun vezuvel.`
+>
+> y-question | z-Alazun | v-sleep
+>
+> "Is Alazun sleeping?"
+
+> `yem zalazun vezuvel.`
+>
+> y-soft-question | z-Alazun | v-sleep
+>
+> "Is Alazun sleeping, I wonder?"
+
+End a written question with a period, like any sentence.
+
+With no body at all, the question is about what was just said. `yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*
 
 > `yel.`
 >
@@ -52,7 +69,7 @@ With no body at all, the question asks about what was just said: *Huh?* / *What?
 >
 > "Huh?"
 
-A question whose subject is *nobody* (`zal`), or whose whole clause is *nothing happened* (`xal`), still asks for *yes* or *no*, not *who*.
+A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *nothing happened*, still asks for *yes* or *no*. It doesn't ask *who*.
 
 > `yel zal vowurol.`
 >
@@ -62,8 +79,9 @@ A question whose subject is *nobody* (`zal`), or whose whole clause is *nothing 
 
 ### Fill-ask
 <a id="fill-ask-r"></a>
+<!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r` in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply = citation: no role letter, no `-r`. As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a` = who/what, `u` = who/what else (`zur`, `vur`, `xur`). Resume `-r` and role pointers point back; they are not blanks. -->
 
-Sometimes you do not want *yes* or *no*: you want the other person to name someone or something (*who?*, *what?*, *do what?*, *what happened?*). That kind of question is a **fill-ask**. Keep `yel` or `yem` at the start, and in the role you want filled, put a join word that ends in `-r` (`zar`, `var`, `xar`, …). That `-r` is the blank ([unspecified-member `-r`](joins.md#unspecified-member-r-phrase)), and the reply names what fills it. (cue: `-r` names this member; `a` ≈ add for *who/what*, `u` ≈ undo for *who/what else*.)
+Sometimes you don't want *yes* or *no*: you want the other person to name someone or something (*who?*, *what?*, *do what?*, *what happened?*). That kind of question is a **fill-ask**. Keep `yel` or `yem` at the start, and in the role you want filled, put a join word that ends in `-r`, such as `zar`. That word is the blank, and the reply names what fills it.
 
 > `yel zar vowurol.`
 >
@@ -71,7 +89,11 @@ Sometimes you do not want *yes* or *no*: you want the other person to name someo
 >
 > "Who walks?"
 
-Put the blank first in the body, and the other words in their statement order after it. The listener hears what you are asking before anything else, and the blank itself marks the turn as a question even if `yel` is missed.
+In a statement, a [join word in `-r`](joins.md#unspecified-member-r-phrase) stands for one member you aren't naming, as *someone* does. After `yel`, the same word asks the listener to name that member. (cue: `-r` names this member, and the reply says which one.) Compare `yel zazozon vowurol.` in the section above, which names the walker and asks for *yes* or *no*.
+
+The blank's letter is the role you're asking about. `zar` asks who or what does the action, `dar` asks who or what it's done to, `var` asks what the subject does, and `xar` asks what happened. In the word-by-word line under an example, a fill-ask blank shows as *wh*, short for whichever question word fits the role (*who*, *what*, *where*, and so on).
+
+Put the blank first in the body, and the other words in their statement order after it. The listener hears what you're asking before anything else, and the blank itself marks the turn as a question even if `yel` is missed.
 
 > `yel dar zazozon vayebel.`
 >
@@ -81,15 +103,13 @@ Put the blank first in the body, and the other words in their statement order af
 
 A blank that completes another word comes first together with that word: *like whom?* is `hewem blar`, so `yel hewem blar zazozon vowurol.` asks *Whom does Azozon walk like?*
 
-In the word-by-word line under an example, a fill-ask blank shows as *wh*, short for whichever question word fits the role (*who*, *what*, *where*, and so on).
-
-If the reply is just one noun, not a full sentence, write it as a [citation](word-endings.md#citation-forms): root + ending, no role letter, with any adjectives that describe it. Leave no join `-r` in the answer; that `-r` was the blank. A full-sentence answer uses ordinary role letters.
+Now the reply. If it's one noun and no full sentence, write it as a [citation](word-endings.md#citation-forms): the root and its ending with no role letter, along with any adjectives that describe it. Leave no join `-r` in the answer, because that `-r` was the blank. A full-sentence answer uses ordinary role letters.
 
 > `azozon.`
 >
 > "Azozon."
 
-Written after the question, the reply is a new [turn](speech-moves.md#turn-y), so it opens with a statement word. Use `yal` to give the answer outright: `yel zar vowurol. yal azozon.` To hedge it, open with the soft statement word `yam` (*Azozon, I think*) or the for-now statement word `yar` (*Azozon, as things stand*); *Firm and soft* teaches both. Either reply still answers the question.
+Written after the question, the reply is a new [turn](speech-moves.md#turn-y), so it opens with a statement word. Use `yal` to give the answer outright: `yel zar vowurol. yal azozon.` To hedge it, open with the soft statement word `yam` (*Azozon, I think*) or the for-now statement word `yar` (*Azozon, as things stand*). *Firm and soft* teaches both, and either reply still answers the question.
 
 > `yel zar vowurol. yam azozon.`
 >
@@ -97,7 +117,7 @@ Written after the question, the reply is a new [turn](speech-moves.md#turn-y), s
 >
 > "Who walks?" "Azozon, I think."
 
-A turn of one citation can also open with the question word. After a fill-ask, `yel azozon.` offers a guess and asks whether it is right, so the blank stays open until the asker confirms it. After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently.
+A turn of one citation can also open with the question word. After a fill-ask, `yel azozon.` offers a guess and asks whether it's right, so the blank stays open until the asker confirms it. After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently. In the next two examples, look at the sentence before the `yel` turn: a fill-ask in the first and a statement in the second.
 
 > `yel zar vowurol. yel azozon.`
 >
@@ -111,7 +131,7 @@ A turn of one citation can also open with the question word. After a fill-ask, `
 >
 > "Alazun runs." "Alazun?"
 
-The prohibition word `yul` before a citation rules that one out. After a fill-ask, it says who or what should not fill the blank. That is a wish about what happens, not a claim, so it fills nothing. Anywhere else, it bans the thing: whatever someone would do with it, they should not.
+The prohibition word `yul` before a citation rules that one out. After a fill-ask, it says who or what should not fill the blank. That's a wish about what happens and makes no claim, so it fills nothing, and the blank is still open. Anywhere else, it bans the thing: whatever someone would do with it, they should not.
 
 > `yel zar vowurol. yul azozon.`
 >
@@ -133,11 +153,11 @@ A call can open the turn too, with no act word after it: `yalazun azozon.` is a 
 >
 > "Who walks?" "Alazun: Azozon."
 
-The command word `yol` does not open a turn of one citation. A command needs a verb, because a noun alone does not say what to do: *coffee* could mean *bring me coffee*, *make coffee* or *I want coffee*.
+The command word `yol` doesn't open a turn of one citation. A command needs a verb, because a noun alone doesn't say what to do: *coffee* could mean *bring me coffee*, *make coffee* or *I want coffee*.
 
-Only the sentence right after the question fills the blank, whoever says it. Once another sentence or a new question comes between, the blank is closed. A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank. A reply that opens with a sentence linker, such as *by the way*, is a new remark, not the answer, and a name inside a quote is the quoted person's words, not your answer.
+Which sentence counts as the answer? Only the one right after the question fills the blank, whoever says it. Once another sentence or a new question comes between, the blank is closed. A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank. Two replies look like answers and aren't: one that opens with a sentence linker, such as *by the way*, is a new remark, and a name inside a quote is the quoted person's words.
 
-A reply of more than one noun keeps its letters. It is a short reply: a sentence that only fills the blank. It reaches back to the question right before it, and each word fills the blank with its letter.
+A reply of more than one noun keeps its letters. It's a short reply: a sentence that only fills the blank. It reaches back to the question right before it, and each word fills the blank with its letter. Without the letters, two bare words could be a list, a name, or two separate answers. So where one name is the bare citation `azozon.`, two joined names both carry the blank's `z`:
 
 > `yel zar vowurol. zazozon zahelan zal.`
 >
@@ -167,12 +187,14 @@ A `var` blank asks what someone does, so its reply is the verb alone.
 >
 > "What does Azozon do?" "Walks."
 
-Without the letters, two bare words could be a list, a name, or two separate answers.
+Every blank so far has the join vowel `a` and asks *who* or *what*. To ask *who else* or *what else*, change that vowel to `u`. (cue: think of `a` as *add* and `u` as *undo*.)
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `a` (`zar` · `var` · `xar`) | ask for who or what | *Who/what?* / *What happened?* | `a` ≈ add |
 | `u` (`zur` · `vur` · `xur`) | ask for who or what else | *Who else?* / *What else?* | `u` ≈ undo |
+
+`yel zar vezuvel.` asks *Who sleeps?* With `zur` in the same place:
 
 > `yel zur vezuvel.`
 >
@@ -184,11 +206,12 @@ Without the letters, two bare words could be a list, a name, or two separate ans
 >
 > "Alazun."
 
-**Compare with:** pointing back at someone already named uses resume `-r` on a whole stem or a role pointer ([pronouns](pronouns.md)). A fill-ask uses only the join `-r`. The spelling tells them apart: a resume spells a whole stem, and a role pointer has `w`, a reach vowel, a part consonant, and a pointer vowel. A join word has no stem, only its role letter, its join vowel or vowels, and its ending.
+**Compare with:** a blank isn't the only word that ends in `-r`. Pointing back at someone already named uses resume `-r` on a whole stem or a role pointer ([pronouns](pronouns.md)), and a fill-ask uses only the join `-r`. The spelling tells them apart: a resume spells a whole stem, and a role pointer has `w`, a reach vowel, a part consonant, and a pointer vowel. A join word has no stem, only its role letter, its join vowel or vowels, and its ending: `zar` is `z`, `a`, `r`.
 
 ### Question tone (`?`) {#question-tone}
+<!-- Agent summary: tone mark `?` = the raised voice of a question, in writing. Never required (`yel` / `yem` already makes the sentence a question); recommended. Yes/no question: free-standing `?` right after the `/y/` words, applying to the whole rest of the sentence (`yel ? zazozon vowurol.`). Fill-ask: `?` on the front of each fill-ask word (`yel ?zar vowurol.`). The sentence still ends in a period. -->
 
-The tone mark `?` shows the raised voice of a question in writing. The act word `yel` / `yem` already makes the sentence a question, so `?` is never required. It is still recommended, because the reader then knows where your voice rises. Where it goes depends on the kind of question:
+The tone mark `?` shows the raised voice of a question in writing. You never need it, because the act word `yel` or `yem` already makes the sentence a question. It's still recommended, because the reader then knows where your voice rises. Where it goes depends on the kind of question:
 
 | Question | Where `?` goes |
 |----------|----------------|
@@ -207,11 +230,12 @@ The tone mark `?` shows the raised voice of a question in writing. The act word 
 >
 > "Who walks?" (with the raised voice on *who*)
 
-The sentence still ends in a period.
+In English the `?` ends the sentence. Here it comes before the words it applies to, and the sentence still ends in a period. Take the `?` out of either example and you have `yel zazozon vowurol.` or `yel zar vowurol.` from the sections above, which is a question all the same.
 
 ### Fill-all {#fill-all}
+<!-- Agent summary: several roles asked at once = join `-r` in every role to fill, all the blanks first (`yel zar dar vayebel.`); the answer is a short reply that fills all of them in the question's order, each filler keeping its blank's letter. Several members of one role (*who all?*) = `-x` after the blank (`yel zarx vowurol.`); the answer lists them with a join. A kind before the blank asks within that kind (`yel zeyel zarx vowurol.` = *Which people walk?*). Only one role unknown → `-r` only there, and the known thing is an ordinary `-l` / `-m` word. -->
 
-To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first. Each of those `-r` words is a blank, and the answer is expected to **fill all** of them, in the order the question gave them. Each filler keeps its blank's letter, and the answer is a short reply that fills every blank of the question before it.
+To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first. Each of those `-r` words is a blank, and the answer is expected to **fill all** of them, in the order the question gave them. The answer is a short reply that fills every blank of the question before it, so each filler keeps its blank's letter, as [a reply of more than one noun](#fill-ask) does.
 
 > `yel zar dar vayebel. zazozon dodozel.`
 >
@@ -219,7 +243,7 @@ To ask *who sees what?*, put join `-r` in every role you want filled, and put al
 >
 > "Who sees what?" "Azozon, a dog."
 
-To ask for several members of one role (*who all?*), put [`-x`](joins.md#unspecified-member-r-phrase) after the blank. The answer lists them with a join.
+That question has two blanks in two roles. To ask for several members of one role (*who all?*), put [`-x`](joins.md#unspecified-member-r-phrase) after the blank, and the answer lists them with a join. Set this next to the plain `yel zar vowurol.` *Who walks?*:
 
 > `yel zarx vowurol. zazozon zalazun zam.`
 >
@@ -229,7 +253,7 @@ To ask for several members of one role (*who all?*), put [`-x`](joins.md#unspeci
 
 To ask only about people, put the kind before the blank: `yel zeyel zarx vowurol.` is *Which people walk?*
 
-If only one role is unknown, put join `-r` only there. Write the known thing as an ordinary word (`-l` / `-m`).
+If only one role is unknown, put join `-r` only there. Write the known thing as an ordinary word (`-l` / `-m`). In the next question the dog is known and the one who sees it isn't, so there is one blank, and a one-noun answer is a citation again.
 
 > `yel zar dodozel vayebel.`
 >
@@ -243,6 +267,7 @@ If only one role is unknown, put join `-r` only there. Write the known thing as 
 
 ### Polar particle (*yes* / *no* / *sure*) {#polar-particle}
 <a id="answers"></a>
+<!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. One polar word per turn: no stacking, none before an act word. `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 
 After a *yes* / *no* question, you often answer with a short word that means *yes*, *no*, or *I’ll take that*. That answer is a **polar particle**. Write `y`, then two vowels, then `-l` (firm) or `-m` (softer). It can stand alone as a whole turn, or it can sit at the start of a turn before a sentence body.
 
@@ -253,9 +278,7 @@ After a *yes* / *no* question, you often answer with a short word that means *ye
 | **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u` ≈ not + `o` ≈ command (the claim does not line up) |
 | **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a` ≈ add + `e` ≈ question (this option) |
 
-When a sentence body follows *yes*, write `yaol` then the body. You do not also write the statement word `yal`.
-
-A turn holds one polar word. Do not stack two, and do not put one before an act word: an answer followed by a question is two turns.
+The two vowels are the part to learn, and the Cue column takes them one at a time. `yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way. `yael` does a different job, taking up an option someone offered, as English *sure* does. Here are all six, each firm word followed by its soft form:
 
 > `yaol.`
 >
@@ -287,7 +310,17 @@ A turn holds one polar word. Do not stack two, and do not put one before an act 
 >
 > "Okay." / "Sure, I guess."
 
-To back up your own statement with *yes*, give `yaol` a turn of its own: finish the statement with a period, then write `yaol.`
+When a sentence body follows *yes*, write `yaol` then the body. You don't also write the statement word `yal`.
+
+> `yel zazozon vowurol. yaol zazozon vowurol.`
+>
+> y-question | z-Azozon | v-walk . y-yes | z-Azozon | v-walk
+>
+> "Does Azozon walk?" "Yes, Azozon walks."
+
+A turn holds one polar word. Don't stack two, and don't put one before an act word: an answer followed by a question is two turns.
+
+A polar word can also follow your own statement, and what it does there depends on whether `yel` stands in front of it. To back up the statement with *yes*, give `yaol` a turn of its own: finish the statement with a period, then write `yaol.`
 
 > `zazozon vowurol. yaol.`
 >
@@ -303,13 +336,12 @@ To ask the listener to confirm instead (*…, right?*), put the question word `y
 >
 > "Azozon walks, right?"
 
-**Compare with:** a command *Don’t walk* uses `yul`. `yuol` answers whether a claim is true.
-
-Inside the clause, *not X* is the join `zul` / `vul`, not a polar word.
+**Compare with:** English *no* and *not* cover three jobs, and only one of them is a polar word. `yuol` answers whether a claim is true. A command *Don’t walk* uses the prohibition word `yul`. Inside the clause, *not X* is the join `zul` / `vul`.
 
 ### Embedded *whether* {#embedded-whether}
+<!-- Agent summary: *whether* inside a statement = the stand-in `derl` as the object, with the inner question right after it (`zazozon vayebel derl zalazun vowurol.`). The whole sentence is a statement: no `yel` at its start. The direct question puts `yel` at the start of the turn (`yel zalazun vowurol.`). -->
 
-English *whether* reports a yes/no question inside a statement (*Azozon sees whether Alazun walks*). Write the stand-in [`derl`](dependents.md#dependent-clauses) as the object, with the inner question right after it. The whole sentence is still a statement, so do not write `yel` at its start.
+English *whether* reports a yes/no question inside a statement (*Azozon sees whether Alazun walks*). Write the stand-in [`derl`](dependents.md#dependent-clauses) as the object, with the inner question right after it. The whole sentence is still a statement, so don't write `yel` at its start.
 
 > `zazozon vayebel derl zalazun vowurol.`
 >
@@ -317,7 +349,7 @@ English *whether* reports a yes/no question inside a statement (*Azozon sees whe
 >
 > "Azozon sees whether Alazun walks."
 
-**Compare with:** a direct question (*Does Azozon walk?*) puts `yel` at the start of the turn.
+**Compare with:** asked directly, the inner question is `yel zalazun vowurol.` *Does Alazun walk?*, with `yel` at the start of the turn. After `derl`, the same two words follow with no `yel`.
 
 ### Practice {#beginner-practice}
 
