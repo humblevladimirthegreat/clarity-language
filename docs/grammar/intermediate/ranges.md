@@ -104,7 +104,7 @@ On `aol`, the one member `-r` stands in for is the one whose turn it is now. The
 >
 > "Whoever's turn it is, from Azozon through Ahelan, writes."
 
-Under a [question](/questions#fill-ask-r), `-r` asks which member it is. On `oel` it asks only *which one?*. The range is then the [fill-ask](/questions#fill-ask) blank, the part of the sentence the question asks you to fill, so it goes first, both ends included:
+Under a [question](/questions#fill-ask-r), `-r` asks which member it is. On `oel` it asks only *which one*. The range is then the [fill-ask](/questions#fill-ask) blank, the part of the sentence the question asks you to fill, so it goes first, both ends included:
 
 > `yel zazozon oer zahelan varuyol.`
 >

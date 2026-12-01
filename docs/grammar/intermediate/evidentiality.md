@@ -74,7 +74,7 @@ A deduction claims more than either. You hold premises, and if they hold, the cl
 >
 > "Alazun is asleep, it follows." (Alazun sleeps whenever the door is shut, and the door is shut)
 
-The last two channels are for what you didn't work out. REPORTED is for anything someone else said or wrote. A document is REPORTED: someone wrote it, so it reached you from someone else. INTUITION is for a sense you can't fully spell out.
+The last two channels are for what you didn't work out: REPORTED for anything someone else said or wrote, and INTUITION for a sense you can't fully spell out. A document is REPORTED too: someone wrote it, so it reached you from someone else.
 
 > `zalazun thebam varuyol.`
 >
@@ -102,7 +102,7 @@ English *I hear* does not always mean REPORTED. When you hear the singing yourse
 >
 > "Alazun is singing, so I hear."
 
-LIVE and MEMORY also place the event in time: a LIVE claim is present, and a MEMORY claim is past. The other channels do not place the event in time. When a reasoned or reported event happened at another time, add a when-frame: [*before* / *after* / *while*](/dependents#time-hinges), a clock or date, or a time offset with a plus or minus sign on the channel. A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know.
+LIVE and MEMORY also place the event in time: a LIVE claim is present, and a MEMORY claim is past. The other channels don't, so when a reasoned or reported event happened at another time, add a when-frame: [*before* / *after* / *while*](/dependents#time-hinges), a clock or date, or a time offset with a plus or minus sign on the channel. A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know.
 
 A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as English *So I hear.* is. It backs the sentence before it with your evidence, so one word answers a yes/no question and says how you know.
 
@@ -112,7 +112,7 @@ A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as Englis
 >
 > "Does Alazun write?" "So I hear."
 
-**For *could be* with nothing behind it, use:** [MAY](/knowing#may). English *I think* covers both cases. When it means you have reasons (you worked it out, you heard it, you sense it), pick the channel for those reasons instead.
+**For *could be* with nothing behind it, use:** [MAY](/knowing#may). English *I think* covers that case and the one where you have reasons: you worked it out, you heard it, or you sense it. When you have reasons, pick the channel for them instead.
 
 **Compare with:** hearing a door is something you do, so it's an ordinary `/v/` verb. A feeling such as fear or hope is an [emotion compose](feelings.md#emotion-compose), while INTUITION is a way of knowing. Something a schedule says will happen is someone's [PLAN](/intention#plan-predict). A tale you tell for its own sake is an imagined scene, not a report of fact.
 
@@ -166,7 +166,7 @@ On three rows you have nothing to hand over, so *show* means something else ther
 >
 > "Azozon walked, I remember it clearly."
 
-INTUITION is private, so `-l` means you can say what the sense rests on. On DEDUCED, the ending grades how far you checked the steps, not the premises. A step can be airtight and still start from a false premise, so a deduction is only as good as what it was deduced from.
+INTUITION is private, so `-l` means you can say what the sense rests on. On DEDUCED, the ending grades how far you checked the steps, not the premises. A step can be valid and still start from a false premise, so a deduction with every step checked can still be wrong.
 
 The three endings run in the same order as on MAY, the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is the settled end, `-m` is the default in the middle, and `-r` is the passing end. On a channel, that scale reads as evidence strength.
 
@@ -398,7 +398,7 @@ English tells a story with one *they say* or *I remember* at the start, and ever
 >
 > "Alazun left, so they say. Alazun ran. Alazun sang." (all three are what you heard)
 
-Each sentence after the first does one of three things: it takes the frame, it passes without taking or ending it, or it ends it.
+Each sentence after the first does one of three things: it takes the frame, it neither takes nor ends it, or it ends it.
 
 Your statements with no channel of their own take the frame, including a statement after a call, an interjection, or an answer word (`yaol zalazun veruvol.` *yes, Alazun ran* keeps your frame). The frame is yours. It covers only your own claims, and someone else who replies never inherits it. Their reply does not end it either: when you go on telling, your frame is still in force.
 
@@ -418,7 +418,7 @@ A command, request, or prohibition takes one channel, REPORTED: the order is som
 >
 > "I'm told you should walk." (the order is someone else's)
 
-The frame says how you learned a claim, so it never covers your own [stance](/clause#stance-th). A sentence that only plans, wants, or decides claims nothing: it takes no frame and does not end it, and your next statement picks the frame up again. A [greeting](word-endings.md#greeting), like a plan, claims nothing: it takes no frame and does not end one.
+The frame says how you learned a claim, so it never covers your own [stance](/clause#stance-th). A sentence that only plans, wants, or decides claims nothing, and neither does a [greeting](word-endings.md#greeting). Each takes no frame and does not end it.
 
 > `zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol.`
 >
@@ -495,7 +495,7 @@ English *it follows that*, *P, so Q* and *by deduction* claim more than good evi
 >
 > "Azozon teaches, since every teacher teaches and Azozon is a teacher."
 
-To claim only that the conclusion follows, put a [hinge](because-and-iff.md#choosing-a-hinge) between the channel and `blarl`. The hinge is the ordinary *if*, `thohem`: the premises are enough for the conclusion, and you do not claim them. DEDUCED says you know that link by deduction. Now you assert nothing but the link.
+To claim only that the conclusion follows, put a [hinge](because-and-iff.md#choosing-a-hinge) between the channel and `blarl`. The hinge is the ordinary *if*, `thohem`: the premises are enough for the conclusion, and you do not claim them. DEDUCED says you know that link by deduction, and the link is all you assert.
 
 > `zazozon veduyol thanam thohem blarl zual gwozeduyol veduyol xam zazozon gwozeduyol.`
 >

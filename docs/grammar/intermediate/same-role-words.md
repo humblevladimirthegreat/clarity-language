@@ -41,7 +41,7 @@ Four relation words have a same-role form. To make one, take the relation word i
 
 The ending says whether B is the whole of it, as it does on the [same-role hooks](/hooks#closed-and-open-endings). `-m` says B may not be the only one (*and maybe others*). `-l` says B is the whole of it. When you're unsure, prefer `-m`.
 
-A same-role word said on its own, as a one-word reply, is just its root's citation: `abal` is *backpack*.
+A same-role word said on its own, as a one-word reply, is its root's citation: `abal` is *backpack*.
 
 **Related form:** the [same-role hooks](/hooks#including) sit in the same place, between two phrases of one role (`zuvayal am zazozon` *the family, including Azozon*). A hook changes who fills the role. A same-role word keeps both members and says how B relates to A: earlier, later, at the same time, or alike.
 
@@ -102,7 +102,7 @@ To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first. 
 
 When the blank is A, it already comes first, and nothing moves: `yel zar abam zazozon vowurol.` asks *Who walks ahead of Azozon?*
 
-**Compare with:** a [route join](/rank-joins#route-ao) and an [ordered range](/ranges#ranges) also put members in order. `zazozon zahelan zaol` lists every member in order (*Azozon, then Ahelan*). `zazozon aol zahelan` is the range from one end to the other, with everyone between. `zazozon abam zahelan` relates just the two, with Ahelan as the background.
+**Compare with:** a [route join](/rank-joins#route-ao) and an [ordered range](/ranges#ranges) also put members in order. `zazozon zahelan zaol` lists every member in order (*Azozon, then Ahelan*). `zazozon aol zahelan` is the range from one end to the other, with everyone between. `zazozon abam zahelan` relates only the two, with Ahelan as the background.
 
 **Compare with:** [the landmark's own front](/viewpoint#landmark-facing) places A against something that stays put: `gazuhothel blohahal` *behind the house*. Use `alam` for behind someone who is moving too.
 
@@ -142,7 +142,7 @@ With `erom`, the walking may not be the only time Azozon talks.
 ### Like (`ewem`) {#same-role-like}
 <!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `ewel` ≠ *exactly like*: an exact match = `hewel` + a `bl-` model, which says how the act is done (`zazozon hewel blahelan vowurol.` = Azozon walks exactly like Ahelan). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
 
-English *Azozon, like Ahelan, walks* says that both walk, and holds up Ahelan as the case Azozon matches. Use `ewem` between the two. B is a second member of the same role, so Ahelan walks too, and B is the case held up for A to match.
+English *Azozon, like Ahelan, walks* says that both walk, and holds up Ahelan as the case Azozon matches. Use `ewem` between the two, with the case to match as B. B is a second member of the same role, so Ahelan walks too.
 
 > `zazozon ewem zahelan vowurol.`
 >

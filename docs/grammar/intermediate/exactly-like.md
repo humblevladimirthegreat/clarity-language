@@ -43,7 +43,7 @@ Here is one walk with each ending. Watch the last letter of the relation word:
 >
 > "A house just like Azozon's."
 
-The degree pair takes the same `-l`. You know [`wewem`](/relations#likeness) for *about as … as*: it grades an adjective against a model, with `wewem`, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun. **`wewel`** in the same place says *exactly as … as*.
+The form for *as … as* takes the same `-l`. You know [`wewem`](/relations#likeness) for *about as … as*: it grades an adjective against a model, with `wewem`, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun. **`wewel`** in the same place says *exactly as … as*.
 
 > `zodozel wewem badozal gelazem vowurol.`
 >
