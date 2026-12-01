@@ -80,10 +80,10 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gegol` | mention marker (the span is a word or phrase as spelling) | [Mention](/spans-as-words#mention) | I |
 | `gegon` | name-string mention marker (the span is a name as spelling) | [Mention](/spans-as-words#mention) | I |
 | `geham` | exchange in-exchange-for (consideration / countervalue) | [Exchange (for)](/relations#exchange) | B |
+| `gehugom` | of-relation about (subject matter: what a work or act concerns) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `gen` | join-relation exclusive for (sole pick adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `genam` | AS-OF clause hinge (asserted whose-now / dated ledger) | [As-of (whose now)](/as-of#as-of) | A |
 | `genar` | AS-OF clause hinge (asserted whose-now / dated ledger) resume | [As-of (whose now)](/as-of#as-of) | A |
-| `gerahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
 <!-- /generated -->
 
 <PageBreak />
@@ -93,6 +93,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=g skip=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `gerahom` | locative along (following the long side of one landmark) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
 | `gerol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gerom` | WHILE clause hinge (concurrent) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
@@ -150,7 +151,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `hedam` | locative between (two landmarks) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `hegalom` | locative past (comes near one landmark and goes on) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
 | `heham` | exchange in-exchange-for (consideration / countervalue) | [Exchange (for)](/relations#exchange) | B |
-| `helam` | former-climate mood (not the climate claimed now) | [A pattern that used to hold](/residue-and-former#former-climate) | I |
+| `hehugom` | of-relation about (subject matter: what a work or act concerns) | [Topic words and dependents](/topic#topic-dependents) | I |
 <!-- /generated -->
 
 <PageBreak />
@@ -160,6 +161,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=h skip=22 take=22 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `helam` | former-climate mood (not the climate claimed now) | [A pattern that used to hold](/residue-and-former#former-climate) | I |
 | `hen` | join-relation exclusively for (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `henam` | AS-OF clause hinge (asserted whose-now / dated ledger) | [As-of (whose now)](/as-of#as-of) | A |
 | `henar` | AS-OF clause hinge (asserted whose-now / dated ledger) resume | [As-of (whose now)](/as-of#as-of) | A |
@@ -181,7 +183,6 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `huan` | join-relation excluding (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `huen` | join-relation barring anything but (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `hulom` | of-relation material (constitution) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
-| `hun` | join-relation refusing (adverb) | [Join-relations](/join-relations#join-relations) | I |
 <!-- /generated -->
 
 <PageBreak />
@@ -191,6 +192,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=h skip=44 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `hun` | join-relation refusing (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `hunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 | `hunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |
 | `huon` | join-relation deprioritizing (adverb) | [Join-relations](/join-relations#join-relations) | I |
