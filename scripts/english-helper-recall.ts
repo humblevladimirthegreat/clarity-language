@@ -929,6 +929,7 @@ function summarize(set: SetName) {
             taught.reduce((a, c) => a + c.page, 0),
             constructionUses,
           ),
+          frameShown: shareOver([...items.get(set)!.values()], (r) => r.frame) ?? 0,
         }
       : {}),
     gapRate: share(gapCount, t.slots),
@@ -1046,6 +1047,7 @@ const HEADLINE = [
   { key: "closedRowFirst", label: "closed root row first", better: "higher", tolerance: 0.5, sets: HELD_OUT, field: "closed", pair: (r) => r.closed },
   { key: "rootAnywhere", label: "root recall anywhere", better: "higher", tolerance: 0.5, sets: SETS, field: "anywhere", pair: (r) => r.anywhere },
   { key: "constructionPage", label: "construction recall page", better: "higher", tolerance: 0.5, sets: HELD_OUT, field: "page", pair: (r) => r.page },
+  { key: "frameShown", label: "frame shown", better: "higher", tolerance: 0.5, sets: ["checkpoint"], field: "frame", pair: (r) => r.frame },
   { key: "gapRate", label: "gap rate", better: "lower", tolerance: 0.5, sets: SETS, field: "gap", pair: (r) => r.gap },
   { key: "verifyPrecision", label: "verify precision", better: "higher", tolerance: 0.5, sets: HELD_OUT, field: "verifyClean", pair: (r) => r.verifyClean },
   { key: "verifyRecall", label: "verify recall", better: "higher", tolerance: 0.5, sets: HELD_OUT, field: "verifyCaught", pair: (r) => r.verifyCaught },

@@ -112,7 +112,7 @@ A **phase** is the part of a proposal that one orchestrator session carries out.
 
 At the end of each phase the orchestrator:
 
-1. Merges the wave, runs the steps after it, and ends with the phase's gate, the full `verify` ([commits](#commits)).
+1. Merges the wave, runs the steps after it, [rebases onto `main`](#rebase-before-the-final-check), and ends with the phase's gate, the full `verify` ([commits](#commits)). A phase run without a wave rebases before its gate the same way.
 2. [Consolidates the proposal](#consolidate), records the finished phase on the Status line, and commits the proposal.
 3. Stops. It tells the user what the phase settled, which open decisions wait on them, and the prompt that starts the next phase in a fresh session, such as *Carry out phase 2 of `name.md`*. It does not start the next phase in the same session, even when its context seems to have room.
 
@@ -182,7 +182,7 @@ A proposal carried out with subagents is exempt from the usual rule that agents 
 
 - commit once per workstream (or per unit, when the plan splits a phase into units), after its gate is green (for a wave unit, its scoped check)
 - start the message with the proposal's name and the workstream ID, then `[skip-cd]`, then the co-author line
-- stage only that workstream's files, and never amend or force-push
+- stage only that workstream's files, and never amend or force-push, except the `--force-with-lease` push that follows the [rebase before the final check](#rebase-before-the-final-check)
 - let only the orchestrator commit, never a subagent
 - give the expected commit count in the plan
 - end each phase with a commit of the consolidated proposal ([phases](#phases))
@@ -195,9 +195,20 @@ For a wave ([step 9](#running-with-subagents)), the orchestrator commits each un
 2. the registry edits
 3. `npm run round-trip -- --lower`
 4. the tail unit, if the phase has one
-5. the one full `verify` of the phase
+5. the [rebase onto `main`](#rebase-before-the-final-check)
+6. the one full `verify` of the phase
 
 Then `npm run unit-worktree -- remove <ID>…` deletes the worktrees and their branches.
+
+### Rebase before the final check
+<a id="rebase-before-the-final-check"></a>
+
+The phase's gate runs on the branch as it will merge, so other work that landed on `main` during the phase meets this phase's work before the gate, not after it. Right before the gate (the full `verify`, or the gate the plan names for a phase without a wave), the orchestrator runs `git fetch origin main` and, when `origin/main` has commits the branch lacks, `git rebase origin/main`. At each conflict:
+
+- **A file a tool writes** (a generated cheat sheet block, `scripts/lib/test-doc-reads.json`, a file under `src/generated/`, the round-trip ratchet): take `main`'s side and go on. During a rebase, git's *ours* is the branch being rebased onto, so `git checkout --ours FILE` takes `main`'s side. After the rebase, rerun each tool that writes such a file (`cheat-sheet-blocks --write`, `test-doc-reads --write FILE…`, the baseline's `--write-baseline`) and commit its output alone ([fence automated rewrites](#fence-automated-rewrites)).
+- **A file written by hand:** keep both sides' changes. When both sides changed the same rule, reading or teaching, so that keeping both means choosing between them, run `git rebase --abort` and treat it as a [stop-and-alert](#stop-and-alert) finding.
+
+After the rebase, the gate runs as usual. Its baseline predates the rebase, so an error in a file the phase did not change (outside `git diff --name-only origin/main...HEAD`) came from `main`: name it in the phase's report and leave it. Rerun any other gate the plan names that reads what `main` changed (such as recall `--check`). When the branch was pushed before the rebase, its next push is `git push --force-with-lease`, to the phase's own branch only, never to `main` or a branch someone else pushes to.
 
 ### Fence automated rewrites
 

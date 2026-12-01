@@ -12,6 +12,8 @@
  * - Which clause (D8): a blank's filler goes where the blank is, inside a dependent or a clause-join member too; with no
  *   blank, the reply applies to the last main clause.
  *
+ * - A reply of `vul` alone denies the rebuilt clause's verb; a denial the clause already has is the one it replaces, so
+ *   the reply agrees and never denies twice. A verbless clause before keeps the reply as it was read.
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds: the blank it answers, the
  *   predicate adjective of a verbless claim, or the one gradable word, as if said before that word.
  *
@@ -246,6 +248,28 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
   reply.claim = parts.claim;
 }
 
+/** A list term. */
+type ListTerm = Extract<Term, { kind: "list" }>;
+
+/** A plain `u` / `l` join (`vul`): a denial, with no hook. */
+const isDenial = (term: Term | undefined): term is ListTerm =>
+  term?.kind === "list" && term.values.series === "u" && term.values.ending === "l" && !term.values.hook;
+
+/** A body that is `vul` alone: its denial with no members, and nothing else in the clause. */
+function loneDenial(reading: Reading): ListTerm | undefined {
+  const { claim } = reading;
+  const bare = !reading.frames.length && !Object.keys(claim.roles).length && !claim.predicate.length && !claim.details.length && !claim.clauses;
+  return bare && isDenial(claim.verb) && !claim.verb.members.length ? claim.verb : undefined;
+}
+
+/** The rebuilt verb with the reply's denial on it; a carried denial is the one the reply's replaces (agreement). */
+function deny(vul: ListTerm, verb: Term): ListTerm {
+  if (!isDenial(verb)) return { ...vul, members: [verb], parts: [{ ...vul.parts[0]!, members: [verb] }] };
+  const frames = [...(vul.frames ?? []), ...(verb.frames ?? []).filter((f) => !verb.join || !f.words.includes(verb.join))];
+  const parts = verb.parts.map((part, i) => (i === verb.parts.length - 1 ? { ...part, join: vul.join, values: vul.values } : part));
+  return { ...verb, ...(vul.join ? { join: vul.join } : {}), values: vul.values, parts, ...(frames.length ? { frames } : {}) };
+}
+
 /** A reply's `/w/` words, as their lexical reading gives them: frames with adjective reach and degree details. */
 type WParts = { frames: Frame[]; details: Detail[] };
 
@@ -368,11 +392,20 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       if (!body.punct) return;
       const kind = verblessKind(result.utterances, context, ui, bi);
       const answer = bi === 0 ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "sameRole") : undefined;
-      if (!(kind === "shortReply" || (kind === undefined && answer))) return;
+      const reply = byId.get(`${text}:${ui}.${bi}`);
+      // A lone `vul` after a sentence denies it; after a verbless claim there is no verb to deny, so it stays as read.
+      const vul = kind === undefined && !answer && reply ? loneDenial(reply) : undefined;
+      if (!(kind === "shortReply" || (kind === undefined && answer) || vul)) return;
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
       const base = before && byId.get(`${text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
-      const reply = byId.get(`${text}:${ui}.${bi}`);
       if (!base || !reply) return;
+      if (vul) {
+        if (!lastMain(base).at(-1)!.claim.verb) return;
+        delete reply.claim.verb;
+        rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), []);
+        reply.claim = { ...reply.claim, verb: deny(vul, reply.claim.verb!) };
+        return;
+      }
       const blanks = answer?.blanks ?? [];
       const host = body.wReply && hostOf(result, context, ui, bi, body.wReply);
       const w = host ? takeW(reply, new Set(body.wReply)) : undefined;

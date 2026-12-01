@@ -213,6 +213,28 @@ describe("translate: ranges (ranges.md#ranges, open-ranges.md#rays)", () => {
   });
 });
 
+describe("translate: a short reply's own parts, through the rebuilt reading (fill-ask-jobs.md#short-replies)", () => {
+  const leftOf = (...texts: string[]) => program(...texts).left.map((l) => `${l.reading} ${l.reason} ${(l.unused ?? [l.key]).join(",")}`);
+  it("a reply's content is used as a full clause's is", () => {
+    for (const reply of ["herom blarl zodozel gelazem.", "huxal blarl zodozel gelazem."]) assert.deepEqual(leftOf("zazozon vowurol.", reply), [], reply);
+    assert.deepEqual(leftOf("zazozon vehohel al bohahal.", "zalazun vowurol.", "zarx ar."), []);
+    assert.deepEqual(leftOf("zazozon vowurol.", "vul."), []);
+    assert.deepEqual(leftOf("zazozon vowurol vul.", "vul."), []);
+  });
+  it("a stand-in with no content, or a point-back hook with no landmark, is left as in the full clause", () => {
+    const pairs: [string[], string][] = [
+      [["zazozon vowurol.", "herom blarl."], "zazozon vowurol herom blarl."],
+      [["zazozon vowurol.", "huxal blarl."], "zazozon vowurol huxal blarl."],
+      [["zazozon vowurol.", "zarx ar."], "zarx vowurol ar."],
+    ];
+    for (const [reply, full] of pairs) {
+      const left = leftOf(...reply);
+      assert.equal(left.length, 1, reply.join(" "));
+      assert.equal(left[0]!.replace(/^\S+ /, ""), leftOf(full)[0]?.replace(/^\S+ /, ""), reply.join(" "));
+    }
+  });
+});
+
 describe("translate: a NOTIONAL question takes its supposition from the reader's link (reader-solver boundary B5)", () => {
   // The question's id has no `?`: only the `supposition` link (readQuestion) names the view it asks inside.
   const holderOf = (texts: string[], question: string): unknown => {

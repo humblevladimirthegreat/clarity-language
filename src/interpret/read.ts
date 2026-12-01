@@ -1290,6 +1290,9 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     const act = reading.frames.find((f) => f.key === "edge:force");
     if (act) act.values.ask = ask.kind;
   }
+  // The asked restrictor (`yel har …`, fill-ask-jobs.md#when) is the blank: its frame carries the question type too.
+  const gaps = new Map((info?.asks ?? []).flatMap((ask) => (ask.kind === "fillAsk" || ask.kind === "rhetorical" ? ask.gaps.map((gap) => [gap, ask.kind] as const) : [])));
+  if (gaps.size) markAsked(out, gaps);
   for (const answer of info?.answers ?? []) {
     const reading = firstOf.get(answer.utteranceIndex);
     const asked = info?.asks[answer.askIndex];
@@ -1302,6 +1305,16 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // came in with the scope frames.
   if (info?.tones) placeTones(out, allReadings(out), info.tones);
   return out;
+}
+
+/** Put `values.ask` on each restrictor frame `value` holds whose word is an asked blank in `gaps` (never through a pointer field). */
+function markAsked(value: unknown, gaps: ReadonlyMap<LexWord, string>, seen = new Set<object>()): void {
+  if (value === null || typeof value !== "object" || seen.has(value) || typeof (value as LexWord).raw === "string") return;
+  seen.add(value);
+  const frame = value as Partial<Frame>;
+  const kind = frame.words?.[0] && gaps.get(frame.words[0]);
+  if (kind && frame.values && frame.family && frame.key?.startsWith("lexReading:restrictor")) frame.values.ask = kind;
+  for (const [key, child] of Object.entries(value)) if (!["source", "links", "order", "unordered", "people"].includes(key)) markAsked(child, gaps, seen);
 }
 
 /** The vowel of a join word (an act word, a stand-in), or `a` for none: a turn with no act word states. */

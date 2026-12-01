@@ -7,6 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #what-kind: 1 construction home
+- #when: 1 canonical choice
 - #short-replies: 1 construction home, 3 rejections, 1 interpreter row, 1 interpreter class, 4 canonical choices
 Inbound links: npm run page-refs -- fill-ask-jobs.md
 -->
@@ -146,7 +147,7 @@ The answers on this page are pieces of a sentence, as English *at night* or *som
 >
 > "Does Ahelan walk?" "Sometimes."
 
-A sentence with no clause in it, such as a polar word (`yuol` *no*), a call, or an interjection, is skipped, so a reply can follow *No*. A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either. A short reply after another short reply builds on the same rebuilt sentence.
+A sentence with no clause in it, such as a polar word (a word for *yes* or *no*, like `yuol` *no*), a call, or an interjection, is skipped, so a reply can follow *No*. A goodbye ends the conversation, and a quote is someone else's words, so a reply never reaches past either. A short reply after another short reply adds its words to the same sentence, as the first reply left it.
 
 > `yel zahelan vowurol. yuol. hur.`
 >
@@ -154,7 +155,7 @@ A sentence with no clause in it, such as a polar word (`yuol` *no*), a call, or 
 >
 > "Does Ahelan walk?" "No. Some other time."
 
-A short reply does one of three jobs. It fills a question's blank, as the answers to [*when*](#when) and [*what kind*](#what-kind) do. It answers a yes/no question with how often or how sure, as `har` *sometimes* does above and [MAY](knowing.md#may) (`thomam` *maybe*) does here. Or it adds to a statement or corrects it.
+A short reply does one of three jobs. It fills a question's blank, as the answers to [*when*](#when) and [*what kind*](#what-kind) do. It answers a yes/no question with a plain `vul` *no*, or with how often or how sure, as `har` *sometimes* does above and [MAY](knowing.md#may) (`thomam` *maybe*) does here. Or it adds to a statement or corrects it.
 
 > `yel zodozel gelazem. thomam.`
 >
@@ -176,7 +177,7 @@ A reply that fills a blank keeps the blank's letter. A `bar` blank takes a `/b/`
 >
 > "Who does Ahelan walk for?" "For Azozon."
 
-A `/w/` word can be a reply of its own. It grades one word of the sentence before: the adjective after a `war` blank, or the `/ɡ/` word a claim says of its subject. In the same way, `yel zodozel gelazem. wamezem.` means *Is the dog big? Slightly.*
+A `/w/` word can be a reply of its own. It describes one word of the sentence before: the adjective after a `war` blank, or the `/ɡ/` word a claim says of its subject. In the same way, `yel zodozel gelazem. wamezem.` means *Is the dog big? Slightly.*
 
 > `yel war guzemel zazozon. wal.`
 >
@@ -190,11 +191,19 @@ A `/w/` word can be a reply of its own. It grades one word of the sentence befor
 >
 > "Is the dog big?" "Very."
 
-With no blank and no claim, the reply grades the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, the listener cannot tell which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*. A `/w/` reply with no sentence before it is not well formed either.
+With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, the listener cannot tell which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*. A `/w/` reply with no sentence before it is not well formed either.
 
-The verb, the nouns, the `/h/` words, and a denial with `vul` carry over from the sentence before. Person pointers keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*. The earlier sentence's act word and its `/th/` words do not carry over, so the reply's own act word applies: in `zahelan vowurol. yel hanurul.`, the reply asks *At night?*
+The verb, the nouns, the `/h/` words, and a denial with `vul` carry over from the sentence before. Person pointers, words such as *I* and *you*, keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*. The earlier sentence's act word (the word that names a statement, question, or command) and its `/th/` words do not carry over, so the reply's own act word applies: in `zahelan vowurol. yel hanurul.`, the reply asks *At night?*
 
-Each word of the reply either replaces a word of the sentence before or is added to it. A word for something the sentence holds only once replaces it: a restrictor replaces the restrictor, a `/ɡ/` word replaces the `/ɡ/` word, a filler replaces the blank, and a noun in a role the sentence already fills replaces that noun. That is how you correct someone.
+A reply can also be `vul` alone. It says the sentence before again with its verb denied, so it answers a yes/no question as English *She doesn't* does. If that sentence already denies its verb, the reply's `vul` takes the place of that denial, so the two never cancel out and the reply agrees: `zahelan vowurol vul. vul.` means *Ahelan doesn't walk.* *She doesn't.*
+
+> `yel zahelan vowurol. vul.`
+>
+> y-question | z-Ahelan | v-walk . v-no
+>
+> "Does Ahelan walk?" "She doesn't."
+
+Each word of the reply either replaces a word of the sentence before or is added to it. A word for something the sentence holds only once replaces it: a restrictor replaces the restrictor, a `/ɡ/` word replaces the `/ɡ/` word, a word that fills a blank replaces the blank, and a noun in a role the sentence already fills replaces that noun. That is how you correct someone.
 
 | Ageben | English |
 |--------|---------|
