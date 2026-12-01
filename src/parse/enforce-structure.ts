@@ -655,11 +655,11 @@ function enforceLeadingFence<T extends { join?: LexWord }>(parts: T[], isEmpty: 
   }
 }
 
-/** A clause's words in text order, for an error's detail. */
+/** A clause's words in text order, each once (a hinge's stand-in is visited as hosted and as the dependent's), for an error's detail. */
 function clauseText(clause: Clause): string {
-  const words: LexWord[] = [];
-  visitClause(clause, { word: (word) => void words.push(word) });
-  return words
+  const words = new Set<LexWord>();
+  visitClause(clause, { word: (word) => void words.add(word) });
+  return [...words]
     .sort((a, b) => (a.at ?? 0) - (b.at ?? 0))
     .map((word) => word.raw)
     .join(" ");
@@ -695,17 +695,27 @@ export type WReplyHost = { kind: "blank" } | { kind: "predicate" } | { kind: "wo
 
 /**
  * A clause's gradable words by the part each fills, as a reply rebuilds it (D5): a role (`role:z`), the predicate, the
- * verb, or a part only this clause has (`<tag>:<i>`), which a later reply adds to and never replaces.
+ * verb, or a part only this clause has (`<tag>:<i>`), which a later reply adds to and never replaces. In a clause join,
+ * a reply with no blank applies to the last main clause (D8), so the last member's parts, through nested joins, are keyed
+ * as a plain clause's and a later reply replaces in them; each earlier member is a part of its own, still a candidate.
  */
 function gradableParts(clause: Clause, tag: string): Map<string, LexWord[]> {
   const parts = new Map<string, LexWord[]>();
+  const put = (part: string, words: readonly LexWord[]) => parts.set(part, [...(parts.get(part) ?? []), ...words]);
   const predicate = clause.predicateAdj?.word;
   const add = (key: string) => (word: LexWord) => {
-    if (!isGradable(word)) return;
-    const part = word === predicate ? "predicate" : key;
-    parts.set(part, [...(parts.get(part) ?? []), word]);
+    if (isGradable(word)) put(word === predicate ? "predicate" : key, [word]);
   };
   clause.units.forEach((unit, i) => {
+    if (unit.kind === "clauseCoord") {
+      const members = [unit.coord.first, ...unit.coord.links.map((link) => link.clause)];
+      const last = members.at(-1);
+      members.forEach((member, j) => {
+        if (member && member !== last) visitClause(member, { word: add(`${tag}:${i}:${j}`) });
+      });
+      if (last) for (const [key, words] of gradableParts(last, `${tag}:${i}:last`)) put(key, words);
+      return;
+    }
     const key = unit.kind === "predicate" || unit.kind === "gCoord" ? "predicate" : unit.kind === "np" ? `role:${unit.coord.level}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
     visitUnit(unit, { word: add(key) });
   });

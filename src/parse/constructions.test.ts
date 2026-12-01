@@ -6,6 +6,7 @@ import { grammarHeadings } from "../lint/grammar-anchors.js";
 import { sentenceGrammarKeys } from "./construction-trace.js";
 import { constructionRegistry, REJECTIONS, SENTENCE_CONSTRUCTIONS } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
+import { wReplyHost } from "./enforce-structure.js";
 import { loadDefaultTables, parse } from "./index.js";
 import { verblessKind } from "./resolve.js";
 import { grammarFile } from "../repo-paths.js";
@@ -153,6 +154,24 @@ describe("construction registry", () => {
     }
     // A hinge or hook with its stand-in clause and nothing else is a short reply (*Because Azozon sits.*): after a sentence it parses.
     for (const input of ["zalazun veruvol. thahum blarl zazozon vehohel.", "zalazun veruvol. herom blarl zazozon vowurol.", "zalazun veruvol. ul barl zalazun vezuvel."]) assert.doesNotThrow(() => parse(input), input);
+    // The error's detail prints the hinge's stand-in once.
+    assert.throws(() => parse("thahum blarl zazozon vehohel."), (error: unknown) => error instanceof ConstructionError && error.rejection === "shortReplyNoSentence" && error.message.startsWith("thahum blarl zazozon vehohel: "));
+  });
+
+  it("finds a lone /w/ reply's host in the last member of a clause join, as the reader applies a reply there", () => {
+    const host = (input: string, bodyIndex: number): string | undefined => {
+      const result = parse(input);
+      const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
+      const found = wReplyHost(result, context, 0, bodyIndex, result.utterances[0]!.bodies[bodyIndex]!.wReply!);
+      return found.kind === "word" ? found.word.raw : found.kind;
+    };
+    // The one gradable word before, in either member, or added by a reply.
+    assert.equal(host("zazozon vowurol hadurom xam zalazun veruvol. welazem.", 1), "hadurom");
+    assert.equal(host("zazozon vowurol xam zalazun veruvol hadurom. hal. welazem.", 2), "hadurom");
+    assert.equal(host("zazozon vowurol hadurom xam zalazun veruvol. hal. welazem.", 2), "hadurom");
+    assert.equal(host("zazozon vowurol xam zalazun veruvol. hadurom. welazem.", 2), "hadurom");
+    // A reply's noun replaces the last member's subject with its adjective; the reader grades the adverb left there.
+    assert.equal(host("zazozon vowurol xam zalazun guzemel veruvol hadurom. zalazun. welazem.", 2), "hadurom");
   });
 
   it("reads a label after a hosted /b/ as an adjective on the landmark, not an offset amount", () => {
