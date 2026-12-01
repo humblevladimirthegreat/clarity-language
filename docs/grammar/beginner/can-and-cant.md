@@ -63,7 +63,7 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 #### Can be (role + ability)
 <a id="role-ability"></a>
 
-*Can teach* is about doing the act, and *can be a teacher* is about being fit for the role. For the second (*can be the author*, *can be a teacher*), put the ability vowel on a [role compound](roles.md#role-compounds), the one word that names someone from what they do, on `/ɡ/`. Write the role compound, then `x` and the ability vowel, then the ending. This works only on `/ɡ/`, the same role that says *is a teacher* ([classification](predication.md#classification)). The role compound keeps its [reach](roles.md#one-time-or-a-practice) at the front, so reach and ability combine: `u` is the role this once (*can be the author* of this), `o` the role as a practice (*can be a teacher*).
+*Can teach* is about doing the act, and *can be a teacher* is about being fit for the role. For the second (*can be the author*, *can be a teacher*), put the ability vowel on a [role compound](roles.md#role-compounds), the one word that names a participant from an event, on `/ɡ/`. Write the role compound, then `x` and the ability vowel, then the ending. This works only on `/ɡ/`, the same role that says *is a teacher* ([classification](predication.md#classification)). The role compound keeps its [reach](roles.md#one-time-or-a-practice) at the front, so reach and ability combine: `u` is the role this once (*can be the author* of this), `o` the role as a practice (*can be a teacher*).
 
 > `zalazun gwuzaruyoxam.`
 >

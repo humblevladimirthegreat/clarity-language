@@ -20,7 +20,7 @@ This page gives the Ageben name of every letter, for spelling a word aloud. A dr
 
 When you spell a word aloud or name a letter, say the Ageben name for it. A consonant's name is the consonant and one vowel (`b` is `bu`), and a vowel's name is the vowel itself. Pause between names so two names don't run into one syllable.
 
-Keep each name short. A [thinking sound](/phonology#thinking-sounds), the held vowel you make while you look for a word, holds its vowel well past one beat. A letter name is short and followed by a pause, so it doesn't sound like one.
+Keep each name short. The [thinking sound](/phonology#thinking-sounds) you make when you can't find a word holds its vowel well past one beat. A letter name is short and followed by a pause, so it doesn't sound like one.
 
 A [code](/phonotactics#number-word-exception) inside a number word spells its letters with these names too. There the pause before a vowel is required, and you write it `'` (`zre'ebal`).
 
