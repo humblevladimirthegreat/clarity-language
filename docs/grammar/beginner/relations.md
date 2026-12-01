@@ -59,7 +59,7 @@ A plain `/b/` word with no relation word before it is still the recipient, the p
 >
 > z-Azozon | [h-like | bl-Ahelan] | v-tell | b-Alazun
 >
-> "Azozon talks to Alazun, like Ahelan does."
+> "Azozon tells Alazun, like Ahelan."
 
 When the model is an event (*walks the way a duck swims*), put [`blarl`](dependents.md#hinges) after `hewem`. It's the stand-in that holds the place of a whole sentence, and you say the model event as the next sentence. Keep the pair last, as with *because*. You aren't claiming that the model event happened; it's only the comparison.
 

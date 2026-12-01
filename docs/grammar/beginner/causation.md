@@ -15,7 +15,7 @@ English *if*, *only if*, and *if and only if* each tie a condition to an outcome
 
 
 ### If {#if}
-<!-- Agent summary: *if* = hinge root `ohe`: outcome first, then the hinge + its `bl-` word (the condition), kept together. Condition is enough for the outcome; not claimed true; no claim how it leads there; other routes stay open. Hinge letter follows the outcome: `/th/` `thohem` after a verb (`zazozon vowurol thohem blerulal.`); `/ɡ/` `gohem` after a noun with no verb = a claim about that noun, *there is X if there is Y* (`zerulal gohem blugalal.`). Whole-sentence condition → `thohem blarl` + the next sentence (`zalazun vehohel thohem blarl zazozon vowurol.`). MAY first covers the whole sentence: neither part claimed, only that the outcome could follow (`thomam zalazun vehohel thohem blarl zazozon vowurol.`); MAY inside the condition = the outcome holds whenever the condition could be so. Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`). Question + *if* asks whether the condition is enough, not whether either part holds (`yel zazozon vowurol thohem blerulal.`). Noun `zohel` = a door. Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); *X is enough* about one option from a list → an inclusive join, no hinge. -->
+<!-- Agent summary: *if* = hinge root `ohe`: outcome first, then the hinge + its `bl-` word (the condition), kept together. Condition is enough for the outcome; not claimed true; no claim how it leads there; other routes stay open. Hinge letter follows the outcome: `/th/` `thohem` after a verb (`zazozon vowurol thohem blerulal.`); `/ɡ/` `gohem` when the outcome is a noun (as with no verb) = a claim about that noun, *there is X if there is Y* (`zerulal gohem blugalal.`). Whole-sentence condition → `thohem blarl` + the next sentence (`zalazun vehohel thohem blarl zazozon vowurol.`). MAY first covers the whole sentence: neither part claimed, only that the outcome could follow (`thomam zalazun vehohel thohem blarl zazozon vowurol.`); MAY inside the condition = the outcome holds whenever the condition could be so. Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`). Question + *if* asks whether the condition is enough, not whether either part holds (`yel zazozon vowurol thohem blerulal.`). Noun `zohel` = a door. Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); test: swap *whether* for *if*, same meaning → `derl`. -->
 
 English *if* says a condition is enough for an outcome: whenever the condition holds, the outcome holds too (*Azozon walks if it rains*). Say the outcome first, then the *if* [hinge](dependents.md#hinges) (root **`ohe`**), then the condition as the `bl-` word right after it, the same pair you wrote for *despite Alazun* (`thezem blalazun`). The sentence doesn't claim that it's raining, and it doesn't say how rain leads to the walk. (cue: same root as `ohel` *door*: open it and you're through)
 
@@ -35,7 +35,7 @@ The hinge's role letter follows the outcome. Here the outcome is an event, so th
 >
 > "There is rain if there are clouds."
 
-To choose between them, look at the outcome. The condition is a `bl-` noun in both sentences, so it tells you nothing. A sentence with a verb takes `thohem`, and a noun with no verb takes `gohem`. Either way, keep the hinge and its `bl-` word together.
+To choose between them, look at the outcome. The condition is a `bl-` noun in both sentences, so it tells you nothing. When the outcome is the event the verb names, the hinge is `thohem`. When the outcome is a noun, as in a sentence with no verb, the hinge is `gohem`. Either way, keep the hinge and its `bl-` word together.
 
 When the condition is a whole sentence, put the stand-in `blarl` as the `bl-` word, as with [*because*](dependents.md#hinges). The main sentence ends at `thohem blarl`, and the next sentence is the condition:
 
@@ -96,8 +96,6 @@ To check which one you mean, put *whether* in place of *if*. When the meaning st
 > z-Alazun | v-see | [th-if | bl-that-clause] | z-Azozon | v-walk
 >
 > "Alazun sees, in the case that Azozon walks."
-
-*A book will do* is a different job again. It says one item from a list of options is enough, and for that you use an inclusive [join](joins.md#single-item-phrase), the word that closes a list, with no hinge.
 
 ### Only if, and if and only if {#only-if}
 <!-- Agent summary: *only if* / *needs* = hinge root `ebe`, same shape as *if*: `thebem` after a verb, `gebem` after a noun (`zerulal gebem blugalal.` = there is rain only if there are clouds), `thebem blarl` + the next sentence for a whole-sentence condition. The outcome cannot hold without the condition; other things may also be required; condition not claimed true. Contrast, hinge alone changed: `zazozon vowurol thohem blerulal.` (rain is enough; other routes open) vs `zazozon vowurol thebem blerulal.` (no walk without rain; rain alone may not be enough) vs `zazozon vowurol thewum blerulal.` (both). *If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true. Choose by two questions: is the condition enough, and does the outcome need it. Noun `zebel` = a paper-roll. -->
@@ -312,6 +310,5 @@ The outcome is a noun (there is a flower), so the hinge is **`gohem`**; **`thohe
 
 ## See also
 
-- Inclusive single-item **`…aem` / `…ael`** (*at least X* / *X is enough*): [How many items](joins.md#single-item-phrase)
 - Restrictors **`hal` / `hual`**: [Restrictors](restrictors.md)
 - Dependent clauses / **`blarl`**: [Dependent clauses](dependents.md#dependent-clauses)

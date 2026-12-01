@@ -74,7 +74,7 @@ Keep the adjective, too. On the Joins page, one name and `zol` with nothing afte
 <a id="degree"></a>
 <!-- Agent summary: size of the gap, without a number (*much more*, *slightly more*) = a `/w/` word immediately before the shared adjective, after `zol`: `zazozon zalazun zol wohalal gamahum.` = Azozon is much more challenging than Alazun (`wohalal` *ocean* = *much* before a quality). Without the `/w/` word, the sentence says who ranks higher and not by how much. -->
 
-*Much more* and *slightly more* add how large the gap is, without giving a number. That detail is a `/w/` word, the kind that goes immediately before an adjective and describes it ([extra detail on an adjective](clause.md#adjective-detail-w)). In a comparison it goes between `zol` and the shared adjective. `wohalal` is the word for *ocean*, and before a quality it means *much*:
+*Much more* and *slightly more* add how large the gap is, without giving a number. That detail is a `/w/` word, the kind that goes immediately before an adjective and describes it ([extra detail on an adjective](clause.md#adjective-detail-w)). In a comparison it goes between `zol` and the shared adjective. `wohalal` is built on the root for *ocean*, and before a quality it means *much*:
 
 > `zazozon zalazun zol wohalal gamahum.`
 >
