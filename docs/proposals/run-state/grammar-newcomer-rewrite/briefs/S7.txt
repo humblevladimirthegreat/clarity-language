@@ -1,0 +1,39 @@
+Brief: grammar-newcomer-rewrite, unit S7 (style unit, tail of the phase)
+
+You are a fresh style-editor. Work in the main checkout, /home/user/clarity-language (no worktree).
+
+## What to review
+
+The changed sections of these five pages, in reading order: docs/grammar/beginner/sakes.md,
+docs/grammar/beginner/ought-for-a-sake.md, docs/grammar/beginner/hooks.md,
+docs/grammar/beginner/restrictors.md, docs/grammar/beginner/extra-noun-hooks.md.
+(fault.md sits between sakes.md and ought-for-a-sake.md in reading order; it is not yours.)
+List them with: npm run -s changed-sections -- 571a6b6 | grep -E 'sakes|ought-for|/hooks.md|restrictors|extra-noun'
+Review each line marked `changed` (lead and teaching H3s; on sakes.md, Practice only for wording that
+the prose change made wrong). Ignore any other page the list names.
+
+They were rewritten by B12, B13 and B14 and then fact-checked by an audit (A7), which is merged.
+Check against docs/meta/doc-style.md (its checklist, and #tone) and docs/meta/grammar-docs.md#newcomer.
+List a page's headings first (npm run -s outline -- FILE --summaries) and read only the ranges you edit.
+
+## Rules
+
+- Wording only. No form, example, gloss, reading, rule, heading, id, table row or Practice answer changes.
+  Keep every claim's meaning: a section's agent summary is the meaning a wording edit keeps, so after
+  your edit the summary is still true of the prose. Change a summary only if it is wrong English.
+- Labels already glossed on earlier pages, so they need no gloss here: word ending, citation, concrete,
+  abstract, published, name; syllable, IPA, opposites, pitch, home note, voiced, content word, root;
+  scene, seam; act word, dependent clause, hinge, MAY. A label first used on one of the five pages is
+  glossed at its first use, in reading order.
+- The A7 audit flagged two weak patterns; watch for them: a closing summary of a table that claims
+  "the one row that…" (exclusivity), and a sentence that ranks a contrast ("matters most when…").
+- May edit: the five pages, and the prose baseline (only if a warning there is a false positive).
+- Check with npm run verify -- --changed (Bash timeout 300000), in its own Bash call. Never run the
+  full verify, npm run build or a bare npm test. Do not commit.
+- Turn cap: stop at the first page boundary after 40 tool calls, leave the tree green, run the scoped
+  verify, and report **left:** as steps.
+
+## Report (about 150 words)
+
+Edits as a count per page; any summary changed and why; anything you saw that is a fact problem
+rather than wording (report, do not fix); verify line; left; inefficient.
