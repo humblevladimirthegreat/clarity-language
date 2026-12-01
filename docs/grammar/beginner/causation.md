@@ -126,28 +126,30 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 
 #### English → Ageben {#beginner-english-to-ageben}
 
-**1.** *Azozon sings if there is sun.*
+**1.** *Ahelan sees a flower if there is sun.*
 
 ::: details Show answer
-`zazozon vozuyel thohem blezalol.`
+`zahelan develal vayebel thohem blezalol.`
 
-z-Azozon | v-sing | [th-if | bl-sun]
+z-Ahelan | d-flower | v-see | [th-if | bl-sun]
 :::
 
-**2.** *There is a flower only if there is a seedling.*
-
-::: details Show answer
-`zevelal gebem blelol.`
-
-z-flower | [g-only-if | bl-seedling]
-:::
-
-**3.** *Ahelan sees a flower only if there is sun.*
+**2.** *Ahelan sees a flower only if there is sun.*
 
 ::: details Show answer
 `zahelan develal vayebel thebem blezalol.`
 
 z-Ahelan | d-flower | v-see | [th-only-if | bl-sun]
+
+The same two clauses as item 1. With **`thohem`**, sun is enough for the seeing; with **`thebem`**, the seeing needs sun, and sun alone may not be enough.
+:::
+
+**3.** *There is a flower only if there is a seedling.*
+
+::: details Show answer
+`zevelal gebem blelol.`
+
+z-flower | [g-only-if | bl-seedling]
 :::
 
 **4.** *There are seedlings if there is rain.*
@@ -208,7 +210,17 @@ z-Alazun | v-sing | [th-only-if | bl-that-clause] | z-Ahelan | d-flower | v-see
 *Alazun sings only if Ahelan sees a flower.*
 :::
 
-**5.** `yol vumewel dobowal hadurom thohem blerulal.`
+**5.** `zalazun vozuyel thohem blarl zahelan develal vayebel.`
+
+::: details Show answer
+z-Alazun | v-sing | [th-if | bl-that-clause] | z-Ahelan | d-flower | v-see
+
+*Alazun sings if Ahelan sees a flower.*
+
+The same two clauses as item 4: Ahelan seeing a flower is now enough for the singing, not needed for it.
+:::
+
+**6.** `yol vumewel dobowal hadurom thohem blerulal.`
 
 ::: details Show answer
 y-command | v-find | d-bucket | h-haste | [th-if | bl-rain]
