@@ -19,14 +19,25 @@ Inbound links: npm run page-refs -- more-turn-words.md
 This page does more with the act words that open a turn. Saying an act word twice makes the act more insistent. Two different act words in a row say what you really do and how it sounds, and the rhetorical question, the quiz, and the question that sounds like another act are three such pairs. A command word before an adjective asks the listener to be something, and a call or a reaction can take an adjective or a degree word of its own.
 
 ### Doubling an act word {#doubled-act}
+<!-- Agent summary: the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid). `yal yal` insisted statement, `yel yel` pressing question, `yol yol` urgent command, `yul yul` emphatic prohibition. Both words take the same ending: `yom yom` insistent plea, `yur yur` really, hold off for now. Contrast: `yul vozuyul.` = Don't sneak; `yul yul vozuyul.` = Don't sneak, I mean it. Use it most where a missed *don't* would be dangerous. `yal` alone is usually left out; `yal yal` is always written. Repeat only the opening act word: an act word after the body starts a new turn. Tone mark `!` = louder, more stressed voice; a doubled act word = a more insistent act, also in a calm voice; the two can go together. -->
 
-English insists with extra words: *I mean it*, *I'm telling you*, *now*. Ageben says the act word twice among the opening `/y/` words. The act stays the same and only grows more insistent; the repeat never cancels it. Use it most where a missed *don't* would be dangerous.
+English insists with extra words: *I mean it*, *I'm telling you*, *now*. Ageben says the act word twice among the opening `/y/` words. The act is still the same one, and you mean it more insistently. The repeat never cancels it, so two prohibition words still forbid.
+
+Here's a prohibition said once, and then doubled:
+
+> `yul vozuyul.`
+>
+> y-prohibition | v-sneak
+>
+> "Don't sneak."
 
 > `yul yul vozuyul.`
 >
 > y-prohibition | y-prohibition | v-sneak
 >
 > "Don't sneak. I mean it."
+
+Use it most where a missed *don't* would be dangerous. Each of the four act words doubles the same way:
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English |
@@ -36,17 +47,38 @@ English insists with extra words: *I mean it*, *I'm telling you*, *now*. Ageben 
 | **`yol yol`** | urgent command | *Do it. Now.* |
 | **`yul yul`** | emphatic prohibition | *Don't. I mean it.* |
 
-Both words take the same ending: **`yom yom`** is an insistent plea (*please, please…*), and **`yur yur`** is *really, hold off for now*. `yal` is usually left out, but `yal yal` is always written, because the repeat carries the emphasis.
+The body after the two words is the one you'd write after a single act word, in the same order:
 
-Repeat only the opening act word: an act word after the body starts a new turn instead of adding emphasis.
+> `yol yol vabuvul dubogal.`
+>
+> y-command | y-command | v-punch | d-box
+>
+> "Punch the box. Now."
+
+> `yel yel zazozon vowurol.`
+>
+> y-question | y-question | z-Azozon | v-walk
+>
+> "I really need to know: does Azozon walk?"
+
+Both words take the same ending: **`yom yom`** is an insistent plea (*please, please…*), and **`yur yur`** is *really, hold off for now*. `yal` is usually left out, but `yal yal` is always written, because the emphasis is in the repeat: `yal yal zazozon vowurol.` (*I'm telling you, Azozon walks.*)
+
+English can also insist at the end: *Don't sneak, don't!* In Ageben, repeat only the opening act word. A `/y/` word after the body [starts a new turn](/speech-moves#turn-y), so a second `yul` placed after `vozuyul` would open another turn instead of adding emphasis to this one.
 
 **Compare with:** the tone mark `!` makes your voice louder and more stressed. A doubled act word makes the act itself more insistent, so it also fits a calm voice. The two can go together.
 
 ### Stacking two act words {#stacked-acts}
+<!-- Agent summary: two different act words in a row: the first = what you really do, the second = how it sounds. The listener knows the real act from the first word and answers that act. The body takes the first word's default order; the second word never moves the verb: `yol yul vabuvul dubogal.` (command that sounds like a prohibition, verb first) vs `yul yol dubogal vabuvul.` (prohibition that sounds like a command, verb late). Firm pairs: `yol yel` command → question (`yol yel vabuvul dubogal zawan.` = Could you punch the box?), `yol yal` command → statement, `yol yul` command → prohibition (teasing: do), `yul yal` prohibition → statement (house rule), `yul yel` prohibition → question (*Must you?*), `yul yol` prohibition → command (sarcastic: don't), `yal yol` statement → command (*Note that…*), `yal yul` statement → prohibition (said anyway). Each word's ending describes its own act: first ending = how firmly you really mean the act, second = how it sounds. `yom yel` soft request that sounds like a question (they may say no); `yol yem` firm command that sounds like a gentle ask (they may not say no); `yol yom` command with a *please* that is not optional; `yom yol` soft offer that sounds like a command; `yor yal` rule for now that sounds like a description; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*. Two act words at most, nothing between them; a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). The first word is always written, even `yal`: without it the second word would be the act. -->
 
 People often do one act while sounding like another. *Could you pass the salt?* is a request that sounds like a question. *We don't hit in this house* is a prohibition that sounds like a statement. Two different act words say both: the *first* is what you really do, and the *second* is how it sounds.
 
-The listener always knows the real act from the first word, and answers that act.
+The listener always knows the real act from the first word, and answers that act. Here's a plain command, and then the same command sounding like a question:
+
+> `yol vabuvul dubogal zawan.`
+>
+> y-command | v-punch | d-box | z-listener
+>
+> "Punch the box."
 
 > `yol yel vabuvul dubogal zawan.`
 >
@@ -54,7 +86,13 @@ The listener always knows the real act from the first word, and answers that act
 >
 > "Could you punch the box?" (a request)
 
-The body takes the *first* word's [default order](/speech-moves#act-word-order). The second word only says how the turn sounds and never moves the verb. So a prohibition that sounds like a command still keeps its verb late, and a missed `yul` never leaves an order to act.
+The body takes the *first* word's [default order](/speech-moves#act-word-order): the verb comes first in a command, and late in a statement or a prohibition. The second word only says how the turn sounds and never moves the verb. So a prohibition that sounds like a command still keeps its verb late, and a missed `yul` never leaves an order to act. Watch the verb when the same two act words change places:
+
+> `yol yul vabuvul dubogal.`
+>
+> y-command | y-prohibition | v-punch | d-box
+>
+> "Don't you dare punch the box." (teasing: do)
 
 > `yul yol dubogal vabuvul.`
 >
@@ -62,11 +100,15 @@ The body takes the *first* word's [default order](/speech-moves#act-word-order).
 >
 > "Go ahead, punch the box." (sarcastic: don't)
 
+A prohibition can also sound like a statement, the way a house rule does in English:
+
 > `yul yal zayan dubogal vabuvul.`
 >
 > y-prohibition | y-statement | z-interlocutors | d-box | v-punch
 >
 > "We don't punch the box." (a house rule)
+
+The table goes by the first word, the real act. Learn it as three commands, three prohibitions and two statements:
 
 <!-- cheat-sheet: talking -->
 | Ageben | Really does → sounds like | English |
@@ -80,7 +122,29 @@ The body takes the *first* word's [default order](/speech-moves#act-word-order).
 | **`yal yol`** | statement → command | *Note that…* / *Mark my words.* |
 | **`yal yul`** | statement → prohibition | *I won't even mention that he lied.* (said anyway) |
 
-Each word's ending describes its own act. The first ending says how firmly you really mean the act; the second says how it sounds. So a stack can show a soft sound over a firm act, which is the pressure that is hardest to name in English:
+Four of these haven't had an example yet. `yol yal` gives an order and sounds like a statement of fact:
+
+> `yol yal vowurol zawan.`
+>
+> y-command | y-statement | v-walk | z-listener
+>
+> "You'll walk." (an order)
+
+`yul yel` forbids and sounds like a question, as *Must you?* does. The two `yal` pairs really state something. `yal yol` is a statement that sounds like an instruction (*Note that…*), and `yal yul` is a statement that sounds like a prohibition: *I won't even mention that he lied* says that he lied.
+
+Each word's ending describes its own act. The endings are the ones you know from single act words: with `-l` you [stand behind the act](/firm-soft#firm-or-soft-act), with `-m` you offer it and the other person is free not to take it up, and with `-r` you [hold it for now](/firm-soft#act-for-now). In a stack, the first ending says how firmly you really mean the act, and the second says how it sounds. So a stack can show a soft sound over a firm act, which is the pressure that is hardest to name in English. Watch the two endings in this pair:
+
+> `yom yel vabuvul dubogal zawan.`
+>
+> y-request | y-question | v-punch | d-box | z-listener
+>
+> "Would you mind punching the box?" (they may say no)
+
+> `yol yem vabuvul dubogal zawan.`
+>
+> y-command | y-soft-question | v-punch | d-box | z-listener
+>
+> "Would you maybe punch the box?" (they may not say no)
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English |
@@ -93,23 +157,38 @@ Each word's ending describes its own act. The first ending says how firmly you r
 | **`yum yal`** | soft norm | *We'd rather people didn't…* |
 | **`yul yur`** | firm *no* that sounds like *not yet* | *Let's hold off for now.* (meaning never) |
 
+In the first four rows the real act is `yol` or `yom`. When `yol` is first, the act is a firm command however soft the second word sounds, so `yol yom` is a *please* the listener can't refuse. When `yom` is first, the listener stays free, even when the turn sounds like a command, as `yom yol` does:
+
 > `yom yol vehohel.`
 >
 > y-request | y-command | v-sit
 >
 > "Sit, sit!" (an offer)
 
-A stack has two act words at most, with nothing between them. A call, a reaction, or a hook goes before the first act word. The first word is always written, even `yal`: without it, the second word would be the act.
+The last three rows read the same way with other act words. `yor yal` is a command for now that sounds like a statement, and `yum yal` is a soft prohibition that sounds like one. `yul yur` is a firm prohibition: it sounds like the *hold off* of `yur` and means *no*.
+
+A stack has two act words at most, with nothing between them. A call, a reaction, or a hook goes before the first act word: `yalazun yol yel vabuvul dubogal.` (*Alazun, could you punch the box?*) The first word is always written, even `yal`. Without the `yal` of `yal yol`, the second word would be the act, and the turn would be a plain command.
 
 ### Rhetorical question {#rhetorical}
+<!-- Agent summary: rhetorical question = statement word then question word (`yal yel`): a claim is what you really make, a question is how it sounds; you think the answer is obvious and wait for no reply. Body = an ordinary yes/no question or fill-ask, in a statement's default order. Contrast: `yel zar vegemal.` = Who cares? (asks) vs `yal yel zar vegemal.` = Who cares? (nobody does); `yal yel zazozon vowurol.` = Doesn't Azozon walk? (of course). The listener may still reply, but no reply is owed. First word's ending = how you hold the claim: `yam yel` musing (lean toward an answer, put it forward lightly), `yar yel` rhetorical for now. Second word's ending = how the question sounds: `yal yem` sounds like idle wondering, `yal yer` sounds like a check (you know the answer). ≠ check-back (`yel yaol.` after a claim), which asks the listener to confirm; a rhetorical question asks for nothing. -->
 
-A **rhetorical question** sounds like a question, but you are not waiting for a reply: you think the answer is obvious. It [stacks two act words](#stacked-acts): a statement word first, because a claim is what you really make, then a question word for how it sounds. The body is an ordinary yes/no question or fill-ask, in a statement's default order.
+A **rhetorical question** sounds like a question, but you are not waiting for a reply: you think the answer is obvious. It [stacks two act words](#stacked-acts), the first for what you really do and the second for how it sounds. The statement word goes first, because a claim is what you really make, and the question word follows. The body is an ordinary yes/no question or fill-ask, in a statement's default order.
+
+Here's a real question, and then the same words as a rhetorical one:
+
+> `yel zar vegemal.`
+>
+> y-question | z-wh | v-care
+>
+> "Who cares?" (tell me who)
 
 > `yal yel zar vegemal.`
 >
 > y-statement | y-question | z-wh | v-care
 >
 > "Who cares?" (nobody does)
+
+The listener may still reply to the second one, but no reply is owed. A yes/no question becomes rhetorical the same way:
 
 > `yal yel zazozon vowurol.`
 >
@@ -125,6 +204,8 @@ Soft **`yam yel`** muses rather than insists: you lean toward an answer but put 
 >
 > "Who really cares, though?"
 
+As in any stack, each word's ending describes its own act. The first three rows below change the statement word's ending, and with it how you hold the claim. The last two change the question word's ending, and with it how the question sounds:
+
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -134,11 +215,12 @@ Soft **`yam yel`** muses rather than insists: you lean toward an answer but put 
 | **`yal yem`** | sounds like idle wondering | *I wonder who cares…* (nobody) |
 | **`yal yer`** | sounds like a check | *Just checking, it's Tuesday, right?* (you know it is) |
 
-The listener may still reply, but no reply is owed.
+`yar yel` makes its claim for now, as `yar` does alone. `yal yem` and `yal yer` keep the firm claim. They sound like the gentle wondering of `yem` and the *just checking* of `yer`, and in both you already hold the answer.
 
-**Compare with:** a [check-back](/questions#polar-particle) after the sentence (`yel yaol.` after a claim) asks the listener to confirm. A rhetorical question asks for nothing.
+**Compare with:** a [check-back](/questions#polar-particle) after the sentence (`yel yaol.` after a claim) asks the listener to confirm: `zazozon vowurol. yel yaol.` (*Azozon walks, right?*) A rhetorical question asks for nothing.
 
 ### Quiz {#quiz}
+<!-- Agent summary: quiz = question word then statement word (`yel yal`): a question is what you really ask, and you already hold the answer; you want the other person to say it. Body = an ordinary yes/no question or fill-ask, in a question's default order: `yel yal ? zar dubogal vabuvul.` = So who punched the box? (I know who; you say it). The answer is the one the asker already holds. Soft `yem yal` = gentle quiz (*I think you know this one…*). ≠ rhetorical `yal yel` (statement first: you state the answer and ask for nothing): `yel yal ? zazozon vowurol.` (quiz) vs `yal yel zazozon vowurol.` (rhetorical). -->
 
 A **quiz** asks something you already know, because you want the other person to say it. Put the question word first, because a question is what you really ask, then the statement word: you already hold the answer. The body is an ordinary yes/no question or fill-ask, in a question's default order.
 
@@ -150,11 +232,22 @@ A **quiz** asks something you already know, because you want the other person to
 
 The answer is the one the asker already holds. Soft **`yem yal`** is a gentle quiz: *I think you know this one…*
 
+A quiz has the same two act words as a rhetorical question, so watch which one comes first. With the question word first, you ask:
+
+> `yel yal ? zazozon vowurol.`
+>
+> y-question | y-statement | ? | z-Azozon | v-walk
+>
+> "Does Azozon walk?" (I know the answer; you say it)
+
+With the statement word first, `yal yel zazozon vowurol.` is the rhetorical *Doesn't Azozon walk?* of the section before.
+
 **Compare with:** a [rhetorical question](#rhetorical) (`yal yel`) puts the statement first. You state the answer and ask for nothing. A quiz asks, and the other person gives the answer you already know.
 
 ### Questions that sound like another act {#stacked-questions}
+<!-- Agent summary: question word first = the turn really asks, whatever it sounds like. `yel yal` quiz (you know the answer); `yel yol` question demanded as an order (an answer is required; you do not know it); `yel yul` question that hopes for *no*. When either of two stacked act words is a question word, the question tone `?` goes right after both. Contrast: `yel ? zawan vudurul.` = Are you leaving?; `yel yol ? zawan vudurul.` = Tell me: are you leaving?; `yel yul ? zawan vudurul.` = You're not leaving, are you? Word order matters: `yul yel` (prohibition first) forbids and only sounds like a question, so no answer is owed (`yul yel ? zawan vudurul.` = Must you leave?); `yel yul` really asks and shows which answer you want. ≠ check-back, which asks the listener to confirm a claim you have already made. -->
 
-A question can also sound like a command or a prohibition. It still asks, and the first word says so. Whenever either of two stacked act words is a question word, the [question tone](/questions#question-tone) `?` goes right after both of them.
+A question can also sound like a command or a prohibition. It still asks, and the first word says so. Whenever either of two stacked act words is a question word, the [question tone](/questions#question-tone) `?`, the written mark for a question's raised voice, goes right after both of them.
 
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English |
@@ -162,6 +255,20 @@ A question can also sound like a command or a prohibition. It still asks, and th
 | **`yel yal`** | quiz: you know the answer | *Seven times eight is…?* |
 | **`yel yol`** | question demanded as an order: an answer is required | *Tell me where you were.* |
 | **`yel yul`** | question that hopes for *no* | *You're not leaving, are you?* |
+
+The first row is the [quiz](#quiz) you've just met. To hear what the other two add, start from a plain question and then give it each second word:
+
+> `yel ? zawan vudurul.`
+>
+> y-question | ? | z-listener | v-departure
+>
+> "Are you leaving?"
+
+> `yel yol ? zawan vudurul.`
+>
+> y-question | y-command | ? | z-listener | v-departure
+>
+> "Tell me: are you leaving?" (an answer is required)
 
 > `yel yul ? zawan vudurul.`
 >
@@ -171,11 +278,24 @@ A question can also sound like a command or a prohibition. It still asks, and th
 
 **Compare with:** `yul yel` puts the prohibition first. It forbids and only sounds like a question (*Must you?*), so no answer is owed. `yel yul` really asks, and shows which answer you want. A [check-back](/questions#polar-particle) asks the listener to confirm a claim you have already made.
 
+> `yul yel ? zawan vudurul.`
+>
+> y-prohibition | y-question | ? | z-listener | v-departure
+>
+> "Must you leave?" (don't; no answer is owed)
+
 `yel yol` and the quiz both insist on an answer. In the quiz you know it already; here you do not.
 
 ### Commands to be in a state (*Be careful!*) {#command-property}
+<!-- Agent summary: `yol` + a `/ɡ/` word with no verb = *be ADJ!*; the listener is the unstated subject, read as a verbless statement is (`zawan guyulom.` = You are careful → `yol guyulom.` = Be careful!). The `/ɡ/` word takes the verb's place in the default order, so it comes first; name the listener after it to address one person (`yol guyulom zawan.`). For the doing, use the verb root: `yol vuyulom.` = take care. `yul` + the `/ɡ/` word = *don't be ADJ* (`yul gonumul.` = Don't be angry!). -->
 
-English commands can ask for a state as well as an act: *Be careful!*, *Be quiet!* Put the [command word](/speech-moves#speech-act-beginner) `yol` before a `/ɡ/` word with no verb. The listener is the unstated subject, and the pair reads *be ADJ!* (*be* plus the adjective), as a [verbless statement](/predication#classification-property) does.
+English commands can ask for a state as well as an act: *Be careful!*, *Be quiet!* Put the [command word](/speech-moves#speech-act-beginner) `yol` before a `/ɡ/` word with no verb. The listener is the unstated subject, and the pair reads *be ADJ!* (*be* plus the adjective), as a [verbless statement](/predication#classification-property) does: there, a noun and a `/ɡ/` word with no verb say that someone *is* the quality. Here's that statement about the listener, and then the command:
+
+> `zawan guyulom.`
+>
+> z-listener | g-caution
+>
+> "You are careful."
 
 > `yol guyulom.`
 >
@@ -183,11 +303,22 @@ English commands can ask for a state as well as an act: *Be careful!*, *Be quiet
 >
 > "Be careful!"
 
-The `/ɡ/` word takes the verb's place in the [default order](/speech-moves#act-word-order), so it comes first. Name the listener after it to address one person (`yol guyulom zawan`), or use the verb root for the doing (`yol vuyulom`, *take care*). `yul` turns the same pair into *don’t be ADJ*.
+The `/ɡ/` word takes the verb's place in the [default order](/speech-moves#act-word-order), so it comes first, where a command's verb would. Name the listener after it to address one person (`yol guyulom zawan`).
+
+The `/ɡ/` word asks for the state. When you want the doing instead, use the verb root: `yol vuyulom` is *take care*.
+
+`yul` turns the same pair into *don’t be ADJ*:
+
+> `yul gonumul.`
+>
+> y-prohibition | g-angry
+>
+> "Don't be angry!"
 
 ### Describing a call or reaction {#describe-turn-word}
+<!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yahumal ol bazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
 
-English puts adjectives on calls and reactions: *Dear Alazun!*, *Happy birthday!* In Ageben, a call or a reaction takes an adjective *before* it, with [`gl-`](/left-bound-adjectives#left-bound-adjectives), the way a noun does. Its `/w/` and its `/b/` come along as usual.
+English puts adjectives on calls and reactions: *Dear Alazun!*, *Happy birthday!* In Ageben, a call or a reaction takes an adjective *before* it, with [`gl-`](/left-bound-adjectives#left-bound-adjectives), the way a noun does. A `gl-` adjective describes the noun that follows it, and here the call or the reaction stands where that noun would. The brackets in the gloss show the two words as one phrase.
 
 > `glolamam yalazun.`
 >
@@ -201,7 +332,21 @@ English puts adjectives on calls and reactions: *Dear Alazun!*, *Happy birthday!
 >
 > "Happy birthday!"
 
-A reaction can also take a [degree word](very-and-slightly.md#grading-a-quality) right before it, to say how strongly it holds. A call takes none: the person you call is not more or less called.
+The adjective's `/w/` and its `/b/` come along as usual. A degree word in front of the adjective grades the adjective:
+
+> `welazem glugomam yuburol.`
+>
+> [[w-very | gl-delight] | y-birthday]
+>
+> "A very happy birthday!"
+
+A reaction can also take a [degree word](very-and-slightly.md#grading-a-quality) right before it, to say how strongly it holds. A degree word grades the word right after it, so here it grades the reaction. Compare the bare reaction with the graded one:
+
+> `yemem.`
+>
+> y-amazement
+>
+> "Amazing!"
 
 > `welazem yemem.`
 >
@@ -209,9 +354,9 @@ A reaction can also take a [degree word](very-and-slightly.md#grading-a-quality)
 >
 > "Truly amazing!"
 
-The degree word grades the reaction itself. A tone mark is how you sound saying it, so the two can go together.
+A call takes none: the person you call is not more or less called. The degree word is about the reaction itself, and a tone mark is about how you sound saying it, so the two can go together.
 
-To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yahumal ol bazozon.` A bare `/b/` there would start the body as the person who receives.
+To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yahumal ol bazozon.` `ol` is the hook for *for*, so `ol bazozon` is *for Azozon*. A bare `/b/` there would start the body as the person who receives.
 
 ### Practice {#intermediate-practice}
 
