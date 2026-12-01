@@ -23,7 +23,7 @@ When you read a sentence, the question to ask of each word is what it's about. T
 | The rest of the sentence | The act word; an *every* phrase or a newly mentioned noun, from its place onward; a bound tag | `zual godozel dogozel vayebel.` *Every dog sees a cat* (each dog may see a different cat) | [Speech acts](/speech-moves#speech-act-statement-question-command), [everything](/joins#everything-ua), [bound tags](universals-domains.md#bound-tags) |
 | Past the period | A channel carried forward, the topic, what `-rth` and a hook on `-r` point back to | `zalazun thebam vudurul. zalazun veruvol.` *Alazun left, so they say. Alazun ran* (the running is hearsay too) | [Carrying a channel forward](evidentiality.md#carry-forward), [topic](topic.md#topic) |
 
-The rows go from the smallest reach to the largest. A tone mark reaches the one word it's written onto, so `?` on `dodozel` leaves you unsure about just the dog. Braces mark off a phrase, and the binder, the word inside the braces that applies to the phrase, reaches what the braces hold:
+The rows go from the smallest reach to the largest. A tone mark reaches the one word it's written onto, so `?` on `dodozel` says you're unsure about just the dog. Braces mark off a phrase, and the binder, the word inside the braces that applies to the phrase, reaches what the braces hold:
 
 > `zazozon { hogugem zodozel gerulol } vayebel.`
 >
@@ -62,7 +62,7 @@ The largest reach goes past the period. A channel on one of your statements carr
 
 Two words that both reach the whole clause need an order, because one of them is about the other. The general rule is that the earlier word **covers** the later one: it's about the later word and the claim together. So swapping two such words changes what you say.
 
-Put `thewemum` first, and what worries you is your own doubt. Put `thevemem` first, and the worry is under the doubt: it's about the walking, if it happens.
+Put `thewemum` first, and what worries you is your own doubt. Put `thevemem` first, and the doubt covers the worry: the worry is about the walking, if it happens.
 
 > `thewemum thevemem zodozel vowurol.`
 >
@@ -107,7 +107,7 @@ The words in the next table keep a rule of their own in place of text order. Ten
 | A `/th/` join right after stance words | Works only on those stance words | `zazozon vowurol thomam thul.` *Azozon walks, and not just maybe.* | [How far a stance join reaches](verb-and-stance-joins.md#stance-join-reach) |
 | FORMER with a restrictor such as `hual` | Covers the restrictor though it comes after it | `zazozon hual vozuyel helam.` *Azozon always used to sing.* (no claim about now) | [A pattern that used to hold](residue-and-former.md#former-climate) |
 
-When you meet two clause-reach words, check this table first. Text order decides only when neither word is in it.
+When you meet two words that both reach the whole clause, check this table first. Text order decides only when neither word is in it.
 
 ### What gets into a box {#boxes}
 <!-- Agent summary: box = a stretch that keeps words apart from the sentence around it; each kind sets which outside words reach in and whether inside words reach out. Clause in a join (`… xam …`): in = the act word, an *every* phrase or bound tag from earlier in the sentence, a channel carried from an earlier sentence; out = a stance word, a channel or a holder in another clause. Dependent (after `darl`, `blarl` and the other stand-ins): in = the holder of the clause around it, an *every* phrase or bound tag, a carried channel; out = the speaker's act word and main-sentence stance words (`thevemem zazozon vezuyol balazun darl zodozel veruvol.` = the telling is doubted, nothing is said about the dog). Island (`{ … }`): everything that reaches the clause gets in; its binder reaches only the island. Quote (`d[…]`): closed both ways, keeps its own act word, tone mark and frame (`thevemem zazozon d[zalazun vowurol] vezuyol.` = the saying is doubted, not the walking). Aside (`th(…)`): in = only a pronoun or other pointer back; nothing reaches out; it takes its own act word, a question in it is wondered aloud, a reply answers the outer sentence (`zazozon vowurol th(yel zalazun vezuvel).`). A carried channel covers everything the later statement claims: every clause of a join, the dependents and islands inside it, never a quote. -->
@@ -211,7 +211,7 @@ Most words stop at the period. An *every* phrase and a bound tag end with their 
 | The sentence before | A sentence linker, a discourse hook, a polar word, or a short reply, whoever said that sentence | The next sentence, a goodbye | [What carries past a period](sentence-linkers.md#past-a-period), [short replies](/fill-ask-jobs#short-replies) |
 | A question's blank | The sentence right after the question | Any other sentence, a reply that opens with *by the way*, a goodbye | [Fill-ask](/questions#fill-ask) |
 
-Two columns give you a way to learn the table. Under *Read by*, your frame is yours: your own later statements read it, and never someone else's. The topic, `-rth`, and a hook on `-r` are shared, so either speaker can point back to what the other one set. Under *Ends with*, every row ends at a goodbye.
+Two columns give you a way to learn the table. Under *Read by*, only your own later statements read your frame, never someone else's. The topic, `-rth`, and a hook on `-r` are shared, so either speaker can point back to what the other one set. Under *Ends with*, every row ends at a goodbye.
 
 Your frame is the channel, the holder, or NOTIONAL that you put on a claim and that your later statements keep. It applies only to statements. A question neither takes it nor ends it, so it applies again to your next statement:
 
@@ -221,7 +221,7 @@ Your frame is the channel, the holder, or NOTIONAL that you put on a claim and t
 >
 > "Alazun left, so they say. Did Alazun run? Alazun sang." (the singing is hearsay too)
 
-A written statement word does end the frame. In `zalazun thebam vudurul. yal zalazun vezuvel.` the `yal` ends the frame, so Alazun sleeping no longer rests on the report.
+A written statement word does end the frame. After the `yal` in `zalazun thebam vudurul. yal zalazun vezuvel.`, Alazun sleeping no longer rests on the report.
 
 The three middle rows are the pointers you know from their own pages:
 
@@ -239,7 +239,7 @@ Four kinds of word read the sentence right before them, whoever said it: a sente
 
 For a short reply, a sentence with no clause in it, such as a lone *no*, is skipped. So in `yel zahelan vowurol. yuol. hur.` *“Does Ahelan walk?” “No. Some other time.”* the reply `hur` still adds its words to the question.
 
-A written statement word ends your frame, but it ends nothing else in the table: the topic, `-rth`, a hook on `-r`, and the sentence before all go on past `yal`. A reply that opens with any statement word still fills the blank, so you can hedge an answer with `yam` or `yar`:
+A written statement word ends nothing else in the table: the topic, `-rth`, a hook on `-r`, and the sentence before all go on past `yal`. A reply that opens with any statement word still fills the blank, so you can hedge an answer with `yam` or `yar`:
 
 > `yel zar vowurol. yam azozon.`
 >

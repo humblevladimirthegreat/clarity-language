@@ -25,7 +25,7 @@ English has words for amounts and places past ordinary counting: *infinitely man
 
 A word has only one such group, and that group takes no percent closer. All three kinds keep their meaning as a stance, where they say how sure you are.
 
-In writing, `e` stands for speech `wa`, and `e-` for speech `wu`. Digitless means no power digits after that mark. The bare or asserting `e0` writes the power `0`, so it is not digitless ([bare OoM](/digitless-exponents#bare-oom)). The marker before the exponent still says amount or rank: `ra` for a positive amount, `ru` for a negative one, `ro` for a rank. A code has no magnitude, so it takes no exponent.
+In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless means no power digits after that mark. The bare or asserting `e0` writes the power `0`, so it is not digitless ([bare OoM](/digitless-exponents#bare-oom)). The marker before the exponent still says amount or rank: `ra` for a positive amount, `ru` for a negative one, `ro` for a rank. A code has no magnitude, so it takes no exponent.
 
 ### Special values {#special-values}
 <a id="extremum-digitless"></a>
@@ -61,7 +61,7 @@ The tables on this page write each form in number shorthand, and the examples sp
 | **`g-e-`** | **`ru`** + **`wu`∅** + `-l` | **just short:** arbitrarily small but finite shortfall (*a hair under*); against a target, *almost* |
 | **`g~-e-`** | **`ru`** + **`wu`∅** + `-m` | **nearly**: a small shortfall, not claimed to be tiny |
 
-The forms are the same under `/z/`, `/d/` and `/b/`: `zrawal` is +∞ as subject, `drowul` is the start place as object, `brawul` is *of an arbitrarily small but finite amount*, and `zruwul` is a hair-short amount as subject.
+The forms are the same under `/z/`, `/d/` and `/b/`: `zrawal` is plus infinity as subject, `drowul` is the start place as object, `brawul` is *of an arbitrarily small but finite amount*, and `zruwul` is a hair-short amount as subject.
 
 The ending says whether you mean the extreme itself. `-l` is the exact value. Soft `-m` on `grawal` gives an amount as large as you like that is still finite:
 
@@ -99,7 +99,7 @@ Soft `growam` is *near last place*, and soft `growum` is *near first place*.
 
 <a id="just-short"></a>
 
-`gruwul` is the last of the six: the negative marker `ru` plus the digitless negative exponent `wu`, with no mantissa. It mirrors `grawul`. `grawul` is a hair over zero, and `gruwul` is a hair under, the smallest shortfall. Against a target it reads *almost*. Soft `gruwum` is *nearly*, a small shortfall that you don't claim is tiny.
+`gruwul` is the last of the six: the negative marker `ru` plus the digitless negative exponent `wu`, with no mantissa. It mirrors `grawul`: `grawul` is a hair over zero, and `gruwul` is a hair under, the smallest shortfall. Against a target it reads *almost*. Soft `gruwum` is *nearly*, a small shortfall that you don't claim is tiny.
 
 The same shortfall has a reading on other role letters:
 
@@ -130,7 +130,7 @@ Use `-l` unless you mean one of the others. What soft `-m` does depends on the e
 
 `-n` makes the value a name, such as the named symbol ∞ or an official *last place* title. `-r` resumes an earlier special value with the same marker and the same exponent mark, so `g=+e` is *that +∞ again* and `g=-e-` is *that same hair-short amount again*.
 
-The two hair amounts also date an event. With no unit, they fill the [signed time offset](/dated-channel#counting-from-now), the number right after a channel word that counts time from now. **`blruwul`** is *a hair before now*, which is English *just*:
+The two tiny amounts, a hair over and a hair short, also date an event. With no unit, they fill the [signed time offset](/dated-channel#counting-from-now), the number right after a channel word that counts time from now. **`blruwul`** is *a hair before now*, which is English *just*:
 
 > `zazozon thevum blruwul vowurol.`
 >
@@ -164,7 +164,7 @@ The mirror, **`blruwum`**, is *a short while before now*: *recently*.
 
 #### Number as verb and adverb {#special-number-as-verb-and-adverb}
 
-On `/v/` and `/h/`, these special values (∞, last, start, a tiny amount) become actions and adverbs. Soft `-m` softens them the same way it does on `/ɡ/` (*a lot but finite*, *near last*, …). The amount markers `ra` and `ru` come first:
+On `/v/` and `/h/`, these special values (infinity, last, start, a tiny amount) become actions and adverbs. Soft `-m` softens them the same way it does on `/ɡ/` (*a lot but finite*, *near last*, …). The amount markers `ra` and `ru` come first:
 
 | Form | Reading |
 |------|---------|
@@ -317,7 +317,7 @@ The shortfall has a discourse form too. **`xruwul`** is *just before that:*, a s
 <a id="annihilate"></a>
 <!-- Agent summary: Mantissa `0` + exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale, engineering `e-1` at scale 10⁻¹ (amounts only, `ra` / `ru`). `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue, `g+0e-1` engineering null, `g-0e-1` engineering residue; same on `/z/` `/d/` `/b/`. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `vromowal`, `hromowal`, `yromowal`. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
 
-English stresses an empty or leftover amount with phrases like *absolutely nothing*, *empty at the seed*, or *a residue that will not go away*. In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or the engineering `e-1` (an exponent with digits, which puts the zero at the scale 10⁻¹). The result says more than a plain zero: a total wipe, or a leftover that will not go.
+English stresses an empty or leftover amount with phrases like *absolutely nothing*, *empty at the seed*, or *a residue that will not go away*. In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or the engineering `e-1`, an exponent with digits. The result says more than a plain zero: a total wipe, or a leftover that will not go away.
 
 Start from plain zero, `gramol`, and add the digitless `wa`:
 
@@ -389,7 +389,7 @@ On `/v/`, each of these zeros is an act, and on `/h/` it frames how many times s
 | **`h-0e`** | with irreducible residual repetition |
 | **`h-0e-1`** | residual repetition **at OoM −1** |
 
-The `/v/` rows repeat the amounts as acts: `vramowal` is *annihilate*, to wipe totally, and `vrumowal` is to leave a residue that will not wipe. On `/h/`, `zazozon hramowal vehohel.` is *Azozon sits zero times, totally*. Applicability *never* is a different word, the restrictor `hal`.
+The `/v/` rows repeat the amounts as acts: `vramowal` is *annihilate*, to wipe totally, and `vrumowal` is to leave a residue that will not wipe. On `/h/`, `zazozon hramowal vehohel.` is *Azozon sits zero times, totally*. The *never* that is a restrictor is a different word, `hal`.
 
 The ones band and the asserting `e0` work as verb, adverb, interjection, and discourse in the ordinary bare-OoM way (`Ne0`, `vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost deci-null*, …).
 
@@ -526,7 +526,7 @@ On `/v/`, `/h/`, `/y/`, and `/x/`, hyperbole works the same way:
 
 With `ra` in place of `ro`, the word counts the times: `zazozon hrabawal vehohel.` is *Azozon sits a gazillion times*.
 
-Digitless `e` / `e-` sits in its own group (no `ye` / `yo` / `yu` stacked in that group).
+Digitless `e` / `e-` sits in its own group, and no `ye` / `yo` / `yu` is stacked in that group.
 
 ### Number as stance {#special-number-as-stance}
 <!-- Agent summary: Digitless special, zero × exponent, or hyperbole on `/th/` keeps its meaning as a stance. `thrawal` certain (no exceptions; not an estimate); `thramowal` no chance at all (ruled out, not just 0%); `thrabawal` *a gazillion percent sure*; `thruwul` *virtually* / *practically* (the claim holds all but a hair); `thruwum` *more or less*. Plain numbers stay estimates: `th+100`, `thramol`. -->
@@ -541,7 +541,7 @@ To say how sure you are in extreme terms (*certain*, *no chance at all*, *a gazi
 | **`th-e-`** | **virtually** / *practically*: the claim holds all but a hair |
 | **`th~-e-`** | *more or less* |
 
-A plain number on `/th/` is an estimate, even at the top of the range: `th+100` is *I'd put it at 100%*. The digitless infinity steps outside the estimate. It says the claim is certain and allows no exceptions:
+A plain number on `/th/` is an estimate, even at the top of the range: `th+100` is *I'd put it at 100%*. The digitless infinity isn't an estimate: it says the claim is certain and allows no exceptions.
 
 > `zodozel thrawal vowurol.`
 >
