@@ -26,8 +26,9 @@ import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } fr
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
-import { duringOf, duringRules, excepted, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
-import { groundsOf, sayData, wrapOf, zoneOf } from "./translate-say.js";
+import { clauseSequence, duringOf, duringRules, excepted, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
+import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
+import { sakeOf, sakeRow } from "./translate-sake.js";
 import {
   because,
   hinge,
@@ -262,6 +263,7 @@ export class Translator {
         // A content clause is one term; the stand-in that names it is written with it.
         if (!this.visited.includes(t.reading)) this.visited.push(t.reading);
         for (const l of ctx.reading.links) if (l.kind === "standIn" && l.to === t.reading.id) this.use(l);
+        reportedQuestion(this, t.reading, ctx);
         return `cl(${this.claim(t.reading.claim, { ...ctx, reading: t.reading, asserted: false })})`;
       case "quote":
         return `quote(${ctx.id},${str(t.word.raw)})`;
@@ -507,6 +509,9 @@ export class Translator {
     this.use(...(this.options.blanks ?? []));
     const g = nounHinge(reading);
     if (g) return sayNounHinge(this, reading, g);
+    const sake = sakeOf(reading);
+    if (sake) return sakeRow(this, reading, sake);
+    if (clauseSequence(this, reading)) return;
     // R4c decision 5: a verbless list is a fragment, with no claim term.
     const frag = reading.unread.length ? undefined : fragment(reading);
     if (frag) return this.leave(reading, frag);

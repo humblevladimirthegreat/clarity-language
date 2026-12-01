@@ -232,3 +232,13 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
   tr.holders.set(text, english);
   return text;
 }
+
+/**
+ * A reported question (fill-ask-roles.md#blank-in-dependent): under `derl` (*whether*, series `e`) a blank belongs to
+ * the inner clause, so `zazozon vanam derl zar vowurol.` (*Azozon knows who walks*) claims the content with its blank
+ * open, the constant `blank` (`cl(owuro(z(blank)))`). Marks that clause's blanks used when the stand-in naming it is `derl`.
+ */
+export function reportedQuestion(tr: Translator, clause: Reading, ctx: Ctx): void {
+  if (!ctx.reading.links.some((l) => l.kind === "standIn" && l.to === clause.id && l.values?.series === "e")) return;
+  tr.use(...readingParts(clause, false).filter((p) => p.kind === "blank").map((p) => p.of));
+}

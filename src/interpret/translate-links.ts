@@ -10,7 +10,7 @@
  *   and the two readings never clash through it.
  */
 import { throughAntecedent, type ListTerm } from "./steps.js";
-import type { Translator } from "./translate.js";
+import { readingParts, type Translator } from "./translate.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { answerable, claimTerms, name, negativeBody, str, termFrames } from "./translate-helpers.js";
 import type { Ctx, Talk, Why } from "./translate-types.js";
@@ -205,4 +205,47 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
     poolClaim(tr, content, e2, content.claim, 1);
   }
   tr.rule(ctx, `while(${e1},${e2})`, []);
+}
+
+/**
+ * A clause sequence (clause-sequence.md#clause-sequence): `xan` (*and then*) between two clauses claims each one, and
+ * `xun` (*and then not*), "the same as `xan` with `vul` after the later clause", which the reader gives as a `u` denial
+ * on the later clause's verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Each
+ * member is row 1 (or row 2) on the outer reading's `on(Id)`; the order told is not a term. Only when the outer reading
+ * has nothing but the list, each member has a row and no frame but a first mention's, and only one member has first
+ * mentions (`zazozon vayebel dogozel xan zalazun vayebel dabedal.` stays left). Returns whether it wrote it.
+ */
+export function clauseSequence(tr: Translator, outer: Reading): boolean {
+  const list = outer.claim.clauses;
+  const { verb, roles, predicate, details } = outer.claim;
+  if (list?.kind !== "list" || list.values.series !== "a" || list.values.ending !== "n" || list.frames?.length || list.sharedDetails?.length) return false;
+  if (verb || Object.keys(roles).length || predicate.length || details.length || outer.frames.length || outer.links.length || outer.unread.length || outer.stanceLists?.length) return false;
+  const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
+  if (members.length < 2 || members.some((m) => !m || m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember"))) return false;
+  // A first mention is `nm(Id, Place)` on the outer id, so first mentions in two members would be one individual.
+  if (members.filter((m) => m!.frames.length).length > 1) return false;
+  const id = str(outer.id);
+  const out: string[] = [];
+  tr.visited = [outer, ...(members as Reading[])];
+  for (const member of members as Reading[]) {
+    for (const f of member.frames) if (f.hosted) tr.newMembers.add(f.hosted);
+    tr.use(...member.frames);
+    const ok = tr.body(member, tr.readingFrames(member), { reading: member, id, subst: new Map(), asserted: true, out });
+    if (ok !== true) {
+      tr.leave(outer, ok);
+      return true;
+    }
+  }
+  tr.use(list);
+  tr.useSharedLinks();
+  const parts = tr.visited.flatMap((v) => readingParts(v, v === outer));
+  const unused = parts.filter((p) => !tr.used.has(p.of));
+  if (unused.length) {
+    tr.leave(outer, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
+    return true;
+  }
+  tr.accounting.set(outer.id, { parts, used: tr.used });
+  tr.readings.push(outer.id);
+  tr.lines.push(`% ${outer.id}`, `on(${id}).`, ...out);
+  return true;
 }
