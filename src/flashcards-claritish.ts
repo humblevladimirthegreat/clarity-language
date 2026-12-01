@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { keywordFor, loadClaritishKeywords, type ClaritishKeyword } from "./claritish-keywords.js";
 import { cellEnglish, plain, readFormula, readSheet, type Sheet } from "./claritish-editor/sheet.js";
 import { spans, swapEnding } from "./lint/cheat-sheet-tables.js";
 import { CLARITISH_FOLDER, claritishSheetTables, onlyPage } from "./page-contracts.js";
@@ -115,6 +116,17 @@ export function meaningHtml(meanings: readonly ClaritishMeaning[]): string {
       return out;
     })
     .join("<br>");
+}
+
+/** A keyed note's muted line below its meanings: *sounds like* the keyword, a colon, the scene. */
+export function keywordHtml(row: Pick<ClaritishKeyword, "keyword" | "scene">): string {
+  return `<div class="also">sounds like <i>${escapeHtml(row.keyword)}</i>: ${escapeHtml(row.scene)}</div>`;
+}
+
+/** A note's back: its meanings, then its sounds-like line if the form is keyed. */
+function backHtml(form: string, meanings: readonly ClaritishMeaning[], keywords: readonly ClaritishKeyword[]): string {
+  const row = keywordFor(keywords, form);
+  return meaningHtml(meanings) + (row ? keywordHtml(row) : "");
 }
 
 /**
@@ -311,7 +323,8 @@ export function claritishLessonList(sidebar: readonly { text: string; link: stri
   });
 }
 
-export function buildClaritishPack(sheetMarkdown: string, lessons: readonly ClaritishLessonPage[]): ClaritishPack {
+/** `keywords`: the sounds-like rows (`loadClaritishKeywords`); a keyed note's back ends with its line. */
+export function buildClaritishPack(sheetMarkdown: string, lessons: readonly ClaritishLessonPage[], keywords: readonly ClaritishKeyword[] = []): ClaritishPack {
   const lessonSpans = lessons.map((l) => ({ lesson: { title: l.title, slug: l.slug, page: l.page }, spans: new Set(spans(l.markdown)) }));
   const byForm = new Map<string, { places: Place[] }>();
   for (const place of sheetPlaces(sheetMarkdown)) {
@@ -344,7 +357,7 @@ export function buildClaritishPack(sheetMarkdown: string, lessons: readonly Clar
     const here = draft.filter((n) => n.lesson.slug === lesson.slug);
     if (here.length === 0) return;
     const name = `${DECK_ROOT}::${String(i + 1).padStart(2, "0")} ${lesson.title}`;
-    decks.push({ title: lesson.title, slug: lesson.slug, name, id: deckId(name), notes: here.map((n) => ({ ...n, tags: [], fields: { front: n.form, meaning: meaningHtml(n.meanings), lesson: lesson.title } })) });
+    decks.push({ title: lesson.title, slug: lesson.slug, name, id: deckId(name), notes: here.map((n) => ({ ...n, tags: [], fields: { front: n.form, meaning: backHtml(n.form, n.meanings, keywords), lesson: lesson.title } })) });
   });
 
   const ordered = decks.flatMap((d) => d.notes);
@@ -356,11 +369,11 @@ export function buildClaritishPack(sheetMarkdown: string, lessons: readonly Clar
   return { notes: ordered, decks, releaseId };
 }
 
-/** Reads the cheat sheet and the lesson pages: pass the Claritish sidebar (`claritishLessons`). */
+/** Reads the cheat sheet, the lesson pages and the keyword file: pass the Claritish sidebar (`claritishLessons`). */
 export function loadClaritishPack(sidebar: readonly { text: string; link: string }[]): ClaritishPack {
   const dir = join(GRAMMAR_DIR, CLARITISH_FOLDER);
   const lessons = claritishLessonList(sidebar).map((l) => ({ ...l, markdown: readFileSync(join(dir, l.page), "utf8") }));
-  return buildClaritishPack(readFileSync(join(GRAMMAR_DIR, onlyPage(claritishSheetTables)), "utf8"), lessons);
+  return buildClaritishPack(readFileSync(join(GRAMMAR_DIR, onlyPage(claritishSheetTables)), "utf8"), lessons, loadClaritishKeywords());
 }
 
 /** The JSON `scripts/flashcards-package.py` packages: the Claritish note type and its decks. */

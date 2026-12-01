@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import { claritishLessons } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { readFormula, readSheet, readSwap } from "./claritish-editor/sheet.js";
+import { loadClaritishKeywords, parseClaritishKeywords } from "./claritish-keywords.js";
 import { buildClaritishPack, claritishGuid, endingVariants, claritishLessonList, claritishTsv, loadClaritishPack, type ClaritishLessonPage } from "./flashcards-claritish.js";
 import { spans } from "./lint/cheat-sheet-tables.js";
 import { REPO_ROOT } from "./repo-paths.js";
@@ -12,7 +13,8 @@ import { REPO_ROOT } from "./repo-paths.js";
 const dir = join(REPO_ROOT, "docs", "grammar", "claritish");
 const sheetMarkdown = readFileSync(join(dir, "cheat-sheet.md"), "utf8");
 const lessons: ClaritishLessonPage[] = claritishLessonList(claritishLessons).map((l) => ({ ...l, markdown: readFileSync(join(dir, l.page), "utf8") }));
-const pack = buildClaritishPack(sheetMarkdown, lessons);
+const keywords = loadClaritishKeywords();
+const pack = buildClaritishPack(sheetMarkdown, lessons, keywords);
 const sheet = readSheet(sheetMarkdown);
 
 describe("Claritish notes", () => {
@@ -112,7 +114,7 @@ describe("Claritish note identity", () => {
   it("keeps the GUID when a meaning changes, and changes the release id", () => {
     const note = pack.notes.find((n) => n.meanings[0]!.detail && n.section === "settled")!;
     const detail = note.meanings[0]!.detail!;
-    const edited = buildClaritishPack(sheetMarkdown.replace(`\`${note.form}\` ${detail}`, `\`${note.form}\` ${detail} (edited)`), lessons);
+    const edited = buildClaritishPack(sheetMarkdown.replace(`\`${note.form}\` ${detail}`, `\`${note.form}\` ${detail} (edited)`), lessons, keywords);
     const after = edited.notes.find((n) => n.fields.front === note.form)!;
     assert.notEqual(after.fields.meaning, note.fields.meaning);
     assert.equal(after.guid, note.guid);
@@ -123,11 +125,40 @@ describe("Claritish note identity", () => {
     const note = pack.notes[0]!;
     const respelled = `${note.form}zz`;
     const swap = (md: string) => md.replaceAll(`\`${note.form}\``, `\`${respelled}\``);
-    const edited = buildClaritishPack(swap(sheetMarkdown), lessons.map((l) => ({ ...l, markdown: swap(l.markdown) })));
+    const edited = buildClaritishPack(swap(sheetMarkdown), lessons.map((l) => ({ ...l, markdown: swap(l.markdown) })), keywords);
     const after = edited.notes.find((n) => n.fields.front === respelled)!;
     assert.ok(after);
     assert.notEqual(after.guid, note.guid);
     assert.equal(after.guid, claritishGuid(note.section, respelled));
     assert.ok(!edited.notes.some((n) => n.guid === note.guid));
+  });
+});
+
+describe("Claritish sounds-like line", () => {
+  const fixture = parseClaritishKeywords(`forms,keyword,scene
+thomam,"oh, Mom","oh, Mom, it could be, I'm only guessing"
+una,"ooh, <nah> & co",you turn it down
+`);
+  const keyed = buildClaritishPack(sheetMarkdown, lessons, fixture);
+  const back = (form: string) => keyed.notes.find((n) => n.form === form)!.fields.meaning;
+  const plainBack = (form: string) => pack.notes.find((n) => n.form === form)!;
+
+  it("ends a keyed note's back, and an ending variant's, with the muted line; other backs have none", () => {
+    const line = `<div class="also">sounds like <i>oh, Mom</i>: oh, Mom, it could be, I'm only guessing</div>`;
+    assert.ok(back("thomam").endsWith(line), back("thomam"));
+    assert.ok(back("thomal").endsWith(line), back("thomal"));
+    assert.doesNotMatch(back("thogem"), /sounds like/);
+    assert.equal(back("una").match(/sounds like/g)?.length, 1);
+    assert.match(back("una"), /<i>ooh, &lt;nah&gt; &amp; co<\/i>: you turn it down<\/div>$/);
+  });
+
+  it("keeps the GUID and changes the release id when a keyword changes", () => {
+    const edited = buildClaritishPack(sheetMarkdown, lessons, fixture.map((r) => ({ ...r, scene: `${r.scene}, again` })));
+    assert.notEqual(edited.releaseId, keyed.releaseId);
+    assert.deepEqual(edited.notes.map((n) => n.guid), keyed.notes.map((n) => n.guid));
+  });
+
+  it("takes the real file's rows on every keyed note", () => {
+    for (const row of keywords) for (const form of row.forms) assert.match(plainBack(form).fields.meaning, /<div class="also">sounds like <i>/, form);
   });
 });

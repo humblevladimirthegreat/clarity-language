@@ -651,6 +651,24 @@
       "docs/grammar/claritish/what-a-feeling-wants.md"
     ]
   },
+  "src/claritish-keywords.test.ts": {
+    "hash": "56f1460b35f8",
+    "reads": [
+      "docs/grammar/claritish/allowed-required-agreed.md",
+      "docs/grammar/claritish/can-and-cant.md",
+      "docs/grammar/claritish/cheat-sheet.md",
+      "docs/grammar/claritish/could-be.md",
+      "docs/grammar/claritish/decisions-and-tries.md",
+      "docs/grammar/claritish/feelings.md",
+      "docs/grammar/claritish/how-you-know.md",
+      "docs/grammar/claritish/labels.md",
+      "docs/grammar/claritish/oughts-and-motives.md",
+      "docs/grammar/claritish/thanks-and-sorry.md",
+      "docs/grammar/claritish/tone-marks.md",
+      "docs/grammar/claritish/wants-and-plans.md",
+      "docs/grammar/claritish/what-a-feeling-wants.md"
+    ]
+  },
   "src/closed-roots.test.ts": {
     "hash": "be972417e63b",
     "reads": []
@@ -899,7 +917,7 @@
     "reads": []
   },
   "src/flashcards-claritish.test.ts": {
-    "hash": "741ca4828eff",
+    "hash": "7106826c86a7",
     "reads": [
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
