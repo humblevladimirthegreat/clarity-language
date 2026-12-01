@@ -76,7 +76,7 @@ Often more than one job fits. Then the vowel is `u` if that fits, then `a`, then
 
 When no job fits, go by the thing's outline: hollow `a`, long `o`, round or compact `e`, sharp `u`. That's why `obedo` *banana* ends in `o` and `alede` *apple* in `e`. For a feeling, go by which way it points: toward others `a`, along a standing `o`, inward `e`. For an action, go by how it unfolds: with others `a`, along a course `o`, once on the spot `e`.
 
-On a five-letter root, the vowel right before the tail is the **middle vowel**. In every kind but feelings, it usually says how big the thing is compared with you:
+A five-letter root such as `ogoze` has three vowels, and the one in the middle, right before the tail, is the **middle vowel**. In every kind but feelings, it usually says how big the thing is compared with you:
 
 <!-- cheat-sheet: vowels -->
 | Middle vowel | Size | Examples |
@@ -86,9 +86,9 @@ On a five-letter root, the vowel right before the tail is the **middle vowel**. 
 | `e` | no bigger than your hand | ant, key, apple, phone |
 | `u` | nothing you could measure: a stuff, an act, a symbol, a time | rice, red, run, arrow, night |
 
-Three creatures with the same tail `ze` differ only here: `elaze` *elephant* has `a`, `ogoze` *cat* has `o`, and `ameze` *mouse* has `e`. The `u` goes on roots such as `aruda` *rice*, a stuff, and `eruvo` *run*, an act.
+Three creatures with the same tail `ze` show the sizes: `elaze` *elephant* has `a`, `ogoze` *cat* has `o`, and `ameze` *mouse* has `e`. The `u` goes on roots such as `aruda` *rice*, a stuff, and `eruvo` *run*, an act.
 
-Treat the size as a hint, because a few roots take another vowel to stay apart from a neighbor. Feelings have no size, so the middle `e` of `evemu` *fear* carries no meaning. A three-letter root is too short to have a middle vowel.
+Treat the size as a hint, because a few roots take another vowel to stay apart from a neighbor. Feelings have no size, so the middle `e` of `evemu` *fear* carries no meaning. A three-letter root, such as the `eze` of `ezel` *zebra*, has only two vowels, so it has no middle vowel.
 
 With all three letters you can tell roughly what a word names before you have learned it. Say you meet `ovewel` for the first time. The `w` says a tool, the last `e` says one whole thing, and the middle `e` says it's no bigger than your hand. You still have to learn that it means *phone*, but you already know it isn't a place, an animal or a tool as big as you.
 
