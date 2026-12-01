@@ -145,10 +145,13 @@ English *never since …* and *always, until …* bound how often something happ
 | Hook | Times it bounds | Ageben | English |
 |------|-----------------|--------|---------|
 | `a` | within the landmark's span | `haxual blozulul` | *always, during the thunderstorm* |
+| `uo` (`ue`) | every part of the landmark's span | `huexual blozulul` | *always, throughout the thunderstorm* |
 | `o` | at that moment | `hexar blozulul` | *at some point at the thunderstorm* |
 | `u` | from that point on ([since](/hooks#since)) | `huxal blozulul` | *never since the thunderstorm* |
 | `oe` | up to that point | `hoexual blozulul` | *always, until the thunderstorm* |
+| `am` | the busiest part of the span (the zone of `a`) | `hamxual blozulul` | *always, in the thick of the thunderstorm* |
 | `em` | around that moment (the zone of `o`) | `hemxual blozulul` | *always, around the time of the thunderstorm* |
+| `oem` | the stretch leading up to it (the zone of `oe`) | `hoemxual blozulul` | *always, in the run-up to the thunderstorm* |
 
 > `zazozon vowurol hoexual blozulul.`
 >
@@ -164,7 +167,9 @@ English *never since …* and *always, until …* bound how often something happ
 
 A loose bound is often the honest one: *you always get like this at the holidays* usually means *around* them (`hemxual`), and the listener can check that.
 
-**Compare with:** [`harum`](/dependents#time-hinges) *until* places the event itself; `hoexual` bounds the *always*.
+**Compare with:** [`harum`](/dependents#time-hinges) *until* places the event itself; `hoexual` bounds the *always*. In the same way, [`habam`](/dependents#time-hinges) *before* places the event, and `hoemxual` bounds the *always* to the stretch leading up to the landmark.
+
+**Compare with:** `haxual` counts the times within the span, `huexual` says they fill every part of it, and `hamxual` keeps to its busiest part.
 
 With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time: to the latest *time* landmark, which is the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either. A place landmark does not count.
 

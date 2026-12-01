@@ -865,7 +865,7 @@ export const REJECTIONS = {
   hookedJoinUnbound: { anchor: "hooked-joins.md#hooked-joins-point-back", summary: "a hooked join on hook -r needs a landmark in play (on /h/, a time landmark)" },
   hookedJoinClause: { anchor: "hooked-joins.md#hooked-joins-clause", summary: "only an /h/ hooked join takes blarl: the time the next sentence names" },
   hookedJoinRestrictor: { anchor: "hooked-joins.md#hooked-joins-time", summary: "an /h/ hooked join's join is a bare restrictor (`al` `am` `ual` `uam` `ar` `or` `ur` `er`)" },
-  hookedJoinTime: { anchor: "hooked-joins.md#hooked-joins-time", summary: "an /h/ hooked join takes a hook with a time reading: `a` `e` `u` `oe`, the zone `em`, or point-back `ar` `er` `ur`" },
+  hookedJoinTime: { anchor: "hooked-joins.md#hooked-joins-time", summary: "an /h/ hooked join takes a hook with a time reading: `a` `e` `u` `oe` `ue`, the zones `am` `em` `oem`, or point-back `ar` `er` `ur`" },
   roleCompoundStem: { anchor: "roles.md#role-compounds", summary: "a role compound names a role of an event; a special pronoun is not an event" },
   abilitySlot: { anchor: "can-and-cant.md#ability", summary: "ability (x + vowel) goes on /v/ or /ɡ/ only; name + x + vowel + -n is a conversation-length bid only as a citation or a /y/ call" },
   labelReachArrow: { anchor: "viewpoint.md#landmark-facing", summary: "on a direction root the th seam takes only e (the landmark's own facing)" },

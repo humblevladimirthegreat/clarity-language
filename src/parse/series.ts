@@ -35,7 +35,7 @@ export function joinHook(word: LexWord | undefined): string | undefined {
 export const POINT_BACK_HOOKS = new Set(["ar", "aor", "er", "ur", "uer", "or", "aer"]);
 
 /** The hooks an `/h/` hooked join takes: a time reading on the landmark, or a point-back to a time (hooked-joins.md#hooked-joins-time). */
-export const TIME_HOOKS = new Set(["al", "el", "ul", "oel", "em", "ar", "er", "ur"]);
+export const TIME_HOOKS = new Set(["al", "el", "ul", "oel", "uel", "em", "am", "oem", "ar", "er", "ur"]);
 
 /** The bare restrictors an `/h/` hooked join bounds (restrictors.md): *never*, *always*, and the **-r** occasions. */
 export const TIME_JOINS = new Set(["al", "am", "ual", "uam", "ar", "er", "ur", "or"]);

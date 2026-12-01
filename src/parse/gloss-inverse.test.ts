@@ -326,5 +326,8 @@ describe("restrictorGloss", () => {
     assert.equal(restrictorGloss("hal", tables, false), "h-never");
     assert.equal(restrictorGloss("wual", tables, false), "w-always");
     assert.equal(restrictorGloss("hoexual", tables, false), "h-toward-x-always");
+    assert.equal(restrictorGloss("huexual", tables, false), "h-through-x-always");
+    assert.equal(restrictorGloss("hamxual", tables, false), "h-amid-x-always");
+    assert.equal(restrictorGloss("hoemxual", tables, false), "h-in-the-direction-of-x-always");
   });
 });

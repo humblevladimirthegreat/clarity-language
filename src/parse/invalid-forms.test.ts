@@ -373,6 +373,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon goxual blohahal.", rejection: "hookedJoinSlot", valid: "zazozon gexohahal." },
   { invalid: "zoxual blarl zazozon vezuvel.", rejection: "hookedJoinClause", valid: "zawan vebal huxal blarl zazozon vezuvel." },
   { invalid: "zawan vebal haexal blozulul.", rejection: "hookedJoinTime", valid: "zawan vebal huxal blozulul." },
+  { invalid: "zawan vebal humxal blozulul.", rejection: "hookedJoinTime", valid: "zawan vebal hoemxual blozulul." },
   { invalid: "zawan vebal huxoel blozulul.", rejection: "hookedJoinRestrictor", valid: "zawan vebal huxual blozulul." },
   { invalid: "zalazun theyomwar vudurul.", rejection: "holderSeamW", valid: "zalazun theyomeyel vudurul." },
 ];
