@@ -9,13 +9,15 @@ Inbound links: npm run page-refs -- claritish/index.md
 -->
 
 # Claritish Introduction {#claritish}
-<!-- Agent summary: Claritish = English plus Ageben drop-ins, each spelled as in Ageben. Placement: where English puts an adverb or a short tag such as *you know*; a drop-in applies to the whole clause it sits in. Example: `thomam` *could be*. In your own writing, no italics or quotes; the pages use code font only to show them. -->
+<!-- Agent summary: Claritish = English plus Ageben drop-ins, each spelled as in Ageben. Placement: where English puts an adverb or a short tag such as *you know*; a drop-in applies to the whole clause it sits in. Example: `thomam` *could be*. In your own writing, no italics or quotes; the pages use code font only to show them. *Sounds like* column in the lesson tables: an English keyword that sounds like the drop-in, plus a scene tying it to the meaning; say the drop-in, hear the keyword, picture the scene; a keyword of your own works too. -->
 
 **Claritish** is English with a few Ageben words dropped in, called **drop-ins**. Each drop-in says something English has no word for, such as how sure you are, how you know, or what a thank-you was for. You keep speaking English and add the drop-in where English would put an adverb or a short tag such as *you know*.
 
 > The package arrives Friday `thomam`.
 
 `thomam` means *could be*. It applies to the whole clause it sits in, so the sentence says that the package might arrive Friday, and nothing more.
+
+In the lessons, the table that introduces a drop-in has a *Sounds like* column. Each cell gives a **keyword**, an English word or phrase that sounds like the drop-in, and then a short scene that connects the keyword to the drop-in's meaning. To learn a drop-in, say it aloud, hear the keyword in it, and picture the scene. A keyword you make up yourself works as well, and a cell is empty when no English phrase comes close.
 
 This helps you get a feel for how Ageben influences your thinking. Everything you learn in Claritish is exactly the same in Ageben so this also provides a smoother on-ramp into the full language.
 

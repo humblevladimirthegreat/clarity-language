@@ -20,10 +20,10 @@ Inbound links: npm run page-refs -- claritish/wants-and-plans.md
 
 The drop-ins in this lesson come in two sets of three. A want word says that you wish an act would happen, and it says nothing about whether you mean to do it. A plan word says that you mean to do the act. Neither word claims that the act will happen.
 
-| Drop-in | Meaning |
-|---------|---------|
-| `thalol` / `thalom` / `thalor` | want to: for a long time / for no stated length (the default) / right now, and it will pass |
-| `thagol` / `thagom` / `thagor` | mean to: with backups ready / with the steps laid out (the default) / with only the direction |
+| Drop-in | Meaning | Sounds like |
+|---------|---------|-------------|
+| `thalol` / `thalom` / `thalor` | want to: for a long time / for no stated length (the default) / right now, and it will pass | *shalom*: a wish for peace: something you want to happen |
+| `thagol` / `thagom` / `thagor` | mean to: with backups ready / with the steps laid out (the default) / with only the direction | *ah, goal*: a goal you mean to reach |
 
 Put the drop-in where English would put an adverb or a tag, usually at the end of the clause. Wherever it goes, it applies to the whole clause it sits in. When no ending clearly fits, use the middle one. `thalom` says you want to and leaves out how long, and `thagom` says you mean to without saying how much of the plan is worked out.
 
