@@ -103,7 +103,7 @@ Put the blank first in the body, and the other words in their statement order af
 
 A blank that completes another word comes first together with that word: *like whom?* is `hewem blar`, so `yel hewem blar zazozon vowurol.` asks *Whom does Azozon walk like?*
 
-Now the reply. If it's one noun and no full sentence, write it as a [citation](word-endings.md#citation-forms): the root and its ending with no role letter, along with any adjectives that describe it. Leave no join `-r` in the answer, because that `-r` was the blank. A full-sentence answer uses ordinary role letters.
+Now the reply. If it's one noun and not a full sentence, write it as a [citation](word-endings.md#citation-forms): the root and its ending with no role letter, along with any adjectives that describe it. Leave no join `-r` in the answer, because that `-r` was the blank. A full-sentence answer uses ordinary role letters.
 
 > `azozon.`
 >
@@ -157,7 +157,7 @@ The command word `yol` doesn't open a turn of one citation. A command needs a ve
 
 Which sentence counts as the answer? Only the one right after the question fills the blank, whoever says it. Once another sentence or a new question comes between, the blank is closed. A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank. Two replies look like answers and aren't: one that opens with a sentence linker, such as *by the way*, is a new remark, and a name inside a quote is the quoted person's words.
 
-A reply of more than one noun keeps its letters. It's a short reply: a sentence that only fills the blank. It reaches back to the question right before it, and each word fills the blank with its letter. Without the letters, two bare words could be a list, a name, or two separate answers. So where one name is the bare citation `azozon.`, two joined names both carry the blank's `z`:
+A reply of more than one noun keeps its letters. It's a short reply: a sentence that only fills the blank. It answers the question right before it, and each word fills the blank that has its letter. Without the letters, two bare words could be a list, a name, or two separate answers. So where one name is the bare citation `azozon.`, two joined names both carry the blank's `z`:
 
 > `yel zar vowurol. zazozon zahelan zal.`
 >
@@ -230,12 +230,12 @@ The tone mark `?` shows the raised voice of a question in writing. You never nee
 >
 > "Who walks?" (with the raised voice on *who*)
 
-In English the `?` ends the sentence. Here it comes before the words it applies to, and the sentence still ends in a period. Take the `?` out of either example and you have `yel zazozon vowurol.` or `yel zar vowurol.` from the sections above, which is a question all the same.
+In English the `?` ends the sentence. Here it comes before the words it applies to, and the sentence still ends in a period. Take the `?` out of either example and you have `yel zazozon vowurol.` or `yel zar vowurol.` from the sections above, and each is still a question.
 
 ### Fill-all {#fill-all}
 <!-- Agent summary: several roles asked at once = join `-r` in every role to fill, all the blanks first (`yel zar dar vayebel.`); the answer is a short reply that fills all of them in the question's order, each filler keeping its blank's letter. Several members of one role (*who all?*) = `-x` after the blank (`yel zarx vowurol.`); the answer lists them with a join. A kind before the blank asks within that kind (`yel zeyel zarx vowurol.` = *Which people walk?*). Only one role unknown → `-r` only there, and the known thing is an ordinary `-l` / `-m` word. -->
 
-To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first. Each of those `-r` words is a blank, and the answer is expected to **fill all** of them, in the order the question gave them. The answer is a short reply that fills every blank of the question before it, so each filler keeps its blank's letter, as [a reply of more than one noun](#fill-ask) does.
+To ask *who sees what?*, put join `-r` in every role you want filled, and put all the blanks first. Each of those `-r` words is a blank, and the answer is expected to **fill all** of them, in the order the question gave them. It's a short reply, a sentence that only fills blanks, so each filler keeps its blank's letter, as [a reply of more than one noun](#fill-ask) does.
 
 > `yel zar dar vayebel. zazozon dodozel.`
 >
@@ -278,7 +278,7 @@ After a *yes* / *no* question, you often answer with a short word that means *ye
 | **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u` ≈ not + `o` ≈ command (the claim does not line up) |
 | **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a` ≈ add + `e` ≈ question (this option) |
 
-The two vowels are the part to learn, and the Cue column takes them one at a time. `yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way. `yael` does a different job, taking up an option someone offered, as English *sure* does. Here are all six, each firm word followed by its soft form:
+The two vowels are the part to learn, and the Cue column explains them one at a time. `yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way. `yael` does a different job, taking up an option someone offered, as English *sure* does. Here are all six, each firm word followed by its soft form:
 
 > `yaol.`
 >
@@ -318,7 +318,7 @@ When a sentence body follows *yes*, write `yaol` then the body. You don't also w
 >
 > "Does Azozon walk?" "Yes, Azozon walks."
 
-A turn holds one polar word. Don't stack two, and don't put one before an act word: an answer followed by a question is two turns.
+A turn has one polar word. Don't stack two, and don't put one before an act word: an answer followed by a question is two turns.
 
 A polar word can also follow your own statement, and what it does there depends on whether `yel` stands in front of it. To back up the statement with *yes*, give `yaol` a turn of its own: finish the statement with a period, then write `yaol.`
 

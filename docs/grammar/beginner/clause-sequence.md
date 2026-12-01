@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- clause-sequence.md
 <a id="sequence"></a>
 <!-- Agent summary: events told in time order (*and then*) = ending `-n` on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step. Contrast: `xam` adds a clause without saying which came first (`zazozon vehohel xam zalazun vowurol.`); `xan` says the clauses happened in the order told (`zazozon vehohel xan zalazun vowurol.`). Table: `xan` *and then* (`a` ≈ add), `xen` *or maybe* / *failing that* (`e` ≈ choice; `zazozon vowurol xen zazozor veruvol.`), `xun` *and then not* (`u` ≈ undo; `zazozon vehohel xun zazozor vowurol.`). All the clauses share one speech act: an act word on `/y/` goes before the first clause only (`yol vehohel xan vowurol.`). Near miss: on a clause join `-n` orders the clauses and does not mark a name. -->
 
-When you tell events in the order they happened, English says *and then*. In Ageben, put the ending `-n` on a clause join, the join that starts with `x`: narrative *and then* is **`xan`**. Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause.
+When you tell events in the order they happened, English says *and then*. In Ageben, put the ending `-n` on a clause join, the join that starts with `x`: *and then* is **`xan`**. Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause.
 
 > `zazozon vehohel xan zazozor vowurol.`
 >

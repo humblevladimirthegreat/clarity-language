@@ -31,12 +31,12 @@ A **turn** is one speech move: a statement, question, command, or other act, inc
 >
 > "A dog walks."
 
-Both words here are the body, and the period closes it. A `/y/` word for this turn goes in front of `zodozel`. One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn.
+Both words here are the body, so a `/y/` word for this turn goes in front of `zodozel`. One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn.
 
 ### Call someone (`/y/` + name) {#vocative}
 <!-- Agent summary: call = `/y/` + a name in `-n`; the whole turn, or before a clause. A `/y/` word in `-n` is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`: `yagayun`. A call only says who is addressed, never changes the claim → before or after a stance word, same meaning. *you*: `zawan` = the one called, until the next call (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
 
-To call someone into the turn, put `/y/` before their name, which ends in `-n`. The call can be the whole turn or come before a clause. A `/y/` word that ends in `-n` is always a call.
+To call someone, put `/y/` before their name, which ends in `-n`. The call can be the whole turn or come before a clause. A `/y/` word that ends in `-n` is always a call.
 
 > `yalazun.`
 >
@@ -44,7 +44,7 @@ To call someone into the turn, put `/y/` before their name, which ends in `-n`. 
 >
 > "Alazun!" (calling Alazun)
 
-Change the first letter and it's no longer a call. Put `/z/` on the same name and you're no longer talking to Alazun: Alazun is the subject, the one who acts.
+Change the first letter and it's no longer a call. With `/z/` on the same name, you aren't talking to Alazun: Alazun is the subject, the one who acts.
 
 > `zalazun vowurol.`
 >
@@ -81,7 +81,7 @@ The second sentence has no call of its own, and its `zawan` is still Alazun: in 
 ### Interjections: reactions
 <!-- Agent summary: interjection = a short reaction or exclamation standing on its own: the reaction under `/y/` with an ordinary ending, `-l` everyday sense, `-m` abstract sense: `yemel.` = What a surprise!, `yemem.` = Amazing!. The ending tells a reaction from a call: `-n` calls (`yalazun`, `yagayun`), `-l` / `-m` react: `yagayul` = Guard! shouted as an alarm, `yagayun` calls the guard over. A `/ɡ/` word right after a reaction describes it: `yemel gelazem.` = What a big surprise!, still one reaction. To react and then say something is big: period after the reaction, then a new sentence. -->
 
-An **interjection** is a short reaction or exclamation that stands on its own. Write the reaction under `/y/` with an ordinary ending: `-l` for the everyday sense, `-m` for the abstract sense, just as on any [first mention](word-endings.md). Here is one root with each ending:
+An **interjection** is a short reaction or exclamation that stands on its own. Write the reaction as a `/y/` word with an ordinary ending: `-l` for the everyday sense, `-m` for the abstract sense, as on any [first mention](word-endings.md). Here is one root with each ending:
 
 > `yemel.`
 >
@@ -111,7 +111,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 
-Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it, so the listener hears which act you mean. It's `y`, a vowel, and `-l`, and you put it immediately before the body:
+Each turn does one thing: it states, asks, commands, or forbids. That is its **speech act**. An **act word** names it, so the listener hears which act you mean. Every act word is `y`, a vowel, and `-l`, and you put it immediately before the body:
 
 > `yol vowurol.`
 >
@@ -158,7 +158,7 @@ A call can come first in the same turn, before the act word:
 ### Word order for each act {#act-word-order}
 <!-- Agent summary: the role letters already say who did what → the body can come in any order with the same meaning; still use each act's default order (the act word is one short syllable; if the listener misses it, the order still shows the act). Statement: verb late (subject, object, verb) `zazozon dubogal vabuvul.`; question: verb second (one word, the verb, the rest) `yel zazozon vabuvul dubogal.`; command: verb first `yol vabuvul dubogal.`; prohibition: verb late, as in a statement `yul dubogal vabuvul.`. Only a command starts with its verb; a question or prohibition whose act word gets lost sounds like a statement. `/b/` (who receives) stays right after the verb wherever the verb goes: `yol varal bazozon.`. Question with no subject: another word goes before the verb, so it still does not start with the verb: `yel dubogal vabuvul.`. -->
 
-The first letter of each word already says its role, so the body can come in any order and who did what stays the same. Each act still has a **default order**, and you should use it. The act word is one short syllable, and if a listener misses it, the order still tells them which act you meant. Here is the same action as each act. Watch where the verb `vabuvul` goes:
+The first letter of each word already says its role, so the body can come in any order and who did what stays the same. Each act still has a **default order**, and you should use it: the act word is one short syllable, and if a listener misses it, the order still tells them which act you meant. Here is the same action as each act. Watch where the verb `vabuvul` goes:
 
 > `zazozon dubogal vabuvul.`
 >

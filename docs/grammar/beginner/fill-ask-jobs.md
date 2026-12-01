@@ -14,12 +14,12 @@ Inbound links: npm run page-refs -- fill-ask-jobs.md
 
 # Fill-ask jobs {#what-kind-when-where-whose-how-why}
 
-To ask *what kind*, *when*, *where*, *whose*, *how*, or *why*, you put the blank in the role that fits the question. For *what kind* the blank is an adjective (`gar`), and for *when* it sits in the role that names an occasion (`har`). For *where* and *whose* it is a noun after a short word: *at* or *in* for a place, *used by* for whose. For *how* and *why* it follows a word that names the kind of answer, *like* for manner or a condition word such as *because* for a reason, and that word says which answer you mean. The answer is usually a short reply: a piece of a sentence that reaches back to the question.
+To ask *what kind*, *when*, *where*, *whose*, *how*, or *why*, you put the blank, the word that the answer fills, in the role that fits the question. For *what kind* the blank is an adjective (`gar`), and for *when* it sits in the role that names an occasion (`har`). For *where* and *whose* it is a noun after a short word: *at* or *in* for a place, *used by* for whose. For *how* and *why* it follows a word that says which kind of answer you mean: *like* for manner, or a condition word such as *because* for a reason. The answer is usually a short reply: a piece of a sentence that adds its words to the question before it.
 
 ### What kind? {#what-kind}
 <!-- Agent summary: *what kind?* / *what is it like?* = the blank on an adjective, `gar` (`yel gar zodozel.`). Reply = the adjective alone, keeping its letter; only a one-noun answer drops its letter. `gur` = what else is it like; `ger` = like anything in particular. `hewem blar` (*like what?*) is the likeness blank: it asks for a model to resemble, not a property. -->
 
-To ask what something is **like** (*What color is it?*, *What kind of dog?*), put the blank on an adjective: **`gar`**. Answer with the adjective alone. It keeps its `g`, because only a [one-noun answer](questions.md#fill-ask) is written as a citation with no letter.
+To ask what something is like (*What color is it?*, *What kind of dog?*), make the blank an adjective: **`gar`**. Answer with the adjective alone. It keeps its `g`, because only a [one-noun answer](questions.md#fill-ask) is written as a citation with no letter.
 
 > `yel gar zodozel. gelazem.`
 >
@@ -41,7 +41,7 @@ The blank's vowel changes the question, as it does when `zar` *who?* becomes `zu
 ### When? {#when}
 <!-- Agent summary: *when?* / *in what case?* = the blank `har` on `/h/`, the role that names an occasion (`yel har zahelan vowurol.`). Reply = the `/h/` word alone: a time (`hanurul`) or an occasion word (`hal` never, `hual` always, `huam` usually, `har` sometimes). Bare `har` / `war` = *sometimes* in a statement, *when?* / *in what case?* under a question. To ask when one adjective holds: `war` right before that adjective (`yel war guzemel zahelan.`). -->
 
-To ask *when?* or *in what case?*, put the blank `har` on `/h/`, the role that names an occasion. The answer names the time or the case. Give it as the `/h/` word alone.
+To ask *when?* or *in what case?*, use the blank `har`, which is on `/h/`, the role that names an occasion. The answer names the time or the case. Give it as the `/h/` word alone.
 
 > `yel har zahelan vowurol. hanurul.`
 >
@@ -228,7 +228,7 @@ A reply can also be `vul` alone. It says the sentence before again with its verb
 >
 > "Does Ahelan walk?" "She doesn't."
 
-Each word of the reply either replaces a word of the sentence before or is added to it. A word for something the sentence holds only once replaces it: a restrictor replaces the restrictor, a `/ɡ/` word replaces the `/ɡ/` word, a word that fills a blank replaces the blank, and a noun in a role the sentence already fills replaces that noun. That is how you correct someone. The three replies below correct how often, what the dog is like, and what Azozon sees.
+Each word of the reply either replaces a word of the sentence before or is added to it. A word for something the sentence has only once replaces it: a restrictor replaces the restrictor, a `/ɡ/` word replaces the `/ɡ/` word, a word that fills a blank replaces the blank, and a noun in a role the sentence already fills replaces that noun. That is how you correct someone. The three replies below correct how often, what the dog is like, and what Azozon sees.
 
 | Ageben | English |
 |--------|---------|
