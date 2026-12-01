@@ -118,6 +118,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |
 | `guon` | join-relation deprioritizing (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `guvahum` | BY clause hinge (deadline: done at or before the endpoint) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
+| `guvam` | of-relation depiction (what an image or model shows) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `guzurum` | locative beyond (on the far side of one landmark from the speaker) | [Past, along, opposite, beyond](/locative-relations#path-and-far-side) | I |
 <!-- /generated -->
 
@@ -194,6 +195,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `hunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |
 | `huon` | join-relation deprioritizing (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `huvahum` | BY clause hinge (deadline: done at or before the endpoint) | [Because, although (hinges)](/dependents#hinges) | B |
+| `huvam` | of-relation depiction (what an image or model shows) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `huvul` | NO-LONGER phasal (the state has stopped); -l not expected to change back | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `huvum` | NO-LONGER phasal (the state has stopped); -m could change | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `huvur` | NO-LONGER phasal (the state has stopped); -r paused: expected to resume | [How far a change has come](/already-still-yet#stage-of-change) | B |
