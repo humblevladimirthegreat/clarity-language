@@ -101,7 +101,7 @@ A thing works as a topic the same way, here with `dalen`:
 
 With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om balen vowurol.`: *the topic's* is the same in every role. A person topic takes the same pronoun. After `xawan` *now, about you*, both speakers say `zalen` for the same person, because the topic was fixed to that person when it was set.
 
-A [dropped subject](/no-subject#no-subject) is a sentence with no `/z/` word, and it says nothing about who acted. It is never read as the topic. Here's a sentence about Alazun being seen, without `zalen` and with it:
+A sentence with a [dropped subject](/no-subject#no-subject) has no `/z/` word, and it says nothing about who acted. The missing subject is never read as the topic. Here's a sentence about Alazun being seen, without `zalen` and with it:
 
 > `xazozon dalazun vayebel.`
 >
@@ -149,7 +149,7 @@ Introduce, return, and clear each start a new **topic stretch**: the run of sent
 | Agenda numbering (`x#N`, outline depth) | no | Agenda items sit above topics; one item may hold several. |
 | Speech move, line of talk | no | They track the move and the line of talk, not people. A topic word after a period (`xazozon …`) follows the period's rest and keeps the prior speech act. |
 
-A role pointer names someone by the part they played in an earlier event, and a topic change is the one thing that stops it from looking further back. Inside one stretch, `zwuder` reaches Alazun, the one it happened to in the latest sentence:
+A role pointer such as `zwuder` names someone by the part they played in an earlier event, and a topic change is the one thing that stops it from looking further back. Inside one stretch, `zwuder` reaches Alazun, the one it happened to in the latest sentence:
 
 > `xazozon zalen dalazun vayebel. zwuder veruvol.`
 >

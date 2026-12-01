@@ -50,7 +50,7 @@ This sentence doesn't claim that Alazun runs.
 >
 > "Azozon walks very hastily. Therefore Alazun runs."
 
-**Compare with:** other words that tie two clauses together. The first three rows are hinges from Beginner, and the last row is the sentence linkers:
+**Compare with:** other words that tie two clauses together. The first three rows are hinges from Beginner, and the last row is three sentence linkers:
 
 | English | Ageben | How it attaches |
 |---------|--------|-----------------|
