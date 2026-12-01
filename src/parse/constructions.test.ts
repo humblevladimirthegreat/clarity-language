@@ -132,6 +132,9 @@ describe("construction registry", () => {
     assert.ok(has("yel zar vowurol. zazozon.", "reading.blankAnswer") && !has("yel zar vowurol. zazozon.", "reading.shortReply"));
     // A phrase with no end mark is no sentence.
     assert.ok(!has("zexual blohahal", "reading.shortReply"));
+    // A lone `vul` after a sentence with a verb denies it; after a verbless claim, or as the sentence's own denial, it is no reply.
+    assert.ok(has("yel zahelan vowurol. vul.", "reading.shortReply") && has("zazozon vowurol vul. vul.", "reading.shortReply"));
+    for (const input of ["zodozel gelazem. vul.", "zazozon vowurol vul."]) assert.ok(!has(input, "reading.shortReply"), input);
     assert.ok(has("zodozel vuzuvem.", "reading.existence"));
   });
 
