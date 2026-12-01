@@ -15,7 +15,7 @@ import { hookFront, joinLeaf, listGloss, type ListStyle, type ListWriters, type 
 import { tagLabel } from "./tags.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
-import { isSakeWord, sakeAdjective, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
+import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
 
 /** Lists written with a join that has no items as the standalone join (joins.md#standalone-phrase). */
 const STANDALONE: ListStyle = { standalone: true };
@@ -300,7 +300,7 @@ function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Classify
  */
 function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
   const { gloss, ending, pos, reach, part, answer, stanceVowel, built } = frame.values;
-  if (frame.values.root && pos && stanceVowel) return sakeWordGloss(frame, tables);
+  if (frame.values.root && pos && stanceVowel) return sakeWordAlone(frame, tables);
   if (reach && part && answer) {
     const say = seamGloss(`hw${reach}${part}${answer}${ending ?? ""}`, tables);
     if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${part}-${answer} on -${ending ?? "?"}`);

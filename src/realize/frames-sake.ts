@@ -7,7 +7,6 @@
  */
 
 import type { ClassifyTables } from "../parse/classify.js";
-import { takesParty } from "../interpret/read-context.js";
 import { sakeGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { landmarkOf, plainWord, unit } from "./terms.js";
@@ -17,15 +16,29 @@ import { Unrealized } from "./gaps.js";
 const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", "ending", "horizon", "locus"]);
 
 /**
+ * Urges with no landmark: STAYING, HELD, UNPLACED (how-you-feel.md#urge-landmark). The realizer's own copy of the
+ * reader's (read-context.ts `takesParty`, outside the import rule); meaning.test.ts holds the two equal.
+ */
+const STAKE_URGES: ReadonlySet<string> = new Set(["a", "ae", "ue"]);
+
+/**
+ * Whether a sake frame's `bl-` word is whose stake it is (`party`, for-a-sake.md#whose-stake) rather than its urge's
+ * landmark (`hosted`, how-you-feel.md#urge-landmark): a sake word with no feeling tail, or a feeling word whose urge has
+ * no landmark.
+ */
+export function sakeTakesParty(frame: Pick<MeaningFrame, "values">): boolean {
+  return !frame.values.horizon || STAKE_URGES.has(frame.values.locus ?? "");
+}
+
+/**
  * True when the frame is a sake word with nothing on it but its own values and one `bl-` word: a stake holder (`party`),
- * or a feeling word's urge landmark (`hosted`), each only where the reader puts that `bl-` word (read-context.ts
- * `takesParty`, how-you-feel.md#urge-landmark).
+ * or a feeling word's urge landmark (`hosted`), each only where the reader puts that `bl-` word ({@link sakeTakesParty}).
  */
 export function isSakeWord(frame: MeaningFrame): boolean {
   if (frame.family !== "sake") return false;
   if (frame.content || frame.inner?.length || frame.details?.length || frame.occasions || frame.holderHost) return false;
-  if (frame.party && !takesParty(frame)) return false;
-  if (frame.hosted && (frame.party || takesParty(frame))) return false;
+  if (frame.party && !sakeTakesParty(frame)) return false;
+  if (frame.hosted && (frame.party || sakeTakesParty(frame))) return false;
   return Object.keys(frame.values).every((key) => SAKE_VALUES.has(key));
 }
 
@@ -36,13 +49,22 @@ export function isSakeWord(frame: MeaningFrame): boolean {
  * landmark is its `bl-` word right after it.
  */
 export function sakeWordGloss(frame: MeaningFrame, tables: ClassifyTables): string {
+  const gloss = sakeWordAlone(frame, tables);
+  const bl = frame.party ?? frame.hosted;
+  return bl ? unit([gloss, landmarkOf(bl, tables)]) : gloss;
+}
+
+/**
+ * The sake word's own gloss, without the `bl-` word after it: for a word whose caller writes that `bl-` word itself, as a
+ * bar does its hosted party (terms.ts `barLeaf`, stance-bars.md).
+ */
+export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): string {
   const { root, pos, stanceVowel, ending, horizon, locus } = frame.values;
   if (!root || !pos || !stanceVowel || !ending) throw new Unrealized("missingValue", `a ${frame.key} frame with no sake root, letter, stance or ending`);
   const tail = horizon ? `${horizon}${locus ?? ""}${ending}` : ending;
   const gloss = sakeGloss(`${pos}${root}th${stanceVowel}${tail}`, tables);
   if (!gloss) throw new Unrealized("noSpell", `a sake word ${pos}-${root}-${stanceVowel}-${tail}`);
-  const bl = frame.party ?? frame.hosted;
-  return bl ? unit([gloss, landmarkOf(bl, tables)]) : gloss;
+  return gloss;
 }
 
 /**
