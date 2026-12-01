@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { houseTables } from "../lint/practice-fixtures.js";
+import { sameReadings } from "./equal.js";
+import { readText } from "./read.js";
+import type { Reading, Term } from "./types.js";
+
+const tables = houseTables();
+
+/** The sentence's clause list and the reading of its member at `i`. */
+function clauses(text: string): { list: Extract<Term, { kind: "list" }>; member: (i: number) => Reading } {
+  const list = readText(text, tables)[0]?.claim.clauses;
+  assert.equal(list?.kind, "list");
+  if (list?.kind !== "list") throw new Error("no clause list");
+  return {
+    list,
+    member: (i) => {
+      const term = list.members[i];
+      if (term?.kind !== "clause") throw new Error(`member ${i} is not a clause`);
+      return term.reading;
+    },
+  };
+}
+
+describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`", () => {
+  it("reads `xun` as the sequence and denies the next clause's verb", () => {
+    const { list, member } = clauses("zazozon vehohel xun zazozor vowurol.");
+    assert.equal(list.join?.raw, "xun");
+    assert.deepEqual(list.values, { series: "a", ending: "n" });
+    assert.equal(member(0).claim.verb?.kind, "thing");
+    const verb = member(1).claim.verb;
+    if (verb?.kind !== "list") throw new Error("the verb after xun is not denied");
+    assert.equal(verb.join?.raw, "xun");
+    assert.deepEqual(verb.values, { series: "u", ending: "l" });
+    assert.deepEqual(
+      verb.members.map((m) => (m.kind === "thing" ? m.head.raw : m.kind)),
+      ["vowurol"],
+    );
+    assert.deepEqual(
+      verb.frames?.map((f) => [f.key, f.values]),
+      [["joinSeries:u", { series: "u", ending: "l" }]],
+    );
+  });
+
+  it("gives a verbless member an empty denial, as `zalazun gonumuthal vul.` reads", () => {
+    const verb = clauses("zazozon vehohel xun zalazun gonumuthal.").member(1).claim.verb;
+    if (verb?.kind !== "list") throw new Error("the member after xun is not denied");
+    assert.deepEqual([verb.members.length, verb.values], [0, { series: "u", ending: "l" }]);
+  });
+
+  it("leaves other clause joins as they were", () => {
+    const { list, member } = clauses("zazozon vehohel xan zazozor vowurol.");
+    assert.deepEqual(list.values, { series: "a", ending: "n" });
+    assert.equal(member(1).claim.verb?.kind, "thing");
+  });
+});
+
+describe("interpreter.md#equal-readings: a join word read with other values compares as the word they spell", () => {
+  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+
+  it("matches `A xun B` against `A xan B vul`", () => {
+    assert.equal(verdict("zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol vul."), "same");
+  });
+
+  it("tells `A xun B` from `A xan B`", () => {
+    assert.equal(verdict("zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol."), "different");
+  });
+
+  it("leaves a verbless member unequal: a predicate after `xun`, a detail before `vul`", () => {
+    assert.equal(verdict("zazozon vehohel xun zalazun gonumuthal.", "zazozon vehohel xan zalazun gonumuthal vul."), "different");
+  });
+});

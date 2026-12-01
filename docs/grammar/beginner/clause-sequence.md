@@ -69,6 +69,8 @@ Use `xun` where English says *and then not*:
 >
 > "Azozon sits, and then they do not walk."
 
+It says the same as `xan` with `vul` after the later clause: `zazozon vehohel xan zazozor vowurol vul.`
+
 All the clauses in a sequence share one speech act. An act word, the `/y/` word that names the act (a command, a question), goes before the first clause only, and the later clauses leave it out:
 
 > `yol vehohel xan vowurol.`

@@ -39,6 +39,7 @@ import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHost
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
+import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
 
 
 // ── Terms ───────────────────────────────────────────────────────────────────
@@ -978,43 +979,17 @@ function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const joins = coord.links.map((l) => l.join);
       const join = joins[joins.length - 1];
       const terms: Term[] = readings.map((reading) => ({ kind: "clause", reading }));
+      // `xun` denies the clause after it (clause-sequence.md#clause-sequence).
+      for (const l of coord.links) if (l.clause && isThenNot(l.join)) denyThenNot(readings[members.indexOf(l.clause)]!, l.join, here);
       // A standalone join (no first clause) is one part with the join and its members.
       if (!coord.first) {
-        here.reading.claim.clauses = { kind: "list", ...(join ? { join } : {}), members: terms, shared: [], values: join ? wordValues(join) : {}, parts: [{ members: terms, ...(join ? { join } : {}) }] };
+        here.reading.claim.clauses = { kind: "list", ...(join ? { join } : {}), members: terms, shared: [], values: join ? clauseListValues(join) : {}, parts: [{ members: terms, ...(join ? { join } : {}) }] };
         return;
       }
       here.reading.claim.clauses = clauseGroups(terms[0]!, coord.links.map((l, i) => ({ join: l.join, member: l.clause ? terms[i + 1] : undefined })));
       return;
     }
   }
-}
-
-/**
- * A clause list grouped as the tree's joins group it (joins.md#clause-joins): a clause join stands between its
- * clauses, repeating the same join word keeps the list flat, and switching to a different one closes everything
- * before it as one group, so `A xel B xal C` is *(A or B) and C*. Each part is one member and the join after it.
- */
-function clauseGroups(first: Term, links: { join: LexWord; member?: Term }[]): Term {
-  type Group = { join: LexWord; parts: { members: Term[]; join?: LexWord }[] };
-  const close = (group: Group): Term => {
-    const members = group.parts.flatMap((p) => p.members);
-    return { kind: "list", join: group.join, members, shared: [], values: wordValues(group.join), parts: group.parts };
-  };
-  let group: Group | undefined;
-  let last: Term = first;
-  for (const { join, member } of links) {
-    if (group && group.join.raw !== join.raw) {
-      group.parts.push({ members: [last] });
-      last = close(group);
-      group = undefined;
-    }
-    group ??= { join, parts: [] };
-    group.parts.push({ members: [last], join });
-    if (member) last = member;
-  }
-  if (!group) return first;
-  group.parts.push({ members: [last] });
-  return close(group);
 }
 
 // ── Readings ────────────────────────────────────────────────────────────────

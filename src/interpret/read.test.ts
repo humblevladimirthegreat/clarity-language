@@ -1062,7 +1062,7 @@ describe("reader: carried frames (evidentiality.md#carry-forward)", () => {
   });
 
   it("evidentiality.md: *I know who* after a written statement word takes no frame", () => {
-    const readings = read("z-Alazun | [th-REPORTED | [bl-person | bl-something]] | v-departure . y-statement | z-speaker | v-knowledge | d-whether-clause | z-something");
+    const readings = read("z-Alazun | [th-REPORTED | [bl-person | bl-something]] | v-departure . y-statement | z-speaker | v-knowledge | d-whether-clause | z-wh");
     assert.deepEqual(carried(readings).flat(), []);
   });
 });

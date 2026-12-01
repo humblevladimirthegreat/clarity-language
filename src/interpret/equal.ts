@@ -8,7 +8,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { pairRow } from "../parse/scope.js";
 import type { LexWord } from "../parse/types.js";
 import { readText } from "./read.js";
-import { numberBody } from "./read-context.js";
+import { numberBody, wordValues } from "./read-context.js";
 import type { Detail, Frame, FrameOrder, Link, Reading, StanceList, Term } from "./types.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";
@@ -92,6 +92,24 @@ function formOf(word: LexWord | { raw: string }, pos?: string): string {
 }
 
 const raw = (word: LexWord | { raw: string }): string => formOf(word);
+
+/**
+ * How a list's join word compares. A join word read with values other than its own (`xun` read as `xan` between its
+ * clauses and as `vul` on the verb it denies, clause-sequence.md#clause-sequence) compares as the word those values
+ * spell: PoS letter, series and ending. A denial takes its PoS letter from the denied member's head (`v` or `g`; `v`
+ * with no member), any other list from the join word.
+ */
+function joinForm(list: Extract<Term, { kind: "list" }>): (word: LexWord | { raw: string }) => string {
+  const { join, values } = list;
+  if (join?.family.kind !== "joinMarker" || !values.series || !values.ending) return raw;
+  const own = wordValues(join);
+  if (own.series === values.series && own.ending === values.ending) return raw;
+  const first = list.members[0];
+  const head = first?.kind === "thing" ? first.head.pos : undefined;
+  const pos = values.series === "u" && values.ending === "l" ? (head === "g" ? "g" : "v") : (join.pos ?? "");
+  const form = pos + values.series + values.ending;
+  return (word) => (word === join ? form : raw(word));
+}
 
 class Canon {
   /** Each word's top-level sentence, so a referent names the sentence it was met in. */
@@ -178,14 +196,15 @@ class Canon {
     return { over: this.frame(o.over), under: this.frame(o.under), kind: o.kind };
   }
 
-  frame(frame: Frame): Json {
-    const known = this.frames.get(frame);
+  /** A frame; `as` writes its words (a list's frames write its join as {@link joinForm} does). */
+  frame(frame: Frame, as: (word: LexWord | { raw: string }) => string = raw): Json {
+    const known = as === raw ? this.frames.get(frame) : undefined;
     if (known !== undefined) return known;
     const value: Json = {
       family: frame.family,
       key: frame.key,
       construction: frame.construction,
-      words: this.frameWords(frame),
+      words: this.frameWords(frame, as),
       values: { ...frame.values },
       party: frame.party ? this.term(frame.party) : undefined,
       // A quote frame's content is talk with its own act word; other content is a nested clause.
@@ -198,7 +217,7 @@ class Canon {
       member: frame.member,
       holderHost: frame.holderHost,
     };
-    this.frames.set(frame, value);
+    if (as === raw) this.frames.set(frame, value);
     return value;
   }
 
@@ -206,15 +225,15 @@ class Canon {
    * A frame's words. A new member brought in by an `-l` pointer (joins.md#new-member-in-a-statement) keeps the
    * antecedent's head written out, as the pointer's term does (pronouns.md#a-new-one), so `dwudel` compares as `dodozel`.
    */
-  private frameWords(frame: Frame): Json[] {
+  private frameWords(frame: Frame, as: (word: LexWord | { raw: string }) => string): Json[] {
     const hosted = frame.hosted;
     if (frame.key === "slot:newMember" && hosted?.kind === "pronoun" && hosted.word === frame.words[0] && hosted.word.ending === "l") {
       const written = this.term(hosted);
       if (written !== null && typeof written === "object" && !Array.isArray(written) && typeof written.head === "string") {
-        return [written.head, ...frame.words.slice(1).map(raw)];
+        return [written.head, ...frame.words.slice(1).map(as)];
       }
     }
-    return frame.words.map(raw);
+    return frame.words.map(as);
   }
 
   private details(details: Detail[]): Json {
@@ -300,16 +319,18 @@ class Canon {
         return { kind: "literal", word: raw(term.word), payload: term.payload, ...this.extras(term) };
       case "pronoun":
         return this.pronoun(term);
-      case "list":
+      case "list": {
+        const as = joinForm(term);
         return {
           kind: "list",
           values: { ...term.values },
-          parts: term.parts.map((part) => ({ members: part.members.map((m) => this.term(m)), join: part.join ? raw(part.join) : undefined })),
+          parts: term.parts.map((part) => ({ members: part.members.map((m) => this.term(m)), join: part.join ? as(part.join) : undefined })),
           shared: multiset(term.shared.map((s) => ({ join: raw(s.join), role: s.role }))),
-          frames: term.frames && term.frames.length > 0 ? multiset(term.frames.map((f) => this.frame(f))) : undefined,
+          frames: term.frames && term.frames.length > 0 ? multiset(term.frames.map((f) => this.frame(f, as))) : undefined,
           bound: term.bound ? this.detail(term.bound) : undefined,
           sharedDetails: term.sharedDetails ? this.details(term.sharedDetails) : undefined,
         };
+      }
       case "clause":
         return { kind: "clause", reading: this.reading(term.reading, false) };
       case "quote":
