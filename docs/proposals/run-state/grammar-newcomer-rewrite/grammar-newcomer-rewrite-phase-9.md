@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P9 of `grammar-newcomer-rewrite.md`, complete; next is P10.
+- Commits: 836c510 b6e39ed(B21) f35446d(B22) f8c19f4(I1) feac417(A9) [cherry-picked onto the branch] b79668d a10a94a 190f8f8 b99edd7 14b7329 01fd194
+- Decided by agent: no review-later decisions. Two autonomous ones: the `ruo` / `zre'ebal` / `ro` form corrections (high), and intention.md's PLAN table *Same root as* cells now read `agol` *map* (medium). None flagged.
+- Blocking: no new ones. The two already open (`gebem gahum`, the one-noun reply) are unchanged, and no later phase needs them.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open`, first run. No rebase was needed (`main` had no new commits). P9 has no recall gate.
+- Units: 5 (B21, B22, I1, A9, S9).
+- Inefficient: my B22 brief named a `| Sake | Need |` table that is on the Claritish page, not on the Ageben page. I1 hit the 40-call cap, and two of its calls went to hooks. A9 wrote its own teach-word counter, because no tool counts teach words.
