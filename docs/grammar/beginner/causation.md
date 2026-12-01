@@ -216,18 +216,6 @@ y-command | v-find | d-bucket | h-haste | [th-if | bl-rain]
 *If it rains, find a bucket hastily.*
 :::
 
-#### Pick one {#beginner-pick-one}
-
-**1.** *There is a flower if there is rain.* `zevelal gohem blerulal.` or `zevelal thohem blerulal.`
-
-::: details Show answer
-`zevelal gohem blerulal.`
-
-z-flower | [g-if | bl-rain]
-
-The outcome is a noun (there is a flower), so the hinge takes `/ɡ/`; `/th/` attaches it to an event.
-:::
-
 #### Fix it {#beginner-fix-it}
 
 **1.** *Ahelan sings only if there is sun.* <!-- lint: error -->`zahelan vozuyel gebem bezalol.`
@@ -248,6 +236,16 @@ The outcome is the singing, an event, so the hinge is **`thebem`**; **`gebem`** 
 z-Alazun | v-see | d-whether-clause | z-Azozon | v-sing
 
 *Whether* leaves a yes-or-no open as what Alazun sees, so it is **`derl`**. **`thohem blarl`** sets a condition instead: *Alazun sees, in the case that Azozon sings*.
+:::
+
+**3.** *There is a flower if there is rain.* <!-- lint: error -->`zevelal thohem blerulal.`
+
+::: details Show answer
+`zevelal gohem blerulal.`
+
+z-flower | [g-if | bl-rain]
+
+The outcome is a noun (there is a flower), so the hinge is **`gohem`**; **`thohem`** hangs it on an event, and this sentence has no verb.
 :::
 
 ## See also

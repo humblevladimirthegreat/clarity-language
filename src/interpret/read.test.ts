@@ -151,7 +151,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("unknown: a word with no lexicon row is an unknown frame and an unread entry", () => {
     // Not a root: a string the lexicon does not hold.
-    const [reading] = readText("zoyel.", tables);
+    const reading = readText("zalazun veruvol. zoyel.", tables).at(-1);
     assert.deepEqual(families(reading!), ["unknown"]);
     assert.equal(reading!.unread[0]?.reason, "unknownWord");
   });
@@ -1261,7 +1261,7 @@ describe("reader: links that point back past a period", () => {
     assert.equal(linkOf(back!, "standInBack")?.to, said!.id);
     const [, named, resume] = readText("alazuxan. zazozon danal aol babewol varuyol. alazuxan zalazun varuyol aor.", tables);
     assert.equal(linkOf(resume!, "hookResume")?.to, named!.id);
-    const [, asked, yes] = readText("alazuxan. yel zazozon develal. yaol alazuxan.", tables);
+    const [, asked, yes] = readText("alazuxan. yel zazozon develal vowurol. yaol alazuxan.", tables);
     assert.equal(linkOf(yes!, "polar")?.to, asked!.id);
   });
 
@@ -1289,7 +1289,7 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual(valuesOf("zalazun veruvol. aol zalazun vezuvel.", "edge:hook"), { ending: "l", series: "ao", gloss: "in.fact" });
     assert.deepEqual(valuesOf("zalazun veruvol xal ul zazozon vezuvel.", "hookJob:discourse"), { ending: "l", series: "u", gloss: "except" });
     assert.deepEqual(valuesOf("zalazun veruvol. yaor.", "edge:polar"), { series: "ao", ending: "r", gloss: "yes-for-now" });
-    assert.deepEqual(valuesOf("thahum blarl zazozon vehohel. zalazun veruvol.", "lexReading:standIn", 0), { series: "a", ending: "rl", gloss: "that-clause" });
+    assert.deepEqual(valuesOf("zalazun veruvol thahum blarl zazozon vehohel.", "lexReading:standIn", 0), { series: "a", ending: "rl", gloss: "that-clause" });
     assert.deepEqual(valuesOf("zalazun veruvol. zazozon vehohel barth.", "lexReading:standInBack"), { series: "a", ending: "rth", gloss: "that-same-claim" });
   });
 });

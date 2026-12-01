@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #what-kind: 1 construction home
-- #short-replies: 1 construction home, 2 rejections, 1 interpreter row, 1 interpreter class, 2 canonical choices
+- #short-replies: 1 construction home, 3 rejections, 1 interpreter row, 1 interpreter class, 2 canonical choices
 Inbound links: npm run page-refs -- fill-ask-jobs.md
 -->
 
@@ -138,7 +138,7 @@ To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in
 
 ### Short replies {#short-replies}
 
-The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. So you answer without repeating the question, and a short reply needs a sentence before it.
+The answers on this page are pieces of a sentence, as English *at night* or *sometimes* is. In Ageben a sentence with no verb that is not one of the [claims without a verb](predication.md) (a subject with a `/ɡ/` word, for example) is a **short reply**. It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence, so you answer without repeating the question. A short reply needs that sentence: with nothing before it, its words have nothing to join, so to start a conversation give the sentence a verb, or a subject with a `/ɡ/` word.
 
 > `yel zahelan vowurol. har.`
 >
@@ -190,7 +190,7 @@ A `/w/` word can be a reply of its own. It grades one word of the sentence befor
 >
 > "Is the dog big?" "Very."
 
-With no blank and no claim, the reply grades the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, the listener cannot tell which word you mean, so write the word after the `/w/` word: `welazem gelazem.` *Very big.* A `/w/` reply with no sentence before it is not well formed either.
+With no blank and no claim, the reply grades the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, the listener cannot tell which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*. A `/w/` reply with no sentence before it is not well formed either.
 
 The verb, the nouns, the `/h/` words, and a denial with `vul` carry over from the sentence before. Person pointers keep the people they pointed to: after `zuwen vowurol.` (*I walk*), the other person's reply `hal` means *You never walk*. The earlier sentence's act word and its `/th/` words do not carry over, so the reply's own act word applies: in `zahelan vowurol. yel hanurul.`, the reply asks *At night?*
 

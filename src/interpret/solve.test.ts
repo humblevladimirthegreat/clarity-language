@@ -864,9 +864,9 @@ describe("solve: the conditional as a claim term (R4e-1 to R4e-4, R4e-7, R4b-1)"
   });
 
   it("R4e-7: a noun outcome under a /ɡ/ hinge is an existence claim", async () => {
-    assert.equal((await follows(h(["hg17", "hg18"]), q("zerulal."), base)).verdict, "yes");
-    assert.equal((await follows(h(["hg19", "hg20"]), q("zugalal."), base)).verdict, "yes");
-    for (const text of ["zerulal.", "zugalal."]) assert.equal((await follows(h(["hg21"]), q(text), base)).verdict, "yes", text);
+    assert.equal((await follows(h(["hg17", "hg18"]), q("zerulal vuzuvem."), base)).verdict, "yes");
+    assert.equal((await follows(h(["hg19", "hg20"]), q("zugalal vuzuvem."), base)).verdict, "yes");
+    for (const text of ["zerulal vuzuvem.", "zugalal vuzuvem."]) assert.equal((await follows(h(["hg21"]), q(text), base)).verdict, "yes", text);
   });
 
   it("R4b-1: a bl- noun condition reads as its kind", async () => {
@@ -891,7 +891,7 @@ describe("solve: because with a holder, MAY, a restrictor or or; the /ɡ/ stack 
   });
 
   it("R4b-3: the /ɡ/ stack on a noun is row 13 on the kinds; no clouds clashes", async () => {
-    assert.equal(await verdict(["bc7"], "zerulal."), "yes");
+    assert.equal(await verdict(["bc7"], "zerulal vuzuvem."), "yes");
     assert.deepEqual(await pairs(["bc7"], ["zul gugalal."]), [["t:0.0", "t:0.1"]]);
     assert.match(translate(b(["bc7"]), { lexicon: tables }).program, /^holds\(onlyif\(c\("t:0.0"\),o\("t:0.0"\)\)\) :- on\("t:0.0"\)\.$/m);
   });
@@ -1258,9 +1258,10 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
     assert.equal(await said(l, "yel zalazun vabuvul."), "yes");
   });
 
-  it("R4c decisions 5 and 8: a verbless list is a fragment; a SHARED number word stays left", () => {
+  it("R4c decisions 5 and 8: a verbless list alone is not well formed, and after a sentence is a short reply; a SHARED number word stays left", () => {
     const left = (text: string) => translate(r([], [text]), { lexicon: tables }).left.map((l) => [l.reason, l.key]);
-    assert.deepEqual(left("zobudal zuel"), [["fragment", "joinSeries:ue"]]);
+    assert.equal(r([], ["zobudal zuel"]).rejected.length, 1);
+    assert.deepEqual(left("zazozon vowurol. zobudal zuel"), []);
     assert.deepEqual(left("zazozon zalazun zal growamol."), [["unused", "shared:distribute"]]);
   });
 });

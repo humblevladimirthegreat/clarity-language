@@ -83,7 +83,7 @@ zazozon vowurol thahum blerulal.
 = Azozon walks because of the rain.
 
 # R4b-3: the /ɡ/ stack, only because on a noun (row 13 on the kinds). bc7: the outcome, the condition, the link and
-# onlyif(c, o); with "no clouds" (zul gugalal.) it clashes; ? zerulal. -> yes.
+# onlyif(c, o); with "no clouds" (zul gugalal.) it clashes; ? zerulal vuzuvem. -> yes.
 @ bc7
 zerulal gebem gahum blugalal.
 = There is rain only because of the clouds.

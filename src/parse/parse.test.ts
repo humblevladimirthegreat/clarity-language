@@ -224,7 +224,7 @@ describe("parse — describing a call or reaction (more-turn-words.md#describe-t
   it("leaves a /ɡ/ after an act word or a period in the body", () => {
     assert.deepEqual(parseText("yalazun yol guyulom.").utterances[0]!.bodies[0]!.clause.units.map((u) => u.kind), ["predicate"]);
     // An interjection closed by a period is its own move; the body after it is its own utterance (sentence-linkers.md#past-a-period).
-    const [utt, next] = parseText("yemel. gelazem.").utterances;
+    const [utt, next] = parseText("yemel. gelazem").utterances;
     assert.equal(utt!.left.interjectionMods, undefined);
     assert.deepEqual(utt!.bodies, []);
     assert.deepEqual(next!.bodies[0]!.clause.units.map((u) => u.kind), ["predicate"]);
@@ -239,7 +239,7 @@ describe("parse — describing a call or reaction (more-turn-words.md#describe-t
 
 describe("parse — joins.md", () => {
   it("parses zenahal zagorol zam.", () => {
-    const result = parseText("zezedel zogozel zam.");
+    const result = parseText("zezedel zogozel zam");
     const unit = result.utterances[0]!.bodies[0]!.clause.units[0]!;
     assert.equal(unit.kind, "np");
     if (unit.kind !== "np") return;
@@ -255,7 +255,7 @@ describe("parse — joins.md", () => {
   });
 
   it("parses join scope island", () => {
-    const result = parseText("zazozon { zenewuweyenel zal } zam.");
+    const result = parseText("zazozon { zenewuweyenel zal } zam");
     const unit = result.utterances[0]!.bodies[0]!.clause.units[0]!;
     assert.equal(unit.kind, "np");
     if (unit.kind !== "np") return;
@@ -464,7 +464,7 @@ describe("parse — /ɡ/ join fences", () => {
   });
 
   it("starts a new /ɡ/ part after a closed /ɡ/ join (g+3 g+5 gal godurom)", () => {
-    assert.deepEqual(gCoordOf("g+3 g+5 gal godurom."), [
+    assert.deepEqual(gCoordOf("g+3 g+5 gal godurom"), [
       { items: ["g+3", "g+5"], join: "gal", shared: [] },
       { items: ["godurom"], join: undefined, shared: [] },
     ]);
@@ -612,7 +612,7 @@ describe("parse — as-of hinges", () => {
   });
 
   it("parses event-noun /b/ on as-of", () => {
-    const result = parseText("zaral haram henam bludurum.");
+    const result = parseText("zaral haram henam bludurum");
     const h = result.utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === "h" && u.unit.word.raw === "henam");
     assert.ok(h && h.kind === "h");
     assert.equal(h.unit.hosted?.bound.raw, "bludurum");
@@ -729,7 +729,7 @@ describe("parse — comparatives.md bars", () => {
       assert.ok(!units.some((u) => u.kind === "h"), text);
     }
     // Only the `ua` fences rank as one item; `zul` + kind keeps the bar out.
-    const units = parseText("zul gogozel thubom zol guzemel.").utterances[0]!.bodies[0]!.clause.units;
+    const units = parseText("zul gogozel thubom zol guzemel").utterances[0]!.bodies[0]!.clause.units;
     assert.ok(units.some((u) => u.kind === "h" && u.unit.word.raw === "thubom"));
   });
 
@@ -937,7 +937,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
 
   it("reads a fronted hook as glue unless a /b/ word comes right after it", () => {
     assert.equal(parseText("al zazozon vowurol.").utterances[0]!.left.hook?.raw, "al");
-    const since = parseText("ul barl zalazun vezuvel.").utterances[0]!;
+    const since = parseText("ul barl zalazun vezuvel").utterances[0]!;
     assert.equal(since.left.hook, undefined);
     const [hook] = since.bodies[0]!.clause.units;
     assert.ok(hook?.kind === "hook" && hook.job === "extraNoun");

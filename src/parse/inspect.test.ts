@@ -113,7 +113,7 @@ describe("inspectText", () => {
   });
 
   it("groups a right-close join as a construction", () => {
-    const result = inspectText("zezedel zogozel zam.", tables);
+    const result = inspectText("zezedel zogozel zam", tables);
     const zam = result.tokens.find((token) => token.kind === "word" && token.raw === "zam");
     assert.equal(zam?.kind, "word");
     if (zam?.kind !== "word") return;

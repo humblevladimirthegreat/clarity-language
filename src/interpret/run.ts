@@ -172,8 +172,11 @@ function beyondBefore<E>(reading: Reading, host: Host<E>): BeyondPart[] {
   return out;
 }
 
-/** A command: refer its roles, then run the verb's handler. */
-function command<E>(reading: Reading, force: Force, session: Session<E>): ReadingResult | BeyondPart[] {
+/**
+ * A command: refer its roles, then run the verb's handler. `text` is the player's line: *which one?* is a short reply
+ * to it, so it is checked after that line (fill-ask-jobs.md#short-replies).
+ */
+function command<E>(reading: Reading, force: Force, text: string, session: Session<E>): ReadingResult | BeyondPart[] {
   const { host } = session;
   const verb = reading.claim.verb;
   if (!verb || verb.kind !== "thing") return [{ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" }];
@@ -187,7 +190,7 @@ function command<E>(reading: Reading, force: Force, session: Session<E>): Readin
     if (!host.refer) return [{ kind: "refer", reading: reading.id, name: role }];
     const r = host.refer(term, { reading, role, session });
     if (r.kind === "several") {
-      const reply = firstReply("whichOne", [whichOneDraft(role)], session.tables);
+      const reply = firstReply("whichOne", [whichOneDraft(role)], session.tables, { before: text });
       return { ...base, outcome: "refused", refused: `${role}: several referents`, replies: reply ? [reply] : [] };
     }
     if (r.kind === "none") return { ...base, outcome: "refused", refused: `${role}: no referent`, replies: [] };
@@ -270,7 +273,7 @@ function question<E>(reading: Reading, text: string, session: Session<E>): Readi
       return leaf ? [{ at: a.at, place, ...leaf }] : [];
     });
     const unique = [...new Map(leaves.map((l) => [l.leaf, l])).values()];
-    push(firstReply("fillFragment", fillFragmentDrafts(unique), tables));
+    push(firstReply("fillFragment", fillFragmentDrafts(unique), tables, { phrase: true }));
     if (unique.length === 1) {
       const clause = fillClauseDraft(text, unique[0]!.at, unique[0]!, tables, unique[0]!.place);
       if (clause) push(firstReply("fillClause", [clause], tables));
@@ -326,7 +329,7 @@ export function run<E>(text: string, session: Session<E>): TurnResult {
     if (force === "statement" || force === "said") return;
     if (force === "question") results[i] = question(reading, text, session);
     else {
-      const out = command(reading, force, session);
+      const out = command(reading, force, text, session);
       if (Array.isArray(out)) late.push(...out);
       else results[i] = out;
     }

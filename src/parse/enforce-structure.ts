@@ -667,7 +667,8 @@ function clauseText(clause: Clause): string {
 
 /**
  * Nouns with a feeling word and no verb are no claim and no short reply (fill-ask-jobs.md#short-replies): existence
- * takes `vuzuvem` (predication.md#existence). A phrase (no end mark) is no sentence, so it is never checked.
+ * takes `vuzuvem` (predication.md#existence). A short reply rebuilds the sentence before it, so with none it says
+ * nothing (fill-ask-jobs.md#short-replies). A phrase (no end mark) is no sentence, so it is never checked.
  */
 export function enforceVerbless(result: ParseResult): void {
   const context = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
@@ -678,6 +679,7 @@ export function enforceVerbless(result: ParseResult): void {
       const { units } = body.clause;
       const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
+      if (!sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex)) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
     });
   });
 }
