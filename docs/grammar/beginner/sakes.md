@@ -18,14 +18,14 @@ Inbound links: npm run page-refs -- sakes.md
 # Sakes {#sakes}
 <a id="sake-ascription"></a>
 
-English *good for me* and *costs me* say what something does for a person. Ageben names that payoff as a **sake**: something good for a person, a psychological payoff you can name (autonomy, competence, understanding, purpose, relatedness, beneficence, pleasure, physical, or an unspecified sake). It means *for your sake* (what is good for you), not *for argument's sake*. A sake word also carries your **stance**, how the thing stands toward that sake: it **serves** the sake or **detracts from** it. A sake that something detracts from (an *unmet* sake, as a served one is *met*) is a cost to name, not a lack in you.
-
+English *good for me* and *costs me* say what something does for a person. Ageben names that payoff as a **sake**: something good for a person, a psychological payoff you can name (autonomy, competence, understanding, purpose, relatedness, beneficence, pleasure, physical, or an unspecified sake). It's the *sake* in *for your sake* (what is good for you), not the one in *for argument's sake*. A sake word also carries your **stance**, which is how the thing stands toward that sake: it **serves** the sake or **detracts from** it. A sake that something serves is called *met*, and one that something detracts from is called *unmet*, which is a cost you can name and doesn't mean anything is lacking in you.
 
 Put the sake word on `/ɡ/` after a noun you keep, to say how that belonging stands toward the sake. Put it on `/th/` to say how the whole event stands toward it. When the noun is not yours, personal possession shows how to point at it instead.
 
 ### Sake inventory {#sake-inventory}
+<!-- Agent summary: Nine sake roots, a closed set; no other root takes the sake form: `una` autonomy, `uwa` competence, `owe` understanding, `uro` purpose, `awe` relatedness, `ewa` beneficence, `ode` pleasure, `oba` physical, `uda` unspecified (a sake without picking among the eight). Sake reading only with mid-word `th` + stance vowel; without it the root is its everyday object: `zunal` ballot, `gunal` ballot-like. Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`. -->
 
-Nine roots are the sakes you can name, and no other root takes the sake form. Pick one row. With mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below), that root means the sake in the English column, not the everyday object in **Same root as**.
+Nine roots are the sakes you can name, and no other root takes the sake form. Each of them is also the root of an everyday object, shown under **Same root as**. The root means the sake in the English column only when it has mid-word `th` and a stance vowel after it (the vowel for *serves* or *detracts from*, taught below).
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -39,11 +39,14 @@ Nine roots are the sakes you can name, and no other root takes the sake form. Pi
 | **`oba`** | physical sake | *physical* (health, exercise, food, sleep, shelter, safety from harm) | `obal` *lungs* | 🫁: breathing easy means the body is well |
 | **`uda`** | a sake without picking among the eight | *unspecified sake* | `udal` *egg* | 🥚: not yet a specific kind |
 
-**Compare with:** `zunal` is a *ballot*, and `gunal` is *ballot-like*. With mid-word `tha` / `thu`, `una` is the *autonomy* sake.
+One way to learn the nine is to sort them by what the payoff is about. Four are about your own activity: autonomy, competence, understanding and purpose. Relatedness and beneficence are about other people, and pleasure and physical are about feeling good and being well. The ninth, `uda`, names a sake without picking among the other eight. The **Cue** column gives each root a picture, which is the everyday object and the reason it fits the sake.
+
+**Compare with:** `zunal` is a *ballot*, and `gunal` is *ballot-like*. With mid-word `tha` or `thu`, `una` is the *autonomy* sake.
 
 ### Which sake? {#which-sake}
+<!-- Agent summary: Pick the sake by what pays off: autonomy *I chose it*; competence *it worked, I can do this*; understanding *it makes sense, I learned something*; purpose *it matters*; relatedness *we're connected*; beneficence *someone is better off because of me*; pleasure *it feels good*; physical *my body is cared for and safe*. No pick among the eight → `uda`. An act that serves two sakes: name both. Near pairs: competence (how well it goes; whether it works) vs purpose (worth doing) vs understanding (makes sense); novelty for its own sake → pleasure, novelty that fits → understanding; relatedness (the bond, both ways) vs beneficence (the effect of your act on someone, bond or not); being helped is not your beneficence, it serves whichever sake of yours the help met; purpose (an aim that matters to you) vs beneficence (someone actually better off); autonomy (chose it) vs purpose (it matters). -->
 
-Each sake answers a different question about what pays off. Ask the question, then pick the row.
+Each of the eight named sakes pays off in its own way. To pick one, ask what it is about the thing that pays off, and find that answer in the table.
 
 | Sake | What pays off |
 |------|---------------|
@@ -56,21 +59,24 @@ Each sake answers a different question about what pays off. Ask the question, th
 | pleasure | *It feels good.* |
 | physical | *My body is cared for and safe.* |
 
-**Compare with:** competence is how *well* it goes; purpose is whether it is *worth doing*. A failed try at something that matters still serves purpose, and it detracts from competence. Mastering a pointless puzzle serves competence, not purpose.
+If you don't want to pick among the eight, use `uda`, the unspecified sake from the inventory. The pairs below are the ones that are easy to mix up, and each comes with acts that tell its two sakes apart.
 
-**Compare with:** competence is whether it *works*; understanding is whether it *makes sense*. You can fix a machine you do not understand, and understand stars you can never change. A task that is too easy can meet competence and still leave understanding unmet: that is the boredom of nothing new to learn.
+**Compare with:** competence is about how *well* it goes, and purpose is about whether it is *worth doing*. A failed try at something that matters still serves purpose while it detracts from competence. Mastering a pointless puzzle is the reverse case: it serves competence and doesn't serve purpose.
 
-**Compare with:** something new for its own sake (new sights, variety) is pleasure. Understanding pays off when the new thing *fits*: an hour of headlines can serve pleasure and leave understanding unmet.
+**Compare with:** competence is about whether it *works*, and understanding is about whether it *makes sense*. You can fix a machine you don't understand, and you can understand stars that you can never change. A task that is too easy can meet competence and still leave understanding unmet, and then you're bored because there is nothing new to learn.
 
-**Compare with:** relatedness lives in the *bond*, and it runs both ways. Beneficence lives in the *effect*: your act left someone better off, with or without a bond. An anonymous donation serves beneficence and leaves relatedness alone; an easy evening with friends serves relatedness with no one helped. Being helped is not your beneficence: it serves whichever sake of yours the help met.
+**Compare with:** something new that you enjoy for its own sake (new sights, variety) is pleasure. Understanding pays off when the new thing *fits*. That's why an hour of headlines can serve pleasure and leave understanding unmet.
 
-**Compare with:** purpose needs an aim that matters to you; beneficence needs someone who is actually better off. Writing a novel serves purpose with no one helped; fixing a stranger's tire serves beneficence with little purpose. When an act does both, name both.
+**Compare with:** relatedness is about the *bond* between you and someone, and it runs both ways. Beneficence is about the *effect* of your act: it left someone better off, whether or not you have a bond with them. An anonymous donation serves beneficence and leaves relatedness alone, and an easy evening with friends serves relatedness with no one helped. When someone helps you, that isn't your beneficence. It serves whichever sake of yours the help met.
 
-**Compare with:** autonomy is *I chose it*; purpose is *it matters*. Being handed a task you believe in serves purpose and can still detract from autonomy.
+**Compare with:** purpose needs an aim that matters to you, and beneficence needs someone who is actually better off. Writing a novel serves purpose with no one helped. Fixing a stranger's tire serves beneficence with little purpose. When an act does both, name both.
+
+**Compare with:** autonomy is *I chose it*, and purpose is *it matters*. Being handed a task you believe in serves purpose and can still detract from autonomy.
 
 ### Met (`tha`): serves the sake {#met}
+<!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `a` + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m` leaves it unstated. -->
 
-To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending. That adjective describes the noun. The ending says the payoff's **time horizon**: whether the payoff lasts or arrives right away. With `-m`, you leave the time horizon unstated:
+To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending. That word is an adjective describing the noun. The ending says the payoff's **time horizon**, which is whether the payoff lasts or arrives right away, and `-m` leaves it unstated:
 
 > `zohahal guwatham.`
 >
@@ -78,10 +84,21 @@ To say that a belonging of yours *serves* a sake (pays it off), write that thing
 >
 > "My house serves competence."
 
+No word in that sentence means *my*. The sake word on `/ɡ/` already says the house is yours.
+
+The root is your choice of sake. With `oba`, the physical sake, the same house pays off as shelter:
+
+> `zohahal gobatham.`
+>
+> z-house | g-physical-met-any-term
+>
+> "My house does my body good."
+
 ### Time horizon (endings on met) {#time-horizon-endings-on-met}
 <a id="sake-contact"></a>
+<!-- Agent summary: Ending on a `tha` word = time horizon of the payoff: `…thal` lasting, `…tham` unstated (use when unknown), `…thar` immediate. Same order as the settled-to-passing scale from MAY (`-l` settled end, `-m` middle and default, `-r` passing end); other sake endings reuse it. Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 
-On a *serves* word, the ending says when the payoff lands: `-l` lasting, `-m` unstated, `-r` immediate. That order, from `-l` (most settled) through `-m` (the default) to `-r` (most passing), is the [settled-to-passing scale](knowing.md#settled-to-passing) from MAY, and other sake endings reuse it. Neither end is better; a good day needs both. If you do not know, use `-m`.
+On a *serves* word, the ending says when the payoff lands: `-l` lasting, `-m` unstated, `-r` immediate. You met this order on MAY as the [settled-to-passing scale](knowing.md#settled-to-passing): `-l` is the settled end, `-m` is the middle and the default, and `-r` is the passing end. Other sake endings reuse it. If you don't know the time horizon, use `-m`.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
@@ -90,17 +107,27 @@ On a *serves* word, the ending says when the payoff lands: `-l` lasting, `-m` un
 | `…tham` | serves the sake; time horizon unstated (soft default if unknown) | *serves* | `-m` ≈ open |
 | `…thar` | serves the sake right away | *immediate* | `-r` ≈ right now |
 
-> `zewal gawethal.`
+Keep the noun and the sake, change the ending, and the same payoff moves from the long term to right now:
+
+> `zanal guwathal.`
 >
-> z-present | g-relatedness-met-lasting
+> z-book | g-competence-met-lasting
 >
-> "My gift serves relatedness in the long term."
+> "My book serves competence in the long term."
 
 > `zanal guwathar.`
 >
 > z-book | g-competence-met-immediate
 >
 > "My book serves competence right now."
+
+Neither end is better. A good day has both kinds of payoff:
+
+> `zewal gawethal.`
+>
+> z-present | g-relatedness-met-lasting
+>
+> "My gift serves relatedness in the long term."
 
 An immediate payoff is often exactly what is needed:
 
@@ -112,22 +139,15 @@ An immediate payoff is often exactly what is needed:
 
 ### Unmet (`thu`): detracts from the sake
 <a id="sake-changeability"></a>
+<!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `u` + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu` word = changeability, how lasting the harm is, on the same settled-to-passing scale: `…thul` irreversible (fixed as far as you can tell), `…thum` modifiable (effort or circumstance may soften it; use when unknown), `…thur` passing (no lasting impact). One noun can carry a `tha` word and a `thu` word, in either pairing: `zanal godethur guwathal.` (costly now, good later). -->
 
-To say that a belonging of yours *detracts from* a sake, write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `u`, then an ending.
+To say that a belonging of yours *detracts from* a sake, write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `u`, then an ending. That's the *serves* word with `u` in place of `a`. Here is one book and one sake, first with `a` and then with `u`:
 
-That ending is **changeability**: how lasting the harm to the sake is, on the same settled-to-passing scale as met. If you do not know, use `-m`.
-
-| Ageben | Use | English | Cue |
-|--------|-----|---------|-----|
-| `…thul` | the detriment is fixed as far as you can tell | *irreversible* | `-l` ≈ lasting |
-| `…thum` | effort or circumstance may soften the detriment (soft default if unknown) | *modifiable* | `-m` ≈ open to change |
-| `…thur` | the detriment has no lasting impact | *passing* | `-r` ≈ right now |
-
-> `zanal guwathul.`
+> `zanal guwatham.`
 >
-> z-book | g-competence-unmet-irreversible
+> z-book | g-competence-met-any-term
 >
-> "My book does lasting harm to competence."
+> "My book serves competence."
 
 > `zanal guwathum.`
 >
@@ -135,7 +155,23 @@ That ending is **changeability**: how lasting the harm to the sake is, on the sa
 >
 > "My book detracts from competence." (modifiable)
 
-One noun can carry both a `tha` word and a `thu` word. The pair can run either way: *good now, costly later* (an immediate `tha` word and a lasting `thu` word), or *costly now, good later*:
+The glosses show that `-m` means something else after `u`. The ending on a *detracts from* word is **changeability**: how lasting the harm to the sake is, on the same settled-to-passing scale as met. If you don't know, use `-m`.
+
+| Ageben | Use | English | Cue |
+|--------|-----|---------|-----|
+| `…thul` | the detriment is fixed as far as you can tell | *irreversible* | `-l` ≈ lasting |
+| `…thum` | effort or circumstance may soften the detriment (soft default if unknown) | *modifiable* | `-m` ≈ open to change |
+| `…thur` | the detriment has no lasting impact | *passing* | `-r` ≈ right now |
+
+At the settled end, `-l`, the harm is fixed as far as you can tell:
+
+> `zanal guwathul.`
+>
+> z-book | g-competence-unmet-irreversible
+>
+> "My book does lasting harm to competence."
+
+One noun can carry both a `tha` word and a `thu` word. The pair can run either way: *good now, costly later* (an immediate `tha` word and a lasting `thu` word), or *costly now, good later*, as here with a passing `thu` word and a lasting `tha` word:
 
 > `zanal godethur guwathal.`
 >
@@ -145,8 +181,9 @@ One noun can carry both a `tha` word and a `thu` word. The pair can run either w
 
 ### Word shape {#word-shape}
 <a id="sake-stake"></a>
+<!-- Agent summary: Sake word = sake root + mid-word `th` + stance vowel + ending. Stance vowel: `a` serves (met), `u` detracts from (unmet); memory aid: how much of the sake is in (`a` the payoff, `u` none). Ending `-l`, `-m` or `-r` with the meaning from that stance's table, never `-n`. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th` the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 
-A sake word is a sake root with mid-word `th`, a stance vowel, and an ending. The stance vowel says how much of the sake is in: `a` the payoff, `u` none. The ending is `-l`, `-m`, or `-r`, from that stance’s table, and never `-n`.
+Every sake word has the same four parts: a sake root, mid-word `th`, a stance vowel, and an ending. The stance vowel is `a` when the thing pays the sake off and `u` when it subtracts from it. The ending is `-l`, `-m`, or `-r`, with the meaning from that stance's table, and never `-n`.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
@@ -154,13 +191,25 @@ A sake word is a sake root with mid-word `th`, a stance vowel, and an ending. Th
 | **`tha`** | the belonging or event pays off this sake | *serves* / *met* | `a` ≈ the payoff is in |
 | **`thu`** | the belonging or event subtracts from this sake | *detracts from* / *unmet* | `u` ≈ none of the sake |
 
-On `/ɡ/` a sake word describes a noun you keep; on `/th/` it says how the event itself stands toward the sake:
+To remember the two vowels, think of how much of the sake is in: with `a` the payoff is in, and with `u` none of it is.
+
+The same word goes in two places. On `/ɡ/`, as in the sections above, it describes a noun you keep. On `/th/` it is a [stance](clause.md#stance-th) word, the word that says how you stand toward the whole claim, so there it says how the event itself stands toward the sake:
 
 > `zazozon vezuyol thuwatham.`
 >
 > z-Azozon | v-tell | th-competence-met-any-term
 >
 > "Azozon talks, and that boosts my confidence."
+
+The stance vowel works on `/th/` as it does on `/ɡ/`. With `u`, the same talk is a cost:
+
+> `zazozon vezuyol thuwathum.`
+>
+> z-Azozon | v-tell | th-competence-unmet-modifiable
+>
+> "Azozon talks, and that undermines my confidence." (modifiable)
+
+Both sentences are about the talking. On `/ɡ/` after `zazozon`, the sake word would describe Azozon instead.
 
 Every sake root works the same way on `/th/`:
 
@@ -174,16 +223,31 @@ Every sake root works the same way on `/th/`:
 | `zuwen veluyol thowetham.` | *I learn, and that serves understanding.* |
 | `zazozon vozuyel thudatham.` | *Azozon sings, and that does me good somehow.* |
 
-Without mid-word `th`, the root keeps its everyday sense: `gunal` is *ballot-like*, and `hodel` is the adverb from *strawberry*.
+The dancing sentence has two sake words on `/th/`, one for each sake the dancing serves.
 
-For a noun that is not yours, the sake word goes on `/w/` instead, as the next section shows.
+Without mid-word `th`, the root keeps its everyday sense: `gunal` is *ballot-like*, and `hodel` is the adverb from *strawberry*.
 
 ### Personal possession {#personal-possession}
 <a id="stimulus"></a>
+<!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + `/b/`, never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 
-A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, so thanks and costs are cheap to say about the things you already call *my X*. To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` plus `/b/`, never a sake word alone on `/ɡ/`.
+A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my*, which keeps thanks and costs short for the things you already call *my X*. When the noun is not yours (weather, a gathering, another person's church), follow it with the adjective **`goyom`**, *as stimulus*, which marks it as the thing you react to. Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it. (cue: same root as `oyol` *emphasis*: you point at the thing instead of keeping it) Here is one book both ways, first as yours and then as a book you react to:
 
-When the noun is not yours (weather, a gathering, another person’s church), follow it with the adjective **`goyom`**, *as stimulus*: the thing you react to, not something you keep. Put the same met or unmet word you would use on `/ɡ/` on `/w/` immediately before `goyom`, as extra detail on it. (cue: ☝️ *point*: you point at the thing; you do not hold it)
+> `zanal guwatham.`
+>
+> z-book | g-competence-met-any-term
+>
+> "My book serves competence."
+
+> `zanal wuwatham goyom.`
+>
+> z-book | [w-competence-met-any-term | g-stimulus]
+>
+> "The book serves competence."
+
+To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` plus `/b/`, and never a sake word alone on `/ɡ/`.
+
+The stance vowel and the ending mean what they mean on `/ɡ/`:
 
 > `zabowam wunathur goyom.`
 >
@@ -203,7 +267,13 @@ Every sake root works the same way before `goyom`:
 | `zalel wowetham goyom.` | *The star serves understanding.* |
 | `zobahal wudatham goyom.` | *The park does me good somehow.* |
 
-The same `/w/` sake word can sit before any adjective. Then it is about *that property*: the tea's heat is what serves pleasure, not the tea as a whole. `goyom` is the case where the property is the noun itself, as the thing you react to.
+The same `/w/` sake word can sit before any adjective, and then it is about *that property*. `goyom` is the case where the property is the noun itself, as the thing you react to. Compare the tea as a whole with the tea's heat:
+
+> `zedudal wodetham goyom.`
+>
+> z-tea | [w-pleasure-met-any-term | g-stimulus]
+>
+> "The tea serves pleasure."
 
 > `zedudal wodetham gohamul.`
 >

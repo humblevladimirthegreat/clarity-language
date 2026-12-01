@@ -87,7 +87,7 @@ That's also what you get when you cut a two-root stem short. `debaher` is *the b
 >
 > "Azozon sees a bedroom. Alazun sees the bed." (the bed you both know)
 
-**Compare with:** a name the lexicon doesn't list (a new person, a pet's name) has nothing to fall back on. Its `-r` needs the name earlier in the conversation.
+**Compare with:** the lexicon doesn't list every name (a new person, a pet's name). On a name it doesn't list, `-r` needs the name earlier in the conversation.
 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu` + part consonant (role letter the person had in the earlier event: `z` doer, `d` the one it happens to, `b` the one told) + pointer vowel + `-r`; the word ends there. Shorter than a resume. Vowel `e` = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs and other speakers; only a topic change (an `/x/` word) stops it. Only sentences count, not event nouns. Takes associative `-x` like a name. No earlier sentence with someone in that part → not a sentence. Cue: `e` ≈ latest. -->
@@ -152,7 +152,7 @@ The role letter gives the person's role in this sentence, so a pointer can move 
 >
 > "Azozon sees Alazun. Ahelan sees them." (Alazun)
 
-A sentence with nobody in that part does not count. *It rains* has no doer, so `zwuzer` reaches past it:
+A sentence with nobody in that part doesn't count. *It rains* has no doer, so `zwuzer` reaches past it:
 
 > `zazozon vowurol. verulal. zwuzer vehohel.`
 >
@@ -160,9 +160,9 @@ A sentence with nobody in that part does not count. *It rains* has no doer, so `
 >
 > "Azozon walks. It rains. They sit."
 
-A pointer looks back as far as it needs to: across turns and paragraphs, and through what other speakers said. Only a topic change (an `/x/` word that says what the talk is about from here on) stops it. Only sentences count, not nouns that name an event: a storm named as a noun gives a pointer no doer to find.
+A pointer can point back across turns and paragraphs, and through what other speakers said. Only a topic change (an `/x/` word that says what the talk is about from here on) stops it. Only sentences count, not nouns that name an event: a storm named as a noun gives a pointer no doer to find.
 
-A pointer takes associative `-x` (the ending in *Azozon and associates*) like a name. If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing is not a sentence.
+A pointer takes associative `-x` (the ending in *Azozon and associates*) like a name. If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing isn't a sentence.
 
 ### Themself (`o`) {#themself}
 <!-- Agent summary: pointer vowel `o` = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself. Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself. A pointer never points at its own role: `zwuzor` as the subject is not a sentence. Cue: `o` ≈ this sentence's own event. -->
@@ -197,7 +197,7 @@ The pointer doesn't have to be the object. Here the doer is also the one told:
 >
 > "Azozon talks to themself."
 
-A pointer never points at its own role: `zwuzor` as the subject would be the subject pointing at itself, so it is not a sentence.
+A pointer never points at its own role: `zwuzor` as the subject would be the subject pointing at itself, so it isn't a sentence.
 
 ### The other one (`a`) {#the-other-one}
 <!-- Agent summary: pointer vowel `a` = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a` ≈ a different one. -->
@@ -253,7 +253,7 @@ This is the `e` rule turned around: `e` skips a sentence with nobody in that par
 >
 > "Azozon walks. The cookie is seen. Whoever saw it runs."
 
-`u` doesn't ask whether the verb could have that part: *it rains* also leaves its doer unsaid, so `zwuzur` right after it is *whatever made it rain*.
+It doesn't matter whether the verb could have that part: *it rains* also leaves its doer unsaid, so `zwuzur` right after it is *whatever made it rain*.
 
 Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it (*they*, still unnamed):
 
@@ -290,7 +290,7 @@ With `-r` in its place, Alazun sees the cookie Azozon saw:
 >
 > "Azozon sees a cookie. Alazun sees it." (the same cookie)
 
-`-l` copies only the noun, never the words that described it, so you can change the description. After a red dog, the pointer is just *a dog*, and a `/ɡ/` word after it gives the new property:
+`-l` copies only the noun, never the words that described it, so you can change the description. After a red dog, the pointer means only *a dog*, and a `/ɡ/` word after it gives the new property:
 
 > `zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`
 >
@@ -322,14 +322,14 @@ In a yes/no question, a pointer works like any other noun and keeps the same mea
 >
 > "A dog walks. Another one runs."
 
-It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*. After a name, `-l` is a new thing that name applies to, and after a joined list it is a new group of the same make-up.
+It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*. After a name, `-l` is a new thing that name applies to, and after a joined list it's a new group of the same make-up.
 
 **Compare with:** for a common noun, writing the noun out (`dugedel`) says the same as `dwudel`, and the pointer only saves repeating it.
 
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m` = a share: the participant's part in the event, not the participant; lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`, `a`, `u` as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o` and `-x` have no reading with `-m`. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 
-English often blurs *what they did* with *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. That lets you talk about an act, to praise or criticize it, without making it a claim about the person. With `-r`, what Ahelan sees here is a person:
+English often doesn't separate *what they did* from *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. That lets you talk about an act, to praise or criticize it, without making it a claim about the person. With `-r`, what Ahelan sees here is a person:
 
 > `zazozon dalazun vabuvul. zahelan dwuzer vayebel.`
 >
@@ -353,7 +353,7 @@ Each part consonant names a different part: `zwuzem` is the doing, `zwudem` what
 >
 > "Azozon punches Alazun. Ahelan sees what happened to them." (what the punch was for Alazun)
 
-Pointer vowels `e`, `a` and `u` work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*. `o` and `-x` have no reading with `-m`, because a share cannot be part of the very event being described (`o`), and it is not a group of people (`-x`).
+Pointer vowels `e`, `a` and `u` work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*. `o` and `-x` have no reading with `-m`, because a share can't be part of the very event being described (`o`), and it isn't a group of people (`-x`).
 
 **Compare with:** a resumed event noun names the whole event with everyone in it (*that punch*), and `zwuzem` names one person's part of it.
 

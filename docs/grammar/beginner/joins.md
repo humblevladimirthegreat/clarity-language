@@ -25,12 +25,13 @@ When English fills one role with several things (*a dog and a cat*, *walks and r
 
 Sometimes you only care that the items belong together, with no ranking among them (*and*, *or*, *not*): that is a **set**. Sometimes you care which item comes first (*X first*, *A before B*): that is a **rank**.
 
-The join’s vowel says what happens to the list: `a` adds the items together (*and*), `e` picks one of them (*or*), `u` takes them away (*not*), and `o` keeps the same members and only ranks them. A rank says which item matters more, not a numbered place in a count.
+The join's vowel says how the items combine: `a` means all of them together (*and*), `e` means one of them (*or*), `u` means none of them (*not*), and `o` means the same items, ranked. A rank says which item matters more. It doesn't give an item a numbered place in a count.
 
 
 ### And-lists (`a`)
+<!-- Agent summary: *and* = every item, then one join with vowel `a` after the last item (once, never between the items). The join's first letter = the items' role letter: `zodozel zogozel zal`, `vowurol veruvol vam.` Ending: closed `-l` = these are the only items; open `-m` = other members may exist, shown as *(and possibly more)*; unsure → `-m`. The whole list fills one role, so a role pointer back to that role points to the whole group: `zazozon zalazun zal vowurol. zwuzer vehohel.` = both sit. Cue: `a` ≈ add; same `a` as the root tail of a thing that holds or gathers. -->
 
-When English joins items with *and*, write every item, then one join word with vowel `a`, which adds the items together as one group. The join’s first letter matches the items: `zam` after two `/z/` nouns, `vam` after two `/v/` verbs. Its ending says whether the list is complete: closed `-l` means these are the only items, and open `-m` means other members may exist, which the English shows as *(and possibly more)*. When unsure, prefer `-m`. (cue: `a` ≈ add.)
+To say *and*, write every item, then one join word with the vowel `a`, which means the items go together as one group. English puts *and* between the items, but here the join comes once, after the last one. Its first letter matches theirs, so two `/z/` nouns close with a `z` join and two `/v/` verbs with a `v` join. (cue: think of `a` as *add*)
 
 > `zodozel zogozel zal`
 >
@@ -38,11 +39,15 @@ When English joins items with *and*, write every item, then one join word with v
 >
 > "a dog and a cat"
 
+The join's ending says whether the list is complete. Closed `-l`, as above, means these are the only items. Open `-m` means there may be others, and the translations show that as *(and possibly more)*:
+
 > `zodozel zogozel zam`
 >
 > [z-dog | z-cat | z-and.open]
 >
 > "a dog and a cat" (and possibly more)
+
+When you aren't sure the list is complete, use `-m`. Names and verbs list the same way:
 
 > `zazozon zalazun zam`
 >
@@ -56,9 +61,9 @@ When English joins items with *and*, write every item, then one join word with v
 >
 > "walks and runs." (and possibly more)
 
-This `a` is the same `a` that ends a root's [tail](/root-tails#root-tails) when the thing holds or gathers.
+This `a` is the same `a` that ends a root, as its [tail](/root-tails#root-tails), when the thing holds or gathers.
 
-Whatever the join, the whole list fills one role in the clause. A [role pointer](pronouns.md#role-pointers) back to that role picks up the whole group:
+Whatever its join, a list fills one role in the clause as a whole. So a [role pointer](pronouns.md#role-pointers), the short word that points back to whoever had a role in an earlier sentence, points to the whole group:
 
 > `zazozon zalazun zal vowurol. zwuzer vehohel.`
 >
@@ -68,8 +73,11 @@ Whatever the join, the whole list fills one role in the clause. A [role pointer]
 
 ### Right-close fence {#right-close}
 <a id="join-series-ending-shared"></a>
+<!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs (even with other words between them), close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. It applies to every item right before it, back to the last word of another role, so a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). Exception: a clause join (`x`) goes between its clauses. Listening: a second same-role noun, or a second verb, means a list has started; the join then says how the items combine. A row of adjectives, adverbs or stance words needs no join (each describes on its own), so there only the join shows a list. A single denied word is a list of one, with its join right after it. -->
 
-Whenever one role holds more than one word, the join is required. Two nouns of the same role side by side, or two verbs, must close with one, because only the join says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join takes every item right before it, back to the last word of another role, so a flat list needs only one join, at its end. Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`.
+Whenever one role holds more than one word, the join is required. Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join applies to every item right before it, back to the last word of another role, so a flat list needs only one join, at its end.
+
+Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`.
 
 > `zazozon dodozel dogozel dal vayebel.`
 >
@@ -77,20 +85,23 @@ Whenever one role holds more than one word, the join is required. Two nouns of t
 >
 > "Azozon sees a dog and a cat."
 
+Here `dal` applies to the dog and the cat, and it doesn't reach `zazozon`, because that word has another role.
+
 > `zazozon vezuyol balazun bahelan bal.`
 >
 > z-Azozon | v-tell | [b-Alazun | b-Ahelan | b-and]
 >
 > "Azozon tells Alazun and Ahelan."
 
-Two verbs in one clause take the join even with other words between them. Whole clauses are the one exception: their join, which starts with `x`, goes between them.
+Two verbs in one clause need the join even with other words between them. Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them.
 
-This rule tells you where a list starts as you listen. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so it tells you a list has started; the join at the end then says how the items combine. Adjectives, adverbs and stance words are different: a row of them needs no join, because each one describes on its own ([clause](clause.md#adjectives-ɡ)), so for them only the join shows a list. A single word you deny is a list of one, and its join comes right after it.
+The rule also tells you, as you listen, where a list starts. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started. Adjectives, adverbs and stance words are different. A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list. A single word you deny is a list of one, and its join comes right after it.
 
 ### Choice (`e`) {#choice-e}
 <a id="empty-allowed-om"></a>
+<!-- Agent summary: a menu to pick from = the options, then a join with vowel `e`. Closed `-l` (`zel`) = the listener picks exactly one of the listed items (`zedudal zogudal zel`); English *or* sometimes allows both, `zel` never does. Open `-m` (`zem`) = the pick is optional: the listener may also pick none (`zedudal zogudal zem`; one item: `zogudal zem` = coffee, optional). Cue: `e` ≈ choice; same `e` as the root tail of one whole thing: the choice keeps one item. -->
 
-When English offers a menu and asks you to *pick one*, or leaves the pick *(optional)*, use vowel `e`. Closed `-l` (`zel`) means the listener picks exactly one of the listed items. Open `-m` (`zem`) means the pick is optional. (cue: `e` ≈ choice.)
+When you offer a menu, such as *tea or coffee*, write the options and close them with a join in vowel `e`. With closed `-l` (`zel`), the listener picks exactly one of the listed items. English *or* sometimes allows both, and `zel` never does. (cue: think of `e` as *choice*)
 
 > `zedudal zogudal zel`
 >
@@ -98,18 +109,29 @@ When English offers a menu and asks you to *pick one*, or leaves the pick *(opti
 >
 > "tea or coffee" (pick one)
 
+Open `-m` (`zem`) makes the pick optional, so the listener may also pick none.
+
+> `zedudal zogudal zem`
+>
+> [z-tea | z-coffee | z-or.open]
+>
+> "tea or coffee" (optional)
+
+The menu can also hold a single item, which the listener may take or leave:
+
 > `zogudal zem`
 >
 > [z-coffee | z-or.open]
 >
 > "coffee" (optional)
 
-This `e` is the same `e` that ends a root's [tail](/root-tails#root-tails) when the thing is one whole thing: the choice keeps one item.
+This `e` is the same `e` that ends a root, as its [tail](/root-tails#root-tails), when the thing is one whole thing. As a memory aid: a choice keeps one item.
 
 ### How many items {#standalone-phrase}
 <a id="single-item-phrase"></a>
+<!-- Agent summary: a join can close a list of one item, or of none, and still comes last; the number of items before it = its arity. List (2+): ordinary *and* / *or*. Single-item (1): closed `-l` = that item is the whole list, *just X*, also *just* as *merely* (`zazozon zal`; `zazozon dogozel dal vayebel.` = sees just a cat); open `-m` leaves room for others, *X, for one* (`zazozon zam`). Standalone (0): the join fills its role with no items: `dal` = *nothing*, `bal` = *nobody* (`zazozon dal vayebel.`, `zazozon vezuyol bal.`); open `-m` adds *as far as I know* (`zazozon dam vayebel.`). Right after a word that takes a `bl-` partner, a standalone join is that whole partner and takes `bl-` too (`zazozon vowurol hewem blal.` = walks like nobody); with plain `b` it would be the one who receives. -->
 
-A join can close a list of one item, or of none, and it still comes last. How many items sit before it is the **arity**. So one join word can say *just X*, and a join on its own can say *nothing* or *nobody*:
+A join can close a list of one item, or of none, and it still comes last, so a join after one item can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**, and the table gives the reading for each.
 
 | Arity | Ageben | Use | English |
 |-------|--------|-----|---------|
@@ -117,13 +139,21 @@ A join can close a list of one item, or of none, and it still comes last. How ma
 | **Single-item** (1) | `A zal` | that one item is the whole story | *just X* |
 | **Standalone** (0) | `zam` | the join alone | *nothing, as far as I know* |
 
+With one item, watch the ending. Closed `-l` says that item is the whole list, and open `-m` leaves room for others:
+
 > `zazozon zal`
 >
 > [z-Azozon | z-and]
 >
 > "just Azozon"
 
-Single-item `-l` also covers English *just* in the sense *merely*: the one item is all there is, with nothing more to it.
+> `zazozon zam`
+>
+> [z-Azozon | z-and.open]
+>
+> "Azozon, for one"
+
+Use the closed form for English *just* in the sense *merely*, too: the one item is all there is.
 
 > `zazozon dogozel dal vayebel.`
 >
@@ -131,7 +161,7 @@ Single-item `-l` also covers English *just* in the sense *merely*: the one item 
 >
 > "Azozon sees just a cat, nothing more."
 
-A standalone join fills its role with no items. As the object, `dal` is *nothing*; as an extra noun, `bal` is *nobody*.
+A standalone join fills its role with no items. As the object, `dal` is *nothing*, and as an extra noun, `bal` is *nobody*:
 
 > `zazozon dal vayebel.`
 >
@@ -145,7 +175,15 @@ A standalone join fills its role with no items. As the object, `dal` is *nothing
 >
 > "Azozon tells nobody."
 
-Right after a word that takes a [`bl-` partner](clause.md#extra-nouns), a standalone join is that whole partner, so it takes `bl-` too. Written plain, it would be the one who receives.
+Open `-m` adds *as far as I know*:
+
+> `zazozon dam vayebel.`
+>
+> z-Azozon | d-none.open | v-see
+>
+> "Azozon sees nothing, as far as I know."
+
+Some relation words, such as `hewem` *like*, need a second noun right after them, marked `bl-` ([extra nouns](clause.md#extra-nouns)). A standalone join in that place is the whole second noun, so it takes `bl-` too. Written with plain `b`, it would be the one who receives.
 
 > `zazozon vowurol hewem blal.`
 >
@@ -154,8 +192,9 @@ Right after a word that takes a [`bl-` partner](clause.md#extra-nouns), a standa
 > "Azozon walks like nobody."
 
 ### Negation (`u`) {#negation-u}
+<!-- Agent summary: deny the listed items = close the list with vowel `u`. One item + `zul` = *not X* (`zazozon zul`, `gamahum gul`), two = *neither A nor B* (`zedudal zogudal zul`), more = *none of these*; the join alone (`zul` / `zum`) = *no*. The denial is a join, so it reaches only the items in its list and the rest of the sentence stands: `zazozon zul vowurol.` denies who walks; `zazozon vowurol vul.` denies the walking. Two `u` lists in one clause deny every pairing (`zazozon zalazun zul dodozel dogozel dul vayebel.`). Cue: `u` ≈ undo; same `u` as the root tail of a thing that takes away or works against something. -->
 
-When English denies the listed items, use vowel `u`. One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*. Because the denial is a join, it reaches only the items in its list: `zazozon zul` denies who it is, and leaves the rest of the sentence standing. (cue: `u` ≈ undo.)
+To deny the items in a list, close it with vowel `u`. One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*. (cue: think of `u` as *undo*)
 
 > `gamahum gul`
 >
@@ -175,7 +214,21 @@ When English denies the listed items, use vowel `u`. One item before `zul` is *n
 >
 > "neither tea nor coffee"
 
-This `u` is the same `u` that ends a root's [tail](/root-tails#root-tails) when the thing takes away or works against something.
+Because the denial is a join, it reaches only the items in its list, and the rest of the sentence stands. That's why its place matters. After the subject it denies who walks, and after the verb it denies the walking:
+
+> `zazozon zul vowurol.`
+>
+> [z-Azozon | z-not] | v-walk
+>
+> "Azozon isn't one who walks."
+
+> `zazozon vowurol vul.`
+>
+> z-Azozon | [v-walk | v-not]
+>
+> "Azozon doesn't walk."
+
+This `u` is the same `u` that ends a root, as its [tail](/root-tails#root-tails), when the thing takes away or works against something.
 
 With two `u` lists in one clause, you deny every pairing: no item from one list goes with any item from the other.
 
@@ -186,8 +239,9 @@ With two `u` lists in one clause, you deny every pairing: no item from one list 
 > "Neither Azozon nor Alazun sees a dog or a cat."
 
 ### Everything (`ua`)
+<!-- Agent summary: *everything* / *everyone* = a standalone join with two vowels in one word, `u` then `a` (`zual`). One item before it, in the same role = *everything but* that item (`zazozon zual`). A kind after it, on `/ɡ/` = every member of that kind (`zual godozel` = every dog). Order: such a phrase, and a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence, by the same rule as a stance word: with two of them, or one and a stance word, the earlier covers the later, and fronting chooses which. `zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat that every dog sees. Who did what never changes; with one such phrase the order changes nothing. The reach runs on into the sentence a stand-in in it points to (`zual gogozel vezuvel thahum blarl. zogozer guzemel.` = each cat, because that cat is sleepy). Table: a phrase takes part when it brings in a new member (first-mention noun after `/z/`, `/d/` or `/b/`, with or without a number, compounds too; an and-list of such nouns, as one phrase where the list stands; a join in `-r`; a new noun after a word such as *in* or *for*); not a question blank, the unit in an amount, or the words inside a title. First-mention noun in a statement = the claim holds of one such thing (`zalazun dogozel vayebel.`); a new-one pointer in `-l` brings in a new member the same way (`zazozon dodozel vayebel. zahelan dwudel vayebel.`); in a command = act on one such thing, whichever the listener picks (`yol vohel dohel.`). Cue: `u` ≈ undo, then `a` ≈ add. -->
 
-When English would say *everything* / *everyone*, write a standalone join with two vowels, `u` then `a` (`zual`). With one item before it, the same join means *everything but* that item. Both vowels sit in one word: say them in order, then the ending. (cue: `u` ≈ undo, then `a` ≈ add.)
+To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`. Both vowels sit in one word, so say them in order and then the ending. (cue: think of `u` as *undo*, then `a` as *add*)
 
 > `zual`
 >
@@ -195,7 +249,21 @@ When English would say *everything* / *everyone*, write a standalone join with t
 >
 > "everything" / "everyone"
 
-Put a kind after it for *every* member of that kind: `zual godozel` is *every dog*. A phrase like this, and a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence. Whatever comes later is inside it. Such a phrase follows the same order rule as a stance word ([which word covers which](clause.md#which-covers-which)): when a clause has two of them, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which.
+A word next to `zual` changes what it covers, and which side the word is on matters. An item before it, in the same role, is the one thing left out: *everything but* that item. A kind after it, on `/ɡ/`, gives you *every* member of that kind:
+
+> `zazozon zual`
+>
+> [z-Azozon | z-everything-but]
+>
+> "everyone but Azozon"
+
+> `zual godozel`
+>
+> [z-everything | g-dog]
+>
+> "every dog"
+
+A phrase like *every dog*, and a phrase that brings in a new member (*a cat*, someone or something you haven't mentioned yet), reaches from where it stands to the end of its sentence, so whatever comes later is inside it. That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which. Watch the cat in this pair. When it comes after *every dog*, each dog can have its own cat, and when it comes first, it's one cat for all the dogs:
 
 > `zual godozel dogozel vayebel.`
 >
@@ -209,7 +277,9 @@ Put a kind after it for *every* member of that kind: `zual godozel` is *every do
 >
 > "There is a cat that every dog sees." (one cat)
 
-Who did what never changes: in both, the dogs see and the cat is seen. What changes is whether one cat serves for every dog. With just one such phrase, the order changes nothing. The reach also runs on into the sentence a [stand-in](/dependents#dependent-clauses) in it points to. Here `blarl` points to the next sentence, so `zogozer` there is each cat in turn:
+Who did what never changes: in both, the dogs see and the cat is seen. With only one such phrase in the sentence, the order changes nothing.
+
+The reach also continues into the sentence that a [stand-in](/dependents#dependent-clauses) points to. A stand-in holds the place of a whole sentence that comes right after it. Here `blarl` points to the next sentence, so `zogozer` there is each cat in turn:
 
 > `zual gogozel vezuvel thahum blarl. zogozer guzemel.`
 >
@@ -217,7 +287,7 @@ Who did what never changes: in both, the dogs see and the cat is seen. What chan
 >
 > "Every cat sleeps because it is sleepy." (each cat, because that cat is sleepy)
 
-Whether a phrase brings in a new member decides whether it takes part in this order:
+Which phrases take part in this order? The ones that bring in a new member. The last three rows of the table bring nobody in, so they stay out of it:
 
 | Phrase | Example | Takes part in the order? |
 |--------|---------|--------------------------|
@@ -238,7 +308,7 @@ In a statement, a noun you mention for the first time, such as *a cat*, says the
 >
 > "Alazun sees a cat." (there is a cat, and Alazun sees it)
 
-A [new-one pointer](/pronouns#a-new-one) in `-l` brings in a new member the same way, because it stands for the noun it copies written out. Here `dwudel` says the same as writing `dodozel` *a dog* again: there is another dog, and Ahelan sees it.
+A [new-one pointer](/pronouns#a-new-one), the pointer in `-l` that means a new one of the same kind, brings in a new member the same way, because it stands for the noun it copies, written out. Here `dwudel` says the same as writing `dodozel` *a dog* again: there is another dog, and Ahelan sees it.
 
 > `zazozon dodozel vayebel. zahelan dwudel vayebel.`
 >
@@ -257,8 +327,27 @@ In a command, a noun you mention for the first time, such as *a door*, asks the 
 
 ### Rank (`o`) {#rank-o}
 <a id="set-joins-and-rank-joins"></a>
+<!-- Agent summary: rank (a priority, a favorite, *A before B*) = the items in rank order, then a join with vowel `o`; the earlier item outranks the later (`zedudal zogudal zol` = tea before coffee; `zogudal zedudal zol` = coffee before tea). `a` / `e` / `u` joins are set joins: the items share a role as a group and their order ranks nothing. *Before* = matters more, not a numbered place in a count. One item: closed `zol` = *only X matters* (`zazozon zol`); open `zom` = *X first* / *mainly X* (`zazozon zom`). Cue: `o` ≈ rank; same `o` as the root tail of a thing that follows an order or a path. -->
 
-When English ranks items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`; the earlier item outranks the later. The *and*, *or*, and *not* joins above are set joins: the items share a role as a group, and writing one before the other does not rank them. With one item, `zol` means *only X matters* and `zom` means *X first* or *mainly X*. (cue: `o` ≈ rank.)
+When you rank items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`: the earlier item outranks the later one. The *and*, *or* and *not* joins above are set joins: their items share a role as a group, and writing one before the other doesn't rank them. (cue: think of `o` as *rank*)
+
+With `zol`, swap two items and you've ranked them the other way:
+
+> `zedudal zogudal zol`
+>
+> [z-tea | z-coffee | z-rank/more]
+>
+> "tea before coffee"
+
+> `zogudal zedudal zol`
+>
+> [z-coffee | z-tea | z-rank/more]
+>
+> "coffee before tea"
+
+*Before* here means the item matters more, not that it has a numbered place in a count.
+
+With one item, closed `zol` means *only X matters*, and open `zom` means *X first* or *mainly X*:
 
 > `zazozon zol`
 >
@@ -266,11 +355,18 @@ When English ranks items (a priority, a favorite, *A before B*), write them in t
 >
 > "only Azozon matters"
 
-This `o` is the same `o` that ends a root's [tail](/root-tails#root-tails) when the thing follows an order or a path.
+> `zazozon zom`
+>
+> [z-Azozon | z-rank/more.open]
+>
+> "mainly Azozon"
+
+This `o` is the same `o` that ends a root, as its [tail](/root-tails#root-tails), when the thing follows an order or a path.
 
 ### Unspecified member (`-r`) {#unspecified-member-r-phrase}
+<!-- Agent summary: *something* / *someone* / *one of these* without saying which = ending `-r` on a join: the join stands for one member of its list that you are not naming (`zar`; `zeyel zar` = some person; `zedudal zogudal zar` = one of tea and coffee; as the verb, `zazozon var.` = does something). The vowel keeps its meaning: `zar` *something*, `zer` *anything* (any one option of a menu), `zor` *whatever ranks highest*, `zur` *something else* (`zazozon dar vayebel.` vs `zazozon dur vayebel.`). `-r` goes only on a one-vowel join (`a` / `o` / `e` / `u`), not on a two-vowel join such as `ua`. More than one (*some of them*, *some people*) = `-x` after the `-r` (`zarx`); `-x` goes after `-r` only. Near misses: on a content word, `-r` resumes the last match (`zeyer` = that person, already mentioned); standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*. Tables: join vowels; join endings; readings with one item or none (standalone rows: `-m` adds *as far as I know* to the `-l` reading). The same vowels and endings work under `/d/`, `/b/`, `/v/`, `/ɡ/` and `/x/`; match the join's first letter to the items. -->
 
-When English says *something* or *someone*, or *one of these* without saying which, put ending `-r` on the join. The join then stands for one member of its list that you are not naming, so you can say *something* or *someone* without saying what or who. `-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), not on a two-vowel join such as `ua`.
+When English says *something* or *someone*, or *one of these* without saying which, put the ending `-r` on the join. The join then stands for one member of its list that you aren't naming. The vowel keeps its meaning, so each row of the table is a different *something*. `-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -297,7 +393,7 @@ When English says *something* or *someone*, or *one of these* without saying whi
 >
 > "one of tea and coffee"
 
-As the verb, `var` is an act you are not naming.
+As the verb, `var` is an act you aren't naming.
 
 > `zazozon var.`
 >
@@ -305,7 +401,23 @@ As the verb, `var` is an act you are not naming.
 >
 > "Azozon does something."
 
-When English says *some of them* or *some people*, more than one, add [`-x`](plurality.md#associative) after the `-r`. The join then stands for a group of members you are not naming.
+Change the vowel and you change which member you mean. With `a` it's some member of the list, and with `u` it's a leftover, *something else* or *someone else*:
+
+> `zazozon dar vayebel.`
+>
+> z-Azozon | d-something | v-see
+>
+> "Azozon sees something."
+
+> `zazozon dur vayebel.`
+>
+> z-Azozon | d-something-else | v-see
+>
+> "Azozon sees something else."
+
+The other two vowels work the same way on a menu and on a ranking: `zer` is *anything*, any one of the options, and `zor` is *whatever ranks highest*.
+
+When English says *some of them* or *some people*, more than one, add [`-x`](plurality.md#associative), the ending that turns one into a group, after the `-r`. The join then stands for a group of members you aren't naming.
 
 > `zarx vowurol.`
 >
@@ -319,9 +431,11 @@ When English says *some of them* or *some people*, more than one, add [`-x`](plu
 >
 > "Some of Azozon, Alazun, and Ahelan walk."
 
-`-x` goes after `-r` only. A closed or open empty set already covers every member.
+`-x` goes after `-r` only.
 
-**Compare with:** on a content word, `-r` [resumes](pronouns.md) the last match. On a join, `-r` is an unspecified member. Standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*.
+**Compare with:** on a content word, `-r` [resumes](pronouns.md) the last match, so `zeyer` is *that person*, the one already mentioned. On a join, `-r` is a member you aren't naming: `zeyel zar` is *some person*, and you don't say who. Standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*.
+
+The next two tables collect the join vowels and the join endings taught on this page.
 
 <a id="join-type-vowel-series"></a>
 
@@ -341,9 +455,9 @@ When English says *some of them* or *some people*, more than one, add [`-x`](plu
 | `-r` | unspecified member of the join | *someone* / *something* in the list | `r` ≈ member you have not named |
 | `-rx` | unspecified group of members | *some ones* / *some of them* | `r` ≈ member you have not named, `x` ≈ more than one |
 
-The same vowels and endings work under `/d/` `/b/` (`dal`, `dam`, …), `/v/` (`val`, `vam`, …), `/ɡ/` (`gal`, `gul`, …), and `/x/` (`xal`, `xam`, …). Match the join’s first letter to the items.
+The same vowels and endings work under `/d/` `/b/` (`dal`, `dam`, …), `/v/` (`val`, `vam`, …), `/ɡ/` (`gal`, `gul`, …), and `/x/` (`xal`, `xam`, …). Match the join's first letter to the items.
 
-With two or more items, each join reads as taught above. This table collects the readings for a join with only one item before it, or none.
+With two or more items, each join reads as taught above. This table collects the readings for a join with only one item before it, or none. In the standalone rows, `-m` adds *as far as I know* to the `-l` reading. In the single-item rows for `a`, `e` and `o`, `-l` makes that one item the whole list (*just X*, *the only option is X*, *only X matters*), and each `-m` form is the open version of the `-l` form.
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English |
@@ -364,8 +478,9 @@ With two or more items, each join reads as taught above. This table collects the
 
 ### Clause joins (`/x/`) {#clause-joins}
 <a id="clause-join-position"></a>
+<!-- Agent summary: joining whole clauses = a join that starts with `x`, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Repeating the same join word keeps the list flat (`xel` twice = exactly one of the three). A different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. Set joins `a` / `e` / `u` ignore order, so the group can usually move to the front; when it has to come last, end the sentence and start the next one with the join, which then takes the whole next sentence. After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). A clause join never sits on one clause alone: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
 
-When English joins two whole clauses (*Azozon walks and Alazun runs*), the join starts with `x` and goes between the clauses: first clause, join, second clause. A clause is long, so a join that waited until the end would leave you holding two whole sentences before you learn how they relate. Every other join still closes its list on the right.
+To join two whole clauses (*Azozon walks and Alazun runs*), use a join that starts with `x`, and put it between them: first clause, join, second clause. Every other join closes its list on the right, so why not this one? A clause is long, and if the join came only at the end, you'd hold two whole sentences in mind before you learned how they relate.
 
 > `zazozon vowurol xam zalazun veruvol.`
 >
@@ -379,11 +494,15 @@ When English joins two whole clauses (*Azozon walks and Alazun runs*), the join 
 >
 > "Azozon walks, or Alazun runs, or Ahelan sleeps: exactly one of the three."
 
-Repeating the same join word keeps the list flat. Switching to a different join word closes everything before it as one group: `A xel B xal C` is *(A or B) and C*.
+Repeating the same join word keeps the list flat, as in the three clauses above. A different join word closes everything before it as one group. Change the second `xel` to `xal`, and the first two clauses become one group, with the third added to it:
 
-So a group always sits on the left. The set joins `a` / `e` / `u` ignore order, so you can usually move the group to the front. When the group has to come last, end the sentence and start the next one with the join: the join then takes the whole next sentence.
+> `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.`
+>
+> [[z-Azozon | v-walk | x-or-exactly-one | z-Alazun | v-run] | x-and | z-Ahelan | v-sleep]
+>
+> "Either Azozon walks or Alazun runs, and Ahelan sleeps."
 
-After a stand-in such as `derl` or `blarl`, every clause joined in the same sentence belongs to the dependent clause. A clause meant for the main sentence also starts a new sentence.
+As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the left. With the set joins `a` / `e` / `u`, order doesn't matter, so you can usually move the group to the front. When the group has to come last, end the sentence and start the next one with the join. The join then takes the whole next sentence:
 
 > `zazozon vowurol. xan zalazun veruvol xel zahelan vezuvel.`
 >
@@ -391,7 +510,9 @@ After a stand-in such as `derl` or `blarl`, every clause joined in the same sent
 >
 > "Azozon walks. Then Alazun runs or Ahelan sleeps."
 
-Each clause in a join is a claim of its own. The act word at the start of the turn is about every clause in it, but a stance word sits in one clause and is about that clause alone: `thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks.
+The same holds after a stand-in such as `derl` or `blarl`, the word that holds the place of the sentence after it. Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too.
+
+Each clause in a join is a claim of its own. The act word at the start of the turn is about every clause in it, but a stance word sits in one clause and is about that clause alone. In `thevemem zazozon vowurol xam zalazun veruvol.` the doubt is only about Azozon walking.
 
 A clause join never sits on one clause alone. To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*.
 

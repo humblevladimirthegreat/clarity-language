@@ -42,6 +42,18 @@
   (glosses.md default is present); "…and the listener takes it as X" as the effect clause (say what the
   word means); human or figurative verbs on a form or on the language (the vowel picks, an abstract
   grows out of, a pitch climbs, Ageben keeps apart); a "So" that does not follow from the sentence before.
+- P3's audit found these; avoid them: "differ only here" (or "only X changes") for a pair whose
+  forms differ in more than one place; a claim resting on an editor-only page (rest it on what the
+  learner page shows). P4's writers lost a verify run to a same-page link to a later H3 (the build
+  rejects it) and to a parenthesis inside a translation.
+- P4's audit found these; avoid them: a generalization over a whole table (*each row …*, *in the
+  single-item rows …*) that fails on some rows; an English cleft (*It isn't X who …*) that implies more
+  than the reader entails. beginner-lead counts the sentences up to the H3's first table or example.
+  A form the old page showed only inline may fail the full verify's round trip as a standalone example
+  (the scoped check in a worktree does not run it); keep such a form inline.
+- P5's audit found this; avoid it: a sweeping line that opens a section (*A span is for X*) and
+  contradicts an exception later on the same page. A link to a later page fails the forward-link lint;
+  name a later form without a link, or leave it out.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence; a single word passes alone.
 - Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner

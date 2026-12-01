@@ -17,17 +17,15 @@ Inbound links: npm run page-refs -- spans.md
 
 # Spans
 
-Some parts of a sentence are not ordinary Ageben words: a quote of what someone said, a word from another language, a comment in parentheses. Ageben sets such a part apart as a **span**: a role letter, then a pair of brackets around the words. The role letter says what the whole bracketed chunk does in the sentence (subject, object, verb, adverb, and so on), so the rest of the sentence reads as usual. A span is written only: speech has no word for its open or close.
-
-
-Start with a quote of what someone said.
+Some parts of a sentence aren't ordinary Ageben words: a quote of what someone said, a word from another language, a comment in parentheses. Ageben sets such a part apart as a **span**: a role letter, then a pair of brackets around the words. The kind of bracket says what is inside, and the role letter says what the whole bracketed chunk does in the sentence (subject, object, verb, adverb, and so on), so the rest of the sentence reads as usual. A span exists only in writing: there’s no spoken word for its opening or closing bracket.
 
 ### Cite (`[…]`) {#writing}
 <a id="writing-vs-speech"></a>
+<!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." Cue: `[…]` like quote marks. -->
 
-To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words. That span is a **cite**. The whole quote fills one role, so *said “…”* works like *said something*. (cue: `[…]` like quote marks)
+To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words. That span is a **cite**, and the whole of it fills one role: *said “…”* is built like *said something*, with the quote where the object goes. (cue: `[…]` like quote marks)
 
-Start with a one-word quote as the object of *said*. A [greeting](word-endings.md#greeting) is just your own name, so quoting Azozon’s hello means quoting that name:
+The shortest quote is one word. You [greet](word-endings.md#greeting) someone by saying your own name, so Azozon’s hello is the word `azozon`, and a report of it quotes that word:
 
 > `zazozon d[azozon] vezuyol.`
 >
@@ -35,12 +33,21 @@ Start with a one-word quote as the object of *said*. A [greeting](word-endings.m
 >
 > "Azozon said “Azozon.”" (hello)
 
-The whole `d[azozon]` is the direct object (who or what is acted on). When the quote is a whole Ageben sentence, each word inside starts with its own role letter, as in any sentence.
+The whole `d[azozon]` is the direct object (who or what is acted on): it’s what Azozon said. A quote can also be a whole Ageben sentence, and then each word inside starts with its own role letter, as in any sentence:
+
+> `zazozon d[zalazun vezuvel] vezuyol.`
+>
+> z-Azozon | d-CITE[z-Alazun | v-sleep] | v-tell
+>
+> "Azozon said “Alazun sleeps.”"
+
+The `z` and `v` inside the brackets are roles in the quoted sentence. In the outer sentence the quote has one letter, the `d` before the bracket.
 
 ### Exact, approximate, proper {#exact-approximate-proper}
 <a id="when-required"></a>
+<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[azozon]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → ordinary `-n` word (`donuren`), not `d@[onuren]`, unless a role letter or an ending is part of the title. `~@` (`~` first) = the work, its title only roughly recalled. Words inside keep their usual endings. -->
 
-English shows how faithful a quote is with extra words, such as *something like “…”* when you are not sure of every word. Ageben puts a mark after the role letter, right before the opening bracket: no mark for the **exact** words as they were said (`d[azozon]`), `~` for an **approximate** quote, the words as near as you recall them, a few perhaps wrong (`d~[zazozon vozuyel]`), and `@` for a **proper** span, the title of a work (`d@[onuren alazun]`). The listener then knows whether you claim the wording, the wording only roughly, or a work by name.
+English shows how closely a quote follows the original with extra words, such as *something like “…”* when you aren’t sure of every word. Ageben uses a mark after the role letter, right before the opening bracket. With no mark, you claim the **exact** words as they were said. The two marks are `~` for wording you recall only roughly and `@` for the title of a work.
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
@@ -49,15 +56,31 @@ English shows how faithful a quote is with extra words, such as *something like 
 | **`~`** | approximate | roughly the words: a few may be wrong | `~` looks like “about / approximately” |
 | **`@`** | proper | the work known by that title | `@` like a social media handle |
 
+`~` makes an **approximate** quote, for when you aren’t sure of every word. Watch for the mark before the bracket:
+
+> `zalazun d[zazozon vozuyel] varuyol.`
+>
+> z-Alazun | d-CITE[z-Azozon | v-sing] | v-write
+>
+> "Alazun wrote “Azozon sings.”"
+
 > `zalazun d~[zazozon vozuyel] varuyol.`
 >
 > z-Alazun | d-CITE.about[z-Azozon | v-sing] | v-write
 >
 > "Alazun wrote something like “Azozon sings.”"
 
-An approximate quote is still the speaker’s own sentence, as an exact one is, so *I* inside it is the person quoted. You claim its whole meaning, and its words only roughly. When you give only the meaning, in your own words, use a [dependent clause](dependents.md#dependent-clauses) instead: `darl` for what they said, `derl` for what they asked.
+An approximate quote is still the quoted person’s own sentence, as an exact one is, so *I* inside it is the person quoted. You claim its whole meaning, and its words only roughly.
 
-With `@`, the span names a work whose title has several words, such as a song, proverb, or book. It then means the work itself, not its title as a string of words.
+When you give only the meaning, in your own words, don’t quote at all. Use a [dependent clause](dependents.md#dependent-clauses), a whole sentence that fills one role in another: `darl` for what they said, `derl` for what they asked. Here you report what Alazun wrote without quoting it:
+
+> `zalazun varuyol darl zazozon vozuyel.`
+>
+> z-Alazun | v-write | d-that-clause | z-Azozon | v-sing
+>
+> "Alazun wrote that Azozon sings."
+
+`@` makes a **proper** span. It names a work whose title has several words, such as a song, a proverb, or a book, and the span then means the work itself. With bare brackets, the same words are a quote of the title. Compare what Ahelan sings:
 
 > `zahelan d@[onuren alazun] vozuyel.`
 >
@@ -65,9 +88,15 @@ With `@`, the span names a work whose title has several words, such as a song, p
 >
 > "Ahelan sang Onuren Alazun."
 
-A work or person with a one-word name is an ordinary `-n` word (`donuren`), not `d@[onuren]`, unless a role letter or an ending is part of the title itself. The mark belongs to the brackets; the words inside keep their usual endings.
+> `zahelan d[onuren alazun] vozuyel.`
+>
+> z-Ahelan | d-CITE[Onuren | Alazun] | v-sing
+>
+> "Ahelan sang the words “Onuren Alazun.”"
 
-`~` and `@` combine, `~` first: the span still names the work, but the title is only roughly that. Use it when you remember a title loosely.
+A work or a person with a one-word name needs no span. The name is an ordinary `-n` word, so *Ahelan sang Onuren* is `zahelan donuren vozuyel.`, not `d@[onuren]`. The exception is a title that has a role letter or an ending as part of the title itself. The mark belongs to the brackets, and the words inside keep their usual endings.
+
+`~` and `@` combine, `~` first. The span still names the work, so use the pair when you remember its title only roughly.
 
 > `zahelan d~@[onuren alazun] vozuyel.`
 >
@@ -76,8 +105,9 @@ A work or person with a one-word name is an ordinary `-n` word (`donuren`), not 
 > "Ahelan sang that song called something like Onuren Alazun."
 
 ### Opaque and loan words {#loans}
+<!-- Agent summary: opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben. The inside is taken exactly as spelled, never read as Ageben words; no letter after the closing bracket. Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title. Inside keeps the source's capital letters; Ageben letters outside stay lowercase. Lexicon has a matching root → the ordinary word (`dogozel`), no span. Outside a sentence: no role letter, only marks + brackets; in a sentence the span takes a role letter. A person's or place's name may instead take an Ageben spelling that follows the English sound (lexicon); keep the span when the original spelling is the point. -->
 
-To use a word from another language, a bit of code, or any spelling that is not Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and is not read as Ageben words. Write no letter after the closing `>`. The faithfulness marks are the same as on a cite: none, `~`, or `@`.
+To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words. Write no letter after the closing `>`.
 
 > <code>zazozon d&lt;kimchi&gt; vayebel.</code>
 >
@@ -85,20 +115,48 @@ To use a word from another language, a bit of code, or any spelling that is not 
 >
 > "Azozon saw kimchi." (a foreign word)
 
-Inside <code>&lt;&gt;</code>, keep the source’s capital letters when its writing system has them (<code>d&lt;NaCl&gt;</code>, <code>d@&lt;iPhone&gt;</code>). Ageben letters outside the brackets are always [lowercase](phonology.md). Use `@` when the bracketed word is a name or title.
+The marks are the same as on a cite. No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:
 
-When the lexicon already has a matching root, write the ordinary word (`dogozel`), not a span.
+> <code>zazozon d@&lt;Sam&gt; vayebel.</code>
+>
+> z-Azozon | d-NAME.OPAQUE["Sam"] | v-see
+>
+> "Azozon saw Sam." (a foreign name)
 
-On its own, outside a sentence, a foreign name or word is written with no role letter: just the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms). In a sentence the span fills a role, so it takes a role letter (<code>z@&lt;Sam&gt;</code>). A person’s or place’s name can also take an Ageben spelling that follows the English sound; type it in the [lexicon](lexicon.md#respell). Keep the span when the original spelling is the point.
+Inside <code>&lt;&gt;</code>, keep the source’s capital letters when its writing system has them (<code>d&lt;NaCl&gt;</code>, <code>d@&lt;iPhone&gt;</code>). Ageben letters outside the brackets are always [lowercase](phonology.md).
+
+When the lexicon already has a matching root, write the ordinary word, not a span: *Azozon saw a cat* is `zazozon dogozel vayebel.`, with no span around an English *cat*.
+
+On its own, outside a sentence, a foreign name or word is written with no role letter: only the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms), which have no first letter either. In a sentence the span fills a role, so it takes a role letter (<code>z@&lt;Sam&gt;</code>). A person’s or place’s name can also take an Ageben spelling that follows the English sound, which you type in the [lexicon](lexicon.md#respell). Keep the span when the original spelling matters.
 
 ### Calls and reactions (`/y/`) {#y-spans}
+<!-- Agent summary: a span under `/y/` calls someone by a foreign name or reacts with a foreign word. Only an opaque span or a cite goes there, and it opens the turn, before the act word. `@` decides which, as the ending does on a native `/y/` word (`-n` calls, `-l` / `-m` reacts): with `@` = a call to that person, `~@` for a name you are not sure of; without `@` = a foreign interjection, exact or, with `~`, the gist. -->
 
-To call someone by a foreign name (*Sam!*) or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word.
+To call someone by a foreign name (*Sam!*) or react with a foreign word (*Wow!*), put a span under `/y/`. Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes there, and it opens the turn, before the act word (the word that names a statement, question, or command).
 
-The `@` mark decides which, as `-n` does on a native word. With `@`, the span calls that person (<code>y@&lt;Sam&gt;</code>, *Sam!*); add `~` for a name you are not sure of (<code>y~@&lt;Sam&gt;</code>). Without `@`, the span is a foreign [interjection](speech-moves.md#interjections-reactions) (<code>y&lt;Wow&gt;</code>, *Wow!*), exact or given as the gist with `~` (<code>y~&lt;Wow&gt;</code>).
+On a native word under `/y/`, the ending says which of the two you mean: `-n` [calls](speech-moves.md#vocative) a person, and `-l` or `-m` gives a [reaction](speech-moves.md#interjections-reactions). On a span, the `@` mark says which. With it, the span calls the person:
+
+> <code>y@&lt;Sam&gt;.</code>
+>
+> y-NAME.OPAQUE["Sam"]
+>
+> "Sam!" (calling Sam)
+
+Without it, the span is a foreign interjection: <code>y&lt;Wow&gt;.</code> is *Wow!*, the foreign word itself.
+
+`~` goes on either one. <code>y~@&lt;Sam&gt;</code> calls someone whose name you aren’t sure of, and <code>y~&lt;Wow&gt;</code> gives the gist of a reaction where <code>y&lt;Wow&gt;</code> gives the exact word.
+
+When a clause follows, the span still comes first, before the question word `yel`:
+
+> <code>y@&lt;Sam&gt; yel zazozon vowurol.</code>
+>
+> y-NAME.OPAQUE["Sam"] | y-question | z-Azozon | v-walk
+>
+> "Sam, does Azozon walk?"
 
 ### Asides (`th(…)`) {#asides-th}
 <a id="asides"></a>
+<!-- Agent summary: aside = role letter + `(…)`, a side comment; the letter says what it comments on, and the aside sits where a word with that letter sits. `th(…)` = the whole sentence, anywhere a stance word may sit; `g(…)` = the noun before it; `w(…)` = the next `/ɡ/`, `/h/` or `/th/` word; `h(…)` = the action, anywhere an adverb may sit. Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb). Inside = ordinary Ageben, a fragment or a clause, self-contained: a pointer inside may point back to the outer sentence or the sentences before it, nothing else crosses in either direction, and dropping the aside leaves the sentence's meaning the same. Own act word, a statement when none; a question inside is wondered aloud and a reply answers the outer sentence. `g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does). `w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says. One-word comment with nothing to package → a plain word (`zazozon vowurol hugowul.`). *Because* → hinge word + `blarl`; a second name for the same person → identity. -->
 
 To add a side comment in parentheses, write a role letter, then **`(`** … **`)`**. That span is an **aside**. The role letter says what the comment is about, and the aside sits where a word with that letter sits. (cue: round parentheses, as in English)
 
@@ -109,23 +167,7 @@ To add a side comment in parentheses, write a role letter, then **`(`** … **`)
 | `w(…)` | the next `/ɡ/`, `/h/`, or `/th/` word | right before that word, like [*very*](clause.md#adjective-detail-w) |
 | `h(…)` | the action | anywhere an [adverb](clause.md#adverbs-h) may sit |
 
-The inside is ordinary Ageben: a fragment or a clause. An aside is self-contained. A pronoun or other pointer in it may point back to the outer sentence or the sentences before it, but nothing else comes in from outside, and nothing in the aside reaches out. Drop the aside and the sentence means the same.
-
-An aside takes its own act word, which may differ from the outer sentence's. With no act word, it is a statement. A question in an aside is one you wonder aloud: nobody answers it, and a reply answers the outer sentence.
-
-> `zazozon vowurol th(yel zalazun vezuvel).`
->
-> z-Azozon | v-walk | th-ASIDE[y-question | z-Alazun | v-sleep]
->
-> "Azozon walks (is Alazun asleep?)."
-
-> `yel zazozon vowurol th(zalazun vezuvel).`
->
-> y-question | z-Azozon | v-walk | th-ASIDE[z-Alazun | v-sleep]
->
-> "Does Azozon walk (Alazun is asleep)?"
-
-An aside comments; it does not call anyone or react, so it never goes under `/y/`. It fills no role of the verb either, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`.
+Start with `th(…)`, the comment on the whole sentence. What goes inside is ordinary Ageben, either a fragment or a clause:
 
 > `zazozon vowurol th(hugowul).`
 >
@@ -139,7 +181,31 @@ An aside comments; it does not call anyone or react, so it never goes under `/y/
 >
 > "Azozon walks (Alazun is asleep)."
 
-A noun aside adds something about a noun the listener already has. It does not pick out which one, the way a plain adjective can:
+An aside is self-contained. A pronoun or other pointer in it may point back to the outer sentence or to the sentences before it. Nothing else from outside applies inside the parentheses, and nothing inside applies to the words outside. That’s why you can drop the aside and the sentence means the same.
+
+The act word is part of this. An aside takes its own act word, which may differ from the outer sentence’s, and with none it’s a statement. A question in an aside is one you wonder aloud: nobody answers it, and a reply answers the outer sentence. Watch where the question word `yel` stands:
+
+> `zazozon vowurol th(yel zalazun vezuvel).`
+>
+> z-Azozon | v-walk | th-ASIDE[y-question | z-Alazun | v-sleep]
+>
+> "Azozon walks (is Alazun asleep?)."
+
+> `yel zazozon vowurol th(zalazun vezuvel).`
+>
+> y-question | z-Azozon | v-walk | th-ASIDE[z-Alazun | v-sleep]
+>
+> "Does Azozon walk (Alazun is asleep)?"
+
+An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`. With `g(…)`, `w(…)`, or `h(…)`, the comment is about one part of the sentence.
+
+A `g(…)` aside adds something about the noun before it, a noun the listener already has. A plain adjective can do more: it can pick out which one you mean. Compare the red dog both ways:
+
+> `zodozel gerulol vowurol.`
+>
+> [z-dog | g-red] | v-walk
+>
+> "A red dog walks."
 
 > `zodozel g(gerulol) vowurol.`
 >
@@ -147,13 +213,21 @@ A noun aside adds something about a noun the listener already has. It does not p
 >
 > "The dog (it is red) walks."
 
+A noun aside can hold a clause too. Here `zazozor` inside it points back to Azozon, as a pointer in an aside may:
+
 > `zazozon g(zazozor vowurol) vozuyel.`
 >
 > [z-Azozon | g-ASIDE[z-←Azozon | v-walk]] | v-sing
 >
 > "Azozon, who walks, sings."
 
-A `/w/` aside narrows the comment to one word. Here only the color is what Azozon says:
+A `w(…)` aside narrows the comment to the one word after it. Put *so Azozon says* in a `th(…)` aside, and it’s about the whole sentence. Put it in a `w(…)` aside before `gerulol`, and only the color is what Azozon says:
+
+> `zodozel gerulol vowurol th(zazozon vezuyol).`
+>
+> [z-dog | g-red] | v-walk | th-ASIDE[z-Azozon | v-tell]
+>
+> "A red dog walks (so Azozon says)."
 
 > `zodozel w(zazozon vezuyol) gerulol vowurol.`
 >
@@ -161,7 +235,7 @@ A `/w/` aside narrows the comment to one word. Here only the color is what Azozo
 >
 > "A (so Azozon says) red dog walks."
 
-An `/h/` aside is a side detail about the action itself, not about your claim:
+An `h(…)` aside gives a side detail about the action itself, where `th(…)` is about your claim. Here it says where the walking happens:
 
 > `zazozon vowurol h(al babahal).`
 >
@@ -169,21 +243,30 @@ An `/h/` aside is a side detail about the action itself, not about your claim:
 >
 > "Azozon walks (in a bank)."
 
-A one-word comment with nothing to package is a plain word with that role letter: `zazozon vowurol hugowul.`
+A one-word comment with nothing to package needs no aside. Write a plain word with that role letter: `zazozon vowurol hugowul.`
 
-**For *because*, use:** [`blarl`](dependents.md#hinges) dependents, not an aside.
+**For *because*, use:** a [hinge word and `blarl`](dependents.md#hinges), the pair that attaches a sentence as the reason.
 
-**Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gore` + `/b/`). To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](dependents.md#which-noun), not a noun aside.
+**Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gorel` with a `bl-` word), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](dependents.md#which-noun), not a noun aside.
 
 ### A span's role in the sentence {#pos}
+<!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. -->
 
-A span can fill any role a word can, not only the object. The letter before the bracket is the role of the whole span in the outer sentence, so ask what that chunk does there: the object of *said*, the subject of *is small*, and so on. A cite can even be the verb, when you echo an act as wording:
+A span can fill any role a word can, not only the object. The letter before the bracket is the role of the whole span in the outer sentence, so ask what that chunk does there: the object of *said*, the subject of *is small*, and so on. Give a foreign name the `z` and that person does the talking, or give it the `b` and that person is the one talked to:
 
-> `yul zalazun v[vezohul].`
+> <code>z@&lt;Sam&gt; vezuyol bazozon.</code>
 >
-> y-prohibition | z-Alazun | v-CITE[v-stop]
+> z-NAME.OPAQUE["Sam"] | v-tell | b-Azozon
 >
-> "Don’t say “stop,” Alazun."
+> "Sam talks to Azozon." (a foreign name)
+
+> <code>zazozon vezuyol b@&lt;Sam&gt;.</code>
+>
+> z-Azozon | v-tell | b-NAME.OPAQUE["Sam"]
+>
+> "Azozon talks to Sam." (a foreign name)
+
+The table goes through the eight [role letters](clause.md#role-letters) you know from single words (three for nouns, one for the verb, four for describing words) and shows a span under each.
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
@@ -197,9 +280,17 @@ A span can fill any role a word can, not only the object. The letter before the 
 | `/h/` | adverb | a loan adverb (<code>h&lt;allegro&gt;</code>); an aside on the action (`h(…)`) | `h` starts *how* / *when* / *where* |
 | `/th/` | stance | an aside on the sentence (`th(…)`) | `th` ≈ *think* (your side comment) |
 
-Only an aside goes under `/th/`. A cite or opaque span fills any other role.
+You can learn the table by bracket kind. A cite or an opaque span goes under every letter except `/th/`. An aside goes under the four describing letters, `/ɡ/`, `/w/`, `/h/`, and `/th/`. So `/th/` is the one letter that takes only an aside.
 
-To use a foreign verb, adjective, adverb, or degree word (*googled*, *rouge*, *molto*), put an opaque span in that slot. That is a **loan word**: the role letter says how the foreign word is used, and the inside keeps its own spelling.
+A cite can be the verb too, when the action is saying certain words. This prohibition tells Alazun not to say the word *stop*:
+
+> `yul zalazun v[vezohul].`
+>
+> y-prohibition | z-Alazun | v-CITE[v-stop]
+>
+> "Don’t say “stop,” Alazun."
+
+To use a foreign verb, adjective, adverb, or degree word (*googled*, *rouge*, *allegro*, *molto*), put an opaque span in that slot. That is a **loan word**: the role letter says how the foreign word is used, and the inside keeps its own spelling.
 
 > <code>zalazun dazozon v&lt;google&gt;.</code>
 >
@@ -213,11 +304,13 @@ To use a foreign verb, adjective, adverb, or degree word (*googled*, *rouge*, *m
 >
 > "A rouge dog walks." (a borrowed word)
 
-> <code>zazozon vezuyol b@&lt;Sam&gt;.</code>
+A loan word sits where a native word with its letter sits. So <code>w&lt;molto&gt;</code> goes right before the word it applies to, as `welazem` *very* does, and a loan adverb goes anywhere in the sentence:
+
+> <code>zazozon h&lt;allegro&gt; vowurol.</code>
 >
-> z-Azozon | v-tell | b-NAME.OPAQUE["Sam"]
+> z-Azozon | h-OPAQUE["allegro"] | v-walk
 >
-> "Azozon talks to Sam." (a foreign name)
+> "Azozon walks allegro." (a borrowed word)
 
 ### Practice {#beginner-practice}
 

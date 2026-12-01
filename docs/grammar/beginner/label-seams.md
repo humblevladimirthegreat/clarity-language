@@ -18,8 +18,9 @@ Inbound links: npm run page-refs -- label-seams.md
 English *Alazun is angry* can mean one outburst or the kind of person Alazun is, and a single act easily turns into a claim about someone's nature. To say what kind of claim a label is, write the root, then mid-word `th`, then a reach vowel, then the ending. Two reach vowels can also stack in a pair, for a reach like *every time but this one*.
 
 ### Four reach vowels {#reach-vowels}
+<!-- Agent summary: reach vowel = how much of a person's scenes a label covers. Shape: root + mid-word `th` + reach vowel + ending (`onumul` → `onumuthul`); the word keeps its role letter. Biggest to smallest: `tha` a type across scenes, `tho` a practiced role, `the` this pair (one relationship), `thu` this episode. `zalazun gonumuthul.` = angry this time; `zalazun gonumuthal.` = an angry type; no reach vowel (`zalazun gonumul.`) says nothing about reach, so add one only when the reach matters. Goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, `/h/`, on a content root: none on a special pronoun with `-n`; sake roots use the spot for their own stances; a role compound writes the same vowels right after `w` and takes no `th` seam after its stem (`gwozeduyol` = is a teacher). `the`: the other party on `bl-` right after the word, on `/ɡ/`, `/h/`, `/v/`; a verb's recipient stays plain `/b/`; on a noun `the` stands alone; no `bl-` word → party unstated. When the claim counts: a restrictor on `/w/` immediately before the `/ɡ/` word (`zalazun wanurul wal gwozeduyol.`); on `/h/` it limits the whole sentence. `hual` / `wual` = at every time; `tha` = that type across scenes, exceptions possible. -->
 
-The reach vowel says how much of a person's scenes the label covers, biggest to smallest: a type across scenes, a practiced role, one relationship, or this episode. The word keeps its usual role letter, so a label on `/ɡ/` is still *is ADJ*, and a verb is still the verb.
+The reach vowel says how much of a person's scenes a label such as *angry* covers, where a scene is one situation the person is in. From biggest to smallest, a label can cover a type across scenes, a practiced role, one relationship, or this episode. The vowel goes inside the word, after the root and a mid-word `th` and before the ending, so `onumul` *angry* with the vowel `u` is `onumuthul`. The word keeps its usual role letter, so a label on `/ɡ/` is still *is ADJ*, and a verb is still the verb.
 
 > `zalazun gonumuthul.`
 >
@@ -27,7 +28,23 @@ The reach vowel says how much of a person's scenes the label covers, biggest to 
 >
 > "Alazun is angry this time."
 
-A label with no reach vowel says nothing about how far it reaches. Use one when that reach matters, the way you would add *this time* or *a teacher* in English.
+Change the vowel to `a`, and the sentence is about the kind of person Alazun is:
+
+> `zalazun gonumuthal.`
+>
+> z-Alazun | g-angry-th-type
+>
+> "Alazun is an angry type."
+
+A label with no reach vowel says nothing about how far it reaches:
+
+> `zalazun gonumul.`
+>
+> z-Alazun | g-angry
+>
+> "Alazun is angry."
+
+Add a reach vowel when that reach matters, the way you would add *this time* or *a teacher* in English.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
@@ -37,9 +54,15 @@ A label with no reach vowel says nothing about how far it reaches. Use one when 
 | **`the`** | this pair: true in one relationship | *a stranger to Azozon*, *misstating, in dealings with Alazun* | `e` ≈ small (one person in reach) |
 | **`thu`** | this episode: this stretch of doing | *angry this time*, *misstated (this once)* | `u` ≈ none (a speck of time) |
 
-Mid-word `th` with a reach vowel goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, and `/h/`, on a content root. It labels a content word, so a [special pronoun](pronouns.md#special-pronouns) with `-n` takes none (its root on `-l` is an ordinary word, `zuwethul` *a microphone, this time*). The [sake](sakes.md#sake-inventory) roots use this spot for their own stances instead. A [role compound](roles.md#one-time-or-a-practice) writes the same vowels after `w`, not after `th`.
+Learn the four in the table's order: `tha` is the widest claim, and each row under it covers less. The parts below show each vowel in a sentence, from the narrowest up.
 
-To say *when* that claim counts (*only at school*, *always except when it rains*), put a [restrictor](restrictors.md) on `/w/` immediately before a `/ɡ/` word with a reach vowel, with the circumstance words on `/w/` too. The reach vowel says what kind of claim the label is; the restrictor says on which occasions it holds. A restrictor on `/h/` limits the whole sentence instead (*walks only when it rains*), not the label.
+Where can a reach vowel go? Mid-word `th` with a reach vowel goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, and `/h/`, on a content root. Three kinds of word are different:
+
+- A [special pronoun](pronouns.md#special-pronouns) with `-n`, such as `uwen` *I*, takes none, because the seam (the mid-word `th` with its reach vowel) labels a content word. Its root on `-l` is an ordinary word and takes one as usual (`zuwethul`, *a microphone, this time*).
+- The [sake](sakes.md#sake-inventory) roots, which name something good for a person, use this spot for their own stances (how a thing stands toward the sake) instead.
+- A [role compound](roles.md#one-time-or-a-practice), a word that names a person by their part in an act, takes the same vowels right after `w`.
+
+A reach vowel says what kind of claim the label is. To say *when* that claim counts (*only at school*, *always except when it rains*), add a [restrictor](restrictors.md), a word such as *only when* or *always* that says on which occasions the claim holds. Put it on `/w/` immediately before a `/ɡ/` word with a reach vowel, with the circumstance words on `/w/` too.
 
 > `zalazun wanurul wal gwozeduyol.`
 >
@@ -47,9 +70,19 @@ To say *when* that claim counts (*only at school*, *always except when it rains*
 >
 > "Alazun is a teacher only at night."
 
-**Compare with:** `hual` / `wual` says the claim holds at every time. `tha` says you are treating them as that type across scenes, which can still have exceptions. `wual gwozeduyol` is the practiced role at every time, and `ganomuthal` is the type-claim. Using both together doubles down.
+On `/h/`, a restrictor limits the whole sentence instead of the label:
+
+> `zalazun hanurul hal vowurol.`
+>
+> z-Alazun | h-night | h-only-when | v-walk
+>
+> "Alazun walks only at night."
+
+**Compare with:** `hual` / `wual` says the claim holds at every time. `tha` says you're treating someone as that type across scenes, which can still have exceptions. `wual gwozeduyol` is the practiced role at every time, and `ganomuthal` is the type-claim. Use both together to make both claims at once, which is a stronger statement.
 
 #### This episode (`thu`) {#reach-occasion}
+
+`thu` keeps the label to one stretch of doing: this time, this once.
 
 > `zazozon venumuthul.`
 >
@@ -59,19 +92,19 @@ To say *when* that claim counts (*only at school*, *always except when it rains*
 
 #### Practiced role (`tho`) {#reach-occupation}
 
+`tho` says the label is a role the person practices. On a verb, that's the act as their practice, where `thu` is one occasion.
+
 > `zazozon venumuthol.`
 >
 > z-Azozon | v-misstate-th-role
 >
 > "Azozon says untrue things as their craft."
 
-On a verb, `tho` is that act as their practice, not one outing.
-
-**Compare with:** *usually* / *often* is a [restrictor](restrictors.md) (`huam`, `war`). `tha` is the type-claim (*a type who says untrue things*), which is not a practiced role.
+**Compare with:** *usually* / *often* is a [restrictor](restrictors.md) (`huam`, `war`): it says on which occasions the claim holds. `tha` is the type-claim (*a type who says untrue things*), which is not a practiced role.
 
 #### This pair (`the`) {#reach-relative}
 
-`the` says the label holds in one relationship: toward one other party. Put that party in a `bl-` word right after the word, on `/ɡ/`, `/h/`, and `/v/` alike. A verb's recipient stays a plain `/b/`. On a noun, `the` stands alone; to name the party, say the label on `/ɡ/` instead.
+`the` says the label holds in one relationship: toward one other party. Put that party in a `bl-` word right after the word, on `/ɡ/`, `/h/`, and `/v/` alike.
 
 > `zazozon gulayethem blalazun.`
 >
@@ -79,17 +112,29 @@ On a verb, `tho` is that act as their practice, not one outing.
 >
 > "Azozon is a stranger to Alazun."
 
+With no `bl-` word, the party is unstated:
+
+> `zazozon gulayethem.`
+>
+> z-Azozon | g-strangeness-th-pair
+>
+> "Azozon is a stranger." (to someone left unstated)
+
+On a verb, the `bl-` word is still the other party of the relationship. The verb's recipient, the one who receives what the verb passes on, stays a plain `/b/`.
+
 > `zazozon venumuthel blalazun.`
 >
 > z-Azozon | [v-misstate-th-pair | bl-Alazun]
 >
 > "With Alazun, Azozon says untrue things." (in that relationship)
 
-With no `/b/`, the party is unstated: *a stranger (to someone)*.
+On a noun, `the` stands alone. To name the party, say the label on `/ɡ/` instead.
 
-On a [role compound](roles.md#one-time-or-a-practice) the same vowel sits after `w`: `gwezeduyol blalazun` is *is a teacher to Alazun*.
+On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `gwezeduyol blalazun` is *is a teacher to Alazun*.
 
 #### Type across scenes (`tha`) {#reach-type}
+
+`tha` says you're treating someone as that type across scenes.
 
 > `zalazun ganomuthal.`
 >
@@ -97,11 +142,19 @@ On a [role compound](roles.md#one-time-or-a-practice) the same vowel sits after 
 >
 > "Alazun is an anxious type."
 
-On a [role compound](roles.md#one-time-or-a-practice) the same vowel sits after `w`: `zwazeduyol` is *a teacher type*.
+On a verb, the type is someone who does that act. That is the type-claim, which is not a practiced role (`tho`).
+
+> `zazozon venumuthal.`
+>
+> z-Azozon | v-misstate-th-type
+>
+> "Azozon is a type who says untrue things."
+
+On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `zwazeduyol` is *a teacher type*.
 
 #### On a role compound {#reach-role}
 
-These are the same vowels, written right after `w` on a [role compound](roles.md#role-compounds): there they set the reach of the role, not the act. `gwozeduyol` is *is a teacher*, `gwuzeduyol` *is one who teaches (this time)*, and `zwazeduyol` *a teacher type*.
+A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`. There they set the reach of the role, where a `th` seam on a verb sets the reach of the act. From the narrowest: `gwuzeduyol` is *is one who teaches (this time)*, `gwezeduyol blalazun` *is a teacher to Alazun*, `gwozeduyol` *is a teacher*, and `zwazeduyol` *a teacher type*.
 
 > `zwazeduyol veruvol.`
 >
@@ -114,8 +167,9 @@ A role word takes no `th` seam after its stem: its reach is written once, at the
 **Compare with:** the `th` seam labels the word itself (the act on a verb, the quality on an adjective, the manner on an adverb), and the verb keeps the rest of its clause: `zazozon venumuthul balazun.` is *Azozon said something untrue to Alazun, this once*. A role compound names the person by their part: `zazozon gwozenumul.` is *Azozon is someone who misstates*.
 
 ### Stacked reach {#reach-stacks}
+<!-- Agent summary: two reach vowels in a pair, the same pairs joins and extra-noun hooks use; each pair has its own meaning, never first vowel's meaning + second's. `u` pairs read like a join's *everything but* (`u` = every scene, second vowel = the one set aside): `thua` a type except this episode; `thue` a type except this pair (party on `bl-`, as with `the`); `thuo` as themselves, not in the role (off duty; never refusing the role or *fake teacher*; to deny the label put `gul` after it). The other pairs read like the extra-noun hooks: `thae` (`ae` over) the situation, not the person (a `bl-` word = the situation the label belongs to, no cause claimed; none → the scene at hand); `thao` (`ao` using) using the role for a purpose; `thoe` (`oe` toward) becoming. On a role compound the same pairs go after `w` (`gwoezeduyol` = is becoming a teacher). -->
 
-The four reach vowels also combine in pairs, the same pairs that [joins](joins.md) and [hooks](hooks.md#extra-noun) use. A pair that starts with `u` reads like a join's *everything but*: `u` is every scene, and the second vowel is the one set aside (*every time but this one*, *with everyone but Alazun*, *as themselves, not in the role*). The other pairs read like the extra-noun hooks: `ae` *over*, `ao` *using*, `oe` *toward*. Do not read them as the first vowel's meaning followed by the second's.
+The four reach vowels also combine in pairs. They're the pairs used by [joins](joins.md), the words that close a list, and by [hooks](hooks.md#extra-noun), the words that do a preposition's work. Each pair has its own meaning: don't read it as the first vowel's meaning followed by the second's.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
@@ -127,29 +181,7 @@ The four reach vowels also combine in pairs, the same pairs that [joins](joins.m
 | **`thue`** | type, **except** this pair | *a teacher type, except with Alazun* | `ue` ≈ anything but: everyone but this one |
 | **`thuo`** | as themselves, **not in that role** | *not as a teacher* (off duty) | `uo` ≈ every scene but the role |
 
-> `zalazun gonumuthael.`
->
-> z-Alazun | g-angry-th-situation
->
-> "Alazun is angry, but it's the situation, not Alazun."
-
-> `zalazun gonumuthael blerulal.`
->
-> z-Alazun | [g-angry-th-situation | bl-rain]
->
-> "Alazun is angry, but it's the rain, not Alazun."
-
-> `zuwen gwaozeduyol.`
->
-> z-speaker | g-using-agent-teach
->
-> "I'm playing the teacher." (taking on the role for a purpose)
-
-> `zalazun gwoezeduyol.`
->
-> z-Alazun | g-toward-role-agent-teach
->
-> "Alazun is becoming a teacher."
+Learn the six as two groups of three. A pair that starts with `u` reads like a join's *everything but*: `u` is every scene, and the second vowel is the one set aside, so `thua` is every time but this one:
 
 > `zazozon venumuthual.`
 >
@@ -157,35 +189,41 @@ The four reach vowels also combine in pairs, the same pairs that [joins](joins.m
 >
 > "Azozon is a type who says untrue things, except this time."
 
+With `thue`, one relationship is set aside. It takes its `bl-` party the same way `the` does.
+
 > `zazozon gonumuthuel blalazun.`
 >
 > z-Azozon | [g-angry-th-except-pair | bl-Alazun]
 >
 > "Azozon is an angry type, except with Alazun."
 
-> `zazozon gwuozeduyol.`
->
-> z-Azozon | g-outside-role-agent-teach
->
-> "Azozon is not a teacher here."
+`thuo` sets the role aside, so the person speaks or acts as themselves:
 
-> `zazozon gwaezeduyol.`
+> `zuwen vezuyothuol bawan.`
 >
-> z-Azozon | g-situation-agent-teach
+> z-speaker | v-tell-th-outside-role | b-listener
 >
-> "Azozon is a teacher by circumstance." (the situation made them one)
+> "I'm telling you this as myself, not in my role."
 
-> `zwuazeduyol veruvol.`
->
-> z-except-episode-agent-teach | v-run
->
-> "A teacher type, except this time, runs."
+That means off duty. It never means refusing the role, or *fake teacher*. To deny the label, put [`gul`](joins.md#negation-u) after it.
 
-> `zazozon gwuezeduyol blalazun.`
+The other three pairs read like the extra-noun hooks: `ae` *over*, `ao` *using*, `oe` *toward*. `thae` puts the label on the situation instead of the person:
+
+> `zalazun gonumuthael.`
 >
-> z-Azozon | [g-except-pair-agent-teach | bl-Alazun]
+> z-Alazun | g-angry-th-situation
 >
-> "Azozon is a teacher type, except with Alazun."
+> "Alazun is angry, but it's the situation, not Alazun."
+
+A `bl-` word after a `thae` word is the situation the label belongs to. It claims no cause. With no `bl-` word, the situation is the scene at hand.
+
+> `zalazun gonumuthael blerulal.`
+>
+> z-Alazun | [g-angry-th-situation | bl-rain]
+>
+> "Alazun is angry, but it's the rain, not Alazun."
+
+`thao` is using the role for a purpose, and `thoe` is moving toward it:
 
 > `zazozon venumuthaol.`
 >
@@ -199,13 +237,43 @@ The four reach vowels also combine in pairs, the same pairs that [joins](joins.m
 >
 > "Alazun is becoming someone who misstates as a practice."
 
-> `zuwen vezuyothuol bawan.`
->
-> z-speaker | v-tell-th-outside-role | b-listener
->
-> "I'm telling you this as myself, not in my role."
+On a role compound the same pairs go after `w`, as the single vowels do. Here are all six on *teacher*, in the table's order:
 
-`thue` takes its `bl-` party the same way `the` does. On `thae`, a `bl-` word is the situation the label belongs to; it claims no cause, and without one the situation is the scene at hand. `thuo` sets the role aside: it means off duty, never refusing the role or *fake teacher* (to deny the label, put [`gul`](joins.md#negation-u) after it). The same pairs on a role compound write the vowels after `w`.
+> `zazozon gwaezeduyol.`
+>
+> z-Azozon | g-situation-agent-teach
+>
+> "Azozon is a teacher by circumstance." (the situation made them one)
+
+> `zuwen gwaozeduyol.`
+>
+> z-speaker | g-using-agent-teach
+>
+> "I'm playing the teacher." (taking on the role for a purpose)
+
+> `zalazun gwoezeduyol.`
+>
+> z-Alazun | g-toward-role-agent-teach
+>
+> "Alazun is becoming a teacher."
+
+> `zwuazeduyol veruvol.`
+>
+> z-except-episode-agent-teach | v-run
+>
+> "A teacher type, except this time, runs."
+
+> `zazozon gwuezeduyol blalazun.`
+>
+> z-Azozon | [g-except-pair-agent-teach | bl-Alazun]
+>
+> "Azozon is a teacher type, except with Alazun."
+
+> `zazozon gwuozeduyol.`
+>
+> z-Azozon | g-outside-role-agent-teach
+>
+> "Azozon is not a teacher here."
 
 ### Practice {#beginner-practice}
 

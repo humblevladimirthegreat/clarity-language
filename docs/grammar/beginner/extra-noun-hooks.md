@@ -16,20 +16,31 @@ Two-vowel hooks name the rest of the everyday extras (*on*, *toward*, *through*,
 
 ### *On*, *through*, *using*, and *near* {#extra-noun-stacked-vowels-and-loose-m}
 <a id="extra-noun-intermediate"></a>
+<!-- Agent summary: two-vowel hooks name more extras in the same hook-then-`/b/` shape as the one-vowel hooks, with the same test: `/b/` right after the hook, and the word right before the hook (skipping any `/w/`) is not a recipient `/b/` (`bazozon al balazun` = including). Ending: `-l` = the exact contact, source, tool or opponent; `-m` = a zone extra: the landmark is only the general surroundings (the setting), and it is not a second copy of the `-l` extra (`zazozon vehohel el bedohel.` at a table vs `zazozon vehohel em bedohel.` near a table). Place: `al` in / `am` amid, `ael` on / `aem` over, `el` at / `em` near. Path: `oel` toward (where a path ends) / `oem` in the direction of, `ul` from / `um` away from, `ual` out of / `uam` out from among, `uel` through / `uem` by way of. Purpose, means, opposition: `ol` for, `aol` using / `aom` by (the channel), `uol` against / `uom` contrary to (*despite*). `om` = *used by* (*B's*): right after a noun, with the user in `/b/` (`zazozon danal om balazun vayebel.` = sees Alazun's book). A hook + `/b/` right after a landmark describes that landmark, not the clause (`zazozon vowurol al bohahal em buwen.` = in the house near me); a non-`/b/` word between the first landmark and the next hook keeps the second extra on the clause (`zazozon al bohahal vowurol em buwen.`). *So that* = `thovam blarl`, not a hook. -->
 
-You have already met the one-vowel extra-noun hooks (*in* / *for* / *at* / *from*). Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*, in the same hook-then-`/b/` shape. The test is the same: `/b/` comes right after the hook, and the word right before the hook (skipping any `/w/`) is *not* a recipient `/b/` (so `bazozon al balazun` is *including*).
+You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a hook right before a `/b/` noun, which is its landmark. Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*, in the same hook-then-`/b/` shape. The test is the same too: `/b/` comes right after the hook, and the word right before the hook (skipping any `/w/`) is *not* a recipient `/b/`. After a recipient the hook means *including*, as in `bazozon al balazun`.
 
-A hook + `/b/` right after a landmark (the `/b/` of another extra) describes that landmark, not the clause: *the house near me*.
-
-> `zazozon vowurol al bohahal em buwen.`
+> `zazozon vehohel ael behohel.`
 >
-> z-Azozon | v-walk | [in | [b-house | [near | b-speaker]]]
+> z-Azozon | v-sit | [on | b-chair]
 >
-> "Azozon walks in the house near me."
+> "Azozon sits on a chair."
 
-Several extra-noun hooks on one clause are several extras. To keep the second one on the clause, put a non-`/b/` word between the first landmark and the next hook.
+The ending matters on these hooks. With `-l`, the landmark is the exact contact, source, tool, or opponent. With `-m`, the landmark is only the general surroundings of the act (the *setting* in the table), and an extra like that is called a **zone extra**. That's how you say *near* where `-l` says *at*, or *amid* where it says *in*:
 
-With an extra-noun hook, `-m` makes a **zone extra**: the landmark is only the general surroundings (the *setting* in the table), not the exact contact, source, tool, or opponent. So you can say *near* rather than *at*, or *amid* rather than *in*. It is not a second copy of the same extra.
+> `zazozon vehohel el bedohel.`
+>
+> z-Azozon | v-sit | [at | b-table]
+>
+> "Azozon sits at a table."
+
+> `zazozon vehohel em bedohel.`
+>
+> z-Azozon | v-sit | [near | b-table]
+>
+> "Azozon sits near a table."
+
+The `-m` hook isn't a second copy of the `-l` one: *near a table* doesn't say *at a table*. Here are all ten hooks with both endings:
 
 <!-- cheat-sheet: joins-hooks -->
 | `-l` | English | `-m` | English | Cue |
@@ -45,11 +56,51 @@ With an extra-noun hook, `-m` makes a **zone extra**: the landmark is only the g
 | `aol` | *using* | `aom` | *by* | rather the means; `-m` the channel |
 | `uol` | *against* | `uom` | *contrary to* | instead none of the landmark as opponent; `-m` the opposing zone |
 
-> `zazozon vehohel ael behohel.`
+Ten rows are easier to learn in three groups:
+
+- Place: `al` *in*, `ael` *on*, `el` *at*.
+- Path: `oel` *toward*, `ul` *from*, `ual` *out of*, `uel` *through*.
+- Purpose, means, and opposition: `ol` *for*, `aol` *using*, `uol` *against*.
+
+As a memory aid for two of the path hooks, `ual` *out of* has the `u` of `ul` *from* and the `a` of `al` *in*, and `oel` *toward* has the `o` of `ol` *for* and the `e` of `el` *at*.
+
+Here are the three two-vowel path hooks with the same walk and the same house. `oel` names where a path *ends*:
+
+> `zazozon vowurol oel bohahal.`
 >
-> z-Azozon | v-sit | [on | b-chair]
+> z-Azozon | v-walk | [toward | b-house]
 >
-> "Azozon sits on a chair."
+> "Azozon walks toward a house."
+
+> `zazozon vowurol ual bohahal.`
+>
+> z-Azozon | v-walk | [out-of | b-house]
+>
+> "Azozon walks out of a house."
+
+> `zazozon vowurol uel bohahal.`
+>
+> z-Azozon | v-walk | [through | b-house]
+>
+> "Azozon walks through a house."
+
+With `-m`, the landmark of a path hook is only the setting of the path:
+
+> `zazozon vowurol ul bohahal.`
+>
+> z-Azozon | v-walk | [from | b-house]
+>
+> "Azozon walks from a house."
+
+> `zazozon vowurol um bohahal.`
+>
+> z-Azozon | v-walk | [away-from | b-house]
+>
+> "Azozon walks away from a house."
+
+In the same way, `oem bohahal` is *in the direction of a house*, `uem bohahal` is *by way of a house*, and `uam buvayal` is *out from among the family*. In the place group, `am berulal` is *amid the rain* and `aem bedohel` is *over a table*.
+
+In the third group, `aol` names the tool and `uol` names the opponent:
 
 > `zazozon danal aol babewol varuyol.`
 >
@@ -57,13 +108,13 @@ With an extra-noun hook, `-m` makes a **zone extra**: the landmark is only the g
 >
 > "Azozon writes a book with a pen."
 
-**Compare with:** hook `oel` names where a path *ends* (*toward X*).
-
 > `zazozon uol bagayul vuvuvul.`
 >
 > z-Azozon | [against | b-guard] | v-fight
 >
 > "Azozon fights against a guard."
+
+With `-m`, `aom` names the channel, such as a way of traveling, and `uom` names something the act is contrary to, which English often says with *despite*:
 
 > `zazozon vavobol aom bedavol.`
 >
@@ -77,7 +128,31 @@ With an extra-noun hook, `-m` makes a **zone extra**: the landmark is only the g
 >
 > "Azozon walks despite the rain."
 
-**Compare with:** some English prepositions use other forms. *So that Alazun sits* is `thovam blarl`.
+`om` is the one `-m` hook that names no setting. It goes right after a noun, and its `/b/` noun is whoever uses that thing, which English says with *'s*. (cue: what was meant *for* B with `ol` is now in B's use)
+
+> `zazozon danal om balazun vayebel.`
+>
+> z-Azozon | [d-book | [used-by | b-Alazun]] | v-see
+>
+> "Azozon sees Alazun's book."
+
+Where you put a second hook matters. A hook and its `/b/` right after a landmark (the `/b/` of another extra) describe that landmark and no longer the clause, as in *the house near me*. Several extra-noun hooks on one clause are several extras, so to keep the second one on the clause, put a non-`/b/` word between the first landmark and the next hook. Compare what *near me* describes:
+
+> `zazozon vowurol al bohahal em buwen.`
+>
+> z-Azozon | v-walk | [in | [b-house | [near | b-speaker]]]
+>
+> "Azozon walks in the house near me."
+
+> `zazozon al bohahal vowurol em buwen.`
+>
+> z-Azozon | [in | b-house] | v-walk | [near | b-speaker]
+>
+> "Azozon walks in the house, near me."
+
+In the second sentence the verb stands between `bohahal` and `em`, so *near me* says where the walking happens.
+
+**Compare with:** not every English preposition is a hook. *So that Alazun sits*, for example, is `thovam blarl`.
 
 ### Practice {#beginner-practice}
 
