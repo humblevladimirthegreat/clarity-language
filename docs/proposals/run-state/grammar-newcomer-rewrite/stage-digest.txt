@@ -85,6 +85,8 @@
   back as the other form. Show such a form inline.
 - P8's audit (A8) found this; avoid it: a sentence that explains one table row in words that fail on
   another row (*the person the thing is near* against the `um` row); test such a line on every row.
+- P9's audit (A9) found this; avoid it: a closing line that tells the reader they now have the whole
+  set (*you now have all three*, *every X has one of the two*) when a later page adds members.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence; a single word passes alone.
 - Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner

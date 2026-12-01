@@ -25,7 +25,8 @@
   the nearest; a bare label in a table (a hook vowel, a marker) that no longer matches the words in its
   own row (check it with parse.mjs); a gloss or reading in the writer's own words where the owner
   page has wording (compare it with the owner); a sentence that explains one table row in words that
-  fail on another row.
+  fail on another row; a closing line that tells the reader they now have the whole set
+  (*you now have all three*, *every X has one of the two*) when a later page adds members.
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
