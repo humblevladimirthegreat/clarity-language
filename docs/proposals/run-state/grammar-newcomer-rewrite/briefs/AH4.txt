@@ -1,0 +1,106 @@
+Brief: grammar-newcomer-rewrite, unit AH4 (audit unit)
+
+You are a fresh proposal-worker running one audit unit. You wrote none of these pages.
+
+## Pages (reading order), rewritten by I3b, I7b, I18b in H3
+
+- docs/grammar/intermediate/very-and-slightly.md
+- docs/grammar/intermediate/sentence-linkers.md
+- docs/grammar/intermediate/because-and-iff.md
+
+<rev> = 0369046 (H3's briefs commit, right before the rewrite). Compare with `git show 0369046:FILE`.
+
+## Worktree
+
+Your worktree is /home/user/clarity-language/tmp/worktrees/AH4. Work only there: start every Bash command with
+`cd /home/user/clarity-language/tmp/worktrees/AH4 && `, and put `/home/user/clarity-language/tmp/worktrees/AH4/` at the start of every Read, Edit and Write path
+(the page paths above are relative to it). A path without it edits the main checkout.
+Never run a bare `cd` without the `&&` chain.
+
+## May edit
+
+The three pages above. Nothing else; report anything else that needs a change.
+
+## Turn cap
+
+Stop at the first item boundary (a page) after 40 tool calls, leave the tree green, run
+`npm run verify -- --changed --allow-generate`, and report **left:** as steps for a fresh worker.
+This replaces the 25 in the digest.
+
+## Claims the H3 writers added beyond a restatement (check each against its owner)
+
+- very-and-slightly.md: *a verb takes no `/w/` word* rests on clause.md#adjective-detail-w; the near miss that English *kind of angry* takes a `/w/` degree word (`wamezem`, `wadowem`) is derived from the page's quality / action split, and no page states it. New examples: `zodozel wahuram gugowul vowurol.` and the pair `zodozel welazem gonumul hadurom vowurol.` / `zodozel gonumul welazem hadurom vowurol.` (#grading-a-quality, whose examples were also reordered), the pair `zazozon wamezem gonumul vowurol.` / `zazozon gonumul haburom vowurol.` (#grading-the-action).
+- sentence-linkers.md: *keep `-m` otherwise* is the writer's complement of the page's firm `-l` condition; the six-linker grouping (follows / set against / beside or after / side topic) is framed as a memory aid; the inline cue became *Think of `-l` as* lasting*: the link holds*; the translation *However, does the cat run?* rests on the page's rule only. Sixteen new examples: the topic pair `xodozel.` / `xodozer.`, a question with a bare body and with `xezem`, a call with and without a period, two-speaker replies (`xezem`, `yaol`), the pairs `xezem` / `xugohum` and `xahom` / `xahol`, `xugorom`, `xavedam`, and one clause-join example (a known realizer gap). The page says a period-closed call leaves the addressee *up to the conversation*, while speech-moves.md says `zawan` is the one called until the next call: report it, do not settle it.
+- because-and-iff.md: grew from about 2000 to 3200 words, so check for restatement inside a section. New examples: `zazozon vowurol thohem blarl zalazun vezuvel.`, `zazozon vowurol thahum blarl zalazun vezuyol.`, `zazozon vowurol thahum blarl zalazun thomam vezuvel.`, `zalazun vezuvel. thahum blarth thomam zazozon vowurol.` (#choosing-a-hinge), `zazozon vowurol thezem blarl zalazun vezuvel.` (#unless-and-even-if), `zazozon vowurol herom blozulul.` (#closed-hinges); the `thohel` example moved above the closed-hinges table as the worked contrast. The clause-hinge examples stop at the known realizer gap.
+- because-and-iff.md also lists `gebem gahum` as the after-a-noun form of *only because*, but `zerulal gebem gahum blugalal.` parses as one noun phrase with no predicate. Check what the owning section supports; fix the wording if it overstates, otherwise report it.
+- sentence-linkers.md vs speech-moves.md on a period-closed call: report it, do not settle it (above).
+- New clause-hinge and clause-join examples stop the round trip at known realizer gaps; that is expected, not yours to fix.
+- Closed-word cues: data/closed-words.csv (last column) must stay word for word on each word's anchor page (src/closed-words.test.ts; the scoped check does not run it). grep the csv for each closed word on these pages and check every cue is verbatim.
+
+## Report
+
+Per the digest's last lines, plus: claims fixed (count per page), claims reported but not fixed.
+
+## Audit digest
+
+- Task: fact-check the rewrite of the pages in your brief. You wrote none of it. Compare each page
+  with its version at <rev>, the commit your brief names (git show <rev>:FILE), headings first, then the changed H3s.
+- Claims: list every rule, default, reading or near-miss claim in the new prose that neither the old
+  page nor the owning page states, with the line. Fix wording that overstates what the source says;
+  report a claim that would need a new rule, and do not fix it.
+- Examples: run every new example through one batched parse.mjs --check-lexicon call and compare
+  each gloss with the page's gloss line. Where the prose explains what an example means, check that
+  reading in one node scripts/reading.mjs probe file. Check that each new example uses only
+  constructions taught on the page or earlier (find.mjs).
+- Summaries: each teaching H3 has exactly one, and it states only what the H3 teaches.
+- Practice still agrees with the prose.
+- Patterns found so far, check for them: a paraphrase or practice line that drifts from the rule it
+  restates; translations of a contrast pair in different tenses; a claim taken from a recipe page or an
+  editor-only note instead of the owning page; "differ only here" for a pair that differs in
+  more than one place; an English translation (a cleft, *still*, *again*) that implies more than the
+  reader entails; a generalization over a whole table (*each row …*) that fails on some rows; a
+  sweeping line that opens a section (*A span is for X*) and contradicts an exception later on the page; a closing line on a
+  table that claims *the one row that …*; a sentence that ranks a contrast (*matters most when …*);
+  a lead-in that names one difference (*what moves is X*) when the examples differ in more; *X is what
+  makes this a Y* when two features together make it; *only X does Y* scoped wider than its table;
+  a choice rule simplified into a surface test that a valid sentence breaks; a translation that adds
+  *does* to a noun model.
+- Report also: any pattern of invention the next phase's digest should warn against.
+- Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
+  tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
+  grammar-docs.md sections only when a question comes up.
+- The page is the source of truth, so the rewrite does not change the language: no new form,
+  reading, rule, exception or default. Each rule the new prose states is on the page now or on the
+  page that owns that subsystem (AGENTS.md table). If a point you need is stated nowhere, leave it
+  out and report it.
+- Structure stays: the H1 and its one-line job; every H3, with its title, {#id} and order; Practice;
+  See also. Contrasts, near misses and new examples go inside the H3 they explain; add no heading.
+  Tables keep their columns and rows unless the read-by block says no tool reads them.
+- Examples: new ones parse (node scripts/parse.mjs --check-lexicon --at <page>#<id> '<a>' '<b>' …,
+  one batched call, <id> the H3 they go in), get a morph gloss line per glosses.md, use the house
+  cast, and use only constructions taught on this page or earlier in reading order (--at prints a
+  learning-order line for each one taught later). Keep every existing
+  example; the read-by block names the ones tools read.
+- Teach now: no previews of later pages, no forward links (the build lints them).
+- Overlay cue, inline: (cue: same root as `<-l citation>` *<English>*: <one short why>), no emoji
+  or scene literal (grammar-docs.md#when-to-state-a-scene-cue). Rewrite an old scene cue this way;
+  table Cue cells keep their scenes.
+- Pilot audit found these inventions; avoid them: a "so" clause that turns a mnemonic into a
+  derivation (frame a memory aid as one); a summing-up line that answers a question the page leaves
+  open; a contrast paraphrase that contradicts a rule elsewhere on the page.
+- Agent summary: directly under each teaching H3 (not Practice or See also), one comment
+  <!-- Agent summary: ... --> with the H3's rules, tersely: forms in backticks, notes style, ≈ and →
+  allowed. It states nothing the H3 does not teach.
+- Practice: leave it, except an item the new prose makes wrong; fix that item and report it.
+- Verify with npm run verify -- --changed --allow-generate (Bash timeout 300000). Never run the full
+  npm run verify, npm run build or a bare npm test: the orchestrator runs the one full verify after
+  the merge. Never paste raw build output. Clear any prose warning on your page; do not update the
+  baseline.
+- You work only in the worktree your brief names: start every Bash command with cd <wt> && , and put
+  <wt>/ at the start of every Read, Edit and Write path. cd does not carry over between calls.
+- Do not commit; the orchestrator commits. Never link to a file under docs/proposals/.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
+  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
+  clean point, leave the tree green, and report: done, left (as steps), files touched.
+- Report (about 150 words): done; teach words before → after per page; claims left out for want of
+  an owning statement; practice items fixed; verify line; skips with reasons; left; inefficient.
