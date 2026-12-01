@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- compounds.md
 <a id="x-compounds"></a>
 <a id="compound-parser"></a>
 
-Sometimes one Ageben word is two smaller meanings with `x` in the middle. The last letter (`-l` / `-m` / `-n` / `-r`) is still the ending of the *whole* word. What sits left and right of that `x` tells you which kind of word it is.
+English names many things by putting two words together (*peanut butter*, *doorbell*). Ageben can put two roots in one word too: the word has one role letter in front, and its last letter (`-l` / `-m` / `-n` / `-r`) is the ending of the whole word. If the dictionary lists the word, you look it up, and it has no `x`; if it doesn't, you can build the word yourself by putting `x` between the two roots. When you mean two things, you write two words.
 
 
 ### Two roots, one word
@@ -42,7 +42,7 @@ The last root is the kind of thing, and the root before `x` specifies it, by its
 >
 > "a house dog"
 
-A compound is one thing in the sentence, not two, and it fills one role like any other word. Here the dog house is the direct object, so the word starts with `d`:
+The whole word fills one role in the sentence, like any other word. Here the dog house is the direct object, so the word starts with `d`:
 
 > `zazozon dodozexohahal vayebel.`
 >
@@ -76,7 +76,7 @@ Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*.
 <a id="dictionary-compounds"></a>
 <!-- Agent summary: dictionary word = a two-root word listed as one entry: look it up, never build it with `x`; role letter + the entry's ending, as on any word (`zoheleboral` = a doorbell). Inside, the left root keeps its own ending, and that ending is the join: `-l` everyday sense (`ohel` + `eboral` → `oheleboral`; `anal` + `ayebel` → `analayebel` = read), `-m` abstract sense (`anam` + `urewel` → `anamurewel` = technology); left piece a name or a resume → its `-n` or `-r`. Last letter = ending of the whole entry. Right root = the kind of thing, so the word keeps that root's tail (`eboral`, `oheleboral`: `ra`). A dictionary word exists → use it; pairing not in the dictionary → join with `x` or use two words. Cue: `m` ≈ meaning. -->
 
-English *doorbell*, *raincoat* and *textbook* feel like one word, and Ageben lists each of them as one **dictionary word** too. You look the word up rather than making it on the spot by putting `x` between *door* and *bell*. In a sentence you add a role letter in front and keep the entry's ending, the same way you do for *dog* or *hammer*.
+English *doorbell*, *raincoat* and *textbook* are each one word made from two. Ageben has each of them as a **dictionary word**, a two-root word that the dictionary lists as one entry. You look the word up rather than making it on the spot by putting `x` between *door* and *bell*. In a sentence you add a role letter in front and keep the entry's ending, the same way you do for *dog* or *hammer*.
 
 > `zoheleboral`
 >
@@ -131,7 +131,7 @@ One thing doesn't always take an `x`. *Bedroom* is one thing, but that word is a
 
 **Compare with:** a property on a noun uses `/ɡ/`, the adjective right after the noun (or `/w/`, the detail word before that adjective). A list uses a [join](joins.md).
 
-**Related form:** *someone who teaches* (who does / where it happens / who undergoes / who is told; `-r` *the one teaching*) uses a [role compound](roles.md#role-compounds).
+**Related form:** to name someone from an event (*someone who teaches*, or with `-r` *the one teaching*), use a [role compound](roles.md#role-compounds).
 
 ### Practice {#beginner-practice}
 

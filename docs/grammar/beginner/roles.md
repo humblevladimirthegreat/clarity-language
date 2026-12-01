@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- roles.md
 
 # Role compounds {#roles}
 
-When English would name a person or thing from an event (*a teacher* from *teach*, *the one told*, *a building*), Ageben builds that name from the event’s stem as one word: a person or thing letter, then `w`, a reach vowel, a part consonant, the stem, and an ordinary [word ending](word-endings.md). The part consonant says which part the participant had in the event: `z` the doer, `d` what the event acts on or brings into being, or `b` the extra `/b/` party. The reach vowel says how far the label reaches: with `u` one act is enough, and `o` claims a practiced role, the kind English names as a job. Every role word picks one, so calling someone *a fighter* after a single fight takes a separate, visible choice. With the ending `-r`, you mean the participant of a particular earlier event (*the one teaching*).
+When English would name a person or thing from an event (*a teacher* from *teach*, *the one told*, *a building*), Ageben builds that name from the event’s stem as one word: a person or thing letter, then `w`, a reach vowel, a part consonant, the stem, and an ordinary [word ending](word-endings.md). The part consonant says which part the participant had in the event: `z` the doer, `d` what the event acts on or brings into being, or `b` the extra `/b/` party, such as the one told. The reach vowel says how far the label reaches: with `u` one act is enough, and `o` claims a practiced role, the kind English names as a job. So you can name someone from a single fight without calling them *a fighter*. With the ending `-r`, you mean the participant of a particular earlier event (*the one teaching*).
 
 
 ### Role compounds: the doer (`z`) {#role-compounds}
@@ -31,7 +31,7 @@ English *someone who teaches* names a person from what they do, using the same i
 
 Read `zwuzeduyol` piece by piece. The first `z` is the subject letter, because this person is the one who runs. After `w` comes `u`, which says one act is enough, and then a second `z`, which says the person is the doer of the event. The rest is `eduyo`, the root of `veduyol` (*teach*), and the ending `-l`.
 
-The two `z`s have different jobs. The first is the role the person has in your sentence. The second is the doer's own role letter: in the teaching itself, the one who taught sat in `/z/`. When the person is the direct object of your sentence, the first letter is `d` and the second stays `z`:
+The two `z`s are there for different reasons. The second is the doer's own role letter: in the teaching itself, the one who taught sat in `/z/`. The first follows the person's role in your sentence, so when the person is the direct object, the first letter is `d` and the second stays `z`:
 
 > `zazozon dwuzeduyol vayebel.`
 >
@@ -39,7 +39,7 @@ The two `z`s have different jobs. The first is the role the person has in your s
 >
 > "Azozon sees someone who teaches."
 
-No teaching needs to come up earlier in the conversation for either sentence. `u` also says nothing about how often the person teaches: one lesson is enough.
+Neither sentence needs any teaching to have come up earlier in the conversation, and `u` says nothing about how often the person teaches.
 
 The last letter is the ordinary [word ending](word-endings.md), and it works as it does on any content word: `-l` takes the stem’s everyday concrete sense, `-m` its abstract sense. The root `uvuvu` means *fight* with `-l` and *struggle* with `-m`:
 
@@ -55,7 +55,7 @@ The last letter is the ordinary [word ending](word-endings.md), and it works as 
 >
 > "Someone who struggles runs."
 
-When the event is a dictionary word built from two roots, the role compound takes the whole word as its stem: `zwuzanalayebel` is *someone who reads*, from `analayebel` *read*.
+When the event is a dictionary word, a two-root word that the dictionary lists as one entry, the role compound takes the whole word as its stem: `zwuzanalayebel` is *someone who reads*, from `analayebel` *read*.
 
 A noun that specifies the event goes in the same stem, before the event and joined to it with mid-word `x`: `zwuzodozexowurol` is *someone who walks dogs* (the doer of *dog-walking*). The noun's part in the event is as open as in English (*dog walker*, *coffee maker*). For an exact part, use a [hook](hooks.md#extra-noun), the short word before a `/b/` noun that does the job of an English preposition, or a second sentence.
 
@@ -70,7 +70,7 @@ A role compound has one part consonant, right after its reach vowel. It is never
 ### One time or a practice (`u` / `o`) {#one-time-or-a-practice}
 <!-- Agent summary: reach vowel slot: `u` = this episode: one act is enough, no claim about how often; `o` = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps; `zwozodozexowurol` a dog walker. `u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Cues: `u` ≈ none (a speck of time), `o` ≈ medium (a life they inhabit). -->
 
-English *a teacher* says more than *someone who teaches*: teaching is that person's practiced role, often a job. To say that, write `o` in the reach slot instead of `u`.
+English *a teacher* says more than *someone who teaches*: teaching is that person's practiced role, often a job. To say that, write `o` as the reach vowel instead of `u`.
 
 > `zwozeduyol veruvol.`
 >
@@ -102,7 +102,7 @@ A stem with a noun in it takes `o` the same way: `zwozodozexowurol` is *a dog wa
 ### This instance (`-r`)
 <!-- Agent summary: `-r` on a role compound = the participant of an event already mentioned, the one with the same stem: `zazozon veduyol. zwuzeduyor vezuvel.` = the one teaching sleeps; with `-l` the word is anyone who teaches (`zazozon veduyol. zwuzeduyol vezuvel.` = someone who teaches sleeps). Build: person or thing letter + `wu` + part consonant + the earlier verb's whole stem + `-r` (`vehohel`, stem `ehohe` → `zwuzehoher` the one sitting); a stem with a noun joined by `x` is resumed whole. Reach vowel reads the same on `-r`: `zwozeduyor` = the one teaching, in their practiced role. -->
 
-English *the one teaching* points at the doer of an event that was already mentioned. For that, put the ending `-r` on the role compound. Once the conversation has a matching event (*Azozon teaches*), `-r` on the same stem means the doer of that event:
+English *the one teaching* points at the doer of an event that was already mentioned. For that, put the ending `-r` on the role compound. The event it points at is the one with the same stem, here *Azozon teaches*:
 
 > `zazozon veduyol.`
 > `zwuzeduyor vezuvel.`
@@ -112,7 +112,7 @@ English *the one teaching* points at the doer of an event that was already menti
 >
 > "Azozon teaches. The one teaching sleeps."
 
-With `-l` in the same place, the word doesn't look back at Azozon's teaching. It means anyone who teaches:
+With `-l` in the same place, the word doesn't point back at Azozon's teaching. It means anyone who teaches:
 
 > `zazozon veduyol. zwuzeduyol vezuvel.`
 >
@@ -128,13 +128,13 @@ To build the `-r` form, take the whole stem of the earlier verb. In `vehohel` (*
 >
 > "Azozon sits. The one who sat walks."
 
-A stem with a noun joined in by `x`, like the dog-walking stem, is resumed whole as well. The reach vowel reads the same on `-r`: `zwozeduyor` is *the one teaching, in their practiced role*.
+A stem with a noun joined in by `x`, like the dog-walking stem, is resumed whole as well. The reach vowel means the same with `-r`: `zwozeduyor` is *the one teaching, in their practiced role*.
 
 ### The undergoer (`d`) {#the-undergoer-d}
 <a id="the-undergoer-u"></a>
 <!-- Agent summary: part consonant `d` = the undergoer: who or what sat in `/d/` in the event, either what the verb acts on (*see*) or what it brings into being (*construct*); the verb says which. `-l` = anyone it happens to (*someone seen*; `dwudoguyol` something built); `-r` = the undergoer of the latest matching event: `zazozon dogozel vayebel. zwudayeber veruvol.` = the one seen runs; part `z` on the same event: `zazozon dogozel vayebel. zwuzayeber veruvol.` = the one seeing runs. As a direct object the word starts with `d` and has part `d` too: `zalazun voguyol. zazozon dwudoguyor vayebel.` = Azozon sees what Alazun built. -->
 
-English *the one seen* or *the one fought* names the person an event happens to. In the event's own sentence that person sat in `/d/`, the direct object's letter, so write `d` as the part consonant. With `-l`, it is anyone it happens to (*someone seen*); with `-r`, it is the undergoer of the latest matching event.
+English *the one seen* or *the one fought* names the person an event happens to. In the event's own sentence that person sat in `/d/`, the direct object's letter, so write `d` as the part consonant. Whoever or whatever sat in `/d/` is the event's **undergoer**. With `-l`, the word means anyone it happens to (*someone seen*); with `-r`, it means the undergoer of the latest matching event.
 
 > `zazozon dogozel vayebel.`
 > `zwudayeber veruvol.`
@@ -166,7 +166,7 @@ In the next example the role compound is itself a direct object, so it starts wi
 <a id="the-extra-b-party-o"></a>
 <!-- Agent summary: part consonant `b` = the extra `/b/` party of the event: the recipient (a `/b/` word with no relation word before it), or, for a relation stem, the other party (the `/b/` word right after the relation word). `zazozon vezuyol. zwubezuyor veruvol.` = the one spoken to runs; `zazozon daral varal balazun. zwubarar veruvol.` = the one paid runs, vs part `d`: `zazozon daral varal balazun. zahelan dwudarar vayebel.` = Ahelan sees what is paid. No prior event needed: `zwubezuyol` someone told something, `zwobezuyol` a confidant. Relation stem: `zazozon gawem blalazun. zwubawer veruvol.` = the one Azozon is bound to runs. Not the *for* party: hook `ol` + `/b/` is who the act is meant to benefit, not the recipient (`zazozon daral varal ol balazun.`: nobody is named as the one paid). Table: part `z` = doer, `d` = what the event acts on or makes, `b` = extra `/b/` party; each is the role letter the participant sat in. A role compound fills `/z/`, `/d/`, `/b/` or `/ɡ/` (`zazozon daral varal bwozeduyol.`); under `/y/` with `-n` or `-r` it calls someone (`ywozebebun`). Stem = an event or a state (`zwuzonumul` someone who is angry); a special pronoun is not a stem (`zwuzuwen` is not a word), the same root on `-l` is (`zwuzuwel` someone who performs). `-l`, `-m`, `-n` = any such participant; `-r` = this instance: the latest verb, event noun or relation with that whole stem, including a stem inside a role compound. vs role pointer: the same word with the event stem left out, ending after its pointer vowel and ending (`zwuzer`); a compound's stem goes on (`zwuzaruyol` someone who writes). -->
 
-English *the one told* names the person who gets the telling. In the event's own sentence, that person is the recipient: a `/b/` word with no relation word before it, the [extra noun](clause.md#extra-nouns) that receives what the verb passes on. To name them from the verb stem, write `b` as the part consonant.
+English *the one told* names the person who is told something. In the event's own sentence, that person is the recipient: a `/b/` word with no relation word before it, the [extra noun](clause.md#extra-nouns) that receives what the verb passes on. To name them from the verb stem, write `b` as the part consonant.
 
 > `zazozon vezuyol.`
 > `zwubezuyor veruvol.`
@@ -192,7 +192,7 @@ A payment has both a `/d/` and a `/b/`: the money is the direct object and the p
 
 You can name that party with no prior telling: `zwubezuyol` is someone told something (the `-l` sense of *speech*), and `zwobezuyol` is *a confidant*, someone regularly told things.
 
-Some stems name a relation (who is bound to whom), not an action. The other person of that relation is the `/b/` word right after the relation word. The same `b` names that person from the relation stem (*the other party of the bond*).
+Some stems name a relation (who is bound to whom), not an action. The other person of that relation is the `/b/` word right after the relation word, and the same `b` names that person from the relation stem (*the other party of the bond*). So the extra `/b/` party is the recipient of an action or the other person of a relation.
 
 > `zazozon gawem blalazun.`
 > `zwubawer veruvol.`
@@ -222,7 +222,7 @@ A role compound fills `/z/`, `/d/`, `/b/`, or `/ɡ/`. On `/b/`, for example, it 
 
 Its stem is an event or a state: `zwuzonumul` is *someone who is angry*. A [special pronoun](pronouns.md#special-pronouns) such as `uwen` (*the speaker*) names a person, not an event, so `zwuzuwen` is not a word. The same root on `-l` is an ordinary content word with a verb sense (*perform*), so it can be a stem: `zwuzuwel` is *someone who performs*.
 
-With `-l`, `-m`, or `-n`, the word is *any* such participant: someone who does it, something it acts on or makes, someone told. `-r` looks back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*. The part consonant still says which part you mean: doer, undergoer, or extra `/b/` party.
+With `-l`, `-m`, or `-n`, the word is *any* such participant: someone who does it, something it acts on or makes, someone told. `-r` points back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*.
 
 **Compare with:** a [role pointer](pronouns.md#role-pointers) is this same word with the event stem left out. After its pointer vowel and ending the word ends (`zwuzer`, *whoever did the latest thing*), while a compound's stem goes on (`zwuzaruyol`, *someone who writes*).
 
