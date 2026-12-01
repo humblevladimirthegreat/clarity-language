@@ -92,7 +92,7 @@ export type Frame = {
   party?: Term;
   /** The clause it embeds: a condition, a quote. */
   content?: Reading[];
-  /** The hosted `/b/`: a hinge's condition noun, a channel's source, a sake's stake holder. */
+  /** The hosted `/b/`: a hinge's condition noun, a channel's source, a feeling word's urge landmark (how-you-feel.md#urge-landmark). */
   hosted?: Term;
   /**
    * Frames held inside this one: the stance or intention a contrary zone holds (contrary-to.md#contrary-to-stance), or

@@ -554,7 +554,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.deepEqual(orders(one("z-speaker | th-WANT-lasting | th-plan-itinerary | v-walk")), ["intention>intention rule"]);
   });
 
-  it("stand-in-vowels.md:126: a plan covers a later `because` hinge", () => {
+  it("stand-in-vowels.md#stand-in-back: a plan covers a later `because` hinge", () => {
     const reading = one("th-plan-itinerary | z-Azozon | v-walk | [th-because | bl-that-clause] | z-Alazun | v-tell");
     assert.deepEqual(orders(reading), ["intention>hinge rule"]);
     assert.ok(reading.links.some((l) => l.kind === "standIn"));
@@ -697,6 +697,14 @@ describe("reader: scope rows the reader needs (R6b)", () => {
     const [stake] = read("[th-autonomy-unmet-irreversible-STAYING-OPEN | bl-Azozon]");
     assert.deepEqual(stake!.frames.map((f) => `${f.family} ${f.key}`), ["sake lexReading:sake"]);
     assert.equal(stake!.frames[0]!.party?.kind, "thing");
+  });
+
+  it("how-you-feel.md#urge-landmark: after an `e`, `o` or `u` urge the `bl-` word is the landmark, after `a` the party", () => {
+    const [away] = readText("thewathumum blalazun.", tables);
+    assert.equal(away!.frames[0]!.party, undefined);
+    assert.ok(away!.frames[0]!.hosted?.kind === "thing" && away!.frames[0]!.hosted.root === "alazu");
+    const [stay] = readText("thewathumam blalazun.", tables);
+    assert.equal(stay!.frames[0]!.party?.kind, "thing");
   });
 });
 

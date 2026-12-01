@@ -247,7 +247,9 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       const q = termNumber(query);
       const t = termNumber(target);
       if (q || t) return q !== undefined && t !== undefined && sameNumberWord(q, t);
-      return target.kind === "thing" && target.root === query.root && target.named === query.named;
+      // One of a name (`-ln`, proper-names.md#name-instance--ln) is not the named one: each fits only its own ending.
+      const instance = (t: Term): boolean => t.kind === "thing" && t.values?.ending === "ln";
+      return target.kind === "thing" && target.root === query.root && target.named === query.named && instance(target) === instance(query);
     }
     case "speaker":
     case "listener":

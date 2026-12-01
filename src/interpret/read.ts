@@ -35,7 +35,7 @@ import type {
 } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
-import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, nextSentence, placeFrame, previousSentence, termValues, thing, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
+import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, nextSentence, placeFrame, previousSentence, takesParty, termValues, thing, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
@@ -296,7 +296,7 @@ function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   if (here.ctx.blanks.has(word) && word.family.kind === "number") detail.hosted = { kind: "blank", word };
   const hosted = hostedTerm(pkg.hosted, here, clause, detail.frames?.[0]);
   if (hosted) {
-    if (row?.cls === "frame:sake" && detail.frames?.[0]) detail.frames[0].party = hosted;
+    if (row?.cls === "frame:sake" && detail.frames?.[0] && takesParty(detail.frames[0])) detail.frames[0].party = hosted;
     else detail.hosted = hosted;
   }
   return detail;
@@ -358,7 +358,7 @@ function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
   for (const w of unit.modifiers) modifier(w, here, detail);
   const hosted = hostedTerm(unit.hosted, here, clause, frame);
   if (hosted) {
-    if (frame && (frame.family === "sake" || frame.family === "holder")) frame.party = hosted;
+    if (frame && takesParty(frame)) frame.party = hosted;
     else if (frame) frame.hosted = hosted;
     else detail.hosted = hosted;
   }
@@ -685,7 +685,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     const seamHost = frame.family === "holder" ? here.reading.frames.find((f) => f.words[0] === word && f.holderHost) : undefined;
     if (hosted) {
       if (seamHost) seamHost.hosted = hosted;
-      else if (frame.family === "sake" || frame.family === "holder") frame.party = hosted;
+      else if (takesParty(frame)) frame.party = hosted;
       else frame.hosted = hosted;
     }
     if (frame.family === "holder" && !frame.party) {

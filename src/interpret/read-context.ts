@@ -217,6 +217,20 @@ export function frameOf(key: string, word: LexWord | undefined, here: Here | und
   return { family, construction: constructionFor(key, word), key, anchor: row.anchor, words: word ? [word] : [], values: word ? wordValues(word) : {} };
 }
 
+/** Urges with no landmark: STAYING, HELD, UNPLACED (how-you-feel.md#urge-landmark). */
+const STAKE_URGES = new Set(["a", "ae", "ue"]);
+
+/**
+ * Whether a frame's hosted `bl-` word is its party: a holder's, or a sake word's whose stake it is (for-a-sake.md#whose-stake).
+ * After a feeling word whose urge moves you relative to someone (`e`, `o`, `u` and their pairs), the `bl-` word is the urge's
+ * landmark instead, held as `hosted` (how-you-feel.md#urge-landmark: "`thewathumum blalazun.`" gets away from Alazun).
+ */
+export function takesParty(frame: Frame): boolean {
+  if (frame.family === "holder") return true;
+  if (frame.family !== "sake") return false;
+  return !frame.values.horizon || STAKE_URGES.has(frame.values.locus ?? "");
+}
+
 /**
  * A holder seam's host stance: the channel, MAY or NOTIONAL its left root names (holder.md#naming-a-holder). The seam word has
  * no overlay of its own, so the host row's gloss is the stance word's own field, as a plain `/th/` overlay carries it.

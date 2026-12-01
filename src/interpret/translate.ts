@@ -214,6 +214,9 @@ export class Translator {
     if (known) return known;
     switch (t.kind) {
       case "thing": {
+        // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
+        // written as a first mention of the name's kind, never as the named one's constant.
+        if (t.named && t.values?.ending === "ln" && ctx.asserted) return this.firstMention(t, place, ctx);
         if (t.named) {
           const text = name(t.root);
           this.individuals.set(text, t);
