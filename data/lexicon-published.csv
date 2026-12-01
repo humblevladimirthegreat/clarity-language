@@ -1402,7 +1402,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 𐃉,sword,uzowu,tool,takes-away,medium,z,warfare,a sword is made for war; warfare is waging war,,,
 𐃌,chariot,ehava,doing,holds,big,h,conquest,a chariot carries the conqueror; conquest is taking by force,,,
 𓄛,animal,anoza,creature,holds,medium,n,,the hide sign marks words for animals in hieroglyphs,,creature; beast,
-𓉐,room,uraha,place,holds,big,r,,the floor-plan sign is a walled space with a doorway,,chamber,
+𓉐,room,uraha,place,holds,big,r,,the floor-plan sign is a walled space with a doorway,,chamber,ranges.md#intermediate-practice
 𓊲,table,edohe,place,one,medium,d,,a low table set with offerings,,,hooks.md#beginner-practice
 𝄐,hold,ohuro,counting,order,none,h,lingering,a hold (fermata) keeps a note longer than its beat; lingering is staying past the expected time,,fermata,
 𝄒,breath-mark,oburu,counting,takes-away,none,b,breather,a breath mark gives the singer a moment to breathe; a breather is a short break to recover,,,
