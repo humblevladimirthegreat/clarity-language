@@ -1185,6 +1185,10 @@
     "hash": "4a666993685e",
     "reads": []
   },
+  "src/interpret/solve-claims.test.ts": {
+    "hash": "121faf57f234",
+    "reads": []
+  },
   "src/interpret/solve-fill.test.ts": {
     "hash": "8e2ee953ed9c",
     "reads": []
