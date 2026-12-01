@@ -14,8 +14,11 @@ Inbound links: npm run page-refs -- because-and-iff.md
 English *if*, *only if*, *if and only if*, and *because* each tie an outcome to a condition. Ageben has a hinge for each, and the hinge also says which way the link runs and whether you claim the condition is a fact. *Unless* and *even if* are built on the *if* hinge `thohem`: *unless* changes the word that stands for the next sentence, and *even if* puts the *although* hinge `thezem` before it.
 
 ### Choosing the hinge {#choosing-a-hinge}
+<!-- Agent summary: choose a condition hinge by two questions: which way the link runs (condition is enough / outcome needs it / both) and whether the condition is claimed as a fact. `thohem` *if* = enough, not claimed. `thahum` *because* = enough, claimed as the reason. `thebem` *only if* = needed, not claimed. `thebem thahum` *only because* = needed and claimed: two hinges, `thebem` first, the condition after `thahum` (`zazozon vowurol thebem thahum blerulal.`; without `thahum`, `zazozon vowurol thebem blerulal.` leaves the rain open). `thewum` *if and only if* = both ways, not claimed. All end `-m`: `/th/` after a verb, `/ɡ/` after a noun (`gohem`, `gahum`, `gebem`, `gebem gahum`, `gewum`; `zerulal gahum blugalal.`, `zerulal gewum blugalal.`). Contrast: `zazozon vowurol thohem blarl zalazun vezuvel.` (sleep not claimed) vs `zazozon vowurol thahum blarl zalazun vezuvel.` (sleep stated as fact and as the reason). Several conditions → a join in `/b/` (`thohem blugalal blozulal baem`). Plain words keep ordinary endings (`zahul` a wall, `zewum` reciprocity). Noun after a because hinge = an act or a thing, not a person: *because of Alazun* → `thahum blarl` + what Alazun did (`zazozon vowurol thahum blarl zalazun vezuyol.`); a name there = a named event or place. A stance word or a whose-view word inside the sentence after `blarl` belongs to that sentence: `zazozon vowurol thahum blarl zalazun thomam vezuvel.` = the guess is the reason. Fact as the reason, outcome only possible → hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`). *If and only if* also = `thohel` / `thebel` (hinge closed with `-l`); `thewum` says both ways in one word. -->
 
-Beginner gave you a hinge for each of these four; the table sets them side by side and adds *only because*. Pick the hinge by which way the link runs (the condition is enough, the outcome needs it, or both) and by whether you claim the condition is a fact, so the listener hears both from the one word. Hinges take `-m`, on `/th/` after a verb and on `/ɡ/` after a noun. As plain words the roots take ordinary endings (`zahul` *a wall*; `zewum` *reciprocity*).
+Beginner gave you a hinge for *if*, *only if*, *if and only if* and *because*. The table sets them side by side and adds *only because*. To pick one, ask two questions. Which way does the link run: is the condition enough for the outcome, does the outcome need it, or both? And do you claim that the condition is a fact?
+
+One word answers both questions. Hinges take `-m`, on `/th/` after a verb and on `/ɡ/` after a noun.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -25,7 +28,17 @@ Beginner gave you a hinge for each of these four; the table sets them side by si
 | **`thebem thahum` / `gebem gahum`** | needed; condition asserted | *only because* / *depends on* | | 🧻 then 🧱: needed, and named as a fact |
 | **`thewum` / `gewum`** | both ways; condition not asserted | *if and only if* | `ewul` *lock-and-key* | 🔐: each works only with the other |
 
-Several conditions can sit inside `/b/` as a [join](/joins) (`thohem blugalal blozulal baem` *if clouds and/or snow*).
+One way to learn the table: `thohem`, `thebem` and `thewum` leave the condition open, and `thahum` is in both rows that claim it. As plain words, the same roots take ordinary endings: `zahul` is *a wall*, and `zewum` is *reciprocity*.
+
+To see what claiming the condition changes, take one sentence with `thohem` and then with `thahum`. With `thohem`, Alazun's sleep is enough for the walk, and you don't say whether Alazun is asleep:
+
+> `zazozon vowurol thohem blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [th-if | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks if Alazun is asleep."
+
+With `thahum`, you state that Alazun is asleep and give it as the reason:
 
 > `zazozon vowurol thahum blarl zalazun vezuvel.`
 >
@@ -33,11 +46,15 @@ Several conditions can sit inside `/b/` as a [join](/joins) (`thohem blugalal bl
 >
 > "Azozon walks because Alazun is asleep."
 
+After a noun with no verb, the hinge takes `/ɡ/`, and the sentence is a claim about that noun:
+
 > `zerulal gahum blugalal.`
 >
 > z-rain | [g-because | bl-cloud]
 >
 > "There is rain because of the clouds."
+
+`thewum` goes in the same place as `thohem`. It says the link runs both ways, and it doesn't claim the condition either:
 
 > `zazozon vowurol thewum blarl zalazun vezuvel.`
 >
@@ -45,13 +62,15 @@ Several conditions can sit inside `/b/` as a [join](/joins) (`thohem blugalal bl
 >
 > "Azozon walks if and only if Alazun is asleep."
 
+That rules out a walk while Alazun is awake, and it rules out Alazun asleep with no walk. After a noun, the form is `gewum`:
+
 > `zerulal gewum blugalal.`
 >
 > z-rain | [g-iff | bl-cloud]
 >
 > "There is rain if and only if there are clouds."
 
-*Only because* stacks two hinges: `thebem` (the outcome needs it), then `thahum` with the condition (and it is a fact).
+English *only because* says two things at once: the outcome needs the condition, and the condition is a fact. Ageben uses two hinges in a row for it, `thebem` and then `thahum` with the condition:
 
 > `zazozon vowurol thebem thahum blerulal.`
 >
@@ -59,15 +78,42 @@ Several conditions can sit inside `/b/` as a [join](/joins) (`thohem blugalal bl
 >
 > "Azozon walks only because of the rain."
 
-A noun after a because hinge names an act or a thing, not a person. For *because of Alazun*, say what Alazun did as a sentence after `blarl`. A name after the hinge is a named event or place (a storm, a city), never the person.
+Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azozon walks only if it rains*, which leaves open whether it's raining. After a noun, both hinges take `/ɡ/`: `gebem gahum`.
 
-A stance word inside the sentence after `blarl`, or a word there that says whose view the claim is, belongs to that sentence: *because Alazun may be asleep* gives the guess as the reason, not the sleeping. When a fact is the reason and the outcome is only possible, put the hinge first with `blarth`, then MAY (`thahum blarth thomam …`).
+Several conditions can go in `/b/` together as a [join](/joins), a list of items with one join word after them (`thohem blugalal blozulal baem` *if clouds and/or snow*).
+
+English *because of Alazun* names a person, but a noun after a because hinge names an act or a thing. Say what Alazun did, as a sentence after `blarl`:
+
+> `zazozon vowurol thahum blarl zalazun vezuyol.`
+>
+> z-Azozon | v-walk | [th-because | bl-that-clause] | z-Alazun | v-tell
+>
+> "Azozon walks because Alazun speaks."
+
+A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun.
+
+A stance word inside the sentence after `blarl` belongs to that sentence, and so does a word there that says whose view the claim is. Put MAY there, and the reason you give is the guess:
+
+> `zazozon vowurol thahum blarl zalazun thomam vezuvel.`
+>
+> z-Azozon | v-walk | [th-because | bl-that-clause] | z-Alazun | th-MAY | v-sleep
+>
+> "Azozon walks because Alazun may be asleep."
+
+Sometimes the reason is a fact and the outcome is the part that's only possible. Then put the hinge first with `blarth`, the stand-in that points back to the last statement, and put MAY after it. The reason is the statement that came before:
+
+> `zalazun vezuvel. thahum blarth thomam zazozon vowurol.`
+>
+> z-Alazun | v-sleep . [th-because | bl-that-same-claim] | th-MAY | z-Azozon | v-walk
+>
+> "Alazun is asleep. Because of that, Azozon may walk."
 
 **Compare with:** *if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`, as *Closed hinges* shows. `thewum` says both ways in one word.
 
 ### Unless and even if {#unless-and-even-if}
+<!-- Agent summary: *unless* = *if … not*: `thohem blurl`, with the stand-in `blurl` in place of `blarl` (`u` = something to avoid); the outcome holds unless the next sentence is true (`zazozon vowurol thohem blurl zalazun vezuvel.` vs `zazozon vowurol thohem blarl zalazun vezuvel.` = *if*). *Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`). `thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`). -->
 
-English *unless* means *if … not*. Keep `thohem`, but use the stand-in `blurl` instead of `blarl` ([stand-in vowels](stand-in-vowels.md#stand-in)): the outcome holds unless the next sentence is true.
+English *unless* means *if … not*. Keep `thohem`, and change the stand-in after it from `blarl` to `blurl`, the [stand-in](stand-in-vowels.md#stand-in) whose `u` marks the next sentence as something to avoid. The outcome then holds unless the next sentence is true. With `blarl`, `zazozon vowurol thohem blarl zalazun vezuvel.` is *Azozon walks if Alazun is asleep*. Here is the same sentence with `blurl`:
 
 > `zazozon vowurol thohem blurl zalazun vezuvel.`
 >
@@ -75,7 +121,15 @@ English *unless* means *if … not*. Keep `thohem`, but use the stand-in `blurl`
 >
 > "Azozon walks unless Alazun is asleep."
 
-For *even if*, put the *although* hinge `thezem` right before `thohem`. You still do not claim the condition is true, and the outcome holds either way.
+For *even if*, put the *although* hinge `thezem` right before `thohem`. On its own, `thezem blarl` is *although*, and it takes the obstacle as a fact:
+
+> `zazozon vowurol thezem blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [th-although | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks although Alazun is asleep."
+
+With `thohem` after it, you don't claim that Alazun is asleep, and the walk holds either way:
 
 > `zazozon vowurol thezem thohem blarl zalazun vezuvel.`
 >
@@ -89,8 +143,19 @@ For *even if*, put the *although* hinge `thezem` right before `thohem`. You stil
 | **`thezem thohem blarl`** | *even if* |
 
 ### Closed hinges {#closed-hinges}
+<!-- Agent summary: a hinge takes a B (the `/b/` word after it) as a hook does, so the hook endings apply: `-m` = room for more than B, `-l` = B is the whole of it. A closed hinge keeps its own reading and adds *and B is the only one*; use `-l` to rule the other conditions out in the same word. `thohel` = B is enough and the only route = *if and only if* (`zazozon vowurol thohel blarl zalazun vezuvel.`; `thohem` leaves other routes open). `herol` = during B and at no other time, *only while* / *as long as* (`zazozon vowurol herol blozulul.` vs `zazozon vowurol herom blozulul.` = *while*, other times left open). `thebel` = B is needed and the only requirement = *all it takes is B*, so also *if and only if* (`thebem`: other things may be needed too). `thoval` = B is the whole aim, *only so that* / *just so that* (`thovam` = *so that*). `/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`). Closing *if* → *if and only if*; for *only if* keep `thebem`. Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first. Exception: `thahul` keeps its fault reading, so *only because* stays `thebem thahum`. No closed form: *until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, the *as of* hinges. -->
 
-A hinge takes a B, the `/b/` word after it, just as a hook does, so the [closed and open endings](/hooks#closed-and-open-endings) of hooks apply to hinges too. `-m` leaves room for more than B, and `-l` says B is the whole of it. A hinge with `-l` keeps its own reading and adds *and B is the only one*. Plain `thohem` leaves room for other routes to the outcome; `thohel` says B is enough and no other route leads there. Use `-l` when you want to rule the other conditions out in the same word.
+A hinge takes a B, the `/b/` word after it, as a hook does, so the [closed and open endings](/hooks#closed-and-open-endings) of hooks apply to hinges too. `-m` leaves room for more than B, and `-l` says B is the whole of it. A hinge with `-l` keeps its own reading and adds *and B is the only one*. Use `-l` when you want to rule the other conditions out in the same word.
+
+Here is *if* with each ending. Plain `thohem` leaves room for other routes to the outcome, so `zazozon vowurol thohem blarl zalazun vezuvel.` allows a walk when Alazun is awake too. `thohel` says B is enough and no other route leads there:
+
+> `zazozon vowurol thohel blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [th-iff.enough | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks if and only if Alazun is asleep."
+
+The table lists the closed hinges:
 
 | Ageben | Reading | English |
 |--------|---------|---------|
@@ -99,11 +164,15 @@ A hinge takes a B, the `/b/` word after it, just as a hook does, so the [closed 
 | **`thebel` / `gebel`** | B is needed, and B is the only requirement | *all it takes is B*, so also *if and only if* |
 | **`thoval` / `goval`** | B is the whole aim | *only so that*, *just so that* |
 
-> `zazozon vowurol thohel blarl zalazun vezuvel.`
+The other three close the same way. `herom` is *while*, and it leaves room for a walk at other times:
+
+> `zazozon vowurol herom blozulul.`
 >
-> z-Azozon | v-walk | [th-iff.enough | bl-that-clause] | z-Alazun | v-sleep
+> z-Azozon | v-walk | [h-while | bl-storm]
 >
-> "Azozon walks if and only if Alazun is asleep."
+> "Azozon walks while the thunderstorm lasts."
+
+With `herol`, the walk happens during the storm and at no other time:
 
 > `zazozon vowurol herol blozulul.`
 >
@@ -111,11 +180,15 @@ A hinge takes a B, the `/b/` word after it, just as a hook does, so the [closed 
 >
 > "Azozon walks only while the thunderstorm lasts."
 
+`thebem` says B is needed, and other things may be needed too. `thebel` says B is the only requirement, which English puts as *all it takes*:
+
 > `zazozon vowurol thebel blarl zalazun vezuvel.`
 >
 > z-Azozon | v-walk | [th-iff.needed | bl-that-clause] | z-Alazun | v-sleep
 >
 > "All it takes for Azozon to walk is that Alazun is asleep."
+
+`thovam` is *so that*, your aim for the event, and `thoval` says B is the whole aim:
 
 > `zazozon vowurol thoval blarl zalazun vezuvel.`
 >
@@ -123,7 +196,7 @@ A hinge takes a B, the `/b/` word after it, just as a hook does, so the [closed 
 >
 > "Azozon walks only so that Alazun sleeps."
 
-Each closed hinge also has its `/ɡ/` form, which hangs the same reading on a noun or stands as the predicate, as `gewum` does:
+Each closed hinge also has its `/ɡ/` form, which attaches the same reading to a noun or stands as the predicate, as `gewum` does. In the first example it's attached to the walk, and in the other three it's the predicate:
 
 > `zalazun dowurol gerol blozulul vayebel.`
 >
@@ -149,9 +222,11 @@ Each closed hinge also has its `/ɡ/` form, which hangs the same reading on a no
 >
 > "Alazun is here only for the clouds."
 
-Closing *if* gives *if and only if*, not *only if*; for *only if*, keep `thebem`. `thohel` and `thebel` reach the claim `thewum` makes from either side. Pick `thohel` when you start from *B is enough*, `thebel` when you start from *B is needed*, and `thewum` when neither side comes first.
+Closing *if* gives *if and only if*, because `thohel` still says B is enough. *Only if* doesn't say that, so for *only if* keep `thebem`.
 
-The exception is `thahul`. You met it as *because*, where the reason broke a norm ([fault](/fault#fault)), and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that meets an English job.
+`thohel` and `thebel` make the same claim as `thewum`, so you have three ways to say *if and only if*. Pick `thohel` when you start from *B is enough*, `thebel` when you start from *B is needed*, and `thewum` when neither side comes first.
+
+The exception is `thahul`. You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that meets an English job.
 
 ### Practice {#intermediate-practice}
 
