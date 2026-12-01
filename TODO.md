@@ -102,6 +102,13 @@ Grammar gaps (points the lesson rewrites left out because no grammar page states
 -relations.md: how *for* / *on behalf of* differ from the benefit hook `ol`, and what `geham` / `ganem` mean on a noun beyond the inline gloss
 -relations.md: *as if* has no example (not taught by this point); the H1's job line lists *between*, *part of*, *as of*, which the page does not teach
 -realizer: causation.md's new `thohem blarl` examples stop at `gap:noRule overlay:clause_hinge:th`, and the `derl` one at `gap:noRule lexReading:standIn`
+-very-and-slightly.md: the order of the five degree words from weakest to strongest, which one is the default, whether leaving out a degree word leaves strength unstated, and where `haburom` may stand in the sentence
+-sentence-linkers.md: whether a topic word's `-l` / `-m` / `-n` is the word's own content ending; what `-r` on a linker means (`xahor` glosses `x-←east`); `yaol` with a goodbye has no example
+-sentence-linkers.md: a period-closed call leaves the addressee "up to the conversation", while speech-moves.md says `zawan` is the one called until the next call; reconcile
+-because-and-iff.md: "when unsure, keep `-m`" is stated for hooks only (hooks.md), not for hinges
+-because-and-iff.md / parser: `zerulal gebem gahum blugalal.` parses as one noun phrase with no predicate, unlike `zerulal gahum blugalal.`, though the table lists `gebem gahum` as the after-a-noun form of *only because*: a parser gap or a table row to settle
+-causation.md: the English test for *whether* (swap in *if*; same meaning means `derl`) is stated on no owning page
+-realizer: the new clause-hinge examples on because-and-iff.md and the clause-join example on sentence-linkers.md stop at `gap:noRule overlay:clause_hinge:th` and the clause-join gap
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
