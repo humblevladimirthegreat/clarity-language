@@ -69,13 +69,18 @@ export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): stri
 
 /**
  * A sake word on `/ɡ/` after a noun you keep (sakes.md#word-shape, sakes.md#personal-possession): the adjective is the
- * sake word itself, which carries its one sake frame, so it is written from that frame.
+ * sake word itself, which carries its one sake frame, so it is written from that frame. A feeling word whose urge moves
+ * you relative to someone (how-you-feel.md#urge-landmark: `zonal gawethumem blalazun`) has that landmark on the
+ * adjective, not on its frame, and it is the `bl-` word right after it.
  */
 export function sakeAdjective(detail: MeaningDetail, tables: ClassifyTables): string {
   const [frame, ...more] = detail.frames ?? [];
-  const plain = !detail.content && !detail.hosted && !detail.details?.length && !detail.values.plural;
-  if (!frame || more.length || !plain || frame.values.pos !== "g" || !isSakeWord(frame)) throw new Unrealized("noRule", `a ${detail.key} word with more than its sake frame`);
-  return sakeWordGloss(frame, tables);
+  const plain = !detail.content && !detail.details?.length && !detail.values.plural;
+  const landmark = detail.hosted && frame && !frame.party && !frame.hosted && !sakeTakesParty(frame) ? detail.hosted : undefined;
+  if (!frame || more.length || !plain || (detail.hosted && !landmark) || frame.values.pos !== "g" || !isSakeWord(frame))
+    throw new Unrealized("noRule", `a ${detail.key} word with more than its sake frame`);
+  const word = sakeWordGloss(frame, tables);
+  return landmark ? unit([word, landmarkOf(landmark, tables)]) : word;
 }
 
 /**
