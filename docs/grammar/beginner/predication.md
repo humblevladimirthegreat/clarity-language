@@ -4,7 +4,7 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #classification: 1 rejection
+- #property-is-adj: 1 rejection
 - #existence: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 canonical choice
 - #identity: 1 construction home, 1 overlay row, 2 interpreter rows, 2 interpreter classes
 Inbound links: npm run page-refs -- predication.md
