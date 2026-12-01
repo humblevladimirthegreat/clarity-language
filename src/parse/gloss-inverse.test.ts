@@ -288,6 +288,8 @@ describe("glossToAgeben", () => {
       ["z-dog-x | v-walk . d-←dog-x | v-sing", "zodozelx vowurol. dodozerx vozuyel"],
       ["z-←loyalty | v-walk", "zodozerm vowurol"],
       ["d-←volume | v-walk", "dugowurm vowurol"],
+      ["z-←episode-agent-construct | v-sleep", "zwuzoguyor vezuvel"],
+      ["z-←episode-patient-see | v-sleep", "zwudayeber vezuvel"],
       // A role compound's stem in its verb sense.
       ["z-episode-patient-see | v-walk", "zwudayebel vowurol"],
       ["g-episode-patient-see-able", "gwudayebexal"],

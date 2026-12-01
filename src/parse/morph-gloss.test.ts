@@ -191,6 +191,9 @@ describe("morphGlossLine — glosses.md single words", () => {
     // A pinned resume with no antecedent of that sense glosses the root in the pinned sense.
     expectLine("zodozerm vowurol.", "z-←loyalty | v-walk");
     expectLine("dugowurm vowurol.", "d-←volume | v-walk");
+    // A role compound's **-r** with no antecedent keeps its arrow, as a plain noun's does.
+    expectLine("zwuzoguyor vezuvel.", "z-←episode-agent-construct | v-sleep");
+    expectLine("zwuzoguyorx vezuvel.", "z-←episode-agent-construct-x | v-sleep");
   });
 
   it("mid-word x families", () => {
@@ -199,13 +202,13 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("zozedexogudaxedudan", "z-Ozede-x-Oguda-x-Edudan");
     expectLine("vowuroxol", "v-walk-unable-temporary");
     expectLine("thuwathem", "th-competence-ought-unasked");
-    expectLine("zwuzezuyor", "z-episode-agent-tell");
+    expectLine("zwuzezuyor", "z-←episode-agent-tell");
     expectLine("zwuzuvuvul", "z-episode-agent-fight");
     expectLine("zwuzuvuvum", "z-episode-agent-struggle");
     expectLine("zwubezuyol", "z-episode-recipient-tell");
     // A role compound's stem is an event: the root's verb sense when it has one.
     expectLine("zwudayebel", "z-episode-patient-see");
-    expectLine("zwudayeber", "z-episode-patient-see");
+    expectLine("zwudayeber", "z-←episode-patient-see");
     expectLine("gwudayebexal", "g-episode-patient-see-able");
     expectLine("xrowul", "x-starting-with");
   });

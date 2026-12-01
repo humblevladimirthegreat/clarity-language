@@ -376,7 +376,7 @@ z-Azozon | g-role-agent-construct
 ::: details Show answer
 `zwuzoguyor vezuvel.`
 
-z-episode-agent-construct | v-sleep
+z-←episode-agent-construct | v-sleep
 
 With no earlier building in the conversation, **`-r`** points at the building you both already know.
 :::

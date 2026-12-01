@@ -454,6 +454,9 @@ export function sensePieces(
       }
       return [`←${senseLabel(antecedent, tables, {})}`];
     }
+    // No antecedent: a role compound keeps its arrow as a plain noun does, so the inverse spells **-r**
+    // (`zwuzoguyor` → `z-←episode-agent-construct`; glosses.md § Round trip).
+    if (family.kind === "x" && family.xFamily === "role" && !word.overlay) return [`←${xPieces(word, tables)[0]}`];
     if (family.kind === "content") {
       const house = family.roots.map((root) => houseCast()[root]).find(Boolean);
       if (house) return [`←${house}`];
