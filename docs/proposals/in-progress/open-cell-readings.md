@@ -1,6 +1,6 @@
 # Readings for six open cells
 
-**Status:** IN PROGRESS, 2026-12-01. Phase 2 done (U3a, U5, U6b, and U3b moved up from P3; 3113b8d..03c517e): the `/w/` likeness pair `wewem` / `wewel` + a `/b/` model, parsed, read, realized and taught on relations.md and exactly-like.md (design § 3); the range on a labelled landmark's `/ɡ/` number on ranges.md (design § 5); the closed-hinge entry and lead, the *if* door cue and `erol` by its rule (design § 6). U3b ran in P2 because U3a's constructions failed the phase gate untaught, so P3 holds U4 and U7. Phase 1 done (U1, U2, U6a). The user settled D1 to D10 on 2026-11-25; none is left open. Agent decisions, all autonomous: the likeness `/w/` overlay rows `ewem,w` / `ewel,w` (high); `wewem` + adjective with no `/b/` model rejected as `likenessIntroduceModel`, the as-of shape D4 names, with an open entry (medium). No review-later decision. The commit before P1, for S1, is `0a82fd1`. Next: *Carry out phase 3 of `open-cell-readings.md`*.
+**Status:** IN PROGRESS, 2026-12-01. Phase 3 done (U4, U7; 97a0eb3..f8ac347): the time bounds `huexual` *throughout*, `hamxual` *in the thick of*, `hoemxual` *in the run-up to* parse and are taught on hooked-joins.md#hooked-joins-time (D5), with joins-hooks sheet rows and the entry narrowed to `ua` `ao` `e` `ae` `ue` and hook **-m** other than `am` / `em` / `oem`; the *if and only if* root reseeded on 🔐 *lock-and-key* (sense *reciprocity*, alias *mutual*, unchanged) and respelled `eho` → `ewu`, so *iff* is `thewum` / `gewum` (D9). The reseed made the two *east-west train* items on clause-sequence.md read *lock-and-key*; they now drill `dewul` *the lock and key*, and the unused *train* bank row went. Agent decisions, all autonomous: the seed 🔐 (high); `--force` on `retie-docs` past the three findings the reseed itself adds, fixed in the next commit. Recall gate (`english-helper-recall -- --check`): fails one metric, *checkpoint frame shown* 75 → 74.4 on 14 sentences, none with *throughout* or *iff* (several use P1/P2 forms: *only while*, *like a duck*, *as slowly as*); the recall baseline predates P1 and was left as is. `src/generated/english-wordnet.json` again had only its inputs hash recomputed (proxy blocks OEWN). Phase 2 done (U3a, U5, U6b, U3b; 3113b8d..03c517e). Phase 1 done (U1, U2, U6a). The user settled D1 to D10 on 2026-11-25; none is left open. No review-later decision. The commit before P1, for S1, is `0a82fd1`. Next: *Carry out phase 4 of `open-cell-readings.md`*.
 
 **Related:** [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [special-values.md](../../grammar/advanced/special-values.md), [questions.md](../../grammar/beginner/questions.md), [relations.md](../../grammar/beginner/relations.md), [exactly-like.md](../../grammar/intermediate/exactly-like.md), [comparatives.md](../../grammar/beginner/comparatives.md), [as-of.md](../../grammar/advanced/as-of.md), [hooked-joins.md](../../grammar/advanced/hooked-joins.md), [ranges.md](../../grammar/intermediate/ranges.md), [because-and-iff.md](../../grammar/intermediate/because-and-iff.md), [interpreter.md § classification table](../../meta/interpreter.md#classification-table), [`enforce.ts`](../../../src/parse/enforce.ts), [`enforce-word.ts`](../../../src/parse/enforce-word.ts), [`tokens.ts`](../../../src/parse/tokens.ts), [`constructions.ts`](../../../src/parse/constructions.ts), [`detectors.ts`](../../../src/english-helper/detectors.ts).
 
@@ -8,10 +8,8 @@
 
 **Design authority:** gives readings to these spellings, which are open now:
 - `/w/` likeness + `/b/` before an adjective (`wewem bohahal gelazem`, `wewel …`)
-- `/h/` hooked joins on `ue` *through*, `am` *amid*, `oem` *in the direction of* (`huexual`, `hamxual`, `hoemxual`)
 - a range of labelled landmarks (`al burahal g_3 oel g_5`), per D6
 - hinge **-l** as the closed ending, per D7 and D8: `herol` *only while*, `thohel` / `thebel` *if and only if*, `thoval` *only so that*
-- a respelling of the *if and only if* root `eho`, per D9
 
 
 ## Design
@@ -33,18 +31,6 @@ The equative `zoel` / `zoem` stays the clause-level tie between two list items. 
 
 Pages: [relations.md § likeness](../../grammar/beginner/relations.md) teaches `wewem`; [exactly-like.md](../../grammar/intermediate/exactly-like.md) teaches `wewel`. Comparatives gets a Compare-with line only if no forward link results. Parser: the as-of pair comes in as a `WAsOf` token (`tokens.ts:456`, `isAsOfOverlay`) and `asOfWPair` rules (`sentence-grammar.ts`, `grammar/package-rules.ts`, `sentence-build.ts`, `construction-trace.ts`, `enforce-structure.ts`, `enforce-binding.ts`). The code unit either generalizes those to a hosted-relation `/w/` pair or adds a sibling, with new construction ids and their `interpret/classes.ts` rows. It keeps as-of's ids and counts unchanged.
 
-### 4. Time bounds *throughout*, *in the thick of*, *in the run-up to*
-
-Three more hooks bound an `/h/` restrictor by a time, each with its reading from the [extra-noun grid](../../grammar/advanced/hooked-joins.md#hooked-joins-hooks):
-
-| Hook | Times it bounds | Ageben | English |
-|------|-----------------|---------|---------|
-| `uo` (`ue`) | every part of the landmark's span | `huexual blozulul` | *always, throughout the thunderstorm* |
-| `am` | the busiest part of the span (the zone of `a`) | `hamxual blozulul` | *always, in the thick of the thunderstorm* |
-| `oem` | the stretch leading up to it (the zone of `oe`) | `hoemxual blozulul` | *always, in the run-up to the thunderstorm* |
-
-Page: the table and the Compare-with lines in [hooked-joins.md § bounding a time](../../grammar/advanced/hooked-joins.md#hooked-joins-time). The joins-hooks cheat sheet regenerates. Parser: `TIME_HOOKS` in `src/parse/series.ts`, the `hookedJoinTime` summary, and the hook list in `detectors.ts:286` if it is spelled out there. All three go in (D5). The entry keeps the other hooks.
-
 ### 5. A range of labelled landmarks (D6)
 
 **Done in P2 (U5).** `countedRange` in `src/interpret/read.ts` takes the landmark's number from a hook, so `al burahal g_3 oel g_5` reads as `g_3 {range hookJob:span oel of number g_5}`; ranges.md#number-ranges teaches it with the `ul … oel g_5` / `oel burahal g_5` Compare-with; the entry is narrowed to *a range of named landmarks*. C1c drills it on `ranges.md`.
@@ -53,7 +39,7 @@ Not done, and not planned here (both predate the unit): the translation drops th
 
 ### 6. Hinge -l is the closed ending (D7, D8)
 
-**Built in P1 (U6a):** the overlay rows, the *Closed hinges* section `{#closed-hinges}` on because-and-iff.md (after *Unless and even if*, with Practice items for seven of the eight forms; `gohel` is not drilled), and the Compare-with in *Choosing the hinge*. That Compare-with says to close *if* or *only if* with **-l** rather than naming `thohel` / `thebel`, which the learning-order lint flags there. Forms, glosses and ids (each closed form has its own dotted gloss, since a shared gloss broke the gloss inverse): `herol` / `gerol` `while.only` (`overlay.erol.h`, `.g`; key `overlay:clause_hinge:*:while.only`, detail:time); `thohel` / `gohel` `iff.enough` and `thebel` / `gebel` `iff.needed` (`overlay.ohel.*`, `overlay.ebel.*`; keys `overlay:clause_hinge:th` / `:g`, as `thehom`, and `CONDITIONAL` in `translate-helpers.ts` reads both as `iff`); `thoval` / `goval` `so-that.only` (`overlay.oval.*`). `hingeSense()` in `src/parse/scope.ts` maps a closed gloss to its plain hinge. `gohel` was the content word *door*; the overlay now takes it. The realizer writes no hosted clause (`… blarl` + a clause) on any hinge yet, and a new key with a failing trip cannot be accepted in the round-trip ratchet, so the section teaches `herol` with a noun time (`herol blozulul`); examples of `herol blarl` with a clause wait for that realizer work. The section also shows each `/ɡ/` form (`gerol` on a noun; `gohel`, `gebel`, `goval` as predicates). `src/generated/english-wordnet.json` had only its inputs hash recomputed, because the proxy blocks the OEWN download; rerun `npm run english-helper-wordnet` when it can fetch. **Built in P2 (U6b):** the *Closed-root endings* lead and entry in `unassigned-reserved.md` (the *by* `arul` mistake gone, and the RESIDUE/FORMER **-l** reason aligned with the lead), the *if* door cue (*open it and you're through*) in all four places, and `erol` taught by its rule on same-role-words.md#same-role-while with a Compare-with back to `herol`, `thohel` and [closed hinges](../../grammar/intermediate/because-and-iff.md#closed-hinges).
+**Built in P1 (U6a):** the overlay rows, the *Closed hinges* section `{#closed-hinges}` on because-and-iff.md (after *Unless and even if*, with Practice items for seven of the eight forms; `gohel` is not drilled), and the Compare-with in *Choosing the hinge*. That Compare-with says to close *if* or *only if* with **-l** rather than naming `thohel` / `thebel`, which the learning-order lint flags there. Forms, glosses and ids (each closed form has its own dotted gloss, since a shared gloss broke the gloss inverse): `herol` / `gerol` `while.only` (`overlay.erol.h`, `.g`; key `overlay:clause_hinge:*:while.only`, detail:time); `thohel` / `gohel` `iff.enough` and `thebel` / `gebel` `iff.needed` (`overlay.ohel.*`, `overlay.ebel.*`; keys `overlay:clause_hinge:th` / `:g`, as `thewum`, and `CONDITIONAL` in `translate-helpers.ts` reads both as `iff`); `thoval` / `goval` `so-that.only` (`overlay.oval.*`). `hingeSense()` in `src/parse/scope.ts` maps a closed gloss to its plain hinge. `gohel` was the content word *door*; the overlay now takes it. The realizer writes no hosted clause (`… blarl` + a clause) on any hinge yet, and a new key with a failing trip cannot be accepted in the round-trip ratchet, so the section teaches `herol` with a noun time (`herol blozulul`); examples of `herol blarl` with a clause wait for that realizer work. The section also shows each `/ɡ/` form (`gerol` on a noun; `gohel`, `gebel`, `goval` as predicates). `src/generated/english-wordnet.json` had only its inputs hash recomputed, because the proxy blocks the OEWN download; rerun `npm run english-helper-wordnet` when it can fetch. **Built in P2 (U6b):** the *Closed-root endings* lead and entry in `unassigned-reserved.md` (the *by* `arul` mistake gone, and the RESIDUE/FORMER **-l** reason aligned with the lead), the *if* door cue (*open it and you're through*) in all four places, and `erol` taught by its rule on same-role-words.md#same-role-while with a Compare-with back to `herol`, `thohel` and [closed hinges](../../grammar/intermediate/because-and-iff.md#closed-hinges).
 
 Clause hinges take a B (their `bl-` word or `blarl`), like hooks and same-role words. On those, [closed and open endings](../../grammar/beginner/hooks.md#closed-and-open-endings) is a beginner rule: `-m` *B may not be the only one*, `-l` *B is the whole of it*. Hinge **-l** follows the same rule: the hinge's own reading, plus *and B is the only one*. The pages already teach the open half in their own words: plain *if* "leaves room for other routes", and *only if* says "other things may also be required".
 
@@ -64,25 +50,18 @@ Clause hinges take a B (their `bl-` word or `blarl`), like hooks and same-role w
 | `thebel` / `gebel` + B | B is needed, and B is the only requirement | *all it takes is B*, so also *if and only if* |
 | `thoval` / `goval` + B | B is the whole aim | *only so that*, *just so that* |
 
-Closing *if* gives *if and only if*, not *only if*. `erol` keeps plain *while* and adds *no other times*, and `thohel` likewise keeps *enough* and adds *no other routes*. `thohel` and `thebel` both land beside `thehom`, approaching it from either side. That is a second route, which is allowed.
+Closing *if* gives *if and only if*, not *only if*. `erol` keeps plain *while* and adds *no other times*, and `thohel` likewise keeps *enough* and adds *no other routes*. `thohel` and `thebel` both land beside `thewum`, approaching it from either side. That is a second route, which is allowed.
 
 The exception is **`thahul`**, *because* where the reason broke a norm ([fault](../../grammar/beginner/fault.md#fault)), which learners meet before hooks. It stays as taught, and *only because* has no form. The other hinges (`harum`, `huvahum`, `habam`, `halam`, `hahom`, `thezem`, `hezem`, the as-of hinges) keep **-l** open: none has a closed reading that meets an English job.
 
-**Page.** A new section, *Closed hinges* `{#closed-hinges}`, on [because-and-iff.md](../../grammar/intermediate/because-and-iff.md), after *Unless and even if*. The page is intermediate and comes after hooks, so it links back to [closed and open endings](../../grammar/beginner/hooks.md#closed-and-open-endings) and to [fault](../../grammar/beginner/fault.md#fault). It does not go on `dependents.md`, which comes before hooks. *Choosing the hinge* gains a Compare-with: *if and only if* is `thehom`, `thohel` or `thebel`.
-
-### 7. Respell the *if and only if* root (D9)
-
-`thohem` (root `ohe`, *if*) and `thehom` (root `eho`, *if and only if*) are vowel-order mirrors, so swapping two vowels turns *if* into *if and only if*. The mirror also hints at the wrong partner: a reversed *if* suggests the converse, and the converse of *A if B* is *A only if B*, which is `thebem`. `eho` is respelled because `thehom` is the rarer form, while `thohem` is beginner core.
-
-The new root keeps the sense *if and only if* and needs a concrete seed with the same idea, each side only with the other (now ↔️ *east-west*). It must share no vowel order with `ohe` or `ebe`. Choosing the seed and sense is a lexicon choice. The spelling comes from `npm run convert-word`, and every use moves through `retie-docs` ([respelling a row](../../meta/procedures/lexicon.md#respelling-a-row)).
+**Page.** A new section, *Closed hinges* `{#closed-hinges}`, on [because-and-iff.md](../../grammar/intermediate/because-and-iff.md), after *Unless and even if*. The page is intermediate and comes after hooks, so it links back to [closed and open endings](../../grammar/beginner/hooks.md#closed-and-open-endings) and to [fault](../../grammar/beginner/fault.md#fault). It does not go on `dependents.md`, which comes before hooks. *Choosing the hinge* gains a Compare-with: *if and only if* is `thewum`, `thohel` or `thebel`.
 
 ## Implementation plan
 
-Four phases (P1 and P2 done), each one wave run through subagents ([step 9](../../meta/procedures/proposals.md#running-with-subagents)). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates the proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
+Four phases (P1 to P3 done), each one wave run through subagents ([step 9](../../meta/procedures/proposals.md#running-with-subagents)). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates the proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
 
 | Phase | Wave | Tail | Needs |
 |-------|------|------|-------|
-| P3 | U4, U7 | none | U6a and U6b landed (U7) |
 | P4 | C1a, C1b, C1c, C2 | S1, if it runs | every U unit |
 
 **Gates.**
@@ -97,11 +76,9 @@ Four phases (P1 and P2 done), each one wave run through subagents ([step 9](../.
   1. `npm run cheat-sheet-blocks -- --write`, committed alone ([fence automated rewrites](../../meta/procedures/proposals.md#fence-automated-rewrites)); no commit when it changes nothing
   2. the [registry patches](#registry-files), committed together
   3. `npm run round-trip -- --lower`
-  4. `npm run grammar-check`, in a phase whose wave lifted a rejection (P3)
-  5. the tail unit (P4 only)
-  6. one full `npm run verify -- --allow-generate` against the phase's baseline
+  4. the tail unit (P4 only)
+  5. one full `npm run verify -- --allow-generate` against the phase's baseline
 - Then `npm run unit-worktree -- remove <ID>…`.
-- **Recall gate:** if U4's commit touches `src/english-helper/`, run `npm run english-helper-recall -- --check` at P3's end and put the result on the Status line.
 - **The final gate** is a full `npm run verify` against an empty baseline at the end of P4. It replaces P4's phase verify.
 
 ### Registry files
@@ -125,43 +102,6 @@ The drill allowlist and the lexicon `core` column are registry files by rule ([s
 
 **Decisions.** All are settled by the user; no decision commits are needed. The brief carries the settled reading from the design section.
 
-### Phase 3: time bounds, the respelling
-
-About 24 orchestrator turns. That is a few over the budget, because U7's fence costs the orchestrator about five turns and U7 fits no other phase: it must follow U6b (both edit `causation.md` and `because-and-iff.md`), it cannot share a wave with the C units for the same reason, and a phase never holds one unit.
-
-**Why one wave.** U4 edits the time-hook code and `hooked-joins.md`. U7's retie set, measured on 2026-11-30 with `node scripts/find.mjs --word root=eho --all` and a grep for `thehom`, `gehom` and the bare root, holds neither:
-- grammar pages: causation, clause-sequence, because-and-iff, collectives, evidentiality, usually-vs-must, numeric-derivation, say-reasons, say-people-places
-- five cheat sheets: knowing-intending, linking-clauses, people-pointing, to-english, why-allowed
-- meta: `unassigned-reserved.md`, `drill-generation.md`, `solver.md`
-- code and data: `data/lexicon-published.csv`, `src/interpret/solve.test.ts`, `src/interpret/accounting.test.ts`, `src/interpret/fixtures/solve-maybe.txt`, `src/interpret/fixtures/solve-hinges.txt`, `src/lexicon-place.test.ts`, `src/game/recast.test.ts`
-
-The retie rewrites `unassigned-reserved.md`, so U4 sends its entry as a patch, which applies on top of the retied file after the merge. The orchestrator repeats the measurement before the wave starts; if a P1 or P2 unit put the root on one of U4's pages, it stops and reports.
-
-**U4 Time bounds.** `proposal-worker`, `model: opus`, effort `high`.
-- Teaches [design § 4](#4-time-bounds-throughout-in-the-thick-of-in-the-run-up-to), all three hooks, and narrows the Hooked joins entry.
-- The change reads `TIME_HOOKS`, which lives in `src/parse/series.ts`. `enforce-word.ts` and `gloss-inverse.ts` import it, so the set is the only place the hook list changes; `gloss-inverse.ts` needs no edit (grep of 2026-11-30).
-- **May edit:** `src/parse/series.ts`, `src/parse/enforce-word.ts`, `src/parse/constructions.ts`, `src/parse/invalid-forms.test.ts`, `src/english-helper/detectors.ts`, `docs/grammar/advanced/hooked-joins.md`.
-- **Registry patch:** `docs/meta/unassigned-reserved.md`, `docs/meta/interpreter.md`, `src/interpret/classes.ts`.
-
-**U7 Respell the *if and only if* root.** `proposal-worker`, `model: opus`, effort `high`. One unit in two steps, with the orchestrator's fence between them. All of it happens in U7's worktree, and `unit-worktree merge` cherry-picks every commit on the unit's branch.
-
-1. **Worker: the choice and the hand edits.**
-   - Reads [lexicon.md](../../meta/procedures/lexicon.md) and [retie.md](../../meta/procedures/retie.md) in full first, then carries out [design § 7](#7-respell-the-if-and-only-if-root-d9).
-   - Before choosing anything, checks `design-decisions.md` and the lexicon notes for a written reason behind the `ohe` / `eho` mirror. If one exists, stops and reports.
-   - Picks the new seed and sense and edits the row. Previews the spelling with `npm run convert-word -- <english>` (never `--lexicon`) and confirms it shares no vowel order with `ohe` or `ebe`.
-   - Updates the cue text on `causation.md` and `because-and-iff.md`.
-   - Runs no `--write` and no `--lexicon`, and no scoped check: the row and its root disagree until the orchestrator's step. Reports the seed, the sense, the previewed spelling and the literal for `--only`.
-2. **Orchestrator: the fence**, each step as `( cd <wt> && … )`:
-   - commits the worker's hand edits
-   - runs `npm run convert-word -- --lexicon --only <literal>` and commits its output alone
-   - runs `npm test -- src/root-tails.test.ts`, `npm test -- src/lexicon-published-lint.test.ts` and `node scripts/pegs.mjs --check` for seams the new spelling opens ([before the retie](../../meta/procedures/retie.md#before)), then the `npm run retie-docs` dry run, reading every `blocking`, `warning` and `review` line
-   - runs `npm run retie-docs -- --write`, then `npm run verify -- --changed --allow-generate`, and commits the tool's output alone
-3. **Hand fixes** from the `--write` review list ([what to read after `--write`](../../meta/procedures/retie.md#docs)). The orchestrator makes them when they are a few short edits. Otherwise it briefs a fresh `proposal-worker` in the same worktree from the review list, as it would from a **left:** list. They are U7's third commit.
-
-- **May edit:** what `lexicon.md` and `retie.md` list for a respelling, and the cue text in `causation.md` and `because-and-iff.md`.
-
-**Commits:** U4, three for U7 (hand edits, `convert-word` output, `retie-docs` output) and a fourth if the review list asks for hand fixes, the cheat-sheet output, the registry patches, and the consolidated proposal: eight or nine.
-
 ### Phase 4: Practice
 
 About 22 orchestrator turns, and about 26 with the S1 tail.
@@ -175,11 +115,11 @@ All four are `checkpoint-writer`, `model: opus`, effort `high`. Each skips a sit
 
 **C1a Beginner: the citation and likeness.** Sittings: `questions.md` (`yel` / `yem` / `yul` + a citation and a call + a citation, all on § fill-ask), `relations.md` (U3b already added Ageben → English item 6, `zagayul wewem bazozon guzezam vowurol.`, and the Review row *slow* `uzezam`; English → Ageben is at its cap).
 
-**C1b Beginner: *if* against *only if* (D10).** Sitting: `causation.md`. Adds direction drills to its checkpoint, and one or two items to the beginner [level review](../../meta/translation-exercises.md#level-reviews). These items put *if* and *only if* on the same two clauses (*Azozon walks if it rains* against *Azozon walks only if it rains*). **May edit** also: `docs/grammar/beginner/review.md`.
+**C1b Beginner: *if* against *only if* (D10).** Sitting: `causation.md`. The *if and only if* hinge is now `thewum` (root `ewu`, seed 🔐 *lock-and-key*, P3). Adds direction drills to its checkpoint, and one or two items to the beginner [level review](../../meta/translation-exercises.md#level-reviews). These items put *if* and *only if* on the same two clauses (*Azozon walks if it rains* against *Azozon walks only if it rains*). **May edit** also: `docs/grammar/beginner/review.md`.
 
 **C1c Intermediate.** Sittings: `exactly-like.md` (`wewel` + `/b/`, taught in P2, has no item yet), `ranges.md`, `because-and-iff.md` (closed hinges; U6a already drilled seven of the eight forms, so top up only `gohel` and what U6b adds).
 
-**C2 Advanced.** Sittings: `special-values.md`, `hooked-joins.md`.
+**C2 Advanced.** Sittings: `special-values.md`, `hooked-joins.md` (P3 added the time bounds `huexual blozulul` *always, throughout the thunderstorm*, `hamxual` *in the thick of*, `hoemxual` *in the run-up to*; glosses `h-through-x-always`, `h-amid-x-always`, `h-in-the-direction-of-x-always`; no item drills them yet).
 
 **S1 Style review (tail, conditional).** `style-editor`, `model: opus`, effort `high`. See **Style** above.
 
@@ -217,7 +157,7 @@ All four are `checkpoint-writer`, `model: opus`, effort `high`. Each skips a sit
 
 ### Commits
 
-Each commit message starts with `open-cell-readings.md` and the unit ID (or *cheat sheets*, *registry*, or the tool's command for a fenced rewrite), then `[skip-cd]`, then the co-author line. A decision commit is named *`open-cell-readings.md`: decide <topic> (agent, <confidence>)*. Only the orchestrator commits, staging only the unit's **May edit** files. The expected totals are under each phase; P2 made nine (U3a, U5, U6b, cheat sheets, registry, a ratchet accept, page readers, U3b, a ratchet lowering) plus its consolidation; P1 made fourteen (two for the move, U1, two for U2, U6a, cheat sheets, registry, two U6a fixes after the phase verify, the WordNet inputs hash, and three ratchet lowerings) plus this consolidation.
+Each commit message starts with `open-cell-readings.md` and the unit ID (or *cheat sheets*, *registry*, or the tool's command for a fenced rewrite), then `[skip-cd]`, then the co-author line. A decision commit is named *`open-cell-readings.md`: decide <topic> (agent, <confidence>)*. Only the orchestrator commits, staging only the unit's **May edit** files. The expected totals are under each phase; P3 made ten (U4, four for U7: hand edits, `convert-word`, `retie-docs --write --force`, hand fixes; the WordNet inputs hash, cheat sheets, registry, a ratchet lowering, and a U7 fix after the phase verify: the `overlay.ewum.*` ids in interpreter.md and `thewum` in solver.md, which the retie left) plus its consolidation; P2 made nine (U3a, U5, U6b, cheat sheets, registry, a ratchet accept, page readers, U3b, a ratchet lowering) plus its consolidation; P1 made fourteen (two for the move, U1, two for U2, U6a, cheat sheets, registry, two U6a fixes after the phase verify, the WordNet inputs hash, and three ratchet lowerings) plus this consolidation.
 
 ## Decisions
 <a id="decisions"></a>
@@ -226,11 +166,11 @@ Settled by the user, 2026-11-25. Each reading is written into the design section
 
 - **D1 to D3** (citations after `yel`, `yul` and a call) are taught on questions.md § fill-ask; `yol azozon.` stays open (Non-goals).
 - **D4** `wewem` *about as … as* at beginner in relations.md, `wewel` *exactly as … as* at intermediate in exactly-like.md; both in exactly-like.md if the forward-link lint requires it ([§ 3](#3-as-big-as-a-house-wewem--b)).
-- **D5** All three time hooks: `ue` *throughout*, `am` *in the thick of*, `oem` *in the run-up to* ([§ 4](#4-time-bounds-throughout-in-the-thick-of-in-the-run-up-to)).
+- **D5** All three time hooks: carried out in P3 (`huexual`, `hamxual`, `hoemxual` on hooked-joins.md#hooked-joins-time).
 - **D6** A range on the landmark's `/ɡ/` label, through a reader fix; *a range of named landmarks* stays open ([§ 5](#5-a-range-of-labelled-landmarks-d6)).
 - **D7** Hinge **-l** is the closed ending of hooks, *B is the whole of it*, with `thahul` (fault) as the one exception. `thohel` and `thebel` mean *if and only if*, and `thoval` *only so that*. The other hinges keep **-l** open. The *if* door cue is fixed, and `erol` is taught by its rule ([§ 6](#6-hinge--l-is-the-closed-ending-d7-d8)). This replaces an earlier D7, *keep `thohel` open*, which had read closure on *if* as *only if*.
 - **D8** `herol` + a `bl-` word or `blarl`: *only while* / *as long as* ([§ 6](#6-hinge--l-is-the-closed-ending-d7-d8)).
-- **D9** Respell the *if and only if* root `eho`, so it no longer mirrors `ohe` ([§ 7](#7-respell-the-if-and-only-if-root-d9)).
+- **D9** Respell the *if and only if* root: carried out in P3 (`eho` → `ewu`, seed 🔐 *lock-and-key*; *iff* is `thewum`).
 - **D10** Drills that put *if* against *only if* go in both the causation checkpoint and the beginner level review (C1).
 
 ## Background
