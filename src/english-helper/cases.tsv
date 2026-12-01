@@ -204,3 +204,7 @@ Alazun told me the gist.	gist	link:dependents.md#dependent-clauses	*the gist* is
 There is a cat on the roof.	is	sense:exist	the copula after *there* suggests the existence root
 There were two birds.	were	first:root	the existence root comes first on *there were*
 There are cats.	are	not:predication.md#classification	the copula after *there* is existence, not *is a*
+# Closed forms: the cheat sheet tables of the subsystems the analysis reaches (llm-prompt.ts closedFormLines)
+Alazun and Ahelan eat.		block:zal	an *and*-list links the join section, so the join table spells the word
+The cat naps on the red mat.		block:el	a place hook links the hooks section, so the hook table spells the word
+A dog sleeps.		no-block	no slot links a section with a cheat sheet table

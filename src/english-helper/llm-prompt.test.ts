@@ -5,7 +5,8 @@ import { loadDefaultTables } from "../parse/index.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import type { ExamplePair } from "../parse/llm-prompt.js";
 import { analyzeEnglish, type RootSuggestion } from "./analyze.js";
-import { buildHelperPrompt, promptForEnglish, selectHelperExamples } from "./llm-prompt.js";
+import { buildHelperPrompt, closedFormLines, PARADIGM_CAP, promptForEnglish, promptLinks, selectHelperExamples } from "./llm-prompt.js";
+import type { ParadigmBlock } from "./paradigms.js";
 import { loadHelperData } from "./load.js";
 import { verifyDraft } from "./verify.js";
 
@@ -167,5 +168,59 @@ describe("verifyDraft", () => {
       .suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === "root")!.form;
     assert.equal(verifyDraft(english, `z${wheel}l.`, tables, data).words![0]!.check, undefined);
     assert.equal(verifyDraft(english, `z${wheel}m.`, tables, data).words![0]!.check, "other-side");
+  });
+});
+
+describe("closed forms", () => {
+  const english = "Alazun and Ahelan eat.";
+  const analysis = analyzeEnglish(data, english);
+  const input = [{ english, analysis }];
+  const linked = [...promptLinks(input)].find((l) => l.startsWith("joins.md#"))!;
+  const row = (form: string, links: string[], band?: ParadigmBlock["rows"][number]["band"]) => ({ links, lean: `- \`${form}\` — ${form}`, ...(band ? { band } : {}) });
+  const block = (sheet: string, heading: string, rows: ParadigmBlock["rows"]): ParadigmBlock => ({ sheet: `cheat-sheets/${sheet}.md`, heading, rows });
+  const withBlocks = (paradigms: ParadigmBlock[]) => ({ ...data, paradigms, canonical: new Map<string, string>() });
+
+  it("goes before the analysis, and only when a linked section reaches a sheet", () => {
+    const prompt = buildHelperPrompt(input, data, context);
+    assert.ok(linked, "the and-list links a joins section");
+    assert.ok(prompt.indexOf("## Closed forms") > 0 && prompt.indexOf("## Closed forms") < prompt.indexOf("## Analysis"));
+    assert.ok(!promptForEnglish(["A dog sleeps."], data, context).includes("## Closed forms"));
+  });
+
+  it("fills nearest first under the cap: the hit table, its page, then its sheet; never another sheet", () => {
+    const big = Array.from({ length: 400 }, (_, k) => row(`zal${"a".repeat(k % 5)}${k}`, [linked]));
+    const lines = closedFormLines(
+      input,
+      withBlocks([
+        block("a", "Sheet", [row("zul", ["other.md#y"]), row("zil", ["other.md#y"])]),
+        block("a", "Page", [row("zel", ["joins.md#not-linked"])]),
+        block("a", "Huge hit", big),
+        block("a", "Hit", [row("zal", [linked])]),
+        block("b", "Off", [row("zol", ["other.md#z"])]),
+      ]),
+    );
+    assert.deepEqual(lines.filter((l) => l.startsWith("### ")), ["### Hit", "### Page", "### Sheet"]);
+    assert.ok(lines.reduce((a, l) => a + l.length + 1, 0) <= PARADIGM_CAP);
+  });
+
+  it("keeps the real section under the cap, each line once", () => {
+    const lines = closedFormLines(input, data);
+    assert.ok(lines.length > 0);
+    assert.ok(lines.reduce((a, l) => a + l.length + 1, 0) <= PARADIGM_CAP);
+    const rows = lines.filter((l) => !l.startsWith("### "));
+    assert.equal(new Set(rows).size, rows.length);
+  });
+
+  it("shows a line shared by two tables once", () => {
+    const lines = closedFormLines(input, withBlocks([block("a", "One", [row("zal", [linked])]), block("a", "Two", [row("zal", [linked]), row("zam", [linked])])]));
+    assert.equal(lines.filter((l) => l.includes("`zal`")).length, 1);
+  });
+
+  it("drops rows past the band of a staged analysis", () => {
+    const paradigms = [block("a", "Join", [row("zal", [linked], "beginner"), row("zam", [linked], "advanced")])];
+    const staged = [{ english, analysis: analyzeEnglish(data, english, { stage: "beginner" }) }];
+    assert.ok(closedFormLines(input, withBlocks(paradigms)).some((l) => l.includes("`zam`")));
+    assert.ok(!closedFormLines(staged, withBlocks(paradigms)).some((l) => l.includes("`zam`")));
+    assert.ok(closedFormLines(staged, withBlocks(paradigms)).some((l) => l.includes("`zal`")));
   });
 });

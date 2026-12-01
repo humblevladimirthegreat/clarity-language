@@ -781,7 +781,7 @@
     "reads": []
   },
   "src/english-helper/analyze.test.ts": {
-    "hash": "89608086d734",
+    "hash": "f908048fa21e",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -817,14 +817,14 @@
     "reads": []
   },
   "src/english-helper/llm-prompt.test.ts": {
-    "hash": "eae5fa4a30a7",
+    "hash": "bba980f91a30",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/english-helper/paradigms.test.ts": {
-    "hash": "1ced5e2da6ca",
+    "hash": "20491a6bd462",
     "reads": [
       "docs/grammar",
       "docs/grammar/"

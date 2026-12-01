@@ -11,6 +11,7 @@ import { parseWords } from "../parse/word.js";
 import type { HelperData, SectionInfo } from "./analyze.js";
 import type { GrammarJob } from "./cues.js";
 import { buildLexiconIndex } from "./lexicon.js";
+import type { ParadigmBlock } from "./paradigms.js";
 import type { WordnetIndex } from "./wordnet-index.js";
 
 export { analyzeEnglish, slotTier, TIERS } from "./analyze.js";
@@ -42,6 +43,10 @@ export type HelperPayload = {
   /** The cue index as `[key, jobs]` pairs. */
   cues: [string, GrammarJob[]][];
   sections: [string, SectionInfo][];
+  /** The cheat sheet tables (load.ts `loadParadigmBlocks`), lean lines only, row links canonical. */
+  paradigms: ParadigmBlock[];
+  /** `page.md#id` → `page.md#slug`, for each id that is not its section's slug. */
+  canonical: [string, string][];
   wordnet?: WordnetIndex;
 };
 
@@ -65,6 +70,8 @@ export function createHelperData(payload: HelperPayload, csv: LexiconCsvText, ta
     cues: new Map(payload.cues),
     entries: payload.entries,
     sections: new Map(payload.sections),
+    paradigms: payload.paradigms,
+    canonical: new Map(payload.canonical),
     ...(payload.wordnet ? { wordnet: payload.wordnet } : {}),
     compoundParts: new Map(compounds.map((r) => [`${r.left}+${r.right}`, r])),
     wordParses: wordParsesWith(tables),

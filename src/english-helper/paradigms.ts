@@ -5,9 +5,14 @@
  * the sheets and resolves anchors. The cue index skips these pages (cues.ts `SKIP_PAGES`); a block
  * is shown whole, never matched as a cue.
  */
+import { BANDS, type Band } from "../lint/learning-order.js";
 
-/** One table row: the sections it links (`page.md#slug`, canonical), and its rendered lines: every cell, or only its forms and English. */
-export type ParadigmRow = { links: string[]; line: string; lean: string };
+/**
+ * One table row: the sections it links (`page.md#slug`, canonical), its band (from the Stage
+ * column, the lowest band a span names), and its rendered lines: every cell (`line`, absent in the
+ * helper payload), or only its forms and English (`lean`, empty when no form is left).
+ */
+export type ParadigmRow = { links: string[]; line?: string; lean: string; band?: Band };
 export type ParadigmStyle = "line" | "lean";
 /** Under a cap: drop the largest block until the rest fit, or take blocks nearest first (a linked row's table, then its page, then its sheet), smallest first within each. */
 export type CapFill = "drop-largest" | "nearest";
@@ -64,6 +69,12 @@ export function siteLink(href: string): string | undefined {
   return m[2] ? `${m[1]}.md#${m[2]}` : `${m[1]}.md`;
 }
 
+/** A Stage cell (`B`, `I`, `A`, or a span such as `B / I`) → the lowest band it names. */
+function stageBand(cell: string | undefined): Band | undefined {
+  const letter = /[BIA]/.exec(cell ?? "")?.[0];
+  return BANDS.find((b) => b[0]!.toUpperCase() === letter);
+}
+
 /** A cell as prompt text: links keep their text, emphasis marks and HTML go. */
 function plainCell(cell: string): string {
   return cell
@@ -76,9 +87,16 @@ function plainCell(cell: string): string {
 /**
  * Every table on one cheat sheet, as blocks. `canonical` maps a `page.md#id` link to the section
  * it lands in (`page.md#slug`, so a pinned old id and the heading id agree); a link it does not
- * know is kept as written. The Stage column is dropped from each line.
+ * know is kept as written. The Stage column is dropped from each line and read as the row's band.
+ * `isForm` says whether a code span is Ageben; the lean line keeps only those, so notation (`o`,
+ * `/ɡ/`, `w+2`) never reads as a word to copy.
  */
-export function parseParadigmBlocks(sheet: string, markdown: string, canonical: (link: string) => string = (l) => l): ParadigmBlock[] {
+export function parseParadigmBlocks(
+  sheet: string,
+  markdown: string,
+  canonical: (link: string) => string = (l) => l,
+  isForm: (span: string) => boolean = () => true,
+): ParadigmBlock[] {
   const blocks: ParadigmBlock[] = [];
   let heading = "";
   let fence = false;
@@ -97,10 +115,11 @@ export function parseParadigmBlocks(sheet: string, markdown: string, canonical: 
       const cells = tableCells(lines[k]!);
       const links = [...lines[k]!.matchAll(/\]\(([^)\s]+)\)/g)].flatMap((m) => siteLink(m[1]!) ?? []).map(canonical);
       const text = cells.filter((_, c) => c !== stage).map(plainCell).filter(Boolean);
-      const forms = [...new Set(cells.flatMap((c) => [...c.matchAll(/`([^`]+)`/g)].map((m) => `\`${m[1]}\``)))];
+      const forms = [...new Set(cells.flatMap((c) => [...c.matchAll(/`([^`]+)`/g)].flatMap((m) => (isForm(m[1]!) ? [`\`${m[1]}\``] : []))))];
       const english = cells.flatMap((c) => [...c.replace(/`[^`]*`/g, "").matchAll(/(?<![*\w])\*([^*]+)\*(?![*\w])/g)].map((m) => m[1]!.trim()));
       const lean = forms.length ? `- ${forms.join(" / ")}${english.length ? ` — ${english.join(" / ")}` : ""}` : "";
-      if (text.length) rows.push({ links: [...new Set(links)], line: `- ${text.join(" — ")}`, lean });
+      const band = stage < 0 ? undefined : stageBand(cells[stage]);
+      if (text.length) rows.push({ links: [...new Set(links)], line: `- ${text.join(" — ")}`, lean, ...(band ? { band } : {}) });
     }
     k--;
     if (rows.length) blocks.push({ sheet, heading, rows });
@@ -154,7 +173,7 @@ export function paradigmLines(
         rows = block.rows;
         break;
     }
-    const fresh = rows.map((r) => r[style]).filter((line) => line && !seen.has(line));
+    const fresh = rows.map((r) => r[style]).filter((line): line is string => !!line && !seen.has(line));
     if (!fresh.length) continue;
     const group = [`### ${block.heading}`, ...fresh];
     groups.push(group);

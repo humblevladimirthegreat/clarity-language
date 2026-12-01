@@ -1,34 +1,34 @@
 {
   "sets": {
     "doc": {
-      "sentences": 1482,
-      "selfContained": 59.4,
-      "wordInPrompt": 78.8,
-      "rootTop1Open": 84.2,
-      "closedRowFirst": 54.2,
-      "rootAnywhere": 91.8,
-      "constructionPage": 42.3,
+      "sentences": 1528,
+      "selfContained": 71.5,
+      "wordInPrompt": 86,
+      "rootTop1Open": 84.7,
+      "closedRowFirst": 55,
+      "rootAnywhere": 92.1,
+      "constructionPage": 43.2,
       "gapRate": 3.4,
-      "promptChars": 15904
+      "promptChars": 21969
     },
     "checkpoint": {
       "sentences": 518,
-      "selfContained": 61.6,
-      "wordInPrompt": 78.8,
+      "selfContained": 71.2,
+      "wordInPrompt": 83.3,
       "rootTop1Open": 92.5,
       "closedRowFirst": 56,
       "rootAnywhere": 94.6,
-      "constructionPage": 48.3,
+      "constructionPage": 48.2,
       "gapRate": 2.5,
-      "promptChars": 15723,
-      "stagedSelfContained": 61.2,
+      "promptChars": 21768,
+      "stagedSelfContained": 71.8,
       "verifyPrecision": 91.7,
       "verifyRecall": 99.3
     },
     "wild": {
       "sentences": 231,
       "gapRate": 4.8,
-      "promptChars": 16104
+      "promptChars": 22194
     }
   }
 }
