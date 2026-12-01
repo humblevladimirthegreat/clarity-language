@@ -108,7 +108,7 @@ A date takes the calendar-ordinal **`oe`** (spoken **`hroe`**, written `h_#…`)
 >
 > "On 22 July Azozon walks."
 
-In writing, the `#` tells a date from a clock time, and in speech it's `hroe` against `hre`. Here the same digit is an hour and then a day of the month:
+In writing, the `#` tells a date from a clock time, and in speech it's `hroe` against `hre`. Here the digit is an hour:
 
 > `h_9 zazozon vowurol.`
 >
@@ -118,13 +118,7 @@ In writing, the `#` tells a date from a clock time, and in speech it's `hroe` ag
 >
 > "At 9:00 Azozon walks."
 
-> `h_#9 zazozon vowurol.`
->
-> 🔊 `hroenal zazozon vowurol.`
->
-> h-_9 | z-Azozon | v-walk
->
-> "On the 9th Azozon walks."
+Add the `#` and the same digit is a day of the month: `h_#9 zazozon vowurol.` (spoken `hroenal zazozon vowurol.`) is *On the 9th Azozon walks.*
 
 Clock and date together:
 
