@@ -13,15 +13,19 @@
  *   reach:<seam>:<sense> a label-reach job spells its seam (`thao`) on a root with this sense
  *   sake:<role>-<stance><ending> a sake row spells a word of this shape (`g-thar`, `w-thur`; `none` for no word)
  *   no-gap              the word gets a suggestion, or is skipped as clause grammar
+ *   block:<word>        the prompt's closed-forms section spells this closed word (empty slot)
+ *   no-block            the prompt has no closed-forms section (empty slot)
  *
- * An empty slot names the sentence's clause detectors (tense, question).
+ * An empty slot names the sentence's clause detectors (tense, question); the block kinds read the
+ * whole sentence's prompt instead.
  */
 import { splitSenses } from "./lexicon.js";
-import { reachSeam, suggestionLinks, type Analysis, type Suggestion } from "./analyze.js";
+import { reachSeam, suggestionLinks, type Analysis, type HelperData, type Suggestion } from "./analyze.js";
+import { closedFormLines } from "./llm-prompt.js";
 
 export type Case = { line: number; english: string; slot: string; expect: string; why: string };
 
-export const CASE_KINDS = ["link", "not", "first", "has", "sense", "form", "shape", "reach", "sake", "no-gap"] as const;
+export const CASE_KINDS = ["link", "not", "first", "has", "sense", "form", "shape", "reach", "sake", "no-gap", "block", "no-block"] as const;
 
 /** Lines of cases.tsv: a header, `#` comments, and `english \t slot \t expect \t why` rows. */
 export function parseCases(tsv: string): Case[] {
@@ -67,11 +71,18 @@ function wordsOf(s: Suggestion): string[] {
   return texts.flatMap((t) => (t ? t.split(/\s+\/\s+|\s+/) : []));
 }
 
-/** Why the case fails, or undefined when it holds. */
-export function checkCase(analysis: Analysis, c: Case): string | undefined {
+/** Why the case fails, or undefined when it holds. The block kinds need `data`. */
+export function checkCase(analysis: Analysis, c: Case, data?: HelperData): string | undefined {
   const [kind, ...rest] = c.expect.split(":");
   const value = rest.join(":");
   if (!(CASE_KINDS as readonly string[]).includes(kind!)) return `unknown expectation ${c.expect}`;
+  if (kind === "block" || kind === "no-block") {
+    if (!data) return `${kind} needs the helper data`;
+    const lines = closedFormLines([{ english: c.english, analysis }], data);
+    if (kind === "no-block") return lines.length ? `shows ${lines.filter((l) => l.startsWith("### ")).join(", ")}` : undefined;
+    const words = new Set(lines.flatMap((l) => [...l.matchAll(/`([^`]+)`/g)].flatMap((m) => m[1]!.split(/\s+/))));
+    return words.has(value) ? undefined : `tables: ${lines.filter((l) => l.startsWith("### ")).join(", ") || "none"}`;
+  }
   let suggestions: Suggestion[];
   if (!c.slot) suggestions = analysis.clauses.flatMap((cl) => cl.detectors);
   else {

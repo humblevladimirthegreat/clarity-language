@@ -2,12 +2,15 @@
  * English → Ageben prompt: the analyzer's skeleton for each input, short writing rules, the gloss core of the Ageben → English prompt (so the
  * model can read the examples), reader notes for the sections the analyzer points at, and doc
  * examples picked by the roots, forms, constructions and English words they share with the
- * input. Pure: the analyzer data and the example index come in from the caller, so the CLI and
- * the Inspect page build the same prompt.
+ * input, and the cheat sheet tables of the subsystems it reaches (closed forms). Pure: the analyzer
+ * data and the example index come in from the caller, so the CLI and the Inspect page build the
+ * same prompt.
  */
+import { BANDS } from "../lint/learning-order.js";
 import { GLOSS_READER, renderCore, type ExamplePair, type PromptContext } from "../parse/llm-prompt.js";
 import { analyzeEnglish, type Analysis, type AnalyzeOptions, type HelperData, type Suggestion } from "./analyze.js";
 import { analysisLines } from "./describe.js";
+import { paradigmLines } from "./paradigms.js";
 
 export type HelperInput = { english: string; analysis: Analysis };
 export type HelperPromptOptions = {
@@ -21,6 +24,11 @@ const LEAD_TIERS = new Set(["alias", "synonym", "broader", "route", "live"]);
 const ENGLISH_WEIGHT = 0.5;
 /** Shown even when nothing new is covered, so the model sees more than one sentence (when two share anything). */
 const MIN_EXAMPLES = 2;
+/**
+ * Characters of cheat sheet lines the closed-forms section may hold. The bound on that section,
+ * rather than characters per self-contained sentence (english-helper.md, decisions).
+ */
+export const PARADIGM_CAP = 6000;
 
 /** Every root stem a suggestion builds on (`root:`), and every grammar-row word it spells (`word:`). */
 function suggestionFeatures(s: Suggestion): [string, number][] {
@@ -86,6 +94,24 @@ function inputFeatures(inputs: readonly HelperInput[], anchors: ReadonlyMap<stri
 /** The sections the analysis links (`page.md#id`), without the role-letter link every noun and verb carries. */
 export function promptLinks(inputs: readonly HelperInput[]): Set<string> {
   return inputFeatures(inputs, new Map()).links;
+}
+
+/**
+ * The closed-forms lines: the cheat sheet tables of the sheets a linked section reaches, nearest
+ * first (a table with a row that links a linked section, then the other tables on the linked
+ * pages, then the rest of those sheets), smallest first within each, up to {@link PARADIGM_CAP}.
+ * A staged analysis keeps only the rows of its band and below.
+ */
+export function closedFormLines(inputs: readonly HelperInput[], data: HelperData): string[] {
+  if (!data.paradigms?.length) return [];
+  const canonical = data.canonical ?? new Map<string, string>();
+  const links = [...promptLinks(inputs)].map((l) => canonical.get(l) ?? l);
+  const bands = inputs.flatMap(({ analysis }) => (analysis.stage ? [BANDS.indexOf(analysis.stage)] : []));
+  const max = bands.length ? Math.min(...bands) : BANDS.length;
+  const blocks = data.paradigms
+    .map((b) => ({ ...b, rows: b.rows.filter((r) => !r.band || BANDS.indexOf(r.band) <= max) }))
+    .filter((b) => b.rows.length);
+  return paradigmLines(blocks, links, "sheet", "lean", PARADIGM_CAP, "nearest");
 }
 
 type Indexed = { pair: ExamplePair; words: Set<string>; english: string[]; constructions: Set<string> };
@@ -288,6 +314,18 @@ export function buildHelperPrompt(
 
   const tags = [...legend(examples, context), ...readerNotes(examples, context).map((reader) => `- ${reader}`)];
   if (tags.length > 0) out.push("", "## Tags and constructions used here", "", ...tags);
+
+  const closed = closedFormLines(inputs, data);
+  if (closed.length > 0) {
+    out.push(
+      "",
+      "## Closed forms",
+      "",
+      "The tables of closed words for the grammar the analysis points at, from the cheat sheets. Each line is one row: its forms in backticks, then their English. When the analysis names a job but not the word, take the word from here.",
+      "",
+      ...closed,
+    );
+  }
 
   out.push("", "## Analysis", "");
   out.push(

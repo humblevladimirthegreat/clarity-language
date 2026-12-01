@@ -9,11 +9,11 @@ import { join, relative } from "node:path";
 import { loadGrammarEntries } from "../find/entries-cache.js";
 import { pageSections } from "../lint/learning-order.js";
 import { listMarkdown } from "../markdown-files.js";
-import { loadDefaultTables } from "../parse/index.js";
+import { loadDefaultTables, parse } from "../parse/index.js";
 import { cheatSheetParadigms, coversPage } from "../page-contracts.js";
 import { dataPath, REPO_ROOT } from "../repo-paths.js";
 import type { HelperData, SectionInfo } from "./analyze.js";
-import { createHelperData, type HelperPayload } from "./browser.js";
+import { createHelperData, wordParsesWith, type HelperPayload } from "./browser.js";
 import { buildCueIndex, grammarPath, teachingEntry } from "./cues.js";
 import { parseParadigmBlocks, type ParadigmBlock } from "./paradigms.js";
 import { cueWords } from "./tag.js";
@@ -48,14 +48,33 @@ export function loadCanonicalAnchors(): Map<string, string> {
   return out;
 }
 
-/** Every cheat sheet table as a paradigm block, its row links resolved to their sections (paradigms.ts). */
-export function loadParadigmBlocks(): ParadigmBlock[] {
-  const canonical = loadCanonicalAnchors();
+/**
+ * Whether a cheat sheet code span is Ageben: a word or words the word parser takes, or a sentence
+ * the full parser takes (spans such as `d[azozon]`). A `…` marks a shape with a hole, so notation.
+ */
+function cheatSheetForm(): (span: string) => boolean {
+  const tables = loadDefaultTables();
+  const words = wordParsesWith(tables);
+  return (span) => {
+    if (span.includes("…")) return false;
+    if (words(span)) return true;
+    try {
+      parse(span, tables);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+}
+
+/** Every cheat sheet table as a paradigm block, its row links resolved to their sections and notation left out of its lean lines (paradigms.ts). */
+export function loadParadigmBlocks(canonical: ReadonlyMap<string, string> = loadCanonicalAnchors()): ParadigmBlock[] {
+  const isForm = cheatSheetForm();
   return grammarFiles()
     .map((file) => grammarPath(relative(REPO_ROOT, file)))
     .filter((page) => coversPage(cheatSheetParadigms.pages, page))
     .sort()
-    .flatMap((page) => parseParadigmBlocks(page, readFileSync(join(GRAMMAR_DIR, page), "utf8"), (link) => canonical.get(link) ?? link));
+    .flatMap((page) => parseParadigmBlocks(page, readFileSync(join(GRAMMAR_DIR, page), "utf8"), (link) => canonical.get(link) ?? link, isForm));
 }
 
 /** The committed WordNet reverse index (scripts/english-helper-wordnet.ts), when it exists. */
@@ -68,11 +87,17 @@ export function helperPayload(): HelperPayload {
   const entries = loadGrammarEntries();
   const wordnet = loadWordnetIndex();
   const sections = loadSections();
+  const canonical = loadCanonicalAnchors();
+  // The prompt shows lean lines only, so the payload leaves out each row's full line.
+  const paradigms = loadParadigmBlocks(canonical).map((b) => ({ ...b, rows: b.rows.map(({ line: _line, ...row }) => row) }));
   return {
     // The cue index has already read `cues`; the entries answer one-word lookups, and `teach` leads a recipe row to its examples.
     entries: entries.filter(teachingEntry).map(({ cues: _cues, ...entry }) => entry),
     cues: [...buildCueIndex(entries, cueWords, sections)],
     sections: [...sections],
+    paradigms,
+    // Only the ids that land in another section's slug; any other link is already canonical.
+    canonical: [...canonical].filter(([id, slug]) => id !== slug),
     ...(wordnet ? { wordnet } : {}),
   };
 }
