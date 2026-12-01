@@ -14,8 +14,9 @@ Inbound links: npm run page-refs -- of-relations.md
 
 ### Of relations (*part of*, *cup of*, *made of*, *from*) {#of-relations}
 <a id="noun-relations"></a>
+<!-- Agent summary: six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-` word: `gobom` part of, `gadam` contents of, `gulom` made of, `gaham` from (origin), `guvam` depiction, `gehugom` about (`zazozon danal gehugom blalazun vayebel.`). `/b/` = what follows English *of* / *about*, not a recipient. On an event: `hehugom` = what the clause concerns → *about* with a say, know or make act (`zazozon vezuyol hehugom blalazun`), *as for* with any other act; two `hehugom` in one clause can't say which sets the scene → `/x/`. `guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`. Both on one work → one before the noun with `gl-` (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`). *A piece of* = substance + `gozowum`, no `/b/`. *Tea of the teapot* = hook `al`, not `gadam`. *Her photo*: kept = `om`, shows her = `guvam`; the person shown or written about is a `bl-` word in the work's phrase → their yes = `hwevam` + `bl-`. After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`). Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`. -->
 
-English *of* and *from* say how one noun sits toward another, without saying which tie: a part of a whole (*a hand of Alazun*), what fills a vessel (*a teapot of tea*), a material (*a house of wood*), an origin (*Alazun from the city*), or what a picture shows (*a photo of us*). Ageben names the tie with the same hosted pair as *like*: the relation word on `/ɡ/` (or `/h/` on the event), and the extra noun in a `bl-` word right after it. The `/b/` word is what comes after *of* in English (the whole, the filling, the material, the origin, or the thing shown), not a recipient. So the listener hears which of the five ties you mean.
+English *of* and *from* say how one noun sits toward another, without saying which tie: a part of a whole (*a hand of Alazun*), what fills a vessel (*a teapot of tea*), a material (*a house of wood*), an origin (*Alazun from the city*), what a picture shows (*a photo of us*), or what a book or talk is about (*a book about Alazun*). Ageben names the tie with the same hosted pair as *like*: the relation word on `/ɡ/` (or `/h/` on the event), and the extra noun in a `bl-` word right after it. The `/b/` word is what comes after *of* or *about* in English (the whole, the filling, the material, the origin, the thing shown, or the subject), not a recipient. So the listener hears which of the six ties you mean.
 
 > `zazozon dahebal gobom blalazun vayebel.`
 >
@@ -47,6 +48,12 @@ English *of* and *from* say how one noun sits toward another, without saying whi
 >
 > "Azozon sees a photo of us."
 
+> `zazozon danal gehugom blalazun vayebel.`
+>
+> z-Azozon | [d-book | [g-about | bl-Alazun]] | v-see
+>
+> "Azozon sees a book about Alazun."
+
 The same roots also work on an event, with `/h/`:
 
 | Ageben | English |
@@ -56,8 +63,9 @@ The same roots also work on an event, with `/h/`:
 | `zazozon vaguyel hulom blulol` | *Azozon crafts out of wood* |
 | `zalazun vowurol haham blazahol` | *Alazun walks, originating from the city* |
 | `zazozon vubewol huvam blalazun` | *Azozon paints, depicting Alazun* |
+| `zazozon vezuyol hehugom blalazun` | *Azozon talks about Alazun* |
 
-On an event, `hadam` names what the act puts in as the filling, and `huvam` what the act makes a picture of. As plain nouns, the same roots name ordinary things (`zobol` *a bone*; `zadal` *a jar*; `zulol` *wood*; `zahal` *a country*; `zuval` *figurines*).
+On an event, `hadam` names what the act puts in as the filling, `huvam` what the act makes a picture of, and `hehugom` what the clause concerns. With an act of saying, knowing or making, that is what the act is about; with any other act, `hehugom` is the *as for* you already know. As plain nouns, the same roots name ordinary things (`zobol` *a bone*; `zadal` *a jar*; `zulol` *wood*; `zahal` *a country*; `zuval` *figurines*; `zehugol` *a hash mark*).
 
 For *a piece of* a mass, put the substance first and `gozowum` right after it. With no `/b/`, the whole it was cut from is left open.
 
@@ -69,7 +77,15 @@ For *a piece of* a mass, put the substance first and `gozowum` right after it. W
 
 Do not flip the pair: *tea of the teapot* (tea that sits in that pot) is the *in* hook (`al`), not `gadam`.
 
-English *her photo* is two things. The photo Alazun keeps is plain `om` (`zugewel om balazun`); the photo that shows her is `guvam` (`zugewel guvam blalazun`). `guvam` covers what an image or model shows (a photo, a statue, a drawing), not what a book or a talk is about. The person a photo shows is a `bl-` word inside the photo's phrase, not a role of the clause, so their yes to your posting it is still `hwevam` with a `bl-` word ([consent](permission-consent.md#consent)).
+`guvam` is for a work that reproduces how a thing looks, sounds or is shaped: a photo, a recording, a model, a map, a statue, an imitation. Everything else a work conveys is `gehugom`, however the work conveys it: *a description of the house* and a character based on Alazun are both *about*. So footage of a storm is `guvam`, and a documentary about the storm is `gehugom`. One work can carry both. A second relation word after the pair would describe the `bl-` noun ([complex chaining](longer-chains.md#complex-chaining)), so put one before the noun with `gl-`.
+
+> `zazozon glehugom blezahem dugewel guvam blodozel vayebel.`
+>
+> z-Azozon | [[gl-about | bl-liberty] | d-camera | [g-depiction | bl-dog]] | v-see
+>
+> "Azozon sees a photo of a dog, about liberty."
+
+English *her photo* is two things. The photo Alazun keeps is plain `om` (`zugewel om balazun`); the photo that shows her is `guvam` (`zugewel guvam blalazun`). The person a photo shows, or a work is about, is a `bl-` word inside the work's phrase, not a role of the clause, so their yes to your posting it is still `hwevam` with a `bl-` word ([consent](permission-consent.md#consent)).
 
 > `zuwen dugewel guvam blayan vobohal hwevam blalazun.`
 >
@@ -95,6 +111,7 @@ After a join, `gobom` and `gaham` can limit the set the join covers. They do it 
 | **`hulom` / `gulom`** | constitution | *made of* | `ulol` *wood* | 🪵: the stuff the thing is made of |
 | **`haham` / `gaham`** | identity source / provenance | *from* (origin) | `ahal` *country* | 🗾: a map of one country as where it comes from |
 | **`huvam` / `guvam`** | what an image or model shows | *of* (depiction) | `uval` *figurines* | 🎎: small figures of the people they show |
+| **`hehugom` / `gehugom`** | what a work or act is about | *about* | `ehugol` *hash mark* | #️⃣: a hashtag marks what a post is about |
 | **`hozowum` / `gozowum`** | portion cut from a whole | *a piece of* / *a slice of* | `ozowul` *saw* | 🪚: the saw cuts a piece off |
 
 **Compare with:**
@@ -104,6 +121,8 @@ After a join, `gobom` and `gaham` can limit the set the join covers. They do it 
 - *A house like Azozon’s* is [likeness](/relations#likeness) (`gewem`), not *made of*. *A book for a hammer* as a swap is [exchange](/relations#exchange) (`geham`).
 - `gobom` is a part that belongs to the thing's structure (a bone of the body); `gozowum` is a piece taken off it (a slice of bread).
 - `guvam` is what a picture shows; a photo that looks like another photo is likeness (`gewem`).
+- A transcript is neither depiction nor *about*: it is made from the speech, so it is origin, as *the sound of the drums* is. `zazozon dobonol gaham blezuyol vayebel.` is *Azozon sees the transcript of the speech*.
+- `hehugom` with an act that is not saying, knowing or making reads *as for*: it sets the scene for that one clause (`hehugom blalazun zodozel veruvol.` *As for Alazun, a dog runs*), as in [topic words and dependents](/topic#topic-dependents). A clause with two `hehugom` can't say which one sets the scene; a `/x/` word does that instead.
 - *From* as the origin of a whole kind (`#e-xROOT`) is a numeric prefix, not this *from*, which is about one particular thing.
 
 ### Practice {#intermediate-practice}
