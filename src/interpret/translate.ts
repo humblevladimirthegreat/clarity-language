@@ -26,7 +26,7 @@ import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } fr
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
-import { excepted, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
+import { duringOf, duringRules, excepted, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import {
   because,
@@ -623,7 +623,18 @@ export class Translator {
     // R4c decision 6 (evidentiality.md#evidence-clause): the grounds after `blarl` are your claim too.
     const grounds = own?.channel.hosted && own.channel.hosted.kind !== "thing" ? groundsOf(this, reading, own.channel, ctx) : undefined;
     if (grounds && "reason" in grounds) return this.leave(reading, grounds);
-    const done = this.body(reading, frames, ctx, mayOver);
+    // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
+    const during = duringOf(this, reading, !grounds && !own && !wrapped && bareFrames(frames, ctx) && !ctx.choice);
+    if (during && "reason" in during) return this.leave(reading, during);
+    const details = reading.claim.details;
+    if (during) reading.claim.details = details.filter((d) => d !== during.detail);
+    let done: true | Why;
+    try {
+      done = this.body(reading, frames, ctx, mayOver);
+      if (done === true && during) duringRules(this, during, this.claim(reading.claim, ctx), ctx);
+    } finally {
+      reading.claim.details = details;
+    }
     if (done !== true) return this.leave(reading, done);
     if (grounds) {
       this.rule(ctx, grounds.text, []);
@@ -654,7 +665,7 @@ export class Translator {
     else if (carriedNotional && this.used.has(carriedNotional)) this.notes.push({ reading: reading.id, frame: { ...carriedNotional, construction: carriedNotional.key } });
     talk.used.forEach((l) => this.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
     // R4d decision O-1: a plain claim keeps its term for a later *therefore*.
-    const plain = bareFrames(frames, ctx) && !ctx.choice && !grounds && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
+    const plain = bareFrames(frames, ctx) && !ctx.choice && !grounds && !during && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
     if (plain) this.plainTerms.set(reading.id, this.claim(existenceClaim(reading) ?? reading.claim, ctx));
     talkRules(this, reading, talk, out);
     this.readings.push(reading.id);

@@ -1258,6 +1258,25 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
     assert.equal(await said(l, "yel zalazun vabuvul."), "yes");
   });
 
+  it("dependents.md#time-hinges: `herom blarl` claims both events and while(E1, E2), inline or with the next sentence", async () => {
+    const next = n([], ["zazozon vowurol herom blarl. zalazun vehohel."]);
+    const t = translate(next, { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(while\(owuro\(z\(azozo\)\),ehohe\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(t.program, /cause\(/);
+    assert.equal(await said(next, "yel zazozon vowurol."), "yes");
+    assert.equal(await said(next, "yel zalazun vehohel."), "yes");
+    const inline = n([], ["zazozon vozuyel herom blarl zalazun vowurol."]);
+    const u = translate(inline, { lexicon: tables });
+    assert.deepEqual(u.left, []);
+    assert.match(u.program, /^holds\(while\(ozuye\(z\(azozo\)\),owuro\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await said(inline, "yel zazozon vozuyel."), "yes");
+    assert.equal(await said(inline, "yel zalazun vowurol."), "yes");
+    // With no next sentence the stand-in stays unread, as before.
+    const trailing = translate(n([], ["zazozon vowurol. herom blarl."]), { lexicon: tables });
+    assert.deepEqual(trailing.left.map((l) => [l.reason, l.key]), [["unused", "lexReading:standIn"]]);
+  });
+
   it("R4c decisions 5 and 8: a verbless list alone is not well formed, and after a sentence is a short reply; a SHARED number word stays left", () => {
     const left = (text: string) => translate(r([], [text]), { lexicon: tables }).left.map((l) => [l.reason, l.key]);
     assert.equal(r([], ["zobudal zuel"]).rejected.length, 1);

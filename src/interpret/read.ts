@@ -241,7 +241,10 @@ function modifier(word: LexWord, here: Here, into: Detail): void {
   into.details = [...(into.details ?? []), detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree")];
 }
 
-function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Clause, frame?: Frame): Term | undefined {
+/** The `/h/` time hinges whose `blarl` before a period links to the next sentence, as a frame hinge's does (dependents.md#time-hinges). */
+const TIME_HINGES = new Set(["while", "until", "by", "before", "after"].map((g) => `overlay:clause_hinge:*:${g}`));
+
+function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Clause, frame?: Frame, hinge?: string): Term | undefined {
   if (!hosted) return undefined;
   if (hosted.grounds && frame) {
     const to = nextSentence(here);
@@ -253,6 +256,9 @@ function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Clause, fram
     const to = nextSentence(here);
     here.reading.links.push(link("grounds", "slot:grounds", [bound], { frame, ...(to ? { to } : {}) }));
   }
+  // A time hinge's `blarl` (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
+  const next = !frame && hinge && TIME_HINGES.has(hinge) && bound.ending === "rl" && !clause.dependent ? nextSentence(here) : undefined;
+  if (next) here.reading.links.push(link("grounds", "slot:grounds", [bound], { to: next }));
   const term: Term = hosted.boundJoin
     ? {
         kind: "list",
@@ -703,7 +709,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   const kind = row.cls.startsWith("detail:") ? row.cls.slice(7) : word.reading === "number" ? (word.pos === "w" ? "degree" : "adverb") : "adverb";
   const detail = detailOf(key, word, kind);
   for (const w of unit.modifiers) modifier(w, here, detail);
-  const hosted = hostedTerm(unit.hosted, here, clause);
+  const hosted = hostedTerm(unit.hosted, here, clause, undefined, key);
   if (hosted) detail.hosted = hosted;
   here.reading.claim.details.push(detail);
 }

@@ -334,6 +334,20 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.equal(alone?.hosted?.kind, "clause");
   });
 
+  it("dependents.md#time-hinges: a time hinge's `blarl` before a period points to the next sentence; with none it stays unread", () => {
+    const [first, next] = readText("zazozon vowurol herom blarl. zalazun vehohel.", tables);
+    const grounds = first!.links.filter((l) => l.kind === "grounds");
+    assert.deepEqual(
+      grounds.map((l) => [l.frame, l.to, l.words[0]?.raw]),
+      [[undefined, next!.id, "blarl"]],
+    );
+    // Inline, the clause after `blarl` is the content, through the stand-in's own link.
+    assert.equal(readText("zazozon vozuyel herom blarl zalazun vowurol.", tables)[0]!.links.filter((l) => l.kind === "grounds").length, 0);
+    // No next sentence: no link (a speaker can trail off).
+    const trailing = readText("zazozon vowurol. herom blarl.", tables);
+    assert.equal(trailing.flatMap((r) => r.links).filter((l) => l.kind === "grounds").length, 0);
+  });
+
   it("because-and-iff.md#unless-and-even-if, cause.md#mechanism: `thezem` and `thewom` right before a hinge share its `/b/`", () => {
     const hinges = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "hinge");
     // CAUSE: "`thewom` right before the hinge, and the trigger in the hinge's `/b/`".
