@@ -202,6 +202,7 @@ const ROWS: Row[] = [
     valid: "zazozon vowurol thebem thahum blarl zalazun vezuvel.",
   },
   { invalid: "zazozon vowurol azozol.", rejection: "citationInClause", valid: "azozon." },
+  { invalid: "yalazun azozon vowurol.", rejection: "citationInClause", valid: "yalazun azozon." },
   { invalid: "azozon ahelan al.", rejection: "citationFragmentOnePhrase", valid: "zazozon zahelan zal" },
   { invalid: "azozon odozel.", rejection: "citationFragmentOnePhrase", valid: "zazozon dodozel" },
   { invalid: "yel zar vowurol. yol azozon.", rejection: "citationTurn", valid: "yel zar vowurol. yal azozon." },

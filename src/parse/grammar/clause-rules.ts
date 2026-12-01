@@ -55,7 +55,13 @@ export function defineClauseRules(p: GrammarParser): void {
       {
         ALT: () => {
           p.SUBRULE2(p.leftEdgeTurn, { LABEL: "leftEdge" });
-          p.OPTION2(() => p.SUBRULE2(p.bodyClauseAfterTurn, { LABEL: "edgeBody" }));
+          // Or one citation phrase, a reply addressed to the person called (`yalazun azozon.`, questions.md#fill-ask).
+          p.OPTION2(() =>
+            p.or(7, [
+              { ALT: () => p.SUBRULE2(p.bodyClauseAfterTurn, { LABEL: "edgeBody" }) },
+              { ALT: () => p.SUBRULE3(p.citation, { LABEL: "fragment" }) },
+            ]),
+          );
         },
       },
       {

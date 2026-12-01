@@ -276,8 +276,8 @@ function enforceCitationSentences(tokens: IToken[]): void {
     start = end + 1;
     const citations = sentence.filter((token) => tokenMatcher(token, Citation));
     if (citations.length === 0) continue;
-    // An act word may open a turn of one citation (`yal azozon.`, `yel azozon.`).
-    while (sentence[0] && isAny(sentence[0], [Force, Tone])) sentence.shift();
+    // An act word or a call may open a turn of one citation (`yal azozon.`, `yel azozon.`, `yalazun azozon.`).
+    while (sentence[0] && isAny(sentence[0], [Force, Tone, Vocative])) sentence.shift();
     const run = sentence.map((token) => token.image).join(" ");
     if (citations.length > 1) throw new ConstructionError("citationFragmentOnePhrase", run);
     if (!sentence.every((token) => isAny(token, [Citation, ...describing]))) throw new ConstructionError("citationInClause", run);

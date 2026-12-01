@@ -64,6 +64,16 @@ describe("parse — clause.md beginner", () => {
     });
   }
 
+  // A call may open a turn of one citation, a reply addressed to that person (questions.md#fill-ask).
+  for (const text of ["yalazun azozon.", "yel zar vowurol. yalazun azozon."]) {
+    it(`parses ${text} as a citation turn after a call`, () => {
+      const turn = parseText(text).utterances.at(-1)!;
+      assert.equal(turn.left.vocatives[0]?.raw, "yalazun");
+      assert.equal(turn.left.force, undefined);
+      assert.equal(turn.bodies[0]!.fragment, true);
+    });
+  }
+
   it("parses greeting bid azozoxan. as vocative-shaped left edge", () => {
     const result = parseText("azozoxan.");
     assert.equal(result.utterances[0]!.left.vocatives[0]?.raw, "azozoxan");

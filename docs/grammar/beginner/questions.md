@@ -125,6 +125,14 @@ The prohibition word `yul` before a citation rules that one out. After a fill-as
 >
 > "No dogs!"
 
+A call can open the turn too, with no act word after it: `yalazun azozon.` is a reply addressed to Alazun, read like `yalazun yal azozon.`
+
+> `yel zar vowurol. yalazun azozon.`
+>
+> y-question | z-wh | v-walk . y-Alazun | Azozon
+>
+> "Who walks?" "Alazun: Azozon."
+
 The command word `yol` does not open a turn of one citation. A command needs a verb, because a noun alone does not say what to do: *coffee* could mean *bring me coffee*, *make coffee* or *I want coffee*.
 
 Only the sentence right after the question fills the blank, whoever says it. Once another sentence or a new question comes between, the blank is closed. A [goodbye](word-endings.md#greeting) ends the conversation, so no sentence after a goodbye fills a blank. A reply that opens with a sentence linker, such as *by the way*, is a new remark, not the answer, and a name inside a quote is the quoted person's words, not your answer.
