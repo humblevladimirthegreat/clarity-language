@@ -1,0 +1,62 @@
+Brief: grammar-newcomer-rewrite, unit SH5 (style unit, tail of phase H5)
+
+You are a fresh style-editor. Work in the main checkout, /home/user/clarity-language (no worktree).
+
+## What to review
+
+1. The changed sections of these four pages, in reading order: docs/grammar/intermediate/evidentiality.md,
+   docs/grammar/intermediate/ranges.md, docs/grammar/intermediate/exactly-like.md,
+   docs/grammar/intermediate/same-role-words.md.
+   List them with: npm run -s changed-sections -- 663dbdc | grep -E 'evidentiality|ranges|exactly-like|same-role-words'
+   (ignore open-ranges.md if it shows). Review each line marked `changed` (lead and teaching H3s; Practice
+   only for wording that the prose change made wrong). Ignore any other page the list names.
+2. Last: docs/grammar/beginner/how-you-feel.md, section #feeling-no-object, and its Practice item in
+   #beginner-ageben-to-english. verbless-sentences.md edited them after this page's style review ran.
+   Review that wording only.
+
+The four pages were rewritten by I27, I31 and I36b in phase H4 and then fact-checked by an audit (AH5),
+which is merged. Check against docs/meta/doc-style.md (its checklist, and #tone) and
+docs/meta/grammar-docs.md#newcomer. List a page's headings first
+(npm run -s outline -- FILE --summaries) and read only the ranges you edit.
+
+## Rules
+
+- Wording only. No form, example, gloss, reading, rule, heading, id, table row or Practice answer changes.
+  Keep every claim's meaning: a section's agent summary is the meaning a wording edit keeps, so after
+  your edit the summary is still true of the prose. Change a summary only if it is wrong English.
+- Keep cue text that data/closed-words.csv quotes word for word (src/closed-words.test.ts checks it).
+  Before rewording any cue or gloss of a closed word, grep data/closed-words.csv for the phrase; if it
+  is there, leave it.
+- Labels already glossed on earlier pages, so they need no gloss here: word ending, citation, concrete,
+  abstract, published, name; syllable, IPA, opposites, pitch, home note, voiced, content word, root;
+  scene, seam; act word, dependent clause, hinge, MAY; sake, stance, met / unmet, time horizon,
+  prescription, hook, glue, landmark, recipient, restrictor, occasion, setting; any label glossed on
+  speech-moves.md, questions.md, clause-sequence.md, causation.md, comparatives.md or relations.md;
+  *for* (who an act is meant for), *grades* (relations.md's lead), *read* (a word reads the sentence
+  before, sentence-linkers.md #past-a-period), *asserted* (because-and-iff.md #choosing-a-hinge), and any
+  label glossed on very-and-slightly.md, sentence-linkers.md or because-and-iff.md. A label first used on
+  one of the four pages is glossed at its first use, in reading order.
+- AH5 fixed these; keep them as they are: evidentiality.md #evidentiality (a PATTERN claim comes from
+  other cases, not from anything about this case); #source (the `bl-` word comes right after its host);
+  #evidence-clause (the `/th/` word that hosts `blarl`); ranges.md's restored wording on word order for
+  `uel` and `aol`, the `oem` gloss *Everyone from roughly Azozon through roughly Ahelan walks.*, and
+  *…unless the first is a landmark (below).*; same-role-words.md #same-role-like (the phrase after `ewel`
+  keeps A's role letter, here `z`). evidentiality.md grew from about 4800 to 6000 words: cut restatement
+  inside a section where it is pure repetition (say it once).
+- Earlier audits flagged weak patterns; watch for them: a closing summary of a table that claims
+  "the one row that…" (exclusivity), a sentence that ranks a contrast ("matters most when…"), a
+  paraphrase that drifts from the rule it restates, a choice rule simplified into a surface test
+  that a valid sentence breaks (such as "the word right before X" for a rule about a host or a
+  role-matched phrase), an English translation that adds *does* to a noun model, a gloss that narrows
+  a general term to the example at hand, and one that widens an example's framing into a rule.
+- May edit: the four pages, how-you-feel.md (that section and item only), and the prose baseline (only
+  if a warning there is a false positive).
+- Check with npm run verify -- --changed (Bash timeout 300000), in its own Bash call. Never run the
+  full verify, npm run build or a bare npm test. Do not commit.
+- Turn cap: stop at the first page boundary after 40 tool calls, leave the tree green, run the scoped
+  verify, and report **left:** as steps.
+
+## Report (about 150 words)
+
+Edits as a count per page; any summary changed and why; anything you saw that is a fact problem
+rather than wording (report, do not fix); verify line; left; inefficient.
