@@ -54,7 +54,7 @@ To learn the six, read the two vowels one at a time. The first vowel names the f
 >
 > "Did Azozon walk away from the house?" "The question doesn't apply." (Azozon was never at the house)
 
-`yuol` after the same question says that the claim is false. It says nothing about what the question assumed:
+`yuol` after the same question says only that the claim is false:
 
 > `yel zazozon vowurol ul bohahal. yuol.`
 >
@@ -110,7 +110,7 @@ Compare the firm `yaol zazozon vowurol.` *Yes, Azozon walks.*
 
 The option words take the endings too. `yaem` is *okay*, and `yaer` is *fine, for now* or *let's try it*. On the other side, `yuem` is *nah* and `yuer` is *not right now*.
 
-The `ua` words reject what the question assumes, and the ending says how firmly. `yuam` is the soft form:
+The `ua` words reject what the question assumes, and they take the same three endings. `yuam` is the soft form:
 
 > `yel zazozon vowurol ul bohahal. yuam.`
 >

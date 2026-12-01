@@ -76,7 +76,7 @@ The other vowels take the same three counts. After two items, `…or` asks which
 >
 > y-question | d-any | z-Azozon | v-see
 >
-> "Does Azozon see anything?"
+> "What does Azozon see? Anything will do."
 
 With nothing listed, `-r` in the asked-about role is an open *who* / *what*. Bare `var` / `xar` is *what did they do?* / *what happened?*. Bare **`har`** is *when?*:
 

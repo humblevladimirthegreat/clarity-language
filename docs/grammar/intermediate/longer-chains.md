@@ -23,7 +23,7 @@ A `/w/` word that grades the relation goes right before the relation word, as us
 >
 > "a guard who is the very same person as Azozon"
 
-A plain adjective after the pair describes the extra noun, the one on `bl-`. Here *sleepy* comes after `blazozon`, and it's Azozon who is sleepy:
+A plain adjective after the pair describes the extra noun, the one on `bl-`. Here *sleepy* comes after `blazozon`, so it describes Azozon:
 
 > `zagayul gorel blazozon guzemel`
 >
@@ -31,7 +31,7 @@ A plain adjective after the pair describes the extra noun, the one on `bl-`. Her
 >
 > "a guard who is the same person as sleepy Azozon"
 
-To make the guard the sleepy one, put the adjective before the pair, right after `zagayul`:
+To describe the guard instead, put the adjective before the pair, right after `zagayul`:
 
 > `zagayul guzemel gorel blazozon`
 >
@@ -39,7 +39,7 @@ To make the guard the sleepy one, put the adjective before the pair, right after
 >
 > "a sleepy guard who is the same person as Azozon"
 
-The two spots describe two different people, so you can keep chaining and describe both of them in one phrase.
+The two spots describe two different nouns, so you can keep chaining and describe both of them in one phrase.
 
 The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` describes that extra noun. In the first sentence below the dog is tired, and in the second Azozon is:
 
