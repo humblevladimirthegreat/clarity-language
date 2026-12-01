@@ -19,7 +19,7 @@ Use a number word when English would say *how many* of something (*three cats*) 
 ### Counts {#counts}
 <!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty). Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`. Consonants: `b` `d` `g` (stops, each further back), `h` `z` `v` (breathy, each further forward), `r` `l` `n` `m` (word endings). Vowels repeat `a` `o` `e` `u`. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
 
-To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`). English puts the number first (*three cats*), and here the noun comes first. Any count, however long, is a single word that describes the noun like any other adjective:
+To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`). English puts the number first (*three cats*), and here the noun comes first. Any count, however long, is a single word:
 
 > `zogozelx gragel vuzuvem.`
 > [z-cat-x | g-three] | v-exist
@@ -48,7 +48,7 @@ The table follows two patterns, and you can learn it by them:
 
 The two patterns don't start again at the same digit: 4 is the first digit of the breathy group, but its vowel is `u`, the last of the first round.
 
-Three cues help with the endings:
+Three cues help with the group 7–0:
 
 | Digit | Cue |
 |-------|-----|
@@ -131,7 +131,7 @@ This is a different tool from [`-x`](plurality.md) on the noun: `-x` says you me
 >
 > "There are some cats."
 
-Use `gral` when you mean the amount is more than one.
+Use `gral` when what you mean is that the amount is more than one.
 
 ### Practice {#beginner-practice}
 

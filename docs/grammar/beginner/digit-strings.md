@@ -55,7 +55,7 @@ Pick the ending by what the code does:
 | `-n` | an official designation |
 | `-r` | with digits, repeats a code already mentioned |
 
-Every code so far ends in `-l`, the usual ending. The other two go in the same place: code 7 as an official designation is `dreren`, and `-r` after the digits says the same code again once you've mentioned it.
+Every code so far ends in `-l`. The other two go in the same place: code 7 as an official designation is `dreren`, and `-r` after the digits says the same code again once you've mentioned it.
 
 A label keeps its digits exactly as written, so `d_007` and `d_7` are different codes.
 
@@ -98,7 +98,7 @@ To say when something happens by the clock or the calendar (*at 15:30*, *on 22 J
 >
 > "At 15:30 Azozon walks."
 
-A date takes the calendar-ordinal **`oe`** (spoken **`hroe`**, written `h_#…`). Its fields are the day and then the month:
+A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`). Its fields are the day and then the month:
 
 > `h_#22,7 zazozon vowurol.`
 >
@@ -120,7 +120,7 @@ In writing, the `#` tells a date from a clock time, and in speech it's `hroe` ag
 
 Add the `#` and the same digit is a day of the month: `h_#9 zazozon vowurol.` (spoken `hroenal zazozon vowurol.`) is *On the 9th Azozon walks.*
 
-Clock and date together:
+The first two rows below gather the clock and the date, and the rest add the weekday, the month, the year, and other ways to say when:
 
 | Job | How |
 |-----|-----|
@@ -143,7 +143,7 @@ The endings work as on a code, with one more:
 
 The ending is the last letter of the spoken word, so *at 15:30* exactly is `hrebazathegemol`, and *around 15:30* is `hrebazathegemom`.
 
-Timezone, era, and calendar system are ordinary lexicon `/h/` beside the number word.
+A timezone, an era, or a calendar system is an ordinary `/h/` word beside the number word.
 
 For *from … to* with clock times, put each time in `/b/` after the hooks `ul` *from* and `oel` *toward* ([extra nouns](extra-noun-hooks.md#extra-noun-intermediate)). Right after an `ul` extra noun, `oel` and its `/b/` close the pair: `ul X oel Y` is one unit, *from X to Y*. It works for any two endpoints, not only times.
 
@@ -167,9 +167,9 @@ With one verb, the two halves may also sit on either side of it, as two extra no
 
 For a decade (*the ’90s*), use a [plural label](#plural-labels), a label with `-x` on it (`bl_90x`).
 
-**Compare with:** a phone or room code uses the same `_` marker under `/d/` `/b/` `/ɡ/`, not bare `/h/`. Restrictor `har` is *sometimes*.
+**Compare with:** a phone or room code uses the same `_` marker under `/d/` `/b/` `/ɡ/`, not bare `/h/`. The restrictor `har` is *sometimes*.
 
-**Not the same job as:** `hragel` (*three times*) and `hrogel` (*for the third time*). Those are a count and a rank under `/h/`, with `ra` and `ro` where a clock time has `re`. Clock time `h_15,30` is still a digit-string. Here are a count and a clock time with the same digit:
+**Not the same job as:** `hragel` (*three times*) and `hrogel` (*for the third time*). Those are a count and a rank under `/h/`, with `ra` and `ro` where a clock time has `re`. Here are a count and a clock time with the same digit:
 
 > `hragel zazozon vowurol.`
 >

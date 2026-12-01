@@ -52,9 +52,9 @@ Here are the four with Azozon's walking:
 >
 > "Azozon doesn't walk at the house anymore."
 
-The ending says how settled the current stage is, on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY: `-l` at the settled end, `-m` in the middle, `-r` at the passing end. Use `-m` when it could change back, or when you do not know. Use `-l` when it is not expected to. Use `-r` when it holds only for now: it is likely to change back soon.
+The ending says how settled the current stage is, on the same [settled-to-passing scale](knowing.md#settled-to-passing) as the endings on MAY: `-l` at the settled end, `-m` in the middle, `-r` at the passing end. Use `-m` when it could change back, or when you don't know. Use `-l` when it is not expected to. Use `-r` when it holds only for now: it is likely to change back soon.
 
-On *not yet*, the ending says how firmly you expect the change instead. Use `-m` when you expect it, or when you do not say how firmly. Use `-l` when you are sure it will come: *not yet, but it will*. Use `-r` when it may never come.
+On *not yet*, the ending says how firmly you expect the change instead. Use `-m` when you expect it, or when you don't say how firmly. Use `-l` when you are sure it will come: *not yet, but it will*. Use `-r` when it may never come.
 
 <!-- cheat-sheet: knowing-intending -->
 | Ageben | Use | English |
@@ -114,7 +114,7 @@ The table has the four `-l` words first and then the four `-r` words, each group
 >
 > "Azozon has stopped walking for now." (expected to start again)
 
-On *not yet*, `-l` and `-r` are about the change you expect:
+Here is *not yet* with `-l` and then with `-r`:
 
 > `zalazun thelol vudurul.`
 >
@@ -136,7 +136,7 @@ Like any stance, *not yet* can take MAY in front of it, when you are not sure th
 >
 > "Alazun may not have left yet."
 
-When only one `/ɡ/` adjective is still or no longer so, write the same word under `/w/` immediately before that adjective. Compare where *still* goes in this pair:
+When only one `/ɡ/` adjective is still or no longer so, write the same word under `/w/` immediately before that adjective. In this pair, watch where *still* goes: first as the `/h/` word, then as a `/w/` word right before `guzemel`:
 
 > `zazozon hawum dogozel guzemel vayebel.`
 >
@@ -149,8 +149,6 @@ When only one `/ɡ/` adjective is still or no longer so, write the same word und
 > z-Azozon | [d-cat | [w-still | g-sleepy]] | v-see
 >
 > "Azozon sees a cat that is still sleepy."
-
-In the first sentence *still* is the `/h/` word, and what goes on is the seeing. In the second it is a `/w/` word right before `guzemel`, and what goes on is the cat's sleepiness.
 
 The other three words, *already*, *not yet*, and *no longer*, work the same way. The `w` replaces the word's own role letter, so *not yet* is `welom`:
 
@@ -165,7 +163,7 @@ The other three words, *already*, *not yet*, and *no longer*, work the same way.
 ### Ever and never {#ever-never}
 <!-- Agent summary: *has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`). *Has never* = bare `hal` *never*, alone, no `havem` (`zazozon vazuvol hal.`). Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). -->
 
-English *has ever* and *has never* are about whether something happened at least once, at no particular time. For *has ever*, use *already* `havem` with *sometimes* `har`, the [restrictor](restrictors.md) for some occasion you aren't naming: the change has come, on some unnamed occasion. For *has never*, use bare `hal` (*never*) alone, with no `havem`.
+English *has ever* and *has never* are about whether something happened at least once, at no particular time. For *has ever*, use *already* `havem` with *sometimes* `har`, the [restrictor](restrictors.md) for some occasion you aren't naming: the change has come, on some unnamed occasion. For *has never*, use `hal` (*never*) alone, with no `havem`.
 
 > `zazozon havem vazuvol har.`
 >
