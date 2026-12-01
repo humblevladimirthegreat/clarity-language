@@ -343,6 +343,8 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wevul` | memory evidential with strong evidence (vivid memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevum` | memory evidential (remembered firsthand / reconstructive) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevur` | memory evidential with weak evidence (hazy memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wewel` | likeness exactly like (exact degree match on the adjective after it) | [Exactly like (hewel / gewel)](/exactly-like#exactly-like) | I |
+| `wewem` | likeness like (degree match on the adjective after it) | [Likeness (like)](/relations#likeness) | B |
 | `wewom` | CAUSE mood (mechanism framing) | [What makes it happen](/cause#mechanism) | I |
 | `weyol` | clues evidential with strong evidence (strong clues) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `weyom` | clues evidential (reasoned from clues about this case) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
@@ -360,8 +362,6 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wubor` | pattern evidential with weak evidence (a few cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wugel` | live evidential with strong evidence (clear full view) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wugem` | live evidential (sensed now: in view / in earshot / on the skin) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wuger` | live evidential with weak evidence (a glimpse) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 <!-- /generated -->
 
 <PageBreak />
@@ -371,6 +371,8 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=w skip=44 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `wuger` | live evidential with weak evidence (a glimpse) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 | `wunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |
 | `wuvul` | NO-LONGER phasal (the state has stopped); -l not expected to change back | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `wuvum` | NO-LONGER phasal (the state has stopped); -m could change | [How far a change has come](/already-still-yet#stage-of-change) | B |
