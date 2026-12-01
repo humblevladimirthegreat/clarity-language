@@ -59,7 +59,7 @@ English shows how closely a quote follows the original with extra words, such as
 | **`~`** | approximate | roughly the words: a few may be wrong | `~` looks like “about / approximately” |
 | **`@`** | proper | the work known by that title | `@` like a social media handle |
 
-`~` makes an **approximate** quote: the words as near as you recall them, a few perhaps wrong. Use it whenever you aren’t sure of every word. Watch for the mark before the bracket:
+`~` makes an **approximate** quote: the words as near as you recall them, a few perhaps wrong. Use it when you aren’t sure of every word. Watch for the mark before the bracket:
 
 > `zalazun d[zazozon vozuyel] varuyol.`
 >
@@ -108,7 +108,7 @@ A work or a person with a one-word name needs no span. The name is an ordinary `
 > "Ahelan sang that song called something like Onuren Alazun."
 
 ### Opaque and loan words {#loans}
-<!-- Agent summary: opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben. The inside is taken exactly as spelled, never read as Ageben words; no letter after the closing bracket. Marks as on a cite: none = exact spelling, `~` = a word you are not sure of, `@` = a name or title. Inside keeps the source's capital letters; Ageben letters outside stay lowercase. Lexicon has a matching root → the ordinary word (`dogozel`), no span. Outside a sentence: no role letter, only marks + brackets; in a sentence the span takes a role letter. A person's or place's name may instead take an Ageben spelling that follows the English sound (lexicon); keep the span when the original spelling is the point. -->
+<!-- Agent summary: opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben. The inside is taken exactly as spelled, never read as Ageben words; no letter after the closing bracket. Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title. Inside keeps the source's capital letters; Ageben letters outside stay lowercase. Lexicon has a matching root → the ordinary word (`dogozel`), no span. Outside a sentence: no role letter, only marks + brackets; in a sentence the span takes a role letter. A person's or place's name may instead take an Ageben spelling that follows the English sound (lexicon); keep the span when the original spelling is the point. -->
 
 To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words. Write no letter after the closing `>`.
 
@@ -118,7 +118,7 @@ To use a word from another language, a bit of code, or any spelling that isn’t
 >
 > "Azozon saw kimchi." (a foreign word)
 
-The marks are the same as on a cite. No mark gives the exact spelling, `~` goes on a word you aren’t sure of, and `@` goes on a name or a title:
+The marks are the same as on a cite. No mark gives the exact spelling, `~` goes on a word you recall only roughly, and `@` goes on a name or a title:
 
 > <code>zazozon d@&lt;Sam&gt; vayebel.</code>
 >
@@ -128,7 +128,7 @@ The marks are the same as on a cite. No mark gives the exact spelling, `~` goes 
 
 Inside <code>&lt;&gt;</code>, keep the source’s capital letters when its writing system has them (<code>d&lt;NaCl&gt;</code>, <code>d@&lt;iPhone&gt;</code>). Ageben letters outside the brackets are always [lowercase](phonology.md).
 
-A span is for a word Ageben has no root for. When the lexicon already has a matching root, write the ordinary word: *Azozon saw a cat* is `zazozon dogozel vayebel.`, with no span around an English *cat*.
+When the lexicon already has a matching root, write the ordinary word, not a span: *Azozon saw a cat* is `zazozon dogozel vayebel.`, with no span around an English *cat*.
 
 On its own, outside a sentence, a foreign name or word is written with no role letter: only the marks and the brackets (<code>@&lt;Sam&gt;</code>), like other [citation forms](word-endings.md#citation-forms), which have no first letter either. In a sentence the span fills a role, so it takes a role letter (<code>z@&lt;Sam&gt;</code>). A person’s or place’s name can also take an Ageben spelling that follows the English sound, which you type in the [lexicon](lexicon.md#respell). Keep the span when the original spelling is the point.
 
@@ -200,7 +200,7 @@ The act word is part of this. An aside takes its own act word, which may differ 
 >
 > "Does Azozon walk (Alazun is asleep)?"
 
-An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`. With each of the other three letters in the table, the comment is about one part of the sentence.
+An aside comments. It doesn’t call anyone or react, so it never goes under `/y/`, and it fills no role of the verb, so it never goes under `/z/`, `/d/`, `/b/`, or `/v/`. With `g(…)`, `w(…)`, or `h(…)`, the comment is about one part of the sentence.
 
 A `g(…)` aside adds something about the noun before it, a noun the listener already has. A plain adjective can do more: it can pick out which one you mean. Compare the red dog both ways:
 
@@ -250,7 +250,7 @@ A one-word comment with nothing to package needs no aside. Write a plain word wi
 
 **For *because*, use:** a [hinge word and `blarl`](dependents.md#hinges), the pair that attaches a sentence as the reason.
 
-**Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gore` + `/b/`), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](dependents.md#which-noun), not a noun aside.
+**Compare with:** a second name for the same person uses [identity](predication.md#identity) (`gorel` + a `bl-` word), which says two labels are one individual. To pick out *which* noun (*the guard who sits*), use a plain adjective or [another sentence](dependents.md#which-noun), not a noun aside.
 
 ### A span's role in the sentence {#pos}
 <!-- Agent summary: the letter before the bracket = the role of the whole span in the outer sentence; a span fills any role a word can, not only the object: `z@` + name = that person acts, `b@` + name = that person is told. Table = the eight role letters. A cite or an opaque span goes under every letter except `/th/`; an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside. Cite as the verb = the action is saying those words: `yul zalazun v[vezohul].` = don't say "stop", Alazun. Loan word = an opaque span in a verb, adjective, adverb or degree-word slot: the role letter says how the foreign word is used, the inside keeps its own spelling, and it sits where a native word with that letter sits. -->
