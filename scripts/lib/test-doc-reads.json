@@ -781,7 +781,7 @@
     "reads": []
   },
   "src/english-helper/analyze.test.ts": {
-    "hash": "89608086d734",
+    "hash": "f908048fa21e",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -817,21 +817,21 @@
     "reads": []
   },
   "src/english-helper/llm-prompt.test.ts": {
-    "hash": "a3e4610a601e",
+    "hash": "07e7cbda2ebb",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/english-helper/paradigms.test.ts": {
-    "hash": "1ced5e2da6ca",
+    "hash": "20491a6bd462",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/english-helper/plant.test.ts": {
-    "hash": "08ae4ae8ff6f",
+    "hash": "2605116952cb",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -879,7 +879,7 @@
     "reads": []
   },
   "src/find/query.test.ts": {
-    "hash": "f8e9b4899905",
+    "hash": "0f48d6e4fdb3",
     "reads": []
   },
   "src/find/rewrite.test.ts": {
@@ -1054,7 +1054,7 @@
     "reads": []
   },
   "src/game/engine.test.ts": {
-    "hash": "9863847fc5bb",
+    "hash": "8500c0ca1015",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1081,7 +1081,7 @@
     "reads": []
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "85f4793289d5",
+    "hash": "53069227d1d7",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1148,12 +1148,8 @@
       "docs/grammar/"
     ]
   },
-  "src/interpret/read-reply.test.ts": {
-    "hash": "8ce8ff43a61d",
-    "reads": []
-  },
   "src/interpret/read.test.ts": {
-    "hash": "4fd8d3f72365",
+    "hash": "43e2e687d74b",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1167,7 +1163,7 @@
     ]
   },
   "src/interpret/run.test.ts": {
-    "hash": "606b918ae0a4",
+    "hash": "54f1db5c5841",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1182,11 +1178,11 @@
     "reads": []
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "a96a529c8497",
+    "hash": "8e2ee953ed9c",
     "reads": []
   },
   "src/interpret/solve.test.ts": {
-    "hash": "aac56a171a64",
+    "hash": "af157b216e61",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1366,7 +1362,7 @@
     "reads": []
   },
   "src/parse/ambiguity.test.ts": {
-    "hash": "e8aa8efa7779",
+    "hash": "3061323c8c82",
     "reads": []
   },
   "src/parse/boundaries.test.ts": {
@@ -1386,7 +1382,7 @@
     "reads": []
   },
   "src/parse/constructions.test.ts": {
-    "hash": "16c5788f6df4",
+    "hash": "d90efbfd3592",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/hook-compounds.md",
@@ -1496,11 +1492,11 @@
     ]
   },
   "src/parse/inspect.test.ts": {
-    "hash": "463fc4cd5a18",
+    "hash": "2fc804122958",
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "2d55246ae581",
+    "hash": "3998c7240a14",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1525,11 +1521,11 @@
     "reads": []
   },
   "src/parse/parse.test.ts": {
-    "hash": "c9d715c3b21e",
+    "hash": "b2442112b0c4",
     "reads": []
   },
   "src/parse/resolve.test.ts": {
-    "hash": "eff56a403ae2",
+    "hash": "4ec29765425c",
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
@@ -1584,20 +1580,12 @@
     "hash": "29bf13e7aa64",
     "reads": []
   },
-  "src/realize/existence.test.ts": {
-    "hash": "abb7d5d4976d",
-    "reads": []
-  },
   "src/realize/meaning.test.ts": {
     "hash": "99bf8edf7a27",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
-  },
-  "src/realize/replies.test.ts": {
-    "hash": "3b0b104e3cf0",
-    "reads": []
   },
   "src/retie/comments.test.ts": {
     "hash": "2f95c7ff45ad",
@@ -1624,7 +1612,7 @@
     "reads": []
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "caa48eb959d2",
+    "hash": "dd00f0a35c01",
     "reads": []
   },
   "src/retie/unreadable.test.ts": {
@@ -1640,7 +1628,7 @@
     "reads": []
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "1f57192495be",
+    "hash": "44764c3a2a2d",
     "reads": [
       "docs/grammar",
       "docs/grammar/"

@@ -16,6 +16,7 @@ import { COUNT_SLOT, grammarPath, matchCues, RANK_SLOT, resolveLink, type CueInd
 import type { CompoundRow } from "../lexicon-compounds.js";
 import { BOUNDABLE_JOINS, BOUNDABLE_RESTRICTORS, COMPOUND_LINKS, DEFAULT_HOLDER_CHANNEL, FEELING_LINKS, HOLDER_CHANNELS, HOLDER_FEELING, HOLDER_LINKS, holderHost, stanceOwner, detectClause, detectClauseOpener, detectHook, detectWord, extraNounHook, ROLE_LINKS, ROUTE_LINKS, ROUTE_QUALIFIERS, SAKE_ENDINGS, SPEAKER_ONLY_LINKS, SAME_ROLE_HOOKS, type DetectorHit } from "./detectors.js";
 import { lookupLexicon, rootsByForm, sideEnding, type LexiconIndex, type LexiconSuggestion } from "./lexicon.js";
+import type { ParadigmBlock } from "./paradigms.js";
 import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordClass } from "./tag.js";
 import { lookupRoute, lookupWordnet, senseSuggestions, type RouteClass, type WordnetIndex, type WordnetPos } from "./wordnet-index.js";
 
@@ -38,6 +39,10 @@ export type HelperData = {
   wordnet?: WordnetIndex;
   /** Listed compounds by `left+head` root, for two English words whose roots make one (*bed room*). */
   compoundParts?: ReadonlyMap<string, CompoundRow>;
+  /** The cheat sheet tables the prompt's closed-forms section shows (llm-prompt.ts). */
+  paradigms?: readonly ParadigmBlock[];
+  /** `page.md#id` → `page.md#slug`, for each id that is not its section's slug; the blocks' links are slugs. */
+  canonical?: ReadonlyMap<string, string>;
 };
 
 export type RootSuggestion = LexiconSuggestion & {
@@ -137,7 +142,8 @@ export type Slot = {
 export type Gap = { word: string; lemma: string; cls: WordClass; tried: string[] };
 
 export type AnalyzedClause = { text: string; features: ClauseFeatures; detectors: DetectorSuggestion[]; slots: Slot[] };
-export type Analysis = { clauses: AnalyzedClause[]; gaps: Gap[] };
+/** `stage` is the band the analysis was limited to, so the prompt built on it keeps to it too. */
+export type Analysis = { clauses: AnalyzedClause[]; gaps: Gap[]; stage?: Band };
 
 export type AnalyzeOptions = { stage?: Band };
 
@@ -1004,7 +1010,7 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
     spellReaches(data, sentenceSlots);
     spellSakes(data, sentenceSlots, clauses.slice(sentenceStart).map((c) => c.text).join(" "));
   }
-  return { clauses, gaps };
+  return { clauses, gaps, ...(stage ? { stage } : {}) };
 }
 
 /** The sections a suggestion links: its own, a detector's or route's list, or a root's overlay anchor and role letter. */
