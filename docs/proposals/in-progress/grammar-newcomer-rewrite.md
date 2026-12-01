@@ -198,9 +198,7 @@ That comes to about six commits in each phase, and about 230 still to come. `AGE
 
 ## Open decisions
 
-**`gebem gahum` after a noun (blocking: it restricts a form a learner would reach for, or changes the parser; found by AH3 and AH4, 2026-12-01; no later unit builds on it).** because-and-iff.md's table lists `gebem gahum` as the after-a-noun form of *only because*. The attached use works (`zalazun dowurol gebem gahum blugalal vayebel.`), but the predicate use `zerulal gebem gahum blugalal.` parses as one noun phrase with no claim, unlike `zerulal gahum blugalal.`. AH4 scoped the page's prose to the attached use. Options: (1) the table says `gebem gahum` only describes a noun; (2) the parser accepts it as a predicate, with its grammar edit. **Recommendation:** (medium) option 1, since it matches what the parser does and adds no rule the parser lacks. Also in `TODO.md` under *Grammar gaps*.
-
-**One-noun reply (blocking: it sets a rule for a family of replies, and two pages disagree; found by AH2, 2026-12-01; predates the rewrite, which takes no side, and no later unit builds on it).** questions.md `#fill-ask` and fill-ask-jobs.md `#what-kind` say a one-noun answer is a citation with no letter. fill-ask-jobs.md `#short-replies` answers `bar` with `bazozon.` and says a noun without its `/b/` answers nothing. The interpreter reads `azozon.` after `zar` as a greeting plus an answer link, and `zazozon.` as an answer. Options: (1) the citation rule covers only the who/what blanks on `/z/` and `/d/`, and every other blank's reply keeps its letter; (2) both forms are accepted; (3) a citation everywhere. **Recommendation:** (low) option 1, since it matches `#short-replies` and the interpreter for non-`/z/` blanks; what would settle it is the owner's intent for questions.md `#fill-ask`. Also in `TODO.md` under *Grammar gaps*.
+None. The two found by AH2, AH3 and AH4 (`gebem gahum` after a noun; the one-noun reply) moved to `grammar-gaps.md` on 2026-12-01 (user). **Paused, 2026-12-01 (user):** the rewrite continues only after `grammar-gaps.md` closes, so no new gaps are logged meanwhile.
 
 ## Background
 

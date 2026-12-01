@@ -4,19 +4,13 @@
 
 ## Problem
 
-Four pieces of work were left over when the plan finished, each waiting on something outside it:
+Four pieces of work were left over when the plan finished, each waiting on something outside it. On 2026-12-01, item 2 moved into `reading-realizer.md` U16b's brief, item 3's realizer half into U17b's brief, and item 4 was done. Item 3's translator half is still open here, and the style review is no longer owed (user, 2026-12-01).
 
 1. **Style review.** The plan's style gate (a `style-editor` pass over `npm run changed-sections -- 0a82fd1`) was to run only once `grammar-newcomer-rewrite.md` is done, so the two never edit the same pages at the same time. The run added a section (*Closed hinges*) and more than a few sentences on several pages, so the review is still owed.
 2. **Closed hinges with a clause.** The realizer writes no hosted clause (`… blarl` + a clause) on a hinge yet, and a new round-trip key whose trip fails cannot be accepted in the ratchet. So *Closed hinges* teaches `herol` with a noun time (`herol blozulul`) and has no `herol blarl` + clause example. The stand-in `blarl` hinges belong to `reading-realizer.md` (U16b).
 3. **A range of labelled landmarks in translation.** `al burahal g_3 oel g_5` reads right, but the translation drops the range: `Translator.detail()` translates a hook-held term with `asserted:false`, so the landmark becomes a kind name and loses its details. The realizer also writes no number with a range detail (`numberDetailLeaf` in `src/realize/numbers.ts`), so the example sits in the ratchet under `hookJob:extraNoun` and `slot:newMember`.
-4. **`blrawum`** (*soon*, on special-values.md) has no Practice item: both directions there are at their caps.
+4. **`blrawum`** (*soon*, on special-values.md) has no Practice item: both directions there are at their caps. **Done:** English → Ageben item 3 now drills `blrawum`; `blruwum` stays as the contrast in Pick one item 2.
 
 ## Sketch
 
-- Style: once `grammar-newcomer-rewrite.md` is done, one `style-editor` unit over `npm run changed-sections -- 0a82fd1`, scoped to this plan's pages (relations, exactly-like, questions, causation, ranges, because-and-iff, same-role-words, hooked-joins, special-values).
-- Closed hinges: when the realizer writes `[th-GLOSS | bl-that-clause]` hosted clauses, add one `herol blarl` + clause example to *Closed hinges* and accept its key.
-- Range: translate a hook-held landmark with its details (touches `solve-links.lp`, `solve-lists.lp` and maybe the sweep goldens), and teach `numberDetailLeaf` the range detail.
-
-## Open questions
-
-- Whether item 3 belongs here or in a solver idea. **Recommendation (medium):** move it to a translator or solver idea when one is next planned, since the fix lives in the solver, not on any grammar page.
+- Range, translator half (the only part left here): translate a hook-held landmark with its details (touches `solve-links.lp`, `solve-lists.lp` and maybe the sweep goldens). One session, no proposal.

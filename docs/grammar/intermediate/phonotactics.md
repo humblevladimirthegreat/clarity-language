@@ -34,7 +34,7 @@ Every content word you met in Beginner had a role letter, a root, and one of the
 
 Here are words from Beginner split that way. Between them they use every row of the table:
 
-| Word | Parts | English |
+| Word | Parts | Example |
 |------|-------|---------|
 | `glonumul` | `g` + `l` + `onumu` + `-l` | *angry*, before its noun: `glonumul zodozel` *an angry dog* |
 | `blazozon` | `b` + `l` + `azozo` + `-n` | *Azozon*, completing the word right before it: `hewem blazozon` *like Azozon* |

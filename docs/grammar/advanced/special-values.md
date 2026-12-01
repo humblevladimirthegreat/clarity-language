@@ -610,12 +610,14 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 [z-telescope-x | g-+-1e] | v-exist
 :::
 
-**3.** *I saw Alazun look at the clouds recently.*
+**3.** *It looks like Alazun will see the clouds soon.*
 
 ::: details Show answer
-`zalazun thevum blruwum dugalalx vayebel.`
+`zalazun theyom blrawum dugalalx vayebel.`
 
-z-Alazun | [th-MEMORY | bl---e-.about] | d-cloud-x | v-see
+z-Alazun | [th-CLUES | bl-+-e-.about] | d-cloud-x | v-see
+
+Open **-m** softens *about to* (`blrawul`) into *soon*.
 :::
 
 **4.** *Just made it! Azozon sees the sun.* (She reached the telescope a moment before sunset.)

@@ -13,7 +13,7 @@ You start without `AGENTS.md`; these are the parts of it a unit uses. To find wh
 
 - The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.
 - Run any `.ts` script or probe that imports `src/` with `npx --no-install tsx <file>`, never plain `node`. Tests: `npm test` (one file `npm test -- FILE`, one test `--test-name-pattern=NAME`); never a bare `tsx --test` or `npx vitest`. `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.
-- After editing Markdown under `docs/`, the build checks it (verify runs it); edits only under `docs/meta/` or `docs/proposals/` need no build. Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.
+- After editing Markdown under `docs/grammar/`, the build checks it (verify runs it); other Markdown edits need no build. Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.
 - Never by hand: root spellings come from `npm run convert-word`, and a respelling goes through `retie-docs`. Work out what a sentence means with `node scripts/parse.mjs --llm-prompt`, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
 - Orthography: `th` is one letter, and there is no `t`. No hyphen after the PoS letter. Native text is lowercase; capitals only inside foreign payloads. Prefer published lexicon roots when the gloss matches.
 - Examples carry no leading assertion turn when it is omissible. **`SELF`** is the reader's name, only where the name is the form (greeting, self-introduction); plain *I* is not the slot.

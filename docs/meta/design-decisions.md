@@ -200,6 +200,10 @@ A numeric prefix (`zragexezuyol` *a three-part dialogue*, [numeric-derivation.md
 
 A role pointer is no holder and no viewpoint lateral's facing anchor. Its stem opens with **`w`**: after a holder's grade letter that `w` ends a syllable mid-word (D-56, as for a tag), and after a lateral's **`th`** it makes a `thw` cluster. A resume of the person says the same (`theyomazozor`, `hewuhothazozor`), at the cost of spelling their stem.
 
+### Pointer and number letters {#pointer-and-number-letters}
+
+After a role letter, **`w`** opens the closed-word family (pointers, tags, role compounds, say words) and **`r`** opens a number word. Rejected: swapping them, so that `r` would match the resume **-r** in pronoun words (`zruzer`) and numbers would take `w` (`gwagel`). No role letter is `r`, so a number never collides with another word, even as a citation. With `w`, a number on `/w/` would start with a doubled `ww`, and a number citation would read as a `/w/` word: `rar` *some number* would become `war`, the restrictor *sometimes*. The swap would also move the most frequent pointers onto the hard `zr` cluster.
+
 ### Names and their instances
 
 One of a name is **-ln** (span `^@`). Rejected:
