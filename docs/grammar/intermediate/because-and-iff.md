@@ -46,7 +46,7 @@ With `thahum`, you state that Alazun is asleep and give it as the reason:
 >
 > "Azozon walks because Alazun is asleep."
 
-After a noun with no verb, the hinge takes `/ɡ/`, and the sentence is a claim about that noun:
+After a noun, the hinge takes `/ɡ/`. This sentence has no verb, so `gahum` and its condition are the claim about the rain:
 
 > `zerulal gahum blugalal.`
 >
