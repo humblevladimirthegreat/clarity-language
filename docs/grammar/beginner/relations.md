@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- relations.md
 
 # Relations
 
-Some English prepositions need a content root of their own (*like*, *for* in a swap, *on behalf of*, *between*, *part of*, *as of*). You write each one as a **relation** word on `/h/` (or `/ɡ/` on a noun), followed by an extra noun in `/b/` that completes it. Everyday *in* / *at* / *from* / *for* (who an act is meant for) / *using* are [hooks](hooks.md#extra-noun) instead.
+Some English prepositions need a content root of their own (*like*, *for* in a swap, *on behalf of*). You write each one as a **relation** word on `/h/` (or `/ɡ/` on a noun), followed by an extra noun in `/b/` that completes it. Everyday *in* / *at* / *from* / *for* (who an act is meant for) / *using* are [hooks](hooks.md#extra-noun) instead.
 
 You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation word, then a `bl-` word right after it that names the other person or thing. The other prepositions on this page have the same shape, so for each one you learn its relation root and put a `bl-` word after it. A `/w/` word that grades the relation (*very much like*) goes right before the `/h/` or `/ɡ/` word.
 
@@ -126,7 +126,7 @@ English *as … as* is about how far two things have a quality, and you already 
 | *using* a tool | also a [hook](hooks.md#extra-noun) |
 | giving *one* person two labels | not resemblance, so not this pair |
 | *as sleepy as* | how far two things have a quality, not whether one resembles the other: to tie two list items in a clause, use the [equative](comparatives.md#equatives) `zoel` / `zoem`; to grade one adjective against a model, use `wewem` and a `/b/` word |
-| *as if they walk* | the walk may not be real; with *like*, the walk is real |
+| *as if they walk* | the walk may not be real, so it is not likeness; a later page covers imagined scenes |
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
@@ -170,7 +170,7 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 | **`heham` / `geham`** | consideration / countervalue | *in exchange for* | `ehal` *currency-exchange* | 💱: the arrows swap one side for the other |
 
 ### Proxy (*on behalf of*) {#proxy}
-<!-- Agent summary: acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-` word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun). The subject does the act; the `bl-` word = the person they act for; who hears the telling = the recipient, a plain `/b/` word with no relation word before it (`zazozon vezuyol balazun.` = Azozon tells Alazun). A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan.`). On a noun: `ganem` (`danal ganem blalazun`). Ordinary `zanel` = an id. Cue: same root as `anel` *id*. -->
+<!-- Agent summary: acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-` word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun). The subject does the act; the `bl-` word = the person they act for; who hears the telling = the recipient, a plain `/b/` word with no relation word before it (`zazozon vezuyol balazun.` = Azozon tells Alazun). A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan.`). On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun): the noun stands or acts for B, held, sent or used in B's name, as an id card stands for its holder. Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol balazun.`): Alazun gains, but Azozon is not Alazun's agent. Ordinary `zanel` = an id. Cue: same root as `anel` *id*. -->
 
 English *on behalf of* says someone acts as another person’s agent (*tells on behalf of Alazun*). Write the relation word **`hanem`**, then the person the subject acts for as the `bl-` word right after it, the hosted pair you used for [*like*](#likeness). The subject still does the act. (cue: same root as `anel` *id*: an id card stands as an authorized face, and the `bl-` word is that person)
 
@@ -188,13 +188,14 @@ With a verb of telling, you might read Alazun as the person who hears it. The pe
 >
 > "Azozon tells Alazun."
 
-A recipient `/b/` can follow once the pair is complete, and then the sentence names both people: `zazozon hanem blalazun vezuyol bahelan` (*tells Ahelan on behalf of Alazun*). On a noun, the same root is **`ganem`** (`danal ganem blalazun` *a book on behalf of Alazun*). As a plain noun, `zanel` is *an id*.
+A recipient `/b/` can follow once the pair is complete, and then the sentence names both people: `zazozon hanem blalazun vezuyol bahelan` (*tells Ahelan on behalf of Alazun*). On a noun, the same root is **`ganem`** (`danal ganem blalazun` *a book on behalf of Alazun*). The noun then stands or acts for that person, the way an id card stands for its holder: the book is held, sent or used in Alazun's name, as Alazun's agent would. As a plain noun, `zanel` is *an id*.
 
 **Compare with:**
 
 | Example | What it is instead |
 |---------|--------------------|
 | who hears the telling | a `/b/` word with no relation word before it |
+| *for Alazun* (meant to benefit Alazun) | the [hook](hooks.md#extra-noun) `ol` + `/b/` (`zazozon dogobal vuruyel ol balazun.` *Azozon repairs a coat for Alazun*): Alazun gains, but Azozon does not act as Alazun's agent; `hanem` says Azozon acts as Alazun's agent |
 | *using* a tool | a [hook](hooks.md#extra-noun) |
 | *a book for a hammer* as a swap | [exchange](#exchange) |
 | *in a house* | a hook (`al`) |

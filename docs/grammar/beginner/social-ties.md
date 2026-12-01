@@ -74,7 +74,7 @@ With no verb, the same order is a sentence. A noun marked with `om` is one the l
 | Ageben | What it says |
 |--------|--------------|
 | `zodozel om buwen vuzuvem.` | *My dog is here* ([existence](predication.md#existence)): `vuzuvem` says the dog is present |
-| `zodozel om buwen gelazem` | puts *big* on the speaker, not the dog |
+| `zodozel om buwen gelazem` | puts *big* on the speaker, not the dog, so the dog has no predicate and, with no verb, this is not a sentence |
 
 Things B uses include places B lives or sits, tools and rides B uses, ideas B works with, and B's turn, time, or occasion. *Azozon's birthday* is one of the occasions: it's the day that is Azozon's to have.
 
@@ -88,7 +88,7 @@ Other kinds of *'s* each have their own word:
 
 | English *'s* | Use |
 |--------------|-----|
-| legal ownership (*the dog Azozon owns*) | `gegunum` + `/b/` |
+| legal ownership (*the dog Azozon owns*) | `gegunum` + a `bl-` word |
 | something B made (*the book Azozon wrote*) | a [role compound](roles.md#role-compounds) |
 
 For ownership, B goes in a `bl-` word right after `gegunum`, the same pair as `gewem` *like* and its model ([likeness](relations.md#likeness)). `zodozel om bazozon` is the dog Azozon keeps, whoever owns it. This one is the dog that is legally Azozon's:
@@ -107,7 +107,13 @@ For something B made, use a role compound, a word built on an event's root that 
 >
 > "Alazun builds. Azozon sees what Alazun built."
 
-`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words). After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` is not a sentence there. In `zodozel om bazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence. For someone's act (*Azozon's walk*), say the act as its own sentence, then [point back to it](dependents.md#which-noun), the way two sentences do the work of an English *who* clause.
+`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words). After a verb or at the start of a sentence there is no thing for B to use, so in a sentence of its own, `om` + `/b/` is not a sentence there. In `zodozel om bazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence. For someone's act (*Azozon's walk*), say the act as its own sentence, then [point back to it](pronouns.md#resume-r) with the verb's own stem and `-r`, the way two sentences do the work of an English *who* clause:
+
+> `zazozon vowurol. zalazun dowuror vayebel.`
+>
+> z-Azozon | v-walk . z-Alazun | d-←walk | v-see
+>
+> "Azozon walks. Alazun sees that walk."
 
 `om` never takes a person on the left: a person is not something someone uses. `gegunum` never does either, because no one owns a person. That's why *Azozon's friend* takes neither word.
 
@@ -175,10 +181,10 @@ Any root whose abstract sense is a tie works this way (`gohuyam` *partner of*, `
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as |
 |--------|-----|---------|--------------|
-| **`gamayam`** + `/b/` | companion of `/b/` | *friend of* | `amayal` *Mrs Claus* |
-| **`gegobom`** + `/b/` | the one `/b/` answers to | *boss of* | `egobol` *crown* |
-| **`gohuyam`** + `/b/` | partner of `/b/` | *partner of* | `ohuyal` *holding hands* |
-| **`gabolem`** + `/b/` | the one `/b/` looks after | *in the care of* (*Azozon's patient*, *team*) | `abolel` *house plant* |
+| **`gamayam`** + a `bl-` word | companion of `/b/` | *friend of* | `amayal` *Mrs Claus* |
+| **`gegobom`** + a `bl-` word | the one `/b/` answers to | *boss of* | `egobol` *crown* |
+| **`gohuyam`** + a `bl-` word | partner of `/b/` | *partner of* | `ohuyal` *holding hands* |
+| **`gabolem`** + a `bl-` word | the one `/b/` looks after | *in the care of* (*Azozon's patient*, *team*) | `abolel` *house plant* |
 
 Here is `gohuyam` with a joined subject and no `bl-` word:
 

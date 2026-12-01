@@ -116,7 +116,7 @@ To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank
 >
 > "Whose dog walks?"
 
-Answer with the hook and the user, keeping the `/b/` letter: `yel zodozel om bar vowurol. om bazozon.` ("Whose dog walks?" "Azozon's.").
+Answer with the hook and the user, keeping the `/b/` letter: `yel zodozel om bar vowurol. om bazozon.` ("Whose dog walks?" "Azozon's."). On its own, `om` + `/b/` is not a sentence; as a reply to *whose?* it is a short reply.
 
 ### How? {#how}
 <!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). `hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`; a hook takes a plain `/b/` noun, so its blank is `bar`; `bar` after `hewem` asks for the recipient. Means (*with what?*) = the *using* hook + the blank, `aol bar` (`yel aol bar zazozon varuyol.`). -->
