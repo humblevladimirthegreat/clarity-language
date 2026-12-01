@@ -1,5 +1,5 @@
 {
-  "ok": 1061,
+  "ok": 1074,
   "keys": {
     "anaphor:content": 11,
     "anaphor:landmark": 1,
@@ -38,7 +38,7 @@
     "lexReading:number": 5,
     "lexReading:number:th": 3,
     "lexReading:restrictor": 7,
-    "lexReading:restrictor:w": 1,
+    "lexReading:restrictor:w": 0,
     "lexReading:sake": 2,
     "lexReading:standIn": 84,
     "lexReading:standInBack": 3,
@@ -82,7 +82,7 @@
     "slot:newMember": 122,
     "slot:tag": 7,
     "slot:th": 5,
-    "slot:w": 1,
+    "slot:w": 0,
     "unit:h": 12,
     "unit:island": 2,
     "unit:linker": 43,

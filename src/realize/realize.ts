@@ -9,6 +9,7 @@ import { buildGlossIndex, glossToAgeben, type GlossIndex } from "../parse/gloss-
 import { claimGloss } from "./claim.js";
 import type { MeaningReading } from "./meaning.js";
 import { collecting, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
+import { saidPart } from "./replies.js";
 
 /**
  * Why the realizer wrote nothing: `noRule`, no rule for this key yet; `missingValue`, the view lacks what is needed to
@@ -31,9 +32,20 @@ export function firstKey(view: MeaningReading): string {
   return view.frames[0]?.key ?? view.claim.details[0]?.key ?? view.stanceLists?.[0]?.key ?? view.links[0]?.key ?? "claim";
 }
 
-/** Realize one reading of the meaning view: the bare clause (`claim.ts`), else a gap under the reading's first key. */
-export function realize(view: MeaningReading, tables: ClassifyTables): Realized {
-  const key = firstKey(view);
+/**
+ * How to spell a reading: `phrase`, the reading is a phrase (its source has no end mark), so its line gets none
+ * (docs/meta/realizer.md#canonical-choices). Unset: the line ends with a period. `before`, the line a short reply follows:
+ * the reply is checked after it, since a reply with nothing before it is rejected (fill-ask-jobs.md#short-replies).
+ */
+export type RealizeOptions = { phrase?: boolean; before?: string };
+
+/**
+ * Realize one reading of the meaning view: the bare clause (`claim.ts`), a short reply as the parts it said
+ * (`replies.ts`), else a gap under the reading's first key.
+ */
+export function realize(full: MeaningReading, tables: ClassifyTables, options: RealizeOptions = {}): Realized {
+  const key = firstKey(full);
+  const view = saidPart(full);
   let gloss: string;
   try {
     gloss = claimGloss(view, tables);
@@ -41,22 +53,37 @@ export function realize(view: MeaningReading, tables: ClassifyTables): Realized 
     if (!(error instanceof Unrealized)) throw error;
     return { gap: { kind: error.kind, key, detail: `${key}: ${error.message}` } };
   }
-  const out = spellGloss(gloss, key, tables);
+  if (full.replyTo && options.before === undefined) {
+    const before = spelledWithBefore(full.replyTo, tables);
+    if (before !== undefined) options = { ...options, before };
+  }
+  const out = spellGloss(gloss, key, tables, options);
   if (!("gap" in out)) return out;
   // A join with no items glosses by its standalone job (*none*, *everything*) in a clause, and by its listed job in a
   // bare fragment (`zual.`); when the first does not spell, the second is tried.
   const listed = claimGloss(view, tables, { standalone: false });
-  return listed === gloss ? out : "gap" in spellGloss(listed, key, tables) ? out : spellGloss(listed, key, tables);
+  if (listed === gloss) return out;
+  const again = spellGloss(listed, key, tables, options);
+  return "gap" in again ? out : again;
+}
+
+/** A reading's line with the lines its chain of replies reaches back to (`a. b. c.`), or undefined when one has a gap. */
+function spelledWithBefore(view: MeaningReading, tables: ClassifyTables): string | undefined {
+  const before = view.replyTo ? spelledWithBefore(view.replyTo, tables) : undefined;
+  if (view.replyTo && before === undefined) return undefined;
+  const out = realize(view, tables, before === undefined ? {} : { before });
+  if ("gap" in out) return undefined;
+  return before === undefined ? out.ageben : `${before} ${out.ageben}`;
 }
 
 const indexes = new WeakMap<ClassifyTables, GlossIndex>();
 
 /**
  * A morph gloss spelled with `spell` (reply.ts), as a realized line; when it does not spell, a `noSpell` gap, and when the
- * spelling does not parse to one tree, a `noParse` gap, each filed under `key`.
+ * spelling does not parse to one tree, a `noParse` gap, each filed under `key`. With `phrase`, the line has no end mark.
  */
-export function spellGloss(gloss: string, key: string, tables: ClassifyTables): Realized {
-  const ageben = spell({ gloss, english: "" }, tables);
+export function spellGloss(gloss: string, key: string, tables: ClassifyTables, options: RealizeOptions = {}): Realized {
+  const ageben = spell({ gloss, english: "" }, tables, options);
   if (ageben) return { gloss, ageben };
   let index = indexes.get(tables);
   if (!index) indexes.set(tables, (index = buildGlossIndex(tables)));
@@ -66,7 +93,8 @@ export function spellGloss(gloss: string, key: string, tables: ClassifyTables): 
   } catch (error) {
     return { gap: { kind: "noSpell", key, detail: `${gloss}: ${(error as Error).message.split("\n")[0]}` } };
   }
-  const check = checkLine(/[.?!]$/.test(line) ? line : `${line}.`, tables);
+  const closedLine = options.phrase || /[.?!]$/.test(line) ? line : `${line}.`;
+  const check = checkLine(options.before?.trim() ? `${options.before.trim()} ${closedLine}` : closedLine, tables);
   return { gap: { kind: "noParse", key, detail: `${gloss} → ${line}: ${check.ok ? "does not spell" : check.why}` } };
 }
 
@@ -144,10 +172,11 @@ function spellsAlone(word: string, tables: ClassifyTables): boolean {
  * spell or parse as a line, though each word spells, is the line's own gap, as `realize` files it. Empty when the
  * reading realizes.
  */
-export function allGaps(view: MeaningReading, tables: ClassifyTables): FoundGap[] {
-  const key = firstKey(view);
+export function allGaps(full: MeaningReading, tables: ClassifyTables): FoundGap[] {
+  const key = firstKey(full);
+  const view = saidPart(full);
   const { value: gloss, gaps } = collecting(key, () => claimGloss(view, tables));
-  const line = gloss !== undefined && !gaps.length ? realize(view, tables) : undefined;
+  const line = gloss !== undefined && !gaps.length ? realize(full, tables) : undefined;
   if (line && !("gap" in line)) return [];
   const words = gloss === undefined ? [] : unitsOf(gloss).flatMap((unit) => unspelled(unit, tables));
   const noSpell = words.map((word): FoundGap => ({ kind: "noSpell", key, detail: word, nested: false }));

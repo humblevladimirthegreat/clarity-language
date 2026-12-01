@@ -269,7 +269,7 @@ describe("run: questions and shared replies", () => {
     assert.deepEqual(shapes(r).slice(0, 2), ["fillFragment", "fillClause"]);
     assert.equal(r.replies[0]!.gloss, `[at | ${landmark}]`);
     assert.equal(r.replies[1]!.gloss, `[at | ${landmark}] | z-Azozon | v-sit`);
-    assert.equal(r.replies[0]!.ageben, `${spell(`[at | ${landmark}]`)}.`);
+    assert.equal(r.replies[0]!.ageben, spell(`[at | ${landmark}]`));
     assert.equal(r.replies[1]!.ageben, `${spell(`[at | ${landmark}] | z-Azozon | v-sit`)}.`);
   };
 
