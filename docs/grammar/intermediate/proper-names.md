@@ -431,12 +431,14 @@ z-Uhaha-x-Ebahen | v-write
 *Hospital-Bed writes.* (the ward, as an office)
 :::
 
-**6.** `zebahel gazabanam.`
+**6.** `zalazun varuyol aon bazabanam.`
 
 ::: details Show answer
-z-bed | g-japanese
+z-Alazun | NAME[v-write | using | b-japanese]
 
-*The bed is Japanese.*
+*Alazun performs Writing-Using-Japanese.* (the ward's titled language hour)
+
+With **`aon`**, the verb and its landmark together are the title; with **`aol`**, `zalazun varuyol aol bazabanam.` is *Alazun writes using Japanese.*
 :::
 
 #### Pick one {#intermediate-pick-one}

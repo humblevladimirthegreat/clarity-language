@@ -289,7 +289,6 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *walk* | `vowurol` |
 | *sleep* | `vezuvel` |
 | *tell* | `vezuyol` |
-| *night* | `anurul` |
 | *haste* | `hadurom` |
 | *sleepy* | `uzemel` |
 | *very* | `welazem` |
@@ -329,14 +328,14 @@ y-question | [d-map | [used-by | b-wh]] | z-Alazun | v-find
 y-question | [at | b-wh] | z-Ahelan | v-walk
 :::
 
-**5.** *When does Ahelan walk?* *At night.*
+**5.** *What does Alazun find?* *The map.*
 
 ::: details Show answer
-`yel har zahelan vowurol. hanurul.`
+`yel dar zalazun vumewel. dagol.`
 
-y-question | h-when | z-Ahelan | v-walk . h-night
+y-question | d-wh | z-Alazun | v-find . d-map
 
-The reply fills the `har` blank, so it keeps the blank's `/h/`.
+The reply fills the `dar` blank, so it keeps the blank's `/d/`.
 :::
 
 **6.** *Ahelan is very sleepy.* *No, slightly.*
@@ -385,12 +384,12 @@ y-question | z-dog | v-sleep . th-MAY
 *Does the dog sleep?* *Maybe.*
 :::
 
-**5.** `yel zahelan vowurol. har.`
+**5.** `yel zahelan guzemel. vul.`
 
 ::: details Show answer
-y-question | z-Ahelan | v-walk . h-sometimes
+y-question | z-Ahelan | g-sleepy . v-no
 
-*Does Ahelan walk?* *Sometimes.*
+*Is Ahelan sleepy?* *She isn't.* (the reply denies *sleepy*)
 :::
 
 **6.** `zazozon dagol vumewel. hadurom.`

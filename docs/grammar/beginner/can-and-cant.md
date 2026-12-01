@@ -202,6 +202,8 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *write* | `varuyol` |
 | *sit* | `vehohel` |
 | *run* | `veruvol` |
+| *basket* | `abowal` |
+| *open* | `vohel` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
@@ -229,6 +231,16 @@ z-Alazun | v-write-unable-modifiable
 z-Ahelan | v-sit-unable-temporary
 :::
 
+**4.** *Alazun can't open the basket right now.*
+
+::: details Show answer
+`zalazun hodaxol dabowal vohel.`
+
+z-Alazun | h-ABIL-unable-temporary | d-basket | v-open
+
+The activity takes two roots, so **`hodaxol`** carries the *can't* over the whole clause.
+:::
+
 #### Ageben → English {#beginner-ageben-to-english}
 
 **1.** `zalazun gwuzaruyoxam.`
@@ -253,6 +265,14 @@ z-Azozon | h-ABIL-unable-temporary
 z-Ahelan | v-run-unable-irreversible
 
 *Ahelan can never run.*
+:::
+
+**4.** `zahelan hodaxel dabowal vohel.`
+
+::: details Show answer
+z-Ahelan | h-ABIL-unable-modifiable | d-basket | v-open
+
+*Ahelan can't open the basket yet.*
 :::
 
 #### Pick one {#beginner-pick-one}
