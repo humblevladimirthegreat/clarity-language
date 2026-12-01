@@ -188,12 +188,14 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
-**1.** *Azozon runs if Alazun speaks.*
+**1.** *There is pressure if and only if there is rain: rain is enough, and no other route leads to it.*
 
 ::: details Show answer
-`zazozon veruvol thohem blarl zalazun vezuyol.`
+`zegewam gohel blerulal.`
 
-z-Azozon | v-run | [th-if | bl-that-clause] | z-Alazun | v-tell
+z-pressure | [g-iff.enough | bl-rain]
+
+Also correct: `zegewam gewum blerulal.` (*if and only if* in one word, without starting from *enough*)
 :::
 
 **2.** *There is pressure because of the rain.*

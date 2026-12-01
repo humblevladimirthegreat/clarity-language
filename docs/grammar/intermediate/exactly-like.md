@@ -60,6 +60,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *run* | `veruvol` |
 | *walk* | `vowurol` |
 | *see* | `vayebel` |
+| *big* | `gelazem` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -85,6 +86,14 @@ z-house | [g-exactly-like | bl-Azozon]
 `zahelan hewel blalazun vowurol.`
 
 z-Ahelan | [h-exactly-like | bl-Alazun] | v-walk
+:::
+
+**4.** *Azozon sees a mirror exactly as big as a duck.*
+
+::: details Show answer
+`zazozon dewel wewel badozal gelazem vayebel.`
+
+z-Azozon | [d-mirror | [[w-exactly-like | b-duck] | g-big]] | v-see
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}

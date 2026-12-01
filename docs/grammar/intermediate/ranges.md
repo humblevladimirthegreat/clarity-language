@@ -184,6 +184,12 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 
 **Setting:** a print shop
 
+**New words:**
+
+| English | Ageben | Cue |
+|---------|--------|-----|
+| *room* | `urahal` | 𓉐 |
+
 **Review:**
 
 | English | Ageben |
@@ -219,6 +225,14 @@ z-Azozon | strictly-between | z-Ahelan | d-newspaper | v-see
 `zazozon ual zahelan dunonal varuyol.`
 
 z-Azozon | outside | z-Ahelan | d-newspaper | v-write
+:::
+
+**4.** *Ahelan writes newspapers in rooms 3 through 5.*
+
+::: details Show answer
+`zahelan al burahal g_3 oel g_5 dunonal varuyol.`
+
+z-Ahelan | [in | [b-room | g-_3]] | through | g-_5 | d-newspaper | v-write
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
