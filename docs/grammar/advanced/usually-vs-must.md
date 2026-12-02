@@ -122,7 +122,7 @@ Swap in `thohem` and the claim runs one way only. `zual geyel gwozeduyol thohem 
 
 The channel stays on the main sentence, and its place before or after the fence matters as in the last section. For the whole generalization, put it first, before the fence and the hinge, as with the [evidence clause](/evidentiality#evidence-clause): `thubol zual gogozel vezuvel thohem blarl zogozer guzemel.` is *going by a well-established pattern, every cat sleeps when it is sleepy*.
 
-**Compare with:** a general claim you are *not* giving as today's report is [FORMER](/residue-and-former#former-climate) (`helam`): `zazozon hual vowurol helam.` is *Azozon always used to walk*, with no claim about now. *Every cat must sleep* as a rule someone sets is a [requirement](/permission-consent#say-words) (`hwuvom`): `zual gogozel vezuvel hwuvom.` states the demand and leaves open whether the cats sleep, so it is no law of how things work. *Maybe every cat sleeps* is [MAY](/knowing#may) on the same clause, `thomam zual gogozel vezuvel.`
+**Compare with:** a general claim you are *not* giving as today's report is [FORMER](/residue-and-former#former-climate) (`helam`): `zazozon hual vowurol helam.` is *Azozon always used to walk*, with no claim about now. *Every cat must sleep* as a rule someone sets is a [requirement](/permission-consent#say-words) (`hwuvom`): `zual gogozel vezuvel hwuvom.` states the demand and leaves open whether the cats sleep, so it doesn't say how things work. *Maybe every cat sleeps* is [MAY](/knowing#may) on the same clause, `thomam zual gogozel vezuvel.`
 
 ### Practice {#advanced-practice}
 

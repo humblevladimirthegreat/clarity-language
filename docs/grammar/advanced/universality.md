@@ -73,7 +73,7 @@ As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess, and `womam
 >
 > "Azozon sees a hat that may be red; I'm not saying what I'll do about it."
 
-Only words about how you know or how things stand move to `/w/` this way: the ones above, [CAUSE](/cause#mechanism), the [*already* / *still* words](/already-still-yet#stage-of-change), and [*can* with `oda`](/can-and-cant#ability-fallback). A plan, decision, try, or want stays on its own letter (`/th/`, or `/h/` for a try). The near miss is to move one of them the same way, because on `/w/` the same spelling is the ordinary word of its root: `wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*. In `zazozon dahobal wagom gerulol vayebel.` the hat is *red as planned*: `wagom` is that ordinary word, and the sentence has no PLAN in it.
+Only words about how you know or how things stand move to `/w/` this way: the ones above, [CAUSE](/cause#mechanism), the [*already* / *still* words](/already-still-yet#stage-of-change), and [*can* with `oda`](/can-and-cant#ability-fallback). A plan, decision, try, or want stays on its own letter (`/th/`, or `/h/` for a try). Don't move one of them the same way, because on `/w/` the same spelling is the ordinary word of its root: `wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*. In `zazozon dahobal wagom gerulol vayebel.` the hat is *red as planned*: `wagom` is that ordinary word, and the sentence has no PLAN in it.
 
 ### Practice {#advanced-practice}
 

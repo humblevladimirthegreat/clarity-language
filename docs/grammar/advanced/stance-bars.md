@@ -10,14 +10,14 @@ Inbound links: npm run page-refs -- stance-bars.md
 
 # Every bar {#every-bar}
 
-English ranks a thing against many expectations (*than I remember*, *than they said*, *than I hoped*), and in Ageben any stance that sets a value can be that bar. A `/b/` word on the bar names who sets it: the source, the person who demands or grants, or the people whose cases make the pattern. The ranked item can also be a whole kind, written as a universal fence before the bar. Ability, rules, and hopes can be the bar as well, which gives *as … as possible* and *more than can be done for now*.
+English ranks a thing against many expectations (*than I remember*, *than they said*, *than I hoped*), and in Ageben the expectation you rank against, called the bar, can be any stance that sets a value. A `/b/` word on the bar names who sets it: the source, the person who demands or grants, or the people whose cases make the pattern. The ranked item can also be a whole kind, written as a universal fence before the bar. Ability, rules, and hopes can be the bar as well, which gives *as … as possible* and *more than can be done for now*.
 
 ### Which expectation is the bar {#which-bar}
 <!-- Agent summary: bar = a stance word in the second name's place before a rank join (`zol` / `zuol` / `zoel`), standing for the value that stance sets; any stance that sets a value can be one, with its own endings and meaning. Bars: met sake (`thudatham`, `thobatham`) what the sake needs; a channel (`thugem`, `thevum`, `thubom`, `theyom`, `thebam`, `thabem`) what that source led you to expect; FORMER `helam` how it used to be (also *increasingly*); NOTIONAL `theyum` the imagined case; PLAN `thagom`; WANT `thalol` / `thalom` / `thalor` the level wanted; ABIL `hodaxal`; requirement `hwuvol` / `hwuvom` / `hwuvor`; permission `hwuval` / `hwuvam` / `hwuvar`; consent `hwudam`; speaker attitude `theguyom`, `thewemum`. `zazozon thevum zol gelazem.` = bigger than I remember; after the comparison the same word is a stance on the claim: `zazozon zol gelazem thevum.` = the biggest, as I remember. The ending keeps its job: channel = evidence strength (`zazozon thubom zol guzemel.` = than usual; `zazozon thubol zol guzemel.` = than they reliably are; `thubor` = than the few cases so far); WANT = how long the wanting lasts, `thalom` when unsure. -->
 
 English ranks a thing against many kinds of expectation: *than I remember*, *than they said*, *as … as possible*, *than I hoped*. In Ageben the expectation is a [bar](/bars#bars): a stance word in the second name's place before a rank join (`zol`, `zuol`, `zoel`), standing for the value that stance sets.
 
-You have three kinds already. A [plan bar](/bars#bars) ranks against what a plan set, a [channel bar](/bars#channel-bars) against what a source led you to expect, and a [sake bar](/bars#sake-bars) against what a sake needs. Any other stance that sets a value can be the bar too, and each keeps its own endings and meaning. The table lists them, so you can say which expectation the thing beats or falls short of.
+You have three kinds already. A [plan bar](/bars#bars) ranks against what a plan set, a [channel bar](/bars#channel-bars) against what a source led you to expect, and a [sake bar](/bars#sake-bars) against what a sake needs. Any other stance that sets a value can be the bar too, and each keeps its own endings and meaning. The table lists them, so you can say which expectation you are ranking the thing against.
 
 <!-- cheat-sheet: comparing -->
 | Bar | Ranks against | English |
@@ -245,7 +245,7 @@ Consent is a bar too. `hwudam` on a sentence says the one it's done to agreed, a
 >
 > "The book is even less clear than I feared."
 
-Only these stances set a value. A [cause or condition hinge](/causation), [MAY](/knowing#may), [MIRATIVE](/mirative#mirative), [DECISION](/want-and-decide#decision), and [ATTEMPT](/try#trying) do not, so none of them is a bar. The near miss is *more than decided*. A want sets the level wanted, but a decision or an attempt commits to an act and sets no level, so *more than decided* is the [plan](/intention#plan-predict) bar `thagom`: `zazozon thagom zol bral vavurol.` *Azozon arrives later than planned* is also how you say *later than decided*.
+Only these stances set a value. A [cause or condition hinge](/causation), [MAY](/knowing#may), [MIRATIVE](/mirative#mirative), [DECISION](/want-and-decide#decision), and [ATTEMPT](/try#trying) do not, so none of them is a bar. English *more than decided* suggests a DECISION bar. A want sets the level wanted, but a decision or an attempt commits to an act and sets no level, so *more than decided* is the [plan](/intention#plan-predict) bar `thagom`: `zazozon thagom zol bral vavurol.` *Azozon arrives later than planned* is also how you say *later than decided*.
 
 ### Practice {#advanced-practice}
 

@@ -48,7 +48,7 @@ Other words in the clause are measured from whose-now too. [RESIDUE](/residue-an
 >
 > "As of 22 July, Alazun had left and was still gone."
 
-The pair covers only its own clause. To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`). This saves restating the date when the next sentence looks at the same moment.
+The pair covers only its own clause. To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`). That way you don't restate the date when the next sentence is measured from the same moment.
 
 > `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.`
 >
@@ -183,7 +183,7 @@ Because whose-now and the time of the event are two separate times, a clock time
 >
 > "As of 22 July, Azozon is sitting in a house before the departure."
 
-*Before the departure* places the sitting itself; *as of 22 July* only sets the now the clause is measured from.
+*Before the departure* places the sitting itself, and *as of 22 July* only sets the now the clause is measured from.
 
 Once whose-now is set, these count from it:
 
@@ -209,7 +209,7 @@ An *as-of* pair inside a finished inner clause cannot be resumed later in the ma
 ### Stance as-of {#stance-as-of}
 <!-- Agent summary: a bare stance = yours at speech-now. Stance as-of = the as-of pair on `/th/`: `thenam` (a real now) or `thunom` (a now you don't claim, *I'd think*) + the snapshot in `/b/`. Every stance word in the clause (MAY, WANT, CAUSE, sakes, feelings) then counts from that now, with no claim about what you think now: `zalazun thenam bl_#22,7 thomam vudurul.` vs `zalazun thomam vudurul.` PLAN is planned from that now; DECISION is held at it. The `/th/` pair dates only the stances and the `/h/` pair sets the event's now; a clause may carry one of each: `zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.` The pair on `/h/` alone leaves the doubt at speech-now. `thenam` = a stance you held vs `thunom` = one you would hold: `zalazun thunom bl_#22,7 thomam vudurul.` Resume = `thenar`, `thunor`, no `/b/`, on the next `/x/` clause. Unlike the `/h/` pair, its `/b/` may be a signed offset from speech-now; digitless `blrul` = back then, no amount claimed. A channel word = how you know at speech-now, even under the `/th/` pair. With a holder, `thenam` dates the holder's stance. *I remember feeling it* = `thevum` + `thenam`. -->
 
-English *I was sure then*, *back then it stung*, and *I'd be relieved* date the stance itself, not the event. A bare stance is yours at speech-now: `thomam` is how unsure you are as you speak, and a sake or feeling word is how you stand now. To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`. Every stance word in the clause, including MAY, WANT, CAUSE, sakes, and feelings, then counts from that now, so you can say what you thought then without a claim about what you think now.
+English *I was sure then*, *back then it stung*, and *I'd be relieved* date the stance itself, not the event. A bare stance is yours at speech-now: `thomam` is how unsure you are as you speak, and a sake or feeling word is likewise your stance at that moment. To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`. Every stance word in the clause, including MAY, WANT, CAUSE, sakes, and feelings, then counts from that now, so you can say what you thought then without a claim about what you think now.
 
 Here is one guess with the pair and without it:
 
@@ -227,7 +227,7 @@ Here is one guess with the pair and without it:
 
 A [PLAN](/intention#plan-predict) is then planned *from* that now, and a [DECISION](/want-and-decide#decision) is held *at* it.
 
-`/th/` *as-of* moves only the stances, and `/h/` *as-of* moves the now the event is measured from. With the pair on `/h/` in place of `/th/` (`zalazun henam bl_#22,7 thomam vudurul.`), the doubt stays at speech-now. A clause may carry one of each, so a past stance can sit next to a past event:
+`/th/` *as-of* dates only the stances, and `/h/` *as-of* sets the now the event is measured from. With the pair on `/h/` in place of `/th/` (`zalazun henam bl_#22,7 thomam vudurul.`), the doubt stays at speech-now. A clause may take one of each, so a stance you held then can be about an event measured from then:
 
 > `zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.`
 >
@@ -273,7 +273,7 @@ Unlike the event pair, stance *as-of* also takes a signed offset from speech-now
 >
 > "Back then, I thought Alazun might leave."
 
-Changing your mind is then a change of now, so *I was fairly sure on the 22nd* (`thenam`) and *I'm unsure now* (no pair) are both true.
+That's how you report a change of mind: *I was fairly sure on the 22nd* takes `thenam`, *I'm unsure now* takes no pair, and both are true.
 
 **Compare with:** a channel word is how you know at speech-now, even under `/th/` *as-of*. Someone else's stance takes a [holder](/holder#naming-a-holder); with one, `thenam` dates *their* stance. *I remember feeling it* is a remembering channel (`thevum`) plus `thenam`.
 
