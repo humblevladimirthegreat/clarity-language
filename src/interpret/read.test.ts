@@ -1453,3 +1453,20 @@ describe("reader (C13): values the realizer reads", () => {
     assert.deepEqual(hinge.hosted.values, { series: "a", ending: "rth" });
   });
 });
+
+describe("reader (C14): values the realizer reads", () => {
+  it("pronouns.md#resume-r: a plain `/h/` resume hosts its pronoun, with the thing it names", () => {
+    const [, second] = readText("zazozon varowem. zalazun hazozor vemowul.", tables);
+    const resume = second!.claim.details.find((d) => d.key === "unit:h");
+    assert.ok(resume?.hosted?.kind === "pronoun" && resume.hosted.antecedent?.kind === "thing");
+    assert.equal(resume.hosted.antecedent.root, "azozo");
+  });
+
+  it("topic.md#topic: a topic word's link keeps its noun's root and ending, and a built noun's stem", () => {
+    const valuesOf = (text: string) => readText(text, tables)[0]!.links.find((l) => l.kind === "linker")?.values;
+    assert.deepEqual(valuesOf("xazozon zazozon vowurol."), { ending: "n", root: "azozo" });
+    assert.deepEqual(valuesOf("xemowur."), { ending: "r", root: "emowu" });
+    assert.equal(valuesOf("xwuzeduyol.")?.built, "role");
+    assert.equal(valuesOf("xavedam zodozel veruvol.")?.root, undefined);
+  });
+});

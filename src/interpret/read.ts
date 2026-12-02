@@ -691,6 +691,9 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   for (const w of unit.modifiers) modifier(w, here, detail);
   const hosted = hostedTerm(unit.hosted, here, clause, undefined, key);
   if (hosted) detail.hosted = hosted;
+  // A `/h/` resume (`hazozor`, *there, where Azozon is*) names the earlier thing it resumes (resume-sense.md#cross-role-recast):
+  // its pronoun, with the resolver's antecedent, is the detail's hosted term.
+  else if (key === "unit:h" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
   here.reading.claim.details.push(detail);
 }
 

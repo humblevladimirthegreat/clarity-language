@@ -176,6 +176,10 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   // A resume on another letter recasts its root (resume-sense.md#cross-role-recast: `herulor`, *that way*), glossed as
   // `←` and the root's label (glosses.md#round-trip).
   const bare = !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length && !detail.values.built;
+  // A `/h/` resume the resolver binds (`hazozor`, `h-←Azozon`) is its pronoun's resume of the thing it names, by the
+  // name when that thing is named (pronouns.md#resume-r).
+  const own = !detail.content && !detail.frames?.length && !detail.details?.length && !detail.values.built;
+  if (ending === "r" && own && detail.hosted?.kind === "pronoun") return termRealizers().pronoun!(detail.hosted, pos as RolePos, undefined, tables, STANDALONE);
   if (root && ending === "r" && bare) return `${pos}-←${leafOf(pos, root, "l", tables).slice(pos.length + 1)}`;
   // A name on another letter (proper-names.md: `huronon`, `h-Uronon`) is its own root on **-n**, as a thing's name is.
   if (root && ending === "n" && bare) return leaf(pos, root, "n", tables) ?? `${pos}-${root.charAt(0).toUpperCase()}${root.slice(1)}n`;

@@ -376,6 +376,14 @@ function linkValues(word: LexWord, kind: LinkKind): Record<string, string> {
   else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {});
   else gloss = linkerEnglish(word);
   if (gloss && !values.gloss) values.gloss = gloss;
+  // A topic word (an `/x/` word that is not a sentence linker, topic.md#topic) is its noun, which keeps its ending: the
+  // root says which thing the talk is now about, or, on `-r`, which earlier one it returns to; a built noun keeps how
+  // it was built, its stem as the root, as a built detail does (builtValues).
+  if (kind === "linker" && !gloss) {
+    if (family.kind === "content") values.root = family.roots.join("");
+    const built = builtValues(word);
+    if (built.built) Object.assign(values, built, { root: stemOf(word) });
+  }
   return values;
 }
 
