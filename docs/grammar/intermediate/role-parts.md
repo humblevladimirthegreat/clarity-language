@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- role-parts.md
 English *a teacher*, *as a teacher*, *the way it was done*, and *that knife* mix a person's role, the role an act is done in, a quality of an event, and a landmark. In Ageben these take different forms: a **role word** names a participant or a quality of the event, and a place, tool, or time is a landmark with a hook. The sections below cover how far a role holds (its reach vowel), a role word used as an adverb for the role an act is done in, landmarks, which have no role word, and the part consonant that makes a role word name a quality of the event.
 
 ### Reach across scenes (`e`, `a`, pairs) {#reach}
-<!-- Agent summary: a role word takes every label reach vowel right after `w` (not only `u`, `o`), and no `th` reach after its stem. `u` this episode, one act is enough (`zazozon gwuzeduyol.` = Azozon is someone who teaches); `o` practiced role (`zazozon gwozeduyol.` = Azozon is a teacher); `e` this pair: on `/ɡ/` the party goes in a `bl-` word (`zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun), on `/z/`, `/d/`, `/b/` it stands alone = the one the clause already relates the person to; `a` a type across scenes (`zwazeduyol`). Pairs after `w`, each with its own meaning: `ua` a type except this time (`gwuazeduyol`), `ue` a type except with one party (`gwuezeduyol blalazun`), `uo` not in that role, off duty (`zazozon gwuozeduyol.`; to deny the label put `gul` after it); `ae` by circumstance (`gwaezeduyol`), `ao` using the role (`gwaozeduyol`), `oe` becoming (`gwoezeduyol`). Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`, `dwuzem` what they did (this time), `dwozem` their practice, their craft. -->
+<!-- Agent summary: a role word takes every label reach vowel right after `w` (not only `u`, `o`), and no `th` reach after its stem. `u` this episode, one act is enough (`zazozon gwuzeduyol.` = Azozon is someone who teaches); `o` practiced role (`zazozon gwozeduyol.` = Azozon is a teacher); `e` this pair: on `/ɡ/` the party goes in a `bl-` word (`zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun), on `/z/`, `/d/`, `/b/` it stands alone and the party is unstated (`zalazun dwezeduyol vayebel.` = Alazun sees someone's teacher; to name the party, say the label on `/ɡ/`); `a` a type across scenes (`zwazeduyol`). Unsure which reach → `u`: one act is enough, no claim about how often. Pairs after `w`, each with its own meaning: `ua` a type except this time (`gwuazeduyol`), `ue` a type except with one party (`gwuezeduyol blalazun`), `uo` not in that role, off duty (`zazozon gwuozeduyol.`; to deny the label put `gul` after it); `ae` by circumstance (`gwaezeduyol`), `ao` using the role (`gwaozeduyol`), `oe` becoming (`gwoezeduyol`). Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`, `dwuzem` what they did (this time), `dwozem` their practice, their craft. -->
 
 English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun*, and *a teacher type*. On a role word, the reach vowel says which of these you mean: it's the vowel after `w`, and it says how much of a person's scenes the label covers. So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. They are the same vowels other labels write after mid-word `th`. On a role word they come first, and nowhere else, so a `th` reach after a role word's stem (`zwuzeduyothel`) is not a word.
 
@@ -25,6 +25,8 @@ English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun
 | `e` | this pair: toward one party, named in a `bl-` word on `/ɡ/` | `gwezeduyol blalazun` | *is a teacher to Alazun* |
 | `a` | a type across scenes | `zwazeduyol` | *a teacher type* |
 | pairs | the reach stacks: `ae`, `ao`, `oe`, `ua`, `ue`, `uo` | `gwuozeduyol`, `gwaezeduyol` | *not in that role*, *a teacher by circumstance* |
+
+When you can't tell which reach fits, use `u`: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*).
 
 Start with the two vowels you know. With `u`, one act of teaching is enough for the label, and with `o`, teaching is Azozon's practiced role:
 
@@ -48,7 +50,13 @@ Start with the two vowels you know. With `u`, one act of teaching is enough for 
 >
 > "Azozon is a teacher to Alazun."
 
-On `/z/`, `/d/`, and `/b/`, pair reach `e` stands alone, with no `bl-` word. The party is then the one the clause already relates the person to.
+On `/z/`, `/d/`, and `/b/`, pair reach `e` stands alone, with no `bl-` word. The party is then left unstated, and to name it you say the label on `/ɡ/`:
+
+> `zalazun dwezeduyol vayebel.`
+>
+> z-Alazun | d-pair-agent-teach | v-see
+>
+> "Alazun sees someone's teacher." (a teacher to one person, left unstated)
 
 Two reach vowels can also stack in a pair. Each pair has its own meaning, and you can learn the six as two groups of three. In a pair that starts with `u`, the `u` is every scene and the second vowel is the one set aside: `gwuazeduyol` is *is a teacher type, except this time*, and `gwuezeduyol blalazun` is *is a teacher type, except with Alazun*. With `uo`, the one set aside is the role:
 
@@ -121,7 +129,7 @@ Don't use this form for English *like a teacher*. That's resemblance, which is [
 **Compare with:** an ordinary `/h/` adverb is how the event goes (`hadurom` *hastily*).
 
 ### Places, tools, and times {#places-tools-times}
-<!-- Agent summary: a role compound names participants only (the doer, what the event acts on or makes, the extra `/b/` party); a place, tool, or time = a landmark on an extra-noun hook (`al bohahal`, `aol banewul`), no role compound. A kind of tool, place, or time → an ordinary compound with a head root (`daruyoxuwal` a writing tool, `dezuvexodurol` bedtime). The landmark a clause named, as a thing → resume its noun (`zazozon vuguyol aol banewul. zahelan danewur vayebel.`). That landmark as a place or means → the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol banewul. zahelan vuguyol aor.`). A landmark nobody named → two sentences: a place exists; the event happened there. Who pays, who it is for → the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume. -->
+<!-- Agent summary: a role compound names participants only (the doer, what the event acts on or makes, the extra `/b/` party); a place, tool, or time = a landmark on an extra-noun hook (`al bohahal`, `aol banewul`), no role compound. A kind of tool, place, or time → an ordinary compound with a head root (`daruyoxuwal` a writing tool, `dezuvexodurol` bedtime). The landmark a clause named, as a thing → resume its noun (`zazozon vuguyol aol banewul. zahelan danewur vayebel.`). That landmark as a place or means → the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol banewul. zahelan vuguyol aor.`). A landmark nobody named → say it as *somewhere* with `el bar`, then the pointer (`zazozon vezuvel el bar. zahelan vezuvel er.`). Who pays, who it is for → the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume. -->
 
 English *a writing tool*, *bedtime*, and *that knife* name a tool or a time, where *a teacher* names someone who takes part in an event. A role compound names a participant only: the doer, what the event acts on or makes, or the extra `/b/` party. A place, tool, or time is a landmark, brought in with an [extra-noun hook](/hooks#extra-noun) (`al bohahal` *in a house*, `aol banewul` *using a knife*), and it has no role compound. Name it with words you already have:
 
@@ -130,7 +138,7 @@ English *a writing tool*, *bedtime*, and *that knife* name a tool or a time, whe
 | a kind of tool, place, or time | an ordinary [compound](/compounds#two-roots-one-word) with a head root: `daruyoxuwal` (write + tool), `dezuvexodurol` (sleep + time) | *a writing tool*, *bedtime* |
 | the landmark a clause named | resume its noun: after `aol banewul`, `danewur` | *that knife* |
 | that landmark as a place or means | the hook's own [pointer](in-clause-hooks.md#hook-resume): `ar` *in there*, `er` *there*, `ur` *from there*, `aor` *with it* | *there*, *with it* |
-| a landmark nobody named | two sentences: a place exists, and the event happened there | *wherever it happened* |
+| a landmark nobody named | say it as *somewhere* with `el bar`, then point back with the hook's pointer | *wherever it happened* |
 | who pays, who it is for | the hook in a clause (`uol` *against*, `ol` *for* plus `/b/`), then a resume | *the one it was stolen from* |
 
 A kind of tool, place, or time is an ordinary compound whose head root is the tool, place, or time. Here the roots are *write* and *tool*:
@@ -165,7 +173,13 @@ The place pointers go in the same spot. `ar` is *in there*, `er` is *there*, and
 >
 > "Azozon sleeps in a house. Ahelan sleeps in there."
 
-When nobody has named the landmark, there's nothing to point back to. Say it in two sentences: the first says a place exists, and the second says the event happened there.
+When nobody has named the landmark, name it as *somewhere* with [`el bar`](/here-there#place-indefinites). The pointer then has a place to point back to:
+
+> `zazozon vezuvel el bar. zahelan vezuvel er.`
+>
+> z-Azozon | v-sleep | [at | b-something] . z-Ahelan | v-sleep | there
+>
+> "Azozon sleeps somewhere. Ahelan sleeps there too."
 
 *Who pays* and *who it is for* work like the named landmark. Name the person or thing in a clause on a hook, `uol` *against* or `ol` *for*, and then resume the noun. After `zazozon vuguyol ol bodozel.` (*Azozon cooks for a dog*), `dodozer` is *that dog*, the one it was cooked for.
 

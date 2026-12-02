@@ -18,7 +18,7 @@ Inbound links: npm run page-refs -- proper-names.md
 This page puts the name ending from Beginner on every role letter, for titles, brands, and named events. It then shows how to mean one thing a name applies to (*an iPhone*), the four endings on a country or tradition root, names of several words (a store name or a title), and a given name with a family name.
 
 ### Proper name (`-n`) {#proper-name--n}
-<!-- Agent summary: `-n` on any role letter = the thing that bears that name, not the kind the root describes; the first letter still gives the role. `/z/` `/d/` `/b/` + `-n` = named entity (person, place, titled work, brand, product line); `/v/` + `-n` = named event, rite or titled action (`zahelan vozuyen.` sings Ozuyen vs `zahelan vozuyel.` sings); `/ɡ/` + `-n` = named style, brand, family or category (`zebahel gazozon.`); `/w/` + `-n` = named scale, grade or criterion on the following adjective; `/h/` + `-n` = named standard, channel or official frame; `/y/` + `-n` always calls (`yalazun.`, a kind as a title `yagayun.`). A brand, product line, work or yearly event = one named thing despite many units, copies or runnings; one of those → `-ln`. -->
+<!-- Agent summary: `-n` on any role letter = the thing that bears that name, not the kind the root describes; the first letter still gives the role. `/z/` `/d/` `/b/` + `-n` = named entity (person, place, titled work, brand, product line); `/v/` + `-n` = named event, rite or titled action (`zahelan vozuyen.` sings Ozuyen vs `zahelan vozuyel.` sings); `/ɡ/` + `-n` = named style, brand, family or category (`zebahel gazozon.`); `/w/` + `-n` = named scale, grade or criterion on the following adjective; `/h/` + `-n` = named standard, channel or official frame; `/y/` + `-n` always calls (`yalazun.`, a kind as a title `yagayun.`). Handle = one lexicon root + `-n` for an office with a long official title, used like any proper name, first mention included (`zanan vezuyol.` = Anan announces). A brand, product line, work or yearly event = one named thing despite many units, copies or runnings; one of those → `-ln`. -->
 
 Beginner used `-n` for a person’s or place’s name. You can also mark a title, a brand, or another established name with `-n`, and you can do it on any role letter: a named race as the verb, a named style as the adjective, a named standard as the adverb. The first letter still says the word’s role in the clause; `-n` says you mean the thing that bears that name, not the kind the root describes.
 
@@ -74,6 +74,14 @@ On `/h/`, it’s a standard, a channel, or an official frame (*according to GAAP
 > "Alazun sings according to Uronon." (the named rulebook)
 
 On `/y/`, a word that ends in `-n` always calls: `yalazun.` calls Alazun, and `yagayun.` calls someone by the title *Guard*.
+
+An office with a long official title (a bureau, an act, a titled group) may have a **handle**: one root from the lexicon plus `-n`. You use a handle like any proper name, including the first time you mention the office:
+
+> `zanan vezuyol.`
+>
+> z-Anan | v-tell
+>
+> "Anan announces." (Anan is an office, named here for the first time)
 
 A brand, a product line, a work, or a yearly event counts as one named thing, even though it has many units, copies, or runnings. To mean one of those, use `-ln`.
 

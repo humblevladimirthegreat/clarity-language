@@ -18,7 +18,7 @@ Ageben's eight arrow roots name compass headings (*west*), and with `th` and a f
 ### Viewpoint laterals (`DIR` × anchor) {#viewpoint-laterals}
 <a id="spatial-laterals"></a>
 <a id="my-left-your-left"></a>
-<!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th` + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r` (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property, `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th` after one starts a sake word. -->
+<!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th` + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r` (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th` after one starts a sake word. -->
 
 English *left*, *right*, *ahead* and *back* can mean a compass heading (*west*) or a side of someone who faces a certain way (*Azozon’s left*, *the car’s left*). Ageben builds both from the same arrow root, the word for a compass heading such as *west*. A bare arrow word is a compass point on a north-up map:
 
@@ -36,7 +36,13 @@ For a side of someone, write the same arrow root, then mid-word **`th`**, then t
 >
 > "Walk left." (Azozon’s left)
 
-That's how you say *walk left* without meaning *walk west*. A compound built this way is called a viewpoint lateral. It is one word with one role letter, chosen as on any content word: `h` for a path or manner, as in *walk left*, `g` for a property, and `z`, `d` or `b` for the region on that side.
+That's how you say *walk left* without meaning *walk west*. A compound built this way is called a viewpoint lateral. It is one word with one role letter, chosen as on any content word: `h` for a path or manner, as in *walk left*, `g` for a property, and `z`, `d` or `b` for the region on that side. On `g`, the word says which side of the person something is on:
+
+> `zanal gewuhothazozon.`
+>
+> z-book | g-west-th-Azozon
+>
+> "The book is on Azozon's left."
 
 A person’s front is the direction they face. For an object, use the front its design or current use makes forward; if that doesn't settle a front, make it clear from context which front you mean.
 
@@ -188,7 +194,7 @@ The third root in the table, `evuho`, is the up–down axis only: it names the v
 | **`evuhol`** | the vertical axis | *up–down axis* | | ↕️: the axis only |
 
 ### Viewpoint vs landmark
-<!-- Agent summary: facing person after `th`, landmark (tree, door, wall) in `/b/`: `zanal gewuhothazozon bledalol.` = the book is left of the tree, from Azozon's view; the `/b/` word is the landmark, whose left comes from the word after `th`. Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree. Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`). *Up the hill* = a path on the slope, not the space above it: *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`; *down* swaps in `hoduhol`). Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading. -->
+<!-- Agent summary: facing person after `th`, landmark (tree, door, wall) in `/b/`: `zanal gewuhothazozon bledalol.` = the book is left of the tree, from Azozon's view; the `/b/` word is the landmark, whose left comes from the word after `th`; with no `/b/` word the place is measured from the facing person (`zanal gewuhothazozon.` = the book is on Azozon's left). Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree. Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`). *Up the hill* = a path on the slope, not the space above it: *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`; *down* swaps in `hoduhol`). Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading. -->
 
 English *left of the tree, from Azozon’s view* needs both a facing person and a landmark. Put the facing person after `th`, and put the landmark (the tree, door, or wall) in a `/b/` word.
 
@@ -198,7 +204,7 @@ English *left of the tree, from Azozon’s view* needs both a facing person and 
 >
 > "The book is left of the tree, from Azozon’s view."
 
-The tree is what the book's place is measured from. Azozon's facing only settles which side of the tree counts as left.
+The tree is what the book's place is measured from. Azozon's facing only settles which side of the tree counts as left. With no `/b/` word, the place is measured from the facing person: `zanal gewuhothazozon.` is *The book is on Azozon's left*.
 
 Take `th` and the facing person away, and the `/b/` word still names the landmark. A bare compass word plus `/b/` is the region on that side of the landmark:
 
@@ -311,14 +317,14 @@ A word built this way (an arrow root, `th`, then `e`) always takes a `/b/` landm
 | `gewuhol blohahal` | *west of the house* |
 
 ### Endings and resume
-<!-- Agent summary: one ordinary ending, at the end of the whole compound. In a viewpoint lateral it applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root: `-l` indefinite / kind anchor (`zalazun vehohel hewuhothodozel.` = Alazun sits on a dog's left), `-m` soft / hedged anchor, `-n` named anchor (`hewuhothazozon`), `-r` resumes the most recent matching anchor, inside an earlier lateral or alone, by ordinary pronoun rules (`zalazun vehohel hewuhothazozon. zahelan vehohel hahothazozor.` = Ahelan sits on Azozon's right). A bare direction word takes its ending on the direction itself: `gewuhol` west, `gabuhol` / `habuhol` up. Special pronoun anchors: `gewuhothuwen` my left, `gewuhothawan` your left, `gewuhothayan` our left. -->
+<!-- Agent summary: one ordinary ending, at the end of the whole compound. In a viewpoint lateral it applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root: `-l` indefinite / kind anchor (`zalazun vehohel hewuhothodozel.` = Alazun sits on a dog's left), `-m` abstract-sense anchor (`hewuhothodozem` on loyalty's left; rare, since an idea seldom has a facing), `-n` named anchor (`hewuhothazozon`), `-r` resumes the most recent matching anchor, inside an earlier lateral or alone, by ordinary pronoun rules (`zalazun vehohel hewuhothazozon. zahelan vehohel hahothazozor.` = Ahelan sits on Azozon's right). A bare direction word takes its ending on the direction itself: `gewuhol` west, `gabuhol` / `habuhol` up. Special pronoun anchors: `gewuhothuwen` my left, `gewuhothawan` your left, `gewuhothayan` our left. -->
 
-Write the ordinary [word ending](/word-endings) at the end of the whole compound. In a viewpoint lateral, the ending applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root (DIR). Read it as you would on the anchor alone: with `-l` the anchor is indefinite, with `-m` it's hedged, `-n` names it, and `-r` resumes it.
+Write the ordinary [word ending](/word-endings) at the end of the whole compound. In a viewpoint lateral, the ending applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root (DIR). Read it as you would on the anchor alone: with `-l` the anchor is indefinite, with `-m` it's the anchor's abstract sense, `-n` names it, and `-r` resumes it. An idea rarely has a facing, so you will seldom need `-m` here.
 
 | Ageben | Use | English |
 |--------|-----|---------|
 | `-l` | indefinite / kind viewpoint anchor | left of a viewpoint |
-| `-m` | soft / hedged viewpoint anchor | left of a hedged viewpoint |
+| `-m` | the anchor in its abstract sense | `hewuhothodozem` *on loyalty's left* |
 | `-n` | named viewpoint anchor | that named viewpoint’s left |
 | `-r` | resume the most recent matching viewpoint anchor in a `DIR th ANCHOR` compound, or the anchor alone when it is the latest match: ordinary [pronoun](/pronouns) rules | that viewpoint’s left |
 
