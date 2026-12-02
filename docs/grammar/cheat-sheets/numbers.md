@@ -285,7 +285,7 @@ Put the amount on the unit's noun as `/ɡ/`. Each unit is the abstract `-m` of a
 |--------|-----|---------|-------|
 | [`bozerom g+2`](/measures-and-percent#measure-phrases) | extra noun (`/b/`) | *two meters* | I |
 | [`zazerom g+3`; `duberem g+5`](/measures-and-percent#measure-phrases) | subject / object / … | *three seconds*; *five grams* | I |
-| [`gozerom g+2`](/measures-and-percent#measure-phrases) after a noun (`zodozel gozerom g+2`) | modifier on a noun | *a two-meter dog* (rare) | I |
+| [`gozerom g+2`](/measures-and-percent#measure-phrases) after a noun | modifier on a noun | *a two-meter dog* (rare) | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
