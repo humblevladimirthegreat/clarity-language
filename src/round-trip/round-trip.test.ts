@@ -543,9 +543,9 @@ describe("round trip", () => {
     (verb.frames ??= []).push({ family: "binder", key: "slot:none", values: {} });
     const knockOn = allGaps(loan!, tables);
     assert.ok(knockOn.some((g) => !g.nested) && knockOn.some((g) => g.nested && g.kind === "noSpell" && g.key === "term:thing"), JSON.stringify(knockOn));
-    // A noun whose words do not spell alone (two identity overlays): a noSpell gap with that noun's gloss as its detail.
-    const word = gapsOf("glorel blazozon zagayul gorel blebayol");
-    assert.ok(word.some((g) => g.kind === "noSpell" && g.detail === "[z-guard | [g-IDENTITY | bl-Azozon] | [g-IDENTITY | bl-police]]"), JSON.stringify(word));
+    // A word that does not spell alone (the join hook `al` of a new member): a noSpell gap with that word's gloss as its detail.
+    const word = gapsOf("zuvayal al zazozon");
+    assert.ok(word.some((g) => g.kind === "noSpell" && g.detail === "including"), JSON.stringify(word));
     // The default still stops at the first gap.
     const [view] = project(readTurn("zawan vebal huxal blarl zayan vavobol al bohahal.", tables), tables);
     assert.ok("gap" in realize(view!, tables));
