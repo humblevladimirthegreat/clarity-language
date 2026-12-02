@@ -115,7 +115,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | xFamily | `compound` | label | `compounds.md#two-roots-one-word` | |
 | overlay | `sake:th` | frame:sake | `sakes.md#word-shape` |  |
 | overlay | `sake:w` | frame:sake | `sakes.md#personal-possession` | adjective reach |
-| overlay | `evidential:th` | frame:stance | `knowing.md#live-vs-memory` | On your own claim, row 1 with the frame in `notes` (D8); a stance number beside it goes to the notes too |
+| overlay | `evidential:th` | frame:stance | `knowing.md#live-vs-memory` | On your own claim, row 1 with the frame in `notes` (D8); a stance number beside it goes to the notes too. A date (a `re` label: `bl_#22,7`, digitless `blrel`) hosted on a channel word stays the channel's hosted number and also gives the claim the detail `h_#22,7` gives (`adverb`, `lexReading:number`, the label's values, no words of its own), so the event carries the same absolute time either way; no sign rule applies (`dated-channel.md#counting-from-now`) |
 | overlay | `evidential:w` | frame:stance | `universality.md#mood-on-one-adjective` | adjective reach |
 | overlay | `mirative:th` | frame:mirative | `mirative.md#mirative` |  |
 | overlay | `residue:h` | frame:residue | `residue-and-former.md#residue` |  |
