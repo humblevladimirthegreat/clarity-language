@@ -1292,7 +1292,7 @@
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "13ed0e89c10c",
+    "hash": "864111448193",
     "reads": []
   },
   "src/interpret/read.test.ts": {
@@ -1564,7 +1564,7 @@
     "reads": []
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "04199c9b7f38",
+    "hash": "31f0cc7d3431",
     "reads": [
       "docs/grammar/"
     ]
@@ -1578,7 +1578,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "9116d9611aba",
+    "hash": "86f0ac47d3b4",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1593,7 +1593,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "4be018e16668",
+    "hash": "27d027b0a6d5",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -1783,7 +1783,7 @@
     "reads": []
   },
   "src/realize/link-verb-shared.test.ts": {
-    "hash": "1595127349a1",
+    "hash": "469c46acc4ba",
     "reads": []
   },
   "src/realize/meaning.test.ts": {
