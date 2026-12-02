@@ -8,6 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #verbs-v: 1 construction home, 1 interpreter row, 1 interpreter class
 - #adjectives-g: 1 construction home, 1 canonical choice
+- #addressing-several-people: 1 interpreter row, 1 interpreter class, 9 discourse slot cells
 - #vocatives-y: 1 construction home, 1 rejection, 1 slot rule
 Inbound links: npm run page-refs -- collectives.md
 -->
@@ -245,7 +246,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 **Related form:** who is in the set uses `-x` on the noun.
 
 ### Addressing several people
-<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`). Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
+<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 
 English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.
 
@@ -268,6 +269,16 @@ English *you* doesn't say whether you are talking to one person or several. Ageb
 > y-Azozon | y-Alazun | z-listener-x | v-sit
 >
 > "Azozon, Alazun, you all sit."
+
+A later call adds to the people you are addressing. It doesn't replace them:
+
+> `yazozon. zawan vowurol. yalazun. zawanx vehohel.`
+>
+> y-Azozon . z-listener | v-walk . y-Alazun . z-listener-x | v-sit
+>
+> "Azozon! You walk. Alazun! You all sit."
+
+Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is everyone else in the conversation. The rest works as it does for `awa`: a goodbye by anyone ends it, an aside addresses the same people as the sentence around it, and inside a quote it's whoever the quoted person was talking to.
 
 *Shall we*, which includes the listener, is still `aya`, and soft **`zayam`** hedges whether you really share the act.
 

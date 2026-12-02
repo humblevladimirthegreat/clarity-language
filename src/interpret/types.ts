@@ -253,7 +253,9 @@ export type LinkKind =
   /** A question's NOTIONAL frame to the supposition it asks inside: the latest stated NOTIONAL reading in the log. */
   | "supposition"
   /** Singular *you* (`zawan`) to the call that settles who it is: the speaker's latest call, the `listener` discourse slot. */
-  | "listener";
+  | "listener"
+  /** Plural *you* (`zawanx`) to one call that names someone it covers, the `addressees` discourse slot; one link per call. */
+  | "addressees";
 
 export type Link = {
   kind: LinkKind;
@@ -276,9 +278,16 @@ export type Link = {
   /**
    * grounds: the frame whose content the next sentence is; carriedFrame: the frame carried; supposition: the supposed
    * reading's NOTIONAL frame; listener: the call (`edge:vocative`) in `to` that settles who *you* is, absent when that
-   * reading calls several.
+   * reading calls several; addressees: the call in `to` whose party *you all* covers.
    */
   frame?: Frame;
+  /**
+   * listener, addressees: with no call to point to, the speakers *you* is instead, as the parse names them
+   * (`ResolveInfo.speakers`): for singular *you* the other one when two people are talking (speech-moves.md#vocative),
+   * for plural *you* everyone else in the conversation so far (collectives.md#addressing-several-people). Absent when
+   * there is a call, or no one to name.
+   */
+  speakers?: string[];
   /**
    * carriedFrame: the reading's own speaker attitudes and feeling words, which sit over the carried frame
    * (evidentiality.md#carry-forward). The carried frame covers the claim, never your own stance. Absent when there are none.

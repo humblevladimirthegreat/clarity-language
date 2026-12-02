@@ -50,7 +50,17 @@ const SWITCH_ORDER: Switch[] = ["widen", "infer"];
  * the same turn's person: when both sides name one, they must be the same; when either side names none, the term fits
  * any term of its kind, as a caller that does not know the turns needs.
  */
-export type TermSite = { reading?: Reading; speaker?: string; listener?: string; we?: string };
+export type TermSite = {
+  reading?: Reading;
+  speaker?: string;
+  listener?: string;
+  we?: string;
+  /**
+   * Who one *you* term is by its links (`youOf`, the `listener` and `addressees` discourse slots), where the reading's
+   * links name someone; undefined falls back to `listener`.
+   */
+  person?: (term: Term) => string | undefined;
+};
 
 export type MatchOptions = {
   /** The host's referent for a term (a person, an object in its world); undefined when it cannot resolve the term. */
@@ -231,7 +241,8 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
  * is written). Undefined for any other term, or when the site names no one.
  */
 function personText(term: Term, site: TermSite | undefined): string | undefined {
-  if (term.kind === "speaker" || term.kind === "listener" || term.kind === "we") return site?.[term.kind];
+  if (term.kind === "listener") return site?.person?.(term) ?? site?.listener;
+  if (term.kind === "speaker" || term.kind === "we") return site?.[term.kind];
   if (term.kind !== "thing" || !term.named || termNumber(term)) return undefined;
   return /^[a-z][a-z0-9_]*$/.test(term.root) ? term.root : JSON.stringify(term.root);
 }
@@ -260,8 +271,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
     case "listener":
     case "we": {
       if (target.kind !== query.kind) return false;
-      const q = state.options.querySite?.[query.kind];
-      const t = state.options.targetSite?.[query.kind];
+      const q = personText(query, state.options.querySite);
+      const t = personText(target, state.options.targetSite);
       return q === undefined || t === undefined || q === t;
     }
     case "pronoun":

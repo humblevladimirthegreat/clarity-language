@@ -19,11 +19,11 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
-import { readParse } from "./read.js";
+import { allReadings, readParse } from "./read.js";
 import { link } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { name, str } from "./translate-helpers.js";
-import type { Frame, Reading, Term } from "./types.js";
+import type { Frame, Link, Reading, Term } from "./types.js";
 
 /** One turn as the host gives it. `at` is the host's time or sequence number. */
 export type Turn = { speaker: string; at: number; text: string };
@@ -238,8 +238,36 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
   const index = sentenceIndex(parse);
   const readings = readParse(parse, { tables, text: options.text ?? "q" });
   const question = readings.filter((r) => (index.get(`${r.source.utterance}.${r.source.body}`) ?? -1) >= before);
-  for (const reading of question) suppositionLink(log, reading);
+  for (const reading of question) {
+    ownEdge(parse, index, before, reading);
+    suppositionLink(log, reading);
+  }
   return question;
+}
+
+/**
+ * A question is its asker's own turn, so it never takes a log turn's left edge. A bare body continues the utterance
+ * before it (speech-moves.md#turn-y), and the reader frames each body of an utterance with that utterance's left edge;
+ * so on a question whose utterance started in the log, the frames on that left edge's words (a call, an act word,
+ * *yes* / *no*, a reaction) are dropped, and the question reads as if it began its own turn.
+ */
+function ownEdge(parse: ParseResult, index: ReadonlyMap<string, number>, before: number, reading: Reading): void {
+  const u = reading.source.utterance;
+  if ((index.get(`${u}.0`) ?? before) >= before) return;
+  const at = new Set<number>();
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object") {
+      if ("raw" in value && "at" in value && typeof value.at === "number") at.add(value.at);
+      else Object.values(value).forEach(walk);
+    }
+  };
+  walk(parse.utterances[u]?.left);
+  if (!at.size) return;
+  const theirs = (f: Frame): boolean => f.words.length > 0 && f.words.every((w) => w.at !== undefined && at.has(w.at));
+  reading.frames = reading.frames.filter((f) => !theirs(f));
+  reading.order = reading.order.filter((o) => !theirs(o.over) && !theirs(o.under));
+  reading.unordered = reading.unordered.filter(([a, b]) => !theirs(a) && !theirs(b));
 }
 
 /**
@@ -304,6 +332,41 @@ export function turnPersons(entry: Pick<LogEntry, "speaker" | "addressees"> | un
   const listener = (to.length === 1 ? person(to[0]!) : undefined) ?? `listener(${turn})`;
   const members = [...new Set([speaker, ...to.map((a) => person(a) ?? `listener(${turn})`)])].sort();
   return { speaker, listener, we: to.length ? `we(${members.join(",")})` : `we(${turn})` };
+}
+
+/**
+ * Who a *you* term is by its links, as the solver writes it, or undefined when the reading holds no link for its word
+ * (a question, a caller that read no links): the `listener` and `addressees` discourse slots,
+ * interpreter.md#discourse-slots.
+ *
+ * - Singular *you* (`zawan`): the party of the one call its link points to (speech-moves.md#vocative); with no call, the
+ *   other speaker its link names when two people are talking; else `none`, which the caller writes as no one the log
+ *   names (a call to several people, or no one called).
+ * - Plural *you* (`zawanx`, collectives.md#addressing-several-people): the party of each call its links point to, and
+ *   with no call each speaker they name, sorted and once each: one person is that person, as a name with `-x` is
+ *   written as the name; several are `you(A1,…,Ak)`; none is `none`.
+ *
+ * `links` are the reading's own links, nested readings included; `used` is told each link read.
+ */
+export function linkedYou(term: Term, links: readonly Link[], none: string, party?: (term: Term) => string | undefined, used?: (link: Link) => void): string | undefined {
+  if (term.kind !== "listener") return undefined;
+  const plural = !!term.word.plural;
+  const mine = links.filter((l) => l.kind === (plural ? "addressees" : "listener") && l.words.includes(term.word));
+  if (!mine.length) return undefined;
+  mine.forEach((l) => used?.(l));
+  const people = mine.flatMap((l) => {
+    const p = l.frame?.party ? callParty(l.frame.party, party) : undefined;
+    return p ? [p] : (l.speakers ?? []).map(speakerId);
+  });
+  if (!plural) return people.length === 1 ? people[0]! : none;
+  const set = [...new Set(people)].sort();
+  return set.length === 0 ? none : set.length === 1 ? set[0]! : `you(${set.join(",")})`;
+}
+
+/** A matcher site's `person` (`TermSite`): who each *you* term in a logged reading at place `turn` is, by its links. */
+export function youOf(reading: Reading, turn: number, party?: (term: Term) => string | undefined): (term: Term) => string | undefined {
+  const links = allReadings([reading]).flatMap((r) => r.links);
+  return (term) => linkedYou(term, links, `listener(${turn})`, party);
 }
 
 /** The turn a top-level reading of the log belongs to. */

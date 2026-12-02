@@ -468,6 +468,23 @@ describe("solve: the turn's people and say words over frames (R4a-7 to R4a-12)",
     assert.deepEqual((await clashes(k(["k16", "k15"]), base)).clashes.map((c) => c.atom), ["view(azozo,uduru(z(alazu)))"]);
   });
 
+  it("zawanx is everyone the speaker's calls named since the last goodbye, else everyone else talking", async () => {
+    const program = (turns: [string, string][]): string => translate(buildLog(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables), { lexicon: tables }).program;
+    // collectives.md#addressing-several-people: a later call adds to the set.
+    assert.match(program([["Bea", "yazozon. zawan vowurol. yalazun. zawanx vehohel."]]), /^holds\(ehohe\(z\(you\(alazu,azozo\)\)\)\) :- on\("t:3\.0"\)\.$/m);
+    // One person called: *you all* is that person, as a name with `-x` is written as the name.
+    assert.match(program([["Bea", "yazozon. zawanx vehohel."]]), /^holds\(ehohe\(z\(azozo\)\)\) :- on\("t:1\.0"\)\.$/m);
+    // No call: everyone else in the conversation so far; singular *you* likewise names the other of two speakers.
+    assert.match(program([["Bea", "zalazun vowurol."], ["Cy", "zawanx vehohel."]]), /^holds\(ehohe\(z\(sp\("Bea"\)\)\)\) :- on\("t:0\.1"\)\.$/m);
+    assert.match(program([["Bea", "zalazun vowurol."], ["Cy", "zawan vehohel."]]), /^holds\(ehohe\(z\(sp\("Bea"\)\)\)\) :- on\("t:0\.1"\)\.$/m);
+    // A goodbye ends it: after one, only the new call counts.
+    const bye = program([["Azozon", "azozon. yalazun. zawanx vehohel."], ["Azozon", "azozon."], ["Azozon", "yogozenx. zawanx vowurol."]]);
+    assert.match(bye, /^holds\(owuro\(z\(ogoze\)\)\) :- on\("t:4\.0"\)\.$/m);
+    // The question matches through the link too: in a turn that calls two people, `zawan` is the one its link names.
+    const two = buildLog([{ speaker: "Bea", at: 0, text: "yalazun. zawan vowurol. yazozon." }], tables);
+    assert.equal((await follows(two, q("zalazun vowurol."), base)).verdict, "yes");
+  });
+
   it("R4a-9: a hinge over a say word (blarth first) gives the say term; a ban then denies the condition, which clashes", async () => {
     assert.equal((await follows(p(["k53"]), allow, base)).verdict, "yes");
     assert.deepEqual((await clashes(p(["k53", "p2"]), base)).clashes.map((c) => c.readings), [["t:0.0", "t:0.1", "t:0.2"]]);

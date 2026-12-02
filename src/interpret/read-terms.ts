@@ -152,9 +152,11 @@ function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   if (family.kind === "content" && word.ending === "n" && family.roots.length === 1) {
     if (family.roots[0] === CLOSED.microphone) return { kind: "speaker", word, values: termValues(word) };
     if (family.roots[0] === CLOSED.headphones) {
-      // Singular *you* is the one the speaker last called (speech-moves.md#vocative): its link finds that call once every
-      // sentence is read (pointBackLinks). Plural `zawanx` is everyone addressed, which no link reads yet.
-      if (!word.plural) here.reading.links.push(link("listener", "slot:listener", [word]));
+      // Singular *you* is the one the speaker last called (speech-moves.md#vocative), plural `zawanx` everyone the
+      // speaker's calls named (collectives.md#addressing-several-people): the links find those calls once every sentence
+      // is read (pointBackLinks).
+      if (word.plural) here.reading.links.push(link("addressees", "slot:addressees", [word]));
+      else here.reading.links.push(link("listener", "slot:listener", [word]));
       return { kind: "listener", word, values: termValues(word) };
     }
     // `zayan`, the turn's *we* (R4a-7); `zayanx` stays a group thing.

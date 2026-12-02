@@ -241,6 +241,14 @@ describe("ask: switches", () => {
     assert.deepEqual(said("yel zazozon vowurol."), [1]);
     assert.deepEqual(said("yel zalazun vowurol."), []);
   });
+
+  // The `listener` link, not the turn's addressees: a turn that calls two people still knows who `zawan` is.
+  it("a logged zawan in a turn that calls two people is the one its link names", () => {
+    const log = buildLog([{ speaker: "Bea", at: 0, text: "yalazun. zawan vowurol. yazozon." }], tables);
+    const said = (text: string): number[] => ask(readText(text, tables, { text: "q" })[0]!, log).map((m) => m.entry?.at ?? -1);
+    assert.deepEqual(said("yel zalazun vowurol."), [0]);
+    assert.deepEqual(said("yel zazozon vowurol."), []);
+  });
 });
 
 describe("ask: say words on `v`", () => {

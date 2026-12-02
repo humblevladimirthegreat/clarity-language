@@ -316,6 +316,7 @@ const SLOT_NAMES: Record<SlotId, { what: string; readBy: string }> = {
   sentenceBefore: { what: "The sentence before", readBy: "A sentence linker, a discourse hook, or a polar word" },
   answer: { what: "A question's blank", readBy: "The sentence right after the question" },
   listener: { what: "Who *you* is", readBy: "`zawan` (*you*) in a turn with no call" },
+  addressees: { what: "Who *you all* is: everyone you have called", readBy: "`zawanx` (*you all*)" },
 };
 
 const EVENT_NAMES: Record<EndEvent, string> = {

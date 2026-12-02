@@ -143,6 +143,17 @@ describe("log", () => {
   });
 });
 
+describe("readQuestion: the question is its own turn", () => {
+  it("never takes the left edge of a log turn whose utterance it continues", () => {
+    // A bare body continues the utterance before it (speech-moves.md#turn-y), so the joined parse frames it with that
+    // turn's call; the question drops those frames.
+    const log = buildLog([{ speaker: "A", at: 0, text: "yalazun zawan vowurol." }], tables);
+    const question = readQuestion(log, "zalazun vowurol.", tables)[0]!;
+    assert.deepEqual(question.frames.map((f) => f.key), []);
+    assert.equal(readQuestion(log, "yel zalazun vowurol.", tables)[0]!.frames.some((f) => f.key === "edge:vocative"), false);
+  });
+});
+
 describe("readQuestion: a NOTIONAL question's supposition link (reader-solver boundary B5)", () => {
   const supposition = (texts: string[], question: string) => {
     const log = buildLog(texts.map((text, at) => ({ speaker: "A", at, text })), tables);

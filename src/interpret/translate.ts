@@ -18,7 +18,7 @@
  */
 import { CLOSED } from "../closed-roots.js";
 import type { LexWord } from "../parse/types.js";
-import { turnPersons, type Log, type LogEntry, type TurnPersons } from "./log.js";
+import { turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
 import { match, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
@@ -190,7 +190,10 @@ export class Translator {
 
   /** A reading's turn persons as the program writes them, so a speaker, listener or `zaya` term fits only its own turn's. */
   site(id: ReadingId): TermSite {
-    return this.persons(id);
+    const at = this.turnOf.get(id.split("/")[0]!);
+    const reading = this.byId.get(id);
+    if (!at || !reading) return this.persons(id);
+    return { ...this.persons(id), person: youOf(reading, at.turn, (t) => this.consts.get(t)) };
   }
 
   // ── Terms ──

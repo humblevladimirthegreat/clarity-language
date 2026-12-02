@@ -12,7 +12,7 @@
  */
 
 /** The slots. */
-export type SlotId = "carriedFrame" | "topic" | "standInBack" | "hookResume" | "supposition" | "sentenceBefore" | "answer" | "listener";
+export type SlotId = "carriedFrame" | "topic" | "standInBack" | "hookResume" | "supposition" | "sentenceBefore" | "answer" | "listener" | "addressees";
 
 /**
  * What may end a slot's value. A cell says whether the sentence that is the event, and those after it, still read the
@@ -58,7 +58,7 @@ export type SlotRow = {
   anchors: readonly string[];
 };
 
-export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "standInBack", "hookResume", "supposition", "sentenceBefore", "answer", "listener"];
+export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "standInBack", "hookResume", "supposition", "sentenceBefore", "answer", "listener", "addressees"];
 
 export const END_EVENTS: Readonly<Record<EndEvent, string>> = {
   newValue: "a new value",
@@ -82,6 +82,7 @@ const ASIDES = "spans.md#asides-th";
 const ASIDE_TOPIC = "quote-contents.md#topic-quotes";
 const VOCATIVE = "speech-moves.md#vocative";
 const QUOTED_PERSON = "spans.md#exact-approximate-proper";
+const SEVERAL = "collectives.md#addressing-several-people";
 
 /** Stated as passing into an aside: a back reference in it reads the value where the aside sits. */
 const asidePasses = (anchor: string): AsideCell => ({ verdict: "passes", anchor });
@@ -191,7 +192,7 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
   },
   {
     id: "listener",
-    what: "who *you* is: the one the speaker last called",
+    what: "who *you* is: the one the speaker last called; with no call and two people talking, the other one",
     setBy: "a call (`/y/` + a name or title in `-n`)",
     readBy: { what: "singular `awa` (*you*, `zawan`) in any role", links: ["listener slot:listener"] },
     endedBy: {
@@ -205,6 +206,23 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
     quote: { verdict: "blocks", anchor: QUOTED_PERSON },
     aside: asidePasses(ASIDES),
     anchors: [VOCATIVE],
+  },
+  {
+    id: "addressees",
+    what: "who *you all* is: everyone the speaker's calls named; with no call, everyone else in the conversation",
+    setBy: "a call (`/y/` + a name or title in `-n`), which adds the people it names; a new call never ends the value",
+    readBy: { what: "plural `awanx` (*you all*, `zawanx`) in any role", links: ["addressees slot:addressees"] },
+    endedBy: {
+      newValue: keeps(SEVERAL),
+      statementWord: keeps(SEVERAL),
+      byTheWay: keeps(SEVERAL),
+      next: keeps(SEVERAL),
+      goodbye: { verdict: "ends", anchor: SEVERAL, everyone: true },
+    },
+    kept: { verdict: "speaker", anchor: SEVERAL },
+    quote: { verdict: "blocks", anchor: SEVERAL },
+    aside: asidePasses(SEVERAL),
+    anchors: [SEVERAL],
   },
 ];
 

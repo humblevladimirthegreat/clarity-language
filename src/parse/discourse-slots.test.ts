@@ -89,7 +89,16 @@ describe("discourse slot table", () => {
       "sentenceBefore: blocks",
       "answer: blocks",
       "listener: passes",
+      "addressees: passes",
     ]);
+  });
+
+  it("ends who *you all* is only at anyone's goodbye, and keeps one per speaker", () => {
+    // collectives.md#addressing-several-people: a later call adds to the people you are addressing, and a goodbye ends it.
+    const ended = (["newValue", "statementWord", "byTheWay", "next", "goodbye"] as const).filter((e) => endsAt("addressees", e));
+    assert.deepEqual(ended, ["goodbye"]);
+    assert.equal(goodbyeEndsEveryone("addressees"), true);
+    assert.equal(perSpeaker("addressees"), true);
   });
 
   it("keeps a point-back, the sentence before and the answer over a written statement word", () => {

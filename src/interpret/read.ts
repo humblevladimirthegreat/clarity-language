@@ -922,8 +922,13 @@ function hookVowels(word: LexWord | undefined): string {
  *   (a bare name answering *who* also reads as a greeting) (stand-in-vowels.md#stand-in-back).
  * - Singular *you* (`zawan`) is the one the speaker last called (speech-moves.md#vocative): `to` the latest reading with a
  *   call (`edge:vocative`), its own reading or sentence first, then the same speaker's earlier sentences since the last
- *   goodbye, and `frame` that call when the reading calls one person; with none, the link has no `to`. In an aside it is
- *   the *you* of the sentence around it (spans.md#asides-th); in a quote, whoever the quoted person was talking to.
+ *   goodbye, and `frame` that call when the reading calls one person; with none, the link has no `to`, and when two
+ *   people have spoken so far its `speakers` names the other one. In an aside it is the *you* of the sentence around it
+ *   (spans.md#asides-th); in a quote, whoever the quoted person was talking to.
+ * - Plural *you* (`zawanx`) is everyone the speaker's calls named (collectives.md#addressing-several-people): its one link
+ *   becomes one per call that names someone, in its own reading or sentence and the same speaker's earlier sentences
+ *   since the last goodbye, `to` that reading and `frame` that call; with none, one link with no `to`, whose `speakers`
+ *   names everyone else who has spoken so far. Aside and quote as for singular *you*.
  */
 function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], goodbyes: ReadonlySet<ReadingId> = new Set()): void {
   const byId = new Map(allReadings(sentences).map((r) => [r.id, r]));
@@ -959,9 +964,17 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
   // cell blocks, the outer sentences do not resolve them again (interpreter.md#discourse-slots).
   const outside = (slot: SlotId, kinds: readonly NestedKind[]): boolean => reachesQuote(slot) || !kinds.includes("quote");
   const calls = (reading: Reading): Frame[] => reading.frames.filter((f) => f.key === "edge:vocative");
+  // A call that names someone: `yawanx` calls the people already addressed, so it adds no one.
+  const naming = (reading: Reading): Frame[] => calls(reading).filter((f) => f.party && f.party.kind !== "listener");
   sentences.forEach((sentence, i) => {
     const before = sentences.slice(0, i).reverse();
+    // Everyone else who has spoken so far, for *you* with no call (speech-moves.md#vocative,
+    // collectives.md#addressing-several-people). With no speakers given, one speaker says it all, so there is no one.
+    const talking = [...new Set(sentences.slice(0, i + 1).map(speakerOf))];
+    const others = talking.filter((s) => s !== speakerOf(sentence));
     const links = [{ reading: sentence, kinds: [] as NestedKind[] }, ...nestedOf(sentence)].flatMap(({ reading, kinds }) => reading.links.map((l) => ({ l, kinds, reading })));
+    // Plural *you*'s links, remade per word: one per call that adds to the set (the first link of a word stands for all).
+    const remade = new Map<Link, Link[]>();
     for (const { l, kinds, reading } of links) {
       if (l.kind === "listener" && outside("listener", kinds)) {
         const own = reading === sentence ? [sentence] : [reading, sentence];
@@ -971,6 +984,19 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
         else delete l.to;
         if (only) l.frame = only;
         else delete l.frame;
+        if (!found && talking.length === 2 && others.length === 1) l.speakers = others;
+        else delete l.speakers;
+      }
+      if (l.kind === "addressees" && outside("addressees", kinds)) {
+        const word = l.words[0];
+        if ([...remade.keys()].some((k) => k.words[0] === word)) {
+          remade.set(l, []);
+          continue;
+        }
+        const own = reading === sentence ? [sentence] : [reading, sentence];
+        const named = [...own, ...earlierFor("addressees", sentence, before)].flatMap((s) => naming(s).map((frame) => ({ s, frame })));
+        const base = { kind: l.kind, key: l.key, anchor: l.anchor, words: l.words };
+        remade.set(l, named.length ? named.map(({ s, frame }) => ({ ...base, to: s.id, frame })) : [others.length ? { ...base, speakers: others } : base]);
       }
       if (l.kind === "standInBack" && outside("standInBack", kinds)) {
         const vowel = seriesOf(l.words[0]);
@@ -988,6 +1014,8 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
         }
       }
     }
+    if (!remade.size) return;
+    for (const { reading } of [{ reading: sentence }, ...nestedOf(sentence)]) reading.links = reading.links.flatMap((l) => remade.get(l) ?? [l]);
   });
 }
 
