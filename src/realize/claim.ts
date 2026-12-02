@@ -280,8 +280,11 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
   standIns.skipUnwritten();
+  // A claim's adverb on a verb list goes before the subject, where it covers every joined verb; between the subject and
+  // the join it would be the first verb's own (verb-and-stance-joins.md#vp-clause-forms: `h_15,30 zazozon vowurol veruvol val`).
+  const front = order === "statement" && claim.verb?.kind === "list" && claim.roles.z && before.length ? details.before : [];
   const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, lead, blankPredicate, before, verb, predicate, after, standInClause: standIns.trailing };
-  const context: BodyContext = { slots, said, early, late, hinges, says, details, asked, writers, carrying, restMarks, withAttached, order };
+  const context: BodyContext = { slots, said, early, late, hinges, says, details: front.length ? { ...details, before: [] } : details, front, asked, writers, carrying, restMarks, withAttached, order };
   const fill = (position: BodyPosition): readonly string[] => {
     const filled = core[position] ?? bodyPieceTable()[position]?.(context);
     if (!filled) throw new Error(`bodyPieces: no core value or piece for the body position ${position}`);

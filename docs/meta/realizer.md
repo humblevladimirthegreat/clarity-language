@@ -174,6 +174,8 @@ Where the grammar allows several forms with the same meaning, the realizer write
 | A feeling's stimulus predicate with its `/w/` feeling words, and its `bl-` word if any, packages with a lone subject as a plain predicate does (`[z-speech \| [w-… \| g-stimulus]] \| [th-as-of.ledger \| bl-speech]`) | `overlay:stimulus:g` | `predication.md#property-is-adj`, `how-you-feel.md#feeling-word` |
 | An object every joined verb shares, read before the subject (no `verbShared` link), stays before the subject (`dabedal zazozon vugudol vozedal val.`); between the subject and the join it would be the first verb's own | `slot:newMember` | `verb-and-stance-joins.md#vp-clause-forms` |
 | A verb list's item ends at its verb: its recipient, extra nouns and their hooks come before it (`zazozon vowurol bahelan vezuyol val.`, `[[in \| b-locality] \| v-sleep]`) | `claim` | `verb-and-stance-joins.md#vp-clause-forms` |
+| A mention's cite whose words the view reads as their own text (`content`) written from those readings, as a quote's are (`z-CITE[z-Azozon \| v-sing]`); a cite with no `content` keeps its payload (`z-CITE["odoze"]`, `z-OPAQUE["kimchi"]`) | `unit:writingSpan` | `spans-as-words.md#mention` |
+| A claim-level adverb or hosted relation on a claim whose verb is a list, with a subject, written before the subject (`h_15,30 zazozon vowurol veruvol val.`, `hadurom zazozon vowurol veruvol val.`); a shared adverb after the join is its own `shared` link and stays there | `body:detailsFront` | `verb-and-stance-joins.md#vp-clause-forms` |
 
 
 ## Round trip
