@@ -16,6 +16,7 @@ import { visitUnit } from "../parse/ast-walk.js";
 import { carriedFrames } from "../parse/carry.js";
 import { isGenericPronoun } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
+import { senseLabel } from "../parse/morph-gloss-labels.js";
 import type {
   BodyCarry,
   CarryKind,
@@ -549,6 +550,18 @@ function linkerLink(word: LexWord, here: Here): Link {
   if (gloss && out.values) {
     delete out.values.root;
     out.values.gloss = gloss;
+  } else if (antecedent && out.values?.root && word.family.kind === "content" && !word.overlay && here.ctx.options.tables) {
+    // A topic word on `-r` means the most recent word with its stem (pronouns.md#resume-r), so it carries that word's
+    // sense label as the parser glosses the resume (`xelazer` after `welazem`: `very`, not `elephant`), through a resume
+    // of a resume to the first word.
+    let first = antecedent;
+    for (const seen = new Set<LexWord>(); first.ending === "r" && !seen.has(first); ) {
+      seen.add(first);
+      const next = here.ctx.anaphors.get(first)?.antecedent;
+      if (!next) break;
+      first = next;
+    }
+    out.values.label = senseLabel({ ...first, plural: false }, here.ctx.options.tables);
   }
   return out;
 }

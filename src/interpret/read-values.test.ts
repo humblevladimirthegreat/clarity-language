@@ -173,4 +173,15 @@ describe("reader (C19): values the realizer reads", () => {
     assert.equal(verb.values?.gloss, "includes");
     assert.equal(verb.values?.ending, "n");
   });
+  it("pronouns.md#resume-r: a topic word on -r carries the label of the most recent word with its stem", () => {
+    for (const [text, label] of [
+      ["zarowel welazem gerulol. zalazun vabuvul. xelazer zazozon vozumul.", "very"],
+      ["zalazun hewem blazozon vemowul. zazozon vabuvul. xewer zahelan vozumul.", "like"],
+      ["zazozon vabuvul. xazozor vozumul.", "Azozon"],
+    ] as const) {
+      const link = read(text).at(-1)!.links.find((l) => l.key === "unit:linker");
+      assert.equal(link?.values?.label, label, text);
+      assert.equal(link?.values?.ending, "r", text);
+    }
+  });
 });
