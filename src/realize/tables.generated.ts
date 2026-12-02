@@ -44,8 +44,10 @@ import { REMADE_LINKS as link_remade_REMADE_LINKS } from "./link-remade.js";
 import { HOOK_RESUME_LINKS as link_resume_HOOK_RESUME_LINKS } from "./link-resume.js";
 import { STAND_IN_BACK_LINKS as link_stand_in_STAND_IN_BACK_LINKS } from "./link-stand-in.js";
 import { STAND_IN_LINKS as link_stand_in_STAND_IN_LINKS } from "./link-stand-in.js";
+import { TOPIC_MARKER_LINKS as link_topic_marker_TOPIC_MARKER_LINKS } from "./link-topic-marker.js";
 import { VERB_SHARED_LINKS as link_verb_shared_VERB_SHARED_LINKS } from "./link-verb-shared.js";
 import { BLANK_TERMS as terms_blank_BLANK_TERMS } from "./terms-blank.js";
+import { CLAUSE_TERMS as terms_clause_CLAUSE_TERMS } from "./terms-clause.js";
 import { LIST_TERMS as terms_list_LIST_TERMS } from "./terms-list.js";
 import { LITERAL_TERMS as terms_literal_LITERAL_TERMS } from "./terms-literal.js";
 import { NUMBER_TERMS as terms_number_NUMBER_TERMS } from "./terms-number.js";
@@ -81,6 +83,7 @@ export const DETAIL_ENTRIES: readonly Sourced<DetailEntry>[] = [
 
 export const TERM_ENTRIES: readonly Sourced<TermEntry>[] = [
   { file: "src/realize/terms-blank.ts", name: "BLANK_TERMS", get entry() { return terms_blank_BLANK_TERMS; } },
+  { file: "src/realize/terms-clause.ts", name: "CLAUSE_TERMS", get entry() { return terms_clause_CLAUSE_TERMS; } },
   { file: "src/realize/terms-list.ts", name: "LIST_TERMS", get entry() { return terms_list_LIST_TERMS; } },
   { file: "src/realize/terms-literal.ts", name: "LITERAL_TERMS", get entry() { return terms_literal_LITERAL_TERMS; } },
   { file: "src/realize/terms-number.ts", name: "NUMBER_TERMS", get entry() { return terms_number_NUMBER_TERMS; } },
@@ -117,5 +120,6 @@ export const LINK_ENTRIES: readonly Sourced<LinkEntry>[] = [
   { file: "src/realize/link-resume.ts", name: "HOOK_RESUME_LINKS", get entry() { return link_resume_HOOK_RESUME_LINKS; } },
   { file: "src/realize/link-stand-in.ts", name: "STAND_IN_BACK_LINKS", get entry() { return link_stand_in_STAND_IN_BACK_LINKS; } },
   { file: "src/realize/link-stand-in.ts", name: "STAND_IN_LINKS", get entry() { return link_stand_in_STAND_IN_LINKS; } },
+  { file: "src/realize/link-topic-marker.ts", name: "TOPIC_MARKER_LINKS", get entry() { return link_topic_marker_TOPIC_MARKER_LINKS; } },
   { file: "src/realize/link-verb-shared.ts", name: "VERB_SHARED_LINKS", get entry() { return link_verb_shared_VERB_SHARED_LINKS; } },
 ];
