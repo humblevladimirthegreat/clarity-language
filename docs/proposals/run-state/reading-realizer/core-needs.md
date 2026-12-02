@@ -43,6 +43,25 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 5. `unit:writingSpan` (loan word on a describing letter, 1 trip, `missingValue`): `zazozon h<allegro> vowurol.` has only a `quote` frame with `values.ending`; the loan adverb's payload and letter are not in the view at all. Needed: the loan word as a detail (or term) with its payload, letter and marks. Anchor: spans.md#pos.
 6. `y<Wow>.` (`edge:interjection`, `missingValue`, unchanged): an opaque reaction's payload and marks on the interjection frame. Anchor: spans.md#y-spans.
 
+### From U16c (phase 14)
+
+- `edge:force` (`carry:channel`): a written `yal` that ends a carried channel (`evidentiality.md#carry-forward`). The view does not record that the statement's `yal` ended a carried channel, so `acts.ts` leaves `yal` out as the turn's only act word and the reread line takes the channel again (`different`, path `1.links.0`). Sample: `zalazun thebam vudurul. yal zalazun vezuvel.` (evidentiality.md:492). Need: the carry end in the view, e.g. a value on the `edge:force` frame (`values.endsCarry`), which the act-word writer then keeps. Recommendation: the view, as U10a said (medium).
+
+### From U16b (phase 14)
+
+- `lexReading:standIn`: an open stand-in's `/ɡ/` word (`darm gohevem`, stand-in-vowels.md:26, `g-UNPICKED`) is not in the meaning view (no `details` on the clause term or `values` on the link); the round trip cannot see it dropped.
+
+### From U16d (phase 14)
+
+- `edge:vocative`: a call that resumes a house name (`yazozon. yazozor.`, 2 `noSpell`). The fix is in `thingLeaf` (`src/realize/terms.ts`, C14-reserved): a thing on `-r` whose root is a house-cast root (`HOUSE_CAST` from `closed-roots.ts`) and that is not named glosses `←` and the name (`y-←Azozon`, glosses.md#house-cast), as `terms-pronoun.ts` now does for an unbound pronoun. Sample: `yazozon. yazozor.` realizes `y-←swan`.
+- `anaphor:content` (unchanged, from U16a item 2): `zazozon vehohel. xun zazozor vowurol.` (sentence-linkers.md:257) stays `different`.
+
+### From C14 (phase 14, left)
+
+- `slot:newMember` (From U15b, still open; finding added in `core-needs.md`): in `zodozel vowurol xam zogozel veruvol.` (sentence-linkers.md:190) the second member reading `t:0.0/m1` has two `slot:newMember` frames, one hosting `zogozel` and one hosting nothing (likely a frame copied by `copyScope` in `readClause`, `read.ts`). Fix in the reader's member scope.
+- `/w/` resume antecedent (`modifier`): same shape as the `/h/` one, not done.
+- (C14 left) The *Fields:* rows of U17a (`lexReading:number` marker and pos, `lexReading:number:th` marker, `term:number` writingEndingMark).
+
 ## Unblocked
 
 ### From U14c (phase 12)
@@ -62,3 +81,8 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 
 - `unit:linker` (topic words; topic.md:49 `xazozon zazozon vowurol.`, also `xodozel`, `xazozor`, `xemowur`, `xwuzeduyol`): the link's `values` now hold the noun's `root` (the earlier word's stem on `-r`), `ending`, `plural` and, for a built noun, `built` and its parts with the stem as `root`. Needs a `linkEntry` writing the topic word (`x-Azozon`, `x-←Azozon`, `x-dog`) into the `linker` opening position, apart from the sentence linkers' `x-GLOSS`.
 - `unit:h` (say-people-places.md:828, `zazozon varowem. zalazun hazozor vemowul.`): `ok` now (the resume's `h-←Azozon` from its hosted pronoun, `plainWord` in `terms.ts`). Nothing left to realize.
+
+### From C14 (phase 14)
+
+- `unit:linker` (topic words): topic.md:49 `xazozon zazozon vowurol.` — the link's `values` now hold `root` (`azozo`), `ending`, `plural`, and for a built noun `built` with its parts (`xwuzeduyol`: `built: role, part: z, reach: u, root: eduyo`). A `linkEntry` for the topic word is left to phase 15's residue unit.
+- `unit:h`: say-people-places.md:828 `zazozon varowem. zalazun hazozor vemowul.` is `ok` (realized in this unit, item 1).
