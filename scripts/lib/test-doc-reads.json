@@ -1235,6 +1235,10 @@
     "hash": "200bec7b0143",
     "reads": []
   },
+  "src/grammar/render.test.ts": {
+    "hash": "ff33e8a30e65",
+    "reads": []
+  },
   "src/interpret/accounting.test.ts": {
     "hash": "53069227d1d7",
     "reads": [
@@ -1379,6 +1383,10 @@
   },
   "src/interpret/translate-clauses.test.ts": {
     "hash": "f6cf5aefd030",
+    "reads": []
+  },
+  "src/interpret/translate-rows.test.ts": {
+    "hash": "2355c85e62b8",
     "reads": []
   },
   "src/interpret/translate-sake.test.ts": {
@@ -1587,6 +1595,10 @@
     "hash": "bbdb7e684c44",
     "reads": []
   },
+  "src/parse/enforce-rows.test.ts": {
+    "hash": "05f82510e488",
+    "reads": []
+  },
   "src/parse/gloss-inverse.test.ts": {
     "hash": "91ded016d9fc",
     "reads": [
@@ -1636,6 +1648,10 @@
   },
   "src/parse/scope-profiles.test.ts": {
     "hash": "b10ca80f070b",
+    "reads": []
+  },
+  "src/parse/scope-rows.test.ts": {
+    "hash": "a220f0b21392",
     "reads": []
   },
   "src/parse/scope.test.ts": {
