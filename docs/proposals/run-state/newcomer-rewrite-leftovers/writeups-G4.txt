@@ -1,0 +1,187 @@
+# G4
+
+Spans and numbers: 14 write-ups. Every form below was run through `node scripts/parse.mjs --check-lexicon` (with `--at <page>#<id>` where a page gains it) and `npm run -s reading --`; the quoted lines are their output.
+
+## scope-islands.md `#scope-islands`: what `gul` reaches without braces
+
+**Found:** The page shows `zodozel gerulol { gamezem gul } gal vowurol.` and says that only *not small* is grouped, but it never says what the sentence means with the braces left out. The parser gives `zodozel gerulol gamezem gul gal vowurol.` → `[z-dog | [[g-red | g-small | g-not] | g-and]] | v-walk`, and the reader gives `list gal(list gul(gerulol, gamezem))`. So `gul` closes both adjectives as a denied pair, and `gal` is left with that pair as its only member. `find-english.mjs 'neither red nor small'` finds the same pattern in list-structure.md `#fence-nesting` (`gerulol gamezem gul gelazem gal`, *big, and neither red nor small*).
+
+**Settled by owner:** list-structure.md `#fence-nesting` ("`gul` closes *red* and *small* as a denied pair"), with set-joins.md `#exclusivity-and-denying-a-whole-list` ("Without it, `zul` denies each item").
+
+**If accepted:** after the brace example, add: "Without the braces, `gul` would close every adjective before it and deny each one: `zodozel gerulol gamezem gul vowurol.` is *A dog that is neither red nor small walks.*" Checked `--at scope-islands#scope-islands`: `[z-dog | [g-red | g-small | g-not]] | v-walk`, no learning-order line. The sentence drops the trailing `gal`, which would have only one member to join.
+
+## spans-as-words.md `#span-noun`: a translated example of `dwudel` after a span
+
+**Found:** The page says "`dwudel` is another one of what the span holds" and gives no example. Parser: `zazozon d<kimchi> vayebel. zalazun dwudel vayebel.` → `z-Azozon | d-OPAQUE["kimchi"] | v-see . z-Alazun | d-←episode-patient.same.new | v-see`. Reader: `frame binder slot:newMember "dwudel" hosted pronoun dwudel -> literal d<kimchi>`. `find-english.mjs 'another one'` finds only the plain-noun examples in pronouns.md `#a-new-one` (`zazozon dugedel vayebel. zalazun dwudel vayebel.`, *Alazun sees one too*).
+
+**Settled by owner:** pronouns.md `#a-new-one` ("a new thing, of the kind the pointer reaches").
+
+**If accepted:** after the `dwudel` sentence, add this example, which mirrors the page's own inline `dwuder` sentence (passes `--at spans-as-words#span-noun`):
+
+> `zazozon d<kimchi> vayebel. zalazun dwudel vayebel.`
+>
+> z-Azozon | d-OPAQUE["kimchi"] | v-see . z-Alazun | d-←episode-patient.same.new | v-see
+>
+> "Azozon saw kimchi. Alazun saw some too." (different kimchi)
+
+One point stays open, and the example avoids it. After a cite (`zalazun d[azozon] vezuyol. zahelan dwudel varuyol.`) the reader gives `dwudel -> quote d[azozon]` as a new member, but no owning page says what a new one of a quote is. The example should use the loan word and claim nothing about a cite.
+
+## scope-islands.md `#scope-islands`: why the binder comes second in the `/b/` island
+
+**Found:** The binder table says "prefer first in the island; see the `/b/` exception below", and the example `zazozon { balazun hogugem } vezuyol.` is introduced with "In this island the binder comes second, after the recipient." The page gives no reason and states no cost for the other order. The parser accepts both: `{ balazun hogugem }` → `SCOPE[b-Alazun | h-possibility]`, and `{ hogugem balazun }` → `SCOPE[h-possibility | b-Alazun]` (also clean `--at scope-islands#scope-islands`). The reader gives the two the same reading: `claim verb - | b balazun (named)` with `detail adverb unit:h hogugem`. docs/meta/realizer.md writes the island binder first, "`zazozon { hogugem balazun } vezuyol.` for `{ balazun hogugem }`", so the page's example does not come back in its own order. design-decisions.md has no entry on the order. A hosted partner is a `bl-` word, so `hogugem balazun` cannot be heard as a host and its partner.
+
+**Options:**
+- (a) Show the binder first. The learner reads `zazozon { hogugem balazun } vezuyol.`, the table loses "see the `/b/` exception below", and one sentence says the other order means the same.
+- (b) Keep the binder second and add a reason. No owning page states one, so the user would have to supply it.
+- (c) Keep the example as it is and replace "the binder comes second" with "the binder may come after the recipient; `{ hogugem balazun }` says the same."
+
+**Recommendation:** (a) (high). The learner keeps one rule, binder first, with no exception to remember. The page states no cost for either order, and the parser accepts both, so under the 2026-12-02 decision the page allows both.
+
+**If accepted:** the example becomes `zazozon { hogugem balazun } vezuyol.` with gloss `z-Azozon | SCOPE[h-possibility | b-Alazun] | v-tell` and the same English. The sentence before it becomes: "A recipient is a plain `/b/` ([extra nouns](/clause#extra-nouns)), so it can share an island with an adverb. The binder may also follow the recipient: `{ balazun hogugem }` says the same." The table cell becomes "frames that chunk (prefer first in the island)". The Agent summary's `zazozon { balazun hogugem } vezuyol.` changes with it.
+
+## number-markers.md `#number-endings`: a when-unsure rule beyond the `-l` default
+
+**Found:** The page calls `-l` "the default" and says "Use `-m` when the number is rough or not meant literally." It does not say which ending to pick when the speaker cannot tell whether a figure is exact. Its cue column says "`-l` stands behind the amount" and "`-m` leaves the hold open". The parser marks the ending (`dragem` → `d-three.about`), and docs/meta/interpreter.md says a `number` term keeps it as its `ending` value (`-l` exact, `-m` about). A number said again with `-l` is a second unlinked term (`zalazun dragel vayebel. zazozon dragel vayebel.` → `d number dragel` twice), and with `-r` it links (`d pronoun drager -> number dragel`, `link anaphor anaphor:number`). `find-english.mjs 'about three'` finds only the english.md row "`-m` / `~` approximate amount (*about three*)", which gives the meaning and no rule. docs/meta/grammar-docs.md asks a page to "say which form to use when the reader cannot tell which fits ... wherever the page or the page that owns the subsystem states it", and no page states one here.
+
+**Options:**
+- (a) Leave it. The learner reads only that `-l` is the default.
+- (b) Add a rule for `-l` against `-m`: when you would not stand behind the exact figure, use `-m`, because `-l` claims it.
+- (c) Add (b) and a rule for `-r`: when you are not sure the earlier number is still in reach, say the number again with `-l`. The reader shows that this states the number afresh and links nothing, so it never points at the wrong number.
+
+**Recommendation:** (b) (medium). It is the one choice a learner meets on almost every count, and it restates the page's own cues as a rule. (c) is safe too, but the page already says what `-r` needs.
+
+**If accepted:** after "Use `-m` when the number is rough or not meant literally", add: "When you are not sure a figure is exact, use `-m`: `-l` claims the exact number, and `-m` claims only that it is near." The page's `zahelan dodoralx gragem vayebel.` already shows the form (clean `--at number-markers#number-endings`).
+
+## number-markers.md `#parts-of-speech-on-numbers`: what a bare `/z/` number counts
+
+**Found:** The example `zragel vezuvel.` is translated "Three are sleeping", which counts unnamed things. The table row for `/z/` says "the value, code, or rank as subject", which is the number itself. The page does not say which, or how the listener knows what the three are. Parser: `z-three | v-sleep`. Reader: `claim verb vezuvel | z number zragel`, a bare number term. After a named group the reader links nothing: `zogozelx vehohel. zragel veruvol.` gives `z number zragel` with no link to the cats. `find-english.mjs 'three of them'` finds say-amounts.md `#denominator-portion-of-what`: "For a count out of a group already named (*three of them*), resume the group and give the count", `zogozelx vehohel. zogozerx gragel veruvol.`
+
+**Options:**
+- (a) Say it counts things the sentence does not name. The learner reads: "A number on `/z/` is that many of something the sentence does not name. For three of a group you already named, resume the noun and count it: `zogozerx gragel`."
+- (b) Say it is the value itself, and change the example's English to fit the table (*Three is sleeping* makes no sense, so the example would need a new verb).
+- (c) Say both, as the page already implies: the word names an amount and no thing, so it is three of something left to context or the value three itself, and a named group needs the resumed noun.
+
+**Recommendation:** (c) (medium). It matches what the reader holds, a number term with no link, and it keeps both the example and the table true. The second half is stated by say-amounts.md; the first half is a reading the user should confirm.
+
+**If accepted:** after the `zragel vezuvel.` example, add: "A number on `/z/` names an amount and nothing else. The listener takes it as three of something the context supplies, or as the value three itself. It does not point back to a noun: for *three of them*, resume the noun and count it, as in `zogozelx vehohel. zogozerx gragel veruvol.` (*The cats sit. Three of them run.*)" Checked `--at number-markers#parts-of-speech-on-numbers`: `z-cat-x | v-sit . [z-←cat-x | g-three] | v-run`, no learning-order line.
+
+## number-roles.md `#number-as-degree` and `#number-as-stance-by-marker`: why `w#N` and `th#N` start at 2
+
+**Found:** `#number-as-degree` says "`w#N` (N from 2)" with no reason. `#number-as-stance-by-marker` says "The count starts at 2. `th#1` is not used, because first-hand is a channel word", but its table says "(N from 2)" well before that, with no reason beside it. `find-english.mjs 'second biggest'` finds comparative-arity.md `#place-on-a-scale`, which states the reason for `w#N`: "Use it from *second* on, because first place is the plain superlative." `'third-hand'` finds evidentiality.md `#hand-depth`. The parser rejects both: `zazozon zol wrobal gelazem.` → `ERROR wrobal: a number on /w/ is the how-much blank, barely / almost, or an ordinal place on a scale (wrodol)`, and `zalazun vowurol throbal.` → `ERROR throbal: th#N counts the hands between the event and you, from 2 ... first-hand is a channel word — evidentiality.md#hand-depth`. unassigned-reserved.md lists `w#1` as open ("English never says *the first biggest* (first place is the plain superlative)") and `th#1` as closed under D-38 ("first-hand is a live look or a memory, and the channels keep those apart").
+
+**Settled by owner:** for `w#N`, comparative-arity.md `#place-on-a-scale` ("first place is the plain superlative"); number-roles.md `#number-as-degree` already shows that superlative, `zazozon zol gelazem`. For `th#N`, evidentiality.md `#hand-depth` and D-38.
+
+**If accepted:** in `#number-as-degree`, after the example, add: "The count starts at 2, because first place is the superlative itself: `zazozon zol gelazem`, with no number." In `#number-as-stance-by-marker`, replace "`th#1` is not used, because first-hand is a channel word" with: "`th#1` is not used. First-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`)." Both words pass `--at number-roles#number-as-stance-by-marker` (`th-LIVE`, `th-MEMORY`), and `zazozon zol gelazem.` parses as `[z-Azozon | z-rank/more | g-big]`.
+
+## number-roles.md `#number-as-interjection-by-marker`: a `/y/` number before a clause
+
+**Found:** The page says the shout sits "before the act word, when a clause follows" and shows every shout alone (`yragel`, `y_3`, `yrobal`). `find-english.mjs 'three more'` finds only `yragel.` in the practice. The parser accepts a clause after it: `yrobal zahelan vrobal.` → `y-1st | z-Ahelan | v-1st`, and with an act word `yrobal yel zahelan vrobal.` → `y-1st | y-question | z-Ahelan | v-1st`. Reader: `frame attitude edge:interjection "yrobal"` and then `claim verb vrobal | z zahelan (named)`. Both pass `--at number-roles#number-as-interjection-by-marker`.
+
+**Options:**
+- (a) One block example with no act word: `yrobal zahelan vrobal.` *First! Ahelan comes in first.* It reuses the rank verb from the first section.
+- (b) One example with a written act word, so the learner sees the shout before it: `yrobal yel zahelan vrobal.` *First! Did Ahelan come in first?*
+- (c) Both: (a) as the block example and (b) inline after it.
+
+**Recommendation:** (c) (medium). (a) shows the common case, and only (b) lets the learner see "before the act word".
+
+**If accepted:** after the sentence on `ru` and `ro`, add:
+
+> `yrobal zahelan vrobal.`
+>
+> y-1st | z-Ahelan | v-1st
+>
+> "First! Ahelan comes in first."
+
+and then: "When the act word is written, the shout comes before it: `yrobal yel zahelan vrobal.` (*First! Did Ahelan come in first?*)"
+
+## number-roles.md `#number-as-degree`: whether *twice as big* uses the `/h/` factor
+
+**Found:** The page says "a factor goes on `/h/` (`hradol` *twice*)" and does not say where the factor stands or which join it needs. `find-english.mjs 'twice as big'` finds comparative-arity.md `#factor`: `zazozon zalazun zoel gelazem hradol.`, "Azozon is twice as big as Alazun." The parser rejects the factor in the `/w/` position: `zazozon zol hradol gelazem.` → `ERROR zol hradol: the /h/ after a rank join is a manner word`. comparative-arity.md also says: "After `zol`, a number `/h/` is not a factor; it is an ordinary *N times* on the clause."
+
+**Settled by owner:** comparative-arity.md `#factor`. Yes: *twice as big* is the equative `zoel`, its adjective, and then `hradol`.
+
+**If accepted:** replace the last sentence of the section with: "A count or a fraction on `/w/` (`w+3`) is not used. For *twice as big*, the factor is the `/h/` number `hradol`, placed after the adjective of an equative ([factor](comparative-arity.md#factor))." The full sentence cannot be shown here: `--at number-roles#number-as-degree` reports `learning-order sentence.npJoinClose.factor → comparative-arity.md#factor (taught after number-roles.md#number-as-degree)`. The AP unit should check that the forward link passes the build, and drop the link and keep the prose if it does not.
+
+## number-roles.md `#number-as-discourse-marker-by-marker`: a when-unsure default for the `/x/` markers
+
+**Found:** The section gives four markers and no rule for a speaker who cannot tell whether a point corroborates or stands alone. It already says "Ordinary *firstly* / *secondly* is `x#N`" and calls `ro` the "neutral point N ... no independence framing". Parser: `xrodol zazozon veruvol.` → `x-2nd | z-Azozon | v-run` (clean at stage). `find-english.mjs 'firstly'` finds no sentence, and `'point 2'` finds only this section's `x#N` example and its practice line (`xrodol zazozon vehohel.`); no page states a default beyond them.
+
+**Settled by owner:** number-roles.md `#number-as-discourse-marker-by-marker` itself (the `ro` row).
+
+**If accepted:** after "Ordinary *firstly* / *secondly* is `x#N`" and its example, add: "When you are not sure how a point stands toward the others, use `x#N`. It numbers the point and claims nothing more."
+
+## digitless-exponents.md `#digitless`: no example for `blral` / `blrul`
+
+**Found:** The page defines "`blral` is *later* and `blrul` is *earlier*" right after a channel and shows neither in a sentence. The logged reason was that channels come on a later page. That holds for only some channels. `--at digitless-exponents#digitless` gives `zalazun thebam blral vudurul.` a `learning-order overlay.ebam.th → evidentiality.md#evidentiality` line, but `zazozon thevum blrul vowurol.` → `z-Azozon | [th-MEMORY | bl-earlier] | v-walk` is clean, and so is `zuwen thagom blral vowurol.` → `z-speaker | [th-plan-itinerary | bl-later] | v-walk`. Reader: `frame stance overlay:evidential:th "thevum" hosted number blrul member channel`. `thevum blral` is rejected ("MEMORY takes only an earlier offset"). `find-english.mjs 'earlier'` finds the owner, evidentiality.md `#forecast`, whose examples (`thubom blral verulal.`, `thubom blrul verulal.`) are all on channels taught later; `'later'` finds only the `bral` time scale in bars.md and comparative-arity.md.
+
+**Options:**
+- (a) Add one example on MEMORY: `zazozon thevum blrul vowurol.` *I saw Azozon walk earlier.* The learner sees `blrul` at work; `blral` stays a definition until the forecasts page.
+- (b) Add (a) and `zuwen thagom blral vowurol.` *I plan to walk later.* This shows both words, but `thagom` is PLAN, and evidentiality.md says PLAN is "what you intend, no channel", so the page's "right after a channel" would need rewording.
+- (c) Add no example and say where the two are used (the forecasts section, a later page).
+
+**Recommendation:** (a) (medium). The learner gets a real sentence on a word already known, and the page's wording stays true. (b) is worth taking only if the user wants "channel" on this page to cover PLAN.
+
+**If accepted:** after the `blral` / `blrul` paragraph, add:
+
+> `zazozon thevum blrul vowurol.`
+>
+> z-Azozon | [th-MEMORY | bl-earlier] | v-walk
+>
+> "I saw Azozon walk earlier."
+
+## digitless-exponents.md `#group-separator`: the lead gives no when-to-use
+
+**Found:** The lead says "When a number has more than one digit group, you say each comma aloud as `the`" and never says when a number has more than one group. The parser takes a long count either way: `g+5860` → `g-5860` and `g+5e3,860` → `g-5e3,860`. number-markers.md, under *Writing (preferred shorthand)* › *Body*, states the rule: "For long values, break into digit groups of at most three mantissa digits; all groups still sit in one word after a single marker." The section itself gives the other two uses: a code's commas "stand where English writes the hyphens", and on a rank a comma opens a place within a place. `find-english.mjs '5860'` finds only this section's `g+5e3,860` example and table row.
+
+**Settled by owner:** number-markers.md `#writing-preferred-shorthand` (the *Body* paragraph), with this section's own code and nested-rank text.
+
+**If accepted:** open the section with: "A long count is broken into groups of at most three digits, where English writes its commas (*5,860*). A code is broken into its fields, and a rank takes a comma only for a place within a place (below)." The current first sentence follows it.
+
+One thing the AP unit should not settle: `g+5,860` also parses (`g-5,860`), and the page's own counts put an exponent on every group but the last (`g+5e3,860`). No page says whether `g+5,860` is the same 5860. The new lead should keep the page's `5e3,860` form.
+
+## measures-and-percent.md `#measure-phrases`: a price example on `heham`
+
+**Found:** The page says in prose "For a price (*for five grams*), put the same measure phrase in a `bl-` word after the exchange word `heham`" and shows no sentence. The parser reads one: `zazozon danal heham bluberem grazal veham.` → `z-Azozon | d-book | [h-in-exchange-for | [bl-gram | g-five]] | v-convertibility`. Reader: `detail relation overlay:exchange:h heham of bluberem {amount slot:hosted grazal}`. With `--at measures-and-percent#measure-phrases` it reports `learning-order sentence.hUnitRule.G → dated-channel.md#counting-from-now (taught after measures-and-percent.md#measure-phrases)`. The cause is the rule's anchor in `src/parse/constructions.ts`: `"hUnitRule.G": { anchor: "dated-channel.md#counting-from-now", summary: "amount on a hosted /b/ (signed offset)" }`. So this page states the rule in prose while the rule's teaching anchor is a later page. `find-english.mjs 'for five grams'`, `'buy'` and `'in exchange for'` find `heham` only with a plain noun (relations.md `#exchange`, say-people-places.md `#buy-sell`).
+
+**Options:**
+- (a) Add the block example here and move the anchor of `hUnitRule.G` to `measures-and-percent.md#measure-phrases`. The learner sees the price sentence where the rule is stated. The dated-channel page comes later, so its offset examples still pass. This is a one-line code change, for a code unit.
+- (b) Keep the prose here and put the price example on a later page (dated-channel.md, or say-people-places.md `#buy-sell`). The learner reads the rule here with nothing to copy.
+- (c) Cut the price sentence from this page and teach the price on the later page.
+
+**Recommendation:** (a) (high). measures-and-percent.md owns measure phrases, and it already teaches this use; the anchor is what lags.
+
+**If accepted:** after the price sentence, add:
+
+> `zazozon danal heham bluberem grazal veham.`
+>
+> z-Azozon | d-book | [h-in-exchange-for | [bl-gram | g-five]] | v-convertibility
+>
+> "Azozon trades a book for five grams."
+
+The order of the words follows relations.md `#exchange` (`zazozon danal heham blohowel veham.`).
+
+## measures-and-percent.md `#percent-and-percentage-points`: `yu` on a noun
+
+**Found:** The page gives `gradoyul` as a bare word (*two percentage points*) and never puts a `yu` number on a noun or in a sentence. For a change it sends the learner to the unit `oduru` (`zuderem bodurum gradol vabuhom.`). The parser accepts `yu` wherever it accepts `yo`: `zuderem gradoyul vabuhom.` → `[z-cost | g-2yu] | v-rise`, `zabuhom gradoyul vuzuvem.` → `[z-rise | g-2yu] | v-exist`, both clean `--at measures-and-percent#percent-and-percentage-points`. Reader: `z zuderem {adjective lexReading:number gradoyul}`, the same shape as `yo`, so nothing in the reading tells the two apart but the syllable. `find-english.mjs 'percentage points'` finds only the `oduru` sentence and the table row. say-amounts.md says only that "`yu` likewise names a ÷100 magnitude, framed as *points*". No page says what a `yu` number means on a noun.
+
+**Options:**
+- (a) Teach it on the noun for the change: `zabuhom gradoyul` is *a rise of two percentage points*. The learner gets a second, shorter way beside the `oduru` phrase. This is a new stated reading.
+- (b) Teach it on the noun for the rate, parallel to `yo`: `zuderem gradoyul` would be *two points of the cost*. English has no such phrase, so the learner gains little.
+- (c) State no noun reading: say that `yu` is the written and spoken figure (`g+2%*`, `gradoyul`) and that in a sentence the points go in the `oduru` phrase.
+
+**Recommendation:** (a) (low). It gives the form a job a learner would reach for, but it settles a reading no owner states, so the user decides. If the user declines, (c) says honestly what the page teaches today.
+
+**If accepted:** after the `oduru` example, add: "On the noun for the change itself, `yu` gives its size: `zabuhom gradoyul vuzuvem.` is *There is a rise of two percentage points.*" Gloss: `[z-rise | g-2yu] | v-exist`.
+
+## measures-and-percent.md `#measure-phrases`: a translation of the `gozerom g+2` modifier row
+
+**Found:** The table row "`gozerom g+2` after a noun | modifier on a noun | rare; prefer unit as `/b/` or a freestanding noun phrase" has no English. The parser reads the form flat: `zodozel gozerom g+2 vowurol.` → `[z-dog | g-meter | g-two.short] | v-walk`. The reader does not make a measure of it: `zodozel {adjective slot:adj gozerom; adjective lexReading:number gradol}`, two separate adjectives on the dog. In `/b/` it does: `zodozel bozerom gradol vowurol.` → `b bozerom {adjective lexReading:number gradol}`. With `-x` on the noun the form is open two ways: `zodozelx gozerom gradol` could be *two-meter dogs* or *two dogs*. The row's advice also changes the meaning, because a `/b/` measure belongs to the clause (*the dog walks two meters*). `find-english.mjs 'two-meter'`, `'meters tall'`, `'meters long'` and `'two meters'` find no doc sentence in which a measure describes a noun. One form the parser and reader do group is a measure hosted by an adjective: `zodozel gelazem blozerom gradol vowurol.` → `[z-dog | [g-big | [bl-meter | g-two]]] | v-walk`, reader `gelazem of blozerom {amount slot:hosted gradol}`. No page teaches it.
+
+**Options:**
+- (a) Translate the row as it stands: `zodozel gozerom g+2`, *a two-meter dog*. The learner can read the row. The reader's two-adjective reading goes to TODO.md as a gap.
+- (b) Cut the row. The page calls it rare, the reader has no measure reading for it, and the form is open two ways on a plural noun. The learner loses the only noun-modifier form the page names.
+- (c) Replace the row with the hosted form, `gelazem blozerom g+2` *two meters big*. The parser and reader both group it, and it is closed on a plural noun. This teaches a form no owner states, so the user decides.
+
+**Recommendation:** (a) (medium) now, and (c) put to the user as the better long-term row (low, since it is a new taught form). (a) costs the learner nothing and fills the gap; the page's "rare" already steers them away.
+
+**If accepted:** the row's English cell becomes "*a two-meter dog* (`zodozel gozerom g+2`); rare; prefer unit as `/b/` or a freestanding noun phrase", and the sentence under the table becomes: "The third row puts the unit in `/ɡ/` after another noun (`zodozel gozerom g+2`, *a two-meter dog*), and that is rare." Checked `--at measures-and-percent#measure-phrases`: clean. For the orchestrator: a TODO.md line that the reader gives `/ɡ/` unit + number as two adjectives on the head noun, with no measure grouping.
