@@ -1,0 +1,25 @@
+# Grammar gaps: what is left
+
+**Status:** IDEA 2026-12-02. Cut down from the plan of the same name. Its phases shipped these changes. A sentence-initial `xan` or `xun` reads as `xevewom` (… `vul`), and a sentence-initial `xen` or `xaen` is rejected (`choiceJoinOpens`, D-90), taught in [sentence-linkers.md](../../grammar/intermediate/sentence-linkers.md) and [list-verbs.md](../../grammar/intermediate/list-verbs.md). A whole-stem resume binds the most recent word of its own kind first ([resume-sense.md](../../grammar/intermediate/resume-sense.md)). The realizer writes a stance-list hinge whose condition is a clause, and two hinges with different conditions as two pairs ([`frames-hinge.ts`](../../../src/realize/frames-hinge.ts), [`frames-stance.ts`](../../../src/realize/frames-stance.ts)). A clause sequence with first mentions in several members is translated, each member's first mentions on its own id ([solver.md](../../meta/solver.md#translation-table) row 50).  
+**Related:** [special-values.md](../../grammar/advanced/special-values.md), [realizer.md](../../meta/realizer.md#round-trip), [`terms.ts`](../../../src/realize/terms.ts), [`numbers.ts`](../../../src/realize/numbers.ts), [`details.ts`](../../../src/realize/details.ts), [`translate-links.ts`](../../../src/interpret/translate-links.ts).
+
+## Problem
+
+- **A number as the action.** A special value on `/v/` ([special-values.md](../../grammar/advanced/special-values.md), number as the action) has no realizer path, and neither does a plain number verb. The reader gives the verb as a thing whose stem is the whole word (`{"spelling":"vrawal"}`), with no number stem or `values.number`, and the realizer looks the stem up in the gloss index, which has no such form.
+  - `npm run realize -- view 'zalazun degewam vrawal.' 'zegewam vrawal.' 'zalazun degewam vramowal.' 'zazozon vrawal.' 'zazozon vrazal.'` → `gap:noSpell … no v form of vrawal on -l` (and `vramowal`, `vrazal`) (`leafOf`, `terms.ts`)
+  - `numbers.ts` writes no special value anywhere: `zrawal vowurol.` and `zramowal vowurol.` stop at `fromStem` (*a calendar date or a special value*).
+- **Special values on `/h/`.** `npm run realize -- view 'zazozon hrawal vowurol.'` → `gap:noRule lexReading:number … a number with an exponent, decimal, percent or several groups` (`plain`, `numbers.ts`, via `hNumberLeaf`). The `/h/` detail already carries the number (`"+e"` for `hrawal`, `"+0e"` for `hramowal`).
+- **Standalone `/th/` joins other than `thul`.** The reader gives `thul` a `polarity` frame but every other vowel a claim detail, and the realizer has no rule for that detail. `thual` is dropped silently. `npm run realize -- view 'zazozon vowurol thal.' 'zazozon vowurol thol.' 'zazozon vowurol thael.'` → `gap:noRule joinSeries:a` (`:o`, `:ae`) `… claim detail` (`place`, `details.ts`); `'zazozon vowurol thual.'` → `zazozon vowurol.` The fix starts in the reader (a frame for each standalone join, and its classification row).
+- **A sequence question with first mentions.** `? yel zazozon dodozel vayebel xan zalazun dabedal vayebel.` stays `beyond` (`noRow clauseJoin` on the question), a limit of the question path. Claims of that shape are now translated.
+
+## Sketch
+
+- Number verbs: the reader marks a number verb's number (B below), and `numbers.ts` gains labels for the special values (`+e` plus-infinity, `-e` minus-infinity, `#e` last-place, `#e-` / `#-` start-place, and the fallback label for `+0e`). With them, verbs, role terms and `/h/` details all have a path. Goal: the three [special-values.md](../../grammar/advanced/special-values.md) texts (`:187`, `:193`, `:406`) and `zazozon vrawal.` round-trip, with the glosses `v-plus-infinity` and `v-+-0e` that the parse gloss gives.
+- Standalone joins: a reader frame per standalone join vowel, then a realizer rule for each.
+
+## Open questions
+
+- **Where a number verb's number comes from.** The realizer cannot tell a number verb from the view alone.
+  - **A (realizer only):** when the stem is a single spelling that is a whole word of that part of speech under its ending, look the spelling up in the gloss index (`formsOf("vrawal")` already holds `v-plus-infinity`), as the realizer does for sake and seam words. It fixes every number verb, `vrazal` included, in a few lines. But the realizer copies the reader's spelling instead of building it from meaning, so the round trip tests less, and `/h/` stays open.
+  - **B (reader plus realizer):** `meaning.ts` puts `values.number` on a number verb (or sends it as a `number` term), and `numbers.ts` gains the special-value labels. This covers verbs, role terms and `/h/` together, but it changes what the reader gives the realizer.
+  - **Recommendation:** (medium) B. It builds the word from meaning, as the round trip assumes, and one change covers all three places a special value stands. A is a quick win if one is wanted first. (Found by the phase-1 worker, 2026-12-02. Left open because it changes what the reader passes on, which is a blocking class.)
