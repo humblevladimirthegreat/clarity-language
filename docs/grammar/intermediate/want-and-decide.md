@@ -142,6 +142,8 @@ After a holder, WANT and DECISION are the holder's, just as PLAN is for [someone
 >
 > "I hear Azozon wants to walk."
 
+English *hopes* for someone else is the same form, since someone else's hope is their want: `zalazun theyomazozon thalom vowurol.` is *I gather Azozon hopes Alazun walks*.
+
 > `zazozon theyomazozon thogem vowurol.`
 >
 > z-Azozon | th-CLUES-Azozon | th-DECISION-modifiable | v-walk

@@ -134,7 +134,7 @@ To ask *how?*, use the same shape as *where?*: a word that says how the answer r
 To ask about means (*with what?*), use the *using* hook with the blank: `aol bar`. So `yel aol bar zazozon varuyol.` asks *What does Azozon write with?*
 
 ### Why? {#why}
-<!-- Agent summary: *why?* = a condition word + the blank `blar`; the word says the kind of reason: `thahum blar` because of what, `thovam blar` what for (an aim), `thohem blar` under what condition / in what case. *What for?* asks about an aim, and in a question the aim is the listener's, so ask the one who acts (`yel thovam blar zawan vowurol.`). -->
+<!-- Agent summary: *why?* = a condition word + the blank `blar`; the word says the kind of reason: `thahum blar` because of what, `thovam blar` what for (an aim), `thohem blar` under what condition / in what case. *What for?* asks about an aim. In a statement the aim `thovam` names is the speaker's, even when someone else does the act (dependents.md#so-that); in a question it is the listener's. People can report only their own aims, so make the listener the subject (`yel thovam blar zawan vowurol.`). With another subject the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for. -->
 
 To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in case*), then the blank `blar`. Pick the word for the kind of reason you want. Here it is `thahum` *because*:
 
@@ -144,13 +144,15 @@ To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in
 >
 > "Why does Azozon walk?" (*because of what?*)
 
-*What for?* asks about an aim, and in a question the aim is the listener's. So ask the one who acts:
+*What for?* asks about an aim. In a statement, the aim `thovam` names is yours, even when someone else does the act ([so that](/dependents#so-that)). In a question you are asking, so the aim is the listener's. People can report only their own aims, so make the listener the subject:
 
 > `yel thovam blar zawan vowurol.`
 >
 > y-question | [th-so-that | bl-wh] | z-listener | v-walk
 >
 > "What do you walk for?"
+
+With another subject, the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for.
 
 <!-- cheat-sheet: talking -->
 | Ageben | English |
