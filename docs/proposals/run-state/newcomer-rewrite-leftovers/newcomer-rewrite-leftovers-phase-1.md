@@ -1,9 +1,0 @@
-- Outcome: DONE
-- Phase: P1 (G1 to G4), finished and consolidated; next is P2
-- Commits: f3d33da4 fb6e7e9e 5c396dd4 8bd07e30 8eb16cb4 479206e1 b5fee28d 15f3760d
-- Decided by agent: none
-- Blocking: none settled; 42 write-ups (G1 11, G2 11, G3 6, G4 14) wait for the sitting after P3. G1 write-up 11 (a) and G4 write-up 12 (a) would each need a code unit, planned after the sitting.
-- Gate: verify PASS, 0 new, 0 resolved (178s); no rebase needed (main unchanged); round-trip ratchet holds; no recall gate. Consolidation added one to P4 because AP3 now edits english.md `#of`.
-- Units: 4
-- Notes: three of G3's five items were already fixed on main (610db1aa, 8651b3da, d5dd19de). The write-ups record what is left. Consolidation added one item each to FX2 (stand-in-vowels.md) and FX3 (because-and-iff.md `baem`), and listed AP1 to AP4's pages.
-- Inefficient: workers reran find-english.mjs after writing Found lines (G1, G3, G4); `find-english --count` gave nothing useful (G2).

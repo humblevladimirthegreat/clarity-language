@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: P3 of `newcomer-rewrite-leftovers.md`, complete. K2 was dropped because the tree already fixes both of its items. 72 write-ups are joined under Open decisions, grouped by page. Next is the user's sitting; P4 cannot start before it.
-- Commits: db38abad 6dd5d581 66ccadff 0cef9ed9 ef85f8ab 64e1e64f
-- Decided by agent: none. The plan bars agents from settling any decision. Check in the sitting: FX5's viewpoint.md example says that `th` + a person on a gravity word means *up* is the way the person's head points. That is inferred from the page's rule for arrow words.
-- Blocking: all 72 write-ups, which go to the sitting. P4 and P5 need them, so the runner must wait for the user. Three Design-authority forms were written up instead of allowed: the second discourse hook, the topic pronoun in a cite, and a `bl-` word on an amount.
-- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open, 0 on generate rows (expected)`. No recall gate in P3.
-- Units: 3 (FX3, FX4, FX5)
-- Inefficient: I once acted on a completion notice I had written myself, which cost one wasted check. A bare `cd` twice moved the session, and one consolidation anchor missed, which needed a rerun.
