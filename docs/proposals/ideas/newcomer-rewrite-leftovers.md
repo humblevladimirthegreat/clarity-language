@@ -14,3 +14,8 @@ Logged by `grammar-newcomer-rewrite.md` P22 (2026-12-02):
 - **too soon / too early.** vague-amounts.md's table translates the bar sentence *too soon*, bars.md *too early*; the rewrite says *too soon or too early*. One translation should win.
 - **Missing examples on residue-and-former.md and contrary-to.md:** `helam` as a comparison bar (*than it used to be*; bars.md has none); RESIDUE or FORMER on `/w/` before a `/ɡ/` adjective (no page gives a reading); *the door is shut* (the lexicon has *locked*, not *shut*); a translation of the broken-promise sentence with `hezem blarl`.
 
+Logged by `grammar-newcomer-rewrite.md` P23 (2026-12-02):
+
+- **Zero on MEMORY or PLAN.** dated-channel.md says a zero offset makes no sentence on MEMORY or PLAN, but the parser accepts `zazozon thevum blagorum gramol vowurol.`; no `TODO.md` or meta entry logs it. Needs the parser to reject it (with `unassigned-reserved.md`), or the page to give the reading; no basis yet to choose.
+- **Intention adverb as a bar.** bars.md `#bars` names the intention adverb as a bar in one sentence, with no example and no table row.
+- **Missing examples on mirative.md and notional.md** (no owner translates them): MIRATIVE inside a carried report; a question inside a supposition with NOTIONAL on it.

@@ -140,6 +140,9 @@
   pieces whose meaning depends on context (*…I want to thank someone…* for `zanal guwathamel.`, where
   how-you-feel.md points the urge `e` at the noun; *`yu` on the change noun gives its size*, which no
   owner states): translate only what each piece's owner states, or leave the example out and report it.
+- P23's audit (A23) found this; avoid it: a short definition narrowed to the case at hand (a holder
+  joins *a channel word*, leaving out MAY; LIVE as *how the thing looks*; a bar as *a `/th/` word*,
+  where `/h/` bars exist too): define a term in its owner's words, or scope it (*here*).
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.
