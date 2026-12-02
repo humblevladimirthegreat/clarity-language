@@ -18,6 +18,7 @@ https://discord.gg/CAMGw2Akhc
 -English to abegen cards
 
 proposal order (used later by):
+0. shared-interpretation
 1. ageben-spec: generic-ui, agent-tool-permissions, structural-search
 2. who-knows-what: wizard-adventure, knowledge-store, argument-map, ageben-agent, structural-search
 3. bounded-evaluator: generic-ui, agent-tool-permissions, wizard-adventure, ageben-agent
