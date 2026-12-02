@@ -14,8 +14,15 @@ Inbound links: npm run page-refs -- usually-vs-must.md
 For a general claim such as *usually* or *always*, a universal fence or restrictor says how far the claim reaches, and a channel before or after that word says how you know the whole claim or each case. A cause or condition on the claim says how things work, and `thewum` on a closed fence makes a definition, which needs no channel.
 
 ### A general claim and how you know it {#general-claims}
+<!-- Agent summary: general claim (*always*, *usually*, *every*, *never*) = a universal fence (`zual` / `zuam` + kind) or a restrictor (`hual` / `huam` / `hal`); no other word needed. Ending = exceptions allowed: `-l` none (`zazozon hual vowurol.`), `-m` left open ≈ *usually*, *as a rule* (`zazozon huam vowurol.`; `zuam gogozel guzemel.` = cats are sleepy); unsure → `-m`. How you know = a channel, optional. Channel first, before the fence or restrictor → how you know the whole generalization (a pattern, a rule, a deduction; reaches unseen cases): `thubor zazozon hual vowurol.`, `thanal zual gwozeduyol veduyol.`, `thebal blezunal zalazun hal vabuvul.` (the rules as the `bl-` source), `thubol zual gogozel vezuvel.` Channel after the fence or restrictor → how you know each case (you checked every member; the claim is only as wide as the checking): `zual gogozel vezuvel thugel.` Near miss: *always, as far as I have checked* = closed `hual` + a weak channel first, ≠ open `huam`. Channel naming a holder → how you know the holder's view; the fence and the claim are the holder's wherever it sits (`zawan vebal hal thevumayan.`). Table: English phrasing → fence or restrictor + channel. -->
 
-English *always*, *usually*, *every*, and *never* make a general claim. The [universal fences](/universals-domains#universals-domains-generics) (`zual` / `zuam`) and the [restrictors](/restrictors) (`hual` / `huam` / `hal`) already say *who* or *when* the claim covers, and their ending says how many exceptions it allows: closed `-l` allows none, and open `-m` leaves them open, as on any list (*usually*, *as a rule*). No other word is needed for the claim itself.
+English *always*, *usually*, *every*, and *never* make a general claim. You already have the words for one. A [universal fence](/universals-domains#universals-domains-generics), `zual` or `zuam` before a kind word, says *who* the claim covers, and a [restrictor](/restrictors), `hual` or `huam` for *always* and `hal` for *never*, says *when* it holds. The ending says how many exceptions the claim allows: closed `-l` allows none, and open `-m` leaves them open, as on any list. Open is English *usually* or *as a rule*.
+
+> `zazozon hual vowurol.`
+>
+> z-Azozon | h-always | v-walk
+>
+> "Azozon always walks."
 
 > `zazozon huam vowurol.`
 >
@@ -23,13 +30,27 @@ English *always*, *usually*, *every*, and *never* make a general claim. The [uni
 >
 > "Azozon usually walks."
 
-To say how you know the general claim, add a [channel](/evidentiality#evidentiality). Like any stance word, it covers a later word that is about the whole claim, such as *always* ([which covers which](/clause#which-covers-which)). Put it first, before the universal fence or restrictor, and it says how you know the whole generalization; its [ending](/evidentiality#evidence-strength) says how much backs it.
+No other word is needed for the claim itself. When you aren't sure the claim has no exceptions, use `-m`, the same choice as on a list you aren't sure is complete.
+
+A fence takes the same two endings. `zual gogozel` is *every cat*, with no exceptions, and with `zuam` you make the everyday general claim about a kind:
+
+> `zuam gogozel guzemel.`
+>
+> [z-everything.open | g-cat] | g-sleepy
+>
+> "Cats are sleepy."
+
+To say how you know a general claim, add a [channel](/evidentiality#evidentiality), the `/th/` stance word for how a claim reached you. Its place matters here, because the earlier of two words that are each about the whole claim covers the later ([which covers which](/clause#which-covers-which)). Put the channel first, before the universal fence or restrictor, and it says how you know the whole generalization. Its [ending](/evidentiality#evidence-strength) says how strong that evidence is: with `-l` you could show it, with `-m` you could describe it, and with `-r` you could only gesture at it.
 
 > `thubor zazozon hual vowurol.`
 >
 > th-PATTERN.weak | z-Azozon | h-always | v-walk
 >
 > "From the few cases I have seen, Azozon always walks."
+
+That isn't the same claim as *usually*. The fence or restrictor says how far the claim reaches, and the channel says what it rests on. *Always, as far as I have checked* is closed `hual` with a weak channel, because you claim no exceptions on thin evidence. Open `huam` does not claim that: it leaves the exceptions open.
+
+A deduction or a rule goes first in the same way. A deduction whose every step you could show takes `thanal`, and a claim that rests on a set of rules takes REPORTED, here `thebal`, with the rules as its `bl-` source:
 
 > `thanal zual gwozeduyol veduyol.`
 >
@@ -43,7 +64,13 @@ To say how you know the general claim, add a [channel](/evidentiality#evidential
 >
 > "Per the soccer rules, Alazun never punches."
 
-After the fence or restrictor, the channel says how you know each case instead:
+After the fence or restrictor, the channel says how you know each case instead. Here is one claim about cats, first resting on a pattern and then on checking each cat:
+
+> `thubol zual gogozel vezuvel.`
+>
+> th-PATTERN.strong | [z-everything | g-cat] | v-sleep
+>
+> "Going by a well-established pattern, every cat sleeps."
 
 > `zual gogozel vezuvel thugel.`
 >
@@ -51,11 +78,11 @@ After the fence or restrictor, the channel says how you know each case instead:
 >
 > "Every cat, I see it sleeping." (you checked each one)
 
-Pick the place by what the claim rests on. Put the channel after the fence when you checked every member one by one; the claim is then only as wide as your checking. Put it first when you generalize from a pattern, a rule, or a deduction, which reaches cases you have never seen.
+Pick the place by what the claim rests on. Put the channel after the fence when you checked every member one by one, and the claim is then only as wide as your checking. Put it first when you generalize from a pattern, a rule, or a deduction, which reaches cases you have never seen.
 
-A channel that names a [holder](holder.md#what-the-holder-covers) is different: it says how you know the holder's view, so it covers the whole claim wherever it sits. The fence and the claim are the holder's. In `zawan vebal hal thevumayan.` the *never* is one you both remember.
+A channel that names a [holder](holder.md#what-the-holder-covers) is different. It says how you know the holder's view, and the rest of the clause gives that view, whether a word comes before the channel or after it. So the fence and the claim are the holder's wherever the channel sits. In `zawan vebal hal thevumayan.` the holder is you and the listener together, and the *never* is one you both remember: *from what I remember of what we both saw, you've never listened*.
 
-The fence says how far the claim reaches, and the channel says what it rests on. Keep the two apart: *always, as far as I have checked* is closed `hual` with a weak channel, because you claim no exceptions on thin evidence. Open `huam` does not claim that: it leaves the exceptions open.
+The table lists common English phrasings with the fence or restrictor and the channel for each:
 
 | English | Fence or restrictor | Channel | Example |
 |---------|---------------------|---------|---------|
@@ -66,9 +93,14 @@ The fence says how far the claim reaches, and the channel says what it rests on.
 | *under the rules of …* | `hal` / `hual` | REPORTED.strong with the rules in `/b/`, first | `thebal blezunal zalazun hal vabuvul.` |
 | *cats are sleepy* (in general) | `zuam` + kind | any, or none | `thubom zuam gogozel guzemel.` |
 
-### How things work, and definitions {#how-things-work}
+The last row's example is the sleepy-cats sentence with PATTERN first: *going by the pattern, cats are sleepy as a rule*. The *by definition* row takes no channel, and the next section teaches it.
 
-A [cause or condition](/causation) on a general claim says how things work. It holds for *each* member or occasion, the same way the verb does. Inside the sentence after `blarl`, resume the kind with `-r` (`zogozer`) to mean *that same one*: each cat, in turn.
+### How things work, and definitions {#how-things-work}
+<!-- Agent summary: cause or condition on a general claim = how things work; it holds for each member or occasion. Shape: general claim + hinge + `blarl`, condition in the next sentence; a `-r` resume of the kind there = that same one, each member in turn. `thewom` right before the hinge → the condition is how the result is produced: `zual gogozel vezuvel thewom thohem blarl zogozer guzemel.`; without it the mechanism is unstated (`zual gogozel vezuvel thohem blarl zogozer guzemel.`). Definition = closed fence + `thewum blarl` + the defining property → both ways (`zual geyel gwozeduyol thewum blarl zeyer veduyol.`); no channel (a decision about a word). `thohem` there → one way only (`zual geyel gwozeduyol thohem blarl zeyer veduyol.`). Channel stays on the main sentence and covers the cause or condition wherever it sits; first, before the fence and the hinge → the whole generalization (`thubol zual gogozel vezuvel thohem blarl zogozer guzemel.`). Near misses: not today's report → FORMER (`zazozon hual vowurol helam.`); a demand → say word (`zual gogozel vezuvel hwuvom.`); *maybe* → MAY (`thomam zual gogozel vezuvel.`). -->
+
+A [cause or condition](/causation) on a general claim says how things work. Write the general claim, then a hinge such as `thohem` *if* with the stand-in `blarl`, and put the condition in the next sentence. The condition holds for *each* member or occasion, the same way the verb does. Inside the sentence after `blarl`, resume the kind with `-r` (`zogozer`) to mean *that same one*: each cat, in turn.
+
+In this example CAUSE, `thewom`, stands right before the hinge. The hinge still names the condition, and `thewom` says that condition is how the result is produced:
 
 > `zual gogozel vezuvel thewom thohem blarl zogozer guzemel.`
 >
@@ -76,7 +108,9 @@ A [cause or condition](/causation) on a general claim says how things work. It h
 >
 > "Every cat sleeps when it is sleepy; that is how it works."
 
-A **definition** works both ways: whatever has the property is that kind, and every member of the kind has it. Write it on a closed fence with `thewum` (*if and only if*, from [causation](/because-and-iff#choosing-a-hinge)). The grounds sentence is the defining property. A definition needs no channel, because it is a decision about a word, not a report about the world.
+Without `thewom`, `zual gogozel vezuvel thohem blarl zogozer guzemel.` is *every cat sleeps if it is sleepy*. Being sleepy is still enough for each cat's sleep, and the mechanism is left unstated.
+
+A **definition** works both ways: whatever has the property is that kind, and every member of the kind has it. Write it on a closed fence with `thewum`, the hinge for *if and only if* ([choosing the hinge](/because-and-iff#choosing-a-hinge)). The sentence after `blarl` is the defining property. A definition needs no channel, because it is a decision about a word, not a report about the world.
 
 > `zual geyel gwozeduyol thewum blarl zeyer veduyol.`
 >
@@ -84,9 +118,11 @@ A **definition** works both ways: whatever has the property is that kind, and ev
 >
 > "By definition, a person is a teacher if and only if they teach."
 
-The channel stays on the main sentence. For the whole generalization, put it first, before the fence and the hinge, as with the [evidence clause](/evidentiality#evidence-clause): `thubol zual gogozel vezuvel thohem blarl …` is *going by a well-established pattern, every cat sleeps when …*.
+Swap in `thohem` and the claim runs one way only. `zual geyel gwozeduyol thohem blarl zeyer veduyol.` says that teaching is enough to make a person a teacher, and it leaves other routes open.
 
-**Compare with:** a general claim you are *not* giving as today's report is [FORMER](/residue-and-former#former-climate) (`helam`). *Every cat must sleep* as a rule someone sets is a [requirement](/permission-consent#say-words) (`hwuvom`), not a law of how things work. *Maybe every cat sleeps* is [MAY](/knowing#may) on the same clause.
+The channel stays on the main sentence. Wherever it sits there, it says how you know the whole claim, the cause or condition included, as with the [evidence clause](/evidentiality#evidence-clause). Its place before or after the fence still matters, as in the last section. For the whole generalization, put it first, before the fence and the hinge: `thubol zual gogozel vezuvel thohem blarl zogozer guzemel.` is *going by a well-established pattern, every cat sleeps when it is sleepy*.
+
+**Compare with:** a general claim you are *not* giving as today's report is [FORMER](/residue-and-former#former-climate) (`helam`): `zazozon hual vowurol helam.` is *Azozon always used to walk*, with no claim about now. *Every cat must sleep* as a rule someone sets is a [requirement](/permission-consent#say-words) (`hwuvom`): `zual gogozel vezuvel hwuvom.` states the demand and leaves open whether the cats sleep, so it is no law of how things work. *Maybe every cat sleeps* is [MAY](/knowing#may) on the same clause, `thomam zual gogozel vezuvel.`
 
 ### Practice {#advanced-practice}
 
