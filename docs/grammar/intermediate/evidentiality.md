@@ -12,7 +12,7 @@ Sections named by data:
 - #source: 1 canonical choice
 - #forecast: 1 canonical choice
 - #evidence-clause: 1 interpreter row, 1 interpreter class, 3 pair-table rules
-- #carry-forward: 1 rejection, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 1 canonical choice
+- #carry-forward: 1 rejection, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 2 canonical choices
 Inbound links: npm run page-refs -- evidentiality.md
 -->
 
