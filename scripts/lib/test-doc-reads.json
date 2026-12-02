@@ -1160,6 +1160,10 @@
     "hash": "281276ba0dc8",
     "reads": []
   },
+  "src/interpret/read-values.test.ts": {
+    "hash": "5c97c5f32718",
+    "reads": []
+  },
   "src/interpret/read.test.ts": {
     "hash": "9cec2898d79f",
     "reads": [
@@ -1544,7 +1548,7 @@
     "reads": []
   },
   "src/realize/details-adverb.test.ts": {
-    "hash": "26c6ea864d30",
+    "hash": "66c6d08defce",
     "reads": []
   },
   "src/realize/details-island.test.ts": {
@@ -1571,6 +1575,10 @@
     "hash": "601b75535af8",
     "reads": []
   },
+  "src/realize/frames-number.test.ts": {
+    "hash": "cc597d9665c8",
+    "reads": []
+  },
   "src/realize/frames-sake.test.ts": {
     "hash": "bd3918f78162",
     "reads": []
@@ -1588,19 +1596,19 @@
     "reads": []
   },
   "src/realize/link-entries.test.ts": {
-    "hash": "da6f6c38a163",
+    "hash": "2b3da4fabb75",
     "reads": []
   },
   "src/realize/link-grounds.test.ts": {
-    "hash": "6eb02a2391a6",
+    "hash": "825389320a87",
     "reads": []
   },
   "src/realize/link-linker.test.ts": {
-    "hash": "acff51b87137",
+    "hash": "23f5fd785981",
     "reads": []
   },
   "src/realize/link-stand-in.test.ts": {
-    "hash": "8e31a5175b2c",
+    "hash": "31b7e9db731a",
     "reads": []
   },
   "src/realize/meaning.test.ts": {
@@ -1610,12 +1618,20 @@
       "docs/grammar/"
     ]
   },
+  "src/realize/realize-turn.test.ts": {
+    "hash": "fe38a7de8610",
+    "reads": []
+  },
   "src/realize/replies.test.ts": {
     "hash": "97782ef939c4",
     "reads": []
   },
+  "src/realize/residue.test.ts": {
+    "hash": "2329443f81c6",
+    "reads": []
+  },
   "src/realize/terms-number.test.ts": {
-    "hash": "4e9882d26f42",
+    "hash": "4090b9fecf32",
     "reads": []
   },
   "src/realize/terms-pronoun.test.ts": {
@@ -1676,6 +1692,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "src/round-trip/variants.test.ts": {
+    "hash": "33bd8bdb84ed",
+    "reads": []
   },
   "src/sound-names.test.ts": {
     "hash": "006609a9c6f6",
