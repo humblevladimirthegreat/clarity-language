@@ -92,7 +92,7 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   if (judged.verdict === "unsettled") return { ...done, verdict: "unsettled", key: keyAt(0), detail: judged.pairs?.map((p) => p.join(" / ")).join("; ") };
   if (judged.verdict === "different") {
     if (judged.error) return { ...done, verdict: "different", key: keyAt(0), path: "parse", detail: judged.error };
-    const path = firstDifference(canonicalReadings(readText(entry.ageben, tables)).sentences, canonicalReadings(readText(out.ageben, tables)).sentences);
+    const path = firstDifference(canonicalReadings(readText(entry.ageben, tables), tables).sentences, canonicalReadings(readText(out.ageben, tables), tables).sentences);
     return { ...done, verdict: "different", key: keyAt(Number(path.split(".")[0]) || 0), path };
   }
   let again: ReturnType<typeof realizeAll>;

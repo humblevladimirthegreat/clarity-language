@@ -121,12 +121,12 @@ describe("sameReadings: frames, islands and pronouns", () => {
       }
       return readings;
     };
-    const every = canonicalReadings(unsettle(read(EVERY)));
-    const single = canonicalReadings(unsettle(read(SINGLE)));
+    const every = canonicalReadings(unsettle(read(EVERY)), tables);
+    const single = canonicalReadings(unsettle(read(SINGLE)), tables);
     const result = compareCanonical(every, single);
     assert.equal(result.verdict, "unsettled");
     assert.equal(result.pairs?.length, 1);
-    assert.equal(compareCanonical(every, canonicalReadings(unsettle(read(EVERY)))).verdict, "same");
+    assert.equal(compareCanonical(every, canonicalReadings(unsettle(read(EVERY)), tables)).verdict, "same");
   });
 
   it("a frame inside an island compares inside it, wherever the island sits", () => {
@@ -195,5 +195,20 @@ describe("sameReadings: a whole-clause frame over a term's denial", () => {
   it("orders a say word over the denied verb wherever the say word sits", () => {
     assert.equal(verdict("zazozon hwuvam vowurol vul.", "hwuvam zazozon vowurol vul."), "same");
     assert.equal(verdict("zazozon hwuvam vowurol vul.", "zazozon vowurol vul hwuvam."), "same");
+  });
+});
+
+describe("sameReadings: on the meaning view", () => {
+  const tables = loadDefaultTables();
+  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+
+  it("a join word compares by the values it is read with (clause-sequence.md#clause-sequence)", () => {
+    assert.equal(verdict("zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol vul."), "same");
+  });
+
+  it("a tag pair names both tags, not the first alone (tag-pronouns.md#tag-pairs)", () => {
+    const tagged = "zodozel zwal zogozel zwol zam vowurol.";
+    assert.equal(verdict(`${tagged} zwaor veruvol.`, `${tagged} zwar veruvol.`), "different");
+    assert.equal(verdict(`${tagged} zwaor veruvol.`, `${tagged} zwaor veruvol.`), "same");
   });
 });
