@@ -1,16 +1,23 @@
 /**
  * Number words for the realizer (docs/meta/realizer.md, *Number glosses*): a number's morph-gloss leaf, written from the
  * stem the meaning view keeps and the ending its `values` record, never from the glosser's own label code. A count, a
- * rank or a signed amount with one run of digits has a rule; digitless forms, special values, digit strings, exponents
- * and the rest throw a `noRule` {@link Unrealized} until their unit.
+ * rank or a signed amount with one run of digits names its value (`three`, `2nd`); a digit string, an exponent, a
+ * percent, several groups or a code field name their digits (`_9`, `25yo`, `#-2e1`); the rays and places name their
+ * value (`plus-infinity`, `last-place`). Calendar dates and the rest throw a `noRule` {@link Unrealized} until their unit.
  */
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
-/** A plain number: its marker (`+` count, `#` rank, `-` negative amount) and its digits. */
-type Plain = { marker: "+" | "#" | "-"; digits: string };
+/** A plain number: its marker (`+` count, `#` rank, `-` negative amount, `#-` rank from the end) and its digits. */
+type Plain = { marker: "+" | "#" | "-" | "#-"; digits: string };
+
+/**
+ * A number as its parts (number-markers.md#markers, digit-strings.md#digit-strings): its marker symbol, its digitless
+ * exponent (`e`, `e-`, `0e`), and its digit groups, each as the gloss writes it (`25yo`, `2e1`, `b12`).
+ */
+type Num = { marker: string; exp: string; groups: string[] };
 
 /** The cardinals the glosser spells out (glosses.md#round-trip); a larger count glosses as its digits. */
 const CARDINALS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -18,37 +25,58 @@ const CARDINALS = ["zero", "one", "two", "three", "four", "five", "six", "seven"
 /** A number ending's form suffix (glosses.md *Form suffixes*): `.about` on **-m**, `.named` on **-n**. */
 const ENDING_SUFFIX: Record<string, string> = { l: "", m: ".about", n: ".named" };
 
-const SPEECH_MARKER: Record<string, Plain["marker"]> = { ra: "+", ro: "#", ru: "-" };
+/** Spoken markers by their written symbol (number-markers.md#markers). */
+const SPEECH_MARKER: Record<string, string> = { ra: "+", ro: "#", ru: "-", re: "_", ruo: "#-", rue: "#_", rua: "+-" };
 
-const isPlainMarker = (marker: string): marker is Plain["marker"] => marker === "+" || marker === "#" || marker === "-";
+const PLAIN_MARKERS: ReadonlySet<string> = new Set(["+", "#", "-", "#-"]);
 
-function plain(marker: string, digits: string): Plain {
-  const symbol = SPEECH_MARKER[marker] ?? marker;
-  if (symbol === "_") throw noRule("a digit-string number");
-  if (!isPlainMarker(symbol)) throw noRule(`a number with marker ${marker}`);
-  if (!digits) throw noRule("a digitless number");
-  if (!/^\d+$/.test(digits)) throw noRule("a number with an exponent, decimal, percent or several groups");
-  if (digits.length > 1 && digits.startsWith("0")) throw noRule("a number with leading zeros");
-  return { marker: symbol, digits };
+/** One digit group as the gloss writes it: its digits or code, its exponent, its percent closer. */
+function groupText(group: NumberStem["groups"][number]): string {
+  let text = group.code ?? group.mantissa ?? "";
+  if (group.exponentDigits) text += `${group.exponentSign === "wu" ? "e-" : "e"}${group.exponentDigits}`;
+  else if (!group.mantissa && group.exponentSign) text += group.exponentSign === "wu" ? "e-" : "e";
+  if (group.percent) text += group.percent;
+  return text;
 }
 
-/** A number term's stem as a plain number, or a `noRule` throw. */
-function fromStem(stem: NumberStem): Plain {
-  if (stem.calendarOrdinal || stem.digitlessExp !== undefined) throw noRule("a calendar date or a special value");
-  if (stem.groups.length > 1) throw noRule("a number of several digit groups");
-  const group = stem.groups[0];
-  if (group && (group.exponentDigits || group.exponentSign || group.decimal || group.percent || group.code !== undefined)) {
-    throw noRule("a number with an exponent, decimal, percent or code");
-  }
-  return plain(stem.marker, group?.mantissa ?? "");
+/** A number term's stem as its parts; a calendar date throws (U17a). */
+function numOfStem(stem: NumberStem): Num {
+  if (stem.calendarOrdinal) throw noRule("a calendar date or a special value");
+  return { marker: SPEECH_MARKER[stem.marker] ?? stem.marker, exp: stem.digitlessExp ?? "", groups: stem.groups.map(groupText) };
 }
 
-/** A number detail's value (`values.number`, the stem in shorthand) as a plain number, or a `noRule` throw. */
-function fromBody(body: string | undefined): Plain {
+/** The digitless exponents a body can end on with no digit group after them (digitless-exponents.md, special-values.md). */
+const DIGITLESS_EXP = /^(?:-e-|e-|e|\d+e)$/;
+
+/**
+ * A number detail's value (`values.number`, the stem in shorthand: marker, digitless exponent, groups) as its parts. A
+ * body whose parts two stems could give (`+-`, `#-` with nothing after) throws.
+ */
+function numOfBody(body: string | undefined): Num {
   if (body === undefined) throw new Unrealized("missingValue", "a number detail with no value in the view");
   const match = body.match(/^(#-|#_|\+-|_#|[+#_-])(.*)$/);
   if (!match) throw noRule(`a number ${body}`);
-  return plain(match[1]!, match[2]!);
+  const [, marker, rest] = match as unknown as [string, string, string];
+  if (marker === "_#") throw noRule("a calendar date or a special value");
+  if (!rest && (marker === "+-" || marker === "#-")) throw noRule(`a digitless number ${body}`);
+  if (DIGITLESS_EXP.test(rest)) return { marker, exp: rest, groups: [] };
+  return { marker, exp: "", groups: rest ? rest.split(",") : [] };
+}
+
+/** The number as a plain one, when it is one run of digits after a plain marker. */
+function plainOf(num: Num): Plain | undefined {
+  const [group, ...more] = num.groups;
+  if (num.exp || more.length || !group || !/^\d+$/.test(group) || !PLAIN_MARKERS.has(num.marker)) return undefined;
+  if (group.length > 1 && group.startsWith("0")) throw noRule("a number with leading zeros");
+  return { marker: num.marker as Plain["marker"], digits: group };
+}
+
+/** A number detail's value as a plain number, or a `noRule` throw. */
+function fromBody(body: string | undefined): Plain {
+  const num = numOfBody(body);
+  const plain = plainOf(num);
+  if (!plain) throw noRule(`a number ${body} that is not one run of digits`);
+  return plain;
 }
 
 /** Digit ordinals (`1st`, `2nd`, `11th`), as the glosser writes a rank (glosses.md *Ordinals use digits*). */
@@ -59,12 +87,55 @@ function ordinal(n: number): string {
   return `${n}${suffix}`;
 }
 
-/** The sense label of a plain number: `three`, `twenty` as `20`, `2nd`, `minus-three`. */
-function label(number: Plain): string {
+/** The sense label of a plain number: `three`, `twenty` as `20`, `2nd`, `2nd-from-end`, `minus-three`. */
+function plainLabel(number: Plain): string {
   const n = Number(number.digits);
   const cardinal = CARDINALS[n] ?? number.digits;
   if (number.marker === "#") return ordinal(n);
+  if (number.marker === "#-") return `${ordinal(n)}-from-end`;
   return number.marker === "-" ? `minus-${cardinal}` : cardinal;
+}
+
+/** A digitless value by its marker and exponent (special-values.md, open-ranges.md): the rays and the places. */
+const DIGITLESS_VALUE: Record<string, string> = {
+  "+e": "plus-infinity",
+  "-e": "minus-infinity",
+  "#e": "last-place",
+  "#e-": "start-place",
+};
+
+/** A digitless signed number on `/b/`, an unmeasured offset from now (evidentiality.md#forecast), by its sign. */
+const OFFSET: Record<string, string> = { "+": "later", "-": "earlier" };
+
+/** A digitless number with no exponent (numbers.md#counts: `gral`, *more than one*), by its marker. */
+const DIGITLESS: Record<string, string> = { "+": "more-than-one", "-": "negative-unspecified", "#": "some-rank" };
+
+/**
+ * The sense label of a number (glosses.md#round-trip): a plain number by its value; a digitless one by what it names; a
+ * digit string as `_` and its digits (`_9`, `_15,30`, `_nl`); any other as its marker and digits (`25yo`, `5.2`,
+ * `minus-2e3`, `#-2e1`).
+ */
+function label(num: Num, pos?: string): string {
+  const plain = plainOf(num);
+  // `/h/` inverse is a partition (comparative-arity.md#factor: `hrudol`, *half as*), not a negative.
+  if (plain) return pos === "h" && plain.marker === "-" ? plainLabel(plain).replace(/^minus-/, "divided-by-") : plainLabel(plain);
+  if (!num.groups.length) {
+    if (num.exp) {
+      const value = DIGITLESS_VALUE[`${num.marker}${num.exp}`];
+      return value ?? `${num.marker}-${num.exp}`;
+    }
+    // A digitless signed amount on `/b/` is an unmeasured offset from now (evidentiality.md#forecast).
+    const value = pos === "b" ? OFFSET[num.marker] ?? DIGITLESS[num.marker] : DIGITLESS[num.marker];
+    if (!value) throw noRule(`a digitless number ${num.marker}`);
+    return value;
+  }
+  const body = num.groups.join(",");
+  if (num.marker === "#_") return `negative-label-${body}`;
+  if (num.marker === "+-") return `plus-minus-${body}`;
+  if (num.marker === "_") return `_${body}`;
+  if (num.marker === "+" && !num.exp) return body;
+  if (num.marker === "-" && !num.exp) return `${pos === "h" ? "divided-by" : "minus"}-${body}`;
+  return [num.marker, num.exp, body].filter(Boolean).join("-");
 }
 
 /** A numeric prefix's digitless kind by its shorthand body (numeric-derivation.md), as the glosser labels it. */
@@ -92,24 +163,22 @@ export function numericLabel(body: string | undefined): string {
   const kind = NUMERIC_KIND[body];
   if (kind) return kind;
   const digits = body.match(/^_(\d+)$/);
-  return digits ? `_${digits[1]}` : label(fromBody(body));
+  return digits ? `_${digits[1]}` : plainLabel(fromBody(body));
 }
 
 /**
  * The leaf of a plain number under `pos`, on its ending. The preferred writing takes no surface suffix
  * (number-markers.md#writing-style-numeric-vs-spelled), so the gloss names the preferred one and `spell` writes it.
  */
-function leafOf(number: Plain, pos: string, ending: string | undefined, signed = false): string {
+function leafOf(num: Num, pos: string, ending: string | undefined, signed = false): string {
   if (ending === undefined) throw new Unrealized("missingValue", "a number with no ending in the view");
   const suffix = ENDING_SUFFIX[ending];
   if (suffix === undefined) throw noRule(`a number on -${ending}`);
   // A negative number on a noun is a fraction (measures-and-percent.md#fractions), a value of its own.
-  if (number.marker === "-" && pos === "g" && !signed) throw noRule("a negative number on a noun");
-  return `${pos}-${label(number)}${suffix}`;
+  if (num.marker === "-" && pos === "g" && !signed && plainOf(num)) throw noRule("a negative number on a noun");
+  return `${pos}-${label(num, pos)}${suffix}`;
 }
 
-/** A digitless signed number on `/b/`, an unmeasured offset from now (evidentiality.md#forecast), by its sign. */
-const OFFSET: Record<string, string> = { "+": "later", "-": "earlier" };
 
 /** A number term in a role (number-markers.md#parts-of-speech-on-numbers): its leaf under the role letter. */
 export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, pos: "z" | "d" | "b"): string {
@@ -122,14 +191,20 @@ export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, p
     if (ending !== "l" && ending !== "m") throw noRule(`an offset on -${ending}`);
     return `b-${offset}${ENDING_SUFFIX[ending]}`;
   }
-  return leafOf(fromStem(term.stem), pos, term.values?.ending);
+  return leafOf(numOfStem(term.stem), pos, term.values?.ending);
 }
 
-/** A number on a noun or as the predicate (numbers.md#counts, #ordinals): a `lexReading:number` detail as a `/ɡ/` leaf. */
-export function numberDetailLeaf(detail: MeaningDetail): string {
-  if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a number with a detail, frame or hosted word");
+/**
+ * A number on a noun or as the predicate (numbers.md#counts, #ordinals): a `lexReading:number` detail as a `/ɡ/` leaf.
+ * A rank that hosts a party (generations.md: `g#2e1 blazozon`, *Azozon's grandchild*) has its `bl-` word right after
+ * it, written by `landmark`, the two bracketed.
+ */
+export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: MeaningTerm) => string): string {
+  if (detail.content || detail.details?.length || detail.frames?.length) throw noRule("a number with a detail or frame");
+  if (detail.hosted && !landmark) throw noRule("a number with a hosted word");
   if (detail.values.gloss) throw noRule("a number with a reading of its own");
-  return leafOf(fromBody(detail.values.number), "g", detail.values.ending);
+  const leaf = leafOf(numOfBody(detail.values.number), "g", detail.values.ending);
+  return detail.hosted && landmark ? `[${leaf} | ${landmark(detail.hosted)}]` : leaf;
 }
 
 /**
@@ -139,7 +214,7 @@ export function numberDetailLeaf(detail: MeaningDetail): string {
 export function measureLeaf(detail: MeaningDetail): string {
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a measure with a detail, frame or hosted word");
   if (detail.values.gloss) throw noRule("a measure with a reading of its own");
-  return leafOf(fromBody(detail.values.number), "g", detail.values.ending, true);
+  return leafOf(numOfBody(detail.values.number), "g", detail.values.ending, true);
 }
 
 /** The parts a fraction names one of, by their English (measures-and-percent.md#fractions); others are `one-Nth`. */
@@ -200,16 +275,13 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
 export function hNumberLeaf(detail: MeaningDetail): string {
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("an /h/ number with a detail, frame or hosted word");
   if (detail.values.gloss) throw noRule("an /h/ number with a reading of its own");
-  const number = fromBody(detail.values.number);
-  // The inverse marker divides (comparative-arity.md#factor: `hrudol`, *half as*).
-  if (number.marker !== "-") return leafOf(number, "h", detail.values.ending);
-  const minus = leafOf(number, "h", detail.values.ending);
-  return minus.replace(/^h-minus-/, "h-divided-by-");
+  // The inverse marker divides (comparative-arity.md#factor: `hrudol`, *half as*); `label` writes it so on `/h/`.
+  return leafOf(numOfBody(detail.values.number), "h", detail.values.ending);
 }
 
 /** The label a resume of a number term glosses with after `←` (number-markers.md#number-endings). */
 export function resumedNumberLabel(term: Extract<MeaningTerm, { kind: "number" }>): string {
   if (term.values?.gloss) throw noRule("a resume of a number with a reading of its own");
   if (term.values?.ending !== "l") throw noRule(`a resume of a number on -${term.values?.ending ?? "?"}`);
-  return label(fromStem(term.stem));
+  return label(numOfStem(term.stem));
 }

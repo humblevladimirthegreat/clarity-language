@@ -255,7 +255,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   // A numeric prefix (numeric-derivation.md) is a built word, written from its stem.
   if (detail.values.built) return plainWord(detail, "g", detail.values.root, tables);
   // A count or rank sits with the adjectives (numbers.md#counts).
-  if (detail.key === "lexReading:number") return numberDetailLeaf(detail);
+  if (detail.key === "lexReading:number") return numberDetailLeaf(detail, (term) => landmarkOf(term, tables));
   // A time noun's signed count, which dates a channel (dated-channel.md#counting-from-now).
   if (detail.key === "slot:hosted" && detail.kind === "amount") return measureLeaf(detail);
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.

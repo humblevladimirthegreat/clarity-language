@@ -50,4 +50,23 @@ describe("realizer: the number term entry", () => {
       assert.ok(NUMBER_TERMS.keys.some((kind) => kinds.has(kind)), text);
     }
   });
+
+  // digit-strings.md, initials.md, measures-and-percent.md#percent-and-percentage-points, special-values.md, generations.md.
+  it("spells digit strings, codes, percents, exponents, rays, places and a rank's party as they read", () => {
+    const texts = [
+      "zazozon d_555,123,4567 vayebel.",
+      "zazozon d@_7 vayebel.",
+      "z@_nl vezuyol.",
+      "zazozon h~_15,30 vowurol.",
+      "zogozelx g+25% vowurol.",
+      "zuzohel g#2,3 vuzuvem.",
+      "zogozelx grawal vuzuvem.",
+      "zodozel growul vowurol.",
+      "zanal gruodol vuzuvem.",
+      "zalelx gramowal vuzuvem.",
+      "zohoyol g#2e1 blazozon vowurol.",
+      "zalazun growamol bleyel g#1e-1 blazozon vowurol.",
+    ];
+    for (const text of texts) assert.equal(realized(text).out.join(" "), text, text);
+  });
 });
