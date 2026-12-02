@@ -186,6 +186,33 @@ describe("meaning view", () => {
     assert.deepEqual(withRaw.slice(0, 10), [], `${withRaw.length} examples hold an object with a \`raw\` field`);
   });
 
+  it("names a term's denial under each whole-clause frame by its place in the claim (termOrder)", () => {
+    const resolve = (view: MeaningReading, path: string): MeaningTerm | undefined => {
+      const [head, ...rest] = path.split(".");
+      const claim = view.claim;
+      let term: MeaningTerm | undefined =
+        head === "verb" ? claim.verb : head === "clauses" ? claim.clauses : head === "predicate" ? claim.predicate[Number(rest.shift())] : claim.roles[head as "z" | "d" | "b"];
+      while (rest.length) {
+        assert.equal(rest.shift(), "members", path);
+        term = term?.kind === "list" ? term.members[Number(rest.shift())] : undefined;
+      }
+      return term;
+    };
+    let say = 0;
+    for (const entry of corpus().entries) {
+      for (const view of allReadings(entry.readings).map((r) => viewOf(entry, r))) {
+        for (const pair of view.termOrder ?? []) {
+          const term = resolve(view, pair.term);
+          const frame = term && "frames" in term ? term.frames?.[pair.frame] : undefined;
+          assert.equal(frame?.family, "polarity", `${entry.source} ${entry.ageben}: termOrder ${pair.term}#${pair.frame}`);
+          assert.ok(view.frames[pair.over], `${entry.source} ${entry.ageben}: termOrder over ${pair.over}`);
+          if (entry.ageben === "zazozon hwuvam vowurol vul." && view.frames[pair.over]!.key === "wordFamily:say" && pair.term === "verb") say++;
+        }
+      }
+    }
+    assert.ok(say > 0, "the say word over its denied verb (say-tense.md)");
+  });
+
   it("keeps each unordered pair in text order", () => {
     for (const entry of corpus().entries) {
       for (const [reading, meaning] of allReadings(entry.readings).map((r) => [r, viewOf(entry, r)] as const)) {

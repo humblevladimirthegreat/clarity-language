@@ -21,6 +21,12 @@ export type MeaningReading = {
   frames: MeaningFrame[];
   /** Which frame covers which, as indices into `frames`. */
   order: { over: number; under: number; kind: PairKind }[];
+  /**
+   * Which whole-clause frame covers a polarity frame on a term of the claim (rule 2, interpreter.md#polarity): `over`
+   * indexes `frames`; `term` names the term by its place in the claim (`verb`, a role letter `z` / `d` / `b`,
+   * `predicate.N` or `clauses`, then `.members.N` for each list member down), and `frame` indexes that term's `frames`.
+   */
+  termOrder?: { over: number; term: string; frame: number; kind: PairKind }[];
   /** Pairs no rule orders, as indices into `frames`, each pair in text order. */
   unordered: [number, number][];
   stanceLists?: MeaningStanceList[];
@@ -35,6 +41,26 @@ export type MeaningReading = {
    */
   replyTo?: MeaningReading;
 };
+
+/**
+ * The frames on the claim's terms that are not among the reading's frames, each by its term's place (`termOrder`): the
+ * verb, the roles, the predicate and the clause join, then list members down; a clause member is a reading of its own.
+ */
+function termFrames(reading: Reading): Map<Frame, { term: string; frame: number }> {
+  const out = new Map<Frame, { term: string; frame: number }>();
+  const walk = (term: Term | undefined, path: string): void => {
+    if (!term || term.kind === "clause") return;
+    (term.frames ?? []).forEach((frame, at) => out.set(frame, { term: path, frame: at }));
+    if (term.kind === "list") term.members.forEach((member, at) => walk(member, `${path}.members.${at}`));
+  };
+  const claim = reading.claim;
+  walk(claim.verb, "verb");
+  for (const letter of ["z", "d", "b"] as const) walk(claim.roles[letter], letter);
+  claim.predicate.forEach((term, at) => walk(term, `predicate.${at}`));
+  walk(claim.clauses, "clauses");
+  for (const frame of reading.frames) out.delete(frame);
+  return out;
+}
 
 /** The bare clause: its verb, its `z`, `d` and `b` roles by letter, its predicate words, its details and its clause-join members. */
 export type MeaningClaim = {
@@ -194,10 +220,14 @@ export class Projector {
         return at;
       };
       const textAt = (frame: Frame): number => frame.words[0]?.at ?? Number.MAX_SAFE_INTEGER;
+      const onTerms = termFrames(reading);
       return {
         id: reading.id,
         frames: reading.frames.map((frame) => this.frame(frame)),
-        order: reading.order.map((pair) => ({ over: index(pair.over), under: index(pair.under), kind: pair.kind })),
+        order: reading.order.filter((pair) => !onTerms.has(pair.under)).map((pair) => ({ over: index(pair.over), under: index(pair.under), kind: pair.kind })),
+        termOrder: reading.order.some((pair) => onTerms.has(pair.under))
+          ? reading.order.filter((pair) => onTerms.has(pair.under)).map((pair) => ({ over: index(pair.over), ...onTerms.get(pair.under)!, kind: pair.kind }))
+          : undefined,
         unordered: reading.unordered.map(([a, b]): [number, number] => {
           const pair: [number, number] = [index(a), index(b)];
           const later = textAt(a) > textAt(b) || (textAt(a) === textAt(b) && pair[0] > pair[1]);

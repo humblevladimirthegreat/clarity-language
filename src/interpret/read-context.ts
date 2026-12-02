@@ -300,9 +300,9 @@ export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined)
   };
 }
 
-/** Copy a scope record's frames, orders and unsettled pairs into a reading (reader rule 3). */
-export function copyScope(reading: Reading, scope: ClauseScope | undefined, tables: ClassifyTables | undefined): void {
-  if (!scope) return;
+/** Copy a scope record's frames, orders and unsettled pairs into a reading (reader rule 3); returns the frames copied, the clause's whole-clause frames. */
+export function copyScope(reading: Reading, scope: ClauseScope | undefined, tables: ClassifyTables | undefined): Frame[] {
+  if (!scope) return [];
   const byScope = new Map<ScopeFrame, Frame>();
   for (const frame of scope.frames) {
     const copy = fromScope(frame, tables);
@@ -311,6 +311,7 @@ export function copyScope(reading: Reading, scope: ClauseScope | undefined, tabl
   }
   for (const o of scope.order) reading.order.push({ over: byScope.get(o.over)!, under: byScope.get(o.under)!, kind: o.kind, anchors: o.anchors });
   for (const u of scope.unordered) reading.unordered.push([byScope.get(u.frames[0])!, byScope.get(u.frames[1])!]);
+  return [...byScope.values()];
 }
 
 /** Frames whose word heads the role phrase they reach over: a new member (joins.md#everything-ua) and a greeting's name. */

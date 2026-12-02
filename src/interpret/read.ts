@@ -31,6 +31,7 @@ import type {
 } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
+import { overTermDenials } from "./read-joins.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, takesParty, termValues, thing, unpick, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
@@ -501,10 +502,11 @@ function emptyReading(id: ReadingId, utterance: number, body: number, clause: Cl
  */
 export function readIsland(clause: Clause, outer: Here, path = `i${firstAt(clause.units)}`): Reading {
   const reading = emptyReading(`${outer.reading.id}/${path}`, outer.utterance, outer.body, clause);
-  copyScope(reading, outer.ctx.scopes.get(clause), outer.ctx.options.tables);
+  const clauseFrames = copyScope(reading, outer.ctx.scopes.get(clause), outer.ctx.options.tables);
   const here: Here = { ...outer, reading };
   for (const coord of titledPhrases(clause.units)) here.ctx.titled.add(coord);
   readUnits(clause.units, here, clause);
+  overTermDenials(reading, clauseFrames);
   return reading;
 }
 
@@ -640,10 +642,11 @@ function earlierMembers(reading: Reading, ctx: Ctx): void {
 
 function readClause(clause: Clause, utterance: number, body: number, id: ReadingId, ctx: Ctx): Reading {
   const reading = emptyReading(id, utterance, body, clause);
-  copyScope(reading, ctx.scopes.get(clause), ctx.options.tables);
+  const clauseFrames = copyScope(reading, ctx.scopes.get(clause), ctx.options.tables);
   const here: Here = { ctx, reading, utterance, body };
   for (const coord of titledPhrases(clause.units)) ctx.titled.add(coord);
   readUnits(clause.units, here, clause);
+  overTermDenials(reading, clauseFrames);
   earlierMembers(reading, ctx);
   stackedHinge(reading);
   groundsBinders(reading);

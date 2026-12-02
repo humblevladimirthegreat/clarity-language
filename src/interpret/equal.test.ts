@@ -177,3 +177,18 @@ describe("sameReadings: a role compound's reach", () => {
     assert.equal(verdict("zazozon veduyol. zwozeduyor vezuvel.", "zazozon veduyol. zwozeduyor vezuvel."), "same");
   });
 });
+
+describe("sameReadings: a whole-clause frame over a term's denial", () => {
+  const tables = houseTables();
+  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+
+  it("keeps the omitted act over a denied verb, as a written yal is", () => {
+    assert.equal(verdict("zazozon vowurol vul.", "yal zazozon vowurol vul."), "same");
+    assert.equal(verdict("zazozon hwuvam vowurol vul.", "yal zazozon hwuvam vowurol vul."), "same");
+  });
+
+  it("orders a say word over the denied verb wherever the say word sits", () => {
+    assert.equal(verdict("zazozon hwuvam vowurol vul.", "hwuvam zazozon vowurol vul."), "same");
+    assert.equal(verdict("zazozon hwuvam vowurol vul.", "zazozon vowurol vul hwuvam."), "same");
+  });
+});

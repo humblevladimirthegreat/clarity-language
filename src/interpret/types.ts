@@ -16,7 +16,10 @@ export type Reading = {
   source: { utterance: number; body: number; clause: Clause };
   /** Frames on the clause, in text order: whole-clause frames (with the turn's edge frames) first as the resolve stage gives them, then the rest as met. */
   frames: Frame[];
-  /** Which frame covers which, copied from `ParseResult.resolve.scope`. */
+  /**
+   * Which frame covers which, copied from `ParseResult.resolve.scope`, then each whole-clause frame over each polarity
+   * frame on a term of the claim (rule 2, `overTermDenials`): that entry's `under` is on the term, not in `frames`.
+   */
   order: FrameOrder[];
   /** Pairs that do not commute and that no rule orders; no reader, consumer, or host picks. */
   unordered: [Frame, Frame][];

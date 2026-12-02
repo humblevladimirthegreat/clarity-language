@@ -144,7 +144,10 @@ class Canon {
   /** A reading: frames, details and links as multisets, roles by letter, frame order by canonical frame. */
   reading(reading: Reading, sentence: boolean): Json {
     const frames = reading.frames.map((f) => this.frame(f));
-    const order: Json[] = reading.order.map((o) => this.order(o));
+    // An entry over a denial on a term (interpreter.md#polarity) follows from the frames and the claim alone (rule 2),
+    // which compare already, so it is left out: the act sits over it written or omitted, and a clause join's denial
+    // compares as its member's.
+    const order: Json[] = reading.order.filter((o) => reading.frames.includes(o.under)).map((o) => this.order(o));
     const unordered: Json[] = reading.unordered.map(([x, y]) => multiset([this.frame(x), this.frame(y)]));
     for (const pair of reading.unordered) this.unordered.push(this.textOrder(reading, pair));
     // The omitted act word: a sentence with no force frame takes the statement act, with the order `yal` would bring.
