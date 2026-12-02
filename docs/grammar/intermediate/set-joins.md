@@ -24,7 +24,7 @@ When English would allow several listed items at once (*and/or*), stack `a` then
 >
 > "Azozon walks and/or runs."
 
-`e` alone is still at most one, and closed `-l` is pick one. Put `vel` in the same sentence and both at once is ruled out:
+`e` alone is still at most one, and closed `-l` is pick one. Put `vel` in place of `vael` and both at once is ruled out:
 
 > `zazozon vowurol veruvol vel.`
 >
@@ -36,7 +36,7 @@ The open endings differ too. On plain `e`, open `-m` is *(optional)*: `zedudal z
 
 When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it. The inner list is the one item before the `u` join, so this is single-item *not X* with the whole list as X. To deny each item instead (*neither A nor B*), put the items straight before the `u` join, as in Beginner [negation](/joins#negation-u).
 
-Watch for a join right before `vul`. With none there, `vul` denies each verb:
+Watch whether the verbs' own list is closed before `vul`. When the verbs come straight before it, `vul` denies each verb:
 
 > `vowurol veruvol vul.`
 >
@@ -44,7 +44,7 @@ Watch for a join right before `vul`. With none there, `vul` denies each verb:
 >
 > "neither walk nor run."
 
-With `val` or `vel` there, `vul` denies what that inner list says:
+When their own `val` or `vel` closes them first, `vul` denies what that inner list says:
 
 > `vowurol veruvol val vul.`
 >
@@ -65,11 +65,11 @@ With `val` or `vel` there, `vul` denies what that inner list says:
 | `vowurol veruvol vel vul` | *not exactly one of walk and run* |
 
 ### Full single-item and standalone inventories {#full-single-item-and-standalone-inventories}
-<!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings `-l` closed, `-m` open, `-r` unspecified, `-n` fixed phrase. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
+<!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings `-l` closed, `-m` open, `-r` unspecified, `-n` fixed phrase (named on `zan`). One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
 
 You already know single-item *just X* and standalone *nothing* / *everything*. The tables below are the rest of the set readings with one item or none. Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins)).
 
-Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive) and `u` (deny). The endings are closed `-l`, open `-m`, `-r` for a member you aren't naming, and `-n` for a fixed phrase. To know which table a join word is in, count the items before it.
+Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive) and `u` (deny). The endings are closed `-l`, open `-m`, `-r` for a member you aren't naming, and `-n` for a fixed phrase or, on `zan`, a name. To know which table a join word is in, count the items before it.
 
 **Set: single-item**
 

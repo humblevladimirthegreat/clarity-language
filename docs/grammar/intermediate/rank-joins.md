@@ -148,7 +148,7 @@ A route does not say which item is better. With a SHARED quality it sorts the li
 >
 > [z-Azozon | z-Alazun | z-Ahelan | z-in-order | g-challenge]
 >
-> "Azozon, then Alazun, then Ahelan, from least to most challenging."
+> "Azozon, Alazun, Ahelan, from least to most challenging."
 
 Two numbers in a route are two values in order (`zragel zrazal zaol` = *3, then 5*). (cue: think of `a` as *add*, then `o` as *rank*: *and then*)
 

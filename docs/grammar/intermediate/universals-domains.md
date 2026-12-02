@@ -255,7 +255,7 @@ With `blayan`, the other party is the two of you together, so the set is the peo
 >
 > "Everyone I know sleeps."
 
-The bounding word works after the other joins too, and the join keeps its own meaning. In the table, `zuam` leaves exceptions open, `zal` on its own is *nobody*, `zarx` is *some*, and a closing `zul` denies the whole phrase. The first row has plain `geyel` and no bounding word, so it covers the people in this situation.
+The bounding word works after the other joins too, and the join keeps its own meaning. In the table, `zuam` leaves exceptions open, `zal` makes it *nobody*, `zarx` is *some*, and a closing `zul` denies the whole phrase. The first row has plain `geyel` and no bounding word, so it covers the people in this situation.
 
 | Ageben | Covers | English |
 |--------|--------|---------|
