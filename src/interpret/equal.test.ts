@@ -61,6 +61,12 @@ describe("sameReadings: the practice-item cases", () => {
     assert.equal(verdict("zazozon dalazun vayebel. zahelan dwuzem vayebel.", "zazozon dalazun vayebel. zahelan dwuzer vayebel."), "different");
   });
 
+  it("does not match a hosted -r join against another series (joins.md#unspecified-member-r-phrase)", () => {
+    assert.equal(verdict("thahum blar", "thahum bler"), "different");
+    assert.equal(verdict("yel thovam blar zawan vowurol.", "yel thovam blur zawan vowurol."), "different");
+    assert.equal(verdict("zazozon vowurol huan blar.", "zazozon vowurol huan blur."), "different");
+  });
+
   it("does not match a role compound against the event's own resume", () => {
     assert.equal(verdict("zazozon vehohel. zwuzehoher vowurol.", "zazozon vehohel. zehoher vowurol."), "different");
   });
