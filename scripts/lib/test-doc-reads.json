@@ -1296,7 +1296,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "f8c4c6a652fa",
+    "hash": "7eef7fc1a451",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1918,7 +1918,7 @@
     "reads": []
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "75526a07f3b1",
+    "hash": "3dfe47b428b5",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
