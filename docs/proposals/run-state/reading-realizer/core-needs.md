@@ -20,10 +20,6 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 
 - **A label-seam adverb's stem** (`unit:h`, 4 trips; C15c: the word is an `xFamily: lateral` word, not `scope`, which `builtValues` does not build, so the field needs `lateral` added to `BUILT_X` with its anchor root as a value of its own, `viewpoint.md#viewpoint-laterals`): `yol vowurol hewuhothazozon.` (viewpoint.md:28), `zazozon vowurol honuhothel blohel.` (viewpoint.md:165): the `unit:h` detail has only `values.ending`, no `values.root` or `values.built`/`reach`, so the realizer cannot write `h-west-th-Azozon` / `h-north-th-landmark`. Field: `builtValues` on the `/h/` detail (stem as `values.root`, `values.built` = `scope`, its reach), as on other built details.
 
-### From U14f (phase 13)
-
-- `reading:greeting` field `root` (and the name): a greeting with a talk length (`alazuxen.`, `uwexun.`, `alazuxan.`; conversation-length.md:58, :82, word-reach.md:268) has a frame with only `stanceVowel` and `ending`, and no hosted name, so the realizer cannot write `Alazun-ask` / `speaker-passing`. Needed: the name as `hosted` (as for a plain greeting), or `values.root`. Anchor: conversation-length.md#conversation-length.
-
 ### From U16c (phase 14)
 
 - `edge:force` (`carry:channel`): a written `yal` that ends a carried channel (`evidentiality.md#carry-forward`). The view does not record that the statement's `yal` ended a carried channel, so `acts.ts` leaves `yal` out as the turn's only act word and the reread line takes the channel again (`different`, path `1.links.0`). Sample: `zalazun thebam vudurul. yal zalazun vezuvel.` (evidentiality.md:492). Need: the carry end in the view, e.g. a value on the `edge:force` frame (`values.endsCarry`), which the act-word writer then keeps. Recommendation: the view, as U10a said (medium).

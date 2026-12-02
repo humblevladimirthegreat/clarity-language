@@ -671,6 +671,19 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
   };
   attach(left.vocatives, left.vocativeAdjs);
   attach(left.interjections, left.interjectionMods);
+  // A greeting with a talk length (`alazuxen`, conversation-length.md#conversation-length) is a bid word on the edge, not
+  // a role phrase: its frame hosts the name it greets with, as a plain greeting's frame hosts its role's term (the
+  // microphone named is the speaker, the headphones the listener).
+  for (const word of left.vocatives) {
+    const frame = here.reading.frames.find((f) => f.key === "reading:greeting" && !f.hosted && f.words[0] === word);
+    if (!frame) continue;
+    const family = word.family;
+    const roots = family.kind === "content" ? family.roots : family.kind === "x" && !family.rightRoots?.length ? family.leftRoots : [];
+    const root = roots.length === 1 ? roots[0] : undefined;
+    if (root === CLOSED.microphone) frame.hosted = { kind: "speaker", word, values: termValues(word) };
+    else if (root === CLOSED.headphones) frame.hosted = { kind: "listener", word, values: termValues(word) };
+    else frame.hosted = thing(word);
+  }
 }
 
 function edgeLinks(left: LeftEdge, here: Here): void {
