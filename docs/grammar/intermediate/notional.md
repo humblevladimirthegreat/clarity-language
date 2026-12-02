@@ -47,7 +47,7 @@ A legend that people pass on as true is not NOTIONAL. It is REPORTED, the channe
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}
 <!-- Agent summary: ending on NOTIONAL = what the imagining is for, on the settled-to-passing scale (as on MAY and PLAN): `theyul` rehearse a possible scene to prepare for action (`zahelan theyul vozuyel.` = practices singing); `theyum` picture it with no further purpose, the default and the one to use when unsure (`zahelan theyum vozuyel.`); `theyur` toy with a *what if* for now (`zahelan theyur vozuyel.`, `zazozon theyur varuyol.`). `-n` → an ordinary name. Reasoning from a premise you do not grant: suppose it with `theyur`; the supposition carries, so every later step stays supposed; to keep what you found, state the link with its own channel, which ends the supposition (`zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`). As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`. -->
 
-English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it. With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose (the default), and with `-r` you toy with a *what if* for the moment. The three run on the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY and [PLAN](/intention#plan-predict), from a settled `-l` to a passing `-r`. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
+English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it. With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose, and with `-r` you try out a *what if* for the moment. The three run on the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY and [PLAN](/intention#plan-predict), from a settled `-l` to a passing `-r`. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -83,7 +83,7 @@ To reason from a premise you do not grant, suppose it with `theyur`:
 >
 > "Suppose Azozon writes."
 
-The supposition carries, so every step after it stays supposed. To keep what you found, state the link with its own [channel](evidentiality.md#deduction), which ends the supposition. Below, the first two sentences are supposed, and the third states the link with `thanam`, DEDUCED:
+The supposition carries, so every step after it stays supposed. To keep what you found, state the *if … then* link as a claim with its own [channel](evidentiality.md#deduction), which ends the supposition. Below, the first two sentences are supposed, and the third states the link with `thanam`, DEDUCED:
 
 > `zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`
 >

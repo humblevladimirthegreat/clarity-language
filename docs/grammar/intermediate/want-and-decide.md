@@ -12,7 +12,7 @@ Inbound links: npm run page-refs -- want-and-decide.md
 
 # Want and decide {#want-and-decide}
 
-English *I want to*, *I've decided to*, and *Alazun wants to* say what a mind holds about an act, not whether it happens. Ageben says each with a `/th/` stance word, and its ending says how long a want lasts or whether a decision can change. Someone else's want or decision takes a holder, which says how you know it.
+English *I want to*, *I've decided to*, and *Alazun wants to* say what someone wants or has decided, not whether the act happens. Ageben says each with a `/th/` stance word, and its ending says how long a want lasts or whether a decision can change. Someone else's want or decision takes a holder, which says how you know it.
 
 ### Want {#want}
 <a id="desire"></a>
@@ -90,7 +90,7 @@ Here's one want with each ending:
 >
 > "Right now I feel like having Alazun sing."
 
-`-l` is the settled end, a want that stays, and `-r` is the passing end, a whim. `-m` is the middle: a want that holds through this stretch of life. When you are unsure how long a want will last, `-m` is the best guess ([when unsure](/knowing#when-unsure)).
+When you are unsure how long a want will last, `-m` is the best guess ([when unsure](/knowing#when-unsure)).
 
 Wanting an act and [planning](/intention#plan-predict) it are different steps, and one sentence can say both. PLAN is the stance word for what you mean to do. WANT goes first, then PLAN:
 

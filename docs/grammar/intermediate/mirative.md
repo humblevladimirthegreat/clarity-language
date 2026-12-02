@@ -21,7 +21,7 @@ English *it turns out*, *to my surprise*, and *so … after all* say the news ra
 >
 > "Alazun left, it turns out."
 
-The ending says how firm the expectation was that the news overturned. The three endings run on the [settled-to-passing scale](/knowing#settled-to-passing), the line from a settled `-l` to a passing `-r` that the endings on MAY follow. Here `-l` is an expectation that was locked in, and `-r` is a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
+The ending says how firm the expectation was that the news overturned. The three endings run on the [settled-to-passing scale](/knowing#settled-to-passing), the line from a settled `-l` to a passing `-r` that the endings on MAY follow. Here `-l` is a firm expectation, and `-r` is a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -63,7 +63,7 @@ To ask whether the news surprised the listener, make the surprise the verb: `yel
 
 A channel you gave in an earlier sentence [carries forward](evidentiality.md#carry-forward): your later claims with no channel keep it. MIRATIVE doesn't end it, because a surprise inside a report is still part of the report.
 
-MIRATIVE says that the news was unexpected. It doesn't say whether the news is good or bad. To say how it lands, add a [feeling word](how-you-feel.md#feeling-word), which says what you need and what the feeling makes you want to do. The adjective `goyom`, *as stimulus*, marks a noun as the thing you react to, and MIRATIVE after `goyom` says the stimulus was unexpected.
+MIRATIVE says that the news was unexpected. It doesn't say whether the news is good or bad. To say how you feel about it, add a [feeling word](how-you-feel.md#feeling-word), which says what you need and what the feeling makes you want to do. The adjective `goyom`, *as stimulus*, marks a noun as the thing you react to, and MIRATIVE after `goyom` says the stimulus was unexpected.
 
 > `zewal wawethamar goyom themem.`
 >

@@ -15,7 +15,7 @@ English counts time from now (*three hours ago*, *in three hours*); in Ageben yo
 ### Counting time from now {#counting-from-now}
 <!-- Agent summary: offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now. Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blagorum grugel vudurul.` = left three hours ago vs `zalazun thebam blagorum gragel vudurul.` = leaves in three hours. Dates the event, not the moment you learned about it. Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`). No bare *ago* word → a dated claim always says how you know it. Sign per channel: `thevum` MEMORY `-` only; `thugem` LIVE no offset; `thubom` PATTERN either (`-` it happened then, if the pattern held; `+` it will, if the pattern holds); `theyom` CLUES, `thebam` REPORTED, `thabem` INTUITION either; PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`). Wrong sign on a one-way word = not a sentence. A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time. Time hinge (`harum`, `huvahum`, `habam`, `halam`, `herom`) with a signed measure in its `/b/` counts from now too; no channel needed on the hinge, but its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count): `yol vuhamum zawan harum blazurom grabal.`, `zazozon thebam vowurol harum blazurom grabal.`; an absolute date in the hinge (`harum bl_#22,7`) needs none of this. A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday). Absolute clock or date (`h_#22,7`) dates the event with no channel; RESIDUE and FORMER take no offset. A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply; digitless `blrel` = at some date or time. -->
 
-English *three hours ago* and *in three hours* count from now. In Ageben the amount goes with the channel word, the `/th/` word that says how you know the claim. Put a time [measure phrase](/measures-and-percent#measure-phrases), a unit noun with its number after it, in `/b/` immediately after the channel word, and it becomes the **offset**, how far the event sits from now. The amount is **signed**: `-` is earlier than now, `+` is later than now.
+English *three hours ago* and *in three hours* count from now. In Ageben the amount goes with the channel word, the `/th/` word that says how you know the claim. Put a time [measure phrase](/measures-and-percent#measure-phrases), a unit noun with its number after it, in `/b/` immediately after the channel word, and it becomes the **offset**, how far the event is from now. The amount is **signed**: `-` is earlier than now, `+` is later than now.
 
 Watch the number in this pair. `grugel` is minus three, with the minus marker `ru`, and `gragel` is plus three, with `ra`:
 
@@ -53,7 +53,7 @@ Not every channel takes both signs:
 | `theyom` CLUES, `thebam` REPORTED, `thabem` INTUITION | `-` or `+` | the channel does not fix the time |
 | [PLAN](/intention#plan-predict) `thagom` | `+` only | the intended act is later |
 
-The table's first and last rows are the one-way words. What you remember has already happened, so `thevum` takes a minus offset. What you plan to do is still to come, so `thagom` takes a plus offset:
+The table's first and last rows are the one-way words. `thevum` takes only a minus offset, and `thagom` takes only a plus offset:
 
 > `zuwen thagom blazurom grabal vudurul.`
 >
@@ -61,9 +61,9 @@ The table's first and last rows are the one-way words. What you remember has alr
 >
 > "I plan to leave tomorrow."
 
-The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a sentence. If you want *Azozon walks in three hours*, `thevum` can't take `gragel`, so use a channel that takes `+`, as REPORTED does in the pair above. LIVE `thugem` takes no offset of either sign, because a LIVE scene is in view now.
+The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a sentence. If you want *Azozon walks in three hours*, `thevum` can't take `gragel`, so use a channel that takes `+`, as REPORTED does in the pair above. LIVE `thugem` takes no offset of either sign.
 
-With `thubom` PATTERN, a past offset says it happened then, if the pattern held.
+With `thubom` PATTERN, a minus offset says it happened then, if the pattern held:
 
 > `zalazun thubom blagorum grugel vezuvel.`
 >
@@ -99,7 +99,7 @@ This works only in some clauses. The hinge's clause must already be a command, a
 
 Take `thebam` out and this is not a sentence. An absolute date in the hinge (`harum bl_#22,7`) needs none of this.
 
-A channel word can also be a comparison [bar](/bars#bars): written with its offset right before a rank join such as `zol`, it says what you rank against. There it takes the same offset, which dates the bar: MEMORY with a day before is *than yesterday*.
+A channel word can also be a comparison [bar](/bars#bars): written with its offset right before a rank join such as `zol`, it says what you rank against. There it takes the same offset, which dates the bar: MEMORY with an offset of minus one day is *than yesterday*.
 
 > `zazozon thevum blazurom grubal zol guzemel.`
 >
@@ -122,7 +122,7 @@ A date with no digits, `blrel`, is *at some date or time*: the event has a set d
 ### Now and today {#now}
 <!-- Agent summary: *now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it. The unit sets how wide *now* is: zero hours = right now (`zalazun theyom blagorum gramol vezuvel.`, `zazozon thebam blagorum gramol vozuyel.`), zero days = today (`zazozon thebam blazurom gramol vozuyel.`). Use zero on a channel that takes either sign (PATTERN, CLUES, REPORTED, INTUITION). LIVE `thugem` already = now in view → no offset (`zazozon thugem vowurol.`). MEMORY `-` only, PLAN `+` only → zero is not a sentence on them. -->
 
-English *now* and *today* place the event at the moment you speak. Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event sits no time away from that moment. The channel stays, so *now* still says how you know it.
+English *now* and *today* place the event at the moment you speak. Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event is no time away from that moment. The channel stays, so *now* still says how you know it.
 
 > `zalazun theyom blagorum gramol vezuvel.`
 >
