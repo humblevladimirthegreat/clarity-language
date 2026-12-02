@@ -1161,7 +1161,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "26321423fcaf",
+    "hash": "dc48148a8375",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1547,8 +1547,16 @@
     "hash": "26c6ea864d30",
     "reads": []
   },
+  "src/realize/details-island.test.ts": {
+    "hash": "e06d7c24e8c1",
+    "reads": []
+  },
+  "src/realize/details-likeness.test.ts": {
+    "hash": "9a0dbfdba01b",
+    "reads": []
+  },
   "src/realize/details-place.test.ts": {
-    "hash": "bfde4d8348c4",
+    "hash": "818fa51bec90",
     "reads": []
   },
   "src/realize/details-range.test.ts": {
@@ -1565,6 +1573,10 @@
   },
   "src/realize/frames-sake.test.ts": {
     "hash": "bd3918f78162",
+    "reads": []
+  },
+  "src/realize/frames-span.test.ts": {
+    "hash": "a4dc14552e91",
     "reads": []
   },
   "src/realize/gaps.test.ts": {
@@ -1592,6 +1604,10 @@
   },
   "src/realize/terms-number.test.ts": {
     "hash": "4e9882d26f42",
+    "reads": []
+  },
+  "src/realize/terms-quote.test.ts": {
+    "hash": "cd462733f489",
     "reads": []
   },
   "src/realize/unpicked.test.ts": {
