@@ -32,6 +32,7 @@ import { CONTRARY_FRAMES as frames_zone_CONTRARY_FRAMES } from "./frames-zone.js
 import { ANSWER_LINKS as link_answer_ANSWER_LINKS } from "./link-answer.js";
 import { CARRIED_FRAME_LINKS as link_carried_CARRIED_FRAME_LINKS } from "./link-carried.js";
 import { DISCOURSE_LINKS as link_discourse_DISCOURSE_LINKS } from "./link-discourse.js";
+import { LINKER_LINKS as link_linker_LINKER_LINKS } from "./link-linker.js";
 import { POLAR_LINKS as link_polar_POLAR_LINKS } from "./link-polar.js";
 import { REMADE_LINKS as link_remade_REMADE_LINKS } from "./link-remade.js";
 import { HOOK_RESUME_LINKS as link_resume_HOOK_RESUME_LINKS } from "./link-resume.js";
@@ -92,6 +93,7 @@ export const LINK_ENTRIES: readonly Sourced<LinkEntry>[] = [
   { file: "src/realize/link-answer.ts", name: "ANSWER_LINKS", get entry() { return link_answer_ANSWER_LINKS; } },
   { file: "src/realize/link-carried.ts", name: "CARRIED_FRAME_LINKS", get entry() { return link_carried_CARRIED_FRAME_LINKS; } },
   { file: "src/realize/link-discourse.ts", name: "DISCOURSE_LINKS", get entry() { return link_discourse_DISCOURSE_LINKS; } },
+  { file: "src/realize/link-linker.ts", name: "LINKER_LINKS", get entry() { return link_linker_LINKER_LINKS; } },
   { file: "src/realize/link-polar.ts", name: "POLAR_LINKS", get entry() { return link_polar_POLAR_LINKS; } },
   { file: "src/realize/link-remade.ts", name: "REMADE_LINKS", get entry() { return link_remade_REMADE_LINKS; } },
   { file: "src/realize/link-resume.ts", name: "HOOK_RESUME_LINKS", get entry() { return link_resume_HOOK_RESUME_LINKS; } },
