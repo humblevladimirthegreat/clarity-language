@@ -67,6 +67,15 @@ describe("reader (C15): values the realizer reads", () => {
     assert.ok(term && "details" in term && term.details?.some((d) => d.values.onLeft));
   });
 
+  it("social-ties.md#genitive: a hook after a noun's adjective is a detail of that noun, after the adjective", () => {
+    const [reading] = read("zodozel gelazem om buwen vezuvel.");
+    const term = reading!.claim.roles.z;
+    const details = term && "details" in term ? term.details : undefined;
+    assert.deepEqual(details?.map((d) => d.key), ["slot:adj", "hookJob:genitive"]);
+    assert.equal(details?.[1]?.values.onLeft, "true");
+    assert.equal(reading!.claim.details.length, 0);
+  });
+
   it("proper-names.md#titled-phrases: a hook on -n names the unit it titles with its landmark", () => {
     const titled = (text: string) => keyed(read(text), "hookJob:extraNoun").map((d) => d.values.titleLeft);
     assert.deepEqual(titled("zazozon danal aon babewol varuyol."), ["d"]);
