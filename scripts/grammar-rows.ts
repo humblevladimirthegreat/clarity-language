@@ -10,7 +10,9 @@
  *
  *   npm run grammar-rows -- --lint             the grammar files hold literals only (src/lint/grammar-literals.ts)
  *
- * Planned flag: `--render PAGE`.
+ *   npm run grammar-rows -- --render PAGE      the generated part of each heading's block from PAGE's rows
+ *                                             (src/grammar/render.ts); writes them to tmp/logs/grammar-rows-render.md
+ *
  * Prints a summary; a list past about 30 lines goes to tmp/logs/grammar-rows.txt. Exits 1 on a finding or an
  * unnamed coverage id.
  */
@@ -19,18 +21,23 @@ import { dirname, join } from "node:path";
 
 import { checkGrammarFiles, coverage, pairId, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
+import { renderBlocks, type Inventory } from "../src/grammar/render.js";
 import { lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import type { GrammarFile } from "../src/grammar/types.js";
+import { loadClosedWords } from "../src/closed-words.js";
 import { CLASSES } from "../src/interpret/classes.js";
 import { constructionRegistry, REJECTIONS } from "../src/parse/constructions.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { PAIR_ROWS } from "../src/parse/scope.js";
-import { grammarFile, REPO_ROOT } from "../src/repo-paths.js";
+import { parseOverlayCsv } from "../src/lexicon-search.js";
+import { grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+import { camelKind } from "./grammar-sets.ts";
 import { fullKey, parseClassTable } from "./lib/class-row.ts";
 
 const MAX_PRINTED = 30;
 const LOG = ["grammar-rows.txt"] as const;
+const RENDER_LOG = ["grammar-rows-render.md"] as const;
 
 type Args = { check?: string[]; page?: string; lint?: true; render?: string };
 
@@ -47,7 +54,7 @@ function parseArgs(argv: string[]): Args {
       if (a === "--page") args.page = value;
       else args.render = value;
     } else if (a === "--lint") args.lint = true;
-    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE`);
+    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint, --render PAGE`);
   }
   if (!args.check && !args.page && !args.lint && !args.render) args.check = [];
   return args;
@@ -123,13 +130,44 @@ function runLint(): boolean {
   return findings.length === 0;
 }
 
+/** The inventory rows the renderer shows, by set name: `closed-words.csv` and `lexicon-overlays.csv` (as grammar-sets.ts). */
+function loadInventory(): Inventory {
+  const inventory: Inventory = {};
+  const add = (set: string, entry: Inventory[string][number]) => (inventory[set] ??= []).push(entry);
+  for (const row of loadClosedWords())
+    add(`closed.${camelKind(row.kind)}`, { member: row.form, form: row.form, english: row.english.replace(/\*/g, ""), job: row.job });
+  for (const row of parseOverlayCsv(readData("lexicon-overlays.csv")))
+    add(`overlay.${camelKind(row.kind)}`, { member: row.senseForm, form: `${row.pos}${row.senseForm}`, english: row.gloss, job: row.job });
+  return inventory;
+}
+
+function runRender(page: string): boolean {
+  const name = page.split("/").pop()!;
+  const file = GRAMMAR_FILES.find((f) => f.page === name);
+  if (!file) throw new Error(`no grammar file in src/grammar/index.ts has page ${name}`);
+  // Blocks on the page in heading order, then those resting on other pages.
+  const markdown = readFileSync(grammarFile(name), "utf8");
+  const at = (anchor: string) => {
+    const i = anchor.startsWith(`${name}#`) ? markdown.indexOf(`{#${anchor.slice(name.length + 1)}}`) : -1;
+    return i < 0 ? Infinity : i;
+  };
+  const blocks = renderBlocks(file, loadInventory()).sort((a, b) => at(a.anchor) - at(b.anchor));
+  const text = blocks.map((b) => `## ${b.anchor}${b.onPage ? "" : " (not on this page)"}\n\n${b.lines.join("\n")}\n`).join("\n");
+  const path = tmpPath("logs", ...RENDER_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+  console.log(`grammar-rows --render ${name}: ${blocks.length} blocks (${blocks.filter((b) => b.onPage).length} on the page), in ${tmpRel("logs", ...RENDER_LOG)}`);
+  for (const b of blocks) console.log(`  ${b.anchor}: ${b.rows} rows, ${b.lines.length - 2} lines`);
+  return true;
+}
+
 function main(): void {
   const args = parseArgs(process.argv.slice(2));
-  if (args.render) throw new Error("--render is not wired in yet");
   let ok = true;
   if (args.check) ok = runCheck(args.check) && ok;
   if (args.page) ok = runPage(args.page) && ok;
   if (args.lint) ok = runLint() && ok;
+  if (args.render) ok = runRender(args.render) && ok;
   process.exitCode = ok ? 0 : 1;
 }
 
