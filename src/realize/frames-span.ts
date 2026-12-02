@@ -1,0 +1,28 @@
+/**
+ * Span frames for the realizer (spans.md#writing): a cite's `quote` frame, written by the cite in its role
+ * (terms-quote.ts). The view keeps the span's ending but not its marks (`~`, `@`, `^@`, the editorial `#`), so only
+ * an exact cite, on **-l**, is written; any other span is a `missingValue` gap.
+ */
+import type { MeaningFrame } from "./meaning.js";
+import type { FrameSlots } from "./frames.js";
+import { Unrealized } from "./gaps.js";
+import { frameEntry } from "./entries.js";
+
+const missing = (detail: string): Unrealized => new Unrealized("missingValue", detail);
+
+/**
+ * The `quote` family's frame realizer (frames.ts): a cite in a role of the claim is written by its term
+ * (terms-quote.ts); a span whose words the view does not hold (a loan word on `/h/`, spans.md#pos) or whose mark it
+ * does not record (spans.md#exact-approximate-proper) is a gap.
+ */
+export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
+  const hosted = frame.hosted;
+  if (!hosted) throw missing("a span whose words the view does not hold");
+  if (hosted.kind !== "quote" || frame.party || frame.inner?.length || frame.details?.length) return false;
+  if (!Object.values(slots.view.claim.roles).includes(hosted)) return false;
+  if (frame.values.ending !== "l") throw missing(`a cite's mark (on -${frame.values.ending ?? "?"})`);
+  return true;
+}
+
+/** A cite's `quote` frame, written by the cite in its role. */
+export const SPAN_FRAMES = frameEntry(["quote"], quoteFrame);
