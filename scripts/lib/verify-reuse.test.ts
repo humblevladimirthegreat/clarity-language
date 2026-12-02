@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { reuseDecision, type LastFull } from "./verify-reuse.ts";
+
+const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
+
+describe("reuseDecision", () => {
+  it("reuses when only docs/proposals/ changed", () => {
+    assert.deepEqual(reuseDecision(record, ["docs/proposals/in-progress/plan.md", "docs/proposals/ideas/x.md"], []), { reuse: true });
+  });
+
+  it("reuses when only tmp/ changed", () => {
+    assert.deepEqual(reuseDecision(record, ["tmp/state/notes.json"], ["tmp/scratch/probe.ts"]), { reuse: true });
+  });
+
+  it("refuses when a docs/meta/ path changed, naming it", () => {
+    const decision = reuseDecision(record, ["docs/proposals/in-progress/plan.md", "docs/meta/interpreter.md"], []);
+    assert.equal(decision.reuse, false);
+    assert.match(!decision.reuse ? decision.reason : "", /docs\/meta\/interpreter\.md changed since 0123456789ab/);
+  });
+
+  it("refuses when a src/ path is dirty", () => {
+    const decision = reuseDecision(record, [], ["src/parser.ts"]);
+    assert.equal(decision.reuse, false);
+    assert.match(!decision.reuse ? decision.reason : "", /src\/parser\.ts has uncommitted changes/);
+  });
+
+  it("refuses with no record", () => {
+    const decision = reuseDecision(undefined, [], []);
+    assert.equal(decision.reuse, false);
+    assert.match(!decision.reuse ? decision.reason : "", /no record/);
+  });
+
+  it("refuses when the recorded commit no longer exists", () => {
+    const decision = reuseDecision(record, null, []);
+    assert.equal(decision.reuse, false);
+    assert.match(!decision.reuse ? decision.reason : "", /no longer exists/);
+  });
+});

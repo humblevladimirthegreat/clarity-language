@@ -2,6 +2,7 @@
  * One quiet check per item: cheat-sheet blocks, build, and tests, compared with a saved baseline.
  *
  * Run: npm run verify -- --baseline          save the current errors to tmp/state/verify-baseline.json
+ *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/proposals/ and tmp/ changed since
  *      npm run verify                        print PASS/FAIL, errors new since the baseline, and a resolved count
  *      npm run verify -- --allow-generate    also treat checkpoint errors on allowlist **generate** rows as expected
  *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
@@ -14,6 +15,13 @@
  * code 0 means no new errors. A full run prints a start line at once and, while it runs, the log
  * gains the cheat-sheet step's output and then the build's status lines, one per job as it
  * finishes, so a run in the background shows progress; at the end the log holds the full output.
+ *
+ * A full run (not --fast, --changed or --since) also writes tmp/state/verify-last-full.json: its raw
+ * keys and the HEAD it started on, unless tracked files outside docs/proposals/ and tmp/ were changed
+ * then (it removes a stale record). --baseline records `head` too. `--baseline --reuse` copies that
+ * record's keys into the baseline when its commit still exists and the commits since it and the
+ * tracked changes now touch only docs/proposals/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
+ * it prints why and runs the full baseline. --reuse needs --baseline.
  *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
  * never commit, so that is the unit's whole change). It takes its orchestrator's heavy lock shared
@@ -51,9 +59,11 @@ import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
+import { outsideReusable, reuseDecision, type LastFull } from "./lib/verify-reuse.ts";
 import { compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
+const LAST_FULL = tmpPath("state", "verify-last-full.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
 const LAST_LOG_REL = tmpRel("logs", "verify-last.log");
 const BUILD_LOG = tmpPath("logs", "build-last.log");
@@ -65,16 +75,16 @@ const FULL_RUN_TIME = "about 3 to 5 min; a cold cache or a busy machine can pass
 /** Places listed under one new lint key; the rest are counted. */
 const LOCATIONS = 8;
 
-type Baseline = { saved: string; fast: boolean; keys: ErrorKey[] };
+type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string };
 
 function parseArgs(argv: string[]) {
-  for (const name of ["fast", "baseline", "allow_generate", "changed", "since"]) {
+  for (const name of ["fast", "baseline", "reuse", "allow_generate", "changed", "since"]) {
     if (process.env[`npm_config_${name}`]) {
       const flag = `--${name.replace("_", "-")}`;
       throw new Error(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
     }
   }
-  const usage = "Usage: npm run verify -- [--baseline] [--allow-generate] [--fast | --changed | --since REV]";
+  const usage = "Usage: npm run verify -- [--baseline [--reuse]] [--allow-generate] [--fast | --changed | --since REV]";
   let since: string | undefined;
   const at = argv.indexOf("--since");
   if (at >= 0) {
@@ -84,10 +94,11 @@ function parseArgs(argv: string[]) {
   }
   const flags = new Set(argv);
   for (const flag of flags) {
-    if (!["--baseline", "--allow-generate", "--fast", "--changed"].includes(flag)) {
+    if (!["--baseline", "--reuse", "--allow-generate", "--fast", "--changed"].includes(flag)) {
       throw new Error(`Unknown argument: ${flag}\n${usage}`);
     }
   }
+  if (flags.has("--reuse") && !flags.has("--baseline")) throw new Error(`--reuse needs --baseline: it reuses the last full run as the baseline\n${usage}`);
   const changed = flags.has("--changed") || since !== undefined;
   const refused: [string, string][] = [
     ["--baseline", "a baseline comes from a full run"],
@@ -96,7 +107,7 @@ function parseArgs(argv: string[]) {
   for (const [flag, why] of refused) {
     if (changed && flags.has(flag)) throw new Error(`--changed cannot take ${flag}: ${why}`);
   }
-  return { baseline: flags.has("--baseline"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
+  return { baseline: flags.has("--baseline"), reuse: flags.has("--reuse"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
 }
 
 function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = []): { code: number; out: string } {
@@ -216,9 +227,49 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   return { ...summarize(jobs, text, ran), scope, paths, unrecorded, wave };
 }
 
+/** HEAD, and the tracked paths changed in the tree now. */
+function gitState(): { head: string; dirty: string[] } {
+  const head = exec("git", ["rev-parse", "HEAD"]);
+  if (head.code !== 0) throw new Error(`git rev-parse HEAD failed: ${head.out}`);
+  const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=no"]);
+  if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
+  return { head: head.out.trim(), dirty: porcelainPaths(status.out) };
+}
+
+function writeJson(file: string, value: unknown): void {
+  mkdirSync(tmpPath("state"), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+/** --baseline --reuse: copy the last full run's keys when nothing the build reads changed since; false (with a line saying why) otherwise. */
+function reuseLastFull(): boolean {
+  const record = existsSync(LAST_FULL) ? (JSON.parse(readFileSync(LAST_FULL, "utf8")) as LastFull) : undefined;
+  const { head, dirty } = gitState();
+  let changed: string[] | null = null;
+  if (record && exec("git", ["cat-file", "-e", `${record.head}^{commit}`]).code === 0) {
+    const diff = exec("git", ["diff", "--name-only", "-z", record.head, head]);
+    if (diff.code !== 0) throw new Error(`git diff failed: ${diff.out}`);
+    changed = diff.out.split("\0").filter(Boolean);
+  }
+  const decision = reuseDecision(record, changed, dirty);
+  if (!decision.reuse) {
+    console.log(`verify: no reuse: ${decision.reason}; running the full baseline`);
+    return false;
+  }
+  const baseline: Baseline = { saved: new Date().toISOString(), fast: false, keys: record!.keys, head, reusedFrom: record!.head };
+  writeJson(BASELINE, baseline);
+  console.log(`verify: BASELINE reused from ${record!.head.slice(0, 12)} (${record!.keys.length} error key(s))`);
+  console.log(`  ${tmpRel("state", "verify-baseline.json")}; keys from ${tmpRel("state", "verify-last-full.json")}`);
+  return true;
+}
+
 function main(): void {
   const options = parseArgs(process.argv.slice(2));
+  if (options.reuse && reuseLastFull()) return;
   const started = Date.now();
+  // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
+  const full = !options.changed && !options.fast;
+  const startState = full || options.baseline ? gitState() : undefined;
   const changed = options.changed ? runChanged(options.since) : undefined;
   const whole = changed ?? run(options.fast, options.baseline);
   const { ran, failedJobs, sizeWarnings, assertions, locations } = whole;
@@ -230,12 +281,16 @@ function main(): void {
   const secs = `${Math.round((Date.now() - started) / 1000)}s`;
   const failedNote = failedJobs.length ? `failed jobs: ${failedJobs.join(", ")}` : "every job passed";
 
+  if (full) {
+    if (startState!.dirty.some(outsideReusable)) rmSync(LAST_FULL, { force: true });
+    else writeJson(LAST_FULL, { saved: new Date().toISOString(), head: startState!.head, keys } satisfies LastFull);
+  }
+
   if (options.baseline) {
     const generate = generatePages();
     const onGenerate = compare(keys, [], ran, generate).generate;
-    const baseline: Baseline = { saved: new Date().toISOString(), fast: options.fast, keys };
-    mkdirSync(tmpPath("state"), { recursive: true });
-    writeFileSync(BASELINE, `${JSON.stringify(baseline, null, 2)}\n`);
+    const baseline: Baseline = { saved: new Date().toISOString(), fast: options.fast, keys, head: startState!.head };
+    writeJson(BASELINE, baseline);
     console.log(`verify: BASELINE saved, ${keys.length} error key(s), ${onGenerate} on generate rows (${failedNote}; ${secs})`);
     console.log(`  ${tmpRel("state", "verify-baseline.json")}; full log ${LAST_LOG_REL}`);
     for (const line of sizeWarnings) console.log(`  ${line}`);
