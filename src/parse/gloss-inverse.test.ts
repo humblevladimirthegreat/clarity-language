@@ -344,6 +344,22 @@ describe("fillAskGloss", () => {
     assert.equal(fillAskGloss("gur", tables), "g-wh-else");
     assert.equal(fillAskGloss("zodozel", tables)?.endsWith("wh"), false);
   });
+
+  it("gives each asked stance join its own label, which spells back alone (verb-and-stance-joins.md#standalone-stance-joins)", () => {
+    const asked = ["thar", "thur", "thaor", "thuar", "thuor", "thaer", "thoer", "thuer"];
+    const labels = asked.map((surface) => fillAskGloss(surface, tables));
+    assert.deepEqual(labels, [
+      "th-why",
+      "th-why-else",
+      "th-what-settles-it",
+      "th-what-overall-take",
+      "th-what-objection",
+      "th-how-to-take-it",
+      "th-torn-between-what",
+      "th-ruled-out-what",
+    ]);
+    for (const surface of asked) assert.equal(canonical(roundTrip(`yel ${surface} zazozon vowurol.`)), canonical(`yel ${surface} zazozon vowurol.`), surface);
+  });
 });
 
 describe("restrictorGloss", () => {

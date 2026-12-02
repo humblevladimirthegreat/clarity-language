@@ -38,10 +38,20 @@ const UNSPECIFIED_JOB: Record<string, string> = { a: "something", e: "anything",
 
 /**
  * A join on **-r** in a fill-ask question (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list) is the member asked for, by series; on
- * `/th/` it asks for grounds (`why`), under `any` for every other letter.
+ * `/th/` it asks for grounds, each series its own question (verb-and-stance-joins.md#standalone-stance-joins), under
+ * `any` for every other letter.
  */
 const FILL_ASK_JOB: Record<string, Record<string, string>> = {
-  th: { a: "why", u: "why-else" },
+  th: {
+    a: "why",
+    u: "why-else",
+    ao: "what-settles-it",
+    ua: "what-overall-take",
+    uo: "what-objection",
+    ae: "how-to-take-it",
+    oe: "torn-between-what",
+    ue: "ruled-out-what",
+  },
   any: { a: "wh", e: "any", o: "which-rank", u: "wh-else" },
 };
 

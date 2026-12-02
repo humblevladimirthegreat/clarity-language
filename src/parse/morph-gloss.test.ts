@@ -311,6 +311,11 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("yel zar vowurol", "y-question | z-wh | v-walk");
   });
 
+  it("an asked multi-vowel stance join names its own question", () => {
+    expectLine("yel thuar zazozon vowurol.", "y-question | th-what-overall-take | z-Azozon | v-walk");
+    expectLine("yel thuor zazozon vowurol.", "y-question | th-what-objection | z-Azozon | v-walk");
+  });
+
   it("stand-in glosses and hostless ABIL", () => {
     expectLine("darl", "d-that-clause");
     expectLine("derl", "d-whether-clause");

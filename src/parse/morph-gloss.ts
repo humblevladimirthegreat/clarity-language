@@ -8,7 +8,7 @@
  * | `zar` fill-ask | `z-wh` | `resolve.asks` fill-ask |
  * | `zar` join `-r` | `z-something` | unspecified member |
  * | `zur` fill-ask | `z-wh-else` | |
- * | `thar` / `thur` fill-ask | `th-why` / `th-why-else` | stance grounds |
+ * | `thar` / `thur` / `thuor` fill-ask | `th-why` / `th-why-else` / `th-what-objection` | stance grounds, one label per series (`STANCE_FILL_ASK`) |
  * | `yol` / `yom` / `yam` / `yem` / `yum` | `y-question` / `y-soft-question` / `y-soft-statement` / `y-request` / `y-soft-prohibition` | `-m` act words |
  * | `yar` / `yor` / `yer` / `yur` | `y-provisional-statement` / `y-working-question` / `y-command-for-now` / `y-hold-off` | `-r` act words |
  * | `zam` / `zal` | `z-and.open` / `z-and` | open vs closed |

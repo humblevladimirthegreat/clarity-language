@@ -52,6 +52,21 @@ export const JOIN_JOB_STANDALONE: Record<string, string> = {
   ua: "everything",
 };
 
+/**
+ * A stance join on **-r** asked under a question ([verb-and-stance-joins.md § Standalone stance joins](../../docs/grammar/intermediate/verb-and-stance-joins.md#standalone-stance-joins)):
+ * the grounds it asks for, by series, each its own question (`thar` *why*, `thuor` *what's your objection*).
+ */
+export const STANCE_FILL_ASK: Record<string, string> = {
+  a: "why",
+  u: "why-else",
+  ao: "what-settles-it",
+  ua: "what-overall-take",
+  uo: "what-objection",
+  ae: "how-to-take-it",
+  oe: "torn-between-what",
+  ue: "ruled-out-what",
+};
+
 export const LIST_VERB: Record<string, string> = {
   a: "includes",
   e: "choose",
