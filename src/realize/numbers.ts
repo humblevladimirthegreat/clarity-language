@@ -3,7 +3,8 @@
  * stem the meaning view keeps and the ending its `values` record, never from the glosser's own label code. A count, a
  * rank or a signed amount with one run of digits names its value (`three`, `2nd`); a digit string, an exponent, a
  * percent, several groups or a code field name their digits (`_9`, `25yo`, `#-2e1`); the rays and places name their
- * value (`plus-infinity`, `last-place`). Calendar dates and the rest throw a `noRule` {@link Unrealized} until their unit.
+ * value (`plus-infinity`, `last-place`); a calendar date names its fields after `_#` (`_#22,7`). The special values with
+ * `_` or `#-` throw a `noRule` {@link Unrealized} until their unit.
  */
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
@@ -45,10 +46,9 @@ function groupText(group: NumberStem["groups"][number]): string {
   return text;
 }
 
-/** A number term's stem as its parts; a calendar date throws (U17a). */
+/** A number term's stem as its parts; a calendar date takes the marker `_#` (digit-strings.md#time). */
 function numOfStem(stem: NumberStem): Num {
-  if (stem.calendarOrdinal) throw noRule("a calendar date or a special value");
-  return { marker: SPEECH_MARKER[stem.marker] ?? stem.marker, exp: stem.digitlessExp ?? "", groups: stem.groups.map(groupText) };
+  return { marker: stem.calendarOrdinal ? "_#" : SPEECH_MARKER[stem.marker] ?? stem.marker, exp: stem.digitlessExp ?? "", groups: stem.groups.map(groupText) };
 }
 
 /** The digitless exponents a body can end on with no digit group after them (digitless-exponents.md, special-values.md). */
@@ -63,8 +63,9 @@ export function numOfBody(body: string | undefined): Num {
   const match = body.match(/^(#-|#_|\+-|_#|[+#_-])(.*)$/);
   if (!match) throw noRule(`a number ${body}`);
   const [, marker, rest] = match as unknown as [string, string, string];
-  if (marker === "_#") throw noRule("a calendar date or a special value");
-  if (!rest && (marker === "+-" || marker === "#-")) throw noRule(`a digitless number ${body}`);
+  // A calendar date's fields (digit-strings.md#time): day, month, optional year.
+  if (marker === "_#") return { marker, exp: "", groups: rest ? rest.split(",") : [] };
+  if (!rest && marker === "+-") throw noRule(`a digitless number ${body}`);
   if (DIGITLESS_EXP.test(rest)) return { marker, exp: rest, groups: [] };
   return { marker, exp: "", groups: rest ? rest.split(",") : [] };
 }
@@ -163,7 +164,16 @@ export function linkerNumberLeaf(number: string | undefined, ending: string | un
 const OFFSET: Record<string, string> = { "+": "later", "-": "earlier" };
 
 /** A digitless number with no exponent (numbers.md#counts: `gral`, *more than one*), by its marker. */
-const DIGITLESS: Record<string, string> = { "+": "more-than-one", "-": "negative-unspecified", "#": "some-rank" };
+const DIGITLESS: Record<string, string> = {
+  "+": "more-than-one",
+  "-": "negative-unspecified",
+  "#": "some-rank",
+  // `re`, some code or label (digitless-exponents.md#digitless); `ruo`, some rank from the end (stacked-markers.md).
+  _: "some-label",
+  "#-": "some-rank-from-end",
+  // A date with no fields keeps its marker (digit-strings.md#time).
+  "_#": "_#",
+};
 
 /**
  * The sense label of a number (glosses.md#round-trip): a plain number by its value; a digitless one by what it names; a
@@ -188,6 +198,7 @@ function label(num: Num, pos?: string): string {
   if (num.marker === "#_") return `negative-label-${body}`;
   if (num.marker === "+-") return `plus-minus-${body}`;
   if (num.marker === "_") return `_${body}`;
+  if (num.marker === "_#") return `_#${body}`;
   if (num.marker === "+" && !num.exp) return body;
   if (num.marker === "-" && !num.exp) return `${pos === "h" ? "divided-by" : "minus"}-${body}`;
   return [num.marker, num.exp, body].filter(Boolean).join("-");

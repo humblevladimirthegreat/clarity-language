@@ -15,6 +15,7 @@ const MARKER_SPEECH: Record<string, string> = {
   "#_": "rue",
   "+-": "rua",
   _: "re",
+  "_#": "roe",
 };
 
 /** A code letter → its letter name (letter-names.md#letter-names). */
@@ -40,6 +41,8 @@ const NAMED_NUMBER: Record<string, string> = {
   "more-than-one": "+",
   "negative-unspecified": "-",
   "some-rank": "#",
+  "some-rank-from-end": "#-",
+  "some-label": "_",
   "negative-label": "#_",
   "plus-minus-bound": "+-",
   "start-place": "#e-",
@@ -54,7 +57,7 @@ type Written = { marker: string; body: string };
 const bodyOf = (label: string): string => label.replace(/yo$/, "%").replace(/yu$/, "%*");
 
 const markerOf = (text: string): Written => {
-  const marker = ["#-", "#_", "+-", "+", "-", "#", "_"].find((m) => text.startsWith(m))!;
+  const marker = ["#-", "#_", "+-", "_#", "+", "-", "#", "_"].find((m) => text.startsWith(m))!;
   return { marker, body: text.slice(marker.length) };
 };
 
@@ -79,7 +82,9 @@ function writtenNumbers(label: string, pos: string): Written[] {
     const marker = { "negative-label": "#_", "plus-minus": "+-", minus: "-", "divided-by": "-" }[prefixed[1]!]!;
     return [{ marker, body: bodyOf(prefixed[2]!) }];
   }
-  // A code. A calendar date (`_#22,7`) glosses as the code `_22,7`, so it is not spelled (realizer.md#gaps).
+  // A calendar date (digit-strings.md#time: `_#22,7`, *22 July*; `_#` alone with no digits), then a code.
+  const date = label.match(/^_#(.*)$/);
+  if (date) return [{ marker: "_#", body: date[1]! }];
   const code = label.match(/^_(.+)$/);
   if (code) return [{ marker: "_", body: code[1]! }];
   // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e0`, `+-1e`, `#--1e0`).
@@ -119,7 +124,7 @@ function spokenCode(field: string): string | undefined {
 
 /** A written number as spoken, without role letter or ending; groups take the spoken comma `the` (digitless-exponents.md#group-separator). */
 export function spokenNumber({ marker, body }: Written): string | undefined {
-  const code = marker === "_";
+  const code = marker === "_" || marker === "_#";
   const groups = body === "" ? [] : body.split(",").map(code ? spokenCode : spokenGroup);
   if (groups.some((group) => group === undefined)) return undefined;
   return MARKER_SPEECH[marker]! + groups.join("the");
@@ -143,7 +148,7 @@ export function numberLabelCandidates(core: string): string[] {
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const digits = (written: Written): boolean =>
-    written.marker === "_" ? /^[\da-z,]+$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
+    written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
   return writtenNumbers(leaf[3]!, pos).filter(digits).flatMap((written) => {
     const spoken = spokenNumber(written);
     return [...(spoken ? [`${pos}${spoken}${ending}`] : []), `${pos}${mark}${written.marker}${written.body}`];

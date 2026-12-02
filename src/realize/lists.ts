@@ -47,8 +47,8 @@ const FILL_ASK_JOB: Record<string, Record<string, string>> = {
 
 /**
  * A hooked join's hook (hooked-joins.md#hooked-joins-hooks), by the free hook's spelling the reader records in the
- * join's `values.hook`: its extra-noun job, `-l` the exact relation and `-m` the zone. The point-back hooks on `r` take
- * no `bl-` word, and their landmark is not in the view's bound, so they have no row.
+ * join's `values.hook`: its extra-noun job, `-l` the exact relation and `-m` the zone. A hook on **-r** points back
+ * (hooked-joins.md#hooked-joins-point-back): it takes no `bl-` word, and its bound is the landmark pronoun.
  */
 const HOOK: Record<string, string> = {
   al: "in",
@@ -71,7 +71,17 @@ const HOOK: Record<string, string> = {
   aom: "by",
   uol: "against",
   uom: "contrary-to",
+  ar: "in.there",
+  er: "there",
+  aer: "on.it",
+  ur: "from.there",
+  uer: "through.there",
+  or: "for.that",
+  aor: "with.it",
 };
+
+/** On `/h/`, a point-back hook names a time (hooked-joins.md#hooked-joins-time). */
+const TIME_POINT_BACK: Record<string, string> = { ar: "within.then", er: "at.then", ur: "since.then" };
 
 /**
  * How a realized list writes its parts: `standalone` false writes a join with no items by its listed job; a list in
@@ -129,6 +139,7 @@ function unspecifiedLeaf(values: Record<string, string>, pos: string, fillAsk: b
 /** A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins). */
 export function hookFront(pos: string, hook: string | undefined): string {
   if (hook === undefined) return pos;
+  if (pos === "h" && TIME_POINT_BACK[hook]) return `${pos}-${TIME_POINT_BACK[hook]}-x`;
   if (!HOOK[hook]) throw noRule(`a hooked join on the hook ${hook}`);
   return `${pos}-${HOOK[hook]}-x`;
 }
@@ -160,10 +171,18 @@ export type ListWriters = { member: MemberWriter; shared: (detail: MeaningDetail
  * A hooked join's bound (hooked-joins.md#hooked-joins): the hook rides in the join word (`joinLeaf`, from the list's
  * `values.hook`), and the landmark is the `bl-` word right after it.
  */
-function boundLandmark(bound: MeaningDetail, writers: ListWriters): string {
-  if (!bound.hosted) throw noRule("a hooked join that points back");
+function boundLandmark(bound: MeaningDetail, writers: ListWriters): string[] {
+  if (!bound.hosted) throw noRule("a hooked join with no landmark");
+  // A hook that points back (hooked-joins.md#hooked-joins-point-back) writes no `bl-` word: the hook carries it.
+  if (pointsBack(bound)) return [];
   if (bound.details?.length || bound.frames?.length || bound.content) throw noRule("a hooked join's bound with its own detail");
-  return writers.landmark(bound.hosted);
+  return [writers.landmark(bound.hosted)];
+}
+
+/** A point-back bound: the landmark pronoun alone, with nothing of its own. */
+function pointsBack(bound: MeaningDetail): boolean {
+  const hosted = bound.hosted;
+  return hosted?.kind === "pronoun" && hosted.bind === "landmark" && !bound.details?.length && !bound.frames?.length && !bound.content;
 }
 
 /**
@@ -242,7 +261,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const shared = (perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : []).map((detail) => attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER));
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
     const join = values.ending !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values.hook)}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false);
-    const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? [attempt(term.bound.key, () => boundLandmark(term.bound!, writers), PLACEHOLDER)] : [];
+    const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).
     const respectively = style.respectively?.has(term) && i === parts.length - 1 ? ["w-respectively"] : [];
     return [...members, ...respectively, ...(marked[i]?.marker ?? []), join, ...landmark, ...shared];

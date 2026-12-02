@@ -246,6 +246,14 @@ describe("glossToAgeben", () => {
       ["z-Alazun | d-_123,45 | v-see", "zalazun d_123,45 vayebel"],
       ["z-Alazun | d-_gz.named | v-see", "zalazun d@_gz vayebel"],
       ["z-Alazun | d-_gz.named.spelled | v-see", "zalazun dregozun vayebel"],
+      // A calendar date keeps its `_#` (digit-strings.md#time), apart from a clock time.
+      ["h-_#22,7 | z-Azozon | v-walk", "h_#22,7 zazozon vowurol"],
+      ["h-_#9.spelled | z-Azozon | v-walk", "hroenal zazozon vowurol"],
+      ["h-_9 | z-Azozon | v-walk", "h_9 zazozon vowurol"],
+      // Digitless `re` and `ruo` (digitless-exponents.md#digitless, stacked-markers.md).
+      ["z-Azozon | [d-dog | g-some-label] | v-see", "zazozon dodozel g_ vayebel"],
+      ["z-Azozon | [d-dog | g-some-label.spelled] | v-see", "zazozon dodozel grel vayebel"],
+      ["[z-Azozon | g-some-rank-from-end] | v-see", "zazozon gruol vayebel"],
       // Stance numbers, and a numeric prefix with a digitless exponent.
       ["z-Alazun | v-departure | th-80-percent-likely", "zalazun vudurul th+80"],
       ["z-Alazun | th-4th-hand | v-departure", "zalazun throhul vudurul"],

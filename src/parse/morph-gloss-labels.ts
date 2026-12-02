@@ -314,8 +314,14 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
     if (stem.marker === "+") return "more-than-one";
     if (stem.marker === "-") return "negative-unspecified";
     if (stem.marker === "#") return "some-rank";
-    return String(stem.marker);
+    // `re` is some code or label, `ruo` some rank from the end (digitless-exponents.md#digitless); a date keeps `_#`.
+    if ((stem.marker === "_" || stem.marker === "re") && !stem.calendarOrdinal) return "some-label";
+    if (stem.marker === "#-" || stem.marker === "ruo") return "some-rank-from-end";
+    if (!stem.calendarOrdinal) return String(stem.marker);
   }
+
+  // A calendar date keeps its `#`, so it never reads as a clock time (digit-strings.md#time: `h_#9` vs `h_9`).
+  if (stem.calendarOrdinal) return `_#${stem.groups.map(formatNumberGroup).filter(Boolean).join(",")}`;
 
   const first = stem.groups[0];
   const simpleMantissa =

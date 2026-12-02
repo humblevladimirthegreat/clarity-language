@@ -817,6 +817,7 @@ describe("morphGlossLine — verb-phrase join items", () => {
     expectLine("dabedal zazozon vugudol vozedal val.", "d-popcorn | z-Azozon | [v-cooking | v-eat | v-and]");
     expectLine("hadurom zazozon vugudol veruvol val.", "h-haste | z-Azozon | [v-cooking | v-run | v-and]");
     expectLine("h_15,30 zazozon vowurol veruvol val.", "h-_15,30 | z-Azozon | [v-walk | v-run | v-and]");
+    expectLine("h_#22,7 zazozon vowurol veruvol val.", "h-_#22,7 | z-Azozon | [v-walk | v-run | v-and]");
     expectLine("zazozon vugudol vozedal val dabedal.", "z-Azozon | [v-cooking | v-eat | v-and | d-popcorn]");
     expectLine("zazozon vugudol veruvol val hadurom.", "z-Azozon | [v-cooking | v-run | v-and | h-haste]");
     expectLine("zazozon vugudol vozedal val bahelan hahunom.", "z-Azozon | [v-cooking | v-eat | v-and | b-Ahelan | h-intensity]");
