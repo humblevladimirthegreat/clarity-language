@@ -13,7 +13,7 @@ Sections named by data:
 - #adverbs-h: 3 construction homes, 1 interpreter row, 1 interpreter class, 9 canonical choices
 - #stance-th: 7 canonical choices
 - #which-covers-which: 99 pair-table rules, 8 canonical choices
-- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 1 canonical choice
+- #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 2 canonical choices
 Inbound links: npm run page-refs -- clause.md
 -->
 

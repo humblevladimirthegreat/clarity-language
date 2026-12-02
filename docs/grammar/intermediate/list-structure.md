@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #shared-after-the-join: 2 construction homes, 1 rejection, 4 interpreter rows, 4 interpreter classes
+- #shared-after-the-join: 2 construction homes, 1 rejection, 4 interpreter rows, 4 interpreter classes, 1 canonical choice
 - #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter row, 1 interpreter class
 Inbound links: npm run page-refs -- list-structure.md
 -->

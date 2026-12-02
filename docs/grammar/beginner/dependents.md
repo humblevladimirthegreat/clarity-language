@@ -6,9 +6,9 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter rows, 3 interpreter classes, 2 boundary cells, 1 canonical choice
+- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter rows, 3 interpreter classes, 2 boundary cells, 2 canonical choices
 - #hinges: 2 rejections, 9 overlay rows, 6 interpreter rows, 6 interpreter classes, 1 frame key, 13 pair-table rules
-- #time-hinges: 1 canonical choice
+- #time-hinges: 2 canonical choices
 - #so-that: 1 rejection
 Inbound links: npm run page-refs -- dependents.md
 -->
