@@ -16,6 +16,8 @@ import { ZONES_PIECE as body_frames_ZONES_PIECE } from "./body-frames.js";
 import { RESUMES_PIECE as body_links_RESUMES_PIECE } from "./body-links.js";
 import { ADVERB_DETAILS as details_adverb_ADVERB_DETAILS } from "./details-adverb.js";
 import { TIME_HINGE_DETAILS as details_hinge_TIME_HINGE_DETAILS } from "./details-hinge.js";
+import { ISLAND_DETAILS as details_island_ISLAND_DETAILS } from "./details-island.js";
+import { LIKENESS_DETAILS as details_likeness_LIKENESS_DETAILS } from "./details-likeness.js";
 import { PLACE_DETAILS as details_place_PLACE_DETAILS } from "./details-place.js";
 import { RANGE_DETAILS as details_range_RANGE_DETAILS } from "./details-range.js";
 import { RELATION_DETAILS as details_relation_RELATION_DETAILS } from "./details-relation.js";
@@ -26,6 +28,7 @@ import { BINDER_FRAMES as frames_binder_BINDER_FRAMES } from "./frames-binder.js
 import { HINGE_FRAMES as frames_hinge_HINGE_FRAMES } from "./frames-hinge.js";
 import { OCCASION_FRAMES as frames_occasion_OCCASION_FRAMES } from "./frames-occasion.js";
 import { SAY_FRAMES as frames_say_SAY_FRAMES } from "./frames-say.js";
+import { SPAN_FRAMES as frames_span_SPAN_FRAMES } from "./frames-span.js";
 import { STANCE_FRAMES as frames_stance_STANCE_FRAMES } from "./frames-stance.js";
 import { STANDALONE_JOIN_FRAMES as frames_stance_STANDALONE_JOIN_FRAMES } from "./frames-stance.js";
 import { CONTRARY_FRAMES as frames_zone_CONTRARY_FRAMES } from "./frames-zone.js";
@@ -41,6 +44,7 @@ import { BLANK_TERMS as terms_blank_BLANK_TERMS } from "./terms-blank.js";
 import { LIST_TERMS as terms_list_LIST_TERMS } from "./terms-list.js";
 import { NUMBER_TERMS as terms_number_NUMBER_TERMS } from "./terms-number.js";
 import { PRONOUN_TERMS as terms_pronoun_PRONOUN_TERMS } from "./terms-pronoun.js";
+import { QUOTE_TERMS as terms_quote_QUOTE_TERMS } from "./terms-quote.js";
 import { SPECIAL_TERMS as terms_special_SPECIAL_TERMS } from "./terms-special.js";
 import { THING_TERMS as terms_thing_THING_TERMS } from "./terms-thing.js";
 
@@ -52,6 +56,7 @@ export const FRAME_ENTRIES: readonly Sourced<FrameEntry>[] = [
   { file: "src/realize/frames-hinge.ts", name: "HINGE_FRAMES", get entry() { return frames_hinge_HINGE_FRAMES; } },
   { file: "src/realize/frames-occasion.ts", name: "OCCASION_FRAMES", get entry() { return frames_occasion_OCCASION_FRAMES; } },
   { file: "src/realize/frames-say.ts", name: "SAY_FRAMES", get entry() { return frames_say_SAY_FRAMES; } },
+  { file: "src/realize/frames-span.ts", name: "SPAN_FRAMES", get entry() { return frames_span_SPAN_FRAMES; } },
   { file: "src/realize/frames-stance.ts", name: "STANCE_FRAMES", get entry() { return frames_stance_STANCE_FRAMES; } },
   { file: "src/realize/frames-stance.ts", name: "STANDALONE_JOIN_FRAMES", get entry() { return frames_stance_STANDALONE_JOIN_FRAMES; } },
   { file: "src/realize/frames-zone.ts", name: "CONTRARY_FRAMES", get entry() { return frames_zone_CONTRARY_FRAMES; } },
@@ -60,6 +65,8 @@ export const FRAME_ENTRIES: readonly Sourced<FrameEntry>[] = [
 export const DETAIL_ENTRIES: readonly Sourced<DetailEntry>[] = [
   { file: "src/realize/details-adverb.ts", name: "ADVERB_DETAILS", get entry() { return details_adverb_ADVERB_DETAILS; } },
   { file: "src/realize/details-hinge.ts", name: "TIME_HINGE_DETAILS", get entry() { return details_hinge_TIME_HINGE_DETAILS; } },
+  { file: "src/realize/details-island.ts", name: "ISLAND_DETAILS", get entry() { return details_island_ISLAND_DETAILS; } },
+  { file: "src/realize/details-likeness.ts", name: "LIKENESS_DETAILS", get entry() { return details_likeness_LIKENESS_DETAILS; } },
   { file: "src/realize/details-place.ts", name: "PLACE_DETAILS", get entry() { return details_place_PLACE_DETAILS; } },
   { file: "src/realize/details-range.ts", name: "RANGE_DETAILS", get entry() { return details_range_RANGE_DETAILS; } },
   { file: "src/realize/details-relation.ts", name: "RELATION_DETAILS", get entry() { return details_relation_RELATION_DETAILS; } },
@@ -70,6 +77,7 @@ export const TERM_ENTRIES: readonly Sourced<TermEntry>[] = [
   { file: "src/realize/terms-list.ts", name: "LIST_TERMS", get entry() { return terms_list_LIST_TERMS; } },
   { file: "src/realize/terms-number.ts", name: "NUMBER_TERMS", get entry() { return terms_number_NUMBER_TERMS; } },
   { file: "src/realize/terms-pronoun.ts", name: "PRONOUN_TERMS", get entry() { return terms_pronoun_PRONOUN_TERMS; } },
+  { file: "src/realize/terms-quote.ts", name: "QUOTE_TERMS", get entry() { return terms_quote_QUOTE_TERMS; } },
   { file: "src/realize/terms-special.ts", name: "SPECIAL_TERMS", get entry() { return terms_special_SPECIAL_TERMS; } },
   { file: "src/realize/terms-thing.ts", name: "THING_TERMS", get entry() { return terms_thing_THING_TERMS; } },
 ];
