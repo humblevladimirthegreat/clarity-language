@@ -1,0 +1,98 @@
+/**
+ * Reader values the realizer reads (phase 15's core units): each case reads one text and checks the values one change
+ * put in the reading. Kept apart from `read.test.ts`, which is near the code-layout ceiling.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, it } from "node:test";
+
+import { createClassifyTables } from "../parse/classify.js";
+import { readText } from "./read.js";
+import type { Detail, Frame, Reading } from "./types.js";
+
+const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const tables = createClassifyTables(
+  readFileSync(join(rootDir, "data", "lexicon-published.csv"), "utf8"),
+  readFileSync(join(rootDir, "data", "lexicon-overlays.csv"), "utf8"),
+  readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8"),
+  readFileSync(join(rootDir, "data", "word-slots.csv"), "utf8"),
+);
+
+const read = (text: string): Reading[] => readText(text, tables);
+
+/** Every object under `value` with the given `key`, skipping the links back up the tree. */
+function keyed(value: unknown, key: string, seen = new Set<object>()): (Frame | Detail)[] {
+  if (value === null || typeof value !== "object" || seen.has(value) || typeof (value as { raw?: unknown }).raw === "string") return [];
+  seen.add(value);
+  const own = (value as { key?: string }).key === key ? [value as Frame | Detail] : [];
+  return [...own, ...Object.entries(value).filter(([k]) => !["source", "people"].includes(k)).flatMap(([, child]) => keyed(child, key, seen))];
+}
+
+describe("reader (C15): values the realizer reads", () => {
+  it("sentence-linkers.md: a force a linker carries past the period says so, with the turn's question type", () => {
+    const [, second] = read("yel zodozel vowurol. xezem zogozel veruvol.");
+    const force = second!.frames.find((f) => f.key === "edge:force");
+    assert.equal(force?.values.carried, "linker");
+    assert.equal(force?.values.ask, "yesNo");
+  });
+
+  it("sentence-linkers.md: a `-r` linker resuming a published one keeps the resumed linker's gloss", () => {
+    const [, , third] = read("zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.");
+    const linker = third!.links.find((l) => l.kind === "linker");
+    assert.equal(linker?.values?.gloss, "therefore");
+    assert.equal(linker?.values?.ending, "r");
+    assert.equal(linker?.values?.root, undefined);
+  });
+
+  it("spans.md: a span word keeps its bracket, marks, editorial close and letter; an opaque span its payload", () => {
+    const literal = read("zahelan d@[onuren alazun] vozuyel.")[0]!.claim.roles.d;
+    assert.ok(literal?.kind === "literal");
+    assert.equal(literal.values?.bracket, "[");
+    assert.equal(literal.values?.marks, "@");
+    const aside = read("zazozon vowurol th(zemem gelazem).")[0]!.claim.details.find((d) => d.values.bracket === "(");
+    assert.equal(aside?.values.pos, "th");
+    const [closed] = keyed(read("zazozon d[abezum#] vezuyol."), "unit:writingSpan") as Frame[];
+    assert.equal(closed?.values.close, "#");
+    const [loan] = keyed(read("zazozon h<allegro> vowurol."), "unit:writingSpan") as Frame[];
+    assert.equal(loan?.values.payload, "allegro");
+    assert.equal(loan?.values.bracket, "<");
+    assert.equal(loan?.values.pos, "h");
+  });
+
+  it("extra-noun-hooks.md: a hook on the left of its landmark is a detail of the term it follows", () => {
+    const [reading] = read("zazozon danal om balazun vayebel.");
+    const term = reading!.claim.roles.d;
+    assert.ok(term && "details" in term && term.details?.some((d) => d.values.onLeft));
+  });
+
+  it("conversation-length.md: a talk-length greeting hosts the name it greets with", () => {
+    const [named] = read("alazuxen.");
+    const greeting = named!.frames.find((f) => f.key === "reading:greeting");
+    assert.ok(greeting?.hosted?.kind === "thing" && greeting.hosted.root === "alazu");
+    const [speaker] = read("uwexun.");
+    assert.equal(speaker!.frames.find((f) => f.key === "reading:greeting")?.hosted?.kind, "speaker");
+  });
+
+  it("viewpoint.md: a lateral word keeps its arrow root and anchor; facing a landmark, its reach and the landmark", () => {
+    const [plain] = keyed(read("yol vowurol hewuhothazozon."), "unit:h");
+    assert.equal(plain?.values.built, "lateral");
+    assert.equal(plain?.values.root, "ewuho");
+    assert.equal(plain?.values.anchor, "azozo");
+    const [facing] = keyed(read("zazozon vowurol honuhothel blohel."), "unit:h");
+    assert.equal(facing?.values.built, "lateral");
+    assert.equal(facing?.values.landmark, "true");
+    assert.ok(facing?.hosted);
+  });
+
+  it("number-markers.md: a number word keeps its marker apart from its number", () => {
+    const [stance] = keyed(read("zalazun vowurol th+70."), "lexReading:number:th");
+    assert.equal(stance?.values.number, "+70");
+    assert.equal(stance?.values.marker, "+");
+    const verb = read("zazozon vrawal.")[0]!.claim.verb;
+    const values = verb && "values" in verb ? (verb.values as Record<string, string> | undefined) : undefined;
+    assert.equal(values?.marker, "+");
+    assert.ok(values?.number);
+  });
+});

@@ -29,6 +29,10 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 
 - (C14 left) The *Fields:* rows of U17a (`lexReading:number` marker and pos, `lexReading:number:th` marker, `term:number` writingEndingMark).
 
+### From C15f (phase 15, open decision)
+
+- **Standalone `/th/` joins** (moved from C13; `joinSeries:a`, `zazozon vowurol thal.`, verb-and-stance-joins.md#standalone-stance-joins; `thual` is `skipped:unread`): a clause frame comes from `FRAME_KEYS` and `wordFrames` in `src/parse/scope.ts` (the resolve stage; `scope-profiles.ts` pairs frames by family), not from the reader, so each new frame is a parse-stage edit plus a family choice. Asked `-r` cells stay details (`blanks` reaches `clauseScopes`). Waits on the orchestrator's decision (see C15f's report).
+
 ## Unblocked
 
 ### From U14c (phase 12)
