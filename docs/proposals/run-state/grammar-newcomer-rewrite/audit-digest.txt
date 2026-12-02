@@ -58,7 +58,14 @@
   page's own example puts another word in between (A24: a channel bar before a rank join, with
   its offset in between); A25: a bar as *a stance word right before a rank
   join*); a scope sweep (*wherever it sits, the channel covers the whole claim*) that undercuts a
-  placement rule earlier on the same page (A25, usually-vs-must.md).
+  placement rule earlier on the same page (A25, usually-vs-must.md); a writer's own spoken
+  breakdown (letter names, syllables) not checked against the owner's table (A26: initials.md named
+  the letter `l` as `lu`, the digit 8, where letter-names.md says `la`); a writer's paraphrase of a
+  marker or ending that narrows the owner's (A26: `@` *for a named rank*, where number-endings says
+  a title or official label; `roe` as the date marker *under `/h/*`); a count of steps the page's
+  own pattern contradicts (A26: a cousin *two steps* away); a stale label in a table that the
+  lexicon itself carries (P26: hook-compounds.md's fused verbs, logged in TODO.md): report it, do not
+  respell a registered form.
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

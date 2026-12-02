@@ -30,3 +30,8 @@ Logged by `grammar-newcomer-rewrite.md` P25 (2026-12-02):
 
 - **Channel scope over a `blarl` condition.** No page says whether a main-clause channel covers a `blarl` condition. usually-vs-must.md said it does (*wherever it sits, the channel says how you know the whole claim, the cause or condition included*), with no owner and against its own each-case rule, so A25 cut it. Needs a reading, or nothing.
 - **Missing readings on open-ranges.md** (no owner gives them): what `zral oel zrazal` means (shown untranslated); a default when you are unsure whether a range's end is in; the order of the ends under `oel` on a ray (the table shows the lower end first, and no rule states it).
+
+Logged by `grammar-newcomer-rewrite.md` P26 (2026-12-02):
+
+- **Three tensions on generations.md** (A26 found no owner that settles them): `#kin-generations` writes `g#1e0` while `#generation-counting` calls `e0` *usually* redundant, and no page says when it is needed; `xrowamol` reads *the point or points on the current level* while `growamol` never includes the focus, and no page says whether a peer count with no exponent includes the focus; the *Exp omitted* row's *formal default* is unexplained (it looks like digitless-exponents.md's amount rule, where careful writing reads an omitted exponent as ones, which no rank owner states).
+- **When to fuse on hook-compounds.md:** no page says when to choose the fused verb over the verb plus free hook, or the hook prefix over the free hook, and *two different left roots stay distinct* (on `#hook-compounds`) has no clear meaning to the writer who kept it.

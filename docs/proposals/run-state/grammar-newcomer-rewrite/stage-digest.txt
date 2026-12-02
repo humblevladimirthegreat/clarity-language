@@ -152,6 +152,13 @@
   place*), and a scope sweep (*wherever it sits, the channel covers the whole claim*) that undercuts
   a placement rule stated earlier on the same page: a sentence that sums up scope must fit every case
   the page gives.
+- P26's audit (A26) found these; avoid them: a spoken breakdown (letter names, syllable italics)
+  written from memory (initials.md said `lu` for the letter `l`, which is `la`; check each against
+  letter-names.md or the word's own spelling); a paraphrase of a marker that narrows its owner (`@`
+  *for a named rank*, where number-endings says *a title or official label*); a count (*two steps*)
+  that the page's own pattern contradicts. Where the parser's gloss of a word disagrees with the
+  page's English (P26: *product* for a word the lexicon glosses *factory*), report it; do not
+  respell a registered form.
 - P25's full verify failed on a test that reads the order of a page's code spans (initials-docs.test.ts
   pairs each title with the next `z@_` span, and the read-by block does not name it): before you add
   or move an example, run `grep -rl '<page>.md' src --include='*.test.ts'` for a test that reads the
