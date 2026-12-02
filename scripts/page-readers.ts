@@ -28,6 +28,8 @@ import { parseCsv } from "../src/csv.js";
 import { anchorTags, grammarHeadings } from "../src/lint/grammar-anchors.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { CLASSES } from "../src/interpret/classes.js";
+import { citesIn, splitAnchor } from "../src/grammar/check.js";
+import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { loadSoundNames, SOUND_NAME_FILE } from "../src/sound-names.js";
 import { parseWordSlotsCsv, WORD_SLOTS_FILE } from "../src/parse/word-slots.js";
 import { FAMILY_TERMS } from "../src/interpret/inspect-notes.js";
@@ -88,6 +90,7 @@ const REGISTRIES: readonly Registry[] = [
   { name: "discourse-slots", kind: "section", singular: "discourse slot cell", plural: "discourse slot cells" },
   { name: "terms", kind: "section", singular: "inspect term", plural: "inspect terms" },
   { name: "canonical-choices", kind: "section", singular: "canonical choice", plural: "canonical choices" },
+  { name: "grammar-rows", kind: "section", singular: "grammar row cite (src/grammar/)", plural: "grammar row cites (src/grammar/)" },
   { name: "cues", kind: "page", singular: "cue (claritish-triggers.csv)", plural: "cues (claritish-triggers.csv)" },
   { name: "flows", kind: "page", singular: "flow (claritish-flows.json)", plural: "flows (claritish-flows.json)" },
   { name: "cheat-sheet", kind: "page", singular: "cheat-sheet row", plural: "cheat-sheet rows" },
@@ -108,6 +111,9 @@ const READ_FILES = new Set([
   "src/parse/discourse-slots.ts",
   "src/interpret/inspect-notes.ts",
   REALIZER,
+  ...GRAMMAR_FILES.map((f) => f.file),
+  // Not a registry: it reads the pages that grammar-row cites name, to check each quote (src/grammar/check.ts).
+  "scripts/grammar-rows.ts",
 ]);
 
 // ---------------------------------------------------------------- page contracts
@@ -332,6 +338,13 @@ function registryRefs(): RegistryRef[] {
   }
   for (const row of canonicalChoiceRows(readFileSync(join(REPO_ROOT, REALIZER), "utf8"))) {
     for (const a of row.anchors) refs.push(anchorRef("canonical-choices", a, `${REALIZER}:${row.line}`, "docs/meta"));
+  }
+  // A grammar file's rows cite the sections they rest on (src/grammar/check.ts reads the same cites).
+  for (const file of GRAMMAR_FILES) {
+    for (const cite of citesIn(file)) {
+      const { page, id } = splitAnchor(cite.anchor, file.page);
+      refs.push(anchorRef("grammar-rows", `${page}#${id}`, file.file));
+    }
   }
   for (const row of parseCsv(readData("claritish-triggers.csv")).rows) {
     refs.push(lessonRef("cues", row.lesson ?? "", `claritish-triggers.csv ${row.id}`));
