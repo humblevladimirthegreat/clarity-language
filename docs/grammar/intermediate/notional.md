@@ -75,7 +75,7 @@ To reason from a premise you do not grant, suppose it with `theyur`. The supposi
 
 > `zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`
 >
-> z-Azozon | th-NOTIONAL-suppose | g-role-agent-teach . x-it-follows | z-Azozon | v-teach . z-Azozon | v-teach | th-DEDUCED | [th-if | bl-that-clause] | [z-Azozon | g-role-agent-teach]
+> z-Azozon | th-NOTIONAL-suppose | g-role-agent-teach . x-it-follows | z-Azozon | v-teach . z-Azozon | v-teach | th-DEDUCED | [th-if | bl-that-clause] | z-Azozon | g-role-agent-teach
 >
 > "Suppose Azozon is a teacher. Then Azozon teaches. So if Azozon is a teacher, it follows that Azozon teaches."
 

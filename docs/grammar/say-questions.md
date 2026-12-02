@@ -98,7 +98,7 @@ To say the feeling *makes sense*, put your own stance in the main sentence and t
 
 > `wowetham goyom zarl zezuyol wawethumam goyom theyomawan.`
 >
-> [w-understanding-met-for-a-while | g-stimulus] | z-that-clause | [z-speech | [w-relatedness-unmet-modifiable-STAYING-LINGERING | g-stimulus]] | th-CLUES-listener
+> [w-understanding-met-for-a-while | g-stimulus] | z-that-clause | z-speech | [w-relatedness-unmet-modifiable-STAYING-LINGERING | g-stimulus] | th-CLUES-listener
 >
 > "It makes sense to me that the talk weighs on you."
 

@@ -72,7 +72,7 @@ A [cause or condition](/causation) on a general claim says how things work. It h
 
 > `zual gogozel vezuvel thewom thohem blarl zogozer guzemel.`
 >
-> [z-everything | g-cat] | v-sleep | th-CAUSE | [th-if | bl-that-clause] | [z-←cat | g-sleepy]
+> [z-everything | g-cat] | v-sleep | th-CAUSE | [th-if | bl-that-clause] | z-←cat | g-sleepy
 >
 > "Every cat sleeps when it is sleepy; that is how it works."
 
@@ -153,7 +153,7 @@ z-Azozon | h-always.open | v-sit
 **2.** `zual gogozel vezuvel thewom thohem blarl zogozer guzemel.`
 
 ::: details Show answer
-[z-everything | g-cat] | v-sleep | th-CAUSE | [th-if | bl-that-clause] | [z-←cat | g-sleepy]
+[z-everything | g-cat] | v-sleep | th-CAUSE | [th-if | bl-that-clause] | z-←cat | g-sleepy
 
 *Every cat sleeps when it is sleepy; that is how it works.*
 :::

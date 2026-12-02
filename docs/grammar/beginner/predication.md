@@ -39,7 +39,7 @@ The same holds when a noun has two `/ɡ/` words and a period. Only the last one 
 
 > `zodozel gonumul gelazem.`
 >
-> [z-dog | g-angry | g-big]
+> [z-dog | g-angry] | g-big
 >
 > "An angry dog is big."
 
@@ -84,7 +84,7 @@ A kind word followed by a quality is the case above: the last `/ɡ/` word is the
 
 > `zazozon godozel gelazem.`
 >
-> [z-Azozon | g-dog | g-big]
+> [z-Azozon | g-dog] | g-big
 >
 > "Azozon the dog is big."
 
@@ -267,7 +267,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 ::: details Show answer
 `zebayol gonumul gazabanam.`
 
-[z-police | g-angry | g-japanese]
+[z-police | g-angry] | g-japanese
 
 Only the last `/ɡ/` word is the claim, and `gonumul` before it says which officer you mean. `zebayol gazabanam gonumul.` says *a Japanese police officer is angry*.
 :::
@@ -333,7 +333,7 @@ z-page | v-exist
 **3.** `zazozon gebayol geruvol.`
 
 ::: details Show answer
-[z-Azozon | g-police | g-run]
+[z-Azozon | g-police] | g-run
 
 *Azozon the police officer is running.*
 

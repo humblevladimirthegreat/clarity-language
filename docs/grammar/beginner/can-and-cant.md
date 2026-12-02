@@ -160,7 +160,7 @@ Here is the `/w/` form, with `wodaxam` immediately before `guzemel` (*sleepy*), 
 
 > `zazozon dogozel wodaxam guzemel vayebel.`
 >
-> z-Azozon | [d-cat | [w-ABIL-able | g-sleepy]] | v-see
+> z-Azozon | [d-cat | [w-ABIL-able.abstract | g-sleepy]] | v-see
 >
 > "Azozon sees a cat that can be sleepy."
 

@@ -20,7 +20,7 @@ English *so … that* ties a result to how much of something there is (*so tired
 
 > `zazozon welazem gadamul hahom blarl zazozor vezuvel.`
 >
-> [z-Azozon | [w-very | g-tired]] | [h-so-result | bl-that-clause] | z-←Azozon | v-sleep
+> z-Azozon | [w-very | g-tired] | [h-so-result | bl-that-clause] | z-←Azozon | v-sleep
 >
 > "Azozon is so tired that they sleep."
 
@@ -44,7 +44,7 @@ A `bl-` noun in place of `blarl` names the result as one event, with no second c
 
 > `zazozon welazem gadamul hahom blezuvel.`
 >
-> [z-Azozon | [w-very | g-tired]] | [h-so-result | bl-sleep]
+> z-Azozon | [w-very | g-tired] | [h-so-result | bl-sleep]
 >
 > "Azozon is so tired that sleep follows."
 
@@ -173,7 +173,7 @@ z-Azozon | [d-cocktail | [g-after | bl-dance]] | v-drink
 ::: details Show answer
 `zazozon welazem guzezam hahom blarl zahelan vehohel.`
 
-[z-Azozon | [w-very | g-slow]] | [h-so-result | bl-that-clause] | z-Ahelan | v-sit
+z-Azozon | [w-very | g-slow] | [h-so-result | bl-that-clause] | z-Ahelan | v-sit
 :::
 
 **3.** *Alazun dances so hastily that Ahelan cries.*
@@ -205,7 +205,7 @@ z-Ahelan | [d-cocktail | [g-before | bl-dance]] | [v-drink | v-not]
 **2.** `zahelan welazem gonumul hahom blarl zahelar dagudal vobovol.`
 
 ::: details Show answer
-[z-Ahelan | [w-very | g-angry]] | [h-so-result | bl-that-clause] | z-←Ahelan | d-cocktail | v-throw
+z-Ahelan | [w-very | g-angry] | [h-so-result | bl-that-clause] | z-←Ahelan | d-cocktail | v-throw
 
 *Ahelan is so angry that she throws the cocktail.*
 :::
@@ -213,7 +213,7 @@ z-Ahelan | [d-cocktail | [g-before | bl-dance]] | [v-drink | v-not]
 **3.** `zalazun vudurol. xezem zazozon welazem guzezam hahom blarl zazozor vehohel.`
 
 ::: details Show answer
-z-Alazun | v-dance . x-however | [z-Azozon | [w-very | g-slow]] | [h-so-result | bl-that-clause] | z-←Azozon | v-sit
+z-Alazun | v-dance . x-however | z-Azozon | [w-very | g-slow] | [h-so-result | bl-that-clause] | z-←Azozon | v-sit
 
 *Alazun dances. However, Azozon is so slow that they sit down.*
 :::
@@ -221,7 +221,7 @@ z-Alazun | v-dance . x-however | [z-Azozon | [w-very | g-slow]] | [h-so-result |
 **4.** `zazozon welazem gonumul hahom blagamul.`
 
 ::: details Show answer
-[z-Azozon | [w-very | g-angry]] | [h-so-result | bl-cry]
+z-Azozon | [w-very | g-angry] | [h-so-result | bl-cry]
 
 *Azozon is so angry that crying follows.*
 :::

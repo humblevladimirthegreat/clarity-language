@@ -272,7 +272,7 @@ A change in points is a measure phrase on `oduru`, like *two hours*. **`yo`** (`
 ::: details Show answer
 `zebebulx gradol grugel`
 
-[z-pill-x | g-two | g-third-of]
+[z-pill-x | g-two] | g-third-of
 :::
 
 **5.** *Azozon pays a bottle for two hours.*
@@ -304,7 +304,7 @@ z-bottle-x | g-50yo
 
 ::: details Show answer
 
-[z-bottle-x | g-three | g-quarter-of]
+[z-bottle-x | g-three] | g-quarter-of
 
 *Three quarters of the bottles.*
 :::

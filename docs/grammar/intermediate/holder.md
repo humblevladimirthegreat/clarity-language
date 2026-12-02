@@ -233,7 +233,7 @@ A sake word or a feeling word under a holder gives the holder's stake and the ho
 
 > `zonal wawethumel goyom blalazun theyomazozon.`
 >
-> [z-memo | [[w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | bl-Alazun]] | th-CLUES-Azozon
+> z-memo | [[w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | bl-Alazun] | th-CLUES-Azozon
 >
 > "I gather Azozon resents Alazun over the memo, and it has settled in."
 
@@ -309,7 +309,7 @@ Each clause has one holder, which covers the clause and any dependent sentence i
 
 > `wawethum goyom zarl zalazun wawethum goyom theyomazozon.`
 >
-> [w-relatedness-unmet-modifiable | g-stimulus] | z-that-clause | [z-Alazun | [w-relatedness-unmet-modifiable | g-stimulus]] | th-CLUES-Azozon
+> [w-relatedness-unmet-modifiable | g-stimulus] | z-that-clause | z-Alazun | [w-relatedness-unmet-modifiable | g-stimulus] | th-CLUES-Azozon
 >
 > "It sits badly with me that, as I gather, Alazun sits badly with Azozon."
 

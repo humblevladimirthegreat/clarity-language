@@ -367,7 +367,7 @@ English *If he'd left, the door would still be locked* is not this hinge. Write 
 
 > `zohel galewul haram theyom blral hunom blarl zalazun vudurul.`
 >
-> [z-door | g-locked] | h-RESIDUE | [th-CLUES | bl-later] | [h-as-of.bookmark | bl-that-clause] | z-Alazun | v-departure
+> z-door | g-locked | h-RESIDUE | [th-CLUES | bl-later] | [h-as-of.bookmark | bl-that-clause] | z-Alazun | v-departure
 >
 > "If Alazun had left, the door would still be locked."
 
@@ -395,7 +395,7 @@ When the condition is known to be false (*If Alazun had left…*), keep the book
 
 > `zohel galewul haram theyom blral hunom blarl zalazun theyur vudurul.`
 >
-> [z-door | g-locked] | h-RESIDUE | [th-CLUES | bl-later] | [h-as-of.bookmark | bl-that-clause] | z-Alazun | th-NOTIONAL-suppose | v-departure
+> z-door | g-locked | h-RESIDUE | [th-CLUES | bl-later] | [h-as-of.bookmark | bl-that-clause] | z-Alazun | th-NOTIONAL-suppose | v-departure
 >
 > "If Alazun had left, the door would still be locked." (Alazun did not leave)
 
@@ -405,7 +405,7 @@ English often uses *because* for *speaker grounds* (*it rained, because the stre
 
 > `verulal theyol blarl zugalal gagulel.`
 >
-> v-rain | [th-CLUES.strong | bl-that-clause] | [z-cloud | g-gray]
+> v-rain | [th-CLUES.strong | bl-that-clause] | z-cloud | g-gray
 >
 > "It is raining, judging by the gray clouds." (strong clues)
 
@@ -931,7 +931,7 @@ A feeling word is how you feel *now*. The stimulus can sit anywhere in time. To 
 
 > `zezuyol wawethumel goyom thevum blrul.`
 >
-> [z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus]] | [th-MEMORY | bl-earlier]
+> z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | [th-MEMORY | bl-earlier]
 >
 > "I resent the dialogue, which is over, and the feeling has settled in; I was there."
 
@@ -964,13 +964,13 @@ To say you *felt* it at another time, date the feeling itself with [stance as-of
 
 > `zezuyol wawethumel goyom thenam blezuyol.`
 >
-> [z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus]] | [th-as-of.ledger | bl-speech]
+> z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | [th-as-of.ledger | bl-speech]
 >
 > "I resented the dialogue at the time." (nothing is said about now)
 
 > `zezuyol wawethumel goyom thevum thenam blezuyol.`
 >
-> [z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus]] | th-MEMORY | [th-as-of.ledger | bl-speech]
+> z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | th-MEMORY | [th-as-of.ledger | bl-speech]
 >
 > "I remember resenting the dialogue at the time."
 
@@ -985,19 +985,19 @@ An urge says where the feeling *pulls* you. It does not say who *caused* it. Nam
 
 > `zezuyol wawethumem goyom blazozon thahum blerulal.`
 >
-> [z-speech | [[w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Azozon]] | [th-because | bl-rain]
+> z-speech | [[w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Azozon] | [th-because | bl-rain]
 >
 > "Irritated at Azozon about the dialogue, but the rain caused it."
 
 > `zonal wawethumel goyom blalazun thahum blarl zalazun vezuyol.`
 >
-> [z-memo | [[w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | bl-Alazun]] | [th-because | bl-that-clause] | z-Alazun | v-tell
+> z-memo | [[w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | bl-Alazun] | [th-because | bl-that-clause] | z-Alazun | v-tell
 >
 > "Resentful at Alazun about the memo, because Alazun spoke." (a cause, and no one is blamed)
 
 > `zonal wawethumel goyom blalazun thomam thahul blarl zalazun vezuyol.`
 >
-> [z-memo | [[w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | bl-Alazun]] | th-MAY | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
+> z-memo | [[w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | bl-Alazun] | th-MAY | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
 >
 > "Resentful at Alazun about the memo; maybe Alazun was wrong to speak."
 
@@ -1031,7 +1031,7 @@ Most of these feelings are about the *understanding* sake: whether something mak
 
 > `zewal wodethamar goyom themem.`
 >
-> [z-present | [w-pleasure-met-for-a-while-STAYING-FLEETING | g-stimulus]] | th-MIRATIVE
+> z-present | [w-pleasure-met-for-a-while-STAYING-FLEETING | g-stimulus] | th-MIRATIVE
 >
 > "Pleasantly surprised by the present, and savoring the moment."
 

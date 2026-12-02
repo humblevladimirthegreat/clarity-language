@@ -346,7 +346,7 @@ On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a dur
 
 > `zezuyol wawethumel goyom thevum blrul.`
 >
-> [z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus]] | [th-MEMORY | bl-earlier]
+> z-speech | [w-relatedness-unmet-modifiable-AIMED-SETTLED | g-stimulus] | [th-MEMORY | bl-earlier]
 >
 > "I resent the dialogue, which is over, and the feeling has settled in; I was there."
 
@@ -398,7 +398,7 @@ The ending on the channel grades the grounds ([evidence strength](#evidence-stre
 
 > `verulal theyol blarl zugalal gagulel.`
 >
-> v-rain | [th-CLUES.strong | bl-that-clause] | [z-cloud | g-gray]
+> v-rain | [th-CLUES.strong | bl-that-clause] | z-cloud | g-gray
 >
 > "It is raining, judging by the gray clouds." (strong clues)
 
@@ -406,7 +406,7 @@ For a forecast, keep the [offset](#forecast) `blral` and put `blarl` after it. W
 
 > `verulal thubol blral blarl zugalal gagulel.`
 >
-> v-rain | [th-PATTERN.strong | [bl-later | bl-that-clause]] | [z-cloud | g-gray]
+> v-rain | [th-PATTERN.strong | [bl-later | bl-that-clause]] | z-cloud | g-gray
 >
 > "It will rain, going by the well-established pattern, given the gray clouds."
 
@@ -639,7 +639,7 @@ z-Alazun | th-MEMORY | d-radio | v-see . y-statement | z-Alazun | v-sleep
 **2.** `verulal thubol blral blarl zugalal gagulel.`
 
 ::: details Show answer
-v-rain | [th-PATTERN.strong | [bl-later | bl-that-clause]] | [z-cloud | g-gray]
+v-rain | [th-PATTERN.strong | [bl-later | bl-that-clause]] | z-cloud | g-gray
 
 *It will rain, going by the well-established pattern, given the gray clouds.*
 :::
@@ -667,7 +667,7 @@ z-Azozon | th-DEDUCED | th-2nd-hand | v-tell | b-Ahelan
 ::: details Show answer
 `zerulal vuzuvem thanal blarl zugalal gagulel xam zerulal gohem blugalal gagulel.`
 
-z-rain | v-exist | [th-DEDUCED.strong | bl-that-clause] | [[z-cloud | g-gray] | x-and.open | z-rain | [g-if | [bl-cloud | g-gray]]]
+z-rain | v-exist | [th-DEDUCED.strong | bl-that-clause] | [z-cloud | g-gray | x-and.open | z-rain | [g-if | [bl-cloud | g-gray]]]
 
 DEDUCED with **-l** means you could show every step; **-m** means you could name the premises and the rule.
 :::

@@ -202,7 +202,7 @@ z-Alazun | h-RESIDUE | v-fight
 ::: details Show answer
 `zahelan welazem gonumul hahom blarl zalazun vagamul.`
 
-[z-Ahelan | [w-very | g-angry]] | [h-so-result | bl-that-clause] | z-Alazun | v-cry
+z-Ahelan | [w-very | g-angry] | [h-so-result | bl-that-clause] | z-Alazun | v-cry
 
 **Rule:** [Result (*so … that*)](more-hinges.md#result-hinge)
 :::

@@ -187,7 +187,7 @@ A dependent with a seam word of its own switches the holder for that sentence on
 
 > `wawethum goyom zarl zalazun wawethum goyom theyomazozon.`
 >
-> [w-relatedness-unmet-modifiable | g-stimulus] | z-that-clause | [z-Alazun | [w-relatedness-unmet-modifiable | g-stimulus]] | th-CLUES-Azozon
+> [w-relatedness-unmet-modifiable | g-stimulus] | z-that-clause | z-Alazun | [w-relatedness-unmet-modifiable | g-stimulus] | th-CLUES-Azozon
 >
 > "It sits badly with me that, as I gather, Alazun sits badly with Azozon."
 

@@ -239,7 +239,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 
 > `zazozon gugowul hual.`
 >
-> [z-Azozon | g-quiet] | h-always
+> z-Azozon | g-quiet | h-always
 >
 > "Azozon is always quiet."
 

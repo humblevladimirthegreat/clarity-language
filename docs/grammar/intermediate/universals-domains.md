@@ -295,7 +295,7 @@ A tag assigned inside that reach expires with it, even one on a plain phrase: un
 
 > `zual gogozel zwal vezuvel thohem blarl zwar guzemel.`
 >
-> [[z-everything | g-cat] | z-tag.A] | v-sleep | [th-if | bl-that-clause] | [z-←tag.A | g-sleepy]
+> [[z-everything | g-cat] | z-tag.A] | v-sleep | [th-if | bl-that-clause] | z-←tag.A | g-sleepy
 >
 > "Every cat A sleeps if A is sleepy."
 

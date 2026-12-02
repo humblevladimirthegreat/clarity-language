@@ -50,7 +50,7 @@ The mirative says only that the news was unexpected, not whether it is good or b
 
 > `zewal wawethamar goyom themem.`
 >
-> [z-present | [w-relatedness-met-for-a-while-STAYING-FLEETING | g-stimulus]] | th-MIRATIVE
+> z-present | [w-relatedness-met-for-a-while-STAYING-FLEETING | g-stimulus] | th-MIRATIVE
 >
 > "To my surprise, the present gives me a moment of warmth, and I savor it."
 

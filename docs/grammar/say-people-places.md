@@ -304,7 +304,7 @@ English *brother*, *sister*, *aunt*, *grandmother* name one layer of the family 
 
 > `zeyel guvugel growamol blazozon`
 >
-> [z-person | g-female | [g-#-e0 | bl-Azozon]]
+> [z-person | g-female] | [g-#-e0 | bl-Azozon]
 >
 > "Azozon's sister"
 

@@ -395,7 +395,7 @@ th-MAY | th-physical-met-for-a-while-STAYING-LINGERING
 **4.** `zuwen gemel thahum blerulal.`
 
 ::: details Show answer
-[z-speaker | g-surprise] | [th-because | bl-rain]
+z-speaker | g-surprise | [th-because | bl-rain]
 
 *I am surprised. The rain caused it.*
 :::

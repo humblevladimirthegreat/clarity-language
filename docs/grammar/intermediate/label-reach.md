@@ -37,7 +37,7 @@ To say the kind holds at every time, add `hual` (*always*) after the kind word:
 
 > `zazozon godozel hual.`
 >
-> [z-Azozon | g-dog] | h-always
+> z-Azozon | g-dog | h-always
 >
 > "Azozon is always a dog."
 
@@ -197,7 +197,7 @@ z-statue | [g-guard | g-not] | h-always
 **1.** `zalazun gagayul hual.`
 
 ::: details Show answer
-[z-Alazun | g-guard] | h-always
+z-Alazun | g-guard | h-always
 
 *Alazun is always a guard.*
 :::
@@ -205,7 +205,7 @@ z-statue | [g-guard | g-not] | h-always
 **2.** `zahelan gugowul hual.`
 
 ::: details Show answer
-[z-Ahelan | g-quiet] | h-always
+z-Ahelan | g-quiet | h-always
 
 *Ahelan is always quiet.*
 :::

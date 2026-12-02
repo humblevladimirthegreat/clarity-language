@@ -82,7 +82,7 @@ Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azozon walks only if it
 
 > `zerulal gebem gahum blugalal.`
 >
-> [z-rain | g-only-if | [g-because | bl-cloud]]
+> z-rain | [g-only-if | [g-because | bl-cloud]]
 >
 > "There is rain only because there are clouds."
 
@@ -364,7 +364,7 @@ z-Ahelan | v-sit | [th-iff.needed | bl-that-clause] | z-Azozon | v-pour
 **5.** `zegewam gebem gahum blerulal.`
 
 ::: details Show answer
-[z-pressure | g-only-if | [g-because | bl-rain]]
+z-pressure | [g-only-if | [g-because | bl-rain]]
 
 *There is pressure only because there is rain.*
 :::

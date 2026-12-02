@@ -35,7 +35,7 @@ To describe the guard instead, put the adjective before the pair, right after `z
 
 > `zagayul guzemel gorel blazozon`
 >
-> [z-guard | g-sleepy | [g-IDENTITY | bl-Azozon]]
+> [z-guard | g-sleepy] | [g-IDENTITY | bl-Azozon]
 >
 > "a sleepy guard who is the same person as Azozon"
 

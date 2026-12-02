@@ -48,7 +48,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 ::: details Show answer
 `zalazun vuon zohoyol guzemel.`
 
-z-Alazun | v-deny | [z-child | g-sleepy]
+z-Alazun | v-deny | z-child | g-sleepy
 
 **Rule:** [Lexicalized stand-ins in other roles](stand-in-roles.md#speech-act-verbs)
 :::
