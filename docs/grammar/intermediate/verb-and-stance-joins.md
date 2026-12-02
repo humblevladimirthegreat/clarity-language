@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #vp-clause-forms: 9 construction homes, 2 rejections, 2 interpreter rows, 2 interpreter classes, 1 canonical choice
+- #vp-clause-forms: 9 construction homes, 2 rejections, 2 interpreter rows, 2 interpreter classes, 2 canonical choices
 - #stance-joins: 3 construction homes
 - #stance-join-before-barl: 1 construction home
 - #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 2 canonical choices
