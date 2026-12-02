@@ -18,20 +18,9 @@ Ageben's eight arrow roots name compass headings (*west*), and with `th` and a f
 ### Viewpoint laterals (`DIR` × anchor) {#viewpoint-laterals}
 <a id="spatial-laterals"></a>
 <a id="my-left-your-left"></a>
+<!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th` + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r` (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property, `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th` after one starts a sake word. -->
 
-English *left* / *right* / *ahead* / *back* can mean a compass heading (*west*) or a side of a viewpoint (*Azozon’s left*, *the car’s left*). For the viewpoint reading, write the same arrow root (the word for the compass heading, such as *west*), then mid-word **`th`**, then the person or thing whose facing counts as north, then an ordinary [word ending](/word-endings). You can then say *walk left* without meaning *walk west*.
-
-A person’s front is the direction they face. For an object, use the front its design or current use makes forward; if that does not settle a front, make the frame clear from context.
-
-The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th` starts a sake word, even when a root-shaped piece follows ([emotion compose](feelings.md#emotion-compose)).
-
-> `yol vowurol hewuhothazozon.`
->
-> y-command | v-walk | h-west-th-Azozon
->
-> "Walk left." (Azozon’s left)
-
-Bare arrow words are compass points on a north-up map:
+English *left*, *right*, *ahead* and *back* can mean a compass heading (*west*) or a side of someone who faces a certain way (*Azozon’s left*, *the car’s left*). Ageben builds both from the same arrow root, the word for a compass heading such as *west*. A bare arrow word is a compass point on a north-up map:
 
 > `yol vowurol hewuhol.`
 >
@@ -39,7 +28,19 @@ Bare arrow words are compass points on a north-up map:
 >
 > "Walk west."
 
-Speaker and listener roots are the facing person when you mean *my left* / *your left*:
+For a side of someone, write the same arrow root, then mid-word **`th`**, then the person or thing whose facing counts as north, then an ordinary [word ending](/word-endings). With Azozon after `th`, west is the side on Azozon's left hand:
+
+> `yol vowurol hewuhothazozon.`
+>
+> y-command | v-walk | h-west-th-Azozon
+>
+> "Walk left." (Azozon’s left)
+
+That's how you say *walk left* without meaning *walk west*. The compound is one word with one role letter, chosen as on any content word: `h` for a path or manner, as in *walk left*, `g` for a property, and `z`, `d` or `b` for the region on that side.
+
+A person’s front is the direction they face. For an object, use the front its design or current use makes forward; if that does not settle a front, make the frame clear from context.
+
+For *my left* and *your left*, the facing person is one of the [special pronoun](/pronouns#special-pronouns) roots: `uwe` *I* (the speaker), `awa` *you* (the listener), or `aya` *we* (you and I). Here the listener's own facing counts:
 
 > `yol vowurol zawan hewuhothawan.`
 >
@@ -47,13 +48,27 @@ Speaker and listener roots are the facing person when you mean *my left* / *your
 >
 > "You, walk left." (your left)
 
-For *their left*, [resume](/pronouns#resume-r) the person on `-r` after `th`: `hewuhothazozor` is *on Azozon's left*, said of someone already named.
+Put the speaker after `th`, and the same command sends the listener toward the speaker's left:
+
+> `yol vowurol hewuhothuwen.`
+>
+> y-command | v-walk | h-west-th-speaker
+>
+> "Walk left." (my left)
+
+When the two of you face each other, those two commands point opposite ways. `hewuhothayan` is *our left*, for a facing you both share.
+
+For *their left*, [resume](/pronouns#resume-r) the person after `th`. A resume points back to someone or something already named by writing its whole stem again with `-r`, so `hewuhothazozor` is *on Azozon's left*, said of someone already named.
 
 > `zazozon vowurol. zalazun vehohel hewuhothazozor.`
 >
 > z-Azozon | v-walk . z-Alazun | v-sit | h-west-th-←Azozon
 >
 > "Azozon walks. Alazun sits on their left." (Azozon's left)
+
+A resumed common noun works the same way. Once a dog has been mentioned, `hewuhothodozer` is *on the dog's left*, and *the car's left* is built the same way.
+
+The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th` starts a sake word, even when a root-shaped piece follows ([emotion compose](feelings.md#emotion-compose)).
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -66,8 +81,21 @@ For *their left*, [resume](/pronouns#resume-r) the person on `-r` after `th`: `h
 **Compare with:** naming a doer from an event puts `w`, a reach vowel, and a part consonant before the stem ([role compounds](/roles#role-compounds): `zwuzuvuvul`). Viewpoint laterals put a direction root left of `th` and a facing person on the right.
 
 ### Arrow rose (compass vs face)
+<!-- Agent summary: eight arrow roots; bare = compass heading, with `th` + a facing person = that direction from the person's body: `onuhol` north / ahead, `azuhol` south / back, `ahol` east / right, `ewuhol` west / left, `unuhol` northeast / forward-right, `anuhol` northwest / forward-left, `ozuhol` southeast / back-right, `uzuhol` southwest / back-left. `yol vowurol honuhol.` = walk north; `yol vowurol honuhothawan.` = walk ahead (the listener's facing). Memory aid: forward diagonals `unuho` / `anuho` share `n` with `onuho`, back diagonals `ozuho` / `uzuho` share `z` with `azuho`. Indoor headings may follow a local map (building north); for directions from a body, name the viewpoint (`hewuhothazozon`) or use the listener (`hewuhothawan`). -->
 
-The examples above used *west* / *left*. The other seven arrow roots work the same way: alone, each is a compass heading; with `th` and a facing person, it is that direction from the person’s body.
+The examples above used *west* / *left*. The other seven arrow roots work the same way: alone, each is a compass heading; with `th` and a facing person, it is that direction from the person’s body. North is the way the person faces, so the root for *north* is also the root for *ahead*:
+
+> `yol vowurol honuhol.`
+>
+> y-command | v-walk | h-north
+>
+> "Walk north."
+
+> `yol vowurol honuhothawan.`
+>
+> y-command | v-walk | h-north-th-listener
+>
+> "Walk ahead." (the way you face)
 
 <!-- cheat-sheet: roles -->
 | Ageben | Use | English | Cue |
@@ -81,11 +109,36 @@ The examples above used *west* / *left*. The other seven arrow roots work the sa
 | **`ozuhol`** | compass heading, or back-right on a face | *southeast* / *back-right* | ↘️ *southeast-arrow*: between south and east |
 | **`uzuhol`** | compass heading, or back-left on a face | *southwest* / *back-left* | ↙️ *southwest-arrow*: between south and west |
 
-Indoor headings may follow a local map (building north). When you mean directions from a person’s body, name the viewpoint or use the listener (`…thazawan`, `…thehon`).
+Learn the four main roots first: `onuho` *north*, `azuho` *south*, `aho` *east* and `ewuho` *west*. As a memory aid for the four diagonals, look at the consonant in the middle of the root. The two forward ones, `unuho` and `anuho`, have the `n` of `onuho` *north*, and the two back ones, `ozuho` and `uzuho`, have the `z` of `azuho` *south*.
+
+*Right* and *back* are *east* and *south* from the facing person:
+
+> `yol vowurol hahothazozon.`
+>
+> y-command | v-walk | h-east-th-Azozon
+>
+> "Walk right." (Azozon's right)
+
+> `yol vowurol hazuhothawan.`
+>
+> y-command | v-walk | h-south-th-listener
+>
+> "Walk back." (toward your back)
+
+A diagonal takes `th` and a facing person in the same way. Bare `hunuhol` is *northeast*, and with the listener it's halfway between ahead and right:
+
+> `yol vowurol hunuhothawan.`
+>
+> y-command | v-walk | h-northeast-th-listener
+>
+> "Walk forward-right." (your forward-right)
+
+Indoor headings may follow a local map (building north). When you mean directions from a person’s body, name the viewpoint or use the listener (`hewuhothazozon`, `hewuhothawan`).
 
 ### Gravity (`abuho` / `oduho`) {#gravity}
+<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words with no `th` + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. `evuhol` = the up–down axis only. -->
 
-English *up* / *down* usually follows the pull of gravity, not anyone’s facing. Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as ordinary content words, with no `th` + facing person. Up and down are the same for everyone, whoever faces where.
+English *up* / *down* usually follows the pull of gravity, not anyone’s facing. Up and down are the same for everyone, whoever faces where, so there is no facing person to name. Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as ordinary content words, with no `th` + facing person.
 
 > `yol vowurol habuhol.`
 >
@@ -93,11 +146,29 @@ English *up* / *down* usually follows the pull of gravity, not anyone’s facing
 >
 > "Walk up."
 
+> `yol vowurol hoduhol.`
+>
+> y-command | v-walk | h-down
+>
+> "Walk down."
+
+Compare *ahead*, which changes with the person and so names one:
+
+> `yol vowurol honuhothawan.`
+>
+> y-command | v-walk | h-north-th-listener
+>
+> "Walk ahead." (the way you face)
+
+A gravity word can also be the whole sentence:
+
 > `yabuhol.`
 >
 > y-up
 >
 > "Up!"
+
+The third root in the table, `evuho`, is the up–down axis only: it names the vertical line and leaves out which way along it.
 
 <!-- cheat-sheet: roles -->
 | Ageben | Use | English | Same root as | Cue |
@@ -107,8 +178,9 @@ English *up* / *down* usually follows the pull of gravity, not anyone’s facing
 | **`evuhol`** | the vertical axis | *up–down axis* | | ↕️: the axis only |
 
 ### Viewpoint vs landmark
+<!-- Agent summary: facing person after `th`, landmark (tree, door, wall) in `/b/`: `zanal gewuhothazozon bledalol.` = the book is left of the tree, from Azozon's view; the `/b/` word is the landmark, whose left comes from the word after `th`. Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree. Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`). *Up the hill* = a path on the slope, not the space above it: *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`; *down* swaps in `hoduhol`). Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading. -->
 
-English *left of the tree, from Azozon’s view* needs both a facing person and a landmark. Put the facing person after `th`; put the tree, door, or wall in `/b/`. The `/b/` word is the landmark, not whose left it is.
+English *left of the tree, from Azozon’s view* needs both a facing person and a landmark. Put the facing person after `th`; put the tree, door, or wall in `/b/`. The `/b/` word is always the landmark, and whose left it is comes from the word after `th`.
 
 > `zanal gewuhothazozon bledalol.`
 >
@@ -116,7 +188,15 @@ English *left of the tree, from Azozon’s view* needs both a facing person and 
 >
 > "The book is left of the tree, from Azozon’s view."
 
-A bare compass word plus `/b/` is the region on that side of the landmark (`gewuhol bledalol` *west of the tree*).
+The tree is what the book's place is measured from. Azozon only decides which side of the tree counts as left.
+
+Take `th` and the facing person away, and the `/b/` word still names the landmark. A bare compass word plus `/b/` is the region on that side of the landmark:
+
+> `zanal gewuhol bledalol.`
+>
+> z-book | [g-west | bl-tree]
+>
+> "The book is west of the tree."
 
 Gravity works the same way: bare `oduho` + `/b/` is *under* the landmark, and bare `abuho` + `/b/` is *above* / *over* it.
 
@@ -132,7 +212,15 @@ Gravity works the same way: bare `oduho` + `/b/` is *under* the landmark, and ba
 >
 > "A bird sits above the dog."
 
-*Up the hill* is a path on the slope, not the space above it. Use [*along*](locative-relations.md#path-and-far-side) with the hill as its landmark, then a bare gravity word with no `/b/`:
+English *up the hill* is a near miss for this pattern. With the mountain as the `/b/` landmark of `abuho`, you get the space over it:
+
+> `zebezel vehohel gabuhol blamahul.`
+>
+> z-bird | v-sit | [g-up | bl-mountain]
+>
+> "A bird sits above the mountain."
+
+*Up the hill* is a path on the slope, not the space above it. Use [*along*](locative-relations.md#path-and-far-side), the path word `herahom`, with the hill as its landmark, then a bare gravity word with no `/b/`:
 
 > `zazozon vowurol herahom blamahul habuhol.`
 >
@@ -142,7 +230,15 @@ Gravity works the same way: bare `oduho` + `/b/` is *under* the landmark, and ba
 
 *Down the hill* swaps in `hoduhol`.
 
-**Compare with:** locative *at* / *on* / *inside* name how the figure sits relative to the landmark ([locative relations](locative-relations.md#locative-relations)), not a compass heading.
+> `zazozon vowurol herahom blamahul hoduhol.`
+>
+> z-Azozon | v-walk | [h-along | bl-mountain] | h-down
+>
+> "Azozon walks down the mountain."
+
+**Compare with:** locative *at* / *on* / *inside* name how the figure sits relative to the landmark ([locative relations](locative-relations.md#locative-relations)). They give no compass heading.
+
+The table sets the patterns side by side. Its third row, with `e` after `th`, is for the landmark's own front, which the next section teaches.
 
 <!-- cheat-sheet: roles -->
 | Ageben | Use | English |
@@ -153,8 +249,9 @@ Gravity works the same way: bare `oduho` + `/b/` is *under* the landmark, and ba
 | **complex `/ɡ/` + `/b/`** | region on a side of a landmark | `gewuhothazozon bledalol` *left of the tree, from Azozon’s view* |
 
 ### The landmark's own front (DIR + `th` + `e`) {#landmark-facing}
+<!-- Agent summary: landmark's own front = arrow root + `th` + `e` (in place of a facing person) + ending, landmark in a `bl-` word right after it: `zodozel vehohel gazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house. `e` = label reach `the` on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th` + `e` word always takes a `/b/` landmark. -->
 
-English *behind the house* means the house's own back, not a compass heading and not the speaker's back. Write the arrow root, then `th`, then **`e`** in place of a facing person, then the ending. Put the landmark in a `bl-` word right after it. `e` is the same vowel as pair reach on a label: here, the one `/b/` landmark is the one whose facing counts.
+English *behind the house* means the house's own back, which is neither a compass heading nor the speaker's back. Here the landmark is also the one whose facing counts. Write the arrow root, then `th`, then **`e`** in place of a facing person, then the ending. Put the landmark in a `bl-` word right after it.
 
 > `zodozel vehohel gazuhothel blohahal.`
 >
@@ -168,9 +265,31 @@ English *behind the house* means the house's own back, not a compass heading and
 >
 > "Azozon walks in front of the door."
 
-This is [label reach](/label-seams#reach-vowels) `the` on a direction: the direction relative to that landmark. Arrow roots take no other reach vowel.
+The landmark's front is where its design or current use faces (a house's front door, a car's windshield). *South* is the landmark's back and *north* is its front, as with a facing person.
 
-The landmark's front is where its design or current use faces (a house's front door, a car's windshield). A DIR + `th` + `e` word always takes a `/b/` landmark.
+What follows `th` says whose left you mean. Here is the same dog and the same house with `e`, with a facing person, and with the bare compass word:
+
+> `zodozel vehohel gewuhothel blohahal.`
+>
+> z-dog | v-sit | [g-west-th-landmark | bl-house]
+>
+> "The dog sits on the house's left."
+
+> `zodozel vehohel gewuhothazozon blohahal.`
+>
+> z-dog | v-sit | [g-west-th-Azozon | bl-house]
+>
+> "The dog sits left of the house, from Azozon's view."
+
+> `zodozel vehohel gewuhol blohahal.`
+>
+> z-dog | v-sit | [g-west | bl-house]
+>
+> "The dog sits west of the house."
+
+The `e` is a [reach vowel](/label-seams#reach-vowels). On a label such as *angry*, the vowel after mid-word `th` says how much of a person's scenes the label covers, and `the` is the reach of one pair: true in one relationship. This is label reach `the` on a direction: the direction relative to that landmark, and the one `/b/` landmark is the one whose facing counts. Arrow roots take no other reach vowel.
+
+A DIR + `th` + `e` word always takes a `/b/` landmark, because the landmark is where the facing comes from.
 
 <!-- cheat-sheet: roles -->
 | Ageben | English |
@@ -182,8 +301,9 @@ The landmark's front is where its design or current use faces (a house's front d
 | `gewuhol blohahal` | *west of the house* |
 
 ### Endings and resume
+<!-- Agent summary: one ordinary ending, at the end of the whole compound. In a viewpoint lateral it applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root: `-l` indefinite / kind anchor (`zalazun vehohel hewuhothodozel.` = Alazun sits on a dog's left), `-m` soft / hedged anchor, `-n` named anchor (`hewuhothazozon`), `-r` resumes the most recent matching anchor, inside an earlier lateral or alone, by ordinary pronoun rules (`zalazun vehohel hewuhothazozon. zahelan vehohel hahothazozor.` = Ahelan sits on Azozon's right). A bare direction word takes its ending on the direction itself: `gewuhol` west, `gabuhol` / `habuhol` up. Special pronoun anchors: `gewuhothuwen` my left, `gewuhothawan` your left, `gewuhothayan` our left. -->
 
-Write the ordinary [word ending](/word-endings) at the end of the whole compound. In a viewpoint lateral, the ending applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root (DIR): `-l` / `-m` describe the anchor’s reference, `-n` names the anchor, and `-r` resumes it. A bare direction word still takes its ending on the direction itself.
+Write the ordinary [word ending](/word-endings) at the end of the whole compound. In a viewpoint lateral, the ending applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root (DIR). Read it as you would on the anchor alone: `-l` / `-m` describe the anchor’s reference, `-n` names the anchor, and `-r` resumes it.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -191,6 +311,24 @@ Write the ordinary [word ending](/word-endings) at the end of the whole compound
 | `-m` | soft / hedged viewpoint anchor | left of a hedged viewpoint |
 | `-n` | named viewpoint anchor | that named viewpoint’s left |
 | `-r` | resume the most recent matching viewpoint anchor in a `DIR th ANCHOR` compound, or the anchor alone when it is the latest match: ordinary [pronoun](/pronouns) rules | that viewpoint’s left |
+
+With `-n` the anchor is a named person, as in `hewuhothazozon`. With `-l` it's one of a kind, mentioned for the first time:
+
+> `zalazun vehohel hewuhothodozel.`
+>
+> z-Alazun | v-sit | h-west-th-dog
+>
+> "Alazun sits on a dog's left."
+
+Change the ending to `-r`, and `hewuhothodozer` is *on the dog's left*, the dog you already mentioned. The resume follows the ordinary [pronoun](/pronouns) rules: it points back to the most recent match. That match can be the person named alone, or the anchor inside an earlier viewpoint lateral, as here:
+
+> `zalazun vehohel hewuhothazozon. zahelan vehohel hahothazozor.`
+>
+> z-Alazun | v-sit | h-west-th-Azozon . z-Ahelan | v-sit | h-east-th-←Azozon
+>
+> "Alazun sits on Azozon's left. Ahelan sits on their right." (Azozon's right)
+
+A bare direction word has no anchor, so it still takes its ending on the direction itself: `gewuhol` *west*, `gabuhol` *up*. The next table sets those bare words beside a named anchor and the three special pronoun anchors.
 
 <!-- cheat-sheet: roles -->
 | Ageben | English |
@@ -307,7 +445,7 @@ z-Alazun | v-swim | [h-down | bl-island]
 
 z-Azozon | v-sit | [h-west-th-landmark | bl-boat]
 
-**`tho`** turns the arrow to the boat's own facing; bare `hewuhol` is *west of the boat*.
+**`the`** turns the arrow to the boat's own facing; bare `hewuhol` is *west of the boat*.
 :::
 
 #### Fix it {#intermediate-fix-it}
