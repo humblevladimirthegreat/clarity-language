@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- measures-and-percent.md
 # Measures and percent {#measures-and-percent}
 <a id="numbers-applied"></a>
 
-A number word can do more than count. You can give an amount of a unit (*two meters*) by putting a number on the unit's noun, and you can give a percent or a fraction of a whole by changing the number word's ending or sign. How the number word itself is built (markers, endings, writing) is in [numbers](/numbers); unspecified amounts, exponents, and the spoken comma are in [digitless and exponents](digitless-exponents.md).
+You already use a number word to count. You can also give an amount of a unit (*two meters*) by putting a number on the unit's noun, a percent of a whole by adding two letters after the number's digits, and a fraction of a whole by using a minus number. How the number word itself is built (markers, endings, writing) is in [numbers](/numbers); unspecified amounts, exponents, and the spoken comma are in [digitless and exponents](digitless-exponents.md).
 
 ### Measure phrases {#measure-phrases}
 <a id="units"></a>
@@ -22,7 +22,7 @@ A number word can do more than count. You can give an amount of a unit (*two met
 <a id="si-units"></a>
 <!-- Agent summary: amount of a unit (*two meters*) = unit noun in abstract `-m` + `/ɡ/` number after it, like a count on a noun: `zazozon bozerom gradol vowurol.` = Azozon walks two meters. Unit = abstract sense of an ordinary root (`ozerol` set-square → `ozerom` meter); say that word, never a Latin abbreviation (`m`, `kg`, `s`). Amount takes number endings: `-l` exact, `-m` about (`zazozon bozerom gradom vowurol.` = about two meters); unit takes ordinary word endings; unit phrase already mentioned → resume with `-r` (`bozeror`). Role letter on the unit: `/b/` extra noun (`bozerom g+2`), subject / object (`zazerom g+3`; `zazozon duberem grazal vayebel.` = sees five grams); `/ɡ/` unit after a noun (`zodozel gozerom g+2` = a two-meter dog) = modifier, rare → prefer `/b/` or a freestanding noun phrase. Price (*for five grams*) = the measure phrase in a `bl-` word after `heham` (`zazozon danal heham bluberem grazal veham.` = Azozon trades a book for five grams). The amount hosts nothing → no `bl-` word after it; a plain `/b/` there = the recipient (`zazozon duberem grazal balazun varal.` = pays Alazun five grams). Stock units: 20 roots, unit = `-m`, everyday meaning = `-l` on the same root (`agorul` hourglass / `agorum` hour); groups: rows 1–9 the metric units + the minute (meter … candela), five clock and calendar lengths (hour … year), four customary (inch, foot, mile, pound), heat grade, percentage point. Quantity words (`arolem` heavy, `godurom` duration) = ordinary roots, not units. Shorthand `bagorum g+3` = spelled `bagorum gragel`. -->
 
-To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count sits on a noun. Each metric or everyday unit is the [abstract](/word-endings#abstract-m) sense of an ordinary root, so the unit noun ends in `-m`: `ozerol` is a set-square, and `ozerom` is a meter. Say that word, not a Latin abbreviation (`m`, `kg`, `s`).
+To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun. Each metric or everyday unit is the [abstract](/word-endings#abstract-m) sense of an ordinary root, so the unit noun ends in `-m`: `ozerol` is a set-square, and `ozerom` is a meter. Say that word, not a Latin abbreviation (`m`, `kg`, `s`).
 
 > `zazozon bozerom gradol vowurol.`
 >
@@ -30,7 +30,7 @@ To say how much of a unit you mean (*two meters*, *three hours*), use the unit's
 >
 > "Azozon walks two meters."
 
-The amount is a number word like any other, so it takes the usual number endings. With `-l`, as in `gradol`, the amount is exact. With `-m` it is fuzzy, *about two*:
+The amount is a number word like any other, so it takes the usual number endings. With `-l`, as in `gradol`, the amount is exact. With `-m` it is approximate, *about two*:
 
 > `zazozon bozerom gradom vowurol.`
 >
@@ -40,7 +40,7 @@ The amount is a number word like any other, so it takes the usual number endings
 
 The unit noun takes ordinary word endings. Once the unit phrase has been mentioned, resume it with `-r` (`bozeror`), as you resume any noun.
 
-The role letter on the unit noun says what the measure does in the sentence. In both sentences above it is `/b/`, an extra noun. With `/d/`, the measure is the object:
+The role letter on the unit noun says what role the measure has in the sentence. In both sentences above it is `/b/`, an extra noun. With `/d/`, the measure is the object:
 
 > `zazozon duberem grazal vayebel.`
 >
@@ -75,7 +75,7 @@ The amount itself hosts nothing, so no `bl-` word comes after it. A plain `/b/` 
 
 #### Stock units {#stock-units}
 
-Each unit word reuses an ordinary root whose everyday meaning hints at the unit. The **Literal on same root** column gives that everyday meaning, and the **Cue** column says how it points to the unit.
+Each unit word reuses an ordinary root whose everyday meaning suggests the unit. The **Literal on same root** column gives that everyday meaning, and the **Cue** column says how it points to the unit.
 
 <!-- cheat-sheet: numbers -->
 | SI / everyday unit | Unit root (metaphor) | Example | Literal on same root | Cue |
@@ -206,7 +206,7 @@ To say how many parts, put the count first and the fraction after it: `g+N` then
 >
 > "Azozon walks for a third of an hour."
 
-*Half* of a unit also has a decimal route (`bozerom g+0.5`).
+You can also give *half* of a unit as a decimal (`bozerom g+0.5`).
 
 ### Practice {#intermediate-practice}
 

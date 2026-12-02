@@ -10,7 +10,7 @@ Inbound links: npm run page-refs -- compound-families.md
 
 # Which compound {#which-compound}
 
-A word built from several pieces can be one of several kinds of compound, here called families. You tell the families apart by what sits on each side of the first `x`, or around a mid-word `th`. You can add more roots to an ordinary compound or a hyphenated name, and the last section gives the order in which to check a word.
+A word built from several pieces can be one of several kinds of compound, here called families. You tell the families apart by what stands on each side of the first `x`, or around a mid-word `th`. You can add more roots to an ordinary compound or a hyphenated name, and the last section gives the order in which to check a word.
 
 ### Left and right of `x` {#families-by-shape}
 <!-- Agent summary: family = what stands on each side of the first `x` after the role letter, or of a mid-word `th`; the family says how to read the word. `x` rows, by what follows `x`: one vowel + the ending → the vowel's meaning depends on the word: on a name with `-n`, as a greeting or a call = conversation length (`yalazuxon.`); on a verb, an adjective or the special word `oda` = ability (`vozuyexol`). A full root after `x` → ordinary compound or hyphenated name (`zuwedaxubudal`, `zaloxolowon`); a root is ≥ 3 letters, so one or two vowels left of `x` are never a root. Contrast: `yazozoxon.` (a bid on Azozon's name) vs `yazozoxalazun.` (calls one person, Azozon-Alazun). `th` rows, root before `th` first: sake root → sake word (`zanal guwathal.`); any other root + a vowel or a stacked pair → label reach (`gonumuthul`); a root on both sides, a direction then the person or thing whose facing counts → viewpoint lateral (`gewuhothazozon`). Not a family: a role compound or role pointer (opens with `w`, a reach vowel and a part consonant: `zwuzeduyol`, `zwuzer`); only a noun inside its stem takes `x`. -->
@@ -72,9 +72,9 @@ In a name (a person or a shop), the roots are labels in order, and none of them 
 >
 > "Coffee-Tea-Water" (one named shop)
 
-[Hyphenated names](proper-names.md#multipart-names), one word for a name of several pieces, use the same order (*Mary-Kate*: first piece first). A family name is not part of this stack. It's a separate `/ɡ/` word after the given name, so `zaloxolowon golowon` is *Aloxolowon Olowon*: a hyphenated given name, then the family name.
+[Hyphenated names](proper-names.md#multipart-names), one word for a name of several pieces, use the same order (*Mary-Kate*: first piece first). A family name is not part of this stack of roots joined with `x`. It's a separate `/ɡ/` word after the given name, so `zaloxolowon golowon` is *Aloxolowon Olowon*: a hyphenated given name, then the family name.
 
-[Body left / right](viewpoint.md#viewpoint-laterals) is not this stack either. It joins the direction and whose facing counts with `th` (`gewuhothazozon` *Azozon's left*), because the second root is a point of view, not a kind.
+A [viewpoint lateral](viewpoint.md#viewpoint-laterals) is not this stack either. It joins the direction and whose facing counts with `th` (`gewuhothazozon` *Azozon's left*), because the second root is a point of view, not a kind.
 
 A [role compound](/roles#role-compounds) can take such a stack as its stem (`zwuzodozexowurol` *someone who walks dogs*), but is never one piece of a stack.
 
@@ -84,13 +84,13 @@ A [role compound](/roles#role-compounds) can take such a stack as its stem (`zwu
 <a id="decision-order"></a>
 <!-- Agent summary: check order. Mid-word `th` first; the root before `th` decides. Sake root → sake word (sake root, a vowel, the ending, optional feeling tail = urge vowel + last ending); after a sake root, letters that look like a root are always the feeling tail, never a lateral (`guwathamel` = `guwatham` + tail). Any other root: a vowel or a stacked pair after `th` → label reach (`gonumuthul`); a root after `th` → viewpoint lateral (`gewuhothazozon`). No `th` → read both sides of the first `x`, first fit wins: (1) a name (one root or a hyphenated name) + `x` + single vowel `a` / `o` / `e` / `u` + `-n`, as a conversation-length bid → conversation length (`yalazuxon.`); (2) a longer root + `x` + single vowel → ability (`vozuyexol`); (3) full roots on both sides of the first `x`, maybe more `x` + root → ordinary compound, sense or name (`zuwedaxubudal`, `zogudaxedudaxowulan`). -->
 
-To place a word, go through the table above in a fixed order. Look for `th` in the middle of the word first. If it's there, the root before it decides.
+To find a word's family, check the table above in a fixed order. Look for `th` in the middle of the word first. If it's there, the root before it decides.
 
 After a [sake root](/sakes#sake-inventory), the word is a [sake](/sakes) word: the root, `th`, a vowel and the ending. It may also carry a [feeling tail](how-you-feel.md#feeling-word), the urge vowel and last ending that make a sake word a feeling word. After a sake root, letters that look like a root are always that tail. In `guwathamel`, the letters after `th` have the shape of a root with its ending, but `uwa` is a sake root, so the word is the sake word `guwatham` with a feeling tail, never a lateral.
 
 After any other root, look at what follows `th`. With a vowel or a stacked pair there, and then the ending, it's a [label reach](/label-seams#reach-vowels) word such as `gonumuthul`. With a root there, it's a [viewpoint lateral](viewpoint.md#viewpoint-laterals) such as `gewuhothazozon`, where the root is Azozon's name.
 
-A word with no `th` in the middle goes by its first `x`. Read both sides of that `x`, and take the first of these that fits:
+For a word with no `th` in the middle, read both sides of its first `x`, and take the first of these that fits:
 
 - A name (one root or a [hyphenated name](proper-names.md#multipart-names)), then `x`, a single vowel `a` / `o` / `e` / `u` and the named ending `-n`, said as a conversation-length bid: conversation length, as in `yalazuxon.`
 - A longer root, then `x`, then a single vowel `a` / `e` / `o` / `u`: ability, as in `vozuyexol`.
