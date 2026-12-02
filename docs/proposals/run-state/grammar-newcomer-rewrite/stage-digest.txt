@@ -136,6 +136,10 @@
   (`zual ul banaham vowurol.`: the reader doubled `banaham`) whose round trip had also raised a key
   (`joinSeries:ua` 3 → 4): the scoped check runs neither the sweep nor the round trip, so a new block
   that `npm run round-trip -- --check` shows raising any key goes inline.
+- P22's audit (A22) found this; avoid it: a whole-sentence translation for a new example built from
+  pieces whose meaning depends on context (*…I want to thank someone…* for `zanal guwathamel.`, where
+  how-you-feel.md points the urge `e` at the noun; *`yu` on the change noun gives its size*, which no
+  owner states): translate only what each piece's owner states, or leave the example out and report it.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.

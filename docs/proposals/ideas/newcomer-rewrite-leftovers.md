@@ -6,4 +6,11 @@
 
 ## Open questions
 
-None yet.
+Logged by `grammar-newcomer-rewrite.md` P22 (2026-12-02):
+
+- **Office handle.** compound-families.md keeps the old page's *short office handle* (`zanan`, one root + `-n`); only say-people-places.md, a recipe page, states it, and proper-names.md does not. **Recommendation (medium):** let proper-names.md `#proper-name--n` own it, with one sentence and the `zanan` example.
+- **Covarying with another amount word.** comparative-arity.md `#covarying` says *`hral` or another amount word*, but no page shows a second amount word in *the more …, the more …*, and interpreter.md has no covarying row. Needs a reading and an example, or the phrase narrowed to `hral`.
+- **PATTERN bar with `/b/`.** vague-amounts.md's table has a PATTERN `thubom` row *with no `/b/`*; no page says what a `/b/` word on a PATTERN bar changes in a comparison.
+- **too soon / too early.** vague-amounts.md's table translates the bar sentence *too soon*, bars.md *too early*; the rewrite says *too soon or too early*. One translation should win.
+- **Missing examples on residue-and-former.md and contrary-to.md:** `helam` as a comparison bar (*than it used to be*; bars.md has none); RESIDUE or FORMER on `/w/` before a `/ɡ/` adjective (no page gives a reading); *the door is shut* (the lexicon has *locked*, not *shut*); a translation of the broken-promise sentence with `hezem blarl`.
+
