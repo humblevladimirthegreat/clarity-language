@@ -67,10 +67,7 @@ Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its ke
   -a `/ɡ/` unit plus number (`zodozel gozerom gradol`) reads as two separate adjectives on the head noun, with no measure grouping
 -reader and doc gaps found by newcomer-rewrite-leftovers P2:
   -`ozowum` is in neither `overlay:of_relation` set, so the reader takes `gozowum` as a plain adjective
-  -of-relations.md says *six roots* in one place and *seven roots, each with its `/h/` form* in another
   -english.md's *goal reached* and `al` rows state a rule that locative-relations.md, the page they point to, does not
--reader and parser gaps found by newcomer-rewrite-leftovers P3:
-  -`parse.mjs` accepts the topic pronoun inside a cite (`xodozel zalazun d[zalen gamezem] vezuyol.`), while the reader's quote parse rejects it (`unread … (quoteParse)`)
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance

@@ -139,7 +139,7 @@ When the sentence starts with a call to someone, the call comes first, then the 
 >
 > "Azozon! Additionally, Alazun walks."
 
-A written turn marker such as `yal` may come before or after the hook: `al yal zalazun vowurol` and `yal al zalazun vowurol` are both `al zalazun vowurol` with its `yal` written out. A hook later in the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*: *Azozon, including Alazun, walks.*
+A written turn marker such as `yal` may come before or after the hook: `al yal zalazun vowurol` and `yal al zalazun vowurol` are both `al zalazun vowurol` with its `yal` written out. A hook later in the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*: *Azozon walks, and Alazun does too.*
 
 A sentence opening can take a second discourse hook right after the first. Each keeps its meaning:
 

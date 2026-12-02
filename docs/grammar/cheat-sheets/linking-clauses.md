@@ -237,7 +237,7 @@ English *of* names how one noun sits toward another. The `/b/` is what comes aft
 | [`huvam` / `guvam`](/of-relations#of-relations) | what an image or model shows | *of* (depiction) | I |
 | [`hehugom` / `gehugom`](/of-relations#of-relations) | what a work or act is about | *about* | I |
 | [`haham` / `gaham`](/of-relations#of-relations) | origin | *from* (origin) | I |
-| [`hozowum` / `gozowum`](/of-relations#of-relations) | a portion cut from a whole | *a piece of* / *a slice of* | I |
+| [`gozowum`](/of-relations#of-relations) | a portion cut from a whole | *a piece of* / *a slice of* | I |
 
 <PageBreak />
 
@@ -311,7 +311,7 @@ Each hinge, linker, and relation word is the abstract sense of an ordinary root.
 | [`hegalom`](/locative-relations#path-and-far-side) *past*, [`herahom`](/locative-relations#path-and-far-side) *along* | `egalol` ☄️, `erahol` 🛤️ | I |
 | [`havunam`](/locative-relations#path-and-far-side) *opposite*, [`huzurum`](/locative-relations#path-and-far-side) *beyond* | `avunal` 🏐, `uzurul` 🌇 | I |
 | [`hobom`](/of-relations#of-relations) *part of*, [`hadam`](/of-relations#of-relations) *contents of*, [`hulom`](/of-relations#of-relations) *made of* | `obol` 🦴, `adal` 🫙, `ulol` 🪵 | I |
-| [`haham`](/of-relations#of-relations) *from*, [`hozowum`](/of-relations#of-relations) *a piece of*, [`huvam`](/of-relations#of-relations) *of* (depiction) | `ahal` 🗾, `ozowul` 🪚, `uval` 🎎 | I |
+| [`haham`](/of-relations#of-relations) *from*, [`huvam`](/of-relations#of-relations) *of* (depiction) | `ahal` 🗾, `uval` 🎎 | I |
 | [`hehugom`](/of-relations#of-relations) *about* | `ehugol` #️⃣ | I |
 | [`gamayam`](/social-ties#social-relations) *friend*, [`gegobom`](/social-ties#social-relations) *boss*, [`gohuyam`](/social-ties#social-relations) *partner*, [`gabolem`](/social-ties#social-relations) *care* | `amayal` *Mrs Claus*, `egobol` *crown*, `ohuyal` *holding hands*, `abolel` *house plant* | B |
 | [`henam`](/as-of#as-of) *as of* (ledger), [`hunom`](/as-of#as-of) *as of* (placeholder) | `enal` 📒, `unol` 🔖 | A |
