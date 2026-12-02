@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 canonical choice
+- #choosing-a-hinge: 1 rejection, 2 overlay rows, 2 canonical choices
 - #closed-hinges: 8 overlay rows, 1 interpreter row, 1 interpreter class
 Inbound links: npm run page-refs -- because-and-iff.md
 -->

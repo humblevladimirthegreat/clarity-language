@@ -11,6 +11,7 @@ Sections named by data:
 - #special-number-as-discourse: 1 canonical choice
 - #zero-exponent: 1 construction home
 - #hyperbole: 1 construction home
+- #special-number-as-stance: 1 canonical choice
 Inbound links: npm run page-refs -- special-values.md
 -->
 

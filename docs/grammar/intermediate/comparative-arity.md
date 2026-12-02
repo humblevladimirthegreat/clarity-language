@@ -9,7 +9,7 @@ Sections named by data:
 - #comparative-arity: 1 canonical choice
 - #place-on-a-scale: 1 rejection
 - #manner-scale: 1 rejection
-- #amount-scale: 1 construction home, 1 canonical choice
+- #amount-scale: 1 construction home, 2 canonical choices
 - #frequency-scale: 1 construction home, 1 interpreter row, 1 interpreter class
 - #time-scale: 1 construction home
 - #factor: 1 construction home

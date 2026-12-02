@@ -8,7 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #digitless: 2 canonical choices
 - #how-many: 2 canonical choices
-- #how-big: 1 canonical choice
+- #how-big: 2 canonical choices
 - #exponents: 2 construction homes
 - #bare-oom: 1 construction home
 Inbound links: npm run page-refs -- digitless-exponents.md
