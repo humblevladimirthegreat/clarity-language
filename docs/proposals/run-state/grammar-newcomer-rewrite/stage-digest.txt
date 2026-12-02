@@ -114,6 +114,8 @@
   that example inline.
 - P15's audit (A15) found this; avoid it: a translation of your own for a sentence another page
   already translates (*then … then* added to say-amounts.md's route translation); keep the owner's.
+- P16's audit (A16) found this; avoid it: an appositive that gives one table row's meaning to the
+  whole set (*a sequence word … says they happened in the order told*, true of `xan` only, not `xun`).
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.
