@@ -91,12 +91,28 @@ function described(head: string, details: readonly MeaningDetail[] | undefined, 
   return unit([...before, head, ...after]);
 }
 
-/** A call (speech-moves.md#vocative): `/y/` and the one called, a name or a kind as a title. */
+/**
+ * How long the speaker can talk (conversation-length.md#conversation-length), by the stance vowel on a call's or a
+ * greeting's name, as the glosser labels it after the name (`y-Alazun-minutes`). The realizer writes the label itself,
+ * as lists.ts writes a join's job; `spell` keeps only a line that glosses back to it.
+ */
+const TALK_LENGTH: Record<string, string> = { a: "presence", o: "minutes", e: "ask", u: "passing" };
+
+/**
+ * A call (speech-moves.md#vocative): `/y/` and the one called, a name or a kind as a title; a stance vowel on the name
+ * says how long the speaker can talk (conversation-length.md#conversation-length: `yalazuxon.`, `y-Alazun-minutes`).
+ */
 export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   const party = frame.party;
   if (party?.kind !== "thing" || party.details.length || party.frames?.length) throw noRule("a call to a party that is not one thing");
-  if (frame.values.stanceVowel || frame.inner?.length || frame.content || frame.hosted) throw noRule("a call with a built word or its own frame");
-  return described(withPlural(thingLeaf(party, "y", undefined, tables), party.values), frame.details, tables);
+  if (frame.inner?.length || frame.content || frame.hosted) throw noRule("a call with its own frame");
+  const { stanceVowel } = frame.values;
+  const head = withPlural(thingLeaf(party, "y", undefined, tables), party.values);
+  if (stanceVowel === undefined) return described(head, frame.details, tables);
+  if (!party.named || party.values?.plural) throw noRule("a talk length on a call that is not one name");
+  const length = TALK_LENGTH[stanceVowel];
+  if (!length) throw noRule(`a call with the stance vowel ${stanceVowel}`);
+  return described(`${head}-${length}`, frame.details, tables);
 }
 
 /** A reaction (speech-moves.md#interjections-reactions): its root under `/y/` on its ordinary ending. */
@@ -119,9 +135,23 @@ export const isStatementAct = (frame: MeaningFrame): boolean =>
  * left out (speech-moves.md#speech-act-beginner); a stacked one is written.
  */
 export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
+  if (frame.key === "reading:greeting") return isGreeting(frame, slots);
   if (frame.key !== "edge:force") return false;
   if (slots.acts.length > 1 || !isStatementAct(frame)) slots.actWords.push(actGloss(frame, slots.tables));
   return true;
+}
+
+/**
+ * A greeting (word-endings.md#greeting): the speaker's own named citation and a period, `SELFn.`. The claim's subject
+ * is that citation, written bare (`cited`, terms.ts), and reading it makes the greeting again, so it has no word of
+ * its own.
+ */
+function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
+  const { claim } = slots.view;
+  const name = frame.hosted;
+  if (name?.kind !== "thing" || !name.named || name.values?.citation !== "bare" || claim.roles.z !== name) return false;
+  if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending")) return false;
+  return frame.values.ending === name.values.ending;
 }
 
 /** The `call` family: a call, an opening `/y/` word before the act words. */

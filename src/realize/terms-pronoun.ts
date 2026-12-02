@@ -85,6 +85,9 @@ function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: strin
     if (copied.kind !== "thing" || copied.named) throw noRule(`a new one after a ${copied.kind === "thing" ? "name" : `${copied.kind} term`}`);
     return thingLeaf(copied, pos, ending, tables);
   }
+  // A role pointer on **-m** is a share of the one it points to (pronouns.md#role-pointers: `dwuzem`, *part of the
+  // latest doer*), glossed as the pointer and `.part`.
+  if (values.ending === "m" && term.bind === "pointer") return `${pointerLeaf(values, pos)}.part`;
   if (values.ending !== "r") throw noRule(`a pronoun on -${values.ending ?? "?"}`);
   // A number resumed on -r glosses as `←` and the number's label (number-markers.md#number-endings). It parses only
   // after the number it resumes, so it spells only in a line that holds that number.

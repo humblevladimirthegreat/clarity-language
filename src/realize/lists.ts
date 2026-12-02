@@ -29,6 +29,12 @@ const JOB: Record<string, string> = {
   ue: "anything-but",
 };
 const STANDALONE_JOB: Record<string, string> = { a: "none", e: "no-options", u: "no", ua: "everything" };
+/**
+ * A join on **-r** stands for one member of its list that the speaker does not name (joins.md#unspecified-member-r-phrase),
+ * and its vowel keeps its meaning: *something*, *anything*, *whatever ranks highest*, *something else*. Only a
+ * one-vowel join takes **-r**, so a two-vowel series has no row.
+ */
+const UNSPECIFIED_JOB: Record<string, string> = { a: "something", e: "anything", o: "whatever-ranks", u: "something-else" };
 
 /**
  * A hooked join's hook (hooked-joins.md#hooked-joins-hooks), by the free hook's spelling the reader records in the
@@ -76,12 +82,25 @@ export type ListStyle = {
  */
 export function joinLeaf(values: Record<string, string>, pos: string, standalone: boolean): string {
   const { series, ending, hook } = values;
+  if (ending === "r") return unspecifiedLeaf(values, pos);
   const job = (series && standalone ? STANDALONE_JOB[series] : undefined) ?? (series ? JOB[series] : undefined);
   if (!job || !series) throw noRule(`a join of series ${series ?? "?"}`);
   const front = hookFront(pos, hook);
   if (ending === "l") return `${front}-${job}`;
   if (ending === "m") return `${front}-${series === "e" ? "or" : job}.open`;
   throw noRule(`a join on -${ending ?? "?"}`);
+}
+
+/**
+ * A join on **-r** (joins.md#unspecified-member-r-phrase): the member it stands for, `-x` after it for a group of
+ * members (`zarx`, *some of them*), behind a hooked join's hook (`z-at-x-something`).
+ */
+function unspecifiedLeaf(values: Record<string, string>, pos: string): string {
+  const { series, hook, plural } = values;
+  const job = series ? UNSPECIFIED_JOB[series] : undefined;
+  if (!job) throw noRule(`a join of series ${series ?? "?"} on -r`);
+  if (plural !== undefined && plural !== "x") throw noRule(`a join on -r with the plural ${plural}`);
+  return `${hookFront(pos, hook)}-${job}${plural ? "-x" : ""}`;
 }
 
 /** A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins). */

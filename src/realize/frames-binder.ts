@@ -50,6 +50,22 @@ export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, Me
   return ROLES.find((r) => roles[r] === frame.hosted);
 }
 
+/**
+ * A join on **-r** with no items (joins.md#unspecified-member-r-phrase: `zar`, *something*) brings in a new member
+ * (joins.md#everything-ua: "a join in `-r`"): its new-member frame carries the join's own values, and the join word
+ * writes it, in a role or as a hook's landmark (`el bar`).
+ */
+export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>, details: readonly MeaningDetail[] = []): Role | "landmark" | undefined {
+  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
+  if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
+  const list = frame.hosted;
+  if (list?.kind !== "list" || list.values.ending !== "r" || list.members.length) return undefined;
+  const keys = Object.keys(frame.values);
+  if (keys.length !== Object.keys(list.values).length || keys.some((k) => frame.values[k] !== list.values[k])) return undefined;
+  if (details.some((d) => d.hosted === list)) return "landmark";
+  return ROLES.find((r) => roles[r] === list);
+}
+
 /** The noun roles in the default order Subject – Direct Object – Verb – Extra noun (clause.md#extra-nouns). */
 export const ROLES = ["z", "d", "b"] as const;
 
@@ -62,7 +78,7 @@ export type Role = (typeof ROLES)[number];
  */
 export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   const claim = slots.view.claim;
-  const binder = binderListOf(frame, claim.roles, claim.details);
+  const binder = binderListOf(frame, claim.roles, claim.details) ?? unspecifiedMemberOf(frame, claim.roles, claim.details);
   if (binder === "landmark") return true;
   if (binder) {
     slots.framed.set(index, binder);
