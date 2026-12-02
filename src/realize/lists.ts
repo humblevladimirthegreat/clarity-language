@@ -87,6 +87,11 @@ export type ListStyle = {
   landmark?: boolean;
   /** A fill-ask question's clause (the force frame's `ask: fillAsk`): a join on **-r** is the asked member (`d-wh`). */
   fillAsk?: boolean;
+  /**
+   * A `/ɡ/` word follows the term (a verbless clause's predicate), which would describe its last `bl-` word
+   * (longer-chains.md#complex-chaining), so the term writes a relation word that hosts one before its noun as `gl-`.
+   */
+  beforeG?: boolean;
 };
 
 /**

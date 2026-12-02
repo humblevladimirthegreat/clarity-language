@@ -227,7 +227,9 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
     const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers), [PLACEHOLDER]) : [];
-    return [...withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, style))), ...ranges];
+    // A lone subject before its `/ɡ/` predicate (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel blebayol`).
+    const termStyle = r === "z" && !claim.verb && claim.predicate.length && Object.keys(claim.roles).length === 1 ? { ...style, beforeG: true } : style;
+    return [...withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ...ranges];
   };
   const groups = placed.filter((_, i) => roles[i] !== "b").map(piece);
   // A same-role hook between two `/ɡ/` words goes right after the first (hooks.md#rather): the predicate, or with none,
@@ -298,7 +300,11 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
 function lonePackage(body: string[], before: readonly string[], predicate: readonly string[], dependent: boolean, thing: boolean): string[] {
   const plain = predicate.length === 1 && /^g-[^\s|[\]]+$/.test(predicate[0]!);
   // A predicate with its `bl-` word (`[g-IDENTITY | bl-Azozon]`, longer-chains.md#complex-chaining) packages as one word does.
-  const hosting = predicate.length === 1 && /^\[g-[^\s|[\]]+ \| bl-/.test(predicate[0]!);
+  // A feeling's stimulus word with its `/w/` feeling words (how-you-feel.md#feeling-word: `zezuyol wawethumel goyom`),
+  // with or without its `bl-` word, packages as one word does too.
+  const word = "[^\\s|[\\]]+";
+  const feeling = predicate.length === 1 && new RegExp(`^\\[(\\[)?(w-${word} \\| )+g-stimulus\\]( \\| bl-.*\\])?$`).test(predicate[0]!);
+  const hosting = feeling || (predicate.length === 1 && /^\[g-[^\s|[\]]+ \| bl-/.test(predicate[0]!));
   if (before.length !== 1 || !(plain || hosting)) return body;
   const at = body.indexOf(before[0]!);
   if (at < 0 || body[at + 1] !== predicate[0]) return body;

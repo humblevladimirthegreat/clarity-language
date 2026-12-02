@@ -198,6 +198,9 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   // A name on another letter (proper-names.md: `huronon`, `h-Uronon`) is its own root on **-n**, as a thing's name is.
   if (root && ending === "n" && bare) return leaf(pos, root, "n", tables) ?? `${pos}-${root.charAt(0).toUpperCase()}${root.slice(1)}n`;
   if (root && detail.values.built === "lateral") return lateralWord(detail, pos, root, tables);
+  // A role word on -r (roles.md#this-instance-r: `gwuzuvuvur`, *the one fighting*) is `←` and its built label, its stem
+  // the event on -l, as a role compound resumed in a role is (terms-pronoun.ts).
+  if (root && ending === "r" && detail.values.built === "role" && !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length) return `${pos}-←${builtLeaf(detail.values, pos, stemLabel(root.split("x"), "role", pos, "l", tables)).slice(pos.length + 1)}`;
   if (!root || !isEnding(ending) || ending === "n") throw noRule(`${detail.key} that is not a plain content word`);
   // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
   if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
