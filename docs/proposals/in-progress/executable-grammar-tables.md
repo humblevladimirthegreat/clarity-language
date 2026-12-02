@@ -1,6 +1,6 @@
 # Grammar as executable tables
 
-**Status:** IN PROGRESS, 2026-12-02. P1 (measure) done 2026-12-02: the four surveys are `m1-parser.md`, `m2-reader.md`, `m3-solver.md` and `m4-matcher-realizer.md` in the run-state folder. P2 (tools) done 2026-12-02 (`faf773bd` to `9e2f354e`): `src/grammar/types.ts` and `index.ts`, the job ids on the inventory rows, T1 to T3 and J1 ([what P2 built](#what-p2-built)). P3 (rows) done 2026-12-02 (`5a286123` to `522d2149`): the four grammar files hold 98 rows, and `p3-rows.md` in the run-state folder lists each unit's differences, missing fields and kept code ([what P3 built](#what-p3-built)); P4 starts from its beginning. Open decision 1 settled by the user 2026-12-02 (option (d) for the join-relations, (a) for the discourse hooks) and landed in `faf773bd`: 16 `discourse-hook` rows in `closed-words.csv` (no row for `an`, which no page teaches at the front, so it keeps its gloss), and a `job` column on the overlay file's 20 `join_relation` rows. The hooks are in the flashcard deck, not on the closed-words cheat sheet: that sheet shows only the `pronoun` and `linker` kinds (`SHOWN_CLOSED_KINDS`, `cheat-sheet-blocks.ts`), and adding a kind to it is left to the user. For the pilot only (phases P1 to P4). The rest of the migration is not planned: it is planned from what the pilot finds, after the user's sitting that ends P4. Replaces `checkable-section-rules.md`, rejected 2026-12-02 after its phase 1 (pilot and probes only; no page or code changed). Decided 2026-12-02 (user), each stated in the [Design](#design):
+**Status:** IN PROGRESS, 2026-12-02. P1 (measure) done 2026-12-02: the four surveys are `m1-parser.md`, `m2-reader.md`, `m3-solver.md` and `m4-matcher-realizer.md` in the run-state folder. P2 (tools) done 2026-12-02 (`faf773bd` to `9e2f354e`): `src/grammar/types.ts` and `index.ts`, the job ids on the inventory rows, T1 to T3 and J1 ([what P2 built](#what-p2-built)). P3 (rows) done 2026-12-02 (`5a286123` to `522d2149`): the four grammar files hold 98 rows, and `p3-rows.md` in the run-state folder lists each unit's differences, missing fields and kept code ([what P3 built](#what-p3-built)); P4 (engines and blocks) done 2026-12-02 (`434202ee` to the consolidation): the parser, the scope stage, the reader and the solver take their pilot rules from the rows where a field holds them, with every output unchanged (`engine-diff` 0, `sweep` no change), and `grammar-rows --render` writes the blocks; `p4-engines.md` and `b1-blocks.md` in the run-state folder give the counts, fields, kept functions and differences ([what P4 built](#what-p4-built)). **The pilot is done; the run stops for the user's sitting** on [open decisions](#open-decisions) 2 to 4. Open decision 1 settled by the user 2026-12-02 (option (d) for the join-relations, (a) for the discourse hooks) and landed in `faf773bd`: 16 `discourse-hook` rows in `closed-words.csv` (no row for `an`, which no page teaches at the front, so it keeps its gloss), and a `job` column on the overlay file's 20 `join_relation` rows. The hooks are in the flashcard deck, not on the closed-words cheat sheet: that sheet shows only the `pronoun` and `linker` kinds (`SHOWN_CLOSED_KINDS`, `cheat-sheet-blocks.ts`), and adding a kind to it is left to the user. For the pilot only (phases P1 to P4). The rest of the migration is not planned: it is planned from what the pilot finds, after the user's sitting that ends P4. Replaces `checkable-section-rules.md`, rejected 2026-12-02 after its phase 1 (pilot and probes only; no page or code changed). Decided 2026-12-02 (user), each stated in the [Design](#design):
 - Agent summary blocks are generated, not written by hand.
 - The word rules, the rows and their witnesses are plain TypeScript objects, so the compiler checks their fields. The lexicon, closed-word and overlay inventories stay CSV.
 - The grammar files hold as little code as possible: literals only. A rule that fits no row is a named function whose code sits with its engine; the row lists it by name. At the end, a refactor moves the common ones into the tables.
@@ -84,13 +84,7 @@ Worked example: `zugedal gan.` parses today, while join-relations.md said `gan` 
 
 ## Implementation plan
 
-The pilot, in four phases (P1, the surveys, P2, the tools, and P3, the rows, are done; P4 remains), run with subagents, one wave per phase ([running with subagents](../../meta/procedures/proposals.md#running-with-subagents), step 9): each wave unit runs at once in its own worktree (`npm run unit-worktree -- add <ID>`). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this proposal](../../meta/procedures/proposals.md#consolidate) before the session ends.
-
-Units write what later phases need into the run-state folder, `docs/proposals/run-state/executable-grammar-tables/`, one file per unit. No phase edits a page under `docs/grammar/`, so the plan has no style gate, no recall gate and no checkpoint work.
-
-### Phases
-
-- **P4, engines and blocks (wave: E1, E2, E3, B1).** E1 makes the parser enforce the three pages' rules from their rows, E2 the scope stage and the reader, E3 the solver, and B1 renders the three pages' blocks. E1 edits `src/parse/enforce*.ts` and the files its brief adds, E2 `src/parse/scope*.ts`, `src/parse/boundaries.ts` and the `src/interpret/read*.ts` files, E3 the `src/interpret/translate*.ts` files, B1 `src/grammar/render.ts`. The orchestrator checks these lists against the code before the briefs (`npm run -s deps -- --importers FILE`); a file two units need moves one of them to a fifth phase with B1. After the merge: `npm run engine-diff -- --diff`, which must show nothing, then the full verify. **The run stops here for the user's sitting** ([open decisions](#open-decisions) 2 to 4), and the rest of the migration is planned from its outcome.
+The pilot's four phases are done: P1 (surveys), P2 (tools), P3 (rows), P4 (engines and blocks). Nothing is planned after it: the rest of the migration is planned from the user's sitting on [open decisions](#open-decisions) 2 to 4. The evidence is in the run-state folder, `docs/proposals/run-state/executable-grammar-tables/`: `m1-parser.md` to `m4-matcher-realizer.md` (P1, surveyed at `bb72fba1`), `p3-rows.md` (P3), `p4-engines.md` and `b1-blocks.md` (P4).
 
 ### What P1 found
 
@@ -100,7 +94,6 @@ Each run-state file is surveyed at `bb72fba1` and gives `file:line` for every co
 - **Pair rows need an allow list.** Every pair of frames without a row gives `noRow` today, through about 25 guards (`m3-solver.md` § Pair rows). Composing wraps for every pair would give new pairs a meaning, which the pilot may not do, so a family row also lists the pairs it composes with. This bears on [open decision 2](#open-decisions).
 - **Sets that live only in code** and need inventory entries: `POINT_BACK_HOOKS`, `TIME_HOOKS`, `TIME_JOINS`, `HOLDER_HOST_KINDS`, `isBarStance`, `isZoneStance`, `isWarrant`, `rolePronounRoots`, `arrowRoots`, `HOOK_JOB`, `JOIN_RELATION`, the discourse vowel list (`m1-parser.md` § Shape is data). The join-relations are also already data: 20 `join_relation` rows in `lexicon-overlays.csv`.
 - **Coverage.** join-relations.md anchors 6 construction ids and 20 `overlay.*` ids and no rejection id: its rejections raise `blNoHost` (anchored at `clause.md#extra-nouns`), and nothing enforces the partner. discourse-hooks.md anchors no id at all: its rules (`sentence.leftEdge.Hook`, `hookDiscourseStack`, the `hook.*` forms, the `sentenceBefore` discourse slot) cite `hooks.md#discourse-hooks`, so T1's `--page discourse-hooks.md` coverage finds nothing to require. holder.md anchors `word.xFamily.holder`, `holderSeamW` and `holderSeamSpeaker`.
-- **Worklists.** E1: `m1-parser.md` § Pilot pages. E2: `m2-reader.md` § 4. E3: `m3-solver.md` § Pilot worklist (holder 12 entries; discourse hooks rows 37, 41, 42; join-relations none, translated through row 1's hosting predicate) and § Every-program rules. Matcher and realizer entries for the pilot: `m4-matcher-realizer.md` (join-relations m15, rows 66 and 170; discourse hooks m28, rows 53 and 95; holder m31, rows 73, 76, 77, 105 and 115).
 - **Code that stays code** (about 14 solver functions, `m3-solver.md`; the holder over its own host word, `scope.ts:199-203`; two tone marks commuting needs both sides to be one member, which `MemberCase` cannot say; the adjacency in `mayRightBefore`).
 
 ### What P2 built
@@ -114,7 +107,6 @@ Input for P4; the git log holds the rest.
 - **Harness** (T3). `npm run engine-diff -- --save | --diff [--only parse,sub,read,solve]`; saved to `tmp/state/engine-diff.json`, full list `tmp/logs/engine-diff.txt`; `--diff` exits 1 on any difference and showed 0 on an unchanged tree. 1961 doc examples (`exampleBlocks` over every page, not the 4094 P1 counted) and 161,569 substituted sentences (deduplicated, doc examples dropped). About 90 s each way (parse 6 s, substitutions 66 s, readings 0.5 s, solver 18 s).
 - **Jobs** (J1). The reading text shows `job:<id>` after the key: `link discourse edge:hook job:add "al"`, `detail relation lexReading:joinRelation job:against hun of bluwedal`. A hook link with a row carries only `{ job }`; `an` keeps `series`, `ending`, `gloss`. The jobs reach the reader, which must stay free of Node APIs (the docs site bundles it), through `src/interpret/inventory-jobs.generated.ts` (`npm run inventory-jobs -- --write`; a test fails when it is stale) and the lookups in `src/interpret/inventory-jobs.ts`; the realizer reaches them through `src/interpret/read.ts`, the one interpret module on its import allowlist. The solver's hook sets (`translate-links.ts`) go by job. Now duplicated by the rows, for the parser's gloss tables to drop when the migration is planned: all of `JOIN_RELATION` and the 16 `HOOK_JOB` entries other than `an` (`morph-gloss-tables.ts`).
 - **Stale meta sentences**, for when the migration is planned: `interpreter.md:280` (the discourse hook carries its `gloss` …; it now carries `job`); `solver.md` rows 37, 41 and 42 (by `gloss`; now by job); `realizer.md:170` (a join relation on `/ɡ/` as its gloss; now its job's overlay-row gloss).
-- **For E2:** `src/interpret/read.test.ts` is 1512 lines, past the ceiling; split it before adding to it.
 
 ### What P3 built
 <a id="what-p3-built"></a>
@@ -125,76 +117,20 @@ Input for P4; the git log holds the rest.
 - **Pair direction.** A `PairException`'s `over` / `under` follows holder.ts: `stance.may` over `holder` is MAY as the seam word. R4 had written the same pair the other way round; the orchestrator dropped its copy (`53d96c87`).
 - **Harness.** `npm run engine-diff -- --save` was taken at `5a286123`, and no engine changed in P3; P4's orchestrator saves it again before its wave if `tmp/state/engine-diff.json` is missing.
 
-### Units
+### What P4 built
+<a id="what-p4-built"></a>
 
-**E1 Parser reads the rows.**
-Agent `proposal-worker`, `model: opus`, effort `high`.
-For the rejection ids on the worklist in `m1-parser.md` for the three pages: the parser enforces each from its row (word rule, partner, slot template) through one generic check per shape, and the hand-coded check is deleted. A rule the rows give as a named predicate keeps its code, registered under the row's id. Do not change what is accepted: where a row and the code differ, stop on that row and report it. Check with `npm run engine-diff -- --diff` (it must show nothing) and `npm test -- src/parse/`. Report, per shape: rules moved, lines deleted, predicates kept.
-**May edit:** `src/parse/enforce.ts`, `src/parse/enforce-word.ts`, `src/parse/enforce-structure.ts`, `src/parse/enforce-binding.ts`, a new `src/parse/enforce-rows.ts`, their tests.
-
-**E2 Scope and reader read the rows.**
-Agent `proposal-worker`, `model: opus`, effort `high`.
-For the entries on the worklist in `m2-reader.md` § 4: the pair rows, boundary cells and classification rows of the pilot's families come from their family rows and construction rows, and the entries they replace are deleted from `PAIR_ROWS`, `CLASSES` and the boundary table (the tables keep every other entry, and one loader joins the two sources). Same rule as E1 on a difference, and the same check; also `npm run class-row -- KEY` for two moved keys.
-**May edit:** `src/parse/scope.ts`, `src/parse/scope-profiles.ts`, `src/parse/boundaries.ts`, `src/interpret/classes.ts`, the `src/interpret/read*.ts` files, their tests.
-
-**E3 Solver reads the rows.**
-Agent `proposal-worker`, `model: opus`, effort `high`.
-For the translation rows on the worklist in `m3-solver.md`: the translator takes the row's pattern and writes its templates through one generic function, the frame's wrap is applied in covering order, and the finding and writing functions they replace are deleted. A row `m3-solver.md` marked as needing a named function keeps it, registered under the row's id. Same rule as E1 on a difference. Check with `npm run engine-diff -- --diff`, `npm run sweep -- --diff` against the orchestrator's saved sweep, and the `translate*.test.ts` files. Report: rows moved, lines deleted, functions kept, and each pair where the composed wraps gave other rules than today's.
-**May edit:** the `src/interpret/translate*.ts` files, a new `src/interpret/translate-rows.ts`, their tests.
-
-**B1 Blocks.**
-Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/grammar/render.ts` and `npm run grammar-rows -- --render PAGE`: from a page's rows, the generated part of each heading's block: forms with their English and jobs (from the inventory), each slot template as a dense string, partner, reach, what the family covers, the preferred form, and one accepted and one rejected witness. Write the three pages' blocks to the run-state file, each beside the hand-written summary it would replace (`npm run outline -- FILE --summaries`), and list what the summary says that the block does not: that list is what stays hand-written. Edit no page.
-**May edit:** `src/grammar/render.ts` and its test, `scripts/grammar-rows.ts` (the `--render` flag), `docs/proposals/run-state/executable-grammar-tables/b1-blocks.md`.
-
-### Rule digest (pasted into every brief)
-
-```
-Executable grammar tables, pilot. Tooling only: no form is newly accepted or rejected, no meaning changes.
-- The rows state what the engines do TODAY. Where a page and an engine differ, the row follows the engine
-  and you report the difference (page sentence, repro line, what printed). You never settle one.
-- Files under src/grammar/ are literals: `export const NAME = <literal> satisfies <Type>`. No function,
-  no call, no computed value. A rule no field holds is reported under Fields:, not worked around.
-- Never invent a field or widen a type in src/grammar/types.ts: it is the orchestrator's. Report the need.
-- Tools: npm run grammar-rows -- --check FILE --page PAGE, and --lint; npm run engine-diff -- --diff
-  (after the orchestrator's --save). Readings show a hook or join-relation as job:<id>.
-- Check forms in one batched call: node scripts/parse.mjs --check-lexicon '<a>' '<b>' …
-  Readings in one probe file: node scripts/reading.mjs probe FILE (cases separated by ---).
-  Never trust a form from memory, from this brief or from a run-state file without checking it.
-- Read slices: npm run -s outline -- FILE (add --min-tokens 300 on a .ts file), then the ranges you need.
-  Never read a whole long file. Grep with -l or -c first.
-- Source files: about 800 lines soft, a 1500-line ceiling that warns. A new rule goes in a new file.
-- Scripts that can print a lot print a summary and write the rest under tmp/logs/ via tmpPath().
-- Code units: run tests with npm test -- FILE, never a bare tsx --test. Check with
-  npm run verify -- --changed, each long check in its own Bash call. Never the full verify.
-- No prettier. Match the surrounding formatting by hand. Never edit AGENTS.md, files under .claude/,
-  docs/meta/, data/, or a page under docs/grammar/: report the exact old and new text.
-- Never link to a page under docs/proposals/; name it by filename in backticks.
-- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls. If a
-  significant amount is left (more than a few edits, or pages you have not read yet), stop at a clean
-  point, leave the tree green, and report: done, left (as steps), files touched.
-- Cap: about 40 tool calls. Stop at the first item boundary past it and report left:.
-Report (about 150 words, plus any list a later unit is briefed from):
-  done: one line | files: count | verify: the line | differences: page vs engine, with repro |
-  Fields: needed and missing | predicates/functions kept: count and why | registry edits for the
-  orchestrator | edited beyond the brief | left: | inefficient:
-```
-
-### Gates
-
-- **Unit:** `npm run verify -- --changed` in its worktree, plus the check its text names.
-- **P4:** `npm run engine-diff -- --diff` shows nothing, `npm run sweep -- --diff` shows nothing, then one full `npm run verify`, which is the pilot's final gate.
-- **Reserved to the orchestrator:** `src/grammar/types.ts`, `src/grammar/index.ts`, `src/grammar/sets.generated.ts`, `src/interpret/inventory-jobs.generated.ts`, `package.json`, `data/`, `scripts/lib/test-doc-reads.json`, the round-trip ratchet, `AGENTS.md`, `docs/meta/`. The meta notes are not edited in the pilot: `interpreter.md`, `solver.md`, `parser-pipeline.md` and `AGENTS.md` change when the migration is planned, and each unit reports the sentence its change makes stale.
-
-### Commits
-
-One commit per unit after its scoped check, made in its worktree; the orchestrator's files before a wave in one commit; generated output and registry edits alone after the merge; then the consolidated proposal with the run-state files. Expected: P4 about 6. Messages start `executable-grammar-tables <ID>:` and end `[skip-cd]`.
+- **Parser** (E1). `src/parse/enforce-rows.ts`: one check per shape (word, slot, partner) and a registry of named predicates; `holderSeamW`, `hookDiscourseStack` and the discourse-slot `sameRoleSides` are raised from their rows (`isHolderSeamW` kept as a predicate).
+- **Scope and reader** (E2). `src/parse/scope-rows.ts` and `src/interpret/read-rows.ts` fill `{ fromRows }` markers in `PROFILES`, `FRAME_KEYS` and `CLASSES` from the rows, keeping each table's keys and order, and fail at load when a marker has no row or two rows disagree. Moved: the `holder` profile (so its 43 pair rows), `xFamily:holder`, the three join-relation class rows and their two token keys.
+- **Solver** (E3). `src/interpret/translate-rows.ts`: the kept, withdraw and except hook sets from the `hook.*` rows' `solve`; the holder's view wrap and its MAY pair exception from `holder.ts`; `GENERIC`'s view clashes as every-program rows wrapped by the holder family.
+- **Blocks** (B1). `src/grammar/render.ts` and `npm run grammar-rows -- --render PAGE` (blocks in `tmp/logs/grammar-rows-render.md`); the three pages' blocks beside their summaries in `b1-blocks.md`. No page carries a block yet.
+- **Counts, fields, kept functions, differences, the stale `interpreter.md:927` sentence and follow-ups:** `p4-engines.md`.
 
 ## Open decisions
 
-2. **The fields** (due at the sitting after P4). `types.ts` from P2 is a draft; R1 to R4 listed each field they lacked and each rule that fit none in `p3-rows.md` (the *Fields* and *Kept as code* parts), and E1 to E3 add each predicate or function they keep. The sitting settles the list. No recommendation until the reports exist.
-3. **Open forms and differences on the three pages** (due at the sitting; blocking, as each changes a page or what an engine accepts). P1 logged these, each with its repro in the run-state file's *Differences* section: `holder.md` says only channels and MAY host a holder, but `HOLDER_HOST_KINDS` (`classify.ts:561`) also admits NOTIONAL; two holders are ordered by `DEFAULT_ROW` text order, with no `self` row; the `hookDiscourseStack` message no longer says what the code rejects; the front of a sentence accepts `aon` and `aen`; a written act word drops the reading (`yal zazozon vowurol.` gives `left noRow edge:force`); *Holders* row 4 of the translation table says the *or* rows run inside a holder's view, but the engine has no row there; MAY rows 15 and 16 differ from the engine (`m3-solver.md`); the matcher ignores a discourse hook, so `al zalazun vowurol.` answers `yel zalazun vowurol.`; logged channel values drop the ending a question keeps; realizer.md's row 141 cites `unpairedSpan`, which no file defines. R1 to R4 added more, each with its repro, under *Differences* in `p3-rows.md` (among them: `-n` hooks at the front and after a join, a later clause's hook with no solver row, two holders in a clause, a carried holder that does not read as a stated one, a realizer gap for a join-relation without its partner). Each difference a unit reports, with the ones `checkable-section-rules.md` logged under its decision 4 that `newcomer-rewrite-leftovers.md` did not settle, ruled by pattern where they share one.
-4. **Whether the rest is planned** (due at the sitting). From P4's counts: the share of rules that fit a row, per engine; the lines deleted against the lines of rows added; whether the composed wraps reproduced the pair rows; and how B1's blocks read beside the summaries. No recommendation until then.
+2. **The fields** (due at the sitting after P4). `types.ts` from P2 is a draft; R1 to R4 listed each field they lacked and each rule that fit none in `p3-rows.md` (the *Fields* and *Kept as code* parts), and E1 to E3 and B1 added theirs in `p4-engines.md` (*Named functions kept*, *Fields the units needed*). The sitting settles the list.
+3. **Open forms and differences on the three pages** (due at the sitting; blocking, as each changes a page or what an engine accepts). P1 logged these, each with its repro in the run-state file's *Differences* section: `holder.md` says only channels and MAY host a holder, but `HOLDER_HOST_KINDS` (`classify.ts:561`) also admits NOTIONAL; two holders are ordered by `DEFAULT_ROW` text order, with no `self` row; the `hookDiscourseStack` message no longer says what the code rejects; the front of a sentence accepts `aon` and `aen`; a written act word drops the reading (`yal zazozon vowurol.` gives `left noRow edge:force`); *Holders* row 4 of the translation table says the *or* rows run inside a holder's view, but the engine has no row there; MAY rows 15 and 16 differ from the engine (`m3-solver.md`); the matcher ignores a discourse hook, so `al zalazun vowurol.` answers `yel zalazun vowurol.`; logged channel values drop the ending a question keeps; realizer.md's row 141 cites `unpairedSpan`, which no file defines. R1 to R4 added more, each with its repro, under *Differences* in `p3-rows.md` (among them: `-n` hooks at the front and after a join, a later clause's hook with no solver row, two holders in a clause, a carried holder that does not read as a stated one, a realizer gap for a join-relation without its partner). P4 added four in `p4-engines.md` (*Differences*): two class keys where the rows and `constructionKey` disagree, and two already logged. Each difference a unit reports, with the ones `checkable-section-rules.md` logged under its decision 4 that `newcomer-rewrite-leftovers.md` did not settle, ruled by pattern where they share one.
+4. **Whether the rest is planned** (due at the sitting). From P4's counts (`p4-engines.md`, *Counts for decision 4* and *Blocks*): the share of rules that fit a row, per engine; the lines deleted against the lines of rows added; whether the composed wraps reproduced the pair rows (only holder and MAY were tried, and matched); and how B1's blocks read beside the summaries (`b1-blocks.md`). The agent makes no recommendation: the sitting weighs these against the design's goals.
 
 ## Later, not planned
 
