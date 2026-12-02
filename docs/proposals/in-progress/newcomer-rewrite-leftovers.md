@@ -1,6 +1,6 @@
 # Newcomer rewrite leftovers
 
-**Status:** IN PROGRESS, 2026-12-02. P1 done 2026-12-02: G1 to G4 wrote 42 write-ups (11, 11, 6, 14) in the run-state folder; the already-still-yet test is retitled and the realizer, gloss and reader gaps are in `TODO.md`. G3 found three of its five items already fixed on the pages by the grammar-gaps run (`610db1aa`, `8651b3da`, `d5dd19de`), and G4 found its digitless-exponents and `w#N` premises partly settled; those write-ups record what is left. Next: P2. NL1's `<rev>` (the commit before this plan's first): `6aab6909`. Planned from the idea of the same name, which took over the items that phases P2 to P21 (with H1 to H5) of `grammar-newcomer-rewrite.md` left for the user. Decided 2026-12-02 (user): the teaching-order, heading and wording items (the idea's types 5 to 7) are folded into that rewrite as its units LO1 to LO4, so they are no longer here. Decided 2026-12-02 (user): where the parser accepts what a page forbids, the page loosens and allows the form, unless the page states a cost (AGENTS.md: *ban an intuitive form only for a stated cost*). Decided 2026-12-02 (user): the gaps and rulings are written up with options and a recommendation each, and the user settles them all in one sitting ([the sitting](#the-sitting)); no agent settles one, whatever its [decision class](../../meta/procedures/proposals.md#decision-classes). The forms under [P3](#p3) and [K1](#k1-parser-and-lint) were probed again on 2026-12-02; no other item has been re-checked since the phase that logged it. Each item ends with the phase that found it.
+**Status:** IN PROGRESS, 2026-12-02. P1 done 2026-12-02: G1 to G4 wrote 42 write-ups (11, 11, 6, 14) in the run-state folder; the already-still-yet test is retitled and the realizer, gloss and reader gaps are in `TODO.md`. G3 found three of its five items already fixed on the pages by the grammar-gaps run (`610db1aa`, `8651b3da`, `d5dd19de`), and G4 found its digitless-exponents and `w#N` premises partly settled; those write-ups record what is left. P2 done 2026-12-02: G5 and G6 wrote 10 write-ups each; FX1 fixed compounds.md (the bare-tail join, and the `x` compound allowed with the dictionary word preferred) and hooks.md `#since` (other hooks take `bar`), and wrote up 2; FX2 fixed exactly-like.md, for-a-sake.md, sentence-linkers.md and stand-in-vowels.md, and wrote up 2. Found already fixed: comparatives.md `#degree` (`wamezem`) and relations.md's lead (`8651b3da`). Four more reader and doc gaps are in `TODO.md`. Next: P3. NL1's `<rev>` (the commit before this plan's first): `6aab6909`. Planned from the idea of the same name, which took over the items that phases P2 to P21 (with H1 to H5) of `grammar-newcomer-rewrite.md` left for the user. Decided 2026-12-02 (user): the teaching-order, heading and wording items (the idea's types 5 to 7) are folded into that rewrite as its units LO1 to LO4, so they are no longer here. Decided 2026-12-02 (user): where the parser accepts what a page forbids, the page loosens and allows the form, unless the page states a cost (AGENTS.md: *ban an intuitive form only for a stated cost*). Decided 2026-12-02 (user): the gaps and rulings are written up with options and a recommendation each, and the user settles them all in one sitting ([the sitting](#the-sitting)); no agent settles one, whatever its [decision class](../../meta/procedures/proposals.md#decision-classes). The forms under [P3](#p3) and [K1](#k1-parser-and-lint) were probed again on 2026-12-02; no other item has been re-checked since the phase that logged it. Each item ends with the phase that found it.
 
 **Related:** the stage pages each unit names under [`docs/grammar/`](../../grammar/); [grammar-docs.md](../../meta/grammar-docs.md#newcomer), [doc-style.md](../../meta/doc-style.md), [design-decisions.md](../../meta/design-decisions.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [interpreter.md](../../meta/interpreter.md#classification-table), [claritish-editor-data.md](../../meta/claritish-editor-data.md); [`data/claritish-triggers.csv`](../../../data/claritish-triggers.csv), [`data/claritish-flows.json`](../../../data/claritish-flows.json), [`data/lexicon-overlays.csv`](../../../data/lexicon-overlays.csv); [`src/parse/constructions.ts`](../../../src/parse/constructions.ts), [`src/interpret/`](../../../src/interpret/), [`TODO.md`](../../../TODO.md).
 
@@ -20,7 +20,6 @@ The run uses subagents: the items sit on about 50 pages in clusters that share l
 
 | Phase | Wave | Cut after it because |
 |-------|------|----------------------|
-| P2 | G5, G6, FX1, FX2 | four units fill the wave |
 | P3 | FX3, FX4, FX5, K2 | the user's decisions are due |
 | P4 | AP1, AP2, AP3, K1 | four units fill the wave |
 | P5 | AP4, AP5, AP6, D1 | the plan ends |
@@ -41,57 +40,6 @@ The run uses subagents: the items sit on about 50 pages in clusters that share l
 When an owning page already states the answer, the write-up says **Settled by owner:** with the anchor and the sentence to add, in place of options. The AP unit applies those without a decision.
 
 **Items logged later.** P22 and later phases of the rewrite add their items of these kinds under [Logged later](#logged-later). At each consolidation the orchestrator gives each new item to a unit that has not been briefed yet and holds its page, or else to the unit of that kind with the fewest pages.
-
-### P2
-
-**G5 Holders, hooks and occasions.**
-`proposal-worker`, `model: fable`, `effort: high`. One write-up per item.
-
-- I28 (holder.md): no example for the grounds-after-`blarl` row (the page doesn't say whether the seam word itself hosts the grounds); no form for a holder with WANT; CAUSE hinges and prescription under a holder get one sentence and no example. Someone else's feeling or belief is the holder seam and never a gap; write up only what the seam leaves open.
-- I29 (in-clause-hooks.md): a plain-`al` partner for the `wemem al` *even* example, since no page translates person-to-person `A al B`.
-- I30, A20 (discourse-hooks.md, more-occasions.md): what open `-m` adds on `haem` … `huom`; which `/h/` hinge is English *when*.
-- more-occasions.md: the listed-occasion rule for an `/h/` word with its `/b/` word has no working example. `node scripts/parse.mjs 'zahelan vozuyel halam blozulul hal.'` → `z-Ahelan | v-sing | [h-after | bl-storm] | h-never`, with the restrictor a bare `h-never`. (P19)
-- discourse-hooks.md: `node scripts/parse.mjs 'yal al zalazun vowurol.'` → `y-statement | including | z-Alazun | v-walk`, an in-clause *including* with nothing on its left. A reading to teach, or a parser misread? (P19)
-- special-values.md: *Corroborating is `xral`, and independent is `xrul`.* stands in note form, and no page says what the two mean. (P7)
-- of-relations.md: the row `hozowum` (the event form of `gozowum`) has no reading on any page. (P21)
-
-**May edit:** `docs/proposals/run-state/newcomer-rewrite-leftovers/writeups-G5.txt`.
-
-**G6 Landmarks, roles and compounds.**
-`proposal-worker`, `model: fable`, `effort: high`. One write-up per item.
-
-- I32 (abstract-landmarks.md): an example for a meaning that doesn't match the hook's place meaning; why `el` / `al` read *to* / *into* after a source hook.
-- I33 (locative-relations.md): a reading for a property lateral with no landmark.
-- I34 (viewpoint.md, role-parts.md): examples for a landmark nobody named and for pair reach `e` alone on `/z/`, `/d/`, `/b/`; a *when unsure* reach vowel.
-- viewpoint.md's Endings table calls `-m` a *soft / hedged viewpoint anchor*; word-endings.md has `-m` as the abstract first mention, and the row has no example. `node scripts/parse.mjs 'hewuhothazozom'` → `h-west-th-grace`. (P20, P21)
-- I35 (compound-families.md): an example for *one or two vowels left of `x` are never a root*; a translation of `guwathamel`; an owner for *short office handle*.
-
-**May edit:** `docs/proposals/run-state/newcomer-rewrite-leftovers/writeups-G6.txt`.
-
-**FX1 Beginner fixes.**
-`proposal-worker`, `model: fable`, `effort: high`.
-
-- compounds.md H3 2 says the left root's ending is always the join, but `zebahehal` *bedroom* has none. Fix from `data/lexicon-compounds.csv`. (P9)
-- compounds.md says *use the dictionary word whenever there is one*. `node scripts/parse.mjs 'zohexeboral'` → `z-door-x-bell`. Allow the `x` compound and keep the dictionary word as the preferred style. (P9)
-- hooks.md `#since` says `ul` is the only hook that takes `barl`. Unchecked: probe the other hooks with `barl`, and correct the sentence or leave it. (H1)
-- plurality.md's `-lnx` row has no example or prose sentence, and no earlier page teaches `-ln`. (P5)
-- predication.md `#existence` draws a count distinction with no example pair. (P5)
-- comparatives.md `#degree` names *slightly* in its heading and lead with no form or example. (H3)
-
-**May edit:** compounds.md, hooks.md, plurality.md, predication.md, comparatives.md (all under `docs/grammar/beginner/`), `writeups-FX1.txt`.
-
-**FX2 Relations and linkers.**
-`proposal-worker`, `model: fable`, `effort: high`.
-
-- relations.md `#likeness` gives no plain *when* for `wewem` with a `/b/` word versus the equative. (H3)
-- relations.md's lead lists *between*, *part of* and *as of*, which the page does not teach. (H3)
-- exactly-like.md's summary says *Degree pair*, which SH5 took out of the prose as unglossed. (H5)
-- for-a-sake.md's Attachment sites table has no `th…thu…` on-the-clause row, though `#whose-stake` and sakes.md teach it. (P15)
-- sentence-linkers.md's table *What each linker says about the next claim* has no *by the way* row; the prose covers it. (H4)
-- feelings.md `#speaker-attitude`: *someone else's hope is their want, which you give with how you know it*, with no form, example or link. Link the holder seam on holder.md, and take the example from there. (P17)
-- stand-in-vowels.md `#stand-in` (line 72) names *tries to sit* among the cases with no plain `/b/` that write the inner `/z/`, but try.md teaches no such form. Fix it from try.md, or write it up. (newcomer-rewrite-leftovers P1, G2)
-
-**May edit:** `docs/grammar/beginner/relations.md`, and under `docs/grammar/intermediate/`: exactly-like.md, for-a-sake.md, sentence-linkers.md, feelings.md, stand-in-vowels.md; `writeups-FX2.txt`.
 
 ### P3
 
@@ -157,7 +105,10 @@ The six forms FX3 to FX5 allow, with the one in FX1, are the [Design authority](
 - AP2: cause.md, feelings.md, permission-consent.md, try.md, fill-ask-jobs.md, and because-and-iff.md `#choosing-a-hinge` (write-up 3) and evidentiality.md `#forecast` (write-up 4).
 - AP3: sentence-linkers.md, more-turn-words.md, social-ties.md, sakes.md, spans.md, word-reach.md (write-up 1's residue, if taken), and of-relations.md `#of-relations` and english.md `#of`, which still say `gegunum` + a `/b/` word where social-ties.md and sakes.md now say a `bl-` word (settled by owner, G3 write-up 5). english.md puts P4 under the recall gate ([gates](#gates)).
 - AP4: spans-as-words.md, scope-islands.md, number-markers.md, number-roles.md, digitless-exponents.md, measures-and-percent.md.
-- AP5 also takes more-occasions.md's open `ae` list on `haem`, which lacks *(and possibly more)* (settled by joins.md `#join-type-vowel-series`, G1 write-up 2).
+- AP5: holder.md, in-clause-hooks.md, more-occasions.md, discourse-hooks.md, special-values.md, of-relations.md. It also takes more-occasions.md's open `ae` list on `haem`, which lacks *(and possibly more)* (settled by joins.md `#join-type-vowel-series`, G1 write-up 2).
+- AP6: abstract-landmarks.md, locative-relations.md, viewpoint.md, role-parts.md, compound-families.md, and proper-names.md if G6 write-up 10's sub-point moves the statement there. The plan's item labels for G6 were off by one page; the write-up headings name the right pages.
+- AP2 also takes FX2's feelings.md write-up, whose recommendation adds the example at want-and-decide.md `#whose-intention` (add that page).
+- FX1's write-ups (plurality.md `#associative`, which may move an example to proper-names.md; predication.md `#existence`, which may move to numbers.md `#counts`) and FX2's relations.md `#likeness` write-up need an apply unit (AP7). So does compounds.md's Practice, whose Fix it item 1 still marks `zohexeboral` as an error now that the page allows it: rewrite it as a preferred-style item or replace it (checkpoint content, autonomous). The consolidation after the sitting places AP7, beside the code units the sitting plans.
 
 `design-decisions.md` and `unassigned-reserved.md` are the orchestrator's: report each entry as exact text.
 
@@ -168,6 +119,13 @@ The six forms FX3 to FX5 allow, with the one in FX1, are the [Design authority](
 - G4 write-up 12, option (a): if taken, plan a code unit that moves the anchor of `hUnitRule.G` in `src/parse/constructions.ts` from `dated-channel.md#counting-from-now` to `measures-and-percent.md#measure-phrases`.
 - G4 write-up 8 adds a forward link to `comparative-arity.md#factor`; G2 write-ups 4 and 5 add block examples. Their AP units run `npm run round-trip -- --check`.
 - G2 write-up 7 settles from clause.md `#which-covers-which` that a say word over an *if* / *because* / *maybe* clause follows text order; permission-consent.md `#say-words` now says it covers the whole clause.
+
+**Notes from P2's write-ups:**
+
+- G5 write-up 7, option (a): the parser glosses `hal` as `h-never` when a bracketed `/h/` + `/b/` pair comes right before it (the reader already lists the pair). If taken, plan a parser unit for the gloss before AP5 adds the example.
+- G5 write-up 8, option (b): reading `yal al …` as the discourse hook is a parser change; if taken, plan a parser unit with its grammar edit.
+- G5 write-up 2: holder.md cannot show `thalom` (taught later on want-and-decide.md; `learning-order` refuses it), so it gets a link only.
+- G6 write-ups 1, 3, 4 and 5 add block examples: AP6 runs `npm run round-trip -- --check`. `zuoxuvuvul` fails learning-order at compound-families.md `#families-by-shape`. G6 write-up 10's link to say-people-places.md would be the first from a stage page.
 
 <a id="k1-parser-and-lint"></a>
 **K1 Parser and lint.**
@@ -193,7 +151,7 @@ Copied into every brief, with the unit's paragraph and its worktree path.
 
 - Call the language **Ageben**. Grammar pages show only the current language.
 - Never trust a form from memory. Check every form you write or cite in one batched `node scripts/parse.mjs --check-lexicon '<a>' '<b>' …`; on a stage page add `--at <page>#<id>`. Use `node scripts/parse.mjs --llm-prompt '<sentence>'` only to work out what one sentence means, and `npm run -s reading -- '<a>' '<b>'` for what the reader gives. Count doc examples with `node scripts/find.mjs`, not grep. Before writing up a gap, run `node scripts/find-english.mjs '<phrase>'` and name the phrases tried.
-- Read slices: `npm run -s outline -- FILE`, then the ranges you need. Find links into an id with `npm run page-refs -- PAGE --id ID`.
+- Read slices: `npm run -s outline -- FILE`, then the ranges you need. Find links into an id with `npm run page-refs -- PAGE --id ID`. A link to a page later in the reading order fails `lint forward links`, which `parse.mjs --at` does not check; a fix that needs one is written up instead.
 - A fix states only what an owning page states. The owner is the page AGENTS.md's table names for the subsystem. Where no owner states it, write it up and skip the item; never invent a rule, a default or a reading.
 - G units edit no grammar page. FX and AP units edit only their listed pages, and update a section's `<!-- Agent summary: … -->` in the same edit as its prose.
 - Prose follows the [checklist](../../meta/doc-style.md#checklist) in doc-style.md and [explaining for a newcomer](../../meta/grammar-docs.md#newcomer); check your own sentences against the checklist before the report. Examples use the [house cast](../../meta/grammar-docs.md#house-cast) and follow [glosses.md](../../meta/glosses.md). Keep every heading and id as it is. Write `*a* / *b*`, never `*a*/*b*`.
@@ -218,11 +176,11 @@ Copied into every brief, with the unit's paragraph and its worktree path.
 
 ### Commits
 
-About 30 left, each `newcomer-rewrite-leftovers <ID>: <what> [skip-cd]` with the co-author line: one for each of the 20 units, in its worktree, staged from its **May edit** list only; the cheat-sheet blocks and the ratchet where they change, each alone; the registry edits of each phase; and each phase's consolidated proposal. P5's last commit deletes this proposal and its run-state folder, or cuts it down to an idea for what the sitting left open.
+About 22 left, each `newcomer-rewrite-leftovers <ID>: <what> [skip-cd]` with the co-author line: one for each of the 12 units (and AP7 and any code units the sitting adds), in its worktree, staged from its **May edit** list only; the cheat-sheet blocks and the ratchet where they change, each alone; the registry edits of each phase; and each phase's consolidated proposal. P5's last commit deletes this proposal and its run-state folder, or cuts it down to an idea for what the sitting left open.
 
 ## Open decisions
 
-None yet. P1 to P3 write them, and the orchestrator joins them here for [the sitting](#the-sitting). P1's 42 are in `writeups-G1.txt` to `writeups-G4.txt` in the run-state folder.
+None yet. P1 to P3 write them, and the orchestrator joins them here for [the sitting](#the-sitting). P1's 42 are in `writeups-G1.txt` to `writeups-G4.txt`, and P2's 24 in `writeups-G5.txt`, `writeups-G6.txt`, `writeups-FX1.txt` and `writeups-FX2.txt`, in the run-state folder.
 
 ## Logged later
 
