@@ -1,8 +1,0 @@
-- **Outcome:** DONE
-- **Phase:** 18 of `reading-realizer.md`, complete; the proposal is consolidated and next is phase 19 (C19, U21d).
-- **Commits:** 50ed93b3 a8fa33f4 592273e0 96e90835 13963cc3 e0306164 0ccbfeb7 f6b446fb 4c810d63 67d432b0 b8087d28 5a0d23b6
-- **Decided by agent:** none. Three autonomous code-shape settlements are on the Status line: `core-needs.md` edited only by the orchestrator, the body position applied from a saved patch, and a new sample for the all-gaps test.
-- **Blocking:** the standalone multi-vowel `/th/` join outside a question, still open. No later phase needs it.
-- **Gate:** `verify: PASS, 0 new, 0 resolved, 0 baseline still open` on the second run. The first run failed on two tests that U21c's stand-in change made stale; I fixed both and committed the fix as 67d432b0. Round trip went from 1842 to 1865 `ok` and variants from 4734 to 4766 `ok`, with no key falling. No rebase was needed. The phase has no recall gate.
-- **Units:** 2 planned, run as 4 workers (U23, plus U21c, U21c2 and U21c3).
-- **Inefficient:** the merged wave's two stale tests (`round-trip.test.ts`, `link-entries.test.ts`) cost one extra full verify. U23 tried two `equal.ts` designs before the one it kept, which took about 10 calls past its cap.

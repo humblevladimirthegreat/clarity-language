@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: 16 of `reading-realizer.md` (U19, U18b), merged, gated and consolidated; next is phase 17 (U19b, U21b)
-- Commits: 82aa4276 24b6b312 4a7f29c0 77b93b4f 4affefab 653448a9 e2667c00 bbf2a7ce c0a6fb8a 42ed7b85
-- Decided by agent: none (one autonomous decision: the titled-hook reader field lands in U19b together with its `details-place.ts` rule)
-- Blocking: no new ones. The say word beside a denied verb list and the standalone `/th/` joins are still open, and U21b's standalone-join item still needs the second. U18b logged parser-rejection recommendations as realizer.md *Gaps* entries (`haer`, digitless `re`/`ruo`, a point-back hook before the verb); no unit settled them.
-- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open`. Round trip 1743 → 1759 `ok`, variants 4567 → 4588 `ok`, and no `ok` key fell. The recall gate does not apply.
-- Units: 2 (5 workers: U19 ×3, U18b ×2)
-- Inefficient: I appended U19's unblocked keys to `core-needs.md` although the worker had already written them there, and had to remove the duplicate.

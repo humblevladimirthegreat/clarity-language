@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: 13 (C13, U14e, U14f, U15a). All four units are merged, verified and consolidated, and each stopped at its 40-call cap with work left. Round trip went from 1524 to 1635 `ok` (1636 after the rebase), and no `ok` key fell. 1 trip became `different` and 2 became `missingValue`, all under `unit:writingSpan` and all logged as core needs. C13's leftovers are in `core-needs.md`; the family units' leftovers are under U21a.
-- Commits: 2ec73121 ee89b784 2f0ce387 4b19a08c 07ebd45d 498cbf0f bf53932e bddc6473 2bd6c5f7 fac49981
-- Decided by agent: none. One autonomous decision: the `/h/` resume goes to C14, which edits `read.ts` and `terms.ts` together.
-- Blocking: none
-- Gate: `verify: PASS, 0 new, 0 resolved`. I rebased onto `main` (15 commits): I merged a `claim.ts` conflict keeping both sides, and took `main`'s ratchet, then re-lowered it. No recall gate.
-- Units: 4
-- Inefficient: after the rebase, `unit-worktree remove` needed `--force`, because the cherry-picked hashes had changed. Two workers ran round-trip twice to get their counts.

@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: 12 (U14c, U15b, U16a, U17b), merged, verified and consolidated. Each unit stopped at its 40-call cap with work left. U14c's leftovers are in `core-needs.md` for C13; the family units' leftovers are under U21a, since phase 13 had no free slot. Round trip went from 1407 to 1524 `ok`, and `noParse` from 10 to 0. No `ok` key fell. 2 trips moved from a gap to `different` under `unit:linker`; both are logged as core needs.
-- Commits: 71916061 4c9323c5 25e18b36 d9bdbe66 af840a02 0d5e8be1 2cc38043 cfcd82d4 b3bc8ee8 08fc94a9 9bc47ad7
-- Decided by agent: none (one autonomous decision: U15b's clause-role move into `bodyPieces` goes to U21a)
-- Blocking: none
-- Gate: `verify: PASS, 0 new, 0 resolved` (the first run failed: U15b's clause joins removed the gaps the `--all-gaps` knock-on test sample relied on; I swapped in `xazozon.` and the assertion is unchanged). No recall gate. No rebase: `main` had nothing new.
-- Units: 4
-- Inefficient: all three family workers lost calls to a heredoc into `tmp/scratch`, which a fresh worktree lacks. Briefs should say to `mkdir -p` it first. Two workers also called Edit before Read.

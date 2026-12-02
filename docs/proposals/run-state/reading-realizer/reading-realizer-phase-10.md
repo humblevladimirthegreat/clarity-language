@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: 10 (U13b, U13d) is complete and consolidated. The next phase is 11 (U14a, U14b).
-- Commits: 3dce8d3 dc8ab09 4c89740 6e9f535 4af9665
-- Decided by agent: none (review later). Settled autonomously: U13d writes a holder-seam word after the roles, not U13c's bracketed body (high). It is on the Status line.
-- Blocking: none
-- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open`. The round trip went from 932 to 1003 `ok`. `--diff` showed no `ok` key falling. One trip moved from `noRule` to `noSpell` (the resumed ability verb, now U16a's) and one to `missingValue` (`say-tense.md:367`, now U14a's). There is no recall gate (the proposal has none).
-- Units: 2
-- Inefficient: both workers ran past the 40-call cap (57 and 71 calls). Each spent two stash runs confirming that `unit:linker` was 43 against a stored 42, which the brief's digest notes did not mention (they are in *Built*, not the digest).

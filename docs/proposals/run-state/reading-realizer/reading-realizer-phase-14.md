@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: 14 (C14, U16c, U16b, U16d), merged and consolidated. Next is phase 15 (C15, U17a, U18a, U21a).
-- Commits: f5244ecc 70052ba0 4b5c4413 7371c337 0a6e0f2f 137634c1 0ec7c64a 35b010a2 7cb276fe
-- Decided by agent: none at review-later level. One autonomous code-shape call: for this wave, `terms-pronoun.ts` went from U16c to U16d and `thoher` from U16d to U16c, because topics had to wait for C14's field.
-- Blocking: the say word beside a denied verb list (it changes the `order` format; recommendation (a), medium). It now sits under Open decisions. No later phase builds on it.
-- Gate: `verify: PASS, 0 new, 0 resolved` (165s). Round trip went from 1636 to 1688 `ok`. In `--diff`, no `ok` trip fell. `different` went from 5 to 7: evidentiality.md:293 and :295 moved from noRule to different and are logged for U21a. No recall gate. No rebase was needed.
-- Units: 4 (C14 stopped at its cap; its leftovers are in `core-needs.md` for C15)
-- Inefficient: one batched `test-doc-reads --write` over 7 files crashed, so I reran it one file at a time.
