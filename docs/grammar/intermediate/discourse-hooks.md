@@ -5,6 +5,9 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+Sections named by data:
+- #discourse: 8 closed words
+- #stacked-discourse: 4 closed words
 Inbound links: npm run page-refs -- discourse-hooks.md
 -->
 

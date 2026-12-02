@@ -1,251 +1,251 @@
-sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor
-unam,th,🗳️,sake,autonomy,autonomy sake (choice / agency),ballot records choice; choice is agency and self-direction,sakes.md#word-shape
-unam,w,🗳️,sake,autonomy,autonomy sake (choice / agency),ballot records choice; choice is agency and self-direction,sakes.md#personal-possession
-uwam,th,🧰,sake,competence,competence sake (readiness / efficacy),a tool readies you for the job; readiness is prepared skill,sakes.md#word-shape
-uwam,w,🧰,sake,competence,competence sake (readiness / efficacy),a tool readies you for the job; readiness is prepared skill,sakes.md#personal-possession
-urom,th,🧭,sake,purpose,purpose sake (direction / meaning),compass gives a heading; direction is an aim that matters,sakes.md#word-shape
-urom,w,🧭,sake,purpose,purpose sake (direction / meaning),compass gives a heading; direction is an aim that matters,sakes.md#personal-possession
-awem,th,🪢,sake,relatedness,relatedness sake (bond / belonging),knot ties two ends; bond is connection and care,sakes.md#word-shape
-awem,w,🪢,sake,relatedness,relatedness sake (bond / belonging),knot ties two ends; bond is connection and care,sakes.md#personal-possession
-ewam,th,🎁,sake,beneficence,beneficence sake (making someone better off),a present leaves someone better off; giving pays off the giver,sakes.md#word-shape
-ewam,w,🎁,sake,beneficence,beneficence sake (making someone better off),a present leaves someone better off; giving pays off the giver,sakes.md#personal-possession
-odem,th,🍓,sake,pleasure,pleasure sake (sweetness / enjoyment),strawberry is pure sweetness; sweetness is enjoyment payoff,sakes.md#word-shape
-odem,w,🍓,sake,pleasure,pleasure sake (sweetness / enjoyment),strawberry is pure sweetness; sweetness is enjoyment payoff,sakes.md#personal-possession
-obam,th,🫁,sake,physical,physical sake (body / health / safety / shelter),lungs keep you breathing; the physical sake is a body that is fed and housed and well and safe,sakes.md#word-shape
-obam,w,🫁,sake,physical,physical sake (body / health / safety / shelter),lungs keep you breathing; the physical sake is a body that is fed and housed and well and safe,sakes.md#personal-possession
-owem,th,💡,sake,understanding,understanding sake (sense-making / learning),a lightbulb switches on; understanding is the moment it makes sense,sakes.md#word-shape
-owem,w,💡,sake,understanding,understanding sake (sense-making / learning),a lightbulb switches on; understanding is the moment it makes sense,sakes.md#personal-possession
-udam,th,🥚,sake,sake,unspecified sake (potential),egg holds unrealized life; potential names a sake without picking which,sakes.md#word-shape
-udam,w,🥚,sake,sake,unspecified sake (potential),egg holds unrealized life; potential names a sake without picking which,sakes.md#personal-possession
-evum,th,🎣,evidential,MEMORY,memory evidential with fair evidence (remembered firsthand / reconstructive),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),knowing.md#live-vs-memory
-evul,th,🎣,evidential,MEMORY.strong,memory evidential with strong evidence (vivid memory),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),evidentiality.md#evidence-strength
-evur,th,🎣,evidential,MEMORY.weak,memory evidential with weak evidence (hazy memory),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),evidentiality.md#evidence-strength
-evum,w,🎣,evidential,MEMORY,memory evidential with fair evidence (remembered firsthand / reconstructive),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),universality.md#mood-on-one-adjective
-evul,w,🎣,evidential,MEMORY.strong,memory evidential with strong evidence (vivid memory),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),universality.md#mood-on-one-adjective
-evur,w,🎣,evidential,MEMORY.weak,memory evidential with weak evidence (hazy memory),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),universality.md#mood-on-one-adjective
-ugem,th,👁️‍🗨️,evidential,LIVE,live evidential with fair evidence (sensed now: in view / in earshot / on the skin),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),knowing.md#live-vs-memory
-ugel,th,👁️‍🗨️,evidential,LIVE.strong,live evidential with strong evidence (clear full view),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),evidentiality.md#evidence-strength
-uger,th,👁️‍🗨️,evidential,LIVE.weak,live evidential with weak evidence (a glimpse),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),evidentiality.md#evidence-strength
-ugem,w,👁️‍🗨️,evidential,LIVE,live evidential with fair evidence (sensed now: in view / in earshot / on the skin),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),universality.md#mood-on-one-adjective
-ugel,w,👁️‍🗨️,evidential,LIVE.strong,live evidential with strong evidence (clear full view),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),universality.md#mood-on-one-adjective
-uger,w,👁️‍🗨️,evidential,LIVE.weak,live evidential with weak evidence (a glimpse),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),universality.md#mood-on-one-adjective
-ubom,th,🐾,evidential,PATTERN,pattern evidential with fair evidence (from trail of cases),paw prints mark a trail; trail is regularity left behind,evidentiality.md#evidentiality
-ubol,th,🐾,evidential,PATTERN.strong,pattern evidential with strong evidence (well-established pattern),paw prints mark a trail; trail is regularity left behind,evidentiality.md#evidence-strength
-ubor,th,🐾,evidential,PATTERN.weak,pattern evidential with weak evidence (a few cases),paw prints mark a trail; trail is regularity left behind,evidentiality.md#evidence-strength
-ubom,w,🐾,evidential,PATTERN,pattern evidential with fair evidence (from trail of cases),paw prints mark a trail; trail is regularity left behind,universality.md#mood-on-one-adjective
-ubol,w,🐾,evidential,PATTERN.strong,pattern evidential with strong evidence (well-established pattern),paw prints mark a trail; trail is regularity left behind,universality.md#mood-on-one-adjective
-ubor,w,🐾,evidential,PATTERN.weak,pattern evidential with weak evidence (a few cases),paw prints mark a trail; trail is regularity left behind,universality.md#mood-on-one-adjective
-eyom,th,🕵️,evidential,CLUES,clues evidential with fair evidence (reasoned from clues about this case),investigating follows clues; investigation is reasoned inference,evidentiality.md#evidentiality
-eyol,th,🕵️,evidential,CLUES.strong,clues evidential with strong evidence (strong clues),investigating follows clues; investigation is reasoned inference,evidentiality.md#evidence-strength
-eyor,th,🕵️,evidential,CLUES.weak,clues evidential with weak evidence (a weak clue),investigating follows clues; investigation is reasoned inference,evidentiality.md#evidence-strength
-eyom,w,🕵️,evidential,CLUES,clues evidential with fair evidence (reasoned from clues about this case),investigating follows clues; investigation is reasoned inference,universality.md#mood-on-one-adjective
-eyol,w,🕵️,evidential,CLUES.strong,clues evidential with strong evidence (strong clues),investigating follows clues; investigation is reasoned inference,universality.md#mood-on-one-adjective
-eyor,w,🕵️,evidential,CLUES.weak,clues evidential with weak evidence (a weak clue),investigating follows clues; investigation is reasoned inference,universality.md#mood-on-one-adjective
-anam,th,📖,evidential,DEDUCED,deduced evidential with fair evidence (follows from the premises),a book already holds what it says; a deduction reads out only what the premises hold,evidentiality.md#evidentiality
-anal,th,📖,evidential,DEDUCED.strong,deduced evidential with strong evidence (every step could be shown),a book already holds what it says; a deduction reads out only what the premises hold,evidentiality.md#evidence-strength
-anar,th,📖,evidential,DEDUCED.weak,deduced evidential with weak evidence (seems to follow; steps unchecked),a book already holds what it says; a deduction reads out only what the premises hold,evidentiality.md#evidence-strength
-anam,w,📖,evidential,DEDUCED,deduced evidential with fair evidence (follows from the premises),a book already holds what it says; a deduction reads out only what the premises hold,universality.md#mood-on-one-adjective
-anal,w,📖,evidential,DEDUCED.strong,deduced evidential with strong evidence (every step could be shown),a book already holds what it says; a deduction reads out only what the premises hold,universality.md#mood-on-one-adjective
-anar,w,📖,evidential,DEDUCED.weak,deduced evidential with weak evidence (seems to follow; steps unchecked),a book already holds what it says; a deduction reads out only what the premises hold,universality.md#mood-on-one-adjective
-ebam,th,👂,evidential,REPORTED,reported evidential with fair evidence (hearsay / said or written by someone else / reportative),ear enables listening; taking in what others pass on under /th/ is the reported channel,evidentiality.md#evidentiality
-ebal,th,👂,evidential,REPORTED.strong,reported evidential with strong evidence (reliable source),ear enables listening; taking in what others pass on under /th/ is the reported channel,evidentiality.md#evidence-strength
-ebar,th,👂,evidential,REPORTED.weak,reported evidential with weak evidence (rumor),ear enables listening; taking in what others pass on under /th/ is the reported channel,evidentiality.md#evidence-strength
-ebam,w,👂,evidential,REPORTED,reported evidential with fair evidence (hearsay / said or written by someone else / reportative),ear enables listening; taking in what others pass on as a /w/ detail is the reported channel,universality.md#mood-on-one-adjective
-ebal,w,👂,evidential,REPORTED.strong,reported evidential with strong evidence (reliable source),ear enables listening; taking in what others pass on as a /w/ detail is the reported channel,universality.md#mood-on-one-adjective
-ebar,w,👂,evidential,REPORTED.weak,reported evidential with weak evidence (rumor),ear enables listening; taking in what others pass on as a /w/ detail is the reported channel,universality.md#mood-on-one-adjective
-abem,th,❤️,evidential,INTUITION,intuition evidential with fair evidence (gut sense you cannot fully spell out),heart marks gut sense; intuition is knowing you cannot fully spell out,evidentiality.md#evidentiality
-abel,th,❤️,evidential,INTUITION.strong,intuition evidential with strong evidence (strong gut sense),heart marks gut sense; intuition is knowing you cannot fully spell out,evidentiality.md#evidence-strength
-aber,th,❤️,evidential,INTUITION.weak,intuition evidential with weak evidence (faint hunch),heart marks gut sense; intuition is knowing you cannot fully spell out,evidentiality.md#evidence-strength
-abem,w,❤️,evidential,INTUITION,intuition evidential with fair evidence (gut sense you cannot fully spell out),heart marks gut sense; intuition is knowing you cannot fully spell out,universality.md#mood-on-one-adjective
-abel,w,❤️,evidential,INTUITION.strong,intuition evidential with strong evidence (strong gut sense),heart marks gut sense; intuition is knowing you cannot fully spell out,universality.md#mood-on-one-adjective
-aber,w,❤️,evidential,INTUITION.weak,intuition evidential with weak evidence (faint hunch),heart marks gut sense; intuition is knowing you cannot fully spell out,universality.md#mood-on-one-adjective
-emem,th,😮,mirative,MIRATIVE,mirative mood against an ordinary expectation (newly found out and not expected),a surprised face meets what it did not expect; mirative marks news against expectation,mirative.md#mirative
-emel,th,😮,mirative,MIRATIVE.firm,mirative mood overturning a firm expectation,a surprised face meets what it did not expect; mirative marks news against expectation,mirative.md#mirative
-emer,th,😮,mirative,MIRATIVE.mild,mirative mood against a loose expectation,a surprised face meets what it did not expect; mirative marks news against expectation,mirative.md#mirative
-aram,h,💰,residue,RESIDUE,residue mood (outcome still on the current tally),money bag holds what is owed; residue is an unpaid balance still on the books,residue-and-former.md#residue
-aram,w,💰,residue,RESIDUE,residue mood (outcome still on the current tally),money bag holds what is owed; residue is an unpaid balance still on the books,universality.md#mood-on-one-adjective
-elam,h,🪹,former_climate,FORMER,former-climate mood (not the climate claimed now),empty nest shows the nesting season is over; former climate is usual weather that is not current,residue-and-former.md#former-climate
-elam,w,🪹,former_climate,FORMER,former-climate mood (not the climate claimed now),empty nest shows the nesting season is over; former climate is usual weather that is not current,universality.md#mood-on-one-adjective
-agor,th,🗺️,plan,plan-sketch,plan mood sketch map-resolution (direction only; details left open),map charts a route; sketch plan is intention without steps,intention.md#plan
-agom,th,🗺️,plan,plan-itinerary,plan mood itinerary map-resolution (steps on the map; detail unstated),map charts a route; itinerary plan fills in how,intention.md#plan
-agol,th,🗺️,plan,plan-atlas,plan mood atlas map-resolution (includes backups; fully prepared),map charts a route; atlas plan is so detailed it includes backups,intention.md#plan
-ogel,th,✅,decision,DECISION-irreversible,decision mood irreversible changeability (settled pick; no time),checkmark confirms a pick; irreversible decision is settled as final,want-and-decide.md#decision-revisability
-ogem,th,✅,decision,DECISION-modifiable,decision mood modifiable changeability (open to revision; no time),checkmark confirms a pick; modifiable decision stays open to change,want-and-decide.md#decision-revisability
-oger,th,✅,decision,DECISION-temporary,decision mood temporary changeability (pick for now; no time),checkmark confirms a pick; temporary decision holds only this moment,want-and-decide.md#decision-revisability
-omam,th,💭,may,MAY,may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it),thought balloon: the scene may be so; -m does not find out and does not shrug it off,knowing.md#may
-omam,w,💭,may,MAY,may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it),thought balloon: the scene may be so; -m does not find out and does not shrug it off,universality.md#mood-on-one-adjective
-omal,th,💭,may,MAY-find-out,may mood find-out follow-up (I'll / let's find out),"thought balloon plus looking: could be, and you are seeking",knowing.md#follow-up-endings-may
-omal,w,💭,may,MAY-find-out,may mood find-out follow-up (I'll / let's find out),"thought balloon plus looking: could be, and you are seeking",universality.md#mood-on-one-adjective
-omar,th,💭,may,MAY-who-knows,may mood who-knows follow-up (leave unsettled; may never know),"thought balloon with a shrug: could be, and you are not seeking — including if you never know",knowing.md#follow-up-endings-may
-omar,w,💭,may,MAY-who-knows,may mood who-knows follow-up (leave unsettled; may never know),"thought balloon with a shrug: could be, and you are not seeking — including if you never know",universality.md#mood-on-one-adjective
-eyum,th,🎭,notional,NOTIONAL,notional mood default follow-up (imagining a scene without a further purpose),theater mask marks an imagined scene without a special purpose,notional.md#notional-as-if-framing
-eyum,w,🎭,notional,NOTIONAL,notional mood default follow-up (imagining a scene without a further purpose),theater mask marks an imagined scene without a special purpose,universality.md#mood-on-one-adjective
-eyur,th,🎭,notional,NOTIONAL-suppose,notional mood suppose follow-up (toying with a possibility or assumption for now),theater mask tried on for a moment to toy with what might follow,notional.md#follow-up-endings-notional
-eyur,w,🎭,notional,NOTIONAL-suppose,notional mood suppose follow-up (toying with a possibility or assumption for now),theater mask tried on for a moment to toy with what might follow,universality.md#mood-on-one-adjective
-eyul,th,🎭,notional,NOTIONAL-rehearse,notional mood rehearsal follow-up (practicing a possible scene to prepare for action),theater mask marks a scene practiced in preparation for action,notional.md#follow-up-endings-notional
-eyul,w,🎭,notional,NOTIONAL-rehearse,notional mood rehearsal follow-up (practicing a possible scene to prepare for action),theater mask marks a scene practiced in preparation for action,universality.md#mood-on-one-adjective
-odam,h,🥣,ability,ABIL,hostless ability fallback (capacity),bowl holds what it can; capacity is floating ability without a host,can-and-cant.md#ability-fallback
-odam,w,🥣,ability,ABIL,hostless ability fallback (capacity),bowl holds what it can; capacity is floating ability without a host,can-and-cant.md#ability-fallback
-orel,g,🪙,identity,IDENTITY,IDENTITY copula (identical-to / same-as),coin has two faces one substance; identity is one referent two labels,predication.md#identity
-ohem,th,🚪,clause_hinge,if,IF clause hinge (one-way conditional),door opens one way; opportunity is if without iff force,causation.md#if
-ohem,g,🚪,clause_hinge,if,IF clause hinge (one-way conditional),door opens one way; opportunity is if without iff force,causation.md#if
-ohel,th,🚪,clause_hinge,iff.enough,IF clause hinge closed (B is enough and B is the only route: if and only if),door opens one way; -l makes it the only door,because-and-iff.md#closed-hinges
-ohel,g,🚪,clause_hinge,iff.enough,IF clause hinge closed (B is enough and B is the only route: if and only if),door opens one way; -l makes it the only door,because-and-iff.md#closed-hinges
-ewum,th,🔐,clause_hinge,iff,IFF clause hinge (biconditional),a lock opens only to its key and the key fits only that lock; if-and-only-if is each side holding only with the other,causation.md#only-if
-ewum,g,🔐,clause_hinge,iff,IFF clause hinge (biconditional),a lock opens only to its key and the key fits only that lock; if-and-only-if is each side holding only with the other,because-and-iff.md#choosing-a-hinge
-ahum,th,🧱,clause_hinge,because,BECAUSE clause hinge (explanatory reason),a wall stands on its foundation; foundation is because-reason under claim,dependents.md#hinges
-ahul,th,🧱,clause_hinge,because.fault,BECAUSE clause hinge with fault (the reason broke a norm the actor could have kept),a wall stands on its foundation; -l locks the blame on a broken norm,fault.md#fault
-ahur,th,🧱,clause_hinge,because.share,BECAUSE clause hinge with a share (the reason contributed among others),a wall stands on its foundation; -r is one wall among several holding it up,fault.md#fault
-ahum,g,🧱,clause_hinge,because,BECAUSE clause hinge (explanatory reason),a wall stands on its foundation; foundation is because-reason under claim,because-and-iff.md#choosing-a-hinge
-ebem,th,🧻,clause_hinge,only-if,ONLY-IF clause hinge (necessary condition),toilet paper is what you must have; necessity is the condition you cannot drop,causation.md#only-if
-ebem,g,🧻,clause_hinge,only-if,ONLY-IF clause hinge (necessary condition),toilet paper is what you must have; necessity is the condition you cannot drop,causation.md#only-if
-ebel,th,🧻,clause_hinge,iff.needed,ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if),toilet paper is what you must have; -l makes it all you need,because-and-iff.md#closed-hinges
-ebel,g,🧻,clause_hinge,iff.needed,ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if),toilet paper is what you must have; -l makes it all you need,because-and-iff.md#closed-hinges
-ezem,h,🦓,clause_hinge,whereas,WHEREAS clause hinge (contrast; no expectation),zebra stripes show contrast; whereas sets two facts side by side,dependents.md#hinges
-ezem,th,🦓,clause_hinge,although,ALTHOUGH clause hinge (concession; the speaker's expectation; NP despite),zebra stripes show contrast; contrast is although against expectation; a noun in /b/ is English despite,dependents.md#hinges
-ezem,g,🦓,clause_hinge,although,ALTHOUGH clause hinge (concession; NP despite),zebra stripes show contrast; contrast is although against expectation; a noun in /b/ is English despite,more-hinges.md#time-hinge-on-noun
-erom,h,♊,clause_hinge,while,WHILE clause hinge (concurrent),gemini twins mirror two sides; duality is while both sides at once,dependents.md#hinges
-erom,g,♊,clause_hinge,while,WHILE clause hinge (concurrent),gemini twins mirror two sides; duality is while both sides at once,more-hinges.md#time-hinge-on-noun
-erol,h,♊,clause_hinge,while.only,WHILE clause hinge closed (during B and at no other time: only while),gemini twins mirror two sides; -l keeps the host to the time of B alone,because-and-iff.md#closed-hinges
-erol,g,♊,clause_hinge,while.only,WHILE clause hinge closed (during B and at no other time: only while),gemini twins mirror two sides; -l keeps the host to the time of B alone,because-and-iff.md#closed-hinges
-arum,h,⏲️,clause_hinge,until,UNTIL clause hinge (endpoint bound),timer counts down to zero; deadline is until the endpoint,dependents.md#hinges
-arum,g,⏲️,clause_hinge,until,UNTIL clause hinge (endpoint bound),timer counts down to zero; deadline is until the endpoint,more-hinges.md#time-hinge-on-noun
-uvahum,h,🏁,clause_hinge,by,BY clause hinge (deadline: done at or before the endpoint),the checkered flag marks the finish; the event is done by the time it is reached,dependents.md#hinges
-uvahum,g,🏁,clause_hinge,by,BY clause hinge (deadline: done at or before the endpoint),the checkered flag marks the finish; the event is done by the time it is reached,more-hinges.md#time-hinge-on-noun
-abam,h,🎒,clause_hinge,before,BEFORE clause hinge (ahead-of),backpack holds what you need ahead; preparation is before the event,dependents.md#hinges
-abam,g,🎒,clause_hinge,before,BEFORE clause hinge (ahead-of),backpack holds what you need ahead; preparation is before the event,more-hinges.md#time-hinge-on-noun
-alam,h,⌛,clause_hinge,after,AFTER clause hinge (just-after),the sand has just run through; recency is after the prior edge,dependents.md#hinges
-alam,g,⌛,clause_hinge,after,AFTER clause hinge (just-after),the sand has just run through; recency is after the prior edge,more-hinges.md#time-hinge-on-noun
-ovam,th,🥅,clause_hinge,so-that,SO-THAT clause hinge (the speaker's aim; intended outcome; NP for-goal),goal net is what you aim for; so-that is the event or thing the host is for,dependents.md#hinges
-ovam,g,🥅,clause_hinge,so-that,SO-THAT clause hinge (the speaker's aim for the thing; NP for-goal),goal net is what you aim for; so-that is the event or thing the host is for,more-hinges.md#time-hinge-on-noun
-oval,th,🥅,clause_hinge,so-that.only,SO-THAT clause hinge closed (B is the whole aim: only so that),goal net is what you aim for; -l makes it the only goal,because-and-iff.md#closed-hinges
-oval,g,🥅,clause_hinge,so-that.only,SO-THAT clause hinge closed (B is the whole aim: only so that),goal net is what you aim for; -l makes it the only goal,because-and-iff.md#closed-hinges
-ahom,h,➡️,clause_hinge,so-result,SO-THAT-RESULT clause hinge (outcome that follows from the host),east is the way things move on; the dependent is what the host led to,more-hinges.md#result-hinge
-enam,h,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#as-of
-enam,g,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#as-of
-enam,w,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#as-of
-enam,th,📒,clause_hinge,as-of.ledger,AS-OF stance hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#stance-as-of
-enar,h,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger) resume,ledger holds the dated line; -r resumes that ledger without /b/,as-of.md#as-of
-enar,g,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger) resume,ledger holds the dated line; -r resumes that ledger without /b/,as-of.md#as-of
-enar,w,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger) resume,ledger holds the dated line; -r resumes that ledger without /b/,as-of.md#as-of
-enar,th,📒,clause_hinge,as-of.ledger,AS-OF stance hinge (asserted whose-now / dated ledger) resume,ledger holds the dated line; -r resumes that ledger without /b/,as-of.md#stance-as-of
-unom,h,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now),bookmark holds the place without stamping; unasserted as-of is a now you are not claiming,as-of.md#as-of
-unom,g,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now),bookmark holds the place without stamping; unasserted as-of is a now you are not claiming,as-of.md#as-of
-unom,w,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now),bookmark holds the place without stamping; unasserted as-of is a now you are not claiming,as-of.md#as-of
-unom,th,🔖,clause_hinge,as-of.bookmark,AS-OF stance hinge (unasserted whose-now / placeholder now),bookmark holds the place without stamping; unasserted as-of is a now you are not claiming,as-of.md#stance-as-of
-unor,h,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now) resume,bookmark holds the place without stamping; -r resumes that bookmark without /b/,as-of.md#as-of
-unor,g,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now) resume,bookmark holds the place without stamping; -r resumes that bookmark without /b/,as-of.md#as-of
-unor,w,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now) resume,bookmark holds the place without stamping; -r resumes that bookmark without /b/,as-of.md#as-of
-unor,th,🔖,clause_hinge,as-of.bookmark,AS-OF stance hinge (unasserted whose-now / placeholder now) resume,bookmark holds the place without stamping; -r resumes that bookmark without /b/,as-of.md#stance-as-of
-ewom,th,⚙️,cause,CAUSE,CAUSE mood (mechanism framing); a hosted /b/ with no hinge is the causer (make),a machine runs on mechanism; mechanism frames how the link works,cause.md#mechanism
-ewom,w,⚙️,cause,CAUSE,CAUSE mood (mechanism framing),a machine runs on mechanism; mechanism frames how the link works,cause.md#mechanism
-an,v,,list_verb,includes,list verb includes or adds object,set join a+n as verb; includes adds this object to the set,list-verbs.md#list-verbs
-an,g,,join_relation,including,join-relation including (adjective + argument),set join a+n on /g/; including frames host with argument,join-relations.md#join-relations
-an,h,,join_relation,including,join-relation with or including (adverb + argument),set join a+n on /h/; with frames event alongside argument,join-relations.md#join-relations
-on,v,,list_verb,prioritizes,list verb prioritizes object,rank join o+n as verb; prioritizes puts this first,list-verbs.md#list-verbs
-on,g,,join_relation,prioritizing,join-relation prioritizing (adjective),rank join o+n on /g/; prioritizing heads by argument,join-relations.md#join-relations
-on,h,,join_relation,prioritizing,join-relation prioritizing (adverb),rank join o+n on /h/; prioritizing puts argument first,join-relations.md#join-relations
-aon,v,,list_verb,starts-with,list verb starts with object,route ao+n as verb; starts with puts the object first in order,list-verbs.md#list-verbs
-aon,g,,join_relation,starting-with,join-relation starting with (adjective),route ao+n on /g/; starting with puts argument first in order,join-relations.md#join-relations
-aon,h,,join_relation,starting-with,join-relation starting with (adverb),route ao+n on /h/; starting with puts argument first in order,join-relations.md#join-relations
-un,v,,list_verb,denies,list verb denies or refuses object,negation u+n as verb; denies refuses the object,list-verbs.md#list-verbs
-un,g,,join_relation,against,join-relation against or anti- (adjective),negation u+n on /g/; against refuses the argument,join-relations.md#join-relations
-un,h,,join_relation,refusing,join-relation refusing (adverb),negation u+n on /h/; refusing blocks the argument,join-relations.md#join-relations
-uan,v,,list_verb,excludes,list verb excludes object,counteradditive ua+n as verb; excludes bars from the set,list-verbs.md#list-verbs
-uan,g,,join_relation,without,join-relation without or excluding (adjective),counteradditive ua+n on /g/; without excludes argument,join-relations.md#join-relations
-uan,h,,join_relation,without,join-relation excluding (adverb),counteradditive ua+n on /h/; excluding leaves argument out,join-relations.md#join-relations
-uon,v,,list_verb,deprioritizes,list verb deprioritizes object,counterrank uo+n as verb; deprioritizes puts this last,list-verbs.md#list-verbs
-uon,g,,join_relation,deprioritizing,join-relation deprioritizing (adjective),counterrank uo+n on /g/; deprioritizing trails argument,join-relations.md#join-relations
-uon,h,,join_relation,deprioritizing,join-relation deprioritizing (adverb),counterrank uo+n on /h/; deprioritizing puts argument last,join-relations.md#join-relations
-en,v,,list_verb,choose,list verb chooses sole object,choice join e+n as verb; chooses this as the one pick,list-verbs.md#list-verbs
-en,g,,join_relation,exclusive-for,join-relation exclusive for (sole pick adjective),choice join e+n on /g/; exclusive for names the only pick,join-relations.md#join-relations
-en,h,,join_relation,exclusive-for,join-relation exclusively for (adverb),choice join e+n on /h/; exclusively for as the one choice,join-relations.md#join-relations
-aen,v,,list_verb,picks,list verb picks with more picks open,set join ae+n as verb; picks one while more may follow,list-verbs.md#list-verbs
-aen,g,,join_relation,open-to,join-relation open to (adjective),set join ae+n on /g/; open to admits among options,join-relations.md#join-relations
-aen,h,,join_relation,open-to,join-relation among options (adverb),set join ae+n on /h/; among options keeps picks open,join-relations.md#join-relations
-oen,v,,list_verb,equates,list verb equates or ties objects,equative oe+n as verb; equates ties candidates together,list-verbs.md#list-verbs
-oen,g,,join_relation,on-a-par,join-relation on a par with (adjective),equative oe+n on /g/; on a par equates with argument,join-relations.md#join-relations
-oen,h,,join_relation,on-a-par,join-relation equating or tying (adverb),equative oe+n on /h/; equating ties to argument,join-relations.md#join-relations
-uen,v,,list_verb,bars,list verb bars anything but object,counterchoice ue+n as verb; anything but leaves the rest open,list-verbs.md#list-verbs
-uen,g,,join_relation,anything-but,join-relation open to anything but (adjective),counterchoice ue+n on /g/; anything but bars only this,join-relations.md#join-relations
-uen,h,,join_relation,anything-but,join-relation barring anything but (adverb),counterchoice ue+n on /h/; barring leaves rest free,join-relations.md#join-relations
-edam,h,🥪,locative,between,locative between (two landmarks),sandwich sits in the layer between sides; between takes a join of two landmarks,locative-relations.md#locative-relations
-edam,g,🥪,locative,between,locative between (two landmarks),sandwich sits in the layer between sides; between takes a join of two landmarks,locative-relations.md#locative-relations
-ohom,h,🌉,locative,across,locative across (edge to far edge of one landmark),bridge spans the gap; across is reaching from one side to the other,locative-relations.md#locative-relations
-ohom,g,🌉,locative,across,locative across (edge to far edge of one landmark),bridge spans the gap; across is reaching from one side to the other,locative-relations.md#locative-relations
-evam,h,🎠,locative,around,locative around (figure on all sides of one landmark),carousel horses ride on all sides of the center pole; around is surrounding one landmark,locative-relations.md#locative-relations
-evam,g,🎠,locative,around,locative around (figure on all sides of one landmark),carousel horses ride on all sides of the center pole; around is surrounding one landmark,locative-relations.md#locative-relations
-egalom,h,☄️,locative,past,locative past (comes near one landmark and goes on),a comet swings by the sun and keeps going; past is coming near the landmark without stopping or entering,locative-relations.md#path-and-far-side
-egalom,g,☄️,locative,past,locative past (comes near one landmark and goes on),a comet swings by the sun and keeps going; past is coming near the landmark without stopping or entering,locative-relations.md#path-and-far-side
-erahom,h,🛤️,locative,along,locative along (following the long side of one landmark),two rails run side by side the whole way; along is following the long side of the landmark,locative-relations.md#path-and-far-side
-erahom,g,🛤️,locative,along,locative along (following the long side of one landmark),two rails run side by side the whole way; along is following the long side of the landmark,locative-relations.md#path-and-far-side
-avunam,h,🏐,locative,opposite,locative opposite (facing one landmark over a gap),two volleyball sides face each other over the net; opposite is facing the landmark over a gap,locative-relations.md#path-and-far-side
-avunam,g,🏐,locative,opposite,locative opposite (facing one landmark over a gap),two volleyball sides face each other over the net; opposite is facing the landmark over a gap,locative-relations.md#path-and-far-side
-uzurum,h,🌇,locative,beyond,locative beyond (on the far side of one landmark from the speaker),the sun sets on the far side of the horizon; beyond is the far side of the landmark from where the speaker stands,locative-relations.md#path-and-far-side
-uzurum,g,🌇,locative,beyond,locative beyond (on the far side of one landmark from the speaker),the sun sets on the far side of the horizon; beyond is the far side of the landmark from where the speaker stands,locative-relations.md#path-and-far-side
-ewem,h,🪞,likeness,like,likeness like (manner resemblance),mirror shows a reflection; like is resembling the model in /b/,clause.md#extra-nouns
-ewem,g,🪞,likeness,like,likeness like (type resemblance),mirror shows a reflection; like is a counterpart of the model in /b/,relations.md#likeness
-ewel,h,🪞,likeness,exactly-like,likeness exactly like (manner match),mirror shows a reflection; -l locks the match to the model in /b/,exactly-like.md#exactly-like
-ewel,g,🪞,likeness,exactly-like,likeness exactly like (type match),mirror shows a reflection; -l locks the match to the model in /b/,exactly-like.md#exactly-like
-ewem,w,🪞,likeness,like,likeness like (degree match on the adjective after it),mirror shows a reflection; as … as matches the degree of the model in /b/,relations.md#likeness
-ewel,w,🪞,likeness,exactly-like,likeness exactly like (exact degree match on the adjective after it),mirror shows a reflection; -l locks the match to the model in /b/,exactly-like.md#exactly-like
-eham,h,💱,exchange,in-exchange-for,exchange in-exchange-for (consideration / countervalue),currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/,relations.md#exchange
-eham,g,💱,exchange,in-exchange-for,exchange in-exchange-for (consideration / countervalue),currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/,relations.md#exchange
-anem,h,🪪,proxy,on-behalf-of,proxy on-behalf-of (authorized agency),id card stands as an authorized face; on-behalf-of is whose agency /b/ holds,relations.md#proxy
-anem,g,🪪,proxy,on-behalf-of,proxy on-behalf-of (authorized agency),id card stands as an authorized face; on-behalf-of is whose agency /b/ holds,relations.md#proxy
-oyom,g,☝️,stimulus,stimulus,stimulus (sake about a noun you do not possess),pointing finger marks the thing you are scoring; stimulus is the noun as a sake-target not a belonging,sakes.md#personal-possession
-obom,h,🦴,of_relation,part-of,of-relation part-of (constitutive piece),bone is a piece of the body; part-of is the meronym in /b/'s whole,of-relations.md#of-relations
-obom,g,🦴,of_relation,part-of,of-relation part-of (constitutive piece),bone is a piece of the body; part-of is the meronym in /b/'s whole,of-relations.md#of-relations
-adam,h,🫙,of_relation,contents,of-relation contents (filling of a vessel),jar stores what is kept; contents is the filling in /b/,of-relations.md#of-relations
-adam,g,🫙,of_relation,contents,of-relation contents (filling of a vessel),jar stores what is kept; contents is the filling in /b/,of-relations.md#of-relations
-ulom,h,🪵,of_relation,material,of-relation material (constitution),wood is the stuff something is made of; material is the stuff in /b/,of-relations.md#of-relations
-ulom,g,🪵,of_relation,material,of-relation material (constitution),wood is the stuff something is made of; material is the stuff in /b/,of-relations.md#of-relations
-aham,h,🗾,of_relation,origin,of-relation origin (provenance / identity source),a map of one land marks that area's identity; origin is the source in /b/,of-relations.md#of-relations
-aham,g,🗾,of_relation,origin,of-relation origin (provenance / identity source),a map of one land marks that area's identity; origin is the source in /b/,of-relations.md#of-relations
-uvam,h,🎎,of_relation,depiction,of-relation depiction (what an image or model shows),figurines are small figures of people; depiction is who or what is shown in /b/,of-relations.md#of-relations
-uvam,g,🎎,of_relation,depiction,of-relation depiction (what an image or model shows),figurines are small figures of people; depiction is who or what is shown in /b/,of-relations.md#of-relations
-ehugom,h,#️⃣,of_relation,about,of-relation about (subject matter: what a work or act concerns),a hashtag marks what a post is about; about is what the work or act concerns in /b/,topic.md#topic-dependents
-ehugom,g,#️⃣,of_relation,about,of-relation about (subject matter: what a work or act concerns),a hashtag marks what a post is about; about is what the work or act concerns in /b/,of-relations.md#of-relations
-avel,h,🐣,phasal,already.lasting,ALREADY phasal (the change has happened); -l not expected to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change
-avel,w,🐣,phasal,already.lasting,ALREADY phasal (the change has happened); -l not expected to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change
-avem,h,🐣,phasal,already,ALREADY phasal (the change has happened); -m could change,hatched chick is already out of the shell,already-still-yet.md#stage-of-change
-avem,w,🐣,phasal,already,ALREADY phasal (the change has happened); -m could change,hatched chick is already out of the shell,already-still-yet.md#stage-of-change
-aver,h,🐣,phasal,already.for-now,ALREADY phasal (the change has happened); -r for now: likely to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change
-aver,w,🐣,phasal,already.for-now,ALREADY phasal (the change has happened); -r for now: likely to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change
-awul,h,⚓,phasal,still.lasting,phasal still (the state continues); -l not expected to change back,anchor holds the ship where it was,already-still-yet.md#stage-of-change
-awul,w,⚓,phasal,still.lasting,phasal still (the state continues); -l not expected to change back,anchor holds the ship where it was,already-still-yet.md#stage-of-change
-awum,h,⚓,phasal,still,phasal still (the state continues); -m could change,anchor holds the ship where it was,already-still-yet.md#stage-of-change
-awum,w,⚓,phasal,still,phasal still (the state continues); -m could change,anchor holds the ship where it was,already-still-yet.md#stage-of-change
-awur,h,⚓,phasal,still.for-now,phasal still (the state continues); -r for now: about to end,anchor holds the ship where it was,already-still-yet.md#stage-of-change
-awur,w,⚓,phasal,still.for-now,phasal still (the state continues); -r for now: about to end,anchor holds the ship where it was,already-still-yet.md#stage-of-change
-elol,th,🌱,phasal,not-yet.sure,NOT-YET phasal (the change has not happened; the speaker expects it); -l firmly expected: but it will,seedling has not grown up yet,already-still-yet.md#stage-of-change
-elol,w,🌱,phasal,not-yet.sure,NOT-YET phasal (the change has not happened; the speaker expects it); -l firmly expected: but it will,seedling has not grown up yet,already-still-yet.md#stage-of-change
-elom,th,🌱,phasal,not-yet,NOT-YET phasal (the change has not happened; the speaker expects it); -m expected,seedling has not grown up yet,already-still-yet.md#stage-of-change
-elom,w,🌱,phasal,not-yet,NOT-YET phasal (the change has not happened; the speaker expects it); -m expected,seedling has not grown up yet,already-still-yet.md#stage-of-change
-elor,th,🌱,phasal,not-yet.maybe-never,NOT-YET phasal (the change has not happened); -r the change may never come,seedling has not grown up yet,already-still-yet.md#stage-of-change
-elor,w,🌱,phasal,not-yet.maybe-never,NOT-YET phasal (the change has not happened); -r the change may never come,seedling has not grown up yet,already-still-yet.md#stage-of-change
-uvul,h,🥀,phasal,no-longer.lasting,NO-LONGER phasal (the state has stopped); -l not expected to change back,wilted rose is no longer fresh,already-still-yet.md#stage-of-change
-uvul,w,🥀,phasal,no-longer.lasting,NO-LONGER phasal (the state has stopped); -l not expected to change back,wilted rose is no longer fresh,already-still-yet.md#stage-of-change
-uvum,h,🥀,phasal,no-longer,NO-LONGER phasal (the state has stopped); -m could change,wilted rose is no longer fresh,already-still-yet.md#stage-of-change
-uvum,w,🥀,phasal,no-longer,NO-LONGER phasal (the state has stopped); -m could change,wilted rose is no longer fresh,already-still-yet.md#stage-of-change
-uvur,h,🥀,phasal,no-longer.for-now,NO-LONGER phasal (the state has stopped); -r paused: expected to resume,wilted rose is no longer fresh,already-still-yet.md#stage-of-change
-uvur,w,🥀,phasal,no-longer.for-now,NO-LONGER phasal (the state has stopped); -r paused: expected to resume,wilted rose is no longer fresh,already-still-yet.md#stage-of-change
-owal,h,🧪,attempt,ATTEMPT-committed,attempt mood committed (keep going until it works or is ruled out),a tube runs the experiment; a committed attempt keeps testing until it settles,try.md#trying
-owam,h,🧪,attempt,ATTEMPT-real-go,attempt mood real go (a proper effort; dropped if a fair try fails),a tube tries a sample; an attempt is testing whether it works,try.md#trying
-owar,h,🧪,attempt,ATTEMPT-trial,attempt mood trial run (low-stakes probe; failing is useful data),a tube tries a small sample; a trial run is a probe whose failure still teaches,try.md#trying
-alol,th,🌠,want,WANT-lasting,want mood lasting (a wish that keeps returning),shooting star grants a wish; a lasting want is a wish that keeps coming back,want-and-decide.md#want
-alom,th,🌠,want,WANT-these-days,want mood these days (a want that holds through this stretch of life),wishing on a star; a want is wishing for a thing or an act,want-and-decide.md#want
-alor,th,🌠,want,WANT-passing,want mood passing (a whim that fades),shooting star streaks past; a passing want fades quickly,want-and-decide.md#want
-ubam,w,🧦,pairing,respectively,respective pairing (item N of one list goes with item N of the other),socks sort into matched pairs; respectively matches each item to its partner,list-structure.md#respectively
-egol,g,🔤,mention,MENTION,mention marker (the span is a word or phrase as spelling),letters spell a word; a mention is a word as its letters,spans-as-words.md#mention
-egon,g,🔤,mention,NAME.MENTION,name-string mention marker (the span is a name as spelling),letters spell a name; the name-string is a name as its letters,spans-as-words.md#mention
-ohevem,g,🃏,unpicked,UNPICKED,unpicked marker on a stand-in (gohevem after or glohevem before a stand-in on -rm leaves its ending choice unclaimed),a joker stands in for any card; the stand-in's choice is left open,stand-in-vowels.md#stand-in
-ohevem,w,🃏,unpicked,UNPICKED,unpicked marker (the next word on -m leaves its ending choice unclaimed),a joker stands in for any card; the next word's choice is left open,knowing.md#when-unsure
-abam,cite,🎒,clause_hinge,before,same-role before (A ahead of B in time or in a moving line; B fills the same role; maybe others too),backpack holds what you need ahead; A goes ahead of B in the same role,same-role-words.md#before-and-after
-abal,cite,🎒,clause_hinge,before,same-role before (A ahead of B; B is the whole of it),backpack holds what you need ahead; -l closes the line at B,same-role-words.md#before-and-after
-alam,cite,⌛,clause_hinge,after,same-role after (A after or behind B in time or in a moving line; B fills the same role; maybe others too),the sand runs after the sand above it; A comes after B in the same role,same-role-words.md#before-and-after
-alal,cite,⌛,clause_hinge,after,same-role after (A after B; B is the whole of it),the sand runs after the sand above it; -l closes the line at B,same-role-words.md#before-and-after
-erom,cite,♊,clause_hinge,while,same-role while (A and B at the same time; both fill the role; maybe others too),gemini twins side by side; A and B at once in the same role,same-role-words.md#same-role-while
-erol,cite,♊,clause_hinge,while,same-role while closed (only while B),gemini twins side by side; -l keeps A to the time of B alone,same-role-words.md#same-role-while
-ewem,cite,🪞,likeness,like,same-role like (A like B; B fills the same role too as background; maybe others too),mirror shows a second one; B does the same as A,same-role-words.md#same-role-like
-ewel,cite,🪞,likeness,like,same-role like closed (like B and B alone; not exactly-like),mirror shows a second one; -l keeps the likeness to B alone,same-role-words.md#same-role-like
+sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job
+unam,th,🗳️,sake,autonomy,autonomy sake (choice / agency),ballot records choice; choice is agency and self-direction,sakes.md#word-shape,
+unam,w,🗳️,sake,autonomy,autonomy sake (choice / agency),ballot records choice; choice is agency and self-direction,sakes.md#personal-possession,
+uwam,th,🧰,sake,competence,competence sake (readiness / efficacy),a tool readies you for the job; readiness is prepared skill,sakes.md#word-shape,
+uwam,w,🧰,sake,competence,competence sake (readiness / efficacy),a tool readies you for the job; readiness is prepared skill,sakes.md#personal-possession,
+urom,th,🧭,sake,purpose,purpose sake (direction / meaning),compass gives a heading; direction is an aim that matters,sakes.md#word-shape,
+urom,w,🧭,sake,purpose,purpose sake (direction / meaning),compass gives a heading; direction is an aim that matters,sakes.md#personal-possession,
+awem,th,🪢,sake,relatedness,relatedness sake (bond / belonging),knot ties two ends; bond is connection and care,sakes.md#word-shape,
+awem,w,🪢,sake,relatedness,relatedness sake (bond / belonging),knot ties two ends; bond is connection and care,sakes.md#personal-possession,
+ewam,th,🎁,sake,beneficence,beneficence sake (making someone better off),a present leaves someone better off; giving pays off the giver,sakes.md#word-shape,
+ewam,w,🎁,sake,beneficence,beneficence sake (making someone better off),a present leaves someone better off; giving pays off the giver,sakes.md#personal-possession,
+odem,th,🍓,sake,pleasure,pleasure sake (sweetness / enjoyment),strawberry is pure sweetness; sweetness is enjoyment payoff,sakes.md#word-shape,
+odem,w,🍓,sake,pleasure,pleasure sake (sweetness / enjoyment),strawberry is pure sweetness; sweetness is enjoyment payoff,sakes.md#personal-possession,
+obam,th,🫁,sake,physical,physical sake (body / health / safety / shelter),lungs keep you breathing; the physical sake is a body that is fed and housed and well and safe,sakes.md#word-shape,
+obam,w,🫁,sake,physical,physical sake (body / health / safety / shelter),lungs keep you breathing; the physical sake is a body that is fed and housed and well and safe,sakes.md#personal-possession,
+owem,th,💡,sake,understanding,understanding sake (sense-making / learning),a lightbulb switches on; understanding is the moment it makes sense,sakes.md#word-shape,
+owem,w,💡,sake,understanding,understanding sake (sense-making / learning),a lightbulb switches on; understanding is the moment it makes sense,sakes.md#personal-possession,
+udam,th,🥚,sake,sake,unspecified sake (potential),egg holds unrealized life; potential names a sake without picking which,sakes.md#word-shape,
+udam,w,🥚,sake,sake,unspecified sake (potential),egg holds unrealized life; potential names a sake without picking which,sakes.md#personal-possession,
+evum,th,🎣,evidential,MEMORY,memory evidential with fair evidence (remembered firsthand / reconstructive),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),knowing.md#live-vs-memory,
+evul,th,🎣,evidential,MEMORY.strong,memory evidential with strong evidence (vivid memory),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),evidentiality.md#evidence-strength,
+evur,th,🎣,evidential,MEMORY.weak,memory evidential with weak evidence (hazy memory),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),evidentiality.md#evidence-strength,
+evum,w,🎣,evidential,MEMORY,memory evidential with fair evidence (remembered firsthand / reconstructive),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),universality.md#mood-on-one-adjective,
+evul,w,🎣,evidential,MEMORY.strong,memory evidential with strong evidence (vivid memory),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),universality.md#mood-on-one-adjective,
+evur,w,🎣,evidential,MEMORY.weak,memory evidential with weak evidence (hazy memory),fishing pulls from opaque water; memory retrieves a past observation (may be a boot),universality.md#mood-on-one-adjective,
+ugem,th,👁️‍🗨️,evidential,LIVE,live evidential with fair evidence (sensed now: in view / in earshot / on the skin),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),knowing.md#live-vs-memory,
+ugel,th,👁️‍🗨️,evidential,LIVE.strong,live evidential with strong evidence (clear full view),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),evidentiality.md#evidence-strength,
+uger,th,👁️‍🗨️,evidential,LIVE.weak,live evidential with weak evidence (a glimpse),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),evidentiality.md#evidence-strength,
+ugem,w,👁️‍🗨️,evidential,LIVE,live evidential with fair evidence (sensed now: in view / in earshot / on the skin),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),universality.md#mood-on-one-adjective,
+ugel,w,👁️‍🗨️,evidential,LIVE.strong,live evidential with strong evidence (clear full view),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),universality.md#mood-on-one-adjective,
+uger,w,👁️‍🗨️,evidential,LIVE.weak,live evidential with weak evidence (a glimpse),eye-in-speech attests while the scene is in your senses; live is sensing-and-saying now (not memory),universality.md#mood-on-one-adjective,
+ubom,th,🐾,evidential,PATTERN,pattern evidential with fair evidence (from trail of cases),paw prints mark a trail; trail is regularity left behind,evidentiality.md#evidentiality,
+ubol,th,🐾,evidential,PATTERN.strong,pattern evidential with strong evidence (well-established pattern),paw prints mark a trail; trail is regularity left behind,evidentiality.md#evidence-strength,
+ubor,th,🐾,evidential,PATTERN.weak,pattern evidential with weak evidence (a few cases),paw prints mark a trail; trail is regularity left behind,evidentiality.md#evidence-strength,
+ubom,w,🐾,evidential,PATTERN,pattern evidential with fair evidence (from trail of cases),paw prints mark a trail; trail is regularity left behind,universality.md#mood-on-one-adjective,
+ubol,w,🐾,evidential,PATTERN.strong,pattern evidential with strong evidence (well-established pattern),paw prints mark a trail; trail is regularity left behind,universality.md#mood-on-one-adjective,
+ubor,w,🐾,evidential,PATTERN.weak,pattern evidential with weak evidence (a few cases),paw prints mark a trail; trail is regularity left behind,universality.md#mood-on-one-adjective,
+eyom,th,🕵️,evidential,CLUES,clues evidential with fair evidence (reasoned from clues about this case),investigating follows clues; investigation is reasoned inference,evidentiality.md#evidentiality,
+eyol,th,🕵️,evidential,CLUES.strong,clues evidential with strong evidence (strong clues),investigating follows clues; investigation is reasoned inference,evidentiality.md#evidence-strength,
+eyor,th,🕵️,evidential,CLUES.weak,clues evidential with weak evidence (a weak clue),investigating follows clues; investigation is reasoned inference,evidentiality.md#evidence-strength,
+eyom,w,🕵️,evidential,CLUES,clues evidential with fair evidence (reasoned from clues about this case),investigating follows clues; investigation is reasoned inference,universality.md#mood-on-one-adjective,
+eyol,w,🕵️,evidential,CLUES.strong,clues evidential with strong evidence (strong clues),investigating follows clues; investigation is reasoned inference,universality.md#mood-on-one-adjective,
+eyor,w,🕵️,evidential,CLUES.weak,clues evidential with weak evidence (a weak clue),investigating follows clues; investigation is reasoned inference,universality.md#mood-on-one-adjective,
+anam,th,📖,evidential,DEDUCED,deduced evidential with fair evidence (follows from the premises),a book already holds what it says; a deduction reads out only what the premises hold,evidentiality.md#evidentiality,
+anal,th,📖,evidential,DEDUCED.strong,deduced evidential with strong evidence (every step could be shown),a book already holds what it says; a deduction reads out only what the premises hold,evidentiality.md#evidence-strength,
+anar,th,📖,evidential,DEDUCED.weak,deduced evidential with weak evidence (seems to follow; steps unchecked),a book already holds what it says; a deduction reads out only what the premises hold,evidentiality.md#evidence-strength,
+anam,w,📖,evidential,DEDUCED,deduced evidential with fair evidence (follows from the premises),a book already holds what it says; a deduction reads out only what the premises hold,universality.md#mood-on-one-adjective,
+anal,w,📖,evidential,DEDUCED.strong,deduced evidential with strong evidence (every step could be shown),a book already holds what it says; a deduction reads out only what the premises hold,universality.md#mood-on-one-adjective,
+anar,w,📖,evidential,DEDUCED.weak,deduced evidential with weak evidence (seems to follow; steps unchecked),a book already holds what it says; a deduction reads out only what the premises hold,universality.md#mood-on-one-adjective,
+ebam,th,👂,evidential,REPORTED,reported evidential with fair evidence (hearsay / said or written by someone else / reportative),ear enables listening; taking in what others pass on under /th/ is the reported channel,evidentiality.md#evidentiality,
+ebal,th,👂,evidential,REPORTED.strong,reported evidential with strong evidence (reliable source),ear enables listening; taking in what others pass on under /th/ is the reported channel,evidentiality.md#evidence-strength,
+ebar,th,👂,evidential,REPORTED.weak,reported evidential with weak evidence (rumor),ear enables listening; taking in what others pass on under /th/ is the reported channel,evidentiality.md#evidence-strength,
+ebam,w,👂,evidential,REPORTED,reported evidential with fair evidence (hearsay / said or written by someone else / reportative),ear enables listening; taking in what others pass on as a /w/ detail is the reported channel,universality.md#mood-on-one-adjective,
+ebal,w,👂,evidential,REPORTED.strong,reported evidential with strong evidence (reliable source),ear enables listening; taking in what others pass on as a /w/ detail is the reported channel,universality.md#mood-on-one-adjective,
+ebar,w,👂,evidential,REPORTED.weak,reported evidential with weak evidence (rumor),ear enables listening; taking in what others pass on as a /w/ detail is the reported channel,universality.md#mood-on-one-adjective,
+abem,th,❤️,evidential,INTUITION,intuition evidential with fair evidence (gut sense you cannot fully spell out),heart marks gut sense; intuition is knowing you cannot fully spell out,evidentiality.md#evidentiality,
+abel,th,❤️,evidential,INTUITION.strong,intuition evidential with strong evidence (strong gut sense),heart marks gut sense; intuition is knowing you cannot fully spell out,evidentiality.md#evidence-strength,
+aber,th,❤️,evidential,INTUITION.weak,intuition evidential with weak evidence (faint hunch),heart marks gut sense; intuition is knowing you cannot fully spell out,evidentiality.md#evidence-strength,
+abem,w,❤️,evidential,INTUITION,intuition evidential with fair evidence (gut sense you cannot fully spell out),heart marks gut sense; intuition is knowing you cannot fully spell out,universality.md#mood-on-one-adjective,
+abel,w,❤️,evidential,INTUITION.strong,intuition evidential with strong evidence (strong gut sense),heart marks gut sense; intuition is knowing you cannot fully spell out,universality.md#mood-on-one-adjective,
+aber,w,❤️,evidential,INTUITION.weak,intuition evidential with weak evidence (faint hunch),heart marks gut sense; intuition is knowing you cannot fully spell out,universality.md#mood-on-one-adjective,
+emem,th,😮,mirative,MIRATIVE,mirative mood against an ordinary expectation (newly found out and not expected),a surprised face meets what it did not expect; mirative marks news against expectation,mirative.md#mirative,
+emel,th,😮,mirative,MIRATIVE.firm,mirative mood overturning a firm expectation,a surprised face meets what it did not expect; mirative marks news against expectation,mirative.md#mirative,
+emer,th,😮,mirative,MIRATIVE.mild,mirative mood against a loose expectation,a surprised face meets what it did not expect; mirative marks news against expectation,mirative.md#mirative,
+aram,h,💰,residue,RESIDUE,residue mood (outcome still on the current tally),money bag holds what is owed; residue is an unpaid balance still on the books,residue-and-former.md#residue,
+aram,w,💰,residue,RESIDUE,residue mood (outcome still on the current tally),money bag holds what is owed; residue is an unpaid balance still on the books,universality.md#mood-on-one-adjective,
+elam,h,🪹,former_climate,FORMER,former-climate mood (not the climate claimed now),empty nest shows the nesting season is over; former climate is usual weather that is not current,residue-and-former.md#former-climate,
+elam,w,🪹,former_climate,FORMER,former-climate mood (not the climate claimed now),empty nest shows the nesting season is over; former climate is usual weather that is not current,universality.md#mood-on-one-adjective,
+agor,th,🗺️,plan,plan-sketch,plan mood sketch map-resolution (direction only; details left open),map charts a route; sketch plan is intention without steps,intention.md#plan,
+agom,th,🗺️,plan,plan-itinerary,plan mood itinerary map-resolution (steps on the map; detail unstated),map charts a route; itinerary plan fills in how,intention.md#plan,
+agol,th,🗺️,plan,plan-atlas,plan mood atlas map-resolution (includes backups; fully prepared),map charts a route; atlas plan is so detailed it includes backups,intention.md#plan,
+ogel,th,✅,decision,DECISION-irreversible,decision mood irreversible changeability (settled pick; no time),checkmark confirms a pick; irreversible decision is settled as final,want-and-decide.md#decision-revisability,
+ogem,th,✅,decision,DECISION-modifiable,decision mood modifiable changeability (open to revision; no time),checkmark confirms a pick; modifiable decision stays open to change,want-and-decide.md#decision-revisability,
+oger,th,✅,decision,DECISION-temporary,decision mood temporary changeability (pick for now; no time),checkmark confirms a pick; temporary decision holds only this moment,want-and-decide.md#decision-revisability,
+omam,th,💭,may,MAY,may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it),thought balloon: the scene may be so; -m does not find out and does not shrug it off,knowing.md#may,
+omam,w,💭,may,MAY,may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it),thought balloon: the scene may be so; -m does not find out and does not shrug it off,universality.md#mood-on-one-adjective,
+omal,th,💭,may,MAY-find-out,may mood find-out follow-up (I'll / let's find out),"thought balloon plus looking: could be, and you are seeking",knowing.md#follow-up-endings-may,
+omal,w,💭,may,MAY-find-out,may mood find-out follow-up (I'll / let's find out),"thought balloon plus looking: could be, and you are seeking",universality.md#mood-on-one-adjective,
+omar,th,💭,may,MAY-who-knows,may mood who-knows follow-up (leave unsettled; may never know),"thought balloon with a shrug: could be, and you are not seeking — including if you never know",knowing.md#follow-up-endings-may,
+omar,w,💭,may,MAY-who-knows,may mood who-knows follow-up (leave unsettled; may never know),"thought balloon with a shrug: could be, and you are not seeking — including if you never know",universality.md#mood-on-one-adjective,
+eyum,th,🎭,notional,NOTIONAL,notional mood default follow-up (imagining a scene without a further purpose),theater mask marks an imagined scene without a special purpose,notional.md#notional-as-if-framing,
+eyum,w,🎭,notional,NOTIONAL,notional mood default follow-up (imagining a scene without a further purpose),theater mask marks an imagined scene without a special purpose,universality.md#mood-on-one-adjective,
+eyur,th,🎭,notional,NOTIONAL-suppose,notional mood suppose follow-up (toying with a possibility or assumption for now),theater mask tried on for a moment to toy with what might follow,notional.md#follow-up-endings-notional,
+eyur,w,🎭,notional,NOTIONAL-suppose,notional mood suppose follow-up (toying with a possibility or assumption for now),theater mask tried on for a moment to toy with what might follow,universality.md#mood-on-one-adjective,
+eyul,th,🎭,notional,NOTIONAL-rehearse,notional mood rehearsal follow-up (practicing a possible scene to prepare for action),theater mask marks a scene practiced in preparation for action,notional.md#follow-up-endings-notional,
+eyul,w,🎭,notional,NOTIONAL-rehearse,notional mood rehearsal follow-up (practicing a possible scene to prepare for action),theater mask marks a scene practiced in preparation for action,universality.md#mood-on-one-adjective,
+odam,h,🥣,ability,ABIL,hostless ability fallback (capacity),bowl holds what it can; capacity is floating ability without a host,can-and-cant.md#ability-fallback,
+odam,w,🥣,ability,ABIL,hostless ability fallback (capacity),bowl holds what it can; capacity is floating ability without a host,can-and-cant.md#ability-fallback,
+orel,g,🪙,identity,IDENTITY,IDENTITY copula (identical-to / same-as),coin has two faces one substance; identity is one referent two labels,predication.md#identity,
+ohem,th,🚪,clause_hinge,if,IF clause hinge (one-way conditional),door opens one way; opportunity is if without iff force,causation.md#if,
+ohem,g,🚪,clause_hinge,if,IF clause hinge (one-way conditional),door opens one way; opportunity is if without iff force,causation.md#if,
+ohel,th,🚪,clause_hinge,iff.enough,IF clause hinge closed (B is enough and B is the only route: if and only if),door opens one way; -l makes it the only door,because-and-iff.md#closed-hinges,
+ohel,g,🚪,clause_hinge,iff.enough,IF clause hinge closed (B is enough and B is the only route: if and only if),door opens one way; -l makes it the only door,because-and-iff.md#closed-hinges,
+ewum,th,🔐,clause_hinge,iff,IFF clause hinge (biconditional),a lock opens only to its key and the key fits only that lock; if-and-only-if is each side holding only with the other,causation.md#only-if,
+ewum,g,🔐,clause_hinge,iff,IFF clause hinge (biconditional),a lock opens only to its key and the key fits only that lock; if-and-only-if is each side holding only with the other,because-and-iff.md#choosing-a-hinge,
+ahum,th,🧱,clause_hinge,because,BECAUSE clause hinge (explanatory reason),a wall stands on its foundation; foundation is because-reason under claim,dependents.md#hinges,
+ahul,th,🧱,clause_hinge,because.fault,BECAUSE clause hinge with fault (the reason broke a norm the actor could have kept),a wall stands on its foundation; -l locks the blame on a broken norm,fault.md#fault,
+ahur,th,🧱,clause_hinge,because.share,BECAUSE clause hinge with a share (the reason contributed among others),a wall stands on its foundation; -r is one wall among several holding it up,fault.md#fault,
+ahum,g,🧱,clause_hinge,because,BECAUSE clause hinge (explanatory reason),a wall stands on its foundation; foundation is because-reason under claim,because-and-iff.md#choosing-a-hinge,
+ebem,th,🧻,clause_hinge,only-if,ONLY-IF clause hinge (necessary condition),toilet paper is what you must have; necessity is the condition you cannot drop,causation.md#only-if,
+ebem,g,🧻,clause_hinge,only-if,ONLY-IF clause hinge (necessary condition),toilet paper is what you must have; necessity is the condition you cannot drop,causation.md#only-if,
+ebel,th,🧻,clause_hinge,iff.needed,ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if),toilet paper is what you must have; -l makes it all you need,because-and-iff.md#closed-hinges,
+ebel,g,🧻,clause_hinge,iff.needed,ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if),toilet paper is what you must have; -l makes it all you need,because-and-iff.md#closed-hinges,
+ezem,h,🦓,clause_hinge,whereas,WHEREAS clause hinge (contrast; no expectation),zebra stripes show contrast; whereas sets two facts side by side,dependents.md#hinges,
+ezem,th,🦓,clause_hinge,although,ALTHOUGH clause hinge (concession; the speaker's expectation; NP despite),zebra stripes show contrast; contrast is although against expectation; a noun in /b/ is English despite,dependents.md#hinges,
+ezem,g,🦓,clause_hinge,although,ALTHOUGH clause hinge (concession; NP despite),zebra stripes show contrast; contrast is although against expectation; a noun in /b/ is English despite,more-hinges.md#time-hinge-on-noun,
+erom,h,♊,clause_hinge,while,WHILE clause hinge (concurrent),gemini twins mirror two sides; duality is while both sides at once,dependents.md#hinges,
+erom,g,♊,clause_hinge,while,WHILE clause hinge (concurrent),gemini twins mirror two sides; duality is while both sides at once,more-hinges.md#time-hinge-on-noun,
+erol,h,♊,clause_hinge,while.only,WHILE clause hinge closed (during B and at no other time: only while),gemini twins mirror two sides; -l keeps the host to the time of B alone,because-and-iff.md#closed-hinges,
+erol,g,♊,clause_hinge,while.only,WHILE clause hinge closed (during B and at no other time: only while),gemini twins mirror two sides; -l keeps the host to the time of B alone,because-and-iff.md#closed-hinges,
+arum,h,⏲️,clause_hinge,until,UNTIL clause hinge (endpoint bound),timer counts down to zero; deadline is until the endpoint,dependents.md#hinges,
+arum,g,⏲️,clause_hinge,until,UNTIL clause hinge (endpoint bound),timer counts down to zero; deadline is until the endpoint,more-hinges.md#time-hinge-on-noun,
+uvahum,h,🏁,clause_hinge,by,BY clause hinge (deadline: done at or before the endpoint),the checkered flag marks the finish; the event is done by the time it is reached,dependents.md#hinges,
+uvahum,g,🏁,clause_hinge,by,BY clause hinge (deadline: done at or before the endpoint),the checkered flag marks the finish; the event is done by the time it is reached,more-hinges.md#time-hinge-on-noun,
+abam,h,🎒,clause_hinge,before,BEFORE clause hinge (ahead-of),backpack holds what you need ahead; preparation is before the event,dependents.md#hinges,
+abam,g,🎒,clause_hinge,before,BEFORE clause hinge (ahead-of),backpack holds what you need ahead; preparation is before the event,more-hinges.md#time-hinge-on-noun,
+alam,h,⌛,clause_hinge,after,AFTER clause hinge (just-after),the sand has just run through; recency is after the prior edge,dependents.md#hinges,
+alam,g,⌛,clause_hinge,after,AFTER clause hinge (just-after),the sand has just run through; recency is after the prior edge,more-hinges.md#time-hinge-on-noun,
+ovam,th,🥅,clause_hinge,so-that,SO-THAT clause hinge (the speaker's aim; intended outcome; NP for-goal),goal net is what you aim for; so-that is the event or thing the host is for,dependents.md#hinges,
+ovam,g,🥅,clause_hinge,so-that,SO-THAT clause hinge (the speaker's aim for the thing; NP for-goal),goal net is what you aim for; so-that is the event or thing the host is for,more-hinges.md#time-hinge-on-noun,
+oval,th,🥅,clause_hinge,so-that.only,SO-THAT clause hinge closed (B is the whole aim: only so that),goal net is what you aim for; -l makes it the only goal,because-and-iff.md#closed-hinges,
+oval,g,🥅,clause_hinge,so-that.only,SO-THAT clause hinge closed (B is the whole aim: only so that),goal net is what you aim for; -l makes it the only goal,because-and-iff.md#closed-hinges,
+ahom,h,➡️,clause_hinge,so-result,SO-THAT-RESULT clause hinge (outcome that follows from the host),east is the way things move on; the dependent is what the host led to,more-hinges.md#result-hinge,
+enam,h,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#as-of,
+enam,g,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#as-of,
+enam,w,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#as-of,
+enam,th,📒,clause_hinge,as-of.ledger,AS-OF stance hinge (asserted whose-now / dated ledger),ledger holds the dated line; asserted as-of is the books at that date,as-of.md#stance-as-of,
+enar,h,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger) resume,ledger holds the dated line; -r resumes that ledger without /b/,as-of.md#as-of,
+enar,g,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger) resume,ledger holds the dated line; -r resumes that ledger without /b/,as-of.md#as-of,
+enar,w,📒,clause_hinge,as-of.ledger,AS-OF clause hinge (asserted whose-now / dated ledger) resume,ledger holds the dated line; -r resumes that ledger without /b/,as-of.md#as-of,
+enar,th,📒,clause_hinge,as-of.ledger,AS-OF stance hinge (asserted whose-now / dated ledger) resume,ledger holds the dated line; -r resumes that ledger without /b/,as-of.md#stance-as-of,
+unom,h,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now),bookmark holds the place without stamping; unasserted as-of is a now you are not claiming,as-of.md#as-of,
+unom,g,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now),bookmark holds the place without stamping; unasserted as-of is a now you are not claiming,as-of.md#as-of,
+unom,w,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now),bookmark holds the place without stamping; unasserted as-of is a now you are not claiming,as-of.md#as-of,
+unom,th,🔖,clause_hinge,as-of.bookmark,AS-OF stance hinge (unasserted whose-now / placeholder now),bookmark holds the place without stamping; unasserted as-of is a now you are not claiming,as-of.md#stance-as-of,
+unor,h,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now) resume,bookmark holds the place without stamping; -r resumes that bookmark without /b/,as-of.md#as-of,
+unor,g,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now) resume,bookmark holds the place without stamping; -r resumes that bookmark without /b/,as-of.md#as-of,
+unor,w,🔖,clause_hinge,as-of.bookmark,AS-OF clause hinge (unasserted whose-now / placeholder now) resume,bookmark holds the place without stamping; -r resumes that bookmark without /b/,as-of.md#as-of,
+unor,th,🔖,clause_hinge,as-of.bookmark,AS-OF stance hinge (unasserted whose-now / placeholder now) resume,bookmark holds the place without stamping; -r resumes that bookmark without /b/,as-of.md#stance-as-of,
+ewom,th,⚙️,cause,CAUSE,CAUSE mood (mechanism framing); a hosted /b/ with no hinge is the causer (make),a machine runs on mechanism; mechanism frames how the link works,cause.md#mechanism,
+ewom,w,⚙️,cause,CAUSE,CAUSE mood (mechanism framing),a machine runs on mechanism; mechanism frames how the link works,cause.md#mechanism,
+an,v,,list_verb,includes,list verb includes or adds object,set join a+n as verb; includes adds this object to the set,list-verbs.md#list-verbs,
+an,g,,join_relation,including,join-relation including (adjective + argument),set join a+n on /g/; including frames host with argument,join-relations.md#join-relations,include
+an,h,,join_relation,including,join-relation with or including (adverb + argument),set join a+n on /h/; with frames event alongside argument,join-relations.md#join-relations,include
+on,v,,list_verb,prioritizes,list verb prioritizes object,rank join o+n as verb; prioritizes puts this first,list-verbs.md#list-verbs,
+on,g,,join_relation,prioritizing,join-relation prioritizing (adjective),rank join o+n on /g/; prioritizing heads by argument,join-relations.md#join-relations,prioritize
+on,h,,join_relation,prioritizing,join-relation prioritizing (adverb),rank join o+n on /h/; prioritizing puts argument first,join-relations.md#join-relations,prioritize
+aon,v,,list_verb,starts-with,list verb starts with object,route ao+n as verb; starts with puts the object first in order,list-verbs.md#list-verbs,
+aon,g,,join_relation,starting-with,join-relation starting with (adjective),route ao+n on /g/; starting with puts argument first in order,join-relations.md#join-relations,startWith
+aon,h,,join_relation,starting-with,join-relation starting with (adverb),route ao+n on /h/; starting with puts argument first in order,join-relations.md#join-relations,startWith
+un,v,,list_verb,denies,list verb denies or refuses object,negation u+n as verb; denies refuses the object,list-verbs.md#list-verbs,
+un,g,,join_relation,against,join-relation against or anti- (adjective),negation u+n on /g/; against refuses the argument,join-relations.md#join-relations,against
+un,h,,join_relation,refusing,join-relation refusing (adverb),negation u+n on /h/; refusing blocks the argument,join-relations.md#join-relations,against
+uan,v,,list_verb,excludes,list verb excludes object,counteradditive ua+n as verb; excludes bars from the set,list-verbs.md#list-verbs,
+uan,g,,join_relation,without,join-relation without or excluding (adjective),counteradditive ua+n on /g/; without excludes argument,join-relations.md#join-relations,without
+uan,h,,join_relation,without,join-relation excluding (adverb),counteradditive ua+n on /h/; excluding leaves argument out,join-relations.md#join-relations,without
+uon,v,,list_verb,deprioritizes,list verb deprioritizes object,counterrank uo+n as verb; deprioritizes puts this last,list-verbs.md#list-verbs,
+uon,g,,join_relation,deprioritizing,join-relation deprioritizing (adjective),counterrank uo+n on /g/; deprioritizing trails argument,join-relations.md#join-relations,deprioritize
+uon,h,,join_relation,deprioritizing,join-relation deprioritizing (adverb),counterrank uo+n on /h/; deprioritizing puts argument last,join-relations.md#join-relations,deprioritize
+en,v,,list_verb,choose,list verb chooses sole object,choice join e+n as verb; chooses this as the one pick,list-verbs.md#list-verbs,
+en,g,,join_relation,exclusive-for,join-relation exclusive for (sole pick adjective),choice join e+n on /g/; exclusive for names the only pick,join-relations.md#join-relations,soleFor
+en,h,,join_relation,exclusive-for,join-relation exclusively for (adverb),choice join e+n on /h/; exclusively for as the one choice,join-relations.md#join-relations,soleFor
+aen,v,,list_verb,picks,list verb picks with more picks open,set join ae+n as verb; picks one while more may follow,list-verbs.md#list-verbs,
+aen,g,,join_relation,open-to,join-relation open to (adjective),set join ae+n on /g/; open to admits among options,join-relations.md#join-relations,openTo
+aen,h,,join_relation,open-to,join-relation among options (adverb),set join ae+n on /h/; among options keeps picks open,join-relations.md#join-relations,openTo
+oen,v,,list_verb,equates,list verb equates or ties objects,equative oe+n as verb; equates ties candidates together,list-verbs.md#list-verbs,
+oen,g,,join_relation,on-a-par,join-relation on a par with (adjective),equative oe+n on /g/; on a par equates with argument,join-relations.md#join-relations,onAPar
+oen,h,,join_relation,on-a-par,join-relation equating or tying (adverb),equative oe+n on /h/; equating ties to argument,join-relations.md#join-relations,onAPar
+uen,v,,list_verb,bars,list verb bars anything but object,counterchoice ue+n as verb; anything but leaves the rest open,list-verbs.md#list-verbs,
+uen,g,,join_relation,anything-but,join-relation open to anything but (adjective),counterchoice ue+n on /g/; anything but bars only this,join-relations.md#join-relations,anythingBut
+uen,h,,join_relation,anything-but,join-relation barring anything but (adverb),counterchoice ue+n on /h/; barring leaves rest free,join-relations.md#join-relations,anythingBut
+edam,h,🥪,locative,between,locative between (two landmarks),sandwich sits in the layer between sides; between takes a join of two landmarks,locative-relations.md#locative-relations,
+edam,g,🥪,locative,between,locative between (two landmarks),sandwich sits in the layer between sides; between takes a join of two landmarks,locative-relations.md#locative-relations,
+ohom,h,🌉,locative,across,locative across (edge to far edge of one landmark),bridge spans the gap; across is reaching from one side to the other,locative-relations.md#locative-relations,
+ohom,g,🌉,locative,across,locative across (edge to far edge of one landmark),bridge spans the gap; across is reaching from one side to the other,locative-relations.md#locative-relations,
+evam,h,🎠,locative,around,locative around (figure on all sides of one landmark),carousel horses ride on all sides of the center pole; around is surrounding one landmark,locative-relations.md#locative-relations,
+evam,g,🎠,locative,around,locative around (figure on all sides of one landmark),carousel horses ride on all sides of the center pole; around is surrounding one landmark,locative-relations.md#locative-relations,
+egalom,h,☄️,locative,past,locative past (comes near one landmark and goes on),a comet swings by the sun and keeps going; past is coming near the landmark without stopping or entering,locative-relations.md#path-and-far-side,
+egalom,g,☄️,locative,past,locative past (comes near one landmark and goes on),a comet swings by the sun and keeps going; past is coming near the landmark without stopping or entering,locative-relations.md#path-and-far-side,
+erahom,h,🛤️,locative,along,locative along (following the long side of one landmark),two rails run side by side the whole way; along is following the long side of the landmark,locative-relations.md#path-and-far-side,
+erahom,g,🛤️,locative,along,locative along (following the long side of one landmark),two rails run side by side the whole way; along is following the long side of the landmark,locative-relations.md#path-and-far-side,
+avunam,h,🏐,locative,opposite,locative opposite (facing one landmark over a gap),two volleyball sides face each other over the net; opposite is facing the landmark over a gap,locative-relations.md#path-and-far-side,
+avunam,g,🏐,locative,opposite,locative opposite (facing one landmark over a gap),two volleyball sides face each other over the net; opposite is facing the landmark over a gap,locative-relations.md#path-and-far-side,
+uzurum,h,🌇,locative,beyond,locative beyond (on the far side of one landmark from the speaker),the sun sets on the far side of the horizon; beyond is the far side of the landmark from where the speaker stands,locative-relations.md#path-and-far-side,
+uzurum,g,🌇,locative,beyond,locative beyond (on the far side of one landmark from the speaker),the sun sets on the far side of the horizon; beyond is the far side of the landmark from where the speaker stands,locative-relations.md#path-and-far-side,
+ewem,h,🪞,likeness,like,likeness like (manner resemblance),mirror shows a reflection; like is resembling the model in /b/,clause.md#extra-nouns,
+ewem,g,🪞,likeness,like,likeness like (type resemblance),mirror shows a reflection; like is a counterpart of the model in /b/,relations.md#likeness,
+ewel,h,🪞,likeness,exactly-like,likeness exactly like (manner match),mirror shows a reflection; -l locks the match to the model in /b/,exactly-like.md#exactly-like,
+ewel,g,🪞,likeness,exactly-like,likeness exactly like (type match),mirror shows a reflection; -l locks the match to the model in /b/,exactly-like.md#exactly-like,
+ewem,w,🪞,likeness,like,likeness like (degree match on the adjective after it),mirror shows a reflection; as … as matches the degree of the model in /b/,relations.md#likeness,
+ewel,w,🪞,likeness,exactly-like,likeness exactly like (exact degree match on the adjective after it),mirror shows a reflection; -l locks the match to the model in /b/,exactly-like.md#exactly-like,
+eham,h,💱,exchange,in-exchange-for,exchange in-exchange-for (consideration / countervalue),currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/,relations.md#exchange,
+eham,g,💱,exchange,in-exchange-for,exchange in-exchange-for (consideration / countervalue),currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/,relations.md#exchange,
+anem,h,🪪,proxy,on-behalf-of,proxy on-behalf-of (authorized agency),id card stands as an authorized face; on-behalf-of is whose agency /b/ holds,relations.md#proxy,
+anem,g,🪪,proxy,on-behalf-of,proxy on-behalf-of (authorized agency),id card stands as an authorized face; on-behalf-of is whose agency /b/ holds,relations.md#proxy,
+oyom,g,☝️,stimulus,stimulus,stimulus (sake about a noun you do not possess),pointing finger marks the thing you are scoring; stimulus is the noun as a sake-target not a belonging,sakes.md#personal-possession,
+obom,h,🦴,of_relation,part-of,of-relation part-of (constitutive piece),bone is a piece of the body; part-of is the meronym in /b/'s whole,of-relations.md#of-relations,
+obom,g,🦴,of_relation,part-of,of-relation part-of (constitutive piece),bone is a piece of the body; part-of is the meronym in /b/'s whole,of-relations.md#of-relations,
+adam,h,🫙,of_relation,contents,of-relation contents (filling of a vessel),jar stores what is kept; contents is the filling in /b/,of-relations.md#of-relations,
+adam,g,🫙,of_relation,contents,of-relation contents (filling of a vessel),jar stores what is kept; contents is the filling in /b/,of-relations.md#of-relations,
+ulom,h,🪵,of_relation,material,of-relation material (constitution),wood is the stuff something is made of; material is the stuff in /b/,of-relations.md#of-relations,
+ulom,g,🪵,of_relation,material,of-relation material (constitution),wood is the stuff something is made of; material is the stuff in /b/,of-relations.md#of-relations,
+aham,h,🗾,of_relation,origin,of-relation origin (provenance / identity source),a map of one land marks that area's identity; origin is the source in /b/,of-relations.md#of-relations,
+aham,g,🗾,of_relation,origin,of-relation origin (provenance / identity source),a map of one land marks that area's identity; origin is the source in /b/,of-relations.md#of-relations,
+uvam,h,🎎,of_relation,depiction,of-relation depiction (what an image or model shows),figurines are small figures of people; depiction is who or what is shown in /b/,of-relations.md#of-relations,
+uvam,g,🎎,of_relation,depiction,of-relation depiction (what an image or model shows),figurines are small figures of people; depiction is who or what is shown in /b/,of-relations.md#of-relations,
+ehugom,h,#️⃣,of_relation,about,of-relation about (subject matter: what a work or act concerns),a hashtag marks what a post is about; about is what the work or act concerns in /b/,topic.md#topic-dependents,
+ehugom,g,#️⃣,of_relation,about,of-relation about (subject matter: what a work or act concerns),a hashtag marks what a post is about; about is what the work or act concerns in /b/,of-relations.md#of-relations,
+avel,h,🐣,phasal,already.lasting,ALREADY phasal (the change has happened); -l not expected to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,
+avel,w,🐣,phasal,already.lasting,ALREADY phasal (the change has happened); -l not expected to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,
+avem,h,🐣,phasal,already,ALREADY phasal (the change has happened); -m could change,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,
+avem,w,🐣,phasal,already,ALREADY phasal (the change has happened); -m could change,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,
+aver,h,🐣,phasal,already.for-now,ALREADY phasal (the change has happened); -r for now: likely to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,
+aver,w,🐣,phasal,already.for-now,ALREADY phasal (the change has happened); -r for now: likely to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,
+awul,h,⚓,phasal,still.lasting,phasal still (the state continues); -l not expected to change back,anchor holds the ship where it was,already-still-yet.md#stage-of-change,
+awul,w,⚓,phasal,still.lasting,phasal still (the state continues); -l not expected to change back,anchor holds the ship where it was,already-still-yet.md#stage-of-change,
+awum,h,⚓,phasal,still,phasal still (the state continues); -m could change,anchor holds the ship where it was,already-still-yet.md#stage-of-change,
+awum,w,⚓,phasal,still,phasal still (the state continues); -m could change,anchor holds the ship where it was,already-still-yet.md#stage-of-change,
+awur,h,⚓,phasal,still.for-now,phasal still (the state continues); -r for now: about to end,anchor holds the ship where it was,already-still-yet.md#stage-of-change,
+awur,w,⚓,phasal,still.for-now,phasal still (the state continues); -r for now: about to end,anchor holds the ship where it was,already-still-yet.md#stage-of-change,
+elol,th,🌱,phasal,not-yet.sure,NOT-YET phasal (the change has not happened; the speaker expects it); -l firmly expected: but it will,seedling has not grown up yet,already-still-yet.md#stage-of-change,
+elol,w,🌱,phasal,not-yet.sure,NOT-YET phasal (the change has not happened; the speaker expects it); -l firmly expected: but it will,seedling has not grown up yet,already-still-yet.md#stage-of-change,
+elom,th,🌱,phasal,not-yet,NOT-YET phasal (the change has not happened; the speaker expects it); -m expected,seedling has not grown up yet,already-still-yet.md#stage-of-change,
+elom,w,🌱,phasal,not-yet,NOT-YET phasal (the change has not happened; the speaker expects it); -m expected,seedling has not grown up yet,already-still-yet.md#stage-of-change,
+elor,th,🌱,phasal,not-yet.maybe-never,NOT-YET phasal (the change has not happened); -r the change may never come,seedling has not grown up yet,already-still-yet.md#stage-of-change,
+elor,w,🌱,phasal,not-yet.maybe-never,NOT-YET phasal (the change has not happened); -r the change may never come,seedling has not grown up yet,already-still-yet.md#stage-of-change,
+uvul,h,🥀,phasal,no-longer.lasting,NO-LONGER phasal (the state has stopped); -l not expected to change back,wilted rose is no longer fresh,already-still-yet.md#stage-of-change,
+uvul,w,🥀,phasal,no-longer.lasting,NO-LONGER phasal (the state has stopped); -l not expected to change back,wilted rose is no longer fresh,already-still-yet.md#stage-of-change,
+uvum,h,🥀,phasal,no-longer,NO-LONGER phasal (the state has stopped); -m could change,wilted rose is no longer fresh,already-still-yet.md#stage-of-change,
+uvum,w,🥀,phasal,no-longer,NO-LONGER phasal (the state has stopped); -m could change,wilted rose is no longer fresh,already-still-yet.md#stage-of-change,
+uvur,h,🥀,phasal,no-longer.for-now,NO-LONGER phasal (the state has stopped); -r paused: expected to resume,wilted rose is no longer fresh,already-still-yet.md#stage-of-change,
+uvur,w,🥀,phasal,no-longer.for-now,NO-LONGER phasal (the state has stopped); -r paused: expected to resume,wilted rose is no longer fresh,already-still-yet.md#stage-of-change,
+owal,h,🧪,attempt,ATTEMPT-committed,attempt mood committed (keep going until it works or is ruled out),a tube runs the experiment; a committed attempt keeps testing until it settles,try.md#trying,
+owam,h,🧪,attempt,ATTEMPT-real-go,attempt mood real go (a proper effort; dropped if a fair try fails),a tube tries a sample; an attempt is testing whether it works,try.md#trying,
+owar,h,🧪,attempt,ATTEMPT-trial,attempt mood trial run (low-stakes probe; failing is useful data),a tube tries a small sample; a trial run is a probe whose failure still teaches,try.md#trying,
+alol,th,🌠,want,WANT-lasting,want mood lasting (a wish that keeps returning),shooting star grants a wish; a lasting want is a wish that keeps coming back,want-and-decide.md#want,
+alom,th,🌠,want,WANT-these-days,want mood these days (a want that holds through this stretch of life),wishing on a star; a want is wishing for a thing or an act,want-and-decide.md#want,
+alor,th,🌠,want,WANT-passing,want mood passing (a whim that fades),shooting star streaks past; a passing want fades quickly,want-and-decide.md#want,
+ubam,w,🧦,pairing,respectively,respective pairing (item N of one list goes with item N of the other),socks sort into matched pairs; respectively matches each item to its partner,list-structure.md#respectively,
+egol,g,🔤,mention,MENTION,mention marker (the span is a word or phrase as spelling),letters spell a word; a mention is a word as its letters,spans-as-words.md#mention,
+egon,g,🔤,mention,NAME.MENTION,name-string mention marker (the span is a name as spelling),letters spell a name; the name-string is a name as its letters,spans-as-words.md#mention,
+ohevem,g,🃏,unpicked,UNPICKED,unpicked marker on a stand-in (gohevem after or glohevem before a stand-in on -rm leaves its ending choice unclaimed),a joker stands in for any card; the stand-in's choice is left open,stand-in-vowels.md#stand-in,
+ohevem,w,🃏,unpicked,UNPICKED,unpicked marker (the next word on -m leaves its ending choice unclaimed),a joker stands in for any card; the next word's choice is left open,knowing.md#when-unsure,
+abam,cite,🎒,clause_hinge,before,same-role before (A ahead of B in time or in a moving line; B fills the same role; maybe others too),backpack holds what you need ahead; A goes ahead of B in the same role,same-role-words.md#before-and-after,
+abal,cite,🎒,clause_hinge,before,same-role before (A ahead of B; B is the whole of it),backpack holds what you need ahead; -l closes the line at B,same-role-words.md#before-and-after,
+alam,cite,⌛,clause_hinge,after,same-role after (A after or behind B in time or in a moving line; B fills the same role; maybe others too),the sand runs after the sand above it; A comes after B in the same role,same-role-words.md#before-and-after,
+alal,cite,⌛,clause_hinge,after,same-role after (A after B; B is the whole of it),the sand runs after the sand above it; -l closes the line at B,same-role-words.md#before-and-after,
+erom,cite,♊,clause_hinge,while,same-role while (A and B at the same time; both fill the role; maybe others too),gemini twins side by side; A and B at once in the same role,same-role-words.md#same-role-while,
+erol,cite,♊,clause_hinge,while,same-role while closed (only while B),gemini twins side by side; -l keeps A to the time of B alone,same-role-words.md#same-role-while,
+ewem,cite,🪞,likeness,like,same-role like (A like B; B fills the same role too as background; maybe others too),mirror shows a second one; B does the same as A,same-role-words.md#same-role-like,
+ewel,cite,🪞,likeness,like,same-role like closed (like B and B alone; not exactly-like),mirror shows a second one; -l keeps the likeness to B alone,same-role-words.md#same-role-like,

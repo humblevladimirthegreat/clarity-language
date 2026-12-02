@@ -89,6 +89,8 @@ export type OverlayRow = {
   mnemonic: string;
   /** Home section (`page.md#heading-id`) that teaches this overlay. */
   anchor: string;
+  /** The job id the reader gives this sense, where its row has one (join-relations: one per series, shared by `g` and `h`). */
+  job?: string;
 };
 
 export type LexiconSearchResult = PublishedRow & {
@@ -154,6 +156,8 @@ const OVERLAY_HEADERS = [
   "mnemonic",
   "anchor",
 ] as const;
+/** Optional last overlay column: the job id the reader gives the sense (join-relations). */
+const OVERLAY_JOB_HEADER = "job";
 
 /** PoS prefixes (single letters plus `th`) used when a query is a full spelled word. */
 const POS_PREFIXES = new Set(["z", "d", "b", "g", "v", "w", "h", "th", "y", "x"]);
@@ -486,7 +490,8 @@ export function validateOverlayPublishedHosts(
 
 export function parseOverlayCsv(text: string): OverlayRow[] {
   const { headers, rows } = parseCsv(text);
-  if (headers.join(",") !== OVERLAY_HEADERS.join(",")) {
+  const expected = OVERLAY_HEADERS.join(",");
+  if (headers.join(",") !== expected && headers.join(",") !== `${expected},${OVERLAY_JOB_HEADER}`) {
     throw new Error(`Unexpected overlay CSV header: ${headers.join(",")}`);
   }
 
@@ -517,6 +522,7 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
     if (!anchor) {
       throw new Error(`Overlay ${senseForm} + ${pos} is missing anchor`);
     }
+    const job = (row[OVERLAY_JOB_HEADER] ?? "").trim();
 
     overlays.push({
       senseForm,
@@ -527,6 +533,7 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
       definition: (row.definition ?? "").trim(),
       mnemonic: (row.mnemonic ?? "").trim(),
       anchor,
+      ...(job ? { job } : {}),
     });
   }
 

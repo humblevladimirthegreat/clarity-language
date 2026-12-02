@@ -149,6 +149,9 @@ const POLAR_ANSWERS: Readonly<Record<string, string>> = { o: "the claim or the o
 const ACT_ENDINGS: Readonly<Record<string, string>> = { l: "firm", m: "soft", r: "for now" };
 /** Join vowels (joins.md#join-type-vowel-series): how much list is left. */
 const JOIN_VOWELS: Readonly<Record<string, string>> = { a: "*and* (grows)", o: "rank (stays)", e: "choice (one)", u: "*not* (gone)" };
+/** Discourse hooks at the front of a sentence (hooks.md#discourse-hooks, discourse-hooks.md): the vowel, then the ending. */
+const HOOK_VOWELS: Readonly<Record<string, string>> = { a: "add", o: "still A (say it another way)", e: "replaced", u: "undo (take out)", ao: "add, ranked upward", ae: "add one sample" };
+const HOOK_ENDINGS: Readonly<Record<string, string>> = { l: "one point", m: "one of several you could say there", r: "points back to an earlier stretch of talk" };
 /** Mid-word letter + stance vowel after a host (vowels cheat sheet; sakes.md#word-shape, can-and-cant.md#ability). */
 const STANCE_SERIES: Readonly<Record<string, { name: string; vowels: Readonly<Record<string, string>> }>> = {
   sake: { name: "sake stance", vowels: { a: "met / serves", o: "motive", e: "prescription", u: "unmet / detracts" } },
@@ -216,6 +219,11 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   let stanceEnding = false;
   if (family.kind === "content" && family.roots.length === 1) hostLines(family.roots[0]!);
   else if (family.kind === "joinMarker") lines.push(...seriesLines(family.series, pos));
+  else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
+    const vowels = family.form.slice(0, -parsed.ending.length);
+    lines.push({ letters: vowels, text: `hook: ${HOOK_VOWELS[vowels] ?? ""}` }, { letters: parsed.ending, text: HOOK_ENDINGS[parsed.ending]! });
+    return lines;
+  }
   else if (family.kind === "x" && family.leftRoots.length === 1 && family.stanceVowel && STANCE_SERIES[family.xFamily]) {
     // A stance word's ending comes from its stance's own table, so only the host and the stance are explained.
     const series = STANCE_SERIES[family.xFamily]!;

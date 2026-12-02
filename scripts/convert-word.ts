@@ -58,7 +58,7 @@ const overlayPath = dataPath("lexicon-overlays.csv");
 const compoundsPath = dataPath("lexicon-compounds.csv");
 const closedRootsPath = join(REPO_ROOT, "src", "closed-roots.ts");
 
-const OVERLAY_HEADERS = ["sense_form", "pos", "emoji", "kind", "gloss", "definition", "mnemonic", "anchor"];
+const OVERLAY_HEADERS = ["sense_form", "pos", "emoji", "kind", "gloss", "definition", "mnemonic", "anchor", "job"];
 
 type CliOptions = {
   lexicon: boolean;
@@ -441,6 +441,7 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
           definition: overlay.definition,
           mnemonic: overlay.mnemonic,
           anchor: overlay.anchor,
+          job: overlay.job ?? "",
         })),
       ),
     );
