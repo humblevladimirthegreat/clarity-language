@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P1 (measure), complete. The surveys M1 to M4 are in `docs/proposals/run-state/executable-grammar-tables/`. The proposal is consolidated and in `in-progress/`.
+- Commits: bb72fba1 586cab93 f364ffe8 99095228 871d32cb ccef1340
+- Decided by agent: none
+- Blocking: Open decision 1 (rows for the join-relations and the discourse hooks). P2 needs it. P1 found that the join-relations are already 20 `join_relation` rows in `lexicon-overlays.csv`, so I added option (d) and updated the recommendation. P2 also waits on `realizer-gaps.md`, which the Non-goals say runs first. That plan is mid-run on `run/realizer-gaps`.
+- Gate: `verify --since origin/main` (the plan's P1 gate): PASS, 0 new, 33 test files. There was no recall gate. The rebase found nothing new on `main`.
+- Units: 4
+- Inefficient: M2's `find.mjs` loop started one process per query and ran over 6 minutes. I ran the scoped verify twice: the first run, with the worktrees still in place, skipped the doc-reading tests.
