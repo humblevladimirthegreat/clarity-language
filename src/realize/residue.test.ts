@@ -72,6 +72,9 @@ describe("realizer residue", () => {
   it("writes a join on -r and a hooked one on -r outside a question as the unspecified member (joins.md#unspecified-member-r-phrase)", () => {
     assert.deepEqual(realized("zodozel zogozel zexar blohahal vuzuvem."), ["zodozel zogozel zexar blohahal vuzuvem."]);
   });
+  it("writes an and-list with no items as a hook's landmark, its new member with it (joins.md#everything-ua)", () => {
+    assert.deepEqual(realized("zodozel vezuvel el bal."), ["zodozel vezuvel el bal."]);
+  });
   it("writes the speaker word's bare citation as a greeting (word-endings.md#greeting)", () => {
     assert.deepEqual(realized("uwen."), ["uwen."]);
   });

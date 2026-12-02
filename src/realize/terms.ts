@@ -526,6 +526,9 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   if (term.named) throw noRule("a thing predicate");
   // An identity predicate (predication.md#identity: `zalazun gorel blazozon.`): the overlay word, then its `bl-` word.
   if (self?.key === "overlay:identity:g" && !rest.length) return identityWord(self, tables);
+  // A relation or hinge word as the predicate (relations.md#likeness: `zazozon gewem bladozal.`, because-and-iff.md:
+  // "with no verb, the pair is what the sentence says about the noun, as a single hinge is"): its gloss, then its `bl-` word.
+  if (self && !rest.length && isRelationWord(self, "g")) return plainWord(self, "g", undefined, tables);
   if (!self || rest.length || self.key !== "slot:adj") throw noRule("a predicate that is not one plain adjective");
   const root = oneRoot(term, tables);
   if (self.values.root !== root) throw noRule("a predicate whose word is not its own root");

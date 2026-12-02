@@ -50,4 +50,10 @@ describe("realizer: a thing term entry", () => {
       assert.ok(THING_TERMS.keys.some((kind) => kinds.has(kind)), text);
     }
   });
+
+  it("spells a relation or hinge word as the predicate, its `bl-` word after it", () => {
+    for (const text of ["zazozon gewem bladozal.", "zerulal gohem blugalal.", "zalazun goval blugalal.", "zazozon gewem blalazun gul."]) {
+      assert.equal(realized(text).out.join(" "), text, text);
+    }
+  });
 });

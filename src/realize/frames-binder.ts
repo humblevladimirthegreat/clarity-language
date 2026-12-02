@@ -30,7 +30,9 @@ export function hostedNewMember(frame: MeaningFrame, details: readonly MeaningDe
   if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   const hosted = frame.hosted;
-  return hosted?.kind === "thing" && details.some((d) => d.hosted === hosted) ? hosted : undefined;
+  // An and-list (`el bal`, *at no place*, here-there.md) brings one in as a landmark, as it does in a role (`newMemberOf`).
+  const andList = hosted?.kind === "list" && hosted.values.series === "a";
+  return (hosted?.kind === "thing" || andList) && details.some((d) => d.hosted === hosted) ? hosted : undefined;
 }
 
 /**
