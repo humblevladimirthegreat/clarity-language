@@ -344,7 +344,7 @@ function registryRefs(): RegistryRef[] {
   for (const file of GRAMMAR_FILES) {
     for (const cite of citesIn(file)) {
       const { page, id } = splitAnchor(cite.anchor, file.page);
-      refs.push(anchorRef("grammar-rows", `${page}#${id}`, file.file));
+      refs.push(anchorRef("grammar-rows", `${page}#${id}`, file.file, "docs/meta"));
     }
   }
   for (const row of parseCsv(readData("claritish-triggers.csv")).rows) {
