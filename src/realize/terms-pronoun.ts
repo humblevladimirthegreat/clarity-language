@@ -74,10 +74,11 @@ function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: strin
   // A tag pronoun is its tag vowels and ending (tag-pronouns.md#naming-with-a-tag); reading it binds it again.
   if (values.tag) return `${pos}-${tagLabel(values)}`;
   // A `-r` that reaches nothing earlier, the one you both already know (pronouns.md#resume-r), by its own root: a
-  // house name's by the name (glosses.md#house-cast: `z-←Azozon`), else the root's concrete sense.
-  if (!term.antecedent && values.ending === "r" && values.root && !values.sense) {
-    const house = HOUSE_CAST.some((name) => CLOSED[name] === values.root);
-    const known = leafOf(pos, values.root, house ? "n" : "l", tables);
+  // house name's by the name (glosses.md#house-cast: `z-←Azozon`), else the root's concrete sense; a pinned one in
+  // the sense it pins (glosses.md#round-trip: `zodozerm` → `z-←loyalty`).
+  if (!term.antecedent && values.ending === "r" && values.root) {
+    const house = !values.sense && HOUSE_CAST.some((name) => CLOSED[name] === values.root);
+    const known = leafOf(pos, values.root, house ? "n" : values.sense === "m" ? "m" : "l", tables);
     return `${pos}-←${known.slice(pos.length + 1)}`;
   }
   // A stand-in word whose clause the turn writes elsewhere (joins.md: `thahum blarl. zogozer guzemel.`).
@@ -85,8 +86,8 @@ function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: strin
   if (standIn) return standIn;
   if (!term.antecedent) throw noRule("a pronoun with no antecedent");
   if (term.bind === "role") return roleResumeLeaf(term, values, pos, tables);
-  // A pinned resume glosses as a plain one (`d-←dog` for `dodozerl`), and a line is spelled alone before it is spelled
-  // after its turn's earlier lines, so the pin is lost where it matters (resume-sense.md#resume-sense).
+  // A pinned resume of an earlier word glosses as a plain one (`d-←dog` for `dodozerl`), and a line is spelled alone
+  // before it is spelled after its turn's earlier lines, so the pin is lost where it matters (resume-sense.md#resume-sense).
   if (values.sense) throw noRule("a resume pinned to a sense");
   if (values.ending === "l") {
     const copied = term.antecedent;

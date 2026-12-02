@@ -164,8 +164,10 @@ function boundLandmark(bound: MeaningDetail, writers: ListWriters): string {
 function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
   const role = detail.values.role;
   // A scale (comparatives.md#comparatives) or equative (comparatives.md#equatives) word is the quality a rank join's
-  // members are placed on, written after the join as a kind word is.
-  if (role !== "kind" && role !== "distribute" && role !== "scale" && role !== "equative") throw noRule(`a shared ${role ?? detail.key}`);
+  // members are placed on, written after the join as a kind word is. A `/ɡ/` on `-x` after an `a` join is a property
+  // of the whole (collectives.md#adjectives-g: `zavonal zuwal zal garolemx`), its `-x` on the word.
+  const roles = ["kind", "distribute", "scale", "equative", "collective"];
+  if (!roles.includes(role ?? "")) throw noRule(`a shared ${role ?? detail.key}`);
   if ((detail.key === "slot:adj" || detail.key === "unit:h") && !detail.values.root) {
     throw new Unrealized("missingValue", `a shared ${detail.key} that is a built word: the view has no root for it`);
   }

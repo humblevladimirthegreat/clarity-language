@@ -20,15 +20,25 @@ export const hingePair = (word: string, landmark: string | undefined): string =>
 
 /**
  * A time hinge on the letter the reader keeps (`h-after`, `th-as-of.ledger`, `g-while`), with its time as a `bl-` word
- * written by `landmark`; a resumed *as-of* word (as-of.md#as-of: `henar`, `-r` and no `/b/`) alone.
+ * written by `landmark`; a resumed *as-of* word (as-of.md#as-of: `henar`, `-r` and no `/b/`) alone. Its `/w/`
+ * degree words, written by `degree`, go right before it, with it one unit (dependents.md#time-hinges: `wadurom halam
+ * blarl`, *as soon as*, `[[w-haste | h-after] | bl-that-clause]`).
  */
-export function timeHingeGloss(detail: MeaningDetail, letters: readonly string[], landmark: (term: MeaningTerm) => string): string {
+export function timeHingeGloss(
+  detail: MeaningDetail,
+  letters: readonly string[],
+  landmark: (term: MeaningTerm) => string,
+  degree?: (detail: MeaningDetail) => string,
+): string {
   const { gloss, pos, ending } = detail.values;
   if (!gloss || !pos) throw new Unrealized("missingValue", `a ${detail.key} detail with no gloss or letter`);
   if (!letters.includes(pos)) throw noRule(`${detail.key} on /${pos}/ here`);
-  if (detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} with its own frame or detail`);
+  const degrees = detail.details ?? [];
+  const plain = degrees.every((d) => d.key === "slot:w" && !d.hosted && !d.content && !d.frames?.length && !d.details?.length);
+  if (detail.content || detail.frames?.length || (degrees.length && (!degree || !plain))) throw noRule(`${detail.key} with its own frame or detail`);
   if (!detail.hosted && ending !== "r") throw noRule(`${detail.key} with no time`);
-  return hingePair(`${pos}-${gloss}`, detail.hosted && landmark(detail.hosted));
+  const word = degrees.length ? `[${[...degrees.map((d) => degree!(d)), `${pos}-${gloss}`].join(" | ")}]` : `${pos}-${gloss}`;
+  return hingePair(word, detail.hosted && landmark(detail.hosted));
 }
 
 /**
@@ -38,7 +48,7 @@ export function timeHingeGloss(detail: MeaningDetail, letters: readonly string[]
  */
 export function timeHingeDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (!isTimeHinge(detail)) return false;
-  out.hinges.push(timeHingeGloss(detail, ["h", "th"], context.landmark));
+  out.hinges.push(timeHingeGloss(detail, ["h", "th"], context.landmark, context.degree));
   return true;
 }
 
