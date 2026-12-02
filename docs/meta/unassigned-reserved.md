@@ -69,7 +69,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 ### Digitless-exp / hyperbole on `#-`
 
-- Digitless-exp and hyperbole on forward/end-relative **`#-`** / **`rue`** (combine with [digitful generation](/generations#generation-counting) when needed). Counting from the end flips which landmark the joke points at, so no reading is guessable.
+- **open:** a special value on the end-relative **`#-`** (`ruo`): any `#-` stem with no digit groups and a digitless exponent: a bare `wa` / `wu` (`gruowal`, `gruowul`, `g#-e`, `g~#-e-`, `yruowul`), zero × exponent (`vruomowal` `#-0e`), a bare band (`gruowamol` `#-e0`, `g#-e3`) and hyperbole (`gruobawal` `#-1e`). [special-values.md](/special-values#special-values) gives these from `ra`, `ru` and `ro` only; counting from the end flips which landmark the form points at, so no reading is guessable. A `#-` number with digit groups stays (`g#-3e3`, [digitful generation](/generations#generation-counting) `gruowamoyabal`). Parser: `specialValueMarker`.
 
 ### Number markers on `/w/`, `/th/`, and stacks
 
@@ -136,6 +136,7 @@ Source: [bars.md](/bars#bars)
 
 Source: [relations.md](/relations)
 
+- **open:** a rank number in `/b/` right after a channel word or PLAN (`zazozon thebam blrol vowurol.`, `zazozon thebam blrogel vowurol.`, `zazozon thevum blruol vowurol.`, as a bar `zazozon thevum blrol zol guzemel.`). After a channel the number is the offset, a signed time measure ([dated-channel.md](/dated-channel#counting-from-now)); a rank counts no time from now. A label (`blrel`, `bl_#22,7`), a measure (`blagorum grugel`), and any number after an as-of word (`henam blrogel`) stay. Parser: `channelRankOffset`.
 - **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
 - **open:** `gorem` with no `bl-` label after it (`zalazun gorem.`). A loose match needs the other side to match ([label-reach.md](/label-reach#identity-endings)); *the same as each other* would have to guess it. Parser: `looseIdentityNoLabel`.

@@ -462,9 +462,18 @@ Bake join / hook **job** into the English label (including open vs closed when i
 | `zoem` | `z-equal-rank.open` |
 | `zar` | `z-wh` / `z-something` |
 | `zarx` | `z-wh-x` / `z-something-x` |
+| `thaor` (fill-ask) | `th-what-settles-it` |
+| `thuar` (fill-ask) | `th-what-overall-take` |
+| `thuor` (fill-ask) | `th-what-objection` |
+| `thaer` (fill-ask) | `th-how-to-take-it` |
+| `thoer` (fill-ask) | `th-torn-between-what` |
+| `thuer` (fill-ask) | `th-ruled-out-what` |
 | `zweyer` | `z-←pair-move.same` |
 | `zul` / `gul` | `z-not` / `g-not` |
 | `zual` | `z-everything-but` |
+| `xal.` (alone) | `x-none` |
+| `xam.` (alone) | `x-none.open` |
+| `xual.` (alone) | `x-everything` |
 | `xan` | `x-and-then` |
 | `xuon` | `x-and-before-that` |
 | `el` | `instead` |
@@ -493,6 +502,7 @@ Bake join / hook **job** into the English label (including open vs closed when i
 | `azozon.` | `Azozon` | *Azozon.* (hello) |
 | `yalazuxon` | `y-Alazun-minutes` | *Alazun — a few minutes.* |
 | `yaol` | `y-yes` | *Yes.* |
+| `yoel` | `y-decline-to-answer` | *I won't answer.* (`yoem` `y-decline-to-answer-soft`, `yoer` `y-decline-to-answer-for-now`) |
 | `yel` | `y-question` | *(yes/no or fill-ask)* |
 | `zuwel` | `z-microphone` | *a microphone* |
 | `zuwen` | `z-speaker` | *I* / *the speaker* |
