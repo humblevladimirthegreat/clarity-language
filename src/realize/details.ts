@@ -184,7 +184,8 @@ export function hostedOf(detail: MeaningDetail): MeaningTerm {
 
 /** A landmark as a `bl-` word, the letter of a word that completes the one before it (relations.md). */
 function landmark(term: MeaningTerm, writers: DetailWriters): string {
-  if (term.kind === "list") throw noRule("a list landmark");
+  // A list landmark's members are each a `bl-` word, its join a `b-` word (locative-relations.md: `[bl-train | bl-station | b-and]`).
+  if (term.kind === "list") return writers.phrase(term, "bl", writers.endingOf(term));
   return writers.phrase(term, "b", writers.endingOf(term)).replace(/^(\[?)b-/, "$1bl-");
 }
 

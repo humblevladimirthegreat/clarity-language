@@ -74,6 +74,8 @@ export type ListStyle = {
   respectively?: ReadonlySet<MeaningTerm>;
   /** The claim's assigning tags by the term each names (tags.ts); a term's writer takes its tag out when it writes it. */
   tags?: Map<MeaningTerm, string>;
+  /** A landmark list (locative-relations.md: `hedam bledavol blezahol bal`): each member a `bl-` word, the join a `b-` word. */
+  landmark?: boolean;
 };
 
 /**
@@ -198,7 +200,8 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
       const needs = m.kind === "thing" && !m.named;
       const own = needs && first ? ending : undefined;
       if (needs) first = false;
-      return member(m, own);
+      const written = member(m, own);
+      return style.landmark ? written.replace(/^(\[?)b-/, "$1bl-") : written;
     });
     const values = joins[i];
     if (!values) return members;

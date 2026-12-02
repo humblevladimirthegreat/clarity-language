@@ -4,7 +4,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningReading, MeaningTerm } from "./meaning.js";
-import { adverb, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
+import { adverb, landmarkOf, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
 import type { ListStyle } from "./lists.js";
@@ -18,6 +18,7 @@ import { type Role, ROLES } from "./frames-binder.js";
 import { writeFrame, type FrameSlots } from "./frames.js";
 import { OPENING_ORDER, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
 import { standInWords } from "./body-stand-in.js";
+import { liftRanges } from "./terms-range.js";
 import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
@@ -180,6 +181,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
       if (part === "z" || part === "d" || part === "b") return roleTerm(term, part, ending, tables, style);
       if (part === "v") return verbTerm(term, tables, style);
       if (part === "g") return predicateTerm(term, tables, style);
+      if (part === "bl") return landmarkOf(term, tables, style, ending);
       throw noRule(`a hook hosting a /${part}/ phrase`);
     },
     degree: (detail) => plainWord(detail, "w", detail.values.root, tables),
@@ -210,7 +212,13 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     if (mark) restMarks.set(piece, mark);
     return piece;
   };
-  const piece = (r: Role): string[] => withAttached(r, carrying(claim.roles[r], standIns.phrase(claim.roles[r]!, r) ?? roleTerm(claim.roles[r]!, r, endings.get(r), tables, style)));
+  const piece = (r: Role): string[] => {
+    const term = claim.roles[r]!;
+    const standIn = standIns.phrase(term, r);
+    // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
+    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers), [PLACEHOLDER]) : [];
+    return [...withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, style))), ...ranges];
+  };
   const groups = placed.filter((_, i) => roles[i] !== "b").map(piece);
   // A same-role hook between two `/ɡ/` words goes right after the first (hooks.md#rather): the predicate, or with none,
   // the last noun before the verb whose own `/ɡ/` word ends it.

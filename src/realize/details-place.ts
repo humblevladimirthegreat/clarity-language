@@ -8,6 +8,7 @@ import { Unrealized } from "./gaps.js";
 import { EXTRA_NOUN, hookWord, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { relationDetail } from "./details-relation.js";
 import { detailEntry } from "./entries.js";
+import { liftRanges } from "./terms-range.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -15,16 +16,29 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * An extra-noun hook (extra-noun-hooks.md): its hook word and its hosted phrase as a `b-` word, buffered in
  * `context.extraNouns` for `placeDetails` to split around the verb.
  */
-export function extraNounDetail(detail: MeaningDetail, _out: PlacedDetails, context: DetailContext): boolean {
+export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "hookJob:extraNoun") return false;
   if (detail.values.onLeft) throw noRule("an extra-noun hook on the left");
+  // A hook on -n names the verb and its landmark together (proper-names.md#titled-phrases: `vozuyel aon bedudal`,
+  // `NAME[v-sing | using | b-tea]`): the hook's plain label and the landmark go right after the verb, which the claim
+  // writes as one name with them.
+  if (detail.values.ending === "n" && !detail.values.gloss && !detail.values.fromTo) {
+    const plain = { ...detail, values: { ...detail.values, ending: "l" } };
+    const pieces = [hookWord(plain, EXTRA_NOUN, context), context.phrase(hostedOf(detail), "b", context.endingOf(hostedOf(detail)))];
+    out.attached.set("v", [...(out.attached.get("v") ?? []), ...pieces]);
+    out.named.add("v");
+    return true;
+  }
+  // A range on the landmark's count follows the hook's bracket (terms-range.ts: `[in | [b-room | g-_3]] | through | g-_5`).
+  const ranges = liftRanges(hostedOf(detail), context);
   const pieces = [hookWord(detail, EXTRA_NOUN, context), context.phrase(hostedOf(detail), "b", context.endingOf(hostedOf(detail)))];
   // The second hook of *from X to Y* (hooks.md#extra-noun) stays with the first, in one bracket, as it reads
   // (`[from | b-_9 | toward | b-_17]`): two brackets side by side read back as that one range anyway.
   const group = context.extraNouns.at(-1);
   const first = group?.at(-1);
+  if (detail.values.fromTo && ranges.length) throw noRule("a range on the second noun of from X to Y");
   if (detail.values.fromTo && group && first?.startsWith("[") && first.endsWith("]")) group[group.length - 1] = `${first.slice(0, -1)} | ${pieces.join(" | ")}]`;
-  else context.extraNouns.push([unit(pieces)]);
+  else context.extraNouns.push([unit(pieces), ...ranges]);
   return true;
 }
 

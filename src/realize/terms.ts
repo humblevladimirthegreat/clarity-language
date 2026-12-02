@@ -25,6 +25,7 @@ import { listWriters } from "./terms-list.js";
 import { unpickedPieces } from "./unpicked.js";
 import { relationWord } from "./details-likeness.js";
 import { EXTRA_NOUN } from "./details.js";
+import { withoutLifted } from "./terms-range.js";
 
 export { blankTerm } from "./terms-blank.js";
 
@@ -269,9 +270,12 @@ function moodWord(frame: MeaningFrame, tables: ClassifyTables): string {
   return `w-${gloss}`;
 }
 
-/** A hosted party as a `bl-` word (hooked-joins.md#hooked-joins, label-seams.md): a `b` term on the letter `bl`. */
-export function landmarkOf(term: MeaningTerm, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
-  return roleTerm(term, "b", undefined, tables, style).replace(/^(\[?)b-/, "$1bl-");
+/**
+ * A hosted party as a `bl-` word (hooked-joins.md#hooked-joins, label-seams.md): a `b` term on the letter `bl`; a
+ * list's members each on `bl`, its join on `b` (`ListStyle.landmark`).
+ */
+export function landmarkOf(term: MeaningTerm, tables: ClassifyTables, style: ListStyle = STANDALONE, ending?: Ending): string {
+  return roleTerm(term, "b", ending, tables, { ...style, landmark: true }).replace(/^(\[?)b-/, "$1bl-");
 }
 
 /** A plain adverb (`unit:h`) with its degree words. */
@@ -297,7 +301,8 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   // A numeric prefix (numeric-derivation.md) is a built word, written from its stem.
   if (detail.values.built) return plainWord(detail, "g", detail.values.root, tables);
   // A count or rank sits with the adjectives (numbers.md#counts).
-  if (detail.key === "lexReading:number") return numberDetailLeaf(detail, (term) => landmarkOf(term, tables));
+  // A range on a count is written after the noun's phrase (terms-range.ts), so the count leaves it out.
+  if (detail.key === "lexReading:number") return numberDetailLeaf(withoutLifted(detail), (term) => landmarkOf(term, tables));
   // A time noun's signed count, which dates a channel (dated-channel.md#counting-from-now).
   if (detail.key === "slot:hosted" && detail.kind === "amount") return measureLeaf(detail);
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
@@ -305,6 +310,8 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === STIMULUS) return stimulusAdjective(detail, tables);
   // A hook on the noun before it (extra-noun-hooks.md: `zodozel om bazozor`, `[z-dog | [used-by | b-←Azozon]]`).
   if (detail.key === "unit:hook") return termHook(detail, tables);
+  // Joined adjectives (joins.md: `zodozel gonumul gelazem gal`, `[z-dog | [g-angry | g-big | g-and]]`), the list as a predicate is.
+  if (detail.key === "unit:gCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) return predicateTerm(detail.hosted, tables);
   if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values.root, tables);
 }
