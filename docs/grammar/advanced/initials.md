@@ -23,7 +23,7 @@ Take an office whose full title is *Book-Courage*. The title is one word, `zanax
 >
 > "The NL announces." (the office whose full title is *Book-Courage*)
 
-You say the initials as you say any letter code: the marker `re`, then each consonant by its letter name, `nu` for *n* and `lu` for *l*, then the ending. That gives `z` + `re` + `nu` + `lu` + `n`.
+You say the initials as you say any letter code: the marker `re`, then each consonant by its letter name, `nu` for *n* and `la` for *l*, then the ending. That gives `z` + `re` + `nu` + `la` + `n`.
 
 | Ageben | Use | English |
 |--------|-----|---------|

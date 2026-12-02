@@ -30,13 +30,14 @@ English counts from the last place with words like *penultimate* and phrases lik
 > "There is a second book."
 
 > `zanal gruodol vuzuvem.`
+>
 > [z-book | g-2nd-from-end] | v-exist
 >
 > "There is a second-to-last book."
 
 Speech uses the marker vowels in u-first order: `#-` is spelled and pronounced **ruo** before its digit syllables and ending, so `gruodol` is `g` + `ruo` + `do` (*2*) + `l`. Say the two vowels as two syllables. The join word `uo` has the same two vowels, but a number has `r` right after its role letter, so a listener can tell the two apart. The marker counts back within the same generation, which means among peers at one level, so the number takes no exponent.
 
-The table shows other places from the end, then the [ending marks](/number-markers#number-endings) you use on any number: `~` for *about*, `@` for a named rank, and `=` for a resume.
+The table shows other places from the end, then the [ending marks](/number-markers#number-endings) you use on any number: `~` for *about*, `@` for a title or official label, and `=` for a resume.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading |
@@ -104,7 +105,7 @@ A plain label and a label below zero differ in the marker, `re` or `rue`. Here a
 >
 > "Azozon sits in room −1."
 
-An error bound is a number word of its own. In this sentence it follows the count it belongs to, as a second `/ɡ/` word on the same noun:
+An error bound is a number word of its own. In this sentence it comes right after the count, as a second `/ɡ/` word on the same noun:
 
 > `zazozon dogozelx grazal gruabal vayebel.`
 >
@@ -114,7 +115,7 @@ An error bound is a number word of its own. In this sentence it follows the coun
 
 Without `gruabal`, the sentence says *Azozon sees five cats* and gives no bound.
 
-You've used the last two rows already. `ruo` counts from the end, as in the section before this one. `roe` is the marker of a calendar date under `/h/`: `h_#22,7` is *on 22 July*.
+You've used the last two rows already. `ruo` counts from the end, as in the section before this one. `roe` marks a calendar date, as in `h_#22,7` *on 22 July*.
 
 These four are the whole set. The other two standard stacks, **r-a-o** and **r-a-e**, are not used. A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.
 
