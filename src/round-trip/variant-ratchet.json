@@ -1,5 +1,5 @@
 {
-  "ok": 4567,
+  "ok": 4588,
   "keys": {
     "anaphor:content": 17,
     "anaphor:landmark": 12,
@@ -10,7 +10,7 @@
     "answer:answer": 6,
     "carry:channel": 2,
     "claim": 123,
-    "edge:force": 123,
+    "edge:force": 114,
     "edge:polar": 123,
     "edge:vocative": 7,
     "hookJob:clause": 32,
@@ -31,7 +31,7 @@
     "lexReading:number:th": 25,
     "lexReading:restrictor": 27,
     "lexReading:sake": 2,
-    "lexReading:standIn": 68,
+    "lexReading:standIn": 61,
     "lexReading:standInBack": 34,
     "overlay:cause:th": 2,
     "overlay:clause_hinge:*:after": 2,
@@ -39,7 +39,7 @@
     "overlay:clause_hinge:*:as-of.ledger": 37,
     "overlay:clause_hinge:*:before": 6,
     "overlay:clause_hinge:th": 65,
-    "overlay:evidential:th": 96,
+    "overlay:evidential:th": 88,
     "overlay:former_climate:h": 7,
     "overlay:likeness:h": 7,
     "overlay:locative:h": 0,
@@ -59,16 +59,17 @@
     "shared:scale": 52,
     "slot:dependent": 4,
     "slot:grounds": 12,
-    "slot:newMember": 309,
+    "slot:newMember": 296,
     "slot:tag": 18,
     "slot:th": 2,
     "unit:h": 39,
     "unit:linker": 71,
-    "unit:writingSpan": 6,
-    "wordFamily:say": 13,
+    "unit:writingSpan": 12,
+    "wordFamily:say": 4,
     "xFamily:holder": 7
   },
   "accepted": {
-    "unit:linker": "68 → 71 (2026-12-02): phase 15: variant trips with a topic word now get past it (topic opening position, U21a) and stop at a later item; no ok key fell (--variants --diff against U18a's base)"
+    "unit:linker": "68 → 71 (2026-12-02): phase 15: variant trips with a topic word now get past it (topic opening position, U21a) and stop at a later item; no ok key fell (--variants --diff against U18a's base)",
+    "unit:writingSpan": "6 → 12 (2026-12-02): U19: a cite in the verb slot (v[vezohul]) is now a quote term, so its trips also file their unit:writingSpan gap where they stopped at an earlier item before"
   }
 }
