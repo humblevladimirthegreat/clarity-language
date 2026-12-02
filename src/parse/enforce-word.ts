@@ -219,11 +219,15 @@ function enforceNameInstance(word: LexWord, slots: WordSlots): void {
   }
 }
 
-/** Stacked join **-r** (`zuar` / `vaor` / `xuar` / `gaor`) has no reading outside the `/th/` fill-ask (verb-and-stance-joins.md § Standalone stance joins). */
+/**
+ * Stacked join **-r** (`zuar` / `vaor` / `xuar` / `gaor` / `haer`) has no reading (joins.md#unspecified-member-r-phrase).
+ * A `/th/` one is the grounds fill-ask under a question (verb-and-stance-joins.md#standalone-stance-joins), so resolve
+ * rejects it only outside one.
+ */
 function enforceStackedJoinR(word: LexWord): void {
   const family = word.family;
   if (family.kind !== "joinMarker" || word.ending !== "r" || family.series.length < 2) return;
-  if (["z", "d", "b", "v", "x", "g"].includes(word.pos ?? "")) throw new ConstructionError("stackedJoinResume", word.raw);
+  if (["z", "d", "b", "v", "x", "g", "h"].includes(word.pos ?? "")) throw new ConstructionError("stackedJoinResume", word.raw);
 }
 
 /** A stand-in fills a `/z/` `/d/` `/b/` slot; `/v/` has the verbal dependents (dependents.md § Stand-in vowels). */
