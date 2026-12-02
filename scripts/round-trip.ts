@@ -30,11 +30,17 @@
  *          --all-gaps  every gap of every trip, not just the first (`allTripGaps`): prints counts by gap kind, by each
  *                  gap's own key (not nested, nested, trips, distinct details) and the commonest noSpell words; saves one
  *                  line per gap to tmp/logs/round-trip-gaps.txt (with --json, the key table to tmp/state/round-trip-gaps.json)
+ *          --variants  with any of the above, run on the variant corpus (src/round-trip/variants.ts) instead of the doc
+ *                  examples: its ratchet is src/round-trip/variant-ratchet.json, its save and logs are named
+ *                  round-trip-variants*; the default run also counts the variants that read the same as their original
+ *                  (a lost distinction or an unstated equivalence) and lists them in tmp/logs/round-trip-variants-same.txt
  *
  * Run: npm run round-trip
  *      npm run round-trip -- --save
  *      npm run round-trip -- --diff
  *      npm run round-trip -- --check
+ *      npm run round-trip -- --variants --check
+ *      npm run round-trip -- --variants --all-gaps
  *      npm run round-trip -- --lower
  *      npm run round-trip -- --lower --accept unit:linker --reason "trips get past the stance frame (U12b)"
  *      npm run round-trip -- --texts claim edge
@@ -64,22 +70,28 @@ import {
   type Trip,
   type TripGaps,
 } from "../src/round-trip/round-trip.js";
+import { sameAsOriginal, variantCorpus, variantTrips } from "../src/round-trip/variants.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
 import { countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
 import { formatTally, pickTrips, shortLines, tallyTrips, writeLog } from "./lib/trip-triage.ts";
 
-const SAVE = "round-trip.json";
-const RATCHET = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "round-trip", "round-trip-ratchet.json");
-const RARE = 10;
-const USAGE = "Usage: npm run round-trip -- [--save] [--diff] | --ratchet | --check | --lower [--accept KEY … --reason TEXT] | --texts KEY … | --detail KEY … [--limit N] [--per-key N] | --tally KEY … | --all-gaps [--json]";
+const USAGE = "Usage: npm run round-trip -- [--variants] [--save] [--diff] | --ratchet | --check | --lower [--accept KEY … --reason TEXT] | --texts KEY … | --detail KEY … [--limit N] [--per-key N] | --tally KEY … | --all-gaps [--json]";
 
 const fail = (message: string): never => {
   console.error(`${message} ${USAGE}`);
   process.exit(1);
 };
 
-const argv = process.argv.slice(2);
+/** `--variants` (anywhere before a key list): the variant corpus, with its own ratchet, save and log names. */
+const variants = process.argv.slice(2).includes("--variants");
+const argv = process.argv.slice(2).filter((a) => a !== "--variants");
+/** A save or log name, `round-trip` → `round-trip-variants` under `--variants`. */
+const named = (name: string): string => (variants ? name.replace("round-trip", "round-trip-variants") : name);
+const SAVE = named("round-trip.json");
+const RATCHET = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "round-trip", variants ? "variant-ratchet.json" : "round-trip-ratchet.json");
+const RARE = 10;
+
 const listFlag = argv.find((a) => a === "--texts" || a === "--detail" || a === "--tally");
 const at = listFlag ? argv.indexOf(listFlag) : -1;
 let listKeys = at >= 0 ? argv.slice(at + 1) : [];
@@ -127,11 +139,13 @@ if (args.includes("--json") && !gapsMode) fail("--json goes with --all-gaps.");
 if (listFlag === "--detail") Error.stackTraceLimit = 50;
 const started = Date.now();
 if (gapsMode) {
-  printGaps(allTripGaps(loadDefaultTables()), args.includes("--json"));
+  const tables = loadDefaultTables();
+  printGaps(allTripGaps(tables, variants ? variantCorpus(tables) : undefined), args.includes("--json"));
   console.log(`\n${((Date.now() - started) / 1000).toFixed(1)} s`);
   process.exit(0);
 }
-const trips = roundTrip(loadDefaultTables());
+const tables = loadDefaultTables();
+const trips = variants ? variantTrips(tables) : roundTrip(tables);
 
 if (listFlag === "--texts") {
   console.log(formatTexts(tripTexts(trips, listKeys), listKeys, { counted: "trips", none: "trip" }).join("\n"));
@@ -144,7 +158,7 @@ if (listFlag === "--detail") {
 if (listFlag === "--tally") {
   const tallies = tallyTrips(trips, listKeys);
   const top = formatTally(tallies, 8);
-  const file = writeLog("round-trip-tally.txt", formatTally(tallies));
+  const file = writeLog(named("round-trip-tally.txt"), formatTally(tallies));
   console.log(shortLines(top, top.length));
   console.log(`\n${tallies.reduce((n, t) => n + t.reasons.length, 0)} reason(s) for ${listKeys.join(", ")}; up to 8 per key shown, all in ${file}`);
   process.exit(0);
@@ -173,10 +187,10 @@ if (diff && !before) {
 }
 
 const counts = countTrips(trips);
-const out = [...(before ? formatDiff(diffTrips(before, counts)) : formatTrips(counts)), ...rareVerdicts(trips), "", `${((Date.now() - started) / 1000).toFixed(1)} s`];
+const out = [...(before ? formatDiff(diffTrips(before, counts)) : formatTrips(counts)), ...rareVerdicts(trips), ...(variants ? sameLines() : []), "", `${((Date.now() - started) / 1000).toFixed(1)} s`];
 if (save) out.push(`Saved to ${writeSnapshot(SAVE, counts)}`);
 console.log(out.join("\n"));
-console.log(`Output saved to ${writeLog("round-trip-last.log", out)}`);
+console.log(`Output saved to ${writeLog(named("round-trip-last.log"), out)}`);
 
 /** Each matching trip in full; the first `max` on stdout (with `perKey`, at most that many from each key), all in a log file. */
 function printDetail(all: readonly Trip[], keys: readonly string[], max: number, perKey?: number): void {
@@ -193,7 +207,7 @@ function printDetail(all: readonly Trip[], keys: readonly string[], max: number,
       ...(site ? [`  at:       ${site.slice("at ".length)}`] : []),
     ].join("\n");
   });
-  const file = writeLog("round-trip-detail.txt", blocks.join("\n\n").split("\n"));
+  const file = writeLog(named("round-trip-detail.txt"), blocks.join("\n\n").split("\n"));
   const shown = new Set(pickTrips(hits, keys, perKey).slice(0, max));
   const out = blocks.filter((_, i) => shown.has(hits[i]!));
   console.log(out.map((b) => shortLines(b.split("\n"), Infinity)).join("\n\n"));
@@ -214,6 +228,13 @@ function writeLowered(now: Ratchet, accept: readonly string[], reason: string): 
     console.log(`A key that rose because trips now get further (a later gap, no new failure): record it with --lower --accept KEY … --reason TEXT (notes already accepted are under "accepted" in src/round-trip/round-trip-ratchet.json).`);
 }
 
+/** The variants that read the same as their original (`sameAsOriginal`): their count, and each in a log. */
+function sameLines(): string[] {
+  const same = sameAsOriginal(tables);
+  const file = writeLog(named("round-trip-same.txt"), same.map((v) => `${v.source}\t${v.original}\t${v.ageben}`));
+  return ["", `variants that read the same as their original (gloss differs): ${same.length} of ${variantCorpus(tables).length}, in ${file}`];
+}
+
 /** The trips behind each verdict with at most `RARE` of them (not `ok`, not skipped), so they need no `--texts` run. */
 function rareVerdicts(all: readonly Trip[]): string[] {
   const byVerdict = new Map<string, Trip[]>();
@@ -231,7 +252,7 @@ function printGaps(all: readonly TripGaps[], json: boolean): void {
   const gaps = all.flatMap((trip) => trip.gaps.map((gap) => ({ ...gap, trip })));
   const top = (gap: { nested: boolean }): boolean => !gap.nested;
   const lines = gaps.map((g) => `${g.key}  ${g.kind}  ${g.nested ? "nested" : "-"}  ${g.detail}  ‖ ${clip(`${g.trip.source} ${g.trip.ageben}`)}`);
-  const file = writeLog("round-trip-gaps.txt", lines);
+  const file = writeLog(named("round-trip-gaps.txt"), lines);
   const kinds = new Map<string, [number, number]>();
   for (const g of gaps) {
     const n = kinds.get(g.kind) ?? kinds.set(g.kind, [0, 0]).get(g.kind)!;
@@ -259,8 +280,8 @@ function printGaps(all: readonly TripGaps[], json: boolean): void {
     ].join("\n"),
   );
   if (!json) return;
-  const out = tmpPath("state", "round-trip-gaps.json");
+  const out = tmpPath("state", named("round-trip-gaps.json"));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(rows, null, 2)}\n`);
-  console.log(`Key table saved to ${tmpRel("state", "round-trip-gaps.json")}`);
+  console.log(`Key table saved to ${tmpRel("state", named("round-trip-gaps.json"))}`);
 }

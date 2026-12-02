@@ -232,10 +232,13 @@ export function ratchetOf(trips: readonly Trip[]): Ratchet {
 /** One example's gaps in collecting mode (`allGaps`): every gap of every reading, not just the first. */
 export type TripGaps = { source: string; ageben: string; gaps: FoundGap[] };
 
-/** Every judged doc example's gaps (`--all-gaps`); an example the default trip skips is left out. */
-export function allTripGaps(tables: ClassifyTables): TripGaps[] {
-  return corpus(tables)
-    .entries.filter((entry) => !allReadings(entry.readings).some((r) => r.unread.length))
+/**
+ * Every judged doc example's gaps (`--all-gaps`), or those of `entries` (the variant corpus, `--variants --all-gaps`);
+ * an example the default trip skips is left out.
+ */
+export function allTripGaps(tables: ClassifyTables, entries: readonly CorpusEntry[] = corpus(tables).entries): TripGaps[] {
+  return entries
+    .filter((entry) => !allReadings(entry.readings).some((r) => r.unread.length))
     .map((entry) => ({ source: entry.source, ageben: entry.ageben, gaps: gapsInTurn(entry.meanings, tables) }));
 }
 
