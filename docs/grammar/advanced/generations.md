@@ -13,10 +13,33 @@ Inbound links: npm run page-refs -- generations.md
 You can name one member of a generation, such as a grandchild or a sub-sub-point, with one number word: a rank number plus an exponent that says how many generations away it is from the one in focus. The same forms name close kin (parents, siblings, children) but never side branches such as aunts or cousins, which you reach in two steps.
 
 ### Counting inside one level of a family or outline {#generation-counting}
+<!-- Agent summary: an exponent with digits on a rank number (`#` / `ro` from the start, `#-` / `ruo` from the end) = a generation, not a power of ten (`g+3e2` = 300; `g#3e2` = 3rd of generation +2): how many generations from the person, version, or outline point in focus. `eK` = K steps deeper (descendants, nested deeper); `e-K` = K steps up (ancestors, enclosing layer). Mantissa = which member of that generation's cohort, counted from the start or the end among that cohort only; no mantissa = the cohort as a whole. Spoken like any exponent: `wa` / `wu` + exponent digits, then `ya` + mantissa (`g#3e2` = `growadoyagel`, `g#3e-2` = `growudoyagel`, `g#-1e2` = `gruowadoyabal`); no mantissa → no `ya` (`growadol`, `growubal`). Exponent omitted = the focus's own generation (`grogel` 3rd peer, `gruogel` 3rd from the end); `e0` names the current generation outright, usually redundant (`g#3e0`); `g#e0` = `growamol`, the current generation as a whole. `zeyel g#3e2 vowurol.` / `zeyel g#3e-2 vowurol.` `/x/`: levels of an outline (`x#3e2` 3rd sub-sub-point under the current point; `xrowamol` the point or points on the current level). `/h/`, `/v/`, `/y/` the same when the series comes in levels; plain count of occasions → `h#N`. -->
 
-English counts inside one level of a family or an outline: *the third grandchild*, *the 3rd sub-point*. In Ageben you put an exponent with digits on a rank number (forward `#` / `ro` or end-relative `#-` / `ruo`). There it is not a power of ten: it says how many generations away from the person, version, or outline point in focus. One number word then says both which level you mean and which member of it.
+English counts inside one level of a family or an outline: *the third grandchild*, *the 3rd sub-point*. In Ageben you say that with one rank number, counted from the start (`#` / `ro`) or from the end (`#-` / `ruo`), and you give it an exponent with digits. On a rank number the exponent is not a power of ten. It says how many generations away the level is from the person, version, or outline point in focus, so the one number word says both which level you mean and which member of it.
 
-The marker still counts **from the start** or **from the end**, but only among the members of that generation (its **cohort**). The exponent `eK` names the generation K steps deeper (descendants), and `e-K` the generation K steps up (ancestors). The mantissa picks which member; leave it off to name the whole cohort. Leave the exponent off for the focus's own generation (`grogel` = 3rd peer). Writing `e0` says *current generation* outright, which is usually redundant.
+Compare an amount with a rank. On an amount, `e2` multiplies by a hundred, so `g+3e2` is 300. On a rank, `g#3e2` is the third member of the generation two steps deeper.
+
+The exponent's sign gives the direction. `eK` names the generation K steps deeper: descendants in a family, or points nested deeper in an outline. `e-K` names the generation K steps up: ancestors, or the enclosing layer. The ordinary digits (the mantissa) then say which member, and the marker still counts from the start or from the end, but only among the members of that generation (its **cohort**). In this pair, watch the sign of the exponent:
+
+> `zeyel g#3e2 vowurol.`
+>
+> 🔊 `zeyel growadoyagel vowurol.`
+>
+> [z-person | g-#-3e2] | v-walk
+>
+> "The third person in the generation two steps down walks."
+
+> `zeyel g#3e-2 vowurol.`
+>
+> 🔊 `zeyel growudoyagel vowurol.`
+>
+> [z-person | g-#-3e-2] | v-walk
+>
+> "The third person in the generation two steps up walks."
+
+In a family, the first is the 3rd in the grandchild cohort of the person in focus, and the second is the 3rd in the grandparent cohort. You say the exponent the way you say [any exponent](/digitless-exponents#exponents), before the mantissa: `wa` for a positive one or `wu` for a negative one, then the exponent's digits, then `ya`, then the mantissa. That makes `growadoyagel` `g` + `ro` + `wa` `do` + `ya` + `ge` + `l`.
+
+Each piece of the number word has its own job:
 
 | Piece | Job |
 |-------|-----|
@@ -25,6 +48,8 @@ The marker still counts **from the start** or **from the end**, but only among t
 | **Mantissa** | Which member of that cohort (omit mantissa = bare OoM: the generation as a whole) |
 | **Exp omitted** | Same generation as the focus (`g#3` = 3rd peer); formal default |
 | **Named `e0`** | Assert current generation (gen 0); usually redundant when omit already means current |
+
+The next table puts the pieces together, with the focus's own generation in its first four rows and the other generations after them.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading |
@@ -40,23 +65,48 @@ The marker still counts **from the start** or **from the end**, but only among t
 | **`g#e-1`** | generation −1 / parent layer (member unspecified) |
 | **`g#1e-1`** | 1st of generation −1 (often *the parent* when the cohort is singleton-framed) |
 
+The table shows every form in shorthand, which is easy to scan. In a sentence, a rank is [spelled out](/number-markers#writing-style) when it has one digit or none, exponent digits included, so the paragraphs below spell those forms the way you say them.
+
+Leave the exponent off for the focus's own generation: `grogel` is the 3rd peer, and `gruogel` the 3rd peer from the end. Writing `e0` says *current generation* outright. On `g#3e0` (said `growamoyagel`) that's usually redundant, because leaving the exponent off already means the current generation.
+
+Leave the mantissa off to name a whole cohort, with no member picked. `growamol` (`g#e0`) is the current generation, `growadol` (`g#e2`) the generation two steps down, and `growubal` (`g#e-1`) the layer one step up. With no mantissa there's no `ya` either.
+
+`g#-1e2` (said `gruowadoyabal`) counts from the end, so it's the last member of the generation two steps down. `g#1e-1` (said `growubayabal`) is the 1st of the generation one step up, which is often *the parent* when that cohort is treated as having one member.
+
 On `/x/`, generations are levels of an outline: `x#3e2` is the *3rd sub-sub-point under the current point*, and **`xrowamol`** is *the point or points on the current level*. `/h/`, `/v/`, and `/y/` read generations the same way when the series comes in levels (*for the 3rd time at level +2*, *place 3rd at level +2*, …). For a plain count of occasions, use `h#N`.
 
 ### Kin {#kin-generations}
+<!-- Agent summary: generation numbers name close kin only, never a side branch (aunts, cousins, nieces): a cohort holds only the members attached at the same point of the family tree. `growubal` (`e-1`) the layer directly above the focus = parents, not aunts / uncles; `growamol` (`e0`) the others under the same parent = siblings, not cousins, never the focus; `growabal` (`e1`) / `growadol` (`e2`) the focus's own children / grandchildren, not nieces / nephews. Whose family → that person in a `bl-` word right after the number: `zalazun growamol blazozon vowurol.`; `zeyelx growubal blalazun vehohel.` parents / `zeyelx growabal blalazun vehohel.` children. No `bl-` word after a joined subject → each member is a sibling of the others: `zazozon zalazun zal growamol.` Mantissa = birth order in that cohort: `g#1e0` eldest sibling, `g#-1e0` youngest, `g#2e1` second child. Side branch → two steps, from the person to a close relative, then from that relative to the one meant: aunt or uncle = a sibling of a parent, `zalazun growamol bleyel g#1e-1 blazozon vowurol.` Friends, bosses, other non-kin relations are not generations → these forms do not name them. Cue: the number says how far up or down the tree; `/b/` says from whom. -->
 
-The generation forms name close relatives, and never side branches such as aunts, cousins, or nieces. That is because generations branch like a family tree, and a cohort holds only the members that hang from the same point of it:
+In a family, the generation forms name close relatives, and never side branches such as aunts, cousins, or nieces. That's because generations branch the way a family tree does, and a cohort holds only the members attached at the same point of the tree:
 
-- **`growubal`** is the layer directly above the focus: the parents, not aunts or uncles.
-- **`growamol`** is the others under the same parent: the siblings, not cousins. It never includes the focus.
-- **`growabal`** / **`growadol`** are the focus's own children / grandchildren, not nieces or nephews.
+- **`growubal`** (exponent `e-1`) is the layer directly above the focus: the parents.
+- **`growamol`** (`e0`) is the others under the same parent: the siblings. It never includes the focus.
+- **`growabal`** (`e1`) and **`growadol`** (`e2`) are the focus's own children and grandchildren.
 
-The mantissa is birth order within that cohort: **`g#1e0`** is the eldest sibling, **`g#-1e0`** the youngest. To say whose family it is, put that person in a `bl-` word right after the number. (cue: the number says how far up or down the tree; `/b/` says from whom)
+An aunt or uncle isn't in `growubal`, a cousin isn't in `growamol`, and a niece or nephew isn't in `growabal`.
+
+To say whose family it is, put that person in a `bl-` word right after the number. (cue: the number says how far up or down the tree; `/b/` says from whom)
 
 > `zalazun growamol blazozon vowurol.`
 >
 > [z-Alazun | [g-#-e0 | bl-Azozon]] | v-walk
 >
 > "Alazun, Azozon's sibling, walks."
+
+The next two sentences name different generations of one family. Watch the syllable after `ro`: `wu` starts a negative exponent, one step up, and `wa` a positive one, one step down.
+
+> `zeyelx growubal blalazun vehohel.`
+>
+> [z-person-x | [g-#-e-1 | bl-Alazun]] | v-sit
+>
+> "Alazun's parents sit."
+
+> `zeyelx growabal blalazun vehohel.`
+>
+> [z-person-x | [g-#-e1 | bl-Alazun]] | v-sit
+>
+> "Alazun's children sit."
 
 With no `bl-` word after a joined subject, each member is a sibling of the others.
 
@@ -65,6 +115,8 @@ With no `bl-` word after a joined subject, each member is a sibling of the other
 > [z-Azozon | z-Alazun | z-and | g-#-e0]
 >
 > "Azozon and Alazun are siblings."
+
+Add a mantissa and you pick one member of the cohort by birth order. `g#1e0` is the eldest sibling and `g#-1e0` (said `gruowamoyabal`) the youngest, and with `e1` you count the focus's children the same way.
 
 > `zalazun g#1e0 blazozon vowurol.`
 >
@@ -82,7 +134,7 @@ With no `bl-` word after a joined subject, each member is a sibling of the other
 >
 > "Azozon's second child walks."
 
-For a side branch, go in two steps: first from the person to a close relative, then from that relative to the one you mean. *Aunt or uncle* is a sibling of a parent.
+For a side branch, go in two steps: first from the person to a close relative, then from that relative to the one you mean. *Aunt or uncle* is a sibling of a parent. Each step is a number followed by its own `bl-` word. In the sentence below, `g#1e-1 blazozon` is the first of Azozon's parents, and `bleyel` puts that person right after `growamol` as the one whose sibling Alazun is.
 
 > `zalazun growamol bleyel g#1e-1 blazozon vowurol.`
 >
