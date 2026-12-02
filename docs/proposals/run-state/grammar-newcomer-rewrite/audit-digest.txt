@@ -38,7 +38,9 @@
   dropped with nothing else stating it (A14: `zayam`); a writer's own translation of a sentence an
   owner already translates (A15: *then … then* added to say-amounts.md's route translation); an
   appositive that gives one table row's meaning to the whole set (A16: *a sequence word … says they
-  happened in the order told*, true of `xan` only).
+  happened in the order told*, true of `xan` only); the new half of a contrast pair translated in the
+  writer's own words instead of matching its partner (A17: feelings.md's `-r` half of the `-l` / `-r`
+  pair).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
