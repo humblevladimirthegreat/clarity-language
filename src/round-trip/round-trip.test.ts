@@ -535,8 +535,8 @@ describe("round trip", () => {
     // Two links and two frames with no rule: four gaps, where the default stops at the first.
     const several = gapsOf("thezem thohem blarl");
     assert.ok(new Set(several.map((g) => g.key)).size >= 2 && several.filter((g) => !g.nested).length >= 2, JSON.stringify(several));
-    // Clause-join members with no rule leave an empty claim: the second gap comes from the first, so it is nested.
-    const knockOn = gapsOf("zazozon vehohel xan zazozor vowurol.");
+    // A topic word with no rule leaves an empty claim: the second gap comes from the first, so it is nested.
+    const knockOn = gapsOf("xazozon.");
     assert.ok(knockOn.some((g) => !g.nested) && knockOn.some((g) => g.nested && g.detail.endsWith("an empty claim")), JSON.stringify(knockOn));
     // A stand-in verb whose word does not spell alone: a noSpell gap with that word's gloss as its detail.
     const word = gapsOf("zazozon vuen zazozon vehohel.");
