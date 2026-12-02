@@ -1,6 +1,6 @@
 # Checkable section rules
 
-**Status:** IN PROGRESS, 2026-12-02. Phase 1 started 2026-12-02. Decided by the user, 2026-12-02:
+**Status:** IN PROGRESS, 2026-12-02. Phase 1 done 2026-12-02 (L1, L2, L3, M1; commits 0bf0b4d0 to d3fe92c5; no page or code changed, so the gate was `verify --since origin/main`). **Stopped for the user's decisions 1 to 4** under [Open decisions](#open-decisions); phase 2 needs 2 settled (the `Block` type), and decision 4's D4 settles how T1's `same` reads an implied force. Run-state files kept for later units: `pilot-join-relations.md`, `pilot-discourse-hooks.md`, `pilot-holder.md` (draft blocks; the sweep's model), `pairings-probe.md` (method for E2), `sets-probe.md` (inventories for T2). Decided by the user, 2026-12-02:
 - The section block is the authority for a section's forms and placement, as the lexicon CSV is for roots; the prose explains it.
 - The block lives in the page, under its heading.
 - The summary is rendered from the block on demand and is not stored in the page.
@@ -14,29 +14,6 @@
 **Order:** after `grammar-newcomer-rewrite.md` (in progress; it gives every stage page its summaries) and `newcomer-rewrite-leftovers.md` (it resolves the divergences already known, so this plan's checks start from a tree where those are settled).
 
 **Design authority:** no form or reading changes in the plan itself. It changes where authority sits: a section's block, once written, is the authority for that section's forms and placement. Each divergence the checks find is a blocking open decision, and the form or reading it changes is named when it is logged.
-
-## Problem
-
-A grammar section states rules in English, and nothing runs them. The build checks that each example parses and that its gloss matches, so a positive claim with an example is covered. Four kinds of claim are not:
-
-- **Absolutes.** A page says *always*, *never* or *only*, and the parser disagrees. join-relations.md says `gan` always needs its `/b/` word, but `zugedal gan.` parses. Each such item in `newcomer-rewrite-leftovers.md` was found because a writer happened to try the counterexample.
-- **Claims over an inventory.** join-limits.md says `wubam` is the only `/w/` word before a join and leaves out `wohevem`. One example cannot check *only*.
-- **Missing rules.** A section gives no default, no when-unsure choice or no reach, and nobody notices until a writer needs it.
-- **Summaries that drift.** An agent summary is written by hand beside the prose. Three of them kept wording the prose had dropped.
-
-## Goals
-
-- Every absolute a section states is run against the parser on each build.
-- A section cannot omit its default, its when-unsure choice or its reach without saying `none`.
-- An agent reads a section's rules from one block that cannot drift from what is checked.
-- Parser behavior that no section teaches is listed, and each case is ruled on.
-
-## Non-goals
-
-- **When to use a form.** Advice, near misses against English and why a distinction matters stay with a reader.
-- **Which side is wrong.** A check finds that a page and the parser disagree. Whether the page loosens or the parser tightens is the user's decision.
-- **Generating the parser.** The grammar stays hand-written.
-- **Claritish and recipe pages.** They add no forms. Their summaries stay prose.
 
 ## Design
 
@@ -167,13 +144,12 @@ Units write what later phases need into the run-state folder, `docs/proposals/ru
 
 ### Phases
 
-- **Phase 1, pilot and probe (wave: L1, L2, L3, M1).** It needs no new tooling, and it gathers what the open decisions wait on. Each L unit drafts blocks for one pilot page into its own run-state file and edits no page. M1 measures the pairings report and lists the sets the parser can already name, from a scratch script. No unit reads another's output. After the wave the orchestrator writes the field list's options under [open decision 2](#open-decisions) and M1's counts under decisions 1 and 3. **The run stops here for the user's decisions.**
-- **Phase 2, the layer 1 parts (wave: T1, T2, T3, T4).** Before the wave, the orchestrator writes `src/section-rules/types.ts` from [witness records](#witness-records), with the settled `Block` type, and commits it (one file). Each unit then adds one new file and its test, imports the types, and calls none of the others. Cut: T5 joins the four parts.
+- **Phase 2, the layer 1 parts (wave: T1, T2, T3, T4).** Before the wave, the orchestrator writes `src/section-rules/types.ts` from [witness records](#witness-records), with the `Block` type from the field list the user settles under [open decision 2](#open-decisions), and commits it (one file). T2's brief carries `sets-probe.md` (where each inventory lives, which are unexported) and the named-set sources decision 1 settles. Each unit then adds one new file and its test, imports the types, and calls none of the others. Cut: T5 joins the four parts.
 - **Phase 3, wiring and three checks (wave: T5, C1, C2, C3).** T5 wires the parts into the summaries lint and the CLI. C1 to C3 each add one check file. They share no file: only T5 touches scripts and meta notes, and `checks/index.ts` is the orchestrator's. C1 to C3 read no layer 1 code. Cut: D1 and D5 edit files T5 leaves.
 - **Phase 4, engine A (wave: D1, D3, D4, C5).** D1 parses blocks, D3 mutates sentences, D4 indexes sections, and C5 adds term order. Each is one new file, and D1 alone edits the summaries lint. Cut: D2 and D5 build on D1, D3 and D4.
 - **Phase 5, engine B (wave: D2, D5, C4).** D2 renders, and it alone edits `scripts/outline.ts` and [agent summaries](../../meta/grammar-docs.md#agent-summaries). D5 derives witnesses, and it alone edits `scripts/lint-agent-summaries.ts`. C4 adds the expected-failure marker in the Ageben lint and reports its meta-note sentence as exact text, since D2 holds that file. Cut: the next units edit pages.
 - **Fix-ups and pilot rulings (waves of up to four F and G units).** One F unit per check from C1 to C3 and C5 that reported findings, and one G unit per pilot divergence the user ruled on at phase 1's stop. Two G units that touch the parser list single files; a file two of them share moves one to the next wave, and so does a page an F unit and a G unit both name. When a check reports nothing, the orchestrator sets its `enforced` flag. Cut: the sweep reads pages as these units left them.
-- **The sweep (waves of four X units, about six phases).** At its start the orchestrator cuts the stage pages that have summaries, in reading order, into runs of up to six pages: one X unit each, about 20 in all. It makes the runs shorter when the L units' counts of tool calls per H3 put six pages past a worker's cap of about 40. No two units hold the same page, and none reads another's output. Cut after each wave: the tree is green and the next wave reads other pages.
+- **The sweep (waves of four X units).** At its start the orchestrator cuts the stage pages that have summaries, in reading order, into runs of pages: one X unit each. Size each run from the pilot's tool counts: 4 to 9 calls of setup per page, then 1 to 2 calls for a short H3 and 7 to 12 for a dense one (holder.md's three H3s took 7, 2 and 9; join-relations.md's one took 12). The pilot only drafted; an X unit also writes the page and runs two reports, so count about 5 calls per H3 and keep a unit near 35: about two pages, or 6 to 8 H3s. That makes about 50 units and 13 sweep phases, not 20 and 6. No two units hold the same page, and none reads another's output. Cut after each wave: the tree is green and the next wave reads other pages.
 - **Sweep rulings (waves of up to four G units).** One G unit per divergence the user has ruled on. When `absolutes`, `block-forms` and `block-loss` report nothing, the orchestrator sets their `enforced` flags. Cut: layer 3 counts the witnesses as the rulings left them.
 - **Layer 3 (wave: E1, E2).** E1 adds rejection ownership and E2 the pairings report, each in its own check file. After the wave the orchestrator logs each reported cell as a divergence. **The run stops here for the user's rulings on the pairings.**
 - **Layer 3 fix-ups (waves of up to four Y and G units).** Y units write the `reject` records E1 found missing. G units apply the pairing rulings.
@@ -231,20 +207,10 @@ Agent `proposal-worker`, `model: opus`, effort `high`.
 Fix each finding of one check on the pages: F1 the translation index, F2 Fix it, F3 page shape, F4 term order. A fix that is wording, an example or a translation is the worker's. One that needs a ruling (two pages that state different rules, a heading retitle, a move across pages) is logged in `findings-<ID>.md` and left. A retitle goes through `retarget-id` after reading the page's read-by block.
 **May edit:** the pages its findings name, `docs/proposals/run-state/checkable-section-rules/findings-<ID>.md`.
 
-**L1, L2, L3 Block pilot** (join-relations.md, discourse-hooks.md, holder.md).
-Agent `proposal-worker`, `model: opus`, effort `high`.
-For each teaching H3 of the page, write a draft block by hand in `pilot-<page>.md`, starting from the fields of [the section block](#layer-2-the-section-block). Under each block list the witnesses its fields would derive, and check them in one `--check-lexicon` call. Add a field where a rule recurs and no field fits, and say what it derives. Log each witness that does not hold as a divergence in the same file. Report the fields used with counts, the fields added, the share of the summary's clauses that landed in `notes:`, each witness no field derives, each set a claim on the page names, the count of divergences, and the tool calls spent per H3, which sizes the sweep's units. Edit no page.
-**May edit:** `docs/proposals/run-state/checkable-section-rules/pilot-<page>.md`.
-
 **C4 Expected-failure marker.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
 A new span marker `<!-- lint: gap ID -->`, beside `error` and `fragment` in `lintAgebenSpans` (`src/lint/ageben-docs.ts`): the span is exempt from the check that the gap id names, and the build fails when that check passes on it, with a message to remove the marker. Take the gap ids from the tool that reports each one (the realizer's `gap:` and `edge:` keys, the morph gloss check). Report the sentence for [marking Ageben](../../meta/grammar-docs.md#marking-ageben) as exact text. Add no marker to any page.
 **May edit:** `src/lint/ageben-docs.ts` and its test, `scripts/lint-ageben-docs.ts`.
-
-**M1 Pairings and sets probe.**
-Agent `proposal-worker`, `model: opus`, effort `high`.
-A measurement, from a script under `tmp/scratch/` that imports `src/` by relative path; it ships no code. Take the doc examples (`collectExamples`, `src/find/examples.ts`). At each word of each example, substitute every closed word (`loadClosedWords`) and every overlay form that shares its part-of-speech letter, parse the result, and key each accepted one by its pairing: the substituted word's feature, its host's, and each neighbor's. Drop a pairing some doc example already shows. When a full run would pass ten minutes, sample every tenth example and scale. Write to `pairings-probe.md` in the run-state folder: the cell count, the count by feature, the run time, the 50 most frequent cells with one sentence each, and the method in a paragraph for E2. Write to `sets-probe.md`: each inventory the parser's tables or the data already hold that could serve as a named set (the join series, the endings per part of speech, each `kind`), with its member count.
-**May edit:** `docs/proposals/run-state/checkable-section-rules/pairings-probe.md`, `docs/proposals/run-state/checkable-section-rules/sets-probe.md`.
 
 **D1 Block reader.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
@@ -355,17 +321,85 @@ Each brief also states the cap as about 40 tool calls ([step 1](../../meta/proce
 
 ### Commits
 
-One commit per unit after its scoped check, made in its worktree. A unit that changes nothing makes none. After each merge, the generated output and the registry edits are committed alone, then the consolidated proposal with the run-state files. Expected: phase 1 about 5 (the four run-state files and the consolidation); phase 2 about 7 (`types.ts`, T1 to T4, test-doc-reads, consolidation); phase 3 about 6; phase 4 about 7; phase 5 about 5; each sweep phase about 5 (four units and the consolidation), so about 30 for the sweep; layer 3 about 4; each rulings or fix-up wave one per unit plus up to three generated or registry commits; the last phase about 3 (the `AGENTS.md` lines, S if run, the deletion). Messages start `checkable-section-rules <ID>:` (`checkable-section-rules phase N:` for a consolidation), then `[skip-cd]`, then the co-author line. Only the orchestrator commits.
+One commit per unit after its scoped check, made in its worktree. A unit that changes nothing makes none. After each merge, the generated output and the registry edits are committed alone, then the consolidated proposal with the run-state files. Expected: phase 2 about 7 (`types.ts`, T1 to T4, test-doc-reads, consolidation); phase 3 about 6; phase 4 about 7; phase 5 about 5; each sweep phase about 5 (four units and the consolidation), so about 65 for the sweep; layer 3 about 4; each rulings or fix-up wave one per unit plus up to three generated or registry commits; the last phase about 3 (the `AGENTS.md` lines, S if run, the deletion). Messages start `checkable-section-rules <ID>:` (`checkable-section-rules phase N:` for a consolidation), then `[skip-cd]`, then the co-author line. Only the orchestrator commits.
 
 ## Open decisions
 
-None blocks phase 1.
+All four are the user's. Phase 2 cannot start until 2 is settled.
 
-1. **A set no data names** (due after phase 1). A summary says *the only hook that…* and nothing lists the hooks as a set. (a) The parser's inventories cover it in code. (b) Add a `kind` value or rows to an existing CSV. (c) Add a data file. Options (b) and (c) change a format other code reads, so they are blocking. **Recommendation:** (medium) (a) where the parser's tables already hold the inventory, and (b) where a cheat sheet would read the same rows; (c) only if neither fits. Phase 1 gives what the parser can name (`sets-probe.md`) and what three pages ask for. The full demand shows only in the sweep, so this is best settled as a rule, not set by set.
-2. **The block's field list** (due after phase 1). The orchestrator writes the options from the three pilot files: the draft fields kept, the fields the pilot added, and what stays in `notes:`. No recommendation before the pilot. Three pages cannot show every rule kind: a kind that turns up later lands in `notes:`, and the sweep reports each one that recurs.
-3. **How a licensed pairing is recorded, and whether the pairings check is enforced** (due after phase 1; it binds from layer 3). (a) By example: licensing a cell means a doc example shows it. (b) A block field listing what the form combines with. (c) A data file of licensed pairings. **Recommendation:** (low) (a), because the learner then sees every pairing the language allows; M1's cell count settles it, since (a) is not workable if the report runs to thousands. A count that large also puts layer 3's pairings half in question, and the user may drop it then.
-4. **Each divergence**, as the L, X and E units log them. Blocking; no default. Phase 1's count on three pages gives a rate to expect.
+1. **Sets no data names** (blocking where it changes `data/`). A summary claim over a set (`only[SET: …]`) needs the set's members. M1 (`sets-probe.md`) found these sources: `closed:` 5 kinds, `overlay:` 27 kinds (50 with a part-of-speech letter), `lexicon:` 13 kinds, `data/word-slots.csv` 22 (a fifth source the design does not list), and 34 parser inventories, 8 of them unexported constants. The pilot pages asked for sets with no source:
+   - **Join-relations** are in no data row. The draft's `closed-words kind=join-relation` matches nothing; the parser's `JOIN_RELATION` table holds them.
+   - **Discourse hooks** are in no data row. `HOOK_JOB` (`src/parse/morph-gloss-tables.ts`) holds glosses but no English or cue, and it also holds `an`. So `forms:` cannot render the page's English from data.
+   - **Two-vowel hooks** as a set, **speaker attitudes** (`theguyom` sits in `lexicon-compounds.csv` with no `kind`) and **speech moves**: no source.
+   - **Endings per part of speech:** no table, so `ending:noun` has no source.
+
+   Options: (a) parser inventories, in code, exporting the 8 constants; (b) rows or a `kind` value in an existing CSV; (c) a new data file. Also: (d) add `word-slots.csv` as a named-set source (it only reads; no format changes).
+   **Recommendation:** (medium) (a) plus (d) for what the parser and word slots already hold; (b) for join-relations and discourse hooks, as `closed-words.csv` rows, since `forms:` needs their English and a cheat sheet would read the same rows; (c) nowhere so far. Settle it as that rule, not set by set: the sweep will name more.
+
+2. **The block's field list.** The pilot drafted 6 blocks on 3 pages. Every draft field was used somewhere; on join-relations.md `default:`, `when-unsure:`, `reach:` and `never-with:` were all `none`. Clauses that landed in `notes:`: 2 of 29 (7%), 5 of 24 (21%), 10 of 45 (22%; 40% without `covers:`). What the pilot added:
+   - **`slot:`**: where the form sits, as templates. Derives an `accept` per template and a `reject` per move out of the slot. Needed on all three discourse-hooks.md sections. join-relations.md asked for the same thing twice, as `placement:` (where the `han` pair sits; probes show it free) and `attaches:` (`g` describes the noun before it, `h` the clause).
+   - **`covers:` with a `not:` list**: which frames a stance word takes over. Derives an `accept` per family and a reading check that the holder orders over that frame. On holder.md it is what flags the missing examples of leftovers I28 (grounds after `blarl`, a holder with WANT).
+   - **Field modifiers:** `partner: … one` (a second `bl-` word derives a `reject`); `partner-takes:` (what may fill the partner slot: noun `-x`, a phrase join, a standalone join); an optional frame on a `near:` entry, so a near miss derives a `differ`; an owner override `→ page#id` on a field-derived `reject`, since the adjacency and one-partner rejects carry `clause.md#extra-nouns` and the two-vowel front rejects carry `hooks.md#discourse-hooks`.
+   - **`contrasts:` is vacuous between spellings of one closed set:** the reading keeps only the literal (`edge:hook "al"` vs `"am"`), so every such `differ` holds whatever the meanings.
+
+   Options: (a) the draft fields, plus `slot:` (absorbing `placement:` and `attaches:`), `covers:`, and the four modifiers; `contrasts:` renders always but derives a `differ` only where the reading carries the form's job. (b) The draft fields as they are; the rest goes to `notes:` with markers. (c) (a) without `covers:` until the sweep shows it recur.
+   **Recommendation:** (medium) (a). `slot:` came up on two of three pages, `notes:` stays near a fifth, and `covers:` is the field that caught real missing examples; a field a section does not need costs one `none` line.
+
+3. **Licensed pairings, and whether the pairings check runs.** M1 (`pairings-probe.md`), a full run in 53 s: **2059 cells**, beside 1520 the doc examples already show. 1908 come from overlay substitutions, 92 from closed words, 59 from other words. The keying alone swings the count from 894 to 6026. The parser accepted 85.7% of same-letter swaps (208,664 of 243,493), so the cells mostly show what the parser does not check by letter, not gaps in teaching. Top features: list verbs 100, then each `g` relation series at about 70.
+   Options: (a) licensed = a doc example shows it; (b) a block field lists what the form combines with; (c) a data file of licensed pairings; (d) drop the pairings half of layer 3 and keep E1 (rejection ownership); (e) keep pairings over closed-word substitutions only (92 cells, the coarse keying), licensed by (a), and drop overlay substitutions.
+   **Recommendation:** (medium) (e): 92 cells can each get a ruling, while 2000 to 6000 cannot. It loses overlay cells such as the plan's own `habuhothazozon`; those come back only if the parser starts checking overlay pairings itself.
+
+4. **Each divergence** (blocking; no default). Phase 1 found 8 new divergences on 6 teaching H3s, plus 3 the leftovers plan already holds. At about 1.3 per H3, the sweep's 343 summaries would log about 450. Ruling them one by one is a large load, so consider ruling by pattern (e.g. *a required partner the parser leaves optional*) where the cases share one. Each item gives the page's claim, the reproduction, and the recommendation; the full write-ups are in the `pilot-*.md` run-state files.
+
+   *join-relations.md `#join-relations`*
+   - **JR1** (known: leftovers FX3, where the user ruled *allow*). *`gan` always needs its `/b/` word*; `zugedal gan.` → `z-cupcake | g-including`. **Recommendation:** (high) allow, as ruled there.
+   - **JR2.** *Followed right away by one `/b/` word … keep the pair together*; every member parses with no partner (`zazozon han vowurol.` → `z-Azozon | h-including | v-walk`, `zugedal guan.`) and with a word between (`zugedal gan gelazem bluwedal.`). **Recommendation:** (medium) allow, as JR1, and word the page for the whole series, not `gan` alone.
+   - **JR3.** *`-n` does not mark a name*; `npm run -s reading -- 'zugedal gun blumudel.'` → `pred gun (named)`, for every predicate join-relation. **Recommendation:** (high) the interpreter stops marking it named; no form changes.
+
+   *discourse-hooks.md*
+   - **DH1** `#stacked-discourse`. *No other two-vowel hook opens a sentence*; `aon zalazun vezuvel.` → `aon | z-Alazun | v-sleep`, and the same for `aen` (bare glosses; the other two-vowel spellings are rejected). **Recommendation:** (high) the parser rejects them, with this anchor.
+   - **DH2** `#discourse-placements`. *The call comes first, then the discourse hook*; `al yazozon zalazun vowurol.` parses, with the same reading as vocative-first. **Recommendation:** (medium) the page allows both orders, vocative-first as the default.
+   - **DH3** `#discourse-placements`. *On a later clause the hook goes right after the join*; `zazozon vowurol al xam zalazun vezuvel.` → an in-clause *including* with nothing on its right. **Recommendation:** (medium) the parser rejects it; rule with DH5.
+   - **DH4** `#discourse-placements`. *`al yal zalazun vowurol` is `al zalazun vowurol` with its `yal` written out*; their readings differ by one `frame force` line. **Recommendation:** (medium) the `same` check treats an absent force as the implied `yal`. It recurs wherever a page states an implied `yal`, and it sets how T1 compares readings, so rule it before phase 2.
+   - **DH5** (known: leftovers P19, open). *After a written turn marker, a hook inside the body is an in-clause hook*; `yal al zalazun vowurol.` → an in-clause *including* with nothing on its left. Rule with DH3.
+   - **DH6** (known: leftovers P19, *allow the second hook*). *A sentence opening takes only one discourse hook*; `al el zalazun vowurol.` reads two discourse hooks, but `er al …` and `aol al …` read the second as the DH5 shape. That ruling should cover both readings.
+
+   *holder.md `#what-the-holder-covers`*
+   - **HO1.** *Only the seven channels and MAY take a holder*; `zalazun theyumazozon vudurul.` → `th-NOTIONAL-Azozon`, and `notional.md` teaches the form. **Recommendation:** (high) the page adds NOTIONAL.
+   - **HO2.** *One holder per clause*; `zalazun theyomazozon thebamalazun vudurul.` parses, and the interpreter nests the holders (`order xFamily:holder > xFamily:holder`). **Recommendation:** (low) the parser rejects it, keeping the dependent route for stacked views. The holder rows of `design-decisions.md` would settle it, since the interpreter's explicit order rule suggests nesting was meant.
 
 ## Findings
 
-*(The orchestrator moves each unit's divergences and findings here at consolidation, until each has its ruling.)*
+Not divergences; for the units named.
+
+- **Rejects owned by another heading** (decision 2's override, E1). Join-relation adjacency and one-partner rejects carry `clause.md#extra-nouns`, and the two-vowel front rejects carry `hooks.md#discourse-hooks`. That last message is also out of date: it lists only `al el ol ul`, `aol`, `ael` as having a reading at the front.
+- **Untaught front readings** (layer 3). `an zazozon vowurol.` parses as `additionally.named`, which no page teaches; `on`, `en`, `un` parse with a bare gloss.
+- **Optional partners.** `al.` and `er.` parse alone, so no discourse block can say the body is required.
+- **Mutation on names** (D3, D5). Changing a holder name's ending lands on another lexicon root (`theyomazozom` reads *grace*), so ending mutation gives no `reject` for name roots.
+- **No overlay attached** (T2, E2). The `th` sake words and `gegol` / `gegon` parse with no overlay, so substitution treats them as plain words.
+- **Holder pronouns.** `awan` parses as a holder, and no page says whether it may.
+
+## Background
+
+### Problem
+
+A grammar section states rules in English, and nothing runs them. The build checks that each example parses and that its gloss matches, so a positive claim with an example is covered. Four kinds of claim are not:
+
+- **Absolutes.** A page says *always*, *never* or *only*, and the parser disagrees. join-relations.md says `gan` always needs its `/b/` word, but `zugedal gan.` parses. Each such item in `newcomer-rewrite-leftovers.md` was found because a writer happened to try the counterexample.
+- **Claims over an inventory.** join-limits.md says `wubam` is the only `/w/` word before a join and leaves out `wohevem`. One example cannot check *only*.
+- **Missing rules.** A section gives no default, no when-unsure choice or no reach, and nobody notices until a writer needs it.
+- **Summaries that drift.** An agent summary is written by hand beside the prose. Three of them kept wording the prose had dropped.
+
+### Goals
+
+- Every absolute a section states is run against the parser on each build.
+- A section cannot omit its default, its when-unsure choice or its reach without saying `none`.
+- An agent reads a section's rules from one block that cannot drift from what is checked.
+- Parser behavior that no section teaches is listed, and each case is ruled on.
+
+### Non-goals
+
+- **When to use a form.** Advice, near misses against English and why a distinction matters stay with a reader.
+- **Which side is wrong.** A check finds that a page and the parser disagree. Whether the page loosens or the parser tightens is the user's decision.
+- **Generating the parser.** The grammar stays hand-written.
+- **Claritish and recipe pages.** They add no forms. Their summaries stay prose.
