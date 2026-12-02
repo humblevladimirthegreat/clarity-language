@@ -12,11 +12,12 @@ Inbound links: npm run page-refs -- bars.md
 
 # Than planned, enough, too {#than-planned-enough-too}
 
-English *more than planned*, *sleepier than usual*, *enough*, and *too much* compare against what a plan, an expectation, or a need sets, not against another thing. Ageben writes the plan, expectation, or need as a stance word in the place of the second name, where it becomes the bar: the value you rank against. That one pattern gives *than planned* with a plan word, *than usual* with a channel, and *enough* and *too* with a sake word.
+English *more than planned*, *sleepier than usual*, *enough*, and *too much* compare against what a plan, an expectation, or a need sets, not against another thing. Ageben writes the plan, expectation, or need as a stance word in the place of the second name. There it is the bar: the value you rank against. With a plan word the bar gives *than planned*, with a channel it gives *than usual*, and with a sake word it gives *enough* and *too*.
 
 ### Comparing against a stance (bars) {#bars}
+<!-- Agent summary: bar = a `/th/` stance word, or an intention adverb on `/h/`, in the second name's place right before a rank join: the value that stance sets, what you rank against; there it is not a stance on the whole sentence. `zazozon thagom zol bral vavurol.` = later than planned; `zuol` below the bar (`zazozon thagom zuol bral vavurol.` = earlier than planned); `zoel` at the bar (`zazozon dodelx thagom doel gral vozedal.` = as many strawberries as planned); the open `-m` joins work too (`doem` = about as many as planned); the bar keeps its own ending. Same word after the fence = a stance on the whole claim, and one ranked name = a superlative: `zazozon zol bral vavurol thagom.` = I plan for Azozon to arrive last. One item against one bar: no second name, no second bar. Object or recipient fence the same way (`zazozon dodelx thagom dol gral vozedal.`, `zazozon vezuyol balazun thagom bol hral.`). A hook and its `/b/` on the ranked item go right before the bar (`zanal em buwen thagom zol garolem.`). A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`). -->
 
-English *more than planned* and *later than planned* rank one thing against a value a stance sets, not against another person: the plan sets how much and when. Write that `/th/` stance word, or that [intention adverb](/can-and-cant#intention-adverbs) on `/h/` (FORMER, ability, a say word), where the second name would go, right before the rank join. That word is the **bar**. The join closes everything before it, so the bar is part of the comparison: it says what you rank against. It is not your stance on the whole sentence.
+English *more than planned* and *later than planned* rank one thing against a value that a stance sets: the plan sets how much and when, and no second person is in the comparison. In Ageben you write the `/th/` stance word where the second name would go, right before the rank join (`zol` in *more than*). In that place the stance word is called the **bar**. A join closes everything before it, so the bar is inside the comparison and says what you rank against. There it doesn't give your stance on the whole sentence.
 
 > `zazozon thagom zol bral vavurol.`
 >
@@ -24,7 +25,15 @@ English *more than planned* and *later than planned* rank one thing against a va
 >
 > "Azozon arrives later than planned."
 
-As you listen, a stance word right before a rank join is read as the bar once the join arrives. The same stance word after the fence has its ordinary reading, a stance on the whole sentence. With one ranked name, the fence is then a [superlative](/comparatives#superlatives):
+`zol` puts Azozon above the bar. Of the other rank joins, `zuol` puts the ranked item below the bar, and `zoel` puts it at the bar.
+
+> `zazozon thagom zuol bral vavurol.`
+>
+> [z-Azozon | th-plan-itinerary | z-rank/less | b-later] | v-arrival
+>
+> "Azozon arrives earlier than planned."
+
+The same stance word has two readings, and you tell them apart by where it sits. Right before a rank join it's the bar, and as you listen you read it that way once the join arrives. After the fence (the ranked items and the join that closes them), the word has its ordinary reading, a stance on the whole sentence. The fence then holds one name, which makes it a [superlative](/comparatives#superlatives), *the most*:
 
 > `zazozon zol bral vavurol thagom.`
 >
@@ -32,7 +41,9 @@ As you listen, a stance word right before a rank join is read as the bar once th
 >
 > "I plan for Azozon to arrive last."
 
-A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar. Any of the rank joins works (`zol`, `zuol`, `zoel`, and their open `-m` forms), and the bar keeps its own ending. The fence can rank an object or a recipient the same way:
+A bar fence ranks one item against one bar: with a bar, there is no second name and no second bar. The bar keeps its own ending.
+
+The fence can rank an object or a recipient the same way. Its join then starts with that role's letter, `dol` or `bol`, and the scale word follows the join as usual: `gral` for an amount, `hral` for how often.
 
 > `zazozon dodelx thagom dol gral vozedal.`
 >
@@ -46,13 +57,25 @@ A bar fence ranks one item against one bar: with a bar, there is no second name 
 >
 > "Azozon tells Alazun more often than planned."
 
-A [hook](/hooks) and its `/b/` on the ranked item go right before the bar, the way they go right before a join word:
+A tie on the object fence puts the amount at the bar:
+
+> `zazozon dodelx thagom doel gral vozedal.`
+>
+> z-Azozon | [d-strawberry-x | th-plan-itinerary | d-equal-rank | g-amount] | v-eat
+>
+> "Azozon eats as many strawberries as planned."
+
+The open `-m` forms of the rank joins take a bar too. With `doem` in place of `doel`, Azozon eats *about as many strawberries as planned*.
+
+A [hook](/hooks) and its `/b/` on the ranked item go right before the bar, the way they go right before a join word. Below, `em buwen` sits between the book and the bar:
 
 > `zanal em buwen thagom zol garolem.`
 >
 > [[z-book | [near | b-speaker]] | th-plan-itinerary | z-rank/more | g-heavy]
 >
 > "This book is heavier than planned."
+
+An [intention adverb](/can-and-cant#intention-adverbs) can be the bar in the same place. That's an `/h/` word about the whole claim, as a stance is.
 
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English |
@@ -65,8 +88,9 @@ A [hook](/hooks) and its `/b/` on the ranked item go right before the bar, the w
 **Compare with:** a name before the rank join is someone you rank against (`zazozon zalazun zol guzemel` *Azozon is sleepier than Alazun*). A stance word in that place is the value that stance sets.
 
 ### Channels as comparison bars {#channel-bars}
+<!-- Agent summary: a channel right before the rank join (`zol` / `zuol` / `zoel`) = the comparison's bar: what that channel led you to expect, not how you know the claim (`zazozon thubom zol guzemel.` = sleepier than usual). After the comparison the same word is the claim's channel again (`zazozon zol guzemel thubom.` = the sleepiest, going by the pattern). Bars: `thugem` LIVE *than it looks* (`zanal thugem zol garolem.`), `thevum` MEMORY *than I remember*, `thubom` PATTERN *than usual*, `theyom` CLUES *than calculated*, `thebam` REPORTED *than advertised* / *than the stories say* (`zanal thebam zol garolem.`), `thabem` INTUITION *than I expected* (`zazozon thabem zol guzemel.`). MAY gives no expected value → cannot be a bar. *Than scheduled* = the PLAN bar `thagom`. A holder on the bar = whose expectation you rank against (`zazozon thabemalazun zol guzemel.` = than Alazun expected); it covers only the bar, the ranking is still your claim. -->
 
-English *sleepier than usual* and *bigger than it looks* compare against an expectation. Put the channel right before the rank word (`zol` / `zuol` / `zoel`) as the comparison's [bar](#bars). The bar is then what that channel led you to expect, not how you know the claim. After the comparison, the same word is the claim's channel again.
+English *sleepier than usual* and *bigger than it looks* compare against an expectation. A channel, the `/th/` stance word that says how you know a claim, can stand for that expectation. Put it right before the rank join (`zol` / `zuol` / `zoel`) as the comparison's [bar](#bars), the value you rank against. The bar is then what that channel led you to expect, not how you know the claim. After the comparison, the same word is the claim's channel again:
 
 > `zazozon thubom zol guzemel.`
 >
@@ -80,6 +104,22 @@ English *sleepier than usual* and *bigger than it looks* compare against an expe
 >
 > "Azozon is the sleepiest, going by the pattern."
 
+Which channel you write says which expectation you rank against. Here one sentence about a book takes two different bars:
+
+> `zanal thugem zol garolem.`
+>
+> [z-book | th-LIVE | z-rank/more | g-heavy]
+>
+> "The book is heavier than it looks."
+
+> `zanal thebam zol garolem.`
+>
+> [z-book | th-REPORTED | z-rank/more | g-heavy]
+>
+> "The book is heavier than advertised."
+
+With `thevum` in that place the book is *heavier than I remember*, and with `theyom` it's *heavier than calculated*.
+
 | Channel as the bar | Ranks against | English |
 |--------------------|---------------|---------|
 | LIVE `thugem` | how it looks | *than it looks* |
@@ -89,9 +129,17 @@ English *sleepier than usual* and *bigger than it looks* compare against an expe
 | REPORTED `thebam` | what was said or written | *than advertised* / *than the stories say* |
 | INTUITION `thabem` | your gut expectation | *than I expected* |
 
-MAY gives no expected value to compare against, so it cannot be a bar. *Than scheduled* ranks against a plan: that is the [PLAN bar](#bars) (`thagom`).
+To learn the table, take the rows in the groups you know these channels by. LIVE and MEMORY are the direct channels: how the thing looks, and how you remember it. PATTERN and CLUES are reasoned: what similar cases showed, and what you worked out from clues. REPORTED is what you received from someone else, and INTUITION is your gut sense.
 
-A [holder](holder.md#naming-a-holder) on a comparison bar names whose expectation you rank against. Inside the fence the seam covers only the bar: the ranking itself is still your claim.
+MAY gives no expected value to compare against, so it cannot be a bar. *Than scheduled* ranks against a plan: that is the [PLAN bar](#bars) (`thagom`), as in `zazozon thagom zol bral vavurol.` (*Azozon arrives later than planned*).
+
+A [holder](holder.md#naming-a-holder) says whose view a sentence gives: you join their name onto a channel word. On a comparison bar, the holder names whose expectation you rank against. With no holder the expectation is yours:
+
+> `zazozon thabem zol guzemel.`
+>
+> [z-Azozon | th-INTUITION | z-rank/more | g-sleepy]
+>
+> "Azozon is sleepier than I expected."
 
 > `zazozon thabemalazun zol guzemel.`
 >
@@ -99,9 +147,12 @@ A [holder](holder.md#naming-a-holder) on a comparison bar names whose expectatio
 >
 > "Azozon is sleepier than Alazun expected."
 
-### Enough and too (sake bars) {#sake-bars}
+Inside the fence, the holder covers only the bar: the ranking itself is still your claim.
 
-English *enough* and *too much* compare an amount with what a need requires. Write a met sake word on `/th/` as the [bar](#bars) right before a rank join: it stands for what that sake needs, and the rank join compares the amount with it. The equal-rank join `zoel` is *enough*. Rank `zol` is *too much*, and `zuol` is *not enough*. Use the unspecified sake `uda` when you do not name which sake.
+### Enough and too (sake bars) {#sake-bars}
+<!-- Agent summary: *enough* / *too* = a met sake word on `/th/` as the bar right before a rank join: it stands for what that sake needs, and the join compares the amount with it. `zoel` reaches it = *enough* (`zedudal thudatham zoel gral vuzuvem.`); `zol` past it = *too much* (`zedudal thudatham zol gral vuzuvem.`); `zuol` short of it = *not enough* (`zedudal thudatham zuol gral vuzuvem.`). Sake not named → the unspecified sake `uda` (`thudatham`). The bar keeps its time-horizon ending = how long the payoff has to last: `thudathal` *enough to last* (`zedudal thudathal zoel gral vuzuvem.`), `thudatham` *enough* (the one to use when unsure), `thudathar` *enough for now* (`zedudal thudathar zoel gral vuzuvem.`). A quality as the scale → *ADJ enough* / *too ADJ* (`zedudal thudatham zoel gohamul.`, `zedudal thudatham zol gohamul.`). A named sake = which need sets the limit (`zedudal thobatham zol gohamul.` = too hot to be safe); whose stake = a `bl-` word right after the bar (`zedudal thobatham blalazun zol gohamul.`). Time scale: *too late* `zazozon thudatham zol bral vavurol.`, *too early* `zazozon thudatham zuol bral vavurol.` The same met word after the fence is about the whole claim (`zedudal zol gohamul thobatham` = the tea is the hottest, and that serves my health). -->
+
+English *enough* and *too much* compare an amount with what a need requires. In Ageben the need is a sake, and you write a met sake word on `/th/` as the [bar](#bars) right before a rank join. A met word says that something serves the sake. As a bar it stands for what that sake needs, and the rank join compares the amount with it. Use the unspecified sake `uda` when you do not name which sake, as in the three sentences below: `zoel` gives *enough*, `zol` gives *too much*, and `zuol` gives *not enough*.
 
 > `zedudal thudatham zoel gral vuzuvem.`
 >
@@ -121,7 +172,13 @@ English *enough* and *too much* compare an amount with what a need requires. Wri
 >
 > "There is not enough tea."
 
-The bar keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), which now says how long the payoff has to last: **`thudathal`** is *enough to last*, and **`thudathar`** is *enough for now*.
+The bar keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), which now says how long the payoff has to last. The `-m` you have just seen is the middle of that scale, and it's the one to use when you're unsure of the horizon. **`thudathal`** is *enough to last*, and **`thudathar`** is *enough for now*.
+
+> `zedudal thudathal zoel gral vuzuvem.`
+>
+> [z-tea | th-sake-met-lasting | z-equal-rank | g-amount] | v-exist
+>
+> "There is enough tea to last."
 
 > `zedudal thudathar zoel gral vuzuvem.`
 >
@@ -129,7 +186,21 @@ The bar keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), whi
 >
 > "There is enough tea for now."
 
-Name a sake to say which need sets the limit. With a quality as the scale, the same pattern gives *too ADJ* and *ADJ enough*. To say whose stake it is, put that person in a `bl-` word right after the bar.
+With a quality as the scale, the same pattern gives *ADJ enough* and *too ADJ*:
+
+> `zedudal thudatham zoel gohamul.`
+>
+> [z-tea | th-sake-met-for-a-while | z-equal-rank | g-hot]
+>
+> "The tea is hot enough."
+
+> `zedudal thudatham zol gohamul.`
+>
+> [z-tea | th-sake-met-for-a-while | z-rank/more | g-hot]
+>
+> "The tea is too hot."
+
+Name a sake in place of `uda` to say which need sets the limit. Here the sake is physical, `oba`, which is about your body being cared for and safe:
 
 > `zedudal thobatham zol gohamul.`
 >
@@ -137,13 +208,21 @@ Name a sake to say which need sets the limit. With a quality as the scale, the s
 >
 > "The tea is too hot to be safe."
 
+To say whose stake it is, put that person in a `bl-` word right after the bar.
+
 > `zedudal thobatham blalazun zol gohamul.`
 >
 > [z-tea | [th-physical-met-for-a-while | bl-Alazun] | z-rank/more | g-hot]
 >
 > "The tea is too hot for Alazun's health."
 
-On the [time scale](comparative-arity.md#time-scale), a sake bar is *too late* and *too early*:
+On the [time scale](comparative-arity.md#time-scale), where `bral` (*later*) follows the rank join, a sake bar is *too late* and *too early*:
+
+> `zazozon thudatham zol bral vavurol.`
+>
+> [z-Azozon | th-sake-met-for-a-while | z-rank/more | b-later] | v-arrival
+>
+> "Azozon arrives too late."
 
 > `zazozon thudatham zuol bral vavurol.`
 >
