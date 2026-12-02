@@ -5,6 +5,7 @@
 import type { MeaningDetail } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
+import { hNumberLeaf } from "./numbers.js";
 
 /** The keys a plain adverb comes under. */
 export const isPlainAdverb = (detail: MeaningDetail): boolean => detail.key === "unit:h" || detail.key === "lexReading:number";
@@ -12,8 +13,17 @@ export const isPlainAdverb = (detail: MeaningDetail): boolean => detail.key === 
 /** The `adverb` and `degree` detail realizer (details.ts): a plain adverb, before the verb. */
 export function adverbDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (!isPlainAdverb(detail)) return false;
-  out.before.push(context.adverb(detail));
+  out.before.push(detail.key === "lexReading:number" && detail.hosted ? perLeaf(detail, detail.hosted, context) : context.adverb(detail));
   return true;
+}
+
+/**
+ * A number adverb with a hosted noun (say-amounts.md#per-unit: `hrubal blagorum`, *per hour*): the number's `/h/` leaf
+ * with the noun as the `bl-` word right after it, the two bracketed.
+ */
+function perLeaf(detail: MeaningDetail, hosted: NonNullable<MeaningDetail["hosted"]>, context: DetailContext): string {
+  const { hosted: _, ...bare } = detail;
+  return `[${hNumberLeaf(bare)} | ${context.landmark(hosted)}]`;
 }
 
 /**

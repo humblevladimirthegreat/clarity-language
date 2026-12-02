@@ -27,3 +27,11 @@ describe("adverbDetail", () => {
     assert.equal(adverbDetail(detail("degree", "slot:w"), out(), context()), false);
   });
 });
+
+describe("adverbDetail: a number with a hosted unit", () => {
+  it("writes the number's /h/ leaf with the unit as its bl- word (say-amounts.md#per-unit)", () => {
+    const placed = out();
+    assert.equal(adverbDetail(detail("adverb", "lexReading:number", { ending: "l", number: "-1" }, HOSTED), placed, context()), true);
+    assert.deepEqual(placed.before, ["[h-divided-by-one | bl-x]"]);
+  });
+});

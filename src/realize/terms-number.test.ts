@@ -69,4 +69,11 @@ describe("realizer: the number term entry", () => {
     ];
     for (const text of texts) assert.equal(realized(text).out.join(" "), text, text);
   });
+
+  // digitless-exponents.md#digitless, #how-many.
+  it("spells a digitless number on -r as some amount, and a count blank on a noun as how many", () => {
+    assert.equal(realized("zazozon drar vayebel.").out.join(" "), "zazozon drar vayebel.");
+    // The realizer writes the object after the verb here; the text reads the same (its round trip is `ok`).
+    assert.equal(realized("yel dogozelx grar zazozon vayebel.").out.join(" "), "yel zazozon vayebel dogozelx grar.");
+  });
 });

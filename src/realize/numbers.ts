@@ -17,13 +17,13 @@ type Plain = { marker: "+" | "#" | "-" | "#-"; digits: string };
  * A number as its parts (number-markers.md#markers, digit-strings.md#digit-strings): its marker symbol, its digitless
  * exponent (`e`, `e-`, `0e`), and its digit groups, each as the gloss writes it (`25yo`, `2e1`, `b12`).
  */
-type Num = { marker: string; exp: string; groups: string[] };
+export type Num = { marker: string; exp: string; groups: string[] };
 
 /** The cardinals the glosser spells out (glosses.md#round-trip); a larger count glosses as its digits. */
 const CARDINALS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 /** A number ending's form suffix (glosses.md *Form suffixes*): `.about` on **-m**, `.named` on **-n**. */
-const ENDING_SUFFIX: Record<string, string> = { l: "", m: ".about", n: ".named" };
+export const ENDING_SUFFIX: Record<string, string> = { l: "", m: ".about", n: ".named" };
 
 /** Spoken markers by their written symbol (number-markers.md#markers). */
 const SPEECH_MARKER: Record<string, string> = { ra: "+", ro: "#", ru: "-", re: "_", ruo: "#-", rue: "#_", rua: "+-" };
@@ -52,7 +52,7 @@ const DIGITLESS_EXP = /^(?:-e-|e-|e|\d+e)$/;
  * A number detail's value (`values.number`, the stem in shorthand: marker, digitless exponent, groups) as its parts. A
  * body whose parts two stems could give (`+-`, `#-` with nothing after) throws.
  */
-function numOfBody(body: string | undefined): Num {
+export function numOfBody(body: string | undefined): Num {
   if (body === undefined) throw new Unrealized("missingValue", "a number detail with no value in the view");
   const match = body.match(/^(#-|#_|\+-|_#|[+#_-])(.*)$/);
   if (!match) throw noRule(`a number ${body}`);
@@ -103,6 +103,26 @@ const DIGITLESS_VALUE: Record<string, string> = {
   "#e": "last-place",
   "#e-": "start-place",
 };
+
+/**
+ * A digitless number on **-r** (digitless-exponents.md#digitless, #how-many), by its marker: in a question the blank,
+ * *how many?*, else an unnamed value, *some amount*; the glosser writes no ending suffix.
+ */
+const ON_R: Record<string, { ask: string; some: string }> = {
+  "+": { ask: "how-many", some: "some-amount" },
+  "-": { ask: "how-far-below-zero", some: "some-negative-amount" },
+  "#": { ask: "which-place", some: "some-place" },
+  "#-": { ask: "which-place-from-end", some: "some-place-from-end" },
+  _: { ask: "what-code", some: "some-code" },
+};
+
+/** A digitless number on **-r** under `pos`: the blank when `blank`, else *some amount* ({@link ON_R}). */
+function onR(num: Num, pos: string, blank: boolean): string {
+  if (num.groups.length || num.exp) throw noRule("a number with digits on -r");
+  const labels = ON_R[num.marker];
+  if (!labels) throw noRule(`a digitless number ${num.marker} on -r`);
+  return `${pos}-${blank ? labels.ask : labels.some}`;
+}
 
 /** A digitless signed number on `/b/`, an unmeasured offset from now (evidentiality.md#forecast), by its sign. */
 const OFFSET: Record<string, string> = { "+": "later", "-": "earlier" };
@@ -185,12 +205,14 @@ export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, p
   if (term.values?.gloss) throw noRule("a number with a reading of its own");
   // `blral` *some time after now*, `blrul` *some time before now* (evidentiality.md#forecast).
   const stem = term.stem;
-  const offset = pos === "b" && !stem.groups.length && stem.digitlessExp === undefined && !stem.calendarOrdinal ? OFFSET[SPEECH_MARKER[stem.marker] ?? stem.marker] : undefined;
+  const offset = pos === "b" && term.values?.ending !== "r" && !stem.groups.length && stem.digitlessExp === undefined && !stem.calendarOrdinal ? OFFSET[SPEECH_MARKER[stem.marker] ?? stem.marker] : undefined;
   if (offset) {
     const ending = term.values?.ending;
     if (ending !== "l" && ending !== "m") throw noRule(`an offset on -${ending}`);
     return `b-${offset}${ENDING_SUFFIX[ending]}`;
   }
+  // A digitless number on -r in a role is *some amount*; in a question the reader makes it a `blank` term instead.
+  if (term.values?.ending === "r") return onR(numOfStem(term.stem), pos, false);
   return leafOf(numOfStem(term.stem), pos, term.values?.ending);
 }
 
@@ -201,6 +223,12 @@ export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, p
  */
 export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: MeaningTerm) => string): string {
   if (detail.content || detail.details?.length || detail.frames?.length) throw noRule("a number with a detail or frame");
+  // The count blank on a noun (digitless-exponents.md#how-many: `dogozelx grar`), which the reader marks by a hosted blank.
+  if (detail.values.ending === "r") {
+    if (detail.hosted?.kind !== "blank") throw new Unrealized("missingValue", "a number on -r with no blank mark in the view");
+    if (detail.values.gloss) throw noRule("a number with a reading of its own");
+    return onR(numOfBody(detail.values.number), "g", true);
+  }
   if (detail.hosted && !landmark) throw noRule("a number with a hosted word");
   if (detail.values.gloss) throw noRule("a number with a reading of its own");
   const leaf = leafOf(numOfBody(detail.values.number), "g", detail.values.ending);
