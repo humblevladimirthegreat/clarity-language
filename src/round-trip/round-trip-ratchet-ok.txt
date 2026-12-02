@@ -543,8 +543,12 @@ for-a-sake.md e009e9a378 yel zazozon vowurol thobatham.
 for-a-sake.md ee8886a26d zalazun vabuyol thawethem blazozon.
 generations.md 18f91da3f6 zalazun growamol bleyel g#1e-1 blazozon vowurol.
 generations.md 48cd34724f zalazun g#1e0 blazozon vowurol.
+generations.md 5ef83da8c8 zeyelx growabal blalazun vehohel.
+generations.md 735d44a529 zeyel g#3e2 vowurol.
 generations.md a93b8c0f15 zazozon zalazun zal growamol.
 generations.md ab0f604a42 zalazun growamol blazozon vowurol.
+generations.md c3f261a949 zeyel g#3e-2 vowurol.
+generations.md e279f577b2 zeyelx growubal blalazun vehohel.
 generations.md ee884c3d1a zohoyol g#2e1 blazozon vowurol.
 here-there.md 093a23d882 el bal
 here-there.md 0dba54a54e zodozel um bayan vehohel.
@@ -1068,7 +1072,6 @@ numbers.md 09a04320ea zalazun danalx gragel varuyol.
 numbers.md 0ab9595f4e zragel uel zrazal
 numbers.md 0fbdbb4aa4 zovuvam g_1962
 numbers.md 3a798d6d96 bagorum g+3
-numbers.md 4ea6b682ad zanal grodol vuzuvem.
 numbers.md 4f9167cf86 zazozon h-e- vehohel.
 numbers.md 529b313ac0 zogozelx gragel vuzuvem.
 numbers.md 6214c00cb3 ragel.
@@ -1110,8 +1113,10 @@ of-relations.md ab4744bfd4 zazozon dohahal gulom blulol vayebel.
 of-relations.md bd0124c165 zazozon dedodal gadam bledudal vayebel.
 of-relations.md de980e8e15 zazozon glehugom blezahem dugewel guvam blodozel vayebel.
 of-relations.md e055db3b03 zalazun gaham blazahol vowurol.
+open-ranges.md 101c45da90 zazozon dogozelx grawal uel grazal vayebel.
 open-ranges.md 3b898ad77b zrazal oel zrawal
 open-ranges.md 3f8dbd3b85 zragel uer zrazal
+open-ranges.md 692afd5490 zazozon dogozelx grazal oel grawal vayebel.
 open-ranges.md 7ead0e340e zazozon dogozelx gragel oer grazal vayebel.
 open-ranges.md 901220ba31 zrazal oem zrawal
 open-ranges.md abea29228a zruwal uel zrazal
@@ -1877,7 +1882,12 @@ speech-moves.md a73d7db070 yemem.
 speech-moves.md ca90ea0d24 yalazun yol vowurol.
 speech-moves.md d954ddd6ff zodozel vowurol. xahom zogozel veruvol.
 speech-moves.md fee193ddbf yel zodozel vowurol.
+stacked-markers.md 163dd5373a zazozon hruodol vowurol.
+stacked-markers.md 4ea6b682ad zanal grodol vuzuvem.
+stacked-markers.md 67e7528c9b zazozon al burahal grebal vehohel.
 stacked-markers.md 7a0fbd08b4 zanal gruodol vuzuvem.
+stacked-markers.md 87974d45b0 zazozon al burahal gruebal vehohel.
+stacked-markers.md 8ec37551a8 zazozon dogozelx grazal gruabal vayebel.
 stance-bars.md 0b67e5a252 zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal.
 stance-bars.md 0b7fcdbb6e zazozon thubom blwozeluyolx zol gozuyel.
 stance-bars.md 1730ea0504 zazozon thevum zol gelazem.
