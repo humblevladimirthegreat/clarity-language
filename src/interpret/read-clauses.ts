@@ -23,12 +23,14 @@ export function clauseListValues(join: LexWord): Record<string, string> {
  * next clause, so it has no join word of its own: `xun` keeps one place, the clause list's join (interpreter.md#reader-rules),
  * and the denial compares as the word its values spell ({@link impliedDenial}). A verbless `/ɡ/` member gets an empty
  * denial, as `zalazun gonumuthal vul.` reads (interpreter.md#reader-rules).
+ * A sentence-initial `xun` (`linker`) says the denial itself (sentence-linkers.md#continue-x), so its frame carries
+ * `values.from` = `linker`: the linker word writes it, and no `vul` does.
  */
-export function denyThenNot(reading: Reading, join: LexWord, here: Here): void {
+export function denyThenNot(reading: Reading, join: LexWord, here: Here, linker = false): void {
   const values = { series: "u", ending: "l" };
   const verb = reading.claim.verb;
   const members = verb ? [verb] : [];
-  const frame = { ...frameOf("joinSeries:u", join, here), words: [], values: { ...values } };
+  const frame = { ...frameOf("joinSeries:u", join, here), words: [], values: { ...values, ...(linker ? { from: "linker" } : {}) } };
   reading.claim.verb = { kind: "list", members, shared: [], values, parts: [{ members, values: { ...values } }], frames: [frame] };
 }
 

@@ -130,6 +130,16 @@ function ownFrame(frame: MeaningFrame, values: Record<string, string>): boolean 
   return keys.length === Object.keys(values).length && keys.every((k) => frame.values[k] === values[k]);
 }
 
+/**
+ * The denial a sentence-initial `xun` puts on its clause's verb (sentence-linkers.md#continue-x): one member, no join
+ * of its own, and only the `joinSeries:u` frame the reader marks `values.from` = `linker`. The linker word says it,
+ * so the list writes its member alone, with no `vul`.
+ */
+function linkerDenial(term: Extract<MeaningTerm, { kind: "list" }>): boolean {
+  const frames = term.frames ?? [];
+  return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:u" && frames[0]!.values.from === "linker" && !term.sharedDetails?.length && !term.bound;
+}
+
 /** What writes one member under the list's role letter: a role term, a verb or a predicate word. */
 export type MemberWriter = (member: MeaningTerm, ending: Ending | undefined) => string;
 
@@ -168,6 +178,7 @@ function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
  */
 export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: string, ending: Ending | undefined, writers: ListWriters, style: ListStyle): string {
   const { member } = writers;
+  if (linkerDenial(term)) return member(term.members[0]!, ending);
   const parts = term.parts.length ? term.parts : [{ members: term.members }];
   const read = parts.map((part, i) => part.values ?? (i === parts.length - 1 ? term.values : undefined));
   // The unpicked marker before a join (knowing.md#when-unsure) is written right before the join word, on the ending

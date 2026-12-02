@@ -96,3 +96,37 @@ describe("reader (C15): values the realizer reads", () => {
     assert.ok(values?.number);
   });
 });
+
+describe("reader (U19): values the realizer reads", () => {
+  it("sentence-linkers.md#continue-x: a sentence-initial xun marks its denial as the linker's", () => {
+    const [, second] = read("zazozon vehohel. xun zazozor vowurol.");
+    const verb = second!.claim.verb;
+    assert.equal(verb?.kind, "list");
+    assert.equal(verb?.kind === "list" ? verb.frames?.[0]?.values.from : undefined, "linker");
+  });
+
+  it("clause-sequence.md#clause-sequence: an in-sentence xun's denial has no linker mark", () => {
+    const [denial] = keyed(read("zazozon vehohel xun zazozor vowurol."), "joinSeries:u");
+    assert.ok(denial);
+    assert.equal(denial.values.from, undefined);
+  });
+
+  it("evidentiality.md#carry-forward: a written yal that ends a carried channel says so", () => {
+    const [, ends] = read("zalazun thebam vudurul. yal zalazun vezuvel.");
+    assert.equal(ends!.frames.find((f) => f.key === "edge:force")?.values.endsCarry, "yes");
+    const [lone] = read("yal zalazun vezuvel.");
+    assert.equal(lone!.frames.find((f) => f.key === "edge:force")?.values.endsCarry, undefined);
+  });
+
+  it("verb-and-stance-joins.md#vp-clause-forms: the shared noun's role letter is on the verbShared link", () => {
+    const [reading] = read("zazozon vugudol vozedal val dabedal.");
+    assert.deepEqual(reading!.links.find((l) => l.kind === "verbShared")?.values, { part: "d" });
+  });
+
+  it("spans.md#pos: a cite in the verb slot is a quote term with its readings", () => {
+    const [reading] = read("zazozon v[vezohul].");
+    const verb = reading!.claim.verb;
+    assert.equal(verb?.kind, "quote");
+    assert.equal(verb?.kind === "quote" ? verb.readings.length : 0, 1);
+  });
+});

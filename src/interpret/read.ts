@@ -13,6 +13,7 @@ import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
 import { titledPhrases } from "../parse/scope.js";
 import { visitUnit } from "../parse/ast-walk.js";
+import { carriedFrames } from "../parse/carry.js";
 import { isGenericPronoun } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
 import type {
@@ -754,7 +755,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       // this later sentence holds is that act's, said once, so it carries `values.carried` = `linker`.
       if (bi > 0 && body?.linker) for (const f of reading.frames) if (f.key === "edge:force") f.values.carried = "linker";
       // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
-      if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here);
+      if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here, true);
       if (body?.topicMarker) reading.links.push(link("topic", "body:topicMarker", [body.topicMarker]));
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
       out.push(reading);
@@ -794,6 +795,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     if (reading) reading.links.push(link("answer", "answer:answer", answer.blanks, { answer, ...(to ? { to } : {}) }));
   }
   carriedLinks(out, info?.carried ?? []);
+  if (info) carryEnds(result, info, firstOf);
   pointBackLinks(out, info?.speakers, new Set(ctx.sentences.filter((s) => s.goodbye).map((s) => s.id)));
   // A tone on a word, a span or an island sits on what it colors (tone-marks.md#showing-your-tone); a rest-of-sentence tone
   // came in with the scope frames.
@@ -908,6 +910,28 @@ export const CARRY_ANCHOR: Readonly<Record<CarryKind, string>> = {
   holder: "holder.md#naming-a-holder",
   notional: "notional.md#notional-as-if-framing",
 };
+
+/**
+ * A written `yal` that ends a carried frame (evidentiality.md#carry-forward: "A written `yal` ends the frame without
+ * starting a new one"): its `edge:force` frame carries `values.endsCarry` = `yes`. The resolve stage records only the
+ * sentences that take a frame, so the turn is one that would have taken one had its statement word not been written.
+ */
+function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]>, firstOf: ReadonlyMap<number, Reading>): void {
+  const goodbyes = new Set<object>(
+    (info.goodbyes ?? []).flatMap((g): object[] => {
+      const utterance = result.utterances[g.utteranceIndex];
+      const body = utterance?.bodies[g.bodyIndex];
+      return body ? [body] : utterance ? [utterance] : [];
+    }),
+  );
+  result.utterances.forEach((utterance, ui) => {
+    const force = firstOf.get(ui)?.frames.find((f) => f.key === "edge:force" && f.values.series === "a" && f.words[0] === (utterance.left.leadForce ?? utterance.left.force));
+    if (!force || goodbyes.has(utterance) || utterance.bodies.some((b) => goodbyes.has(b))) return;
+    const unsaid = result.utterances.map((u, i) => (i === ui ? { ...u, left: { ...u.left, leadForce: undefined, force: undefined } } : u));
+    const { carried } = carriedFrames(unsaid, info.scope ?? [], goodbyes, info.speakers);
+    if (carried.some((c) => c.utteranceIndex === ui)) force.values.endsCarry = "yes";
+  });
+}
 
 /**
  * A `carriedFrame` link on each later bare statement, one per frame the resolve stage says it inherits, to the reading

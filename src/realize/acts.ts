@@ -38,8 +38,11 @@ function actGlossOf(surface: string, tables: ClassifyTables): string | undefined
  * (`ask`) is read off the body, so the word does not write it.
  */
 export function actGloss(frame: MeaningFrame, tables: ClassifyTables): string {
-  const { series, ending, ask, ...rest } = frame.values;
+  const { series, ending, ask, endsCarry, ...rest } = frame.values;
   void ask;
+  // A written `yal` that ends a carried frame (evidentiality.md#carry-forward: "A written `yal` ends the frame without
+  // starting a new one") is the plain act word: the reader marks it `endsCarry`, and writing it is what ends the frame.
+  if (endsCarry !== undefined && (endsCarry !== "yes" || series !== "a" || ending !== "l")) throw noRule(`an act word that ends a carried frame on y${series ?? "?"}${ending ?? "?"}`);
   if (Object.keys(rest).length || frame.party || frame.content || frame.hosted || ownFrames(frame.inner).length || frame.details?.length) {
     throw noRule("an act word with its own parts");
   }

@@ -511,6 +511,10 @@ export function gTerm(coord: GCoord, here: Here, clause: Clause): Term {
 }
 
 function verbTerm(word: LexWord, here: Here): Term {
+  // A cite in the verb slot (`zazozon v[vezohul].`, spans.md#pos) is a quote term with its own readings, hosted by
+  // its quote frame, as a cite in a role is ({@link spanTerm}).
+  const family = word.family;
+  if (family.kind === "writingSpan" && family.bracket === "[" && family.payload.trim() && !family.marks.includes("@") && !family.marks.includes("^@")) return spanTerm(word, here);
   const term = thing(word);
   const key = wordKey(word);
   if (term.kind === "thing" && classOf(key)?.cls.startsWith("frame:")) term.frames = [frameOf(key, word, here)];
@@ -524,7 +528,8 @@ export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
     shared.push(...own);
     for (const unit of part.sharedUnits ?? []) {
       readUnit(unit, here, clause);
-      if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", []));
+      // The role letter of the noun the joined verbs share, so the link says which role term it is.
+      if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: unit.coord.level } }));
     }
     // A label-reach verb's hosted `/b/` (label-seams.md#reach-vowels) nests on that verb's term: one place for the verb.
     const labels = new Map<LexWord, Detail>();
