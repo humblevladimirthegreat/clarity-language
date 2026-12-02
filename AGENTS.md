@@ -100,6 +100,8 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 
 Before doing one of these tasks, read its file in full, alone, with the Read tool, and follow it. Each file is the authority for its steps; nothing here restates them.
 
+A **plan** is a ready proposal (one under `docs/proposals/ready/`): the two words mean the same thing here, so "run the plan" and "run the ready proposal" are the same request.
+
 | Task | Read first |
 |------|------------|
 | Parse an Ageben sentence, work out what one means, search examples by construction, find a form from an English cue, `grammar-check` after a parser rule change | `read-ageben.md` |
