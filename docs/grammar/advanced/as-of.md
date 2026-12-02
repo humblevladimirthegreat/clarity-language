@@ -25,13 +25,13 @@ Ageben keeps the two apart: with no extra marking, whose-now is **speech-now**, 
 
 > `zalazun haram henam bl_#22,7 vudurul.`
 >
-> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | v-departure
+> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure
 >
 > "As of 22 July, Alazun had left and was still gone."
 
 > `zazozon henam bl_#22,7 vehohel al bohahal.`
 >
-> z-Azozon | [h-as-of.ledger | bl-_22,7] | v-sit | [in | b-house]
+> z-Azozon | [h-as-of.ledger | bl-_#22,7] | v-sit | [in | b-house]
 >
 > "As of 22 July, Azozon is sitting in a house."
 
@@ -41,13 +41,13 @@ The pair covers only its own clause. To keep the same whose-now in a following `
 
 > `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.`
 >
-> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | v-departure . x-Azozon | h-RESIDUE | h-as-of.ledger | v-walk
+> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure . x-Azozon | h-RESIDUE | h-as-of.ledger | v-walk
 >
 > "As of 22 July, Alazun had left and was still gone. As of that same day, Azozon's walk still counted too."
 
 > `zalazun thubom blral hunom bl_#23,7 vowurol. xazozon thubom blral hunor vehohel.`
 >
-> z-Alazun | [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_23,7] | v-walk . x-Azozon | [th-PATTERN | bl-later] | h-as-of.bookmark | v-sit
+> z-Alazun | [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#23,7] | v-walk . x-Azozon | [th-PATTERN | bl-later] | h-as-of.bookmark | v-sit
 >
 > "Taking 23 July as now, Alazun would walk, going by the pattern. From that same now, Azozon would sit."
 
@@ -76,7 +76,7 @@ Once whose-now is set, these count from it:
 
 > `zazozon zalazun zol wenam b_#22,7 gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_22,7] | g-challenge]]
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]]
 >
 > "As of 22 July, Azozon is more challenging than Alazun."
 
@@ -84,19 +84,19 @@ Here the snapshot covers only *challenging*. It does not reach a verb: a verb in
 
 > `zazozon zalazun zol wunom b_#23,7 gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.bookmark | b-_23,7] | g-challenge]]
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.bookmark | b-_#23,7] | g-challenge]]
 >
 > "Taking 23 July as now, Azozon would be more challenging than Alazun."
 
 > `zazozon dohahal genam bl_#22,7 vayebel.`
 >
-> z-Azozon | [d-house | [g-as-of.ledger | bl-_22,7]] | v-see
+> z-Azozon | [d-house | [g-as-of.ledger | bl-_#22,7]] | v-see
 >
 > "Azozon sees the house as of 22 July."
 
 > `zazozon dohahal gunom bl_#23,7 vayebel.`
 >
-> z-Azozon | [d-house | [g-as-of.bookmark | bl-_23,7]] | v-see
+> z-Azozon | [d-house | [g-as-of.bookmark | bl-_#23,7]] | v-see
 >
 > "Azozon sees the house as it would be on 23 July."
 
@@ -104,25 +104,25 @@ A noun or adjective snapshot resumes the same way as the clause one. In a follow
 
 > `zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.`
 >
-> z-Azozon | [d-house | [g-as-of.ledger | bl-_22,7]] | v-see . x-Alazun | [d-house | g-as-of.ledger] | v-see
+> z-Azozon | [d-house | [g-as-of.ledger | bl-_#22,7]] | v-see . x-Alazun | [d-house | g-as-of.ledger] | v-see
 >
 > "Azozon sees the house as of 22 July. Alazun sees it as of that same day too."
 
 > `zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel.`
 >
-> z-Azozon | [d-house | [g-as-of.bookmark | bl-_23,7]] | v-see . x-Alazun | [d-house | g-as-of.bookmark] | v-see
+> z-Azozon | [d-house | [g-as-of.bookmark | bl-_#23,7]] | v-see . x-Alazun | [d-house | g-as-of.bookmark] | v-see
 >
 > "Azozon sees the house as it would be on 23 July. Alazun sees it as it would be then too."
 
 > `zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_22,7] | g-challenge]] . x-Alazun | [w-as-of.ledger | g-challenge]
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]] . x-Alazun | [w-as-of.ledger | g-challenge]
 >
 > "As of 22 July, Azozon is more challenging than Alazun. As of that same day, Alazun is challenging too."
 
 > `zazozon zalazun zol wunom b_#23,7 gamahum. xalazun wunor gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.bookmark | b-_23,7] | g-challenge]] . x-Alazun | [w-as-of.bookmark | g-challenge]
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.bookmark | b-_#23,7] | g-challenge]] . x-Alazun | [w-as-of.bookmark | g-challenge]
 >
 > "Taking 23 July as now, Azozon would be more challenging than Alazun. From that same now, Alazun would be challenging too."
 
@@ -134,7 +134,7 @@ A noun or adjective snapshot resumes the same way as the clause one. In a follow
 
 > `zazozon henam bl_#22,7 habam bludurul vehohel al bohahal.`
 >
-> z-Azozon | [h-as-of.ledger | bl-_22,7] | [h-before | bl-departure] | v-sit | [in | b-house]
+> z-Azozon | [h-as-of.ledger | bl-_#22,7] | [h-before | bl-departure] | v-sit | [in | b-house]
 >
 > "As of 22 July, Azozon is sitting in a house before the departure."
 
@@ -142,7 +142,7 @@ A noun or adjective snapshot resumes the same way as the clause one. In a follow
 
 > `zalazun vowurol el b_#22,7. xalazun haram henam bl=_#22,7 vudurul.`
 >
-> z-Alazun | v-walk | [at | b-_22,7] . x-Alazun | h-RESIDUE | [h-as-of.ledger | bl-←_22,7] | v-departure
+> z-Alazun | v-walk | [at | b-_#22,7] . x-Alazun | h-RESIDUE | [h-as-of.ledger | bl-←_#22,7] | v-departure
 >
 > "Alazun walked on 22 July. As of that day, Alazun had left and was still gone."
 
@@ -156,7 +156,7 @@ The speaking only sets the now; it is not what is left over.
 
 > `zalazun haram henam bl_#22,7 vudurul. xazozon thubom blral hunom bl_#23,7 vowurol.`
 >
-> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | v-departure . x-Azozon | [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_23,7] | v-walk
+> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure . x-Azozon | [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#23,7] | v-walk
 >
 > "As of 22 July, Alazun had left and was still gone. Taking 23 July as now, Azozon would walk, going by the pattern."
 
@@ -181,7 +181,7 @@ A [PLAN](/intention#plan-predict) is then planned *from* that now, and a [DECISI
 
 > `zalazun thenam bl_#22,7 thomam vudurul.`
 >
-> z-Alazun | [th-as-of.ledger | bl-_22,7] | th-MAY | v-departure
+> z-Alazun | [th-as-of.ledger | bl-_#22,7] | th-MAY | v-departure
 >
 > "On 22 July, I thought Alazun might leave." (no claim about what I think now)
 
@@ -195,7 +195,7 @@ A [PLAN](/intention#plan-predict) is then planned *from* that now, and a [DECISI
 
 > `zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.`
 >
-> z-Alazun | [th-as-of.ledger | bl-_22,7] | th-MAY | [h-as-of.ledger | bl-_22,7] | v-departure
+> z-Alazun | [th-as-of.ledger | bl-_#22,7] | th-MAY | [h-as-of.ledger | bl-_#22,7] | v-departure
 >
 > "On 22 July, I thought Alazun might have left by then."
 
@@ -211,13 +211,13 @@ Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next 
 
 > `zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.`
 >
-> z-Alazun | [th-as-of.ledger | bl-_22,7] | th-MAY | v-departure . x-Azozon | th-as-of.ledger | th-MAY | v-walk
+> z-Alazun | [th-as-of.ledger | bl-_#22,7] | th-MAY | v-departure . x-Azozon | th-as-of.ledger | th-MAY | v-walk
 >
 > "On 22 July, I thought Alazun might leave. Then too, I thought Azozon might walk."
 
 > `zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol.`
 >
-> z-Alazun | [th-as-of.bookmark | bl-_23,7] | th-MAY | v-departure . x-Azozon | th-as-of.bookmark | th-MAY | v-walk
+> z-Alazun | [th-as-of.bookmark | bl-_#23,7] | th-MAY | v-departure . x-Azozon | th-as-of.bookmark | th-MAY | v-walk
 >
 > "Taking 23 July as now, I'd think Alazun might leave. From that same now, I'd think Azozon might walk."
 
@@ -278,7 +278,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 ::: details Show answer
 `zalazun haram henam bl_#22,7 vudurul.`
 
-z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | v-departure
+z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure
 :::
 
 **2.** *the book as of 22 July*
@@ -286,7 +286,7 @@ z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | v-departure
 ::: details Show answer
 `zanal genam bl_#22,7`
 
-z-book | [g-as-of.ledger | bl-_22,7]
+z-book | [g-as-of.ledger | bl-_#22,7]
 :::
 
 **3.** *As of 22 July, Azozon is more challenging than Alazun.*
@@ -294,7 +294,7 @@ z-book | [g-as-of.ledger | bl-_22,7]
 ::: details Show answer
 `zazozon zalazun zol wenam b_#22,7 gamahum.`
 
-[z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_22,7] | g-challenge]]
+[z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]]
 :::
 
 **4.** *On 22 July, I thought it might rain.* (the doubt was then)
@@ -302,7 +302,7 @@ z-book | [g-as-of.ledger | bl-_22,7]
 ::: details Show answer
 `thenam bl_#22,7 thomam verulal.`
 
-[th-as-of.ledger | bl-_22,7] | th-MAY | v-rain
+[th-as-of.ledger | bl-_#22,7] | th-MAY | v-rain
 :::
 
 #### Ageben → English {#advanced-ageben-to-english}
@@ -310,7 +310,7 @@ z-book | [g-as-of.ledger | bl-_22,7]
 **1.** `zahelan haram henam bl_#23,7 vudurul. xazozon haram henar vehohel.`
 
 ::: details Show answer
-z-Ahelan | h-RESIDUE | [h-as-of.ledger | bl-_23,7] | v-departure . x-Azozon | h-RESIDUE | h-as-of.ledger | v-sit
+z-Ahelan | h-RESIDUE | [h-as-of.ledger | bl-_#23,7] | v-departure . x-Azozon | h-RESIDUE | h-as-of.ledger | v-sit
 
 *As of 23 July, Ahelan had left and was still gone. As of that same day, Azozon had sat down and was still sitting.*
 :::
@@ -318,7 +318,7 @@ z-Ahelan | h-RESIDUE | [h-as-of.ledger | bl-_23,7] | v-departure . x-Azozon | h-
 **2.** `thubom blral hunom bl_#22,7 verulal.`
 
 ::: details Show answer
-[th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_22,7] | v-rain
+[th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#22,7] | v-rain
 
 *Taking 22 July as now, it would rain, going by the pattern.*
 :::
@@ -346,7 +346,7 @@ z-Alazun | th-MAY | v-departure | [th-as-of.bookmark | bl-that-clause] | z-Azozo
 ::: details Show answer
 `zalazun thenam bl_#22,7 thomam vudurul.`
 
-z-Alazun | [th-as-of.ledger | bl-_22,7] | th-MAY | v-departure
+z-Alazun | [th-as-of.ledger | bl-_#22,7] | th-MAY | v-departure
 
 On `/th/` the pair moves the stance; on `/h/` it moves the event's books and leaves the doubt at speech-now.
 :::
@@ -356,9 +356,9 @@ On `/th/` the pair moves the stance; on `/h/` it moves the event's books and lea
 **1.** `zazozon henam bl_#22,7 vehohel.` / `zazozon hunom bl_#22,7 vehohel.`
 
 ::: details Show answer
-z-Azozon | [h-as-of.ledger | bl-_22,7] | v-sit
+z-Azozon | [h-as-of.ledger | bl-_#22,7] | v-sit
 
-z-Azozon | [h-as-of.bookmark | bl-_22,7] | v-sit
+z-Azozon | [h-as-of.bookmark | bl-_#22,7] | v-sit
 
 **`henam`** claims 22 July as a real dated entry (*as of 22 July, Azozon sits*); **`hunom`** only takes it as a placeholder now (*taking 22 July as now, Azozon would sit*).
 :::

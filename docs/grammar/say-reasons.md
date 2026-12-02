@@ -373,7 +373,7 @@ English *If he'd left, the door would still be locked* is not this hinge. Write 
 
 > `zaral vuzuvem haram henam bl_#22,7 thohem blerulal.`
 >
-> z-money | v-exist | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | [th-if | bl-rain]
+> z-money | v-exist | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | [th-if | bl-rain]
 >
 > "If it rains, the 22 July tab still stands."
 
@@ -783,25 +783,25 @@ LIVE plus *as-of* puts the camera in that snapshot. MEMORY plus *as-of* is memor
 
 > `zalazun haram henam bl_#22,7 vudurul.`
 >
-> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | v-departure
+> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure
 >
 > "As of 22 July, Alazun had left and was still gone."
 
 > `zazozon thugem henam bl_#22,7 vowurol.`
 >
-> z-Azozon | th-LIVE | [h-as-of.ledger | bl-_22,7] | v-walk
+> z-Azozon | th-LIVE | [h-as-of.ledger | bl-_#22,7] | v-walk
 >
 > "It's 22 July, and I can see Azozon walking."
 
 > `zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum henar vowurol.`
 >
-> z-Alazun | th-MEMORY | [h-as-of.ledger | bl-_22,7] | h-RESIDUE | v-departure . x-Azozon | th-MEMORY | h-as-of.ledger | v-walk
+> z-Alazun | th-MEMORY | [h-as-of.ledger | bl-_#22,7] | h-RESIDUE | v-departure . x-Azozon | th-MEMORY | h-as-of.ledger | v-walk
 >
 > "I remember that as of 22 July, Alazun had left and was still gone. I also remember Azozon walking at that point."
 
 > `zazozon hual vezuyol helam henam bl_#22,7.`
 >
-> z-Azozon | h-always | v-tell | h-FORMER | [h-as-of.ledger | bl-_22,7]
+> z-Azozon | h-always | v-tell | h-FORMER | [h-as-of.ledger | bl-_#22,7]
 >
 > "As of 22 July, Azozon's habit of always talking was already in the past."
 
@@ -809,7 +809,7 @@ LIVE plus *as-of* puts the camera in that snapshot. MEMORY plus *as-of* is memor
 
 > `zalazun theyum henam bl_#22,7 vudurul.`
 >
-> z-Alazun | th-NOTIONAL | [h-as-of.ledger | bl-_22,7] | v-departure
+> z-Alazun | th-NOTIONAL | [h-as-of.ledger | bl-_#22,7] | v-departure
 >
 > "Imagine that, as of 22 July, Alazun is leaving."
 
@@ -822,19 +822,19 @@ LIVE plus *as-of* puts the camera in that snapshot. MEMORY plus *as-of* is memor
 
 > `zuwen thagor vowurol thenam bl_#22,7.`
 >
-> z-speaker | th-plan-sketch | v-walk | [th-as-of.ledger | bl-_22,7]
+> z-speaker | th-plan-sketch | v-walk | [th-as-of.ledger | bl-_#22,7]
 >
 > "As of 22 July, I was going to walk."
 
 > `thubom blral hunom bl_#22,7 verulal. xazozon thubom blral hunor vowurol.`
 >
-> [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_22,7] | v-rain . x-Azozon | [th-PATTERN | bl-later] | h-as-of.bookmark | v-walk
+> [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#22,7] | v-rain . x-Azozon | [th-PATTERN | bl-later] | h-as-of.bookmark | v-walk
 >
 > "Taking 22 July as now, it would rain, going by the pattern. From that same now, Azozon would walk too, going by the pattern."
 
 > `zuwen thogem vowurol thenam bl_#22,7.`
 >
-> z-speaker | th-DECISION-modifiable | v-walk | [th-as-of.ledger | bl-_22,7]
+> z-speaker | th-DECISION-modifiable | v-walk | [th-as-of.ledger | bl-_#22,7]
 >
 > "As of 22 July, I had decided to walk, and could still change that then."
 

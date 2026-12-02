@@ -70,7 +70,7 @@ Each list takes its own join with its items' role letter: **`zal`** for the cook
 ::: details Show answer
 `zazozon henam bl_#3,5 vehohel al buzahal.`
 
-z-Azozon | [h-as-of.ledger | bl-_3,5] | v-sit | [in | b-school]
+z-Azozon | [h-as-of.ledger | bl-_#3,5] | v-sit | [in | b-school]
 
 **Rule:** [As-of (whose now)](as-of.md#as-of)
 :::

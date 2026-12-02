@@ -103,7 +103,7 @@ A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar
 >
 > 🔊 `hroedodotherel zazozon vowurol.`
 >
-> h-_22,7 | z-Azozon | v-walk
+> h-_#22,7 | z-Azozon | v-walk
 >
 > "On 22 July Azozon walks."
 
@@ -265,7 +265,7 @@ h-_9 | z-Azozon | v-scream
 
 🔊 `hroebathehul zalazun vowurol.`
 
-h-_1,4 | z-Alazun | v-walk
+h-_#1,4 | z-Alazun | v-walk
 
 *On 1 April, Alazun walks.*
 :::

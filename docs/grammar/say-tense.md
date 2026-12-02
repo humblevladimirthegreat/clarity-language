@@ -106,7 +106,7 @@ English *had left* means the leaving counted *as of* an earlier moment. Write th
 
 > `zalazun haram henam bl_#22,7 vudurul.`
 >
-> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_22,7] | v-departure
+> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure
 >
 > "As of 22 July, Alazun had left and was still gone."
 
@@ -114,7 +114,7 @@ English *had left* means the leaving counted *as of* an earlier moment. Write th
 
 > `zuwen thagom vowurol thenam bl_#22,7.`
 >
-> z-speaker | th-plan-itinerary | v-walk | [th-as-of.ledger | bl-_22,7]
+> z-speaker | th-plan-itinerary | v-walk | [th-as-of.ledger | bl-_#22,7]
 >
 > "As of 22 July, I was going to walk."
 

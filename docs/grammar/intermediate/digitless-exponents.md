@@ -361,7 +361,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**. Use
 ::: details Show answer
 `zogelalx gram vehohel.`
 
-[z-grain-x | g-more-than-one.about] | v-sit
+[z-cereal-grain-x | g-more-than-one.about] | v-sit
 :::
 
 **2.** *How many trucks does Azozon see?*
@@ -377,7 +377,7 @@ y-question | [d-truck-x | g-how-many] | z-Azozon | v-see
 ::: details Show answer
 `zogelalx grawagel vehohel.`
 
-[z-grain-x | g-+-e3] | v-sit
+[z-cereal-grain-x | g-+-e3] | v-sit
 :::
 
 **4.** *There are 5860 carts.*
@@ -405,7 +405,7 @@ y-question | [w-how-many | g-slow] | z-truck
 ::: details Show answer
 🔊 `zogelalx grawavoyadorel vuzuvem.`
 
-[z-grain-x | g-27e6] | v-exist
+[z-cereal-grain-x | g-27e6] | v-exist
 
 *There are 27 million grains.*
 :::
@@ -413,7 +413,7 @@ y-question | [w-how-many | g-slow] | z-truck
 **3.** `zahelan dogelalx grar vayebel.`
 
 ::: details Show answer
-z-Ahelan | [d-grain-x | g-some-amount] | v-see
+z-Ahelan | [d-cereal-grain-x | g-some-amount] | v-see
 
 *Ahelan sees some number of grains.*
 :::

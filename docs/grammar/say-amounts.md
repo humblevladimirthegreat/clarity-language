@@ -70,7 +70,7 @@ To score the shared adjective as of a dated now, write [*as-of*](/as-of#as-of) o
 
 > `zazozon zalazun zol wenam b_#22,7 gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_22,7] | g-challenge]]
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]]
 >
 > "As of 22 July, Azozon is more challenging than Alazun."
 
