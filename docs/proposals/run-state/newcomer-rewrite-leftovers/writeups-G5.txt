@@ -1,0 +1,157 @@
+# G5
+
+Holders, hooks and occasions: 10 write-ups. Every form below was run through `node scripts/parse.mjs --check-lexicon` (with `--at <page>#<id>` where a page gains it) and `npm run -s reading --`; the quoted lines are their output.
+
+## holder.md `#what-the-holder-covers`: which word hosts the grounds, and whose they are
+
+**Found:** The table row says the grounds after "an inferring or pattern host's `blarl`" are "the holder's grounds; you do not assert them", and the paragraph under it says the same. Neither says whether that host is the seam word or a second channel, and the page has no example. The parser accepts both. Seam word as host: `zalazun vabuvul theyomazozon blarl zahelan vozumul.` → `z-Alazun | v-punch | [th-CLUES-Azozon | bl-that-clause] | z-Ahelan | v-scream`, reader `frame stance overlay:evidential:th "theyomazozon" hosted clause t:0.0/d member channel holderHost`. Second channel as host: `zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.` → `z-Alazun | v-punch | th-REPORTED-Azozon | [th-CLUES | bl-that-clause] | z-Ahelan | v-scream`, reader `frame stance overlay:evidential:th "theyom" hosted clause t:0.0/d member channel`. A seam word on another channel takes no grounds: `thebamazozon blarl` gives `ERROR … a hosted stand-in is blarl after a listed hinge, a clues / pattern channel …`. The reader does not show who asserts the grounds clause.
+
+For the second-channel form the page's own rules agree: "Another channel" is "how the holder knows", so its grounds are the holder's. For the seam word they pull two ways. The page says "the seam word is your own claim, wherever it sits", and its `/b/` source is yours (`thebalazozon blagorol`, *going by the official calendar*, is how you know the plan). It also says the holder "covers the clause and any dependent sentence inside it", which makes the grounds sentence the holder's. `find-english.mjs 'thinks, judging by'` finds only the plain examples in evidentiality.md `#evidence-clause`.
+
+**Options:**
+- (a) Show the second-channel form as the row's example and say nothing about `blarl` on the seam word. The learner reads one example where the grounds are plainly Azozon's.
+- (b) (a), and say that grounds on the seam word are yours: the fact that tells you the holder thinks so, which you assert. The learner then has both: their grounds on a second channel, your grounds on the seam word. The sentence "covers any dependent sentence inside it" gains this one exception.
+- (c) (a), and say that grounds on the seam word are the holder's too. The row stays as it reads, and nothing in the sentence can give your own grounds for the report.
+
+**Recommendation:** (b) (medium). It keeps one rule the learner already has, that the seam word and what hangs off it are yours, as its source already is. English *judging by her face, Azozon thinks Alazun left* gives the speaker's grounds, and under (c) Ageben could not say that in one sentence. (a) is correct under either answer and can land before the decision.
+
+**If accepted:** after the paragraph "The last row is about grounds …", add (clean `--at holder#what-the-holder-covers`):
+
+> `zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.`
+>
+> z-Alazun | v-punch | th-REPORTED-Azozon | [th-CLUES | bl-that-clause] | z-Ahelan | v-scream
+>
+> "I hear Azozon thinks Alazun punched, judging by Ahelan's screaming." (the screaming is what Azozon goes by)
+
+For (b), add after it: "Grounds on the seam word itself are yours. In `zalazun vabuvul theyomazozon blarl zahelan vozumul.`, Ahelan's screaming is what tells you that Azozon thinks so, and you assert it." The table row then reads "the grounds after another channel's `blarl`", and the one-holder paragraph and the holder class in docs/meta/interpreter.md gain the exception. For (c), add instead: "Grounds on the seam word are the holder's as well: `zalazun vabuvul theyomazozon blarl zahelan vozumul.`"
+
+## holder.md `#what-the-holder-covers`: the form for a holder with WANT
+
+**Found:** The page says "*Azozon hopes Alazun walks* is the holder with WANT, never with `theguyom`", and gives no form and no link. `find-english.mjs 'wants to'` and `'Azozon hopes'` find want-and-decide.md `#whose-intention`, which has the form: `zazozon thebamazozon thalom vowurol.`, *I hear Azozon wants to walk*. The parser gives `zalazun theyomazozon thalom vowurol.` → `z-Alazun | th-CLUES-Azozon | th-WANT-these-days | v-walk`. With `--at holder#what-the-holder-covers` it adds `learning-order overlay.alom.th → want-and-decide.md#want (taught after holder.md#what-the-holder-covers …)`, so holder.md cannot show the form. The same sentence is clean `--at want-and-decide#whose-intention`.
+
+**Settled by owner:** want-and-decide.md `#whose-intention` ("After a holder, WANT and DECISION are the holder's").
+
+**If accepted:** on holder.md the sentence becomes: "Someone else's hope is their want, so *Azozon hopes Alazun walks* is the holder with WANT ([someone else's want](want-and-decide.md#whose-intention)), never with `theguyom`." No form goes on holder.md. want-and-decide.md may gain the *hopes* sentence, since its examples all have the holder as the walker: `zalazun theyomazozon thalom vowurol.`, *I gather Azozon hopes Alazun walks.*
+
+## holder.md `#what-the-holder-covers`: examples for a CAUSE hinge and a prescription under a holder
+
+**Found:** The table row "MAY, CAUSE hinges, *so that*, PLAN, prescription" says each is "the holder's", and the text adds only "the other words in the second row go to the holder the same way". MAY, PLAN and *so that* have examples, and a CAUSE hinge and a prescription have none. The parser and reader take both. CAUSE: `zahelan vozumul thebamazozon thahum blarl zalazun vabuvul.` → `z-Ahelan | v-scream | th-REPORTED-Azozon | [th-because | bl-that-clause] | z-Alazun | v-punch`, reader `order xFamily:holder > overlay:clause_hinge:th (rule)`. Prescription: `zahelan vozuyel thobathel blwuzor theyomazozon.` → `z-Ahelan | v-sing | [th-physical-ought-invited | bl-←episode-agent.self] | th-CLUES-Azozon`, reader `order xFamily:holder > lexReading:sake (rule)`. `find-english.mjs 'thinks it is because'` and `'thinks Alazun should'` find no holder example.
+
+**Settled by owner:** holder.md `#what-the-holder-covers` itself (the row above, and "Each clause has one holder, which covers the clause and any dependent sentence inside it").
+
+**If accepted:** after "the other words in the second row go to the holder the same way", add both examples (both clean `--at holder#what-the-holder-covers`):
+
+> `zahelan vozumul thebamazozon thahum blarl zalazun vabuvul.`
+>
+> z-Ahelan | v-scream | th-REPORTED-Azozon | [th-because | bl-that-clause] | z-Alazun | v-punch
+>
+> "I hear Azozon thinks Ahelan screams because Alazun punched."
+
+> `zahelan vozuyel thobathel blwuzor theyomazozon.`
+>
+> z-Ahelan | v-sing | [th-physical-ought-invited | bl-←episode-agent.self] | th-CLUES-Azozon
+>
+> "I gather Azozon thinks Ahelan ought to sing, for Ahelan's own health."
+
+Two points for whoever applies it. The seam word sits right before `thahum` in the first example, and the page's one exception is a holder right before `thezem`; `zahelan thebamazozon vozumul thahum blarl zalazun vabuvul.` (also parses) keeps the two apart. The page says a sake word's ending goes to the holder but does not say so of a prescription's ending (`-l`, advice that was asked for), so the English above leaves it out.
+
+## in-clause-hooks.md `#hook-w`: a plain-`al` partner for the `wemem al` example
+
+**Found:** The page shows `zalazun wemem al zazozon vowurol.`, *Alazun walks, and even Azozon does*, with no plain `al` sentence beside it. Every other `al` example on the page has a group on the left (`zuvayal al zazozon`). Parser: `zalazun al zazozon vowurol.` → `z-Alazun | including | z-Azozon | v-walk`. Reader: `claim verb vowurol | z zalazun (named)` with `detail hook hookJob:clause al of zazozon (named)`; with `wemem` the hook gains `{degree slot:w wemem}` and nothing else changes. One page does translate the shape: discourse-hooks.md `#discourse-placements` gives `yal zazozon al zalazun vowurol` as *Azozon, including Alazun, walks*. `find-english.mjs 'and Azozon too'` finds only the lists (`zazozon zalazun zal vowurol.`), and `'even Azozon'` finds this example and the practice item `zuvayal wemem al zazozon varuyol.`
+
+**Settled by owner:** hooks.md `#including` ("`al`, which adds B in A's role"; "With `al` there's no list: the family is the subject, and Azozon is added in that same role").
+
+**If accepted:** before the `wemem al` example, add the plain sentence, so the pair differs by one word (clean `--at in-clause-hooks#hook-w`):
+
+> `zalazun al zazozon vowurol.`
+>
+> z-Alazun | including | z-Azozon | v-walk
+>
+> "Alazun walks, and Azozon does too."
+
+The sentence before it becomes: "Between two people, `al` adds the second one in the first one's role. A surprise word on that hook gives English *even*." The English on discourse-hooks.md (*Azozon, including Alazun, walks*) and the English here should then match; this wording follows the `wemem al` example.
+
+## more-occasions.md `#more-occasions` and `#ranked-with-listed-occasions`: what open `-m` adds on `haem`, `huem`, `hom`, `haom`, `hoem`, `huom`
+
+**Found:** The page says "For `haem` and `huem` it gives no separate English", and of the ranked four only "Each of the four has an open partner in `-m`" and "(closed / open)". The parser marks the ending and nothing more: `zazozon vowurol herulal hanurul haem.` → `… | h-when-any-of.open`, `herulal huem` → `h-anytime-except.open`, `heyaham hanurul hom` → `h-when-ranked.open`, `haom` → `h-when-in-order.open`, `hoem` → `h-equally-when.open`, `herulal huom` → `h-when-last.open`. The reader gives the open and closed words the same frame: `frame occasion lexReading:restrictor "hael" occasions "herulal hanurul"` and the same line with `"haem"`.
+
+Two owners give a rule, and they differ for some rows. restrictors.md `#always-hual` says "`-m` leaves this list open as it does any other", and `#listed-occasions-open` says "Open `-m` leaves room for occasions you didn't list". The page itself says the restrictor vowels are the join vowels, and the join pages give the open words their own senses: `zaem` *at least X*, `zuem` *anything but X (and possibly more)* (set-joins.md), `zom` *mainly X*, `zoem` *about as … as*, `zaom` *maybe start with X*, `zuom` *mainly leave X for last* (rank-joins.md). The page already departs from the first rule once: `hem` "also allows *or never*". `find-english.mjs 'among other occasions'` finds only `ham`, and `'as a last resort'` finds the `huol` / `huom` row with "(closed / open)".
+
+**Options:**
+- (a) One rule for all six, the one from restrictors.md: `-m` says your list may not be complete. The learner reads `haem` as *when A and/or when B, and maybe at other times*, `huem` as *anytime except when A, for one*, and `hom`, `haom`, `hoem`, `huom` as the closed word plus *and maybe other occasions I haven't ranked*.
+- (b) Each open word follows the join with the same vowels. The learner reads `haem` *at least when A*, `huem` as in (a), `hom` *mainly when A*, `haom` *maybe first when A*, `hoem` *about as often when A as when B*, `huom` *mainly as a last resort when A*.
+- (c) Leave "no separate English" and "(closed / open)". The learner can spell the six words and cannot say what they add.
+
+**Recommendation:** (a) (medium). It is the rule the page already gives for `ham` and `huam` ("use `-m` when you aren't sure your list is complete"), so the learner keeps one question for every restrictor. The row where the two rules differ most is `hoem`: under (a) the list is open, under (b) the tie is rough. If the user wants *about as often*, that row can follow rank-joins.md and the rest stay on (a).
+
+**If accepted:** for (a), "For `haem` and `huem` it gives no separate English" becomes: "On `haem` and `huem` the `-m` leaves the list open in the same way: `haem` is *when A and/or when B, and maybe at other times*, and `huem` is *anytime except when A, for one*." The last paragraph of the ranked section becomes: "Each of the four has an open partner in `-m` (`hom`, `haom`, `hoem`, `huom`), which says there may be occasions you haven't ranked: `zazozon vowurol heyaham hanurul hom.` is *Azozon walks preferably on weekends, or else at night, and maybe at other times after those*." The `hom` sentence parses clean `--at more-occasions#ranked-with-listed-occasions`.
+
+## more-occasions.md `#occasions-vs-a-dependent-when`: which `/h/` hinge is English *when*
+
+**Found:** The heading is "A whole sentence as the occasion (*when*, *if*)". The text gives `thohem` for *if* and says the hinge is "on `/h/` for a link in time, such as *while* or *until*", and its only `/h/` example is `herom` *while*. No sentence says which hinge *when* is. The hinge table in dependents.md `#hinges` has `herom blarl` *while* (at the same time), `halam blarl` *after*, `habam`, `harum` and `huvahum`, and no *when* row. The cue pages give two partial answers: say-tense.md has *whenever* as `herom blual` plus the occasion as a quality (`herom blual gerulal`), and say-reasons.md has "`thagom` + `thohem`: *I plan to X when Y* (a chosen if-then)". Parser: `zahelan vozuyel herom blarl zazozon vowurol.` → `z-Ahelan | v-sing | [h-while | bl-that-clause] | z-Azozon | v-walk`, and `halam blarl` in the same place → `[h-after | bl-that-clause]`; the reader gives each as a hinge frame with the hosted clause. `find-english.mjs 'when Azozon walks'` finds *the day when* (`hazuror`), the question `har`, and the restrictors; `find-english.mjs 'when' --kind table` finds no hinge row.
+
+**Options:**
+- (a) One answer: *when* with a sentence is `herom blarl`, the same-time hinge. The learner has one word to reach for, and *when Azozon arrives, Ahelan sings* (one event after the other) comes out as *while*.
+- (b) Split *when* by what it means: at the same time is `herom blarl`, once the other event is over is `halam blarl`, and *whenever* or *in the case that* is `thohem blarl`. The learner picks by meaning, as the page already asks for *if*.
+- (c) Take *when* out of the heading and first paragraph and leave the hinge table as the only guide.
+
+**Recommendation:** (b) (medium). English *when* covers all three, and a learner who maps it to one hinge says the wrong thing in the other two cases. Each mapping uses a hinge whose own English an owning page already states; only the tie to the word *when* is new.
+
+**If accepted:** after "… such as *while* or *until*.", add: "English *when* with a sentence is one of three. At the same time is `herom blarl`, once the other event is over is `halam blarl`, and *whenever* or *in the case that* is `thohem blarl`." `zahelan vozuyel halam blarl zazozon vowurol.` parses clean `--at more-occasions#occasions-vs-a-dependent-when`; the other two are the page's own examples.
+
+## more-occasions.md `#occasions-vs-a-dependent-when`: a working example of an `/h/` word with its `/b/` as a listed occasion
+
+**Found:** The page says a listed occasion "can be a longer unit: an `/h/` word with its `/b/`, or a run of adjacent `/w/` words". The `/w/` run has an example further down (`werulal wanurul wael guzemel`), and the `/h/` pair has none. The parser's gloss and the reader disagree on the simplest one. Parser: `zahelan vozuyel halam blozulul hal.` → `z-Ahelan | v-sing | [h-after | bl-storm] | h-never`. Reader, same sentence: `frame occasion lexReading:restrictor "hal" occasions "halam"` with `detail adverb unit:h halam of blozulul`. So the reader does list the pair as the occasion, as the page says, and only the gloss word is the bare one. The gloss depends on the unit right before the restrictor: `herulal halam blozulul hal` also glosses `h-never` (reader: `occasions "herulal halam"`), and with a single word last, `zahelan vozuyel halam blozulul herulal hal.` glosses `[h-after | bl-storm] | h-rain | h-only-when` (reader: `occasions "halam herulal"`). Braces do not help: `{ halam blozulul } hal` is `ERROR { … }: a scope island needs one /z/, /d/, /b/, /v/, or /ɡ/ phrase after its binder`. docs/meta/interpreter.md's `restrictor` row still says "each occasion is one simple content word". `find-english.mjs 'after the storm'` finds `zazozon vehohel halam blozulul.` in dependents.md `#time-hinges`, with no restrictor.
+
+**Options:**
+- (a) Correct the gloss, so `hal` after a pair reads `h-only-when` as the reader already has it, then add the one-occasion example. This is a parser-side change, so it needs a code unit. The learner reads *Ahelan sings only after the thunderstorm*.
+- (b) Add an example whose gloss is right today, with the pair first and a single word last. The learner reads a two-occasion sentence and never sees the pair alone.
+- (c) Cut "an `/h/` word with its `/b/`" from the sentence and keep the `/w/` run.
+
+**Recommendation:** (a) (high). The reader already reads the form the way the page teaches it, so only the gloss is wrong, and the one-occasion sentence is the plainest example. (b) can stand in until the gloss is fixed.
+
+**If accepted:** for (a), after "A listed occasion doesn't have to be a single word …", add:
+
+> `zahelan vozuyel halam blozulul hal.`
+>
+> z-Ahelan | v-sing | [h-after | bl-storm] | h-only-when
+>
+> "Ahelan sings only after the thunderstorm."
+
+The gloss line above is the corrected one; today's is `h-never`. For (b), add `zahelan vozuyel halam blozulul herulal hal.` with `z-Ahelan | v-sing | [h-after | bl-storm] | h-rain | h-only-when`, *Ahelan sings only after the thunderstorm and when it rains* (clean `--at more-occasions#occasions-vs-a-dependent-when`). Either way the `restrictor` row of interpreter.md should say that an occasion may be an `/h/` word with its `/b/`.
+
+## discourse-hooks.md `#discourse-placements`: `yal al …`, a hook right after a written turn marker
+
+**Found:** The placement table puts the hook before a written turn marker (`HOOK yal BODY`), and the text says "After a written turn marker, a hook inside the body is an in-clause hook", with `yal zazozon al zalazun vowurol` as *Azozon, including Alazun, walks*. The page does not cover a hook that is the first word after `yal`, and states no cost for reading it either way. Parser: `yal al zalazun vowurol.` → `y-statement | including | z-Alazun | v-walk`. Reader: `claim verb vowurol` with no subject, and `detail hook hookJob:clause al of zalazun (named)`, so Alazun is the hook's added piece and the one who walks is unnamed. The other order is the discourse hook: `al yal zalazun vowurol.` → `additionally | y-statement | z-Alazun | v-walk`, reader `link discourse edge:hook "al"`. After a call, which is also a `/y/` word, the hook is the discourse one: `yazozon al zalazun vowurol.` → `y-Azozon | additionally | …`. An `-r` hook after `yal` fails: `yal er zalazun vowurol.` → `ERROR er: a resume hook (-r) points back and takes no noun on its right`, though `er yal zalazun vowurol.` is *Anyway*. hooks.md says a hook attaches its right-hand piece "to something already said", and no page teaches a same-role hook with nothing on its left. docs/meta/design-decisions.md has no entry on the order of hook and turn marker.
+
+**Options:**
+- (a) Teach the present reading: with nothing on its left, the hook adds its piece to a subject you left out. The learner reads `yal al zalazun vowurol.` as *Someone walks, Alazun included*. No owning page states this reading, so the user would be supplying it.
+- (b) Read a hook that is the first word after a written turn marker as the discourse hook, so `yal al …` and `al yal …` mean the same. This is a parser change. The learner may write the turn marker and the hook in either order, and `yal er …` works too.
+- (c) Reject a hook right after a written turn marker, with a message pointing to `HOOK yal`. The learner gets an error and the fix.
+
+**Recommendation:** (b) (medium). A learner who writes `yal al zalazun vowurol.` has learned that both words open a sentence and means *Additionally*. Today that slip parses without a warning and says something no page teaches. The page states no cost for the order, so under the 2026-12-02 decision the form should be allowed with the meaning the learner intends, and (c) would ban it for no stated cost. Medium, because it is a parser change and the user may want (a)'s reading kept.
+
+**If accepted:** for (b), the first table row becomes "`HOOK yal BODY` or `yal HOOK BODY`", and the paragraph becomes: "A written turn marker such as `yal` may come before or after the hook: `al yal zalazun vowurol` and `yal al zalazun vowurol` are both `al zalazun vowurol` with its `yal` written out. A hook later in the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*." The gloss of `yal al zalazun vowurol.` changes to `y-statement | additionally | z-Alazun | v-walk` once the parser does. For (a), add instead: "With nothing on its left, the hook adds its piece to someone you have not named: `yal al zalazun vowurol.` is *Someone walks, Alazun included*."
+
+## special-values.md: what `xral` and `xrul` mean
+
+**Found:** The page says "Corroborating is `xral`, and independent is `xrul`", with no other word about them. Parser: `xral zazozon veruvol.` → `x-more-than-one | z-Azozon | v-run`, and `xrul zazozon veruvol.` → `x-negative-unspecified | z-Azozon | v-run`. Reader: `link linker unit:linker "xral"` (and `"xrul"`), the same link `xradol` gets. `find-english.mjs 'corroborating'` and `'independent'` find number-roles.md `#number-as-discourse-marker-by-marker`, which defines both markers on `/x/`: `ra` is a "Corroborating item N: backs, restates, or same-directions an earlier item … not a new line of support", and `ru` is an "Independent item N: a new line of support or consideration … Would still matter if other listed items were gone". digitless-exponents.md `#digitless` says a marker with no digits "still says what kind of number it is, but gives no value". So `xral` opens a corroborating point with no number, and `xrul` an independent point with no number.
+
+**Settled by owner:** number-roles.md `#number-as-discourse-marker-by-marker`, with digitless-exponents.md `#digitless`.
+
+**If accepted:** the sentence becomes: "A point can also carry its marker with no number. `xral` opens a point that backs up an earlier one, and `xrul` opens a point that is a new line of support, one that would still matter without the others ([a number as a list label](/number-roles#number-as-discourse-marker-by-marker)). So `xral zazozon veruvol.` is *Corroborating: Azozon runs.*" Both sentences parse clean `--at special-values`.
+
+One point the owners leave open: the gloss of `xral` is `x-more-than-one`, the sense digitless `ra` has as a count (`gral`). No page says whether `xral` claims more than one corroborating point. The sentence above claims nothing about it, and an example block would show that gloss.
+
+## of-relations.md `#of-relations`: the row `hozowum`
+
+**Found:** The page says "The same six roots also work on an event" and gives six event examples, then says "The table lists all seven roots, each with its `/h/` form first" and has the row "`hozowum` / `gozowum`: portion cut from a whole". No sentence or example gives `hozowum` a reading. The parser and reader treat the root as an ordinary word, not as one of the ties. `zazozon vagowul hozowum blobodel.` → `z-Azozon | v-axe | [h-division | bl-bread]`, reader `detail adverb unit:h hozowum of blobodel`, where a tie reads `zazozon vudurol hobom bleguval.` → `[h-part-of | bl-game]`, `detail relation overlay:of_relation:h hobom of bleguval`. The `/ɡ/` form is the same: `zazozon dobodel gozowum vayebel.` → `[d-bread | g-division]`, reader `{adjective slot:adj gozowum}`, where `gobom` gives `{relation overlay:of_relation:g gobom of …}`. docs/meta/interpreter.md lists six roots under `overlay:of_relation:h` and `:g`, without `ozowum`. The lexicon has the root as *saw*, abstract sense *division*. `find-english.mjs 'cuts a piece'` finds only this row and the `gozowum` examples, and `'takes a piece off'` finds nothing on an event.
+
+**Options:**
+- (a) Take `hozowum` out of the row, so it reads `gozowum` alone, and say "the six with an `/h/` form list it first". The learner reads no event form for *a piece of*, which matches the page's own "six roots".
+- (b) Give `hozowum` a reading and an example, for instance that the act takes a piece off the `bl-` whole. No owning page states one, so the user would supply it, and the parser would need the root added to the of-relation set for both letters.
+- (c) Leave the row. The learner meets a form with no meaning.
+
+**Recommendation:** (a) (medium). The page then lists only forms it gives a reading for, and its two counts agree. An act that cuts a piece off already has its verb and object (`zazozon dobodel gozowum vagowul.` → `z-Azozon | [d-bread | g-division] | v-axe`, with the piece as the object), so the learner loses nothing they could say.
+
+**If accepted:** the row's first cell becomes **`gozowum`**, and the sentence above the table becomes: "The table lists all seven roots; the six that also work on an event show their `/h/` form first." The matching row in cheat-sheets/linking-clauses.md changes with it. Apart from the row, the page's `gozowum` is a plain adjective to the reader and not a tie, which matters only if a later unit wants *a piece of X* with the whole in a `bl-` word: `zazozon dobodel gozowum blanal vayebel.` parses as `[d-bread | [g-division | bl-book]]`.
