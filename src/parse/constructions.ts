@@ -979,6 +979,7 @@ export const REJECTIONS = {
   likenessIntroduceModel: { anchor: "relations.md#likeness", summary: "a likeness /w/ word introduces its model with a /b/ word" },
   asOfResumeBound: { anchor: "as-of.md#as-of", summary: "an as-of resume (-r) takes no /b/" },
   hookResumeNoun: { anchor: "in-clause-hooks.md#hook-resume", summary: "a resume hook (-r) points back and takes no noun on its right" },
+  stackedPointBackBeforeVerb: { anchor: "in-clause-hooks.md#hook-resume", summary: "a stacked hook with -r that is not a range hook (`aer`) points back only after the verb, with no phrase on its left; right after a phrase before the verb it has no reading (only a range hook with -r stands for one value there, open-ranges.md#named-ranges)" },
   asOfPerHost: { anchor: "as-of.md#as-of", summary: "a clause takes at most one /h/ and one /th/ as-of pair" },
   asOfOffset: { anchor: "as-of.md#as-of", summary: "a signed offset in as-of /b/ goes only on stance as-of (/th/); an event or adjective past needs a channel" },
   intentionHost: { anchor: "want-and-decide.md#whose-intention", summary: "WANT and PLAN take no /b/ person and DECISION no /b/ at all: with no holder it is your own; someone else's goes through a holder seam (`theyomazozon thagom`)" },

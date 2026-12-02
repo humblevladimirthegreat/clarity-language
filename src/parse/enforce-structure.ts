@@ -374,6 +374,23 @@ function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
   return prev?.kind === "np" && next?.kind === "np" && prev.coord.level === next.coord.level;
 }
 
+/** Range hook vowels (ranges.md#ranges): with `-r` these stand for one value (open-ranges.md#named-ranges). */
+const RANGE_HOOK_VOWELS = new Set(["oe", "ue", "uo", "ua", "ao"]);
+
+/**
+ * A stacked hook with `-r` that is not a range hook, right after a phrase and before the verb: a point-back hook comes
+ * after the verb with no phrase on its left (in-clause-hooks.md#hook-resume), so this placement has no reading.
+ */
+function stackedPointBackBeforeVerb(units: Unit[], at: number): boolean {
+  const unit = units[at];
+  if (unit?.kind !== "hook" || unit.word.ending !== "r" || unit.word.family.kind !== "hook") return false;
+  const vowels = unit.word.family.form.slice(0, -1);
+  if (vowels.length < 2 || RANGE_HOOK_VOWELS.has(vowels)) return false;
+  const prev = units[at - 1];
+  if (!prev || prev.kind === "hook" || prev.kind === "linker") return false;
+  return !units.slice(0, at).some((u) => u.kind === "vp") && units.slice(at + 1).some((u) => u.kind === "vp");
+}
+
 function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
@@ -405,6 +422,9 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook" && unit.word.ending === "r" && unit.job === "resume") {
       const next = units[i + 1];
       if (next?.kind === "np") throw new ConstructionError("hookResumeNoun", unit.word.raw);
+    }
+    if (unit.kind === "hook" && unit.job === "resume" && stackedPointBackBeforeVerb(units, i)) {
+      throw new ConstructionError("stackedPointBackBeforeVerb", unit.word.raw);
     }
   });
   if (hAsOf > 1 || thAsOf > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs");

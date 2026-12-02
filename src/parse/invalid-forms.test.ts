@@ -135,6 +135,10 @@ const ROWS: Row[] = [
   { invalid: "zrodol oel zrawal.", rejection: "rangeEndpointKind", valid: "zrodol oel zrowal" },
   { invalid: "uel zalazun veruvol.", rejection: "hookDiscourseStack", valid: "xugohul zalazun veruvol." },
   { invalid: "zuvayal ar zazozon.", rejection: "hookResumeNoun", valid: "zuvayal al zazozon" },
+  // A non-range stacked hook with -r points back only after the verb (in-clause-hooks.md#hook-resume); a range hook with -r stands for one value (open-ranges.md#named-ranges).
+  { invalid: "zazozon aer grazal vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon grazal vayebel aer." },
+  { invalid: "zazozon dodozel zalazun aer vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon dodozel vayebel aer." },
+  { invalid: "zazozon dogozelx gragel aer grazal vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon dogozelx gragel oer grazal vayebel." },
   { invalid: "zazozon zol h+2 vowurol.", rejection: "rankJoinNumberManner", valid: "zazozon zalazun zol h+ vowurol." },
   // A tie has no gap to size: no /w/ word between it and its adjective (comparatives.md#equatives).
   { invalid: "zazozon zalazun zoel wohalal gamahum.", rejection: "tieDegree", valid: "zazozon zalazun zol wohalal gamahum." },
