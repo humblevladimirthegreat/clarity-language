@@ -1223,7 +1223,7 @@
     ]
   },
   "src/interpret/translate-clauses.test.ts": {
-    "hash": "1e56e9abe2f8",
+    "hash": "f6cf5aefd030",
     "reads": []
   },
   "src/interpret/translate-sake.test.ts": {
@@ -1556,7 +1556,7 @@
     "reads": []
   },
   "src/realize/frames-hinge.test.ts": {
-    "hash": "f56dd3866871",
+    "hash": "601b75535af8",
     "reads": []
   },
   "src/realize/frames-sake.test.ts": {
