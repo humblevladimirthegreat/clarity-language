@@ -41,7 +41,6 @@ const SAME: readonly string[] = [
   "zazozon vowurol h<allegro>.",
   "y<Wow>.",
   "zalazun ?d[azozon] vezuyol.",
-  "yal zalazun v[vezohul].",
   "zazozon glegon d[onuren] vegugum.",
 ];
 
@@ -51,6 +50,10 @@ describe("numbers and literal spans", () => {
       assert.deepEqual(realized(text), [text]);
     });
   }
+
+  it("leaves out a statement act over a span, which is never in a pair", () => {
+    assert.deepEqual(realized("yal zalazun v[vezohul]."), ["zalazun v[vezohul]."]);
+  });
 
   it("writes an unnamed amount on -r in a statement", () => {
     assert.deepEqual(realized("yal dogozelx grar zazozon vayebel."), ["zazozon dogozelx grar vayebel."]);

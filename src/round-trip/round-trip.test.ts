@@ -526,7 +526,7 @@ describe("round trip", () => {
   });
 
   it("files a part the bare clause has no rule for under the reading's first key", () => {
-    const out = project(readTurn("zazozon daledel van.", tables), tables).map((view) => realize(view, tables));
+    const out = project(readTurn("zazozon dogozel wodaxam guzemel vayebel.", tables), tables).map((view) => realize(view, tables));
     assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "slot:newMember", JSON.stringify(out));
   });
 
@@ -535,19 +535,24 @@ describe("round trip", () => {
     // A clause term and its stand-in link with no rule: two gaps, where the default stops at the first.
     const several = gapsOf("zawan vebal huxal blarl zayan vavobol al bohahal.");
     assert.ok(new Set(several.map((g) => g.key)).size >= 2 && several.filter((g) => !g.nested).length >= 2, JSON.stringify(several));
-    // A loan as the verb, whose span frame has no rule, leaves a verb word that does not spell: the second gap comes from the first, so it is nested.
-    const knockOn = gapsOf("zalazun dazozon v<google>.");
+    // A loan verb given a second frame with no rule (a view changed for the test: no doc example has a knock-on now): its
+    // frames fail, which leaves the verb word as its spelling, which does not spell: that gap comes from the first, so it is nested.
+    const [loan] = project(readTurn("zalazun dazozon v<google>.", tables), tables);
+    const verb = loan!.claim!.verb!;
+    assert.ok(verb.kind === "thing");
+    verb.frames.push({ family: "binder", key: "slot:none", values: {} });
+    const knockOn = allGaps(loan!, tables);
     assert.ok(knockOn.some((g) => !g.nested) && knockOn.some((g) => g.nested && g.kind === "noSpell" && g.key === "term:thing"), JSON.stringify(knockOn));
-    // A noun whose words do not spell alone (its genitive hook is unplaced): a noSpell gap with that noun's gloss as its detail.
-    const word = gapsOf("zodozel gelazem om buwen.");
-    assert.ok(word.some((g) => g.kind === "noSpell" && g.detail === "[z-dog | g-big]"), JSON.stringify(word));
+    // A noun whose words do not spell alone (two identity overlays): a noSpell gap with that noun's gloss as its detail.
+    const word = gapsOf("glorel blazozon zagayul gorel blebayol");
+    assert.ok(word.some((g) => g.kind === "noSpell" && g.detail === "[z-guard | [g-IDENTITY | bl-Azozon] | [g-IDENTITY | bl-police]]"), JSON.stringify(word));
     // The default still stops at the first gap.
     const [view] = project(readTurn("zawan vebal huxal blarl zayan vavobol al bohahal.", tables), tables);
     assert.ok("gap" in realize(view!, tables));
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
-    const text = "dazozon vayebel. zazozon daledel van.";
+    const text = "dazozon vayebel. zazozon dogozel wodaxam guzemel vayebel.";
     const readings = readTurn(text, tables);
     const trip = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
     assert.equal(trip.verdict, "gap:noRule");
