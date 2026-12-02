@@ -28,6 +28,7 @@ import { relationWord } from "./details-likeness.js";
 import { EXTRA_NOUN } from "./details.js";
 import { withoutLifted } from "./terms-range.js";
 import { afterNounSpan } from "./details-g-span.js";
+import { spanVerb } from "./terms-literal.js";
 
 export { blankTerm } from "./terms-blank.js";
 
@@ -348,6 +349,8 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === "unit:hook" || detail.key === "hookJob:genitive" || (detail.key === "hookJob:extraNoun" && detail.values.onLeft === "true")) return termHook(detail, tables);
   // Joined adjectives (joins.md: `zodozel gonumul gelazem gal`, `[z-dog | [g-angry | g-big | g-and]]`), the list as a predicate is.
   if (detail.key === "unit:gCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) return predicateTerm(detail.hosted, tables);
+  // A join relation after its noun (join-relations.md#join-relations: `zugedal gan bluwedal vowurol.`).
+  if (detail.key === "lexReading:joinRelation") return joinRelationWord(detail, tables);
   if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values.root, tables);
 }
@@ -476,6 +479,8 @@ function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): 
   if (term.values.number !== undefined && !term.details.length && !ownFrames(term.frames).length) {
     return marked(term.frames, withPlural(numberVerbLeaf(term.values.number, term.values.ending), term.values));
   }
+  const loan = spanVerb(term, tables);
+  if (loan) return marked(term.frames, loan);
   // A built verb's hosted party (label-seams.md: `venumuthel blalazun`) is its `bl-` word, right after it.
   const [hosted, ...rest] = term.details;
   const party = hosted?.key === "slot:hosted" && hosted.hosted && term.values.built && !rest.length ? hosted.hosted : undefined;
@@ -511,6 +516,16 @@ function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListSty
   return marked(term.frames, predicateWord(term, tables));
 }
 
+/** A detail with no words of its own on it. */
+const isBare = (detail: MeaningDetail): boolean => !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length && !detail.values.built;
+
+/** A join relation on `/ɡ/` (join-relations.md#join-relations: `gan bluwedal`, `[g-including | bl-peanut]`): its gloss and its `bl-` word. */
+function joinRelationWord(detail: MeaningDetail, tables: ClassifyTables): string {
+  const gloss = detail.values.gloss;
+  if (!gloss || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} that is not one plain relation word`);
+  return unit([`g-${gloss}`, landmarkOf(detail.hosted, tables)]);
+}
+
 /** The identity overlay `gorel` as a predicate, by its gloss on **-l**, and the `bl-` word it hosts right after it. */
 function identityWord(detail: MeaningDetail, tables: ClassifyTables): string {
   const gloss = detail.values.gloss;
@@ -529,6 +544,10 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   // A sake or feeling word as the predicate (sakes.md#word-shape, how-you-feel.md#feeling-word): the word itself.
   if (self?.key === "lexReading:sake:g" && !rest.length && !term.named) return sakeAdjective(self, tables);
   if (self?.key === STIMULUS && !rest.length && !term.named) return stimulusAdjective(self, tables);
+  // A join relation as the predicate (join-relations.md#join-relations: `zugedal gan bluwedal`): its gloss, then its `bl-` word.
+  if (self?.key === "lexReading:joinRelation" && !rest.length) return joinRelationWord(self, tables);
+  // A name's later part on `/ɡ/` (proper-names.md#multipart-names: `zaloln golowon`): the name, its one word its own.
+  if (term.named && self?.key === "slot:adj" && !rest.length && self.values.root === term.name && self.values.ending === "n" && isBare(self)) return thingLeaf(term, "g", undefined, tables);
   if (term.named) throw noRule("a thing predicate");
   // An identity predicate (predication.md#identity: `zalazun gorel blazozon.`): the overlay word, then its `bl-` word.
   if (self?.key === "overlay:identity:g" && !rest.length) return identityWord(self, tables);

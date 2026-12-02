@@ -7,7 +7,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { glossToAgeben, seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { termEntry } from "./entries.js";
-import { noRule, type RolePos } from "./terms.js";
+import { noRule, ownFrames, type RolePos } from "./terms.js";
 import type { Ending } from "./words.js";
 
 /** A span's package label by its bracket (spans.md#writing): `[…]` a cite, `<…>` opaque writing, `(…)` an aside. */
@@ -77,3 +77,16 @@ const isMention = (detail: MeaningDetail): boolean =>
   detail.key === "lexReading:mention" && detail.kind === "adjective" && detail.values.gloss !== undefined && Object.keys(detail.values).every((key) => key === "gloss" || key === "ending") && !detail.details?.length && !detail.frames?.length;
 
 export const LITERAL_TERMS = termEntry(["literal"], literalRoleWord);
+
+/**
+ * A loan word as the verb (spans.md#pos: `zalazun dazozon v<google>.`): a thing whose stem is
+ * the span's spelling and whose one frame is the span, written as the span on `/v/` (`v-OPAQUE["google"]`). Anything
+ * else on it is not a loan verb.
+ */
+export function spanVerb(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
+  const [frame, ...rest] = ownFrames(term.frames);
+  if (frame?.key !== "unit:writingSpan" || frame.values.pos !== "v" || rest.length || term.details.length) return undefined;
+  const plain = Object.entries(term.values).every(([key, value]) => key === "ending" && value === "l");
+  if (!plain || (frame.values.ending ?? "l") !== "l") throw noRule("a loan verb with a word on it");
+  return payloadGloss("v", frame.values, tables);
+}

@@ -296,7 +296,10 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
  * g-hot); `zazozon guzemel.` and `yel zodozel gelazem.` (only act words before) stay unbracketed.
  */
 function lonePackage(body: string[], before: readonly string[], predicate: readonly string[], dependent: boolean, thing: boolean): string[] {
-  if (before.length !== 1 || predicate.length !== 1 || !/^g-[^\s|[\]]+$/.test(predicate[0]!)) return body;
+  const plain = predicate.length === 1 && /^g-[^\s|[\]]+$/.test(predicate[0]!);
+  // A predicate with its `bl-` word (`[g-IDENTITY | bl-Azozon]`, longer-chains.md#complex-chaining) packages as one word does.
+  const hosting = predicate.length === 1 && /^\[g-[^\s|[\]]+ \| bl-/.test(predicate[0]!);
+  if (before.length !== 1 || !(plain || hosting)) return body;
   const at = body.indexOf(before[0]!);
   if (at < 0 || body[at + 1] !== predicate[0]) return body;
   const noun = before[0]!;
