@@ -910,6 +910,75 @@
       }
     ]
   },
+  "going-to": {
+    "lesson": "wants-and-plans",
+    "questions": [
+      {
+        "id": "kind",
+        "prompt": "Something you mean to do, a forecast, or a wish?",
+        "choices": [
+          {
+            "value": "planned",
+            "label": "Something I mean to do"
+          },
+          {
+            "value": "none",
+            "label": "A forecast: what I expect to happen",
+            "none": "A forecast takes no plan word: a plan word would say you mean to do it, and would no longer claim that it will happen. Leave the sentence in English."
+          },
+          {
+            "value": "wants",
+            "label": "A wish"
+          }
+        ]
+      },
+      {
+        "id": "ending",
+        "prompt": "How much weight does it carry?",
+        "labelFrom": {
+          "section": "settled",
+          "row": "{kind}",
+          "col": "{ending}",
+          "take": "english"
+        },
+        "choices": [
+          {
+            "value": "-m"
+          },
+          {
+            "value": "-l"
+          },
+          {
+            "value": "-r"
+          }
+        ]
+      }
+    ],
+    "forms": [
+      {
+        "parts": [
+          {
+            "section": "settled",
+            "row": "{kind}",
+            "col": "{ending}"
+          }
+        ],
+        "gloss": [
+          {
+            "section": "settled",
+            "row": "{kind}",
+            "take": "row"
+          },
+          {
+            "section": "settled",
+            "row": "{kind}",
+            "col": "{ending}",
+            "take": "english"
+          }
+        ]
+      }
+    ]
+  },
   "decision": {
     "lesson": "decisions-and-tries",
     "commands": {

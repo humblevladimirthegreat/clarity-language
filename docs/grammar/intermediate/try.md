@@ -15,7 +15,7 @@ English *try to* says that someone attempts an act, and *failing that* says what
 ### Saying someone tries {#trying}
 <!-- Agent summary: attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write. Says the attempt happens, not whether it works; without it the act itself is reported (`zazozon varuyol.`). Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write). Not a stance, no holder, since others can watch an attempt: `zazozon howam vowurol.` = Azozon tries to walk, where PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk). The root never goes on `/v/` in front of the verb: two verbs in one clause is not a sentence. As a plain noun the root keeps its meaning (`zowal` a tube). Endings = commitment, on the settled-to-passing scale (knowing.md#settled-to-passing; `-l` kept up until the question is settled, `-r` made right now, as a sample): `howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes); `-n` → ordinary name. -->
 
-To say that someone is trying to do something (*Azozon tries to write*), keep the ordinary verb and put **`howa`** plus an ending before it, as an `/h/` word. The ending says how committed the attempt is. The sentence says that the attempt happens and doesn't say whether it works, so you can report an attempt without claiming how it turned out. (cue: same root as `owal` *tube*: you try a sample in a test tube to see what happens)
+To say that someone is trying to do something (*Azozon tries to write*), keep the ordinary verb and put **`howa`** plus an ending before it, as an `/h/` word. The ending says how committed the attempt is. The sentence says that the attempt happens and doesn't say whether it works, so you can report an attempt without claiming how it turned out. (cue: same root as `owal` *tube*: you try a sample in a tube to see what happens)
 
 > `zazozon howam varuyol.`
 >
@@ -144,7 +144,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 
 | English | Ageben | Cue |
 |---------|--------|-----|
-| *attempt-real-go* | `howam` | 🧪 from *test tube*: try a sample |
+| *attempt-real-go* | `howam` | 🧪 from *tube*: try a sample |
 
 **Review:**
 
