@@ -309,7 +309,8 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (isTimeHinge(detail)) return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
   if (detail.key === STIMULUS) return stimulusAdjective(detail, tables);
   // A hook on the noun before it (extra-noun-hooks.md: `zodozel om bazozor`, `[z-dog | [used-by | b-←Azozon]]`).
-  if (detail.key === "unit:hook") return termHook(detail, tables);
+  // A genitive on the noun to its left (social-ties.md#genitive: `danal om bawan`), the same hook.
+  if (detail.key === "unit:hook" || detail.key === "hookJob:genitive") return termHook(detail, tables);
   // Joined adjectives (joins.md: `zodozel gonumul gelazem gal`, `[z-dog | [g-angry | g-big | g-and]]`), the list as a predicate is.
   if (detail.key === "unit:gCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) return predicateTerm(detail.hosted, tables);
   if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
