@@ -11,7 +11,7 @@ import type { ListStyle } from "./lists.js";
 import { assignedTags } from "./tags.js";
 import { actOrder, isStatementAct } from "./acts.js";
 import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
-import { offsetGroundsDetail } from "./grounds-offset.js";
+import { offsetGroundsDetails } from "./grounds-offset.js";
 import { placeHinges, type ClauseTerm } from "./frames-hinge.js";
 import { placeSays } from "./frames-say.js";
 import { earlyPieces } from "./frames-order.js";
@@ -205,9 +205,9 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClau
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, (detail) => adverb(detail, tables), writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
-  const grounds = offsetGroundsDetail(view);
+  const grounds = offsetGroundsDetails(view);
   const unshared = claim.details.filter((detail) => !sharedAdverbs.has(detail));
-  const details = placeAll(unshared.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && detail !== grounds));
+  const details = placeAll(unshared.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && !grounds.includes(detail)));
   const asked = placeAll(unshared.filter(hostsBlank));
   const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after, ...asked.hinges];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).

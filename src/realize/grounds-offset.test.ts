@@ -34,4 +34,9 @@ describe("realizer: a date on a channel", () => {
       assert.deepEqual(realized(text), [text], text);
     }
   });
+
+  it("writes a forecast channel's date and its grounds both (dated-channel.md#counting-from-now)", () => {
+    const text = "verulal thubol bl_ blarl zugalal gagulel.";
+    assert.deepEqual(realized(text), [text]);
+  });
 });

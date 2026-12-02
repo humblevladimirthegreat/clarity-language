@@ -44,10 +44,10 @@ function channelDateDetail(view: MeaningReading): MeaningDetail | undefined {
   return view.claim.details.find((detail) => detail.kind === "adverb" && detail.key === "lexReading:number" && !detail.hosted && !detail.details?.length && JSON.stringify(detail.values) === labels[0]);
 }
 
-/** The claim detail a channel writes, as its grounds or its date, which the claim's details leave out. */
-export function offsetGroundsDetail(view: MeaningReading): MeaningDetail | undefined {
-  const grounds = groundsClaimDetail(view);
-  const date = channelDateDetail(view);
-  if (grounds && date) throw new Unrealized("noRule", "a channel with both a date and grounds");
-  return grounds ?? date;
+/**
+ * The claim details a channel writes, its grounds and its date, which the claim's details leave out: a forecast channel
+ * can carry both (`verulal thubol blrel blarl zugalal gagulel.`, a label then the grounds' stand-in word).
+ */
+export function offsetGroundsDetails(view: MeaningReading): MeaningDetail[] {
+  return [groundsClaimDetail(view), channelDateDetail(view)].filter((detail): detail is MeaningDetail => detail !== undefined);
 }
