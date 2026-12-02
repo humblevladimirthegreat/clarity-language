@@ -170,7 +170,10 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   const early = earlyPieces(view, slots.early, new Set(framed.keys()));
   const claim = view.claim;
   // A clause in a role is its stand-in word, written with the clause after the body (stand-in-roles.md#stand-in-words).
-  const roles = ROLES.filter((r) => claim.roles[r] && !standIns.role(claim.roles[r]!, r));
+  // A noun every joined verb shares goes after the join, inside the verb list (verb-and-stance-joins.md#vp-clause-forms:
+  // `[v-cooking | v-eat | v-and | d-popcorn]`), so it leaves its own slot.
+  const shared = view.links.find((link) => link.kind === "verbShared")?.values?.part as Role | undefined;
+  const roles = ROLES.filter((r) => r !== shared && claim.roles[r] && !standIns.role(claim.roles[r]!, r));
   // Framed roles keep the default slots, filled in the order their frames cover each other.
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
@@ -190,8 +193,9 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     restrictor: (frame) => restrictorOnHook(frame, tables),
     clause: (reading) => claimGloss(reading, tables),
   };
-  // A blank that completes another word comes first together with that word (questions.md#fill-ask: `el bar`, `abam zar`).
-  const hostsBlank = (detail: MeaningDetail): boolean => detail.hosted?.kind === "blank";
+  // A blank that completes another word comes first together with that word (questions.md#fill-ask: `el bar`, `abam zar`),
+  // as an asked adverb does (`yel thar zazozon vowurol`).
+  const hostsBlank = (detail: MeaningDetail): boolean => detail.hosted?.kind === "blank" || detail.values.ask === "fillAsk";
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, (detail) => adverb(detail, tables), writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail) && !occasions.has(detail)));
@@ -238,7 +242,12 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   const after = placed.filter((_, i) => roles[i] === "b").flatMap(piece);
   // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
   const verbWords = (term: MeaningTerm): string => standIns.verb(term, tables) ?? verbTerm(term, tables, style);
-  const verb = claim.verb ? withAttached("v", carrying(claim.verb, verbWords(claim.verb))) : [];
+  const withShared = (words: string): string => {
+    if (shared === undefined) return words;
+    if (!claim.roles[shared] || !words.endsWith("]")) throw noRule(`a verbShared link on a /${shared}/ role the verb list does not take`);
+    return `${words.slice(0, -1)} | ${piece(shared).join(" | ")}]`;
+  };
+  const verb = claim.verb ? withAttached("v", carrying(claim.verb, withShared(verbWords(claim.verb)))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
   // the receiver stays right after the verb; a statement or prohibition keeps the verb late.
   const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act))) : "statement";

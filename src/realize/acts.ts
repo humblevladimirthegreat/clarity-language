@@ -7,7 +7,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
 import { leaf } from "./words.js";
-import { leafOf, marked, ownFrames, plainWord, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
+import { leafOf, marked, ownFrames, plainWord, roleTerm, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
 import { stanceFrame } from "./frames-stance.js";
@@ -146,7 +146,7 @@ export const isStatementAct = (frame: MeaningFrame): boolean =>
  * left out (speech-moves.md#speech-act-beginner); a stacked one is written.
  */
 export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
-  if (frame.key === "reading:greeting") return isGreeting(frame, slots);
+  if (frame.key === "reading:greeting") return isGreeting(frame, slots) || talkLengthGreeting(frame, slots);
   if (frame.key !== "edge:force") return false;
   // An act a sentence linker carries over from the sentence before (sentence-linkers.md#sentence-linkers: `yel … xezem
   // …`, the later sentence asks too): the earlier sentence's act word writes it, so this one writes no word.
@@ -182,6 +182,22 @@ function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
   if (name.values?.citation !== "bare" || claim.roles.z !== name) return false;
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending")) return false;
   return frame.values.ending === name.values.ending;
+}
+
+/**
+ * A greeting that says how long the speaker can talk (conversation-length.md#conversation-length: `alazuxen.`,
+ * `Alazun-ask`; `uwexun.`, `speaker-passing`): the name it greets with, a bare citation, and the stance vowel's
+ * label after it, the whole turn. The reader hosts the name on the frame and leaves the claim empty.
+ */
+function talkLengthGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
+  const name = frame.hosted;
+  const length = TALK_LENGTH[frame.values.stanceVowel ?? ""];
+  if (!length || (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) || name.values?.citation !== "bare") return false;
+  const { claim } = slots.view;
+  if (Object.keys(claim.roles).length || claim.verb || claim.predicate.length || claim.details.length) return false;
+  if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending" && k !== "stanceVowel")) return false;
+  slots.opening.push(`${roleTerm(name, "z", undefined, slots.tables)}-${length}`);
+  return true;
 }
 
 /** The `call` family: a call, an opening `/y/` word before the act words. */

@@ -6,7 +6,7 @@
  * file (`termRealizers`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { seamGloss } from "../parse/gloss-inverse.js";
+import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
 import { quoteVerbWord } from "./terms-quote.js";
@@ -194,6 +194,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   if (root && ending === "r" && bare) return `${pos}-←${leafOf(pos, root, "l", tables).slice(pos.length + 1)}`;
   // A name on another letter (proper-names.md: `huronon`, `h-Uronon`) is its own root on **-n**, as a thing's name is.
   if (root && ending === "n" && bare) return leaf(pos, root, "n", tables) ?? `${pos}-${root.charAt(0).toUpperCase()}${root.slice(1)}n`;
+  if (root && detail.values.built === "lateral") return lateralWord(detail, pos, root, tables);
   if (!root || !isEnding(ending) || ending === "n") throw noRule(`${detail.key} that is not a plain content word`);
   // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
   if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
@@ -225,6 +226,24 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
   const restrictor = restrictors.length ? [restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables)] : [];
   return unit([...moods, ...degrees, ...restrictor, ...asOfPairs, withPlural(head, detail.values), ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
+}
+
+/**
+ * A viewpoint lateral (viewpoint.md#viewpoint-laterals): its direction root's label, `th`, then its anchor, a name on
+ * the word's ending (`hewuhothazozon`, `h-west-th-Azozon`), or a landmark, `e` and the ending, with the landmark as the
+ * `bl-` word right after it (`honuhothel blohel`, `[h-north-th-landmark | bl-door]`).
+ */
+function lateralWord(detail: MeaningDetail, pos: string, root: string, tables: ClassifyTables): string {
+  const { ending, anchor, landmark, reach, built: _, root: __, ...rest } = detail.values;
+  if (!isEnding(ending) || Object.keys(rest).length || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key}: a lateral with more than its anchor`);
+  const direction = leafOf(pos, root, "l", tables).slice(pos.length + 1);
+  if (landmark === "true") {
+    if (reach !== "e" || anchor !== undefined || !detail.hosted) throw noRule(`${detail.key}: a lateral's landmark not on e`);
+    return unit([`${pos}-${direction}-th-landmark`, landmarkOf(detail.hosted, tables)]);
+  }
+  if (!anchor || reach !== undefined || detail.hosted || ending !== "n") throw noRule(`${detail.key}: a lateral's anchor that is not a name`);
+  const name = leaf("z", anchor, "n", tables)?.slice(2) ?? `${anchor.charAt(0).toUpperCase()}${anchor.slice(1)}n`;
+  return `${pos}-${direction}-th-${name}`;
 }
 
 /**
@@ -284,6 +303,14 @@ export function landmarkOf(term: MeaningTerm, tables: ClassifyTables, style: Lis
 export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // A number adverb (number-roles.md#number-as-adverb-by-marker: `hragel`, *three times*).
   if (detail.key === "lexReading:number") return hNumberLeaf(detail);
+  // An asked adverb (verb-and-stance-joins.md#standalone-stance-joins: `yel thar zazozon vowurol`, `th-why`): its
+  // letter, series and ending, by their fill-ask gloss.
+  if (detail.values.ask === "fillAsk") {
+    const { pos, series, ending } = detail.values;
+    const gloss = pos && series && ending ? fillAskGloss(`${pos}${series}${ending}`, tables) : undefined;
+    if (gloss) return gloss;
+    throw noRule(`an asked adverb ${detail.key}`);
+  }
   if (detail.key !== "unit:h") throw noRule(`claim detail ${detail.key}`);
   return plainWord(detail, "h", detail.values.root, tables);
 }
@@ -312,7 +339,8 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === STIMULUS) return stimulusAdjective(detail, tables);
   // A hook on the noun before it (extra-noun-hooks.md: `zodozel om bazozor`, `[z-dog | [used-by | b-←Azozon]]`).
   // A genitive on the noun to its left (social-ties.md#genitive: `danal om bawan`), the same hook.
-  if (detail.key === "unit:hook" || detail.key === "hookJob:genitive") return termHook(detail, tables);
+  // An extra-noun hook on the noun to its left (extra-noun-hooks.md: `bohahal em buwen`, `[b-house | [near | b-speaker]]`).
+  if (detail.key === "unit:hook" || detail.key === "hookJob:genitive" || (detail.key === "hookJob:extraNoun" && detail.values.onLeft === "true")) return termHook(detail, tables);
   // Joined adjectives (joins.md: `zodozel gonumul gelazem gal`, `[z-dog | [g-angry | g-big | g-and]]`), the list as a predicate is.
   if (detail.key === "unit:gCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) return predicateTerm(detail.hosted, tables);
   if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);

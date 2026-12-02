@@ -8,7 +8,8 @@ import { detailEntry } from "./entries.js";
 import { hNumberLeaf } from "./numbers.js";
 
 /** The keys a plain adverb comes under. */
-export const isPlainAdverb = (detail: MeaningDetail): boolean => detail.key === "unit:h" || detail.key === "lexReading:number";
+export const isPlainAdverb = (detail: MeaningDetail): boolean =>
+  detail.key === "unit:h" || detail.key === "lexReading:number" || (detail.kind === "adverb" && detail.values.ask === "fillAsk");
 
 /** The `adverb` and `degree` detail realizer (details.ts): a plain adverb, before the verb. */
 export function adverbDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {

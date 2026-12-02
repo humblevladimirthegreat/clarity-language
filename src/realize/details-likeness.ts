@@ -23,13 +23,23 @@ export type RelationWriters = { degree: (detail: MeaningDetail) => string; landm
 export function relationWord(detail: MeaningDetail, pos: string, writers: RelationWriters): string {
   const gloss = detail.values.gloss;
   if (!gloss || detail.values.root) throw noRule(`${detail.key} that is not one relation word`);
-  if (detail.content || detail.frames?.length) throw noRule(`${detail.key} with its own frame`);
+  if (detail.content || detail.frames?.some((frame) => !isOwnHinge(frame, detail))) throw noRule(`${detail.key} with its own frame`);
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:w" || d.details?.length) throw noRule(`${d.key} on ${detail.key}`);
     return writers.degree(d);
   });
   const word = unit([...degrees, `${pos}-${gloss}`]);
   return detail.hosted ? unit([word, writers.landmark(detail.hosted)]) : word;
+}
+
+/**
+ * The hinge frame a `/ɡ/` condition word brings with it (say-reasons.md: `hual zerulal gohem blugalal`, `[z-rain | [g-if |
+ * bl-cloud]]`): the word's own key and values, nothing more, which reading the word makes again.
+ */
+function isOwnHinge(frame: NonNullable<MeaningDetail["frames"]>[number], detail: MeaningDetail): boolean {
+  if (frame.family !== "hinge" || frame.key !== detail.key || frame.hosted || frame.party || frame.content || frame.inner?.length || frame.details?.length) return false;
+  const own = Object.entries(frame.values);
+  return own.length === Object.keys(detail.values).length && own.every(([k, v]) => detail.values[k] === v);
 }
 
 /** The `likeness` detail realizer (details.ts): `h-like` and its landmark, before the verb (relations.md#likeness). */
