@@ -6,6 +6,8 @@
  * and that every id in `constructionRegistry()` maps to a row (interpreter.md#construction-ids).
  */
 import { FRAME_KEYS, type FrameFamily, type FrameReach } from "../parse/scope.js";
+import { fillFromRows, FROM_ROWS, type FromRows } from "../parse/scope-rows.js";
+import { rowClasses, rowTokenKeys } from "./read-rows.js";
 
 /** `frame:<family>`, `detail:<kind>`, `label`, `link`, or `structure`. */
 export type ClassName = `frame:${FrameFamily}` | `detail:${string}` | "label" | "link" | "structure";
@@ -18,8 +20,11 @@ export type ClassRow = {
   reach?: FrameReach;
 };
 
-/** Rows that are not frames, transcribed from the note. */
-const OTHER_ROWS: Record<string, ClassRow> = {
+/**
+ * Rows that are not frames, transcribed from the note. A `FROM_ROWS` entry comes from the construction rows in
+ * `src/grammar/` whose `reads.classKey` is the key (read-rows.ts).
+ */
+const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "unit:np": { cls: "structure", anchor: "clause.md#who-acts-and-the-action" },
   "unit:vp": { cls: "structure", anchor: "clause.md#who-acts-and-the-action" },
   "unit:predicate": { cls: "structure", anchor: "predication.md#identity" },
@@ -45,7 +50,7 @@ const OTHER_ROWS: Record<string, ClassRow> = {
   "lexReading:standInNamed": { cls: "link", anchor: "stand-in-roles.md#speech-act-verbs" },
   "lexReading:standInBack": { cls: "link", anchor: "stand-in-vowels.md#stand-in-back" },
   "lexReading:listVerb": { cls: "structure", anchor: "list-verbs.md#list-verbs" },
-  "lexReading:joinRelation": { cls: "detail:relation", anchor: "join-relations.md#join-relations" },
+  "lexReading:joinRelation": FROM_ROWS,
   "lexReading:number": { cls: "structure", anchor: "number-roles.md#number-as-verb-by-marker" },
   "wordFamily:content": { cls: "structure", anchor: "phonology.md#word-edges" },
   "wordFamily:number": { cls: "structure", anchor: "numbers.md#counts" },
@@ -73,8 +78,8 @@ const OTHER_ROWS: Record<string, ClassRow> = {
   "overlay:clause_hinge:*:as-of.ledger": { cls: "detail:time", anchor: "as-of.md#as-of" },
   "overlay:clause_hinge:*:as-of.bookmark": { cls: "detail:time", anchor: "as-of.md#as-of" },
   "overlay:list_verb:v": { cls: "structure", anchor: "list-verbs.md#list-verbs" },
-  "overlay:join_relation:g": { cls: "detail:relation", anchor: "join-relations.md#join-relations" },
-  "overlay:join_relation:h": { cls: "detail:relation", anchor: "join-relations.md#join-relations" },
+  "overlay:join_relation:g": FROM_ROWS,
+  "overlay:join_relation:h": FROM_ROWS,
   "overlay:locative:h": { cls: "detail:place", anchor: "locative-relations.md#locative-relations" },
   "overlay:locative:g": { cls: "detail:place", anchor: "locative-relations.md#locative-relations" },
   "overlay:likeness:h": { cls: "detail:likeness", anchor: "clause.md#extra-nouns" },
@@ -156,7 +161,7 @@ const OTHER_ROWS: Record<string, ClassRow> = {
 
 /** Every key of the classification table, frame rows from scope.ts. */
 export const CLASSES: Readonly<Record<string, ClassRow>> = {
-  ...OTHER_ROWS,
+  ...fillFromRows(OTHER_TABLE, rowClasses(), "CLASSES"),
   ...Object.fromEntries(
     Object.entries(FRAME_KEYS).map(([key, row]) => [key, { cls: `frame:${row.family}` as ClassName, anchor: row.anchor, reach: row.reach }]),
   ),
@@ -219,15 +224,16 @@ const SENTENCE: [RegExp, string][] = [
   [/^(likenessWPair\.|gPackage\.likenessWPair$)/, "slot:likeness"],
 ];
 
-const TOKEN: Record<string, string> = {
+/** `token.<tail>` ids → keys. A `FROM_ROWS` entry is the `reads.classKey` of the construction row `token.<tail>`. */
+const TOKEN_TABLE: Record<string, string | FromRows> = {
   hook: "wordFamily:hook",
   writingSpanSlot: "wordFamily:writingSpan",
   writingSpan: "wordFamily:writingSpan",
   standIn: "lexReading:standIn",
   join: "wordFamily:joinMarker",
   listVerb: "lexReading:listVerb",
-  joinRelationG: "lexReading:joinRelation",
-  joinRelationH: "lexReading:joinRelation",
+  joinRelationG: FROM_ROWS,
+  joinRelationH: FROM_ROWS,
   greeting: "lexReading:greeting",
   polar: "edge:polar",
   force: "edge:force",
@@ -240,6 +246,8 @@ const TOKEN: Record<string, string> = {
   sameRole: "lexReading:sameRole",
   citationFallback: "lexReading:ordinary",
 };
+
+const TOKEN = fillFromRows(TOKEN_TABLE, rowTokenKeys(), "construction key token");
 
 /**
  * The table key a construction id maps to (interpreter.md#construction-ids), or undefined when none does.

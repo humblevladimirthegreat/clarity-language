@@ -9,6 +9,7 @@
  * frame sits under and which claim nothing.
  */
 import type { FrameFamily, FrameMember } from "./scope.js";
+import { fillProfiles, type ProfileFromRows } from "./scope-rows.js";
 
 /** The decided rule: the earlier in the text covers the later. */
 export const TEXT_ORDER = "clause.md#which-covers-which";
@@ -116,9 +117,10 @@ const REACH_FAMILIES: FrameFamily[] = ["stance", "intention", "hinge", "sake", "
 
 /**
  * The profiles. Their order is the order a text-order row lists its extra anchors in, and the order of the remarks'
- * anchors on the rows where two remarks commute.
+ * anchors on the rows where two remarks commute. A `{ fromRows }` place takes its profile from the family row in
+ * `src/grammar/` (scope-rows.ts).
  */
-export const PROFILES: readonly FamilyProfile[] = [
+const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
   {
     family: "force",
     seat: "edge",
@@ -191,7 +193,7 @@ export const PROFILES: readonly FamilyProfile[] = [
   },
   { family: "contrary", seat: "body", order: "text", remark: CONTRARY },
   { family: "say", seat: "body", order: "text" },
-  { family: "holder", seat: "body", order: "covers", orderAnchor: HOLDER, underForce: HOLDER },
+  { fromRows: "holder" },
   {
     family: "intention",
     seat: "body",
@@ -229,6 +231,9 @@ export const PROFILES: readonly FamilyProfile[] = [
     text: [{ anchors: ["joins.md#everything-ua"], with: ["binder"] }],
   },
 ];
+
+/** The profiles, each `{ fromRows }` place filled from its family row. */
+export const PROFILES: readonly FamilyProfile[] = fillProfiles(PROFILE_TABLE);
 
 const over = (family: FrameFamily, ...anchors: string[]): PairCase => ({ order: "over", over: family, anchors });
 const commutes = (...anchors: string[]): PairCase => ({ order: "commutes", anchors });

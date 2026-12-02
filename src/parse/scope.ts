@@ -3,7 +3,7 @@
  *
  * Two tables from `docs/meta/interpreter.md`:
  * - {@link FRAME_KEYS}: the frame rows of the classification table (key → family, and whether the form reaches the
- *   whole clause), copied as data.
+ *   whole clause), copied as data, with the entries a family row in `src/grammar/` states joined in (scope-rows.ts).
  * - {@link PAIR_ROWS}: the pair table, one row per pair of families, with the anchor of its rule, derived from the family
  *   profiles (`scope-profiles.ts`).
  *
@@ -14,6 +14,7 @@
 import { overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
+import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
 import { stackKind } from "./series.js";
 import { isGreeting, isNoKindFence } from "./ast-walk.js";
 import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance } from "./types.js";
@@ -46,8 +47,11 @@ export type FrameReach = "clause" | "adjective" | "list" | "noun" | "word" | "ne
 
 export type FrameKeyRow = { family: FrameFamily; reach: FrameReach; anchor: string };
 
-/** The frame rows of the classification table (interpreter.md#classification-table). */
-export const FRAME_KEYS: Readonly<Record<string, FrameKeyRow>> = {
+/**
+ * The frame rows of the classification table (interpreter.md#classification-table). A `FROM_ROWS` entry comes from a
+ * family row's `forms` in `src/grammar/` (scope-rows.ts).
+ */
+const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
   "unit:writingSpan": { family: "quote", reach: "nested", anchor: "spans.md#writing" },
   "hookJob:zone": { family: "contrary", reach: "clause", anchor: "contrary-to.md#contrary-to-stance" },
   "lexReading:sake": { family: "sake", reach: "clause", anchor: "sakes.md#word-shape" },
@@ -60,7 +64,7 @@ export const FRAME_KEYS: Readonly<Record<string, FrameKeyRow>> = {
   "lexReading:unknown": { family: "unknown", reach: "nested", anchor: "" },
   "wordFamily:say": { family: "say", reach: "clause", anchor: "permission-consent.md#say-words" },
   "xFamily:sake": { family: "sake", reach: "clause", anchor: "sakes.md#word-shape" },
-  "xFamily:holder": { family: "holder", reach: "clause", anchor: "holder.md#naming-a-holder" },
+  "xFamily:holder": FROM_ROWS,
   "xFamily:ability": { family: "ability", reach: "word", anchor: "can-and-cant.md#ability" },
   "overlay:sake:th": { family: "sake", reach: "clause", anchor: "sakes.md#word-shape" },
   "overlay:sake:w": { family: "sake", reach: "adjective", anchor: "sakes.md#personal-possession" },
@@ -118,6 +122,8 @@ export const FRAME_KEYS: Readonly<Record<string, FrameKeyRow>> = {
   "reading:bareQuestion": { family: "force", reach: "clause", anchor: "questions.md#question" },
   "reading:greeting": { family: "force", reach: "clause", anchor: "word-endings.md#greeting" },
 };
+
+export const FRAME_KEYS: Readonly<Record<string, FrameKeyRow>> = fillFromRows(FRAME_KEY_TABLE, frameKeyRows(), "FRAME_KEYS");
 
 /** Which member of a family a frame is, where a pair row tells members apart. */
 /** `repeat`: either word of a doubled act word (more-turn-words.md#doubled-act). */

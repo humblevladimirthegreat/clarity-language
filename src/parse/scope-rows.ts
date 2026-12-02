@@ -1,0 +1,104 @@
+/**
+ * The scope stage's entries that the grammar files state (executable-grammar-tables pilot): frame-key rows from a family
+ * row's `forms`, and family profiles from a family row.
+ *
+ * A table keeps each moved entry in its place as {@link FROM_ROWS} (or `{ fromRows: family }` in a list), so the joined
+ * table keeps its keys and order; {@link fillFromRows} puts the row's entry there. A place with no row, or two rows that
+ * give one key different entries, is an error at load. The row files are literals, so nothing here uses a Node API.
+ */
+import { GRAMMAR_FILES } from "../grammar/index.js";
+import type { AnchorCite, FamilyRow, GrammarFile, MemberRow } from "../grammar/types.js";
+import type { FamilyProfile, MemberProfile } from "./scope-profiles.js";
+import type { FrameFamily, FrameKeyRow } from "./scope.js";
+
+/** A table entry whose value comes from the grammar files. */
+export const FROM_ROWS = "fromRows";
+export type FromRows = typeof FROM_ROWS;
+
+/** A cite's anchor as `page.md#id`: a bare `id` or `#id` is on the grammar file's own page. */
+export function rowAnchor(anchor: string, file: GrammarFile): string {
+  const hash = anchor.indexOf("#");
+  if (hash < 0) return `${file.page}#${anchor}`;
+  return hash === 0 ? `${file.page}${anchor}` : anchor;
+}
+
+/**
+ * The table with each {@link FROM_ROWS} entry replaced by the rows' entry for its key, in the table's order. `rows` gives
+ * every entry the grammar files state for a key; they must agree.
+ */
+export function fillFromRows<V>(table: Record<string, V | FromRows>, rows: Map<string, V[]>, what: string): Record<string, V> {
+  return Object.fromEntries(
+    Object.entries(table).map(([key, value]) => {
+      if (value !== FROM_ROWS) return [key, value as V];
+      const found = rows.get(key) ?? [];
+      if (found.length === 0) throw new Error(`${what} ${key}: marked fromRows, but no grammar row states it`);
+      const first = JSON.stringify(found[0]);
+      if (found.some((v) => JSON.stringify(v) !== first)) throw new Error(`${what} ${key}: the grammar rows disagree (${found.map((v) => JSON.stringify(v)).join(" / ")})`);
+      return [key, found[0] as V];
+    }),
+  );
+}
+
+/** Push `value` under `key`. */
+export function collect<V>(map: Map<string, V[]>, key: string, value: V): void {
+  map.set(key, [...(map.get(key) ?? []), value]);
+}
+
+const FAMILY_ROWS: { row: FamilyRow; file: GrammarFile }[] = GRAMMAR_FILES.flatMap((file) => (file.families ?? []).map((row) => ({ row, file })));
+
+/** The frame-key rows each family row's `forms` state, by key. */
+export function frameKeyRows(): Map<string, FrameKeyRow[]> {
+  const out = new Map<string, FrameKeyRow[]>();
+  for (const { row, file } of FAMILY_ROWS) {
+    for (const form of row.forms) collect(out, form.key, { family: row.family, reach: form.reach, anchor: rowAnchor(form.anchor, file) });
+  }
+  return out;
+}
+
+function memberProfile(m: MemberRow, file: GrammarFile): MemberProfile {
+  const anchors = (cites: AnchorCite[]): string[] => cites.map((c) => rowAnchor(c.anchor, file));
+  return {
+    id: m.id,
+    ...(m.member && { member: m.member }),
+    ...(m.keys && { keys: m.keys }),
+    ...(m.feeling && { feeling: true as const }),
+    ...(m.escapes && { escapes: m.escapes }),
+    ...(m.claims === false && { claims: false as const }),
+    ...(m.cases && { cases: m.cases.map((c) => ({ with: c.with, order: c.order, anchors: anchors(c.cites) })) }),
+    anchor: rowAnchor(m.anchor, file),
+  };
+}
+
+/** A family row as the scope stage's profile (scope-profiles.ts): the fields the pair rows are derived from. */
+export function familyProfile(row: FamilyRow, file: GrammarFile): FamilyProfile {
+  const at = (cite: AnchorCite): string => rowAnchor(cite.anchor, file);
+  return {
+    family: row.family,
+    seat: row.seat,
+    order: row.order,
+    ...(row.orderCite && { orderAnchor: at(row.orderCite) }),
+    ...(row.remark && { remark: at(row.remark) }),
+    ...(row.escapes?.holder && { escapes: { holder: at(row.escapes.holder) } }),
+    ...(row.underForce && { underForce: at(row.underForce) }),
+    ...(row.holderSeam && { holderSeam: at(row.holderSeam) }),
+    ...(row.seamHost && { seamHost: true as const }),
+    ...(row.textCites && {
+      text: row.textCites.map((t) => ({ anchors: t.cites.map(at), ...(t.with && { with: t.with }), ...(t.except && { except: t.except }) })),
+    }),
+    ...(row.members && { members: row.members.map((m) => memberProfile(m, file)) }),
+    ...(row.self && { self: true as const }),
+  };
+}
+
+/** A place in the profile list whose profile comes from the family's row. */
+export type ProfileFromRows = { fromRows: FrameFamily };
+
+/** The profile list with each `{ fromRows }` place filled from its family row, in the list's order. */
+export function fillProfiles(list: readonly (FamilyProfile | ProfileFromRows)[]): FamilyProfile[] {
+  return list.map((entry) => {
+    if (!("fromRows" in entry)) return entry;
+    const found = FAMILY_ROWS.filter(({ row }) => row.family === entry.fromRows);
+    if (found.length !== 1) throw new Error(`profile ${entry.fromRows}: marked fromRows, but ${found.length} grammar family rows state it`);
+    return familyProfile(found[0]!.row, found[0]!.file);
+  });
+}
