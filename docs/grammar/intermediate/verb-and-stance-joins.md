@@ -29,7 +29,7 @@ English joins acts with *and* or *or*: *Azozon walks and runs*. Ageben joins the
 >
 > "Azozon walks and runs."
 
-You can read every word in the table below in three parts. The first letter says what the word joins: `v` for verbs, `x` for clauses, and `th` for stance words, which the next section teaches. The vowel and the ending mean what they mean on a phrase list. So with `val` the listed acts are the only ones in play, `vam` adds *and possibly more*, and `var` stands for an act you aren't naming (`zazozon var` *Azozon does something*). The clause joins that end in `-n`, such as `xan` *and then*, are in [Sequence](/clause-sequence#sequence).
+You can read every word in the table below in three parts. The first letter says what the word joins: `v` for verbs, `x` for clauses, and `th` for stance words, which the next section teaches. The vowel and the ending mean what they mean on a phrase list. So `val` means the listed acts and no others, `vam` adds *and possibly more*, and `var` stands for an act you aren't naming (`zazozon var` *Azozon does something*). The clause joins that end in `-n`, such as `xan` *and then*, are in [Sequence](/clause-sequence#sequence).
 
 | | `-l` | `-m` | `-r` |
 |---|--------|--------|--------|
@@ -102,7 +102,7 @@ Each verb takes its own recipient the same way, so one clause can name two:
 >
 > "Alazun talks to Ahelan and pays Azozon."
 
-A hook with its `/b/`, the pair that does the job of an English preposition and its noun, is an item word too:
+A hook with its `/b/`, the pair Ageben uses where English has a preposition and its noun, is an item word too:
 
 > `zazozon vowurol al bahaham vezuvel val.`
 >
@@ -170,7 +170,7 @@ A clause join differs on shared words. Nothing is SHARED after a clause (`/x/`) 
 
 Under `/x/`, route `ao` joins a list of steps whose order is part of the message, as in a recipe or directions. Standalone **`xaol`**, with no clause before it, says the steps can go in any order.
 
-**Compare with:** clause `xan` ([sequence](/clause-sequence#sequence)) tells what happened next, one step at a time. `xaol` makes the order part of the claim: `A xaol B xaol C` says these steps go in this order. With rank `uo`, **`xuon`** steps backward: `A xuon B` says B happened before A.
+**Compare with:** clause `xan` ([sequence](/clause-sequence#sequence)) tells what happened next, one step at a time. `xaol` makes the order part of the claim: `A xaol B xaol C` says these steps go in this order. With rank `uo`, **`xuon`** tells what happened earlier: `A xuon B` says B happened before A.
 
 A clause join with no clause before it is standalone, like `zal` *nothing*: `xal` means *nothing happened*, and open `xam` adds *as far as I know*.
 
@@ -191,7 +191,7 @@ English can deny or weigh the grounds you give for a claim and keep the claim: *
 >
 > "Azozon walks, but not because of the rain."
 
-*Not because* rules the rain out as any part of the reason. So it also denies that the rain played a part ([`thahur`](/fault#fault) *partly because*) and that it is to blame (`thahul`).
+*Not because* rules the rain out as any part of the reason. So it also denies that the rain was part of the reason ([`thahur`](/fault#fault) *partly because*) and that it is to blame (`thahul`).
 
 English *not* can deny the event too, as in *Azozon does not walk*. Then the join goes on the verb (`vowurol vul`), and the reason is left as it is. Watch which word the `u` join follows:
 
@@ -303,7 +303,7 @@ With `thor`, the same question asks for one ground, the main one: `yel thor zazo
 
 The four single-vowel words are the `-r` words from the table above, asked instead of stated. As a statement `thor` says *for one main reason, not named*, and under `yel` it asks for that reason. To learn a two-vowel question, pair it with the `-l` word of the same vowel where the two match: `thuol` is *no reason to object* and `thuor` asks *What's your objection?*, and `thoel` is *equally balanced* and `thoer` asks *What are you torn between?*
 
-**Compare with:** `thul` *no judgment* withholds any stance, while a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds. To ask what caused the event (*Why does it happen?*), use [`thahum blar`](/fill-ask-jobs#why).
+**Compare with:** `thul` *no judgment* gives no stance at all, while a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds. To ask what caused the event (*Why does it happen?*), use [`thahum blar`](/fill-ask-jobs#why).
 
 #### How far a stance join reaches {#stance-join-reach}
 

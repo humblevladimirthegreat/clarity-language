@@ -23,7 +23,7 @@ A generic pronoun says *one* or *people* as a rule. A word after the join can na
 <a id="every-k"></a>
 <!-- Agent summary: *every K* = `zual` + the kind right after it on `/ɡ/` (`zual gogozel` = every cat); an item before the join is the leftover, *everything but X* (`zogozel zual`); the same `ua` join does both. Standalone `zual` = *everything* / *everyone*. `zuam` + kind = open, *every K, as far as I know* ≈ *K in general*; `zuan` + kind = the kind itself. The kind word after the `ua` join takes no `-x`. Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x` on the verb (`zual gogozel vehohelx.`). The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el bohahal vehohel.`). *No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`). Near miss: `zodozel zul`, dog before the join = *not a dog*. -->
 
-For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`. You know `zual` from [joins](/joins#everything-ua): on its own it's *everything* or *everyone*, and one item before it is the one thing left out. The same `ua` join does both jobs, so watch which side of it the cat is on:
+For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`. You know `zual` from [joins](/joins#everything-ua): on its own it's *everything* or *everyone*, and one item before it is the one thing left out. The same `ua` join is in both *every cat* and *everything but the cat*, so watch which side of it the cat is on:
 
 > `zual gogozel`
 >
@@ -110,7 +110,7 @@ After `zual` or `zuam` and its kind, one more `/ɡ/` word is a [property](/predi
 >
 > "Every fire is hot."
 
-Open `zuam` makes the same claim and leaves the list of exceptions open, the way `-m` leaves any list open: *every cat, as far as I know*. You aren't saying that you know of exceptions. You only don't rule them out. English makes this everyday general claim with a bare plural (*cats are sleepy*) or with *cats in general*. Watch the join's ending in this pair:
+Open `zuam` makes the same claim and leaves the list of exceptions open, the way `-m` leaves any list open: *every cat, as far as I know*. You aren't saying that you know of exceptions, only that you don't rule them out. English makes this everyday general claim with a bare plural (*cats are sleepy*) or with *cats in general*. Watch the join's ending in this pair:
 
 > `zual gogozel guzemel.`
 >
@@ -227,7 +227,7 @@ English *you* covers both the person listening and people in general, and in Age
 
 | Form | Picks | English |
 |------|-------|---------|
-| `awan` | the person actually listening | *you* |
+| `awan` | the person listening | *you* |
 | `zeyel zar` | some person who exists, unknown or unsaid who | *someone* |
 | `eyen` | nobody in particular; true of people as a rule, with exceptions | *one*, generic *you* |
 | `zuam geyel` | people in general, as far as I know | *people in general* |
@@ -239,7 +239,7 @@ As a topic, `xeyen` (*now, about people in general*) makes the [topic pronoun](t
 ### Every and none, by set {#kind-domains}
 <!-- Agent summary: name the set a claim covers = a SHARED word after the join that bounds it. *Everyone we know* = `zual gwedanam blayan`: the undergoer role compound of *know* with pair reach, the other party in a `bl-` word (`gwedanam blayan` = known to the two of us; `blayan` = the two of you together). The same word after other joins: `zuam gwedanam blayan` exceptions left open; `zal gwedanam blayan` = nobody we know; `zarx gwedanam blayan` = some people we know; `zual gwedanam blayan zul` = not everyone we know. Change the `bl-` word to change the set: `zual gwedanam bluwen` = everyone I know. Plain `zual geyel` = the people in this situation. A named set lets the listener name someone in it. -->
 
-*Everyone hates me* and *nobody ever listens* hide how far they reach. To name the set a claim covers, put a SHARED word after the join that bounds it. For *everyone we know*, that word is the undergoer [role compound](/roles#the-undergoer-d) of *know*, which names whoever is known. It carries [pair reach](/label-seams#reach-relative), which says the label holds toward one other party, and that party goes in a `bl-` word right after it: `gwedanam blayan` is *known to the two of us*.
+English *everyone hates me* and *nobody ever listens* don't say which people they cover. To name the set a claim covers, put a SHARED word after the join that bounds it. For *everyone we know*, that word is the undergoer [role compound](/roles#the-undergoer-d) of *know*, which names whoever is known. It carries [pair reach](/label-seams#reach-relative), which says the label holds toward one other party, and that party goes in a `bl-` word right after it: `gwedanam blayan` is *known to the two of us*.
 
 > `zual gwedanam blayan vezuvel.`
 >
@@ -272,9 +272,9 @@ Once the set is named, the listener can name someone in it, which an unbounded *
 ### Bound tags {#bound-tags}
 <!-- Agent summary: a tag right after a `zual`, `zuam` or `zul` phrase, with or without the kind, binds = names each member in turn, not the group: `zual gogozel zwal` = every cat, each one A; a `zwar` after it = whichever cat is up. After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`); *all together* stays collective `-x` on the verb. Table: `zogozel zwal` a cat A; `zual gogozel zwal`; `zul gogozel zwal` no cat A; `zual zwal` everything, each one A; `zuam gogozel zwal`; `zwan` or a name = one fixed one. A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`). Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase carries on (`zogozel zwal vezuvel. zwar guzemel.`). A tag assigned inside the reach expires with it. Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence. Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence. Connectives: *and* / *or* = set joins, *not* = `vul` / `zul`, *if* / *only if* / *iff* = condition hinges inside the reach, *x is y* = identity. Two variables of one kind → two tags (`zual gogozel zwal dual gogozel dwol vayebel.`). A pair (`zwaor`) recalls two bound tags inside their reach. Bound tag = explicit form of the resume-after-`blarl` rule. -->
 
-A [tag](/tag-pronouns#naming-with-a-tag) is a label you choose for a person or thing, such as A, so that you can recall it later. Right after a `zual`, `zuam`, or `zul` phrase, with or without the kind, a tag **binds**: it names each member in turn, not the group. `zual gogozel zwal` is *every cat, each one A*, and a `zwar` after it is whichever cat is up. After an ordinary list, a tag still names the whole group (`zodozel zogozel zam zwal` is *a dog and a cat, call them A*), and *all of them together* stays [collective `-x`](/plurality) on the verb.
+A [tag](/tag-pronouns#naming-with-a-tag) is a label you choose for a person or thing, such as A, so that you can recall it later. Right after a `zual`, `zuam`, or `zul` phrase, with or without the kind, a tag **binds**: it names each member in turn, not the group. `zual gogozel zwal` is *every cat, each one A*, and a `zwar` after it is the cat named on that turn. After an ordinary list, a tag still names the whole group (`zodozel zogozel zam zwal` is *a dog and a cat, call them A*), and *all of them together* stays [collective `-x`](/plurality) on the verb.
 
-The table sets each shape next to the way logic writes it. The first five rows put the tag after a phrase, and the last row is a constant: `zwan`, like a name, is one fixed individual.
+The table sets each shape next to the way logic writes it, with a variable *x* where Ageben has the tag. The first five rows put the tag after a phrase, and the last row is a constant: `zwan`, like a name, is one fixed individual.
 
 | Logic | Ageben | English |
 |-------|--------|---------|

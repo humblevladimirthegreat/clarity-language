@@ -69,7 +69,7 @@ When their own `val` or `vel` closes them first, `vul` denies what that inner li
 
 You already know single-item *just X* and standalone *nothing* / *everything*. The tables below are the rest of the set readings with one item or none. Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins)).
 
-Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive) and `u` (deny). The endings are closed `-l`, open `-m`, `-r` for a member you aren't naming, and `-n` for a fixed phrase or, on `zan`, a name. To know which table a join word is in, count the items before it.
+Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive, the *and/or* join) and `u` (deny). The endings are closed `-l`, open `-m`, `-r` for a member you aren't naming, and `-n` for a fixed phrase or, on `zan`, a name. To know which table a join word is in, count the items before it.
 
 **Set: single-item**
 
@@ -171,7 +171,7 @@ The `-r` forms have the same readings as with one item, without the X: `zar` is 
 >
 > "Azozon sees something else."
 
-Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone* or *everything* as a fixed phrase. `zan` is *null* or *void*. With items before it, `-n` instead names the bundle.
+Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone* or *everything* as a fixed phrase. `zan` is *null* or *void*, and with items before it, `-n` instead names the bundle.
 
 ### Practice {#intermediate-practice}
 
