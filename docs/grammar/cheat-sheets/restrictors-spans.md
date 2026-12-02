@@ -201,7 +201,7 @@ Braces `{ … }` group one chunk so a binder inside reaches only it. The edges a
 |-----|---------|---------|-------|
 | [A possibility, on one chunk](/scope-islands#scope-islands) | `zazozon { hogugem zodozel gerulol } vayebel.` | *Azozon saw what was possibly a red dog.* | I |
 | [A join, on one pair](/scope-islands#scope-islands) | `zazozon { zalazun zal } zam vowurol.` | *Azozon and (just Alazun) walk.* | I |
-| [A recipient first, then the binder](/scope-islands#scope-islands) | `zazozon { balazun hogugem } vezuyol.` | *Azozon talks, possibly to Alazun.* | I |
+| [A recipient with the binder, in either order](/scope-islands#scope-islands) | `zazozon { hogugem balazun } vezuyol.` | *Azozon talks, possibly to Alazun.* | I |
 
 ## Don't mix up {#dont-mix-up}
 

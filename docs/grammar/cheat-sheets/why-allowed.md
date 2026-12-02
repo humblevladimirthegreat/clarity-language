@@ -225,7 +225,7 @@ A [say word](/permission-consent#say-words) goes on `/h/`: `h`, `w`, a reach vow
 | [Requirement, by custom](/permission-consent#permission) | `zalazun vezuvel hwuvor.` | *Alazun is supposed to sleep.* | I |
 | [Ask permission](/permission-consent#permission) | `yem zuwen vehohel hwuvam.` | *May I sit?* | I |
 | [Your own *have to*](/permission-consent#permission): say who requires it | `zuwen vowurol hwuvol.` / `zuwen vowurol hwuzom.` | *I have to walk: the rules / I'm making myself* | I |
-| [Consent, by the recipient](/permission-consent#consent) | `zazozon vezuyol bahelan hwubam.` | *Azozon tells Ahelan, and Ahelan said yes.* | I |
+| [Consent, by the recipient](/permission-consent#consent) | `zazozon vezuyol bahelan hwubam.` | *Ahelan said yes to Azozon telling them.* | I |
 | [Consent, by the one it's done to](/permission-consent#consent) | `zazozon dalazun vayebel hwudam.` | *Alazun agreed to Azozon looking at them.* | I |
 | [Assumed consent, several people](/permission-consent#consent) | `zazozon vezuyol bahelan balazun bal hwubar.` | *assuming Ahelan and Alazun are OK* | I |
 | [Letting yourself](/permission-consent#consent) | `zalazun vezuvel hwuzam.` | *Alazun lets themself sleep.* | I |

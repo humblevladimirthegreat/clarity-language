@@ -144,7 +144,7 @@ Source: [relations.md](/relations)
 
 Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 
-- **closed (D-84):** a hook + `/b/` after a list item that is not the last (`zodozel om bahelan zogozel zal vowurol.`); put the item with the hook last ([list-structure.md](/list-structure#shared-after-the-join)). Parser: `listHookNotLast`.
+- **closed (D-84):** any extra-noun hook + `/b/` after a list item that is not the last (`zodozel om bahelan zogozel zal vowurol.`, `zodozel aol bohowel zogozel zal vowurol.`); put the item with the hook last ([list-structure.md](/list-structure#shared-after-the-join)). Parser: `listHookNotLast`.
 - **open:** same-role **`ael`** (and **`aem`** / **`aen`** / **`aer`**) between two words. The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`. The parser rejects it (`hookSameRoleStack`); extra-noun and discourse uses are unaffected.
 - **open:** a range of named landmarks (`al bX oel bY` as *in everything from X through Y*). A hook and a `/b/` right after a landmark are an extra noun on it, so `al bX oel bY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al burahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul bX oel bY`. A scope island cannot help: a hook is never a binder.
 - **closed (D-63):** a range between two numbers of different kinds (`zragel oel zrodol`, `zrodol oel zrawal`). Parser: `rangeEndpointKind`.

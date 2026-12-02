@@ -59,16 +59,17 @@ Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its ke
   -verb-and-stance-joins.md's `thuol` and `thor` examples (`joinSeries:uo`, `joinSeries:o`; P14)
   -`zogozelx grawagel vuzuvem.` (`gap:noSpell`; P18)
   -`zual ul banaham vowurol.` (`lexReading:ordinary`; P21)
+  -`yrobal zahelan vrobal.` on number-roles.md (`edge:interjection`; newcomer-rewrite-leftovers P5)
+  -`zazozon d<kimchi> vayebel. zalazun dwudel vayebel.` on spans-as-words.md (`anaphor:pointer`, a new one after a literal term; newcomer-rewrite-leftovers P5)
+-`hal` after an `/h/` word with its `/b/` (`zahelan vozuyel halam blozulul hal.`, more-occasions.md): the parser glosses `h-only-when`, as the reader reads it, but `src/realize/frames-occasion.ts` still says `h-never` (`lexReading:restrictor`, `unit:h`; newcomer-rewrite-leftovers P5)
 -reader gaps found by newcomer-rewrite-leftovers P1:
   -a `/w/` degree word right before a `/th/` feeling word is dropped silently: `wamezem thawethumem.` gives only `frame sake lexReading:sake` with `unread` empty (before a `/w/` feeling word it gives `{degree slot:w wamezem}`)
   -a `/ɡ/` unit plus number (`zodozel gozerom gradol`) reads as two separate adjectives on the head noun, with no measure grouping
 -reader and doc gaps found by newcomer-rewrite-leftovers P2:
   -`ozowum` is in neither `overlay:of_relation` set, so the reader takes `gozowum` as a plain adjective
-  -interpreter.md's `restrictor` row says each occasion is one simple content word, which contradicts more-occasions.md (an `/h/` word with its `/b/` word)
   -of-relations.md says *six roots* in one place and *seven roots, each with its `/h/` form* in another
   -english.md's *goal reached* and `al` rows state a rule that locative-relations.md, the page they point to, does not
 -reader and parser gaps found by newcomer-rewrite-leftovers P3:
-  -a second discourse hook in a sentence opening (`al el zalazun vowurol.`) is glossed but dropped from the tree: `src/parse/sentence-build.ts` keeps only the first `Hook` token, so the reader never sees the second
   -`parse.mjs` accepts the topic pronoun inside a cite (`xodozel zalazun d[zalen gamezem] vezuyol.`), while the reader's quote parse rejects it (`unread … (quoteParse)`)
 
 Dictionary entries (open lexicon / concepts, not the closed list above):

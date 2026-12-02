@@ -1165,7 +1165,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "dfdd59375944",
+    "hash": "d56c31fb38c0",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1447,7 +1447,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "f1f131d64834",
+    "hash": "0ef7d05cd4dc",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1462,7 +1462,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "2bfa31f8d105",
+    "hash": "a4ae660de8b8",
     "reads": [
       "docs/meta/glosses.md"
     ]
