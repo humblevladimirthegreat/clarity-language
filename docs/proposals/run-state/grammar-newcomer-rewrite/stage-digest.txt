@@ -105,6 +105,13 @@
 - P13's audit (A13) found these; avoid them: a definition in your own words that narrows the
   owner's (a resume keeps *its* role letter, where the owner lets the letter change; *a dropped
   subject is a sentence*); a closing line that calls a list *the* set when it names some members.
+- P14's audit (A14) found these; avoid them: a table rule changed to match what the parser accepts
+  (*either list*) where the parser's behaviour is a logged divergence from the page (keep the page's
+  rule); a form only your page states (`zayam`) dropped with nothing else stating it (keep every form
+  the old page taught). P14's full round trip failed the ratchet test on two new block examples whose
+  failing trip carried a join key stored at 0 (`thuol` and `thor` after stance words): run
+  `npm run round-trip -- --check` once before your report; a key it lists as new (0 → 1) means show
+  that example inline.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.

@@ -33,7 +33,9 @@
   table lead-in that says the rows *change* something when one row is the base form; a contrast
   sentence that adds a reading the owner never states (*says nothing about X*), which can contradict
   Practice; an English translation copied from a recipe page that changes the question type (a fill-ask
-  translated as a yes/no question).
+  translated as a yes/no question); a table rule changed to match what the parser accepts where that
+  is a logged divergence from the page (A14: *either list* for `wubam`); a form only the page states
+  dropped with nothing else stating it (A14: `zayam`).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
