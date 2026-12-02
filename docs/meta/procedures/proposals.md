@@ -67,6 +67,10 @@ The class comes from what the decision touches, not from the confidence. A block
 - **Following the grammar.** How the parser, interpreter or solver carries out what the owning grammar section already says.
 - **Writing.** Wording, example sentences, house cast choices, checkpoint content.
 - **Code shape.** File splits, internal helpers, script flags, so long as no format that other code relies on changes.
+- **Stated by an owner.** The owning page (the one `AGENTS.md` names for the subsystem) already states the rule or reading, and another page leaves it out or disagrees with it: add the owner's sentence there, with an example or a link, or bring the page in line. The write-up says **Settled by owner:** with the anchor and the sentence to add, in place of options.
+- **Pages and tools in line.** A change that brings a page, its examples and the tools into line and states no reading that no page states: drop a statement that no form, reader row or design note supports and that the parser rejects; state that a form is allowed when the page's own rule already covers it, the parser and reader accept it, and no page gives a cost (this is not *new learning*); place an example on the first page where all its forms are taught, with a link from the page that mentions it; fix an anchor or gloss that lags behind the page.
+
+The last two stay autonomous at any confidence. A point inside such a write-up that needs a reading no page states, or that meets a blocking test (a stage page linking the recipe track, say), is split off and takes its own class.
 
 Two rules break ties:
 

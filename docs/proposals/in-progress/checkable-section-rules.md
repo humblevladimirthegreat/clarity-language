@@ -8,8 +8,14 @@
 - The parser is checked against the blocks, never generated from them.
 - The field list is settled on a pilot of join-relations.md, discourse-hooks.md and holder.md. A section that lands mostly in `notes:` keeps a hand-written summary with layer 1 markers.
 - A divergence fails the build. There is no default for which side changes: each one is ruled on its own, whatever `newcomer-rewrite-leftovers.md` chose for its items.
+- The summaries tooling of `grammar-newcomer-rewrite.md` moved here, so it is built once, against the rendered summary: its L2, L3, L5, L6 and L7 are [A1 to A5](#units) and run after D2; its L4 (summary forms in their section) is part of D2's `block-forms`. Its L1 (summary coverage on every page) stays there. Carried over with the units, decided 2026-11-24 and 2026-11-25:
+  - On a grammar page, `outline` prints each heading's summary by default, with a flag to leave them out.
+  - No generated summary file is committed. The published agent files carry the summaries as one `llms-summaries.txt` plus one file per section, never a zip or a directory.
+  - The English helper prompt includes the summaries of the sections it links. The Ageben → English prompt tries them only as a paid eval variant, off by default. If A5 shows a clear drop in misses, the numbers go back to the user.
+  - A5's spend is approved, both checks at about 20 items each.
+  - Nothing tells an agent to rely on summaries until the build checks them: the `AGENTS.md` and agent-file lines A1 and D2 report go in at the phase that enforces `block-forms`.
 
-**Related:** [agent summaries](../../meta/grammar-docs.md#agent-summaries), [marking Ageben](../../meta/grammar-docs.md#marking-ageben), [what the build checks](../../meta/doc-style.md#what-the-build-checks), [classification table](../../meta/interpreter.md#classification-table), [word slots](../../meta/parser-pipeline.md#word-slots), [`data/word-slots.csv`](../../../data/word-slots.csv), [`data/closed-words.csv`](../../../data/closed-words.csv), [`src/lint/agent-summaries.ts`](../../../src/lint/agent-summaries.ts), [`scripts/outline.ts`](../../../scripts/outline.ts), [read-ageben.md](../../meta/procedures/read-ageben.md).
+**Related:** [agent summaries](../../meta/grammar-docs.md#agent-summaries), [marking Ageben](../../meta/grammar-docs.md#marking-ageben), [what the build checks](../../meta/doc-style.md#what-the-build-checks), [classification table](../../meta/interpreter.md#classification-table), [word slots](../../meta/parser-pipeline.md#word-slots), [`data/word-slots.csv`](../../../data/word-slots.csv), [`data/closed-words.csv`](../../../data/closed-words.csv), [`src/lint/agent-summaries.ts`](../../../src/lint/agent-summaries.ts), [`scripts/outline.ts`](../../../scripts/outline.ts), [read-ageben.md](../../meta/procedures/read-ageben.md); for A1 to A5 also [`src/retie/tokens.ts`](../../../src/retie/tokens.ts), [retie.md](../../meta/procedures/retie.md), [`scripts/lib/llms-txt.ts`](../../../scripts/lib/llms-txt.ts), [`src/english-helper/llm-prompt.ts`](../../../src/english-helper/llm-prompt.ts), [`src/parse/llm-examples.ts`](../../../src/parse/llm-examples.ts), [`scripts/llm-eval.ts`](../../../scripts/llm-eval.ts), [english-helper.md](../../meta/procedures/english-helper.md).
 
 **Order:** after `grammar-newcomer-rewrite.md` (in progress; it gives every stage page its summaries) and `newcomer-rewrite-leftovers.md` (it resolves the divergences already known, so this plan's checks start from a tree where those are settled).
 
@@ -144,16 +150,17 @@ Units write what later phases need into the run-state folder, `docs/proposals/ru
 
 ### Phases
 
-- **Phase 2, the layer 1 parts (wave: T1, T2, T3, T4).** Before the wave, the orchestrator writes `src/section-rules/types.ts` from [witness records](#witness-records), with the `Block` type from the field list the user settles under [open decision 2](#open-decisions), and commits it (one file). T2's brief carries `sets-probe.md` (where each inventory lives, which are unexported) and the named-set sources decision 1 settles. Each unit then adds one new file and its test, imports the types, and calls none of the others. Cut: T5 joins the four parts.
+- **Phase 2, the layer 1 parts (wave: T1, T2, T3, T4).** Before the wave, the orchestrator writes `src/section-rules/types.ts` from [witness records](#witness-records), with the `Block` type from the field list the user settles under [open decision 2](#open-decisions), each field marked as holding Ageben forms or not (A2's retie reads the mark), and commits it (one file). T2's brief carries `sets-probe.md` (where each inventory lives, which are unexported) and the named-set sources decision 1 settles. Each unit then adds one new file and its test, imports the types, and calls none of the others. Cut: T5 joins the four parts.
 - **Phase 3, wiring and three checks (wave: T5, C1, C2, C3).** T5 wires the parts into the summaries lint and the CLI. C1 to C3 each add one check file. They share no file: only T5 touches scripts and meta notes, and `checks/index.ts` is the orchestrator's. C1 to C3 read no layer 1 code. Cut: D1 and D5 edit files T5 leaves.
 - **Phase 4, engine A (wave: D1, D3, D4, C5).** D1 parses blocks, D3 mutates sentences, D4 indexes sections, and C5 adds term order. Each is one new file, and D1 alone edits the summaries lint. Cut: D2 and D5 build on D1, D3 and D4.
-- **Phase 5, engine B (wave: D2, D5, C4).** D2 renders, and it alone edits `scripts/outline.ts` and [agent summaries](../../meta/grammar-docs.md#agent-summaries). D5 derives witnesses, and it alone edits `scripts/lint-agent-summaries.ts`. C4 adds the expected-failure marker in the Ageben lint and reports its meta-note sentence as exact text, since D2 holds that file. Cut: the next units edit pages.
-- **Fix-ups and pilot rulings (waves of up to four F and G units).** One F unit per check from C1 to C3 and C5 that reported findings, and one G unit per pilot divergence the user ruled on at phase 1's stop. Two G units that touch the parser list single files; a file two of them share moves one to the next wave, and so does a page an F unit and a G unit both name. When a check reports nothing, the orchestrator sets its `enforced` flag. Cut: the sweep reads pages as these units left them.
+- **Phase 5, engine B (wave: D2, D5, C4, A2).** D2 renders, and it alone edits `scripts/outline.ts` and [agent summaries](../../meta/grammar-docs.md#agent-summaries). D5 derives witnesses, and it alone edits `scripts/lint-agent-summaries.ts`. C4 adds the expected-failure marker in the Ageben lint and reports its meta-note sentence as exact text, since D2 holds that file. A2 teaches retie the block format D1 reads, and edits only `src/retie/`, its script and retie.md. Cut: A1, A3 and A4 read summaries through D2's `sectionSummary`.
+- **Phase 6, summaries for agents (wave: A1, A3, A4).** A1 adds the summary dump, and it alone edits `scripts/outline.ts` and [agent summaries](../../meta/grammar-docs.md#agent-summaries). A3 publishes summaries in the agent files and reports its *Agent summaries* sentence as exact text. A4 adds summaries to the English helper prompt. They share no file: A1 holds the outline and the meta notes, A3 `scripts/lib/llms-txt.ts` and the summary lint, A4 the prompt code. Ends with the [recall gate](#gates), since A4 edits `src/english-helper/`. Cut: A5 measures A4.
+- **Fix-ups and pilot rulings (waves of up to four F and G units; the first wave also holds A5).** One F unit per check from C1 to C3 and C5 that reported findings, and one G unit per pilot divergence the user ruled on at phase 1's stop. A5 edits only its eval script, its prompt option in `src/parse/llm-prompt.ts` and english-helper.md's ablation table; a G unit that lists `src/parse/llm-prompt.ts` moves to the next wave. Two G units that touch the parser list single files; a file two of them share moves one to the next wave, and so does a page an F unit and a G unit both name. When a check reports nothing, the orchestrator sets its `enforced` flag. Cut: the sweep reads pages as these units left them.
 - **The sweep (waves of four X units).** At its start the orchestrator cuts the stage pages that have summaries, in reading order, into runs of pages: one X unit each. Size each run from the pilot's tool counts: 4 to 9 calls of setup per page, then 1 to 2 calls for a short H3 and 7 to 12 for a dense one (holder.md's three H3s took 7, 2 and 9; join-relations.md's one took 12). The pilot only drafted; an X unit also writes the page and runs two reports, so count about 5 calls per H3 and keep a unit near 35: about two pages, or 6 to 8 H3s. That makes about 50 units and 13 sweep phases, not 20 and 6. No two units hold the same page, and none reads another's output. Cut after each wave: the tree is green and the next wave reads other pages.
-- **Sweep rulings (waves of up to four G units).** One G unit per divergence the user has ruled on. When `absolutes`, `block-forms` and `block-loss` report nothing, the orchestrator sets their `enforced` flags. Cut: layer 3 counts the witnesses as the rulings left them.
+- **Sweep rulings (waves of up to four G units).** One G unit per divergence the user has ruled on. When `absolutes`, `block-forms` and `block-loss` report nothing, the orchestrator sets their `enforced` flags, and in the phase that enforces `block-forms` applies the `AGENTS.md` and agent-file lines A1 and D2 reported. Cut: layer 3 counts the witnesses as the rulings left them.
 - **Layer 3 (wave: E1, E2).** E1 adds rejection ownership and E2 the pairings report, each in its own check file. After the wave the orchestrator logs each reported cell as a divergence. **The run stops here for the user's rulings on the pairings.**
 - **Layer 3 fix-ups (waves of up to four Y and G units).** Y units write the `reject` records E1 found missing. G units apply the pairing rulings.
-- **Last phase (wave: the last Y or G units; tail: S).** The orchestrator applies the `AGENTS.md` lines the units reported, then S reviews the grammar prose the F and G units changed.
+- **Last phase (wave: the last Y or G units; tail: S).** The orchestrator applies the `AGENTS.md` lines the other units reported, then S reviews the grammar prose the F and G units changed.
 
 ### Units
 
@@ -214,7 +221,7 @@ A new span marker `<!-- lint: gap ID -->`, beside `error` and `fragment` in `lin
 
 **D1 Block reader.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/section-rules/block.ts`: read a `<!-- Section: … -->` comment under a heading into the `Block` type, with a hand-written reader for its `key: value` lines and its one list (no YAML library). Every field of the settled list is required; an absent field is a finding, and `none` is a value. In `src/lint/agent-summaries.ts`, a heading has a block or a summary, never both, and a block counts toward coverage.
+`src/section-rules/block.ts`: read a `<!-- Section: … -->` comment under a heading into the `Block` type, with a hand-written reader for its `key: value` lines and its one list (no YAML library). Every field of the settled list is required; an absent field is a finding, and `none` is a value. Keep each value's offset in the page, so A2's retie can rewrite it in place. In `src/lint/agent-summaries.ts`, a heading has a block or a summary, never both, and a block counts toward coverage.
 **May edit:** `src/section-rules/block.ts` and its test, `src/lint/agent-summaries.ts` and its test.
 
 **D3 Mutations.**
@@ -234,13 +241,73 @@ Agent `proposal-worker`, `model: opus`, effort `medium`.
 
 **D2 Renderer.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
-`src/section-rules/render.ts`: a block and its section-index entry give the terse summary text, per [the section block](#layer-2-the-section-block) steps 1 and 2. `outline --summaries` (`scripts/outline.ts`) prints the rendered text for a heading with a block. Add the check `block-forms` (a form in the section's prose and not in the block's forms, or the reverse; a construction with no example in the section). Rewrite [agent summaries](../../meta/grammar-docs.md#agent-summaries) to cover blocks, and state there that the block is the authority for the section's forms and placement. Report the `AGENTS.md` lines that sentence changes, as exact old and new text.
-**May edit:** `src/section-rules/render.ts`, `src/section-rules/checks/block-forms.ts`, their tests, `scripts/outline.ts`, `docs/meta/grammar-docs.md`.
+`src/section-rules/render.ts`: a block and its section-index entry give the terse summary text, per [the section block](#layer-2-the-section-block) steps 1 and 2. Export `sectionSummary(page, id)`: the rendered text for a heading with a block, the hand-written summary for a heading with one, and `null` otherwise. Every tool that hands out summaries (A1, A3, A4, A5) reads them through it. `outline --summaries` (`scripts/outline.ts`) prints it. Add the check `block-forms`:
+- For a heading with a block: a form in the section's prose and not in the block's forms, or the reverse; a construction with no example in the section.
+- For a heading with a hand-written summary: a backticked span of the summary that does not appear in its section's body. The body runs from the heading to the next heading of the same or higher level, so a subheading's body counts, and the span may appear in a code span, a table cell or an example line. Report these misses grouped by kind, with a few examples of each. Before the sweep, the orchestrator settles which kinds the rule allows (tooling, so an agent decision). A miss that remains is a summary to reword to match its section, never a section to change; the sweep's X units fix them.
+
+Rewrite [agent summaries](../../meta/grammar-docs.md#agent-summaries) to cover blocks, and state there that the block is the authority for the section's forms and placement; its *Keep it in step* bullet names `block-forms`. Add the check to the line T5 wrote in [what the build checks](../../meta/doc-style.md#what-the-build-checks). Report the `AGENTS.md` lines that the authority sentence changes, as exact old and new text.
+**May edit:** `src/section-rules/render.ts`, `src/section-rules/checks/block-forms.ts`, their tests, `scripts/outline.ts`, `docs/meta/grammar-docs.md`, `docs/meta/doc-style.md` (that line).
 
 **D5 Derived witnesses.**
 Agent `proposal-worker`, `model: opus`, effort `medium`.
 `src/section-rules/derive.ts`: block fields give `Witness` records through `mutate.ts` and `sets.ts`, per step 3 and 4 of [the section block](#layer-2-the-section-block), plus the markers in `notes:` through `readMarkers`. `scripts/lint-agent-summaries.ts` checks them as it checks a summary's. Add the check `block-loss`: for a heading with a block, every backticked form of the summary it replaced (read from `git show <rev>:<page>`, `<rev>` passed on the command line) is among the derived records or the rendered text.
 **May edit:** `src/section-rules/derive.ts`, `src/section-rules/checks/block-loss.ts`, their tests, `scripts/lint-agent-summaries.ts`.
+
+**A2 Retie summaries and blocks.**
+Agent `proposal-worker`, `model: opus`, effort `medium`.
+The Markdown tokenizer in `src/retie/tokens.ts` copies every HTML comment unchanged, so `retie-docs` never respells a form inside an agent summary or a block. The summary lint and the witness checker parse those forms, so after a retie the build fails on each one and it is fixed by hand. Make retie treat these as prose, retied with the same checks and review items as the page's prose:
+- the body of an `<!-- Agent summary: … -->` comment: its code spans and names
+- in a `<!-- Section: … -->` block, each field value the `Block` type marks as Ageben, at the offset D1's reader returns, and the code spans of `notes:`. Set names, shape templates and the English cues under `near:` stay as they are.
+
+Every other comment stays untouched. Tests: a summary's form is respelled; a block's `contrasts:` form is respelled and its set name is not; the same form in a plain comment is not. [retie.md](../../meta/procedures/retie.md) says that summaries and blocks are retied.
+**May edit:** `src/retie/` (the files the change needs and their tests), `scripts/retie-docs.ts`, `docs/meta/procedures/retie.md`.
+
+**A1 Summary dump.**
+Agent `proposal-worker`, `model: opus`, effort `medium`.
+- On a grammar page, `outline` prints each heading's summary (`sectionSummary`) by default, with a flag to leave them out.
+- Add a way to dump the summaries of several pages in one call: a directory, a band, or a list of pages, in reading order (`docs/grammar/.vitepress/lib/reading-order.ts`), each heading with its `page.md#id`. An agent can then read the rules of a whole subsystem without its prose. Also add `--through PAGE`: every stage page's summaries in reading order, up to and including PAGE. A checkpoint writer or a brief then gets what has been taught by that point without reading later pages. The dump is how summaries are handed out; no generated summary file is committed, because it would be a second copy to go stale.
+- Tests for all three. The [agent summaries](../../meta/grammar-docs.md#agent-summaries) section says how to get them, and what a summary is not for:
+  - editing a section: read the prose being changed and the section's block, and keep both in step in the same edit
+  - design authority: a block is the authority for its section's forms and placement, and the prose for the rest; a hand-written summary that disagrees with its prose loses to the prose
+  - a question the summary does not settle: open the prose
+- In [read-ageben.md](../../meta/procedures/read-ageben.md), *Finding a form from an English cue* adds searching the summary dump.
+- Report these lines as exact old and new text:
+  - In [interpreter.md](../../meta/interpreter.md#classification-table) (reserved), the step that classifies a construction from its owning grammar section reads that section's summary first.
+  - The `AGENTS.md` line, for *Large output* in Tooling notes: *On a grammar page, `outline` prints each teaching heading's agent summary (spell the command as A1 built it); read those before the prose, and open the prose only when a summary does not settle the question. To edit a section, read its prose and its block.* Leave the authority wording to D2's lines; the orchestrator merges the two.
+  - The same step in the *list headings first* rule of each agent file that restates it (`proposal-worker`, `style-editor`, `checkpoint-writer`, `phase-executor`).
+  - For `checkpoint-writer`: read `--through` its last page to learn what has been taught.
+  - For `style-editor`: a section's summary is the meaning a wording edit keeps, so after the edit the summary is still true of the prose.
+
+**May edit:** `scripts/outline.ts` and its test, any new script and its test, `scripts/page-readers.ts` (`WHOLE_SITE`, when a new script names a grammar path), `package.json` (a script entry), `docs/meta/grammar-docs.md` (the *Agent summaries* section), `docs/meta/doc-style.md` (the command table in *What the build checks*), `docs/meta/procedures/read-ageben.md` (that section).
+
+**A3 Summaries in the published agent files.**
+Agent `proposal-worker`, `model: opus`, effort `medium`.
+`cleanPageMarkdown` in `scripts/lib/llms-txt.ts` removes every HTML comment, so `llms-full.txt`, the section files and the per-page `.md` copies carry no summaries or blocks.
+- Keep each heading's `sectionSummary` in the per-page copy as a `> Rules: …` line under the heading, with links made absolute as in the prose. The full file and the section files reuse those copies.
+- Add `llms-summaries.txt`: every page that has summaries, in reading order, with each heading, its summary and its section URL. Also add `llms/<section>-summaries.txt` for each section that has summaries. Do not add a zip or a directory: agents that read the web through a fetch tool cannot open an archive, and a static site has no directory listing.
+- `llms.txt` lists the summaries file before the per-page lists, as each section's rules, with a note to open the page for examples and explanation.
+- Summaries are now published, so the summary lint rejects a link to an editor-only page (`docs/meta/`, `docs/proposals/`) inside a summary or a block's `notes:`.
+- Update `llmsDevPath` for the new paths, the tests in `scripts/lib/llms-txt.test.ts`, and, if it lists files by name, `scripts/publish-docs-extras.mjs`.
+- Report the *Agent summaries* sentence saying the published agent files carry them as exact text; A1 holds that section.
+
+**May edit:** `scripts/lib/llms-txt.ts` and its test, `scripts/publish-docs-extras.mjs`, `src/lint/agent-summaries.ts` and its test.
+
+**A4 Summaries in the English helper prompt.**
+Agent `proposal-worker`, `model: opus`, effort `high`.
+The [oracle ablations](../../meta/procedures/english-helper.md#oracle-ablations) found two kinds of failure. Drafts miss closed forms that the prompt never spells, and they put a construction's words in the wrong order. Summaries state each section's forms, defaults and placement.
+- Add an `anchor → summary` map, from `sectionSummary`, to the prompt context. It is a field on `PromptContext` in `src/parse/llm-prompt.ts`, filled in `loadPromptContext` (`src/parse/llm-examples.ts`, whose cache already rebuilds on `docs/grammar` changes). `docs/grammar/.vitepress/lib/llm-context.data.ts` carries it to the Inspect page's Copy Helper Prompt. The agent bundle (`scripts/lib/agent-bundle.ts`) builds no helper prompt, so it needs no change.
+- `buildHelperPrompt` adds the summaries of the sections the analysis links (`promptLinks`), in link order, with a cap on their total size. Set the cap from the recall report, not by guessing.
+- Measure for free: run `npm run english-helper-recall` before and after. *Reference word in the prompt* should rise, and `-- --check` passes. Write the baseline with `-- --write-baseline` when the numbers improve. Pin the new section with a test in `src/english-helper/llm-prompt.test.ts`. [english-helper.md](../../meta/procedures/english-helper.md) says the prompt holds the summaries.
+
+**May edit:** `src/english-helper/llm-prompt.ts` and its test, `src/parse/llm-prompt.ts` (the type), `src/parse/llm-examples.ts`, `docs/grammar/.vitepress/lib/llm-context.data.ts`, `docs/grammar/.vitepress/components/EnglishHelper.vue` (only if it passes context fields one by one), the recall baseline, `docs/meta/procedures/english-helper.md`.
+
+**A5 Paid checks.**
+Agent `proposal-worker`, `model: opus`, effort `medium`.
+The spend is approved for both checks at about 20 items each (Status). Start small, reuse stored results, and report the cost of each run. A worktree gets only `tmp/cache/` and the top-level `tmp/state/*.json`, so before launching A5 the orchestrator copies the stored eval results (`tmp/state/llm-eval/` and the English helper eval results) into A5's worktree, and copies the new results back after the merge.
+- **English helper:** run `npm run english-helper-eval -- --only …` on the 20 items of the 2026-11-13 ablation, then `--compare` with the stored plain and oracle results. Add the column to that table in english-helper.md, with what it shows.
+- **Ageben → English:** add `--variant summaries` to `scripts/llm-eval.ts`. Each construction in the input that has no reader note also gets its teaching section's `sectionSummary` (`constructionAnchors`). The variant keeps its own results. Run it on about 20 items that missed in a stored run in `tmp/state/llm-eval/` (`--only`), or, if no stored run exists, run the plain prompt and the variant on the same 20 items. The variant stays off by default. Report the miss rates and how much the summaries would add to `tools/ageben.mjs`. The orchestrator puts both results on the Status line. If the variant clearly cuts misses, the orchestrator takes the numbers to the user before switching anything on.
+
+**May edit:** `scripts/llm-eval.ts`, `src/parse/llm-prompt.ts` (the variant's option only), `docs/meta/procedures/english-helper.md` (the ablation table and its notes).
 
 **X1 … Xn The sweep** (one unit per run of pages).
 Agent `proposal-worker`, `model: opus`, effort `high`.
@@ -317,11 +384,11 @@ Each brief also states the cap as about 40 tool calls ([step 1](../../meta/proce
 - After the merge, in the order of [commits](../../meta/procedures/proposals.md#commits): `cheat-sheet-blocks --write` and `realizer-tables --write` when a G unit ran, the registry edits (a check's line in `checks/index.ts`, its `enforced` flag, `npm run test-doc-reads -- --write FILE…` for each new test file, a G unit's reported rows), `round-trip -- --lower` when a G unit ran, the tail, the rebase onto `main`, then one full `npm run verify -- --allow-generate` against the phase's baseline.
 - A check's `enforced` flag is set only in a phase whose `--report NAME` prints zero, and the full verify of that phase runs after it is set.
 - Final gate, in the last phase: that full `npm run verify` passes against an empty baseline, with every check of `checks/index.ts` enforced except `pairings`. It runs the build and the tests, so neither runs again after it.
-- Recall gate: only in a phase where a G or F unit edits `say-*.md` or `english.md`.
+- Recall gate (`npm run english-helper-recall -- --check`, its result on the Status line): in phase 6, where A4 edits `src/english-helper/`, and in a phase where a G or F unit edits `say-*.md` or `english.md`.
 
 ### Commits
 
-One commit per unit after its scoped check, made in its worktree. A unit that changes nothing makes none. After each merge, the generated output and the registry edits are committed alone, then the consolidated proposal with the run-state files. Expected: phase 2 about 7 (`types.ts`, T1 to T4, test-doc-reads, consolidation); phase 3 about 6; phase 4 about 7; phase 5 about 5; each sweep phase about 5 (four units and the consolidation), so about 65 for the sweep; layer 3 about 4; each rulings or fix-up wave one per unit plus up to three generated or registry commits; the last phase about 3 (the `AGENTS.md` lines, S if run, the deletion). Messages start `checkable-section-rules <ID>:` (`checkable-section-rules phase N:` for a consolidation), then `[skip-cd]`, then the co-author line. Only the orchestrator commits.
+One commit per unit after its scoped check, made in its worktree. A unit that changes nothing makes none. After each merge, the generated output and the registry edits are committed alone, then the consolidated proposal with the run-state files. Expected: phase 2 about 7 (`types.ts`, T1 to T4, test-doc-reads, consolidation); phase 3 about 6; phase 4 about 7; phase 5 about 6; phase 6 about 5 (A1, A3, A4, the recall baseline if A4 writes one, the consolidation), and A5 one more in the first fix-up wave; each sweep phase about 5 (four units and the consolidation), so about 65 for the sweep; layer 3 about 4; each rulings or fix-up wave one per unit plus up to three generated or registry commits; the last phase about 3 (the `AGENTS.md` lines, S if run, the deletion). Messages start `checkable-section-rules <ID>:` (`checkable-section-rules phase N:` for a consolidation), then `[skip-cd]`, then the co-author line. Only the orchestrator commits.
 
 ## Open decisions
 
@@ -396,6 +463,7 @@ A grammar section states rules in English, and nothing runs them. The build chec
 - A section cannot omit its default, its when-unsure choice or its reach without saying `none`.
 - An agent reads a section's rules from one block that cannot drift from what is checked.
 - Parser behavior that no section teaches is listed, and each case is ruled on.
+- The tools that hand out the grammar carry each section's summary, rendered from its block where it has one: the multi-page dump, the published agent files and the English helper prompt. Retie respells summaries and blocks.
 
 ### Non-goals
 
