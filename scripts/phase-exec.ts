@@ -2,7 +2,7 @@
 //
 // Run: npm run phase-exec -- <proposal> <phase> [--rest] [--model MODEL] [--effort LEVEL]
 //   <proposal>  the proposal's file name, with or without `.md`, or its path (it must exist under docs/proposals/)
-//   <phase>     the phase number
+//   <phase>     the phase's name as the plan gives it: a number (`3`) or a label (`P5a`)
 //   --rest      the prompt says *the rest of phase N* (the phase was started before and stopped part way)
 //   --model     the executor's model (default opus)
 //   --effort    the executor's effort: low, medium, high, xhigh or max (default high)
@@ -45,7 +45,7 @@ export function versionAtLeast(text: string, min: string): boolean {
   return true;
 }
 
-export type PhaseExecArgs = { name: string; phase: number; rest: boolean; model: string; effort: string };
+export type PhaseExecArgs = { name: string; phase: string; rest: boolean; model: string; effort: string };
 
 const USAGE = "Usage: npm run phase-exec -- <proposal> <phase> [--rest] [--model MODEL] [--effort LEVEL]";
 
@@ -68,15 +68,15 @@ export function parseArgs(argv: string[]): PhaseExecArgs {
   }
   if (positional.length !== 2) throw new Error(`expected a proposal and a phase, got ${positional.length} argument(s)\n${USAGE}`);
   const [proposal, phaseText] = positional as [string, string];
-  if (!/^[1-9]\d*$/.test(phaseText)) throw new Error(`the phase must be a positive whole number, got ${phaseText}\n${USAGE}`);
+  if (!/^(?:[1-9]|[A-Za-z])[A-Za-z0-9.-]*$/.test(phaseText)) throw new Error(`the phase must be the plan's name for it, a positive number or a label such as P5a, got ${phaseText}\n${USAGE}`);
   if (!(EFFORTS as readonly string[]).includes(effort)) throw new Error(`--effort must be one of ${EFFORTS.join(", ")}, got ${effort}`);
   const name = basename(proposal).replace(/\.md$/, "");
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw new Error(`not a proposal file name: ${proposal}`);
-  return { name, phase: Number(phaseText), rest, model, effort };
+  return { name, phase: phaseText, rest, model, effort };
 }
 
 /** The repo-relative staging path of a phase's report. */
-export function reportRel(name: string, phase: number): string {
+export function reportRel(name: string, phase: string): string {
   return tmpRel("state", "full-runs", `${name}-phase-${phase}.md`);
 }
 

@@ -12,18 +12,24 @@ const UUID = "00000000-0000-4000-8000-000000000000";
 describe("phase-exec arguments", () => {
   it("takes a proposal by name, file name or path, and defaults to opus at high effort", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", "docs/proposals/in-progress/full-run-costs.md"]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: 2, rest: false, model: "opus", effort: "high" });
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, model: "opus", effort: "high" });
     }
     assert.equal(parseArgs(["docs/proposals/ready/tips-from_unsure-defaults.md", "1"]).name, "tips-from_unsure-defaults");
   });
 
   it("--rest, --model and --effort, in any position", () => {
-    assert.deepEqual(parseArgs(["--model", "sonnet", "x.md", "--rest", "3", "--effort", "xhigh"]), { name: "x", phase: 3, rest: true, model: "sonnet", effort: "xhigh" });
+    assert.deepEqual(parseArgs(["--model", "sonnet", "x.md", "--rest", "3", "--effort", "xhigh"]), { name: "x", phase: "3", rest: true, model: "sonnet", effort: "xhigh" });
+  });
+
+  it("takes a lettered phase as the plan names it", () => {
+    assert.equal(parseArgs(["x", "P5a"]).phase, "P5a");
+    assert.equal(parseArgs(["x", "5b"]).phase, "5b");
   });
 
   it("rejects a bad phase, effort, option or argument count", () => {
-    assert.throws(() => parseArgs(["x", "0"]), /positive whole number/);
-    assert.throws(() => parseArgs(["x", "2a"]), /positive whole number/);
+    assert.throws(() => parseArgs(["x", "0"]), /the plan's name for it/);
+    assert.throws(() => parseArgs(["x", "P5 a"]), /the plan's name for it/);
+    assert.throws(() => parseArgs(["x", "../5"]), /the plan's name for it/);
     assert.throws(() => parseArgs(["x", "2", "--effort", "huge"]), /--effort must be one of/);
     assert.throws(() => parseArgs(["x", "2", "--model"]), /--model needs a value/);
     assert.throws(() => parseArgs(["x", "2", "--fast"]), /unknown option --fast/);
@@ -33,12 +39,13 @@ describe("phase-exec arguments", () => {
 
   it("builds the prompt, the staging path and the claude flags", () => {
     const args = parseArgs(["full-run-costs", "2"]);
-    assert.equal(reportRel("full-run-costs", 2), "tmp/state/full-runs/full-run-costs-phase-2.md");
+    assert.equal(reportRel("full-run-costs", "2"), "tmp/state/full-runs/full-run-costs-phase-2.md");
     assert.equal(
       buildPrompt(args, UUID, new Date("2026-11-25T18:03:19.490Z")),
       `Carry out phase 2 of \`full-run-costs.md\` as a full-run phase executor. Your session id is \`${UUID}\`; write your report to \`tmp/state/full-runs/full-run-costs-phase-2.md\`. You started at 2026-11-25T18:03:19.490Z.`,
     );
     assert.match(buildPrompt({ ...args, rest: true }, UUID), /^Carry out the rest of phase 2 of /);
+    assert.match(buildPrompt({ ...args, phase: "P5a" }, UUID), /^Carry out phase P5a of .*full-run-costs-phase-P5a\.md/);
     const flags = claudeArgs(args, UUID);
     assert.equal(flags[0], "-p");
     assert.deepEqual(flags.slice(2), ["--agent", "phase-executor", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--session-id", UUID]);
