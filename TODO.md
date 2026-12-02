@@ -68,6 +68,7 @@ Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its ke
   -`zogozelx grawagel vuzuvem.` (`gap:noSpell`; P18)
   -`zual ul banaham vowurol.` (`lexReading:ordinary`; P21)
   -`yrobal zahelan vrobal.` on number-roles.md (`edge:interjection`; newcomer-rewrite-leftovers P5)
+  -`zanaxalazun vezuyol.` on initials.md, left inline as the bare title: a block raised `claim` (a name with a mid-word `x` has no realizer rule; P25)
   -`zazozon d<kimchi> vayebel. zalazun dwudel vayebel.` on spans-as-words.md (`anaphor:pointer`, a new one after a literal term; newcomer-rewrite-leftovers P5)
 -`hal` after an `/h/` word with its `/b/` (`zahelan vozuyel halam blozulul hal.`, more-occasions.md): the parser glosses `h-only-when`, as the reader reads it, but `src/realize/frames-occasion.ts` still says `h-never` (`lexReading:restrictor`, `unit:h`; newcomer-rewrite-leftovers P5)
 -reader gaps found by newcomer-rewrite-leftovers P1:
