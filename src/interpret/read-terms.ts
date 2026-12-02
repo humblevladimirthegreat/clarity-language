@@ -23,11 +23,14 @@ export function pronoun(word: LexWord, here: Here): Term {
   const antecedent = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
   const sort = isTopicPronoun(word) ? "topic" : isGenericPronoun(word) ? "generic" : undefined;
   // A bound pronoun's ending and pinned sense say which one it names (pronouns.md#a-new-one, resume-sense.md); a role
-  // pointer's part and pointer vowel say which earlier part it names, and how far back (pronouns.md#role-pointers).
-  const pointer: Record<string, string> = bind?.kind === "pointer" && bind.part && bind.pointerVowel ? { part: bind.part, pointer: bind.pointerVowel } : {};
+  // pointer's part and pointer vowel say which earlier part it names, and how far back (pronouns.md#role-pointers), and
+  // its reach vowel in what capacity (role-parts.md#reach: `zwuzer` *the latest doer*, `zwozer` *in their practiced role*).
+  const family = word.family;
+  const pointerReach: Record<string, string> = family.kind === "x" && family.reachVowel ? { reach: family.reachVowel } : {};
+  const pointer: Record<string, string> =
+    bind?.kind === "pointer" && bind.part && bind.pointerVowel ? { part: bind.part, pointer: bind.pointerVowel, ...pointerReach } : {};
   // A role compound on -r keeps its part and reach vowel, since they say which party of the event it names and in
   // what capacity (roles.md#role-compounds, role-parts.md#reach).
-  const family = word.family;
   const role: Record<string, string> =
     bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: family.reachVowel } : {};
   // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which.

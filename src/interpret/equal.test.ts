@@ -31,6 +31,13 @@ describe("sameReadings: the practice-item cases", () => {
     assert.equal(verdict("zazozon vowurol. zwuzer vehohel.", "zazozon vowurol. zazozor vehohel."), "same");
   });
 
+  it("keeps a role pointer's reach other than u (role-parts.md#reach), not its pointer vowel (pronouns.md#whoever-it-was)", () => {
+    assert.equal(verdict("zazozon vowurol. zwozer vehohel.", "zazozon vowurol. zwuzer vehohel."), "different");
+    assert.equal(verdict("zazozon vowurol. zwozer vehohel.", "zazozon vowurol. zazozor vehohel."), "different");
+    assert.equal(verdict("zazozon vowurol. zahelan dwozem vayebel.", "zazozon vowurol. zahelan dwuzem vayebel."), "different");
+    assert.equal(verdict("dugedel vayebel. zwuzur veruvol. zwuzer vehohel.", "dugedel vayebel. zwuzur veruvol. zwuzur vehohel."), "same");
+  });
+
   it("matches a hook phrase or an adverb moved as a whole", () => {
     assert.equal(verdict("zazozon vowurol el balazun.", "el balazun zazozon vowurol."), "same");
     assert.equal(verdict("zazozon hehohel hayebel vowurol.", "hehohel zazozon hayebel vowurol."), "same");

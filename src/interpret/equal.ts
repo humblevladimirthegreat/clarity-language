@@ -310,8 +310,12 @@ class Canon {
    * A bound pronoun by its referent, keeping its ending's sense (pronouns.md): `-r` the one meant, `-l` the antecedent
    * written out (pronouns.md#a-new-one), `-m` a share of it. A role compound keeps its reach and part: "The reach vowel
    * means the same with `-r`: `zwozeduyor` is *the one teaching, in their practiced role*" (roles.md#this-instance-r), so
-   * `zwozeduyor` and `zwuzeduyor` differ. A tag pair keeps its two tags (tag-pronouns.md#tag-pairs). An unbound
-   * pronoun compares by its values.
+   * `zwozeduyor` and `zwuzeduyor` differ. A role pointer keeps a reach other than `u` (role-parts.md#reach: "`zwuzer`
+   * is *the latest doer*, and `zwozer` is *the latest doer, in their practiced role*"): `zwuzer` names the doer itself,
+   * as a resume does, so `zwozer` and `zwuzer` differ. It does not keep its pointer vowel, which only says where to
+   * look: `zwuzer` and `zwuzur` that reach one referent are equal (pronouns.md#whoever-it-was: "Once used, `zwuzur`
+   * fills the subject like any noun, so a later `zwuzer` reaches it"). A tag pair keeps its two tags
+   * (tag-pronouns.md#tag-pairs). An unbound pronoun compares by its values.
    */
   private pronoun(term: Extract<MeaningTerm, { kind: "pronoun" }>): Json {
     const { bind, antecedent } = term;
@@ -329,7 +333,7 @@ class Canon {
       plural: values.plural,
       role: role ? "role" : undefined,
       part: role || values.ending === "m" ? values.part : undefined,
-      reach: role ? values.reach : undefined,
+      reach: role || (bind === "pointer" && values.reach !== "u") ? values.reach : undefined,
       tags: isPair(term) ? values.tag : undefined,
       refs: [this.referent(antecedent, new Set())],
       ...this.extras(term),

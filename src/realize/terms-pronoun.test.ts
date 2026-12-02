@@ -62,4 +62,22 @@ describe("realizer: the pronoun term entry", () => {
     const out = realize(view!, tables, { context: [before] });
     assert.ok("ageben" in out && out.ageben === "zahelan dwuder varuyol.", JSON.stringify(out));
   });
+
+  it("writes a role pointer as the pointer, with its reach (role-parts.md#reach) and an unsaid part (pronouns.md#whoever-it-was)", () => {
+    for (const text of [
+      "zazozon vowurol. zwozer vehohel.",
+      "zazozon vowurol. zwuzer vehohel.",
+      "zazozon vowurol. zahelan dwozem vayebel.",
+      "dugedel vayebel. zwuzur veruvol.",
+      "dugedel vayebel. zwuzur veruvol. zwuzer vehohel.",
+    ]) {
+      const context: Extract<ReturnType<typeof realize>, { ageben: string }>[] = [];
+      for (const view of project(readTurn(text, tables), tables)) {
+        const result = realize(view, tables, { context: [...context] });
+        assert.ok("ageben" in result, `${text}: ${JSON.stringify(result)}`);
+        context.push(result);
+      }
+      assert.equal(context.map((line) => line.ageben).join(" "), text, text);
+    }
+  });
 });

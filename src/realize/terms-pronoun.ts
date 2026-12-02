@@ -4,7 +4,7 @@
  */
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ROLE_REACH } from "./built.js";
+import { ROLE_PART, ROLE_REACH } from "./built.js";
 import { Unrealized } from "./gaps.js";
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
@@ -33,17 +33,22 @@ function referent(term: MeaningTerm): Resumable | undefined {
   return plain && term.antecedent ? referent(term.antecedent) : undefined;
 }
 
-/** A role pointer's part consonant and pointer vowel, as the glosser labels them (pronouns.md#role-pointers). */
+/** A role compound's participant part on -r, as the glosser labels it (roles.md#role-compounds). */
 const POINTER_PART: Record<string, string> = { z: "agent", d: "patient", b: "recipient" };
 
+/** A role pointer's pointer vowel, as the glosser labels it (pronouns.md#role-pointers). */
 const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self", u: "unsaid" };
 
-/** A role pointer on **-r** (`zwuzer`, *the latest doer*): this episode's part, how far back, as the reader records them. */
+/**
+ * A role pointer on **-r** (`zwuzer`, *the latest doer*): its reach (role-parts.md#reach: `zwozer`, *in their practiced
+ * role*), its part and how far back, as the reader records them.
+ */
 function pointerLeaf(values: Record<string, string>, pos: string): string {
-  const part = POINTER_PART[values.part ?? ""];
-  const reach = POINTER_VOWEL[values.pointer ?? ""];
-  if (!part || !reach) throw new Unrealized("missingValue", "a role pointer with no part or pointer vowel in the view");
-  return `${pos}-←episode-${part}.${reach}`;
+  const part = ROLE_PART[values.part ?? ""];
+  const back = POINTER_VOWEL[values.pointer ?? ""];
+  const reach = ROLE_REACH[values.reach ?? ""];
+  if (!part || !back || !reach) throw new Unrealized("missingValue", "a role pointer with no part, pointer vowel or reach vowel in the view");
+  return `${pos}-←${reach}-${part}.${back}`;
 }
 
 /**
@@ -98,13 +103,14 @@ function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: strin
   // latest doer*), glossed as the pointer and `.part`.
   if (values.ending === "m" && term.bind === "pointer") return `${pointerLeaf(values, pos)}.part`;
   if (values.ending !== "r") throw noRule(`a pronoun on -${values.ending ?? "?"}`);
+  // A role pointer on -r is written as the pointer, from its part, pointer vowel and reach (pronouns.md#role-pointers,
+  // role-parts.md#reach), since a resume of the one it names would lose its reach, and a `u` pointer names the unsaid
+  // part of an event, which no resume names (pronouns.md#whoever-it-was).
+  if (term.bind === "pointer") return pointerLeaf(values, pos);
   // A number resumed on -r glosses as `←` and the number's label (number-markers.md#number-endings). It parses only
   // after the number it resumes, so it spells only in a line that holds that number.
   if (term.antecedent.kind === "number") return `${pos}-←${resumedNumberLabel(term.antecedent)}`;
   const thing = referent(term.antecedent);
-  // A list has no resume (joins.md#and-lists-a): "A role pointer back to that role picks up the whole group."
-  // A span is an ordinary noun, so a role pointer picks it up too (spans-as-words.md#span-noun: `dwuder`, *that quote*).
-  if (!thing && term.bind === "pointer") return pointerLeaf(values, pos);
   if (!thing) throw noRule(`a resume of a ${term.antecedent.kind} term`);
   // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
   const named =
