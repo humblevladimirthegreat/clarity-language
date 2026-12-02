@@ -21,8 +21,9 @@ English can leave an amount open (*some*, *a few*), ask for it (*how many?*, *ho
 ### Digitless {#digitless}
 <a id="digitless-numbers"></a>
 <a id="bare-marker"></a>
+<!-- Agent summary: digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value. `ra` unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru` some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits. Endings: `-l` / `-m` / `-n` leave the amount, rank, or label unspecified; `-r` = a blank, *some number* in a statement (`zazozon drar vayebel.`), *which number?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one. `gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*. Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`). `-x` on the noun = a group, `gral` = an amount above one; both may sit on one noun (`zogozelx gral`); plain *some cats* → `-x` alone. *Many*, *few*, *enough*, *too much* = comparatives, not number words. Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed; written `bl+`; its `l` is a beat of its own. Repeat a number already given → keep a digit (`drager`). -->
 
-Beginner already used `gral` for *more than one*. Any marker may drop every digit group, leaving only the role letter, the marker, and the ending: the word still says what kind of number it is, but gives no value. With `-l`, `-m`, or `-n`, the amount, rank, or label is left unspecified; with `-r`, the word is a blank, like a standalone join `-r`: *some number* in a statement, *which number?* in a [fill-ask](/questions#fill-ask-r). So you can mention an amount, a rank, or a code without stating it, or ask for one.
+You already use `gral` for *more than one*: it is the count marker `ra` with no digits after it ([more than one](/numbers#more-than-one)). Any marker may drop every digit group the same way, leaving only the role letter, the marker, and the ending. The word still says what kind of number it is, but gives no value. So you can mention an amount, a rank, or a code without stating it, or ask for one.
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English | Cue |
@@ -32,13 +33,23 @@ Beginner already used `gral` for *more than one*. Any marker may drop every digi
 | `ro` (`…#`) | unspecified rank from the start | *some nth* / *some place*; exact ranks keep digits (`…#N`) | `o` ≈ rank |
 | `re` (`…_`) | unspecified digit-string / label | *some code*; *a label*; exact labels keep digits (`…_…`) | `e` ≈ choice (one string) |
 
-**Compare with:** noun [`-x`](/plurality) names a group of things. Digitless `ra` names a count or amount above one without saying how many. Both may sit on the same noun (`zogozelx gral`).
+The table has one row for each marker, with the marker's written symbol in parentheses. `zrul` is *some negative amount*, `grol` is *some rank*, and `drel` is *some code*. Look at the `ra` row again: with no digits it means *more than one*, and it stands beside the digit forms for zero (`gramol`), one (`grabal`), and an exact count (`gragel`). On the other rows too, an exact value keeps its digits, as in `drugel` *−3*, `grogel` *the third*, or `g_3`.
+
+**Compare with:** noun [`-x`](/plurality) names a group of things. Digitless `ra` names a count or amount above one without saying how many. Both may sit on the same noun (`zogozelx gral`). For plain English *some cats*, `-x` on the noun is enough (`zogozelx vuzuvem.`); add `gral` when the amount being more than one is what you mean.
 
 On a [hosted](/clause#extra-nouns) offset right after a channel, digitless **`blral`** is *later* and **`blrul`** is *earlier*, with no amount claimed. A hosted number keeps its `bl` in writing too (`bl+` for `blral`), and its `l` is a [beat of its own](phonotactics.md#syllabic-l).
 
 <a id="a-few"></a>
 
-Open **`gram`** is a soft count: *a few* / *some*. It says there is more than one without claiming a number. Closed `gral` still means *more than one*.
+The ending keeps its meaning on a word with no digits. With `-l`, `-m`, or `-n`, the amount, rank, or label is left unspecified. On the count marker, `-l` gives `gral`, which says *more than one* outright:
+
+> `zogozelx gral vehohel.`
+>
+> [z-cat-x | g-more-than-one] | v-sit
+>
+> "More than one cat sits."
+
+With `-m`, the ending that makes a number *about N* ([number endings](number-markers.md#number-endings)), you get **`gram`**. It is a soft count, *a few* or *some*: it says there is more than one without claiming a number.
 
 > `zogozelx gram vehohel.`
 > [z-cat-x | g-more-than-one.about] | v-sit
@@ -56,25 +67,34 @@ A mass noun such as *tea* is not counted, so *more than one* makes no sense for 
 
 *Many*, *few*, *enough*, and *too much* compare the amount against a baseline, so they are comparatives, not number words.
 
-Words such as `zar` / `zer` stand for an unnamed member of a set. Digitless number `-r` stands for an unnamed value the same way: *some amount*, with no claim that it is more than one. Digitless number `-l` (and `-m` / `-n`) brings in an unnamed amount of that kind, and `gral` still says *more than one*.
+With `-r`, a digitless number is a blank, like a standalone join `-r`. Words such as `zar` / `zer` stand for an unnamed member of a set, and the number stands for an unnamed value the same way: *some amount*, with no claim that it is more than one.
 
 > `zazozon drar vayebel.`
 > z-Azozon | d-some-amount | v-see
 >
 > "Azozon sees some number of them."
 
-In a question, the same word is the blank: *how many?*.
+Put `-l` back and the word still brings in an unnamed amount, but now it says that the amount is more than one:
+
+> `zazozon dral vayebel.`
+>
+> z-Azozon | d-more-than-one | v-see
+>
+> "Azozon sees more than one of them."
+
+In a [fill-ask](/questions#fill-ask-r), a question that leaves a blank for the listener to fill, the `-r` word is that blank: *how many?*.
 
 > `yel drar zazozon vayebel.`
 > y-question | d-how-many | z-Azozon | v-see
 >
 > "How many does Azozon see?"
 
-To repeat a number already given, keep at least one digit (`drager`), as in [number endings](number-markers.md#number-endings).
+A digitless `-r` never repeats a number. To repeat a number already given, keep at least one digit (`drager`), as in [number endings](number-markers.md#number-endings), where `-r` with a digit is a resume of a number already stated.
 
 ### How many? {#how-many}
+<!-- Agent summary: ask for a number = number word with no digits and ending `-r` (written `=` after the role letter): the blank of a fill-ask, as `zar` is for *who?*. Marker = the kind of number asked for: `grar` (`g=+`) *how many?* / *how much?*; `gror` (`g=#`) *which place?* (floor, chapter); `grer` (`g=_`) *what number?* (phone, room). `yel dogozelx grar zazozon vayebel.`; `yel el bror zalazun vehohel.`; `yel drer zazozon vayebel.` Answer: the number as a citation (`yal ragel.`), with the counted noun (`yal ogozelx gragel.`), or a full sentence. Outside a question the same word = *some number* (`zazozon drar vayebel.`). Repeat a number already given → keep a digit (`drager`). Cue: `-r` names this member; marker vowel = count, place, or code. -->
 
-To ask for a number, write a [number word](/numbers) with no digits and the `-r` ending (written `=` after the role letter). That empty number is the blank, the same way `zar` is the blank for *who?* ([fill-ask](/questions#fill-ask-r)). The marker says which kind of number you want. (cue: `-r` names this member; the marker vowel says count, place, or code)
+To ask for a number, write a [number word](/numbers) with no digits and the `-r` ending (written `=` after the role letter). That empty number is the blank, the same way `zar` is the blank for *who?*: in a [fill-ask](/questions#fill-ask-r), a word in `-r` asks the listener to name the member it stands for. The marker says which kind of number you want. (cue: `-r` names this member; the marker vowel says count, place, or code)
 
 > `yel dogozelx grar zazozon vayebel.`
 > y-question | [d-cat-x | g-how-many] | z-Azozon | v-see
@@ -88,18 +108,29 @@ To ask for a number, write a [number word](/numbers) with no digits and the `-r`
 | `g=#` (`gror`) | fill a place in order | *Which place?* (*which floor, which chapter*) | `o` ≈ rank |
 | `g=_` (`grer`) | fill a code or label | *What number?* (*phone, room*) | `e` ≈ choice |
 
+The question above used the count marker. With `ro` you ask for a place in an order instead. Here the blank is on `/b/`, after `el` *at*:
+
 > `yel el bror zalazun vehohel.`
 > y-question | [at | b-which-place] | z-Alazun | v-sit
 >
 > "Which place does Alazun sit in?" (first, second, and so on)
+
+With `re` you ask for a code or label, such as a phone number or a room number:
+
+> `yel drer zazozon vayebel.`
+>
+> y-question | d-what-code | z-Azozon | v-see
+>
+> "What number does Azozon see?"
 
 Answer with the number as a [citation](/word-endings#citation-forms) (`yal ragel.` *Three.*), with the counted noun (`yal ogozelx gragel.` *Three cats.*), or with a full sentence.
 
 **Compare with:** outside a question, the same word is *some number* (`zazozon drar vayebel.` *Azozon sees some number of them*). To repeat a number already given, keep a digit: `drager` ([above](#digitless)).
 
 ### How big? How fast? {#how-big}
+<!-- Agent summary: how much of a quality = the same blank on `/w/`, `wrar`, immediately before the adjective or adverb: `yel wrar gelazem zodozel.` *how big?*; `yel wrar hadurom zodozel veruvol.` *how fast?* Other role letters take the same blank (marker, no digits, `-r`): `hrar` *how many times?* (`yel hrar zodozel veruvol.`). `har` ≠ that blank: a restrictor, not a number, *sometimes*, or *when?* in a question (`yel har zodozel veruvol.`). -->
 
-To ask how much of a quality, put the same blank on `/w/` immediately before the adjective or adverb: **`wrar`**.
+English asks *how big?* or *how fast?* with *how* in front of the quality word. To ask how much of a quality in Ageben, put the same digitless `-r` blank on `/w/` immediately before the adjective or adverb: **`wrar`**.
 
 > `yel wrar gelazem zodozel.`
 > y-question | [w-how-many | g-big] | z-dog
@@ -111,13 +142,28 @@ To ask how much of a quality, put the same blank on `/w/` immediately before the
 >
 > "How fast does the dog run?"
 
-Other role letters take the same blank: the marker with no digits and `-r` (on `/h/`, *how many times?*). Do not confuse that blank with `har` (*sometimes*), which is a [restrictor](/restrictors), not a number.
+Other role letters take the same blank: the marker with no digits and `-r`. On `/h/` it is `hrar`, *how many times?*:
+
+> `yel hrar zodozel veruvol.`
+>
+> y-question | h-how-many | z-dog | v-run
+>
+> "How many times does the dog run?"
+
+Do not confuse that blank with `har`, which has no number marker. `har` is a [restrictor](/restrictors), the word for *sometimes*, and in a question it asks *when?*:
+
+> `yel har zodozel veruvol.`
+>
+> y-question | h-when | z-dog | v-run
+>
+> "When does the dog run?"
 
 ### Exponents {#exponents}
+<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (`grawanal` *e9*). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). Ordinary amounts usually omit exponent `0` (`gragel`). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
 
-To write a large or tiny amount in one word (*27 million*, *5.2e-4*, *25%*), put an exponent in the digit group, before the ordinary digits (the mantissa).
+To write a large or tiny amount in one word (*27 million*, *5.2e-4*, *25%*), put an exponent in the digit group, before the ordinary digits (the mantissa). The exponent is the **order of magnitude** (the power of ten): `27e12` is 27 × 10¹². You never need a separate *times ten to the …* phrase: the size is part of the number word.
 
-Speech uses `wa` / `wu` for that exponent, then `ya` if mantissa digits follow. Preferred writing is `e` for `wa` and `e-` for `wu`. You never need a separate *times ten to the …* phrase: the size is part of the number word.
+In speech, say `wa` for a positive exponent or `wu` for a negative one, then the exponent's digits, then `ya` if mantissa digits follow. Preferred writing is `e` for `wa` and `e-` for `wu`, and it puts the mantissa first, the way English writes *27e12*.
 
 > `g+27e12`
 >
@@ -126,6 +172,8 @@ Speech uses `wa` / `wu` for that exponent, then `ya` if mantissa digits follow. 
 > g-27e12
 >
 > "27 × 10¹²."
+
+Syllable by syllable: `g` + `ra` + wa ba do + `ya` + do re + `l`. The exponent 12 is said before the mantissa 27, and `ya` stands between them.
 
 | Marker | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -136,12 +184,12 @@ Speech uses `wa` / `wu` for that exponent, then `ya` if mantissa digits follow. 
 | **`yo`** | percent closer | *25%* | |
 | **`yu`** | percentage-point closer | *+2 pp* | |
 
-- The exponent comes before that group’s mantissa digits.
-- If a mantissa follows, say `ya` after the last exponent digit, then the mantissa. Example: `27e12` → `wa` + `ba` + `do` + `ya` + `do` + `re`.
-- Exponent only, no mantissa: say `wa` / `wu` and the exponent digits, with no `ya`. Example: *e9* → `wa` + `na`.
-- Ordinary amounts usually omit exponent `0`: write `gragel`.
-- By default, write the **order of magnitude** (the power of ten) in **engineering notation**: exponents are usually multiples of 3 (e.g. `27e6`).
-- For a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part.
+Learn the six as two sets. The two `w` syllables open an exponent, and their vowels have the cues you know from the markers `ra` and `ru`. The four `y` syllables each mark a place in the number: `ya` where the exponent ends and the mantissa starts, `ye` the decimal point, and `yo` or `yu` the end of a percent or percentage-point figure. Each is used like this:
+
+- `wa` and `wu`: the exponent comes before that group's mantissa digits. A tiny amount takes `wu`: `g+5e-6` is said `grawuvoyazal`.
+- `ya`: if a mantissa follows, say `ya` after the last exponent digit, then the mantissa. Example: `27e12` is `wa` + `ba` + `do` + `ya` + `do` + `re`. With an exponent only and no mantissa, say `wa` / `wu` and the exponent digits, with no `ya`. Example: *e9* is `wa` + `na`.
+- `ye`: for a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part. With an exponent too, `g+5.2e-4` is said `grawuhuyazayedol`.
+- `yo` and `yu`: each closes its figure, `yo` a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*.
 
 > `g+5.2`
 >
@@ -151,10 +199,23 @@ Speech uses `wa` / `wu` for that exponent, then `ya` if mantissa digits follow. 
 >
 > "5.2."
 
+An exponent sits in a sentence like any other number word:
+
+> `zogozelx g+4e6 vuzuvem.`
+>
+> 🔊 `zogozelx grawavoyahul vuzuvem.`
+>
+> [z-cat-x | g-4e6] | v-exist
+>
+> "There are 4 million cats."
+
+Ordinary amounts usually omit exponent `0`: write `gragel`. When you do write an exponent, the default is **engineering notation**: exponents are usually multiples of 3 (e.g. `27e6`).
+
 ### *Hundreds*, *thousands*: a size without a count {#bare-oom}
 <a id="bare-oom-bands"></a>
+<!-- Agent summary: bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count. Exponent K covers 10ᴷ up to, not including, 10ᴷ⁺¹: `g+e3` = 1000–9999 (*thousands*), not every larger amount; spoken `wa` + exponent digits, no `ya` (`grawagel`). `g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`, `gruwagel`). `zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`). `-m`: `grawagem` = about in the thousands band. Exact count inside a band → mantissa (`g+4e3` = 4000), not bare OoM. -->
 
-English *hundreds* or *thousands* names a range of sizes without a count. To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa. For exponent K, the word then covers every amount from 10ᴷ up to, but not including, 10ᴷ⁺¹, so `g+e3` is 1000–9999, not every larger amount.
+English *hundreds* or *thousands* names a range of sizes without a count. To say that, write a **bare order of magnitude** (OoM): exponent digits with no mantissa. For exponent K, the word then covers every amount from 10ᴷ up to, but not including, 10ᴷ⁺¹, so `g+e3` is 1000–9999, not every larger amount. In speech that is `wa` and the exponent digit with no `ya`: `grawagel`. In a sentence, `zogozelx grawagel vuzuvem.` is *There are thousands of cats*.
 
 <!-- cheat-sheet: numbers -->
 | Form | Band | Gloss |
@@ -166,10 +227,23 @@ English *hundreds* or *thousands* names a range of sizes without a count. To say
 | **`g+e6`** | `[10⁶, 10⁷)` | *millions* band only |
 | **`g-e3`** | `(−10⁴, −10³]` polarity with `ru` | negative thousands band |
 
-These work the same way on `/z/`, `/d/`, and `/b/`. Soft **`grawagem`** ≈ *about in the thousands band*. Exact count inside a band uses a mantissa (`g+4e3` = 4000), not bare OoM.
+Read the exponent as the number of digits after the first: an amount in the `e2` band has three digits, and one in the `e3` band has four. Each band is one exponent wide, so `g+e6` runs from one million up to, but not including, ten million. The last row has the negative marker `ru` in place of `ra`, spoken `gruwagel`, and its band runs from −1000 down to, but not including, −10,000.
+
+These work the same way on `/z/`, `/d/`, and `/b/`: `zazozon drawagel vayebel.` is *Azozon sees thousands of them*. With `-m`, `grawagem` is *about in the thousands band*.
+
+A bare OoM never gives a count. For an exact count inside a band, write a mantissa:
+
+> `zogozelx g+4e3 vuzuvem.`
+>
+> 🔊 `zogozelx grawageyahul vuzuvem.`
+>
+> [z-cat-x | g-4e3] | v-exist
+>
+> "There are 4000 cats."
 
 ### Ambient magnitude (casual) {#ambient-magnitude-casual}
 <a id="ambient-magnitude"></a>
+<!-- Agent summary: careful writing: an omitted exponent = ones place (`gragel` = 3); write the exponent when the magnitude matters. Casual measure-heavy talk: a stretch of conversation may set an ambient order of magnitude (often an engineering `e3` / `e6`); numbers written without an exponent are then heard at that magnitude until cancelled. Topic change → new stretch, bare numbers back to ones until an ambient is set again. Written `e0` = ones outright, cancels the ambient. Ambient OoM 3: `g+3` often 3×10³; `g+3e3` three at 10³; `g+3e0` = 3 (`zogozelx g+3e0 vuzuvem.`); `g+e0` = ones band (bare OoM), not ambient thousands. `Ne0` (nonzero mantissa N) insists on ones; formal prose with no ambient rarely needs `e0`: leave it out when ones are already clear. -->
 
 In careful writing, an omitted exponent means ones-place (`gragel` = 3), as [exponents](#exponents) say. Prefer writing the exponent when the magnitude matters.
 
@@ -184,9 +258,20 @@ Writing `e0` says *ones* outright and cancels the ambient magnitude:
 | `g+3e0` | *three at OoM 0* → 3×10⁰ = 3 (break out of ambient) |
 | `g+e0` | *ones-band amount* (bare OoM), not ambient thousands |
 
-Write `Ne0` (any nonzero mantissa N) to insist on ones. Formal prose that never sets an ambient magnitude rarely needs `e0`: leave it out when ones are already clear.
+Suppose the talk is counting in thousands. `zogozelx gragel vuzuvem.` is then often heard as three thousand cats. To say that there are three, write the `e0`:
+
+> `zogozelx g+3e0 vuzuvem.`
+>
+> 🔊 `zogozelx grawamoyagel vuzuvem.`
+>
+> [z-cat-x | g-3e0] | v-exist
+>
+> "There are three cats."
+
+Write `Ne0` (any nonzero mantissa N) to insist on ones. With no mantissa, `g+e0` is the bare [ones band](#bare-oom), an amount from 1 to 9, and never an amount in ambient thousands. Formal prose that never sets an ambient magnitude rarely needs `e0`: leave it out when ones are already clear.
 
 ### Group separator {#group-separator}
+<!-- Agent summary: a number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Code: `d_555,123,4567`. Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
 
 When a number has more than one digit group, you say each comma aloud as `the`, whatever the marker. Written text keeps the comma.
 
@@ -198,7 +283,7 @@ When a number has more than one digit group, you say each comma aloud as `the`, 
 >
 > "5860."
 
-Syllable by syllable: `g` + `ra` + wa ge ya za + `the` + lu vo mo + `l`.
+Syllable by syllable: `g` + `ra` + wa ge ya za + `the` + lu vo mo + `l`. The first group is `5e3`, five thousand, and the second is `860`.
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English |
@@ -208,11 +293,13 @@ Syllable by syllable: `g` + `ra` + wa ge ya za + `the` + lu vo mo + `l`.
 | `g#2,3` | rank | *2nd within the 3rd* |
 | `d_555,123,4567` | code | *555-123-4567* |
 
-The `e` of `the` is the vowel of order: the next group comes in order. Say a separator exactly where a comma is written, and nowhere else: `g+860` has none; `g+5e3,860` has one. The sign is said once, at the start of the word.
+The negative count has three groups, `1e9`, `265e3`, and `4`, and two separators. Its sign is said once, at the start of the word. In the code, the commas stand where English writes the hyphens of a phone number.
+
+The `e` of `the` is the vowel of order: the next group comes in order. Say a separator exactly where a comma is written, and nowhere else: `g+860` has none, and `g+5e3,860` has one.
 
 <a id="nested-rank"></a>
 
-**Nested rank.** On an ordinal, each comma opens a place *within* the place before it, innermost first, as in dates: `g#2,3` is *seat 2 in row 3*; `g#16,4` is *verse 16 of chapter 4*. A large ordinal is one group of plain digits: `g#1005` (*the 1005th*).
+**Nested rank.** On a count, the groups are parts of one amount. On an ordinal, each comma opens a place *within* the place before it, innermost first, as in dates: `g#2,3` is *seat 2 in row 3*; `g#16,4` is *verse 16 of chapter 4*. A large ordinal is one group of plain digits: `g#1005` (*the 1005th*).
 
 > `zuzohel g#2,3 vuzuvem.`
 >
