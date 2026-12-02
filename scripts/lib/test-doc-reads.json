@@ -33,6 +33,14 @@
     "hash": "13cb8c7af1fd",
     "reads": []
   },
+  "scripts/engine-diff.test.ts": {
+    "hash": "4a362755d1e1",
+    "reads": []
+  },
+  "scripts/grammar-sets.test.ts": {
+    "hash": "6480f9f20c3f",
+    "reads": []
+  },
   "scripts/hooks/count-calls.test.ts": {
     "hash": "a36d51aeea1e",
     "reads": []
@@ -1215,6 +1223,10 @@
     "hash": "ba09c384b9b6",
     "reads": []
   },
+  "src/grammar/check.test.ts": {
+    "hash": "02fcdc65660e",
+    "reads": []
+  },
   "src/interpret/accounting.test.ts": {
     "hash": "53069227d1d7",
     "reads": [
@@ -1428,6 +1440,10 @@
   },
   "src/lint/free-english.test.ts": {
     "hash": "ad0dbe072b74",
+    "reads": []
+  },
+  "src/lint/grammar-literals.test.ts": {
+    "hash": "e874b074201d",
     "reads": []
   },
   "src/lint/hints.test.ts": {
