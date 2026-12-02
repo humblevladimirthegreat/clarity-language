@@ -1,5 +1,5 @@
 {
-  "ok": 4799,
+  "ok": 4836,
   "keys": {
     "anaphor:content": 12,
     "anaphor:landmark": 12,
@@ -9,7 +9,7 @@
     "anaphor:topic": 0,
     "answer:answer": 1,
     "carry:channel": 2,
-    "claim": 107,
+    "claim": 95,
     "edge:force": 63,
     "edge:polar": 99,
     "edge:vocative": 7,
@@ -65,7 +65,7 @@
     "shared:scale": 48,
     "slot:dependent": 2,
     "slot:grounds": 4,
-    "slot:newMember": 234,
+    "slot:newMember": 209,
     "slot:tag": 18,
     "slot:th": 2,
     "unit:h": 22,
