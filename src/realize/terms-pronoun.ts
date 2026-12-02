@@ -13,6 +13,7 @@ import { tagLabel } from "./tags.js";
 import { SPECIAL_ROOT } from "./terms-special.js";
 import { type RolePos, unit, withPlural, adjectives, noRule, thingLeaf, leafOf } from "./terms.js";
 import type { Ending } from "./words.js";
+import { standInLeaf } from "./terms-stand-in.js";
 
 /** A pronoun term: its head word, then its adjectives. */
 function pronounRoleWord(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables): string {
@@ -79,6 +80,9 @@ function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: strin
     const known = leafOf(pos, values.root, house ? "n" : "l", tables);
     return `${pos}-←${known.slice(pos.length + 1)}`;
   }
+  // A stand-in word whose clause the turn writes elsewhere (joins.md: `thahum blarl. zogozer guzemel.`).
+  const standIn = term.antecedent ? undefined : standInLeaf(values, pos, tables);
+  if (standIn) return standIn;
   if (!term.antecedent) throw noRule("a pronoun with no antecedent");
   if (term.bind === "role") return roleResumeLeaf(term, values, pos, tables);
   // A pinned resume glosses as a plain one (`d-←dog` for `dodozerl`), and a line is spelled alone before it is spelled

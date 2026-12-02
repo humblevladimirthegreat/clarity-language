@@ -217,9 +217,13 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
   return unit([...words, joinLeaf(list.values, "th", false)]);
 }
 
-/** True when the frame is a standalone stance join (verb-and-stance-joins.md#standalone-stance-joins): `thul`, *no judgment*. */
+/**
+ * True when the frame is a standalone stance join (verb-and-stance-joins.md#standalone-stance-joins): `thul`, *no
+ * judgment* (`polarity`), or a join of another series alone on `/th/` (`thal`, `thuel`, `stance`).
+ */
 export function isStandaloneJoin(frame: MeaningFrame): boolean {
-  return frame.family === "polarity" && frame.key === "joinSeries:u:standalone";
+  if (frame.family === "polarity") return frame.key === "joinSeries:u:standalone";
+  return frame.family === "stance" && /^joinSeries:[a-z]+:standalone$/.test(frame.key);
 }
 
 /**
@@ -233,8 +237,12 @@ export function standaloneJoinGloss(view: MeaningReading, index: number): string
 
 // ── Frame realizers (frames.ts) ──
 
-/** The `stance` family: a MAY or channel word, kept by index until the framed nouns that place it are known. */
+/**
+ * The `stance` family: a MAY or channel word, kept by index until the framed nouns that place it are known, or a
+ * standalone stance join, written last in the body as `thul` is.
+ */
 export function stanceFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
+  if (isStandaloneJoin(frame)) return standaloneJoinFrame(frame, index, slots);
   if (!isStanceWord(frame)) return false;
   slots.stances.push(index);
   return true;
