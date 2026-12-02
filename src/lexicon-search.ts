@@ -39,6 +39,7 @@ export type PublishedRow = {
   core?: string;
 };
 
+// Adding a kind: every place it touches is listed at docs/meta/parser-pipeline.md#adding-an-overlay-kind.
 export const OVERLAY_KINDS = [
   "sake",
   "ability",

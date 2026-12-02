@@ -153,6 +153,19 @@ Hosted overlays (needs, evidentials, MAY, NOTIONAL, plan / DECISION, clause hing
 
 Later splits of `mood` (token class, gloss tag) can follow this column without new English regexes. Special pronouns stay published + gloss, not this table, until they need a parse fork.
 
+#### Adding an overlay kind
+<a id="adding-an-overlay-kind"></a>
+
+A new kind touches these places, in pipeline order. The `unpicked` kind is the worked model: grep `unpicked` to see each one.
+
+1. **Row.** The [`lexicon-overlays.csv`](../../data/lexicon-overlays.csv) row, the kind in `OVERLAY_KINDS` ([`lexicon-search.ts`](../../src/lexicon-search.ts)), and its row in the table above.
+2. **Reading.** `overlayReading` in [`classify.ts`](../../src/parse/classify.ts) maps the kind to a `LexReading`; a kind that reads as plain `overlay`, as `unpicked` does, needs no case. A kind that takes scope gets a `FRAME_KEYS` row in [`scope.ts`](../../src/parse/scope.ts) (`overlay:mirative:th`, `overlay:stimulus:g`).
+3. **Host check.** A slot row in [`word-slots.csv`](../../data/word-slots.csv) with its feature in `SLOT_FEATURES` ([`word-slots.ts`](../../src/parse/word-slots.ts)), the check in [`enforce-word.ts`](../../src/parse/enforce-word.ts) (`enforceUnpicked`, called from `enforce.ts`), and each rejection id in `REJECTIONS` ([`constructions.ts`](../../src/parse/constructions.ts)).
+4. **Interpreter.** The row in the [classification table](interpreter.md#classification-table) and in `CLASSES` ([`classes.ts`](../../src/interpret/classes.ts)), the reader rule (`unpick` in [`read-context.ts`](../../src/interpret/read-context.ts), and [`read-joins.ts`](../../src/interpret/read-joins.ts) for a join), where `coverage` ([`coverage.ts`](../../src/interpret/coverage.ts)) places the word, and the test (`classes.test.ts`).
+5. **Realizer.** The writer under [`src/realize/`](../../src/realize/) (`unpicked.ts`, called from `terms.ts`, `lists.ts` and `frames-stance.ts`), checked with `npm run realize -- view`.
+6. **Teaching.** The checkpoint's *Introduces* cell in [drill-generation.md](procedures/drill-generation.md#allowlist-beginner), and the [terminology.md](../grammar/terminology.md) row (**UNPICKED**).
+7. **Doc reads.** `npm run test-doc-reads -- --write` for each test you edited.
+
 ### Stage 3 — Chevrotain (typed tokens → sentence AST)
 
 Adapter: [`src/parse/tokens.ts`](../../src/parse/tokens.ts) / [`src/parse/tokenize.ts`](../../src/parse/tokenize.ts) maps `LexWord[]` plus peeled `.`, leading tone-mark stacks (`!` `?` `%` `&` `;`, any order, each at most twice), and `{` / `}` → Chevrotain `IToken[]` (no second character lexer). `enforceTones` takes the tone marks out of the stream before the grammar runs and keeps a `ToneRecord` for each: the stack as written (`mark`), its `names`, its `scope` (`word`, `span`, `island`, `rest`), its place (`at`, the first word after it), and the `words` it colors; the resolve stage carries them on `ResolveInfo.tones` ([tone-marks.md](/tone-marks#showing-your-tone)). Grammar: [`src/parse/sentence-grammar.ts`](../../src/parse/sentence-grammar.ts).
