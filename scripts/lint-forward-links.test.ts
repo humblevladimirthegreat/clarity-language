@@ -1,0 +1,47 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+function lint(...args: string[]) {
+  const run = spawnSync("npx", ["--no-install", "tsx", "scripts/lint-forward-links.ts", ...args], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  return { status: run.status, out: run.stdout, err: run.stderr };
+}
+
+describe("lint-forward-links", () => {
+  it("flags a would-be link to a later page", () => {
+    const run = lint("--from", "clause.md", "--to", "numeric-derivation.md");
+    assert.equal(run.status, 1);
+    assert.match(run.err, /^forward link: numeric-derivation\.md comes after clause\.md/);
+  });
+
+  it("accepts the reverse direction", () => {
+    const run = lint("--from", "numeric-derivation.md", "--to", "clause.md");
+    assert.equal(run.status, 0);
+    assert.match(run.out, /^OK: clause\.md is not after numeric-derivation\.md/);
+  });
+
+  it("rejects a missing anchor and a non-stage page with exit 2", () => {
+    const anchor = lint("--from", "numeric-derivation.md", "--to", "clause.md#no-such-id-here");
+    assert.equal(anchor.status, 2);
+    assert.match(anchor.err, /no anchor #no-such-id-here in clause\.md/);
+    assert.equal(lint("--from", "clause.md", "--to", "nope.md").status, 2);
+  });
+
+  it("treats one flag alone as a usage error", () => {
+    assert.equal(lint("--from", "clause.md").status, 2);
+    assert.equal(lint("--to", "clause.md").status, 2);
+  });
+
+  it("keeps the flagless corpus run", () => {
+    const run = lint();
+    assert.equal(run.status, 0);
+    assert.equal(run.out, "OK: no forward links in stage pages.\n");
+  });
+});

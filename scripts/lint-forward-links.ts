@@ -31,6 +31,12 @@ const position = (name: string, sectionBand: Band | undefined, offset: number): 
 ];
 const isAfter = (a: number[], b: number[]) => (a[0]! - b[0]! || a[1]! - b[1]! || a[2]! - b[2]!) > 0;
 
+type Section = PageSections["sections"][number];
+
+// The one comparison the corpus run and the --from/--to query share.
+const isForward = (target: string, to: Section, source: string, from: Section) =>
+  isAfter(position(target, to.band, to.offset), position(source, from.band, from.offset));
+
 function targetPage(href: string, current: string): string | undefined {
   if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) return;
   const path = href.replace(/^\.\//, "").replace(/^\//, "");
@@ -38,6 +44,57 @@ function targetPage(href: string, current: string): string | undefined {
   if (leaf.includes("/") || leaf === "..") return;
   const stem = leaf.replace(/\.(?:md|html)$/, "");
   return `${stem || current.replace(/\.md$/, "")}.md`;
+}
+
+// One-link query: --from PAGE[#ID] --to PAGE[#ID] lints no page; it places a would-be link at the
+// start of the --from section and prints whether the target comes after it.
+function flagValue(flag: string): string | undefined {
+  const i = process.argv.indexOf(flag);
+  if (i < 0) return;
+  const value = process.argv[i + 1];
+  if (value === undefined || value.startsWith("--")) {
+    console.error(`${flag} needs a value: PAGE[#ID]`);
+    process.exit(2);
+  }
+  return value;
+}
+
+function place(spec: string): { name: string; id?: string; section: Section } {
+  const [name = "", id] = spec.split("#");
+  const parsed = pages.get(name);
+  if (!parsed) {
+    console.error(`${name} is not a stage page`);
+    process.exit(2);
+  }
+  let section = parsed.sections.sections[0]!;
+  if (id) {
+    const found = parsed.sections.anchors.get(id);
+    if (found === undefined) {
+      console.error(`no anchor #${id} in ${name}`);
+      process.exit(2);
+    }
+    section = found;
+  }
+  return { name, id, section };
+}
+
+const fromFlag = flagValue("--from");
+const toFlag = flagValue("--to");
+if ((fromFlag === undefined) !== (toFlag === undefined)) {
+  console.error("usage: lint-forward-links.ts [--from PAGE[#ID] --to PAGE[#ID]]  (give both flags or neither)");
+  process.exit(2);
+}
+if (fromFlag !== undefined && toFlag !== undefined) {
+  const source = place(fromFlag);
+  const target = place(toFlag);
+  if (isForward(target.name, target.section, source.name, source.section)) {
+    console.error(
+      `forward link: ${toFlag} comes after ${fromFlag} (${target.section.band ?? "beginner"} band, ${target.name}; ${source.section.band ?? "beginner"} band, ${source.name})`,
+    );
+    process.exit(1);
+  }
+  console.log(`OK: ${toFlag} is not after ${fromFlag}`);
+  process.exit(0);
 }
 
 const problems: string[] = [];
@@ -63,7 +120,7 @@ for (const name of stages) {
       }
       targetSection = found;
     }
-    if (isAfter(position(target, targetSection.band, targetSection.offset), position(name, from.band, from.offset))) {
+    if (isForward(target, targetSection, name, from)) {
       problems.push(`${name}:${lineNumberAt(markdown, m.index!)}: forward link to ${target}${anchor ? `#${anchor}` : ""}`);
     }
   }
