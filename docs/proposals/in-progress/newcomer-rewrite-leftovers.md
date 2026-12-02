@@ -1,6 +1,6 @@
 # Newcomer rewrite leftovers
 
-**Status:** IN PROGRESS, 2026-12-02. P1 to P3 done 2026-12-02: 72 write-ups, and the fixes that needed no decision (the git log has them; the gaps they found are in `TODO.md`). The sitting done 2026-12-02: the user settled all 72 write-ups and the two questions they raised. Each decision is the **Decided** line of its write-up under [Settled in the sitting](#settled-in-the-sitting), and every form or reading it changes is on the **Design authority** line. Consolidated after the sitting, 2026-12-02: the plan is now P4 to P6, with one code unit per phase (KA, KB, KR) that lands each parser or reader change with its grammar edit before the AP unit that holds the rest of that page. K1's items are in KA, and AP7 is placed in P6. The two reader gaps the sitting left as gaps (G2 write-up 5, G4 write-up 14) were already in `TODO.md` from P1. Next: P4. NL1's `<rev>` (the commit before this plan's first): `6aab6909`. Planned from the idea of the same name, which took over the items that phases P2 to P21 (with H1 to H5) of `grammar-newcomer-rewrite.md` left for the user. Decided 2026-12-02 (user): the teaching-order, heading and wording items (the idea's types 5 to 7) are folded into that rewrite as its units LO1 to LO4, so they are no longer here. Decided 2026-12-02 (user): where the parser accepts what a page forbids, the page loosens and allows the form, unless the page states a cost (AGENTS.md: *ban an intuitive form only for a stated cost*). Decided 2026-12-02 (user): a write-up of the two autonomous kinds in [decision classes](../../meta/procedures/proposals.md#decision-classes) (stated by an owner; pages and tools in line) is settled by the orchestrator; any other write-up, including one logged later, goes to the user. The reproductions in KA, KB and KR were probed on 2026-12-02.
+**Status:** IN PROGRESS, 2026-12-02. P1 to P3 done 2026-12-02: 72 write-ups, and the fixes that needed no decision (the git log has them; the gaps they found are in `TODO.md`). The sitting done 2026-12-02: the user settled all 72 write-ups and the two questions they raised. Each decision is the **Decided** line of its write-up under [Settled in the sitting](#settled-in-the-sitting), and every form or reading it changes is on the **Design authority** line. Consolidated after the sitting, 2026-12-02: the plan is now P4 to P6, with one code unit per phase (KA, KB, KR) that lands each parser or reader change with its grammar edit before the AP unit that holds the rest of that page. K1's items are in KA, and AP7 is placed in P6. The two reader gaps the sitting left as gaps (G2 write-up 5, G4 write-up 14) were already in `TODO.md` from P1. P4 done 2026-12-02 (KA, AP2, AP3, AP6; the git log has them). In P4 the orchestrator settled, as autonomous: KA's P18 (the lint was right to flag a lone `g+25%` on digitless-exponents.md; `parse.mjs --at` now reports every construction of a lone word, as the lint does, and the percent rows stay in words); G2 write-up 4's forward link from feelings.md to `evidentiality.md#forecast`, dropped with its prose kept; and the `thousandsGroup` rejection recorded as D-91 with a closed row in unassigned-reserved.md, from the user's decision on G4 write-up 11. AP2 reworded every gloss on permission-consent.md that stated the act, not only the four G2 write-up 8 names, and the why-allowed cheat sheet's `hwudam` gloss went with it. P5 gains AP8 for the consent glosses on other pages (logged in P4). Next: P5. NL1's `<rev>` (the commit before this plan's first): `6aab6909`. Planned from the idea of the same name, which took over the items that phases P2 to P21 (with H1 to H5) of `grammar-newcomer-rewrite.md` left for the user. Decided 2026-12-02 (user): the teaching-order, heading and wording items (the idea's types 5 to 7) are folded into that rewrite as its units LO1 to LO4, so they are no longer here. Decided 2026-12-02 (user): where the parser accepts what a page forbids, the page loosens and allows the form, unless the page states a cost (AGENTS.md: *ban an intuitive form only for a stated cost*). Decided 2026-12-02 (user): a write-up of the two autonomous kinds in [decision classes](../../meta/procedures/proposals.md#decision-classes) (stated by an owner; pages and tools in line) is settled by the orchestrator; any other write-up, including one logged later, goes to the user. The reproductions in KA, KB and KR were probed on 2026-12-02.
 
 **Related:** the stage pages each unit names under [`docs/grammar/`](../../grammar/); [grammar-docs.md](../../meta/grammar-docs.md#newcomer), [doc-style.md](../../meta/doc-style.md), [design-decisions.md](../../meta/design-decisions.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [interpreter.md](../../meta/interpreter.md#classification-table), [claritish-editor-data.md](../../meta/claritish-editor-data.md); [`data/claritish-triggers.csv`](../../../data/claritish-triggers.csv), [`data/claritish-flows.json`](../../../data/claritish-flows.json), [`data/lexicon-overlays.csv`](../../../data/lexicon-overlays.csv); [`src/parse/constructions.ts`](../../../src/parse/constructions.ts), [`src/interpret/`](../../../src/interpret/), [`TODO.md`](../../../TODO.md).
 
@@ -18,15 +18,14 @@ At the end of each phase, and if the user says to stop partway, the orchestrator
 
 The run uses subagents: the decisions sit on about 50 pages in clusters that share little.
 
-**Phases.** Three left, each one wave of units in worktrees. P1 to P3 and [the sitting](#the-sitting) are done.
+**Phases.** Two left, each one wave of units in worktrees. P1 to P4 and [the sitting](#the-sitting) are done.
 
 | Phase | Wave | Cut after it because |
 |-------|------|----------------------|
-| P4 | KA, AP2, AP3, AP6 | AP4 needs KA's parser and value changes |
-| P5 | KB, AP4, D1 | AP1 and AP5 need KB's parser changes |
+| P5 | KB, AP4, D1, AP8 | AP1 and AP5 need KB's parser changes |
 | P6 | KR, AP1, AP5, AP7 | the plan ends |
 
-**Why a wave's units share nothing.** Each phase has one code unit, the only unit in its wave that edits `src/`. A code unit makes the grammar edit for its own items, since a parser change ships with its grammar edit, and an AP unit in a later phase applies that page's other decisions. Pages on two units' lists sit in different phases: digitless-exponents.md and measures-and-percent.md (KA in P4, AP4 in P5), list-structure.md and more-occasions.md (KB in P5, AP1 and AP5 in P6), of-relations.md (AP3 in P4, AP5 in P6), proper-names.md (AP6 in P4, AP7 in P6), try.md (AP2 in P4, D1 in P5). `docs/meta/interpreter.md` is the code unit's in each wave; AP5 reports its holder-class line as exact text, and the orchestrator applies it with the registry edits. No unit needs another's output inside its wave: AP4 follows KA, and AP1 and AP5 follow KB.
+**Why a wave's units share nothing.** Each phase has one code unit, the only unit in its wave that edits `src/`. A code unit makes the grammar edit for its own items, since a parser change ships with its grammar edit, and an AP unit in a later phase applies that page's other decisions. Pages on two units' lists sit in different phases: list-structure.md and more-occasions.md (KB in P5, AP1 and AP5 in P6), want-and-decide.md (AP8 in P5, beside no other unit of P5). `docs/meta/interpreter.md` is the code unit's in each wave; AP5 reports its holder-class line as exact text, and the orchestrator applies it with the registry edits. No unit needs another's output inside its wave: AP1 and AP5 follow KB.
 
 <a id="the-sitting"></a>
 **The sitting.** Done 2026-12-02. Every brief copies, for each of its items, the write-up's **Decided** line and its **If accepted:** text for the option chosen, from [Settled in the sitting](#settled-in-the-sitting). A **Settled by owner:** write-up is applied as its **If accepted:** text says.
@@ -38,36 +37,23 @@ The run uses subagents: the decisions sit on about 50 pages in clusters that sha
 ### Units
 
 **AP1 to AP7 Apply.**
-`proposal-worker`, `model: fable`, `effort: high`. AP2, AP3 and AP6 run in P4, AP4 in P5, and AP1, AP5 and AP7 in P6. AP*n* (*n* up to 6) takes the write-ups of G*n*, less those a code unit holds, and the FX write-ups listed with it; AP7 takes FX write-ups only. For each, the unit puts the settled reading on its grammar page with one example, updates the section's agent summary in the same edit, and adds a [design-decisions.md](../../meta/design-decisions.md) entry as reported text when a form is rejected for a reason. It changes no parser or reader behavior; where a form behaves otherwise than its **Decided** line says, it stops and reports.
+`proposal-worker`, `model: fable`, `effort: high`. AP2, AP3 and AP6 ran in P4; AP4 and AP8 run in P5, and AP1, AP5 and AP7 in P6. AP*n* (*n* up to 6) takes the write-ups of G*n*, less those a code unit holds, and the FX write-ups listed with it; AP7 takes FX write-ups only. For each, the unit puts the settled reading on its grammar page with one example, updates the section's agent summary in the same edit, and adds a [design-decisions.md](../../meta/design-decisions.md) entry as reported text when a form is rejected for a reason. It changes no parser or reader behavior; where a form behaves otherwise than its **Decided** line says, it stops and reports.
 
 **May edit** (under `docs/grammar/`, path from `find docs/grammar -name`):
 
 - AP1 (P6): rank-joins.md, set-joins.md, verb-and-stance-joins.md, list-verbs.md, join-relations.md (with FX3 write-up 2), list-structure.md `#respectively` (FX3 write-up 3). Not G1 write-up 11, which KB holds.
-- AP2 (P4): cause.md, feelings.md, permission-consent.md, try.md, fill-ask-jobs.md; because-and-iff.md `#choosing-a-hinge` (G2 write-up 3) and its open `baem` example (G1 write-up 2's **Decided** line); evidentiality.md `#forecast` (G2 write-up 4); want-and-decide.md `#whose-intention` (FX2 write-up 2, and G5 write-up 2's *hopes* example); stand-in-vowels.md `#stand-in` (G2 write-up 9).
-- AP3 (P4): more-turn-words.md, spans.md, word-reach.md (G3 write-up 1's row), and of-relations.md `#of-relations` and english.md `#of` (G3 write-up 5's two stragglers). G3 write-up 1 adds nothing on sentence-linkers.md, and G3 write-up 5 nothing on social-ties.md or sakes.md. english.md puts P4 under the recall gate ([gates](#gates)).
-- AP4 (P5): spans-as-words.md, scope-islands.md, number-markers.md, number-roles.md, digitless-exponents.md `#digitless` (G4 write-up 10), measures-and-percent.md `#percent-and-percentage-points` and the `gozerom g+2` row (G4 write-ups 13 and 14). Not G4 write-ups 11 and 12, which KA holds; FX4 write-up 1 changes no page.
-- AP5 (P6): holder.md, in-clause-hooks.md, more-occasions.md `#more-occasions`, `#ranked-with-listed-occasions` and `#occasions-vs-a-dependent-when` (G5 write-ups 5 and 6, and G1 write-up 2's open `haem` list), special-values.md, of-relations.md (G5 write-up 10). G5 write-up 1's exception for the holder class in interpreter.md is reported as exact text. Not G5 write-ups 7 and 8, which KB holds; G5 write-up 2's example goes to AP2.
-- AP6 (P4): abstract-landmarks.md, locative-relations.md, viewpoint.md, role-parts.md, compound-families.md, proper-names.md (G6 write-up 10's handle statement). For G6 write-up 5, it checks that a noun phrase for *Alazun's teacher* is on a page the learner has by role-parts.md, and reports it if none is.
+- AP4 (P5): spans-as-words.md, scope-islands.md, number-markers.md, number-roles.md, digitless-exponents.md `#digitless` (G4 write-up 10), measures-and-percent.md `#percent-and-percentage-points` and the `gozerom g+2` row (G4 write-ups 13 and 14). FX4 write-up 1 changes no page. KA (P4) has since put on digitless-exponents.md `#group-separator` the thousands rule (`g+5,860` is 5860; `g+1,5` rejected, D-91) and on measures-and-percent.md `#measure-phrases` the price example `zazozon danal heham bluberem grazal veham.` with a Practice item for it; the `yo` / `yu` percent rows on digitless-exponents.md stay in words, since `number.percent` is taught on measures-and-percent.md.
+- AP8 (P5, logged in P4): the English of consent say words (`hwudam`, `hwubam`, `hwuzam` and the rest) on say-reasons.md, say-people-places.md, say-tense.md, role-parts.md, contrary-to.md, stance-bars.md, want-and-decide.md, and claritish/allowed-required-agreed.md and claritish/cheat-sheet.md. G2 write-up 8's **Decided** line (a say word never states the act), as permission-consent.md now applies it: a gloss that states the act (*and Alazun agreed*) becomes one that states the say (*Alazun agreed to Azozon looking at them*). Before briefing, the P5 orchestrator checks the **Order:** line against `grammar-newcomer-rewrite.md` and passes a page that rewrite has not reached to it as a note. The say-*.md pages put P5 under the recall gate ([gates](#gates)).
+- AP5 (P6): holder.md, in-clause-hooks.md, more-occasions.md `#more-occasions`, `#ranked-with-listed-occasions` and `#occasions-vs-a-dependent-when` (G5 write-ups 5 and 6, and G1 write-up 2's open `haem` list), special-values.md, of-relations.md (G5 write-up 10; AP3 has since changed its `#of-relations` row for the owner after `gegunum`). G5 write-up 2's *hopes* example is on want-and-decide.md `#whose-intention` (AP2); holder.md links there. G5 write-up 1's exception for the holder class in interpreter.md is reported as exact text. Not G5 write-ups 7 and 8, which KB holds;
 - AP7 (P6): plurality.md `#associative` and proper-names.md (FX1 write-up 1), predication.md `#existence` and numbers.md `#counts` (FX1 write-up 2), collectives.md `#adjectives-g` (FX3 write-up 1), and compounds.md's Practice, whose Fix it item 1 still marks `zohexeboral` as an error now that the page allows it: rewrite it as a preferred-style item or replace it.
 
 `design-decisions.md` and `unassigned-reserved.md` are the orchestrator's: every unit reports each entry as exact text.
 
 **Notes for the AP briefs:**
 
-- Block examples: G2 write-ups 4 and 5 (AP2), and G6 write-ups 1, 3, 4 and 5 (AP6). These units run `npm run round-trip -- --check`. So does AP4, for G4 write-up 8's forward link to `comparative-arity.md#factor`, which it drops (keeping the prose) if `lint forward links` fails.
+- AP4 runs `npm run round-trip -- --check` for its block examples, and drops G4 write-up 8's forward link to `comparative-arity.md#factor` (keeping the prose) if `lint forward links` fails. A forward link that fails the lint is dropped this way in every unit (settled in P4).
+- A block example that raises a round-trip key stored at 0 is shown inline instead (AP2 did so for `wohalal thawethumoem.`).
 - holder.md cannot show `thalom` (taught later on want-and-decide.md; `learning-order` refuses it), so G5 write-up 2 gets a link only.
-- `zuoxuvuvul` fails learning-order at compound-families.md `#families-by-shape` (G6 write-up 8).
-
-<a id="ka-parser-and-lint"></a>
-**KA Parser, lint and digit groups** (P4).
-`proposal-worker`, `model: opus`, `effort: medium`.
-
-- The parser's rejection for `-x` after a universal join says *ua / uo*, but it covers only `zual` / `zuam` / `zuan` (`zuol` and `zul` accept `-x`, per universals-domains.md). `grep -n pluralKindAfterUniversal src/parse/constructions.ts` → `summary: "the kind word after ua / uo takes no -x"`. Correct the summary and any message built from it. (P14)
-- `g+25%` trips the learning-order lint on digitless-exponents.md, though `node scripts/parse.mjs --at intermediate/digitless-exponents.md 'g+25%'` is quiet (`g-25yo`). So the `yo` / `yu` percent rows there are in words only. Reproduce by adding the form to the page in a code span and running `npm run verify -- --changed`. Make the lint agree with `--at`, then put the form in its rows. (P18)
-- Digit groups (G4 write-up 11, its **Decided** line and its lead). `node scripts/parse.mjs --check-lexicon 'zogozelx g+5,860 vuzuvem.' 'zogozelx g+1,5 vuzuvem.'` → both parse (`[z-cat-x | g-5,860]`, `[z-cat-x | g-1,5]`), and `numberValue` in `src/interpret/value.ts` adds the groups, a group with no exponent counting as ones, so `g+5,860` is 865. Make a group with no exponent that is not the last count in thousands (times 1000 for each group after it), so `g+5,860` is 5860; leave a group with an exponent as it is (`g+5e3,860` is still 5860). Reject a run of such groups in which a group after the first has other than three digits (`g+1,5`), with a message that points to `g+1.5` for a decimal; report its `unassigned-reserved.md` row. On digitless-exponents.md `#group-separator`, apply G4 write-up 11's lead and add the rule with `g+5,860` as its example. `src/realize/` is not edited: if `npm run round-trip -- --check` shows a risen key, report it.
-- The price example (G4 write-up 12). `node scripts/parse.mjs --at measures-and-percent#measure-phrases 'zazozon danal heham bluberem grazal veham.'` → `learning-order sentence.hUnitRule.G → dated-channel.md#counting-from-now`. Move the anchor of `hUnitRule.G` in `src/parse/constructions.ts` to `measures-and-percent.md#measure-phrases`, then add the write-up's example there.
-
-**May edit:** `src/parse/` and its tests, `src/lint/` and its tests, `src/interpret/value.ts` and its tests, `docs/meta/interpreter.md`; `docs/grammar/intermediate/digitless-exponents.md` (the percent rows, `#group-separator`), `docs/grammar/intermediate/measures-and-percent.md` (`#measure-phrases`, the price example).
 
 <a id="kb-hooks"></a>
 **KB Hooks and the occasion gloss** (P5).
@@ -127,16 +113,24 @@ Copied into every brief, with the unit's paragraph and its worktree path.
 - After each merge, in order: `npm run cheat-sheet-blocks -- --write`, committed alone when it writes anything; the registry edits (the units' reported entries, the `TODO.md` lines a code unit's items close, and `npm run lint:prose -- --update-baseline <the wave's changed pages>`, with `git diff src/lint/prose-style-baseline.json` showing no count that rose); `npm run round-trip -- --lower`, sorting any risen key per [commits](../../meta/procedures/proposals.md#commits), step 4; the [rebase onto `main`](../../meta/procedures/proposals.md#rebase-before-the-final-check); then one full `npm run verify` against the phase's baseline.
 - The `TODO.md` lines the units close: KB's second discourse hook and interpreter.md's `restrictor` row; KR's topic pronoun in a cite; AP5's of-relations.md root counts (G5 write-up 10 drops the `hozowum` row). After AP5, the `ozowum` reader line stays only if a page still names `hozowum` or `gozowum`.
 - The final gate is P6's full `verify`.
-- Recall gate in P4 only, since AP3 edits english.md `#of` ([proposals.md](../../meta/procedures/proposals.md#running-with-subagents), step 5). No other unit edits `say-*.md`, `english.md` or `src/english-helper/`.
+- Recall gate in P5, since AP8 edits `say-*.md` pages ([proposals.md](../../meta/procedures/proposals.md#running-with-subagents), step 5). No other unit edits `say-*.md`, `english.md` or `src/english-helper/`.
 - Style gate: while `grammar-newcomer-rewrite.md` is unfinished, this plan runs no style unit, and that rewrite's unit NL1 reviews this plan's prose after its own final gate. NL1's `<rev>` is on the Status line. If that rewrite is gone when P6 starts, P6 gains a tail instead: a fresh `style-editor` (`model: fable`, `effort: high`) reviews the `npm run changed-sections -- <rev>` list.
 
 ### Commits
 
-About 18 left, each `newcomer-rewrite-leftovers <ID>: <what> [skip-cd]` with the co-author line: one for each of the 11 units, in its worktree, staged from its **May edit** list only; the cheat-sheet blocks and the ratchet where they change, each alone; the registry edits of each phase; and each phase's consolidated proposal. P6's last commit deletes this proposal and its run-state folder.
+About 13 left, each `newcomer-rewrite-leftovers <ID>: <what> [skip-cd]` with the co-author line: one for each of the 8 units, in its worktree, staged from its **May edit** list only; the cheat-sheet blocks and the ratchet where they change, each alone; the registry edits of each phase; and each phase's consolidated proposal. P6's last commit deletes this proposal and its run-state folder.
 
 ## Open decisions
 
-None. All 72 write-ups are settled ([Settled in the sitting](#settled-in-the-sitting)), and so are the two questions they raised (on the Status line, and in the **Decided** lines of G4 write-up 11 and FX2 write-up 1).
+All 72 write-ups are settled ([Settled in the sitting](#settled-in-the-sitting)), and so are the two questions they raised. One question was logged in P4; no later item builds on it.
+
+#### word-reach.md `#past-the-period`: does a goodbye end who *you* is? (logged in P4)
+
+**Found:** G3 write-up 1's row for *you* past a period ends with *The next call* only, as decided. Three sentences said a goodbye ends every row; AP3 scoped them to the first six rows, so the page now says nothing on whether a goodbye also ends who *you* is, and a learner may read the silence as *it survives a goodbye*. No page states either reading.
+
+**Options:** (a) the *you* row's *Ends with* cell becomes *The next call, or a goodbye*; (b) state that *you* carries past a goodbye until the next call; (c) leave the page silent.
+
+**Recommendation:** (a) (low). Every other row ends at a goodbye, and a goodbye closes the talk the call opened; what would settle it is whether a call can reach across a goodbye in any example. Class: meanings (review later), left for the user under this proposal's rule that only the two autonomous kinds are settled by the orchestrator.
 
 ## Settled in the sitting
 
@@ -354,452 +348,6 @@ Under the decision of 2026-12-02 a page loosens where the parser accepts what it
 - **Recommendation:** (c) (low). The page tells the learner where to put the one `wubam` they need; a sentence about a doubled one teaches nothing they would want to say. (a) is harmless if the user prefers every accepted form to be named.
 - **If accepted:** under (a), the sentence above after the second example, with the form `zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.` (parses, gloss above).
 
-### cause.md
-
-#### cause.md#mechanism: what a plain `thahum` sentence says about how the outcome comes about (G2 write-up 1)
-
-**Decided 2026-12-02 (user):** settled by owner; apply the **If accepted:** text.
-
-**Found:** The page calls `zalazun vobuvul thahum blavulul.` a sentence that "names fire as the reason", then says that with `thewom` "the fire is how the pouring comes about". It never says whether the plain sentence leaves the mechanism open or denies it. The hinge's owner, `because-and-iff.md#choosing-a-hinge`, gives `thahum` as "enough; condition asserted as the reason" and says nothing about mechanism. The reader differs by one frame:
-
-- `zalazun vobuvul thahum blavulul.` → `frame hinge overlay:clause_hinge:th "thahum" hosted blavulul`
-- `zalazun vobuvul thewom thahum blavulul.` → the same frame plus `frame hinge overlay:cause:th "thewom" hosted blavulul`, with `order overlay:cause:th > overlay:clause_hinge:th (rule)`
-
-The plain sentence has no frame that denies a mechanism. `find-english.mjs` phrases tried: *makes someone* (no hit that states it).
-
-**Settled by owner:** `knowing.md#when-unsure`: "A word that only adds a point … can always be left out, and then the sentence says nothing about that point." `thewom` is such a word, so a plain `thahum` sentence says nothing about how the outcome comes about.
-
-**If accepted:** after "This sentence names fire as the reason:" and its example, `cause.md#mechanism` gains: "It says nothing about how the pouring comes about. The fire could be what produces it, or only the reason Alazun chooses to pour." The Agent summary gains "plain `thahum` leaves the mechanism unstated". Forms: `zalazun vobuvul thahum blavulul.` parses.
-
-#### cause.md#make: whether tell + `dorl` leaves the act open (G2 write-up 2)
-
-**Decided 2026-12-02 (user):** settled by owner. The *Compare with* cue reads *ask* or *tell someone to*, not *get someone to*.
-
-**Found:** The **Compare with** paragraph gives *get someone to* (ask, persuade) as tell with `dorl`, and glosses `zazozon vezuyol balazun dorl vezuyol.` as *Azozon tells Alazun to speak*. It does not say whether Alazun speaks. With `thewom blazozon` the speaking is the claim; here the reader puts it under the telling:
-
-- `zalazun vezuyol thewom blazozon.` → `claim verb vezuyol | z zalazun (named)`
-- `zazozon vezuyol balazun dorl vezuyol.` → `claim verb vezuyol | z zazozon (named) | d clause t:0.0/d | b balazun (named)`, and under `t:0.0/d` only `claim verb vezuyol`
-
-`find-english.mjs` phrases tried: *tells to*, *makes someone*.
-
-**Settled by owner:** `stand-in-vowels.md#stand-in`: a stand-in "does not itself state, ask or command", and "The outer sentence stays a statement: you're reporting Azozon's instruction and giving none yourself." So the sentence states the telling and leaves open whether Alazun speaks.
-
-**If accepted:** after the `dorl` example, `cause.md#make` gains: "This reports the instruction only. A stand-in doesn't state its clause, so the sentence leaves open whether Alazun speaks. To say that Alazun did, add it as its own sentence: `zazozon vezuyol balazun dorl vezuyol. zalazun vezuyol.`" (parses: `z-Azozon | v-tell | b-Alazun | d-to-clause | v-tell . z-Alazun | v-tell`). English *get someone to* implies they did it, so the paragraph's cue should read *ask* or *tell someone to*; that is a wording change, with no new rule.
-
-#### cause.md#make: a person after `thewom thohem` (G2 write-up 3)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text.
-
-**Found:** The page says: "A noun after a because hinge names an act or a thing, so a person who makes someone act goes right after `thewom`." It is silent on `thohem`. The owner, `because-and-iff.md#choosing-a-hinge`, states the rule for *because* only: "a noun after a because hinge names an act or a thing" and "A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun." `causation.md#if` has no sentence about a person after `thohem`. The parser accepts both, and the reader gives the name to both frames:
-
-- `zalazun vezuyol thewom thohem blazozon.` → `z-Alazun | v-tell | th-CAUSE | [th-if | bl-Azozon]`; reader: `frame hinge overlay:cause:th "thewom" hosted blazozon (named)`, `frame hinge overlay:clause_hinge:th "thohem" hosted blazozon (named)`
-- `zalazun vezuyol thewom thahum blazozon.` parses the same way with `th-because` (the page's Fix-it uses this shape as the wrong answer)
-
-The page states no cost for either form. The owner's sentence is a reading rule (a name there is an event or a place), not a ban, so nothing needs loosening under the 2026-12-02 decision; the open point is only what the page says about `thohem`. `find-english.mjs` phrases tried: *makes someone*, *may walk if*.
-
-**Options:**
-
-- (a) One rule for every condition hinge. The learner reads: "The same holds after `thohem`: a hinge's `/b/` names a condition, an act or a thing, and a name there is a named event or place. For *if Azozon makes them*, say what Azozon does in a sentence after `blarl`." The parser stays as it is.
-- (b) A person after `thewom thohem` is a conditional *make*: *if Azozon is involved, Azozon is what makes Alazun speak*. The learner gets a short form, but it is a new reading (a person as a condition) that no owner states, and it breaks the parallel with `thahum`.
-- (c) Say nothing. The learner who tries `thewom thohem blazozon` gets a sentence that parses and no page that says what it means.
-
-**Recommendation:** (a) (medium). It adds no reading and keeps *if* and *because* alike. It needs the user's nod because `causation.md#if` does not state the rule for `thohem` today.
-
-**If accepted:** `cause.md#make` gains, after "so a person who makes someone act goes right after `thewom`": "The same holds after `thohem`. For *if Azozon speaks, that is what makes Alazun speak*, say what Azozon does after `blarl`: `zalazun vezuyol thewom thohem blarl zazozon vezuyol.`" (parses: `z-Alazun | v-tell | th-CAUSE | [th-if | bl-that-clause] | z-Azozon | v-tell`; reader: both hinge frames `hosted clause t:0.0/d`). `because-and-iff.md#choosing-a-hinge` widens "a noun after a because hinge" to "a noun after a condition hinge".
-
-### feelings.md
-
-#### feelings.md#speaker-attitude: a *hopefully … will* example (G2 write-up 4)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text. AP2 runs `npm run round-trip -- --check`.
-
-**Found:** The page says: "To say *hopefully … will*, add an evidence channel as well: `theguyom` gives your feeling about the claim, and the channel gives what the claim is based on." It gives no example. The form parses, and the channel is taught later:
-
-- `zazozon theguyom thubom blral vowurol.` → `z-Azozon | th-hope | [th-PATTERN | bl-later] | v-walk`
-- with `--at intermediate/feelings.md#speaker-attitude`: `learning-order  overlay.ubom.th  →  evidentiality.md#evidentiality  (taught after feelings.md#speaker-attitude: rewrite with forms taught by here)`
-- reader: `frame attitude slot:th "theguyom"`, `frame stance overlay:evidential:th "thubom" hosted number blral member channel`, and no `order` line: neither covers the other
-
-`find-english.mjs` phrases tried: *hopefully will* (hits: `say-reasons.md#emotion-lookup` `thomam thurothamem` *hopeful*; `say-tense.md#future` `blral` *the world will*; no example with both).
-
-**Options:**
-
-- (a) The example goes on `evidentiality.md#forecast`, where every piece is taught, and the sentence on feelings.md gains a forward link to it. The learner reads the warning on feelings.md and meets the worked example when channels arrive.
-- (b) The example goes on feelings.md with a learning-order exception. The learner meets `thubom blral` two pages before it is explained.
-- (c) The sentence leaves feelings.md, and only evidentiality.md teaches the combination. The learner on feelings.md is then not warned that `theguyom` alone is no forecast.
-
-**Recommendation:** (a) (high). The learner sees each form once it is taught, and the warning stays where *hopefully* is taught.
-
-**If accepted:** feelings.md's sentence ends "…add an evidence channel as well (forecasts (`evidentiality.md#forecast`) shows one)". `evidentiality.md#forecast` gains, after the two forecast examples: "A forecast can carry your feeling about it too. `theguyom` gives the feeling, and the channel still gives what the forecast rests on:"
-
-> `zazozon theguyom thubom blral vowurol.`
->
-> z-Azozon | th-hope | [th-PATTERN | bl-later] | v-walk
->
-> "Hopefully Azozon will walk, going by the pattern."
-
-This is a new block example: the unit that adds it runs `npm run round-trip -- --check`.
-
-#### feelings.md#feeling-strength: a degree word before a `/th/` feeling word (G2 write-up 5)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text. The reader drops the degree word: the orchestrator logs that gap in `TODO.md`. AP2 runs `npm run round-trip -- --check`.
-
-**Found:** The page says to put a `/w/` degree word "right before the feeling word", and adds: "Before a `/w/` feeling it grades the feeling, not the stimulus." Every example has a `/w/` feeling word. `find.mjs --count --seq 'role=w' 'role=th,frame=sake'` gives 0 doc examples; the same query with `role=w,frame=sake` gives 7. The degree word's owner, `very-and-slightly.md#grading-a-quality`, puts it "right before the adjective or adverb it grades" and names no `/th/` word. The page states no cost against a `/th/` feeling word. The parser accepts it:
-
-- `wamezem thawethumem.` → `[w-small | th-relatedness-unmet-modifiable-AIMED-LINGERING]`
-- `wohalal thawethumoem.` → `[w-ocean | th-relatedness-unmet-modifiable-TOWARD-LINGERING]`
-- `wamezem thunathumuom blalazun.` → `[[w-small | th-autonomy-unmet-modifiable-RESISTING-LINGERING] | bl-Alazun]`
-- `thomam wohalal thuwathumuem.` → `th-MAY | [w-ocean | th-competence-unmet-modifiable-UNPLACED-LINGERING]`
-
-The reader does not read the degree word there. `wamezem thawethumem.` gives `frame sake lexReading:sake "thawethumem"` and `claim verb -`, with `wamezem` in no frame and `unread` empty. Before a `/w/` feeling word it gives `{degree slot:w wamezem}`. `find-english.mjs` phrases tried: *a little upset*, *slightly anxious*.
-
-**Options:**
-
-- (a) The page says a `/th/` feeling word takes the degree word the same way, with one example. The learner can grade a feeling that has no stimulus (*a little uneasy, and I can't say why*). The reader has to learn to read the degree there; that is a code change for a later unit.
-- (b) Strength stays on `/w/` feeling words only, and the page says so. The learner cannot grade a feeling with no stimulus, and the parser would have to reject a form it accepts. No page states a cost that would justify the ban.
-- (c) Say nothing. The learner cannot tell whether `wamezem thawethumem.` is allowed.
-
-**Recommendation:** (a) (high). The form is the intuitive one, the parser accepts it, and the page's own rule ("right before the feeling word") already reads that way.
-
-**If accepted:** after "Before a `/w/` feeling it grades the feeling, not the stimulus.", the page gains: "A feeling word on `/th/` takes the degree word the same way:"
-
-> `wohalal thawethumoem.`
->
-> [w-ocean | th-relatedness-unmet-modifiable-TOWARD-LINGERING]
->
-> "Connection is missing, overwhelmingly, and I want someone with me."
-
-Form newly stated as allowed: a `/w/` degree word right before a `/th/` feeling word. Two things follow for the orchestrator: the reader drops the degree word silently (a gap to log, and a classification-table row when it is read), and the new block example needs `npm run round-trip -- --check`.
-
-#### feelings.md `#speaker-attitude`: *someone else's hope is their want* cannot link the holder or show the form (FX2 write-up 2)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text. The example goes on want-and-decide.md, in AP2.
-
-- **Found:** the section's last line reads *Someone else's hope is their want, which you give with how you know it*, with no form, example or link. The item asked for a link to the holder seam on holder.md and an example taken from there. Neither can land on feelings.md, so FX2 left the page as it was:
-  - the link fails `lint forward links`: with it in place, `npm run verify -- --changed` reported `feelings.md:305: forward link to holder.md#what-the-holder-covers`. holder.md comes after feelings.md in the reading order.
-  - holder.md `#what-the-holder-covers` states the rule in English only (*Someone else's hope is their want, so "Azozon hopes Alazun walks" is the holder with WANT, never with `theguyom`*) and shows no form.
-  - the form itself is refused on feelings.md by the `learning-order` check: `node scripts/parse.mjs --check-lexicon --at feelings.md#speaker-attitude 'zalazun theyomazozon thalom vowurol.'` reports `overlay.alom.th → want-and-decide.md#want` and `word.xFamily.holder → holder.md#naming-a-holder`. WANT is homed after holder.md too, so holder.md cannot show it either; want-and-decide.md `#whose-intention` is the first section in reach.
-
-  The reader gives the form as the owners say: `frame holder xFamily:holder "theyomazozon"`, `frame stance overlay:evidential:th "theyomazozon" member channel holderHost`, `frame intention overlay:want:th "thalom"`. `find-english.mjs` phrases tried: none, since the form is stated by its owners (want-and-decide.md `#whose-intention`: *After a holder, WANT and DECISION are the holder's*).
-- **Options:**
-  - (a) Cut the sentence from feelings.md and from its Agent summary, leaving *"Azozon hopes Alazun walks" is Azozon's hope, not yours, so `theguyom` cannot say it*. The learner reads what `theguyom` cannot do and is not pointed at a form the page cannot show; holder.md already states the rule where the form is in reach. This is what *teach now; don't preview later* asks for.
-  - (b) Keep the sentence and say it in plain words with no link and no term from a later page: *Someone else's hope is their want, and a want in someone else's mind is their view, not yours; a later form names whose view a sentence gives.* The learner knows a form exists and cannot use it yet.
-  - (c) Keep the link and give the forward-links check an exception for this line. The learner can follow it, at the cost of a pointer to a page whose channels they have not met.
-  - With any of these, add the missing example where it is in reach, at want-and-decide.md `#whose-intention`, after `zazozon thebamazozon thalom vowurol.`: *English "hopes" for someone else is the same form, since someone else's hope is their want: `zalazun theyomazozon thalom vowurol.` is "I gather Azozon hopes Alazun walks".*
-- **Recommendation:** (a), with the example added on want-and-decide.md (medium). The sentence answers a question the learner on feelings.md cannot act on, and the rule is already stated on holder.md and want-and-decide.md, where the form can be shown.
-- **If accepted:** feelings.md `#speaker-attitude` loses the sentence *Someone else's hope is their want, which you give with how you know it.* and its summary loses *Someone else's hope = their want, given with how you know it, never `theguyom`.* (kept as *Someone else's hope: never `theguyom`.*). want-and-decide.md `#whose-intention` gains the sentence above; its form `zalazun theyomazozon thalom vowurol.` glosses `z-Alazun | th-CLUES-Azozon | th-WANT-these-days | v-walk` and was checked with `parse.mjs --check-lexicon` (parses, no unknown word).
-
-### permission-consent.md
-
-#### permission-consent.md#say-words: which reach vowel to write when you don't know the reach (G2 write-up 6)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text.
-
-**Found:** The page gives a fallback for the ending ("If you don't know how it was given, use `-m`.") and none for the reach vowel. It says only "`u` is this act, and most of the say words on this page have it." The vowel cannot be left out:
-
-- `zazozon vowurol hwvam.` → `ERROR word "hwvam": Expected "ae", "ao", "oe", "ua", "ue", "uo", or [aeou] but "v" found.`
-- `zazozon vowurol hwuvam.` → `z-Azozon | v-walk | h-episode-event-ALLOW-said`
-
-The owner of the vowels, `label-seams.md#reach-vowels`, says a label with "no reach vowel … says nothing about reach, so add one only when the reach matters". A say word has no such form. `knowing.md#when-unsure` covers an optional word and an ending, not a required vowel. `design-decisions.md` D-78 names a default (`e`) only for an owner's yes with a `bl-` word. So no owner says what to write. `find-english.mjs` phrases tried: *by default*.
-
-**Options:**
-
-- (a) `u` is the fallback. The learner reads one rule beside the `-m` rule: "If you don't know how far the say reaches, use `u`. This act is the smallest reach, so it claims the least." No new form.
-- (b) The vowel may be left out (`hwvam`) for *reach unstated*, as on a label. The learner gets the same habit as on labels (leave it out), but it is a new spelling with a parser change, and `hwv` is a three-consonant onset.
-- (c) Say nothing. The learner has to pick a reach for every say word with no guidance, where the ending has guidance.
-
-**Recommendation:** (a) (medium). It is the least claim, it matches what the page's examples already do, and it adds no form. It is a new default that no owner states, so it is the user's call.
-
-**If accepted:** after "If you don't know how it was given, use `-m`.", `#say-words` gains: "If you don't know how far the say reaches, use `u`: this act is the smallest reach, so it claims the least." The same sentence goes into `#say-reach` after "`u` is this act", and into both Agent summaries.
-
-#### permission-consent.md#say-words: a say word and an *if*, *because* or *maybe* in one clause (G2 write-up 7)
-
-**Decided 2026-12-02 (user):** settled by owner; apply the **If accepted:** text.
-
-**Found:** The page says a say word "covers the whole clause", and: "That matters when the clause has an *if*, a *because*, a *maybe*, or a *contrary to* in it: the say word allows or forbids that whole thought. It says nothing about any part of the thought on its own." It gives no example, and its own examples put the say word last. The reader follows text order, so the page's sentence holds only when the say word comes first:
-
-- `zazozon vowurol hwuvam thohem blerulal.` → `order wordFamily:say > overlay:clause_hinge:th (rule)`
-- `zazozon vowurol thohem blerulal hwuvam.` → `order overlay:clause_hinge:th > wordFamily:say (rule)`
-- `hwuvam zazozon vowurol thohem blerulal.` → `order wordFamily:say > overlay:clause_hinge:th (rule)`
-- `zazozon hwuvam thomam vowurol.` → `order wordFamily:say > overlay:may:th:may (rule)`
-- `zazozon thomam vowurol hwuvam.` → `order overlay:may:th:may > wordFamily:say (rule)`
-- `verulal. thohem blarth zazozon vowurol hwuvam.` → `order overlay:clause_hinge:th > wordFamily:say (rule)`
-
-`interpreter.md`'s pair table has the same for `say × hinge` and `say × stance`: "Text order: the earlier covers the later". `find-english.mjs` phrases tried: *may walk if*.
-
-**Settled by owner:** `clause.md#which-covers-which`: "When one sentence has two such words, the earlier one **covers** the later one", and for a *because* or *if* word: "Keeps its clause last, so the words before it cover it. To put it over them, say its clause first and point back to it". `can-and-cant.md#intention-adverbs` says the same of an `/h/` word about the whole claim: "next to another word about the whole claim, the earlier of the two covers the later".
-
-**If accepted:** the paragraph that starts "That matters when…" becomes: "When the clause also has an *if*, a *because*, a *maybe* or a *contrary to*, the earlier of the two words covers the later (which word covers which (`/clause#which-covers-which`)). Put the say word first, and it allows or forbids the whole thought, and says nothing about a part of it alone: `hwuvam zazozon vowurol thohem blerulal.` is *I allow this: Azozon walks if it rains*, which does not allow a walk in dry weather. Put it after the other word, and that word covers it: `zazozon vowurol thohem blerulal hwuvam.` is *If it rains, Azozon may walk*, and `zazozon thomam vowurol hwuvam.` is *Maybe Azozon is allowed to walk*." The Agent summary's last sentence changes to match. All four forms parse (glosses above; `hwuvam zazozon vowurol thohem blerulal.` → `h-episode-event-ALLOW-said | z-Azozon | v-walk | [th-if | bl-rain]`).
-
-#### permission-consent.md: whether a say word asserts the act (G2 write-up 8)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text. The consent and `-r` glosses are reworded, and `#consent` gains the pair that states the act as well.
-
-**Found:** The page's English goes both ways. Not asserted: `zazozon vowurol hwuvam.` *Azozon may walk; I'm allowing it*; `zahelan vehohel hwuval.` *The rules allow Ahelan to sit*; `zalazun vezuvel hwuvor.` *Alazun is supposed to sleep*; `zuwen vowurol hwuzal.` *I promise to walk*; `yem zuwen vehohel hwuvam.` *May I sit?* Asserted: `zahelan vehohel hwuvar.` *Ahelan sits, and no one's stopping it*; `zazozon dalazun vayebel hwudam.` *Azozon looks at Alazun, and Alazun agreed*; `zazozon dalazun vayebel hwudum.` *…and Alazun refused*; `zalazun vezuvel hwuzem.` *Alazun sleeps, by their own choice*. No sentence on the page says which holds. The reader gives every one the same shape, a say frame over the claim:
-
-- `zazozon vowurol hwuvam.` → `frame say wordFamily:say "hwuvam" party speaker hwuvam`, `claim verb vowurol | z zazozon (named)`
-- `zazozon dalazun vayebel hwudam.` → `frame say wordFamily:say "hwudam"`, `claim verb vayebel | z zazozon (named) | d dalazun (named)`
-- `zahelan vehohel hwuvar.` → `frame say wordFamily:say "hwuvar"`, `claim verb vehohel | z zahelan (named)`
-
-`interpreter.md` defines a frame as "a construction that changes the claim's truth, force, or owner", and its pair table reads `hwuvam` as *it is allowed that Azozon walks*. `contrary-to.md#contrary-to-say` says a say word after `uom` "no longer applies to the claim", and there the event is asserted. No owner states whether a plain say word asserts the act. `find-english.mjs` phrases tried: *may walk if*, *by default* (nothing on this point).
-
-**Options:**
-
-- (a) A say word never asserts the act. The learner reads: "The sentence states the say: who allows, refuses or asks for the act. It doesn't say whether the act takes place." The consent glosses change to match (*Alazun agreed to Azozon looking at them*; *No one's stopping Ahelan from sitting*). To say the act happened as well, the learner adds the plain sentence. This fits the reader's frame, and it is the only reading the ban, the promise and the question can have.
-- (b) A say word always leaves the act asserted, as a remark on it. The learner reads `zazozon vowurol hwuvam.` as *Azozon walks, with my permission*. Then *may walk*, *I promise to walk*, a ban and *May I sit?* each need another form the page does not have.
-- (c) Split by letter: `v` leaves the act open, and `z` / `d` / `b` assert it. The learner has a second rule to hold, and `hwuzal` (*I promise to walk*) and `hwuzol` (a rule set for oneself) break it.
-
-**Recommendation:** (a) (medium). The learner gets one rule, and it matches the frame the reader builds. The cost is that *they did it, with consent* takes two sentences; the page should show that pair.
-
-**If accepted:** `#say-words` gains, after the build table: "A say word states the say and doesn't say whether the act takes place. `zazozon vowurol hwuvam.` allows the walk, and leaves open whether Azozon walks." The English of the consent and `-r` examples is reworded (*Alazun agreed to Azozon looking at them*, *Alazun refused to be looked at by Azozon*, *No one's stopping Ahelan from sitting*, *It is Alazun's own choice to sleep*). `#consent` gains one pair that asserts the act as well: `zazozon dalazun vayebel. zazozon dalazun vayebel hwudam.` The pair parses: `z-Azozon | d-Alazun | v-see . z-Azozon | d-Alazun | v-see | h-episode-patient-ALLOW-said`.
-
-### try.md
-
-#### try.md#trying: a second verb before the verb (G2 write-up 9)
-
-**Decided 2026-12-02 (user):** settled by owner, with the Fix-it item. stand-in-vowels.md `#stand-in` loses *tries to sit*: AP2 adds that page.
-
-**Found:** The page says: "English *tries to write* looks like one verb in front of another. In Ageben the attempt is the `/h/` word, and `varuyol` is still the only verb." It does not say the two-verb form is wrong, and the Fix-it drill tests only the ending. The parser rejects it:
-
-- `zazozon vowal varuyol.` → `ERROR vowal varuyol: two nouns of one role side by side, or two verbs in one clause, close with a join word (`zazozon zalazun zal`) — joins.md#right-close`
-- `zazozon howam varuyol.` → `z-Azozon | h-ATTEMPT-real-go | v-write`; reader: `frame intention overlay:attempt:h "howam"`
-- `zazozon vowal dorl zazozor varuyol.` → `z-Azozon | v-tube | d-to-clause | z-←Azozon | v-write`; reader: `claim verb vowal | z zazozon (named) | d clause t:0.0/d`, with no attempt frame. It is a sentence about the plain verb of the root (the lexicon gives *tube*, with the sense *experiment*), not an attempt.
-
-One leftover on another page points the wrong way: `stand-in-vowels.md#stand-in` lists "(*wants to sit*, *tries to sit*)" as outer sentences that take `dorl` with the inner `/z/` written. *Wants to sit* has that form (`zazozon valom dorl zazozon vehohel.`); *tries to sit* has none. `find-english.mjs` phrases tried: *tries to* (hits: `say-tense.md#will-want` `howam` *tries to*; try.md's own examples).
-
-**Settled by owner:** `try.md#trying` owns the attempt ("the attempt is the `/h/` word, and `varuyol` is still the only verb"), and `joins.md#right-close` owns the rejection of two verbs in one clause.
-
-**If accepted:** after "…and `varuyol` is still the only verb.", try.md gains: "Don't put the root on `/v/` in front of it: `zazozon vowal varuyol.` has two verbs in one clause, and that is not a sentence." A second Fix-it item can test it (*Azozon tries to write.* wrong: `zazozon vowal varuyol.`; right: `zazozon howam varuyol.`). In `stand-in-vowels.md#stand-in`, *tries to sit* comes out of the parenthesis. That page is outside this unit's list.
-
-#### try.md#attempt-commitment: the try endings and the settled-to-passing scale (G2 write-up 10)
-
-**Decided 2026-12-02 (user):** settled by owner; apply the **If accepted:** text.
-
-**Found:** The page calls `-m` "the middle" and uses the scale's cues (`-l` the full run, `-m` middle, `-r` ≈ right now), but never names the scale or links it. feelings.md names and links it for its own endings. The parser glosses the three as `h-ATTEMPT-committed`, `h-ATTEMPT-real-go`, `h-ATTEMPT-trial`; the reader gives `frame intention overlay:attempt:h "howal"` and the same for `howam`. `find-english.mjs` phrases tried: *tries to*.
-
-**Settled by owner:** `knowing.md#settled-to-passing`: "This order is the **settled-to-passing scale**, and many later endings reuse it: each word gives `-l`, `-m`, and `-r` its own meaning, always running from settled to passing." `claritish/decisions-and-tries.md` states it for these endings ("endings follow the settled-to-passing scale … Try = how committed"), and `docs/meta/grammar-docs.md` requires that "each lesson points out when the scale comes back".
-
-**If accepted:** in "Endings: commitment", the sentence "On `owa`, the endings `-l` / `-m` / `-r` say the same." becomes: "On `owa`, the endings `-l` / `-m` / `-r` say the same, on the settled-to-passing scale (`/knowing#settled-to-passing`): `-l` is an attempt kept up until the question is settled, and `-r` is one made right now, as a sample." The section's Agent summary gains "on the settled-to-passing scale". Forms: `howal`, `howam`, `howar` parse in `zazozon howal varuyol.` and its two partners.
-
-### fill-ask-jobs.md
-
-#### fill-ask-jobs.md#why: whose aim *what for?* asks about (G2 write-up 11)
-
-**Decided 2026-12-02 (user):** settled by owner, with all five sentences, the third-person one included.
-
-**Found:** The page says: "*What for?* asks about an aim, and in a question the aim is the listener's. So ask the one who acts:" The step from the first sentence to the second needs a rule the page leaves out: in a statement the aim `thovam` names is the speaker's, whoever does the act. Both questions parse, and the reader marks no party on the hinge, so it does not show whose aim it is:
-
-- `yel thovam blar zawan vowurol.` → `y-question | [th-so-that | bl-wh] | z-listener | v-walk`; reader: `frame force edge:force "yel"`, `frame hinge overlay:clause_hinge:th "thovam" hosted blank blar`, `claim verb vowurol | z listener zawan`
-- `yel thovam blar zazozon vowurol.` → `y-question | [th-so-that | bl-wh] | z-Azozon | v-walk`; the same frames, with `z zazozon (named)`
-
-`find-english.mjs` phrases tried: *what for* (hits: this section; `say-reasons.md#reason-purpose-guilty`, whose table row reads "*What for?*: the listener's aim").
-
-**Settled by owner:** `dependents.md#so-that` states the statement half: the aim is the speaker's, and "with another subject it is the speaker's aim for their act", never *Azozon wants*. `design-decisions.md` D-64 states both halves: "Purpose is `thovam`: bare, the speaker's own aim; in a question, the listener's; someone else's aim goes through a holder." No grammar page says in one sentence what the question asks when the subject is a third person; that reading follows from the two together.
-
-**If accepted:** the two sentences become: "*What for?* asks about an aim. In a statement, the aim `thovam` names is yours, even when someone else does the act (so that (`/dependents#so-that`)). In a question you are asking, so the aim is the listener's. People can report only their own aims, so make the listener the subject:" After the example the page gains: "With another subject, the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for." The Agent summary changes to match. If the user prefers not to state the third-person reading on a Beginner page, the first four sentences stand without the last.
-
-### sentence-linkers.md
-
-#### sentence-linkers.md `#past-a-period`: who *you* is after a call closed by a period (G3 write-up 1)
-
-**Decided 2026-12-02 (user):** (b): word-reach.md gains the row, and its count and agent summary change with it. Its *Ends with* cell is *the next call* only, since no page says a goodbye ends it.
-
-**Found:** The premise no longer holds. Commit `610db1aa` (grammar-gaps 2d, 2026-12-01) rewrote the sentence, and *up to the conversation* now appears nowhere under `docs/grammar/`. The page now reads: "The call still settles who *you* is: `zawan` in the next sentence is Alazun, until you call someone else", with a link to the call section. Its agent summary says the same. The owner, speech-moves.md `#vocative`, reads: "After a call, `zawan` (*you*) is the one you called, until you call someone else." The two pages agree.
-
-Probe:
-
-- `yalazun. zawan vowurol.` → `y-Alazun . z-listener | v-walk`
-- `yalazun zawan vowurol.` → `y-Alazun | z-listener | v-walk`
-- Reader, first form: turn `t:0.0` has `frame call edge:vocative "yalazun" party yalazun (named)`, and turn `t:1.0` has `claim verb vowurol | z listener zawan`. The reader prints `z listener zawan` in both forms and ties it to no name, so it gives no evidence either way. The pages are the authority here.
-
-`find-english.mjs` phrases tried: *who you is*, *the one you called*, *whoever you last called*. None has either section in its first six hits; a grep for `zawan` on the two pages found the two sentences.
-
-**Settled by owner:** speech-moves.md `#vocative`. sentence-linkers.md already states it, so the AP unit adds nothing there.
-
-One thing is left, and it is a choice, so it is not for the AP unit. word-reach.md `#past-the-period` says "A few things carry on" and tables six of them (the frame, the topic, the latest content, the latest landmark, the sentence before, a question's blank). Who *you* is also carries past a period, until the next call, and the table has no row for it.
-
-**Options:**
-
-- (a) Leave word-reach.md as it is. The learner meets the rule twice, on speech-moves.md and sentence-linkers.md, and the closing table lists only the six.
-- (b) Add a seventh row to the table: *Who you is* | read by `zawan` in a turn with no call | ends with the next call, a goodbye | taught in *Call someone*. The learner then finds every carried thing in one table. The page's count (*six*) and its agent summary change with it.
-
-**Recommendation:** (b) (low). A learner who uses the table as the full list of what carries would otherwise conclude that the addressee resets at the period. The *Ends with* cell needs the user's word: no page says a goodbye ends it.
-
-**If accepted:** the row above, with `yalazun. zawan vowurol.` as its example (parses, line above).
-
-### more-turn-words.md
-
-#### more-turn-words.md `#stacked-questions`: must a stack that holds a question word carry `?` (G3 write-up 2)
-
-**Decided 2026-12-02 (user):** (c) as recommended; apply its **If accepted:** text.
-
-**Found:** The section says: "Whenever either of two stacked act words is a question word, the turn sounds like a question, so it takes the question tone `?`". A learner reads *takes* as *must have*. The page's own examples then split:
-
-- With `?`: `yal yel ?zar vegemal.`, `yal yel ? zazozon vowurol.`, `yel yal ? zazozon vowurol.`, `yel yol ? zawan vudurul.`, `yel yul ? zawan vudurul.`, `yul yel ? zawan vudurul.` (the page has 25 backticked stack forms with the mark).
-- Without `?`: `yol yel vabuvul dubogal zawan.` (twice), `yom yel vabuvul dubogal zawan.`, `yol yem vabuvul dubogal zawan.`, `yalazun yol yel vabuvul dubogal.`, all in `#stacked-acts`, and `yal yel zazozon vowurol.` in the agent summary of `#quiz`. The body of `#quiz` writes that same sentence as `yal yel ? zazozon vowurol.`, so the summary disagrees with its own section.
-
-The owner, questions.md `#question-tone`, says: "You never need it, because the act word `yel` or `yem` already makes the sentence a question. It's still recommended, because the reader then knows where your voice rises."
-
-Probe, each pair with and without the mark:
-
-- `yol yel vabuvul dubogal zawan.` → `y-command | y-question | v-punch | d-box | z-listener`
-- `yol yel ? vabuvul dubogal zawan.` → `y-command | y-question | ? | v-punch | d-box | z-listener`
-- `yal yel zazozon vowurol.` → `y-statement | y-question | z-Azozon | v-walk`
-- `yal yel ? zazozon vowurol.` → `y-statement | y-question | ? | z-Azozon | v-walk`
-- `yul yel zawan vudurul.` → `y-prohibition | y-question | z-listener | v-departure`
-- Reader: both forms of each pair give the same two `frame force` lines and the same `order edge:force > edge:force (rule)`. The form with `?` adds `(attitude edge:tone "" mark ? rest)` to the claim's words and nothing else.
-
-So the parser and the reader take the mark as optional in every stack, whichever word asks. The page states no cost for leaving it out, or for writing it after `yol yel`.
-
-`find-english.mjs` phrases tried: *question tone* (first hit: questions.md `#question-tone`), *rhetorical question* (first hit: `#rhetorical`), *raised voice* (no hit on a turn word). No other page gives a rule for the mark in a stack.
-
-**Options:**
-
-- (a) Scope the rule to stacks whose first word asks (the earlier lean, low). The learner reads: `yel yal`, `yel yol` and `yel yul` take `?`; a stack that only sounds like a question does not. The page's `yal yel ?zar vegemal.`, `yal yel ? zazozon vowurol.` and `yul yel ? zawan vudurul.` would then break the rule and lose their marks. The page would forbid a form the parser reads, with no cost stated.
-- (b) Keep *either word*, and add `?` to the six bare examples. The learner sees one uniform habit: any stack with a question word is written with `?`. The first `yol yel` example would then carry a mark that the section has not introduced yet.
-- (c) Keep *either word*, and say what the owner says: the mark is recommended and never required. Leave the bare `yol yel` examples in `#stacked-acts`, which comes before the mark is introduced for stacks, as questions.md shows `yel zazozon vowurol.` before it introduces `?`. Fix the `#quiz` summary so that it matches its section.
-
-**Recommendation:** (c) (medium). It is the only option that matches the owner and the parser, and the learner gets one sentence that explains why both spellings appear. (a) forbids a readable form for no stated cost, which the decision of 2026-12-02 rules out. Half of (c) is settled by the owner already (*never required*); the choice the user makes is between (b) and (c), whether the early examples gain the mark.
-
-**If accepted:** in `#stacked-questions`, replace "so it takes the question tone `?`" with:
-
-> so write the question tone (`/questions#question-tone`) `?` as you would in a plain question. As there, you never need it: `yol yel vabuvul dubogal zawan.` and `yol yel ? vabuvul dubogal zawan.` are the same request, and the second shows the raised voice.
-
-In the `#quiz` agent summary, `yal yel zazozon vowurol.` becomes `yal yel ? zazozon vowurol.` The section's own agent summary gains *recommended, never required*. Forms checked: both `yol yel` forms and `yal yel ? zazozon vowurol.` parse (lines above), also with `--at more-turn-words#stacked-acts`.
-
-#### more-turn-words.md Practice, English → Ageben 6: where `?` goes when the stack's body is a fill-ask (G3 write-up 3)
-
-**Decided 2026-12-02 (user):** settled by owner; apply the **If accepted:** text.
-
-**Found:** `#stacked-questions` says the mark goes "on the front of the fill-ask word when the body is a fill-ask (`yel yal ?zar dubogal vabuvul.`, the quiz above)". The body examples follow it (`yal yel ?zar vegemal.`, `yam yel ?zar vegemal.`, `yel yal ?zar dubogal vabuvul.`). The form `yel yal ? zar …` that the item names is no longer on the page. One answer still breaks the rule: Practice, English → Ageben 6, *Tell me who stopped.*, shows `yel yol ? zar vezohul.` with the gloss `y-question | y-command | ? | z-wh | v-stop`.
-
-The owner, questions.md `#question-tone`, gives the same placement in its table: "Fill-ask | on the front of each fill-ask word (the join `-r` blank), so the raised voice falls on what you want filled".
-
-Probe:
-
-- `yel yol ? zar vezohul.` → `y-question | y-command | ? | z-wh | v-stop`; reader: `claim verb vezohul (attitude edge:tone "" mark ? rest) | z blank zar (attitude edge:tone "" mark ? rest)`
-- `yel yol ?zar vezohul.` → `y-question | y-command | ?z-wh | v-stop`
-- `yel yal ?zar dubogal vabuvul.` → reader: `z blank zar (attitude edge:tone "" mark ? word)`, and no mark on the verb or on `dubogal`
-- `yel ? ?zar vowurol.` → `ERROR "? ?": a tone mark stack uses ! ? % & ; in any order, each at most twice; a space between marks is not a stack`
-
-Both placements parse. They differ in what the raised voice covers: the free-standing mark covers the whole rest of the sentence, and the attached mark covers only the blank. The practice answer is not an error, but it is not the placement that the page and the owner teach for a fill-ask.
-
-`find-english.mjs` phrases tried: *question tone* (first hit: questions.md `#question-tone`), *fill-ask word* (no hit on the mark). No other page places the mark in a fill-ask.
-
-**Settled by owner:** questions.md `#question-tone` (the *Fill-ask* row of its table), which more-turn-words.md `#stacked-questions` repeats. The AP unit changes the answer of Practice, English → Ageben 6:
-
-> `yel yol ?zar vezohul.`
->
-> y-question | y-command | ?z-wh | v-stop
-
-No sentence is added. The form parses (line above).
-
-#### more-turn-words.md `#stacked-acts`: "a missed `yul` never leaves an order to act" (G3 write-up 4)
-
-**Decided 2026-12-02 (user):** (b) as recommended; apply its **If accepted:** text.
-
-**Found:** The page says: "So a prohibition that sounds like a command still keeps its verb late, and a missed `yul` never leaves an order to act." The example it leads to is `yul yol dubogal vabuvul.` (*Go ahead, punch the box*, sarcastic: don't).
-
-The owner, speech-moves.md `#act-word-order`, makes a narrower claim about a single act word: "A question or prohibition whose act word gets lost sounds like a statement, never like an order to act." It also says the order is a default and not a requirement: "the body can come in any order and who did what stays the same."
-
-Probe:
-
-- `yul yol dubogal vabuvul.` → `y-prohibition | y-command | d-box | v-punch`
-- `yol dubogal vabuvul.` (the same turn with `yul` missed) → `y-command | d-box | v-punch`
-- `yol vabuvul dubogal.` → `y-command | v-punch | d-box`
-- Reader: `yol dubogal vabuvul.` and `yol vabuvul dubogal.` give the same reading, `frame force edge:force "yol"` and `claim verb vabuvul | d dubogal`.
-- `yul dubogal vabuvul.` with `yul` missed leaves `dubogal vabuvul.` → `d-box | v-punch`, a statement body.
-- `yul yal zayan dubogal vabuvul.` with `yul` missed leaves a statement.
-
-So the item is right. The owner's claim holds for a single `yul`, and for a stack whose second word is `yal` or `yel`. It fails for `yul yol` and `yul yom`, the pair the sentence is written for: with `yul` missed, `yol` is still there, and `yol dubogal vabuvul.` is a grammatical command to punch the box. All that is left to warn the listener is the late verb, which is not a command's default order.
-
-`find-english.mjs` phrases tried: *sounds like a command* (first hit: `#stacked-acts`), *order to act* and *act word gets lost* (no hit on an act word). No other page makes the claim.
-
-**Options:**
-
-- (a) Cut the clause. The learner reads only the order rule: "So a prohibition that sounds like a command still keeps its verb late."
-- (b) Replace the clause with what does hold. The learner reads that a missed `yul` leaves a command, and that its late verb is the sign that a word was lost.
-- (c) Make the claim true by changing the language: reject a command word before a body with a late verb. This bans `yol dubogal vabuvul.`, which the owner allows ("the body can come in any order"), and it needs a parser change. The only cost it removes is the misheard sarcasm of one pair.
-
-**Recommendation:** (b) (medium). The learner who uses `yul yol` should know that the pair is the one stack where a lost first word reverses the act, and (b) is the only option that says so. (a) removes the false claim and leaves that risk unsaid. The sentence in (b) follows from the owner's "if a listener misses it, the order still tells them which act you meant", but the owner does not state it for stacks, so it is the user's to accept.
-
-**If accepted:** replace the sentence with:
-
-> So a prohibition that sounds like a command still keeps its verb late. That matters most for `yul yol`: if the listener misses the `yul`, what's left is `yol dubogal vabuvul.`, which is still a command. Only its late verb, which is not a command's default order, shows that a word was lost.
-
-The agent summary gains: *`yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss*. Forms checked: `yul yol dubogal vabuvul.` and `yol dubogal vabuvul.` parse (lines above), also with `--at more-turn-words#stacked-acts`.
-
-### social-ties.md
-
-#### social-ties.md `#genitive` and sakes.md `#personal-possession`: the owner after `gegunum`, `/b/` or a `bl-` word (G3 write-up 5)
-
-**Decided 2026-12-02 (user):** settled by owner; apply the **If accepted:** text.
-
-**Found:** The premise no longer holds for the two pages named. Commit `8651b3da` (grammar-gaps 3c, 2026-12-01) changed both to the parser's side:
-
-- social-ties.md `#genitive`, table: "legal ownership (*the dog Azozon owns*) | `gegunum` + a `bl-` word", and below it: "For ownership, B goes in a `bl-` word right after `gegunum`, the same pair as `gewem` *like* and its model".
-- sakes.md `#personal-possession`: "use `gegunum` plus a `bl-` word for the owner", with `zanal gegunum blazozon.`
-
-Two other pages still say `/b/`:
-
-- of-relations.md `#of-relations`, the bullet list near its end: "Ownership is `gegunum` + `/b/`".
-- english.md `#of`, table: "legal ownership (*the dog Azozon owns*) | **`gegunum`** + `/b/`".
-
-Probe:
-
-- `zodozel gegunum blazozon.` → `z-dog | [g-ownership | bl-Azozon]`
-- `zodozel gegunum bazozon.` → `ERROR … a body with no verb and no subject + predicate is a short reply, and a short reply needs a sentence before it to answer`
-- `zodozel gegunum blazozon veruvol.` → `[z-dog | [g-ownership | bl-Azozon]] | v-run`; reader: `z zodozel {adjective slot:adj gegunum of blazozon (named)}`
-- `zodozel gegunum bazozon veruvol.` → `[z-dog | g-ownership] | b-Azozon | v-run`; reader: `claim verb veruvol | z zodozel {adjective slot:adj gegunum} | b bazozon (named)`
-- `zodozel gewem blazozon veruvol.` → `[z-dog | [g-like | bl-Azozon]] | v-run`
-- `zanal gegunum blazozon.` → `z-book | [g-ownership | bl-Azozon]`
-
-Which side changes: the pages, and the two named ones already have. This is not a case for the decision of 2026-12-02, because the parser does not read a `/b/` word as the owner. With a verb, `bazozon` is the verb's own `/b/` role (who receives), and `gegunum` is left with no owner: the fourth probe line says *an owned dog runs to Azozon*, not *Azozon's dog runs*. That clash is the cost of a `/b/` owner, and the `bl-` word avoids it, as it does after `gewem`.
-
-`find-english.mjs` phrases tried: *owns*, *legally*, *legal ownership*. They return social-ties.md `#genitive`, sakes.md `#personal-possession`, english.md `#of`, list-structure.md (whose examples use `gegunum blahelan`), and say-people-places.md, which names `gegunum` with no letter.
-
-**Settled by owner:** social-ties.md `#genitive`: "For ownership, B goes in a `bl-` word right after `gegunum`". The AP unit changes the two stragglers:
-
-- of-relations.md `#of-relations`: "Ownership is `gegunum` + `/b/`" becomes "Ownership is `gegunum` + a `bl-` word (`zodozel gegunum blazozon`)". The link after it stays.
-- english.md `#of`: the cell "**`gegunum`** + `/b/`" becomes "**`gegunum`** + a `bl-` word".
-
-Forms checked: `zodozel gegunum blazozon.` parses (line above).
-
-### spans.md
-
-#### spans.md `#asides-th`: what an aside around one word adds (G3 write-up 6)
-
-**Decided 2026-12-02 (user):** (b) as recommended; apply its **If accepted:** text. Option (c), a reading for an `/h/` word alone in a `th(…)` aside, is not taken.
-
-**Found:** The premise has changed. Commit `d5dd19de` (grammar-gaps 3b, 2026-12-01) took `th(hugowul)` off the page. The first example of `#asides-th` is now `zazozon vowurol th(zemem gelazem).`, and Practice, English → Ageben 6 is now `zalazun vowurol hugowul th(zazozon vudurol).`, with a plain `hugowul` and a clause in the aside. That commit also added what each letter's aside adds: "An `h(…)` aside adds a side detail of the action (how, where, when), as an adverb would, where `th(…)` adds a remark about the whole claim (what goes with it, why you say it)."
-
-What is left is narrower. The page says: "A one-word comment with nothing to package needs no aside. Write a plain word with that role letter: `zazozon vowurol hugowul.`" It does not say whether an aside around one word is allowed, or what it would then mean. The same section teaches one, `zodozel g(gerulol) vowurol.` (*The dog (it is red) walks*), and says how it differs from the plain adjective: the aside adds something about a noun the listener already has, and the plain adjective can pick out which one. For `/h/` and `/th/` the page states no such difference. It does state the general one: "That's why you can drop the aside and the sentence means the same."
-
-Probe:
-
-- `zazozon vowurol hugowul.` → `z-Azozon | v-walk | h-quiet`; reader: `claim verb vowurol | z zazozon (named)` with `detail adverb unit:h hugowul` on the claim
-- `zazozon vowurol h(hugowul).` → `z-Azozon | v-walk | h-ASIDE[h-quiet]`; reader: `detail aside unit:writingSpan h(hugowul)`, and under it a reading of its own, `claim verb -` with `detail adverb unit:h hugowul`
-- `zazozon vowurol th(hugowul).` → `z-Azozon | v-walk | th-ASIDE[h-quiet]`; reader: the same nested reading under a `th(hugowul)` aside
-- `zazozon vowurol th(thevemem).` → `z-Azozon | v-walk | th-ASIDE[th-doubt]`
-- `zodozel g(gerulol) vowurol.` → `[z-dog | g-ASIDE[g-red]] | v-walk`
-
-The parser takes an aside around one word under every aside letter. The reader keeps the word inside the aside's own reading and out of the outer claim. The page states no cost for the form.
-
-`find-english.mjs` phrases tried: *aside* (first hit: `#asides-th`), *side comment* and *needs no aside* (no hit on an aside). No other page says what one word in an aside adds.
-
-**Options:**
-
-- (a) Leave the page. The learner reads *needs no aside* next to `g(gerulol)` and can't tell whether `h(hugowul)` is an error or a second way to say it.
-- (b) Add one sentence after *needs no aside*: an aside around one word is allowed, and it makes the word a side comment that can be dropped, where the plain word is part of the claim. Show it with `h(hugowul)`.
-- (c) (b), and also say what `th(hugowul)` means: an `/h/` word alone in a `th(…)` aside, a remark on the whole claim that has no verb to describe. No page gives that fragment a reading, so this option needs one from the user.
-
-**Recommendation:** (b) (medium). The page states no cost and the parser reads the form, so under the decision of 2026-12-02 the page allows it. The sentence in (b) applies the page's own general rule (an aside can be dropped) and its `g(gerulol)` contrast to `/h/`. Whether *part of the claim* against *side comment* is the right contrast for an adverb is the user's call; the reader's nested reading supports it. Not (c): `th(hugowul)` was removed from the page on purpose, and its reading is not stated anywhere.
-
-**If accepted:** after "Write a plain word with that role letter: `zazozon vowurol hugowul.`", add:
-
-> You may still put one word in an aside. `zazozon vowurol h(hugowul).` (*Azozon walks (quietly)*) gives *quietly* as a side comment that you could drop, where the plain `hugowul` is part of what you claim.
-
-The agent summary gains: *one word may still go in an aside: `h(hugowul)` = a droppable side comment; plain `hugowul` = part of the claim*. Form checked: `zazozon vowurol h(hugowul).` → `z-Azozon | v-walk | h-ASIDE[h-quiet]`, also with `--at spans#asides-th`.
-
 ### scope-islands.md
 
 #### scope-islands.md `#scope-islands`: what `gul` reaches without braces (G4 write-up 1)
@@ -957,42 +505,7 @@ and then: "When the act word is written, the shout comes before it: `yrobal yel 
 >
 > "I saw Azozon walk earlier."
 
-#### digitless-exponents.md `#group-separator`: the lead gives no when-to-use (G4 write-up 11)
-
-**Decided 2026-12-02 (user):** settled by owner; the new lead keeps the `5e3,860` form. Decided with it (user, 2026-12-02): a group with no exponent that is not the last counts in thousands, as English commas do, so `g+5,860` is also 5860 and `g+12,345,678` is 12,345,678; a group with an exponent is still added as today (`g+5e3,860`). In a run of such groups, each group after the first has exactly three digits: `g+1,5` is rejected, because it reads as a decimal comma (*1.5* is `g+1.5`). KA makes the code change and adds this to the lead, with `g+5,860` as the example.
-
-**Found:** The lead says "When a number has more than one digit group, you say each comma aloud as `the`" and never says when a number has more than one group. The parser takes a long count either way: `g+5860` → `g-5860` and `g+5e3,860` → `g-5e3,860`. number-markers.md, under *Writing (preferred shorthand)* › *Body*, states the rule: "For long values, break into digit groups of at most three mantissa digits; all groups still sit in one word after a single marker." The section itself gives the other two uses: a code's commas "stand where English writes the hyphens", and on a rank a comma opens a place within a place. `find-english.mjs '5860'` finds only this section's `g+5e3,860` example and table row.
-
-**Settled by owner:** number-markers.md `#writing-preferred-shorthand` (the *Body* paragraph), with this section's own code and nested-rank text.
-
-**If accepted:** open the section with: "A long count is broken into groups of at most three digits, where English writes its commas (*5,860*). A code is broken into its fields, and a rank takes a comma only for a place within a place (below)." The current first sentence follows it.
-
-One thing the AP unit should not settle: `g+5,860` also parses (`g-5,860`), and the page's own counts put an exponent on every group but the last (`g+5e3,860`). No page says whether `g+5,860` is the same 5860. The new lead should keep the page's `5e3,860` form.
-
 ### measures-and-percent.md
-
-#### measures-and-percent.md `#measure-phrases`: a price example on `heham` (G4 write-up 12)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text. KA moves the anchor of `hUnitRule.G` and adds the example.
-
-**Found:** The page says in prose "For a price (*for five grams*), put the same measure phrase in a `bl-` word after the exchange word `heham`" and shows no sentence. The parser reads one: `zazozon danal heham bluberem grazal veham.` → `z-Azozon | d-book | [h-in-exchange-for | [bl-gram | g-five]] | v-convertibility`. Reader: `detail relation overlay:exchange:h heham of bluberem {amount slot:hosted grazal}`. With `--at measures-and-percent#measure-phrases` it reports `learning-order sentence.hUnitRule.G → dated-channel.md#counting-from-now (taught after measures-and-percent.md#measure-phrases)`. The cause is the rule's anchor in `src/parse/constructions.ts`: `"hUnitRule.G": { anchor: "dated-channel.md#counting-from-now", summary: "amount on a hosted /b/ (signed offset)" }`. So this page states the rule in prose while the rule's teaching anchor is a later page. `find-english.mjs 'for five grams'`, `'buy'` and `'in exchange for'` find `heham` only with a plain noun (relations.md `#exchange`, say-people-places.md `#buy-sell`).
-
-**Options:**
-- (a) Add the block example here and move the anchor of `hUnitRule.G` to `measures-and-percent.md#measure-phrases`. The learner sees the price sentence where the rule is stated. The dated-channel page comes later, so its offset examples still pass. This is a one-line code change, for a code unit.
-- (b) Keep the prose here and put the price example on a later page (dated-channel.md, or say-people-places.md `#buy-sell`). The learner reads the rule here with nothing to copy.
-- (c) Cut the price sentence from this page and teach the price on the later page.
-
-**Recommendation:** (a) (high). measures-and-percent.md owns measure phrases, and it already teaches this use; the anchor is what lags.
-
-**If accepted:** after the price sentence, add:
-
-> `zazozon danal heham bluberem grazal veham.`
->
-> z-Azozon | d-book | [h-in-exchange-for | [bl-gram | g-five]] | v-convertibility
->
-> "Azozon trades a book for five grams."
-
-The order of the words follows relations.md `#exchange` (`zazozon danal heham blohowel veham.`).
 
 #### measures-and-percent.md `#percent-and-percentage-points`: `yu` on a noun (G4 write-up 13)
 
@@ -1252,177 +765,6 @@ One point the owners leave open: the gloss of `xral` is `x-more-than-one`, the s
 
 **If accepted:** the row's first cell becomes **`gozowum`**, and the sentence above the table becomes: "The table lists all seven roots; the six that also work on an event show their `/h/` form first." The matching row in cheat-sheets/linking-clauses.md changes with it. Apart from the row, the page's `gozowum` is a plain adjective to the reader and not a tie, which matters only if a later unit wants *a piece of X* with the whole in a `bl-` word: `zazozon dobodel gozowum blanal vayebel.` parses as `[d-bread | [g-division | bl-book]]`.
 
-### abstract-landmarks.md
-
-#### abstract-landmarks.md `#abstract-landmarks`: an example of a meaning the hook does not cover (G6 write-up 1)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text.
-
-**Found:** The page says "If the meaning you want does not match what the hook means with a place, you can't use the hook for it; say it with its own word", and shows no such meaning. Its own table and Practice have `ael bonam` *on policy*, read as the footing you stand on (`zalazun varuyol ael bonam.` → `z-Alazun | v-write | [on | b-policy]`, *Alazun writes on policy*). English *on* also means *about* (*a report on policy*), and that meaning has its own word: `zazozon varuyol hehugom blonam.` → `z-Azozon | v-write | [h-about | bl-policy]`, reader `detail relation overlay:of_relation:h hehugom of blonam`, no learning-order line `--at abstract-landmarks#abstract-landmarks`. `find-english.mjs` phrases tried: 'about the' (finds `hehugom` in of-relations.md `#of-relations`, topic.md `#topic-question` and say-people-places.md `#as-for`: `zazozon vezuyol hehugom blalazun.` *Azozon talks about Alazun*), 'in love' (finds the compound `gagamaxolamal`, which a state hook could also be argued to cover, so it is a weaker example), 'on purpose' (finds only place uses of `ael`).
-
-**Options:**
-- (a) Show *on* in its *about* sense. The learner reads the page's own `ael bonam` beside `hehugom blonam`, and sees that the English word is the same and the Ageben word is not.
-- (b) Keep the sentence with no example. The learner is told that some meanings fall outside the hooks and has to find one alone.
-
-**Recommendation:** (a) (medium). *On policy* is already the page's example, so *on* = *about* is the wrong reading a learner is most likely to bring to it. The choice of example is the only open part: the rule and both forms are stated by their owners.
-
-**If accepted:** after "say it with its own word", add: "English *writes on policy* can also mean *writes about policy*. That meaning is not a place meaning of `ael`, so it takes the word for *about*:" and this block (it may raise a round-trip key; the AP unit runs `npm run round-trip -- --check`):
-
-> `zazozon varuyol hehugom blonam.`
->
-> z-Azozon | v-write | [h-about | bl-policy]
->
-> "Azozon writes about the policy."
-
-### locative-relations.md
-
-#### locative-relations.md `#locative-relations`: why `el` and `al` read *to* and *into* (G6 write-up 2)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text.
-
-**Found:** The page says "In the next two sentences the goal hook is `el` *at* and then `al` *in*, where English says *to a station* and *into a train*", and gives no reason and no rule for when the hook reads as a goal. hooks.md `#extra-noun` says of the one-vowel hooks only that "the landmark is the exact place, point, source, or goal". english.md has the rule in two rows that both send the reader to this page: "goal reached (*walks to the station*, *from a house to a station*) | hook `el` (*at*) + `/b/`; for *from … to*, `ul` + the source first", and for `al` "the verb says whether anything moves". english.md is an index, not an owner, and extra-noun-hooks.md (line 247) says of one example that "`oel` names where the path ends". Parser: `zazozon ul bohahal vowurol el bezahol.` → `z-Azozon | [from | b-house] | v-walk | [at | b-station]`; `zazozon vowurol el bezahol.` → `z-Azozon | v-walk | [at | b-station]`; `zalazun veruvol al bedavol.` → `z-Alazun | v-run | [in | b-train]`; `zazozon vowurol oel bezahol.` → `z-Azozon | v-walk | [toward | b-station]`. Reader: `detail place hookJob:extraNoun el of bezahol` with the source hook and without it, so the reader keeps one place reading and marks no goal. `find-english.mjs` phrases tried: 'into', 'to a station' (both find only this page's examples and the english.md rows).
-
-**Options:**
-- (a) State english.md's rule here: the hook keeps its place meaning, and the verb says whether anything moves. After a verb of motion, `el` is the point the walk reaches and `al` is the place it ends up inside, with or without a source hook, and `oel` gives only the heading. The learner then reads `zazozon vowurol el bezahol.` as *walks to a station*, and has no separate way to say *walks about at a station* with `el`.
-- (b) Tie the goal reading to the source hook: `el` reads *to* only after `ul` or `ual`, and alone it stays *at*. The learner needs a source to say *to*, and english.md's *walks to the station* row changes.
-- (c) Leave the prose as it is. The learner copies the two examples without knowing when `el` is a goal.
-
-**Recommendation:** (a) (medium). It is what english.md already tells a learner who looks up *to*, and it makes no new form. The cost is that *walks to the station* and *walks at the station* are one sentence; no page states that as a problem.
-
-**If accepted:** before the two examples, add: "A hook keeps its place meaning, and the verb says whether anything moves. After a verb of motion, `el` is the point the walk reaches and `al` is the place it ends up inside, so English says *to* and *into*. `oel` *toward* gives only the heading." Forms checked above.
-
-### viewpoint.md
-
-#### viewpoint.md `#viewpoint-laterals`: a property lateral with no landmark (G6 write-up 3)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text.
-
-**Found:** The page says the role letter is "`g` for a property", but every `/ɡ/` lateral it translates has a `bl-` landmark (`zanal gewuhothazozon bledalol.` *The book is left of the tree, from Azozon's view*). The Endings tables gloss the bare word `gewuhothazozon` as *Azozon's left*. The `/h/` form with no landmark is translated on the page and in review-intermediate.md: `zalazun vehohel hewuhothahelan.` → `z-Alazun | v-sit | h-west-th-Ahelan`, *Alazun sits on Ahelan's left*. Parser: `zanal gewuhothazozon.` → `z-book | g-west-th-Azozon`, no learning-order line `--at viewpoint#viewpoint-laterals`. Reader: `claim verb - | z zanal | pred gewuhothazozon (named) {adjective slot:adj gewuhothazozon}`; with the landmark it adds `of bledalol`. The bare compass word has the same gap: `zanal gewuhol.` → `z-book | g-west`. The landmark's-own-front form does need its landmark: `zodozel vehohel gazuhothel.` → `ERROR gazuhothel: a landmark lateral (DIR th e) needs its landmark in hosted /b/`. `find-english.mjs` phrase tried: 'on the left' (finds only `/h/` words and `/ɡ/` words with a `bl-` landmark).
-
-**Options:**
-- (a) With no landmark, the facing person is also what the place is measured from: `zanal gewuhothazozon.` is *The book is on Azozon's left*, the reading the `/h/` form already has.
-- (b) The landmark is left unstated: *The book is to the left of something, from Azozon's view*. The learner then has no short `/ɡ/` way to say *on Azozon's left*, and must use the `/h/` form.
-- (c) Give no reading and tell the learner a `/ɡ/` lateral names its landmark. The parser accepts the form and the page states no cost, so under the 2026-12-02 decision this option would need one.
-
-**Recommendation:** (a) (medium). A learner who has read *sits on Azozon's left* will write *is on Azozon's left* the same way, and the Endings table already glosses the word so.
-
-**If accepted:** in `#viewpoint-laterals`, after the sentence on the role letters, add this block (the AP unit runs `npm run round-trip -- --check`), and in *Viewpoint vs landmark* add after the first example: "With no `/b/` word, the place is measured from the facing person: `zanal gewuhothazozon.` is *The book is on Azozon's left*."
-
-> `zanal gewuhothazozon.`
->
-> z-book | g-west-th-Azozon
->
-> "The book is on Azozon's left."
-
-#### viewpoint.md *Endings and resume*: what `-m` on a viewpoint lateral means (G6 write-up 7)
-
-**Decided 2026-12-02 (user):** settled by owner, with the corrected row (the open point's option (a)).
-
-**Found:** The Endings table has the row "`-m` | soft / hedged viewpoint anchor | left of a hedged viewpoint", the prose says "with `-m` it's hedged", the agent summary says "`-m` soft / hedged anchor", and there is no example. The same paragraph says to read the ending "as you would on the anchor alone", and on a word alone `-m` is the first mention of the root's abstract sense (word-endings.md `#abstract-m`: `azozol` *swan*, `azozom` *grace*). No ending on that page hedges. Parser: `hewuhothazozom` → `h-west-th-grace`; `zalazun vehohel hewuhothodozem.` → `z-Alazun | v-sit | h-west-th-loyalty`; `zalazun vehohel hewuhothanam.` → `z-Alazun | v-sit | h-west-th-knowledge`. Reader: `detail adverb unit:h hewuhothodozem`, with no hedge. `find-english.mjs` phrase tried: 'hedged' (finds this row, and label-reach.md `#classification-packaging`, where *soft / hedged* is the `/w/` packaging of a class, a different construction).
-
-**Settled by owner:** word-endings.md `#abstract-m`: `-m` is the root's abstract sense, on the anchor as on the word alone.
-
-**If accepted:** the row becomes "| `-m` | the anchor in its abstract sense | `hewuhothodozem` *on loyalty's left* |", the prose becomes "with `-m` it's the anchor's abstract sense", and the summary becomes "`-m` abstract-sense anchor".
-
-One point stays open. An abstract sense rarely has a facing (the page says a front comes from where a person faces or from an object's design or use), so the corrected row describes a word a learner will seldom need, and *on loyalty's left* is not a natural example. The user may prefer to (a) keep the corrected row with that note, or (b) drop the row and say in one sentence that an idea has no facing, so a lateral's anchor takes `-l`, `-n` or `-r`. The parser accepts the `-m` form either way, and the page states no cost for it.
-
-### role-parts.md
-
-#### role-parts.md `#places-tools-times`: an example for a landmark nobody named (G6 write-up 4)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text.
-
-**Found:** The table row reads "a landmark nobody named | two sentences: a place exists, and the event happened there | *wherever it happened*", the prose repeats it, and there is no example. No owner shows that recipe: I found no stated form for a second sentence that puts an event already told at a place. What owners do state is *somewhere* in the event's own clause (here-there.md `#place-indefinites`: `el bar`, `zodozel vezuvel el bar.` *The dog sleeps somewhere*) and the pointer `er` (in-clause-hooks.md `#hook-resume`). Parser: `zazozon vezuvel el bar. zahelan vezuvel er.` → `z-Azozon | v-sleep | [at | b-something] . z-Ahelan | v-sleep | there`, no learning-order line `--at role-parts#places-tools-times`. Reader: `detail place hookJob:extraNoun el of list bar()`, then `link hookResume hookJob:resume "er" -> t:0.0`, so the pointer does reach the unnamed place. `find-english.mjs` phrases tried: 'wherever' (this row, and `el bual gohahal` *everywhere houses are* in say-people-places.md), 'somewhere', 'there is a place' (only `er` rows), 'exists' (`vuzuvem` in numbers.md `#counts`), and 'place' with `--kind root` (only `ehohe`, a synonym on the chair root).
-
-**Options:**
-- (a) Change the recipe to the owned one: say the place as *somewhere* with `el bar` in the event's clause, then point back with the hook's pointer. The learner reads a worked example made of forms from two earlier pages.
-- (b) Keep the two-sentence recipe and write its literal example. That needs a way to say *the event happened there* about an event already told, which no page teaches, so it is a new construction and not written here.
-- (c) Drop the row. The learner gets no answer for *wherever it happened*.
-
-**Recommendation:** (a) (medium). It answers the row's English with forms the learner has, and the reader links the pointer.
-
-**If accepted:** the row becomes "| a landmark nobody named | say it as *somewhere* with `el bar`, then point back with the hook's pointer | *wherever it happened* |". The paragraph "When nobody has named the landmark …" becomes: "When nobody has named the landmark, name it as *somewhere* with `el bar` (`here-there.md#place-indefinites`). The pointer then has a place to point back to:" with this block, and the section's agent summary changes to match:
-
-> `zazozon vezuvel el bar. zahelan vezuvel er.`
->
-> z-Azozon | v-sleep | [at | b-something] . z-Ahelan | v-sleep | there
->
-> "Azozon sleeps somewhere. Ahelan sleeps there too."
-
-#### role-parts.md `#reach`: who the other party is when pair reach `e` stands alone (G6 write-up 5)
-
-**Decided 2026-12-02 (user):** (b) as recommended; apply its **If accepted:** text. AP6 also checks that a noun phrase for *Alazun's teacher* is on a page the learner has by then, and reports it if none is.
-
-**Found:** The page says "On `/z/`, `/d/`, and `/b/`, pair reach `e` stands alone, with no `bl-` word. The party is then the one the clause already relates the person to", with no example. label-seams.md `#reach-relative`, the owner of reach, says "On a noun, `the` stands alone. To name the party, say the label on `/ɡ/` instead", and for a `/ɡ/` word with no `bl-` word it says "the party is unstated" (`zazozon gulayethem.` *Azozon is a stranger (to someone left unstated)*). It has no noun example either. So the two pages differ on who the party is. Parser: `zalazun dwezeduyol vayebel.` → `z-Alazun | d-pair-agent-teach | v-see`, no learning-order line `--at role-parts#reach`; `zwezeduyol vezuyol balazun.` → `z-pair-agent-teach | v-tell | b-Alazun`. Reader: `claim verb vayebel | z zalazun (named) | d dwezeduyol` and `claim verb vezuyol | z zwezeduyol | b balazun (named)`: it links the role word to no party. `find-english.mjs` phrase tried: 'their teacher' (finds `tho` rows and `gwezeduyol blalazun`, no pair-reach noun).
-
-**Options:**
-- (a) Keep role-parts.md's sentence: the party is the other person in the clause. `zalazun dwezeduyol vayebel.` is *Alazun sees their teacher* (Alazun's own). The learner gets a short *my teacher* / *her teacher*, and the page then has to say which noun counts when the clause has three.
-- (b) Follow label-seams.md: the party is unstated. `zalazun dwezeduyol vayebel.` is *Alazun sees someone's teacher* (a teacher to one person, left unstated), and to name the party the learner says it on `/ɡ/` (`zazozon gwezeduyol blalazun.` *Azozon is Alazun's teacher*).
-- (c) Show no example and keep both sentences. The learner meets two rules.
-
-**Recommendation:** (b) (medium). It is what the reach owner says for the same vowel and what the reader gives, and it does not ask the learner to guess which noun is meant. (a) is the more useful reading in daily talk, so it is worth the user's look; it needs a rule for the three-noun clause that no page states.
-
-**If accepted:** replace "The party is then the one the clause already relates the person to." with "The party is then left unstated, and to name it you say the label on `/ɡ/`:" and add this block (the AP unit runs `npm run round-trip -- --check`):
-
-> `zalazun dwezeduyol vayebel.`
->
-> z-Alazun | d-pair-agent-teach | v-see
->
-> "Alazun sees someone's teacher." (a teacher to one person, left unstated)
-
-#### role-parts.md `#reach`: which reach vowel when you are unsure (G6 write-up 6)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text.
-
-**Found:** The page lists four reach vowels and six pairs and names no choice for a learner who can't tell. A role word must carry one (roles.md: "a person or thing letter, then `w`, a reach vowel, a part consonant"), where other labels may leave it out (label-seams.md `#reach-vowels`: no reach vowel "says nothing about reach, so add one only when the reach matters"). roles.md `#one-time-or-a-practice` says `u` is "this episode: one act is enough, no claim about how often" and "`u` never claims a practice". Other scales do name a choice for the unsure learner: feelings.md has `-m` as "the best guess when unsure", and how-you-feel.md has `uda` and `a`. No page says that for reach. Parser: `zwuzeduyol veruvol.` → `z-episode-agent-teach | v-run`; `zazozon gwuzeduyol.` → `z-Azozon | g-episode-agent-teach`. Reader: `pred gwuzeduyol {adjective slot:adj gwuzeduyol}`. `find-english.mjs` phrase tried: 'when unsure' (finds only *when?* question rows).
-
-**Options:**
-- (a) Name `u` as the vowel for when you can't tell: it needs one act and claims nothing about how often. The learner has a safe first choice, as on the other scales.
-- (b) Name no default. The learner picks by meaning each time; roles.md already shows that `u` claims the least of `u` and `o`.
-
-**Recommendation:** (a) (medium). The owner states that `u` claims the least against `o`. It does not say `u` is true whenever `e` or `a` is, so the sentence should promise only what roles.md says.
-
-**If accepted:** after the reach table, add: "When you can't tell which reach fits, use `u`: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*)."
-
-### compound-families.md
-
-#### compound-families.md `#families-by-shape`: an example for *one or two vowels left of `x` are never a root* (G6 write-up 8)
-
-**Decided 2026-12-02 (user):** (a) as recommended; apply its **If accepted:** text.
-
-**Found:** The page says "A root is at least three letters, so one or two vowels left of `x` are never a root", and nothing on the page has one or two vowels left of `x`. The words it is about are hook prefixes, which Advanced teaches (hook-compounds.md `#hook-prefixes`: `zuoxuvuvul vowurol.` *An opponent of fighting walks*). Parser: `zuoxuvuvul vowurol.` → `z-against-x-fight | v-walk`; `zaxodozel` → `z-in-x-dog`; `zeoxodozel` → `ERROR word "zeoxodozel": Expected [aeouhwdybgzmnvlr] but "x" found`. Reader: `claim verb vowurol | z zuoxuvuvul`. `--at compound-families#families-by-shape` refuses the form: `learning-order word.xFamily.hookPrefix → hook-compounds.md#hook-prefixes (taught after compound-families.md#families-by-shape …)`. The first half of the sentence also has no owner: a search of `docs/grammar/` (cheat sheets aside) finds *at least three letters* only here. `find-english.mjs` phrase tried: 'opponent' (finds the hook-prefix examples in hook-compounds.md and english.md).
-
-**Options:**
-- (a) Cut the sentence. At this stage the learner has met no word with only vowels left of `x`, and the table has no row for one. hook-compounds.md is where the hook-prefix family is taught and set against the ordinary compound.
-- (b) Keep it and add a forward pointer with no form: "(Advanced builds hook prefixes (`hook-compounds.md#hook-prefixes`) from them)". The learner knows why the sentence is there and still sees no word.
-- (c) Keep it and show `zuoxuvuvul`. The learning-order check refuses that, and an allowlist entry would weaken the check.
-
-**Recommendation:** (a) (medium). The sentence answers a question the learner cannot yet ask, and its premise is stated nowhere else. If the user keeps it under (b), *a root is at least three letters* needs a home on an owning page (phonology.md or word-endings.md) first.
-
-**If accepted:** delete "A root is at least three letters, so one or two vowels left of `x` are never a root." from the prose and from the agent summary.
-
-#### compound-families.md `#decision-order`: a translation of `guwathamel` (G6 write-up 9)
-
-**Decided 2026-12-02 (user):** settled by owner; the English follows how-you-feel.md's wording for a met sake with urge `e`.
-
-**Found:** The page cites `guwathamel` as "the sake word `guwatham` with a feeling tail" and gives no English. Parser: `zanal guwathamel.` → `z-book | g-competence-met-for-a-while-AIMED-SETTLED`, no learning-order line `--at compound-families#decision-order`; `zanal guwatham.` → `z-book | g-competence-met-for-a-while`; `zanal guwathal.` → `z-book | g-competence-met-lasting` (the page's *My book serves competence in the long term*). Reader: `pred guwathamel {adjective lexReading:sake:g guwathamel (sake lexReading:sake:g "guwathamel")}`. Each part has an owner: how-you-feel.md gives the urge `e` as AIMED, *act on a target: confront, thank, press for*, and the `/ɡ/` model `zonal gawethumem blalazun.` (→ `z-memo | [g-relatedness-unmet-modifiable-AIMED-LINGERING | bl-Alazun]`) *My memo costs me connection, and I want to take it up with Alazun*; feelings.md gives the last ending `-l` as SETTLED, *it has settled in*. `find-english.mjs` phrase tried: 'competence' (finds `guwathum` and `thuwathal`, no translation of `guwathamel`).
-
-**Settled by owner:** how-you-feel.md (the feeling word and its urge table) and feelings.md (the last ending).
-
-**If accepted:** after "never a lateral", add: "`zanal guwathamel.` is *My book serves my competence for a while, I want to act on that, and the feeling has settled in*." The AP unit should match the English for a met sake with urge `e` to how-you-feel.md's own wording (it has *I want to thank* for `thawethamem`), since the gloss fixes the parts and not the phrasing.
-
-#### compound-families.md `#ordinary-compound-order`: an owner for *short office handle* (G6 write-up 10)
-
-**Decided 2026-12-02 (user):** settled by owner, by the open point's option (b): stage pages never link the recipe track, so the handle statement moves into proper-names.md and the line links there (AP6 adds proper-names.md).
-
-**Found:** The **Compare with** line says "a short office handle is one root plus `-n`, so it has no `x` and is not this stack", and links only proper-names.md `#proper-name--n`. proper-names.md never says *office handle*; it uses *handle* once, for a name of several words. The statement lives in say-people-places.md `#named-handles`: "A long official title (bureau, act, titled group) may have a **handle**: one published root plus `-n`, used like any proper name, including on first mention. The long form is the same office spelled as a hyphenated name", with `zanan vezuyol.` *Anan announces* and the long title `zanaxalazun`. Parser: `zanan vezuyol.` → `z-Anan | v-tell`. Reader: `claim verb vezuyol | z zanan (named)`. `find-english.mjs` phrases tried: 'office', 'handle' (both find say-people-places.md `#named-handles` and `#people-handles-practice`, and initials.md).
-
-**Settled by owner:** say-people-places.md `#named-handles`, the only page that states it.
-
-**If accepted:** the line becomes: "**Compare with:** an office with a long title can have a short handle, one root plus `-n` (`proper-names.md#proper-name--n`), such as `zanan` (named handles (`/say-people-places#named-handles`)). It has no `x`, so it is not this stack."
-
-One point stays open. `AGENTS.md` gives proper names to proper-names.md, and no page under `beginner/`, `intermediate/` or `advanced/` links to say-people-places.md today, so this would be the first such link. The user may prefer to (a) link the recipe page as above, or (b) move the handle statement into proper-names.md and link that.
-
 ### plurality.md
 
 #### plurality.md `#associative`: the `-lnx` row teaches an ending no earlier page teaches (FX1 write-up 1)
@@ -1514,6 +856,8 @@ One point stays open. `AGENTS.md` gives proper names to proper-names.md, and no 
 - **If accepted:** for (a), after the cite example the page gains: "A cite can also start partway through someone's talk. A `zalen` in it, with no `/x/` word inside the brackets, is then that speaker's topic, which the cite doesn't show. It is never your topic:" with the example `zalazun d[zalen gamezem] vezuyol.` / `z-Alazun | d-CITE[z-TOPIC | g-small] | v-tell` / "Alazun said, “It is small.”" (whatever Alazun's topic was). The table's Cite row, column *Topic at the start*, becomes "none of yours; the quoted speaker's own, if the cite has a topic pronoun and no `/x/` word". The Agent summary gains "a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic". Fix-it 1 keeps its sentence, and its answer line becomes "Your `xadal` sets your topic, not the quoted one, so `dalen` inside the cite is whatever Ahelan's topic was. For *about the jar* inside the quote, the `/x/` word goes inside the brackets." Checked with `parse.mjs --check-lexicon`: `zalazun d[zalen gamezem] vezuyol.` parses; topic.md `#topic-pronoun` would need the matching exception, and that page is on no FX5 list.
 
 ## Logged later
+
+- P4, for D1 (P5): the generated table in `docs/grammar/cheat-sheets/word-reach.md` has no row for *you* past a period (word-reach.md's new row). The table is built from the discourse-slot data, not the page; D1 finds that data file (its **May edit** gains it), adds the row there, and the orchestrator's `cheat-sheet-blocks --write` refreshes the sheet.
 
 Items of these kinds that P22 and later phases of `grammar-newcomer-rewrite.md` log go here, each ending with its phase.
 
