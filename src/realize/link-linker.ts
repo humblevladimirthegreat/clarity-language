@@ -29,7 +29,8 @@ export function topicLeaf(values: Record<string, string>, tables: ClassifyTables
   if (ending === "r") {
     if (built) throw noRule("a built topic word on -r");
     const known = HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf("x", root, "l", tables);
-    head = `x-←${known.slice(2)}`;
+    // The label of the most recent word with the stem, as the reader records it (pronouns.md#resume-r).
+    head = values.label ? `x-←${values.label}` : `x-←${known.slice(2)}`;
   } else if (ending === "ln") {
     if (built) throw noRule("a built topic word on -ln");
     head = `${name()}.instance`;
