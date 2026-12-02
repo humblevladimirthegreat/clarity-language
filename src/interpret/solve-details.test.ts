@@ -1,4 +1,7 @@
-/** Solver tests: a noun written as its kind keeps its details, `kd(K, w(..))` (docs/meta/solver.md#encoding, Things). */
+/**
+ * Solver tests: a noun written as its kind keeps its details, `kd(K, w(..))` (docs/meta/solver.md#encoding, Things); a
+ * say word's filler is a first mention, an adjective on a named thing goes into a holder's view, an empty verb list is left.
+ */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -106,5 +109,44 @@ describe("solve: a noun's details in a view, a content clause, a denial and a hi
     assert.deepEqual(await clashing(log), []);
     assert.equal(await verdict(log, "zazozon danal gelazem vanalayebel."), "yes");
     assert.equal(await verdict(log, "zazozon danal gubulel vanalayebel."), "no");
+  });
+});
+
+describe("solve: who a say word names, an adjective on a named thing under a wrap, an empty verb list", () => {
+  it("a say word's filler is a first mention, shared by Who and the act: two readings of a dog are two dogs", async () => {
+    assert.deepEqual(await clashing(["zodozel vowurol hwuzal.", "zodozel vowurol hwuzul."]), []);
+    assert.deepEqual(await clashing(["zodozel gelazem vowurol hwuzal.", "zodozel vowurol hwuzul."]), []);
+    const t = translate(said(["zodozel vowurol hwuzal."]), base);
+    assert.match(t.program, /holds\(say\(nm\("t:0\.0",z\),z,u,a,l,owuro\(z\(nm\("t:0\.0",z\)\)\)\)\)/);
+    assert.match(t.program, /holds\(isa\(nm\("t:0\.0",z\),odoze\)\)/);
+  });
+
+  it("a pronoun resumes the same party, and a question matches by kind and details", async () => {
+    assert.equal((await clashing(["zodozel vowurol hwuzal.", "zodozer vowurol hwuzul."])).length, 1);
+    assert.equal(await verdict(["zodozel gelazem vowurol hwuzal."], "zodozel vowurol hwuzal."), "yes");
+    assert.equal(await verdict(["zodozel gelazem vowurol hwuzal."], "zodozel gubulel vowurol hwuzal."), "unknown");
+    assert.equal(await verdict(["zodozel vowurol hwuzul."], "zodozel vowurol hwuzal."), "no");
+  });
+
+  it("a say word under a holder keeps its filler as the kind", () => {
+    const t = translate(said(["zodozel vowurol hwuzal theyomalazun."]), base);
+    assert.doesNotMatch(t.program, /nm\(/);
+  });
+
+  it("an adjective on a named thing goes into the holder's view, and writes nothing under a say word alone", async () => {
+    const held = translate(said(["zazozon gelazem vowurol theyomalazun."]), base);
+    assert.match(held.program, /holds\(view\(alazu,isa\(azozo,elaze\)\)\)/);
+    assert.doesNotMatch(held.program, /holds\(isa\(azozo/);
+    assert.match(translate(said(["zazozon gelazem vowurol hwuval theyomalazun."]), base).program, /holds\(view\(alazu,isa\(azozo,elaze\)\)\)/);
+    assert.doesNotMatch(translate(said(["zazozon gelazem vowurol hwuval."]), base).program, /elaze/);
+    assert.equal(await verdict(["zazozon gelazem vowurol theyomalazun."], "zazozon gelazem theyomalazun."), "yes");
+    assert.equal(await verdict(["zazozon gelazem vowurol theyomalazun."], "zazozon gelazem."), "unknown");
+  });
+
+  it("an empty verb list is left out, not kept writing nothing", () => {
+    const t = translate(said(["zazozon godozel vul."]), base);
+    assert.deepEqual(t.readings, []);
+    assert.deepEqual(t.left.map((l) => [l.reason, l.key]), [["noRow", "joinSeries:u"]]);
+    assert.deepEqual(translate(said(["zazozon dur vayebel."]), base).left, []);
   });
 });

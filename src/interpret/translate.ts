@@ -224,14 +224,14 @@ export class Translator {
       case "thing": {
         // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
         // written as a first mention of the name's kind, never as the named one's constant.
-        if (t.named && t.values?.ending === "ln" && ctx.asserted) return this.firstMention(t, place, ctx);
+        if (t.named && t.values?.ending === "ln" && ctx.asserted === true) return this.firstMention(t, place, ctx);
         if (t.named) {
           const text = name(t.root);
           this.individuals.set(text, t);
-          if (ctx.asserted) this.namedAdjectives(t, text, ctx);
+          this.namedAdjectives(t, text, ctx);
           return text;
         }
-        if (ctx.asserted && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
+        if (ctx.asserted === true && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
         this.kinds.set(name(t.root), t);
         return this.described(t, ctx);
       }
@@ -312,19 +312,24 @@ export class Translator {
 
   /**
    * Row 1 (longer-chains.md): a plain `/ɡ/` adjective on a named thing in an asserted role is its property, written
-   * as the verbless claim `isa(Name, Adj)` is, once per reading, and pooled as a first mention's kind is.
+   * as the verbless claim `isa(Name, Adj)` is, once per reading, and pooled as a first mention's kind is. In a held
+   * clause it is the holder's, `view(H, isa(Name, Adj))` (holder.md#what-the-holder-covers), also under a say word in
+   * the view. Under a say word alone it describes the person and is no part of what is said, so it writes nothing.
    */
   namedAdjectives(t: Extract<Term, { kind: "thing" }>, text: string, ctx: Ctx): void {
+    const view = ctx.asserted === "held" && ctx.wrap?.kind === "view" ? ctx.wrap.holder : undefined;
+    if (ctx.asserted !== true && !view) return;
     for (const d of t.details) {
       if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values.role || d.words.length !== 1) continue;
       // The verbless claim's predicate carries its own adjective detail (`zazozon gadamul.`), so the pooled one does too.
       const adj = { ...thing(d.words[0]!), details: [d] };
       if (adj.kind !== "thing") continue;
       const isa = `isa(${text},${name(adj.root)})`;
+      const head = view ? `view(${view},${isa})` : isa;
       const probe: string[] = [];
-      this.rule({ ...ctx, out: probe }, isa, []);
+      this.rule({ ...ctx, out: probe }, head, []);
       if (ctx.out.includes(probe[0]!)) continue;
-      this.witness(ctx, isa);
+      this.witness(ctx, head);
       if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { z: t }, predicate: [adj], details: [] } });
     }
   }
@@ -630,7 +635,9 @@ export class Translator {
       if (frames.may && !frames.holder && !carriedMay && !(frames.say && wrapped.kind === "say")) return this.leave(reading, combination);
       if (frames.may && wrapped.kind === "view") wrapped.may = true;
       ctx.wrap = wrapped;
-      ctx.asserted = false;
+      // Everything in a held clause is the holder's (holder.md#what-the-holder-covers): a new noun is its kind, and an
+      // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
+      ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? "held" : false;
       // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor.
       // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order.
       const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && over(reading, frames.hinge, frames.say) && !frames.universal;
@@ -709,6 +716,10 @@ export class Translator {
     const second = denials[1];
     const listedOnly = (t: ListTerm): boolean => denies(t, "joinSeries:u") && !(t.parts.length > 1 && t.parts.at(-1)!.members.length === 0);
     if (denials.length > 2 || (second && (!denials.every(listedOnly) || frames.universal || frames.because || frames.hinge || frames.restrictor || frames.zone || ctx.deny))) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
+    // An empty verb list, `vul` with no items (`zazozon godozel vul.`), denies nothing and claims nothing: left, as `…er`
+    // with no items and a verb is, so it never counts as kept. `var` (*does something*) is no denial.
+    const verbs = claim.verb?.kind === "list" ? claim.verb : undefined;
+    if (verbs && denials.includes(verbs) && !verbs.members.length && verbs.values.ending !== "r") return { construction: "join.u", key: denies(verbs, "joinSeries:ue") ? "joinSeries:ue" : "joinSeries:u", reason: "noRow" };
     const denial = denials[0];
     for (const d of denials) this.use(...(d.frames ?? []).filter((f) => f.key === "joinSeries:ue"));
     // R3-1 row 7: the list a whole-list denial denies; `vael vul` denies each item, as a plain denial does.
@@ -1059,7 +1070,7 @@ export class Translator {
           const t = f.hosted!;
           this.newMembers.add(t);
           const role = (["z", "d", "b"] as const).find((x) => r.claim.roles[x] && throughAntecedent(r.claim.roles[x]!) === t);
-          if (role && ctx.asserted && t.kind === "thing" && !t.named) this.firstMention(t, `${role}${k + 1}`, ctx);
+          if (role && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${role}${k + 1}`, ctx);
         }
         this.use(...r.frames);
         if (!this.visited.includes(r)) this.visited.push(r);
@@ -1155,7 +1166,7 @@ export class Translator {
     const all = list.sharedDetails ?? [];
     const each = (d: Detail): boolean => d.values.role === "distribute" && (d.key === "slot:adj" || d.key === "hookJob:genitive" || (d.key === "overlay:likeness:g" && !!d.hosted));
     const shared = all.length && all.every(each) ? all : undefined;
-    return shared && ctx.asserted && list.members.every((m) => this.newMembers.has(m)) ? shared : undefined;
+    return shared && ctx.asserted === true && list.members.every((m) => this.newMembers.has(m)) ? shared : undefined;
   }
 
   members(reading: Reading, claim: Claim, ctx: Ctx, lists = claimMemberLists(claim, reading)): void {

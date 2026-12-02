@@ -21,7 +21,9 @@ export function sayData(tr: Translator, reading: Reading, frames: Frames, inner:
   if (claimTerms(reading.claim).some((t) => t.kind === "list" || termFrames(t).length)) return tr.leave(reading, combination);
   const out: string[] = [];
   const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: false, out };
-  const say = sayWrap(tr, reading, frames.say!, ctx);
+  // The say word itself is asserted; only what it wraps is data. Its filler may be a first mention, as in reading().
+  for (const f of reading.frames) if (f.key === "slot:newMember" && f.hosted?.kind === "thing") tr.newMembers.add(f.hosted);
+  const say = sayWrap(tr, reading, frames.say!, ctx, !frames.notional);
   if ("reason" in say) return tr.leave(reading, say);
   const bad = { construction: inner.construction, key: inner.key, reason: "noRow" };
   const t = tr.claim(reading.claim, ctx);
@@ -79,7 +81,8 @@ export function groundsOf(tr: Translator, reading: Reading, channel: Frame, ctx:
  */
 export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx): Wrap | Why | undefined {
   // R4a-13: a holder over a say word, stated or carried, nests both wraps, `view(H, say(..))`.
-  const inner = frames.say ? sayWrap(tr, reading, frames.say, ctx) : undefined;
+  const held = frames.holder || frames.notional || reading.links.some((l) => l.kind === "carriedFrame" && (l.key === "carry:holder" || l.key === "carry:notional"));
+  const inner = frames.say ? sayWrap(tr, reading, frames.say, ctx, ctx.asserted === true && !held && !frames.may) : undefined;
   if (inner && "reason" in inner) return inner;
   let holder: string | undefined;
   let channel: Frame | undefined;
@@ -132,8 +135,13 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   return { kind: "view", holder, ...(inner?.kind === "say" ? { say: inner } : {}) };
 }
 
-/** Row 4 (permission-consent.md#say-words, #permission, #consent, #say-reach): a say word's wrap, or why it has none. */
-export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx): Wrap | Why {
+/**
+ * Row 4 (permission-consent.md#say-words, #permission, #consent, #say-reach): a say word's wrap, or why it has none.
+ * `asserted`: the say word itself is your claim (no hinge, universal, holder or MAY over it; only its act is not), so a
+ * `z` / `d` / `b` filler is written as in an asserted role: a new noun is a first mention, `nm(Id, Part)` with its
+ * facts, which the act's role then shares, so two readings of *a dog* are two dogs.
+ */
+export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, asserted = false): Wrap | Why {
   const { reach = "", part = "", answer = "", ending = "" } = say.values;
   const v = { reach, part, answer, ending };
   const bad = { construction: say.construction, key: say.key, reason: "noRow" };
@@ -146,7 +154,7 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx):
   else if (v.part === "z" || v.part === "d" || v.part === "b") {
     const filler = reading.claim.roles[v.part];
     const fence = reading.frames.find((f) => f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind")?.hosted;
-    who = filler && filler === fence ? "X" : filler ? tr.term(filler, v.part, { ...ctx, asserted: false }) : undefined;
+    who = filler && filler === fence ? "X" : filler ? tr.term(filler, v.part, { ...ctx, asserted }) : undefined;
     if (hosted) to = v.reach.includes("e") ? `to(${hosted})` : undefined;
     if (hosted && !to) return bad;
   }

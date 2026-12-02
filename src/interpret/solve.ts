@@ -461,11 +461,12 @@ function hits(model: Model, p: Extract<Prepared, { ok: true }>): Hits {
 }
 
 /** The `holds` atoms one claim of the question fits (yes) and the denials that rule it out (no), with any match switches. */
-function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Claim, wrap: Wrap | undefined): Hits {
+function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Claim, asWrap: Wrap | undefined): Hits {
   const yes: string[] = [];
   const no: string[] = [];
   const switches = new Set<SolveSwitch>();
   for (const held of model.holds) {
+    const wrap = questionWrap(asWrap, p.qid, held);
     // A wrapped denial, `neg(say(..))` (a ban's denied permission), rules out the question inside the same wrap; R4a-13,
     // inside a holder's view too, `view(H, neg(say(..)))`.
     const outer = wrap?.kind === "view" && wrap.say ? unwrapText({ ...wrap, say: undefined }, held) : held;
@@ -487,6 +488,19 @@ function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Clai
     fit.forEach((s) => switches.add(s));
   }
   return { yes, no, switches: [...switches] };
+}
+
+/**
+ * A question's say word whose `Who` is the question's own first mention (`nm(Qid, Part)`, *does a dog agree?*) takes the
+ * held atom's `Who`: a `z` / `d` / `b` say word's `Who` is its act's role filler, which `fitsQuestion` matches by kind
+ * and details, as a plain question's first mention is (docs/meta/solver.md#holders-and-say-words, row 5).
+ */
+function questionWrap(wrap: Wrap | undefined, qid: string | undefined, held: string): Wrap | undefined {
+  if (wrap?.kind !== "say" || !qid || !wrap.who.startsWith(`nm(${JSON.stringify(qid)},`)) return wrap;
+  const atom = negOf(held) ?? held;
+  if (!atom.startsWith("say(")) return wrap;
+  const who = splitAtom(atom).args[0];
+  return who === undefined ? wrap : { ...wrap, who };
 }
 
 /** A sequence question's clause list (row 50): `xan` or `xun` between two or more clauses, each a reading of its own. */
