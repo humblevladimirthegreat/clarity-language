@@ -1161,11 +1161,11 @@
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "8ae09a52d569",
+    "hash": "3c51675b9029",
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "9cec2898d79f",
+    "hash": "dfdd59375944",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1235,7 +1235,7 @@
     "reads": []
   },
   "src/interpret/translate.test.ts": {
-    "hash": "14097be6259e",
+    "hash": "252517156df7",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1438,6 +1438,10 @@
       "docs/grammar/"
     ]
   },
+  "src/parse/gloss-leaf-greeting-special.test.ts": {
+    "hash": "432d119bb3f8",
+    "reads": []
+  },
   "src/parse/inspect.test.ts": {
     "hash": "2fc804122958",
     "reads": []
@@ -1480,7 +1484,7 @@
     "reads": []
   },
   "src/parse/scope.test.ts": {
-    "hash": "c48ea5ef3ee0",
+    "hash": "8e9175be3fe2",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1555,6 +1559,10 @@
     "hash": "66c6d08defce",
     "reads": []
   },
+  "src/realize/details-aside.test.ts": {
+    "hash": "f68b926a763f",
+    "reads": []
+  },
   "src/realize/details-island.test.ts": {
     "hash": "e06d7c24e8c1",
     "reads": []
@@ -1564,7 +1572,7 @@
     "reads": []
   },
   "src/realize/details-place.test.ts": {
-    "hash": "818fa51bec90",
+    "hash": "abe39661f45e",
     "reads": []
   },
   "src/realize/details-range.test.ts": {
@@ -1588,7 +1596,7 @@
     "reads": []
   },
   "src/realize/frames-span.test.ts": {
-    "hash": "a4dc14552e91",
+    "hash": "3aa68e4a8eff",
     "reads": []
   },
   "src/realize/frames-stance.test.ts": {
@@ -1608,11 +1616,15 @@
     "reads": []
   },
   "src/realize/link-linker.test.ts": {
-    "hash": "23f5fd785981",
+    "hash": "d8ac55e09a6d",
     "reads": []
   },
   "src/realize/link-stand-in.test.ts": {
     "hash": "31b7e9db731a",
+    "reads": []
+  },
+  "src/realize/link-verb-shared.test.ts": {
+    "hash": "1595127349a1",
     "reads": []
   },
   "src/realize/meaning.test.ts": {
@@ -1622,12 +1634,20 @@
       "docs/grammar/"
     ]
   },
+  "src/realize/numbers-and-literals.test.ts": {
+    "hash": "c3c2f7a03f51",
+    "reads": []
+  },
   "src/realize/realize-turn.test.ts": {
     "hash": "fe38a7de8610",
     "reads": []
   },
   "src/realize/replies.test.ts": {
     "hash": "97782ef939c4",
+    "reads": []
+  },
+  "src/realize/residue-linkers.test.ts": {
+    "hash": "7a056551ff7f",
     "reads": []
   },
   "src/realize/residue.test.ts": {
