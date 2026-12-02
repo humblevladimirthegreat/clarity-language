@@ -38,6 +38,8 @@ already-still-yet.md ebf486af44 zazozon thelor vowurol.
 already-still-yet.md ee09f1a7ec zazozon hawur vowurol.
 already-still-yet.md f6d7de6633 zazozon havem vazuvol har.
 already-still-yet.md fc1ac81d27 zazozon vazuvol har.
+as-of.md 107c21229b zazozon hunom bl_#22,7 vehohel al bohahal.
+as-of.md 113c9a9dc6 zalazun thunom bl_#22,7 thomam vudurul.
 as-of.md 18a106c8f9 zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thom…
 as-of.md 192be5b7a3 zalazun thomam vudurul.
 as-of.md 1a101687e0 zazozon dohahal gunom bl_#23,7 vayebel.
@@ -52,6 +54,7 @@ as-of.md 6370bfbfa3 zazozon zalazun zol wenam b_#22,7 gamahum.
 as-of.md 6770a089a7 zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar ga…
 as-of.md 67ddd3015c zalazun thomam vudurul thunom blarl zazozon vezuyol.
 as-of.md 7d85500664 zalazun thenam bl_#22,7 thomam vudurul.
+as-of.md 85d83588b3 zazozon henam bl_#22,7 dohahal vayebel.
 as-of.md 899ee27c9e zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal gen…
 as-of.md 9babe1021e zalazun haram vudurul henam blarl zalazun vezuyol.
 as-of.md b26bfb8387 zazozon henam bl_#22,7 vehohel al bohahal.
@@ -76,7 +79,6 @@ bars.md 77731478bc zedudal thudatham zol gohamul.
 bars.md 7779e9218d zazozon thagom zol bral vavurol.
 bars.md 7b5305b969 zanal thebam zol garolem.
 bars.md 7ea9c00234 zedudal thudatham zol gral vuzuvem.
-bars.md 7f03063a83 zazozon thubom zol guzemel.
 bars.md 7f92d6511c zanal thugem zol garolem.
 bars.md 8b3a483110 zazozon zol bral vavurol thagom.
 bars.md a92d76e69b zedudal thudathal zoel gral vuzuvem.
@@ -1880,16 +1882,26 @@ stance-bars.md 0b67e5a252 zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuz
 stance-bars.md 0b7fcdbb6e zazozon thubom blwozeluyolx zol gozuyel.
 stance-bars.md 1730ea0504 zazozon thevum zol gelazem.
 stance-bars.md 1fb0c53d37 zazozon thabem zol guzemel.
+stance-bars.md 2b452ebb72 zazozon thubom zol hral vabezum.
 stance-bars.md 2eaaac7460 zohahal hwuvol zoel gabobem.
 stance-bars.md 3191acbd0d zazozon thubom blwozeluyolx guzemel zol gozuyel.
+stance-bars.md 3c4517f100 zedudal hwuvam blalazun zol gral.
 stance-bars.md 3c860b89fd zalazun hodaxal zoel hadurom vowurol.
 stance-bars.md 41a8c5f0c4 zanal thalom zuol garolem.
 stance-bars.md 58881a9ddf zanal thewemum zuol gagebem.
 stance-bars.md 5b91689599 zanal thebam blalazun zuol gagebem.
 stance-bars.md 6205d32034 zedudal hwuval zol gral.
+stance-bars.md 65ea2a1bfa zazozon theyum zol guzemel.
+stance-bars.md 6795a380b0 zazozon thubol zol guzemel.
 stance-bars.md 6a8a8993f8 zuam gwuzadamul thubom zol hral vabezum.
+stance-bars.md 7381b0cb4d zazozon thubom zol gozuyel.
+stance-bars.md 74733573f3 zedudal hwudam zol gral.
+stance-bars.md 7f03063a83 zazozon thubom zol guzemel.
+stance-bars.md 922f01980e zohahal hwuvom blalazun zoel gabobem.
 stance-bars.md 9ec46b20c2 zazozon helam zol guzemel.
 stance-bars.md be17c52fc4 zanal thebam zuol gagebem.
+stance-bars.md c0abed12a3 zohahal hwuvor zoel gabobem.
+stance-bars.md d8a1949ad6 zazozon zol gelazem thevum.
 stance-bars.md f5ccf643a6 zanal theguyom zol gagebem.
 stand-in-roles.md 0f7708399e gamahum zarl zazozon vowurol.
 stand-in-roles.md d79199c232 zazozon vuen zazozon vehohel.
@@ -2027,6 +2039,7 @@ universality.md 2aca99e08c zazozon dahobal wanam gerulol vayebel.
 universality.md 35dd6333d2 zazozon dahobal weyum gerulol vayebel.
 universality.md 365f814603 zazozon dahobal weyom gerulol vayebel.
 universality.md 40cd21ad47 zazozon dahobal wohevem womam gerulol vayebel.
+universality.md 505e02c1e3 zazozon thevum dahobal gerulol vayebel.
 universality.md 529191b6a2 zazozon dahobal wubom gerulol vayebel.
 universality.md 58b0b2a6da zazozon dahobal wugem gerulol vayebel.
 universality.md 622b315578 zazozon dahobal weyul gerulol vayebel.
@@ -2074,16 +2087,18 @@ universals-domains.md d4384d1613 dogozel dwol zual godozel zwal vayebel.
 universals-domains.md d9a3dabc4c zogozel vezuvel vul.
 universals-domains.md da218316f0 zul gogozel vezuvel.
 universals-domains.md dd8b1b3405 zuan guwozul guyazum.
-universals-domains.md e0ec10fa91 zuam gogozel guzemel.
 universals-domains.md e129cdc746 zual gogozel el bohahal vehohel.
 universals-domains.md e7aa43672a zual gogozel vezuvel vul.
 universals-domains.md fbdc8d509d zual geyel
 universals-domains.md fe17b12b70 zogozel zual
+usually-vs-must.md 44df69dd10 thubol zual gogozel vezuvel.
+usually-vs-must.md 54071cfe26 zazozon hual vowurol.
 usually-vs-must.md 670df246ed zual geyel gwozeduyol thewum blarl zeyer veduyol.
 usually-vs-must.md 6cf939b321 zual gogozel vezuvel thewom thohem blarl zogozer guzemel.
 usually-vs-must.md 8f45c452e0 thebal blezunal zalazun hal vabuvul.
 usually-vs-must.md d92b86ef85 zazozon huam vowurol.
 usually-vs-must.md ddd9f3ec32 thubor zazozon hual vowurol.
+usually-vs-must.md e0ec10fa91 zuam gogozel guzemel.
 usually-vs-must.md e6f00ce7c1 zual gogozel vezuvel thugel.
 usually-vs-must.md eb85ab6519 thanal zual gwozeduyol veduyol.
 vague-amounts.md 27ce656586 zazozon thubom zol hral vowurol.
