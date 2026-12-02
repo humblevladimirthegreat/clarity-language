@@ -13,8 +13,11 @@ Inbound links: npm run page-refs -- stance-bars.md
 English ranks a thing against many expectations (*than I remember*, *than they said*, *than I hoped*), and in Ageben any stance that sets a value can be that bar. A `/b/` word on the bar names who sets it: the source, the person who demands or grants, or the people whose cases make the pattern. The ranked item can also be a whole kind, written as a universal fence before the bar. Ability, rules, and hopes can be the bar as well, which gives *as … as possible* and *more than can be done for now*.
 
 ### Which expectation is the bar {#which-bar}
+<!-- Agent summary: bar = a stance word right before a rank join (`zol` / `zuol` / `zoel`), standing for the value that stance sets; any stance that sets a value can be one, with its own endings and meaning. Bars: met sake (`thudatham`, `thobatham`) what the sake needs; a channel (`thugem`, `thevum`, `thubom`, `theyom`, `thebam`, `thabem`) what that source led you to expect; FORMER `helam` how it used to be (also *increasingly*); NOTIONAL `theyum` the imagined case; PLAN `thagom`; WANT `thalol` / `thalom` / `thalor` the level wanted; ABIL `hodaxal`; requirement `hwuvol` / `hwuvom` / `hwuvor`; permission `hwuval` / `hwuvam` / `hwuvar`; consent `hwudam`; speaker attitude `theguyom`, `thewemum`. `zazozon thevum zol gelazem.` = bigger than I remember; after the comparison the same word is a stance on the claim: `zazozon zol gelazem thevum.` = the biggest, as I remember. The ending keeps its job: channel = evidence strength (`zazozon thubom zol guzemel.` = than usual; `zazozon thubol zol guzemel.` = than they reliably are; `thubor` = than the few cases so far); WANT = how long the wanting lasts, `thalom` when unsure. -->
 
-English ranks a thing against many kinds of expectation: *than I remember*, *than they said*, *as … as possible*, *than I hoped*. A [plan bar](/bars#bars) ranks against what a plan set, a [channel bar](/bars#channel-bars) against what a source led you to expect, and a [sake bar](/bars#sake-bars) against what a sake needs. Any other stance that sets a value can be the bar too, and each keeps its own endings and meaning. The table lists them, so you can say which expectation the thing beats or falls short of.
+English ranks a thing against many kinds of expectation: *than I remember*, *than they said*, *as … as possible*, *than I hoped*. In Ageben the expectation is a [bar](/bars#bars): a stance word right before a rank join (`zol`, `zuol`, `zoel`), standing for the value that stance sets.
+
+You have three kinds already. A [plan bar](/bars#bars) ranks against what a plan set, a [channel bar](/bars#channel-bars) against what a source led you to expect, and a [sake bar](/bars#sake-bars) against what a sake needs. Any other stance that sets a value can be the bar too, and each keeps its own endings and meaning. The table lists them, so you can say which expectation the thing beats or falls short of.
 
 <!-- cheat-sheet: comparing -->
 | Bar | Ranks against | English |
@@ -31,13 +34,25 @@ English ranks a thing against many kinds of expectation: *than I remember*, *tha
 | consent `hwudam` | the agreed terms | *more than agreed* |
 | speaker attitude (`theguyom`, `thewemum`) | the case you hoped for or feared | *than hoped* / *than feared* |
 
-The bar's ending keeps its own job: on a channel it is [evidence strength](/evidentiality#evidence-strength) (`thubol` *than it reliably is*, `thubor` *than the few cases so far*).
+One way to learn the table is in four groups. The sake bars, the channel bars and PLAN are the ones you know. FORMER and NOTIONAL rank against how things were or how you imagine them, and WANT and the speaker-attitude words against what you want, hope or fear. The ability word and the say words (requirement, permission, consent) rank against a limit. The limits have their own section at the end of the page, and hopes and fears are shown there with them.
+
+Start with a channel bar. MEMORY right before `zol` is what your memory led you to expect:
 
 > `zazozon thevum zol gelazem.`
 >
 > [z-Azozon | th-MEMORY | z-rank/more | g-big]
 >
 > "Azozon is bigger than I remember."
+
+Watch where the stance word is. After the comparison, the same word is a stance on the whole claim again, here how you know it. With one name ranked and no bar, the comparison is a superlative:
+
+> `zazozon zol gelazem thevum.`
+>
+> [z-Azozon | z-rank/more | g-big] | th-MEMORY
+>
+> "Azozon is the biggest, as I remember."
+
+The other channels work the same way, each with its own expectation: `thugem` *than it looks*, `thubom` *than usual*, `theyom` *than calculated*, `thebam` *than advertised*, `thabem` *than I expected*.
 
 > `zanal thebam zuol gagebem.`
 >
@@ -51,11 +66,37 @@ The bar's ending keeps its own job: on a channel it is [evidence strength](/evid
 >
 > "Azozon is sleepier than I expected."
 
+The bar's ending keeps its own job. On a channel it is [evidence strength](/evidentiality#evidence-strength), how strong your evidence is. On a PATTERN bar, `thubom` is the usual level over a fair run of cases, and `thubol` is the level of a well-established pattern:
+
+> `zazozon thubom zol guzemel.`
+>
+> [z-Azozon | th-PATTERN | z-rank/more | g-sleepy]
+>
+> "Azozon is sleepier than usual."
+
+> `zazozon thubol zol guzemel.`
+>
+> [z-Azozon | th-PATTERN.strong | z-rank/more | g-sleepy]
+>
+> "Azozon is sleepier than they reliably are."
+
+With `thubor` you have only a few cases to go by: *than the few cases so far*.
+
+FORMER and NOTIONAL are bars in the same way. On a sentence, `helam` says a usual pattern held, with no claim that it holds now, and `theyum` says the sentence describes an imagined scene. As bars they are how the thing used to be and the imagined case. *More than it used to be* is also how you say *increasingly*.
+
 > `zazozon helam zol guzemel.`
 >
 > [z-Azozon | h-FORMER | z-rank/more | g-sleepy]
 >
 > "Azozon is sleepier than they used to be."
+
+> `zazozon theyum zol guzemel.`
+>
+> [z-Azozon | th-NOTIONAL | z-rank/more | g-sleepy]
+>
+> "Azozon is sleepier than imagined."
+
+A WANT bar is the level wanted. Its ending still says how long the wanting lasts: `thalol` is a want that keeps coming back, `thalom` one that holds these days, and `thalor` one that will pass. Use `thalom` when you're [not sure](/knowing#when-unsure).
 
 > `zanal thalom zuol garolem.`
 >
@@ -64,14 +105,41 @@ The bar's ending keeps its own job: on a channel it is [evidence strength](/evid
 > "The book is lighter than I wanted."
 
 ### Who sets the bar {#who-sets-the-bar}
+<!-- Agent summary: the bar's `/b/` works as on the clause. REPORTED → the source (`zanal thebam blalazun zuol gagebem.` = than Alazun said). A say word over the act (`hwuvom`, `hwuvam`) → the person who demands or grants (`zohahal hwuvom blalazun zoel gabobem.` = as strong as Alazun demands; `zedudal hwuvam blalazun zol gral.` = more tea than Alazun allows). WANT takes no `/b/`: someone else's wants → a holder on the clause. PATTERN → whose cases set the pattern, the population compared against (`zazozon thubom blwozeluyolx zol gozuyel.` = sings well for a learner); no `/b/` → the ranked item's own usual level, or the usual case in the situation (`zazozon thubom zol gozuyel.`). On a rank join an event root on `/ɡ/` = the scale, how well the act goes. An adjective after that `/b/` describes it and narrows the population (`zazozon thubom blwozeluyolx guzemel zol gozuyel.`). -->
 
-The bar's `/b/` works as it does on the clause. On REPORTED it is the source, and on a [say word](/permission-consent#say-words) over the act (`hwuvom`, `hwuvam`) it is the person who demands or grants. WANT takes no `/b/`: for someone else's wants, put a [holder](/holder#naming-a-holder) on the clause. On PATTERN it is whose cases set the pattern: the population you compare against. With no `/b/`, PATTERN is the ranked item's own usual level, or the usual case in the situation.
+Some bars are set by someone: a source, a person who demands or grants, the people whose cases make the pattern. You name them with a `/b/` word after the bar, and that `/b/` works as it does on the clause.
+
+On REPORTED it is the source. The book above was *less clear than advertised*, with no source named. Add one:
 
 > `zanal thebam blalazun zuol gagebem.`
 >
 > [z-book | [th-REPORTED | bl-Alazun] | z-rank/less | g-clarity]
 >
 > "The book is less clear than Alazun said."
+
+On a [say word](/permission-consent#say-words) over the act, the `/b/` is the person who demands or grants. A say word is one `/h/` word for who has a say over an act and what they say. The requirement `hwuvom` and the permission `hwuvam` end in `-m`, the ending for *a person said so*:
+
+> `zohahal hwuvom blalazun zoel gabobem.`
+>
+> [z-house | [h-episode-event-REQUIRE-said | bl-Alazun] | z-equal-rank | g-strength]
+>
+> "The house is as strong as Alazun demands."
+
+> `zedudal hwuvam blalazun zol gral.`
+>
+> [z-tea | [h-episode-event-ALLOW-said | bl-Alazun] | z-rank/more | g-amount]
+>
+> "There is more tea than Alazun allows."
+
+WANT takes no `/b/`. A bare WANT is your own, and for someone else's wants you put a [holder](/holder#naming-a-holder) on the clause: their name joined onto a channel or MAY.
+
+On PATTERN the `/b/` is whose cases set the pattern: the population you compare against. With no `/b/`, PATTERN is the ranked item's own usual level, or the usual case in the situation. Compare Azozon with Azozon's own usual singing, and then with learners:
+
+> `zazozon thubom zol gozuyel.`
+>
+> [z-Azozon | th-PATTERN | z-rank/more | g-sing]
+>
+> "Azozon sings better than usual."
 
 > `zazozon thubom blwozeluyolx zol gozuyel.`
 >
@@ -90,8 +158,17 @@ An adjective after that `/b/` describes it, as after any [host](/longer-chains#c
 > "Azozon sings well for a sleepy learner."
 
 ### Ranking a whole kind {#ranking-a-kind}
+<!-- Agent summary: the ranked item can be a whole kind: universal fence first, then the bar; the whole closed fence counts as the one ranked item (as an inner list inside an outer one). Open `zuam` = people of that kind, as a rule. `zazozon thubom zol hral vabezum.` = Azozon makes mistakes more often than usual vs `zuam gwuzadamul thubom zol hral vabezum.` = tired people make mistakes more often than usual. One kind against another: one kind as the item, the other in the PATTERN bar's `/b/` (`zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal.` = rested people work more successfully than exhausted people). A CLUES or PATTERN bar can take `blarl`: the next sentence is the grounds the bar was worked out from. -->
 
-The ranked item can be a whole kind. Write the [universal fence](/universals-domains#universals-domains-generics) first, then the bar: the whole closed fence counts as the one ranked item, the way an inner list sits inside an outer one ([fence nesting](/list-structure#fence-nesting)). Open `zuam` is *people of that kind, as a rule*.
+So far the ranked item has been one person or thing. It can also be a whole kind. Write the [universal fence](/universals-domains#universals-domains-generics) first, then the bar: the whole closed fence counts as the one ranked item, the way an inner list sits inside an outer one ([fence nesting](/list-structure#fence-nesting)). Open `zuam` is *people of that kind, as a rule*.
+
+Here is the same comparison about one person and then about a kind:
+
+> `zazozon thubom zol hral vabezum.`
+>
+> [z-Azozon | th-PATTERN | z-rank/more | h-how-often] | v-flaw
+>
+> "Azozon makes mistakes more often than usual."
 
 > `zuam gwuzadamul thubom zol hral vabezum.`
 >
@@ -99,7 +176,7 @@ The ranked item can be a whole kind. Write the [universal fence](/universals-dom
 >
 > "Tired people make mistakes more often than usual."
 
-To rank one kind against another, keep one kind as the item and put the other in the PATTERN bar's `/b/`.
+To rank one kind against another, keep one kind as the item and put the other in the PATTERN bar's `/b/`. That `/b/` is the population you compare against, as *for a learner* was in the last section.
 
 > `zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal.`
 >
@@ -110,8 +187,9 @@ To rank one kind against another, keep one kind as the item and put the other in
 A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from.
 
 ### Ability, rules, and hopes as the bar {#limits-and-hopes}
+<!-- Agent summary: ABIL: `oda` as the bar = the limit of what can be done; a tie against `hodaxal` = *as … as possible* (`zalazun hodaxal zoel hadurom vowurol.`); the ability vowel = how fixed the limit is: `zol` against `hodaxol` = more than can be done for now, against `hodaxul` = more than could ever be done. Requirement as the bar = the demand, a tie meets it (`zohahal hwuvol zoel gabobem.`); permission = the limit, `zol` goes over it (`zedudal hwuval zol gral.`). The say word's ending says whose say, as on a sentence: `-l` a rule, `-m` a person said so, `-r` custom or what is tolerated (`zohahal hwuvor zoel gabobem.` = as strong as is customary; `hwuvar` = than tolerated). Consent `hwudam` = the agreed terms (`zedudal hwudam zol gral.` = more tea than agreed). Speaker attitude as the bar = the case hoped for or feared (`zanal theguyom zol gagebem.`, `zanal thewemum zuol gagebem.`). Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars; *more than decided* = the plan bar `thagom`. -->
 
-**Ability.** The ability word [`oda`](/can-and-cant#ability-fallback) as the bar is the limit of what can be done. A tie against `hodaxal` is *as … as possible*. The ability vowel says how fixed that limit is, so rank `zol` against `hodaxol` is *more than can be done for now*, and against `hodaxul` *more than could ever be done*.
+**Ability.** The ability word [`oda`](/can-and-cant#ability-fallback) is the *can* for when there is no single verb to put it in. As the bar it is the limit of what can be done, so a tie against `hodaxal` is *as … as possible*:
 
 > `zalazun hodaxal zoel hadurom vowurol.`
 >
@@ -119,7 +197,9 @@ A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): 
 >
 > "Alazun walks as hastily as possible."
 
-**Rules and permission.** A requirement as the bar is the demand; a tie meets it. A permission is the limit; rank `zol` goes over it.
+The ability vowel says how fixed that limit is. `xo` is *can't just for now*, so rank `zol` against `hodaxol` is *more than can be done for now*. `xu` is *can never*, and against `hodaxul` the same rank is *more than could ever be done*.
+
+**Rules and permission.** A requirement as the bar is the demand, and a tie meets it. A permission is the limit, and rank `zol` goes over it.
 
 > `zohahal hwuvol zoel gabobem.`
 >
@@ -133,7 +213,25 @@ A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): 
 >
 > "There is more tea than the rules allow."
 
-**Hopes and fears.** A speaker-attitude word as the bar is the case you hoped for or feared.
+The say word's ending says whose say it is, as it does on a sentence: `-l` is a rule, `-m` a person who said so, and `-r` custom or what is tolerated, where nobody said anything. Change `hwuvol` to `hwuvor`, and the house is measured against custom:
+
+> `zohahal hwuvor zoel gabobem.`
+>
+> [z-house | h-episode-event-REQUIRE-tacit | z-equal-rank | g-strength]
+>
+> "The house is as strong as is customary."
+
+The same change on the permission gives `hwuvar`, *more than is tolerated*. The `-m` bars `hwuvom` and `hwuvam` are a person's demand or grant, and [who sets the bar](#who-sets-the-bar) shows how to name that person.
+
+Consent is a bar too. `hwudam` on a sentence says the one it's done to agreed, and as the bar it is the agreed terms:
+
+> `zedudal hwudam zol gral.`
+>
+> [z-tea | h-episode-patient-ALLOW-said | z-rank/more | g-amount]
+>
+> "There is more tea than agreed."
+
+**Hopes and fears.** A speaker-attitude word is a feeling's root on `/th/` with `-m`, and on a sentence it says how you feel about the whole claim: `theguyom` *hopefully*, `thewemum` *worryingly*. As the bar it is the case you hoped for or feared.
 
 > `zanal theguyom zol gagebem.`
 >
@@ -147,7 +245,7 @@ A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): 
 >
 > "The book is even less clear than I feared."
 
-Only these stances set a value. A [cause or condition hinge](/causation), [MAY](/knowing#may), [MIRATIVE](/mirative#mirative), [DECISION](/want-and-decide#decision), and [ATTEMPT](/try#trying) do not, so none of them is a bar. A want sets the level wanted; a decision or an attempt commits to an act and sets no level, so *more than decided* is the [plan](/intention#plan-predict) bar.
+Only these stances set a value. A [cause or condition hinge](/causation), [MAY](/knowing#may), [MIRATIVE](/mirative#mirative), [DECISION](/want-and-decide#decision), and [ATTEMPT](/try#trying) do not, so none of them is a bar. The near miss is *more than decided*. A want sets the level wanted, but a decision or an attempt commits to an act and sets no level, so *more than decided* is the [plan](/intention#plan-predict) bar `thagom`: `zazozon thagom zol bral vavurol.` *Azozon arrives later than planned* is also how you say *later than decided*.
 
 ### Practice {#advanced-practice}
 

@@ -12,10 +12,17 @@ Inbound links: npm run page-refs -- universality.md
 
 ### Mood on one adjective
 <a id="mood-on-adjective"></a>
+<!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). -->
 
-English can hedge or source one description inside a sentence: *a hat that I remember as red*, *still tired*. In Ageben the mood words, which say how you know something or how it stands, cover the whole sentence: the `/th/` words MAY and the channels, [NOTIONAL](/notional#notional), and the `/h/` words [RESIDUE and FORMER](/residue-and-former#residue). When one applies only to a single `/ɡ/` adjective, put the same word on `/w/` right before that adjective instead, and it covers that adjective, not the rest of the sentence.
+English can hedge or source one description inside a sentence: *a hat that I remember as red*, *still tired*. In Ageben the mood words, which say how you know something or how it stands, cover the whole sentence: the `/th/` words MAY and the channels, [NOTIONAL](/notional#notional), and the `/h/` words [RESIDUE and FORMER](/residue-and-former#residue). When one applies only to a single `/ɡ/` adjective, put the same word on `/w/` right before that adjective instead, and it covers that adjective, not the rest of the sentence. The word is spelled as before apart from its first letter: `thevum` becomes `wevum`, and `haram` becomes `waram`.
 
-Only words about how you know or how things stand move to `/w/` this way: the ones above, [CAUSE](/cause#mechanism), the [*already* / *still* words](/already-still-yet#stage-of-change), and [*can* with `oda`](/can-and-cant#ability-fallback). A plan, decision, try, or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*).
+Watch what MEMORY covers in this pair. On `/th/` it is how you know the whole sentence, and on `/w/` it is how you know the hat is red:
+
+> `zazozon thevum dahobal gerulol vayebel.`
+>
+> z-Azozon | th-MEMORY | [d-hat | g-red] | v-see
+>
+> "I remember Azozon seeing a red hat."
 
 > `zazozon dahobal wevum gerulol vayebel.`
 >
@@ -23,11 +30,15 @@ Only words about how you know or how things stand move to `/w/` this way: the on
 >
 > "Azozon sees a hat that I remember as red."
 
+Put LIVE in the same place, and the red is what you can see for yourself:
+
 > `zazozon dahobal wugem gerulol vayebel.`
 >
 > z-Azozon | [d-hat | [w-LIVE | g-red]] | v-see
 >
 > "Azozon sees a hat that I can see is red."
+
+RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:
 
 > `zazozon waram gadamul vowurol.`
 >
@@ -52,6 +63,8 @@ The other mood words work the same way. Each row below puts one on `/w/` before 
 | `zazozon dahobal weyur gerulol vayebel.` | *Azozon sees a hat; suppose it is red.* |
 | `zazozon dahobal weyul gerulol vayebel.` | *Azozon sees a hat that, for practice, is red.* |
 
+The table runs in four groups. The first five rows are the other channels: PATTERN, CLUES, DEDUCED, REPORTED and INTUITION. Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings.
+
 As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess, and `womam` is the one to say when you're [not sure](/knowing#when-unsure). To leave even that follow-up unsaid, put the unpicked marker `wohevem` right before `womam`:
 
 > `zazozon dahobal wohevem womam gerulol vayebel.`
@@ -59,6 +72,8 @@ As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess, and `womam
 > z-Azozon | [d-hat | [w-UNPICKED | w-MAY | g-red]] | v-see
 >
 > "Azozon sees a hat that may be red; I'm not saying what I'll do about it."
+
+Only words about how you know or how things stand move to `/w/` this way: the ones above, [CAUSE](/cause#mechanism), the [*already* / *still* words](/already-still-yet#stage-of-change), and [*can* with `oda`](/can-and-cant#ability-fallback). A plan, decision, try, or want stays on its own letter (`/th/`, or `/h/` for a try). The near miss is to move one of them the same way, because on `/w/` the same spelling is the ordinary word of its root: `wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*. In `zazozon dahobal wagom gerulol vayebel.` the hat is *red as planned*: `wagom` is that ordinary word, and the sentence has no PLAN in it.
 
 ### Practice {#advanced-practice}
 
