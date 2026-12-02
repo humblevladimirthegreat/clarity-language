@@ -57,8 +57,8 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 | Priority | Use | English |
 |----------|-----|---------|
 | Explicit join / except | listed members win | *Azozon and Alazun*; associates minus the listener |
-| Recently named cohort | family, team title already in the conversation | that introduced group |
-| Institutional frame | this meeting, this household | the scene’s default group |
+| Group already named | family, team title already in the conversation | that group |
+| Obvious group in the scene | this meeting, this household | the scene’s default group |
 | Open | no further cue | the listener may or may not be in the set |
 
 **Compare with:** a [topic word](topic.md#topic-groups) takes `-x` like any noun (`xazozonx`, *now, about Azozon and associates*). The published [linkers](sentence-linkers.md#sentence-linkers) take no `-x`.
@@ -115,7 +115,7 @@ A singular noun such as `uvayal` *family* names a group already. With verb `-x`,
 
 A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*.
 
-**Counts with a set subject:** when a set subject has a counted object, a singular verb gives the count to each member (*apiece*). Verb `-x` makes the count the total for the shared act.
+A counted object is the exception. When a group subject has one, a singular verb gives the count to each member (*apiece*), and verb `-x` makes the count the total for the shared act.
 
 > `zazozon zalazun zal dogozelx gragel vayebel.`
 >
@@ -158,7 +158,7 @@ For *each other*, join the people in `/z/` and add **`hewum`** after the verb. T
 >
 > "Azozon and Alazun see each other."
 
-English *each other* sits where an object would, but don't write a resume in `/d/` for it. `zazozon zalazun zal dazozor vayebel.` is *Azozon and Alazun see Azozon*, because `dazozor` just means Azozon again.
+English *each other* sits where an object would, but don't write a resume in `/d/` for it. `zazozon zalazun zal dazozor vayebel.` is *Azozon and Alazun see Azozon*, because `dazozor` means Azozon again.
 
 The ending says how strict the *each other* is. `-m` is the everyday *each other* / *one another*, where it only has to go both ways in general. With `-l`, **`hewul`** is strictly pairwise: every one of them does it to every other one. Three people show the difference:
 
@@ -271,7 +271,7 @@ English *you* doesn't say whether you are talking to one person or several. Ageb
 >
 > "Azozon, Alazun, you all sit."
 
-Inclusive *shall we* is still `aya`, and soft **`zayam`** hedges whether you really share the act.
+*Shall we*, which includes the listener, is still `aya`, and soft **`zayam`** hedges whether you really share the act.
 
 **Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x` ([plurality](/plurality#associative)).
 
@@ -306,7 +306,7 @@ An interjection (`-l` / `-m`) calls no one, so it takes no `-x`.
 |--------|-----|---------|
 | `-nx` | a name, or a kind as a title, and associates | *hey, kids*; *hey, Ahelan and associates* |
 | `-rx` | prior addressee and associates | *hey, you (that one) and associates* |
-| **`yawanx`** | current addressees, no name | *hey, you all* |
+| `yawanx` | current addressees, no name | *hey, you all* |
 
 `-rx` calls a prior addressee again, now with associates: in `yazozon. yazozorx.` the second call is *hey, you (that one) and associates*.
 
@@ -321,7 +321,7 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 ### Every word that takes `-x` {#where-x-sits}
 <!-- Agent summary: all `-x` hosts. Makes the word a group: nouns `/z/` `/d/` `/b/` (associative group on a name / resume; indefinite group on kind `-lx` / `-mx`, `zodozelx` = some dogs), vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set), join `-rx` (`zarx vowurol.` = some of them walk). Does not say who is in the group: `/v/`…`-x` = collective event, one shared act; `/ɡ/`…`-x` = collective property, the set as one pile. Inner words of a non-opaque span take `-x` for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x` and a count can combine (`zogozelx gragel`). -->
 
-Beginner already used `-x` on nouns and on the special pronouns for the speaker and the listener (the person-role specials in the table). The rest of the words that take it:
+Beginner already used `-x` on nouns and on the special pronouns for the speaker and the listener (the person-role specials in the table). The table adds the rest of the words that take it:
 
 | Word | Use | English |
 |------|-----|---------|
@@ -339,7 +339,7 @@ On a verb or an adjective, `-x` doesn't say who is in the group. It says that th
 
 The last row is about spans. Inside a span that isn't opaque, such as a [cite](/spans#writing), the inner words are Ageben and take `-x` for a group as they do outside. An [opaque](/spans#loans) span is taken exactly as spelled, so its inside isn't read as Ageben words and has no `-x` to read.
 
-**Related form:** a count uses a [number](/numbers) on `/ɡ/` (digitless `gral` = more than one; `gragel` = three). `-x` and a count can combine (`zogozelx gragel`).
+**Related form:** a count uses a [number](/numbers) on `/ɡ/` (digitless `gral` is *more than one*, and `gragel` is *three*). `-x` and a count can combine (`zogozelx gragel`).
 
 ### Practice {#intermediate-practice}
 

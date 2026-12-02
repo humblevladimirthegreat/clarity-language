@@ -79,11 +79,11 @@ What a SHARED `/ɡ/` says depends on the join before it, and the rows below fall
 
 | Join family | Use of SHARED `/ɡ/` |
 |-------------|----------------------|
-| `a` | distributive property (*both ADJ*) or bundle description |
+| `a` | property of each item (*both ADJ*) or bundle description |
 | `a` + `/ɡ/`…`-x` | [collective](collectives.md#adjectives-g) (*ADJ together*) |
 | `oe` + SHARED scale | [equative](/comparatives#equatives) (`/ɡ/` or `/h/`) |
-| `o` / `uo` on NP | [comparison scale](/comparatives) (`/ɡ/` or `/h/`) |
-| `ao` on NP | sorted low to high (`/ɡ/` or `/h/`) |
+| `o` / `uo` on a noun phrase | [comparison scale](/comparatives) (`/ɡ/` or `/h/`) |
+| `ao` on a noun phrase | sorted low to high (`/ɡ/` or `/h/`) |
 | `ua` / `ue` | kind / domain for universals |
 
 Keep the nouns and the adjective, and change the join. With `zal`, *heavy* is a property of each animal. With `zol`, the rank join from [comparatives](/comparatives), *heavy* is the scale, and the first noun ranks higher on it:
@@ -108,7 +108,7 @@ SHARED material has to be able to describe what the join lists:
 |-----------------|----------------|
 | nouns | a `/ɡ/`, which describes every noun; an `/h/` only as a scale after rank `o` / `uo`, equative `oe`, or route `ao` |
 | verbs | a `/d/` object, a recipient `/b/`, or an `/h/` adverb: every verb takes it |
-| adjectives | nothing describes a list of adjectives, so after a `/ɡ/` join the next `/ɡ/` is simply the next item |
+| adjectives | nothing describes a list of adjectives, so after a `/ɡ/` join the next `/ɡ/` is the next item |
 
 Any other `/h/` after a join is an ordinary adverb on the verb, as `hahunom` is after `zal` here:
 
@@ -161,7 +161,7 @@ The lists can be of different roles. A list of adjectives or verbs pairs with th
 >
 > "Azozon and Alazun walk and run, respectively."
 
-Azozon is big and Alazun is small; Azozon walks and Alazun runs. Without `wubam`, an adjective right after a noun join is [SHARED](#shared-after-the-join): it describes every noun. When `wubam` and `gal` close the adjectives, they are a list of their own, so the first one is not shared.
+Without `wubam`, an adjective right after a noun join is [SHARED](#shared-after-the-join): it describes every noun. When `wubam` and `gal` close the adjectives, they are a list of their own, so the first one is not shared.
 
 Inside such a list, a plain `/ɡ/` after an item's hosted `/b/` is the next item, not a description of that `/b/`. You can tell from the closing join: with `gal` ending the row, every `/ɡ/` in it belongs to the list and so to the subjects.
 
