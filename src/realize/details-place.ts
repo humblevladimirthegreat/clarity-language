@@ -18,10 +18,13 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 export function extraNounDetail(detail: MeaningDetail, _out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "hookJob:extraNoun") return false;
   if (detail.values.onLeft) throw noRule("an extra-noun hook on the left");
-  const piece = unit([hookWord(detail, EXTRA_NOUN, context), context.phrase(hostedOf(detail), "b", context.endingOf(hostedOf(detail)))]);
-  // The second hook of *from X to Y* (hooks.md#extra-noun) stays with the first.
-  if (detail.values.fromTo && context.extraNouns.length) context.extraNouns.at(-1)!.push(piece);
-  else context.extraNouns.push([piece]);
+  const pieces = [hookWord(detail, EXTRA_NOUN, context), context.phrase(hostedOf(detail), "b", context.endingOf(hostedOf(detail)))];
+  // The second hook of *from X to Y* (hooks.md#extra-noun) stays with the first, in one bracket, as it reads
+  // (`[from | b-_9 | toward | b-_17]`): two brackets side by side read back as that one range anyway.
+  const group = context.extraNouns.at(-1);
+  const first = group?.at(-1);
+  if (detail.values.fromTo && group && first?.startsWith("[") && first.endsWith("]")) group[group.length - 1] = `${first.slice(0, -1)} | ${pieces.join(" | ")}]`;
+  else context.extraNouns.push([unit(pieces)]);
   return true;
 }
 

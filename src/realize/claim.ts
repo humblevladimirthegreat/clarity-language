@@ -4,7 +4,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningReading, MeaningTerm } from "./meaning.js";
-import { adverb, plainWord, predicateTerm, roleTerm, toneMark, verbTerm } from "./terms.js";
+import { adverb, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
 import type { ListStyle } from "./lists.js";
@@ -183,6 +183,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     },
     degree: (detail) => plainWord(detail, "w", detail.values.root, tables),
     endingOf: (term) => hostedEndings.get(term),
+    restrictor: (frame) => restrictorOnHook(frame, tables),
   };
   // A blank that completes another word comes first together with that word (questions.md#fill-ask: `el bar`, `abam zar`).
   const hostsBlank = (detail: MeaningDetail): boolean => detail.hosted?.kind === "blank";

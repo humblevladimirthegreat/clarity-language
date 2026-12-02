@@ -20,6 +20,8 @@ import { TERM_ENTRIES } from "./tables.generated.js";
 import { blankTerm } from "./terms-blank.js";
 import { listWriters } from "./terms-list.js";
 import { unpickedPieces } from "./unpicked.js";
+import { relationWord } from "./details-likeness.js";
+import { EXTRA_NOUN } from "./details.js";
 
 export { blankTerm } from "./terms-blank.js";
 
@@ -159,16 +161,27 @@ function stemLabel(roots: string[], built: string, pos: string, ending: Ending, 
 /** A feeling's stimulus word `goyom` (how-you-feel.md#feeling-word), the `/ɡ/` word its `/w/` feeling words carry. */
 const STIMULUS = "overlay:stimulus:g";
 
+/** A relation overlay's word on `pos` (`overlay:of_relation:g`, `overlay:likeness:g`): a gloss and no root of its own. */
+const isRelationWord = (detail: MeaningDetail, pos: string): boolean =>
+  detail.key.startsWith("overlay:") && detail.key.endsWith(`:${pos}`) && !!detail.values.gloss && !detail.values.root;
+
 /** A plain content word's detail (`slot:adj`, `unit:h`, `slot:w`) as one leaf under `pos`, its degree words before it. */
 export function plainWord(detail: MeaningDetail, pos: string, root: string | undefined, tables: ClassifyTables): string {
   if (detail.key === "lexReading:sake:g" && pos === "g") return sakeAdjective(detail, tables);
+  // A relation word (relations.md, of-relations.md, predication.md): its gloss, then its landmark (details-likeness.ts).
+  // A hook shared by a list's members (list-structure.md: `zodozel zogozel zal om bahelan`), after its join.
+  if (detail.key === "hookJob:genitive" && pos === "g" && detail.values.role) return termHook(detail, tables);
+  if (isRelationWord(detail, pos)) return relationWord(detail, pos, { degree: (d) => plainWord(d, "w", d.values.root, tables), landmark: (term) => landmarkOf(term, tables) });
   const ending = detail.values.ending;
   // A resume on another letter recasts its root (resume-sense.md#cross-role-recast: `herulor`, *that way*), glossed as
   // `←` and the root's label (glosses.md#round-trip).
   const bare = !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length && !detail.values.built;
   if (root && ending === "r" && bare) return `${pos}-←${leafOf(pos, root, "l", tables).slice(pos.length + 1)}`;
+  // A name on another letter (proper-names.md: `huronon`, `h-Uronon`) is its own root on **-n**, as a thing's name is.
+  if (root && ending === "n" && bare) return leaf(pos, root, "n", tables) ?? `${pos}-${root.charAt(0).toUpperCase()}${root.slice(1)}n`;
   if (!root || !isEnding(ending) || ending === "n") throw noRule(`${detail.key} that is not a plain content word`);
-  if (detail.content || (detail.hosted && !detail.values.built)) throw noRule(`${detail.key} with a hosted word or frame`);
+  // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
+  if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
   const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables)));
   if (moods.length && (pos !== "g" || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
@@ -181,6 +194,8 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
     return hingePair(`w-${d.values.gloss}`, d.hosted && roleTerm(d.hosted, "b", undefined, tables));
   });
   const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => {
+    // A number as a degree word (special-values.md: `wruwul gonumul`) is the number's leaf on `/w/`.
+    if (d.key === "lexReading:number" && !d.hosted) return `w-${numberDetailLeaf(d).slice(2)}`;
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
     if (d.details?.length) throw noRule(`a degree word with its own detail`);
     return plainWord(d, "w", d.values.root, tables);
@@ -206,6 +221,17 @@ function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: string, lis
   }
   const leaf = restrictorLeaf(frame!.values, "w", listed, tables);
   if (!leaf) throw noRule(`a restrictor on an adjective of series ${frame!.values.series ?? "?"} on -${frame!.values.ending ?? "?"}`);
+  return leaf;
+}
+
+/**
+ * A restrictor on a hook (in-clause-hooks.md: `zuvayal wal ul zazozon`, `[w-never | except]`): `w`, its series and
+ * ending, right before the hook, read bare (restrictors.md#on-the-following-adjective-w).
+ */
+export function restrictorOnHook(frame: MeaningFrame, tables: ClassifyTables): string {
+  if (!Object.keys(frame.values).every((key) => key === "series" || key === "ending")) throw noRule(`a ${frame.key} frame on a hook`);
+  const leaf = restrictorLeaf(frame.values, "w", false, tables);
+  if (!leaf) throw noRule(`a restrictor on a hook of series ${frame.values.series ?? "?"} on -${frame.values.ending ?? "?"}`);
   return leaf;
 }
 
@@ -261,8 +287,17 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
   if (isTimeHinge(detail)) return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
   if (detail.key === STIMULUS) return stimulusAdjective(detail, tables);
-  if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g") throw noRule(`term detail ${detail.key}`);
+  // A hook on the noun before it (extra-noun-hooks.md: `zodozel om bazozor`, `[z-dog | [used-by | b-←Azozon]]`).
+  if (detail.key === "unit:hook") return termHook(detail, tables);
+  if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values.root, tables);
+}
+
+/** A hook on a term: its label by series and ending (`EXTRA_NOUN`, details.ts) and its hosted phrase as a `b-` word. */
+function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
+  const label = EXTRA_NOUN[`${detail.values.series ?? "?"}${detail.values.ending ?? "?"}`];
+  if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
+  return unit([label, roleTerm(detail.hosted, "b", undefined, tables)]);
 }
 
 /**

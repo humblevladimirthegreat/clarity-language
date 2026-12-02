@@ -23,12 +23,12 @@ describe("placeDetail", () => {
     assert.equal(placeDetail(detail("place", "overlay:locative:h", { gloss: "in" }, HOSTED), placed, context()), true);
     assert.deepEqual(placed.before, ["[h-in | bl-x]"]);
   });
-  it("buffers an extra-noun hook, keeping a from-to pair together", () => {
+  it("buffers an extra-noun hook, keeping a from-to pair in one bracket", () => {
     const placed = out();
     const ctx = context();
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "u", ending: "l" }, HOSTED), placed, ctx), true);
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "oe", ending: "l", fromTo: "1" }, HOSTED), placed, ctx), true);
-    assert.deepEqual(ctx.extraNouns, [["[from | b-x]", "[toward | b-x]"]]);
+    assert.deepEqual(ctx.extraNouns, [["[from | b-x | toward | b-x]"]]);
     assert.deepEqual(placed.before, []);
   });
 });

@@ -15,6 +15,7 @@ import type { FrameSlots } from "./frames.js";
 import { tableOf } from "./entries.js";
 import { DETAIL_ENTRIES } from "./tables.generated.js";
 import { sayGloss } from "./frames-say.js";
+import { stanceWordGloss } from "./frames-stance.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -102,6 +103,8 @@ export type DetailWriters = {
   degree: (detail: MeaningDetail) => string;
   /** The ending a hosted term's new-member frame records. */
   endingOf: (term: MeaningTerm) => Ending | undefined;
+  /** A restrictor on the next word (restrictors.md#on-the-following-adjective-w), right before a hook (`[w-never | in]`). */
+  restrictor?: (frame: MeaningFrame) => string;
 };
 
 /**
@@ -150,13 +153,32 @@ export function hookWord(detail: MeaningDetail, table: Record<string, string>, w
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
     return writers.degree(d);
   });
-  return unit([...degrees, label]);
+  // A restrictor on the hook (in-clause-hooks.md: `zuvayal wal ul zazozon`) right before it, after its degree words.
+  const restrictors = hookRestrictors(detail).map((frame) => {
+    if (!writers.restrictor) throw noRule(`${detail.key} with its own frame`);
+    return writers.restrictor(frame);
+  });
+  return unit([...degrees, ...restrictors, label]);
+}
+
+/**
+ * A hook's own restrictor frames (`lexReading:restrictor:w`), each plain or covering only the hosted phrase's new-member
+ * frame, which the phrase writes; any other frame is a gap.
+ */
+function hookRestrictors(detail: MeaningDetail): MeaningFrame[] {
+  const frames = detail.frames ?? [];
+  const plain = (frame: MeaningFrame): boolean =>
+    frame.key === "lexReading:restrictor:w" && !frame.party && !frame.content && !frame.hosted && !frame.details?.length && !frame.occasions?.length &&
+    (frame.inner ?? []).every((inner) => inner.key === "slot:newMember" && inner.hosted === detail.hosted && !inner.inner?.length);
+  if (frames.length > 1 || !frames.every(plain)) throw noRule(`${detail.key} with its own frame`);
+  return [...frames];
 }
 
 /** A detail's hosted term, or a gap: a hook with nothing hosted, or one with its own frame. */
 export function hostedOf(detail: MeaningDetail): MeaningTerm {
   if (!detail.hosted) throw noRule(`${detail.key} with no hosted phrase`);
-  if (detail.content || detail.frames?.length) throw noRule(`${detail.key} with its own frame`);
+  if (detail.content) throw noRule(`${detail.key} with its own frame`);
+  if (detail.frames?.length) hookRestrictors(detail);
   return detail.hosted;
 }
 
@@ -190,17 +212,29 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
 }
 
 /**
- * A contrary-to zone (contrary-to.md#contrary-to-stance): `uom` and the stance word it holds, which the reader keeps as
- * the frame's one inner frame, or the say word it holds (contrary-to.md#contrary-to-say). A holder there is still a gap.
+ * A contrary-to zone (contrary-to.md#contrary-to-stance): `uom` and the stance words it holds, which the reader keeps
+ * as the frame's inner frames, in order, a held one on its holder's seam (`[contrary-to | th-CLUES-Alazun |
+ * th-plan-itinerary]`, contrary-to.md#contrary-to-stance), or the say word it holds (contrary-to.md#contrary-to-say).
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
   const label = EXTRA_NOUN[`${frame.values.series ?? "?"}${frame.values.ending ?? "?"}`];
-  const [inner, ...rest] = frame.inner ?? [];
-  if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || rest.length) throw noRule("a zone that is not one stance");
-  if (inner?.family === "say" && !inner.party && !inner.hosted) return `[${label} | ${sayGloss(inner, tables)}]`;
-  if (!inner || inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values.gloss) throw noRule("a zone that is not one stance");
-  return `[${label} | th-${inner.values.gloss}]`;
+  const inner = frame.inner ?? [];
+  if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
+  const [only] = inner;
+  if (inner.length === 1 && only!.family === "say" && !only!.party && !only!.hosted) return `[${label} | ${sayGloss(only!, tables)}]`;
+  return `[${[label, ...inner.map((stance) => zoneStance(stance, tables))].join(" | ")}]`;
+}
+
+/** One stance word a zone holds: its gloss on `/th/`, or a holder's stance word on the holder's seam (frames-stance.ts). */
+function zoneStance(inner: MeaningFrame, tables: ClassifyTables): string {
+  if (inner.family === "holder") {
+    const [stance, ...rest] = inner.inner ?? [];
+    if (!stance || rest.length || inner.content || inner.hosted || inner.details?.length) throw noRule("a zone holder that is not one stance word");
+    return stanceWordGloss(stance, tables, inner);
+  }
+  if (inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values.gloss) throw noRule("a zone that is not one stance");
+  return `th-${inner.values.gloss}`;
 }
 
 /**
