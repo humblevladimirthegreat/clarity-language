@@ -1,8 +1,9 @@
 /** Word-shape checks, run on the token stream before the sentence grammar: each word's slot, ending and plural, tone marks, and `bl-` hosts. */
 import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
-import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, isHolderSeamW, arrowRoots, overlayKey } from "./classify.js";
+import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
 import { enforceRetiredWord } from "./enforce-retired.js";
+import { enforceWordRow } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
@@ -329,7 +330,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
     throw new ConstructionError("topicOfTopic", word.raw);
   }
   if (word.family.kind === "tag") enforceTag(word, slots);
-  if (isHolderSeamW(word, tables)) throw new ConstructionError("holderSeamW", word.raw);
+  enforceWordRow("holderSeamW", word, tables);
   // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers).
   if (holder && word.family.kind === "x" && word.family.rightRoots?.[0] === CLOSED.microphone) throw new ConstructionError("holderSeamSpeaker", word.raw);
   enforceJoinPlural(word);

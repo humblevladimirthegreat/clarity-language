@@ -4,6 +4,7 @@ import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, t
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
+import { enforcePartnerRow, enforceSlotRow } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
@@ -34,13 +35,12 @@ function isHinge(word: LexWord): boolean {
   return word.overlay?.kind === "clause_hinge";
 }
 
-/** Hook vowels with no reading in a placement: same-role `ae`, and discourse `oe` / `ua` / `uo` / `ue` (hooks.md). */
+/** Hook vowels with no reading in a placement: same-role `ae` (hooks.md), and the discourse slot's from its row. */
 function enforceHookSlot(word: LexWord, job: HookJob | undefined): void {
   if (word.family.kind !== "hook") return;
   const vowels = word.family.form.slice(0, -1);
   if (job === "clause" && vowels === "ae") throw new ConstructionError("hookSameRoleStack", word.raw);
-  if (job === "discourse" && word.ending === "r" && vowels.length > 1) throw new ConstructionError("hookDiscourseStack", word.raw);
-  if (job === "discourse" && ["oe", "ua", "uo", "ue"].includes(vowels)) throw new ConstructionError("hookDiscourseStack", word.raw);
+  if (job === "discourse") enforceSlotRow("hookDiscourseStack", word);
 }
 
 function isRespectively(word: LexWord): boolean {
@@ -338,7 +338,9 @@ function enforceSameRoleWord(units: Unit[], at: number): void {
   if (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "stray" || role === "b") {
     throw new ConstructionError("sameRoleExtraNoun", run);
   }
-  if (unit.job === "discourse" || !role) throw new ConstructionError("sameRoleSides", run);
+  // The discourse slot opens its clause, so no clause word stands before it.
+  if (unit.job === "discourse") enforcePartnerRow("sameRoleSides", { before: undefined }, run);
+  if (!role) throw new ConstructionError("sameRoleSides", run);
   const before = units.slice(0, at).reverse().find((u) => unitRole(u) === role);
   const after = isBlankUnit(next) ? units.slice(at + 2).find((u) => unitRole(u) === role) : undefined;
   if (!before && !after) throw new ConstructionError("sameRoleSides", run);
@@ -467,7 +469,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
       switch (node.kind) {
         case "utterance":
           for (const hook of [node.utterance.left.hook, ...(node.utterance.left.moreHooks ?? [])]) {
-            if (hook?.reading === "sameRole") throw new ConstructionError("sameRoleSides", hook.raw);
+            if (hook?.reading === "sameRole") enforcePartnerRow("sameRoleSides", { before: undefined }, hook.raw);
             if (hook) enforceHookSlot(hook, "discourse");
           }
           return;
