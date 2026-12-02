@@ -15,8 +15,17 @@ Inbound links: npm run page-refs -- more-occasions.md
 Beginner restrictors said *only when*, *always*, and *sometimes*. This page first sets them apart from a whole sentence used as the occasion (*if Azozon walks*), which takes a hinge word instead. It then gives the rest of the restrictor vowel map, for *either when A or when B* and *always except when…*. Next come the ranked restrictors, for *preferably when A, or else when B*, and last the restrictors that point at some time without saying which.
 
 ### A whole sentence as the occasion (*when*, *if*) {#occasions-vs-a-dependent-when}
+<!-- Agent summary: occasion = an adverb word → restrictor list (`zahelan vozuyel herulal hal.`). Occasion = a whole sentence (*if Azozon walks*) → hinge + `blarl`: `/th/` `thohem` *if*, or an `/h/` time hinge such as `herom` *while*; the main sentence stops after `blarl` and the next sentence is the occasion (`zahelan vozuyel thohem blarl zazozon vowurol.`, `zahelan vozuyel herom blarl zazozon vowurol.`). Near miss: `blarl` right after a restrictor such as `hal`; a restrictor is not a hinge. A listed occasion can also be a longer unit: an `/h/` word with its `/b/`, or a run of adjacent `/w/` words. -->
 
-English *when* / *if* can introduce a whole *sentence* as the occasion (*if Azozon walks*). Write that with a hinge word, `/h/` (*when*) or `/th/` (*if*), plus `/b/` [`blarl`](/dependents#hinges). The main sentence stops after `blarl`; the next sentence is the occasion. Use a restrictor when each occasion is an adverb; use `blarl` when the occasion is a full clause.
+A restrictor comes after a list of occasions, and each occasion in the list is an adverb: `herulal` *when it rains*, `hanurul` *at night*. English *when* and *if* can also introduce a whole sentence as the occasion, as in *if Azozon walks*. Write that with a hinge word and the stand-in [`blarl`](/dependents#hinges), the pair you know from *because*: the hinge names the link, the main sentence stops after `blarl`, and the next sentence is the occasion. The hinge is on `/th/` for *if* (`thohem`), and on `/h/` for a link in time, where English says *when*.
+
+In the first sentence below, the occasion is the one word `herulal`, so it's listed before the restrictor `hal`. In the second, the occasion is Azozon's walking, which takes a sentence to say, so it follows `thohem blarl`:
+
+> `zahelan vozuyel herulal hal.`
+>
+> z-Ahelan | v-sing | h-rain | h-only-when
+>
+> "Ahelan sings only when it rains."
 
 > `zahelan vozuyel thohem blarl zazozon vowurol.`
 >
@@ -24,14 +33,31 @@ English *when* / *if* can introduce a whole *sentence* as the occasion (*if Azoz
 >
 > "Ahelan sings if Azozon walks."
 
-A listed restrictor occasion can also be a longer unit: an `/h/` word with its `/b/`, or a run of adjacent `/w/` words.
+A time hinge on `/h/` takes its sentence the same way. Here it is `herom` *while*:
 
-**Compare with:** *only when it rains* is a restrictor list (`herulal hal`). *If Azozon walks* is the stand-in pattern above.
+> `zahelan vozuyel herom blarl zazozon vowurol.`
+>
+> z-Ahelan | v-sing | [h-while | bl-that-clause] | z-Azozon | v-walk
+>
+> "Ahelan sings while Azozon walks."
+
+Use a restrictor when each occasion is an adverb, and use `blarl` when the occasion is a full clause. The mistake to avoid is `blarl` right after a restrictor such as `hal`. A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion.
+
+A listed occasion doesn't have to be a single word. It can be a longer unit: an `/h/` word with its `/b/`, or a run of adjacent `/w/` words.
 
 ### Set / invert / inclusive {#more-occasions}
 <a id="defined-core-full"></a>
+<!-- Agent summary: restrictor vowels = join vowels; the `/h/` occasion words + their restrictor = one unit. `a` listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`). `e` one exclusive time menu: `hel` *either when A or when B (not both)* (`zazozon vowurol herulal hanurul hel.`); `hem` also allows *or never* (`zazozon vowurol herulal hanurul hem.`). `ae` any of the listed times suffices: `hael` / `haem` *when A and/or when B* (`zalazun vezuvel herulal hozulal hael.`). `u` inverts the list: `hul` *not when…* (`zazozon vowurol herulal hul.`), `hum` *not when…, for one*. `ua` every time minus the listed exceptions: `hual` / `huam` *always except when…*, bare *always* / *usually* (`zazozon vowurol herulal hual.`). `ue` any leftover time minus the listed exceptions: `huel` / `huem` *anytime except when…* (`zazozon vowurol herulal huel.`). Near miss: `hur` = some leftover occasion (*some other time*) vs `huel` = leftover times in general. Unsure the list is complete → `ham` / `huam`. Same map on `/w/` before an adjective or prefix-less hook (`wal`, `wam`, `wual`, `wuam`, `war`, `wer`, `wur`, and every row of the table), in one run of words immediately before it (`zazozon werulal wanurul wael guzemel.`). Cues: `a` ≈ add, `e` ≈ choice, `u` ≈ undo. -->
 
-Beginner already used *only when* / *never* (`hal`), *always* (`hual`), and *sometimes* / *anytime* / *some other time* (`har` / `her` / `hur`). The rest of the same vowel map covers other ways English combines listed times: *either when A or when B* (not both), *when A and/or when B*, *not when…*, and *anytime except when…*; the ranked readings follow in the next section. `/w/` uses that *same* map on the next adjective or prefix-less hook (`wal` / `wam` / `wual` / `wuam` / `war` / `wer` / `wur`, and the rows below). The occasion words and their restrictor count as one `/h/` unit (or, on `/w/`, one run of words immediately before the adjective or hook they limit).
+Beginner already used *only when* / *never* (`hal`), *always* (`hual`), and *sometimes* / *anytime* / *some other time* (`har` / `her` / `hur`). The vowels in those words are the vowels of a join, and the rest of the same vowel map covers other ways English combines listed times. `e`, the choice vowel, makes the list a menu: *either when A or when B*, not both. `ae` is *when A and/or when B*, `u` alone is *not when…*, and `ue` is *anytime except when…*.
+
+Start with `e`. With `hal`, the rain and the night are both times when Azozon walks. With `hel` they are alternatives:
+
+> `zazozon vowurol herulal hanurul hal.`
+>
+> z-Azozon | v-walk | h-rain | h-night | h-only-when
+>
+> "Azozon walks only when it rains and at night."
 
 > `zazozon vowurol herulal hanurul hel.`
 >
@@ -39,11 +65,49 @@ Beginner already used *only when* / *never* (`hal`), *always* (`hual`), and *som
 >
 > "Azozon walks either when it rains or at night." (not both)
 
+Open `hem` also allows *or never*. It's the reading you know from `zem` on a join, where the pick is optional and may be none of the listed items:
+
+> `zazozon vowurol herulal hanurul hem.`
+>
+> z-Azozon | v-walk | h-rain | h-night | h-when-one.open
+>
+> "Azozon walks either when it rains or at night, or never."
+
+When either time is enough and both together are fine too, put `a` in front of the `e`:
+
 > `zalazun vezuvel herulal hozulal hael.`
 >
 > z-Alazun | v-sleep | h-rain | h-snow | h-when-any-of
 >
 > "Alazun sleeps when it rains and/or when it snows."
+
+`hel` in the same place is *either when it rains or when it snows*, not both.
+
+The other three words start with `u`, and the times you list before them are the times you take out. `hul` is the plain *not when…*:
+
+> `zazozon vowurol herulal hul.`
+>
+> z-Azozon | v-walk | h-rain | h-not-when
+>
+> "Azozon walks, but not when it rains."
+
+With open `hum`, the same sentence is *not when it rains, for one*.
+
+`hual` you know: it's *always except when…*, every time minus the exceptions you list. `huel` has `e` where `hual` has `a`, and it's *anytime except when…*. The *anytime* is the one you know from `her`: any one time will do, whichever you pick, where *always* is every time.
+
+> `zazozon vowurol herulal hual.`
+>
+> z-Azozon | v-walk | h-rain | h-always-except
+>
+> "Azozon always walks except when it rains."
+
+> `zazozon vowurol herulal huel.`
+>
+> z-Azozon | v-walk | h-rain | h-anytime-except
+>
+> "Azozon walks anytime except when it rains."
+
+**Compare with:** `hur` is some leftover occasion (*some other time*). `huel` is leftover times in general (*anytime except when…*).
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English (with occasions) | English (bare) | Cue |
@@ -55,11 +119,38 @@ Beginner already used *only when* / *never* (`hal`), *always* (`hual`), and *som
 | `hual` / `huam` | every time minus listed exceptions | *always except when…* | *always* / *usually* (*always, as far as I know*) | `u` ≈ undo then `a` ≈ add |
 | **`huel` / `huem`** | any leftover time minus listed exceptions | *anytime except when…* | | `u` ≈ undo + `e` ≈ choice |
 
-**Compare with:** `hur` is some leftover occasion (*some other time*). `huel` is leftover times in general (*anytime except when…*).
+To learn the six rows, take the closed words as two groups of three. `hal`, `hel` and `hael` list times when the claim holds: all of them with `a`, one of them with `e`, any of them with `ae`. `hul`, `hual` and `huel` start with `u`, and the listed times are taken out: `hul` is *not when* those times, `hual` is every time but those, and `huel` is any time but those.
+
+Each row pairs a closed `-l` word with an open `-m` word, and the table gives the open word's English where it has its own: `ham` is *when…, among other occasions*, `hem` also allows *or never*, `hum` is *not when…, for one*, and bare `huam` is *usually*. For `haem` and `huem` it gives no separate English. On `ham` and `huam` the choice is the one from Beginner: use `-m` when you aren't sure your list is complete.
+
+`/w/` uses that same map on the next adjective or prefix-less hook: `wal`, `wam`, `wual`, `wuam`, `war`, `wer` and `wur`, which you know, and now every row of the table. On `/h/`, the occasion words and their restrictor count as one unit and limit the whole clause. On `/w/` they are one run of words immediately before the adjective or hook they limit:
+
+> `zazozon werulal wanurul wael guzemel.`
+>
+> z-Azozon | [w-rain | w-night | w-when-any-of | g-sleepy]
+>
+> "Azozon is sleepy when it rains and/or at night."
 
 ### Ranked (with listed occasions) {#ranked-with-listed-occasions}
+<!-- Agent summary: rank vowel `o` on a restrictor ranks the listed occasions. `hol` / `hom` = priority among occasions, first listed = the preferred time: *preferably when A, or else when B* (`zazozon vowurol heyaham hanurul hol.`); plain `hal` = *only when* these times, no ranking among them (`zazozon vowurol heyaham hanurul hal.`). `haol` / `haom` = occasions in order, *first when A, then when B* (`zazozon vowurol heyaham hanurul haol.`). `hoel` / `hoem` = equal frequency among occasions, *as often as* (`zazozon vowurol heyaham hanurul hoel.`). `huol` / `huom`: one occasion = the last resort, the claim counts there but only when nothing better applies (`zazozon vowurol herulal huol.`); several = the order reverses as with `zuol`, the last one listed is the most preferred (`herulal hanurul huol` → night first choice, rain last). `-l` closed / `-m` open. On `/w/` the same words limit the next adjective (`wuol` / `wuom`). Cues: `o` ≈ rank; + `a` ≈ add, `e` ≈ choice, `u` ≈ undo. -->
 
-English *preferably when A, or else when B* ranks the times it lists. Closed **`hol`** ranks the listed occasions: the first one listed is the preferred time. Plain `hal` means *only when* these times, with no ranking among them.
+English *preferably when A, or else when B* ranks the times it lists. For that, a restrictor takes the rank vowel `o`, the same `o` that ranks the items of a join. Closed **`hol`** ranks the listed occasions: the first one listed is the preferred time. Plain `hal` means *only when* these times, with no ranking among them.
+
+Both sentences below list the weekend and the night, and the last word says whether they're ranked:
+
+> `zazozon vowurol heyaham hanurul hal.`
+>
+> z-Azozon | v-walk | h-weekend | h-night | h-only-when
+>
+> "Azozon walks only on weekends and at night."
+
+> `zazozon vowurol heyaham hanurul hol.`
+>
+> z-Azozon | v-walk | h-weekend | h-night | h-when-ranked
+>
+> "Azozon walks preferably on weekends, or else at night."
+
+With `hol` the order of the list is the ranking, so `hanurul heyaham hol` would make night the preferred time.
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
@@ -69,13 +160,23 @@ English *preferably when A, or else when B* ranks the times it lists. Closed **`
 | **`hoel` / `hoem`** | equal frequency among occasions | *as often as* / *equally when A and when B* | `o` ≈ rank + `e` ≈ choice |
 | **`huol` / `huom`** | occasions last-first | *as a last resort when A* (one occasion); several run last-listed first (closed / open) | `u` ≈ undo + `o` ≈ rank |
 
-> `zazozon vowurol heyaham hanurul hol.`
->
-> z-Azozon | v-walk | h-weekend | h-night | h-when-ranked
->
-> "Azozon walks preferably on weekends, or else at night."
+The other three rows add a second vowel to the `o`, and each pair is one you know from the rank joins. `ao` is the *A, then B* pair, and on a restrictor it gives the occasions in order:
 
-One occasion before `huol` is the last resort: the claim counts there, but only when nothing better applies. With several, the order reverses, as with [`zuol`](rank-joins.md#invert-u-stacks): the last one listed is the most preferred, so `herulal hanurul huol` makes night the first choice and rain the last. On `/w/` the same words limit the next adjective (`wuol` / `wuom`).
+> `zazozon vowurol heyaham hanurul haol.`
+>
+> z-Azozon | v-walk | h-weekend | h-night | h-when-in-order
+>
+> "Azozon walks first on weekends, then at night."
+
+`oe` is the tie. On a restrictor the tie is in frequency: the claim holds as often at one listed occasion as at another.
+
+> `zazozon vowurol heyaham hanurul hoel.`
+>
+> z-Azozon | v-walk | h-weekend | h-night | h-equally-when
+>
+> "Azozon walks as often on weekends as at night."
+
+`uo` is the rank reversed. One occasion before `huol` is the last resort: the claim counts there, but only when nothing better applies.
 
 > `zazozon vowurol herulal huol.`
 >
@@ -83,9 +184,20 @@ One occasion before `huol` is the last resort: the claim counts there, but only 
 >
 > "When it rains, Azozon walks only as a last resort."
 
-### At some time, without saying which (`-r`) {#unspecified-member-r}
+With several occasions, the order reverses, as with [`zuol`](rank-joins.md#invert-u-stacks), the join that ranks its items last first. The last one listed is the most preferred, so `herulal hanurul huol` makes night the first choice and rain the last.
 
-With `-r`, a restrictor says the claim holds at some time without saying which. The table gives the statement readings; to ask *when*, see [When?](/fill-ask-jobs#when).
+Each of the four has an open partner in `-m`: `hom`, `haom`, `hoem` and `huom`. On `/w/` the same words limit the next adjective (`wuol` / `wuom`).
+
+### At some time, without saying which (`-r`) {#unspecified-member-r}
+<!-- Agent summary: `-r` on a restrictor = the claim holds at some time, without saying which; bare or with occasions before it. The vowel keeps its reading: `har` *sometimes* (with occasions: *sometimes among these*), `her` *anytime* (*anytime among these*), `hur` *some other time* (*some time other than these*), `hor` *at the preferred time* (*at whichever of these ranks first*): `zazozon vowurol hor.`, `zazozon vowurol heyaham hanurul hor.` vs `zazozon vowurol heyaham hanurul hol.` (ranking stated: weekends first). These are statement readings; under a question bare `har` asks *when?*, and `hor` asks which time ranks first, *When's best?* (`yel hor zayan vowurol.`); with occasions before it, the listener picks the one they prefer (`yel heyaham hanurul hor zayan vowurol.`). A `/w/` restrictor takes listed occasions the same way, in one run right before its adjective (`zazozon werulal wanurul wel guzemel.`). Cues: the vowel's cue + `-r` some member. -->
+
+With `-r`, a restrictor says the claim holds at some time without saying which. Beginner had three of these: `har` *sometimes*, `her` *anytime* and `hur` *some other time*. The rank vowel takes `-r` too. **`hor`** is the occasion that ranks first, left unnamed, as `zor` on a join is *whatever ranks highest*:
+
+> `zazozon vowurol hor.`
+>
+> z-Azozon | v-walk | h-preferred-time
+>
+> "Azozon walks at the preferred time."
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English (with occasions) | English (bare) | Cue |
@@ -95,13 +207,33 @@ With `-r`, a restrictor says the claim holds at some time without saying which. 
 | `hur` | unspecified leftover occasion | *some time other than these* | *some other time* | `u` ≈ undo + `-r` |
 | **`hor`** | unspecified first-ranked occasion | *at whichever of these ranks first* | *at the preferred time* | `o` ≈ rank + `-r` |
 
-Under a question, `hor` asks which time ranks first: *When's best?* With occasions before it, the listener picks the one they prefer.
+Each of the four also takes occasion words before it. With `har` and `her` the unnamed time is then one of those listed, and with `hur` it's one outside them, as in `zahelan vowurol herulal hur.`, *Ahelan walks at some time other than when it rains*. With `hor` it's whichever of the listed occasions ranks first:
+
+> `zazozon vowurol heyaham hanurul hor.`
+>
+> z-Azozon | v-walk | h-weekend | h-night | h-preferred-time
+>
+> "Azozon walks on weekends or at night, whichever ranks first."
+
+`hol` in that sentence states the ranking: weekends first. `hor` leaves unsaid which of the two is on top.
+
+The table gives the statement readings. Under a question, bare `har` is the blank that asks *when?* ([asking when](/fill-ask-jobs#when)), and `hor` asks which time ranks first: *When's best?*
 
 > `yel hor zayan vowurol.`
 >
 > y-question | h-when-best | z-interlocutors | v-walk
 >
 > "When's best for us to walk?"
+
+With occasions before it, the listener picks the one they prefer:
+
+> `yel heyaham hanurul hor zayan vowurol.`
+>
+> y-question | h-weekend | h-night | h-when-best | z-interlocutors | v-walk
+>
+> "When's best for us to walk, on weekends or at night?"
+
+A `/w/` restrictor takes listed occasions the same way, in one run of words right before the adjective it limits. Here the restrictor is `wel`, the *either when A or when B* word:
 
 > `zazozon werulal wanurul wel guzemel.`
 >
