@@ -1,0 +1,52 @@
+Brief: grammar-newcomer-rewrite, unit S19 (style unit, tail of P19)
+
+You are a fresh style-editor. Wording only. You work in the main checkout
+(/home/user/clarity-language), after the wave has merged; there is no worktree.
+
+## Pages, in this order
+
+1. docs/grammar/intermediate/digitless-exponents.md
+2. docs/grammar/intermediate/holder.md
+
+Your sections: `npm run -s changed-sections -- 0123876 2>&1 | grep -E 'digitless-exponents|holder'`
+(0123876 is P18's briefs commit, before P18 rewrote them). The pages were rewritten whole, so expect
+nearly every teaching section. The audit A19 has already merged its fixes; do not undo a fact fix.
+
+Review them against docs/meta/doc-style.md (including #tone and the #checklist) and
+docs/meta/grammar-docs.md#newcomer. List headings first and read slices.
+
+Both pages are long. Work in the order above; if the cap comes first, stop at the page boundary and
+report **left:** by page.
+
+## Notes
+
+- Labels already glossed are those on pages before digitless-exponents.md in reading order
+  (docs/grammar/.vitepress/lib/reading-order.ts); a label first glossed on digitless-exponents.md
+  counts for holder.md.
+- digitless-exponents.md has four cheat-sheet markers (numbers): leave them. Keep every heading word
+  for word.
+- The wording-only check compares removed spans per H3, so a point stated in two H3s cannot be cut
+  from either: report it instead.
+- Change an agent summary only where your wording edit changes what it restates.
+- Watch for P18's audit pattern: a writer's own translation of a form an owner page already
+  translates (A18: `drar` *some amount*, where digitless-exponents.md says *some number of them*),
+  and a fix that narrows one claim but leaves the same overstatement earlier on the page. Do not
+  widen or narrow a claim; report one that looks wrong. Do not change a translation another page also
+  gives; report a mismatch instead.
+
+## May edit
+
+The two pages above, and the prose baseline. Reserved (never edit): every other file, including
+the P19 rewrite pages (in-clause-hooks.md, discourse-hooks.md, more-occasions.md), data/, cheat
+sheets, TODO.md, AGENTS.md, .claude/.
+
+## Check and cap
+
+Check with `npm run verify -- --changed --allow-generate` (its own Bash call, timeout 300000); never
+the full verify. Hard cap: 40 tool calls; stop at the first page boundary after 40, leave the tree
+green, run the scoped verify, and report **left:**. Do not commit.
+
+## Report (about 150 words)
+
+Edits made (count per page); summaries changed; anything left for the user that is not a wording
+edit (with page and anchor); verify line; **left:**; **inefficient:**.
