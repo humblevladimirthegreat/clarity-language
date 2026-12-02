@@ -1161,7 +1161,7 @@
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "10b187da10bd",
+    "hash": "13ed0e89c10c",
     "reads": []
   },
   "src/interpret/read.test.ts": {
@@ -1535,6 +1535,10 @@
     "hash": "0550c32856d6",
     "reads": []
   },
+  "src/realize/body-front.test.ts": {
+    "hash": "cc94e635cedb",
+    "reads": []
+  },
   "src/realize/body-grounds.test.ts": {
     "hash": "7db910daba8b",
     "reads": []
@@ -1688,6 +1692,10 @@
   },
   "src/realize/terms-asked-degree.test.ts": {
     "hash": "f372635ad372",
+    "reads": []
+  },
+  "src/realize/terms-literal.test.ts": {
+    "hash": "4f947c79d606",
     "reads": []
   },
   "src/realize/terms-loan-predicate.test.ts": {
