@@ -6,8 +6,9 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #discourse: 8 closed words
-- #stacked-discourse: 4 closed words
+- #discourse: 8 closed words, 16 grammar row cites (src/grammar/)
+- #stacked-discourse: 4 closed words, 7 grammar row cites (src/grammar/)
+- #discourse-placements: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- discourse-hooks.md
 -->
 
