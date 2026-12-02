@@ -16,14 +16,19 @@ Inbound links: npm run page-refs -- locative-relations.md
 Hooks already give you *in*, *from*, and *toward*; the other places on this page each need a relation root with the landmark right after it. The first section teaches *between* two landmarks, *across* one from edge to edge, and *around* one on all sides. The second adds *past*, *along*, *opposite*, and *beyond*: a path that goes by a landmark, a path along its long side, a place facing it, and a place on its far side.
 
 ### Between, across, around {#locative-relations}
+<!-- Agent summary: *in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a plain `/b/` word). From and to = one hook per landmark, source before goal (`zazozon ul bezahol vowurol oel bedavol.`; with goal hook `el`, `zazozon ul bohahal vowurol el bezahol.` = to a station; with `al`, `zalazun ual bohahal veruvol al bedavol.` = into a train). Hook on a noun = *the guard in a bank*, no *who*-clause (`zagayul al babahal vehohel.`). *Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun. `hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-` (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`). Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark; a join with no items before it takes `bl-` itself (`hewem blar`, `hewem blal`). `hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel): `zazozon vowurol hohom blezahol.` vs `zazozon vowurol uel bezahol.`. `hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`) vs `em` near = only close (`zogozelx vehohel em bedavol.`). Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel. A `/b/` word with no relation word before it = the recipient. Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*. -->
 
-English says where someone is or moves with small words such as *in*, *from*, *toward*, and *between*. The everyday ones, *in* / *on* / *at* / *from* / *toward* / *through* / *out of*, are [extra-noun hooks](/extra-noun-hooks#extra-noun-intermediate). To say where someone moves from and to, use one hook for each landmark (*from* one, *toward* another), and write the source before the goal. *Between*, *across*, and *around* each need a root instead, with the landmark after it.
+English says where someone is or moves with small words such as *in*, *from*, *toward*, and *between*. The everyday ones, *in* / *on* / *at* / *from* / *toward* / *through* / *out of*, are [extra-noun hooks](/extra-noun-hooks#extra-noun-intermediate): a hook, then the landmark in a `/b/` word. *Between*, *across*, and *around* each need a root instead, with the landmark after it.
+
+Start with the hooks. To say where someone moves from and to, use one hook for each landmark (*from* one, *toward* another), and write the source before the goal:
 
 > `zazozon ul bezahol vowurol oel bedavol.`
 >
 > z-Azozon | [from | b-station] | v-walk | [toward | b-train]
 >
 > "Azozon walks from a station toward a train."
+
+In the next two sentences the goal hook is `el` *at* and then `al` *in*, where English says *to a station* and *into a train*:
 
 > `zazozon ul bohahal vowurol el bezahol.`
 >
@@ -37,7 +42,7 @@ English says where someone is or moves with small words such as *in*, *from*, *t
 >
 > "Alazun runs out of a house into a train."
 
-*The guard in a bank* uses the same hook on a noun, not a [*who*-clause](/dependents#which-noun):
+*The guard in a bank* is the same hook on a noun. You don't need a [*who*-clause](/dependents#which-noun) for it, the two-sentence form you use for *the guard who sits*:
 
 > `zagayul al babahal vehohel.`
 >
@@ -47,7 +52,7 @@ English says where someone is or moves with small words such as *in*, *from*, *t
 
 <a id="spatial-path"></a>
 
-*Between* needs a root, not a hook: the position depends on two landmarks at once. Use hosted **`hedam`** (or **`gedam`** on a noun) and put both landmarks in `/b/` as a [join](/joins). (cue: 🥪 *sandwich*: the filling sits between two sides)
+*Between* needs a root because the position depends on two landmarks at once. Use the relation word **`hedam`**, and put both landmarks after it in `bl-` words, as a [join](/joins) with `bal` *and*. You know this shape from *like* (`hewem` and its `bl-` word): a relation word, then a `bl-` word right after it that names the other person or thing. (cue: same root as `edal` *sandwich*: the filling sits between two sides)
 
 > `zalazun vehohel hedam bledavol blezahol bal.`
 >
@@ -55,7 +60,9 @@ English says where someone is or moves with small words such as *in*, *from*, *t
 >
 > "Alazun sits between a train and a station."
 
-Everything in `bl-` after the relation word counts as one landmark. A join (`bal`) or a [plural](/plurality) fills that landmark whole: each item takes `bl-`, the join word needs none (`bl-` on it is also correct), and the landmarks do not each need their own relation word. A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*). The same holds on a noun:
+Everything in `bl-` after the relation word counts as one landmark. A join (`bal`) or a [plural](/plurality) fills that landmark whole: each item takes `bl-`, the join word needs none (`bl-` on it is also correct), and the landmarks do not each need their own relation word. A join with no items before it is the whole landmark, so it takes `bl-` itself (`hewem blar` *like what?*, `hewem blal` *like nothing*).
+
+`hedam` is the `/h/` form of the root, a relation on the verb: the sitting is between the two landmarks. On a noun the same root is **`gedam`**, and it describes the person or thing. Its landmark is filled the same way:
 
 > `zazozon gedam bledavol blezahol bal vehohel.`
 >
@@ -67,7 +74,15 @@ As a plain noun, `zedal` is *a sandwich*.
 
 <a id="across"></a>
 
-*Across* also needs a root. The hook `uel` *through* passes through the inside of the landmark (a crowd, a tunnel). **`hohom`** goes from one edge to the far edge (a street, a river). Put the landmark in a `bl-` word right after it. (cue: 🌉 *bridge*: a bridge spans the gap)
+*Across* also needs a root. With the hook `uel` *through*, the path goes through the inside of the landmark (a crowd, a tunnel). With **`hohom`**, the path goes from one edge of the landmark to the far edge (a street, a river). Put the landmark in a `bl-` word right after it. (cue: same root as `ohol` *bridge*: a bridge spans the gap)
+
+Here is the same walk both ways. After the hook the landmark is a plain `/b/` word, and after `hohom` it's a `bl-` word:
+
+> `zazozon vowurol uel bezahol.`
+>
+> z-Azozon | v-walk | [through | b-station]
+>
+> "Azozon walks through the station."
 
 > `zazozon vowurol hohom blezahol.`
 >
@@ -77,7 +92,7 @@ As a plain noun, `zedal` is *a sandwich*.
 
 On a noun it is **`gohom`**: `zazozon gohom blezahol vehohel` *Azozon, across the station, sits.* As a plain noun, `zohol` is *a bridge*.
 
-*Around* needs a root too: the person or thing is on all sides of one landmark, like a ring. Use hosted **`hevam`** (or **`gevam`** on a noun) with the landmark in `/b/`. (cue: 🎠 *carousel*: the horses ride on all sides of the center pole)
+*Around* needs a root too: the person or thing is on all sides of one landmark, like a ring. Use **`hevam`** (or **`gevam`** on a noun) with the landmark in a `bl-` word. (cue: same root as `eval` *carousel*: the horses ride on all sides of the center pole)
 
 > `zogozelx vehohel hevam bledavol.`
 >
@@ -85,7 +100,17 @@ On a noun it is **`gohom`**: `zazozon gohom blezahol vehohel` *Azozon, across th
 >
 > "Cats sit around a train."
 
-On a noun you get `zogozelx gevam bledavol` *cats around a train*. As a plain noun, `zeval` is *a carousel*. `em` *near* says only that the person or thing is close, not that it surrounds the landmark.
+The hook `em` *near* says only that the person or thing is close. It doesn't say they surround the landmark:
+
+> `zogozelx vehohel em bedavol.`
+>
+> z-cat-x | v-sit | [near | b-train]
+>
+> "Cats sit near a train."
+
+On a noun you get `zogozelx gevam bledavol` *cats around a train*. As a plain noun, `zeval` is *a carousel*.
+
+Each of the three roots has an `/h/` form for the verb and a `/ɡ/` form for a noun:
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
@@ -94,13 +119,14 @@ On a noun you get `zogozelx gevam bledavol` *cats around a train*. As a plain no
 | **`hohom` / `gohom`** | path from one edge of the landmark to the far edge | *across* | `ohol` *bridge* | 🌉: a bridge spans the gap |
 | **`hevam` / `gevam`** | on all sides of one landmark | *around* | `eval` *carousel* | 🎠: the horses ride on all sides of the pole |
 
-**Compare with:** a `/b/` word with no relation word before it is the recipient. *Like* is [likeness](/relations#likeness). *For a hammer* as a swap is [exchange](/relations#exchange). *On behalf of Alazun* is [proxy](/relations#proxy).
+**Compare with:** a `/b/` word with no relation word before it is the recipient, the person who receives what the verb passes on. *Like* is [likeness](/relations#likeness). *For a hammer* as a swap is [exchange](/relations#exchange). *On behalf of Alazun* is [proxy](/relations#proxy).
 
 ### Past, along, opposite, beyond {#path-and-far-side}
+<!-- Agent summary: four more relation roots, each + one landmark in a `bl-` word right after it; `/h/` form on the verb, `/ɡ/` form on a noun. `hegalom` / `gegalom` past: the path comes near the landmark and goes on, no stop, no going in (`zazozon vowurol hegalom blohahal.`); vs `em` near = only close (`zazozon vowurol em bohahal.`); vs `hohom` across = the path reaches both edges; `gegalom` on a noun = what you reach by going past the landmark (`zohahal gegalom blezahol`). `herahom` / `gerahom` along: the path, or a row of things, follows the long side of the landmark, on it or beside it (`zalazun veruvol herahom bledavol.`, `zohahalx gerahom bledavol`). `havunam` / `gavunam` opposite: faces the landmark with a gap between (`zahelan vehohel havunam blazozon.`, `zohahal gavunam blezahol`); name the gap with `hohom` + the gap as its landmark (`zahelan vehohel havunam blazozon hohom blezahol.`). `huzurum` / `guzurum` beyond: on the far side of the landmark from where the speaker stands (`zalazun vehohel huzurum blezahol.`); past = a route that goes by the landmark, beyond = only the far side, no route (`zohahal guzurum blezahol`). Plain nouns: `zegalol` comet, `zerahol` railway, `zavunal` volleyball, `zuzurul` sunset. Cues: same roots as `egalol` *comet*, `erahol` *railway*, `avunal` *volleyball*, `uzurul` *sunset*. -->
 
 English has four more words for where a path or a place sits against one landmark: *past*, *along*, *opposite*, and *beyond*. Each is a relation root too, and takes one landmark in a `bl-` word, the same way *across* and *around* do.
 
-*Past* is **`hegalom`**: the path comes near the landmark and goes on, without stopping there and without going in. (cue: ☄️ *comet*: a comet swings by the sun and keeps going)
+*Past* is **`hegalom`**: the path comes near the landmark and goes on, without stopping there and without going in. (cue: same root as `egalol` *comet*: a comet swings by the sun and keeps going)
 
 > `zazozon vowurol hegalom blohahal.`
 >
@@ -108,9 +134,19 @@ English has four more words for where a path or a place sits against one landmar
 >
 > "Azozon walks past a house."
 
-`em` *near* says only that the person is close, and `hohom` *across* reaches both edges. On a noun, **`gegalom`** names what you reach by going past the landmark: `zohahal gegalom blezahol` *a house past the station*. As a plain noun, `zegalol` is *a comet*.
+The hook `em` *near* says only that the person is close:
 
-*Along* is **`herahom`**: the path, or a row of things, follows the long side of the landmark (a road, a river, a train). It covers both walking on a road and walking beside it. (cue: 🛤️ *railway*: two rails run side by side the whole way)
+> `zazozon vowurol em bohahal.`
+>
+> z-Azozon | v-walk | [near | b-house]
+>
+> "Azozon walks near a house."
+
+With `hohom` *across*, the path reaches both edges of the landmark.
+
+On a noun, **`gegalom`** names what you reach by going past the landmark: `zohahal gegalom blezahol` *a house past the station*. As a plain noun, `zegalol` is *a comet*.
+
+*Along* is **`herahom`**: the path, or a row of things, follows the long side of the landmark (a road, a river, a train). You use it both for walking on a road and for walking beside it. (cue: same root as `erahol` *railway*: two rails run side by side the whole way)
 
 > `zalazun veruvol herahom bledavol.`
 >
@@ -120,7 +156,7 @@ English has four more words for where a path or a place sits against one landmar
 
 On a noun it is **`gerahom`**: `zohahalx gerahom bledavol` *houses along the train*. As a plain noun, `zerahol` is *a railway*.
 
-*Opposite* is **`havunam`**: the person faces the landmark with a gap between them. (cue: 🏐 *volleyball*: the two sides face each other over the net)
+*Opposite* is **`havunam`**: the person faces the landmark with a gap between them. (cue: same root as `avunal` *volleyball*: the two sides face each other over the net)
 
 > `zahelan vehohel havunam blazozon.`
 >
@@ -138,7 +174,7 @@ To name the gap (*across the station from Azozon*), add `hohom` with the gap as 
 
 On a noun it is **`gavunam`**: `zohahal gavunam blezahol` *a house opposite the station*. As a plain noun, `zavunal` is *a volleyball*.
 
-*Beyond* is **`huzurum`**: the person or thing is on the far side of the landmark from where the speaker stands. (cue: 🌇 *sunset*: the sun goes down on the far side of the horizon)
+*Beyond* is **`huzurum`**: the person or thing is on the far side of the landmark from where the speaker stands. (cue: same root as `uzurul` *sunset*: the sun goes down on the far side of the horizon)
 
 > `zalazun vehohel huzurum blezahol.`
 >
@@ -146,7 +182,9 @@ On a noun it is **`gavunam`**: `zohahal gavunam blezahol` *a house opposite the 
 >
 > "Alazun sits beyond the station."
 
-*Past* names a route that goes by the landmark. *Beyond* names only the far side, with no route. On a noun it is **`guzurum`**: `zohahal guzurum blezahol` *a house beyond the station*. As a plain noun, `zuzurul` is *a sunset*.
+On a noun it is **`guzurum`**. Compare it with *past* on the same noun. `zohahal gegalom blezahol` *a house past the station* names a route: you reach the house by going past the station. `zohahal guzurum blezahol` *a house beyond the station* names only the far side, with no route. As a plain noun, `zuzurul` is *a sunset*.
+
+Here are the four, each with its verb form and its noun form:
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
