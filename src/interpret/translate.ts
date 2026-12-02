@@ -135,6 +135,8 @@ export class Translator {
   readonly consts = new Map<Term, string>();
   /** Individuals a closed or open universal may stand for: named things and first-mention nouns. */
   readonly individuals = new Map<string, Term>();
+  /** The reading and id each noun written as its kind with details was first written in ({@link described}). */
+  readonly homes = new Map<Term, Pick<Ctx, "reading" | "id">>();
   /** O-2: the readings a withdrawing hook took back, whose `on(Id)` facts finish() drops. */
   readonly withdrawn = new Set<ReadingId>();
   readonly denied = new Set<string>();
@@ -231,7 +233,7 @@ export class Translator {
         }
         if (ctx.asserted && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
         this.kinds.set(name(t.root), t);
-        return name(t.root);
+        return this.described(t, ctx);
       }
       case "list": {
         const text = `ls(${holderId(ctx)},${place})`;
@@ -330,29 +332,35 @@ export class Translator {
   detail(detail: Detail, ctx: Ctx): string {
     const number = detailNumber(detail);
     const words = number ? this.value(number) : str(raws(detail.words));
-    const held = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
-    const hosted = held && detail.hosted && detail.key.startsWith("hookJob:") ? this.landmark(detail.hosted, held, ctx) : held;
+    const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
     const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
     return `dt(${str(detail.key)},${words}${rest})`;
   }
 
   /**
-   * A hook-held landmark written as its kind keeps its own details, `kd(K, w(D, ..))`, so *in rooms 3 through 5* keeps
-   * its range (ranges.md#number-ranges): a number with a range is `dt(Key, rng(A, B, Hook))`, as row 14's count is. The
-   * landmark stays unasserted; a named one, a constant or a substituted term is written as it was.
+   * A noun written as its kind (not a first mention: under a hinge, a denial, a holder or a say word, in a content
+   * clause, held by a hook or a relation, or no new member, as a measure noun) keeps its own details,
+   * `kd(K, w(D, ..))`, so *a big book* and *a black book* are two terms and `match()` relates them by their claims:
+   * a ban on *a book* meets a permission for *your book*, never the other way. A number with a range is
+   * `dt(Key, rng(A, B, Hook))`, as row 14's count is (ranges.md#number-ranges). The details are written as in the
+   * reading that first wrote the noun, so a pronoun that resumes it in a later turn gives the same term, with the
+   * *you* of that turn; a member a universal puts in (`ctx.subst`) is still the caller's.
    */
-  landmark(term: Term, text: string, ctx: Ctx): string {
-    const t = throughAntecedent(term);
-    if (t.kind !== "thing" || t.named || !t.details.length || text !== name(t.root)) return text;
+  described(t: Extract<Term, { kind: "thing" }>, ctx: Ctx): string {
+    const kind = name(t.root);
+    if (!t.details.length) return kind;
+    let home = this.homes.get(t);
+    if (!home) this.homes.set(t, (home = { reading: ctx.reading, id: ctx.id }));
+    const own: Ctx = { ...ctx, ...home };
     const details = t.details.map((d) => {
       const range = detailNumber(d) ? detailRange(d) : undefined;
-      if (!range) return this.detail(d, ctx);
+      if (!range) return this.detail(d, own);
       this.ranges.set(range.text, range.range);
       range.ends.forEach((end) => this.value(end));
       return `dt(${str(d.key)},${range.text})`;
     });
-    return `kd(${text},w(${details.join(",")}))`;
+    return `kd(${kind},w(${details.join(",")}))`;
   }
 
   kind(term: Term, place: string, ctx: Ctx): string {
