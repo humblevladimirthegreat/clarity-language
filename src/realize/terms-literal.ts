@@ -7,6 +7,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { glossToAgeben, seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { termEntry } from "./entries.js";
+import { claimGloss } from "./claim.js";
+import { citeGloss } from "./terms-quote.js";
 import { noRule, ownFrames, type RolePos } from "./terms.js";
 import type { Ending } from "./words.js";
 
@@ -61,6 +63,9 @@ function spellsAs(gloss: string, word: string, tables: ClassifyTables): boolean 
 /**
  * A literal term in a role (spans.md#writing): its span under the role letter, after a name-mention adjective
  * (spans-as-words.md: `glegon d[onuren]`, `[gl-NAME.MENTION | d-CITE[Onuren]]`), the one word a literal takes on it.
+ * A mention's cite whose words the view reads as their own text (`content`, spans-as-words.md#mention:
+ * `glegol z[zazozon vozuyel] gamezem.`) is written from those readings, as a quote's are (terms-quote.ts
+ * `citeGloss`: `z-CITE[z-Azozon | v-sing]`); one with no `content` keeps its payload.
  */
 function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
   const details = ("details" in term ? (term.details as readonly MeaningDetail[] | undefined) : undefined) ?? [];
@@ -68,7 +73,7 @@ function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>, pos: R
   if (more.length || (mention && !isMention(mention))) throw noRule("a literal with a word on it");
   const values: Record<string, string> = { ...(term.values ?? {}), payload: term.payload };
   if (values.pos !== undefined && values.pos !== pos) throw noRule(`a literal under /${values.pos}/ in a /${pos}/ role`);
-  const span = payloadGloss(pos, values, tables);
+  const span = term.content?.length ? citeGloss(pos, term.content, (reading) => claimGloss(reading, tables), values) : payloadGloss(pos, values, tables);
   return mention ? `[gl-${mention.values.gloss} | ${span}]` : span;
 }
 
