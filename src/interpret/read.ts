@@ -71,8 +71,9 @@ function pronoun(word: LexWord, here: Here): Term {
   const known: Record<string, string> = !antecedent && family.kind === "content" ? { root: family.roots.join("") } : {};
   // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
   const tag: Record<string, string> = family.kind === "tag" ? { tag: family.vowels.join("") } : {};
+  // A stand-in, bound or not, keeps its vowel (`series`) and ending, which say what it stands in for (stand-in-vowels.md).
   const values: Record<string, string> | undefined =
-    (bind || family.kind === "tag") && word.ending
+    (bind || family.kind === "tag" || word.reading?.startsWith("standIn")) && word.ending
       ? { ...termValues(word), ...(word.resumeSense ? { sense: word.resumeSense } : {}), ...pointer, ...role, ...known, ...tag }
       : undefined;
   const term: Term = { kind: "pronoun", word, ...(sort ? { sort } : {}), ...(bind ? { bind } : {}), ...(antecedent ? { antecedent } : {}), ...(values ? { values } : {}) };

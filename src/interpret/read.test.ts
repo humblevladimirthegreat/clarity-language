@@ -1423,3 +1423,33 @@ describe("reader (B4): holder and say-word parties", () => {
     assert.ok(!say("zazozon vezuyol bahelan hwubam.").party);
   });
 });
+
+describe("reader (C13): values the realizer reads", () => {
+  /** Every object under `value` with the given `key`, skipping the links back up the tree. */
+  function keyed(value: unknown, key: string, seen = new Set<object>()): (Frame | Detail)[] {
+    if (value === null || typeof value !== "object" || seen.has(value) || typeof (value as { raw?: unknown }).raw === "string") return [];
+    seen.add(value);
+    const own = (value as { key?: string }).key === key ? [value as Frame | Detail] : [];
+    return [...own, ...Object.entries(value).filter(([k]) => !["source", "people"].includes(k)).flatMap(([, child]) => keyed(child, key, seen))];
+  }
+
+  it("bars.md: a holder-seam bar's frame carries its channel's gloss, `built: holder` and the holder as its party", () => {
+    const [bar] = keyed(readText("zazozon thabemalazun zol guzemel.", tables), "slot:bar") as Frame[];
+    assert.equal(bar?.values.built, "holder");
+    assert.ok(bar?.values.gloss);
+    assert.ok(bar?.party?.kind === "thing" && bar.party.root === "alazu");
+  });
+
+  it("verb-and-stance-joins.md: an asked `thar` standing as an adverb is the blank, and keeps its role letter", () => {
+    const asked = keyed(readText("yel thar zazozon vowurol.", tables), "joinSeries:a").find((d) => d.values.ask);
+    assert.equal(asked?.values.ask, "fillAsk");
+    assert.equal(asked?.values.pos, "th");
+  });
+
+  it("stand-in-vowels.md#stand-in-back: a stand-in pronoun with no bind keeps its vowel and ending", () => {
+    const [, second] = readText("zalazun vezuyol. zazozon vowurol thahum blarth.", tables);
+    const hinge = second!.frames.find((f) => f.family === "hinge");
+    assert.ok(hinge?.hosted?.kind === "pronoun");
+    assert.deepEqual(hinge.hosted.values, { series: "a", ending: "rth" });
+  });
+});
