@@ -347,7 +347,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**. Use
 | *Azozon* | `azozon` |
 | *Alazun* | `alazun` |
 | *Ahelan* | `ahelan` |
-| *grain* | `ogelal` |
+| *cereal-grain* | `ogelal` |
 | *cart* | `ogowal` |
 | *see* | `vayebel` |
 | *sit* | `vehohel` |
