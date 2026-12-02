@@ -15,6 +15,7 @@ import {
   lintAgebenToken,
   peelLintChunk,
   unhostedJoins,
+  wordSpanConstructions,
 } from "./ageben-docs.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { parseWithTables } from "../parse/parse-core.js";
@@ -295,5 +296,19 @@ describe("unhostedJoins", () => {
     assert.deepEqual(found("zazozon hadurom balazun varal."), []);
     assert.deepEqual(found("zazozon vezuyol balazun thagom bol hral."), []);
     assert.deepEqual(found("yel bar zazozon hadurom varal."), []);
+  });
+});
+
+describe("wordSpanConstructions", () => {
+  const tables = loadDefaultTables();
+
+  it("gives a lone word its token id and every id the word carries, the set `parse.mjs --at` checks", () => {
+    const ids = wordSpanConstructions("g+25%", tables);
+    assert.ok(ids.some((id) => id.startsWith("token.")));
+    assert.ok(ids.includes("number.percent"), ids.join(" "));
+  });
+
+  it("gives nothing for a word that does not parse or is not Ageben", () => {
+    assert.deepEqual(wordSpanConstructions("fast", tables), []);
   });
 });

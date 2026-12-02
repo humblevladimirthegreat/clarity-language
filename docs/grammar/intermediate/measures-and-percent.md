@@ -233,6 +233,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *walk* | `vowurol` |
 | *see* | `vayebel` |
 | *growth* | `elom` |
+| *pay* | `varal` |
 
 #### English → Ageben {#intermediate-english-to-ageben}
 
@@ -270,6 +271,16 @@ A change in points is a measure phrase on `oduru`, like *two hours*. **`yo`** (`
 `zebebulx gradol grugel`
 
 [z-pill-x | g-two | g-third-of]
+:::
+
+**5.** *Azozon pays a bottle for two hours.*
+
+::: details Show answer
+`zazozon dubodal heham blagorum gradol varal.`
+
+z-Azozon | d-bottle | [h-in-exchange-for | [bl-hour | g-two]] | v-pay
+
+A price is the measure phrase in a `bl-` word after `heham`.
 :::
 
 

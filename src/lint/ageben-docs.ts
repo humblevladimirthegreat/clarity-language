@@ -456,17 +456,21 @@ export function decodeEntities(text: string): string {
   return text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 }
 
-/** A single-word span exercises its word-level and slot constructions (`word.*`, `token.*`). */
-function addWordSpanConstructions(text: string, index: number, tables: ClassifyTables, used: ConstructionSink): void {
+/** A single-word span exercises its word-level and slot constructions (`word.*`, `token.*`); empty when it does not parse. */
+export function wordSpanConstructions(text: string, tables: ClassifyTables): string[] {
   const { core } = peelLintChunk(text.trim());
-  if (!isAgebenLintCandidate(core)) return;
+  if (!isAgebenLintCandidate(core)) return [];
   try {
     const word = classify(parseWord(core), tables);
-    used(`token.${classifyTokenBranch(word).branch}`, index, text.trim());
-    for (const id of wordConstructions(word)) used(id, index, text.trim());
+    return [`token.${classifyTokenBranch(word).branch}`, ...wordConstructions(word)];
   } catch {
     // The per-word lint reports words that do not parse.
+    return [];
   }
+}
+
+function addWordSpanConstructions(text: string, index: number, tables: ClassifyTables, used: ConstructionSink): void {
+  for (const id of wordSpanConstructions(text, tables)) used(id, index, text.trim());
 }
 
 /** How {@link walkAgebenSpans} hands out a page's code spans. */
