@@ -48,9 +48,33 @@ describe("translate: a clause sequence (clause-sequence.md#clause-sequence)", ()
     assert.equal(await ask(said, "zazozon veruvol."), "yes");
   });
 
+  it("`xan` keeps the order as `then(E1, E2)`; `xun` keeps none", () => {
+    assert.match(program("zazozon vehohel xan zazozor vowurol.").program, /^holds\(then\(ehohe\(z\(azozo\)\),owuro\(z\(azozo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(program("zazozon vehohel xun zazozor vowurol.").program, /then\(/);
+  });
+
+  it("a sequence question asks each clause and each `xan` step's order", async () => {
+    const said = ["zazozon vehohel xan zazozor vowurol."];
+    assert.equal(await ask(said, "zazozon vehohel xan zazozor vowurol."), "yes");
+    assert.equal(await ask(said, "zazozon vowurol xan zazozor vehohel."), "unknown");
+    assert.equal(await ask(["zazozon vehohel.", "zazozon vowurol."], "zazozon vehohel xan zazozor vowurol."), "unknown");
+    assert.equal(await ask(["zazozon vehohel xun zazozor vowurol."], "zazozon vehohel xun zazozor vowurol."), "yes");
+    assert.equal(await ask(["zazozon vehohel xun zazozor vowurol."], "zazozon vehohel xan zazozor vowurol."), "no");
+  });
+
   it("`xen`, `xam`, and first mentions in two clauses stay left", () => {
     assert.equal(program("zazozon vowurol xen zazozor veruvol.").left[0]?.construction, "clauseJoin");
     assert.equal(program("zazozon vehohel xam zalazun vowurol.").left[0]?.construction, "clauseJoin");
     assert.equal(program("zazozon vayebel dogozel xan zalazun vayebel dabedal.").left[0]?.construction, "clauseJoin");
+  });
+});
+
+describe("translate: list ids, keyed by the reading that holds the list", () => {
+  it("a list in a content clause is not the outer list", async () => {
+    const said = ["zodozel zogozel zal vanam darl zar vowurol."];
+    const t = program(...said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(ana\(z\(ls\("t:0\.0",z\)\),d\(cl\(owuro\(z\(ls\("t:0\.0\/d",z\)\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask(said, "zodozel vowurol."), "unknown");
   });
 });

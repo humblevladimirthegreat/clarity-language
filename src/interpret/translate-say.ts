@@ -220,7 +220,7 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
       return known;
     }
     if (!through.named) {
-      text = `nm(${ctx.id},h)`;
+      text = `nm(${str(ctx.reading.id)},h)`;
       tr.kinds.set(name(through.root), through);
       tr.witness(ctx, `isa(${text},${name(through.root)})`);
       tr.holders.set(text, through.head.plural ? "some people's" : "someone's");

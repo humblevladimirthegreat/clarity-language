@@ -9,6 +9,7 @@
  *   per-member pool terms skip `M`. An exception with no universal or list in that role (a first mention) skips nothing,
  *   and the two readings never clash through it.
  */
+import { isThenNot } from "./read-clauses.js";
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import { readingParts, type Translator } from "./translate.js";
 import { pool as poolClaim } from "./translate-conditions.js";
@@ -213,7 +214,9 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
  * on the later clause's verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Each
  * member is row 1 (or row 2) on the outer reading's `on(Id)`; the order told is not a term. Only when the outer reading
  * has nothing but the list, each member has a row and no frame but a first mention's, and only one member has first
- * mentions (`zazozon vayebel dogozel xan zalazun vayebel dabedal.` stays left). Returns whether it wrote it.
+ * mentions (`zazozon vayebel dogozel xan zalazun vayebel dabedal.` stays left). Returns whether it wrote it. The order
+ * is kept as data, as row 47 keeps `while`: each `xan` step adds `then(E1, E2)` on the two members' claims
+ * ({@link thenRules}); a `xun` list adds none.
  */
 export function clauseSequence(tr: Translator, outer: Reading): boolean {
   const list = outer.claim.clauses;
@@ -222,7 +225,8 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
   if (verb || Object.keys(roles).length || predicate.length || details.length || outer.frames.length || outer.links.length || outer.unread.length || outer.stanceLists?.length) return false;
   const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
   if (members.length < 2 || members.some((m) => !m || m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember"))) return false;
-  // A first mention is `nm(Id, Place)` on the outer id, so first mentions in two members would be one individual.
+  // A first mention is `nm(Id, Place)` on its member's id, so two members' stay apart; first mentions in two members
+  // still stay left, as row 50 says.
   if (members.filter((m) => m!.frames.length).length > 1) return false;
   const id = str(outer.id);
   const out: string[] = [];
@@ -236,6 +240,7 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
       return true;
     }
   }
+  if (!isThenNot(list.join)) thenRules(tr, members as Reading[], { reading: outer, id, subst: new Map(), asserted: false, out });
   tr.use(list);
   tr.useSharedLinks();
   const parts = tr.visited.flatMap((v) => readingParts(v, v === outer));
@@ -248,4 +253,14 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
   tr.readings.push(outer.id);
   tr.lines.push(`% ${outer.id}`, `on(${id}).`, ...out);
   return true;
+}
+
+/**
+ * Row 50's order (clause-sequence.md#clause-sequence): for each `xan` step, `holds(then(E1, E2)) :- on(Id).`, E1 and E2
+ * the two members' claims as row 1 writes them (`zazozon vehohel xan zazozor vowurol.`:
+ * `then(ehohe(z(azozo)),owuro(z(azozo)))`), kept apart from `while` and `cause`.
+ */
+export function thenRules(tr: Translator, members: readonly Reading[], ctx: Ctx): void {
+  const terms = members.map((m) => tr.claim(m.claim, { ...ctx, reading: m }));
+  for (let i = 1; i < terms.length; i++) tr.rule(ctx, `then(${terms[i - 1]},${terms[i]})`, []);
 }

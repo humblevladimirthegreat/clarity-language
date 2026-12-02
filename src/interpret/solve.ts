@@ -25,6 +25,7 @@ import clingo from "clingo-wasm";
 
 import type { Log } from "./log.js";
 import { match, throughAntecedent, type TermSite } from "./match.js";
+import { isThenNot } from "./read-clauses.js";
 import { asMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { CONDITIONAL, detailRange, existenceClaim, inRange, joinOf, notionalHolder, replaceTerm } from "./translate-helpers.js";
 import { sayOf, unwrapText, type LeftOut, type Translation, type Wrap } from "./translate-types.js";
@@ -442,6 +443,9 @@ function hits(model: Model, p: Extract<Prepared, { ok: true }>): Hits {
     return cq.denied ? { yes: no, no: yes, switches: [] } : { yes, no, switches: [] };
   }
   const flip = (h: Hits): Hits => (p.negated ? { yes: h.no, no: h.yes, switches: h.switches } : h);
+  // Row 50 (clause-sequence.md#clause-sequence): a sequence question asks each member and each `xan` step's order.
+  const sequence = sequenceOf(p.claim!);
+  if (sequence) return sequenceHits(model, p, wrap, sequence);
   // Row 4 and row 21 (set-joins.md#exclusivity-and-denying-a-whole-list): a question that denies a list asks about each item.
   const listed = deniedList(p.claim!);
   if (listed) return flip(listHits(model, p, wrap, listed));
@@ -483,6 +487,53 @@ function claimHits(model: Model, p: Extract<Prepared, { ok: true }>, claim: Clai
     fit.forEach((s) => switches.add(s));
   }
   return { yes, no, switches: [...switches] };
+}
+
+/** A sequence question's clause list (row 50): `xan` or `xun` between two or more clauses, each a reading of its own. */
+function sequenceOf(claim: Claim): { members: Reading[]; ordered: boolean } | undefined {
+  const list = claim.clauses;
+  if (list?.kind !== "list" || list.values.series !== "a" || list.values.ending !== "n") return undefined;
+  const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
+  if (members.length < 2 || members.some((m) => !m)) return undefined;
+  return { members: members as Reading[], ordered: !isThenNot(list.join) };
+}
+
+/**
+ * Row 50 (clause-sequence.md#clause-sequence): a sequence question asks each member's claim (a `xun` member's denial,
+ * as {@link positive} flips it) and, for each `xan` step, a held `then(E1, E2)` whose two claims the step's members fit.
+ * *Yes* when every part has a hit, *no* when any member is ruled out; the order alone never answers *no*.
+ */
+function sequenceHits(model: Model, p: Extract<Prepared, { ok: true }>, wrap: Wrap | undefined, sequence: { members: Reading[]; ordered: boolean }): Hits {
+  const asked = sequence.members.map((m) => positive(m.claim));
+  const per = asked.map(({ claim, negated }) => {
+    const h = claimHits(model, p, claim, wrap);
+    return negated ? { yes: h.no, no: h.yes, switches: h.switches } : h;
+  });
+  const steps: Hits[] = [];
+  if (sequence.ordered) {
+    const site = p.translation.site(p.qid ?? "?");
+    const fit = (q: Claim, t: string): SolveSwitch[] | undefined => {
+      const source = p.translation.terms.get(t);
+      return source && fitsQuestion(q, source.claim, p.ctx.options, { querySite: site, targetSite: p.translation.site(source.reading) });
+    };
+    for (let i = 1; i < asked.length; i++) {
+      const step: Hits = { yes: [], no: [], switches: [] };
+      for (const held of model.holds) {
+        const atom = wrap ? unwrapText(wrap, held) : held;
+        if (!atom?.startsWith("then(")) continue;
+        const [e1, e2] = splitAtom(atom).args;
+        const a = e1 === undefined ? undefined : fit(asked[i - 1]!.claim, e1);
+        const b = e2 === undefined ? undefined : fit(asked[i]!.claim, e2);
+        if (!a || !b) continue;
+        step.yes.push(held);
+        step.switches.push(...a, ...b);
+      }
+      steps.push(step);
+    }
+  }
+  const all = [...per, ...steps];
+  const switches = [...new Set(all.flatMap((h) => h.switches))];
+  return { yes: all.every((h) => h.yes.length) ? all.flatMap((h) => h.yes) : [], no: per.flatMap((h) => h.no), switches };
 }
 
 /**

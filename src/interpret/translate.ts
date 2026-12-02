@@ -231,7 +231,7 @@ export class Translator {
         return name(t.root);
       }
       case "list": {
-        const text = `ls(${ctx.id},${place})`;
+        const text = `ls(${str(ctx.reading.id)},${place})`;
         this.consts.set(t, text);
         return text;
       }
@@ -281,7 +281,7 @@ export class Translator {
 
   /** R1-3: a fresh constant per reading and place, its kind and details as facts. */
   firstMention(t: Extract<Term, { kind: "thing" }>, place: string, ctx: Ctx): string {
-    const text = `nm(${ctx.id},${place})`;
+    const text = `nm(${str(ctx.reading.id)},${place})`;
     this.consts.set(t, text);
     this.individuals.set(text, t);
     this.kinds.set(name(t.root), t);
