@@ -64,7 +64,7 @@ Suppose you were saying that Azozon walks, turned to a side topic, and now want 
 >
 > "Instead, Azozon walks."
 
-`or …` says an earlier point again. `ar …` adds to an earlier point, where `al …` adds to the last claim.
+`or …` says an earlier point again. `ar …` adds to an earlier point, where `al …` adds a separate point next to the last one.
 
 > `or zazozon vowurol.`
 >
