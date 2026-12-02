@@ -61,6 +61,10 @@
     "hash": "a7c3c3e6128a",
     "reads": []
   },
+  "scripts/inventory-jobs.test.ts": {
+    "hash": "dfe83ffc4d93",
+    "reads": []
+  },
   "scripts/lib/agent-bundle.test.ts": {
     "hash": "aa014c0e1357",
     "reads": [

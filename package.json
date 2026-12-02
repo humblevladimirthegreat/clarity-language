@@ -30,6 +30,7 @@
     "grammar-rows": "tsx scripts/grammar-rows.ts",
     "grammar-sets": "tsx scripts/grammar-sets.ts",
     "engine-diff": "tsx scripts/engine-diff.ts",
+    "inventory-jobs": "tsx scripts/inventory-jobs.ts",
     "core-vocabulary": "tsx scripts/core-vocabulary.ts",
     "regloss-docs": "tsx scripts/regloss-docs.ts",
     "metaphor-assign": "tsx scripts/phase5-metaphor-assign.ts",
