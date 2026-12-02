@@ -52,6 +52,8 @@ export const BODY_POSITIONS = {
   zones: "contrary-to.md#contrary-to-stance",
   /** The stance list, last in the body. */
   stanceList: "verb-and-stance-joins.md#stance-joins",
+  /** A channel with grounds, whose `blarl` ends the body. */
+  grounds: "evidentiality.md#evidence-clause",
   /** The clause a stand-in word hosts, after the body; the stand-in word ends the body (hooks.md#extra-noun). */
   standInClause: "dependents.md#dependent-clauses",
 } as const;
@@ -60,13 +62,13 @@ export const BODY_POSITIONS = {
 export type BodyPosition = keyof typeof BODY_POSITIONS;
 
 /** The statement order (clause.md): the verb late, the `b` role after it. */
-export const STATEMENT_ORDER: readonly BodyPosition[] = ["early", "askedFirst", "lead", "blankPredicate", "before", "late", "detailsLead", "detailsBefore", "verb", "predicate", "after", "detailsAfter", "restrictors", "resumes", "detailHinges", "hinges", "says", "zones", "stanceList", "standInClause"];
+export const STATEMENT_ORDER: readonly BodyPosition[] = ["early", "askedFirst", "lead", "blankPredicate", "before", "late", "detailsLead", "detailsBefore", "verb", "predicate", "after", "detailsAfter", "restrictors", "resumes", "detailHinges", "hinges", "says", "zones", "stanceList", "grounds", "standInClause"];
 
 /**
  * The verb-first order (speech-moves.md#act-word-order): a question's first role group or nothing, the verb and the
  * `b` role, a restrictor right after them, then the rest. No `blankPredicate`: a fill-ask keeps the statement order.
  */
-export const VERB_FIRST_ORDER: readonly BodyPosition[] = ["early", "askedFirst", "lead", "verb", "after", "restrictors", "before", "late", "detailsLead", "detailsBefore", "predicate", "detailsAfter", "resumes", "detailHinges", "hinges", "says", "zones", "stanceList", "standInClause"];
+export const VERB_FIRST_ORDER: readonly BodyPosition[] = ["early", "askedFirst", "lead", "verb", "after", "restrictors", "before", "late", "detailsLead", "detailsBefore", "predicate", "detailsAfter", "resumes", "detailHinges", "hinges", "says", "zones", "stanceList", "grounds", "standInClause"];
 
 /** Each opening position, up to and including the body, with the page that places it. */
 export const OPENING_POSITIONS = {

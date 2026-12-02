@@ -17,7 +17,7 @@ import { earlyPieces } from "./frames-order.js";
 import { type Role, ROLES } from "./frames-binder.js";
 import { writeFrame, type FrameSlots } from "./frames.js";
 import { OPENING_ORDER, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
-import { standInWords } from "./body-stand-in.js";
+import { standInWords, type StandInWords } from "./body-stand-in.js";
 import { liftRanges } from "./terms-range.js";
 import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
@@ -99,7 +99,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables, listClauses: C
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
   const acts = view.frames.filter((frame) => frame.key === "edge:force");
-  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], stanceList, occasions: new Set(), restrictors: [], early: [] };
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], early: [] };
 }
 
 let linkTable: Readonly<Partial<Record<LinkKind, LinkRealizer>>> | undefined;
@@ -159,10 +159,9 @@ function bodyPieceTable(): Readonly<Partial<Record<string, BodyPiece>>> {
  * gap is found in; each other position is a piece that reads the context, and the positions join in the order
  * body-order.ts gives.
  */
-function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependent: boolean, listClauses: readonly ClauseTerm[]): { body: string[]; restMarks: Map<string, string> } {
+function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependent: boolean, listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string> } {
   const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
   const { style, tags } = said;
-  const standIns = standInWords(view, (reading) => claimGloss(reading, tables, style, true));
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
   for (const term of listClauses) slots.stanceList.push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
   const hinges = placeHinges(slots, (term) => (term.kind === "clause" ? standIns.clause(term, "bl") : standIns.phrase(term, "bl")));
@@ -194,8 +193,10 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     clause: (reading) => claimGloss(reading, tables),
   };
   // A blank that completes another word comes first together with that word (questions.md#fill-ask: `el bar`, `abam zar`),
-  // as an asked adverb does (`yel thar zazozon vowurol`).
-  const hostsBlank = (detail: MeaningDetail): boolean => detail.hosted?.kind === "blank" || detail.values.ask === "fillAsk";
+  // as an asked adverb does (`yel thar zazozon vowurol`), and an adverb whose degree word is the blank
+  // (digitless-exponents.md#how-big: `yel wrar hadurom zodozel veruvol`).
+  const hostsBlank = (detail: MeaningDetail): boolean =>
+    detail.hosted?.kind === "blank" || detail.values.ask === "fillAsk" || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, (detail) => adverb(detail, tables), writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail) && !occasions.has(detail)));
@@ -325,10 +326,12 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   if (view.frames.some((frame) => frame.key === "edge:force" && frame.values.ask === "fillAsk")) style = { ...style, fillAsk: true };
   const said = linkWords(view, tables, style);
   clauseFrames(slots);
-  const late = placeStanceWords(slots);
+  // The stand-in words, made before the stance words so a channel's grounds (evidentiality.md#evidence-clause) is one.
+  const standIns = standInWords(view, (reading) => claimGloss(reading, tables, said.style, true));
+  const late = placeStanceWords(slots, view.claim.clauses ? undefined : (term) => standIns.clause(term, "bl"));
   // A clause join is its members with its join words between them, after the opening words (joins.md#clause-joins).
   const joined = view.claim.clauses && attempt("claim", () => joinedBody(view, slots, late, said.resumes, (reading) => claimGloss(reading, tables)), [PLACEHOLDER]);
-  const { body, restMarks } = joined ? { body: joined, restMarks: new Map<string, string>() } : bodyPieces(slots, said, late, dependent, listClauses);
+  const { body, restMarks } = joined ? { body: joined, restMarks: new Map<string, string>() } : bodyPieces(slots, said, late, dependent, listClauses, standIns);
   return toneMarked(slots, said, body, restMarks);
 }
 
