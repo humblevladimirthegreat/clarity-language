@@ -985,10 +985,10 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
     assert.ok(since.bodies[0]!.clause.dependent);
   });
 
-  it("keeps an in-clause hook after a written act word", () => {
+  it("reads a hook right after a written act word as the discourse hook", () => {
     const utterance = parseText("yal al zazozon vowurol.").utterances[0]!;
-    assert.equal(utterance.left.hook, undefined);
-    assert.equal(utterance.bodies[0]!.clause.units[0]!.kind, "hook");
+    assert.equal(utterance.left.hook?.raw, "al");
+    assert.notEqual(utterance.bodies[0]!.clause.units[0]!.kind, "hook");
   });
 
   it("gives a plain adjective after a call to the call", () => {
