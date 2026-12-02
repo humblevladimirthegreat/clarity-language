@@ -67,6 +67,9 @@ Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its ke
   -interpreter.md's `restrictor` row says each occasion is one simple content word, which contradicts more-occasions.md (an `/h/` word with its `/b/` word)
   -of-relations.md says *six roots* in one place and *seven roots, each with its `/h/` form* in another
   -english.md's *goal reached* and `al` rows state a rule that locative-relations.md, the page they point to, does not
+-reader and parser gaps found by newcomer-rewrite-leftovers P3:
+  -a second discourse hook in a sentence opening (`al el zalazun vowurol.`) is glossed but dropped from the tree: `src/parse/sentence-build.ts` keeps only the first `Hook` token, so the reader never sees the second
+  -`parse.mjs` accepts the topic pronoun inside a cite (`xodozel zalazun d[zalen gamezem] vezuyol.`), while the reader's quote parse rejects it (`unread … (quoteParse)`)
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
