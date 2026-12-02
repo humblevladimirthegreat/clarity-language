@@ -1292,7 +1292,7 @@
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "864111448193",
+    "hash": "b638fafbdcae",
     "reads": []
   },
   "src/interpret/read.test.ts": {
@@ -1593,7 +1593,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "8eb508dd9df0",
+    "hash": "29e7a027fab1",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -1763,7 +1763,7 @@
     "reads": []
   },
   "src/realize/grounds-offset.test.ts": {
-    "hash": "523b5e695e4e",
+    "hash": "f3f527b7eee3",
     "reads": []
   },
   "src/realize/link-entries.test.ts": {
