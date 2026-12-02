@@ -112,18 +112,6 @@ function unreadOf(reading: Reading): Json | undefined {
   return found.length > 0 ? multiset(found) : undefined;
 }
 
-/**
- * A number word's values as the number rule compares them: its value and its ending, not its writing. "Both writings
- * name the same word" (number-markers.md#writing-preferred-shorthand), so `gragel` and `g+3`, `grodol` and `g#2` are
- * one form. The rule compares no plural `-x`, as it did on the word: `bl_90x` and `bl_90` still compare equal, though
- * digit-strings.md#plural-labels gives them different meanings (an open gap: the realizer drops the `-x`).
- */
-function numberValues(values: Record<string, string>): Obj {
-  const rest: Obj = { ...values };
-  delete rest.plural;
-  return rest;
-}
-
 /** A tag pair (`zwaor`, tag-pronouns.md#tag-pairs): its `tag` value stacks two tag vowels. */
 const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => (term.values?.tag?.length ?? 0) > 1;
 
@@ -278,15 +266,18 @@ class Canon {
     switch (term.kind) {
       case "thing":
         // A number head (`grodol`, `g#2`) has its writing for a stem; it compares as a number does, by its values.
-        if (values?.number !== undefined) return { kind: "thing", named: term.named, name: term.name, values: numberValues(values), ...this.extras(term) };
+        if (values?.number !== undefined) return { kind: "thing", named: term.named, name: term.name, values, ...this.extras(term) };
         return { kind: "thing", stem: term.stem, named: term.named, name: term.name, values, ...this.extras(term) };
       case "speaker":
       case "listener":
       case "we":
       case "blank":
         return { kind: term.kind, values, ...this.extras(term) };
+      // A number word compares by its value, its ending and its plural `-x`, not its writing: "both writings name the
+      // same word" (number-markers.md#writing-preferred-shorthand), so `gragel` and `g+3` are one form, while
+      // `bl_90x` and `bl_90` differ (digit-strings.md#plural-labels).
       case "number":
-        return { kind: "number", stem: term.stem as unknown as Json, values: values && numberValues(values), ...this.extras(term) };
+        return { kind: "number", stem: term.stem as unknown as Json, values, ...this.extras(term) };
       case "literal":
         return { kind: "literal", payload: term.payload, values, content: term.content ? this.readings(term.content, true) : undefined, ...this.extras(term) };
       case "pronoun":

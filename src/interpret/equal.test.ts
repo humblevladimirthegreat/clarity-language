@@ -46,6 +46,12 @@ describe("sameReadings: the practice-item cases", () => {
     assert.equal(verdict("zragel vezuvel.", "zrahul vezuvel."), "different");
   });
 
+  it("does not match a digit string's plural label against the bare one (digit-strings.md#plural-labels)", () => {
+    assert.equal(verdict("zazozon vowurol herom bl_90x.", "zazozon vowurol herom bl_90x."), "same");
+    assert.equal(verdict("zazozon vowurol herom bl_90x.", "zazozon vowurol herom bl_90."), "different");
+    assert.equal(verdict("z_90x vowurol.", "z_90 vowurol."), "different");
+  });
+
   it("does not match a resume against a new noun of the same kind", () => {
     assert.equal(verdict("zazozon vehohel. zazozon vayebel.", "zazozon vehohel. zazozor vayebel."), "different");
   });

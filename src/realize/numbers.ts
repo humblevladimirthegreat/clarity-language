@@ -10,6 +10,12 @@ import { Unrealized } from "./gaps.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
+/**
+ * A number leaf with its plural `-x`, a digit string's plural label (digit-strings.md#plural-labels: `bl_90x`, *the
+ * nineties*), glossed as `-x` after the label (`bl-_90-x`); the view keeps it as `values.plural`.
+ */
+const plural = (leaf: string, values: Record<string, string> | undefined): string => (values?.plural ? `${leaf}-x` : leaf);
+
 /** A plain number: its marker (`+` count, `#` rank, `-` negative amount, `#-` rank from the end) and its digits. */
 type Plain = { marker: "+" | "#" | "-" | "#-"; digits: string };
 
@@ -242,7 +248,7 @@ export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, p
   }
   // A digitless number on -r in a role is *some amount*; in a question the reader makes it a `blank` term instead.
   if (term.values?.ending === "r") return onR(numOfStem(term.stem), pos, false);
-  return leafOf(numOfStem(term.stem), pos, term.values?.ending);
+  return plural(leafOf(numOfStem(term.stem), pos, term.values?.ending), term.values);
 }
 
 /**
@@ -261,7 +267,7 @@ export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: Meanin
   }
   if (detail.hosted && !landmark) throw noRule("a number with a hosted word");
   if (detail.values.gloss) throw noRule("a number with a reading of its own");
-  const leaf = leafOf(numOfBody(detail.values.number), "g", detail.values.ending);
+  const leaf = plural(leafOf(numOfBody(detail.values.number), "g", detail.values.ending), detail.values);
   return detail.hosted && landmark ? `[${leaf} | ${landmark(detail.hosted)}]` : leaf;
 }
 
@@ -272,7 +278,7 @@ export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: Meanin
 export function measureLeaf(detail: MeaningDetail): string {
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a measure with a detail, frame or hosted word");
   if (detail.values.gloss) throw noRule("a measure with a reading of its own");
-  return leafOf(numOfBody(detail.values.number), "g", detail.values.ending, true);
+  return plural(leafOf(numOfBody(detail.values.number), "g", detail.values.ending, true), detail.values);
 }
 
 /** The parts a fraction names one of, by their English (measures-and-percent.md#fractions); others are `one-Nth`. */
@@ -336,7 +342,7 @@ export function hNumberLeaf(detail: MeaningDetail): string {
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("an /h/ number with a detail, frame or hosted word");
   if (detail.values.gloss) throw noRule("an /h/ number with a reading of its own");
   // The inverse marker divides (comparative-arity.md#factor: `hrudol`, *half as*); `label` writes it so on `/h/`.
-  return leafOf(numOfBody(detail.values.number), "h", detail.values.ending);
+  return plural(leafOf(numOfBody(detail.values.number), "h", detail.values.ending), detail.values);
 }
 
 /** The label a resume of a number term glosses with after `←` (number-markers.md#number-endings). */
