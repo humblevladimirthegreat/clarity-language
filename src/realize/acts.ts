@@ -151,22 +151,8 @@ export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
   // An act a sentence linker carries over from the sentence before (sentence-linkers.md#sentence-linkers: `yel … xezem
   // …`, the later sentence asks too): the earlier sentence's act word writes it, so this one writes no word.
   if (frame.values.carried === "linker") return true;
-  if (slots.acts.length > 1 || !isStatementAct(frame) || unpairedSpan(frame, slots)) slots.actWords.push(actGloss(frame, slots.tables));
+  if (slots.acts.length > 1 || !isStatementAct(frame)) slots.actWords.push(actGloss(frame, slots.tables));
   return true;
-}
-
-/**
- * Whether a written statement act stands in no order pair with a span frame of the reading: an omitted act takes the
- * order `yal` would bring by text order (interpreter.md#pair-table), which puts it over the span, while the reader
- * pairs no written act with a span, so leaving the act out would change the reading (`yal zalazun v[vezohul].`).
- */
-function unpairedSpan(act: MeaningFrame, slots: FrameSlots): boolean {
-  const { view } = slots;
-  const at = view.frames.indexOf(act);
-  const paired = (index: number): boolean =>
-    view.order.some((pair) => (pair.over === at && pair.under === index) || (pair.over === index && pair.under === at)) ||
-    view.unordered.some(([x, y]) => (x === at && y === index) || (x === index && y === at));
-  return view.frames.some((frame, index) => frame.family === "quote" && !paired(index));
 }
 
 /**

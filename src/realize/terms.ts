@@ -27,6 +27,7 @@ import { unpickedPieces } from "./unpicked.js";
 import { relationWord } from "./details-likeness.js";
 import { EXTRA_NOUN } from "./details.js";
 import { withoutLifted } from "./terms-range.js";
+import { afterNounSpan } from "./details-g-span.js";
 
 export { blankTerm } from "./terms-blank.js";
 
@@ -338,6 +339,9 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
   if (isTimeHinge(detail)) return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
   if (detail.key === STIMULUS) return stimulusAdjective(detail, tables);
+  // A `/ɡ/` span after its noun (spans-as-words.md#gl-spans: `zodozel g(gerulol)`, `zodozel g<rouge>`).
+  const span = afterNounSpan(detail, tables);
+  if (span) return span;
   // A hook on the noun before it (extra-noun-hooks.md: `zodozel om bazozor`, `[z-dog | [used-by | b-←Azozon]]`).
   // A genitive on the noun to its left (social-ties.md#genitive: `danal om bawan`), the same hook.
   // An extra-noun hook on the noun to its left (extra-noun-hooks.md: `bohahal em buwen`, `[b-house | [near | b-speaker]]`).
@@ -480,7 +484,9 @@ function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): 
   const ability = frames.length === 1 && frames[0]!.family === "ability" && frames[0]!.values.pos === "v" ? frames[0] : undefined;
   for (const part of [...(ability ? [] : frames), ...(party ? [] : term.details)]) skip(part.key, noRule("a verb with its own frame or detail"));
   const own = term.values.ending;
-  const head = thingLeaf(term, "v", own === "m" ? "m" : own === "r" ? undefined : "l", tables);
+  // A list verb, a join on **-n** under `/v/` (list-verbs.md#list-verbs: `zazozon daledel van.`), is its series' verb.
+  const listVerb = own === "n" && term.values.series && term.values.gloss && !term.named ? `v-${term.values.gloss}` : undefined;
+  const head = listVerb ?? thingLeaf(term, "v", own === "m" ? "m" : own === "r" ? undefined : "l", tables);
   const verb = marked(term.frames, withPlural(ability ? `${head}-${abilityLabel(ability.values.stanceVowel)}` : head, term.values));
   return party ? unit([verb, landmarkOf(party, tables, style)]) : verb;
 }
