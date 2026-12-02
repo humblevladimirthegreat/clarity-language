@@ -1539,6 +1539,10 @@
     "hash": "296f5606749b",
     "reads": []
   },
+  "src/realize/clause-join.test.ts": {
+    "hash": "e43e92dc22e6",
+    "reads": []
+  },
   "src/realize/details-adverb.test.ts": {
     "hash": "26c6ea864d30",
     "reads": []
@@ -1568,7 +1572,11 @@
     "reads": []
   },
   "src/realize/link-entries.test.ts": {
-    "hash": "4fb716c2bf5f",
+    "hash": "a477dcf67d83",
+    "reads": []
+  },
+  "src/realize/link-linker.test.ts": {
+    "hash": "acff51b87137",
     "reads": []
   },
   "src/realize/meaning.test.ts": {
@@ -1580,6 +1588,10 @@
   },
   "src/realize/replies.test.ts": {
     "hash": "97782ef939c4",
+    "reads": []
+  },
+  "src/realize/terms-number.test.ts": {
+    "hash": "4e9882d26f42",
     "reads": []
   },
   "src/realize/unpicked.test.ts": {
