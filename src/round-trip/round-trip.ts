@@ -7,7 +7,7 @@ import { allReadings, readText } from "../interpret/read.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { project, type MeaningReading } from "../realize/meaning.js";
-import { allGaps, firstKey, realize, type GapKind, type Realized } from "../realize/realize.js";
+import { allGaps, firstKey, realize, type GapKind, type Line, type Realized } from "../realize/realize.js";
 import { keepError, type FoundGap } from "../realize/gaps.js";
 import { corpus, isPhrase, readTurn, type CorpusEntry } from "./corpus.js";
 
@@ -39,20 +39,19 @@ export function partKeys(view: MeaningReading): string[] {
 }
 
 /**
- * A text's readings realized in order: the joined glosses and spellings, or the first gap. When the text is a phrase
- * (`isPhrase`), its last reading is spelled with no end mark.
+ * A text's readings realized in order: the joined glosses and spellings, or the first gap. Each reading is spelled
+ * with the lines before it as context (`RealizeOptions.context`). When the text is a phrase (`isPhrase`), its last
+ * reading is spelled with no end mark.
  */
 function realizeAll(readings: Reading[], tables: ClassifyTables, phrase: boolean): Realized {
-  const glosses: string[] = [];
-  const lines: string[] = [];
+  const lines: Line[] = [];
   const views = project(readings, tables);
   for (const [index, view] of views.entries()) {
-    const out = realize(view, tables, { phrase: phrase && index === views.length - 1 });
+    const out = realize(view, tables, { phrase: phrase && index === views.length - 1, context: lines });
     if ("gap" in out) return out;
-    glosses.push(out.gloss);
-    lines.push(out.ageben);
+    lines.push(out);
   }
-  return { gloss: glosses.join(" | "), ageben: lines.join(" ") };
+  return { gloss: lines.map((line) => line.gloss).join(" | "), ageben: lines.map((line) => line.ageben).join(" ") };
 }
 
 /**
@@ -237,7 +236,20 @@ export type TripGaps = { source: string; ageben: string; gaps: FoundGap[] };
 export function allTripGaps(tables: ClassifyTables): TripGaps[] {
   return corpus(tables)
     .entries.filter((entry) => !allReadings(entry.readings).some((r) => r.unread.length))
-    .map((entry) => ({ source: entry.source, ageben: entry.ageben, gaps: entry.meanings.flatMap((view) => allGaps(view, tables)) }));
+    .map((entry) => ({ source: entry.source, ageben: entry.ageben, gaps: gapsInTurn(entry.meanings, tables) }));
+}
+
+/** A turn's gaps, each reading with the lines realized before it as context, until one does not realize. */
+function gapsInTurn(views: MeaningReading[], tables: ClassifyTables): FoundGap[] {
+  const context: Line[] = [];
+  let whole = true;
+  return views.flatMap((view) => {
+    const gaps = allGaps(view, tables, { context: whole ? [...context] : [] });
+    const out = whole && !gaps.length ? realize(view, tables, { context: [...context] }) : undefined;
+    if (out && !("gap" in out)) context.push(out);
+    else whole = false;
+    return gaps;
+  });
 }
 
 /** One key's row of the `--all-gaps` table: its gaps not nested and nested, the examples it touches, its distinct details. */

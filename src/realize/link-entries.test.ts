@@ -22,7 +22,7 @@ const link = (fields: object): MeaningLink => ({ key: "link:1", ...fields }) as 
 /** The realizer's verdict and the words it wrote. */
 function run(realize: LinkRealizer, fields: object): { done: boolean; front: string[]; resumes: string[]; polar: string[] } {
   const words = { front: [] as string[], resumes: [] as string[], polar: [] as string[] };
-  const done = realize(link(fields), words, tables);
+  const done = realize(link(fields), { ...words, linkers: [] }, tables);
   return { done, ...words };
 }
 
