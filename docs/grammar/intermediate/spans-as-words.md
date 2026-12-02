@@ -5,6 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #mention: 1 construction home, 2 overlay rows, 2 interpreter rows, 2 interpreter classes
+- #gl-spans: 1 canonical choice
 - #one-of-a-title: 1 construction home
 Inbound links: npm run page-refs -- spans-as-words.md
 -->

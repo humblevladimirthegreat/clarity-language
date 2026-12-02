@@ -8,6 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #proper-name--n: 1 canonical choice
 - #name-instance--ln: 1 construction home, 1 rejection, 1 slot rule, 2 interpreter rows, 2 interpreter classes
+- #multipart-names: 1 canonical choice
 - #intermediate-practice: 18 sound-name rows
 Inbound links: npm run page-refs -- proper-names.md
 -->
