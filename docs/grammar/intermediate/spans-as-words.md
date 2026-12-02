@@ -112,7 +112,7 @@ A marker before a topic span works the same way:
 > "Now, about the word “odoze”: it is small."
 
 ### A span is an ordinary noun {#span-noun}
-<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l` (`dwudel`) = another one of what the span holds. An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A span on `/v/` (`v[vezohul]`) has no resume pronoun. -->
+<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l` (`dwudel`) = another one of what the span holds: <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> = Azozon saw kimchi; Alazun saw some too (different kimchi). An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A span on `/v/` (`v[vezohul]`) has no resume pronoun. -->
 
 A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it, as it would to a person. After a cite, `dwuder` is *that quote*: the latest thing done to.
 
@@ -124,7 +124,7 @@ A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) 
 
 The same holds for a loan word or any other span. In <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwuder vayebel.</code> (*Azozon saw kimchi. Alazun saw it.*), `dwuder` is the kimchi.
 
-With `-l` in place of `-r`, `dwudel` is [another one](/pronouns#a-new-one) of what the span holds: a new thing of that kind, where `dwuder` is the same one again.
+With `-l` in place of `-r`, `dwudel` is [another one](/pronouns#a-new-one) of what the span holds: a new thing of that kind, where `dwuder` is the same one again. In <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> (*Azozon saw kimchi. Alazun saw some too.*), `dwudel` is different kimchi.
 
 An aside gives role pointers nothing to point back to. A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one.
 

@@ -40,7 +40,7 @@ Speech always uses the fully spelled form. Writing also has a shorthand, for an 
 **Related form:** naming a group of people or things uses [`-x`](/plurality) on an ordinary noun.
 
 ### Parts of speech on numbers {#parts-of-speech-on-numbers}
-<!-- Agent summary: a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code. `/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul b_9 oel b_17 vowurol.`). -->
+<!-- Agent summary: a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code. `/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul b_9 oel b_17 vowurol.`). -->
 
 In Beginner the number came after a noun, on `/ɡ/` (*three cats*). The same number word also works on its own in another role: as the subject, as the object, or as the extra noun under a host.
 
@@ -56,6 +56,8 @@ To move it, change only the first letter. The marker and digits stay the same, a
 > z-three | v-sleep
 >
 > "Three are sleeping."
+
+A number on `/z/` names an amount and nothing else. The listener takes it as three of something the context supplies, or as the value three itself. It does not point back to a noun: for *three of them*, resume the noun and count it, as in `zogozelx vehohel. zogozerx gragel veruvol.` (*The cats sit. Three of them run.*)
 
 As the object it takes `d`:
 
@@ -143,7 +145,7 @@ On an amount the marker vowel is the sign, and one sign covers the whole word, h
 | Digit-string (`e`, written `_`) | Labels are unsigned. |
 
 ### Number endings {#number-endings}
-<!-- Agent summary: a number word takes the four ending letters with meanings of their own. `-l` exact, newly stated: the default, written with no mark (`gragel`, `g+3`). `-m` approximate / non-literal, *about N* (`gragem`, `g~+3`). `-n` named designation: a title or official label (`grodon`, `g@#2`). `-r` resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit and the same marker as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`). Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). `=` never with `~` or `@`. Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
+<!-- Agent summary: a number word takes the four ending letters with meanings of their own. `-l` exact, newly stated: the default, written with no mark (`gragel`, `g+3`). `-m` approximate / non-literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). `-n` named designation: a title or official label (`grodon`, `g@#2`). `-r` resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit and the same marker as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`). Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). `=` never with `~` or `@`. Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
 
 A number word takes the same four ending letters as any other word, but on a number they have their own meanings. Beginner already used `-l`: the number is exact, and you are stating it for the first time. That is the default. The other three let you give a rough count (*about three*), use a number as a title (*the Second …*), or point back to a number you already gave without saying it fresh.
 
@@ -157,7 +159,7 @@ Speech keeps the ending letter. Shorthand writing shows the ending as a mark rig
 | `@` after PoS: `g@#2` | `-n` | named designation (titles, official labels, *the Second…*) | `-n` names the number |
 | `=` after PoS: `g=+3`, `g=#2`, `d=_12` | `-r` | resume of a previously stated number, code, or rank (at least one digit) | `-r` points back |
 
-Use `-m` when the number is rough or not meant literally. Watch the last letter of the number word:
+Use `-m` when the number is rough or not meant literally. When you are not sure a figure is exact, use `-m`: `-l` claims the exact number, and `-m` claims only that it is near. Watch the last letter of the number word:
 
 > `zahelan dodoralx gragel vayebel.`
 >

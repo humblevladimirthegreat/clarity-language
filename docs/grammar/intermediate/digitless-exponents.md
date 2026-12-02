@@ -24,7 +24,7 @@ Everyday *three cats* and *the second book* stay in [numbers](/numbers).
 ### Digitless {#digitless}
 <a id="digitless-numbers"></a>
 <a id="bare-marker"></a>
-<!-- Agent summary: digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value. `ra` unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru` some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits. Endings: `-l` / `-m` / `-n` leave the amount, rank, or label unspecified; `-r` = a blank, *some amount*, or *some number* of things you count, in a statement (`zazozon drar vayebel.`), *how many?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one. `gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*. Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`). `-x` on the noun = a group, `gral` = an amount above one; both may sit on one noun (`zogozelx gral`); plain *some cats* → `-x` alone. *Many*, *few*, *enough*, *too much* = comparatives, not number words. Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed; written `bl+`; its `l` is a beat of its own. Repeat a number already given → keep a digit (`drager`). -->
+<!-- Agent summary: digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value. `ra` unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru` some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits. Endings: `-l` / `-m` / `-n` leave the amount, rank, or label unspecified; `-r` = a blank, *some amount*, or *some number* of things you count, in a statement (`zazozon drar vayebel.`), *how many?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one. `gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*. Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`). `-x` on the noun = a group, `gral` = an amount above one; both may sit on one noun (`zogozelx gral`); plain *some cats* → `-x` alone. *Many*, *few*, *enough*, *too much* = comparatives, not number words. Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed (`zazozon thevum blrul vowurol.` = I saw Azozon walk earlier); written `bl+`; its `l` is a beat of its own. Repeat a number already given → keep a digit (`drager`). -->
 
 You already use `gral` for *more than one*: it is the count marker `ra` with no digits after it ([more than one](/numbers#more-than-one)). Any marker may drop every digit group the same way, leaving only the role letter, the marker, and the ending. The word still says what kind of number it is, but gives no value. So you can mention an amount, a rank, or a code without stating it, or ask for one.
 
@@ -41,6 +41,12 @@ The table has one row for each marker, with the marker's written symbol in paren
 **Compare with:** noun [`-x`](/plurality) names a group of things. Digitless `ra` names a count or amount above one without saying how many. Both may sit on the same noun (`zogozelx gral`). For plain English *some cats*, `-x` on the noun is enough (`zogozelx vuzuvem.`); add `gral` when the amount being more than one is what you mean.
 
 A digitless number can also be [hosted](/clause#extra-nouns): a `bl` word placed right after its host, the word it completes. Right after a channel, the word that says how you know, it is a time offset: **`blral`** is *later* and **`blrul`** is *earlier*, with no amount claimed. A hosted number keeps its `bl` in writing too (`bl+` for `blral`), and its `l` is a [beat of its own](phonotactics.md#syllabic-l).
+
+> `zazozon thevum blrul vowurol.`
+>
+> z-Azozon | [th-MEMORY | bl-earlier] | v-walk
+>
+> "I saw Azozon walk earlier."
 
 <a id="a-few"></a>
 

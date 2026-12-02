@@ -97,7 +97,7 @@ With `re`, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](
 The endings still apply. `-m` is *about* that many times, or about that clock time or date (`hragem` *about three times*), and `-r` with a digit resumes an earlier number. With no digits, `hrar` *how many times?* and `hrer` *when?* are blanks.
 
 ### A number as a shout {#number-as-interjection-by-marker}
-<!-- Agent summary: number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows) or alone as a whole turn with no act word. Markers: `ra` (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru` (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro` (`y#N`) place / rank cheer from the start (`yrobal` First!); `re` (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`). English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra` (`yragel`). Endings: `-m` about three more, `-n` named call, `-r` resume a prior shout's value (needs a digit). -->
+<!-- Agent summary: number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows: `yrobal zahelan vrobal.` First! Ahelan comes in first; act word written → shout before it, `yrobal yel zahelan vrobal.`) or alone as a whole turn with no act word. Markers: `ra` (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru` (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro` (`y#N`) place / rank cheer from the start (`yrobal` First!); `re` (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`). English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra` (`yragel`). Endings: `-m` about three more, `-n` named call, `-r` resume a prior shout's value (needs a digit). -->
 
 On `/y/`, a number is a shout (*Three more!*, a score). It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.
 
@@ -112,12 +112,14 @@ Watch the difference between adding to a count and reading one out. *Three more!
 
 `ru` is the mirror of `ra`: it calls out a shortfall (`yrugel` *Three short!*). `ro` is a place shout, as on a podium (`yrobal` *First!*).
 
+A clause may follow the shout: `yrobal zahelan vrobal.` is *First! Ahelan comes in first.* When the act word is written, the shout comes before it: `yrobal yel zahelan vrobal.` (*First! Did Ahelan come in first?*)
+
 The endings still apply. `-m` makes the amount approximate (`yragem` *about three more!*), `-n` is a named call, and `-r` with a digit resumes the value of an earlier shout.
 
 **Compare with:** statement / question / command words in the [speech-act section](/firm-soft#firm-or-soft-act).
 
 ### A number as a list label {#number-as-discourse-marker-by-marker}
-<!-- Agent summary: number on `/x/` = list label or cited label, outside the sentence's own roles. Marker = how the point stands toward the other points: `ro` (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`); `ra` (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru` (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re` (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`). Marker never says for or against: say that in ordinary words or with evidentiality on the claim. Endings: `-l` newly stated item, `-r` as in (N) above (needs a digit; digitless `xror` = blank), `-n` titled item name, `-m` around item N. -->
+<!-- Agent summary: number on `/x/` = list label or cited label, outside the sentence's own roles. Marker = how the point stands toward the other points: `ro` (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra` (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru` (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re` (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`). Marker never says for or against: say that in ordinary words or with evidentiality on the claim. Endings: `-l` newly stated item, `-r` as in (N) above (needs a digit; digitless `xror` = blank), `-n` titled item name, `-m` around item N. -->
 
 To number the points of a list (*point 2:*, *firstly*) or to cite a label (*item 12*), put the number on `/x/`, the role of words like *therefore* that open a sentence and link it to the one before. The marker says how the point stands toward the other points: `#` is a plain numbered step, `+` backs up an earlier point, and `-` is a new, independent line of support. `_` cites a label instead. None of these is part of the sentence's own roles, unlike `/ɡ/` *the second page* or `/h/` *three times*.
 
@@ -134,6 +136,8 @@ Ordinary *firstly* / *secondly* is `x#N`:
 > x-1st | z-Alazun | v-walk . x-2nd | z-Azozon | v-run
 >
 > "Point 1: Alazun walks. Point 2: Azozon runs."
+
+When you are not sure how a point stands toward the others, use `x#N`. It numbers the point and claims nothing more.
 
 `+` and `-` number a point too, and they also say how it relates to what you've already listed. Use `x+N` when the item backs up or restates an earlier one. That's a legitimate thing to do for emphasis, for clarity, in teaching, or with a related source, and the marker says the item isn't a new line of support.
 
@@ -157,7 +161,7 @@ The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *
 
 ### A number as a place on a scale {#number-as-degree}
 <a id="place-on-a-scale"></a>
-<!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. Count or fraction on `/w/` (`w+3`) not used; a factor goes on `/h/` (`hradol` twice). -->
+<!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. Count starts at 2: first place is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used; *twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
 
 On `/w/`, a number sits in the degree position right before an adjective or adverb ([clause](/clause#adjective-detail-w)), where it describes the word right after it. Only the ordinal marker gives a new reading: **`w#N`** (N from 2) is the place on that scale, in superlative shape. A scale right after a rank join of one item is a superlative ([rank joins](rank-joins.md#rank-joins)): `zazozon zol gelazem` is *Azozon is the biggest*. Put the rank right before the adjective:
 
@@ -166,11 +170,13 @@ On `/w/`, a number sits in the degree position right before an adjective or adve
 >
 > "Azozon is the second biggest."
 
-A count or a fraction on `/w/` (`w+3`) is not used: a factor goes on `/h/` (`hradol` *twice*).
+The count starts at 2, because first place is the superlative itself: `zazozon zol gelazem`, with no number.
+
+A count or a fraction on `/w/` (`w+3`) is not used. For *twice as big*, the factor is the `/h/` number `hradol`, placed after the adjective of an equative.
 
 ### A number as how likely {#number-as-stance-by-marker}
 <a id="likelihood"></a>
-<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a channel word). Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
+<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`). Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 
 A number on `/th/` is your [stance](/clause#stance-th) on the whole claim: how likely you think it is, or which numbered source it rests on. Spoken, it starts `thr…`, as in English *three*.
 
@@ -217,7 +223,7 @@ The other two markers say where you have the claim from. `th_N` names a numbered
 >
 > "Alazun is walking, as I have it third-hand."
 
-The count starts at 2. `th#1` is not used, because first-hand is a channel word.
+The count starts at 2. `th#1` is not used. First-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`).
 
 The endings still apply. `-m` is *about* that likelihood (`th~+70` *roughly 70%*), `-n` is a named level (`th@+95` *at the 95% confidence level*), and `-r` is *the same likelihood as before* (`th=+70`). With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*
 
