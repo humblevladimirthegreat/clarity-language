@@ -1,5 +1,5 @@
 {
-  "ok": 1407,
+  "ok": 1408,
   "keys": {
     "anaphor:content": 15,
     "anaphor:landmark": 2,
@@ -28,7 +28,7 @@
     "hookJob:zone": 3,
     "joinSeries:a": 1,
     "joinSeries:o": 0,
-    "joinSeries:u": 1,
+    "joinSeries:u": 0,
     "joinSeries:u:kind": 0,
     "joinSeries:u:standalone": 0,
     "joinSeries:ua": 7,
@@ -40,7 +40,7 @@
     "lexReading:restrictor": 4,
     "lexReading:restrictor:w": 0,
     "lexReading:sake": 0,
-    "lexReading:standIn": 71,
+    "lexReading:standIn": 70,
     "lexReading:standInBack": 10,
     "overlay:attempt:h": 0,
     "overlay:cause:th": 0,
@@ -52,7 +52,7 @@
     "overlay:clause_hinge:*:until": 1,
     "overlay:clause_hinge:*:while": 5,
     "overlay:clause_hinge:h": 3,
-    "overlay:clause_hinge:th": 26,
+    "overlay:clause_hinge:th": 25,
     "overlay:decision:th": 1,
     "overlay:evidential:th": 37,
     "overlay:exchange:h": 0,
