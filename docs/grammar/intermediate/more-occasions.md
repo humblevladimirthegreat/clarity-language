@@ -41,7 +41,7 @@ A time hinge on `/h/` takes its sentence the same way. Here it is `herom` *while
 >
 > "Ahelan sings while Azozon walks."
 
-Use a restrictor when each occasion is an adverb, and use `blarl` when the occasion is a full clause. The mistake to avoid is `blarl` right after a restrictor such as `hal`. A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion.
+The mistake to avoid is `blarl` right after a restrictor such as `hal`. A restrictor closes a list of occasion words and isn't a hinge, so no sentence can follow it as its occasion.
 
 A listed occasion doesn't have to be a single word. It can be a longer unit: an `/h/` word with its `/b/`, or a run of adjacent `/w/` words.
 
@@ -215,7 +215,7 @@ Each of the four also takes occasion words before it. With `har` and `her` the u
 >
 > "Azozon walks on weekends or at night, whichever ranks first."
 
-`hol` in that sentence states the ranking: weekends first. `hor` leaves unsaid which of the two is on top.
+`hol` in that sentence states the ranking: weekends first. `hor` leaves unsaid which of the two ranks first.
 
 The table gives the statement readings. Under a question, bare `har` is the blank that asks *when?* ([asking when](/fill-ask-jobs#when)), and `hor` asks which time ranks first: *When's best?*
 

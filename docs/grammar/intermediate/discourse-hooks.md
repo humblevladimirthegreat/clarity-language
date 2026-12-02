@@ -86,7 +86,7 @@ Suppose you were saying that Azozon walks, turned to a side topic, and now want 
 >
 > "Never mind that: Alazun sleeps."
 
-**Compare with:** `el …` *Instead* replaces the last claim. `er …` *Anyway* leaves the side topic standing and returns to the main one. It also leaves the [topic](topic.md#topic) alone, the one set by an `/x/` word opening a sentence, so after a side topic the full return is `er xazozor …`. To go back to a *person or thing* rather than a line of talk, return to it as the [topic](topic.md#topic-return) (`xazozor`), which also makes it the topic again.
+**Compare with:** `el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing. It also leaves the [topic](topic.md#topic) alone, the one set by an `/x/` word opening a sentence, so after a side topic the full return is `er xazozor …`. To go back to a *person or thing* rather than a line of talk, return to it as the [topic](topic.md#topic-return) (`xazozor`), which also makes it the topic again.
 
 ### Opening a sentence with stacked hooks {#stacked-discourse}
 <!-- Agent summary: two-vowel hook at the front of a sentence, with no `/b/` right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
@@ -124,12 +124,12 @@ With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe 
 
 Beginner put a discourse hook at the front of a plain statement, which is the second row below. It can sit in three more places, with the same spellings and vowel meanings:
 
-| Placement | Ageben | Use |
+| Placement | Ageben | Notes |
 |-----------|--------|-----|
-| Before a written turn marker | `HOOK yal BODY` | The written `yal` / `yel` / …, after any vocatives and interjections |
-| Before a default-statement body | `HOOK BODY` | Implied `yal` ([speech moves](/firm-soft#firm-or-soft-act)) |
-| Later clause under `/x/` | `… JOIN HOOK BODY` | Same as the opener |
-| Before an `/x/` linker | `HOOK LINKER BODY` | Same as prior talk |
+| Before a written turn marker | `HOOK yal BODY` | The written `yal` / `yel` / …; the hook comes after any vocatives and interjections |
+| Before a default-statement body | `HOOK BODY` | `yal` is implied ([speech moves](/firm-soft#firm-or-soft-act)) |
+| Later clause under `/x/` | `… JOIN HOOK BODY` | The hook comes right after the join, before that clause's body |
+| Before an `/x/` linker | `HOOK LINKER BODY` | The hook applies to the linker and the rest of the sentence together |
 
 When the sentence starts with a call to someone, the call comes first, then the discourse hook, then the body:
 
@@ -139,13 +139,13 @@ When the sentence starts with a call to someone, the call comes first, then the 
 >
 > "Azozon! Additionally, Alazun walks."
 
-A written turn marker such as `yal` goes in the same order, after the hook: `al yal zalazun vowurol` is `al zalazun vowurol` with its `yal` written out. After a written turn marker, a hook inside the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*: *Azozon, including Alazun, walks.*
+A written turn marker such as `yal` also comes after the hook: `al yal zalazun vowurol` is `al zalazun vowurol` with its `yal` written out. After a written turn marker, a hook inside the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*: *Azozon, including Alazun, walks.*
 
 A sentence opening takes only one discourse hook; you cannot chain them the way you chain in-clause hooks.
 
 On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, before that clause's body: `A xam al B` is *A and additionally B*, as in `zazozon vowurol xam al zalazun vezuvel` *Azozon walks, and additionally Alazun sleeps.* Before an `/x/` linker (*therefore*, *however*, …), it applies to the linker and the rest of the sentence together: `al xahom …` is *Additionally, therefore …*, as in `al xahom zalazun vezuvel`. When one connective is enough, prefer plain `al …` or plain `xahom …`.
 
-**Compare with:** packaging a list uses prefixed [joins](/joins#join-series-ending-shared) (`zal` / `zam` / `val` …).
+**Compare with:** to join items into a list, use prefixed [joins](/joins#join-series-ending-shared) (`zal` / `zam` / `val` …).
 
 ### Practice {#intermediate-practice}
 
