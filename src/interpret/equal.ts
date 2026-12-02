@@ -272,7 +272,18 @@ class Canon {
       frame: link.frame ? this.frame(link.frame) : undefined,
       coveredBy: link.coveredBy ? multiset(link.coveredBy.map((f) => this.frame(f))) : undefined,
       partners: link.partners?.map((t) => this.term(t)),
+      details: link.details?.length ? multiset(link.details.map((d) => this.linkDetail(d))) : undefined,
     };
+  }
+
+  /**
+   * A link's own detail: the open stand-in's `/ɡ/` word (stand-in-vowels.md#stand-in): "To leave even that unclaimed,
+   * mark the `-rm` stand-in with the unpicked marker." Its word compares by its values, not its form: "`zazozon vezuyol
+   * glohevem darm zalazun vehohel.` says the same."
+   */
+  private linkDetail(detail: Detail): Json {
+    const json = this.detail(detail) as { [key: string]: Json | undefined };
+    return detail.kind === "unpicked" ? { ...json, words: undefined } : json;
   }
 
   /** A term's own modifiers: details as a multiset, word-reach frames as a multiset. */
@@ -339,8 +350,9 @@ class Canon {
 
   /**
    * A bound pronoun by its referent, keeping its ending's sense (pronouns.md): `-r` the one meant, `-l` the antecedent
-   * written out (pronouns.md#a-new-one), `-m` a share of it. A role compound keeps its reach and part. An unbound
-   * pronoun compares by form.
+   * written out (pronouns.md#a-new-one), `-m` a share of it. A role compound keeps its reach and part: "The reach vowel
+   * means the same with `-r`: `zwozeduyor` is *the one teaching, in their practiced role*" (roles.md#this-instance-r), so
+   * `zwozeduyor` and `zwuzeduyor` differ. An unbound pronoun compares by form.
    */
   private pronoun(term: Extract<Term, { kind: "pronoun" }>): Json {
     const { word, bind, antecedent } = term;
@@ -360,6 +372,7 @@ class Canon {
       plural: word.plural,
       role: role ? "role" : undefined,
       part: role || word.ending === "m" ? bind.part : undefined,
+      reach: role ? term.values?.reach : undefined,
       refs,
       ...this.extras(term),
     };

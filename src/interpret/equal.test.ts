@@ -156,3 +156,24 @@ describe("sameReadings: frames, islands and pronouns", () => {
     assert.equal(sameReadings("dadal thevemem vumewel.", "thevemem dadal vumewel.", tables).verdict, "different");
   });
 });
+
+describe("sameReadings: a link's details", () => {
+  const tables = loadDefaultTables();
+  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+
+  it("the open stand-in's /ɡ/ word is part of the link, wherever it sits (stand-in-vowels.md#stand-in)", () => {
+    const marked = "zazozon vezuyol darm gohevem zalazun vehohel.";
+    assert.equal(verdict(marked, "zazozon vezuyol glohevem darm zalazun vehohel."), "same");
+    assert.equal(verdict(marked, "zazozon vezuyol darm zalazun vehohel."), "different");
+  });
+});
+
+describe("sameReadings: a role compound's reach", () => {
+  const tables = loadDefaultTables();
+  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+
+  it("keeps its reach vowel on -r (roles.md#this-instance-r: zwozeduyor, the one teaching in their practiced role)", () => {
+    assert.equal(verdict("zazozon veduyol. zwozeduyor vezuvel.", "zazozon veduyol. zwuzeduyor vezuvel."), "different");
+    assert.equal(verdict("zazozon veduyol. zwozeduyor vezuvel.", "zazozon veduyol. zwozeduyor vezuvel."), "same");
+  });
+});

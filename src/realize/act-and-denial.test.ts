@@ -37,3 +37,11 @@ describe("lists.ts: the denial xun says", () => {
     assert.deepEqual(realized("zazozon vehohel xun zazozor vowurol."), ["zazozon vehohel xan zazozor vowurol vul."]);
   });
 });
+
+describe("body-stand-in.ts: the open stand-in's /ɡ/ word", () => {
+  it("writes the unpicked marker right after the stand-in word (stand-in-vowels.md#stand-in)", () => {
+    assert.deepEqual(realized("zazozon vezuyol darm gohevem zalazun vehohel."), ["zazozon vezuyol darm gohevem zalazun vehohel."]);
+    assert.deepEqual(realized("zazozon vezuyol glohevem darm zalazun vehohel."), ["zazozon vezuyol darm gohevem zalazun vehohel."]);
+    assert.deepEqual(realized("zazozon vezuyol darm zalazun vehohel."), ["zazozon vezuyol darm zalazun vehohel."]);
+  });
+});

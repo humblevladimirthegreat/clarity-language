@@ -74,7 +74,16 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
     if (written.size) throw new Unrealized("noRule", "two stand-in clauses");
     written.add(link.to!);
     trailing.push(write(term.reading));
-    return (word = `${letter}-${link.values!.gloss}`);
+    // The open stand-in's `/ɡ/` word (stand-in-vowels.md#stand-in: `darm gohevem`) is its link's detail, written
+    // right after it as its adjective.
+    const marks = (link.details ?? []).map((detail) => {
+      if (detail.kind !== "unpicked" || !detail.values?.gloss) throw new Unrealized("noRule", `a stand-in word's ${detail.kind} detail`);
+      return `g-${detail.values.gloss}`;
+    });
+    word = `${letter}-${link.values!.gloss}`;
+    if (!marks.length) return word;
+    word = `[${[word, ...marks].join(" | ")}`;
+    return `${word}]`;
   };
   // A point-back on `-rth` (stand-in-vowels.md#pointing-back: `darth`, *that same claim*) is its link's word on the
   // role's letter; reading it ties it to the earlier clause again.
@@ -116,7 +125,7 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
     // landmark writes its `b-` word on `bl-` (relations.md).
     check: (body) => {
       const last = body.at(-1)?.replace(/\]+$/, "") ?? "";
-      if (trailing.length && !own && !last.endsWith(word) && !last.endsWith(word.replace(/^b-/, "bl-"))) throw new Unrealized("noRule", "a stand-in word that does not end the body");
+      if (trailing.length && !own && !last.endsWith(word) && !last.endsWith(word.replace(/^(\[?)b-/, "$1bl-"))) throw new Unrealized("noRule", "a stand-in word that does not end the body");
     },
   };
 }
