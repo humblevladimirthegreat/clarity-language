@@ -310,6 +310,8 @@ function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[],
 export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }, dependent = false): string {
   const listClauses: ClauseTerm[] = [];
   const slots = frameSlots(view, tables, listClauses);
+  // A join on -r in a fill-ask question is the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list).
+  if (view.frames.some((frame) => frame.key === "edge:force" && frame.values.ask === "fillAsk")) style = { ...style, fillAsk: true };
   const said = linkWords(view, tables, style);
   clauseFrames(slots);
   const late = placeStanceWords(slots);

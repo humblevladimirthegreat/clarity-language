@@ -2,7 +2,8 @@
  * Residue rules of the realizer, each checked on a sentence that reads back as written: a call that resumes a house
  * name (terms.ts `thingLeaf`), a clause join under one act word (clause-join.ts `joinedBody`), a clause as a verb
  * (terms-clause-verb.ts), a speech-act verb and its content (body-stand-in.ts), a plain greeting (acts.ts)
- * and a join on **-r** as its own new-member frame (frames-binder.ts).
+ * a join on **-r** as its own new-member frame (frames-binder.ts) or a fill-ask question's asked member (lists.ts), the
+ * speaker word's greeting (terms-special.ts), a call's talk length (acts.ts) and a role pointer on **-m** (terms-pronoun.ts).
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -11,6 +12,7 @@ import { loadDefaultTables } from "../parse/index.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { realizeTurn } from "./realize-turn.js";
 
 const tables = loadDefaultTables();
 
@@ -20,6 +22,11 @@ function realized(text: string): string[] {
     const out = realize(view, tables);
     return "ageben" in out ? out.ageben : out.gap.detail;
   });
+}
+
+/** Each reading of a text realized after the turn's earlier lines (a pointer back needs them to parse). */
+function inTurn(text: string): string[] {
+  return realizeTurn(project(readTurn(text, tables), tables), tables).map((out) => ("ageben" in out ? out.ageben : out.gap.detail));
 }
 
 describe("realizer residue", () => {
@@ -56,5 +63,22 @@ describe("realizer residue", () => {
   it("writes a /gl/ word before its noun and joined adjectives as one list", () => {
     assert.deepEqual(realized("glonumul zodozel vowurol."), ["glonumul zodozel vowurol."]);
     assert.deepEqual(realized("zodozel gonumul gelazem gal vowurol."), ["zodozel gonumul gelazem gal vowurol."]);
+  });
+  it("writes a join on -r in a fill-ask question as the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list)", () => {
+    assert.deepEqual(realized("yel dodozel dar zazozon vayebel."), ["yel zazozon vayebel dodozel dar."]);
+    assert.deepEqual(realized("yel dodozel dogozel dor zazozon vayebel."), ["yel zazozon vayebel dodozel dogozel dor."]);
+    assert.deepEqual(realized("yel zodozel zogozel zexar blohahal vuzuvem."), ["yel zodozel zogozel zexar blohahal vuzuvem."]);
+  });
+  it("writes a join on -r and a hooked one on -r outside a question as the unspecified member (joins.md#unspecified-member-r-phrase)", () => {
+    assert.deepEqual(realized("zodozel zogozel zexar blohahal vuzuvem."), ["zodozel zogozel zexar blohahal vuzuvem."]);
+  });
+  it("writes the speaker word's bare citation as a greeting (word-endings.md#greeting)", () => {
+    assert.deepEqual(realized("uwen."), ["uwen."]);
+  });
+  it("writes a call's talk length on its name (conversation-length.md#conversation-length)", () => {
+    assert.deepEqual(realized("yalazuxon."), ["yalazuxon."]);
+  });
+  it("writes a role pointer on -m as the pointer's share (pronouns.md#role-pointers)", () => {
+    assert.deepEqual(inTurn("zalazun vowurol. zazozon vehohel. dwuzem vayebel zalazun."), ["zalazun vowurol.", "zazozon vehohel.", "zalazun dwuzem vayebel."]);
   });
 });

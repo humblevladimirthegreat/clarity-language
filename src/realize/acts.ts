@@ -142,14 +142,16 @@ export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
 }
 
 /**
- * A greeting (word-endings.md#greeting): the speaker's own named citation and a period, `SELFn.`. The claim's subject
+ * A greeting (word-endings.md#greeting): the speaker's own named citation and a period, `SELFn.`, or the speaker word's
+ * (`uwen.`), as the reader frames it. The claim's subject
  * is that citation, written bare (`cited`, terms.ts), and reading it makes the greeting again, so it has no word of
  * its own.
  */
 function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
   const { claim } = slots.view;
   const name = frame.hosted;
-  if (name?.kind !== "thing" || !name.named || name.values?.citation !== "bare" || claim.roles.z !== name) return false;
+  if (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) return false;
+  if (name.values?.citation !== "bare" || claim.roles.z !== name) return false;
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending")) return false;
   return frame.values.ending === name.values.ending;
 }
