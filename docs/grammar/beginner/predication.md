@@ -134,7 +134,7 @@ After a noun in a longer sentence, the word works like any adjective. The event 
 Only a sense that is an event has this meaning. A thing root stays a kind (`godozel`, *is a dog*), even when English also uses its word as a verb.
 
 ### Existence (`vuzuvem`) {#existence}
-<!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m` = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`) or resumed noun (`-r`) is already known (`zodozer gelazem.` = the dog is big). A count on the subject is a `/ɡ/` word (how many the set holds); English about how many there are → keep `vuzuvem`. -->
+<!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m` = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`) or resumed noun (`-r`) is already known (`zodozer gelazem.` = the dog is big). -->
 
 To say that something exists or is here (English *there is …*, *exists*, *is here*), put the verb **`vuzuvem`** after the noun. It's the root `uzuve` *stand* with the abstract ending `-m`, so its sense is *presence*: the thing is there.
 
@@ -169,8 +169,6 @@ With a name (`-n`) or a resumed noun (`-r`), the listener already knows the thin
 > z-←dog | g-big
 >
 > "The dog is big."
-
-A count on the subject works like any `/ɡ/` word: it says how many the set holds. So when the English is about how many there are, keep `vuzuvem`.
 
 **Compare with:** `zodozel vowurol.` says what the dog does. `zazozon godozel.` puts Azozon in a kind.
 

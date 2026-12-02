@@ -17,7 +17,7 @@ Use a number word when English would say *how many* of something (*three cats*) 
 
 
 ### Counts {#counts}
-<!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty). Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`. Consonants: `b` `d` `g` (stops, each further back), `h` `z` `v` (breathy, each further forward), `r` `l` `n` `m` (word endings). Vowels repeat `a` `o` `e` `u`. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
+<!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty). English about how many there are → keep `vuzuvem` (`zogozelx gragel vuzuvem.` = there are three cats); without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three). Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`. Consonants: `b` `d` `g` (stops, each further back), `h` `z` `v` (breathy, each further forward), `r` `l` `n` `m` (word endings). Vowels repeat `a` `o` `e` `u`. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
 
 To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`). English puts the number first (*three cats*), and here the noun comes first. Any count, however long, is a single word:
 
@@ -26,7 +26,14 @@ To say how many of a thing there are, put a number word after the noun, in the s
 >
 > "There are three cats."
 
-The number word in that sentence is **`gragel`**, *three*. Build every count the same way, in this order:
+Keep `vuzuvem` when the English is about how many there are. Without it, the count is what the sentence says about the set, as any `/ɡ/` word after a noun is:
+
+> `zogozelx gragel.`
+> z-cat-x | g-three
+>
+> "The cats number three."
+
+The number word in both sentences is **`gragel`**, *three*. Build every count the same way, in this order:
 
 1. the role letter `g`;
 2. the **count marker** **`ra`**;

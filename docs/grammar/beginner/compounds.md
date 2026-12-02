@@ -293,7 +293,7 @@ The last root is the kind of thing (a saw); the root before **`x`** says which k
 
 z-doorbell
 
-*Doorbell* is a dictionary word: look it up instead of gluing *door* and *bell* with **`x`**. The hand-built word means only the literal pairing, *a bell on a door*, not the familiar kind.
+`zohexeboral` is a correct word, but it says only the literal pairing, *a bell on a door*. *Doorbell* is a dictionary word that names the familiar kind, so prefer it here.
 :::
 ## See also
 

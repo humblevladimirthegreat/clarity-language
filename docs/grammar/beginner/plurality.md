@@ -16,7 +16,7 @@ English *they* and *the Smiths* often mean a named person plus people around the
 
 
 ### Associative group (`-x`) {#associative}
-<!-- Agent summary: `-x` after the ending = associative group; no `-x` → one person or thing. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` adds the people around it. Resume `-rx` = a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); a role pointer takes `-x` the same way (`zazozon vowurol. zwuzerx vehohel.`), = the whole group when that part held a joined list. First mention `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-lnx` = a set of things one name applies to. `-x` goes on the word whose group it is, in any role (`balazunx`). Cue: `-x` ≈ set with the named anchor. -->
+<!-- Agent summary: `-x` after the ending = associative group; no `-x` → one person or thing. Name `-nx` = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`; `-nx` adds the people around it. Resume `-rx` = a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); a role pointer takes `-x` the same way (`zazozon vowurol. zwuzerx vehohel.`), = the whole group when that part held a joined list. First mention `-lx` / `-mx` = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x` goes on the word whose group it is, in any role (`balazunx`). Cue: `-x` ≈ set with the named anchor. -->
 
 Without `-x`, a word means one person or thing. With `-x` after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on. You don't list the associates, and who counts as one comes from the conversation and the situation. (cue: think of `-x` as a set with the named anchor in it)
 
@@ -103,7 +103,6 @@ You put `-x` on the word whose group it is, whatever its role. So far that has b
 | `-lx` | indefinite group (a set in this situation), concrete | *some cats* (a set in this situation) |
 | `-mx` | indefinite group (a set in this situation), abstract | same grouping on a `-m` root |
 | `-nx` | a named one and associates | *Azozon and associates*; *Team Alpha and associates* |
-| `-lnx` | indefinite group of things a name applies to | *some Azozons* (beds of that brand) |
 | `-rx` | resume someone already mentioned and associates, or a prior group | *they* (that one and associates) |
 
 ### Person-role **-x** {#person-role-x}
