@@ -337,6 +337,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
+  if (word.family.kind === "number") enforceSpecialValueMarker(word, word.family.stem);
   if (word.plural && isGenericPronoun(word)) throw new ConstructionError("genericPlural", word.raw);
   if (word.plural && word.family.kind === "number" && !isPluralLabel(word)) {
     throw new ConstructionError("numberPlural", word.raw);
@@ -434,6 +435,12 @@ function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
     if (!prev || prev.exponentDigits || group.exponentDigits || group.code !== undefined) return;
     if ((group.mantissa ?? "").split(".")[0]!.length !== 3) throw new ConstructionError("thousandsGroup", word.raw);
   });
+}
+
+/** A special value (no digits, bare `wa` / `wu`) comes from `ra`, `ru` or `ro`; `ruo` gives none (special-values.md#special-values). */
+function enforceSpecialValueMarker(word: LexWord, stem: NumberStem): void {
+  const special = stem.groups.length === 0 && (stem.digitlessExp === "e" || stem.digitlessExp === "e-");
+  if (special && (stem.marker === "#-" || stem.marker === "ruo")) throw new ConstructionError("specialValueMarker", word.raw);
 }
 
 /** `/w/` + number: the *how much?* blank, *barely* / *almost*, or an ordinal place on a scale (checked in a rank frame). */

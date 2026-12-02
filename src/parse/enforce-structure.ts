@@ -164,6 +164,14 @@ function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"]): void {
   if (wrong) throw new ConstructionError("channelOffsetSign", `${word.raw} ${hosted!.bound.raw}${hosted!.amount ? ` ${hosted!.amount.raw}` : ""}`);
 }
 
+/** After a channel word a number in `/b/` is the offset, a signed time measure; a rank (`ro`, `ruo`) has no reading there (dated-channel.md#counting-from-now). */
+function enforceChannelRank(word: LexWord, hosted: HUnit["hosted"]): void {
+  const bound = hosted?.bound;
+  if (!bound || bound.family.kind !== "number" || !isWarrant(word)) return;
+  const { marker } = bound.family.stem;
+  if (isRankMarker(marker) || marker === "#-" || marker === "ruo") throw new ConstructionError("channelRankOffset", `${word.raw} ${bound.raw}`);
+}
+
 /** A first-hand channel: LIVE or MEMORY, which no hand count can follow (evidentiality.md#hand-depth). */
 function isFirstHandChannel(word: LexWord): boolean {
   if (word.pos !== "th" || word.overlay?.kind !== "evidential") return false;
@@ -191,6 +199,7 @@ export function enforceOffsets(units: Unit[], directive: boolean): void {
     const { word, hosted } = unit.unit;
     const sign = offsetSign(hosted?.bound, hosted?.amount);
     if (isWarrant(word)) warranted = true;
+    enforceChannelRank(word, hosted);
     if (!sign) continue;
     const detail = `${word.raw} ${hosted!.bound.raw}${hosted!.amount ? ` ${hosted!.amount.raw}` : ""}`;
     if (isAsOfOverlay(word) && word.pos !== "th") throw new ConstructionError("asOfOffset", detail);
@@ -211,6 +220,7 @@ function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
     for (const bar of bars) {
       if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", `${bar.word.raw} ${part.join?.raw ?? ""}`.trim());
       enforceChannelSign(bar.word, bar.hosted);
+      enforceChannelRank(bar.word, bar.hosted);
       if (bar.hosted && (isStandIn(bar.hosted.bound) || (bar.hosted.grounds && isStandIn(bar.hosted.grounds)))) {
         enforceHostedStandIn([], 0, bar, tables);
       }

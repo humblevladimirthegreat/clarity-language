@@ -139,6 +139,13 @@ const ROWS: Row[] = [
   { invalid: "zazozon aer grazal vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon grazal vayebel aer." },
   { invalid: "zazozon dodozel zalazun aer vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon dodozel vayebel aer." },
   { invalid: "zazozon dogozelx gragel aer grazal vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon dogozelx gragel oer grazal vayebel." },
+  { invalid: "zazozon gruowal vayebel.", rejection: "specialValueMarker", valid: "zazozon growal vayebel." },
+  { invalid: "zazozon g~#-e- vayebel.", rejection: "specialValueMarker", valid: "zazozon gruol vayebel." },
+  { invalid: "yruowul.", rejection: "specialValueMarker", valid: "yrowul." },
+  { invalid: "zazozon thebam blrol vowurol.", rejection: "channelRankOffset", valid: "zazozon thebam blrel vowurol." },
+  { invalid: "zazozon thebam blrogel vowurol.", rejection: "channelRankOffset", valid: "zazozon henam blrogel vowurol." },
+  { invalid: "zazozon thevum blruol vowurol.", rejection: "channelRankOffset", valid: "zazozon thevum blagorum grugel vowurol." },
+  { invalid: "zazozon thevum blrol zol guzemel.", rejection: "channelRankOffset", valid: "zazozon thevum blazurom grubal zol guzemel." },
   { invalid: "zazozon zol h+2 vowurol.", rejection: "rankJoinNumberManner", valid: "zazozon zalazun zol h+ vowurol." },
   // A tie has no gap to size: no /w/ word between it and its adjective (comparatives.md#equatives).
   { invalid: "zazozon zalazun zoel wohalal gamahum.", rejection: "tieDegree", valid: "zazozon zalazun zol wohalal gamahum." },
