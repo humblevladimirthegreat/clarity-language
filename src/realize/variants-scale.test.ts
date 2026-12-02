@@ -1,6 +1,6 @@
 /**
- * Variant triage of the shared scale word (numbers.ts `sharedNumberLeaf`): the scale label stands for the count marker
- * only (comparative-arity.md#amount-scale), so a scale word with another marker is a gap, not a `gral` that drops it.
+ * Variant triage of the shared scale word (numbers.ts `sharedNumberLeaf`): `gral` is the amount scale, and another
+ * digitless `/ɡ/` number names the scale of its own kind (comparative-arity.md#amount-scale), written back as that number.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -24,13 +24,14 @@ describe("variant scale words", () => {
   it("writes the count-marker scale word by its scale (comparative-arity.md#amount-scale)", () => {
     assert.deepEqual(realized("zogozelx zodozelx zol gral vuzuvem."), ["zogozelx zodozelx zol gral vuzuvem."]);
   });
-  it("leaves a scale word with another marker as a gap, never as gral", () => {
-    for (const text of ["zedudal hwuval zol grol.", "zedudal thudatham zoel grel vuzuvem.", "zedudal thudatham zuol gruol vuzuvem."]) {
-      assert.deepEqual(
-        realized(text).map((out) => out.includes("a scale word with marker")),
-        [true],
-        text,
-      );
-    }
+  it("writes a scale word with another marker as the number of its own kind, never as gral", () => {
+    const cases: [string, string][] = [
+      ["zedudal hwuval zol grol.", "zedudal hwuval zol grol."],
+      ["zedudal hwuval zol grul.", "zedudal hwuval zol grul."],
+      ["zedudal hwuval zol grel.", "zedudal hwuval zol g_."],
+      ["zedudal thudatham zuol gruol vuzuvem.", "zedudal thudatham zuol gruol vuzuvem."],
+      ["zazozon zalazun zoel grol vavurol.", "zazozon zalazun zoel grol vavurol."],
+    ];
+    for (const [text, out] of cases) assert.deepEqual(realized(text), [out], text);
   });
 });

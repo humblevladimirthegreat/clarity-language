@@ -140,6 +140,14 @@ To say how many more, put the difference in a `bl-` word right after `gral`. A c
 >
 > "There are three more cats than dogs."
 
+Another digitless number after a rank join names the scale of its own kind: `grol` (*some rank*) ranks by placing, `grul` (*some negative amount*) by a negative amount, and `grel` (*some code*) by code. Use `grol` when the items hold places in an order, such as the order people arrive in.
+
+> `zazozon zalazun zoel grol vavurol.`
+>
+> [z-Azozon | z-Alazun | z-equal-rank | g-some-rank] | v-arrival
+>
+> "Azozon arrives tied for place with Alazun."
+
 **Compare with:** after set join `a`, a shared word describes each item, so `zogozelx zodozelx zal gral` is *several cats and several dogs*. Only a rank join turns `gral` into the scale. For a named quantity such as weight or time, use its own word (`garolem`, `godurom`), not `gral`.
 
 ### Frequency scale (`hral`) {#frequency-scale}

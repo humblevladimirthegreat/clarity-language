@@ -332,10 +332,22 @@ export function fractionLeaf(detail: MeaningDetail): string | undefined {
  */
 const SCALE: Record<string, [string, string]> = { amount: ["g", "amount"], frequency: ["h", "how-often"], time: ["b", "later"] };
 
+/**
+ * The other scales a digitless `/ɡ/` number names by its own kind (comparative-arity.md#amount-scale: `grol` by placing,
+ * `grul` by a negative amount, `grel` by code), each by the marker that names it; the word is written as that number.
+ */
+const KIND_SCALE: Record<string, string> = { rank: "#", "rank-from-end": "#-", "negative-amount": "-", code: "_" };
+
 /** A shared word that is a number: a digitless scale word by its scale, else a plain number on `/ɡ/`. */
 export function sharedNumberLeaf(detail: MeaningDetail): string {
   const scale = detail.values.scale;
   if (scale === undefined) return numberDetailLeaf(detail);
+  const kind = KIND_SCALE[scale];
+  if (kind !== undefined) {
+    if (detail.values.marker !== kind) throw noRule(`a ${scale} scale with marker ${detail.values.marker ?? "?"}`);
+    if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a scale word with a detail, frame or hosted word");
+    return numberDetailLeaf(detail);
+  }
   const [pos, name] = SCALE[scale] ?? [];
   const suffix = ENDING_SUFFIX[detail.values.ending ?? ""];
   if (!pos || suffix === undefined) throw noRule(`a ${scale} scale on -${detail.values.ending ?? "?"}`);

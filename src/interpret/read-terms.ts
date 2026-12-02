@@ -375,8 +375,14 @@ function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
   return detail;
 }
 
-/** The scale a digitless number shared after a rank join ranks on, by its letter (comparative-arity.md#amount-scale). */
-const DIGITLESS_SCALE: Record<string, string> = { g: "amount", h: "frequency", b: "time" };
+/** The scale a digitless `/h/` or `/b/` number shared after a rank join ranks on, by its letter (comparative-arity.md#frequency-scale, #time-scale). */
+const DIGITLESS_SCALE: Record<string, string> = { h: "frequency", b: "time" };
+
+/**
+ * The scale a digitless `/ɡ/` number shared after a rank join ranks on: the number's own kind, by its marker
+ * (comparative-arity.md#amount-scale: `gral` by amount, `grol` by placing, `grul` by a negative amount, `grel` by code).
+ */
+const KIND_SCALE: Record<string, string> = { "+": "amount", "#": "rank", "#-": "rank-from-end", "-": "negative-amount", _: "code" };
 
 /** The shared words of one list part (list-structure.md#shared-after-the-join), each read by its class. */
 function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor?: LexWord, noKind = false): Detail[] {
@@ -384,9 +390,10 @@ function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor
     const detail = item.word.pos === "g" ? adjDetail(item as GPackage, here, clause) : hDetail(item as HUnit, here, clause);
     const record = here.ctx.sharedItems.get(item);
     if (record) detail.values.role = noKind ? "kind" : record.role;
-    // A digitless number as a rank fence's shared word names the scale it ranks on by its letter
-    // (comparative-arity.md#amount-scale, #frequency-scale, #time-scale).
-    const scale = item.word.pos ? DIGITLESS_SCALE[item.word.pos] : undefined;
+    // A digitless number as a rank fence's shared word names the scale it ranks on: on `/ɡ/` its own kind by its marker,
+    // on `/h/` and `/b/` by its letter (comparative-arity.md#amount-scale, #frequency-scale, #time-scale).
+    const pos = item.word.pos;
+    const scale = pos === "g" ? KIND_SCALE[detail.values.marker ?? ""] : pos ? DIGITLESS_SCALE[pos] : undefined;
     const ranked = detail.values.role === "scale" || detail.values.role === "equative";
     if (ranked && scale && item.word.family.kind === "number" && !/\d/.test(detail.values.number ?? "")) detail.values.scale = scale;
     return detail;

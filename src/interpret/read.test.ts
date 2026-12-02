@@ -656,6 +656,14 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
     assert.equal(shared?.details?.[0]?.hosted?.kind, "number");
   });
 
+  it("comparative-arity.md#amount-scale: a digitless /ɡ/ number after a rank join names the scale of its own kind", () => {
+    const scales = ["g-amount", "g-some-rank", "g-negative-unspecified", "g-some-label.spelled", "g-some-rank-from-end"].map((word) => {
+      const [shared] = list(placed(`[z-Azozon | z-Alazun | z-rank/more | ${word}]`).claim.roles.z).sharedDetails ?? [];
+      return shared?.values.scale;
+    });
+    assert.deepEqual(scales, ["amount", "rank", "negative-amount", "code", "rank-from-end"]);
+  });
+
   it("stance-bars.md:62: a bar's hosted `bl-` word is the bar frame's hosted", () => {
     const reading = placed("[z-book | [th-REPORTED | bl-Alazun] | z-rank/less | g-clarity]");
     const bar = list(reading.claim.roles.z).members[1];
