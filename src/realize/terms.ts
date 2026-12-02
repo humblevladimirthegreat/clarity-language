@@ -21,13 +21,14 @@ import { holderLabel } from "./frames-stance.js";
 import { tableOf } from "./entries.js";
 import { TERM_ENTRIES } from "./tables.generated.js";
 import { blankTerm } from "./terms-blank.js";
+import { clausePredicate } from "./terms-clause.js";
 import { clauseVerb } from "./terms-clause-verb.js";
 import { listWriters } from "./terms-list.js";
 import { unpickedPieces } from "./unpicked.js";
 import { relationWord } from "./details-likeness.js";
 import { EXTRA_NOUN } from "./details.js";
 import { withoutLifted } from "./terms-range.js";
-import { afterNounSpan } from "./details-g-span.js";
+import { afterNounSpan, degreeSpan } from "./details-g-span.js";
 import { spanVerb } from "./terms-literal.js";
 
 export { blankTerm } from "./terms-blank.js";
@@ -215,6 +216,9 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
     // A number as a degree word (special-values.md: `wruwul gonumul`) is the number's leaf on `/w/`.
     // The asked number on -r (digitless-exponents.md#how-many: `wrar`) hosts a blank, as a count's blank does.
     if (d.key === "lexReading:number" && (!d.hosted || d.hosted.kind === "blank")) return `w-${numberDetailLeaf(d).slice(2)}`;
+    // An aside on `/w/` (spans.md#pos: `w(zazozon vezuyol) gerulol`) is the `/w/` word it stands for (details-g-span.ts).
+    const span = degreeSpan(d, tables);
+    if (span) return span;
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
     if (d.details?.length) throw noRule(`a degree word with its own detail`);
     return plainWord(d, "w", d.values.root, tables);
@@ -244,9 +248,12 @@ function lateralWord(detail: MeaningDetail, pos: string, root: string, tables: C
     if (reach !== "e" || anchor !== undefined || !detail.hosted) throw noRule(`${detail.key}: a lateral's landmark not on e`);
     return unit([`${pos}-${direction}-th-landmark`, landmarkOf(detail.hosted, tables)]);
   }
-  if (!anchor || reach !== undefined || detail.hosted || ending !== "n") throw noRule(`${detail.key}: a lateral's anchor that is not a name`);
+  if (!anchor || reach !== undefined || ending !== "n") throw noRule(`${detail.key}: a lateral's anchor that is not a name`);
   const name = leaf("z", anchor, "n", tables)?.slice(2) ?? `${anchor.charAt(0).toUpperCase()}${anchor.slice(1)}n`;
-  return `${pos}-${direction}-th-${name}`;
+  // A named anchor's hosted party (viewpoint.md: `gewuhothazozon blohahal`, `[g-west-th-Azozon | bl-house]`) is the
+  // `bl-` word right after it.
+  const word = `${pos}-${direction}-th-${name}`;
+  return detail.hosted ? unit([word, landmarkOf(detail.hosted, tables)]) : word;
 }
 
 /**
@@ -511,6 +518,8 @@ function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListSty
   if (term.kind === "list" && !term.members.length) return verbWord(term, tables, style);
   if (term.kind === "list") return listGloss(term, "g", undefined, listWriters((m) => predicateTerm(m, tables), tables, style), { ...style, standalone: true });
   if (term.kind === "blank") return blankTerm(term, "g", tables, style);
+  // A scope island as a predicate list's member (scope-islands.md#scope-islands: `gerulol { gamezem gul } gal`).
+  if (term.kind === "clause") return clausePredicate(term, tables, style);
   if (term.kind !== "thing") throw noRule(`a ${term.kind} predicate`);
   for (const frame of ownFrames(term.frames)) skip(frame.key, noRule("a thing predicate"));
   return marked(term.frames, predicateWord(term, tables));
@@ -526,11 +535,18 @@ function joinRelationWord(detail: MeaningDetail, tables: ClassifyTables): string
   return unit([`g-${gloss}`, landmarkOf(detail.hosted, tables)]);
 }
 
-/** The identity overlay `gorel` as a predicate, by its gloss on **-l**, and the `bl-` word it hosts right after it. */
+/**
+ * The identity overlay `gorel` as a predicate, by its gloss on **-l**, its degree words before it (longer-chains.md:
+ * `zagayul welazem gorel blazozon`, `[[w-very | g-IDENTITY] | bl-Azozon]`), and the `bl-` word it hosts right after it.
+ */
 function identityWord(detail: MeaningDetail, tables: ClassifyTables): string {
   const gloss = detail.values.gloss;
-  if (!gloss || detail.values.ending !== "l" || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} that is not one plain overlay word`);
-  const word = `g-${gloss}`;
+  if (!gloss || detail.values.ending !== "l" || detail.content || detail.frames?.length) throw noRule(`${detail.key} that is not one plain overlay word`);
+  const degrees = (detail.details ?? []).map((d) => {
+    if (d.key !== "slot:w" || d.details?.length) throw noRule(`${detail.key} that is not one plain overlay word`);
+    return plainWord(d, "w", d.values.root, tables);
+  });
+  const word = unit([...degrees, `g-${gloss}`]);
   return detail.hosted ? unit([word, landmarkOf(detail.hosted, tables)]) : word;
 }
 
@@ -539,8 +555,9 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   const [self, ...rest] = term.details;
   // A built word (built.ts: a role word, a numeric prefix, a label seam) is its own detail, its stem as `root`.
   if (self?.values.built && !rest.length) return plainWord(self, "g", self.values.root, tables);
-  // A number predicate (numbers.md#counts: *there are three cats*): the number word is its own detail.
-  if (self?.key === "lexReading:number" && !rest.length) return numberDetailLeaf(self);
+  // A number predicate (numbers.md#counts: *there are three cats*): the number word is its own detail; a rank that hosts
+  // a party (generations.md: `growamol blazozon`) has its `bl-` word right after it.
+  if (self?.key === "lexReading:number" && !rest.length) return numberDetailLeaf(self, (party) => landmarkOf(party, tables));
   // A sake or feeling word as the predicate (sakes.md#word-shape, how-you-feel.md#feeling-word): the word itself.
   if (self?.key === "lexReading:sake:g" && !rest.length && !term.named) return sakeAdjective(self, tables);
   if (self?.key === STIMULUS && !rest.length && !term.named) return stimulusAdjective(self, tables);

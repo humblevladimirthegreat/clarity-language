@@ -30,12 +30,27 @@ export function beforeNounSpan(detail: MeaningDetail, tables: ClassifyTables): s
 function gSpan(detail: MeaningDetail, pos: "g" | "gl", tables: ClassifyTables): string | undefined {
   if (detail.key !== "unit:writingSpan" || detail.values.pos !== "g") return undefined;
   if (detail.details?.length) throw new Unrealized("noRule", "a /ɡ/ span with words on it");
-  if (detail.kind === "aside") {
-    const [content, ...rest] = detail.content ?? [];
-    if (!content || rest.length || detail.frames?.length) throw new Unrealized("noRule", "an aside on /ɡ/ with no one sentence");
-    return `${pos}-ASIDE[${claimGloss(content, tables)}]`;
-  }
+  if (detail.kind === "aside") return asideGloss(detail, pos, tables);
   const [frame, ...more] = detail.frames ?? [];
   if (detail.kind !== "adjective" || !frame || more.length || frame.family !== "quote" || detail.content) return undefined;
-  return payloadGloss(pos, frame.values, tables);
+  // The span's `side` is where it stands, given by `pos` (`gl` before the noun), not a part of its label.
+  const { side: _side, ...values } = frame.values;
+  return payloadGloss(pos, values, tables);
+}
+
+/** An aside span's one sentence, a reading of its own, under `pos` (`g-ASIDE[…]`). */
+function asideGloss(detail: MeaningDetail, pos: string, tables: ClassifyTables): string {
+  const [content, ...rest] = detail.content ?? [];
+  if (!content || rest.length || detail.frames?.length) throw new Unrealized("noRule", `an aside on /${pos}/ with no one sentence`);
+  return `${pos}-ASIDE[${claimGloss(content, tables)}]`;
+}
+
+/**
+ * A `/w/` aside among an adjective's degree words (spans.md: `zodozel w(zazozon vezuyol) gerulol`,
+ * `[w-ASIDE[z-Azozon | v-tell] | g-red]`), or `undefined` when `detail` is not one.
+ */
+export function degreeSpan(detail: MeaningDetail, tables: ClassifyTables): string | undefined {
+  if (detail.key !== "unit:writingSpan" || detail.values.pos !== "w" || detail.values.side !== undefined || detail.kind !== "aside") return undefined;
+  if (detail.details?.length) throw new Unrealized("noRule", "a /w/ span with words on it");
+  return asideGloss(detail, "w", tables);
 }

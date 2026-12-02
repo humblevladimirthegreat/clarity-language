@@ -96,6 +96,14 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
   }
   const role = newMemberOf(frame, claim.roles);
   if (!role) return reachesOver(frame, slots);
+  // A new member that is names on -n (joins.md#unspecified-member-r-phrase: `zazozon zalazun zahelan zarx vowurol.`): each name
+  // carries its own -n, so the role's words take no ending from the frame.
+  const term = claim.roles[role];
+  const names = term?.kind === "list" ? term.members.every((m) => m.kind === "thing" && m.named) : term?.kind === "thing" && term.named;
+  if (ending === "n" && names) {
+    slots.framed.set(index, role);
+    return true;
+  }
   if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
   slots.endings.set(role, ending);
   slots.framed.set(index, role);
