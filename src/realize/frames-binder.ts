@@ -93,11 +93,28 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
     return true;
   }
   const role = newMemberOf(frame, claim.roles);
-  if (!role) return false;
+  if (!role) return reachesOver(frame, slots);
   if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
   slots.endings.set(role, ending);
   slots.framed.set(index, role);
   return true;
+}
+
+/**
+ * An earlier clause-join member's new-member frame, which the scope stage hands on to each later member
+ * (joins.md#everything-ua: `zodozel vowurol xam zogozel veruvol.`, the second member's view keeps `zodozel`'s frame):
+ * its hosted noun is no role, predicate word or hosted phrase of this member, and the earlier member's noun writes it,
+ * so it writes no word here.
+ */
+function reachesOver(frame: MeaningFrame, slots: FrameSlots): boolean {
+  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return false;
+  if (frame.member !== undefined || frame.holderHost || frame.occasions) return false;
+  const { view } = slots;
+  const hosted = frame.hosted;
+  if (!/\/m\d+$/.test(view.id) || hosted?.kind !== "thing") return false;
+  const claim = view.claim;
+  const terms: unknown[] = [...Object.values(claim.roles), claim.verb, ...claim.predicate, ...claim.details.map((d) => d.hosted)];
+  return !terms.includes(hosted);
 }
 
 /** Binder frames: a join's binder, written by the list it closes, or a new member, by its noun. */

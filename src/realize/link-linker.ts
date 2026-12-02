@@ -2,7 +2,7 @@
  * Sentence linkers and topic words for the realizer: a linker is its `/x/` word starting the sentence's body, after the
  * `/y/` turn words and a fronted discourse hook (the `linker` opening position, body-order.ts,
  * sentence-linkers.md#sentence-linkers), which links the sentence to the one before it again when read; its link
- * carries its gloss. A linker resumed on `-r` carries none, and is not written here. A topic word (topic.md#topic) is
+ * carries its gloss, a linker resumed on `-r` the gloss it resumes (`x-←however`). A topic word (topic.md#topic) is
  * an `/x/` noun the reader records on the same link kind with its root and ending, written in the `topic` position
  * right after any linker.
  */
@@ -13,6 +13,7 @@ import { linkEntry } from "./entries.js";
 import { leafOf, noRule, stemLabel, withPlural } from "./terms.js";
 import { leaf, type Ending } from "./words.js";
 import { linkerNumberLeaf } from "./numbers.js";
+import { payloadGloss } from "./terms-literal.js";
 
 /**
  * A topic word's leaf (topic.md#topic): an introduce on `-l`, `-m` or `-n` as the noun on its ending (`x-dog`,
@@ -45,9 +46,15 @@ export function topicLeaf(values: Record<string, string>, tables: ClassifyTables
 /** A linker link with its gloss, written as its `/x/` word at the start of the body; a topic word, after it. */
 export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   const values = link.values;
+  // A linker resumed on -r (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes and
+  // carries the gloss of the one it resumes: `x-←however`.
   if (values?.gloss) {
-    if (values.ending === "r") return false;
-    words.linkers.push(`x-${values.gloss}`);
+    words.linkers.push(values.ending === "r" ? `x-←${values.gloss}` : `x-${values.gloss}`);
+    return true;
+  }
+  // A topic span (spans.md#pos: `x[odoze]`, `x@[onuren alazun]`), by its payload, in the topic position.
+  if (values?.payload !== undefined && values.bracket) {
+    words.topics.push(payloadGloss("x", values, tables));
     return true;
   }
   // A number word as a linker (special-values.md#special-number-as-discourse: `xrowal`, *finally*), by its number.
@@ -55,9 +62,8 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
     words.linkers.push(linkerNumberLeaf(values.number, values.ending));
     return true;
   }
-  // A resumed linker (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes (`to`) and
-  // carries no gloss; it is not a topic word.
-  if (!values?.root || link.to) return false;
+  // A topic word in a later sentence links to the one before it (`to`) as a linker does; it is written the same.
+  if (!values?.root) return false;
   words.topics.push(topicLeaf(values, tables));
   return true;
 });

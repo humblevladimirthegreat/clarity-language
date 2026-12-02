@@ -1,0 +1,26 @@
+/**
+ * Asides for the realizer (spans.md#pos): a whole sentence in round brackets on a part-of-speech letter
+ * (`th(zemem gelazem)`, `ASIDE[…]`), standing where that letter's word stands: on `/th/` after the verb, as a stance
+ * word may (clause.md#stance-th), on `/h/` before it, as a plain adverb is (clause.md#adverbs-h).
+ */
+import type { MeaningDetail } from "./meaning.js";
+import type { DetailContext, PlacedDetails } from "./details.js";
+import { detailEntry } from "./entries.js";
+import { Unrealized } from "./gaps.js";
+
+/** Where an aside on each letter goes among the placed details. */
+const PLACES: Readonly<Record<string, "after" | "before">> = { th: "after", h: "before" };
+
+/** The `aside` detail realizer (details.ts): `POS-ASIDE[…]`, its sentence written as a reading of its own. */
+export function asideDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
+  const pos = detail.values.pos ?? "";
+  const place = PLACES[pos];
+  if (detail.key !== "unit:writingSpan" || !place) return false;
+  const [content, ...rest] = detail.content ?? [];
+  if (!content || rest.length || !context.clause) throw new Unrealized("noRule", `an aside on /${pos}/ with no one sentence`);
+  out[place].push(`${pos}-ASIDE[${context.clause(content)}]`);
+  return true;
+}
+
+/** Asides among the claim's details. */
+export const ASIDE_DETAILS = detailEntry(["aside"], asideDetail);

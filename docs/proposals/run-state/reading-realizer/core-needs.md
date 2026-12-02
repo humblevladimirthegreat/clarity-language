@@ -22,23 +22,14 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 
 ### From C15 (phase 15)
 
-- `claim` / `slot:newMember` (sentence-linkers.md:190, `zodozel vowurol xam zogozel veruvol.`): an earlier clause-join member's new-member frame, which the scope stage passes to each later member (joins.md#everything-ua), now hosts the term the earlier member read (the same object; `earlierMembers` in `read.ts`). The later member `t:0.0/m1` has two `slot:newMember` frames, both hosted: `zodozel` (no role of m1) and `zogozel` (its `z`). Realizer rule needed (`frames-binder.ts`): a new-member frame whose hosted term is no role or hosted detail of the member is an earlier member's binder reaching over; it writes no word. The dependent-clause case (`zazozon vezuyol balazun darl zodozel veruvol.`) was already right (one hosted frame).
 - `modifier` / `slot:w` (resume-sense.md:48, `zazozon welazem gugowul. zalazun welazer gerulol.`): a plain `/w/` resume the resolver binds now hosts its pronoun term (`bind: content`, antecedent `elephant`), with an `anaphor:content` link, as the `/h/` resume does. The trip is still `ok` (the realizer writes `w-←elephant` from `values.root`); nothing to realize unless the residue unit wants the pronoun path.
 
 ### From C15b (phase 15)
 
 - `overlay:clause_hinge:g` / `lexReading:restrictor` (say-reasons.md:476, `hual zerulal gohem blugalal.`): no reader change needed; the view already reads `zerulal` as the `z` role with an adjective detail `overlay:clause_hinge:g` (`values.gloss` `if`, `ending` `m`), hosting the `bl-` term (`cloud`) and carrying its own `hinge` frame. The trip stops at `relationWord` (`details-likeness.ts:26`, *overlay:clause_hinge:g with its own frame*): a realizer rule writing `g-if` and the hosted `bl-` word.
-- `edge:force` (sentence-linkers.md:75, `yel zodozel vowurol. xezem zogozel veruvol.`): the later sentence's `edge:force` frame now carries `carried` = `linker` and `ask` = `yesNo`. Trip now stops at `actGloss` (`acts.ts:44`, *an act word with its own parts*): write no act word for a `carried: linker` force.
-- `unit:linker` (sentence-linkers.md:229, `zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`): a `-r` linker resuming a published one now has `values.gloss` (`therefore`) and `ending` `r`, no `root`. Trip stops at `linkWords` (`claim.ts:128`): the linker `linkEntry` should write `x-←GLOSS` on `-r`.
 
 ### From C15c (phase 15)
 
-- `unit:writingSpan` aside (`zazozon vowurol th(zemem gelazem).`): the `aside` detail has `values.pos` (`th`, `h`, `g`, `w`) and `bracket` `(`. Realizer: an `aside` detail rule placed by `pos`.
-- `unit:writingSpan` cite mark (`zalazun d~[zazozon vozuyel] varuyol.`, `missingValue`): the quote frame has `values.marks` = `~` (and `@` where present). Realizer: `frames-span.ts` `quoteFrame` reads `marks`.
-- `unit:writingSpan` editorial close (`zazozon d[abezum#] vezuyol.`, `different` at `values.close`): the quote frame has `values.close` (`#`, `|`, `#|`). Realizer: write it inside the closing bracket.
-- `unit:writingSpan` loan on a describing letter (`zazozon h<allegro> vowurol.`, `missingValue`): its quote frame has `values.payload`, `bracket` `<`, `pos` `h` (and `marks`). Realizer: `quoteFrame` writes `h<…>` from them.
-- `edge:interjection` opaque reaction (`y<Wow>.`): the interjection frame has `values.payload` `Wow`, `bracket` `<` (and `marks`); now `noRule` in `interjectionGloss` (acts.ts) instead of `missingValue`.
-- `unit:linker` topic span (`x[odoze] zazozon vowurol.`, `x@[onuren alazun] dalen vozuyel.`): the link's `values` hold `payload`, `bracket`, `marks`, `pos` `x`, `ending`. Realizer: the topic word `linkEntry` writes `x-CITE[…]` / `x-NAME.CITE[…]`.
 - `hookJob:genitive` (12 trips) and `hookJob:extraNoun` with `onLeft` (`zazozon danal om balazun vayebel.` extra-noun-hooks.md:133, `zazozon vowurol al bohahal em buwen.` :141): the hook is now a detail of the term it follows (`danal`, `bohahal`), keeping `values.onLeft`; trips now stop at `noRule … term detail hookJob:genitive` in `adjective` (terms.ts). Realizer: a term-detail rule writing the hook and its `/b/` after the noun.
 
 ### From C15d (phase 15)

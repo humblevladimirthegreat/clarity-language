@@ -188,6 +188,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     degree: (detail) => plainWord(detail, "w", detail.values.root, tables),
     endingOf: (term) => hostedEndings.get(term),
     restrictor: (frame) => restrictorOnHook(frame, tables),
+    clause: (reading) => claimGloss(reading, tables),
   };
   // A blank that completes another word comes first together with that word (questions.md#fill-ask: `el bar`, `abam zar`).
   const hostsBlank = (detail: MeaningDetail): boolean => detail.hosted?.kind === "blank";

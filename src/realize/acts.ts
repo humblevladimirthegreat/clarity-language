@@ -148,6 +148,9 @@ export const isStatementAct = (frame: MeaningFrame): boolean =>
 export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
   if (frame.key === "reading:greeting") return isGreeting(frame, slots);
   if (frame.key !== "edge:force") return false;
+  // An act a sentence linker carries over from the sentence before (sentence-linkers.md#sentence-linkers: `yel … xezem
+  // …`, the later sentence asks too): the earlier sentence's act word writes it, so this one writes no word.
+  if (frame.values.carried === "linker") return true;
   if (slots.acts.length > 1 || !isStatementAct(frame) || unpairedSpan(frame, slots)) slots.actWords.push(actGloss(frame, slots.tables));
   return true;
 }

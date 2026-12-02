@@ -91,7 +91,12 @@ const indexes = new WeakMap<ClassifyTables, GlossIndex>();
  * spelling does not parse to one tree, a `noParse` gap, each filed under `key`. With `phrase`, the line has no end mark.
  */
 export function spellGloss(gloss: string, key: string, tables: ClassifyTables, options: RealizeOptions = {}): Realized {
-  const ageben = spell({ gloss, english: "" }, tables, options) ?? inContext(gloss, tables, options);
+  // A resumed `/x/` word after the turn's earlier lines first: spelled alone, with nothing before it to resume, it
+  // parses only as one pinned to a sense (resume-sense.md#resume-sense: `xahorm` for `xahor`), which the line does not
+  // mean. Any other line alone first: a plain resume's label is its antecedent's, which the line alone keeps.
+  const ageben = /(^|[\s[|])x-←/.test(gloss)
+    ? (inContext(gloss, tables, options) ?? spell({ gloss, english: "" }, tables, options))
+    : (spell({ gloss, english: "" }, tables, options) ?? inContext(gloss, tables, options));
   if (ageben) return { gloss, ageben };
   let index = indexes.get(tables);
   if (!index) indexes.set(tables, (index = buildGlossIndex(tables)));

@@ -1,0 +1,39 @@
+/** Asides (details-aside.ts): `POS-ASIDE[…]`, after the verb on `/th/`, before it on `/h/`. */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { MeaningDetail, MeaningReading } from "./meaning.js";
+import type { DetailContext, PlacedDetails } from "./details.js";
+import { asideDetail } from "./details-aside.js";
+import { Unrealized } from "./gaps.js";
+
+const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });
+const context = (clause = true): DetailContext => ({
+  phrase: (_term, part) => `${part}-x`,
+  degree: () => "w-very",
+  endingOf: () => undefined,
+  landmark: () => "bl-x",
+  adverb: () => "h-x",
+  extraNouns: [],
+  ...(clause ? { clause: (reading: MeaningReading) => `said:${reading.id}` } : {}),
+});
+const SENTENCE: MeaningReading = { id: "t/a2", frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [] };
+const aside = (pos: string, content: MeaningReading[] = [SENTENCE]): MeaningDetail => ({ kind: "aside", key: "unit:writingSpan", values: { bracket: "(", pos, ending: "l" }, content });
+
+describe("asideDetail", () => {
+  it("writes an aside on /th/ after the verb, its sentence as a reading (spans.md#pos)", () => {
+    const placed = out();
+    assert.equal(asideDetail(aside("th"), placed, context()), true);
+    assert.deepEqual(placed.after, ["th-ASIDE[said:t/a2]"]);
+  });
+  it("writes an aside on /h/ before the verb, where a plain adverb stands", () => {
+    const placed = out();
+    assert.equal(asideDetail(aside("h"), placed, context()), true);
+    assert.deepEqual(placed.before, ["h-ASIDE[said:t/a2]"]);
+  });
+  it("leaves an aside on another letter to a gap, and has no rule with no one sentence", () => {
+    assert.equal(asideDetail(aside("g"), out(), context()), false);
+    assert.throws(() => asideDetail(aside("th", []), out(), context()), Unrealized);
+    assert.throws(() => asideDetail(aside("th"), out(), context(false)), Unrealized);
+  });
+});

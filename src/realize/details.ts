@@ -7,7 +7,7 @@
  * its `values.gloss`.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
+import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
 import { coversLater } from "./frames-order.js";
@@ -105,6 +105,8 @@ export type DetailWriters = {
   endingOf: (term: MeaningTerm) => Ending | undefined;
   /** A restrictor on the next word (restrictors.md#on-the-following-adjective-w), right before a hook (`[w-never | in]`). */
   restrictor?: (frame: MeaningFrame) => string;
+  /** A whole sentence a detail holds (an aside, spans.md#pos), written as a reading of its own. */
+  clause?: (reading: MeaningReading) => string;
 };
 
 /**

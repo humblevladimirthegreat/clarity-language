@@ -25,15 +25,20 @@ describe("sentence linker links", () => {
     assert.deepEqual(run({ ending: "m", gloss: "however" }), { done: true, linkers: ["x-however"] });
     assert.deepEqual(run({ series: "u", ending: "n", gloss: "and-then-not" }), { done: true, linkers: ["x-and-then-not"] });
   });
-  it("leave a linker with no gloss, or a resumed one, to the noRule gap", () => {
+  it("leave a linker with no gloss to the noRule gap", () => {
     assert.deepEqual(run({ ending: "l" }), { done: false, linkers: [] });
-    assert.deepEqual(run({ ending: "r", gloss: "therefore" }), { done: false, linkers: [] });
     assert.deepEqual(run(undefined), { done: false, linkers: [] });
   });
 
-  it("leave a resumed linker, which links back to its sentence, to the noRule gap", () => {
-    const link = { kind: "linker", key: "unit:linker", values: { ending: "r", root: "eze" }, to: "t:0.1" } as unknown as MeaningLink;
-    assert.equal(LINKER_LINKS.value(link, { front: [], resumes: [], polar: [], linkers: [], topics: [] }, tables), false);
+  it("write a linker resumed on -r by the gloss it resumes (sentence-linkers.md#sentence-linkers)", () => {
+    assert.deepEqual(run({ ending: "r", gloss: "therefore" }), { done: true, linkers: ["x-←therefore"] });
+  });
+
+  it("write a topic word in a later sentence, which links back to the one before it, as a topic word", () => {
+    const link = { kind: "linker", key: "unit:linker", values: { ending: "n", root: "alazu" }, to: "t:0.0" } as unknown as MeaningLink;
+    const words = { front: [], resumes: [], polar: [], linkers: [], topics: [] as string[] };
+    assert.equal(LINKER_LINKS.value(link, words, loadDefaultTables()), true);
+    assert.deepEqual(words.topics, ["x-Alazun"]);
   });
 });
 
