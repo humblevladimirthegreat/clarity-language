@@ -16,8 +16,9 @@
  * finishes, so a run in the background shows progress; at the end the log holds the full output.
  *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
- * never commit, so that is the unit's whole change). It takes the heavy lock shared
- * (scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for a full build. `--since REV` adds the
+ * never commit, so that is the unit's whole change). It takes its orchestrator's heavy lock shared
+ * (scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's
+ * full build. `--since REV` adds the
  * paths that differ between HEAD and its merge base with REV, so a committed branch (or a rebase)
  * is checked against what it adds to REV; it implies --changed. It runs build.mjs's lint jobs one at
  * a time under the same labels (`tsc` only when something other than Markdown or plain text
@@ -25,7 +26,7 @@
  * files, each changed source's sibling test, and the tests recorded as reading a changed doc
  * (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; a test with no current record runs for
  * any doc change, and `npm run test-doc-reads -- --write FILE…` records it). While unit worktrees
- * exist (scripts/lib/wave-active.ts) the tests run in one shard and the doc-reading tests are left
+ * of this run exist (scripts/lib/wave-active.ts) the tests run in one shard and the doc-reading tests are left
  * to the phase's full verify, so four checks fit beside it; otherwise they run in four shards;
  * no site build, `lint game`, eslint, flashcards or full test suite, and no `cheat-sheet-blocks --write`.
  * A change to checkpoint material (a page with a Practice section, the drill allowlist, a `core`
@@ -195,7 +196,7 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   const hasPractice = (rel: string) => readFileSync(join(REPO_ROOT, rel), "utf8").split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
   const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since) : [])])];
   const unrecorded: string[] = [];
-  // While unit worktrees exist each check must stay small: one test shard, and the doc-reading tests wait for the phase's full verify.
+  // While this run's unit worktrees exist each check must stay small: one test shard, and the doc-reading tests wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
   const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice, wave ? undefined : docTestsFor(unrecorded));
   const log: string[] = [];

@@ -1,30 +1,71 @@
-// One heavy run at a time across the main checkout and every git worktree: `build.mjs` and a full
-// `npm test` call holdHeavyLock() before their first job. A scoped check (`verify --changed` or
-// `--since`) takes the same lock shared: any number of scoped checks run together, but a heavy run
-// waits for them to finish, and they wait for it, so a full run's four test shards never share the
-// machine's memory with a check. It re-runs the calling script under
-// `flock` on `heavy.lock` in the git common directory, which every checkout of the repo shares.
-// The first try is `flock -n -E 75`; when another checkout holds the lock it prints one waiting
-// line and runs under a blocking `flock`. The re-run script, and every job it spawns, inherits the
-// lock's file descriptor, so the lock lasts as long as the process that owns the jobs. The re-run
-// gets HEAVY_LOCK_HELD=1, and a process that sees it takes no lock (the build's own `npm test`, a
-// scoped check's lints and tests).
+// One heavy run at a time per orchestrator: `build.mjs` and a full `npm test` call holdHeavyLock()
+// before their first job. A scoped check (`verify --changed` or `--since`) takes the same lock
+// shared: any number of scoped checks run together, but a heavy run waits for them to finish, and
+// they wait for it, so a full run's four test shards never share the machine's memory with a check.
+// The lock is `heavy.lock` in the orchestrator checkout's own git directory: `.git/` for the main
+// checkout, `.git/worktrees/<name>/` for a run checkout. So a proposal run in its own checkout
+// never waits on another run's build; several runs at once happen only on a machine with the
+// memory for them. A unit worktree shares the lock of the checkout that made it: `unit-worktree add`
+// writes UNIT_OWNER_FILE into the unit's git directory (recordUnitOwner).
+// It re-runs the calling script under `flock` on that file. The first try is `flock -n -E 75`;
+// when another holder has the lock it prints one waiting line and runs under a blocking `flock`.
+// The re-run script, and every job it spawns, inherits the lock's file descriptor, so the lock
+// lasts as long as the process that owns the jobs. The re-run gets HEAVY_LOCK_HELD=1, and a process
+// that sees it takes no lock (the build's own `npm test`, a scoped check's lints and tests).
 // Without `flock` (macOS) or outside git, the script runs unlocked. HEAVY_LOCK_PATH names another
 // lock file (tests use a temp file, so they never contend with a real build).
 import { spawn, spawnSync } from "node:child_process";
-import { closeSync, openSync } from "node:fs";
-import { join } from "node:path";
+import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 /** flock's exit code when `-n` finds the lock taken; explicit, since plain `flock -n` exits 1, like a failed build. */
 const BUSY = 75;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 };
+const LOCK_FILE = "heavy.lock";
+/** In a unit worktree's git directory: `{ owner, lock }`, the checkout that made the unit and the lock it shares. */
+export const UNIT_OWNER_FILE = "unit-owner.json";
 
-/** The shared lock file for the checkout at `root`, or null outside git. HEAVY_LOCK_PATH overrides it. */
+/** `git rev-parse <args>` in `root`, or null. Drops the variables that would point git at another repository. */
+function gitPath(root, args) {
+  if (!existsSync(root)) return null;
+  const env = { ...process.env };
+  for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"]) delete env[name];
+  const git = spawnSync("git", ["rev-parse", ...args], { cwd: root, encoding: "utf8", env });
+  return git.status === 0 && git.stdout.trim() ? git.stdout.trim() : null;
+}
+
+/** The record `unit-worktree add` left in the unit worktree at `root`, or null (not a unit worktree, or unreadable). */
+export function unitOwner(root) {
+  const gitDir = gitPath(root, ["--absolute-git-dir"]);
+  const file = gitDir && join(gitDir, UNIT_OWNER_FILE);
+  if (!file || !existsSync(file)) return null;
+  try {
+    const record = JSON.parse(readFileSync(file, "utf8"));
+    return typeof record.owner === "string" && typeof record.lock === "string" ? record : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Record in the new unit worktree at `unit` that it belongs to the checkout at `from`: the checkout
+ * `from` belongs to (itself, or its own owner when it is a unit), and that checkout's lock.
+ */
+export function recordUnitOwner(unit, from) {
+  const gitDir = gitPath(unit, ["--absolute-git-dir"]);
+  if (!gitDir) throw new Error(`${unit} is not a git checkout`);
+  const record = unitOwner(from) ?? { owner: resolve(from), lock: heavyLockPath(from, {}) };
+  if (!record.lock) throw new Error(`${from} is not a git checkout`);
+  writeFileSync(join(gitDir, UNIT_OWNER_FILE), `${JSON.stringify(record, null, 2)}\n`);
+}
+
+/** The lock file for the checkout at `root`, or null outside git. HEAVY_LOCK_PATH overrides it. */
 export function heavyLockPath(root, env = process.env) {
   if (env.HEAVY_LOCK_PATH) return env.HEAVY_LOCK_PATH;
-  const git = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: root, encoding: "utf8" });
-  if (git.status !== 0 || !git.stdout.trim()) return null;
-  return join(git.stdout.trim(), "heavy.lock");
+  const owner = unitOwner(root);
+  if (owner) return owner.lock;
+  const gitDir = gitPath(root, ["--absolute-git-dir"]);
+  return gitDir && join(gitDir, LOCK_FILE);
 }
 
 function hasFlock() {
@@ -69,7 +110,7 @@ export async function holdHeavyLock(root, { shared = false } = {}) {
   const mode = shared ? ["-s"] : [];
   let code = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env);
   if (code === BUSY) {
-    console.error(`waiting for another checkout's ${shared ? "build" : "build or checks"} to finish (${lock})`);
+    console.error(`waiting for ${shared ? "a build" : "a build or checks"} on this lock to finish (${lock})`);
     code = await runFlock(mode, lock, command, env);
   }
   process.exit(code);

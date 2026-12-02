@@ -83,7 +83,7 @@
     "reads": []
   },
   "scripts/lib/heavy-lock.test.ts": {
-    "hash": "14feaa296f4d",
+    "hash": "3dd89f840fc7",
     "reads": []
   },
   "scripts/lib/ipa-clips.test.ts": {
@@ -551,7 +551,7 @@
     "reads": []
   },
   "scripts/lib/wave-active.test.ts": {
-    "hash": "19cbf6a7e4df",
+    "hash": "c35bef16c87c",
     "reads": []
   },
   "scripts/lint-anchors.test.ts": {
@@ -571,7 +571,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "5f12f62c3ef8",
+    "hash": "031fb0bc0068",
     "reads": []
   },
   "src/claritish-editor/data.test.ts": {

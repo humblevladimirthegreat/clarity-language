@@ -20,6 +20,7 @@ import { dirname, isAbsolute, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { unitOwner } from "./lib/heavy-lock.mjs";
 import { UnitWorktreeError, addUnits, listUnits, mergeUnits, pendingCommits, removeUnits, worktreePath } from "./unit-worktree.ts";
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "unit-worktree.ts");
@@ -92,7 +93,7 @@ describe("unit-worktree add", () => {
     write(join(run, "tmp", "state", "verify-baseline.json"), '{"run":true}');
     write(join(run, "tmp", "cache", "eslint"), "run cache");
     const [path] = add(run, "U1");
-    assert.equal(path, join(repo, "tmp", "worktrees", "U1"), "under the main checkout");
+    assert.equal(path, join(repo, "tmp", "worktrees", "run.U1"), "under the main checkout, keyed by the run's folder");
     assert.equal(readFileSync(join(path, "tmp", "state", "verify-baseline.json"), "utf8"), '{"run":true}');
     assert.equal(readFileSync(join(path, "tmp", "cache", "eslint"), "utf8"), "run cache");
     assert.equal(readlinkSync(join(path, "node_modules")), join(repo, "node_modules"));
@@ -126,6 +127,31 @@ describe("unit-worktree add", () => {
     const [u2] = add(u1, "U2");
     assert.equal(u2, join(repo, "tmp", "worktrees", "U2"));
     assert.equal(git(u2, "rev-parse", "HEAD"), git(u1, "rev-parse", "HEAD"));
+  });
+
+  it("keys each run checkout's units by its folder, so two runs and the main checkout can all have a U1", () => {
+    const a = join(repo, "run-a");
+    const b = join(repo, "run-b");
+    git(repo, "worktree", "add", "--quiet", "-b", "run/a", a);
+    git(repo, "worktree", "add", "--quiet", "-b", "run/b", b);
+    const [ua] = add(a, "U1");
+    const [ub] = add(b, "U1");
+    const [um] = add(repo, "U1");
+    assert.deepEqual([ua, ub, um], ["run-a.U1", "run-b.U1", "U1"].map((key) => join(repo, "tmp", "worktrees", key)));
+    assert.equal(git(ua, "rev-parse", "--abbrev-ref", "HEAD"), "unit/run-a.U1");
+    const [ua2] = add(ua, "U2");
+    assert.equal(ua2, join(repo, "tmp", "worktrees", "run-a.U2"), "a unit made from a run's unit keeps the run's key");
+  });
+
+  it("records the checkout a unit belongs to and the heavy lock it shares", () => {
+    const run = join(repo, "run");
+    git(repo, "worktree", "add", "--quiet", "-b", "run/x", run);
+    const [u1] = add(run, "U1");
+    const [u2] = add(u1, "U2");
+    const record = { owner: run, lock: join(repo, ".git", "worktrees", "run", "heavy.lock") };
+    assert.deepEqual(unitOwner(u1), record);
+    assert.deepEqual(unitOwner(u2), record);
+    assert.deepEqual(unitOwner(add(repo, "U3")[0]), { owner: repo, lock: join(repo, ".git", "heavy.lock") });
   });
 });
 
@@ -211,6 +237,26 @@ describe("unit-worktree list", () => {
         ["U2", "unit/U2", 0, 0, worktreePath(repo, "U2")],
       ],
     );
+  });
+
+  it("lists only this checkout's run, by plain ID; merge and remove take the plain ID too", () => {
+    const run = join(repo, "run");
+    git(repo, "worktree", "add", "--quiet", "-b", "run/x", run);
+    const [ur] = add(run, "U1");
+    add(repo, "U9");
+    commit(ur, "b.txt", "b\n");
+    assert.deepEqual(
+      listUnits(run).map(({ id, branch, ahead }) => [id, branch, ahead]),
+      [["U1", "unit/run.U1", 1]],
+    );
+    assert.deepEqual(
+      listUnits(repo).map(({ id }) => id),
+      ["U9"],
+    );
+    assert.deepEqual(mergeUnits(run, ["U1"]), { ok: true, picked: [{ id: "U1", commits: 1 }] });
+    assert.deepEqual(pendingCommits(run, "U1"), []);
+    assert.deepEqual(removeUnits(run, ["U1"]), [ur]);
+    assert.equal(git(repo, "branch", "--list", "unit/run.U1"), "");
   });
 });
 

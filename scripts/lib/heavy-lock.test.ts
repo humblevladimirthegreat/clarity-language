@@ -2,11 +2,13 @@
 // HEAVY_LOCK_PATH at a temp file, so it never contends with a real build's heavy.lock.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { heavyLockPath, recordUnitOwner, unitOwner } from "./heavy-lock.mjs";
 
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heavy-lock.mjs")).href;
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
@@ -62,7 +64,7 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     assert.equal(ra.code, 0);
     assert.equal(rb.code, 0);
     assert.deepEqual(lines(), ["a start", "a end", "b start", "b end"]);
-    assert.match(rb.out, /^waiting for another checkout's build or checks to finish \(.*heavy\.lock\)$/m);
+    assert.match(rb.out, /^waiting for a build or checks on this lock to finish \(.*heavy\.lock\)$/m);
     assert.doesNotMatch(ra.out, /waiting/);
   });
 
@@ -87,8 +89,8 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     const late = holder("late", 0, { SHARED: "1" });
     const [, rb, rl] = await Promise.all([check.done, build.done, late.done]);
     assert.deepEqual(lines(), ["check start", "check end", "build start", "build end", "late start", "late end"]);
-    assert.match(rb.out, /^waiting for another checkout's build or checks to finish/m);
-    assert.match(rl.out, /^waiting for another checkout's build to finish/m);
+    assert.match(rb.out, /^waiting for a build or checks on this lock to finish/m);
+    assert.match(rl.out, /^waiting for a build on this lock to finish/m);
   });
 
   it("HEAVY_LOCK_HELD=1 takes no lock", async () => {
@@ -126,5 +128,50 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     assert.equal(rb.code, 0);
     assert.deepEqual(lines(), ["a start", "b start", "b end"]);
     await a.done;
+  });
+});
+
+// A throwaway repository in the OS temp directory; the env `{}` keeps a HEAVY_LOCK_PATH set around the test out.
+describe("heavy lock path", () => {
+  let repo = "";
+  const git = (cwd: string, ...args: string[]): string => {
+    const run = spawnSync("git", args, { cwd, encoding: "utf8" });
+    assert.equal(run.status, 0, `git ${args.join(" ")}: ${run.stderr}`);
+    return run.stdout.trim();
+  };
+  const worktree = (from: string, branch: string, path: string): string => {
+    git(from, "worktree", "add", "--quiet", "-b", branch, path);
+    return path;
+  };
+
+  before(() => {
+    repo = realpathSync(mkdtempSync(join(tmpdir(), "heavy-lock-path-")));
+    git(repo, "init", "--quiet", "-b", "main");
+    git(repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "init");
+  });
+  after(() => rmSync(repo, { recursive: true, force: true }));
+
+  it("gives the main checkout and each run checkout a lock of its own", () => {
+    const a = worktree(repo, "run/a", join(repo, "run-a"));
+    const b = worktree(repo, "run/b", join(repo, "run-b"));
+    assert.equal(heavyLockPath(repo, {}), join(repo, ".git", "heavy.lock"));
+    assert.equal(heavyLockPath(a, {}), join(repo, ".git", "worktrees", "run-a", "heavy.lock"));
+    assert.equal(heavyLockPath(b, {}), join(repo, ".git", "worktrees", "run-b", "heavy.lock"));
+  });
+
+  it("a unit worktree shares the lock of the checkout that made it, through a unit made from a unit", () => {
+    const run = worktree(repo, "run/c", join(repo, "run-c"));
+    const u1 = worktree(run, "unit/run-c.U1", join(repo, "tmp", "worktrees", "run-c.U1"));
+    const u2 = worktree(u1, "unit/run-c.U2", join(repo, "tmp", "worktrees", "run-c.U2"));
+    const main = worktree(repo, "unit/U1", join(repo, "tmp", "worktrees", "U1"));
+    recordUnitOwner(u1, run);
+    recordUnitOwner(u2, u1);
+    recordUnitOwner(main, repo);
+    const runLock = heavyLockPath(run, {});
+    assert.equal(unitOwner(run), null);
+    assert.deepEqual(unitOwner(u2), { owner: run, lock: runLock });
+    assert.equal(heavyLockPath(u1, {}), runLock);
+    assert.equal(heavyLockPath(u2, {}), runLock);
+    assert.equal(heavyLockPath(main, {}), join(repo, ".git", "heavy.lock"));
   });
 });

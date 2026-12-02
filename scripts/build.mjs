@@ -8,8 +8,8 @@
 // a Failures footer: each failing job's issue lines with file:line, last. BUILD_VERBOSE=1 also
 // prints every job's full output. BUILD_OFFLINE=1 (set by .claude/cloud-setup-script.sh) builds the
 // site without downloading the CMU dictionary when it isn't cached (docs/grammar/.vitepress/config.ts).
-// One build at a time across all checkouts: it runs under the heavy lock (scripts/lib/heavy-lock.mjs),
-// and SIGINT / SIGTERM stop its jobs too.
+// One build at a time per orchestrator checkout and its unit worktrees: it runs under that checkout's
+// heavy lock (scripts/lib/heavy-lock.mjs), and SIGINT / SIGTERM stop its jobs too.
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

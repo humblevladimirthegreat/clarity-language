@@ -1,27 +1,32 @@
 /**
  * One git worktree per proposal unit, so units can run in parallel: `npm run unit-worktree -- <command>`.
  *
- * - `add <ID>…`: a worktree at `tmp/worktrees/<ID>` of the main checkout, on a new branch `unit/<ID>`
- *   from the current HEAD. Refuses while the checkout has uncommitted changes to tracked files (the
- *   worktree would not see them). From the checkout it runs in (the main checkout or a run checkout),
- *   symlinks `node_modules` and `.venv` (to their real directories), copies `tmp/cache/` and the
- *   top-level `tmp/state/*.json`, makes an empty `tmp/scratch/` for the unit's probes and scripts, and
- *   prints each worktree's absolute path.
+ * - `add <ID>…`: a worktree at `tmp/worktrees/<key>` of the main checkout, on a new branch `unit/<key>`
+ *   from the current HEAD. The key is the ID for a unit of the main checkout, and `<run>.<ID>` for a
+ *   unit of a run checkout, `<run>` being that checkout's folder name, so two runs can both have a
+ *   `U1` (unitKey). Refuses while the checkout has uncommitted changes to tracked files (the
+ *   worktree would not see them). Records in the unit's git directory which checkout it belongs to
+ *   and so which heavy lock it shares (scripts/lib/heavy-lock.mjs). From the checkout it runs in (the
+ *   main checkout or a run checkout), symlinks `node_modules` and `.venv` (to their real
+ *   directories), copies `tmp/cache/` and the top-level `tmp/state/*.json`, makes an empty
+ *   `tmp/scratch/` for the unit's probes and scripts, and prints each worktree's absolute path.
  * - `merge <ID>…`: cherry-picks each unit branch's commits not yet on the current branch, in the order
  *   given. Stops at the first conflict, names the files, and leaves the cherry-pick to resolve or abort.
- * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<ID>`. Refuses while the branch
+ * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<key>`. Refuses while the branch
  *   has commits not on the current branch, unless `--force`.
- * - `list`: each unit worktree with its branch, commits ahead, and changed-file count.
+ * - `list`: each unit worktree of this checkout's run with its branch, commits ahead, and changed-file count.
  *
- * Works from the main checkout or any worktree: the main checkout is the parent of the git common
- * directory. Every path it prints is absolute.
+ * Every command takes plain IDs and finds the key from the checkout it runs in. Works from the main
+ * checkout or any worktree: the main checkout is the parent of the git common directory. Every path
+ * it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync, symlinkSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { tmpRel } from "../src/tmp-paths.ts";
+import { recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -65,11 +70,30 @@ export function mainRoot(cwd: string): string {
   return dirname(resolve(cwd, git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"])));
 }
 
-export const unitBranch = (id: string): string => BRANCH_PREFIX + id;
+export const unitBranch = (key: string): string => BRANCH_PREFIX + key;
 
-/** The absolute worktree path of unit `id`, under the main checkout's `tmp/worktrees/`. */
-export function worktreePath(main: string, id: string): string {
-  return join(main, tmpRel("worktrees", id));
+/** The absolute worktree path of the unit with `key`, under the main checkout's `tmp/worktrees/`. */
+export function worktreePath(main: string, key: string): string {
+  return join(main, tmpRel("worktrees", key));
+}
+
+/** The checkout whose units `checkout` makes and merges: itself, or the owner its unit record names. */
+function ownerRoot(checkout: string): string {
+  return resolve(unitOwner(checkout)?.owner ?? checkout);
+}
+
+/**
+ * What a unit ID gets in front of it in the checkout `cwd` is in: nothing for the main checkout's
+ * units, `<run>.` for a run checkout's, where `<run>` is the folder name of the run checkout.
+ */
+function keyPrefix(cwd: string): string {
+  const owner = ownerRoot(checkoutRoot(cwd));
+  return owner === resolve(mainRoot(cwd)) ? "" : `${basename(owner)}.`;
+}
+
+/** The worktree and branch key of unit `id` made from the checkout `cwd` is in (see keyPrefix). */
+export function unitKey(cwd: string, id: string): string {
+  return keyPrefix(cwd) + id;
 }
 
 function checkIds(ids: string[]): void {
@@ -89,9 +113,13 @@ function trackedChanges(checkout: string): string[] {
   return lines(git(checkout, ["status", "--porcelain", "--untracked-files=no"]));
 }
 
-/** Commits on `unit/<id>` with no equivalent on the current branch, oldest first. */
+function pendingOn(checkout: string, branch: string): string[] {
+  return lines(git(checkout, ["rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", `HEAD...${branch}`]));
+}
+
+/** Commits on unit `id`'s branch with no equivalent on the current branch, oldest first. */
 export function pendingCommits(checkout: string, id: string): string[] {
-  return lines(git(checkout, ["rev-list", "--reverse", "--right-only", "--cherry-pick", "--no-merges", `HEAD...${unitBranch(id)}`]));
+  return pendingOn(checkout, unitBranch(unitKey(checkout, id)));
 }
 
 /**
@@ -130,15 +158,17 @@ export function addUnits(cwd: string, ids: string[]): string[] {
       `${checkout} has uncommitted changes to tracked files; a worktree would not see them. Commit or stash first:\n${dirty.join("\n")}`,
     );
   }
-  for (const id of ids) {
-    if (existsSync(worktreePath(main, id))) throw new UnitWorktreeError(`${worktreePath(main, id)} already exists`);
-    if (branchExists(checkout, unitBranch(id))) throw new UnitWorktreeError(`branch ${unitBranch(id)} already exists`);
+  const keys = ids.map((id) => unitKey(cwd, id));
+  for (const key of keys) {
+    if (existsSync(worktreePath(main, key))) throw new UnitWorktreeError(`${worktreePath(main, key)} already exists`);
+    if (branchExists(checkout, unitBranch(key))) throw new UnitWorktreeError(`branch ${unitBranch(key)} already exists`);
   }
   const head = git(checkout, ["rev-parse", "HEAD"]);
-  return ids.map((id) => {
-    const path = worktreePath(main, id);
+  return keys.map((key) => {
+    const path = worktreePath(main, key);
     mkdirSync(dirname(path), { recursive: true });
-    git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(id), path, head]);
+    git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(key), path, head]);
+    recordUnitOwner(path, checkout);
     seedWorktree(checkout, path);
     return path;
   });
@@ -164,13 +194,14 @@ export function generatedFiles(checkout: string, commits: readonly string[]): st
 export function mergeUnits(cwd: string, ids: string[]): MergeResult {
   checkIds(ids);
   const checkout = checkoutRoot(cwd);
+  const branch = new Map(ids.map((id) => [id, unitBranch(unitKey(cwd, id))]));
   for (const id of ids) {
-    if (!branchExists(checkout, unitBranch(id))) throw new UnitWorktreeError(`no branch ${unitBranch(id)}`);
+    if (!branchExists(checkout, branch.get(id)!)) throw new UnitWorktreeError(`no branch ${branch.get(id)}`);
   }
   const dirty = trackedChanges(checkout);
   if (dirty.length) throw new UnitWorktreeError(`${checkout} has uncommitted changes to tracked files; commit or stash first:\n${dirty.join("\n")}`);
-  const pending = new Map(ids.map((id) => [id, pendingCommits(checkout, id)]));
-  const generated = ids.flatMap((id) => generatedFiles(checkout, pending.get(id)!).map((hit) => `${unitBranch(id)} ${hit}`));
+  const pending = new Map(ids.map((id) => [id, pendingOn(checkout, branch.get(id)!)]));
+  const generated = ids.flatMap((id) => generatedFiles(checkout, pending.get(id)!).map((hit) => `${branch.get(id)} ${hit}`));
   if (generated.length) {
     throw new UnitWorktreeError(
       `a pending unit commit touches a generated file; drop it from the commit (the generator's output stays unstaged) and rerun:\n${generated.join("\n")}`,
@@ -196,23 +227,24 @@ export function removeUnits(cwd: string, ids: string[], force = false): string[]
   checkIds(ids);
   const checkout = checkoutRoot(cwd);
   const main = mainRoot(cwd);
+  const key = new Map(ids.map((id) => [id, unitKey(cwd, id)]));
   for (const id of ids) {
-    if (resolve(checkout) === resolve(worktreePath(main, id))) throw new UnitWorktreeError(`run remove ${id} from another checkout than its own worktree`);
-    if (force || !branchExists(checkout, unitBranch(id))) continue;
-    const pending = pendingCommits(checkout, id);
+    const branch = unitBranch(key.get(id)!);
+    if (resolve(checkout) === resolve(worktreePath(main, key.get(id)!))) throw new UnitWorktreeError(`run remove ${id} from another checkout than its own worktree`);
+    if (force || !branchExists(checkout, branch)) continue;
+    const pending = pendingOn(checkout, branch);
     if (pending.length) {
-      throw new UnitWorktreeError(
-        `${unitBranch(id)} has ${pending.length} commit(s) not on the current branch; run merge ${id} first, or remove --force to drop them`,
-      );
+      throw new UnitWorktreeError(`${branch} has ${pending.length} commit(s) not on the current branch; run merge ${id} first, or remove --force to drop them`);
     }
   }
   const registered = new Set(listWorktrees(main).map((entry) => resolve(entry.path)));
   return ids.map((id) => {
-    const path = worktreePath(main, id);
+    const path = worktreePath(main, key.get(id)!);
+    const branch = unitBranch(key.get(id)!);
     if (registered.has(resolve(path))) git(main, ["worktree", "remove", "--force", path]);
     else if (existsSync(path)) throw new UnitWorktreeError(`${path} exists but is not a registered worktree; remove it by hand`);
     git(main, ["worktree", "prune"]);
-    if (branchExists(main, unitBranch(id))) git(main, ["branch", "-D", unitBranch(id)]);
+    if (branchExists(main, branch)) git(main, ["branch", "-D", branch]);
     return path;
   });
 }
@@ -242,19 +274,27 @@ export interface UnitInfo {
   changedFiles: number;
 }
 
-/** Each unit worktree: commits ahead of the current branch, and files changed since it forked (committed or not). */
+/**
+ * Each unit worktree of this checkout's run (made from it or from one of its units): commits ahead
+ * of the current branch, and files changed since it forked (committed or not). Another run's units
+ * are left out; a unit with no record counts as the main checkout's.
+ */
 export function listUnits(cwd: string): UnitInfo[] {
   const checkout = checkoutRoot(cwd);
   const main = mainRoot(cwd);
+  const owner = ownerRoot(checkout);
+  const prefix = keyPrefix(cwd);
   return listWorktrees(main)
     .filter((entry): entry is Required<WorktreeEntry> => Boolean(entry.branch?.startsWith(BRANCH_PREFIX)))
+    .filter((entry) => resolve(unitOwner(entry.path)?.owner ?? main) === owner)
     .map((entry) => {
-      const id = entry.branch.slice(BRANCH_PREFIX.length);
+      const key = entry.branch.slice(BRANCH_PREFIX.length);
+      const id = key.startsWith(prefix) ? key.slice(prefix.length) : key;
       const files = new Set(lines(git(checkout, ["diff", "--name-only", `HEAD...${entry.branch}`])));
       if (existsSync(entry.path)) {
         for (const line of lines(gitRaw(entry.path, ["status", "--porcelain"]).stdout)) files.add(line.slice(3));
       }
-      return { id, path: entry.path, branch: entry.branch, ahead: pendingCommits(checkout, id).length, changedFiles: files.size };
+      return { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch).length, changedFiles: files.size };
     });
 }
 
