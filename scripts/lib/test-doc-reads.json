@@ -1161,7 +1161,7 @@
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "05c90df7f078",
+    "hash": "10550c3566cb",
     "reads": []
   },
   "src/interpret/read.test.ts": {
@@ -1567,6 +1567,10 @@
     "hash": "f68b926a763f",
     "reads": []
   },
+  "src/realize/details-g-span.test.ts": {
+    "hash": "3cd5237d3e61",
+    "reads": []
+  },
   "src/realize/details-island.test.ts": {
     "hash": "e06d7c24e8c1",
     "reads": []
@@ -1662,6 +1666,10 @@
     "hash": "97782ef939c4",
     "reads": []
   },
+  "src/realize/residue-clause-lateral.test.ts": {
+    "hash": "d02a95fd0731",
+    "reads": []
+  },
   "src/realize/residue-hinge-scale.test.ts": {
     "hash": "7feb500c570d",
     "reads": []
@@ -1676,6 +1684,10 @@
   },
   "src/realize/terms-asked-degree.test.ts": {
     "hash": "f372635ad372",
+    "reads": []
+  },
+  "src/realize/terms-loan-predicate.test.ts": {
+    "hash": "a655e7a60877",
     "reads": []
   },
   "src/realize/terms-number.test.ts": {
