@@ -23,8 +23,8 @@ const tables = loadDefaultTables();
 
 describe("round trip", () => {
   it("files a reading the realizer has no rule for as a noRule gap under its first key", () => {
-    // A hinge pair on a new member (docs/meta/realizer.md#gaps), filed under its slot:newMember frame.
-    const [view] = project(readTurn("zerulal gebem gahum blugalal.", tables), tables);
+    // A join relation that is not one plain relation word, on a new member (join-relations.md:36), filed under its slot:newMember frame.
+    const [view] = project(readTurn("zugedal gan", tables), tables);
     assert.ok(view && view.frames.length > 0, "no frame");
     const out = realize(view, tables);
     assert.ok("gap" in out && out.gap.kind === "noRule" && out.gap.key === view.frames[0]!.key, JSON.stringify(out));
@@ -533,7 +533,7 @@ describe("round trip", () => {
   });
 
   it("files a part the bare clause has no rule for under the reading's first key", () => {
-    const out = project(readTurn("zazozon dogozel wodaxam guzemel vayebel.", tables), tables).map((view) => realize(view, tables));
+    const out = project(readTurn("zugedal gan", tables), tables).map((view) => realize(view, tables));
     assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "slot:newMember", JSON.stringify(out));
   });
 
@@ -559,7 +559,7 @@ describe("round trip", () => {
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
-    const text = "dazozon vayebel. zazozon dogozel wodaxam guzemel vayebel.";
+    const text = "dazozon vayebel. zugedal gan";
     const readings = readTurn(text, tables);
     const trip = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
     assert.equal(trip.verdict, "gap:noRule");

@@ -440,7 +440,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
   });
 
   it("nested-dependents.md:11: a reason for a reason nests, and *Azozon is sleepy* is the predicate", () => {
-    const reading = one("[z-Azozon | g-sleepy] | [th-because | bl-that-clause] | z-Alazun | v-walk | [th-because | bl-that-clause] | z-Ahelan | v-sleep");
+    const reading = one("z-Azozon | g-sleepy | [th-because | bl-that-clause] | z-Alazun | v-walk | [th-because | bl-that-clause] | z-Ahelan | v-sleep");
     assert.equal(reading.claim.predicate.length, 1);
     const subject = reading.claim.roles.z;
     assert.ok(subject?.kind === "thing" && subject.details.length === 0);
@@ -454,7 +454,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
 
   it("predication.md:15: a bare property sentence and one before a hinge give the same predicate", () => {
     const bare = one("z-Azozon | g-sleepy");
-    const hinged = one("[z-Azozon | g-sleepy] | [th-because | bl-that-clause] | z-Alazun | v-walk");
+    const hinged = one("z-Azozon | g-sleepy | [th-because | bl-that-clause] | z-Alazun | v-walk");
     for (const reading of [bare, hinged]) {
       assert.equal(reading.claim.predicate.length, 1);
       assert.equal(reading.claim.predicate[0]?.kind, "thing");
