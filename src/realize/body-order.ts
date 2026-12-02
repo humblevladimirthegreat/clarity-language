@@ -79,14 +79,16 @@ export const OPENING_POSITIONS = {
   polar: "questions.md#polar-particle",
   /** A sentence linker, starting the body: after the `/y/` turn words and a fronted discourse hook. */
   linker: "sentence-linkers.md#sentence-linkers",
+  /** A topic word, opening the sentence after any sentence linker, which may clear the topic it sets. */
+  topic: "topic.md#topic",
   body: "clause.md",
 } as const;
 
 /** A named opening position. */
 export type OpeningPosition = keyof typeof OPENING_POSITIONS;
 
-/** The opening order: the calls and reactions, a discourse hook, the act words, polar words, a sentence linker, then the body. */
-export const OPENING_ORDER: readonly OpeningPosition[] = ["opening", "front", "actWords", "polar", "linker", "body"];
+/** The opening order: the calls and reactions, a discourse hook, the act words, polar words, a sentence linker, a topic word, then the body. */
+export const OPENING_ORDER: readonly OpeningPosition[] = ["opening", "front", "actWords", "polar", "linker", "topic", "body"];
 
 /** The links the claim writes as words, and the list style its tags and *respectively* give. */
 export type LinkWords = {
@@ -98,6 +100,8 @@ export type LinkWords = {
   polar: string[];
   /** Sentence linkers, starting the body. */
   linkers: string[];
+  /** A topic word, after the sentence linkers. */
+  topics: string[];
   /** The assigning tags, by the term each names. */
   tags: ReturnType<typeof assignedTags>["tags"];
   style: ListStyle;
@@ -110,7 +114,7 @@ export type LinkKind = MeaningLink["kind"];
  * Writes one link of its kind into the link words: true when it wrote it, or when reading the realized sentence makes
  * the link again with no word of its own; false when it has no rule for it, which files the link as a `noRule` gap.
  */
-export type LinkRealizer = (link: MeaningLink, words: Pick<LinkWords, "front" | "resumes" | "polar" | "linkers">, tables: ClassifyTables) => boolean;
+export type LinkRealizer = (link: MeaningLink, words: Pick<LinkWords, "front" | "resumes" | "polar" | "linkers" | "topics">, tables: ClassifyTables) => boolean;
 
 /**
  * What the body's pieces read, built by `bodyPieces` in the order a part's gap is found in (stance words, hinges, say
