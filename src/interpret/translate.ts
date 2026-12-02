@@ -470,7 +470,8 @@ export class Translator {
       if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values.gloss ?? ""] && !out.hinge) out.hinge = f;
       else if ((f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && !out.universal) out.universal = f;
       else if (f.key === "lexReading:restrictor" && !out.restrictor) out.restrictor = f;
-      else if (f.key === "joinSeries:u:standalone") out.standalone.push(f);
+      // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
+      else if (/^joinSeries:[a-z]+:standalone$/.test(f.key)) out.standalone.push(f);
       else out.other ??= f;
     }
     return out;

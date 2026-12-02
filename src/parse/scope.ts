@@ -92,6 +92,15 @@ export const FRAME_KEYS: Readonly<Record<string, FrameKeyRow>> = {
   "overlay:want:th": { family: "intention", reach: "clause", anchor: "want-and-decide.md#want" },
   "joinSeries:u": { family: "polarity", reach: "list", anchor: "joins.md#negation-u" },
   "joinSeries:u:standalone": { family: "polarity", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:a:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:o:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:ao:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:ua:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:uo:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:e:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:ae:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:oe:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
+  "joinSeries:ue:standalone": { family: "stance", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
   "joinSeries:ua": { family: "binder", reach: "clause", anchor: "joins.md#everything-ua" },
   "joinSeries:u:kind": { family: "binder", reach: "clause", anchor: "universals-domains.md#universals-domains-generics" },
   "slot:newMember": { family: "binder", reach: "clause", anchor: "joins.md#everything-ua" },
@@ -252,16 +261,21 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
 }
 
 /** Whole-clause frames carried by one `/h/` or `/th/` word. */
-function wordFrames(unit: HUnit, tables: ClassifyTables | undefined): ScopeFrame[] {
+function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: ReadonlySet<LexWord>): ScopeFrame[] {
   const word = unit.word;
   const family = word.family;
   const pos = word.pos ?? "";
   if (family.kind === "say") return [frame("wordFamily:say", word)].filter((f) => f !== undefined);
   if (family.kind === "joinMarker" && word.reading === "join") {
-    // A standalone `/th/` `u` join closes no stance words and pairs; one that closes stance words is that list's join
-    // (the stance join node, verb-and-stance-joins.md#stance-join-reach).
-    if (pos !== "th" || family.series !== "u" || unit.closes?.length !== 0) return [];
-    return [frame("joinSeries:u:standalone", word)].filter((f) => f !== undefined);
+    // A standalone `/th/` join closes no stance words: the stance list is empty and the join says what that empty
+    // stance means, so it pairs (`u`, *no judgment*, as polarity; every other series as a stance). One that closes
+    // stance words is that list's join (the stance join node, verb-and-stance-joins.md#stance-join-reach). Under a
+    // question a standalone `-r` join is a fill-ask for the grounds, a blank and no frame
+    // (verb-and-stance-joins.md#standalone-stance-joins).
+    if (pos !== "th" || unit.closes?.length !== 0) return [];
+    if (family.series === "u") return [frame("joinSeries:u:standalone", word)].filter((f) => f !== undefined);
+    if (blanks.has(word)) return [];
+    return [frame(`joinSeries:${family.series}:standalone`, word)].filter((f) => f !== undefined);
   }
   if (family.kind === "x" && family.xFamily === "holder") return holderFrames(word, tables);
   let found: ScopeFrame | undefined;
@@ -423,7 +437,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
   const listed = new Set([...occasions.values()].flat());
   clause.units.forEach((unit) => {
     if (unit.kind === "h" && !listed.has(unit.unit.word)) {
-      for (const found of wordFrames(unit.unit, tables)) {
+      for (const found of wordFrames(unit.unit, tables, blanks)) {
         const list = occasions.get(found.word);
         frames.push(list && found.key === "lexReading:restrictor" ? { ...found, occasions: list } : found);
       }
