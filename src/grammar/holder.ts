@@ -14,6 +14,13 @@ export const grammar = {
       slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }],
       predicate: "orderPair",
       reads: { class: "frame:holder", family: "holder", classKey: "xFamily:holder", reach: "clause" },
+      // The matcher fits a holder filter to a path frame by its party, as any term: through the antecedent, by the
+      // host's referent when both sides resolve, else by root. The frame's ending is the party's and is left out
+      // (`filterValues`, src/interpret/ask.ts); the host stance's other values still count.
+      compare: "byRoot",
+      // The realizer writes the seam word after the roles and before the verb, the words in the order they cover each
+      // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`).
+      prefer: { preferSlot: "afterRoles", implied: "carried" },
       solve: {
         takes: ["xFamily:holder", "carry:holder"],
         rules: [{ head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds" }],
@@ -50,6 +57,8 @@ export const grammar = {
       same: [
         ["zalazun theyomazozon vudurul.", "zalazun vudurul theyomazozon."],
         ["zazozon vezuyol thawethom theyomazozon.", "zazozon vezuyol theyomazozon thawethom."],
+        ["xazozon theyomalen zalazun vudurul.", "xazozon zalazun theyomalen vudurul."],
+        ["zalazun thomam theyomazozon vudurul.", "zalazun theyomazozon thomam vudurul."],
       ],
       differ: [
         ["zalazun theyomazozon vudurul.", "zalazun theyom vudurul."],
