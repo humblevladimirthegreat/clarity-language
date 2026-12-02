@@ -476,6 +476,13 @@ function barTerm(unit: HUnit, here: Here, clause: Clause): Term {
   // stance-bars.md): the stem alone does not say which word stands there.
   if (unit.word.pos && !frame.values.pos) frame.values.pos = unit.word.pos;
   if (unit.word.family.kind === "x" && unit.word.family.xFamily === "ability") frame.values.built = "ability";
+  // A holder seam word as a bar (bars.md#bars, holder.md#naming-a-holder: `thabemalazun`) is its host stance seen by
+  // its holder: the host row's gloss, and the holder as the frame's party, as on a holder seam in the clause.
+  if (unit.word.family.kind === "x" && unit.word.family.xFamily === "holder") {
+    frame.values = { ...holderHostValues(unit.word, here.ctx.options.tables), ...frame.values, built: "holder" };
+    const party = holderParty(unit.word, here);
+    if (party) frame.party = party;
+  }
   bar.frames = [frame];
   const box = detailOf("slot:bar", unit.word, "frame");
   for (const w of unit.modifiers) modifier(w, here, box);
@@ -1281,6 +1288,10 @@ function markAsked(value: unknown, gaps: ReadonlyMap<LexWord, string>, seen = ne
   const frame = value as Partial<Frame>;
   const kind = frame.words?.[0] && gaps.get(frame.words[0]);
   if (kind && frame.values && frame.family && frame.key?.startsWith("lexReading:restrictor")) frame.values.ask = kind;
+  // An asked join word standing as an adverb (`yel thar …`, *why?*, verb-and-stance-joins.md) is the blank too, and
+  // keeps its role letter, since the letter says what is asked: `/th/` the reason.
+  const word = frame.words?.[0];
+  if (kind && word && frame.values && !frame.family && frame.key?.startsWith("joinSeries:")) Object.assign(frame.values, { ask: kind, ...(word.pos ? { pos: word.pos } : {}) });
   for (const [key, child] of Object.entries(value)) if (!["source", "links", "order", "unordered", "people"].includes(key)) markAsked(child, gaps, seen);
 }
 

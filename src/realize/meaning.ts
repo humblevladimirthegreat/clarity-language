@@ -349,6 +349,13 @@ export class Projector {
     const listed = fused && term.head.dictionaryCompound ? this.tables.compounds.get(fused.stem)?.concrete : undefined;
     if (listed) return [[{ sense: listed }]];
     const family = term.head.family;
+    // A hook prefix on a listed hook compound (hook-compounds.md#hook-prefixes: `guoxowurolul`, *against-x-leave*) has
+    // the compound's own row as its stem, as the glosser names it; the view's `stemHook` says it was fused.
+    if (family.kind === "x" && family.xFamily === "hookPrefix" && family.stemHook && family.rightRoots?.length === 1) {
+      const fusedStem = `${family.rightRoots[0]}${family.stemHook.leftEnding}${family.stemHook.hook}`;
+      const row = this.tables.compounds.get(fusedStem)?.concrete;
+      if (row) return [[{ sense: row }]];
+    }
     const parts: string[][] | undefined =
       family.kind === "content" && family.roots.join("") === term.root
         ? [family.roots]
