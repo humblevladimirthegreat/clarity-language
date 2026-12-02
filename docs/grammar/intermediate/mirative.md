@@ -11,8 +11,9 @@ Inbound links: npm run page-refs -- mirative.md
 # It turns out {#it-turns-out}
 
 ### *It turns out* (`themem`) {#mirative}
+<!-- Agent summary: MIRATIVE = `/th/` stance word `themem` on the clause: the news ran against what you expected (*it turns out*, *to my surprise*): `zalazun themem vudurul.` vs plain `zalazun vudurul.` Ending = how firm the overturned expectation was, on the settled-to-passing scale: `themel` firm, locked in (`zalazun themel vudurul.` = I never expected that); `themem` ordinary, the middle and the one to use when unsure; `themer` a loose guess (`zalazun themer vudurul.` = as it happens). Not a channel: says nothing about how you know, so add a channel beside it (`zalazun thugem themel vowurol.`). In a question the surprise stays the speaker's and the question asks only about the claim (`yel themem vowurol zazozon.`); to ask whether the listener is surprised → the surprise as the verb (`yel zawan vemem darl zazozon vowurol.`). Does not end a carried channel: a surprise inside a report is part of the report. Says unexpected, never good or bad: add a feeling word; MIRATIVE after `goyom` = the stimulus was unexpected (`zewal wawethamar goyom themem.`). With a holder the surprise is the holder's (`zalazun themem theyomazozon vudurul.`). ≠ *even* (`wemem` before the hook `al`: the one unexpected member of a set, `zalazun wemem al zazozon vowurol.`); *surprisingly* on one adjective → `wemem` on `/w/` right before it (`zazozon wemem gadamul vowurol.`). Never a comparison bar; never after `uom`; never on a command, request or prohibition. `zazozon themem vowurol.` (the walking surprised you) vs `zazozon vowurol uom thabem.` (your gut expected otherwise, surprised or not). -->
 
-English *it turns out*, *to my surprise*, and *so … after all* say the news ran against what you expected. Put the `/th/` word **`themem`**, called **MIRATIVE**, on the clause. It is not a channel: it says nothing about how you know, so add a [channel](evidentiality.md#evidentiality) beside it when you want to say that too.
+English *it turns out*, *to my surprise*, and *so … after all* say the news ran against what you expected. Put the `/th/` word **`themem`**, called **MIRATIVE**, on the clause. Add it to the plain `zalazun vudurul.`, *Alazun left*, and you also say the leaving was news you didn't expect. (cue: same root as `emel` *surprise*: news you didn't expect surprises you)
 
 > `zalazun themem vudurul.`
 >
@@ -20,7 +21,7 @@ English *it turns out*, *to my surprise*, and *so … after all* say the news ra
 >
 > "Alazun left, it turns out."
 
-The ending says how firm the expectation was that the news overturned. The three run on the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is the settled end, an expectation that was locked in, and `-r` the passing end, a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
+The ending says how firm the expectation was that the news overturned. The three endings run on the [settled-to-passing scale](/knowing#settled-to-passing), the line from a settled `-l` to a passing `-r` that the endings on MAY follow. Here `-l` is an expectation that was locked in, and `-r` is a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -28,13 +29,29 @@ The ending says how firm the expectation was that the news overturned. The three
 | `themem` | it overturns an ordinary expectation | *it turns out*, *surprisingly* | `-m` ≈ the ordinary case |
 | `themer` | it runs against a loose expectation | *oh*, *as it happens* | `-r` ≈ a passing guess |
 
+The first example has `-m`. Here's the same news on the other two endings:
+
+> `zalazun themel vudurul.`
+>
+> z-Alazun | th-MIRATIVE.firm | v-departure
+>
+> "Alazun left, and I never expected that."
+
+> `zalazun themer vudurul.`
+>
+> z-Alazun | th-MIRATIVE.mild | v-departure
+>
+> "Alazun left, as it happens."
+
+MIRATIVE isn't a channel, a word that says how you know. It says nothing about that, so add a [channel](evidentiality.md#evidentiality) beside it when you want to say that too. Here `thugem` says you see the walk, and `themel` says you never expected it:
+
 > `zalazun thugem themel vowurol.`
 >
 > z-Alazun | th-LIVE | th-MIRATIVE.firm | v-walk
 >
 > "Alazun is walking, I see it, and I never expected that."
 
-Your surprise is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim.
+In a question, the surprise is still yours. It's one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim.
 
 > `yel themem vowurol zazozon.`
 >
@@ -44,9 +61,9 @@ Your surprise is one of the words that [stay yours even in a question](/clause#w
 
 To ask whether the news surprised the listener, make the surprise the verb: `yel zawan vemem darl zazozon vowurol.` is *Are you amazed that Azozon walks?*
 
-MIRATIVE does not end a [channel carried from an earlier sentence](evidentiality.md#carry-forward): a surprise inside a report is still part of the report.
+A channel you gave in an earlier sentence [carries forward](evidentiality.md#carry-forward): your later claims with no channel keep it. MIRATIVE doesn't end it, because a surprise inside a report is still part of the report.
 
-The mirative says only that the news was unexpected, not whether it is good or bad. To say how it lands, add a [feeling word](how-you-feel.md#feeling-word): the mirative after `goyom` says the stimulus was unexpected.
+MIRATIVE says that the news was unexpected. It doesn't say whether the news is good or bad. To say how it lands, add a [feeling word](how-you-feel.md#feeling-word), which says what you need and what the feeling makes you want to do. The adjective `goyom`, *as stimulus*, marks a noun as the thing you react to, and MIRATIVE after `goyom` says the stimulus was unexpected.
 
 > `zewal wawethamar goyom themem.`
 >
@@ -54,7 +71,7 @@ The mirative says only that the news was unexpected, not whether it is good or b
 >
 > "To my surprise, the present gives me a moment of warmth, and I savor it."
 
-With a [holder](holder.md#naming-a-holder), the surprise is the holder's:
+A [holder](holder.md#naming-a-holder) says whose view the sentence gives: their name is joined onto a word such as a channel. With a holder, the surprise is the holder's:
 
 > `zalazun themem theyomazozon vudurul.`
 >
@@ -62,7 +79,7 @@ With a [holder](holder.md#naming-a-holder), the surprise is the holder's:
 >
 > "I gather Alazun's leaving surprised Azozon." (the surprise is Azozon's)
 
-**Compare with:** *even* on the including hook ([`wemem al`](in-clause-hooks.md#hook-w)) singles out the one unexpected member of a set. `themem` says the whole claim was unexpected. For *surprisingly* on one adjective (*surprisingly tired*), put the ordinary word `wemem` (*amazement*) on `/w/` right before it, the same word that grades the hook in *even*:
+**Compare with:** *even*. `themem` says the whole claim was unexpected. *Even* singles out the one unexpected member of a set, and you say it with `wemem` on the including hook ([`wemem al`](in-clause-hooks.md#hook-w)): `zalazun wemem al zazozon vowurol.` is *Alazun walks, and even Azozon does*. For *surprisingly* on one adjective (*surprisingly tired*), put the ordinary word `wemem` (*amazement*) on `/w/` right before the adjective. It's the same word that grades the hook in *even*:
 
 > `zazozon wemem gadamul vowurol.`
 >
@@ -70,7 +87,7 @@ With a [holder](holder.md#naming-a-holder), the surprise is the holder's:
 >
 > "Azozon walks, surprisingly tired."
 
-MIRATIVE cannot be a comparison [bar](bars.md#bars): it gives no expected value to rank against. It also does not follow `uom`: it already says the claim ran against what you expected. It does not go on a [command, request, or prohibition](/speech-moves#speech-act-beginner) either: an order is not news, so it cannot run against what you expected.
+MIRATIVE can't be a comparison [bar](bars.md#bars), the value you rank against, because it gives no expected value to rank against. It doesn't follow [`uom`](contrary-to.md#contrary-to-stance) *contrary to* either: it already says the claim ran against what you expected. And leave it off a [command, request, or prohibition](/speech-moves#speech-act-beginner): an order is not news, so it cannot run against what you expected.
 
 **Compare with:** `zazozon themem vowurol.` says the walking surprised you. `zazozon vowurol uom thabem.` says your gut expected otherwise, whether or not the news surprised you.
 

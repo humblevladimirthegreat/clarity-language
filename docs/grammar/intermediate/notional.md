@@ -11,13 +11,14 @@ Inbound links: npm run page-refs -- notional.md
 
 # As if {#as-if}
 
-English *as if*, *imagine*, and *suppose* talk about a scene that is only imagined. Ageben keeps the ordinary verb and adds NOTIONAL. Its ending says what the imagining is for: a rehearsal, a plain picture, or a passing *what if*.
+English *as if*, *imagine*, and *suppose* talk about a scene that is only imagined. In Ageben you keep the ordinary verb and add NOTIONAL. Its ending says what the imagining is for: a rehearsal, a plain picture, or a passing *what if*.
 
 ### Imagining a scene (*as if*) {#notional-as-if-framing}
 <a id="notional"></a>
 <a id="notional-mood"></a>
+<!-- Agent summary: NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb: the sentence describes an imagined scene and makes no claim that it happens (*imagine*, *as if*, *for the sake of argument*): `zazozon theyum vowurol.` vs plain `zazozon vowurol.` (a claim). *Could be* → MAY, a guess (`zazozon thomam vowurol.`). Carries forward like a channel, so a made-up story or a supposition runs over several sentences (`zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`); *once upon a time* = NOTIONAL on the first sentence; it ends a channel carried from an earlier sentence. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends; a question inside a quote is the quoted speaker's. A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`). -->
 
-English *imagine …*, *as if …*, and *for the sake of argument* talk about a scene that is only imagined. Keep the ordinary verb and add **`eyu`** plus an ending on `/th/`. This word is called **NOTIONAL**. The sentence now describes an imagined scene and makes no claim that it happens, so a pretend walk still uses the ordinary verb *walk*. (cue: 🎭 *theater*: a stage mask)
+English *imagine …*, *as if …*, and *for the sake of argument* introduce a scene that is only imagined. Say the sentence as you would for a real scene, with its ordinary verb, and add **`eyu`** plus an ending on `/th/`. This word is called **NOTIONAL**, and its default form is `theyum`. The sentence now describes an imagined scene and makes no claim that it happens, so a pretend walk still uses the ordinary verb *walk*. (cue: same root as `eyul` *theater*: a scene on a stage is acted, and nobody claims it happens)
 
 > `zazozon theyum vowurol.`
 >
@@ -25,9 +26,11 @@ English *imagine …*, *as if …*, and *for the sake of argument* talk about a 
 >
 > "Imagine Azozon walking."
 
-**For *could be*, use:** [MAY](/knowing#may).
+Without `theyum`, `zazozon vowurol.` claims that Azozon is walking.
 
-NOTIONAL [carries forward](evidentiality.md#carry-forward) like a channel, so a story you make up, or a supposition you reason through, runs over several sentences. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends. A question inside a [quote](/spans#writing) is the quoted speaker's, so it does not ask inside your supposition. *Once upon a time* is NOTIONAL on the first sentence. It also ends a channel carried from an earlier sentence: from there on, the imagined scene carries.
+**For *could be*, use:** [MAY](/knowing#may). `zazozon thomam vowurol.` is the guess *Azozon may be walking*. `zazozon theyum vowurol.` is no guess: the walk is only imagined.
+
+NOTIONAL [carries forward](evidentiality.md#carry-forward) like a channel: your later claims with no channel keep it. So a story you make up, or a supposition you reason through, runs over several sentences. *Once upon a time* is NOTIONAL on the first sentence.
 
 > `zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`
 >
@@ -35,13 +38,16 @@ NOTIONAL [carries forward](evidentiality.md#carry-forward) like a channel, so a 
 >
 > "Imagine Azozon walking. Azozon sits down. Azozon sings."
 
-A legend that people pass on as true is not NOTIONAL: it is REPORTED, often with a [hand count](evidentiality.md#hand-depth).
+NOTIONAL also ends a channel carried from an earlier sentence: from there on, the imagined scene carries. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends. A question inside a [quote](/spans#writing) is the quoted speaker's, so it doesn't ask inside your supposition.
 
-**Compare with:** *walks like a duck* is a real walk; only its manner matches the model ([likeness](/relations#likeness) `hewem`). *As if they walk*, with NOTIONAL, makes no claim that the walk is real. *Tells on behalf of Alazun* is a real telling, and Azozon is still the teller ([proxy](/relations#proxy) `hanem`).
+A legend that people pass on as true is not NOTIONAL. It is REPORTED, the channel for what someone said or wrote, often with a [hand count](evidentiality.md#hand-depth), the number that says how far the report is from the event.
+
+**Compare with:** likeness and proxy, where the event is real. `zazozon hewem bladozal vowurol.`, *Azozon walks like a duck*, is a real walk; only its manner matches the model ([likeness](/relations#likeness) `hewem`). *As if they walk*, with NOTIONAL, makes no claim that the walk is real. `zazozon hanem blalazun vezuyol.`, *Azozon speaks on behalf of Alazun*, is a real telling, and Azozon is still the teller ([proxy](/relations#proxy) `hanem`).
 
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}
+<!-- Agent summary: ending on NOTIONAL = what the imagining is for, on the settled-to-passing scale (as on MAY and PLAN): `theyul` rehearse a possible scene to prepare for action (`zahelan theyul vozuyel.` = practices singing); `theyum` picture it with no further purpose, the default and the one to use when unsure (`zahelan theyum vozuyel.`); `theyur` toy with a *what if* for now (`zahelan theyur vozuyel.`, `zazozon theyur varuyol.`). `-n` → an ordinary name. Reasoning from a premise you do not grant: suppose it with `theyur`; the supposition carries, so every later step stays supposed; to keep what you found, state the link with its own channel, which ends the supposition (`zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`). As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`. -->
 
-English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it: with `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose (the default), and with `-r` you toy with a *what if* for the moment. The three run on the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY and [PLAN](/intention#plan-predict). With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
+English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it. With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose (the default), and with `-r` you toy with a *what if* for the moment. The three run on the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY and [PLAN](/intention#plan-predict), from a settled `-l` to a passing `-r`. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
@@ -49,7 +55,7 @@ English *let's practice …*, *imagine …*, and *what if …* differ in what th
 | `theyum` | imagine a scene without a further purpose (default) | *imagine…* / *as if…* | `eyul` *theater* | 🎭: picture a scene |
 | `theyur` | toy with a possibility or assumption, for now | *suppose…* / *what if…?* | `eyul` *theater* | 🎭: try on a mask for a moment |
 
-When you are not sure, use `theyum`.
+[When you are not sure](/knowing#when-unsure), use `theyum`. Here's the same scene with each ending:
 
 > `zahelan theyul vozuyel.`
 >
@@ -57,13 +63,27 @@ When you are not sure, use `theyum`.
 >
 > "Ahelan practices singing." (an imagined run-through, to prepare)
 
+> `zahelan theyum vozuyel.`
+>
+> z-Ahelan | th-NOTIONAL | v-sing
+>
+> "Imagine Ahelan singing."
+
+> `zahelan theyur vozuyel.`
+>
+> z-Ahelan | th-NOTIONAL-suppose | v-sing
+>
+> "Suppose Ahelan sings."
+
+To reason from a premise you do not grant, suppose it with `theyur`:
+
 > `zazozon theyur varuyol.`
 >
 > z-Azozon | th-NOTIONAL-suppose | v-write
 >
 > "Suppose Azozon writes."
 
-To reason from a premise you do not grant, suppose it with `theyur`. The supposition carries, so every step after it stays supposed. To keep what you found, state the link with its own [channel](evidentiality.md#deduction), which ends the supposition:
+The supposition carries, so every step after it stays supposed. To keep what you found, state the link with its own [channel](evidentiality.md#deduction), which ends the supposition. Below, the first two sentences are supposed, and the third states the link with `thanam`, DEDUCED:
 
 > `zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`
 >
@@ -71,7 +91,7 @@ To reason from a premise you do not grant, suppose it with `theyur`. The supposi
 >
 > "Suppose Azozon is a teacher. Then Azozon teaches. So if Azozon is a teacher, it follows that Azozon teaches."
 
-NOTIONAL as a comparison [bar](bars.md#bars) ranks against the imagined case (`theyum zol` *than imagined*). It does not follow `uom`: an imagined scene is not something the event could go against.
+NOTIONAL can be a comparison [bar](bars.md#bars), the value you rank against. There it ranks against the imagined case: `theyum zol` is *than imagined*. It doesn't follow [`uom`](contrary-to.md#contrary-to-stance) *contrary to*: an imagined scene is not something the event could go against.
 
 ### Practice {#intermediate-practice}
 
