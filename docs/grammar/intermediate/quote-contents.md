@@ -49,7 +49,7 @@ Nothing else in your sentence reaches into the cite either. Your act word and yo
 Inside the cite, the same word is part of what Azozon said: `zazozon d[thevemem zalazun vowurol] vezuyol.` is *Azozon said, “I doubt Alazun walks.”*
 
 ### Topics in a quote {#topic-quotes}
-<!-- Agent summary: a topic never carries into a cite or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "About the dog: it is small."); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot find a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
+<!-- Agent summary: a topic never carries into a cite or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot find a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
 
 A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A cite holds someone else's words, so a topic never carries into it or out of it. The inside of a cite starts with no topic, no [tags](tag-pronouns.md#naming-with-a-tag), and its own targets for [role pointers](/pronouns#role-pointers), and may open with a topic word of its own:
 
@@ -57,7 +57,7 @@ A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A 
 >
 > z-Alazun | d-CITE[x-dog | z-TOPIC | g-small] | v-tell
 >
-> "Alazun said, “About the dog: it is small.”"
+> "Alazun said, “Now, about the dog: it is small.”"
 
 When the cite ends, your own topic and tags are as they were. An `/x/` word in front of your own sentence sets your topic and leaves the quote without one, so quoted words that have a topic need their `/x/` word inside the brackets. A `-r` inside a cite cannot find a word outside it: the quoted words were said before the surrounding sentence existed.
 

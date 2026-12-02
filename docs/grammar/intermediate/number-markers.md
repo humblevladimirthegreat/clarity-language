@@ -18,7 +18,7 @@ Inbound links: npm run page-refs -- number-markers.md
 English numbers do more than count a noun: *three* on its own, *minus three*, *about twenty*, *the Second …* in a title, a code such as *room 12* or *B12*. In Ageben each of these is still one number word, and you get it by changing the word's role letter, its marker vowel, or its ending. This page also teaches the short way to write a number word.
 
 ### Word shape
-<!-- Agent summary: free number (a number word on its own, not built onto a content root) = PoS + `r` + V + digit groups + ending: `gradomol` = `g` + `ra` + `do` `mo` + `l`. Marker = `r` + one vowel, straight after the role letter (`grorel` *the seventh*: marker `ro`, digit `re`); role letter + `r` is a number-only cluster. Group = optional exponent + optional mantissa digits, at least one of the two; no `x` between digits; each group after the first opens with `the` (`hrebazathegemol`); one sign for the whole word. No groups → digitless: kind of number, no value (`gral`). Ending `-l` / `-m` / `-n` / `-r`. Speech = always spelled; writing has a shorthand for two or more digits (`g+12`); zero, one digit, or none stays spelled (`gragel`, `gral`). A group of people or things → `-x` on an ordinary noun. -->
+<!-- Agent summary: free number (a number word on its own, not built onto a content root) = PoS + `r` + V + digit groups + ending: `gradomol` = `g` + `ra` + `do` `mo` + `l`. Marker = `r` + one vowel, straight after the role letter (`grorel` *the seventh*: marker `ro`, digit `re`); role letter + `r` is a number-only cluster. Group = optional exponent + optional mantissa digits, at least one of the two; no `x` between digits; each group after the first opens with `the` (`hrebazathegemol`); one sign for the whole word. No groups → digitless: kind of number, no value (`gral`). Ending `-l` / `-m` / `-n` / `-r`. Speech = always spelled; writing has a shorthand for an amount or rank with two or more digits (`g+12`) and for a code (`d_7`); an amount or rank with one digit or none stays spelled (`gragel`, `gral`). A group of people or things → `-x` on an ordinary noun. -->
 
 In Beginner you built a number as one word: role letter, marker, digit syllables, ending. Every **free number** has those same four slots. A free number is a number word on its own, not built onto a content root.
 
@@ -35,7 +35,7 @@ Taken apart, `gradomol` *twenty* is `g` + `ra` + `do` `mo` + `l`. The parts, in 
 4. **Group separator:** each group after the first opens with `the`. You have said it in a clock time: `hrebazathegemol` *at 15:30* is `h` + `re` + `ba` `za` + `the` + `ge` `mo` + `l`.
 5. **Ending:** `-l` / `-m` / `-n` / `-r`.
 
-Speech always uses the fully spelled form. Writing also has a shorthand for numbers with two or more digits (`g+12`); zero, one digit, or none stays spelled (`gragel`, `gral`).
+Speech always uses the fully spelled form. Writing also has a shorthand, for an amount or a rank with two or more digits (`g+12`) and for a code (`d_7`); an amount or a rank with one digit or none stays spelled (`gragel`, `gral`).
 
 **Related form:** naming a group of people or things uses [`-x`](/plurality) on an ordinary noun.
 
@@ -200,7 +200,7 @@ With no digits, `-r` is not a resume. Digitless `-r` (`grar`) is like a standalo
 >
 > z-Alazun | d-some-amount | v-see
 >
-> "Alazun sees some amount."
+> "Alazun sees some number of them."
 
 `=` is never combined with `~` or `@`.
 

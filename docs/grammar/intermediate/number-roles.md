@@ -108,7 +108,7 @@ On `/y/`, a number is a shout (*Three more!*, a score). Number cheers sit with t
 | `ro` | `y#N` | **Place / rank cheer (from the start)**: *First!*; *Second!* (podium / place shout). |
 | `re` | `y_…` | **Digit-label / magnitude call-out**: *Three!*; *B-12!*; *five-five-five!*; score, bingo, code, or ID as a bare reading of the digits (not “N more”). |
 
-Watch the difference between adding to a count and reading one out. *Three more!* adds three to the tally, so the shout starts `yra…`. English *Three!* naming a score or count starts `yre…`, which reads the digits out as they are.
+Watch the difference between adding to a count and reading one out. *Three more!* adds three to the tally, so the shout is `yragel`, with `ra`. English *Three!* naming a score or count is `y_3` (spoken `yregel`), with `re`, which reads the digits out as they are.
 
 Worked examples: `y_3` *Three!*; `yragel` *Three more!*; `yrugel` *Three short!*; `yrobal` *First!*. `ru` is the mirror of `ra`: it calls out a shortfall. `ro` is a place shout, as on a podium.
 
