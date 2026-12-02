@@ -5,6 +5,26 @@
  */
 import { Unrealized, skip } from "./gaps.js";
 import type { MeaningTerm, MeaningReading } from "./meaning.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { seriesGlossIndex } from "../parse/gloss-inverse.js";
+
+const speechActGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
+
+/**
+ * A speech-act verb's surface (`vaon`, stand-in-roles.md#speech-act-verbs) → its leaf gloss (`v-confirm`), from the
+ * gloss index's closed forms, as act words' are (acts.ts).
+ */
+function speechActGloss(surface: string, tables: ClassifyTables): string | undefined {
+  let map = speechActGlosses.get(tables);
+  if (!map) {
+    map = new Map();
+    for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
+      for (const form of surfaces) if (/^v[aeiou]{1,2}r?n$/.test(form) && !map.has(form)) map.set(form, gloss);
+    }
+    speechActGlosses.set(tables, map);
+  }
+  return map.get(surface);
+}
 
 /** The stand-in words a body writes: each one's word, the clause it hosts, and the checks on them. */
 export type StandInWords = {
@@ -22,6 +42,12 @@ export type StandInWords = {
    * after the body (the `standInClause` position), and the role is written nowhere else.
    */
   role: (term: MeaningTerm, letter: string) => boolean;
+  /**
+   * A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs: `vaon`, *confirm
+   * that*): its leaf, by its link's vowels and ending, with the clause kept for right after it; undefined for any
+   * other verb.
+   */
+  verb: (term: MeaningTerm, tables: ClassifyTables) => string | undefined;
   /** Files each stand-in link whose clause no hook wrote as a gap. */
   skipUnwritten: () => void;
   /** Throws unless the stand-in word ends the words before its clause. */
@@ -68,6 +94,20 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
       trailing.unshift(word);
       own = true;
       return true;
+    },
+    verb: (term, tables) => {
+      if (term.kind !== "thing" || term.details.length !== 1) return undefined;
+      const [detail] = term.details;
+      const reading = detail!.key === "slot:dependent" && detail!.content?.length === 1 ? detail!.content[0]! : undefined;
+      const link = reading && links.find((one) => one.to === reading.id);
+      if (!link) return undefined;
+      if (term.frames?.length) throw new Unrealized("noRule", "a speech-act verb with its own frame");
+      const gloss = speechActGloss(`v${link.values!.series}${link.values!.ending}`, tables);
+      if (!gloss) throw new Unrealized("noRule", "a speech-act verb with no gloss");
+      if (written.size) throw new Unrealized("noRule", "two stand-in clauses");
+      written.add(link.to!);
+      trailing.push(write(reading));
+      return (word = gloss);
     },
     skipUnwritten: () => {
       for (const link of links) if (!written.has(link.to!)) skip(link.key, new Unrealized("noRule", `a ${link.kind} link`));

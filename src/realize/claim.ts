@@ -226,7 +226,9 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     if (own >= 0) groups[own] = gAfter(groups[own]!);
   }
   const after = placed.filter((_, i) => roles[i] === "b").flatMap(piece);
-  const verb = claim.verb ? withAttached("v", carrying(claim.verb, verbTerm(claim.verb, tables, style))) : [];
+  // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
+  const verbWords = (term: MeaningTerm): string => standIns.verb(term, tables) ?? verbTerm(term, tables, style);
+  const verb = claim.verb ? withAttached("v", carrying(claim.verb, verbWords(claim.verb))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
   // the receiver stays right after the verb; a statement or prohibition keeps the verb late.
   const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act))) : "statement";

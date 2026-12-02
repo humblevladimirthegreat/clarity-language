@@ -2,7 +2,7 @@
  * Probes for realizer work (docs/meta/realizer.md#probes): one text's round trip, or one gloss spelled.
  *
  *   view TEXT …   each text read as one turn: the parser's own morph gloss, each reading's meaning view (one JSON line per
- *                 reading), what the realizer writes for it (gloss and spelling, or its gap), and the trip's verdict with
+ *                 reading), what the realizer writes for it (gloss and spelling, or its gap; each spelled after the turn's earlier realized lines, as the round trip spells it), and the trip's verdict with
  *                 its key, path and detail, as the round trip would judge it; each gap also names where it was raised
  *                 (`at …`, `gapSite`: the first src/realize/ frames that threw it)
  *   view --key KEY [--has TEXT]
@@ -20,7 +20,8 @@ import { morphGlossLine } from "../src/parse/morph-gloss.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
 import { gapSite } from "../src/realize/gaps.js";
-import { realize, spellGloss } from "../src/realize/realize.js";
+import { spellGloss } from "../src/realize/realize.js";
+import { realizeTurn } from "../src/realize/realize-turn.js";
 import { isPhrase, readTurn } from "../src/round-trip/corpus.js";
 import { roundTrip, tripEntry } from "../src/round-trip/round-trip.js";
 import { tripTexts } from "./lib/sweep.ts";
@@ -83,13 +84,15 @@ function viewLines(text: string, has?: string): string[] {
     return has ? [] : [...lines, `  does not read: ${(error as Error).message}`];
   }
   const meanings = project(readings, tables);
+  // Each reading spelled after the turn's earlier realized lines, as the round trip spells it, so a resume spells.
+  const realized = realizeTurn(meanings, tables, isPhrase(text));
   let kept = 0;
   meanings.forEach((view, i) => {
     const json = JSON.stringify(view);
     if (has && !json.includes(has)) return;
     kept++;
     lines.push(`  view ${i}: ${json}`);
-    const out = realize(view, tables, { phrase: isPhrase(text) && i === meanings.length - 1 });
+    const out = realized[i]!;
     lines.push("gap" in out ? `  realized ${i}: gap:${out.gap.kind} ${out.gap.key}: ${out.gap.detail}${siteOf(out.gap.error)}` : `  realized ${i}: ${out.gloss} → ${out.ageben}`);
   });
   if (has && !kept) return [];

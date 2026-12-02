@@ -1,7 +1,7 @@
 /**
  * Residue rules of the realizer, each checked on a sentence that reads back as written: a call that resumes a house
  * name (terms.ts `thingLeaf`), a clause join under one act word (clause-join.ts `joinedBody`), a clause as a verb
- * (terms-clause-verb.ts), a plain greeting (acts.ts)
+ * (terms-clause-verb.ts), a speech-act verb and its content (body-stand-in.ts), a plain greeting (acts.ts)
  * and a join on **-r** as its own new-member frame (frames-binder.ts).
  */
 import assert from "node:assert/strict";
@@ -32,6 +32,10 @@ describe("realizer residue", () => {
   });
   it("writes a clause in a verb list as one bracket of its claim (dependents.md#dependent-clauses)", () => {
     assert.deepEqual(realized("zazozon vowurol dahelan vayebel val."), ["zazozon vowurol dahelan vayebel val."]);
+  });
+  it("writes a speech-act verb with its content right after it (stand-in-roles.md#speech-act-verbs)", () => {
+    assert.deepEqual(realized("zazozon vaon zalazun vehohel."), ["zazozon vaon zalazun vehohel."]);
+    assert.deepEqual(realized("zazozon varn zalazun vehohel."), ["zazozon varn zalazun vehohel."]);
   });
   it("writes a plain greeting as the name alone (word-endings.md#greeting)", () => {
     assert.deepEqual(realized("azozon."), ["azozon."]);
