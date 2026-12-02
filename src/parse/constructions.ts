@@ -851,6 +851,7 @@ export const REJECTIONS = {
   toneStack: { anchor: "tone-marks.md#showing-your-tone", summary: "a tone mark stack uses ! ? % & ; in any order, each at most twice; a space between marks is not a stack" },
   toneTarget: { anchor: "tone-marks.md#showing-your-tone", summary: "a tone mark goes before a word, an island open {, or a span" },
   linkerAlone: { anchor: "sentence-linkers.md#sentence-linkers", summary: "a sentence linker joins the last sentence to the one it starts, so a clause follows it (`xezem zalazun veruvol.`)" },
+  choiceJoinOpens: { anchor: "sentence-linkers.md#continue-x-overview", summary: "`xen` / `xaen` can't open a sentence: a finished sentence can't become one of two options, so join the two clauses in one sentence (`zazozon vowurol xen zazozor veruvol.`)" },
   linkerMidSentence: { anchor: "sentence-linkers.md#sentence-linkers", summary: "a sentence linker or topic word comes only at the start of a sentence" },
   pluralOnPos: { anchor: "plurality.md#associative", summary: "-x is unused on /w/, /h/, /th/, and the published /x/ linkers" },
   pluralInterjection: { anchor: "collectives.md#vocatives-y", summary: "-x on /y/ goes on a vocative (-n / -r), not an interjection" },

@@ -1227,6 +1227,8 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       edgeDetails(utterance.left, here, reading.source.clause);
       if (bi === 0) edgeLinks(utterance.left, here);
       if (body?.linker) reading.links.push(link("linker", "unit:linker", [body.linker], prevTo(here)));
+      // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
+      if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here);
       if (body?.topicMarker) reading.links.push(link("topic", "body:topicMarker", [body.topicMarker]));
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
       out.push(reading);

@@ -302,6 +302,7 @@ Source: [dependents.md](/stand-in-vowels#stand-in)
 Source: [dependents.md](/sentence-linkers#sentence-linkers)
 
 - **closed (D-32):** a linker and a topic word in one sentence (`xezem xazozon …`).
+- **closed (D-90):** `xen` or `xaen` at the start of a sentence (`zazozon vowurol. xen zazozor veruvol.`). A finished, asserted sentence can't become one of two options; join the clauses in one sentence. Parser: `choiceJoinOpens`.
 - **open:** a linker with no clause after it (`xezem.`, a numbered point `xrodol.`). A linker joins the last sentence to the one it starts, so alone it links to nothing; *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own. Parser: `linkerAlone`.
 - **open:** firm **-l** on *meanwhile* (`xugorol`), *next* (`xevewol`), and *by the way* (`xavedal`). Not guessable: firmness fits a link that can hold more or less surely (*it follows that*, *nevertheless*, *on the contrary*), and *meanwhile*, *next* and *by the way* claim no such link. The parser rejects them.
 

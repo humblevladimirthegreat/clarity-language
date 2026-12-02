@@ -61,6 +61,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon xalazun zalen vowurol.", rejection: "linkerMidSentence", valid: "xalazun zazozon vowurol." },
   { invalid: "zazozon vezuyol darl xalazun zalen vowurol.", rejection: "linkerMidSentence", valid: "xalazun zazozon vezuyol darl zalen vowurol." },
   { invalid: "xahom.", rejection: "linkerAlone", valid: "xazozon." },
+  { invalid: "zazozon vowurol. xen zazozor veruvol.", rejection: "choiceJoinOpens", valid: "zazozon vowurol xen zazozor veruvol." },
+  { invalid: "zazozon vowurol. xaen zazozor veruvol.", rejection: "choiceJoinOpens", valid: "zazozon vowurol xaen zazozor veruvol." },
   { invalid: "xahomx zazozon vowurol.", rejection: "pluralOnPos", valid: "xazozonx zazozon vowurol." },
   { invalid: "zalen vowurol.", rejection: "topicUnbound", valid: "xazozon zalen vowurol." },
   { invalid: "xazozon zeyenx vowurol.", rejection: "genericPlural", valid: "xazozon zeyen vowurol." },

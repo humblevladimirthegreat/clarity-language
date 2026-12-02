@@ -35,7 +35,13 @@ For an associative group (*Alazun and company*), put noun `-x` on the object as 
 | `xen` | `ven` | one / choose |
 | `xun` | `vun` | undo / refuse |
 
-The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterparts take an object and name an act on it. Prioritizing (`von`) has no clause sequence, and of the stacked vowels only `xaen` and `xuon` have one; the `/v/` forms follow the same series in the inventory below.
+The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterparts take an object and name an act on it. Prioritizing (`von`) has no clause sequence, and of the stacked vowels only `xaen` and `xuon` have one; the `/v/` forms follow the same series in the inventory below. At the start of a sentence, `xuon` links its clause to the sentence before (*before that*), and `xaen` can't start a sentence, just as `xen` can't:
+
+> `zazozon vehohel. xuon zazozor vowurol.`
+>
+> z-Azozon | v-sit . x-and-before-that | z-←Azozon | v-walk
+>
+> "Azozon sits. Before that, Azozon walks."
 
 These are ordinary content verbs. To refer back to one of these acts you already named, use a whole-stem `-r` resume or say it again in full.
 

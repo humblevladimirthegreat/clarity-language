@@ -82,3 +82,18 @@ describe("interpreter.md#equal-readings: a join word read with other values comp
     assert.equal(verdict("zazozon vehohel xun zalazun gonumuthal.", "zazozon vehohel xan zalazun gonumuthal vul."), "different");
   });
 });
+
+describe("sentence-linkers.md#continue-x: a sentence-initial `xan` or `xun` reads as `xevewom`", () => {
+  it("links the sentence to the one before, and `xun` denies its verb as `vul` does", () => {
+    const [, then] = readText("zazozon vehohel. xan zazozor vowurol.", tables);
+    assert.deepEqual(then?.links.map((l) => [l.key, l.words.map((w) => w.raw)]), [["anaphor:content", ["zazozor"]], ["unit:linker", ["xan"]]]);
+    assert.equal(then?.claim.verb?.kind, "thing");
+    const [, not] = readText("zazozon vehohel. xun zazozor vowurol.", tables);
+    const verb = not?.claim.verb;
+    if (verb?.kind !== "list") throw new Error("the clause after a sentence-initial xun is not denied");
+    assert.deepEqual([verb.values, verb.frames?.map((f) => [f.key, f.words.length])], [{ series: "u", ending: "l" }, [["joinSeries:u", 0]]]);
+    const result = parse("zazozon vehohel. xun zazozor vowurol.", tables);
+    const cover = coverage(result, readParse(result));
+    assert.deepEqual([cover.missing, cover.doubled], [[], []]);
+  });
+});

@@ -14,7 +14,7 @@ import { tokenMatcher, type IToken, type TokenType } from "chevrotain";
 
 import type { ClassifyTables } from "./classify.js";
 import { REJECTIONS, type RejectionId } from "./constructions.js";
-import { topicEffect } from "./linkers.js";
+import { isChoiceSequenceJoin, isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import {
@@ -126,9 +126,11 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables): void
     const directive = DIRECTIVE_ACT.test(actWord(left)?.raw ?? "");
     for (const body of bodies) {
       // A linker joins the sentence before it to the one it starts, so a clause follows it (sentence-linkers.md#sentence-linkers).
-      if (body.linker && body.clause.units.length === 0 && topicEffect(body.linker) === "none") {
+      if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker) === "none" || isSequenceLinker(body.linker))) {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
+      // A finished, asserted sentence can't become one of two options, so `xen` and `xaen` don't open a sentence (sentence-linkers.md#continue-x).
+      if (body.linker && isChoiceSequenceJoin(body.linker)) throw new ConstructionError("choiceJoinOpens", body.linker.raw);
       // A turn of one citation opens with a statement word (`yal azozon.`, a reply), a question word (`yel azozon.`, a guess
       // or an echo) or a prohibition word (`yul azozon.`, *not Azozon!*); a command needs an action a bare noun does not
       // name (questions.md#fill-ask).

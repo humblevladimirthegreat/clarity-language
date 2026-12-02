@@ -6,6 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
+- #continue-x-overview: 1 rejection
 - #past-a-period: 6 discourse slot cells
 - #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter row, 1 interpreter class, 3 discourse slot cells
 Inbound links: npm run page-refs -- sentence-linkers.md
@@ -17,7 +18,7 @@ This page shows how one sentence connects to the next. The first section lists w
 
 ### Continue (`/x/`): overview
 <a id="continue-x"></a>
-<!-- Agent summary: on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning). One of six linker roots + `-m` (three also firm `-l`) = sentence linker, glues a finished sentence to the next (`xahom` therefore). Any other content word under `/x/` = topic word: `-l` / `-m` / `-n` introduce a topic (`xodozel. zazozon vowurol.` = Now, about the dog. …), `-r` returns to one the talk moved away from (`xodozer. zazozon vowurol.` = Back to the dog. …). Clause join + `-n` = sequence (`xan` and then), between two clauses of one sentence. Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n` titles a proper-name phrase. -->
+<!-- Agent summary: on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning). One of six linker roots + `-m` (three also firm `-l`) = sentence linker, glues a finished sentence to the next (`xahom` therefore). Any other content word under `/x/` = topic word: `-l` / `-m` / `-n` introduce a topic (`xodozel. zazozon vowurol.` = Now, about the dog. …), `-r` returns to one the talk moved away from (`xodozer. zazozon vowurol.` = Back to the dog. …). Clause join + `-n` = sequence (`xan` and then), between two clauses of one sentence; `xan` / `xun` may also start a sentence, linking it to the one before like a linker (`zazozon vehohel. xan zazozor vowurol.`); `xen` may not (a finished, asserted sentence can't become one of two options: join the clauses in one sentence, `zazozon vowurol xen zazozor veruvol.`). Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n` titles a proper-name phrase. -->
 
 In Beginner, an `/x/` word continued the speech move you had already started, and the ending on a content word said how to take the word's meaning. On an `/x/` word the ending also says what the word does, together with the root. An `/x/` word does one of four things:
 
@@ -44,7 +45,15 @@ Any other content word under `/x/` is a topic word: it names what you're about t
 >
 > "Back to the dog. Azozon walks."
 
-The last row is the [clause join](/joins#clause-joins) from Beginner, the `x` word that goes between two clauses of one sentence. With `-n` it puts the clauses in sequence, as `xan` *and then* does.
+The last row is the [clause join](/joins#clause-joins) from Beginner, the `x` word that goes between two clauses of one sentence. With `-n` it puts the clauses in sequence, as `xan` *and then* does. `xan` and `xun` can also start a sentence. Then they link it to the sentence before, like a sentence linker:
+
+> `zazozon vehohel. xan zazozor vowurol.`
+>
+> z-Azozon | v-sit . x-and-then | z-←Azozon | v-walk
+>
+> "Azozon sits. Then Azozon walks."
+
+`xen` *or else* can't start a sentence. The sentence before is finished and asserted, so it can't become one of two options. Join the two clauses in one sentence instead: `zazozon vowurol xen zazozor veruvol.`
 
 A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n` titles a [proper-name phrase](/proper-names#titled-phrases).
 
@@ -128,7 +137,7 @@ Two words in the table come from earlier pages. *Soft* is the `-m` form of an ac
 A [stand-in](/dependents#dependent-clauses) is the word that holds the place of a dependent clause in the main sentence, as `darl` does for *that …* and `blarl` does after a hinge such as *because*. The clause comes right after the stand-in and fills its role, so there's no rest until the last dependent is finished, and the period goes after the whole stretch, as it does with a clause join.
 
 ### Sentence linkers {#sentence-linkers}
-<!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (same settled-to-passing scale as MAY endings: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word sets the topic (`-l` / `-m` / `-n` introduce and keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r` returns); `-r` on a linker = resume, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, `-r` = plain topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`yem xevewom zawan vowurol.`, `yel xavedam zawan vebal.`). -->
+<!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits. Then Azozon doesn't walk.). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l` on three, when the link holds with no room for doubt (same settled-to-passing scale as MAY endings: `-l` settled, `-m` middle; cue `-l` ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word sets the topic (`-l` / `-m` / `-n` introduce and keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r` returns); `-r` on a linker = resume, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, `-r` = plain topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`yem xevewom zawan vowurol.`, `yel xavedam zawan vebal.`). -->
 
 English connects one finished sentence to the next with words like *therefore*, *however*, and *but*. Ageben has six **sentence linkers** for this job, all of them `/x/` words, including the *therefore* you used in Beginner. Each one uses its root's abstract sense, so it ends in `-m`. The linker you choose says how the next claim relates to the last one.
 
@@ -242,6 +251,14 @@ Two of the linkers also clear the topic. `xevewom` opens a new frame, like Engli
 > z-dog | v-walk . x-next | z-Azozon | v-run
 >
 > "The dog walks. So, Azozon runs."
+
+A sentence that starts with `xan` reads as one that starts with `xevewom`, so it clears the topic too. A sentence that starts with `xun` reads as `xevewom` and the same clause denied, as `vul` denies it:
+
+> `zazozon vehohel. xun zazozor vowurol.`
+>
+> z-Azozon | v-sit . x-and-then-not | z-←Azozon | v-walk
+>
+> "Azozon sits. Then Azozon doesn't walk."
 
 `xavedam` opens a side topic, like English *by the way, …*, and clears the topic too.
 

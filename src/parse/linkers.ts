@@ -35,6 +35,16 @@ export function linkerEnglish(word: LexWord): string | undefined {
 /** The two published linkers that clear the topic (*next*, *by the way*): each opens a new frame (topic.md#topic). */
 export const CLEARING_LINKERS: ReadonlySet<string> = new Set([`${CLOSED.film}m`, `${CLOSED.fries}m`]);
 
+/** A sequence join a sentence may open with, read as *next* (`xan`, `xun`; sentence-linkers.md#continue-x). */
+export function isSequenceLinker(word: LexWord): boolean {
+  return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === "n" && (word.family.series === "a" || word.family.series === "u");
+}
+
+/** A sequence join that offers a choice (`xen`, `xaen`), which cannot open a sentence (sentence-linkers.md#continue-x). */
+export function isChoiceSequenceJoin(word: LexWord): boolean {
+  return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === "n" && (word.family.series === "e" || word.family.series === "ae");
+}
+
 /** What a `/x/` content word does to the topic (topic.md#topic); `none` for the other published linkers. */
 export type TopicEffect = "introduce" | "return" | "clear" | "none";
 
@@ -54,6 +64,8 @@ export function topicEffect(word: LexWord): TopicEffect {
   if (isTopicSpan(word)) return "introduce";
   // A role compound or any other `x` compound is an ordinary noun, so it sets a topic like one (`xaxedehol`, topic.md#topic).
   if (isTopicCompound(word)) return word.ending === "r" ? "return" : "introduce";
+  // A sentence-initial `xan` or `xun` reads as *next* (`xevewom`), so it clears the topic too (sentence-linkers.md#continue-x).
+  if (isSequenceLinker(word)) return "clear";
   if (word.family.kind !== "content") return "none";
   const root = word.family.roots.length === 1 ? word.family.roots[0]! : undefined;
   if (root !== undefined && CLEARING_LINKERS.has(root + word.ending)) return "clear";
