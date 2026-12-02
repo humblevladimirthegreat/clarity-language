@@ -117,7 +117,15 @@ In writing, the `#` tells a date from a clock time, and in speech it's `hroe` ag
 >
 > "At 9:00 Azozon walks."
 
-Add the `#` and the same digit is a day of the month: `h_#9 zazozon vowurol.` (spoken `hroenal zazozon vowurol.`) is *On the 9th Azozon walks.*
+Add the `#` and the same digit is a day of the month:
+
+> `h_#9 zazozon vowurol.`
+>
+> 🔊 `hroenal zazozon vowurol.`
+>
+> h-_#9 | z-Azozon | v-walk
+>
+> "On the 9th Azozon walks."
 
 The first two rows below gather the clock and the date, and the rest add the weekday, the month, the year, and other ways to say when:
 

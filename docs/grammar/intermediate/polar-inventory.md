@@ -128,6 +128,12 @@ The `ua` words reject what the question assumes, and they take the same three en
 
 `yoel`, `yoem` and `yoer` decline to answer without saying *no* and without judging the question. `yoel` is the firm *I won't answer*, `yoem` is the softer *I'd rather not say*, and `yoer` is a pass for now:
 
+> `yel zalazun vezuvel. yoel.`
+>
+> y-question | z-Alazun | v-sleep . y-decline-to-answer
+>
+> "Is Alazun asleep?" "I won't answer."
+
 > `yel zalazun vezuvel. yoer.`
 >
 > y-question | z-Alazun | v-sleep . y-decline-to-answer-for-now

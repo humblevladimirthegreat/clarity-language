@@ -53,9 +53,7 @@ Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its ke
 -`zazozon d[thevemem zalazun vowurol] vezuyol.`: the realizer moves the stance word after the subject inside a cite, so the round trip reads *different*. Possibly a realizer bug. (P17)
 -examples moved inline that can go back to blocks once their gap closes:
   -`y<Wow>.` on spans.md (`edge:interjection`; P5)
-  -`h_#9 zazozon vowurol.`: the gloss drops a date's `#` (P7)
   -`zazozon d[?azozon] vezuyol.`: a tone mark inside a cite does not spell back (P10)
-  -`zodozel veruvol. zazozon dodozer vayebel.`: the resume's gloss spells back as `dodozerl` (P11)
   -verb-and-stance-joins.md's `thuol` and `thor` examples (`joinSeries:uo`, `joinSeries:o`; P14)
   -`zogozelx grawagel vuzuvem.` (`gap:noSpell`; P18)
   -`zual ul banaham vowurol.` (`lexReading:ordinary`; P21)
