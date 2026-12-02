@@ -150,6 +150,8 @@ function spanValues(word: LexWord): Record<string, string> {
   const close = family.bracket === "<" ? "" : (family.payload.trim().match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/)?.[1] ?? "");
   if (close) values.close = close;
   if (word.pos) values.pos = word.pos;
+  // A `/ɡ/` span's side (spans-as-words.md#gl-spans): `gl` before its noun; an after-noun span carries no side.
+  if (word.gl) values.side = "gl";
   return values;
 }
 
@@ -463,6 +465,11 @@ function rootOf(word: LexWord): string {
 }
 
 export function thing(word: LexWord): Term {
+  // A list verb (`van`, `vaen`; list-verbs.md#list-verbs) is the act its join vowel names, its gloss in `values.gloss`:
+  // on these verbs `-n` does not mark a name.
+  if (word.reading === "listVerb") {
+    return { kind: "thing", head: word, root: rootOf(word), named: false, values: { ...termValues(word), gloss: joinMarkerLabel(word, {}) }, details: [] };
+  }
   return { kind: "thing", head: word, root: rootOf(word), named: word.ending === "n" || word.ending === "ln", values: termValues(word), details: [] };
 }
 

@@ -526,6 +526,16 @@ export function readDependent(clause: Clause, here: Here): Reading | undefined {
  * linker again (topic.md#topic, as the resolve stage reads it), so it takes the resumed linker's gloss in place of a
  * topic word's root.
  */
+/**
+ * The mention marker before a topic span (spans-as-words.md#mention): its root and ending (`glegol` the spelling,
+ * `glegon` the name-string) ride on the `topic` link.
+ */
+function topicLink(word: LexWord): Link {
+  const values = wordValues(word);
+  if (word.family.kind === "content") values.root = word.family.roots.join("");
+  return link("topic", "body:topicMarker", [word], { values });
+}
+
 function linkerLink(word: LexWord, here: Here): Link {
   const out = link("linker", "unit:linker", [word], prevTo(here));
   const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;
@@ -788,7 +798,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       if (bi > 0 && body?.linker) for (const f of reading.frames) if (f.key === "edge:force") f.values.carried = "linker";
       // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
       if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here, true);
-      if (body?.topicMarker) reading.links.push(link("topic", "body:topicMarker", [body.topicMarker]));
+      if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
       out.push(reading);
     });
