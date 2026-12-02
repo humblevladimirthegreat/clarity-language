@@ -1,6 +1,6 @@
 # Checkable section rules
 
-**Status:** READY, 2026-12-02. No phase started. Decided by the user, 2026-12-02:
+**Status:** IN PROGRESS, 2026-12-02. Phase 1 started 2026-12-02. Decided by the user, 2026-12-02:
 - The section block is the authority for a section's forms and placement, as the lexicon CSV is for roots; the prose explains it.
 - The block lives in the page, under its heading.
 - The summary is rendered from the block on demand and is not stored in the page.
