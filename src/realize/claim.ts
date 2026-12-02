@@ -167,7 +167,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   for (const term of listClauses) slots.stanceList.push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
   const hinges = placeHinges(slots, (term) => (term.kind === "clause" ? standIns.clause(term, "bl") : standIns.phrase(term, "bl")));
   const says = placeSays(slots);
-  const early = earlyPieces(view, slots.early, new Set(framed.keys()));
+  const { first: early, afterFramed: framedEarly } = earlyPieces(view, slots.early, new Set(framed.keys()));
   const claim = view.claim;
   // A clause in a role is its stand-in word, written with the clause after the body (stand-in-roles.md#stand-in-words).
   // A noun every joined verb shares goes after the join, inside the verb list (verb-and-stance-joins.md#vp-clause-forms:
@@ -284,7 +284,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   // the join it would be the first verb's own (verb-and-stance-joins.md#vp-clause-forms: `h_15,30 zazozon vowurol veruvol val`).
   const front = order === "statement" && claim.verb?.kind === "list" && claim.roles.z && before.length ? details.before : [];
   const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, lead, blankPredicate, before, verb, predicate, after, standInClause: standIns.trailing };
-  const context: BodyContext = { slots, said, early, late, hinges, says, details: front.length ? { ...details, before: [] } : details, front, asked, writers, carrying, restMarks, withAttached, order };
+  const context: BodyContext = { slots, said, early, framedEarly, late, hinges, says, details: front.length ? { ...details, before: [] } : details, front, asked, writers, carrying, restMarks, withAttached, order };
   const fill = (position: BodyPosition): readonly string[] => {
     const filled = core[position] ?? bodyPieceTable()[position]?.(context);
     if (!filled) throw new Error(`bodyPieces: no core value or piece for the body position ${position}`);

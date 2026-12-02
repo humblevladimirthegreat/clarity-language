@@ -28,6 +28,8 @@ export const BODY_POSITIONS = {
   detailsFront: "verb-and-stance-joins.md#vp-clause-forms",
   /** The `z` and `d` roles, in the order their frames cover each other. */
   before: "clause.md#extra-nouns",
+  /** Frames a framed noun covers that cover a frame whose own place is later, right after the framed nouns. */
+  framedEarly: "clause.md#which-covers-which",
   /** The stance words after the framed nouns that cover them. */
   late: "clause.md#stance-th",
   /** The first of two extra-noun hooks. */
@@ -64,13 +66,13 @@ export const BODY_POSITIONS = {
 export type BodyPosition = keyof typeof BODY_POSITIONS;
 
 /** The statement order (clause.md): the verb late, the `b` role after it. */
-export const STATEMENT_ORDER: readonly BodyPosition[] = ["early", "askedFirst", "lead", "blankPredicate", "detailsFront", "before", "late", "detailsLead", "detailsBefore", "verb", "predicate", "after", "detailsAfter", "restrictors", "resumes", "detailHinges", "hinges", "says", "zones", "stanceList", "grounds", "standInClause"];
+export const STATEMENT_ORDER: readonly BodyPosition[] = ["early", "askedFirst", "lead", "blankPredicate", "detailsFront", "before", "framedEarly", "late", "detailsLead", "detailsBefore", "verb", "predicate", "after", "detailsAfter", "restrictors", "resumes", "detailHinges", "hinges", "says", "zones", "stanceList", "grounds", "standInClause"];
 
 /**
  * The verb-first order (speech-moves.md#act-word-order): a question's first role group or nothing, the verb and the
  * `b` role, a restrictor right after them, then the rest. No `blankPredicate`: a fill-ask keeps the statement order.
  */
-export const VERB_FIRST_ORDER: readonly BodyPosition[] = ["early", "askedFirst", "lead", "verb", "after", "restrictors", "detailsFront", "before", "late", "detailsLead", "detailsBefore", "predicate", "detailsAfter", "resumes", "detailHinges", "hinges", "says", "zones", "stanceList", "grounds", "standInClause"];
+export const VERB_FIRST_ORDER: readonly BodyPosition[] = ["early", "askedFirst", "lead", "verb", "after", "restrictors", "detailsFront", "before", "framedEarly", "late", "detailsLead", "detailsBefore", "predicate", "detailsAfter", "resumes", "detailHinges", "hinges", "says", "zones", "stanceList", "grounds", "standInClause"];
 
 /** Each opening position, up to and including the body, with the page that places it. */
 export const OPENING_POSITIONS = {
@@ -129,6 +131,8 @@ export type BodyContext = {
   said: LinkWords;
   /** The pieces of the frames first in the body (frames-order.ts). */
   early: readonly string[];
+  /** The pieces of the early frames a framed noun covers, right after the framed nouns (frames-order.ts). */
+  framedEarly: readonly string[];
   /** The stance words after the roles (frames-stance.ts). */
   late: readonly string[];
   /** The hinges (frames-hinge.ts). */
