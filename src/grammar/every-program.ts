@@ -2,8 +2,8 @@
 //
 // `everyProgram` is the generic block in the order the solver writes it (`GENERIC` in src/interpret/translate.ts),
 // one row per rule; a rule's `fired` / `used` twins and the block's comment lines are not rows. A `.to` row is the
-// same rule with the seventh argument `X` (a pair reach's `to(X)`). `pairExceptions` holds the pairs among the pilot's
-// families whose rules the wraps do not compose (`m3-solver.md` § Pair rows).
+// same rule with the seventh argument `X` (a pair reach's `to(X)`). The pilot's pair
+// exceptions sit in the owning family's file (holder.ts), not here.
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
@@ -149,18 +149,6 @@ export const grammar = {
       id: "against.fits.to",
       rule: { head: "holds(against(T, say(W, P, R, u, E, X)))", body: ["holds(T)", "holds(say(W, P, R, u, E, Q, X))", "fits(Q, T)"], kind: "holds" },
       cite: { anchor: "#holders-and-say-words", quote: "keeps its `bl-` word as a seventh argument, `to(X)`" },
-    },
-  ],
-  pairExceptions: [
-    {
-      // A holder on its own MAY (`zalazun thomamazozon vezuvel.`): the choice is the view, and the marker wraps it.
-      over: "holder",
-      under: "stance.may",
-      rules: [
-        { head: "{ holds(view(H, T)) }", body: ["on(Id)"], kind: "choice" },
-        { head: "holds(may(view(H, T)))", body: ["on(Id)"], kind: "marker" },
-      ],
-      cite: { anchor: "#may-and-or-worlds", quote: "(under a MAY holder, `may(view(H, T))`)" },
     },
   ],
 } satisfies GrammarFile;
