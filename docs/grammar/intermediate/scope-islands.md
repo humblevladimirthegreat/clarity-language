@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- scope-islands.md
 ### Scope islands {#scope-islands}
 <!-- Agent summary: braces `{ … }` group a chunk so the binder inside reaches only what the braces hold; braces have no other use; no spoken word for the edges (a break before, one tight phrase, a break after). Binder required inside: a scope-taking `/h/` or `/th/` and/or a join particle; a hook is never a binder. `zazozon { hogugem dodozel } vayebel.` = Azozon sees what is possibly a dog; `zazozon hogugem dodozel vayebel.` = Azozon possibly sees a dog (outside = ordinary floating word, frames the verb / clause). Join inside joins only interior conjuncts (`zazozon { zalazun zal } zam vowurol.`); a join outside = ordinary lookback, edges do not filter it. `/h/` and a join may share one island (`{ hogugem zazozon zalazun zam }`). After its binder an island holds at most one phrase: a `/z/`, `/d/` or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with its own adjectives, `/w/` detail and join; an `/h/` word is a binder, never the phrase. It may close early, partway through its phrase (`zodozel gerulol { gamezem gul } gal vowurol.`), and has closed by the end of the phrase. No role letter on the edges. A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside; a plain `/b/` recipient may sit on either side of an edge (`zazozon { balazun hogugem } vezuyol.`). One island per clause, no nesting; empty braces have no reading. Prefer the scope-taking word first in the island, and spaces inside the braces. A tone mark right before the opening brace colors the whole island (`!{ hogugem zodozel gerulol }`). Quoting, asides, mentions and opaque text use spans, not islands. -->
 
-Sometimes a word like *possibly*, or a join, should apply to only part of the sentence instead of the whole clause. Put that part in braces **`{ … }`**, with the word that applies to it inside. That word is the island’s **binder**: it reaches only what the braces hold. Braces have no other use. Speech has no word for the edges: you hear a pause, then one tight phrase.
+Sometimes a word like *possibly*, or a join, should apply to only part of the sentence instead of the whole clause. Put that part in braces **`{ … }`**, with the word that applies to it inside. The braced part is called an **island**, and that word is its **binder**: it reaches only what the braces hold. Braces have no other use. Speech has no word for the edges: you hear a pause, then one tight phrase.
 
 > `zazozon { hogugem zodozel gerulol } vayebel.`
 >
@@ -37,7 +37,7 @@ Outside braces, the same word is an ordinary floating word that frames the verb 
 >
 > "Azozon possibly sees a dog."
 
-Every island needs a binder inside it, and a binder is one of two kinds:
+Every island needs a binder inside it. A binder is one of two kinds, a scope-taking word (a word, like *possibly*, that frames what it reaches) or a join:
 
 | Binder | Use inside the island |
 |--------|------------------------|
@@ -50,7 +50,7 @@ Every island needs a binder inside it, and a binder is one of two kinds:
 |-----------|---------|
 | `/h/` or `/th/` inside | frames that chunk |
 | `/h/` or `/th/` outside | ordinary floating word: frames the verb / clause |
-| Join inside | joins only interior conjuncts |
+| Join inside | joins only the listed items inside |
 | Join outside with island nearby | ordinary lookback (edges do not filter an outside join) |
 
 The next sentence has a join on each side. `zal` is inside, so it joins only what the island holds, and `zam` is outside, so it looks back in the ordinary way:
@@ -63,19 +63,19 @@ The next sentence has a join on each side. `zal` is inside, so it joins only wha
 
 The remaining rules are easier to learn in three groups. What goes inside the braces:
 
-- **Binder required:** at least one scope-taking `/h/` or `/th/` (a word, like *possibly*, that frames what it reaches) and/or a join particle inside. A [hook](/hooks) is never a binder. A hook already reaches its whole stretch: `/w/` right before it grades the whole span, and a hook after a noun belongs to that noun.
-- **At most one phrase.** After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join. An `/h/` word is a binder, never the phrase.
+- The binder: at least one scope-taking `/h/` or `/th/`, a join particle, or both. A [hook](/hooks) is never a binder. A hook already reaches its whole stretch: `/w/` right before it grades the whole span, and a hook after a noun belongs to that noun.
+- After its binder, an island holds at most one phrase: a `/z/`, `/d/`, or `/b/` noun phrase, a `/v/` verb phrase, or a `/ɡ/` stack, with that phrase’s own adjectives, `/w/` detail, and join. An `/h/` word is a binder, never the phrase.
 - Prefer spaces inside: `{ hogugem zodozel gerulol }`.
 
 Where the edges fall:
 
 - No role letter on the edges.
-- **It may close early.** The island can stop partway through its phrase; the pause marks where. By the end of the phrase at the latest, it has closed: a new role letter or the outer join always comes after the island.
-- **Hosts keep their `bl-` word.** A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside the island or both outside. A plain `/b/` is the recipient, not a host's partner, so it may sit on either side of an edge.
+- The island may close early: it can stop partway through its phrase, and the pause marks where. By the end of the phrase at the latest, it has closed: a new role letter or the outer join always comes after the island.
+- A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside the island or both outside. A plain `/b/` is the recipient, not a host's partner, so it may sit on either side of an edge.
 
 What an island cannot be:
 
-- **One island per clause.** Islands do not nest.
+- A clause has at most one island, and islands do not nest.
 - Empty `{ }` has no reading.
 
 A recipient is a plain `/b/` ([extra nouns](/clause#extra-nouns)), so it can share an island with an adverb. In this island the binder comes second, after the recipient:
@@ -94,7 +94,7 @@ Because an island may close early, it can hold part of a phrase. Here only *not 
 >
 > "A dog that is red and not small walks."
 
-A [tone mark](tone-marks.md#showing-your-tone) written right before the opening brace colors the whole island (`!{ hogugem zodozel gerulol }`).
+A [tone mark](tone-marks.md#showing-your-tone) written right before the opening brace applies to the whole island (`!{ hogugem zodozel gerulol }`).
 
 **Compare with:** quoting, asides, mentions, and opaque text use [spans](/spans#writing) (`d[…]`, `th(…)`, <code>d&lt;…&gt;</code>). Islands only group so a binder inside can target that chunk.
 

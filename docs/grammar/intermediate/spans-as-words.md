@@ -19,7 +19,7 @@ A span is written only, with no spoken form of its own. In a sentence it can sta
 
 When you read a sentence aloud, a span has no spoken form of its own: there is no word for its open or close, and no spoken resume for it. You say the words inside it, and you say its marks as words.
 
-The two kinds of bracket work the same way apart from what is inside. `[…]` and <code>&lt;…&gt;</code> take the same role letters in the same places, the same `~` / `@` marks, and the same topic and `/y/` rules. The one difference is whether the inside is read as Ageben. Use `[…]` when it is:
+The two kinds of bracket work the same way. `[…]` and <code>&lt;…&gt;</code> take the same role letters in the same places, the same `~` / `@` marks, and the same topic and `/y/` rules. The one difference is whether the inside is read as Ageben. Use `[…]` when it is:
 
 > `zalazun d[odoze] varuyol.`
 >
@@ -133,7 +133,7 @@ A span on `/v/` (`v[vezohul]`) has no resume pronoun.
 ### Spans before the noun (`gl`) {#gl-spans}
 <!-- Agent summary: a span on `/ɡ/` can come before its noun, the way a `gl-` adjective does: write `gl` before the bracket. It describes the next noun, so a noun must follow it. Works for a loan adjective, a cite and a noun aside. Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks. Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself. -->
 
-A span on `/ɡ/` follows its noun, like any adjective. It can also come **before** its noun, the way a [`gl-` adjective](/left-bound-adjectives#left-bound-adjectives) does: write **`gl`** before the bracket. It then describes the next noun, so a noun must follow it. Both sentences below describe the dog with the same loan adjective, after the noun and then before it:
+A span on `/ɡ/` follows its noun, like any adjective. It can also come before its noun, the way a [`gl-` adjective](/left-bound-adjectives#left-bound-adjectives) does: write **`gl`** before the bracket. It then describes the next noun, so a noun must follow it. Both sentences below describe the dog with the same loan adjective, after the noun and then before it:
 
 > <code>zodozel g&lt;rouge&gt; vowurol.</code>
 >

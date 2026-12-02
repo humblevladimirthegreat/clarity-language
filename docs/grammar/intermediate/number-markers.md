@@ -130,7 +130,7 @@ The table shows each marker's shorthand symbol in parentheses. The `o` of the ra
 | `o` (`#`) | **ordinal** / rank from the start | `g#2` *the second page*; `g#` *some rank*; `z#2` *second* (rank as subject) | `o` ≈ rank |
 | `e` (`_`) | **digit-string** / label (phones, IDs, “read the digits”) | `d_5551234`; `d_` *some code*; `g_12` *room 12*-style; `b_…` under a host relation | `e` ≈ choice (one string) |
 
-Each number word is one kind of number, set by its marker. In preferred writing, the marker is `+` / `-` / `#` / `_`.
+Each number word is one kind of number, set by its marker.
 
 #### Sign {#sign}
 
@@ -179,7 +179,7 @@ With `-n` the number is a named designation: a title or an official label.
 >
 > "Alazun the Second is sleeping."
 
-`-r` is a resume: it points back to a number, code, or rank you already stated. A resume needs at least one digit: `grager` = *that three again*; `grodor` = *that second one again*. Use the same marker as the number you repeat.
+`-r` is a resume: it points back to a number, code, or rank you already stated. A resume needs at least one digit: `grager` is *that three again*, and `grodor` is *that second one again*. Use the same marker as the number you repeat.
 
 > `zalazun dragel vayebel. zazozon drager vayebel.`
 > z-Alazun | d-three | v-see . z-Azozon | d-←three | v-see
@@ -207,7 +207,7 @@ With no digits, `-r` is not a resume. Digitless `-r` (`grar`) is like a standalo
 ### Writing (preferred shorthand) {#writing-preferred-shorthand}
 <!-- Agent summary: shorthand = PoS + ending mark (`~` = `-m`, `@` = `-n`, `=` = `-r`; none = `-l`) + marker symbol (`+` = `ra`, `-` = `ru`, `#` = `ro`, `_` = `re`) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`. Both writings name the same word; speech is always spelled. Marks as on spans; hedged named number → `@` only; `=` never with another mark; `=` with a digit = resume (`g=+3`), with none = blank (`g=+`). Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign. Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol. No digits → empty after the marker (`g+`, `d_`). Long values: groups of at most three mantissa digits, one word, one marker; speech stresses the last digit of each group. Style: free number with two or more digits, exponent digits counted → shorthand (`g+12`); one digit or none → spelled (`gragel`, `gral`, `drar`); `_` label or code → shorthand (`d_5`); numeric prefix → spelled, required; inventory tables → shorthand; number words next to each other share one writing, shorthand if any needs it (`z+3 z+12 zal`); drills that teach the shorthand still show one-digit shorthand. A number built onto a content root is always spelled and never takes `~` / `@` / `=`. -->
 
-Beginner spelled counts and ranks out (`gragel`, `gradomol`) and wrote codes and clock times with `_` (`d_7`, `h_15,30`). That `_` is one piece of a **shorthand** that covers the ending, marker, and body of any free number: `g+3` for `gragel`, `g+20` for `gradomol`. Both writings name the same word, so the choice changes only how the page looks, never what you say aloud. The style table at the end of this section says which writing to use.
+Beginner spelled counts and ranks out (`gragel`, `gradomol`) and wrote codes and clock times with `_` (`d_7`, `h_15,30`). That `_` is one piece of a **shorthand** that covers the ending, marker, and digits of any free number: `g+3` for `gragel`, `g+20` for `gradomol`. Both writings name the same word, so the choice changes only how the page looks, never what you say aloud. The style table at the end of this section says which writing to use.
 
 ```text
 [PoS] + [~|@|=]? + [marker] + [body?]
@@ -281,7 +281,7 @@ For long values, break into digit groups of at most three mantissa digits; all g
 
 #### Starter examples {#starter-examples}
 
-Common values in shorthand, as tables write them. Speech always uses the fully spelled form. The first five rows have no ending mark, so each ends in `-l` when you say it: `g+3` is `gragel`. The next three carry a mark, and the last row is a code.
+These are common values in shorthand, as tables write them. The first five rows have no ending mark, so each ends in `-l` when you say it: `g+3` is `gragel`. The next three carry a mark, and the last row is a code.
 
 <!-- cheat-sheet: numbers -->
 | Value | Writing | Reading |
@@ -313,12 +313,12 @@ Number words next to each other (a list of values) share one writing. If any of 
 
 Speech and writing drills that teach the shorthand itself still show one-digit shorthand.
 
-A free number in shorthand shows its ending as a mark after the role letter (`g~+3`); spelled out, it shows the ending as its last letter (`gragem`). A number built onto a content root is always spelled out (`NUM`) and never takes the marks `~` / `@` / `=`.
+A free number can be written either way, `g~+3` in shorthand or `gragem` spelled out. A number built onto a content root is always spelled out (`NUM`) and never takes the marks `~` / `@` / `=`.
 
 ### Letter codes {#letter-codes}
 <!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between letters and digits (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent; a final letter is a character, so the ending shows as a mark (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
 
-English names many things with letters as well as digits: a vitamin (*B12*), a flat (*4B*), a jet (*F-16*). A `_` code may hold letters too. Write each letter in lowercase, in shorthand, just like the digits: `g_b12`.
+English names many things with letters as well as digits: a vitamin (*B12*), a flat (*4B*), a jet (*F-16*). A `_` code may hold letters too. Write each letter in lowercase, in shorthand, as you write the digits: `g_b12`.
 
 > `zazozon debebul g_b12 vozedal.`
 >

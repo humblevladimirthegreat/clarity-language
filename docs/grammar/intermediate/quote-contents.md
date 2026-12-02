@@ -59,7 +59,7 @@ A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A 
 >
 > "Alazun said, “Now, about the dog: it is small.”"
 
-When the cite ends, your own topic and tags are as they were. An `/x/` word in front of your own sentence sets your topic and leaves the quote without one, so quoted words that have a topic need their `/x/` word inside the brackets. A `-r` inside a cite cannot find a word outside it: the quoted words were said before the surrounding sentence existed.
+When the cite ends, your own topic and tags are as they were. An `/x/` word in front of your own sentence sets your topic and leaves the quote without one, so quoted words that have a topic need their `/x/` word inside the brackets. A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed.
 
 An aside works differently. It starts with your topic, and a topic word is not allowed inside it.
 

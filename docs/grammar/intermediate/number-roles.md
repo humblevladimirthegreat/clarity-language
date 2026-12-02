@@ -90,7 +90,7 @@ A rank says which occurrence this one is, counted from the start:
 
 The rank counts occurrences of the event in its own clause. It doesn't number the points of a list.
 
-Worked examples: `hragel` *three times*; `hrugel` *÷3 / into 3*; `hrogel` *for the third time*. `ru` is the inverse of `ra`: `hrugel` is also *a third as often* or *every third*. Each works alone, and `h+N` also goes with an ordinary verb for *multiply*, `h-N` with one for *divide*. Relative %-change factors use `h+…` (e.g. ×1.5).
+`ru` is the inverse of `ra`: `hrugel` is *divided by three* or *into three parts*, and also *a third as often* or *every third*. Each of the two works alone, and `h+N` also goes with an ordinary verb for *multiply*, `h-N` with one for *divide*. Relative %-change factors use `h+…` (e.g. ×1.5).
 
 With `re`, the digits are a clock time or a date, as in `h_9` *at 9:00* ([time](/digit-strings#time)). Other codes don't go on `/h/`. A frequency code goes after a relation word: *on* (on `/h/`) + `b_101`.
 
@@ -99,7 +99,7 @@ The endings still apply. `-m` is *about* that many times, or about that clock ti
 ### A number as a shout {#number-as-interjection-by-marker}
 <!-- Agent summary: number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows) or alone as a whole turn with no act word. Markers: `ra` (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru` (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro` (`y#N`) place / rank cheer from the start (`yrobal` First!); `re` (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`). English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra` (`yragel`). Endings: `-m` about three more, `-n` named call, `-r` resume a prior shout's value (needs a digit). -->
 
-On `/y/`, a number is a shout (*Three more!*, a score). Number cheers sit with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.
+On `/y/`, a number is a shout (*Three more!*, a score). It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word.
 
 | Marker | Writing | Interjection sense |
 |--------|---------|-------------------|
@@ -110,9 +110,9 @@ On `/y/`, a number is a shout (*Three more!*, a score). Number cheers sit with t
 
 Watch the difference between adding to a count and reading one out. *Three more!* adds three to the tally, so the shout is `yragel`, with `ra`. English *Three!* naming a score or count is `y_3` (spoken `yregel`), with `re`, which reads the digits out as they are.
 
-Worked examples: `y_3` *Three!*; `yragel` *Three more!*; `yrugel` *Three short!*; `yrobal` *First!*. `ru` is the mirror of `ra`: it calls out a shortfall. `ro` is a place shout, as on a podium.
+`ru` is the mirror of `ra`: it calls out a shortfall (`yrugel` *Three short!*). `ro` is a place shout, as on a podium (`yrobal` *First!*).
 
-The endings still apply. `-m` makes the shout fuzzy (`yragem` *about three more!*), `-n` is a named call, and `-r` with a digit resumes the value of an earlier shout.
+The endings still apply. `-m` makes the amount approximate (`yragem` *about three more!*), `-n` is a named call, and `-r` with a digit resumes the value of an earlier shout.
 
 **Compare with:** statement / question / command words in the [speech-act section](/firm-soft#firm-or-soft-act).
 
@@ -153,9 +153,7 @@ The glosses show the plain number, a count for `ra` and a negative amount for `r
 
 With `re`, the digits are a label you cite, such as an agenda item or a ticket id: `x_12` is *regarding item 12*.
 
-Worked examples: `xrodol` *point 2:*; `xradol` *corroborating 2:*; `xrudol` *independent 2:*.
-
-The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *as in (N) above* (digitless `xror` is a blank). `-n` is a titled item name, and `-m` is a fuzzy *around item N*.
+The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *as in (N) above* (digitless `xror` is a blank). `-n` is a titled item name, and `-m` is *around item N*.
 
 ### A number as a place on a scale {#number-as-degree}
 <a id="place-on-a-scale"></a>
@@ -168,13 +166,13 @@ On `/w/`, a number sits in the degree position right before an adjective or adve
 >
 > "Azozon is the second biggest."
 
-A count or a fraction on `/w/` (`w+3`) is not used: a factor goes on `/h/` (`hradol` *twice*, factor).
+A count or a fraction on `/w/` (`w+3`) is not used: a factor goes on `/h/` (`hradol` *twice*).
 
 ### A number as how likely {#number-as-stance-by-marker}
 <a id="likelihood"></a>
 <!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a channel word). Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 
-`/th/` + number is your [stance](/clause#stance-th) on the whole claim: how likely you think it is, or which numbered source it rests on. Spoken, it starts `thr…`, as in English *three*.
+A number on `/th/` is your [stance](/clause#stance-th) on the whole claim: how likely you think it is, or which numbered source it rests on. Spoken, it starts `thr…`, as in English *three*.
 
 > `zalazun vowurol th+70.`
 >
@@ -221,7 +219,7 @@ The other two markers say where you have the claim from. `th_N` names a numbered
 
 The count starts at 2. `th#1` is not used, because first-hand is a channel word.
 
-Endings still apply: `-m` *about* that likelihood (`th~+70` *roughly 70%*), `-n` a named level (`th@+95` *at the 95% confidence level*), `-r` *the same likelihood as before* (`th=+70`); digitless `thrar` asks *how likely?* under question, and `thror` asks *how many hands?*
+The endings still apply. `-m` is *about* that likelihood (`th~+70` *roughly 70%*), `-n` is a named level (`th@+95` *at the 95% confidence level*), and `-r` is *the same likelihood as before* (`th=+70`). With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*
 
 ### Practice {#intermediate-practice}
 
