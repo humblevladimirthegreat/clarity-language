@@ -17,6 +17,20 @@ https://discord.gg/CAMGw2Akhc
 -change llms.txt to download the reader instead of parser?
 -English to abegen cards
 
+proposal order (used later by):
+1. ageben-spec: generic-ui, agent-tool-permissions, structural-search
+2. who-knows-what: wizard-adventure, knowledge-store, argument-map, ageben-agent, structural-search
+3. bounded-evaluator: generic-ui, agent-tool-permissions, wizard-adventure, ageben-agent
+4. mind-map-view: argument-map, syntax-highlighting
+5. agent-tool-permissions: generic-ui, ageben-agent, wizard-adventure
+6. structural-search: knowledge-store
+7. generic-ui: ageben-agent, knowledge-store
+8. syntax-highlighting: (none)
+9. knowledge-store: ageben-agent, argument-map
+10. wizard-adventure (milestone 2 at least): ageben-agent
+11. argument-map: (none)
+12. ageben-agent: (none)
+
 save for near end of limit resets:
 -review published-lexicon for consistency - are there conflicts with special forms, or do some words mean the same as another? Revise as needed. Don't modify roots used by lexicon-overlays.
 -review published-lexicon for psychology - are there any abstract roots that are prone to cognitive biases that would benefit from special attention such as carefully choosing the concrete or promoting to grammar?
