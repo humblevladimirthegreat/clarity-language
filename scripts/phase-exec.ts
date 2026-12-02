@@ -71,7 +71,7 @@ export function parseArgs(argv: string[]): PhaseExecArgs {
   if (!/^[1-9]\d*$/.test(phaseText)) throw new Error(`the phase must be a positive whole number, got ${phaseText}\n${USAGE}`);
   if (!(EFFORTS as readonly string[]).includes(effort)) throw new Error(`--effort must be one of ${EFFORTS.join(", ")}, got ${effort}`);
   const name = basename(proposal).replace(/\.md$/, "");
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(`not a proposal file name: ${proposal}`);
+  if (!/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw new Error(`not a proposal file name: ${proposal}`);
   return { name, phase: Number(phaseText), rest, model, effort };
 }
 

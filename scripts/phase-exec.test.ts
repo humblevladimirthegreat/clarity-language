@@ -14,6 +14,7 @@ describe("phase-exec arguments", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", "docs/proposals/in-progress/full-run-costs.md"]) {
       assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: 2, rest: false, model: "opus", effort: "high" });
     }
+    assert.equal(parseArgs(["docs/proposals/ready/tips-from_unsure-defaults.md", "1"]).name, "tips-from_unsure-defaults");
   });
 
   it("--rest, --model and --effort, in any position", () => {
