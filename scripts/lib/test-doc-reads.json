@@ -1161,7 +1161,7 @@
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "10550c3566cb",
+    "hash": "10b187da10bd",
     "reads": []
   },
   "src/interpret/read.test.ts": {
@@ -1676,6 +1676,10 @@
   },
   "src/realize/residue-linkers.test.ts": {
     "hash": "7a056551ff7f",
+    "reads": []
+  },
+  "src/realize/residue-relation-order.test.ts": {
+    "hash": "22853b15a4d7",
     "reads": []
   },
   "src/realize/residue.test.ts": {
