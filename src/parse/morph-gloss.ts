@@ -30,7 +30,7 @@
 
 import { isKindReference, isScaleShared, visitResult } from "./ast-walk.js";
 import { hookJobsByPosition, type HookJob } from "./hook-jobs.js";
-import { classifyAll, type ClassifyTables } from "./classify.js";
+import { classifyAll, isAsOfOverlay, type ClassifyTables } from "./classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, bracketsByWord, type GlossNode, type WordBrackets } from "./gloss-structure.js";
 import { scanChunks, toneMarkLength } from "./span-scan.js";
@@ -421,6 +421,14 @@ function rootAntecedent(antecedent: LexWord, binds: AnaphorBind[]): LexWord {
   return current;
 }
 
+/**
+ * A resume pinned to one sense (**-rl** / **-rm**, resume-sense.md#resume-sense) marks its pin after the label
+ * (`d-←dog.pinned`), so it glosses apart from a plain **-r** that resumes the same word.
+ */
+function pinMark(word: LexWord): string {
+  return word.resumeSense ? ".pinned" : "";
+}
+
 function isFillAsk(word: LexWord, asks: AskRecord[]): boolean {
   if (word.at === undefined) return false;
   return asks.some(
@@ -472,7 +480,7 @@ export function sensePieces(
             : senseLabel(antecedent, tables, {});
         return [`←${roleFront(family.reachVowel, family.part)}-${stem}`];
       }
-      return [`←${senseLabel(antecedent, tables, {})}`];
+      return [`←${senseLabel(antecedent, tables, {})}${pinMark(word)}`];
     }
     // No antecedent: a role compound keeps its arrow as a plain noun does, so the inverse spells **-r**
     // (`zwuzoguyor` → `z-←episode-agent-construct`; glosses.md § Round trip).
@@ -486,9 +494,12 @@ export function sensePieces(
         const stem = family.roots.join("");
         // A pinned resume (**-rl** / **-rm**) with no antecedent of that sense glosses the root in the pinned sense (`z-←loyalty`).
         const body = contentBody(word.resumeSense ? { ...word, ending: word.resumeSense } : word, family.roots, tables);
-        if (body === stem) return [`←${quotePayload(stem)}`];
-        return [`←${body}`];
+        if (body === stem) return [`←${quotePayload(stem)}${pinMark(word)}`];
+        return [`←${body}${pinMark(word)}`];
       }
+      // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) is a resume of the
+      // as-of word before it, so it glosses with the arrow (`h-←as-of.ledger`), apart from a hosted `henam`.
+      if (isAsOfOverlay(word)) return [`←${word.overlay!.gloss}`];
     }
   }
   switch (family.kind) {

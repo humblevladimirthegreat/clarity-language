@@ -188,9 +188,17 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("zazozonx vozuyelx. zalazunx vozuyer.", "z-Azozon-x | v-sing-x . z-Alazun-x | v-←sing");
     expectLine("zazozonx vowurol. zazozor vozuyel.", "z-Azozon-x | v-walk . z-←Azozon | v-sing");
     expectLine("zodozelx vowurol. dodozerx vozuyel.", "z-dog-x | v-walk . d-←dog-x | v-sing");
-    // A pinned resume with no antecedent of that sense glosses the root in the pinned sense.
-    expectLine("zodozerm vowurol.", "z-←loyalty | v-walk");
-    expectLine("dugowurm vowurol.", "d-←volume | v-walk");
+    // A pinned resume marks its pin; with no antecedent of that sense it glosses the root in the pinned sense.
+    expectLine("zodozerm vowurol.", "z-←loyalty.pinned | v-walk");
+    expectLine("dugowurm vowurol.", "d-←volume.pinned | v-walk");
+    expectLine(
+      "zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel.",
+      "z-Azozon | d-dog | v-see . z-Alazun | d-loyalty | v-see . z-Azozon | d-←dog.pinned | v-see . z-Alazun | d-←loyalty.pinned | v-see",
+    );
+    // A resumed ability host keeps its arrow with no antecedent; a resumed as-of word glosses as a resume.
+    expectLine("zalazun vowuroxar.", "z-Alazun | v-←walk-able");
+    expectLine("xazozon haram henar vowurol.", "x-Azozon | h-RESIDUE | h-←as-of.ledger | v-walk");
+    expectLine("zalazun haram henam bl_#22,7 vudurul.", "z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure");
     // A role compound's **-r** with no antecedent keeps its arrow, as a plain noun's does.
     expectLine("zwuzoguyor vezuvel.", "z-←episode-agent-construct | v-sleep");
     expectLine("zwuzoguyorx vezuvel.", "z-←episode-agent-construct-x | v-sleep");

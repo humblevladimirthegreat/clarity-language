@@ -18,6 +18,12 @@ export const isTimeHinge = (detail: MeaningDetail): boolean => detail.key.starts
 /** A hinge's word with its time as the `bl-` word right after it (causation.md#if: "keep the hinge and its `/b/` together"), or the word alone. */
 export const hingePair = (word: string, landmark: string | undefined): string => (landmark === undefined ? word : `[${word} | ${landmark}]`);
 
+/** A hinge word's label on `pos`; a resumed *as-of* word, which hosts no time, with the arrow (as-of.md#as-of: `henar` → `h-←as-of.ledger`). */
+export function hingeLabel(detail: MeaningDetail, pos: string): string {
+  const { gloss = "", ending } = detail.values;
+  return `${pos}-${!detail.hosted && ending === "r" && gloss.startsWith("as-of.") ? "←" : ""}${gloss}`;
+}
+
 /**
  * A time hinge on the letter the reader keeps (`h-after`, `th-as-of.ledger`, `g-while`), with its time as a `bl-` word
  * written by `landmark`; a resumed *as-of* word (as-of.md#as-of: `henar`, `-r` and no `/b/`) alone. Its `/w/`
@@ -37,7 +43,8 @@ export function timeHingeGloss(
   const plain = degrees.every((d) => d.key === "slot:w" && !d.hosted && !d.content && !d.frames?.length && !d.details?.length);
   if (detail.content || detail.frames?.length || (degrees.length && (!degree || !plain))) throw noRule(`${detail.key} with its own frame or detail`);
   if (!detail.hosted && ending !== "r") throw noRule(`${detail.key} with no time`);
-  const word = degrees.length ? `[${[...degrees.map((d) => degree!(d)), `${pos}-${gloss}`].join(" | ")}]` : `${pos}-${gloss}`;
+  const label = hingeLabel(detail, pos);
+  const word = degrees.length ? `[${[...degrees.map((d) => degree!(d)), label].join(" | ")}]` : label;
   return hingePair(word, detail.hosted && landmark(detail.hosted));
 }
 

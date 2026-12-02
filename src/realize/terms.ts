@@ -15,7 +15,7 @@ import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
-import { hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
+import { hingeLabel, hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
 import { holderLabel } from "./frames-stance.js";
 import { tableOf } from "./entries.js";
@@ -217,7 +217,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   if (asOf.length > 1 || (asOf.length && (moods.length || restrictors.length))) throw noRule(`a /w/ pair on ${detail.key} with another word before it`);
   const asOfPairs = asOf.map((d) => {
     if (!d.values.gloss || d.content || d.frames?.length || d.details?.length) throw noRule(`${d.key} that is not one /w/ pair`);
-    return hingePair(`w-${d.values.gloss}`, d.hosted && roleTerm(d.hosted, "b", undefined, tables));
+    return hingePair(hingeLabel(d, "w"), d.hosted && roleTerm(d.hosted, "b", undefined, tables));
   });
   const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => {
     // A number as a degree word (special-values.md: `wruwul gonumul`) is the number's leaf on `/w/`.

@@ -427,6 +427,9 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
           : senseLabel(antecedent, tables, {});
       return [`←${resumed}-${stance}`];
     }
+    // With no antecedent, a resumed host keeps its arrow, as a plain resume does (`vowuroxar` → `v-←walk-able`);
+    // the hostless ability root's ending is no resume (`hodaxor` → `h-ABIL-unable-temporary`).
+    if (word.ending === "r" && host !== "ABIL") return [`←${host}-${stance}`];
     return [`${host}-${stance}`];
   }
 

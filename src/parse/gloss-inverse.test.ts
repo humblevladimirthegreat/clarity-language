@@ -150,6 +150,10 @@ describe("glossToAgeben", () => {
     const cases: [string, string][] = [
       ["th-PATTERN.weak | v-rain", "thubor verulal"],
       ["th-MAY-who-knows | v-rain", "thomar verulal"],
+      // A resumed as-of word, glossed apart from a hosted one (as-of.md#as-of).
+      ["x-Azozon | h-RESIDUE | h-←as-of.ledger | v-walk", "xazozon haram henar vowurol"],
+      ["x-Azozon | h-RESIDUE | th-←as-of.ledger | v-walk", "xazozon haram thenar vowurol"],
+      ["x-Azozon | h-RESIDUE | h-←as-of.bookmark | v-walk", "xazozon haram hunor vowurol"],
       ["[th-PATTERN | bl-later] | v-rain", "thubom blral verulal"],
       ["[th-PATTERN | bl-earlier] | v-rain", "thubom blrul verulal"],
       ["[th-PATTERN | bl-later.about] | v-rain", "thubom blram verulal"],
@@ -278,6 +282,7 @@ describe("glossToAgeben", () => {
       ["z-Azozon | h-ABIL-unable-irreversible", "zazozon hodaxul"],
       ["z-Ahelan | g-episode-agent-cook-able", "zahelan gwuzuguyoxal"],
       ["z-Azozon | v-run-able . z-Alazun | v-←run-able", "zazozon veruvoxal. zalazun veruvoxar"],
+      ["z-Alazun | v-←run-able", "zalazun veruvoxar"],
       // A hosted role word, plural.
       ["[z-Alazun | [th-PATTERN | bl-role-agent-teach-x] | z-rank/more | g-sing]", "zalazun thubom blwozeduyolx zol gozuyel"],
       // Digitless blanks: a fill-ask and some number.
@@ -294,14 +299,16 @@ describe("glossToAgeben", () => {
       ["z-file-box-x | g-heavy-x . z-book-x | g-←heavy-x", "zavonalx garolemx. zanalx garolerx"],
       ["z-Azozon-x | v-sing-x . z-Alazun-x | v-←sing", "zazozonx vozuyelx. zalazunx vozuyer"],
       ["z-dog-x | v-walk . d-←dog-x | v-sing", "zodozelx vowurol. dodozerx vozuyel"],
-      ["z-←loyalty | v-walk", "zodozerm vowurol"],
-      ["d-←volume | v-walk", "dugowurm vowurol"],
+      ["z-←loyalty.pinned | v-walk", "zodozerm vowurol"],
+      ["d-←volume.pinned | v-walk", "dugowurm vowurol"],
+      ["z-dog-x | v-walk . d-←dog.pinned-x | v-sing", "zodozelx vowurol. dodozerlx vozuyel"],
       ["z-←episode-agent-construct | v-sleep", "zwuzoguyor vezuvel"],
       ["z-←episode-patient-see | v-sleep", "zwudayeber vezuvel"],
       // A role compound's stem in its verb sense.
       ["z-episode-patient-see | v-walk", "zwudayebel vowurol"],
       ["g-episode-patient-see-able", "gwudayebexal"],
-      ["z-Ahelan | d-dog | v-see . z-Azozon | d-loyalty | v-carry . z-Ahelan | d-←dog | v-carry", "zahelan dodozel vayebel. zazozon dodozem velobal. zahelan dodozerl velobal"],
+      ["z-Ahelan | d-dog | v-see . z-Azozon | d-loyalty | v-carry . z-Ahelan | d-←dog.pinned | v-carry", "zahelan dodozel vayebel. zazozon dodozem velobal. zahelan dodozerl velobal"],
+      ["z-Ahelan | d-dog | v-see . z-Azozon | d-loyalty | v-carry . z-Ahelan | d-←loyalty | v-carry", "zahelan dodozel vayebel. zazozon dodozem velobal. zahelan dodozer velobal"],
       ["z-Ahelan-x-Azozon | v-walk", "zahelaxazozon vowurol"],
       ["[gl-MENTION | z-CITE[d-cat]] | g-big", "glegol z[dogozel] gelazem"],
     ];

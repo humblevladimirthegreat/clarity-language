@@ -66,6 +66,9 @@ function roleResumeLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, values:
   return `${pos}-←${reach}-${part}-${verb.slice(verb.indexOf("-") + 1)}`;
 }
 
+/** A resume pinned to one sense marks its pin after the label (resume-sense.md#resume-sense). */
+const pinMark = (values: Record<string, string>): string => (values.sense ? ".pinned" : "");
+
 /**
  * A pronoun's head word under `pos`: the generic (pronouns.md#generic-pronoun) and the topic pronoun
  * (topic.md#topic-pronoun) by their roots on **-n**; a bound `-r` pronoun, resume or role pointer, as the resume of
@@ -80,20 +83,25 @@ function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: strin
   if (values.tag) return `${pos}-${tagLabel(values)}`;
   // A `-r` that reaches nothing earlier, the one you both already know (pronouns.md#resume-r), by its own root: a
   // house name's by the name (glosses.md#house-cast: `z-←Azozon`), else the root's concrete sense; a pinned one in
-  // the sense it pins (glosses.md#round-trip: `zodozerm` → `z-←loyalty`).
+  // the sense it pins, with the pin marked (resume-sense.md#resume-sense: `zodozerm` → `z-←loyalty.pinned`).
   if (!term.antecedent && values.ending === "r" && values.root) {
     const house = !values.sense && HOUSE_CAST.some((name) => CLOSED[name] === values.root);
     const known = leafOf(pos, values.root, house ? "n" : values.sense === "m" ? "m" : "l", tables);
-    return `${pos}-←${known.slice(pos.length + 1)}`;
+    return `${pos}-←${known.slice(pos.length + 1)}${pinMark(values)}`;
   }
   // A stand-in word whose clause the turn writes elsewhere (joins.md: `thahum blarl. zogozer guzemel.`).
   const standIn = term.antecedent ? undefined : standInLeaf(values, pos, tables);
   if (standIn) return standIn;
   if (!term.antecedent) throw noRule("a pronoun with no antecedent");
   if (term.bind === "role") return roleResumeLeaf(term, values, pos, tables);
-  // A pinned resume of an earlier word glosses as a plain one (`d-←dog` for `dodozerl`), and a line is spelled alone
-  // before it is spelled after its turn's earlier lines, so the pin is lost where it matters (resume-sense.md#resume-sense).
-  if (values.sense) throw noRule("a resume pinned to a sense");
+  // A resume pinned to one sense (resume-sense.md#resume-sense: `dodozerl`, `dodozerm`) is the antecedent's root in
+  // the sense it pins, with the pin marked (`d-←dog.pinned`, `d-←loyalty.pinned`).
+  if (values.sense) {
+    const pinnedThing = referent(term.antecedent);
+    if (pinnedThing?.kind !== "thing" || pinnedThing.named) throw noRule("a pinned resume of a term with no sense to pin");
+    const sensed = thingLeaf(pinnedThing, pos, values.sense === "m" ? "m" : "l", tables);
+    return `${pos}-←${sensed.slice(sensed.indexOf("-") + 1)}${pinMark(values)}`;
+  }
   if (values.ending === "l") {
     const copied = term.antecedent;
     if (copied.kind !== "thing" || copied.named) throw noRule(`a new one after a ${copied.kind === "thing" ? "name" : `${copied.kind} term`}`);
