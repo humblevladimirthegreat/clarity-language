@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: 17 of `reading-realizer.md`, finished and consolidated. Round trip went from 1759 to 1842 `ok` and variants from 4588 to 4734 `ok`, with no `ok` key falling. Next is phase 18 (U23, U21c). The plan now runs to phase 20, with C19 in phase 19 and U20 in phase 20.
+- Commits: 54adb186 6221c732 9a3a2aa2 098f473e d8f9a310 67e44dc9 ff43ff0b 0d836d2f 39bd8b21 ab925250 9d7d3636 4ef3f915 1cd18aa8 0c734636 fda2b94b
+- Decided by agent: the standalone `/th/` joins get no `scope-profiles.ts` change. The "pair check" the user asked for is a `scope.test.ts` case instead (medium confidence, not flagged).
+- Deviation from the plan: the user's say-word `order` unit (U23) moved to phase 18 because it needs files U19b held.
+- Blocking: `thuar` (a standalone multi-vowel `/th/` `-r` join) is accepted outside a question, though the grammar page says question only. No later phase needs this settled.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open`. That was the second full verify; the first failed on one `round-trip.test.ts` case, which I rewrote to use a new example. No recall gate this phase.
+- Units: 3 (U19b, U22 with 2 workers, U21b with 4 workers)
+- Inefficient: the first briefs were about 50 KB because they included the whole *Built* section. A batched `test-doc-reads --write` crashed, so I ran it once per file.

@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 19 (C19, U21d), all of it. Merged, registry applied, tables and ratchets updated, consolidated. Next: phase 20 (C20, U21e). One core need is still open (the genitive hook), so U20 moves to phase 21, as the plan's rule says.
+- Commits: c7f271ef 25a6370b 4a6da2c4 279ee161 c46c2aee a45d4fd0 9d0651ad 1c0556ec 7fabb6c7 00232b1c 26c5c3c5 ed8d0f8b 09361838
+- Decided by agent: no review-later decisions. Three autonomous ones are on the Status line: the `yal`-beside-a-cite need was closed in `equal.ts` (NEVER_PAIRS, following the pair table), C19c's `topicLeaf` line landed from a patch, and four stale `round-trip.test.ts` samples were replaced.
+- Blocking: none new. The existing `thuar` parser decision stays blocking; no later phase needs it.
+- Gate: `verify: PASS, 0 new, 0 resolved` (the second run; the first failed on 4 stale round-trip.test.ts samples, now fixed). Round trip 1865 → 1889 ok, different 3 → 1. Variants 4766 → 4799. No ok key fell. No recall gate.
+- Units: 2 (6 workers)
+- Inefficient: about 15 worker calls were lost to Edit refusals on files not read first. The round-trip.test.ts samples went stale because workers can't see that shared test inside a wave, which cost a second full verify.

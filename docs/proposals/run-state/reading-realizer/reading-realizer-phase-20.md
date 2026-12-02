@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: 20 (C20, U21e) of `reading-realizer.md`, finished and consolidated. Next is phase 21 (C21, U21f). U20 moves to phase 22 because `core-needs.md` still holds one core need: U21e's native-word cite in a role.
+- Commits: e572e179 ea7d623e 5ef64c00 92c6d570 41959cbd c398920d 1b61eb1c bd4558a9 64da9547 469c5c70 aa873cf2 3e442df6 4d1e6b61
+- Decided by agent: none needing review. One autonomous decision, on code shape: four test cases whose samples now realize got samples that still fail. No doc example has a knock-on gap any more, so the knock-on case now uses a loan-verb view given an extra frame with no rule.
+- Blocking: the standalone multi-vowel `thuar` question is still open. No later phase needs it.
+- Gate: `verify: PASS, 0 new, 0 resolved` (on the third run: the first two failed on test samples and then a type error, both fixed). Round trip went from 1889 to 1915 ok, variants from 4799 to 4836, and no ok key fell. No rebase was needed. No recall gate.
+- Units: 2 units, run by 4 workers (C20, and U21e to U21e3).
+- Inefficient: the shared tests broke on samples that now realize, which cost two extra full verifies. Running `npm test` on the shared test files before the full verify would have caught it.
