@@ -13,6 +13,7 @@ import { RESTRICTORS_PIECE as body_frames_RESTRICTORS_PIECE } from "./body-frame
 import { SAYS_PIECE as body_frames_SAYS_PIECE } from "./body-frames.js";
 import { STANCE_LIST_PIECE as body_frames_STANCE_LIST_PIECE } from "./body-frames.js";
 import { ZONES_PIECE as body_frames_ZONES_PIECE } from "./body-frames.js";
+import { GROUNDS_PIECE as body_grounds_GROUNDS_PIECE } from "./body-grounds.js";
 import { RESUMES_PIECE as body_links_RESUMES_PIECE } from "./body-links.js";
 import { ADVERB_DETAILS as details_adverb_ADVERB_DETAILS } from "./details-adverb.js";
 import { ASIDE_DETAILS as details_aside_ASIDE_DETAILS } from "./details-aside.js";
@@ -101,6 +102,7 @@ export const PIECE_ENTRIES: readonly Sourced<PieceEntry>[] = [
   { file: "src/realize/body-frames.ts", name: "SAYS_PIECE", get entry() { return body_frames_SAYS_PIECE; } },
   { file: "src/realize/body-frames.ts", name: "STANCE_LIST_PIECE", get entry() { return body_frames_STANCE_LIST_PIECE; } },
   { file: "src/realize/body-frames.ts", name: "ZONES_PIECE", get entry() { return body_frames_ZONES_PIECE; } },
+  { file: "src/realize/body-grounds.ts", name: "GROUNDS_PIECE", get entry() { return body_grounds_GROUNDS_PIECE; } },
   { file: "src/realize/body-links.ts", name: "RESUMES_PIECE", get entry() { return body_links_RESUMES_PIECE; } },
 ];
 
