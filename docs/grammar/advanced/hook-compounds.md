@@ -14,25 +14,18 @@ Inbound links: npm run page-refs -- hook-compounds.md
 A hook can join a dictionary word in two ways. A hook compound fuses an extra-noun hook onto the end of a dictionary form to make one verb, such as *leave* from *walk* + *from*. A hook prefix writes a hook's vowels in front of a stem to make one describing word, such as *water-powered*.
 
 ### Hook compounds (cite + extra-noun hook) {#hook-compounds}
+<!-- Agent summary: hook compound = a five-letter dictionary citation (root + its own `-l` / `-m`) with an extra-noun hook fused on the end, no mid-word `x` → one verb: `owurol` + `ul` → `owurolul` = leave. Every hook in the extra-noun grid fuses; the hook keeps its own ending (`owurolul` leave vs `owurolum` recede). In a clause add a role letter (`vowurolul`); the extra participant is an ordinary object `/d/`, not `/b/` (after a verb `/b/` is still a recipient): `zazozon dezahol vowurolul.` = Azozon leaves a station; the two words still say *walks from a station* (`zazozon vowurol ul bezahol.`). An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluol.` = gets through the crisis). Three-letter roots never fuse (*from a book* = `ul banal`). Same-role *including* / *rather* / *instead* / *except* never fuse. The dictionary lists the citation (`owurolul`). Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*). -->
 
-English has single verbs for moving in relation to a place: *enter*, *leave*, *oppose*. Ageben makes them by **fusing** an extra-noun hook onto the end of a citation: *walk* + *from* (`vowurol ul bezahol` *walks from a station*) becomes one word, *leave*. Every hook in the extra-noun grid can fuse this way.
+English has single verbs for moving in relation to a place: *enter*, *leave*, *oppose*. In Ageben you build them from two pieces you already know: a dictionary word, and an [extra-noun hook](/extra-noun-hooks#extra-noun-intermediate), the short word such as `ul` *from* that brings in a `/b/` landmark. Write the hook onto the end of the dictionary word and the two **fuse** into one verb: *walk* + *from* is *leave*. Every hook in the extra-noun grid can fuse this way.
 
-Keep the left word’s own `-l` or `-m`, then write the hook, with no mid-word `x`. The dictionary form is the citation (no role letter), because the same stem can sit under `/z/` or `/ɡ/` as well as `/v/`.
-
-The left word is always a five-letter root from the dictionary. Three-letter roots never fuse, so a word that starts with one is never a hook compound; to say *from a map*, use the two words.
+Take the left word with its own `-l` or `-m`, then write the hook straight after it. There's no `x` in the middle of the word.
 
 ```text
 CITE + HOOK
 owurol + ul → owurolul
 ```
 
-In a clause, add a role letter to that citation (`vowurolul`). The extra participant is an ordinary object (`/d/`), not `/b/` (that would still be a recipient after a verb).
-
-> `zazozon dezahol vowurolul.`
->
-> z-Azozon | d-station | v-leave
->
-> "Azozon leaves a station."
+The left word is the citation, with no role letter, because the same stem can sit under `/z/` or `/ɡ/` as well as `/v/`. The dictionary lists the fused word the same way (`owurolul`, not `vowurolul`):
 
 > `owurolul`
 >
@@ -40,7 +33,35 @@ In a clause, add a role letter to that citation (`vowurolul`). The extra partici
 >
 > "leave" (the dictionary form)
 
-The left ending is part of the stem, so two different left roots stay distinct once the hook is attached. In speech that ending starts the hook's syllable, so no consonant closes a syllable mid-word: `owurolul` is *o-wu-ro-lul*.
+In a clause, add a role letter to that citation (`vowurolul`). The two-word version still says *walks from a station*, with the station as a `/b/` landmark after the hook. Once you fuse, the station is the verb's ordinary object, so it takes `/d/`:
+
+> `zazozon vowurol ul bezahol.`
+>
+> z-Azozon | v-walk | [from | b-station]
+>
+> "Azozon walks from a station."
+
+> `zazozon dezahol vowurolul.`
+>
+> z-Azozon | d-station | v-leave
+>
+> "Azozon leaves a station."
+
+Don't carry the `b` over from the two-word version. After a verb, a plain `/b/` word is still a recipient.
+
+Fuse the hook with its own ending. `ul` is *from* and `um` is *away from*, so *walk* + `um` is a different verb:
+
+> `zazozon dezahol vowurolum.`
+>
+> z-Azozon | d-station | v-recede
+>
+> "Azozon recedes from a station."
+
+The left word is always a five-letter root from the dictionary. Three-letter roots never fuse, so a word that starts with one is never a hook compound. `anal` *book* has a three-letter root, so *from a book* is always the two words, `ul banal`.
+
+The left ending is part of the stem, so two different left roots stay distinct once the hook is attached. When you say the word, that ending begins the hook's syllable, so no consonant closes a syllable mid-word: `owurolul` is *o-wu-ro-lul*.
+
+The table shows each hook fused onto *walk*. Its rows run in the grid's three groups: place (*in*, *on*, *at*), path (*toward*, *from*, *out of*, *through*), then purpose, means and opposition (*for*, *using*, *against*). As a memory aid, read each verb as *walk* plus its hook: *in* gives *enter*, *toward* gives *head for*, *out of* gives *exit*.
 
 | Hook | Free extra-noun | Fused `-l` | Fused `-l`, abstract `/d/` | Fused `-m` | Citation (from *walk*) |
 |------|-----------------|--------------|------------------------------|--------------|------------------------|
@@ -55,7 +76,7 @@ The left ending is part of the stem, so two different left roots stay distinct o
 | `aol` / `aom` | *using* / *by* | *wield* | *wield a tradition* | *channel* | `owurolael` / `owurolaem` |
 | `uol` / `uom` | *against* / *contrary to* | *oppose* | *oppose a policy* | *defy* | `owuroluel` / `owuroluem` |
 
-An abstract object keeps the hook's picture, as on the [free hook](/abstract-landmarks#abstract-landmarks):
+The fourth column pairs the `-l` verb with an abstract object. An abstract object keeps the hook's picture, as on the [free hook](/abstract-landmarks#abstract-landmarks), where the hook keeps the meaning it has with a place and the noun takes its abstract `-m` sense:
 
 > `zazozon dabowum vowuroluol.`
 >
@@ -63,19 +84,22 @@ An abstract object keeps the hook's picture, as on the [free hook](/abstract-lan
 >
 > "Azozon gets through the crisis."
 
+A concrete object goes in the same `/d/` slot:
+
 > `zalazun dedudal vowurolel.`
 >
 > z-Alazun | d-tea | v-serve
 >
 > "Alazun serves tea."
 
-Other roots fuse the same way: `vezuyoluel` *contradict* is *tell* fused with *against*. The dictionary lists these words as citations (`owurolul`, not `vowurolul`).
+Other roots fuse the same way: `vezuyoluol` *contradict* is *tell* fused with *against*.
 
-**Compare with:** `vowurol ul bezahol` still *walks from a station* as two words. Same-role *including* / *rather* / *instead* / *except* never fuse; they are always separate hook words. A [dictionary compound](/compounds#dictionary-compounds) like *doorbell* glues two content roots with a join letter; this glues a citation to an extra-noun hook.
+**Compare with:** same-role *including* / *rather* / *instead* / *except* never fuse. They are always separate hook words. A [dictionary compound](/compounds#dictionary-compounds) like *doorbell* glues two content roots with a join letter; this glues a citation to an extra-noun hook.
 
 ### Hook prefixes (hook + `x` + stem) {#hook-prefixes}
+<!-- Agent summary: hook prefix = role letter + an extra-noun hook's vowels + `x` + stem + ending → one word for something that stands in that relation to the stem (the hook's landmark): `guoxuvuvul` = anti-fighting, `gaoxowulal` = water-powered. Plain `x` = the hook's `-l` reading; `m` right before `x` = its `-m` zone (`gexohahal` at the house vs `gemxohahal` near the house; `guomxawulol` = contrary to the wind). Stem ending = the stem's own sense: `-l` concrete, `-m` abstract (`gomxegayal` group-owned vs `gomxegayam` community-held). One word → describes a noun, fills any noun role, can be a dictionary word. Role letter as on any content word: `/ɡ/` a property, `/z/` `/d/` `/b/` someone or something in that relation (`zuoxuvuvul` = an opponent of fighting), `/h/` how the clause stands to the stem (`hoexohahal` = houseward). Stem may be an ordinary compound (`guoxohahaxowurol`) or a hook-compound citation (`guoxowurolul`). Label reach goes after the stem (`guoxuvuvuthul`); `-r` resumes the whole word (`zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`). Dictionary citation has no role letter (`uoxuvuvul`). Speech: `x` starts the stem's first syllable (*guo-xu-vu-vul*); in `mx` the `m` closes the hook's syllable (*guem-xo-hol*). Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol boduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`). -->
 
-English builds describing words from a relation and a thing: *anti-war*, *indoor*, *transoceanic*, *water-powered*. In Ageben, write the role letter, then the vowels of an extra-noun hook, then `x`, then a stem, then the ending. The stem is the hook's landmark, and the word names something that stands in that relation to it: `guoxuvuvul` is *against fighting* as one word. Where the free hook needs its own `/b/` word after the noun, the prefix packs the relation into a single word, so it can describe a noun, fill any noun role, and become a dictionary word. (cue: `x` ≈ plus, the hyphen in *anti-war*)
+English builds describing words from a relation and a thing: *anti-war*, *indoor*, *transoceanic*, *water-powered*. In Ageben you write one word: the role letter, then the vowels of an extra-noun hook, then `x`, then a stem, then the ending. The stem is the hook's landmark, and the word names something that stands in that relation to it. `guoxuvuvul` is *against fighting* as one word: `g`, the `uo` of `uol` *against*, `x`, then `uvuvul` *fight*. (cue: read `x` as *plus*, the hyphen in *anti-war*)
 
 > `zazozon guoxuvuvul.`
 >
@@ -89,7 +113,23 @@ English builds describing words from a relation and a thing: *anti-war*, *indoor
 >
 > "The ship is water-powered."
 
-Plain `x` spells the hook's `-l` reading. An `m` right before the `x` picks the hook's `-m` zone, the same `m` that turns `uol` into `uom`: `guomxawulol` is *contrary to the wind*, headed into it. The stem keeps its own sense choice: `-l` for the concrete sense, `-m` for the abstract one, read the way an [abstract landmark](/abstract-landmarks#abstract-landmarks) reads after a free hook.
+A free hook needs its own `/b/` word after it. With the prefix, the relation and its landmark are a single word, so that word can describe a noun, fill any noun role, and become a dictionary word.
+
+Plain `x` spells the hook's `-l` reading. For the hook's `-m` zone, write an `m` right before the `x`. It's the same `m` that turns `uol` into `uom`. The two prefixes differ the way the free hooks do, so watch the `m` in this pair:
+
+> `zazozon gexohahal.`
+>
+> z-Azozon | g-at-x-house
+>
+> "Azozon is at the house."
+
+> `zazozon gemxohahal.`
+>
+> z-Azozon | g-near-x-house
+>
+> "Azozon is near the house."
+
+`gexohahal` *at the house* is there, and `gemxohahal` *near the house* is only close to it. In the same way `guomxawulol` is *contrary to the wind*, headed into it:
 
 > `zazozon guomxawulol.`
 >
@@ -97,33 +137,35 @@ Plain `x` spells the hook's `-l` reading. An `m` right before the `x` picks the 
 >
 > "Azozon is headed into the wind."
 
+The stem keeps its own sense choice: `-l` for the concrete sense, `-m` for the abstract one. Read it the way an [abstract landmark](/abstract-landmarks#abstract-landmarks) reads after a free hook, where the hook keeps the meaning it has with a place. `gomxegayal` is *group-owned*, and the same root with `-m` gives `gomxegayam` *community-held*.
+
+The two tables list the prefixes with a concrete and an abstract stem each, first with plain `x` and then with `mx`. To spell a prefix, take the free hook, leave its `-l` unwritten or keep its `m`, and add `x`. Both tables run in the hook grid's order: the place hooks first (`al`, `ael`, `el`, or their `-m` partners), then the path hooks (`oel`, `ul`, `ual`, `uel`), then purpose, means and opposition (`ol`, `aol`, `uol`).
+
 | Hook | Prefix | Concrete stem | Abstract stem |
 |------|--------|---------------|---------------|
 | `al` *in* | **`…ax…`** | `gaxohahal` *indoor* | `gaxabowum` *mid-crisis* |
-| `ael` *on* | **`…aox…`** | `gaexohalal` *seagoing* | `gaexonam` *on-policy* |
-| `el` *at* | **`…ox…`** | `gexohahal` *at the house* | `gexobevam` *at issue* |
+| `ael` *on* | **`…aex…`** | `gaexohalal` *seagoing* | `gaexonam` *on-policy* |
+| `el` *at* | **`…ex…`** | `gexohahal` *at the house* | `gexobevam` *at issue* |
 | `oel` *toward* | **`…oex…`** | `goexohahal` *houseward* | `goexuzebum` *habit-forming* |
 | `ul` *from* | **`…ux…`** | `guxohahal` *from the house* | `guxuzobam` *heritage-derived* |
 | `ual` *out of* | **`…uax…`** | `guaxowulal` *out of the water* | `guaxaram` *debt-free* |
-| `uel` *through* | **`…uox…`** | `guexohalal` *transoceanic* | `guexabowum` *crisis-spanning* |
-| `ol` *for* | **`…ex…`** | `goxohahal` *household* | `goxonam` *pro-policy* |
-| `aol` *using* | **`…aex…`** | `gaoxowulal` *water-powered* | `gaoxogarem` *tradition-based* |
-| `uol` *against* | **`…uex…`** | `guoxohalal` *sea-facing* (a seawall) | `guoxonam` *anti-policy* |
+| `uel` *through* | **`…uex…`** | `guexohalal` *transoceanic* | `guexabowum` *crisis-spanning* |
+| `ol` *for* | **`…ox…`** | `goxohahal` *household* | `goxonam` *pro-policy* |
+| `aol` *using* | **`…aox…`** | `gaoxowulal` *water-powered* | `gaoxogarem` *tradition-based* |
+| `uol` *against* | **`…uox…`** | `guoxohalal` *sea-facing* (a seawall) | `guoxonam` *anti-policy* |
 
 | Hook | Prefix | Concrete stem | Abstract stem |
 |------|--------|---------------|---------------|
 | `am` *amid* | **`…amx…`** | `gamxohalal` *mid-ocean* | `gamxabowum` *crisis-era* |
-| `aem` *over* | **`…aomx…`** | `gaemxohalal` *over the ocean* (a flight) | `gaemxonam` *policy-covered* |
-| `em` *near* | **`…omx…`** | `gemxohahal` *near the house* | `gemxobevam` *problem-adjacent* |
+| `aem` *over* | **`…aemx…`** | `gaemxohalal` *over the ocean* (a flight) | `gaemxonam` *policy-covered* |
+| `em` *near* | **`…emx…`** | `gemxohahal` *near the house* | `gemxobevam` *problem-adjacent* |
 | `oem` *in the direction of* | **`…oemx…`** | `goemxohahal` *facing the house* | `goemxuzebum` *habit-leaning* |
 | `um` *away from* | **`…umx…`** | `gumxohahal` *away from the house* | `gumxuzebum` *habit-shedding* |
 | `uam` *out from among* | **`…uamx…`** | `guamxegayal` *picked from the group* | `guamxegayam` *community-drawn* |
-| `uem` *by way of* | **`…uomx…`** | `guemxohol` *bridge-routed* | `guemxawulom` *influence-routed* |
-| `om` *used by* | **`…emx…`** | `gomxegayal` *group-owned* | `gomxegayam` *community-held* |
-| `aom` *by* | **`…aemx…`** | `gaomxorahol` *road-borne* | `gaomxonam` *policy-channeled* |
-| `uom` *contrary to* | **`…uemx…`** | `guomxawulol` *headwind* | `guomxonam` *off-policy* |
-
-A pair differs the way the free hooks do: `gexohahal` *at the house* is there, and `gemxohahal` *near the house* is only close to it.
+| `uem` *by way of* | **`…uemx…`** | `guemxohol` *bridge-routed* | `guemxawulom` *influence-routed* |
+| `om` *used by* | **`…omx…`** | `gomxegayal` *group-owned* | `gomxegayam` *community-held* |
+| `aom` *by* | **`…aomx…`** | `gaomxorahol` *road-borne* | `gaomxonam` *policy-channeled* |
+| `uom` *contrary to* | **`…uomx…`** | `guomxawulol` *headwind* | `guomxonam` *off-policy* |
 
 The role letter gives the word's role, as on any content word:
 
@@ -133,11 +175,15 @@ The role letter gives the word's role, as on any content word:
 | `/z/` `/d/` `/b/` | someone or something in that relation | `zuoxuvuvul` | *an opponent of fighting* |
 | `/h/` | how the clause stands to the stem | `hoexohahal` | *houseward* (of the movement) |
 
+The examples so far use `/ɡ/`, where the word names a property. With a noun letter it names someone or something in that relation:
+
 > `zuoxuvuvul vowurol.`
 >
 > z-against-x-fight | v-walk
 >
 > "An opponent of fighting walks."
+
+As an object the same word takes `/d/`: `zazozon duoxuvuvul vayebel.` is *Azozon sees an opponent of fighting*. With `/h/` it says how the clause stands to the stem. Here the walking is houseward:
 
 > `zazozon vowurol hoexohahal.`
 >
@@ -145,7 +191,7 @@ The role letter gives the word's role, as on any content word:
 >
 > "Azozon walks houseward."
 
-The stem may be an ordinary compound (`guoxohahaxowurol` *against walking in houses*) or a [hook compound](#hook-compounds) citation:
+The stem doesn't have to be a single root. It may be an ordinary compound (`guoxohahaxowurol` *against walking in houses*) or a [hook compound](#hook-compounds) citation:
 
 > `zalazun guoxowurolul.`
 >
@@ -153,7 +199,7 @@ The stem may be an ordinary compound (`guoxohahaxowurol` *against walking in hou
 >
 > "Alazun is against leaving."
 
-[Label reach](/label-seams#reach-vowels) goes after the stem, as on any word, and `-r` resumes the whole word:
+[Label reach](/label-seams#reach-vowels), the mid-word `th` and reach vowel that say how much of a person's scenes a label covers, goes after the stem, as on any word:
 
 > `zalazun guoxuvuvuthul.`
 >
@@ -161,13 +207,15 @@ The stem may be an ordinary compound (`guoxohahaxowurol` *against walking in hou
 >
 > "Alazun is against fighting this time."
 
+And `-r` resumes the whole word, so the second sentence here points back to the same opponent:
+
 > `zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`
 >
 > z-against-x-fight | v-walk . z-←against-x-fight | v-sleep
 >
 > "An opponent of fighting walks. That opponent sleeps."
 
-A common hook prefix can enter the dictionary as a citation, with no role letter (`uoxuvuvul`). In speech `x` starts the stem's first syllable (`guoxuvuvul`, *guo-xu-vu-vul*); with `mx`, the `m` closes the hook's syllable (`guemxohol`, *guem-xo-hol*).
+A common hook prefix can enter the dictionary as a citation, with no role letter (`uoxuvuvul`). When you say the word, `x` begins the stem's first syllable (`guoxuvuvul`, *guo-xu-vu-vul*). With `mx`, the `m` closes the hook's syllable (`guemxohol`, *guem-xo-hol*).
 
 **Compare with:** the free hook keeps the landmark as its own word: `zeyel zar uol boduvul vowurol.` is *someone against the duel walks*, and a later `boduvur` points back to that duel. The prefix makes one word for a kind: `zuoxoduvul vowurol.` is *an opponent of dueling walks*, with no landmark to point back to.
 
