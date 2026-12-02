@@ -1161,7 +1161,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "dc48148a8375",
+    "hash": "9cec2898d79f",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1532,7 +1532,7 @@
     "reads": []
   },
   "src/realize/body-stand-in.test.ts": {
-    "hash": "3ec5f7921f04",
+    "hash": "1ae474fc1471",
     "reads": []
   },
   "src/realize/claim.test.ts": {
@@ -1579,16 +1579,28 @@
     "hash": "a4dc14552e91",
     "reads": []
   },
+  "src/realize/frames-stance.test.ts": {
+    "hash": "0a23e6074a60",
+    "reads": []
+  },
   "src/realize/gaps.test.ts": {
     "hash": "728b76d65874",
     "reads": []
   },
   "src/realize/link-entries.test.ts": {
-    "hash": "a477dcf67d83",
+    "hash": "da6f6c38a163",
+    "reads": []
+  },
+  "src/realize/link-grounds.test.ts": {
+    "hash": "6eb02a2391a6",
     "reads": []
   },
   "src/realize/link-linker.test.ts": {
     "hash": "acff51b87137",
+    "reads": []
+  },
+  "src/realize/link-stand-in.test.ts": {
+    "hash": "8e31a5175b2c",
     "reads": []
   },
   "src/realize/meaning.test.ts": {
@@ -1604,6 +1616,10 @@
   },
   "src/realize/terms-number.test.ts": {
     "hash": "4e9882d26f42",
+    "reads": []
+  },
+  "src/realize/terms-pronoun.test.ts": {
+    "hash": "fe5860889c71",
     "reads": []
   },
   "src/realize/terms-quote.test.ts": {
