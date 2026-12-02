@@ -11,6 +11,7 @@ Sections named by data:
 - #how-big: 2 canonical choices
 - #exponents: 2 construction homes
 - #bare-oom: 1 construction home
+- #group-separator: 1 rejection
 Inbound links: npm run page-refs -- digitless-exponents.md
 -->
 
