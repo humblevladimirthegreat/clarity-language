@@ -63,13 +63,14 @@ function spanText(payload: string): string {
   return close ? trimmed.slice(0, -close.length).trim() : trimmed;
 }
 
-function quoteReadings(word: LexWord, here: Here): Reading[] {
+/** A span's words read as their own text; `quiet` leaves a span that does not parse unlogged (a mention's spelling). */
+function quoteReadings(word: LexWord, here: Here, quiet = false): Reading[] {
   const family = word.family;
   if (family.kind !== "writingSpan") return [];
   const tables = here.ctx.options.tables;
   const text = spanText(family.payload);
   if (!tables || !text) {
-    if (text) unread(here, "quoteParse", "unit:writingSpan", word);
+    if (text && !quiet) unread(here, "quoteParse", "unit:writingSpan", word);
     return [];
   }
   try {
@@ -84,7 +85,7 @@ function quoteReadings(word: LexWord, here: Here): Reading[] {
     const step = aside ? "a" : "q";
     return readParse(sub, { ...options, ...(aside ? { outerTerm } : {}), text: `${here.reading.id}/${step}${word.at ?? 0}` });
   } catch {
-    unread(here, "quoteParse", "unit:writingSpan", word);
+    if (!quiet) unread(here, "quoteParse", "unit:writingSpan", word);
     return [];
   }
 }
@@ -108,6 +109,18 @@ export function spanTerm(word: LexWord, here: Here): Term {
   const term: Term = { kind: "quote", word, readings };
   here.reading.frames.push({ ...frameOf("unit:writingSpan", word, here), content: readings, hosted: term });
   return term;
+}
+
+/**
+ * A mention's span (spans-as-words.md#mention): a literal term, about the letters. A cite `[…]` spells Ageben, so its
+ * words are also read as their own text, as a quote's are, where they parse as one; a root's bare spelling
+ * (`glegol z[odoze]`) and an opaque span have none.
+ */
+function mentionTerm(word: LexWord, here: Here): Term {
+  const family = word.family;
+  const payload = family.kind === "writingSpan" ? family.payload : "";
+  const content = family.kind === "writingSpan" && family.bracket === "[" ? quoteReadings(word, here, true) : [];
+  return { kind: "literal", word, payload, values: wordValues(word), ...(content.length ? { content } : {}) };
 }
 
 /** An aside (`th(…)`, `ɡ(…)`, `w(…)`, `h(…)`): a detail whose content is the aside's own readings (spans.md#asides-th). */
@@ -285,7 +298,7 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
 function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   // A mention marker before a span: the span is a literal term (spans-as-words.md#mention).
   const mention = pkg.glAdj?.word.reading === "mention" && pkg.head.family.kind === "writingSpan";
-  const term = mention && pkg.head.family.kind === "writingSpan" ? ({ kind: "literal", word: pkg.head, payload: pkg.head.family.payload, values: wordValues(pkg.head) } as Term) : headTerm(pkg.head, here, clause);
+  const term = mention ? mentionTerm(pkg.head, here) : headTerm(pkg.head, here, clause);
   // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
   // adjectives flat, so only the ones outside it are read one by one.
   const inList = pkg.adjCoord ? gPackagesOf(pkg.adjCoord) : new Set<GPackage>();

@@ -127,7 +127,8 @@ export type MeaningTerm =
   | ({ kind: "speaker" | "listener" | "we"; values?: Record<string, string> } & Attached)
   | ({ kind: "blank"; values?: Record<string, string> } & Attached)
   | ({ kind: "pronoun"; sort?: "generic" | "topic"; bind?: AnaphorKind; antecedent?: MeaningTerm; values?: Record<string, string> } & Attached)
-  | ({ kind: "literal"; payload: string; values?: Record<string, string> } & Attached)
+  /** A mention's cite has `content`: its words' readings, as a quote's `readings` (spans-as-words.md#mention). */
+  | ({ kind: "literal"; payload: string; values?: Record<string, string>; content?: MeaningReading[] } & Attached)
   | ({ kind: "number"; stem: NumberStem; values?: Record<string, string> } & Attached)
   | {
       kind: "list";
@@ -318,7 +319,13 @@ export class Projector {
             ...attached(term),
           };
         case "literal":
-          return { kind: "literal", payload: term.payload, values: opt(term.values, (values) => ({ ...values })), ...attached(term) };
+          return {
+            kind: "literal",
+            payload: term.payload,
+            values: opt(term.values, (values) => ({ ...values })),
+            content: opt(term.content, (content) => content.map((reading) => this.reading(reading))),
+            ...attached(term),
+          };
         case "number":
           return { kind: "number", stem: structuredClone(term.stem), values: opt(term.values, (values) => ({ ...values })), ...attached(term) };
         case "list":

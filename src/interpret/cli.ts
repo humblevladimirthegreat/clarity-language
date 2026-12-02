@@ -72,7 +72,7 @@ export function formatTerm(term: Term | undefined): string {
     case "blank":
       return `blank ${term.word.raw}${tail(term.details)}`;
     case "literal":
-      return `literal ${term.word.raw}${tail(term.details)}`;
+      return `literal ${term.word.raw}${term.content ? ` [${term.content.map((r) => r.id).join(" ")}]` : ""}${tail(term.details)}`;
     case "number":
       return `number ${term.word.raw}${tail(term.details)}`;
     case "list":

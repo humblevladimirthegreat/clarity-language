@@ -193,4 +193,19 @@ describe("reader (C19): values the realizer reads", () => {
       assert.equal(link?.values?.ending, "r", text);
     }
   });
+  it("spans-as-words.md#mention: a mention's cite is a literal whose content is its words' reading; an opaque one has none", () => {
+    const cite = read("glegol z[zazozon vozuyel] gamezem.")[0]!.claim.roles.z;
+    assert.ok(cite?.kind === "literal");
+    assert.equal(cite.payload, "zazozon vozuyel");
+    const verb = cite.content?.[0]?.claim.verb;
+    assert.ok(verb?.kind === "thing" && verb.head.raw === "vozuyel");
+    for (const text of ["glegol z<kimchi> gamezem.", "glegol z[odoze] gamezem."]) {
+      const reading = read(text)[0]!;
+      const bare = reading.claim.roles.z;
+      assert.ok(bare?.kind === "literal", text);
+      assert.equal(bare.content, undefined, text);
+      assert.deepEqual(reading.unread, [], text);
+    }
+  });
+
 });

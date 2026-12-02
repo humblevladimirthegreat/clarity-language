@@ -327,7 +327,7 @@ class Canon {
       case "number":
         return { kind: term.kind, word: raw(term.word), ...this.extras(term) };
       case "literal":
-        return { kind: "literal", word: raw(term.word), payload: term.payload, ...this.extras(term) };
+        return { kind: "literal", word: raw(term.word), payload: term.payload, content: term.content ? this.readings(term.content, true) : undefined, ...this.extras(term) };
       case "pronoun":
         return this.pronoun(term);
       case "list": {

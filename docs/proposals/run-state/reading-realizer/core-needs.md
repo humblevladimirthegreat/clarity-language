@@ -9,10 +9,6 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 - **Realizer rule (note for the residue unit):** a frame covered by a framed noun that also covers a later frame (`joinSeries:ua`, `zual godozel hwuvam vowurol thomam`, no doc example): a slot right after the framed nouns. (The call with a stance vowel and the likeness overlay are `ok` since phase 17.)
 
 
-### From U21e (phase 20)
-
-- **A native-word cite in a role** (`unit:writingSpan` / `claim`, spans-as-words.md#mention; `glegol z[zazozon vozuyel] gamezem.`, spans-as-words.md:41, 5 trips): a `literal` term keeps only its `payload`, while the parser glosses the cite as its reading (`z-CITE[z-Azozon | v-sing]`), so the realizer's quoted `z-CITE["zazozon vozuyel"]` does not spell. Field: the literal term's cite reading (`content`), as a `quote` term has.
-
 ## Unblocked
 
 ### From C15 (phase 15)

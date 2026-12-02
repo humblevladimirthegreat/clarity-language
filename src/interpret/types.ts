@@ -184,7 +184,16 @@ export type Term =
       details?: Detail[];
       frames?: Frame[];
     }
-  | { kind: "literal"; word: LexWord; payload: string; values?: Record<string, string>; details?: Detail[]; frames?: Frame[] }
+  | {
+      kind: "literal";
+      word: LexWord;
+      payload: string;
+      values?: Record<string, string>;
+      /** A mention's cite `[…]`: its Ageben words read as their own text, as a quote's are (spans-as-words.md#mention). */
+      content?: Reading[];
+      details?: Detail[];
+      frames?: Frame[];
+    }
   | {
       kind: "number";
       word: LexWord;

@@ -83,7 +83,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | lexReading | `greeting` | frame:force | `word-endings.md#greeting` | A greeting turn |
 | lexReading | `restrictor` | frame:occasion | `restrictors.md#only-when-never-hal` | `/h/` limits the whole clause; `/w/` limits one adjective (`restrictors.md#on-the-following-adjective-w`). An `/h/` restrictor's frame holds its occasions in text order (`occasions`): the unbroken run of `/h/` words right before it, which the resolve stage marks (`ScopeFrame.occasions`). An earlier restrictor ends the run, since each occasion is one simple content word (`restrictors.md#listed-occasions-open`). Each occasion stays a `unit:h` detail of the claim; the frame points at it, and it is no frame of its own |
 | lexReading | `overlay` | structure | `parser-pipeline.md#overlay-kinds` | Read by its `overlay` row |
-| lexReading | `mention` | structure | `spans-as-words.md#mention` | Fills a `literal` term |
+| lexReading | `mention` | structure | `spans-as-words.md#mention` | Fills a `literal` term. A cite `[…]` after the marker spells Ageben, so the term's `content` holds its words read as their own text, as a quote's `readings` are, where they parse as one; a root's bare spelling (`glegol z[odoze]`) and an opaque span have no `content` and are not `unread` |
 | lexReading | `sameRole` | detail:time | `same-role-words.md#before-and-after` | `A CITE B`: before, after, while, like between two phrases of one role |
 | lexReading | `join` | structure | `joins.md#right-close` | Read by its `joinSeries` row |
 | lexReading | `standIn` | link | `dependents.md#dependent-clauses` | The slot a dependent fills; the dependent is a nested reading |
