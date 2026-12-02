@@ -1,6 +1,6 @@
 # Grammar as executable tables
 
-**Status:** READY, 2026-12-02, for the pilot only (phases P1 to P4). The rest of the migration is not planned: it is planned from what the pilot finds, after the user's sitting that ends P4. Replaces `checkable-section-rules.md`, rejected 2026-12-02 after its phase 1 (pilot and probes only; no page or code changed). Decided 2026-12-02 (user), each stated in the [Design](#design):
+**Status:** IN PROGRESS, 2026-12-02, P1 under way. For the pilot only (phases P1 to P4). The rest of the migration is not planned: it is planned from what the pilot finds, after the user's sitting that ends P4. Replaces `checkable-section-rules.md`, rejected 2026-12-02 after its phase 1 (pilot and probes only; no page or code changed). Decided 2026-12-02 (user), each stated in the [Design](#design):
 - Agent summary blocks are generated, not written by hand.
 - The word rules, the rows and their witnesses are plain TypeScript objects, so the compiler checks their fields. The lexicon, closed-word and overlay inventories stay CSV.
 - The grammar files hold as little code as possible: literals only. A rule that fits no row is a named function whose code sits with its engine; the row lists it by name. At the end, a refactor moves the common ones into the tables.
