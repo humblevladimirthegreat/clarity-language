@@ -34,7 +34,7 @@ A **turn** is one speech move: a statement, question, command, or other act, inc
 Both words here are the body, so a `/y/` word for this turn goes in front of `zodozel`. One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn.
 
 ### Call someone (`/y/` + name) {#vocative}
-<!-- Agent summary: call = `/y/` + a name in `-n`; the whole turn, or before a clause. A `/y/` word in `-n` is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`: `yagayun`. A call only says who is addressed, never changes the claim → before or after a stance word, same meaning. *you*: `zawan` = the one called, until the next call (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
+<!-- Agent summary: call = `/y/` + a name in `-n`; the whole turn, or before a clause. A `/y/` word in `-n` is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`: `yagayun`. A call only says who is addressed, never changes the claim → before or after a stance word, same meaning. *you*: `zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
 
 To call someone, put `/y/` before their name, which ends in `-n`. The call can be the whole turn or come before a clause. A `/y/` word that ends in `-n` is always a call.
 
@@ -68,7 +68,7 @@ To call someone by what they are (*Waiter!*, *Doctor!*), use the kind as a title
 
 A call only says who you're talking to, and it doesn't change what the sentence claims. So when the clause has a stance word (the `/th/` word that says how you stand toward the claim), the call may sit before it or after it, and you say the same thing.
 
-A call also settles who *you* is. After a call, `zawan` (*you*) is the one you called, until you call someone else.
+A call also settles who *you* is. After a call, `zawan` (*you*) is the one you called, until you call someone else or someone says goodbye.
 
 > `yalazun. zawan vowurol.`
 >
