@@ -176,7 +176,7 @@ A clause join with no clause before it is standalone, like `zal` *nothing*: `xal
 
 > `xam.`
 >
-> x-and.open
+> x-none.open
 >
 > "Nothing happened, as far as I know."
 
@@ -432,7 +432,7 @@ z-Alazun | [v-run | [d-Ahelan | v-punch] | v-or-exactly-one]
 **3.** `xam.`
 
 ::: details Show answer
-x-and.open
+x-none.open
 
 *Nothing happened, as far as I know.*
 :::

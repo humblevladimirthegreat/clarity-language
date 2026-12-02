@@ -130,7 +130,7 @@ The `ua` words reject what the question assumes, and they take the same three en
 
 > `yel zalazun vezuvel. yoer.`
 >
-> y-question | z-Alazun | v-sleep . y-decline-for-now
+> y-question | z-Alazun | v-sleep . y-decline-to-answer-for-now
 >
 > "Is Alazun asleep?" "I'll pass for now."
 
@@ -276,7 +276,7 @@ The last two rows work the same way. `yel yaor.` asks the listener to accept you
 
 > `yel zalazun vezuvel. yel yoem.`
 >
-> y-question | z-Alazun | v-sleep . y-question | y-decline-soft
+> y-question | z-Alazun | v-sleep . y-question | y-decline-to-answer-soft
 >
 > "Is Alazun asleep, or would you rather not say?"
 
@@ -439,7 +439,7 @@ z-Azozon | v-walk . y-question | [z-Azozon | z-and]
 ::: details Show answer
 `yel zazozon dovewel vayebel. yoem.`
 
-y-question | z-Azozon | d-phone | v-see . y-decline-soft
+y-question | z-Azozon | d-phone | v-see . y-decline-to-answer-soft
 :::
 
 **5.** *Doesn’t Alazun tell?* *No, sometimes Alazun does.*
@@ -465,7 +465,7 @@ z-Azozon | d-phone | v-see . y-question | [d-phone | d-any]
 **2.** `yel zazozon dovewel vayebel. yoer.`
 
 ::: details Show answer
-y-question | z-Azozon | d-phone | v-see . y-decline-for-now
+y-question | z-Azozon | d-phone | v-see . y-decline-to-answer-for-now
 
 *Did Azozon see the phone?* *I'll pass for now.*
 :::
