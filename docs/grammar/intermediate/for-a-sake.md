@@ -70,7 +70,7 @@ That sentence doesn't say why Azozon talks. Their reasons are in their mind, and
 >
 > "Azozon ought to talk; it would help me feel connected." (unasked advice)
 
-On `/ɡ/` after a noun, the same stance gives your noun's purpose:
+On `/ɡ/` after a noun of yours, the same stance gives the noun's purpose:
 
 > `zewal gawethom.`
 >
@@ -123,7 +123,7 @@ On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tr
 ### Attachment sites
 <!-- Agent summary: Where a sake word attaches, by its role letter. `/ɡ/` after a noun of yours: `tha` praise (serves the sake), `thu` criticism (detracts from it), `tho` the noun's purpose; `gl-` + sake word = the same adjective before the noun (`glawethal zewal`). `/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours: `zewal gawethal.` (my gift) vs `zewal wawethal goyom.` (the gift); before another adjective = the stance on that one property, `zedudal wodetham gohamul.` (pleasantly hot). `/th/` on the clause: `tha` the event serves the sake, `the` prescription, `tho` motive. A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal.`, very relatedness-serving). `the` on `/th/` only (it is about an act; a noun is not an act); what a noun is for → `tho`. Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract). -->
 
-Beginner already attached `/ɡ/` after a noun and `/th/` on the clause for met and unmet. This table lists every place a sake word can attach:
+In Beginner you put met and unmet words on `/ɡ/` after a noun and on `/th/` on the clause. This table lists every place a sake word can attach:
 
 | Ageben | Use | English |
 |--------|-----|---------|

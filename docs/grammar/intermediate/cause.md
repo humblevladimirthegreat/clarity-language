@@ -15,7 +15,7 @@ English *makes it happen* can name how a result comes about or the one who makes
 ### What makes it happen {#mechanism}
 <!-- Agent summary: CAUSE = root `ewo` as a stance word. `thewom` right before a hinge: the hinge still names the condition (its `bl-` word), and CAUSE says that condition is how the result is produced (the mechanism). Contrast: `zalazun vobuvul thahum blavulul.` (fire named as the reason) vs `zalazun vobuvul thewom thahum blavulul.` (fire is what makes Alazun pour). English *habit* / *triggered by*, when the trigger is how the act is produced = this same stack: trigger in the hinge's `/b/`, verb stays the ordinary act; `thahum` = trigger claimed as a fact (`zazozon vowurol thewom thahum blerulal.`), `thohem` = not claimed (`zazozon vowurol thewom thohem blerulal.`). ≠ `hual` *always* (the act holds at every time, no trigger: `zazozon vowurol hual.`); ≠ `herulal hal` *only when it rains* (when the walking counts, not that rain produces it: `zazozon vowurol herulal hal.`). `wewom` right before an adjective → CAUSE applies only to that adjective: the mechanism produces that one property (`zazozon wewom gelunem vowurol.`). Plain words: `zewol` a machine, `vewol` to operate / engage. -->
 
-English *that is what makes it happen* says more than that a condition holds: it points at how the result comes about (the mechanism). You already have the condition from a [hinge](/dependents#hinges), the word that names the link: `thahum` for *because*, `thohem` for *if*. To say the condition is also the mechanism, add the stance word **`thewom`** (CAUSE, root **`ewo`**) right before the hinge. The hinge still names the condition, and CAUSE says that condition is how the result is produced. (cue: same root as `ewol` *machine*: a machine is how a result gets produced)
+English *that is what makes it happen* says more than that a condition holds: it also says how the result comes about (the mechanism). You already have the condition from a [hinge](/dependents#hinges), the word that names the link: `thahum` for *because*, `thohem` for *if*. To say the condition is also the mechanism, add the stance word **`thewom`** (CAUSE, root **`ewo`**) right before the hinge. The hinge still names the condition, and CAUSE says that condition is how the result is produced. (cue: same root as `ewol` *machine*: a machine is how a result gets produced)
 
 As plain words, the same root is `zewol` *a machine* and `vewol` *to operate / engage*.
 
@@ -53,7 +53,7 @@ Use `thohem` when you don't claim it. The next sentence doesn't claim that it's 
 
 **Compare with:** *always* (`hual`) says the act holds at every time, with no trigger: `zazozon vowurol hual.` is *Azozon always walks*. *Only when it rains* (`herulal hal`) says when the walking counts, not that rain produces it: `zazozon vowurol herulal hal.` is *Azozon walks only when it rains*.
 
-CAUSE also goes on `/w/`, as `wewom` right before an adjective. There it applies only to that adjective: the mechanism produces that one property. In the next sentence that property is the strain:
+CAUSE also has a `/w/` form, `wewom`, which goes right before an adjective. There it applies only to that adjective: the mechanism produces that one property. In the next sentence that property is the strain:
 
 > `zazozon wewom gelunem vowurol.`
 >
@@ -64,7 +64,7 @@ CAUSE also goes on `/w/`, as `wewom` right before an adjective. There it applies
 ### Make someone do it {#make}
 <!-- Agent summary: *make someone do it* = `thewom` + a `bl-` word right after it, no hinge. The one who does the act stays the verb's subject; the `bl-` word is the causer, the one who makes it happen: `zalazun vezuyol thewom blazozon.` = Azozon makes Alazun speak; names swapped, `zazozon vezuyol thewom blalazun.` = Alazun makes Azozon speak. A hinge after `thewom` → the `/b/` belongs to the hinge and names the condition (`zalazun vobuvul thewom thahum blavulul.`); a noun after a because hinge names an act or a thing, not a person → no hinge for *make*. *Get someone to* (ask, persuade) ≠ *make*: tell + a *to* stand-in (`zazozon vezuyol balazun dorl vezuyol.` = Azozon tells Alazun to speak). -->
 
-In English *Azozon makes Alazun speak*, Azozon makes it happen and Alazun does the speaking. In the English sentence Azozon is the subject. In Ageben, keep the one who does it (Alazun) as the subject of the verb. Put the one who makes it happen, the causer, in a `bl-` word right after `thewom`, with no hinge.
+In English *Azozon makes Alazun speak*, the subject is Azozon, who makes it happen, and Alazun does the speaking. In Ageben, keep the one who does it (Alazun) as the subject of the verb. Put the one who makes it happen, the causer, in a `bl-` word right after `thewom`, with no hinge.
 
 > `zalazun vezuyol thewom blazozon.`
 >
@@ -82,7 +82,7 @@ Swap the two names, and Alazun is the one who makes Azozon speak:
 
 When a hinge follows `thewom`, the `/b/` belongs to the hinge and names the condition, as in [What makes it happen](#mechanism): `thewom thahum blavulul` (*because of fire, as mechanism*). Don't add a hinge for *make*. A noun after a because hinge names an act or a thing ([choosing the hinge](because-and-iff.md#choosing-a-hinge)), so a person who makes someone act goes right after `thewom`.
 
-**Compare with:** *Get someone to* (ask, persuade) is tell + a *to* [stand-in](stand-in-vowels.md#stand-in): `dorl`, the word that holds a place for the instruction in the next sentence. There the one who asks is the subject of *tell*:
+**Compare with:** *Get someone to* (ask, persuade) is *tell* with a *to* [stand-in](stand-in-vowels.md#stand-in): `dorl`, the word that holds a place for the instruction in the next sentence. There the one who asks is the subject of *tell*:
 
 > `zazozon vezuyol balazun dorl vezuyol.`
 >

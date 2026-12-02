@@ -46,7 +46,9 @@ For an associative group (*Alazun and company*), put noun `-x` on the object as 
 | `xen` | `ven` | one / choose |
 | `xun` | `vun` | undo / refuse |
 
-The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterparts take an object and name an act on it. Fewer vowels have a clause sequence than have a list verb: prioritizing (`von`) has none, and of the stacked vowels only `xaen` and `xuon` have one. The `/v/` forms follow the same series in the inventory below, all ten of them. At the start of a sentence, `xuon` links its clause to the sentence before (*before that*), and `xaen` can't start a sentence, just as `xen` can't:
+The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterparts take an object and name an act on it. Not every list verb has a clause sequence to match: prioritizing (`von`) has none, and of the two-vowel forms only `xaen` and `xuon` have one. The table further down has all ten `/v/` forms.
+
+`xaen` can't start a sentence, and neither can `xen`. At the start of a sentence, `xuon` links its clause to the sentence before (*before that*):
 
 > `zazozon vehohel. xuon zazozor vowurol.`
 >
@@ -54,7 +56,7 @@ The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterpart
 >
 > "Azozon sits. Before that, Azozon walks."
 
-These are ordinary content verbs. To refer back to one of these acts you already named, use a whole-stem `-r` resume or say it again in full.
+List verbs are ordinary content verbs. To refer back to an act you already named with one, use a whole-stem `-r` resume or say the verb again in full.
 
 The four single vowels are the four join vowels, and the cues below read each as a move: `a` add, `e` choice, `u` undo, `o` rank. Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
 
@@ -73,7 +75,7 @@ The four single vowels are the four join vowels, and the cues below read each as
 
 To learn the ten, start with the four one-vowel verbs: `van` adds, `ven` chooses, `vun` refuses, and `von` ranks first. The other six stack two of those vowels. Three of them start with `u`, and their cues read them as undo plus the second move: `vuan` leaves the object out, `vuen` bars it, and `vuon` ranks it lower. The last three are `vaen` for an open pick, `vaon` for where you start, and `voen` for a tie.
 
-Three pairs are close in English, and in each pair the two verbs differ by one vowel. The first is *refuse* against *leave out*. With `vun` Azozon rejects the meat, and with `vuan` Azozon leaves it out of the set:
+Three pairs are close in English, and in each pair the two verbs differ by one vowel. *Refuse* and *leave out* are `vun` and `vuan`. With `vun` Azozon rejects the meat, and with `vuan` Azozon leaves it out of the set:
 
 > `zazozon dumudel vun.`
 >
@@ -87,7 +89,7 @@ Three pairs are close in English, and in each pair the two verbs differ by one v
 >
 > "Azozon excludes meat."
 
-The second is one locked choice against an open pick. With `ven` Azozon locks the peanuts as the sole pick. With `vaen` Azozon admits them, and more picks may follow:
+`ven` and `vaen` both choose, and they differ in whether the choice is closed. After `ven` the peanuts are the only pick. After `vaen` more picks may follow:
 
 > `zazozon duwedal ven.`
 >
@@ -101,7 +103,7 @@ The second is one locked choice against an open pick. With `ven` Azozon locks th
 >
 > "Azozon picks peanuts, and more picks may follow."
 
-The third is rank against route. Both verbs put the workaround first: `von` first by importance, and `vaon` first in order.
+`von` and `vaon` both put the workaround first: `von` first by importance, and `vaon` first in order.
 
 > `zazozon durewem von.`
 >
