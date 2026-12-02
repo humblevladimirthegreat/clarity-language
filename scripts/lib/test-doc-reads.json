@@ -1126,7 +1126,7 @@
     ]
   },
   "src/interpret/equal.test.ts": {
-    "hash": "83fd158449e5",
+    "hash": "ad69dbc0a120",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1535,6 +1535,10 @@
     "hash": "0550c32856d6",
     "reads": []
   },
+  "src/realize/body-grounds.test.ts": {
+    "hash": "7db910daba8b",
+    "reads": []
+  },
   "src/realize/body-order.test.ts": {
     "hash": "f1dd0f2bf8f3",
     "reads": []
@@ -1603,6 +1607,10 @@
     "hash": "0a23e6074a60",
     "reads": []
   },
+  "src/realize/frames-standalone-join.test.ts": {
+    "hash": "7520f4746157",
+    "reads": []
+  },
   "src/realize/gaps.test.ts": {
     "hash": "728b76d65874",
     "reads": []
@@ -1628,7 +1636,7 @@
     "reads": []
   },
   "src/realize/meaning.test.ts": {
-    "hash": "99bf8edf7a27",
+    "hash": "8dcb208bc8d1",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1654,6 +1662,10 @@
     "hash": "2329443f81c6",
     "reads": []
   },
+  "src/realize/terms-asked-degree.test.ts": {
+    "hash": "f372635ad372",
+    "reads": []
+  },
   "src/realize/terms-number.test.ts": {
     "hash": "4090b9fecf32",
     "reads": []
@@ -1664,6 +1676,10 @@
   },
   "src/realize/terms-quote.test.ts": {
     "hash": "cd462733f489",
+    "reads": []
+  },
+  "src/realize/terms-stand-in.test.ts": {
+    "hash": "fd95c8085a96",
     "reads": []
   },
   "src/realize/unpicked.test.ts": {
