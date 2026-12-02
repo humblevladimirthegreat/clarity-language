@@ -1006,6 +1006,10 @@
       "docs/grammar/"
     ]
   },
+  "src/find/batch.test.ts": {
+    "hash": "b9b4ce0518c7",
+    "reads": []
+  },
   "src/find/english.test.ts": {
     "hash": "f48ea0c2974f",
     "reads": [

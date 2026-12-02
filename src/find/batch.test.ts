@@ -103,7 +103,7 @@ describe("--batch", () => {
   });
 
   it("gives each label the record a single run with its flags gives", async () => {
-    const lines = [
+    const lines: [string, string][] = [
       ["joins", "--word family=joinMarker"],
       ["hooks", "--word family=hook"],
       ["tally", "--values family"],
@@ -115,8 +115,8 @@ describe("--batch", () => {
     const options = parseFindArgs(["--batch", file]);
     const batch = runBatchPass(files, options, tables);
     assert.equal(batch.length, lines.length);
-    lines.forEach(([, flags], i) => {
-      assert.deepEqual(batch[i], runPass(files, parseFindArgs(flags!.split(" ")), tables), lines[i]![0]);
+    lines.forEach(([label, flags], i) => {
+      assert.deepEqual(batch[i], runPass(files, parseFindArgs(flags.split(" ")), tables), label);
     });
     assert.ok(batch[0]!.results.length > 0);
     assert.deepEqual(await poolBatch(files, parseFindArgs(["--batch", file, "--jobs", "1"]), "unused-inline"), batch);
