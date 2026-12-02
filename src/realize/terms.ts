@@ -38,11 +38,11 @@ export const noRule = (detail: string): Unrealized => new Unrealized("noRule", d
 // ── Tone marks ──
 
 /** A tone mark (tone-marks.md#showing-your-tone): a frame the reader copies onto the words it colors, not their own part. */
-export function toneOf(frame: MeaningFrame): { mark: string; scope: "word" | "rest" } | undefined {
+export function toneOf(frame: MeaningFrame): { mark: string; scope: "word" | "rest" | "span" } | undefined {
   if (frame.key !== "edge:tone") return undefined;
   const { mark, names, scope, ...rest } = frame.values;
   void names;
-  if (!mark || (scope !== "word" && scope !== "rest") || Object.keys(rest).length || frame.party || frame.content || frame.hosted || frame.inner?.length || frame.details?.length) {
+  if (!mark || (scope !== "word" && scope !== "rest" && scope !== "span") || Object.keys(rest).length || frame.party || frame.content || frame.hosted || frame.inner?.length || frame.details?.length) {
     throw noRule("a tone mark with its own parts");
   }
   return { mark, scope };
@@ -52,7 +52,7 @@ export function toneOf(frame: MeaningFrame): { mark: string; scope: "word" | "re
 export const ownFrames = (frames: readonly MeaningFrame[] | undefined): MeaningFrame[] => (frames ?? []).filter((frame) => !toneOf(frame));
 
 /** The one tone mark of a scope among `frames`, if any; two of one scope are a gap. */
-export function toneMark(frames: readonly MeaningFrame[] | undefined, scope: "word" | "rest"): string | undefined {
+export function toneMark(frames: readonly MeaningFrame[] | undefined, scope: "word" | "rest" | "span"): string | undefined {
   const marks = (frames ?? []).map(toneOf).filter((tone) => tone?.scope === scope);
   if (marks.length > 1) throw noRule(`two ${scope} tone marks on one word`);
   return marks[0]?.mark;
@@ -63,7 +63,8 @@ export function toneMark(frames: readonly MeaningFrame[] | undefined, scope: "wo
  * when the word heads one (`[?d-dog | g-big]`).
  */
 export function marked(frames: readonly MeaningFrame[] | undefined, gloss: string): string {
-  const mark = toneMark(frames, "word");
+  // A mark on a span word colors the span (tone-marks.md), written before its role letter as a word's is (`?d[azozon]`).
+  const mark = toneMark(frames, "word") ?? toneMark(frames, "span");
   if (!mark) return gloss;
   const at = gloss.search(/[^[]/);
   return `${gloss.slice(0, at)}${mark}${gloss.slice(at)}`;

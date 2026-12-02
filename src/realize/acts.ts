@@ -11,6 +11,7 @@ import { leafOf, marked, ownFrames, plainWord, thingLeaf, toneOf, unit, withPlur
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
 import { stanceFrame } from "./frames-stance.js";
+import { payloadGloss } from "./terms-literal.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -118,8 +119,15 @@ export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   return described(`${head}-${length}`, frame.details, tables);
 }
 
-/** A reaction (speech-moves.md#interjections-reactions): its root under `/y/` on its ordinary ending. */
+/**
+ * A reaction (speech-moves.md#interjections-reactions): its root under `/y/` on its ordinary ending, or a span under
+ * `/y/` (spans.md#pos: `y<Wow>.`), its payload.
+ */
 export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): string {
+  if (frame.values.bracket !== undefined) {
+    if (ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party || frame.details?.length) throw noRule("a reaction span with its own frame");
+    return marked(frame.inner, payloadGloss("y", frame.values));
+  }
   const { root, ending, ...rest } = frame.values;
   if (Object.keys(rest).length || ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party) throw noRule("a reaction with its own frame");
   if (!root) throw new Unrealized("missingValue", "a reaction with no root in the view");
@@ -140,8 +148,22 @@ export const isStatementAct = (frame: MeaningFrame): boolean =>
 export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
   if (frame.key === "reading:greeting") return isGreeting(frame, slots);
   if (frame.key !== "edge:force") return false;
-  if (slots.acts.length > 1 || !isStatementAct(frame)) slots.actWords.push(actGloss(frame, slots.tables));
+  if (slots.acts.length > 1 || !isStatementAct(frame) || unpairedSpan(frame, slots)) slots.actWords.push(actGloss(frame, slots.tables));
   return true;
+}
+
+/**
+ * Whether a written statement act stands in no order pair with a span frame of the reading: an omitted act takes the
+ * order `yal` would bring by text order (interpreter.md#pair-table), which puts it over the span, while the reader
+ * pairs no written act with a span, so leaving the act out would change the reading (`yal zalazun v[vezohul].`).
+ */
+function unpairedSpan(act: MeaningFrame, slots: FrameSlots): boolean {
+  const { view } = slots;
+  const at = view.frames.indexOf(act);
+  const paired = (index: number): boolean =>
+    view.order.some((pair) => (pair.over === at && pair.under === index) || (pair.over === index && pair.under === at)) ||
+    view.unordered.some(([x, y]) => (x === at && y === index) || (x === index && y === at));
+  return view.frames.some((frame, index) => frame.family === "quote" && !paired(index));
 }
 
 /**

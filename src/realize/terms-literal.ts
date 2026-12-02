@@ -4,7 +4,8 @@
  * reader copies into its `values` (`bracket`, `marks`, `close`, `payload`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import type { MeaningTerm } from "./meaning.js";
+import { glossToAgeben, seriesGlossIndex } from "../parse/gloss-inverse.js";
+import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { termEntry } from "./entries.js";
 import { noRule, type RolePos } from "./terms.js";
 import type { Ending } from "./words.js";
@@ -34,22 +35,45 @@ export function spanLabel(values: Readonly<Record<string, string>>): { label: st
  * The words of a span the view keeps as text: opaque writing quoted (`OPAQUE["kimchi"]`), a proper cite as its name
  * words (`NAME.CITE[Onuren | Alazun]`, spans.md#exact-approximate-proper), any other cite quoted (`CITE["odoze"]`).
  */
-export function payloadGloss(pos: string, values: Readonly<Record<string, string>>): string {
+export function payloadGloss(pos: string, values: Readonly<Record<string, string>>, tables?: ClassifyTables): string {
   const payload = values.payload;
   if (payload === undefined) throw noRule("a span whose words the view does not hold");
   const { label, close } = spanLabel(values);
   const words = payload.split(/\s+/).filter(Boolean);
   const named = label.startsWith("NAME.CITE") && words.every((word) => /^[a-z]+$/.test(word));
-  const inner = named ? words.map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`).join(" | ") : `"${payload}"`;
+  const capital = (word: string): string => `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+  // A plain cite of one name citation (spans-as-words.md: `glegon d[onuren]`, `CITE[Onuren]`) is that name, the gloss
+  // its words read as; any other plain cite is quoted.
+  const citedName = !named && label === "CITE" && tables && words.length === 1 && /^[a-z]+$/.test(words[0]!) && spellsAs(capital(words[0]!), words[0]!, tables);
+  const inner = named ? words.map(capital).join(" | ") : citedName ? capital(words[0]!) : `"${payload}"`;
   return `${pos}-${label}[${inner}]${close}`;
 }
 
-/** A literal term in a role (spans.md#writing): its span under the role letter, with nothing on it. */
-function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>, pos: RolePos, _ending: Ending | undefined, _tables: ClassifyTables): string {
-  if ("details" in term && (term.details as readonly unknown[] | undefined)?.length) throw noRule("a literal with a word on it");
+/** Whether `gloss` spells as `word` alone. */
+function spellsAs(gloss: string, word: string, tables: ClassifyTables): boolean {
+  try {
+    return glossToAgeben(gloss, tables, seriesGlossIndex(tables)) === word;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A literal term in a role (spans.md#writing): its span under the role letter, after a name-mention adjective
+ * (spans-as-words.md: `glegon d[onuren]`, `[gl-NAME.MENTION | d-CITE[Onuren]]`), the one word a literal takes on it.
+ */
+function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
+  const details = ("details" in term ? (term.details as readonly MeaningDetail[] | undefined) : undefined) ?? [];
+  const [mention, ...more] = details;
+  if (more.length || (mention && !isMention(mention))) throw noRule("a literal with a word on it");
   const values: Record<string, string> = { ...(term.values ?? {}), payload: term.payload };
   if (values.pos !== undefined && values.pos !== pos) throw noRule(`a literal under /${values.pos}/ in a /${pos}/ role`);
-  return payloadGloss(pos, values);
+  const span = payloadGloss(pos, values, tables);
+  return mention ? `[gl-${mention.values.gloss} | ${span}]` : span;
 }
+
+/** A name-mention adjective (spans-as-words.md), which the view keeps as its gloss. */
+const isMention = (detail: MeaningDetail): boolean =>
+  detail.key === "lexReading:mention" && detail.kind === "adjective" && detail.values.gloss !== undefined && Object.keys(detail.values).every((key) => key === "gloss" || key === "ending") && !detail.details?.length && !detail.frames?.length;
 
 export const LITERAL_TERMS = termEntry(["literal"], literalRoleWord);

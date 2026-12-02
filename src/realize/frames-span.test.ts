@@ -1,4 +1,4 @@
-/** Span frames (frames-span.ts): an exact cite's frame is written by its term; a mark or words the view lacks is a gap. */
+/** Span frames (frames-span.ts): a cite's frame is written by its term, with its marks; words the view lacks are a gap. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -16,8 +16,10 @@ describe("quoteFrame", () => {
   it("leaves an exact cite in a role to its term", () => {
     assert.equal(quoteFrame(frame("l", QUOTE), 0, slots({ d: QUOTE })), true);
   });
-  it("is a missingValue gap for a cite's mark or a span with no words in the view", () => {
-    assert.throws(() => quoteFrame(frame("m", QUOTE), 0, slots({ d: QUOTE })), (e) => e instanceof Unrealized && e.kind === "missingValue");
+  it("leaves an approximate cite in a role to its term, which writes its mark", () => {
+    assert.equal(quoteFrame(frame("m", QUOTE), 0, slots({ d: QUOTE })), true);
+  });
+  it("is a missingValue gap for a span with no words in the view", () => {
     assert.throws(() => quoteFrame(frame("l"), 0, slots({})), (e) => e instanceof Unrealized && e.kind === "missingValue");
   });
   it("has no rule for a cite outside the claim's roles", () => {

@@ -2,7 +2,9 @@
  * Number words and literal spans in the realizer, each checked on a sentence that reads back as written: a stance
  * number (frames-stance.ts, frames-number.ts), number blanks and an unnamed amount on **-r** (terms-blank.ts,
  * numbers.ts), a number word as a linker (link-linker.ts) or as the action (terms.ts `verbWord`), a cite in the verb
- * slot (terms-quote.ts) and a literal term in a role (terms-literal.ts).
+ * slot (terms-quote.ts) with its marks and editorial close (frames-span.ts), a literal term in a role and a name mention on
+ * it (terms-literal.ts), a loan word on `/h/` (frames-span.ts), a reaction span (acts.ts), a tone mark on a span
+ * (terms.ts), and the statement act kept beside a cite (acts.ts).
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -34,6 +36,13 @@ const SAME: readonly string[] = [
   "zahelan d@[onuren alazun] vozuyel.",
   "zazozon d<kimchi> vayebel.",
   "zalazun d^@<iPhone> vayebel.",
+  "zalazun d~[zazozon vozuyel] varuyol.",
+  "zazozon d[abezum#] vezuyol.",
+  "zazozon vowurol h<allegro>.",
+  "y<Wow>.",
+  "zalazun ?d[azozon] vezuyol.",
+  "yal zalazun v[vezohul].",
+  "zazozon glegon d[onuren] vegugum.",
 ];
 
 describe("numbers and literal spans", () => {
