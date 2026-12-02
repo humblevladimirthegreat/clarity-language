@@ -1,5 +1,5 @@
 {
-  "ok": 2102,
+  "ok": 2105,
   "keys": {
     "anaphor:content": 3,
     "anaphor:landmark": 2,
@@ -13,7 +13,7 @@
     "carry:channel": 0,
     "carry:holder": 0,
     "carry:notional": 0,
-    "claim": 8,
+    "claim": 6,
     "edge:force": 3,
     "edge:hook": 0,
     "edge:interjection": 0,
@@ -71,7 +71,7 @@
     "overlay:residue:h": 6,
     "overlay:want:th": 0,
     "reading:greeting": 0,
-    "reading:verbSharedNoun": 1,
+    "reading:verbSharedNoun": 0,
     "shared:collective": 0,
     "shared:distribute": 0,
     "shared:equative": 0,
@@ -83,7 +83,7 @@
     "slot:tag": 0,
     "slot:th": 0,
     "slot:w": 0,
-    "unit:h": 5,
+    "unit:h": 4,
     "unit:island": 0,
     "unit:linker": 13,
     "unit:writingSpan": 1,
@@ -94,7 +94,6 @@
     "anaphor:landmark": "1 → 2 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now.",
     "edge:force": "2 → 3 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level",
     "lexReading:number": "1 → 2 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level",
-    "unit:h": "3 → 5 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level",
     "unit:linker": "12 → 13 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level"
   }
 }

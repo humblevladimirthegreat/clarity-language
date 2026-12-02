@@ -1,5 +1,5 @@
 {
-  "ok": 5387,
+  "ok": 5393,
   "keys": {
     "anaphor:content": 12,
     "anaphor:landmark": 12,
@@ -57,7 +57,7 @@
     "overlay:residue:h": 14,
     "overlay:want:th": 2,
     "reading:greeting": 1,
-    "reading:verbSharedNoun": 6,
+    "reading:verbSharedNoun": 0,
     "shared:distribute": 12,
     "shared:equative": 18,
     "shared:kind": 4,
@@ -68,7 +68,7 @@
     "slot:newMember": 194,
     "slot:tag": 18,
     "slot:th": 2,
-    "unit:h": 31,
+    "unit:h": 25,
     "unit:linker": 53,
     "unit:writingSpan": 3,
     "wordFamily:say": 0,
@@ -86,7 +86,6 @@
     "lexReading:number": "6 → 12 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code",
     "lexReading:number:th": "9 → 10 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code",
     "shared:ordinary": "177 → 186 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code",
-    "unit:h": "22 → 31 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code",
     "unit:linker": "47 → 53 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code",
     "unit:writingSpan": "2 → 3 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code"
   }
