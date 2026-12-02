@@ -19,3 +19,9 @@ Logged by `grammar-newcomer-rewrite.md` P23 (2026-12-02):
 - **Zero on MEMORY or PLAN.** dated-channel.md says a zero offset makes no sentence on MEMORY or PLAN, but the parser accepts `zazozon thevum blagorum gramol vowurol.`; no `TODO.md` or meta entry logs it. Needs the parser to reject it (with `unassigned-reserved.md`), or the page to give the reading; no basis yet to choose.
 - **Intention adverb as a bar.** bars.md `#bars` names the intention adverb as a bar in one sentence, with no example and no table row.
 - **Missing examples on mirative.md and notional.md** (no owner translates them): MIRATIVE inside a carried report; a question inside a supposition with NOTIONAL on it.
+
+Logged by `grammar-newcomer-rewrite.md` P24 (2026-12-02):
+
+- **Holder on a WANT bar.** stance-bars.md says that for someone else's want you put a holder on the clause, *their name joined onto a channel or MAY*, but no page shows that with a WANT bar, and the form a learner may reach for, the name on the WANT word itself (`zanal theyomalazun thalom zuol garolem.`), is rejected (*a rank fence ranks one item against one bar*). Needs an example, or a near miss naming the rejected form.
+- **Missing examples on stance-bars.md:** `blarl` on a CLUES or PATTERN bar; `hodaxol` / `hodaxul` as bars (inline only).
+- **Missing examples on as-of.md** (no owner gives them): a signed offset or FORMER counted from a moved whose-now; PLAN or DECISION under `thenam`; `thevum` with `thenam`; a translated `/h/`-only sentence with MAY. The page also names no default between `henam` and `hunom`.

@@ -53,7 +53,10 @@
   meaning depends on context (A22: *thank someone* for `zanal guwathamel.`, where the urge `e` points
   at the noun; `yu` on an event noun said to give the change's size); a short definition narrowed to
   the case at hand (A23: a holder joins *a channel word*, leaving out MAY; LIVE as *how the thing
-  looks*; a bar as *a `/th/` word*, where `/h/` bars exist too).
+  looks*; a bar as *a `/th/` word*, where `/h/` bars exist too; A24: MEMORY as what you *saw*,
+  where knowing.md says any sense); a placement rule restated as *written right before X* when the
+  page's own example puts another word in between (A24: a channel bar before a rank join, with
+  its offset in between).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

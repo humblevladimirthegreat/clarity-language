@@ -143,6 +143,10 @@
 - P23's audit (A23) found this; avoid it: a short definition narrowed to the case at hand (a holder
   joins *a channel word*, leaving out MAY; LIVE as *how the thing looks*; a bar as *a `/th/` word*,
   where `/h/` bars exist too): define a term in its owner's words, or scope it (*here*).
+- P24's audit (A24) found these; avoid them: the same narrowing (MEMORY as what you *saw*, where
+  knowing.md says any sense), and a placement rule restated as *written right before X* when your
+  own example puts another word in between (a channel bar, then its offset, then the rank join):
+  check each placement sentence against every example in the H3.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.
