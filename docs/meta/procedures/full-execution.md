@@ -33,7 +33,15 @@ A run can go in a checkout of its own, so the main checkout stays free for other
 2. **Seed it.** Link `node_modules` and `.venv` to the main checkout's. Copy `tmp/cache/` and `tmp/state/`; the copied `rate-limits.jsonl` and `full-runs.jsonl` give the [forecast](#usage-gate) its history.
 3. **Run from it.** The runner runs every command in the run checkout, `usage-window` and `phase-exec` included. The launcher starts the executor in the checkout it runs from, so reports, logs and the launch log land in that checkout's `tmp/`. Unit worktrees still go under the main checkout's `tmp/worktrees/`, seeded from the run checkout, and merge onto the run branch. Their folder and branch are named `<name>.<ID>` (`<name>` being the run checkout's folder), so two runs can both have a `U1`; `unit-worktree` commands still take the plain ID, and `list` shows only this run's units. The run checkout has a heavy-build lock of its own, shared with its unit worktrees, so its builds never wait on the main checkout's or another run's. Several runs at once each run their own full build, which only a machine with the memory for them should do.
 4. **Stops.** A [stop](#stopping-early) commits its run state on the run branch, and a [resumed run](#resuming-a-stopped-run) continues in the same checkout. The stop message names the branch and the checkout's path.
-5. **End.** The runner merges nothing into `main`. Its [end-of-run message](#after-each-phase) also gives the branch, its commits ahead of `main`, and how many commits `main` has gained since the last phase's rebase. It gives the token-report command to run from the run checkout, because the launch log is there. The user merges the branch, then removes the checkout and the branch.
+5. **End.** When the run ends at [step 5](#after-each-phase), the runner merges the branch into `main` and removes the checkout, in this order, unless the user said not to:
+   1. Rebases the run branch onto `main` in the run checkout. On a conflict it runs `git rebase --abort`, stops, and tells the user; it never resolves a conflict itself.
+   2. When `main`'s new commits change anything the build reads (anything outside `docs/meta/`, `docs/proposals/` and root Markdown), runs the full `npm run verify` in the run checkout, and stops on a failure.
+   3. In the main checkout, runs `git merge --ff-only run/<name>`. A dirty main checkout does not block this: git moves the paths the merge changes and leaves every dirty path as it is. If git refuses because the merge would overwrite a dirty or untracked path, the runner stops and tells the user the paths; it never stashes, commits or discards another session's work to get past it.
+   4. In the main checkout, runs `npm run fold-run-state -- .claude/worktrees/<name>`, so the token report and the [forecast](#usage-gate) keep the run's history: it merges the run checkout's launch log and usage readings into the main checkout's and copies its phase reports.
+   5. Removes the checkout with `git worktree remove .claude/worktrees/<name>` and the branch with `git branch -d run/<name>`. Both refuse unmerged or uncommitted work; on a refusal the runner stops and tells the user, never forcing it.
+   6. Starts the [run reviewer](#after-each-phase) in the main checkout, in the background, and doesn't wait for it: the reviewer commits its idea file alone, straight onto `main`.
+
+   Its [end-of-run message](#after-each-phase) gives the merged commit count and the new head of `main`, or, when it stopped, which step stopped it and the branch and checkout it left. Any worktree of a run branch that is fully merged into `main` and clean is removed the same way.
 
 ## Usage gate
 <a id="usage-gate"></a>
@@ -110,12 +118,13 @@ The runner:
    - `DONE`: the usage gate, then the next phase.
    - `SPLIT`: the usage gate, then a fresh executor for the rest (`--rest`).
    - `STOPPED`: tells the user what the report says and waits. When the user answers, it [resumes the run](#resuming-a-stopped-run).
-5. When the proposal has been deleted or turned back into an idea ([consolidate](proposals.md#consolidate)), ends the run and tells the user:
+5. When the proposal has been deleted or turned back into an idea ([consolidate](proposals.md#consolidate)), ends the run. It starts the `run-reviewer` agent once, in the background, with the proposal's filename, every session id of the run (its own, and each process executor's from `tmp/state/full-runs.jsonl`), and each phase report's *Inefficient* line, and doesn't wait for it. A run in a worktree first merges and cleans up, and starts the reviewer last, in the main checkout ([running in a worktree](#running-in-a-worktree), step 5). It tells the user:
    - the phases run
    - the *Decided by agent* list, flagged entries first
    - the blocking decisions still open
    - what the run cost in both windows (`--deltas`)
    - the command for the per-phase token breakdown, `npm run token-report -- --session <ids>`, with the runner's session id and each executor's from `tmp/state/full-runs.jsonl`, comma-separated; it nests each executor's workers under it with a subtotal; it also lists each transcript's cache writes by kind (`w5m` / `w1h`) and its longest gap between calls, flagged over 5 minutes
+   - that the run reviewer is running, and later, when it reports, its findings, one line each, and the idea file it wrote
 
 ## Stopping early
 <a id="stopping-early"></a>

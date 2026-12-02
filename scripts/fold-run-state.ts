@@ -1,0 +1,93 @@
+/**
+ * Folds a run checkout's run state into this checkout's, so the token report and the usage forecast
+ * keep a full run's history after its worktree is removed (docs/meta/procedures/full-execution.md#running-in-a-worktree).
+ *
+ *   npm run fold-run-state -- .claude/worktrees/<name>
+ *
+ * Merges the run checkout's tmp/state/full-runs.jsonl (one line per executor session; the line
+ * with the exit fields wins) and tmp/state/rate-limits.jsonl (exact duplicates dropped) into this
+ * checkout's, each in time order, and copies its phase reports (tmp/state/full-runs/*.md) when
+ * this checkout has none of that name or an older one. Prints one summary line.
+ */
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { tmpPath } from "../src/tmp-paths.js";
+
+type Row = { line: string; time: number; finished: boolean };
+
+/** A line's time in ms from `key` (seconds when a number, ISO text otherwise); 0 when unreadable. */
+function timeOf(line: string, key: string): number {
+  try {
+    const v = JSON.parse(line)[key];
+    return typeof v === "number" ? v * 1000 : Date.parse(v) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Unions JSONL lines, keyed by `keyOf` (a finished line, one with `end`, beats an unfinished one), sorted stably by `timeKey`. */
+export function mergeJsonl(lists: string[][], timeKey: string, keyOf: (line: string) => string): string[] {
+  const byKey = new Map<string, Row>();
+  for (const list of lists)
+    for (const line of list) {
+      if (!line.trim()) continue;
+      const key = keyOf(line);
+      const row = { line, time: timeOf(line, timeKey), finished: line.includes('"end":') };
+      const had = byKey.get(key);
+      if (!had || (row.finished && !had.finished)) byKey.set(key, row);
+    }
+  return [...byKey.values()].sort((a, b) => a.time - b.time).map((r) => r.line);
+}
+
+/** The launch log's key: the executor's session id, or the whole line when it has none. */
+export function sessionKey(line: string): string {
+  try {
+    return JSON.parse(line).session ?? line;
+  } catch {
+    return line;
+  }
+}
+
+const readLines = (file: string) => (existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((l) => l.trim()) : []);
+
+function foldFile(target: string, source: string, timeKey: string, keyOf: (line: string) => string): string {
+  const before = readLines(target);
+  const merged = mergeJsonl([before, readLines(source)], timeKey, keyOf);
+  writeFileSync(target, merged.length ? merged.join("\n") + "\n" : "");
+  return `${before.length} → ${merged.length}`;
+}
+
+function main(): void {
+  const arg = process.argv[2];
+  if (!arg) {
+    console.error("Usage: npm run fold-run-state -- <run checkout>");
+    process.exit(1);
+  }
+  const run = resolve(arg, "tmp", "state");
+  if (!existsSync(run)) {
+    console.error(`fold-run-state: no run state at ${run}`);
+    process.exit(1);
+  }
+  if (resolve(run) === resolve(tmpPath("state"))) {
+    console.error("fold-run-state: the run checkout is this checkout");
+    process.exit(1);
+  }
+  const runs = foldFile(tmpPath("state", "full-runs.jsonl"), join(run, "full-runs.jsonl"), "start", sessionKey);
+  const limits = foldFile(tmpPath("state", "rate-limits.jsonl"), join(run, "rate-limits.jsonl"), "captured_at", (l) => l);
+  let copied = 0;
+  const reports = join(run, "full-runs");
+  if (existsSync(reports)) {
+    mkdirSync(tmpPath("state", "full-runs"), { recursive: true });
+    for (const name of readdirSync(reports).filter((n) => n.endsWith(".md"))) {
+      const from = join(reports, name);
+      const to = tmpPath("state", "full-runs", name);
+      if (existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs) continue;
+      copyFileSync(from, to);
+      copied++;
+    }
+  }
+  console.log(`fold-run-state: full-runs.jsonl ${runs}, rate-limits.jsonl ${limits}, ${copied} phase reports copied`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();
