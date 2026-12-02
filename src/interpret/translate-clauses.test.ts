@@ -62,10 +62,36 @@ describe("translate: a clause sequence (clause-sequence.md#clause-sequence)", ()
     assert.equal(await ask(["zazozon vehohel xun zazozor vowurol."], "zazozon vehohel xan zazozor vowurol."), "no");
   });
 
-  it("`xen`, `xam`, and first mentions in two clauses stay left", () => {
+  it("`xen` and `xam` stay left", () => {
     assert.equal(program("zazozon vowurol xen zazozor veruvol.").left[0]?.construction, "clauseJoin");
     assert.equal(program("zazozon vehohel xam zalazun vowurol.").left[0]?.construction, "clauseJoin");
-    assert.equal(program("zazozon vayebel dogozel xan zalazun vayebel dabedal.").left[0]?.construction, "clauseJoin");
+  });
+
+  it("each member's first mentions are its own: `nm(Id/m0, d)`, `nm(Id/m1, d)`", async () => {
+    const said = ["zazozon dodozel vayebel xan zalazun dabedal vayebel."];
+    const t = program(...said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(ayebe\(z\(azozo\),d\(nm\("t:0\.0\/m0",d\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(ayebe\(z\(alazu\),d\(nm\("t:0\.0\/m1",d\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask(said, "zazozon dodozel vayebel."), "yes");
+    assert.equal(await ask(said, "zalazun dabedal vayebel."), "yes");
+  });
+
+  it("a resume in the later member binds the earlier member's first mention", async () => {
+    const said = ["zazozon dodozel vayebel xan zodozer veruvol."];
+    const t = program(...said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(eruvo\(z\(nm\("t:0\.0\/m0",d\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask(said, "zodozel veruvol."), "yes");
+  });
+
+  it("a `xun` member's first mention is denied by kind", async () => {
+    const said = ["zazozon dodozel vayebel xun zalazun dabedal vayebel."];
+    const t = program(...said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(neg\(ayebe\(z\(alazu\),d\(abeda\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask(said, "zalazun dabedal vayebel."), "no");
+    assert.equal(await ask(said, "zazozon dodozel vayebel."), "yes");
   });
 });
 

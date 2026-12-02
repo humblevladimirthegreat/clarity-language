@@ -213,8 +213,9 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
  * `xun` (*and then not*), "the same as `xan` with `vul` after the later clause", which the reader gives as a `u` denial
  * on the later clause's verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Each
  * member is row 1 (or row 2) on the outer reading's `on(Id)`; the order told is not a term. Only when the outer reading
- * has nothing but the list, each member has a row and no frame but a first mention's, and only one member has first
- * mentions (`zazozon vayebel dogozel xan zalazun vayebel dabedal.` stays left). Returns whether it wrote it. The order
+ * has nothing but the list, and each member has a row and no frame but a first mention's. A first mention is
+ * `nm(Id, Place)` on its member's id, so two members' first mentions stay apart, and a later member's resume binds the
+ * earlier member's constant. Returns whether it wrote it. The order
  * is kept as data, as row 47 keeps `while`: each `xan` step adds `then(E1, E2)` on the two members' claims
  * ({@link thenRules}); a `xun` list adds none.
  */
@@ -225,9 +226,6 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
   if (verb || Object.keys(roles).length || predicate.length || details.length || outer.frames.length || outer.links.length || outer.unread.length || outer.stanceLists?.length) return false;
   const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
   if (members.length < 2 || members.some((m) => !m || m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember"))) return false;
-  // A first mention is `nm(Id, Place)` on its member's id, so two members' stay apart; first mentions in two members
-  // still stay left, as row 50 says.
-  if (members.filter((m) => m!.frames.length).length > 1) return false;
   const id = str(outer.id);
   const out: string[] = [];
   tr.visited = [outer, ...(members as Reading[])];
