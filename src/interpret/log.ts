@@ -36,7 +36,7 @@ export type Addressee = { kind: "call"; party: Term; frame: Frame; turn: number 
 
 /**
  * Who a turn is for (`zawan`, `zaya`). A turn's own calls name them (`by: "call"`). A turn with no call is for the
- * speaker's last call (`lastCall`); with none, when the log has two speakers, for the other one (`otherSpeaker`); else it
+ * speaker's last call since anyone's goodbye (`lastCall`); with none, when the log has two speakers, for the other one (`otherSpeaker`); else it
  * is for no one the log names, and the entry has no `addressees`. Decision D16 of `solver-coverage.md`: this carries
  * forward as the current addressees do for `awanx` (collectives.md#vocatives-y).
  */
@@ -160,7 +160,8 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
     first += count;
     return { ...entry, sentences: range, readings: readings.filter((r) => at(r) >= range.first && at(r) < range.first + count) };
   });
-  return { ...log, entries: addressed(out), parse, readings };
+  const goodbyes = new Set((parse.resolve?.goodbyes ?? []).map((g) => `${g.utteranceIndex}.${g.bodyIndex}`));
+  return { ...log, entries: addressed(out, goodbyes), parse, readings };
 }
 
 /**
@@ -184,14 +185,18 @@ function callsOf(entry: LogEntry, turn: number): Addressee[] {
 
 /**
  * Each turn's addressees, in log order (D16): its own calls; else its speaker's last call; else, with two speakers in
- * the log so far, the other one. A turn outside the window keeps the addressees it had.
+ * the log so far, the other one. A turn outside the window keeps the addressees it had. A goodbye by anyone ends every
+ * speaker's last call (the `listener` row, interpreter.md#discourse-slots): a turn that holds one (`goodbyes`, the parse's
+ * `utterance.body` keys) reads only its own calls, and no later turn reads a call from before it.
  */
-function addressed(entries: LogEntry[]): LogEntry[] {
+function addressed(entries: LogEntry[], goodbyes: ReadonlySet<string> = new Set()): LogEntry[] {
   const out: LogEntry[] = [];
   const lastCall = new Map<string, Addressee[]>();
   const speakers: string[] = [];
   entries.forEach((entry, i) => {
     if (!speakers.includes(entry.speaker)) speakers.push(entry.speaker);
+    const saysGoodbye = entry.readings.some((r) => goodbyes.has(`${r.source.utterance}.${r.source.body}`));
+    if (saysGoodbye) lastCall.clear();
     let addressees: Addressed | undefined;
     if (!entry.sentences) addressees = entry.addressees;
     else {
@@ -202,6 +207,7 @@ function addressed(entries: LogEntry[]): LogEntry[] {
       else if (speakers.length === 2) addressees = { by: "otherSpeaker", to: [{ kind: "speaker", speaker: speakers.find((s) => s !== entry.speaker) ?? entry.speaker }] };
     }
     if (addressees && addressees.by !== "otherSpeaker") lastCall.set(entry.speaker, addressees.to);
+    if (saysGoodbye) lastCall.clear();
     const { addressees: _old, ...rest } = entry;
     out.push(addressees ? { ...rest, addressees } : rest);
   });

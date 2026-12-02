@@ -129,6 +129,17 @@ describe("log", () => {
       { window: 1 },
     );
     assert.deepEqual(who(windowed), ["call alazu@0", "otherSpeaker A", "lastCall alazu@0"]);
+    // A goodbye by anyone ends every speaker's last call (speech-moves.md#vocative); the turn after it is for no one named.
+    const bye = buildLog(
+      [
+        { speaker: "Azozon", at: 0, text: "azozon. yalazun." },
+        { speaker: "Azozon", at: 1, text: "zawan vehohel." },
+        { speaker: "Azozon", at: 2, text: "azozon." },
+        { speaker: "Azozon", at: 3, text: "zawan vowurol." },
+      ],
+      tables,
+    );
+    assert.deepEqual(who(bye), ["call alazu@0", "lastCall alazu@0", "-", "-"]);
   });
 });
 
