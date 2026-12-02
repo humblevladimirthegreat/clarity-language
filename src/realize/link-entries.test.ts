@@ -55,9 +55,10 @@ describe("link entries", () => {
     assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame", coveredBy: [{}] }).done, true);
   });
 
-  it("leave a stand-in to its hook only when it names a clause and a word", () => {
+  it("leave a stand-in to its word whenever it names one, with or without a clause in its sentence", () => {
     assert.equal(run(STAND_IN_LINKS.value, { kind: "standIn", to: "r2", values: { gloss: "that" } }).done, true);
-    assert.equal(run(STAND_IN_LINKS.value, { kind: "standIn", values: { gloss: "that" } }).done, false);
+    // A clause in the next sentence (`thahum blarl. zogozer guzemel.`): the pronoun writes its stand-in word (terms-stand-in.ts).
+    assert.equal(run(STAND_IN_LINKS.value, { kind: "standIn", values: { gloss: "that" } }).done, true);
     assert.equal(run(STAND_IN_LINKS.value, { kind: "standIn", to: "r2" }).done, false);
   });
 

@@ -532,8 +532,8 @@ describe("round trip", () => {
 
   it("collects every gap of a reading in --all-gaps mode: each failed part, a knock-on as nested, a word that does not spell", () => {
     const gapsOf = (text: string) => project(readTurn(text, tables), tables).flatMap((view) => allGaps(view, tables));
-    // Two links and two frames with no rule: four gaps, where the default stops at the first.
-    const several = gapsOf("thezem thohem blarl");
+    // Two hinges and two things with no rule: four gaps, where the default stops at the first.
+    const several = gapsOf("thebem thahum gebem gahum");
     assert.ok(new Set(several.map((g) => g.key)).size >= 2 && several.filter((g) => !g.nested).length >= 2, JSON.stringify(several));
     // A loan as the verb, whose span frame has no rule, leaves a verb word that does not spell: the second gap comes from the first, so it is nested.
     const knockOn = gapsOf("zalazun dazozon v<google>.");
@@ -542,7 +542,7 @@ describe("round trip", () => {
     const word = gapsOf("zazozon daledel van.");
     assert.ok(word.some((g) => g.kind === "noSpell" && /^v-\S+$/.test(g.detail)), JSON.stringify(word));
     // The default still stops at the first gap.
-    const [view] = project(readTurn("thezem thohem blarl", tables), tables);
+    const [view] = project(readTurn("thebem thahum gebem gahum", tables), tables);
     assert.ok("gap" in realize(view!, tables));
   });
 
