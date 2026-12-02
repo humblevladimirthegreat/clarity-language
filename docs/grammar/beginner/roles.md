@@ -6,7 +6,7 @@ band: beginner
 Sections named by data:
 - #role-compounds: 5 construction homes, 2 rejections, 1 slot rule, 1 interpreter row, 1 interpreter class
 - #one-time-or-a-practice: 1 construction home
-- #this-instance-r: 1 construction home
+- #this-instance-r: 1 construction home, 1 canonical choice
 - #the-undergoer-d: 1 construction home
 - #the-extra-b-party-b: 1 construction home
 Inbound links: npm run page-refs -- roles.md
