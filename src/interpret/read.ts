@@ -13,6 +13,7 @@ import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
 import { titledPhrases } from "../parse/scope.js";
 import { isGenericPronoun } from "../parse/resolve.js";
+import { linkerEnglish } from "../parse/linkers.js";
 import type {
   BodyCarry,
   CarryKind,
@@ -31,7 +32,7 @@ import { rebuildReplies } from "./read-reply.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, takesParty, termValues, thing, unpick, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
-import type { Detail, Frame, Reading, ReadingId, StanceList, Term } from "./types.js";
+import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
 import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm } from "./read-terms.js";
 
@@ -392,7 +393,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       readH(unit.unit, here, clause);
       return;
     case "linker":
-      here.reading.links.push(link("linker", "unit:linker", [unit.word], prevTo(here)));
+      here.reading.links.push(linkerLink(unit.word, here));
       return;
     case "hook":
       readHook(unit, here, clause);
@@ -468,6 +469,22 @@ export function readDependent(clause: Clause, here: Here): Reading | undefined {
     here.ctx.dependents.set(dependent.clause, reading);
   }
   return reading;
+}
+
+/**
+ * A sentence linker's link. A **-r** linker that resumes a published linker (`xahor` after `xahom`) is only that
+ * linker again (topic.md#topic, as the resolve stage reads it), so it takes the resumed linker's gloss in place of a
+ * topic word's root.
+ */
+function linkerLink(word: LexWord, here: Here): Link {
+  const out = link("linker", "unit:linker", [word], prevTo(here));
+  const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;
+  const gloss = antecedent && linkerEnglish(antecedent);
+  if (gloss && out.values) {
+    delete out.values.root;
+    out.values.gloss = gloss;
+  }
+  return out;
 }
 
 /** The `/th/` hinge-family keys a stack may join (`scope.ts`): the clause hinges and CAUSE. */
@@ -701,7 +718,10 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       if (body?.wReply) readWReply(body.wReply, here);
       edgeDetails(utterance.left, here, reading.source.clause);
       if (bi === 0) edgeLinks(utterance.left, here);
-      if (body?.linker) reading.links.push(link("linker", "unit:linker", [body.linker], prevTo(here)));
+      if (body?.linker) reading.links.push(linkerLink(body.linker, here));
+      // A linker after a rest keeps the act of the sentence before (sentence-linkers.md#past-a-period): the force frame
+      // this later sentence holds is that act's, said once, so it carries `values.carried` = `linker`.
+      if (bi > 0 && body?.linker) for (const f of reading.frames) if (f.key === "edge:force") f.values.carried = "linker";
       // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
       if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here);
       if (body?.topicMarker) reading.links.push(link("topic", "body:topicMarker", [body.topicMarker]));
@@ -726,11 +746,12 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // Question type: a value of the act word's force frame (interpreter.md#classification-table, `ask`).
   for (const ask of info?.asks ?? []) {
     if (ask.kind === "none") continue;
-    const reading = firstOf.get(ask.utteranceIndex);
-    if (!reading) continue;
-    // Every question has an act word (R6b), so its force frame carries the type.
-    const act = reading.frames.find((f) => f.key === "edge:force");
-    if (act) act.values.ask = ask.kind;
+    // Every question has an act word (R6b), so its force frame carries the type; a later sentence of the utterance,
+    // after a linker, keeps that act and its type (sentence-linkers.md#past-a-period).
+    for (const reading of out.filter((r) => r.source.utterance === ask.utteranceIndex)) {
+      const act = reading.frames.find((f) => f.key === "edge:force");
+      if (act) act.values.ask = ask.kind;
+    }
   }
   // The asked restrictor (`yel har …`, fill-ask-jobs.md#when) is the blank: its frame carries the question type too.
   const gaps = new Map((info?.asks ?? []).flatMap((ask) => (ask.kind === "fillAsk" || ask.kind === "rhetorical" ? ask.gaps.map((gap) => [gap, ask.kind] as const) : [])));
