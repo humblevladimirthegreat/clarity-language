@@ -7,15 +7,10 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 ### From U14c (phase 12, still open)
 
 - **Say word beside a denied verb list** (`wordFamily:say`, `zazozon hwuvam vowurol vul.`, say-tense.md:367). Still open: needs an order pair between a reading frame and a term's polarity frame (a change to the `order` data format, with `equal.ts`, `meaning.ts` and possibly solver consumers). Next core unit.
-- **`/w/` resume antecedent** (from the closed `/h/` need): the `/h/` resume now hosts its pronoun (`read.ts`, plain content words only); the same for `/w/` (`modifier`) is still open, and a label-seam adverb on `-r` (`hewuhothazozor`) waits on the label-seam stem need under *From U14e*.
 - **`/ɡ/` clause hinge** (`overlay:clause_hinge:g`, `hual zerulal gohem blugalal.`, say-reasons.md:476). Still open: read as predicate `door` with a hinge detail; needs a shape change from the hinge section.
 - **Realizer rules (notes for the family unit that owns the key):** a call with a stance vowel (`edge:vocative`, `yalazuxon.`, conversation-length.md:30); the likeness overlay (`overlay:likeness:h`, `yel hewem blar zazozon vowurol.`, fill-ask-jobs.md:126; 20 trips `hewem blazozon`); a frame covered by a framed noun that also covers a later frame (`joinSeries:ua`, `zual godozel hwuvam vowurol thomam`, no doc example): a slot right after the framed nouns.
 
 - (U14c left) The *Fields* rows of U14e, U14f and U15a (not started).
-
-### From U15b (phase 12)
-
-- **`slot:newMember` in a nested clause reading.** Key `slot:newMember` (filed under `claim`). The new-member frame of a first-mention noun inside a clause-join member is hosted on a term that is not the same object as the member clause's role term, so `newMemberOf` (`roles[r] === frame.hosted`) finds no role and the frame files as `noRule`. Anchor joins.md#new-member-in-a-statement. Sample: `zodozel vowurol xam zogozel veruvol.` (sentence-linkers.md:190). Not checked: whether the same holds in a dependent clause (`zazozon vezuyol balazun darl zodozel veruvol.`); it probably does. C14 found: the second member reading (`t:0.0/m1`) has two `slot:newMember` frames, one hosting `zogozel`'s term and one hosting nothing (the scope record copied into the member by `copyScope`, `read.ts` `readClause`, likely carries a frame of the outer clause too); the realizer stops at the unhosted one.
 
 ### From U16a (phase 12)
 
@@ -58,8 +53,6 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 
 ### From C14 (phase 14, left)
 
-- `slot:newMember` (From U15b, still open; finding added in `core-needs.md`): in `zodozel vowurol xam zogozel veruvol.` (sentence-linkers.md:190) the second member reading `t:0.0/m1` has two `slot:newMember` frames, one hosting `zogozel` and one hosting nothing (likely a frame copied by `copyScope` in `readClause`, `read.ts`). Fix in the reader's member scope.
-- `/w/` resume antecedent (`modifier`): same shape as the `/h/` one, not done.
 - (C14 left) The *Fields:* rows of U17a (`lexReading:number` marker and pos, `lexReading:number:th` marker, `term:number` writingEndingMark).
 
 ## Unblocked

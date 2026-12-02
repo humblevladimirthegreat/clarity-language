@@ -1,0 +1,552 @@
+import { CLOSED } from "../closed-roots.js";
+import { predicateAdjs, isNoKindFence } from "../parse/ast-walk.js";
+import { parseWithTables } from "../parse/parse-core.js";
+import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
+import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
+import { classOf } from "./classes.js";
+import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues } from "./read-context.js";
+import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
+import { readParse, readDependent, holderParty, readIsland, readUnit } from "./read.js";
+import type { Term, Reading, Detail, Link, Frame } from "./types.js";
+
+/**
+ * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever
+ * its kind (a pronoun holds its own antecedent, so a chain goes on; a join word names its list), else a term of that
+ * word. Never bound here (reader rule 6). The topic and the generic pronoun carry their `sort`, as the resolve stage tells
+ * them apart (topic.md#topic-pronoun, pronouns.md#generic-pronoun).
+ */
+export function pronoun(word: LexWord, here: Here): Term {
+  const bind = here.ctx.anaphors.get(word);
+  if (bind) here.reading.links.push(link("anaphor", `anaphor:${bind.kind}`, [word], { bind }));
+  const at = bind?.antecedent;
+  const outer = here.ctx.options.outerTerm;
+  const antecedent = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
+  const sort = isTopicPronoun(word) ? "topic" : isGenericPronoun(word) ? "generic" : undefined;
+  // A bound pronoun's ending and pinned sense say which one it names (pronouns.md#a-new-one, resume-sense.md); a role
+  // pointer's part and pointer vowel say which earlier part it names, and how far back (pronouns.md#role-pointers).
+  const pointer: Record<string, string> = bind?.kind === "pointer" && bind.part && bind.pointerVowel ? { part: bind.part, pointer: bind.pointerVowel } : {};
+  // A role compound on -r keeps its part and reach vowel, since they say which party of the event it names and in
+  // what capacity (roles.md#role-compounds, role-parts.md#reach).
+  const family = word.family;
+  const role: Record<string, string> =
+    bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: family.reachVowel } : {};
+  // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which.
+  const known: Record<string, string> = !antecedent && family.kind === "content" ? { root: family.roots.join("") } : {};
+  // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
+  const tag: Record<string, string> = family.kind === "tag" ? { tag: family.vowels.join("") } : {};
+  // A stand-in, bound or not, keeps its vowel (`series`) and ending, which say what it stands in for (stand-in-vowels.md).
+  const values: Record<string, string> | undefined =
+    (bind || family.kind === "tag" || word.reading?.startsWith("standIn")) && word.ending
+      ? { ...termValues(word), ...(word.resumeSense ? { sense: word.resumeSense } : {}), ...pointer, ...role, ...known, ...tag }
+      : undefined;
+  const term: Term = { kind: "pronoun", word, ...(sort ? { sort } : {}), ...(bind ? { bind } : {}), ...(antecedent ? { antecedent } : {}), ...(values ? { values } : {}) };
+  here.ctx.terms.set(word, term);
+  return term;
+}
+
+/**
+ * The antecedent an aside's pronoun holds for a word outside the aside (spans.md#asides-th): an outer pronoun keeps its
+ * chain, without its details and frames, and any other outer word is a plain term of that word. So the aside never holds
+ * the term that hosts it.
+ */
+function outerAntecedent(term: Term | undefined, at: LexWord): Term {
+  if (term?.kind !== "pronoun") return thing(at);
+  const { details: _details, frames: _frames, antecedent, ...bare } = term;
+  const next = term.bind?.antecedent;
+  return { ...bare, ...(antecedent && next ? { antecedent: outerAntecedent(antecedent, next) } : {}) };
+}
+
+/** A span's Ageben words, as the morph gloss strips them (spans.md#close). */
+function spanText(payload: string): string {
+  const trimmed = payload.trim();
+  const close = trimmed.match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/)?.[1] ?? "";
+  return close ? trimmed.slice(0, -close.length).trim() : trimmed;
+}
+
+function quoteReadings(word: LexWord, here: Here): Reading[] {
+  const family = word.family;
+  if (family.kind !== "writingSpan") return [];
+  const tables = here.ctx.options.tables;
+  const text = spanText(family.payload);
+  if (!tables || !text) {
+    if (text) unread(here, "quoteParse", "unit:writingSpan", word);
+    return [];
+  }
+  try {
+    // A cite's words start with nothing from outside; an aside's back references point out of it (spans.md#asides-th),
+    // to the terms already read there.
+    const aside = family.bracket === "(";
+    const passing = aside ? here.ctx.result.resolve?.asides?.get(word) : undefined;
+    const sub = parseWithTables(text, tables, passing ? { aside: passing } : {});
+    const { outerTerm: _, ...options } = here.ctx.options;
+    const outerTerm = (at: LexWord): Term | undefined => here.ctx.terms.get(at) ?? here.ctx.options.outerTerm?.(at);
+    // An aside's readings sit at `/a<at>`, a cite's at `/q<at>`: the step names the boundary (nestedKinds).
+    const step = aside ? "a" : "q";
+    return readParse(sub, { ...options, ...(aside ? { outerTerm } : {}), text: `${here.reading.id}/${step}${word.at ?? 0}` });
+  } catch {
+    unread(here, "quoteParse", "unit:writingSpan", word);
+    return [];
+  }
+}
+
+/** A span: `<…>` a literal, `[…]` a cite (a quote frame with its own readings), `(…)` an aside (a nested comment). */
+export function spanTerm(word: LexWord, here: Here): Term {
+  const family = word.family;
+  if (family.kind !== "writingSpan") return thing(word);
+  // An opaque span, an empty one, or a named span (a title, spans-as-words.md) is a literal term.
+  if (family.bracket === "<" || !family.payload.trim() || family.marks.includes("@") || family.marks.includes("^@")) {
+    return { kind: "literal", word, payload: family.payload };
+  }
+  const aside = asideDetail(word, here);
+  if (aside) {
+    here.reading.claim.details.push(aside);
+    return aside.hosted!;
+  }
+  // The frame keeps the word (rule 5) and hosts the quote term, so the term nests in it: one place for the word
+  // wherever else the term sits (a role).
+  const readings = quoteReadings(word, here);
+  const term: Term = { kind: "quote", word, readings };
+  here.reading.frames.push({ ...frameOf("unit:writingSpan", word, here), content: readings, hosted: term });
+  return term;
+}
+
+/** An aside (`th(…)`, `ɡ(…)`, `w(…)`, `h(…)`): a detail whose content is the aside's own readings (spans.md#asides-th). */
+export function asideDetail(word: LexWord, here: Here): Detail | undefined {
+  const family = word.family;
+  if (family.kind !== "writingSpan" || family.bracket !== "(") return undefined;
+  const readings = quoteReadings(word, here);
+  return { ...detailOf("unit:writingSpan", word, "aside"), content: readings, hosted: { kind: "quote", word, readings } };
+}
+
+/** The term a role phrase's head word builds, kept by its word so a later pronoun that resumes it points at it. */
+export function headTerm(word: LexWord, here: Here, clause: Clause): Term {
+  const term = buildHeadTerm(word, here, clause);
+  if (!here.ctx.terms.has(word)) here.ctx.terms.set(word, term);
+  return term;
+}
+
+function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
+  const family = word.family;
+  const ctx = here.ctx;
+  if (ctx.blanks.has(word)) return { kind: "blank", word, values: wordValues(word) };
+  // A number resume (`drager`, number-markers.md#number-endings) is a pronoun on the number it resumes.
+  if (family.kind === "number" && !ctx.anaphors.has(word)) return { kind: "number", word, stem: family.stem, values: { ...wordValues(word), ...termValues(word) } };
+  if (family.kind === "foreign") return { kind: "literal", word, payload: family.payload };
+  if (family.kind === "writingSpan") return spanTerm(word, here);
+  if (family.kind === "content" && word.ending === "n" && family.roots.length === 1) {
+    if (family.roots[0] === CLOSED.microphone) return { kind: "speaker", word, values: termValues(word) };
+    if (family.roots[0] === CLOSED.headphones) return { kind: "listener", word, values: termValues(word) };
+    // `zayan`, the turn's *we* (R4a-7); `zayanx` stays a group thing.
+    if (family.roots[0] === CLOSED.handshake && !word.plural) return { kind: "we", word };
+  }
+  // The generic pronoun (`zeyen`, pronouns.md#generic-pronoun) is a pronoun of its sort, as it is as a holder.
+  if (isGenericPronoun(word)) return pronoun(word, here);
+  switch (word.reading) {
+    case "standIn": {
+      const dependent = clause.dependent ? readDependent(clause, here) : undefined;
+      here.reading.links.push(link("standIn", "lexReading:standIn", [word], dependent ? { to: dependent.id } : {}));
+      return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
+    }
+    case "standInNamed":
+      here.reading.links.push(link("standIn", "lexReading:standInNamed", [word]));
+      return pronoun(word, here);
+    case "standInBack":
+      here.reading.links.push(link("standInBack", "lexReading:standInBack", [word], prevTo(here)));
+      return pronoun(word, here);
+    case "greeting":
+      here.reading.frames.push(frameOf("lexReading:greeting", word, here));
+      return thing(word);
+    case "unknown":
+      here.reading.frames.push(frameOf("lexReading:unknown", word, here));
+      unread(here, "unknownWord", "lexReading:unknown", word);
+      return thing(word);
+  }
+  if (ctx.anaphors.has(word) || family.kind === "tag" || (family.kind === "x" && family.xFamily === "pointer") || word.ending === "r") {
+    return pronoun(word, here);
+  }
+  return thing(word);
+}
+
+export function prevTo(here: Here): Partial<Link> {
+  const to = previousSentence(here);
+  return to ? { to } : {};
+}
+
+/**
+ * The discourse hooks that point to the claim before them: any `-r` hook (an earlier stretch), and `el` / `em`
+ * (*instead*, *never mind*: this claim replaces the last one) and `ul` / `um` (*except*: an exception to what was
+ * just said), hooks.md#discourse-hooks.
+ */
+const PRIOR_CLAIM_HOOKS = new Set(["el", "em", "ul", "um"]);
+
+export function discourseTo(word: LexWord, here: Here): Partial<Link> {
+  const form = word.family.kind === "hook" ? word.family.form : "";
+  return word.ending === "r" || PRIOR_CLAIM_HOOKS.has(form) ? prevTo(here) : {};
+}
+
+export function addDetails(term: Term, details: Detail[]): void {
+  if (details.length === 0 || term.kind === "clause" || term.kind === "list" || term.kind === "quote") return;
+  term.details = [...(term.details ?? []), ...details];
+}
+
+/** A `/w/` word: a degree detail, or a frame with adjective reach (rule 2). */
+export function modifier(word: LexWord, here: Here, into: Detail): void {
+  const aside = asideDetail(word, here);
+  if (aside) {
+    into.details = [...(into.details ?? []), aside];
+    return;
+  }
+  const key = wordKey(word);
+  const row = classOf(key);
+  if (row?.cls.startsWith("frame:")) {
+    into.frames = [...(into.frames ?? []), frameOf(key, word, here)];
+    return;
+  }
+  if (!row) unread(here, "noRow", key, word);
+  const detail = detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree");
+  // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#cross-role-recast):
+  // its pronoun, with the resolver's antecedent, is the detail's hosted term, as a `/h/` resume's is.
+  if (word.pos === "w" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
+  into.details = [...(into.details ?? []), detail];
+}
+
+/** The `/h/` time hinges whose `blarl` before a period links to the next sentence, as a frame hinge's does (dependents.md#time-hinges). */
+const TIME_HINGES = new Set(["while", "until", "by", "before", "after"].map((g) => `overlay:clause_hinge:*:${g}`));
+
+export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Clause, frame?: Frame, hinge?: string): Term | undefined {
+  if (!hosted) return undefined;
+  if (hosted.grounds && frame) {
+    const to = nextSentence(here);
+    here.reading.links.push(link("grounds", "slot:grounds", [hosted.grounds], { frame, ...(to ? { to } : {}) }));
+  }
+  const bound = hosted.bound;
+  if (frame && bound.ending === "rl" && !clause.dependent) {
+    // `blarl`: the next sentence is the frame's content, through the grounds link (rule 2).
+    const to = nextSentence(here);
+    here.reading.links.push(link("grounds", "slot:grounds", [bound], { frame, ...(to ? { to } : {}) }));
+  }
+  // A time hinge's `blarl` (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
+  const next = !frame && hinge && TIME_HINGES.has(hinge) && bound.ending === "rl" && !clause.dependent ? nextSentence(here) : undefined;
+  if (next) here.reading.links.push(link("grounds", "slot:grounds", [bound], { to: next }));
+  const term: Term = hosted.boundJoin
+    ? {
+        kind: "list",
+        join: hosted.boundJoin.join,
+        members: [bound, ...hosted.boundJoin.members].map((w) => headTerm(w, here, clause)),
+        shared: [],
+        values: wordValues(hosted.boundJoin.join),
+        parts: [],
+      }
+    : headTerm(bound, here, clause);
+  const details: Detail[] = [];
+  if (hosted.amount) details.push(detailOf("slot:hosted", hosted.amount, "amount"));
+  for (const adj of hosted.adjs ?? []) details.push(adjDetail(adj, here, clause));
+  addDetails(term, details);
+  return term;
+}
+
+/** A `/ɡ/` on a noun or a clause-level adjective: a detail, or a frame nested under the adjective (rule 2). */
+export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
+  const word = pkg.word;
+  const key = wordKey(word);
+  const aside = asideDetail(word, here);
+  const row = aside ? undefined : classOf(key);
+  if (!row && !aside) unread(here, "noRow", key, word);
+  const detail = aside ?? detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective");
+  if (row?.cls.startsWith("frame:")) detail.frames = [frameOf(key, word, here)];
+  for (const w of pkg.modifiers) modifier(w, here, detail);
+  unpick(detail);
+  if (pkg.asOf) {
+    // The as-of pair: the `/w/` word and its bound, the time the adjective holds as of (as-of.md#as-of).
+    const asOf = detailOf("slot:asOf", pkg.asOf.word, "time");
+    if (pkg.asOf.bound) asOf.hosted = headTerm(pkg.asOf.bound, here, clause);
+    detail.details = [...(detail.details ?? []), asOf];
+  }
+  if (pkg.likeness) {
+    // The likeness pair: the `/w/` word and its model, the `/b/` the adjective's degree matches (relations.md#likeness).
+    const likeness = detailOf("slot:likeness", pkg.likeness.word, "likeness");
+    if (pkg.likeness.bound) likeness.hosted = headTerm(pkg.likeness.bound, here, clause);
+    detail.details = [...(detail.details ?? []), likeness];
+  }
+  // A digitless `-r` number under a question is the blank *how many? / how much?* (digitless-exponents.md#how-many): the detail
+  // keeps the word and hosts the blank, so a blank on a count or a measure's amount binds like a role's.
+  if (here.ctx.blanks.has(word) && word.family.kind === "number") detail.hosted = { kind: "blank", word };
+  const hosted = hostedTerm(pkg.hosted, here, clause, detail.frames?.[0]);
+  if (hosted) {
+    if (row?.cls === "frame:sake" && detail.frames?.[0] && takesParty(detail.frames[0])) detail.frames[0].party = hosted;
+    else detail.hosted = hosted;
+  }
+  return detail;
+}
+
+function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
+  // A mention marker before a span: the span is a literal term (spans-as-words.md#mention).
+  const mention = pkg.glAdj?.word.reading === "mention" && pkg.head.family.kind === "writingSpan";
+  const term = mention && pkg.head.family.kind === "writingSpan" ? ({ kind: "literal", word: pkg.head, payload: pkg.head.family.payload } as Term) : headTerm(pkg.head, here, clause);
+  // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
+  // adjectives flat, so only the ones outside it are read one by one.
+  const inList = pkg.adjCoord ? gPackagesOf(pkg.adjCoord) : new Set<GPackage>();
+  // The parser's `predicateAdj`, a stacked hinge pair's lead with it: what a verbless clause's noun is (predication.md#property-is-adj).
+  const predicate = predicateAdjs(clause, pkg.adjs);
+  const own = pkg.adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj));
+  const details = unpickStandIn([...(pkg.glAdj ? [pkg.glAdj] : []), ...own].map((adj) => adjDetail(adj, here, clause)), pkg.head, here);
+  if (predicate.length) {
+    const claim = thing(predicate.at(-1)!.word);
+    addDetails(claim, predicate.map((adj) => adjDetail(adj, here, clause)));
+    here.reading.claim.predicate.push(claim);
+  }
+  if (pkg.adjCoord) {
+    const anchor = classOf("unit:gCoord")?.anchor ?? "";
+    details.push({ kind: "adjective", construction: "unit:gCoord", key: "unit:gCoord", anchor, words: [], values: {}, hosted: gTerm(pkg.adjCoord, here, clause) });
+  }
+  if (pkg.tag) tagLink(pkg.tag, here).tagged = term;
+  addDetails(term, details);
+  return term;
+}
+
+/** The adjectives a `/ɡ/` list holds, its islands' lists included. */
+function gPackagesOf(coord: GCoord, out = new Set<GPackage>()): Set<GPackage> {
+  const units = (list: Unit[]): void => {
+    for (const unit of list) {
+      if (unit.kind === "gCoord") gPackagesOf(unit.coord, out);
+      else if (unit.kind === "predicate") out.add(unit.adj);
+      else if (unit.kind === "island") units(unit.island.units);
+    }
+  };
+  for (const part of coord.parts) {
+    for (const item of part.items) {
+      if (item.kind === "adj") out.add(item.adj);
+      else units(item.island.units);
+    }
+  }
+  return out;
+}
+
+/** An `/h/` word read as a detail of what holds it (a shared word, a bar): a frame-class word nests in `frames` (rule 2). */
+function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
+  const word = unit.word;
+  const key = wordKey(word, unit.closes);
+  const row = classOf(key);
+  if (!row) unread(here, "noRow", key, word);
+  const kind = row?.cls.startsWith("detail:") ? row.cls.slice(7) : row?.cls.startsWith("frame:") ? "frame" : "adverb";
+  const detail = detailOf(key, word, kind);
+  const frame = row?.cls.startsWith("frame:") ? frameOf(key, word, here) : undefined;
+  if (frame) detail.frames = [frame];
+  for (const w of unit.modifiers) modifier(w, here, detail);
+  unpick(detail);
+  const hosted = hostedTerm(unit.hosted, here, clause, frame);
+  if (hosted) {
+    if (frame && takesParty(frame)) frame.party = hosted;
+    else if (frame) frame.hosted = hosted;
+    else detail.hosted = hosted;
+  }
+  return detail;
+}
+
+/** The scale a digitless number shared after a rank join ranks on, by its letter (comparative-arity.md#amount-scale). */
+const DIGITLESS_SCALE: Record<string, string> = { g: "amount", h: "frequency", b: "time" };
+
+/** The shared words of one list part (list-structure.md#shared-after-the-join), each read by its class. */
+function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor?: LexWord, noKind = false): Detail[] {
+  const out = shared.map((item) => {
+    const detail = item.word.pos === "g" ? adjDetail(item as GPackage, here, clause) : hDetail(item as HUnit, here, clause);
+    const record = here.ctx.sharedItems.get(item);
+    if (record) detail.values.role = noKind ? "kind" : record.role;
+    // A digitless number as a rank fence's shared word names the scale it ranks on by its letter
+    // (comparative-arity.md#amount-scale, #frequency-scale, #time-scale).
+    const scale = item.word.pos ? DIGITLESS_SCALE[item.word.pos] : undefined;
+    const ranked = detail.values.role === "scale" || detail.values.role === "equative";
+    if (ranked && scale && item.word.family.kind === "number" && !/\d/.test(detail.values.number ?? "")) detail.values.scale = scale;
+    return detail;
+  });
+  if (factor) {
+    // *Twice as … as*: the factor counts the shared scale (comparatives.md, `npJoinClose.factor`).
+    const amount = detailOf(wordKey(factor), factor, "amount");
+    const scale = out[out.length - 1];
+    if (scale) scale.details = [...(scale.details ?? []), amount];
+    else out.push(amount);
+  }
+  return out;
+}
+
+/** A whole-clause frame on a list's own join word (a binder, joins.md#everything-ua) keeps the word and hosts the list (rule 5). */
+function hostOnJoin(term: Term, here: Here): void {
+  if (term.kind !== "list") return;
+  const joins = new Set([term.join, ...term.parts.map((p) => p.join)].filter((w): w is LexWord => !!w));
+  for (const frame of here.reading.frames) {
+    if (!frame.hosted && frame.words[0] && joins.has(frame.words[0])) frame.hosted = term;
+  }
+}
+
+function sharedOf(joins: (LexWord | undefined)[], here: Here, noKind: ReadonlySet<LexWord> = new Set()): SharedRecord[] {
+  const out: SharedRecord[] = [];
+  // After a *no K* fence the shared word is the kind, as after `zual` (universals-domains.md#universals-domains-generics).
+  for (const join of joins) if (join) out.push(...(here.ctx.shared.get(join) ?? []).map((r) => (noKind.has(join) ? { ...r, role: "kind" as const } : r)));
+  for (const record of out) here.reading.links.push(link("shared", `shared:${record.role}`, [record.join], { shared: record }));
+  return out;
+}
+
+type Part = { members: Term[]; join?: LexWord; values?: Record<string, string>; shared?: Detail[]; details?: Detail[] };
+
+/**
+ * A hooked join's bound (hooked-joins.md#hooked-joins): the hook says which members count, the ones in that relation
+ * to the landmark, a `bl-` word after the join or, with `r`, the landmark the resolve stage binds.
+ */
+function boundOf(join: LexWord | undefined, landmark: LexWord | undefined, here: Here, clause: Clause): Detail | undefined {
+  if (!join || join.family.kind !== "joinMarker" || !join.family.hook) return undefined;
+  const hosted = landmark ? headTerm(landmark, here, clause) : here.ctx.anaphors.has(join) ? pronoun(join, here) : undefined;
+  return { ...detailOf("word:hookedJoin", join, "bound"), construction: "word.hookedJoin", ...(landmark ? { words: [join, landmark] } : {}), ...(hosted ? { hosted } : {}) };
+}
+
+/**
+ * A tag on **-l** or **-n** after a phrase in the same role assigns it (tag-pronouns.md#naming-with-a-tag): its link keeps
+ * the tag vowels in `values.tag` and the ending in `values.ending`, since they say which tag names what, and how.
+ */
+function tagLink(word: LexWord, here: Here): Link {
+  const out = link("tag", "slot:tag", [word], { values: wordValues(word) });
+  here.reading.links.push(out);
+  return out;
+}
+
+function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = [], noKind: ReadonlySet<LexWord> = new Set()): Term {
+  if (parts.length === 1 && parts[0]!.members.length === 1 && !parts[0]!.join && shared.length === 0) return parts[0]!.members[0]!;
+  const joins = parts.map((p) => p.join);
+  const join = [...joins].reverse().find((j) => j !== undefined);
+  const members = parts.flatMap((p) => p.members);
+  // A fill-ask join with no items is the blank itself (questions.md#fill-ask; interpreter.md `ask:fillAsk`).
+  if (join && members.length === 0 && here.ctx.blanks.has(join)) return { kind: "blank", word: join, values: wordValues(join), details: [...(bound ? [bound] : []), ...shared] };
+  // Each fence's join says what that fence does (joins.md#right-close), so each part keeps its join's values.
+  for (const part of parts) if (part.join) part.values = wordValues(part.join);
+  for (const part of parts) for (const marker of part.details ?? []) unpickOn(part, marker);
+  const frames = listFrames(joins.filter((j) => !j || !noKind.has(j)), here);
+  for (const j of noKind) noKindBinder(j, here);
+  const term: Term = {
+    kind: "list",
+    ...(join ? { join } : {}),
+    members,
+    shared: sharedOf(joins, here, noKind),
+    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join)) } : {},
+    parts,
+    ...(frames.length ? { frames } : {}),
+    ...(bound ? { bound } : {}),
+    ...(shared.length ? { sharedDetails: shared } : {}),
+  };
+  hostOnJoin(term, here);
+  for (const j of joins) if (j) here.ctx.lists.set(j, term);
+  return term;
+}
+
+/** A stance word as a rank fence's comparee (comparatives.md § bars): a bar frame, with its hosted `/b/` and modifiers. */
+function barTerm(unit: HUnit, here: Here, clause: Clause): Term {
+  const bar = thing(unit.word) as Extract<Term, { kind: "thing" }>;
+  const frame = frameOf("slot:bar", unit.word, here);
+  // The bar's letter (`/th/` stance word or `/h/` adverb) and, for an ability word, its family (bars.md#bars,
+  // stance-bars.md): the stem alone does not say which word stands there.
+  if (unit.word.pos && !frame.values.pos) frame.values.pos = unit.word.pos;
+  if (unit.word.family.kind === "x" && unit.word.family.xFamily === "ability") frame.values.built = "ability";
+  // A holder seam word as a bar (bars.md#bars, holder.md#naming-a-holder: `thabemalazun`) is its host stance seen by
+  // its holder: the host row's gloss, and the holder as the frame's party, as on a holder seam in the clause.
+  if (unit.word.family.kind === "x" && unit.word.family.xFamily === "holder") {
+    frame.values = { ...holderHostValues(unit.word, here.ctx.options.tables), ...frame.values, built: "holder" };
+    const party = holderParty(unit.word, here);
+    if (party) frame.party = party;
+  }
+  bar.frames = [frame];
+  const box = detailOf("slot:bar", unit.word, "frame");
+  for (const w of unit.modifiers) modifier(w, here, box);
+  if (box.frames?.length) frame.inner = box.frames;
+  if (box.details?.length) bar.details.push(...box.details);
+  const hosted = hostedTerm(unit.hosted, here, clause, frame);
+  if (hosted) frame.hosted = hosted;
+  return bar;
+}
+
+export function npTerm(coord: NpCoord, here: Here, clause: Clause): Term {
+  let bound: Detail | undefined;
+  const shared: Detail[] = [];
+  const noKind = new Set(coord.parts.filter(isNoKindFence).map((part) => part.join!));
+  const tags: { link: Link; last: boolean }[] = [];
+  const parts = coord.parts.map((part) => {
+    const members = part.items.map((item): Term => {
+      if (item.kind === "package") return itemTerm(item.package, here, clause);
+      if (item.kind === "island") return { kind: "clause", reading: readIsland(item.island, here) };
+      return barTerm(item.bar, here, clause);
+    });
+    if (part.tag) tags.push({ link: tagLink(part.tag, here), last: part === coord.parts.at(-1) });
+    const marks = joinModifiers(part.joinModifiers, part.join, here);
+    bound = boundOf(part.join, part.landmark, here, clause) ?? bound;
+    const own = sharedDetails(part.shared, here, clause, part.factor, !!part.join && noKind.has(part.join));
+    shared.push(...own);
+    return { members, ...(part.join ? { join: part.join } : {}), ...(own.length ? { shared: own } : {}), ...(marks.length ? { details: marks } : {}) };
+  });
+  const term = listTerm(parts, here, bound, shared, noKind);
+  // A tag after the last fence names the whole list (tag-pronouns.md#naming-with-a-tag); after an inner fence it names
+  // the group that fence closes, which is no term of its own.
+  for (const tag of tags) if (tag.last) tag.link.tagged = term;
+  return term;
+}
+
+export function gTerm(coord: GCoord, here: Here, clause: Clause): Term {
+  const shared: Detail[] = [];
+  const parts = coord.parts.map((part) => {
+    const marks = joinModifiers(part.joinModifiers, part.join, here);
+    const own = sharedDetails(part.shared, here, clause);
+    shared.push(...own);
+    return {
+      ...(own.length ? { shared: own } : {}),
+      members: part.items.map((item): Term => {
+        if (item.kind === "island") return { kind: "clause", reading: readIsland(item.island, here) };
+        const term = thing(item.adj.word);
+        addDetails(term, [adjDetail(item.adj, here, clause)]);
+        return term;
+      }),
+      ...(part.join ? { join: part.join } : {}),
+      ...(marks.length ? { details: marks } : {}),
+    };
+  });
+  return listTerm(parts, here, undefined, shared);
+}
+
+function verbTerm(word: LexWord, here: Here): Term {
+  const term = thing(word);
+  const key = wordKey(word);
+  if (term.kind === "thing" && classOf(key)?.cls.startsWith("frame:")) term.frames = [frameOf(key, word, here)];
+  return term;
+}
+
+export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
+  const shared: Detail[] = [];
+  const parts = coord.parts.map((part) => {
+    const own = sharedDetails(part.shared, here, clause);
+    shared.push(...own);
+    for (const unit of part.sharedUnits ?? []) {
+      readUnit(unit, here, clause);
+      if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", []));
+    }
+    // A label-reach verb's hosted `/b/` (label-seams.md#reach-vowels) nests on that verb's term: one place for the verb.
+    const labels = new Map<LexWord, Detail>();
+    for (const hv of part.hostedVerbs ?? []) {
+      const hosted = hostedTerm(hv.hosted, here, clause);
+      if (hosted) labels.set(hv.verb, { ...detailOf("slot:hosted", hv.verb, "hosted"), hosted });
+    }
+    const verbOf = (w: LexWord, at: Here): Term => {
+      const term = verbTerm(w, at);
+      const label = labels.get(w);
+      if (label) addDetails(term, [label]);
+      return term;
+    };
+    const marks = joinModifiers(part.joinModifiers, part.join, here);
+    // Each item is a verb plus the words before it (verb-and-stance-joins.md#vp-clause-forms): an item with words of
+    // its own is a nested reading whose verb is that verb.
+    const itemUnits = new Map((part.itemUnits ?? []).map((item) => [item.verb, item]));
+    const members = part.items.map((w): Term => {
+      const own = itemUnits.get(w);
+      if (!own) return verbOf(w, here);
+      const item = readIsland(own, here, `v${w.at ?? 0}`);
+      item.claim.verb = verbOf(w, { ...here, reading: item });
+      return { kind: "clause", reading: item };
+    });
+    return { members, ...(part.join ? { join: part.join } : {}), ...(own.length ? { shared: own } : {}), ...(marks.length ? { details: marks } : {}) };
+  });
+  return listTerm(parts, here, undefined, shared);
+}
