@@ -540,7 +540,7 @@ describe("round trip", () => {
     const [loan] = project(readTurn("zalazun dazozon v<google>.", tables), tables);
     const verb = loan!.claim!.verb!;
     assert.ok(verb.kind === "thing");
-    verb.frames.push({ family: "binder", key: "slot:none", values: {} });
+    (verb.frames ??= []).push({ family: "binder", key: "slot:none", values: {} });
     const knockOn = allGaps(loan!, tables);
     assert.ok(knockOn.some((g) => !g.nested) && knockOn.some((g) => g.nested && g.kind === "noSpell" && g.key === "term:thing"), JSON.stringify(knockOn));
     // A noun whose words do not spell alone (two identity overlays): a noSpell gap with that noun's gloss as its detail.
