@@ -49,6 +49,17 @@ Finger code (experimental, docs/grammar/finger-code.md; remove the warning once 
 -speech edges (phonology.md#speech-edges): the finger code has its word and sentence rests, but no channel renders the scope-island break (the next beat half a beat late, before and after the island)
 -render parsed doc examples through the finger code (the site player covers typed text only)
 
+Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its key and the phase that found it):
+-`zazozon d[thevemem zalazun vowurol] vezuyol.`: the realizer moves the stance word after the subject inside a cite, so the round trip reads *different*. Possibly a realizer bug. (P17)
+-examples moved inline that can go back to blocks once their gap closes:
+  -`y<Wow>.` on spans.md (`edge:interjection`; P5)
+  -`h_#9 zazozon vowurol.`: the gloss drops a date's `#` (P7)
+  -`zazozon d[?azozon] vezuyol.`: a tone mark inside a cite does not spell back (P10)
+  -`zodozel veruvol. zazozon dodozer vayebel.`: the resume's gloss spells back as `dodozerl` (P11)
+  -verb-and-stance-joins.md's `thuol` and `thor` examples (`joinSeries:uo`, `joinSeries:o`; P14)
+  -`zogozelx grawagel vuzuvem.` (`gap:noSpell`; P18)
+  -`zual ul banaham vowurol.` (`lexReading:ordinary`; P21)
+
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
 -apology

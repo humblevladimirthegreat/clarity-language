@@ -280,7 +280,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.equal(stance.hosted?.kind, "number");
   });
 
-  it("already-still-yet.md:66: MAY over not-yet by text order", () => {
+  it("already-still-yet.md:133: MAY over not-yet by text order", () => {
     assert.deepEqual(orders(one("z-Alazun | th-MAY | th-not-yet | v-departure")), ["stance>phase rule"]);
   });
 
