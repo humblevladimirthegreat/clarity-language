@@ -10,6 +10,7 @@ import { seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf } from "./numbers.js";
 import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.js";
+import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
@@ -19,6 +20,7 @@ import { holderLabel } from "./frames-stance.js";
 import { tableOf } from "./entries.js";
 import { TERM_ENTRIES } from "./tables.generated.js";
 import { blankTerm } from "./terms-blank.js";
+import { clauseVerb } from "./terms-clause-verb.js";
 import { listWriters } from "./terms-list.js";
 import { unpickedPieces } from "./unpicked.js";
 import { relationWord } from "./details-likeness.js";
@@ -104,8 +106,11 @@ function oneRoot(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Classify
 export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: string, ending: Ending | undefined, tables: ClassifyTables): string {
   const own = term.values.ending;
   // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
+  // A house name's is by the name (glosses.md#house-cast: `y-←Azozon`), as an unbound pronoun's is (terms-pronoun.ts).
   if (own === "r" && !ending) {
-    const resumed = stemLeaf(term, pos, "l", tables);
+    const root = term.stem.length === 1 && term.stem[0]!.length === 1 && !term.values.built ? oneRoot(term, tables) : undefined;
+    const house = root !== undefined && HOUSE_CAST.some((name) => CLOSED[name] === root);
+    const resumed = house ? leafOf(pos, root, "n", tables) : stemLeaf(term, pos, "l", tables);
     return `${pos}-←${resumed.slice(pos.length + 1)}`;
   }
   if (term.named) {
@@ -421,6 +426,7 @@ function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): 
   // replies.ts) by the claim's style, standalone first, then listed.
   if (term.kind === "list") return listGloss(term, "v", undefined, listWriters((m) => verbTerm(m, tables), tables, style), term.members.length ? { ...style, standalone: true } : style);
   if (term.kind === "blank") return blankTerm(term, "v", tables, style);
+  if (term.kind === "clause") return clauseVerb(term, tables);
   if (term.kind !== "thing") throw noRule(`a ${term.kind} verb`);
   // A built verb's hosted party (label-seams.md: `venumuthel blalazun`) is its `bl-` word, right after it.
   const [hosted, ...rest] = term.details;

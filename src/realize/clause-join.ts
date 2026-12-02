@@ -5,7 +5,7 @@
  * the clauses in the order they happened (`x-and-then`). The act words at the start of the turn are about every clause,
  * so they stand before the bracket (`y-command | [v-sit | x-and-then | v-walk]`).
  */
-import type { MeaningReading, MeaningTerm } from "./meaning.js";
+import type { MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
 import { joinLeaf } from "./lists.js";
 import { Unrealized } from "./gaps.js";
@@ -75,8 +75,24 @@ export function clauseJoinGloss(term: MeaningTerm, write: (reading: MeaningReadi
   return `[${items.flatMap((item, j) => (j ? [join, item] : [item])).join(" | ")}]`;
 }
 
-/** The body of a turn that joins clauses: the clause join as one unit, after the opening words; or a gap. */
+/**
+ * Whether a member's frame is its copy of the outer frame `own`: the same family and key, with no value `own` does
+ * not hold (the outer act word of a question also carries its `ask`).
+ */
+function copies(frame: MeaningFrame, own: MeaningFrame): boolean {
+  if (frame.family !== own.family || frame.key !== own.key || frame.party || frame.hosted) return false;
+  const values: Record<string, unknown> = frame.values ?? {};
+  const outer: Record<string, unknown> = own.values ?? {};
+  return Object.entries(values).every(([name, value]) => JSON.stringify(outer[name]) === JSON.stringify(value));
+}
+
+/**
+ * The body of a turn that joins clauses: the clause join as one unit, after the opening words; or a gap. Each member
+ * reading carries the turn's act words too, since they are about every clause; they are written once, before the
+ * bracket (`y-command | [v-sit | x-and-then | v-walk]`), so a member leaves out its copy of an outer frame.
+ */
 export function joinedBody(view: MeaningReading, slots: FrameSlots, late: readonly string[], resumes: readonly string[], write: (reading: MeaningReading) => string): string[] {
   checkOuter(view, slots, late, resumes);
-  return [clauseJoinGloss(view.claim.clauses!, write)];
+  const member = (reading: MeaningReading): string => write({ ...reading, frames: reading.frames.filter((frame) => !view.frames.some((own) => copies(frame, own))) });
+  return [clauseJoinGloss(view.claim.clauses!, member)];
 }
