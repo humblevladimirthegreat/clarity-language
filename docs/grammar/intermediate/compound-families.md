@@ -24,7 +24,7 @@ You've built words from two roots joined with `x`, and you've looked up dictiona
 | longer root `x` `a` / `e` / `o` / `u` | ability | *can’t sing right now* | extra vowel after the root |
 | full roots on both sides, maybe more `x` + root | ordinary compound | `zuwedaxubudal`; `zaloxolowon` ([hyphenated names](proper-names.md#multipart-names)) | `x` ≈ plus |
 | sake root `th` `a` / `e` / `o` / `u` | [sakes](/sakes) | `guwathal` | `th` ≈ *think* (your view of the sake) |
-| other root `th` `a` / `e` / `o` / `u` (or a stack) | [label reach](/label-seams#reach-vowels) | *angry this time*; *a teacher* | `th` ≈ *think* (what kind of claim the label is) |
+| other root `th` `a` / `e` / `o` / `u` (or a stack) | [label reach](/label-seams#reach-vowels) | *angry this time*; *an angry type* | `th` ≈ *think* (what kind of claim the label is) |
 | direction root `th` facing person | [viewpoint lateral](viewpoint.md#viewpoint-laterals) | `gewuhothazozon` *Azozon’s left* | `th` ≈ *think* (whose point of view) |
 
 Learn the table as two groups of three. In the first three rows the middle letter is `x`, and you look at what follows it. When one vowel and the ending are all that follow, what the vowel means depends on the word it's on. On a name with `-n`, said as a greeting or a call, the vowel says how long you can talk: `yalazuxon.` is *Alazun, I have a few minutes*. On a verb, an adjective or the special word `oda`, it says whether someone can: `vozuyexol` is *can't sing right now*.

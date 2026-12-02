@@ -14,9 +14,9 @@ Inbound links: npm run page-refs -- role-parts.md
 English *a teacher*, *as a teacher*, *the way it was done*, and *that knife* mix a person's role, the role an act is done in, a quality of an event, and a landmark. In Ageben these take different forms: a **role word** names a participant or a quality of the event, and a place, tool, or time is a landmark with a hook. The sections below cover how far a role holds (its reach vowel), a role word used as an adverb for the role an act is done in, landmarks, which have no role word, and the part consonant that makes a role word name a quality of the event.
 
 ### Reach across scenes (`e`, `a`, pairs) {#reach}
-<!-- Agent summary: a role word takes every label reach vowel right after `w` (not only `u`, `o`), and no `th` reach after its stem. `u` this episode, one act is enough (`zazozon gwuzeduyol.` = Azozon is someone who teaches); `o` practiced role (`zazozon gwozeduyol.` = Azozon is a teacher); `e` this pair: on `/ɡ/` the party goes in a `bl-` word (`zazozon gwezeduyol blalazun.` = Azozon is Alazun's teacher), on `/z/`, `/d/`, `/b/` it stands alone = the one the clause already relates the person to; `a` a type across scenes (`zwazeduyol`). Pairs after `w`, each with its own meaning: `ua` a type except this time (`gwuazeduyol`), `ue` a type except with one party (`gwuezeduyol blalazun`), `uo` not in that role, off duty (`zazozon gwuozeduyol.`; to deny the label put `gul` after it); `ae` by circumstance (`gwaezeduyol`), `ao` using the role (`gwaozeduyol`), `oe` becoming (`gwoezeduyol`). Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`, `dwuzem` what they did (this time), `dwozem` their practice, their craft. -->
+<!-- Agent summary: a role word takes every label reach vowel right after `w` (not only `u`, `o`), and no `th` reach after its stem. `u` this episode, one act is enough (`zazozon gwuzeduyol.` = Azozon is someone who teaches); `o` practiced role (`zazozon gwozeduyol.` = Azozon is a teacher); `e` this pair: on `/ɡ/` the party goes in a `bl-` word (`zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun), on `/z/`, `/d/`, `/b/` it stands alone = the one the clause already relates the person to; `a` a type across scenes (`zwazeduyol`). Pairs after `w`, each with its own meaning: `ua` a type except this time (`gwuazeduyol`), `ue` a type except with one party (`gwuezeduyol blalazun`), `uo` not in that role, off duty (`zazozon gwuozeduyol.`; to deny the label put `gul` after it); `ae` by circumstance (`gwaezeduyol`), `ao` using the role (`gwaozeduyol`), `oe` becoming (`gwoezeduyol`). Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`, `dwuzem` what they did (this time), `dwozem` their practice, their craft. -->
 
-English tells *someone who teaches* apart from *a teacher*, *Alazun's teacher*, and *a teacher type*. On a role word, the reach vowel says which of these you mean: it's the vowel after `w`, and it says how much of a person's scenes the label covers. So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. They are the same vowels other labels write after mid-word `th`. On a role word they come first, and nowhere else, so a `th` reach after a role word's stem (`zwuzuduyethel`) is not a word.
+English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun*, and *a teacher type*. On a role word, the reach vowel says which of these you mean: it's the vowel after `w`, and it says how much of a person's scenes the label covers. So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. They are the same vowels other labels write after mid-word `th`. On a role word they come first, and nowhere else, so a `th` reach after a role word's stem (`zwuzeduyothel`) is not a word.
 
 | Vowel | Reach | Example | English |
 |----|-------|---------|---------|
@@ -46,7 +46,7 @@ Start with the two vowels you know. With `u`, one act of teaching is enough for 
 >
 > z-Azozon | [g-pair-agent-teach | bl-Alazun]
 >
-> "Azozon is Alazun's teacher."
+> "Azozon is a teacher to Alazun."
 
 On `/z/`, `/d/`, and `/b/`, pair reach `e` stands alone, with no `bl-` word. The party is then the one the clause already relates the person to.
 
@@ -79,7 +79,7 @@ Reach works on [role pointers](/pronouns#role-pointers) too, the short words tha
 > "Azozon teaches. Ahelan sees Azozon's craft."
 
 ### Acting as (`/h/`) {#acting-as}
-<!-- Agent summary: a role compound with a participant part (`z`, `d`, `b`) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as Alazun's teacher (pair `e` takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`), `hwobezuyol` as a confidant (`b`). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
+<!-- Agent summary: a role compound with a participant part (`z`, `d`, `b`) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e` takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`), `hwobezuyol` as a confidant (`b`). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
 
 English *as a teacher, I …* names the role the act is done in, and adds no person to the event. Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`. A person can't be an adverb, so on `/h/` the word means the role.
 
@@ -95,7 +95,7 @@ The reach vowel means what it means on any role word. Pair reach `e` takes its `
 |--------|---------|
 | `hwuzeduyol` | *as the one teaching this time* |
 | `hwozeduyol` | *as a teacher* |
-| `hwezeduyol blalazun` | *as Alazun's teacher* |
+| `hwezeduyol blalazun` | *as a teacher to Alazun* |
 | `hwuozeduyol` | *not as a teacher* (off duty) |
 | `hwodebebul` | *as a patient* (the one a doctor treats) |
 | `hwobezuyol` | *as a confidant* |
@@ -116,7 +116,7 @@ Don't use this form for English *like a teacher*. That's resemblance, which is [
 >
 > "Azozon speaks like a teacher."
 
-**Compare with:** `zazozon gwozeduyol.` says Azozon *is* a teacher. `zazozon vezuyol hwozeduyol.` says the telling is done in that role.
+**Compare with:** `zazozon gwozeduyol.` says Azozon *is* a teacher. `zazozon vezuyol hwozeduyol.` says the speaking is done in that role.
 
 **Compare with:** an ordinary `/h/` adverb is how the event goes (`hadurom` *hastily*).
 

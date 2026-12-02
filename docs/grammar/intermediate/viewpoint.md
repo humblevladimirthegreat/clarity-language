@@ -138,9 +138,9 @@ A diagonal takes `th` and a facing person in the same way. Bare `hunuhol` is *no
 Indoors, a compass heading may follow a local map (building north). When you mean a direction from a person’s body, name that person after `th` or use the listener (`hewuhothazozon`, `hewuhothawan`).
 
 ### Gravity (`abuho` / `oduho`) {#gravity}
-<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words with no `th` + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. `evuhol` = the up–down axis only. -->
+<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th` + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. With `th` + a person, a gravity word is up / down from that person's body, *up* = the way the top of their head points (`yol vowurol habuhothazozon.` = walk up, Azozon's up). `evuhol` = the up–down axis only. -->
 
-English *up* / *down* usually follows the pull of gravity, not anyone’s facing. Up and down are the same for everyone, whichever way they face, so there is no facing person to name. Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as an ordinary content word, with no `th` after it.
+English *up* / *down* usually follows the pull of gravity, not anyone’s facing. Up and down are the same for everyone, whichever way they face, so there is usually no facing person to name. Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as an ordinary content word, with no `th` after it.
 
 > `yol vowurol habuhol.`
 >
@@ -161,6 +161,14 @@ Compare *ahead*, which changes with the person and so names one:
 > y-command | v-walk | h-north-th-listener
 >
 > "Walk ahead." (the way you face)
+
+A gravity word takes `th` and a person too, as an arrow word does. It's then up or down from that person's body: *up* is the way the top of their head points. That is the shared *up* only while the person is upright, so name the person when they are lying down and you mean their own *up*:
+
+> `yol vowurol habuhothazozon.`
+>
+> y-command | v-walk | h-up-th-Azozon
+>
+> "Walk up." (Azozon's up, the way Azozon's head points)
 
 A gravity word can also be the whole sentence:
 
@@ -309,7 +317,7 @@ Write the ordinary [word ending](/word-endings) at the end of the whole compound
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `-l` | indefinite / kind viewpoint anchor or unmarked path | left of a viewpoint |
+| `-l` | indefinite / kind viewpoint anchor | left of a viewpoint |
 | `-m` | soft / hedged viewpoint anchor | left of a hedged viewpoint |
 | `-n` | named viewpoint anchor | that named viewpoint’s left |
 | `-r` | resume the most recent matching viewpoint anchor in a `DIR th ANCHOR` compound, or the anchor alone when it is the latest match: ordinary [pronoun](/pronouns) rules | that viewpoint’s left |
