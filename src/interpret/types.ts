@@ -265,10 +265,14 @@ export type Link = {
   /**
    * linker, discourse, polar, standIn, standInBack: the word's `gloss` (`therefore`, `instead`, `yes`, `that-clause`),
    * plus `series` and `ending` where the word is a vowel series and an ending (a hook, a polar word, a stand-in).
-   * verbShared: `part`, the role letter of the noun the joined verbs share (verb-and-stance-joins.md#vp-clause-forms).
+   * verbShared: `part`, the role letter of the noun the joined verbs share, or `h` for a shared `/h/` adverb after the
+   * join (verb-and-stance-joins.md#vp-clause-forms).
    */
   values?: Record<string, string>;
-  /** standIn: the unpicked marker beside the stand-in, its ending then in `values.unpicked` (stand-in-vowels.md#stand-in). */
+  /**
+   * standIn: the unpicked marker beside the stand-in, its ending then in `values.unpicked` (stand-in-vowels.md#stand-in).
+   * verbShared on `h`: the shared adverb, the same object as its claim detail.
+   */
   details?: Detail[];
   /** The reading it points to, where the tree or the resolve stage names one. */
   to?: ReadingId;

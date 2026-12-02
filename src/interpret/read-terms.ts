@@ -556,9 +556,14 @@ export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
     const own = sharedDetails(part.shared, here, clause);
     shared.push(...own);
     for (const unit of part.sharedUnits ?? []) {
+      const before = here.reading.claim.details.length;
       readUnit(unit, here, clause);
       // The role letter of the noun the joined verbs share, so the link says which role term it is.
       if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: unit.coord.level } }));
+      // A shared `/h/` adverb after the join (`val bazozon hahunom`) stays a claim detail; the link names that detail,
+      // so the shared word is told from an adverb before the subject, which covers every verb too.
+      const adverbs = here.reading.claim.details.slice(before);
+      if (unit.kind === "h" && adverbs.length) here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: "h" }, details: adverbs }));
     }
     // A label-reach verb's hosted `/b/` (label-seams.md#reach-vowels) nests on that verb's term: one place for the verb.
     const labels = new Map<LexWord, Detail>();

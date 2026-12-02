@@ -139,6 +139,18 @@ describe("reader (U19): values the realizer reads", () => {
     assert.deepEqual(reading!.links.find((l) => l.kind === "verbShared")?.values, { part: "d" });
   });
 
+  it("verb-and-stance-joins.md#vp-clause-forms: a shared /h/ adverb after the join is a claim detail its verbShared link names", () => {
+    const [reading] = read("zalazun vezuyol varal val bazozon hahunom.");
+    const links = reading!.links.filter((l) => l.kind === "verbShared");
+    assert.deepEqual(links.map((l) => l.values), [{ part: "b" }, { part: "h" }]);
+    const adverb = reading!.claim.details.find((d) => d.key === "unit:h");
+    assert.ok(adverb);
+    assert.deepEqual(links[1]!.details, [adverb]);
+    assert.equal(links[1]!.details![0], adverb);
+    const [front] = read("hahunom zalazun vezuyol varal val bazozon.");
+    assert.deepEqual(front!.links.filter((l) => l.kind === "verbShared").map((l) => l.values), [{ part: "b" }]);
+  });
+
   it("spans.md#pos: a cite in the verb slot is a quote term with its readings", () => {
     const [reading] = read("zazozon v[vezohul].");
     const verb = reading!.claim.verb;

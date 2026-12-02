@@ -172,7 +172,11 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   // A clause in a role is its stand-in word, written with the clause after the body (stand-in-roles.md#stand-in-words).
   // A noun every joined verb shares goes after the join, inside the verb list (verb-and-stance-joins.md#vp-clause-forms:
   // `[v-cooking | v-eat | v-and | d-popcorn]`), so it leaves its own slot.
-  const shared = view.links.find((link) => link.kind === "verbShared")?.values?.part as Role | undefined;
+  // A shared `/h/` adverb (`part: h`) is the claim detail its link names, written after the shared noun:
+  // `[v-tell | v-pay | v-and | b-Azozon | h-intensity]`.
+  const verbShared = view.links.filter((link) => link.kind === "verbShared");
+  const shared = verbShared.find((link) => link.values?.part !== "h")?.values?.part as Role | undefined;
+  const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.part === "h").flatMap((link) => link.details ?? []));
   const roles = ROLES.filter((r) => r !== shared && claim.roles[r] && !standIns.role(claim.roles[r]!, r));
   // Framed roles keep the default slots, filled in the order their frames cover each other.
   const rank = ranks(view, framed);
@@ -202,8 +206,9 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
   const grounds = offsetGroundsDetail(view);
-  const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && detail !== grounds));
-  const asked = placeAll(claim.details.filter(hostsBlank));
+  const unshared = claim.details.filter((detail) => !sharedAdverbs.has(detail));
+  const details = placeAll(unshared.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && detail !== grounds));
+  const asked = placeAll(unshared.filter(hostsBlank));
   const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after, ...asked.hinges];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).
   const withAttached = (part: string, piece: string): string[] => {
@@ -257,9 +262,10 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
   const verbWords = (term: MeaningTerm): string => standIns.verb(term, tables) ?? verbTerm(term, tables, style);
   const withShared = (words: string): string => {
-    if (shared === undefined) return words;
-    if (!claim.roles[shared] || !words.endsWith("]")) throw noRule(`a verbShared link on a /${shared}/ role the verb list does not take`);
-    return `${words.slice(0, -1)} | ${piece(shared).join(" | ")}]`;
+    if (shared === undefined && !sharedAdverbs.size) return words;
+    if ((shared !== undefined && !claim.roles[shared]) || !words.endsWith("]")) throw noRule(`a verbShared link on a /${shared ?? "h"}/ part the verb list does not take`);
+    const adverbs = [...sharedAdverbs].map((detail) => attempt(detail.key, () => adverb(detail, tables), PLACEHOLDER));
+    return `${words.slice(0, -1)} | ${[...(shared === undefined ? [] : piece(shared)), ...adverbs].join(" | ")}]`;
   };
   const verb = claim.verb ? withAttached("v", carrying(claim.verb, withShared(verbWords(claim.verb)))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and

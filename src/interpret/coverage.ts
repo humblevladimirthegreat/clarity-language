@@ -192,7 +192,8 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
     term(claim.clauses, r, none);
     for (const l of r.links) for (const w of l.words) hit(w, r, `link:${l.kind}`, none, true);
     // The unpicked marker beside a stand-in is a detail of its link (stand-in-vowels.md#stand-in).
-    for (const l of r.links) for (const d of l.details ?? []) detail(d, r, none);
+    // A shared `/h/` adverb's verbShared link names a claim detail, met above: the same object is not a second place.
+    for (const l of r.links) for (const d of l.details ?? []) if (!claim.details.includes(d)) detail(d, r, none);
     for (const u of r.unread) hit(u.word, r, `unread:${u.reason}`, none, true);
     path.delete(r);
     hostedHere = outer;

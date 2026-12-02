@@ -428,7 +428,7 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>): 
       if (node.kind === "vp") {
         if (node.coord.parts.some((part) => part.items.some(isExistenceVerb))) out.add("reading.existence");
         if (node.coord.parts[0]?.itemUnits?.some((e) => e.verb === node.coord.parts[0]!.items[0])) out.add("reading.verbFirstItem");
-        if (node.coord.parts.some((part) => part.sharedUnits?.some((u) => u.kind === "np"))) out.add("reading.verbSharedNoun");
+        if (node.coord.parts.some((part) => part.sharedUnits?.some((u) => u.kind === "np" || u.kind === "h"))) out.add("reading.verbSharedNoun");
       }
       if (node.kind === "clause" || node.kind === "island" || node.kind === "vp") {
         const lists = node.kind === "clause" ? [node.clause.units] : node.kind === "island" ? [node.island.units] : vpUnitLists(node.coord);
