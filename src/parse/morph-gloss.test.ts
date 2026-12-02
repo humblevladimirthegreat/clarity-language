@@ -71,6 +71,8 @@ describe("morphGlossLine — clause joins go between clauses", () => {
   });
   it("takes a standalone join as a stand-in clause item", () => {
     expectLine("zazozon vowurol xel xal.", "[z-Azozon | v-walk | x-or-exactly-one | x-none]");
+    expectLine("xal.", "x-none");
+    expectLine("xual.", "x-everything");
     expectLine("xual ul zazozon vowurol.", "x-everything | except | z-Azozon | v-walk");
   });
   it("glosses a resume of a resume as the original referent", () => {
@@ -423,7 +425,9 @@ describe("morphGlossLine — tags, xuen, hewel, pointer anchors", () => {
     expectLine("yuol", "y-no");
     expectLine("yuel", "y-refuse-option");
     expectLine("yual", "y-reject-frame");
-    expectLine("yoel", "y-decline");
+    expectLine("yoel", "y-decline-to-answer");
+    expectLine("yoem", "y-decline-to-answer-soft");
+    expectLine("yoer", "y-decline-to-answer-for-now");
   });
   it("any polar word makes a check-back after yel (polar-inventory.md#check-backs)", () => {
     expectLine("yom zayan vowurol. yel yael.", "y-request | z-interlocutors | v-walk . y-question | y-sure");

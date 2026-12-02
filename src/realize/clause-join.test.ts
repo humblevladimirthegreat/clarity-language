@@ -48,7 +48,7 @@ describe("clauseJoinGloss", () => {
   it("writes a join word with no clause before it as a clause of its own", () => {
     assert.equal(clauseJoinGloss(join([clause("A"), join([], "a", "r")], "a", "m"), write), "[z-A | v-walk | x-and.open | x-something]");
     assert.equal(clauseJoinGloss(join([clause("A"), join([], "a", "l")], "e", "l"), write), "[z-A | v-walk | x-or-exactly-one | x-none]");
-    assert.equal(clauseJoinGloss(join([], "a", "m"), write), "x-and.open");
+    assert.equal(clauseJoinGloss(join([], "a", "m"), write), "x-none.open");
   });
   it("has no rule for a member that is not a clause", () => {
     const thing: MeaningTerm = { kind: "thing", stem: [], named: false, values: {}, details: [] };

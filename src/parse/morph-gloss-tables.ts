@@ -181,7 +181,7 @@ export const POLAR_JOB: Record<string, string> = {
   ao: "yes",
   uo: "no",
   ua: "reject-frame",
-  oe: "decline",
+  oe: "decline-to-answer",
 };
 
 export const ABILITY_STANCE: Record<string, string> = {

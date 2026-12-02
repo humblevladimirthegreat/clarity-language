@@ -304,9 +304,10 @@ function analyzeLine(
   };
   parsed?.utterances.forEach((utterance) => utterance.bodies.forEach((body) => collectClause(body.clause)));
 
-  // A lone join word is a form citation (`zam` = z-and.open), not a standalone join.
+  // A lone join word is a form citation (`zam` = z-and.open), not a standalone join; a lone clause join is a clause of its
+  // own all the same (joins.md#clause-joins: `xal.` *nothing happened*), as it has no other reading alone.
   const citation = words.length === 1;
-  const standaloneIndexes = citation ? new Set<number>() : standaloneJoinIndexes(words, parsed);
+  const standaloneIndexes = standaloneJoinIndexes(words, parsed, citation);
   const kindIndexes = citation ? new Set<number>() : kindReferenceIndexes(parsed);
   const scaleWords = scaleIndexes(parsed);
   const hookJobs = parsed ? hookJobsByPosition(parsed) : new Map<number, HookJob>();
@@ -341,14 +342,15 @@ function listedRestrictorIndexes(parsed: ParseResult | undefined): Set<number> {
   return out;
 }
 
-/** Word indexes of join closes whose coord part has no items. */
-function standaloneJoinIndexes(words: LexWord[], parsed: ParseResult | undefined): Set<number> {
+/** Word indexes of join closes whose coord part has no items; with `clauseOnly`, of clause joins alone. */
+function standaloneJoinIndexes(words: LexWord[], parsed: ParseResult | undefined, clauseOnly = false): Set<number> {
   const out = new Set<number>();
   if (!parsed) return out;
   visitResult(parsed, {
     join(join, site) {
       // Clause chain: only a lone link with no clause on either side stands alone (`xal.` / stand-in `xal`).
       // A part with no items after an earlier part closes over that part (`vawalal vurunul val vul`), so only a first part can stand alone.
+      if (clauseOnly && site.kind !== "clauseCoord") return;
       const standalone =
         site.kind === "clauseCoord"
           ? !site.coord.first && site.coord.links.length === 1 && !site.coord.links[site.index]!.clause
@@ -358,6 +360,7 @@ function standaloneJoinIndexes(words: LexWord[], parsed: ParseResult | undefined
     },
     // A join that is the whole hosted `/b/` (`hewom blal` *like nothing*), or a hooked join's whole landmark, has no items either.
     word(word, slot) {
+      if (clauseOnly) return;
       if ((slot === "bound" || slot === "joinLandmark") && word.at !== undefined && closesAlone(word)) out.add(word.at);
     },
   });
