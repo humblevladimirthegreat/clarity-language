@@ -44,7 +44,9 @@
   amount*, where digitless-exponents.md says *some number of them*); a fix that narrows one claim but
   leaves the same overstatement earlier on the page (A18: number-markers.md's *Word shape* line); a
   translation copied from a recipe page where the owning stage page words it differently (A19:
-  `zanal guwatham.` *is useful* from say-reasons.md, where sakes.md says *serves competence*).
+  `zanal guwatham.` *is useful* from say-reasons.md, where sakes.md says *serves competence*); an
+  English cue for a whole class kept from the old page beside a new example translated otherwise
+  (A20: "`/h/` (*when*)" beside `herom` *while*, where dependents.md gives no `/h/` hinge for *when*).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

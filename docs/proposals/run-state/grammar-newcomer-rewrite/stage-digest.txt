@@ -126,6 +126,9 @@
 - P19's audit (A19) found this; avoid it: a translation copied from a recipe page (`say-*.md`)
   when the owning stage page words it differently (`zanal guwatham.` *my book is useful* from
   say-reasons.md, where sakes.md says *my book serves competence*): take the owner's wording.
+- P20's audit (A20) found this; avoid it: an English cue for a whole class kept from the old page
+  ("`/h/` (*when*)") beside a new example translated otherwise (`herom` *while*): make the cue say
+  what the examples and the owner show, or report the mismatch.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.
