@@ -10,10 +10,9 @@ import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
 
 export type { FrameFamily, FrameMember, FrameReach, RejectionId };
 
-/** An inventory set's name. Narrowed to the generated set names once `sets.generated.ts` exists. */
-export type SetName = string;
-/** A job id from an inventory row (`closed-words.csv` or `lexicon-overlays.csv`, column `job`). */
-export type JobId = string;
+/** An inventory set's name, and a job id from an inventory row (`closed-words.csv` or `lexicon-overlays.csv`, column `job`): `npm run grammar-sets -- --write`. */
+export type { JobId, SetName } from "./sets.generated.js";
+import type { JobId, SetName } from "./sets.generated.js";
 /** The id of a function kept in an engine's code, registered under the row that names it. */
 export type FnName = string;
 

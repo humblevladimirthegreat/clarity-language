@@ -8,7 +8,9 @@
  *   npm run grammar-rows -- --page PAGE        coverage: every construction id, rejection id, classification row and
  *                                             pair row whose anchor is on PAGE, and whether some row names it
  *
- * Planned flags: `--lint` (the literal-only lint of the grammar files) and `--render PAGE`.
+ *   npm run grammar-rows -- --lint             the grammar files hold literals only (src/lint/grammar-literals.ts)
+ *
+ * Planned flag: `--render PAGE`.
  * Prints a summary; a list past about 30 lines goes to tmp/logs/grammar-rows.txt. Exits 1 on a finding or an
  * unnamed coverage id.
  */
@@ -17,6 +19,7 @@ import { dirname, join } from "node:path";
 
 import { checkGrammarFiles, coverage, pairId, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
+import { lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import type { GrammarFile } from "../src/grammar/types.js";
 import { CLASSES } from "../src/interpret/classes.js";
 import { constructionRegistry, REJECTIONS } from "../src/parse/constructions.js";
@@ -109,13 +112,20 @@ function runPage(page: string): boolean {
   return missing.length === 0;
 }
 
+function runLint(): boolean {
+  const findings = lintGrammarLiterals();
+  console.log(`grammar-rows --lint: ${findings.length} finding(s)`);
+  printList("not a literal:", findings.map((f) => `${f.file}:${f.line}: ${f.message}`));
+  return findings.length === 0;
+}
+
 function main(): void {
   const args = parseArgs(process.argv.slice(2));
-  if (args.lint) throw new Error("--lint is not wired in yet");
   if (args.render) throw new Error("--render is not wired in yet");
   let ok = true;
   if (args.check) ok = runCheck(args.check) && ok;
   if (args.page) ok = runPage(args.page) && ok;
+  if (args.lint) ok = runLint() && ok;
   process.exitCode = ok ? 0 : 1;
 }
 
