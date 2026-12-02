@@ -11,10 +11,10 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
-import { allGaps, realize, spellGloss } from "../realize/realize.js";
+import { allGaps, realize, spellGloss, type Line } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
-import { corpus, isPhrase, readTurn } from "./corpus.js";
+import { isPhrase, readTurn } from "./corpus.js";
 import { checkRatchet, firstDifference, lowerRatchet, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -23,10 +23,11 @@ const tables = loadDefaultTables();
 
 describe("round trip", () => {
   it("files a reading the realizer has no rule for as a noRule gap under its first key", () => {
-    const entry = corpus(tables).entries.find((e) => e.meanings.length === 1 && e.meanings[0]!.frames.length > 0);
-    assert.ok(entry, "no doc example with a frame");
-    const out = realize(entry.meanings[0]!, tables);
-    assert.ok("gap" in out && out.gap.kind === "noRule" && out.gap.key === entry.meanings[0]!.frames[0]!.key);
+    // A hinge pair on a new member (docs/meta/realizer.md#gaps), filed under its slot:newMember frame.
+    const [view] = project(readTurn("zerulal gebem gahum blugalal.", tables), tables);
+    assert.ok(view && view.frames.length > 0, "no frame");
+    const out = realize(view, tables);
+    assert.ok("gap" in out && out.gap.kind === "noRule" && out.gap.key === view.frames[0]!.key, JSON.stringify(out));
   });
 
   it("spells a gloss, and files one that does not spell as a gap", () => {
@@ -55,16 +56,22 @@ describe("round trip", () => {
     }
   });
 
-  it("realizes pronouns: generic, a resume or role pointer as the resume, a new one as the noun it copies", () => {
+  it("realizes pronouns: generic, a resume as the resume, a role pointer as the role pointer, a new one as the noun it copies", () => {
     const cases: [string, string[]][] = [
       ["zeyen vezuvel.", ["zeyen vezuvel."]],
       ["zazozon vowurol. zazozor vehohel.", ["zazozon vowurol.", "zazozor vehohel."]],
-      ["zazozon dalazun vayebel. zwuder veruvol.", ["zazozon dalazun vayebel.", "zalazur veruvol."]],
+      ["zazozon dalazun vayebel. zwuder veruvol.", ["zazozon dalazun vayebel.", "zwuder veruvol."]],
       ["zazozon dugedel vayebel. zalazun dwudel vayebel.", ["zazozon dugedel vayebel.", "zalazun dugedel vayebel."]],
       ["zayan dayar vebal.", ["zayan dayar vebal."]],
     ];
     for (const [text, want] of cases) {
-      const out = project(readTurn(text, tables), tables).map((view) => realize(view, tables));
+      // Each line is spelled with the lines before it as context, as the round trip does, so a role pointer parses.
+      const lines: Line[] = [];
+      const out = project(readTurn(text, tables), tables).map((view) => {
+        const one = realize(view, tables, { context: [...lines] });
+        if (!("gap" in one)) lines.push(one);
+        return one;
+      });
       assert.deepEqual(out.map((o) => ("ageben" in o ? o.ageben : o.gap.detail)), want, text);
       assert.equal(sameReadings(text, want.join(" "), tables).verdict, "same", text);
     }
@@ -443,7 +450,7 @@ describe("round trip", () => {
       ["thudathumum.", ["thudathumum."]],
       ["zuwen vudurol thunatham thodethar.", ["zuwen thunatham thodethar vudurol."]],
       ["thomam thobathumaom blalazun.", ["thomam thobathumaom blalazun."]],
-      ["zahelan vozuyel thobathel blwuzor.", ["zahelan thobathel blahelar vozuyel."]],
+      ["zahelan vozuyel thobathel blwuzor.", ["zahelan thobathel blwuzor vozuyel."]],
       ["zedudal wodetham gohamul.", ["zedudal wodetham gohamul."]],
       ["zanal godethur guwathal.", ["zanal godethur guwathal."]],
       ["zanal godethur guwathal gal.", ["zanal godethur guwathal gal."]],
