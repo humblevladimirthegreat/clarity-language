@@ -33,7 +33,7 @@ English *more than planned* and *later than planned* rank one thing against a va
 >
 > "Azozon arrives earlier than planned."
 
-The same stance word has two readings, and you tell them apart by where it sits. Right before a rank join it's the bar, and as you listen you read it that way once the join arrives. After the fence (the ranked items and the join that closes them), the word has its ordinary reading, a stance on the whole sentence. The fence then holds one name, which makes it a [superlative](/comparatives#superlatives), *the most*:
+The same stance word has two readings, and you tell them apart by where it sits. Right before a rank join it's the bar, and as you listen you read it that way once you hear the join. After the fence (the ranked items and the join that closes them), the word has its ordinary reading, a stance on the whole sentence. The fence then holds one name, which makes it a [superlative](/comparatives#superlatives), *the most*:
 
 > `zazozon zol bral vavurol thagom.`
 >

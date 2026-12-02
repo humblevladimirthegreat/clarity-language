@@ -46,7 +46,7 @@ On a command, request, or prohibition, `uom` and its stance make a reluctant or 
 >
 > "Walk, even though it's not what I planned."
 
-In a question, `uom` and its stance stay yours and outside what is asked, as a [speaker attitude](/feelings#speaker-attitude) does. The listener answers only whether the event happens, not anything about your plan.
+In a question, `uom` and its stance stay yours and outside what is asked, as a [speaker attitude](/feelings#speaker-attitude) does. The question asks only whether the event happens, not anything about your plan.
 
 > `yel zazozon vowurol uom thagom.`
 >
@@ -72,12 +72,12 @@ The word after `uom` has to say something the event can go against, such as a pl
 
 Sake words cannot follow `uom`: to say an act goes against someone's interest, put an [unmet](/sakes#sake-changeability) sake word on the clause (`zazozon vowurol thudathum blalazun.` *Azozon's walking harms Alazun's interests*).
 
-**Compare with:** *despite the rain* is `uom` or `thezem` with a [noun](/extra-noun-hooks#extra-noun-intermediate) in `/b/` (`zazozon vowurol uom berulal.`). *Although Alazun said no* goes against an event, so it is `thezem blarl` plus that sentence. `uom` goes against a stance; the hinge goes against an event. The sentence after `blarl` needs an event or a thing, so a stance word alone cannot fill it. For a stance, use `uom`.
+**Compare with:** *despite the rain* is `uom` or `thezem` with a [noun](/extra-noun-hooks#extra-noun-intermediate) in `/b/` (`zazozon vowurol uom berulal.`). *Although Alazun said no* goes against an event, so it is `thezem blarl` plus that sentence. `uom` goes against a stance, and the hinge `thezem` goes against an event: the sentence after `blarl` needs an event or a thing, so a stance word alone cannot fill it.
 
 ### Say words after `uom` {#contrary-to-say}
 <!-- Agent summary: `uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim: `zazozon vowurol hwuvul.` = the rules forbid Azozon to walk; `zazozon vowurol uom hwuvul.` = Azozon walks against the rules; `zazozon vezuyol balazun uom hwubum.` = Azozon tells Alazun, against Alazun's will (Alazun said no). No say word with answer `a` after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`. Answer `e` (their call) sets nothing to go against either. A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `hezem blarl`: `zuwen vezuvel hezem blarl zuwen vowurol hwuzal.` -->
 
-English *against the rules* and *against their will* say the event breaks a rule or someone's refusal. A [say word](/permission-consent#say-words) is a single `/h/` word that says who has a say over an act and what they say. Put `uom` right before the say word for that rule or refusal. That word then names what the event goes against, and it no longer applies to the claim.
+English *against the rules* and *against their will* say the event breaks a rule or someone's refusal. A [say word](/permission-consent#say-words) is a single `/h/` word that says who has a say over an act and what they say. Put `uom` right before the say word for that rule or refusal.
 
 On its own, a say word states the say and not the act. After `uom`, the sentence claims the act, and the say is what the act goes against:
 
@@ -124,7 +124,7 @@ Compare REPORTED on the claim with REPORTED after `uom`:
 >
 > "Azozon walks, contrary to what I was told."
 
-In the first sentence, what you were told is how you know about the walk. In the second, it's what the walk goes against.
+With INTUITION `thabem` after `uom`, the walk goes against your gut expectation:
 
 > `zazozon vowurol uom thabem.`
 >

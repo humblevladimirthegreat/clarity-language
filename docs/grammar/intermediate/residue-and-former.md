@@ -18,7 +18,7 @@ Neither word says when anything happened, so use them alongside a channel or a w
 ### What is still in effect {#residue}
 <!-- Agent summary: RESIDUE = `haram` (`h` + root `ara` + `-m`): the outcome of the event is still in effect now: `zalazun haram vudurul.` = Alazun has left and is still gone. No `haram` → no claim that anything is left over. It does not say when or how you know, so a channel goes beside it: `zalazun thevum vudurul.` = I remember Alazun leaving; `zalazun thevum haram vudurul.` = …and Alazun is still gone; `zalazun thugem haram vudurul.` = what is left over is in view. ≠ *after* (`halam` + a `bl-` word orders two events; `haram` does not say the leaving was earlier). ≠ LIVE (how you know, not what is left over). A result as a property → ordinary `/ɡ/` adjective, no residue word. After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling. -->
 
-RESIDUE is `haram`. It says the result of an event still counts now: an unpaid tab, a door that is still shut. As a plain noun, `zaram` is *debt*. (cue: same root as `aral` *money*: residue is an unpaid balance still on the books)
+English *has left* can mean that someone is still gone. RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now, as with an unpaid tab or a door that is still shut. As a plain noun, `zaram` is *debt*. (cue: same root as `aral` *money*: residue is an unpaid balance still on the books)
 
 > `zalazun haram vudurul.`
 >
@@ -26,7 +26,7 @@ RESIDUE is `haram`. It says the result of an event still counts now: an unpaid t
 >
 > "Alazun has left and is still gone."
 
-Without `haram`, you make no claim that anything is left over: for all the sentence says, the event is over and done, or nothing remains from it.
+Without `haram`, you make no claim that anything is left over: for all the sentence says, the event is finished, or nothing remains from it.
 
 `haram` doesn't say when Alazun left or how you know, so a channel can go beside it. Watch what `haram` adds to a leaving you remember:
 
