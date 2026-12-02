@@ -1,0 +1,46 @@
+Brief: grammar-newcomer-rewrite, unit S14 (style unit, tail of P14)
+
+You are a fresh style-editor. Wording only. You work in the main checkout
+(/home/user/clarity-language), after the wave has merged; there is no worktree.
+
+## Pages, in this order
+
+1. docs/grammar/intermediate/tag-pronouns.md
+2. docs/grammar/intermediate/collectives.md
+3. docs/grammar/intermediate/list-structure.md
+
+Your sections: `npm run -s changed-sections -- 55941a0 2>&1 | grep -E 'tag-pronouns|collectives|list-structure'`
+(55941a0 holds the pages before P13 rewrote them; history was squashed, so P13's briefs commit no
+longer exists). The pages were rewritten whole, so expect nearly every teaching section. The audit A14
+has already merged its fixes; do not undo a fact fix.
+
+Review them against docs/meta/doc-style.md (including #tone and the #checklist) and
+docs/meta/grammar-docs.md#newcomer. List headings first and read slices.
+
+## Notes
+
+- Labels already glossed are those on pages up to resume-sense.md in reading order
+  (docs/grammar/.vitepress/lib/reading-order.ts); a label first glossed on one of your pages counts
+  for the ones after it in the order above.
+- tag-pronouns.md and collectives.md each have two cheat-sheet markers: leave them.
+- collectives.md's id-less titles *Addressing several people* and *Vocatives (`/y/`)* stay word for
+  word (other files link their slugs). Keep every heading as it is.
+- Change an agent summary only where your wording edit changes what it restates.
+- Watch for P13's audit pattern: a writer defining a term in their own appositive, which narrows it.
+
+## May edit
+
+The three pages above, and the prose baseline. Reserved (never edit): every other file, including
+the four P14 rewrite pages (rank-joins.md, set-joins.md, universals-domains.md,
+verb-and-stance-joins.md), data/, cheat sheets, TODO.md, AGENTS.md, .claude/.
+
+## Check and cap
+
+Check with `npm run verify -- --changed --allow-generate` (its own Bash call, timeout 300000); never
+the full verify. Hard cap: 40 tool calls; stop at the first page boundary after 40, leave the tree
+green, run the scoped verify, and report **left:**. Do not commit.
+
+## Report (about 150 words)
+
+Edits made (count per page); summaries changed; anything left for the user that is not a wording
+edit (with page and anchor); verify line; **left:**; **inefficient:**.

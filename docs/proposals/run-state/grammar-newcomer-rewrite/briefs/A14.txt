@@ -1,0 +1,135 @@
+Brief: grammar-newcomer-rewrite, unit A14 (audit unit)
+
+You are a fresh proposal-worker running one fact audit. You wrote none of these pages.
+
+## Pages to audit (rewritten in P13 by I11, I12, I13), in reading order
+
+- docs/grammar/intermediate/tag-pronouns.md
+- docs/grammar/intermediate/collectives.md
+- docs/grammar/intermediate/list-structure.md
+
+<rev> is 55941a0 (history was squashed, so P13's briefs commit no longer exists; 55941a0 holds
+the pages as they were before P13). Old page: git show 55941a0:docs/grammar/intermediate/<page>.md.
+The whole page was rewritten, so every teaching H3 is in scope.
+
+## Worktree
+
+Your worktree is /home/user/clarity-language/tmp/worktrees/A14. Work only there: start every Bash command with
+`cd /home/user/clarity-language/tmp/worktrees/A14 && `, and put `/home/user/clarity-language/tmp/worktrees/A14/` at the start of every Read, Edit and Write path
+(the page paths above are relative to it). A path without it edits the main checkout.
+
+## Tooling
+
+- `npm run -s outline -- FILE --summaries` prints each heading with its agent summary.
+- Checking forms and readings: docs/meta/procedures/read-ageben.md, sections *Parsing* and *find*
+  (open only if the digest's commands do not settle a question). Batch: one parse.mjs call, one
+  reading.mjs probe file.
+
+## May edit
+
+The three pages above. Nothing else; report anything else that needs a change.
+
+## Claims the P13 writers flagged (check each against its owner)
+
+- tag-pronouns.md (I11; Naming with a tag about 1680 → 3256 outline tokens, Two tags at once 646 → 1014): the seven bold-label bullets (Assign, Recall, …) are prose paragraphs now; both **Compare with:** lines are gone as labels (the when-to-use-a-tag one moved from `#tag-pairs` to `#naming-with-a-tag`; `zwaor` against `zwar zwor zam` is a block example). 7 new block examples: `… zwuzer vowurol.` (tag against role pointer), `zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.` (reassign; referent the cat, not tool-checked), `zwan vezuyol bwon. zwon dugedel vozedal.`, `zazozon zwal vowurol. zwarx veruvol.`, the `dwam` / `dwuzem` pair around `zahelan vowurol.` (referent Ahelan's walking, not tool-checked), `… zwar zwor zam veruvol.`. Derived by the writer, to check: tag against role pointer is vowels only after `w` (`zwur`) against `wu` + consonant (`zwuzer`); a memory aid for the six pair spellings (`u` first, else `a` before `o` before `e`); *a new tag goes first in a list, because after an item it would name that item*. Dropped: *Tags do not measure how much person is in* (stated nowhere else; the writer could not say what it denies): check whether the old page's sentence carried a rule.
+- collectives.md (I12; teach words 1473 → 2187): seven new summaries; *Addressing several people* now links back to `/speech-moves#vocative`. `zavonal zuwal zal garolemx.` is inline (as a block it stops the round trip at `slot:newMember`). The new `hewul` block glosses `h-lock-and-key`, and a new sentence says that is the meaning of `ewul`, resting on the lexicon and causation.md: check it. Left out: an example for `zayam` (only this page names it); for `-rx` on `/v/` or `/ɡ/` (the parser glosses `vozuyerx` as `v-←sing-x-x`, logged in `TODO.md`); for the character trait + `hual` line; the interjection near miss stays in prose (`yogozelx` is rejected).
+- list-structure.md (I13; about 1870 → 3430 outline tokens, 289 → 348 lines): new inline cue for `wubam`, *(cue: same root as `ubal` *socks*: …)*: check it against data/lexicon-overlays.csv. New examples use `garolem` *heavy*. Four new block examples stop the round trip (`zodozel gamahum zogozel zal`, verbless; `zodozel zogozel om bahelan zal vowurol.`; `zedudal zogudal zel zowulal zal` and `… zal zowulal zel`, the shape of an existing table row). Added, to check: *an item with a hook of its own is the last item of its list*, which the writer drew from the page's *a hook after a non-final item is an extra noun of the clause*; the parser instead brackets such a hook with that item (`[z-dog | [used-by | b-Ahelan]] | [z-cat | z-and]`). Also found: the parser accepts `wubam` on the earlier list (`zazozon zalazun wubam zal dogozel dodozel dal vayebel.`) while the table puts it on the later list (both logged in `TODO.md`). Left out: a default between `om` and `gegunum` + `bl-` for *X's A and B*; examples for the verb-join and `/h/`-as-scale rows and for `uo`, `ao`, `ue` (taught later; a grouping sentence covers them).
+- Not yours: new examples that stop the round trip at known realizer gaps; the open decisions (`gebem gahum`, the one-noun reply): take no side. A13 found writers defining a term in their own appositive, which narrows it (*its* role letter for a resume; *a dropped subject is a sentence*): check each definition the P13 writers wrote against its owner.
+
+## Digest
+
+- Task: fact-check the rewrite of the pages in your brief. You wrote none of it. Compare each page
+  with its version at <rev>, the commit your brief names (git show <rev>:FILE), headings first, then the changed H3s.
+- Claims: list every rule, default, reading or near-miss claim in the new prose that neither the old
+  page nor the owning page states, with the line. Fix wording that overstates what the source says;
+  report a claim that would need a new rule, and do not fix it.
+- Examples: run every new example through one batched parse.mjs --check-lexicon call and compare
+  each gloss with the page's gloss line. Where the prose explains what an example means, check that
+  reading in one node scripts/reading.mjs probe file. Check that each new example uses only
+  constructions taught on the page or earlier (find.mjs).
+- Summaries: each teaching H3 has exactly one, and it states only what the H3 teaches.
+- Practice still agrees with the prose.
+- Patterns found so far, check for them: a paraphrase or practice line that drifts from the rule it
+  restates; translations of a contrast pair in different tenses; a claim taken from a recipe page or an
+  editor-only note instead of the owning page; "differ only here" for a pair that differs in
+  more than one place; an English translation (a cleft, *still*, *again*) that implies more than the
+  reader entails; a generalization over a whole table (*each row …*) that fails on some rows; a
+  sweeping line that opens a section (*A span is for X*) and contradicts an exception later on the page; a closing line on a
+  table that claims *the one row that …*; a sentence that ranks a contrast (*matters most when …*);
+  a lead-in that names one difference (*what moves is X*) when the examples differ in more; *X is what
+  makes this a Y* when two features together make it; *only X does Y* scoped wider than its table;
+  a choice rule simplified into a surface test that a valid sentence breaks; a translation that adds
+  *does* to a noun model; a gloss that narrows a general term to the example at hand; a gloss
+  that widens one example's framing into a rule; an adjacency or host rule turned into a *word right
+  before X* test, which fails when two `bl-` words stack on one host or a role-matched phrase is not
+  the nearest; a bare label in a table (a hook vowel, a marker) that no longer matches the words in its
+  own row (check it with parse.mjs); a gloss or reading in the writer's own words where the owner
+  page has wording (compare it with the owner); a sentence that explains one table row in words that
+  fail on another row; a closing line that tells the reader they now have the whole set
+  (*you now have all three*, *every X has one of the two*) when a later page adds members; a grammar
+  term defined in the writer's own short appositive that narrows the owner's definition (compare it
+  with the owner's wording; A13 found *its* role letter for a resume, and *a dropped subject is a
+  sentence*); a hedge that hardens the owner's *may* into *depends on whether*; a
+  table lead-in that says the rows *change* something when one row is the base form; a contrast
+  sentence that adds a reading the owner never states (*says nothing about X*), which can contradict
+  Practice; an English translation copied from a recipe page that changes the question type (a fill-ask
+  translated as a yes/no question).
+- Report also: any pattern of invention the next phase's digest should warn against.
+- Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
+  tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
+  grammar-docs.md sections only when a question comes up.
+- The page is the source of truth, so the rewrite does not change the language: no new form,
+  reading, rule, exception or default. Each rule the new prose states is on the page now or on the
+  page that owns that subsystem (AGENTS.md table). If a point you need is stated nowhere, leave it
+  out and report it.
+- Structure stays: the H1 and its one-line job; every H3, with its title, {#id} and order; Practice;
+  See also. Contrasts, near misses and new examples go inside the H3 they explain; add no heading.
+  Tables keep their columns and rows unless the read-by block says no tool reads them.
+- Examples: new ones parse (node scripts/parse.mjs --check-lexicon --at <page>#<id> '<a>' '<b>' …,
+  one batched call, <id> the H3 they go in), get a morph gloss line per glosses.md, use the house
+  cast, and use only constructions taught on this page or earlier in reading order (--at prints a
+  learning-order line for each one taught later). Keep every existing
+  example; the read-by block names the ones tools read.
+- Teach now: no previews of later pages, no forward links (the build lints them).
+- Overlay cue, inline: (cue: same root as `<-l citation>` *<English>*: <one short why>), no emoji
+  or scene literal (grammar-docs.md#when-to-state-a-scene-cue). Rewrite an old scene cue this way;
+  table Cue cells keep their scenes.
+- Pilot audit found these inventions; avoid them: a "so" clause that turns a mnemonic into a
+  derivation (frame a memory aid as one); a summing-up line that answers a question the page leaves
+  open; a contrast paraphrase that contradicts a rule elsewhere on the page.
+- Agent summary: directly under each teaching H3 (not Practice or See also), one comment
+  <!-- Agent summary: ... --> with the H3's rules, tersely: forms in backticks, notes style, ≈ and →
+  allowed. It states nothing the H3 does not teach.
+- Practice: leave it, except an item the new prose makes wrong; fix that item and report it.
+- Verify with npm run verify -- --changed --allow-generate (Bash timeout 300000). Never run the full
+  npm run verify, npm run build or a bare npm test: the orchestrator runs the one full verify after
+  the merge. Never paste raw build output. Clear any prose warning on your page; do not update the
+  baseline.
+- You work only in the worktree your brief names: start every Bash command with cd <wt> && , and put
+  <wt>/ at the start of every Read, Edit and Write path. cd does not carry over between calls.
+- Do not commit; the orchestrator commits. Never link to a file under docs/proposals/.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
+  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
+  clean point, leave the tree green, and report: done, left (as steps), files touched.
+- Report (about 150 words): done; teach words before → after per page; claims left out for want of
+  an owning statement; practice items fixed; verify line; skips with reasons; left; inefficient.
+
+## Reserved (never edit)
+
+Every page of the other P14 units: docs/grammar/intermediate/rank-joins.md, set-joins.md,
+universals-domains.md, verb-and-stance-joins.md.
+The orchestrator's registry files: data/*.csv (lexicon, closed-words, word-slots),
+docs/meta/interpreter.md, docs/meta/design-decisions.md, docs/meta/unassigned-reserved.md, the drill
+allowlist, the level reviews, the cheat sheets, the round-trip ratchet, scripts/lib/test-doc-reads.json,
+the prose baseline, TODO.md, AGENTS.md, .claude/. Report a needed change to any of them instead.
+
+## Turn cap
+
+Hard cap: 40 tool calls. Stop at the first item boundary after 40 tool calls, leave the tree green,
+run `npm run verify -- --changed --allow-generate` (its own Bash call, timeout 300000), and report
+**left:** as steps. The 25-call line in the digest is the point to check what is left.
+
+## Report
+
+Use the digest's report fields, plus **Edited beyond the brief:** (file and why, or none) and
+**left:** (or none). About 150 words.
