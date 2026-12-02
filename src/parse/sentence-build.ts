@@ -882,7 +882,7 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
   const interjections = reactions.map((reaction) => lexWordFromToken(childToken(reaction, "Interjection")!));
   const interjectionMods = reactions.map(mods);
   const polars = childTokens(cst, "Polar").map(lexWordFromToken);
-  const hookTok = childToken(cst, "Hook");
+  const hookToks = childTokens(cst, "Hook").sort((a, b) => a.startOffset - b.startOffset);
   const forceTok = childToken(cst, "Force");
   const force = forceTok ? lexWordFromToken(forceTok) : undefined;
   const leadTok = childToken(cst, "LeadForce");
@@ -895,7 +895,8 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
     interjections,
     ...(described(interjectionMods) ? { interjectionMods } : {}),
     polars,
-    hook: hookTok ? lexWordFromToken(hookTok) : undefined,
+    hook: hookToks[0] ? lexWordFromToken(hookToks[0]) : undefined,
+    ...(hookToks.length > 1 ? { moreHooks: hookToks.slice(1).map(lexWordFromToken) } : {}),
     hookModifiers: hookModifiers.length > 0 ? hookModifiers : undefined,
     leadForce: leadTok ? lexWordFromToken(leadTok) : undefined,
     force,

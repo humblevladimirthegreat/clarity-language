@@ -120,13 +120,13 @@ With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe 
 **Compare with:** `al …` *Additionally* adds a separate point next to the last one; `ael …` gives an instance of it. Inside a clause, *such as* is `am` (*including, and maybe more*).
 
 ### Other places these hooks can sit {#discourse-placements}
-<!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` before a written turn marker, after any vocatives and interjections (`yazozon al zalazun vowurol.`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective enough → plain `al …` or plain `xahom …`. A sentence opening takes only one discourse hook, no chaining. After a written turn marker, a hook inside the body is an in-clause hook. Packaging a list = prefixed joins (`zal` / `zam` / `val`). -->
+<!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` or `yal HOOK BODY` next to a written turn marker, after any vocatives and interjections (`yazozon al zalazun vowurol.`; `yal al …` = `al yal …`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective enough → plain `al …` or plain `xahom …`. A sentence opening can take a second discourse hook after the first (`er al zalazun vowurol.` = Anyway, additionally, Alazun walks). A hook later in the body, after a turn marker, is an in-clause hook. Packaging a list = prefixed joins (`zal` / `zam` / `val`). -->
 
 Beginner put a discourse hook at the front of a plain statement, which is the second row below. It can sit in three more places, with the same spellings and vowel meanings:
 
 | Placement | Ageben | Notes |
 |-----------|--------|-----|
-| Before a written turn marker | `HOOK yal BODY` | The written `yal` / `yel` / …; the hook comes after any vocatives and interjections |
+| Before a written turn marker | `HOOK yal BODY` or `yal HOOK BODY` | The written `yal` / `yel` / …; the hook comes after any vocatives and interjections |
 | Before a default-statement body | `HOOK BODY` | `yal` is implied ([speech moves](/firm-soft#firm-or-soft-act)) |
 | Later clause under `/x/` | `… JOIN HOOK BODY` | The hook comes right after the join, before that clause's body |
 | Before an `/x/` linker | `HOOK LINKER BODY` | The hook applies to the linker and the rest of the sentence together |
@@ -139,9 +139,15 @@ When the sentence starts with a call to someone, the call comes first, then the 
 >
 > "Azozon! Additionally, Alazun walks."
 
-A written turn marker such as `yal` also comes after the hook: `al yal zalazun vowurol` is `al zalazun vowurol` with its `yal` written out. After a written turn marker, a hook inside the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*: *Azozon, including Alazun, walks.*
+A written turn marker such as `yal` may come before or after the hook: `al yal zalazun vowurol` and `yal al zalazun vowurol` are both `al zalazun vowurol` with its `yal` written out. A hook later in the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*: *Azozon, including Alazun, walks.*
 
-A sentence opening takes only one discourse hook; you cannot chain them the way you chain in-clause hooks.
+A sentence opening can take a second discourse hook right after the first. Each keeps its meaning:
+
+> `er al zalazun vowurol.`
+>
+> anyway | additionally | z-Alazun | v-walk
+>
+> "Anyway, additionally, Alazun walks."
 
 On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, before that clause's body: `A xam al B` is *A and additionally B*, as in `zazozon vowurol xam al zalazun vezuvel` *Azozon walks, and additionally Alazun sleeps.* Before an `/x/` linker (*therefore*, *however*, …), it applies to the linker and the rest of the sentence together: `al xahom …` is *Additionally, therefore …*, as in `al xahom zalazun vezuvel`. When one connective is enough, prefer plain `al …` or plain `xahom …`.
 

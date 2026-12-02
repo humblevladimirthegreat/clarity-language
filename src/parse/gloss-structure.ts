@@ -305,7 +305,9 @@ function unitListNodes(cur: Cursor, units: Unit[]): GlossNode[] {
 }
 
 function leftEdgeNodes(cur: Cursor, left: LeftEdge): GlossNode[] {
-  const out: GlossNode[] = [];
+  // Each node keeps its first word's position, so the edge glosses in text order (`yal al …`, `al yal …`).
+  const placed: { at: number; node: GlossNode }[] = [];
+  const out = { push: (node: GlossNode, at: number | undefined) => placed.push({ at: at ?? 0, node }) };
   const edge = [...left.vocatives, ...left.interjections, ...left.polars].sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
   for (const word of edge) {
     // A call or reaction groups with what describes it (`[gl-Aluden | y-Ohu]`, `[y-Ohu | g-Aluden]`, `[w-very | y-amazement]`).
@@ -313,15 +315,22 @@ function leftEdgeNodes(cur: Cursor, left: LeftEdge): GlossNode[] {
     const mods = call >= 0 ? left.vocativeAdjs?.[call] : left.interjectionMods?.[left.interjections.indexOf(word)];
     const gl = mods?.glAdj ? gPackage(cur, mods.glAdj) : undefined;
     const n = group([gl, ...(mods?.w ?? []).map((m) => cur.take(m)), cur.take(word), ...(mods?.adjs ?? []).map((adj) => gPackage(cur, adj))]);
-    if (n) out.push(n);
+    if (n) out.push(n, word.at);
   }
-  const hook = group([...(left.hookModifiers ?? []).map((m) => cur.take(m)), cur.take(left.hook)]);
-  if (hook) out.push(hook);
+  // Each hook groups with the `/w/` words right before it.
+  let lastAt = -1;
+  for (const word of [left.hook, ...(left.moreHooks ?? [])]) {
+    if (!word) continue;
+    const mods = (left.hookModifiers ?? []).filter((m) => (m.at ?? 0) > lastAt && (m.at ?? 0) < (word.at ?? 0));
+    const hook = group([...mods.map((m) => cur.take(m)), cur.take(word)]);
+    if (hook) out.push(hook, mods[0]?.at ?? word.at);
+    lastAt = word.at ?? lastAt;
+  }
   for (const w of [left.leadForce, left.force]) {
     const n = cur.take(w);
-    if (n) out.push(n);
+    if (n) out.push(n, w?.at);
   }
-  return out;
+  return placed.sort((a, b) => a.at - b.at).map((p) => p.node);
 }
 
 function utteranceNodes(cur: Cursor, utt: Utterance): GlossNode[] {

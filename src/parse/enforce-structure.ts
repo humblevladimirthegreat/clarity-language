@@ -395,8 +395,8 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
       return;
     }
     if (unit.kind === "hook" && unit.job === "stray") throw new ConstructionError("genitiveHost", unit.word.raw);
-    // A hook on a noun ends its list: the same role after its landmark would be a list going on past the hook (list-structure.md#shared-after-the-join).
-    if (unit.kind === "hook" && unit.onLeft && sameRoleNps(units[i - 1], units[i + 2])) throw new ConstructionError("listHookNotLast", unit.word.raw);
+    // A hook on a noun, or an extra-noun hook, ends its list: the same role after its landmark would be a list going on past the hook (list-structure.md#shared-after-the-join).
+    if (unit.kind === "hook" && (unit.onLeft || unit.job === "extraNoun") && sameRoleNps(units[i - 1], units[i + 2])) throw new ConstructionError("listHookNotLast", unit.word.raw);
     if (unit.kind === "hook" && unit.job === "clause") enforceSameRole(unit.word, units[i - 1], units[i + 1]);
     if (unit.kind === "hook" && unit.job === "span") enforceSpanEnds(unit.word, units[i - 1], units[i + 1]);
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
@@ -436,8 +436,10 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
     enter(node) {
       switch (node.kind) {
         case "utterance":
-          if (node.utterance.left.hook?.reading === "sameRole") throw new ConstructionError("sameRoleSides", node.utterance.left.hook.raw);
-          if (node.utterance.left.hook) enforceHookSlot(node.utterance.left.hook, "discourse");
+          for (const hook of [node.utterance.left.hook, ...(node.utterance.left.moreHooks ?? [])]) {
+            if (hook?.reading === "sameRole") throw new ConstructionError("sameRoleSides", hook.raw);
+            if (hook) enforceHookSlot(hook, "discourse");
+          }
           return;
         case "clause":
           enforceUnitList(node.clause.units, tables);

@@ -14,7 +14,7 @@
  * | `zam` / `zal` | `z-and.open` / `z-and` | open vs closed |
  * | `al` left-edge | `additionally` | isolated word too |
  * | `al` in-clause | `including` | |
- * | `hal` listed / bare | `h-only-when` / `h-never` | listed = preceding `/h/`/`/w/` |
+ * | `hal` listed / bare | `h-only-when` / `h-never` | listed = preceding `/h/`/`/w/`, or an `/h/` with its `/b/` |
  * | `ham` listed | `h-when.open` | open listed; not exclusive |
  * | `an` in-clause | `including.named` | proper-name phrase |
  * | `har` statement / fill-ask | `h-sometimes` / `h-when` | `-r` is unspecified occasion, not `hal` |
@@ -36,6 +36,7 @@ import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, br
 import { scanChunks, toneMarkLength } from "./span-scan.js";
 import { parseWithTables } from "./parse-core.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
+import { restrictorOccasions } from "./scope.js";
 import { parseWords } from "./word.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
 import { houseCast, NUMBER_BLANK, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, type MorphGlossContext, ordinalEnglish } from "./morph-gloss-tables.js";
@@ -309,8 +310,10 @@ function analyzeLine(
   const kindIndexes = citation ? new Set<number>() : kindReferenceIndexes(parsed);
   const scaleWords = scaleIndexes(parsed);
   const hookJobs = parsed ? hookJobsByPosition(parsed) : new Map<number, HookJob>();
+  const listedRestrictors = listedRestrictorIndexes(parsed);
   const ctxByIndex = words.map((word, index) => {
     const ctx = contextFor(word, index, words, parsed?.resolve, hookJobs, dependentVerbIndexes.has(index));
+    if (listedRestrictors.has(index)) ctx.restrictorListed = true;
     if (standaloneIndexes.has(index)) ctx.standaloneJoin = true;
     if (kindIndexes.has(index)) ctx.kindReference = true;
     if (scaleWords.has(index)) ctx.scale = true;
@@ -319,6 +322,23 @@ function analyzeLine(
   });
   markShorthandRuns(words, ctxByIndex);
   return { words, ctxByIndex, parsed };
+}
+
+/**
+ * Word indexes of restrictors whose occasion list the reader finds (scope.ts `restrictorOccasions`), so `hal` after an
+ * `/h/` word with its `/b/` glosses `h-only-when` as after a bare `/h/` (more-occasions.md#occasions-vs-a-dependent-when).
+ */
+function listedRestrictorIndexes(parsed: ParseResult | undefined): Set<number> {
+  const out = new Set<number>();
+  if (!parsed) return out;
+  visitResult(parsed, {
+    enter(node) {
+      const units = node.kind === "clause" ? node.clause.units : node.kind === "island" ? node.island.units : undefined;
+      if (!units) return;
+      for (const word of restrictorOccasions(units).keys()) if (word.at !== undefined) out.add(word.at);
+    },
+  });
+  return out;
 }
 
 /** Word indexes of join closes whose coord part has no items. */

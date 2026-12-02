@@ -191,7 +191,9 @@ export function hookJobsByPosition(result: ParseResult): Map<number, HookJob> {
   const jobs = new Map<number, HookJob>();
   visitResult(result, {
     enter(node) {
-      if (node.kind === "utterance" && node.utterance.left.hook?.at !== undefined) jobs.set(node.utterance.left.hook.at, "discourse");
+      if (node.kind === "utterance") {
+        for (const hook of [node.utterance.left.hook, ...(node.utterance.left.moreHooks ?? [])]) if (hook?.at !== undefined) jobs.set(hook.at, "discourse");
+      }
       if (node.kind === "clause") {
         for (const unit of node.clause.units) if (unit.kind === "hook" && unit.word.at !== undefined && unit.job) jobs.set(unit.word.at, unit.job);
       }

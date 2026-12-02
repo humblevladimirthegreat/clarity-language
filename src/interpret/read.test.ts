@@ -1362,6 +1362,12 @@ describe("reader: links that point back past a period", () => {
     assert.equal(linkOf(plain!, "discourse")?.to, undefined);
   });
 
+  it("discourse-hooks.md#discourse-placements: each opening hook links, also right after the act word", () => {
+    const hooks = (text: string) => allReadings(readText(text, tables)).at(-1)!.links.filter((l) => l.key === "edge:hook").map((l) => l.words.map((w) => w.raw).join(" "));
+    assert.deepEqual(hooks("zalazun veruvol. er al zalazun vowurol."), ["er", "al"]);
+    assert.deepEqual(hooks("zalazun veruvol. yal al zalazun vowurol."), ["al"]);
+  });
+
   it("interpreter.md#links: a linker, hook, polar word or stand-in link carries its word's gloss, series and ending", () => {
     const valuesOf = (text: string, key: string, at = -1) => allReadings(readText(text, tables)).at(at)!.links.find((l) => l.key === key)?.values;
     assert.deepEqual(valuesOf("zalazun veruvol. xahom zalazun vezuvel.", "unit:linker"), { ending: "m", gloss: "therefore" });

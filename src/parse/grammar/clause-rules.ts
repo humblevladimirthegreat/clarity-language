@@ -44,7 +44,8 @@ export function defineClauseRules(p: GrammarParser): void {
           // A reply turn may be one citation phrase (`yal azozon.`, questions.md#fill-ask).
           p.OPTION(() =>
             p.OR6([
-              { ALT: () => p.SUBRULE(p.bodyClause, { LABEL: "edgeBody" }) },
+              // A plain hook right after the act word is in the left edge (`yal al …`), so the body does not open with one.
+              { ALT: () => p.SUBRULE(p.bodyClauseNoGlue, { LABEL: "edgeBody" }) },
               { ALT: () => p.SUBRULE2(p.citation, { LABEL: "fragment" }) },
               // Or a run of `/w/` words alone, a short reply (`yel wal.`, very-and-slightly.md).
               { ALT: () => p.AT_LEAST_ONE(() => p.CONSUME(WBefore.Other, { LABEL: "fragment" })) },
@@ -187,10 +188,12 @@ function leftEdgeRule(p: GrammarParser, name: string, ending: "force" | "turn" |
         ALT: () => p.or(4, [{ ALT: () => p.consume(4, Polar) }, { ALT: () => glue(4) }]),
       },
       // An act word, or two stacked act words (`yul yul`, `yel yol`): any pair; a third is a new turn (more-turn-words.md#stacked-acts).
+      // Glue hooks right after it are discourse hooks too: `yal al …` = `al yal …` (discourse-hooks.md#discourse-placements).
       force: {
         ALT: () => {
           p.option(5, () => p.consume(5, Force, { LABEL: "LeadForce" }));
           p.consume(6, Force);
+          p.many(8, () => glue(7));
         },
       },
     }[ending];

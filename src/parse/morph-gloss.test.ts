@@ -246,6 +246,8 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("har", "h-sometimes");
     expectLine("yel zahelan vowurol har.", "y-question | z-Ahelan | v-walk | h-when");
     expectLine("zazozon vowurol herulal hal", "z-Azozon | v-walk | h-rain | h-only-when");
+    // An `/h/` word with its `/b/` is an occasion too (more-occasions.md#occasions-vs-a-dependent-when).
+    expectLine("zahelan vozuyel halam blozulul hal.", "z-Ahelan | v-sing | [h-after | bl-storm] | h-only-when");
     expectLine("hual", "h-always");
     expectLine("ven", "v-choose");
     expectLine("gragel", "g-three");
@@ -743,6 +745,14 @@ describe("morphGlossLine — kind reference", () => {
   it("zuan + shared kind reads the kind itself", () => {
     expectLine("zuan gogozel guzemel.", "[z-the-kind | g-cat] | g-sleepy");
     expectLine("zazozon duan gogozel vayebel.", "z-Azozon | [d-the-kind | g-cat] | v-see");
+  });
+});
+
+describe("morphGlossLine — opening hooks", () => {
+  it("reads a hook right after the act word, and a second opening hook, as discourse hooks", () => {
+    expectLine("yal al zalazun vowurol.", "y-statement | additionally | z-Alazun | v-walk");
+    expectLine("yal er zalazun vowurol.", "y-statement | anyway | z-Alazun | v-walk");
+    expectLine("er al zalazun vowurol.", "anyway | additionally | z-Alazun | v-walk");
   });
 });
 

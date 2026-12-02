@@ -252,7 +252,10 @@ export type LeftEdge = {
   /** `gl-`, `/w/`, and `/ɡ/` words on each reaction, parallel to `interjections` (`yezul gelavam`, more-turn-words.md#describe-turn-word); absent when none. */
   interjectionMods?: TurnWordMods[];
   polars: LexWord[];
+  /** The first opening discourse hook, before or right after the act word (`al yal …`, `yal al …`). */
   hook?: LexWord;
+  /** Later opening hooks, in text order: each hook covers the next and the rest of the sentence (`er al …`, discourse-hooks.md#discourse-placements). */
+  moreHooks?: LexWord[];
   /** `/w/` immediately before a left-edge hook. */
   hookModifiers?: LexWord[];
   /** Outer of two stacked act words: the real act, with `force` how the turn sounds, or a repeat for emphasis ([stackKind](./series.ts)). */

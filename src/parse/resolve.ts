@@ -381,7 +381,7 @@ function enterMove(ctx: Ctx, greetings: string[]): void {
 /** A turn cluster opens a move; a greeting there is the greeter's name with a length bid (`alahexon.`). */
 function enterLeft(ctx: Ctx, utterance: Utterance): void {
   const { left } = utterance;
-  const words = [...left.vocatives, ...left.interjections, ...left.polars, left.force, left.leadForce, left.hook].filter(Boolean);
+  const words = [...left.vocatives, ...left.interjections, ...left.polars, left.force, left.leadForce, left.hook, ...(left.moreHooks ?? [])].filter(Boolean);
   if (words.length === 0) return;
   const greetings = left.vocatives.filter((word) => !word.pos && word.reading === "greeting").flatMap((word) => nameKey(word) ?? []);
   enterMove(ctx, greetings);

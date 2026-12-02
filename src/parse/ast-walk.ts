@@ -194,6 +194,7 @@ function visitLeftEdge(left: LeftEdge, v: Visitor): void {
   left.interjections.forEach((reaction, i) => turnWord(reaction, left.interjectionMods?.[i], "interjection"));
   w(left.polars, "polar");
   w(left.hook, "hook");
+  w(left.moreHooks, "hook");
   w(left.hookModifiers, "hookModifier");
   w(left.leadForce, "leadForce");
   w(left.force, "force");

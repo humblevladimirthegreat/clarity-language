@@ -762,7 +762,10 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
 
 function edgeLinks(left: LeftEdge, here: Here): void {
   for (const word of left.polars) here.reading.links.push(link("polar", "edge:polar", [word], prevTo(here)));
-  if (left.hook) here.reading.links.push(link("discourse", "edge:hook", [left.hook], discourseTo(left.hook, here)));
+  // One link per opening hook, in text order; each covers the next (discourse-hooks.md#discourse-placements).
+  for (const hook of [left.hook, ...(left.moreHooks ?? [])]) {
+    if (hook) here.reading.links.push(link("discourse", "edge:hook", [hook], discourseTo(hook, here)));
+  }
 }
 
 /**
