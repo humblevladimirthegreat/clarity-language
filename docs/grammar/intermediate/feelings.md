@@ -118,7 +118,7 @@ The feeling words on this page so far all end in `-m`. Keep using it when you're
 >
 > z-memo | [[w-relatedness-unmet-modifiable-AIMED-FLEETING | g-stimulus] | bl-Alazun]
 >
-> "The memo costs me connection, and for a moment I want to take it up with Alazun."
+> "I resent Alazun over the memo, and it will pass."
 
 How long a feeling lasts is not how strong it is. A strong feeling can pass in a moment, and a mild one can stay for days.
 

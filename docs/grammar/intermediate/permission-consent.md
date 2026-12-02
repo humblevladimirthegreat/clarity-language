@@ -130,7 +130,7 @@ To ask for permission, put the clause under [ask](/questions#question), with `ye
 
 English *they agreed* reports **consent**: the say of someone *in* the act, the one it is done to, told or given to, or done by. In Ageben, write the role letter that person has in the clause: `d` the one it's done to, `b` the recipient, `z` the doer. They are already in the clause, so the say word needs no `bl-` word. You can then report the yes of the person the act touches apart from any outside permission.
 
-In each example below, read the letter after `hwu`, then find the phrase in the clause with the same role letter. That's whose yes it is.
+In each of the next four examples, read the letter after `hwu`, then find the phrase in the clause with the same role letter. That's whose yes it is.
 
 > `zazozon vezuyol bahelan hwubam.`
 >
