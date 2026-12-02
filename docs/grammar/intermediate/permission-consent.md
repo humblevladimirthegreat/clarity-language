@@ -42,7 +42,7 @@ You can change one piece and leave the rest. Here the answer is `u` where the fi
 >
 > "Azozon may not walk; I'm forbidding it."
 
-The ending says how the answer was given: by a rule or a binding agreement (`-l`), by a person saying so (`-m`), or with nobody saying anything (`-r`). If you do not know how it stands, use `-m`.
+The ending says how the answer was given, and the next two sections show each of the three. If you don't know how it was given, use `-m`.
 
 A say word needs no channel (no word for how you know it), because a grant, a ban, a demand, or a yes is said openly. Like an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim, it covers the whole clause.
 
@@ -52,7 +52,7 @@ That matters when the clause has an *if*, a *because*, a *maybe*, or a *contrary
 <a id="requirement"></a>
 <!-- Agent summary: `v` = the say of someone outside the act: a rule (`-l`), a person with the standing to decide (`-m`), custom (`-r`). On `-m` that person is the speaker, unless a `bl-` word right after names someone else: `zazozon vowurol hwuvam blalazun.` = Alazun lets Azozon walk. Answers × endings: `hwuval` / `hwuvam` / `hwuvar` allow; `hwuvul` / `hwuvum` / `hwuvur` forbid; `hwuvol` / `hwuvom` / `hwuvor` require (`hwuvor` = is supposed to); `hwuvel` / `hwuvem` / `hwuver` optional, up to you. A requirement gives permission (`hwuvol` → `hwuval`; same for `hwuvom`, `hwuvor`); a ban takes it away (`hwuvul` → not `hwuval`). Speaker in the clause: the speaker's own say is their part, not `v`, so a bare `v` on `-m` has no reading; name whose demand: `zuwen vowurol hwuvol.` (rules), `zuwen vowurol hwuvom blalazun.` (a person), `zuwen vowurol hwuvor.` (custom), `zuwen vowurol hwuzom.` (yourself). Ask permission under ask, where the speaker may be in the clause: `yem zuwen vehohel hwuvam.`; grant with `yael.` Not prescription `the` (ought, for a named sake), not a command `yol` (the speaker telling the listener now), not ability; *Can I sit?* asking leave = say word under ask. -->
 
-English *may* and *must* often come from someone outside the act: a rule, a person with the standing to decide, or custom. Ageben gives that say with `v`, and the ending says which of the three it is. On `-m` that person is the speaker, as in `zazozon vowurol hwuvam.` (*Azozon may walk; I'm allowing it*), unless a `bl-` word right after names someone else.
+English *may* and *must* often report the say of someone outside the act: a rule, a person with the standing to decide, or custom. Ageben marks that say with `v`, and the ending says which of the three it is. On `-m` that person is the speaker, as in `zazozon vowurol hwuvam.` (*Azozon may walk; I'm allowing it*), unless a `bl-` word right after names someone else.
 
 > `zazozon vowurol hwuvam blalazun.`
 >
@@ -105,7 +105,7 @@ To learn the twelve, learn the four answers down the side and the three sources 
 
 A requirement gives permission: if the rules require an act (`hwuvol`), they also allow it (`hwuval`), and the same holds for a person (`hwuvom`) and for custom (`hwuvor`). A ban takes permission away: if the rules forbid an act (`hwuvul`), they do not allow it (`hwuval`).
 
-One case needs care. When the speaker is in the clause, the speaker's own say is their part, not `v`, so a bare `v` on `-m` has no reading there. That's why *I have to walk* can't be `zuwen vowurol` with a bare `hwuvom`: you say who requires it. It can be the rules (`zuwen vowurol hwuvol.`) or custom (`zuwen vowurol hwuvor.`). It can also be another person, or you yourself:
+When the speaker is in the clause, the speaker's own say is written with the letter for their part in the act, not with `v`, so a bare `v` on `-m` has no reading there. That's why *I have to walk* can't be `zuwen vowurol` with a bare `hwuvom`: you say who requires it. It can be the rules (`zuwen vowurol hwuvol.`) or custom (`zuwen vowurol hwuvor.`). It can also be another person, or you yourself:
 
 > `zuwen vowurol hwuvom blalazun.`
 >
@@ -119,16 +119,16 @@ One case needs care. When the speaker is in the clause, the speaker's own say is
 >
 > "I'm making myself walk."
 
-Telling an outside demand from one you put on yourself is the point of the split.
+That's how you tell an outside demand from one you put on yourself.
 
 To ask for permission, put the clause under [ask](/questions#question), with `yem` at the start of the turn: `yem zuwen vehohel hwuvam.` (*May I sit?*). The question asks the listener, so the speaker may be in it, and a bare `hwuvam` is fine here. Grant it with [`yael.`](/questions#polar-particle) (*go ahead*).
 
-**Compare with:** [prescription](/ought-for-a-sake#sake-force) `the` says the act *ought* to serve a named sake, which is a reason you can check, and a say word says only who allows or demands it. A [command](/speech-moves#speech-act-beginner) `yol` is the speaker telling the listener now, while `hwuvom` reports a demand, which may be someone else's. [Ability](/can-and-cant#ability) says what someone is able to do. English *Can I sit?* asking leave is a say word under ask, as in the question above, not ability.
+**Compare with:** [prescription](/ought-for-a-sake#sake-force) `the` says the act *ought* to serve a named sake, which is a reason you can check, and a say word says only who allows or demands it. A [command](/speech-moves#speech-act-beginner) `yol` is the speaker telling the listener now, while `hwuvom` reports a demand, which may be someone else's. [Ability](/can-and-cant#ability) says what someone is able to do. English *Can I sit?*, when it asks for permission, is a say word under ask, as in the question above, not ability.
 
 ### Someone in the act: consent (`z` / `d` / `b`) {#consent}
 <!-- Agent summary: consent = the say of someone in the act; write their role letter in the clause: `d` the one it's done to, `b` the recipient, `z` the doer; no `bl-` word. `zazozon dalazun vayebel hwudam.` = Alazun agreed; `zazozon dalazun vayebel hwuvam.` = the speaker allows it, from outside. Answers: `hwudam` agreed, `hwudum` refused, `hwudom` at their request, `hwudem` their call; `z`: `hwuzam` lets themself (suggests a reluctance overcome), `hwuzum` won't let themself, `hwuzom` makes themself, `hwuzem` own free choice; `b` likewise (`hwubam`). `e` = up to them, neither allowed, forbidden nor required; no answer yet → no vowel, ask: `yem zazozon vayebel dalazun hwudam.` Ending = how binding: `-l` binding agreement, signed on in advance, withdrawing has terms (`hwudal`, `hwudol` owed it, `hwudel`); `-m` a yes they can take back at any time; `-r` a yes nobody said, assumed (`hwudar`, `hwudor` they'd want it, `hwuzer`). `hwuzor` = unspoken should; `hwuzol` = self-set rule, a policy toward yourself, not a promise; `hwuzal` = vow, said to someone a promise: `zuwen vowurol hwuzal.`; `hwuzam` = I'll do it, can back out; `hwuzar` no promise. Check in: `yem zuwen vezuyol bawan hwubam.` The letter names whoever holds that role in this clause; the say never passes on: an owner or the person a work is about, inside a phrase (`om bawan`), has no role → `v` + pair reach `e` + `bl-` word: `hwevam blawan` (`hweval` signed on, `hwevar` assumed); both yeses can be said: `zuwen dodozel om balazun vowurol hwudar hwevam blalazun.` A parent's yes ≠ the child's: `hwudam` the son's, `hwuvam blalazun` the parent's. Verb that puts the owner in the clause (`vogeral`) → their own letter. No `-x`: a group's say comes from a group in the clause. -->
 
-English *they agreed* reports **consent**: the say of someone *in* the act, the one it is done to, told or given to, or done by. In Ageben, write the role letter that person has in the clause: `d` the one it's done to, `b` the recipient, `z` the doer. They are already in the clause, so the say word needs no `bl-` word. You can then report the yes of the person the act touches apart from any outside permission.
+English *they agreed* reports **consent**: the say of someone *in* the act, the one it is done to, told or given to, or done by. In Ageben, write the role letter that person has in the clause: `d` the one it's done to, `b` the recipient, `z` the doer. They are already in the clause, so the say word needs no `bl-` word. You can then report the yes of someone in the act apart from any outside permission.
 
 In each of the next four examples, read the letter after `hwu`, then find the phrase in the clause with the same role letter. That's whose yes it is.
 
@@ -189,7 +189,7 @@ Here's the sentence about Alazun again, first with a refusal and then with a req
 
 The `b` column reads like the `d` column, with the recipient giving the answer. In the `z` column the doer and the one with the say are the same person: *lets themself*, *won't let themself*, *makes themself*.
 
-`e` hands the choice to that party: the act is neither allowed, forbidden, nor required, but up to them. On the doer, compare it with `a`. `hwuzam` (*let themself*) in the fourth example above suggests a reluctance overcome, and `hwuzem` says they chose it freely:
+With `e`, the choice belongs to that party: the act is neither allowed, forbidden, nor required, but up to them. On the doer, compare it with `a`. `hwuzam` (*let themself*) in the fourth example above suggests a reluctance overcome, and `hwuzem` says they chose it freely:
 
 > `zalazun vezuvel hwuzem.`
 >
@@ -221,7 +221,7 @@ In the `-l` column the answer is binding, and in the `-r` column it is assumed: 
 - `hwuzol` is a personal rule (*I don't drink on weekdays*). When you name a rigid rule as one you set yourself, it becomes something you can examine.
 - `hwudor` (*they'd want to know*) is a common excuse for acting on someone's behalf. Its `-r` marks it as an assumption, as the `-r` of `hwudar` does for consent.
 
-A vow (`hwuzal`) commits you to an act, and said to someone it is a **promise** to them. `zuwen vowurol hwuzal.`, said to someone, is *I promise (you) to walk*. A self-set rule (`hwuzol`) is a policy you hold toward yourself, so it isn't a promise. The weaker endings stay weaker on purpose: `hwuzam` is *I'll do it* (you can still back out), and `hwuzar` can't be taken as a promise.
+A vow (`hwuzal`) commits you to an act, and said to someone it is a **promise** to them. `zuwen vowurol hwuzal.`, said to someone, is *I promise (you) to walk*. A self-set rule (`hwuzol`) is a policy you hold toward yourself, so it isn't a promise. The other two endings commit you less: `hwuzam` is *I'll do it* (you can still back out), and `hwuzar` can't be taken as a promise.
 
 To check in, ask: `yem zuwen vezuyol bawan hwubam.` (*Are you still OK with me telling you?*).
 
@@ -253,7 +253,7 @@ By the same rule, a parent's yes is never the child's. In *the doctor examined A
 >
 > "You lend me the car, by your own choice."
 
-A say word takes no `-x`: a group's say comes from a group in the clause. The example with `hwubar` has one: its two recipients, Ahelan and Alazun.
+A say word takes no group ending `-x`: a group's say comes from a group in the clause. The example with `hwubar` has one: its two recipients, Ahelan and Alazun.
 
 ### How far the say reaches {#say-reach}
 <!-- Agent summary: reach vowel after `w` = label reach, the vowels that follow `th` on a label. `u` this act: `hwudam` = a yes to this act (consent is asked each time). `o` standing: `hwodam` generally fine with this, `hwovam` you may any time, `hwovom` standing duty, `hwozom` a discipline; standing ≠ binding, only `-l` binds. `e` toward one party, named in a `bl-` word: `zuwen vowurol hwezal blahelan.` = vow toward Ahelan, I promise Ahelan I'll walk; on `d` / `b` a yes given to that party alone, covering no one else who acts: `zahelan dalazun vayebel hwedam blazozon.`; on `v` the `bl-` word is still who has the say and `e` limits it to their own part: `hwevam blalazun` = fine as far as Alazun is concerned, others may still object; bare `hwevam` = fine by me. `a` a type across scenes: `hwadam`, `hwavom`; the inferences consent and fairness warn against. Pairs compose as on a label: `hwuovam`. Only `v` and pair reach `e` take a `bl-` word. Two say words on one act contradict only when one allows or requires, the other forbids, and source, whose say, reach and ending all match: `hwuval` vs `hwuvul` clash; `zazozon vowurol hwovam hwuvum.` does not. Over a list or an every: allow / require applies to each member (`zazozon zalazun zal vowurol hwuval.`); a ban does not (`hwuvul` there forbids walking together, not each one walking). -->
@@ -288,9 +288,9 @@ Only `v` and pair reach `e` take a `bl-` word.
 
 `a` is a type across scenes. `hwadam` is *they're the type who's fine with it*, and `hwavom` *their kind has to*. These are the inferences consent and fairness warn against, and a say word with `a` states the inference openly instead of hiding it.
 
-Pairs compose as on any label: `hwuovam` is *you may, but not in my official role*.
+Two reach vowels can combine in a pair, as on any label: `hwuovam` is *you may, but not in my official role*.
 
-Two say words about the same act contradict each other only when one allows or requires it and the other forbids it, and they share everything else: the same source (the same `bl-` word, or none), whose say, reach, and ending. The rules cannot both allow (`hwuval`) and forbid (`hwuvul`) Azozon's walk, nor require and forbid it. A different person, part, ending, or reach never clashes, so a standing permission (`hwovam`) sits beside a ban on this one walk (`hwuvum`), as in `zazozon vowurol hwovam hwuvum.`
+Two say words about the same act contradict each other only when one allows or requires it and the other forbids it, and they share everything else: the same source (the same `bl-` word, or none), whose say, reach, and ending. The rules cannot both allow (`hwuval`) and forbid (`hwuvul`) Azozon's walk, nor require and forbid it. A different person, part, ending, or reach never clashes, so you can give a standing permission (`hwovam`) and a ban on this one walk (`hwuvum`) together, as in `zazozon vowurol hwovam hwuvum.`
 
 When a say word covers a list or an *every*, an allow or a require applies to each member: `zazozon zalazun zal vowurol hwuval.` lets each of them walk. A ban does not apply to each member: `hwuvul` in the same sentence forbids them walking together, not each one walking.
 

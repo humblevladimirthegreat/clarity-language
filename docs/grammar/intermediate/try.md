@@ -10,7 +10,7 @@ Inbound links: npm run page-refs -- try.md
 
 # Try {#try-sitting}
 
-English *try to*, how hard someone tries, and *failing that* say that someone attempts an act, how far they will go, and what comes next if it fails. In Ageben, an `/h/` word before the verb marks the attempt and how committed it is. A clause join then adds a backup that comes into play only if the attempt fails.
+English *try to* says that someone attempts an act, and *failing that* says what comes next if the attempt fails. In Ageben, an `/h/` word before the verb marks the attempt and how committed it is. A clause join then adds a backup that comes into play only if the attempt fails.
 
 ### Saying someone tries {#trying}
 <!-- Agent summary: attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write. Says the attempt happens, not whether it works; without it the act itself is reported (`zazozon varuyol.`). Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write). Not a stance, no holder, since others can watch an attempt: `zazozon howam vowurol.` = Azozon tries to walk, where PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk). As a plain noun the root keeps its meaning (`zowal` a tube). Endings = commitment: `howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes); `-n` → ordinary name. -->
@@ -80,7 +80,7 @@ The first example on this page used `howam`. Here is the same sentence with the 
 >
 > "Azozon gives writing a try."
 
-A trial run (`-r`) plans for failure: if it fails, that is what the probe was for. Use it when you want to lower the stakes, for yourself or for someone else.
+Use the trial run (`-r`) when you want to lower the stakes, for yourself or for someone else, because a trial that fails still tells you something.
 
 > `zalazun howar vozuyel.`
 >
@@ -100,7 +100,7 @@ Use `-l` for an attempt that goes on until the act works or is ruled out:
 <a id="or-else"></a>
 <!-- Agent summary: *try A; failing that, B* = clause join `xen` between the attempt and the backup: `zazozon howar vowurol xen zazozor vozuyel.`; as with any `xen`, the backup comes into play only if the attempt before it fails, so exactly one of them holds. An intention adverb covers only its own clause: the backup is plain unless it takes its own (`zazozon howar vowurol xen zazozor howal vozuyel.` = probe the first, commit to the backup). A fully prepared PLAN (`thagol`) already has backups; to name them, chain the clauses with `xen`, first choice first, PLAN on each: `zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.` Near misses: plain *or* `xel` has no first choice and no backup (`zazozon howar vowurol xel zazozor vozuyel.`); ability (`zazozon varuyoxal.`) says whether someone can, an attempt makes no claim either way; PLAN = intention before acting, attempt = acting with the outcome open. -->
 
-For *try A; failing that, B*, put the clause join `xen` ([clause sequence](/clause-sequence#clause-sequence)) between the attempt and the backup. As with any `xen`, the backup comes into play only if the attempt before it fails, so exactly one of them ends up holding.
+For *try A; failing that, B*, put the clause join `xen` ([clause sequence](/clause-sequence#clause-sequence)) between the attempt and the backup. As with any `xen`, the backup comes into play only if the attempt before it fails, so exactly one of them holds.
 
 > `zazozon howar vowurol xen zazozor vozuyel.`
 >
