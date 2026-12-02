@@ -27,3 +27,11 @@ describe("realizer: a forecast channel with grounds", () => {
     }
   });
 });
+
+describe("realizer: a date on a channel", () => {
+  it("writes the claim's date as the channel's label (dated-channel.md#counting-from-now)", () => {
+    for (const text of ["zazozon thebam bl_#22,7 vowurol.", "zazozon thebam bl_ vowurol.", "zazozon thebam h_#22,7 vowurol."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
+});

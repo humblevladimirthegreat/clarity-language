@@ -76,6 +76,16 @@ A channel used as a comparison [bar](/bars#bars) takes the same offset, which da
 
 **Compare with:** an absolute clock or date (`h_#22,7`) dates the event without a channel. [RESIDUE](/residue-and-former#residue) and [FORMER](/residue-and-former#former-climate) do not locate time, so they take no offset.
 
+A [date](/digit-strings#time) can also go right after the channel word, in the offset's place: `bl_#22,7` dates the event on 22 July, as `h_#22,7` does, and the channel still says how you know it. A date is not counted from now, so it has no sign, and the sign rules above do not apply to it. Use it when you know the day but not how far it is from today, or when a report names the day.
+
+> `zazozon thebam bl_#22,7 vowurol.`
+>
+> z-Azozon | [th-REPORTED | bl-_#22,7] | v-walk
+>
+> "I hear Azozon walks on 22 July."
+
+A date with no digits, `blrel`, is *at some date or time*: the event has a set date, and the sentence does not say which.
+
 ### Now and today {#now}
 
 English *now* and *today* place the event at the moment you speak. Ageben has no short *now* word: give the channel an offset of zero, so the event sits no time away from that moment. The channel stays, so *now* still says how you know it.
@@ -193,6 +203,14 @@ z-Azozon | [th-REPORTED | [bl-day | g-zero]] | d-camera | v-see
 z-Alazun | [th-PATTERN | [bl-day | g-one]] | v-write
 
 *Going by the pattern, Alazun writes tomorrow.*
+:::
+
+**5.** `zalazun thebam bl_#22,7 varuyol.`
+
+::: details Show answer
+z-Alazun | [th-REPORTED | bl-_#22,7] | v-write
+
+*I hear Alazun writes on 22 July.*
 :::
 
 #### What changes {#intermediate-what-changes}

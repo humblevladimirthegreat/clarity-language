@@ -3,9 +3,14 @@
  * `blral` and put `blarl` after it"): the reader keeps the offset as the channel's hosted phrase and the grounds clause
  * as a dependent detail of the claim, tied to the channel by a `grounds` link; the channel writes both, its offset
  * then the clause's stand-in word (`[th-PATTERN.strong | [bl-later | bl-that-clause]]`).
+ *
+ * A date on a channel (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on 22 July, as `h_#22,7` does")
+ * is the same kind of claim detail: the reader gives the claim the detail `h_#22,7` gives and keeps the label as the
+ * channel's hosted term, so the channel writes the label and the claim leaves the detail out.
  */
 import type { MeaningDetail, MeaningFrame, MeaningReading } from "./meaning.js";
 import type { ClauseTerm } from "./frames-hinge.js";
+import { Unrealized } from "./gaps.js";
 
 /** The claim's dependent detail that is a channel's grounds clause, with its one reading as the stand-in's clause. */
 function groundsDetail(view: MeaningReading): { detail: MeaningDetail; term: ClauseTerm; frame: string } | undefined {
@@ -26,7 +31,23 @@ export function offsetGroundsOf(view: MeaningReading, frame: MeaningFrame): Clau
 }
 
 /** The claim detail a channel writes as its grounds, which the claim's details leave out. */
-export function offsetGroundsDetail(view: MeaningReading): MeaningDetail | undefined {
+function groundsClaimDetail(view: MeaningReading): MeaningDetail | undefined {
   const grounds = groundsDetail(view);
   return grounds && view.frames.some((frame) => frame.hosted && frame.hosted.kind !== "clause" && JSON.stringify(frame) === grounds.frame) ? grounds.detail : undefined;
+}
+
+/** The claim's date detail a channel writes as its hosted label (`thebam bl_#22,7`), or undefined. */
+function channelDateDetail(view: MeaningReading): MeaningDetail | undefined {
+  const labels = view.frames.flatMap((frame) => (frame.member === "channel" && frame.hosted?.kind === "number" && frame.hosted.stem.marker === "_" ? [JSON.stringify(frame.hosted.values ?? {})] : []));
+  if (!labels.length) return undefined;
+  if (labels.length > 1) throw new Unrealized("noRule", "a date on more than one channel");
+  return view.claim.details.find((detail) => detail.kind === "adverb" && detail.key === "lexReading:number" && !detail.hosted && !detail.details?.length && JSON.stringify(detail.values) === labels[0]);
+}
+
+/** The claim detail a channel writes, as its grounds or its date, which the claim's details leave out. */
+export function offsetGroundsDetail(view: MeaningReading): MeaningDetail | undefined {
+  const grounds = groundsClaimDetail(view);
+  const date = channelDateDetail(view);
+  if (grounds && date) throw new Unrealized("noRule", "a channel with both a date and grounds");
+  return grounds ?? date;
 }

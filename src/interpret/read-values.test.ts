@@ -231,4 +231,18 @@ describe("reader (C19): values the realizer reads", () => {
     const [, broadcast] = read("zalazun hewem blazozon vemowul. zahelan hewer varowem.");
     assert.equal(broadcast!.claim.details.find((d) => d.key === "unit:h")?.values.gloss, "like");
   });
+
+  it("dated-channel.md#counting-from-now: a date on a channel dates the event as h_#22,7 does, and the channel keeps it", () => {
+    const [hosted] = read("zazozon thebam bl_#22,7 vowurol.");
+    const [adverb] = read("h_#22,7 zazozon vowurol.");
+    const date = (reading: Reading) => reading.claim.details.filter((d) => d.key === "lexReading:number").map((d) => ({ kind: d.kind, values: d.values }));
+    assert.deepEqual(date(hosted!), date(adverb!));
+    assert.deepEqual(date(hosted!)[0]?.values, { number: "_#22,7", marker: "_#", ending: "l" });
+    const channel = hosted!.frames.find((f) => f.member === "channel");
+    assert.equal(channel?.hosted?.kind, "number");
+    const [some] = read("zazozon thebam blrel vowurol.");
+    assert.deepEqual(date(some!)[0]?.values, { number: "_", marker: "_", ending: "l" });
+    const [offset] = read("zazozon thevum blagorum grugel vowurol.");
+    assert.deepEqual(date(offset!), []);
+  });
 });

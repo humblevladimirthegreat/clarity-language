@@ -144,6 +144,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
       if (party) frame.party = party;
     }
     sayParty(frame, word);
+    channelDate(frame, here);
     return;
   }
   if (row.cls === "link") {
@@ -189,6 +190,20 @@ export function holderParty(word: LexWord, here: Here): Term | undefined {
   const named = word.ending === "n" || word.ending === "ln" || word.ending === "r";
   if (root === CLOSED.handshake && named) return { kind: "we", word };
   return { kind: "thing", head: word, root: family.rightRoots.join(""), named, values: termValues(word), details: [] };
+}
+
+const DATED_CHANNEL = "dated-channel.md#counting-from-now";
+
+/**
+ * A date hosted on a channel word dates the event (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on
+ * 22 July, as `h_#22,7` does, and the channel still says how you know it"): the claim gets the detail `h_#22,7` gives,
+ * with the label's values and no word of its own, and the channel keeps the label as its hosted term, where the word sits.
+ */
+function channelDate(frame: Frame, here: Here): void {
+  const label = frame.hosted;
+  if (frame.member !== "channel" || label?.kind !== "number" || label.stem.marker !== "_") return;
+  const values = { ...(label.values ?? {}) };
+  here.reading.claim.details.push({ kind: "adverb", construction: "word.reading.number", key: "lexReading:number", anchor: DATED_CHANNEL, words: [], values });
 }
 
 /**
