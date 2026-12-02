@@ -181,7 +181,7 @@ That sentence does not say why Azozon talks. With a holder, the motive is the ho
 > "I gather Azozon talks to feel connected."
 
 ### What belongs to the holder {#what-the-holder-covers}
-<!-- Agent summary: the seam word is yours wherever it sits: it says how you know the holder's view (inferred, heard, guessed), with no claim that the holder is right and none about your own view. The rest of the clause, before or after the seam word, is the holder's: the event (you do not assert it); MAY, CAUSE hinges, *so that*, PLAN, prescription; sake and feeling words with their endings; a `/ɡ/` sake's *my* reading (`zanal guwatham theyomazozon.`); another channel = how the holder knows (`zalazun theyomazozon thugem vudurul.`); a standalone stance join such as `thul` (`zazozon vowurol thul thevumazozon.`; your own *no judgment* → a sentence of its own, no holder); the grounds after `blarl` (not asserted by you). MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`). Exception: a holder right before `thezem` gives the holder only the hinge's expectation; the event and the obstacle stay your claim (`zazozon vowurol theyomalazun thezem blerulal.`). Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`); on MEMORY, a sweeping *never* / *always* covers only the times you both remember (`zawan vebal hal thevumayan.`). Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`). You are never the holder. Someone else's hope = the holder with WANT, never `theguyom`. The holder's view is their view now. A channel with a holder still takes its own `/b/`: with `blral` the event is later, the view is now (`zalazun thebamazozon blral vudurul.` = I hear Azozon expects Alazun to leave). One holder per clause: it covers the clause and any dependent sentence inside it; a new `/x/` sentence is yours again unless it has its own seam word; a dependent with its own seam word switches holder for that sentence only. Only the seven channels and MAY take a holder; their own words → a cite. Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word. -->
+<!-- Agent summary: the seam word is yours wherever it sits: it says how you know the holder's view (inferred, heard, guessed), with no claim that the holder is right and none about your own view. The rest of the clause, before or after the seam word, is the holder's: the event (you do not assert it); MAY, CAUSE hinges (`zahelan thebamazozon vozumul thahum blarl zalazun vabuvul.`), *so that*, PLAN, prescription (`zahelan vozuyel thobathel blwuzor theyomazozon.`); sake and feeling words with their endings; a `/ɡ/` sake's *my* reading (`zanal guwatham theyomazozon.`); another channel = how the holder knows (`zalazun theyomazozon thugem vudurul.`); a standalone stance join such as `thul` (`zazozon vowurol thul thevumazozon.`; your own *no judgment* → a sentence of its own, no holder); the grounds after another channel's `blarl` (the holder's, not asserted by you: `zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.`). Grounds after `blarl` on the seam word itself = yours, and you assert them (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`). MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`). Exception: a holder right before `thezem` gives the holder only the hinge's expectation; the event and the obstacle stay your claim (`zazozon vowurol theyomalazun thezem blerulal.`). Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`); on MEMORY, a sweeping *never* / *always* covers only the times you both remember (`zawan vebal hal thevumayan.`). Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`). You are never the holder. Someone else's hope = the holder with WANT (want-and-decide.md#whose-intention), never `theguyom`. The holder's view is their view now. A channel with a holder still takes its own `/b/`: with `blral` the event is later, the view is now (`zalazun thebamazozon blral vudurul.` = I hear Azozon expects Alazun to leave). One holder per clause: it covers the clause and any dependent sentence inside it, except grounds on the seam word (yours); a new `/x/` sentence is yours again unless it has its own seam word; a dependent with its own seam word switches holder for that sentence only. Only the seven channels and MAY take a holder; their own words → a cite. Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word. -->
 
 In a clause with a holder, the seam word is your own claim, wherever it sits. It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view. The rest of the clause gives the holder's view, whether a word comes before the seam word or after it.
 
@@ -195,9 +195,25 @@ The table says what that means for each kind of word. After it come one exceptio
 | A `/ɡ/` sake's *my* reading ([personal possession](/sakes#personal-possession)) | your belonging | the holder's belonging |
 | Another channel | how you know | how the holder knows |
 | A [standalone stance join](/verb-and-stance-joins#standalone-stance-joins) such as `thul` *no judgment* | how you take the claim | how the holder takes it |
-| The grounds after an inferring or pattern host's [`blarl`](evidentiality.md#evidence-clause) | grounds you assert | the holder's grounds; you do not assert them |
+| The grounds after another channel's [`blarl`](evidentiality.md#evidence-clause) | grounds you assert | the holder's grounds; you do not assert them |
 
-You've seen the event, PLAN, and *so that* under a holder already, and the other words in the second row go to the holder the same way. MAY needs care, because it can also carry the name. Joined to the name it is your guess about Azozon's view, as in `zalazun thomamazozon vudurul.`, *maybe Azozon thinks Alazun left*. As a word of its own under a holder, it is Azozon's guess:
+You've seen the event, PLAN, and *so that* under a holder already, and the other words in the second row go to the holder the same way. With a CAUSE hinge such as `thahum` *because*, the reason is the one the holder gives:
+
+> `zahelan thebamazozon vozumul thahum blarl zalazun vabuvul.`
+>
+> z-Ahelan | th-REPORTED-Azozon | v-scream | [th-because | bl-that-clause] | z-Alazun | v-punch
+>
+> "I hear Azozon thinks Ahelan screams because Alazun punched."
+
+A prescription is the holder's *ought*:
+
+> `zahelan vozuyel thobathel blwuzor theyomazozon.`
+>
+> z-Ahelan | v-sing | [th-physical-ought-invited | bl-←episode-agent.self] | th-CLUES-Azozon
+>
+> "I gather Azozon thinks Ahelan ought to sing, for Ahelan's own health."
+
+MAY needs care, because it can also carry the name. Joined to the name it is your guess about Azozon's view, as in `zalazun thomamazozon vudurul.`, *maybe Azozon thinks Alazun left*. As a word of its own under a holder, it is Azozon's guess:
 
 > `zalazun theyomazozon thomam vudurul.`
 >
@@ -241,7 +257,15 @@ A standalone stance join such as `thul` *no judgment* goes to the holder too:
 
 Here *no judgment* is Azozon's, like any other stance word under the holder. To take no view yourself, say it in a sentence of its own, with no holder.
 
-The last row is about grounds, the fact that tells you a claim holds, given in the sentence after `blarl` on CLUES, PATTERN, or DEDUCED. With no holder you assert that fact. Under a holder it is what the holder goes by, and you do not assert it.
+The last row is about grounds, the fact that tells you a claim holds, given in the sentence after `blarl` on CLUES, PATTERN, or DEDUCED. With no holder you assert that fact. Under a holder, the grounds on a second channel are what the holder goes by, and you do not assert them:
+
+> `zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.`
+>
+> z-Alazun | v-punch | th-REPORTED-Azozon | [th-CLUES | bl-that-clause] | z-Ahelan | v-scream
+>
+> "I hear Azozon thinks Alazun punched, judging by Ahelan's screaming." (the screaming is what Azozon goes by)
+
+Grounds on the seam word itself are yours. In `zalazun vabuvul theyomazozon blarl zahelan vozumul.`, Ahelan's screaming is what tells you that Azozon thinks so, and you assert it.
 
 One place is different: a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation, that the obstacle would have stopped the event. The event and the obstacle are still your claim. Here the obstacle is a noun, English *despite*:
 
@@ -269,7 +293,7 @@ The interlocutors can be the holder on any channel or on MAY. With PLAN, the pla
 >
 > "I gather we both plan to walk."
 
-Pronouns, speech moves, and [speaker attitudes](feelings.md#speaker-attitude) stay yours: `uwen` is still you, the sentence is still your turn, and `theguyom` *hopefully* is still your hope. Someone else's hope is their want, so *Azozon hopes Alazun walks* is the holder with WANT, never with `theguyom`.
+Pronouns, speech moves, and [speaker attitudes](feelings.md#speaker-attitude) stay yours: `uwen` is still you, the sentence is still your turn, and `theguyom` *hopefully* is still your hope. Someone else's hope is their want, so *Azozon hopes Alazun walks* is the holder with WANT (someone else's want, on a later page), never with `theguyom`.
 
 You are never the holder, because your own view needs no seam.
 
@@ -281,7 +305,7 @@ The holder's view is their view now. A channel with a holder still takes its own
 >
 > "I hear Azozon expects Alazun to leave."
 
-Each clause has one holder, which covers the clause and any dependent sentence inside it. A new `/x/` sentence is yours again unless it has its own seam word, and a dependent with its own seam word switches holder for that sentence only. That is how you take a stance on someone else's stance: your stance in the main sentence, theirs in a dependent.
+Each clause has one holder, which covers the clause and any dependent sentence inside it. The one dependent sentence it leaves out is the grounds on the seam word, which are yours. A new `/x/` sentence is yours again unless it has its own seam word, and a dependent with its own seam word switches holder for that sentence only. That is how you take a stance on someone else's stance: your stance in the main sentence, theirs in a dependent.
 
 > `wawethum goyom zarl zalazun wawethum goyom theyomazozon.`
 >

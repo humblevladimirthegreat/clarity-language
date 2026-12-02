@@ -106,7 +106,7 @@ Two hooks with the same vowel chain the same way. In the last row, each *except*
 > "The family, including Azozon and Alazun, walks."
 
 ### Detail on the hook (`/w/`) {#hook-w}
-<!-- Agent summary: detail on the hook itself → a `/w/` word right before the hook (a `/w/` word describes the word right after it); a restrictor works there too; the hook's right-hand piece follows as usual. Same-role hook: the detail describes the *except* / *including* / *rather* / *instead* (`zuvayal wuzugom ul zazozon`, `zuvayal wal ul zazozon`); an `/h/` word in the clause still describes the verb (`zuvayal ul zazozon huzugom vuguyol.` = cooks hesitantly). `wemem al` = *even*: adds B and says B is the one nobody expected. Extra-noun hook: `/w/` before the hook, `/b/` still right after it (`zodozel vezuvel wal al bohahal.`); a `/ɡ/` word after the landmark still describes the landmark. Discourse hook takes `/w/` the same way (`welazem al zazozon vowurol`); `/b/` right after the hook → still an extra-noun hook. -->
+<!-- Agent summary: detail on the hook itself → a `/w/` word right before the hook (a `/w/` word describes the word right after it); a restrictor works there too; the hook's right-hand piece follows as usual. Same-role hook: the detail describes the *except* / *including* / *rather* / *instead* (`zuvayal wuzugom ul zazozon`, `zuvayal wal ul zazozon`); an `/h/` word in the clause still describes the verb (`zuvayal ul zazozon huzugom vuguyol.` = cooks hesitantly). Between two people, plain `al` adds the second in the first's role (`zalazun al zazozon vowurol.` = Alazun walks, and Azozon does too); `wemem al` = *even*: adds B and says B is the one nobody expected (`zalazun wemem al zazozon vowurol.`). Extra-noun hook: `/w/` before the hook, `/b/` still right after it (`zodozel vezuvel wal al bohahal.`); a `/ɡ/` word after the landmark still describes the landmark. Discourse hook takes `/w/` the same way (`welazem al zazozon vowurol`); `/b/` right after the hook → still an extra-noun hook. -->
 
 To add detail to the hook itself (*hesitantly excepting*, *never excepting*), put a `/w/` word right before the hook. A `/w/` word always describes the word *right after* it, and a hook takes one the same way a `/ɡ/` or `/h/` word does. A [restrictor](/restrictors) works there too. The hook's right-hand piece follows as usual.
 
@@ -140,7 +140,15 @@ An `/h/` word in the clause still describes the verb. Compare hesitation on the 
 
 **Compare with:** in `zuvayal ul zazozon hadurom vuguyol`, the haste describes the *cooking*, not the except.
 
-A surprise word on the *including* hook gives English *even*. In **`wemem al`**, the `al` adds B as usual, and `wemem`, the detail on it, says that B is the one nobody expected.
+Between two people, `al` adds the second one in the first one's role. A surprise word on that hook gives English *even*.
+
+> `zalazun al zazozon vowurol.`
+>
+> z-Alazun | including | z-Azozon | v-walk
+>
+> "Alazun walks, and Azozon does too."
+
+In **`wemem al`**, the `al` adds B as usual, and `wemem`, the detail on it, says that B is the one nobody expected.
 
 > `zalazun wemem al zazozon vowurol.`
 >
