@@ -82,7 +82,10 @@ function readStanceList(unit: HUnit, key: string, here: Here): void {
 
 function readH(unit: HUnit, here: Here, clause: Clause): void {
   const word = unit.word;
-  const key = wordKey(word, unit.closes);
+  // A standalone `/th/` join reads under the key the scope stage filed it by: a stance frame, or none when it is an
+  // asked `-r` blank (verb-and-stance-joins.md#standalone-stance-joins).
+  const standalone = word.family.kind === "joinMarker" ? here.reading.frames.find((f) => f.words[0] === word && f.key.endsWith(":standalone")) : undefined;
+  const key = standalone?.key ?? wordKey(word, unit.closes);
   const aside = asideDetail(word, here);
   if (aside) {
     // A `th(…)` or `h(…)` aside comments on the sentence or the action: a detail of the claim, no frame (spans.md#asides-th).

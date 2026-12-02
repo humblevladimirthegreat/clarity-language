@@ -1191,6 +1191,19 @@ describe("reader (R9): a `/th/` join that closes stance words reads as one stanc
     assert.equal(reading.stanceLists, undefined);
     assert.deepEqual(families(reading), ["polarity"]);
   });
+
+  it("verb-and-stance-joins.md#standalone-stance-joins: `thal` and `thual` alone are stance frames under their own keys", () => {
+    for (const [gloss, key] of [
+      ["z-Azozon | v-walk | th-and", "joinSeries:a:standalone"],
+      ["z-Azozon | v-walk | th-everything-but", "joinSeries:ua:standalone"],
+    ] as const) {
+      const reading = one(gloss);
+      assert.equal(reading.stanceLists, undefined);
+      assert.deepEqual(families(reading), ["stance"]);
+      assert.equal(frame(reading, "stance").key, key);
+      assert.equal(reading.unread.length, 0);
+    }
+  });
 });
 
 describe("reader (B0): *no K* and a range on a counted noun", () => {

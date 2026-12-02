@@ -69,6 +69,26 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(orders(after!), ["polarity>stance clause.md#which-covers-which"]);
   });
 
+  it("a standalone /th/ join of another series is a stance frame (verb-and-stance-joins.md#standalone-stance-joins)", () => {
+    const [and] = scopeOf("z-Azozon | v-walk | th-and");
+    assert.deepEqual(and!.frames.map((f) => `${f.key} ${f.family} ${f.word.raw}`), ["joinSeries:a:standalone stance thal"]);
+    const [but] = scopeOf("z-Azozon | v-walk | th-everything-but");
+    assert.deepEqual(but!.frames.map((f) => f.key), ["joinSeries:ua:standalone"]);
+  });
+
+  it("an asked standalone -r join is a blank and makes no frame (verb-and-stance-joins.md#standalone-stance-joins)", () => {
+    const [scope] = scopeOf("y-question | th-why | z-Azozon | v-walk");
+    assert.deepEqual(scope!.frames.map((f) => f.key), ["edge:force"]);
+  });
+
+  it("a standalone /th/ join and MAY pair by text order, both ways (the stance text-order rows)", () => {
+    const words = (scope: ClauseScope) => scope.order.map((o) => `${o.over.word.raw}>${o.under.word.raw} ${o.anchors[0]}`);
+    const [before] = scopeOf("th-MAY | z-Azozon | v-walk | th-and");
+    assert.deepEqual(words(before!), ["thomam>thal clause.md#which-covers-which"]);
+    const [after] = scopeOf("th-and | z-Azozon | v-walk | th-MAY");
+    assert.deepEqual(words(after!), ["thal>thomam clause.md#which-covers-which"]);
+  });
+
   it("a join right after a stance word is that word's list, not a frame", () => {
     const [scope] = scopeOf("z-Azozon | v-walk | [th-MAY | th-not]");
     assert.deepEqual(scope!.frames.map((f) => f.family), ["stance"]);

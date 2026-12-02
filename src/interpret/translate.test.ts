@@ -186,6 +186,13 @@ describe("translate: encoding", () => {
     assert.equal(t.notes[0]!.frame.key, "joinSeries:u:standalone");
   });
 
+  it("R1-9: standalone thal keeps the claim and notes the stance frame (verb-and-stance-joins.md#standalone-stance-joins)", () => {
+    const t = program("zazozon vowurol thal.");
+    assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.equal(t.notes.length, 1);
+    assert.equal(t.notes[0]!.frame.key, "joinSeries:a:standalone");
+  });
+
   it("a frame with no row leaves its reading out, reported", () => {
     const t = program("zazozon vowurol.", fromGloss("y-question | z-Azozon | v-walk"));
     assert.deepEqual(t.readings, ["t:0.0"]);
