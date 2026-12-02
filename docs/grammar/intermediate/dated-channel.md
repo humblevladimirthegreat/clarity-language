@@ -13,16 +13,17 @@ Inbound links: npm run page-refs -- dated-channel.md
 English counts time from now (*three hours ago*, *in three hours*); in Ageben you put that amount of time right after the word that says how you know, so a dated claim always says how you know it. For *now* and *today*, that amount is zero.
 
 ### Counting time from now {#counting-from-now}
+<!-- Agent summary: offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now. Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blagorum grugel vudurul.` = left three hours ago vs `zalazun thebam blagorum gragel vudurul.` = leaves in three hours. Dates the event, not the moment you learned about it. Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`). No bare *ago* word → a dated claim always says how you know it. Sign per channel: `thevum` MEMORY `-` only; `thugem` LIVE no offset; `thubom` PATTERN either (`-` it happened then, if the pattern held; `+` it will, if the pattern holds); `theyom` CLUES, `thebam` REPORTED, `thabem` INTUITION either; PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`). Wrong sign on a one-way word = not a sentence. A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time. Time hinge (`harum`, `huvahum`, `habam`, `halam`, `herom`) with a signed measure in its `/b/` counts from now too; no channel needed on the hinge, but its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count): `yol vuhamum zawan harum blazurom grabal.`, `zazozon thebam vowurol harum blazurom grabal.`; an absolute date in the hinge (`harum bl_#22,7`) needs none of this. A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday). Absolute clock or date (`h_#22,7`) dates the event with no channel; RESIDUE and FORMER take no offset. A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply; digitless `blrel` = at some date or time. -->
 
-English *three hours ago* and *in three hours* count from now. Ageben counts from the channel instead: put a time [measure phrase](/measures-and-percent#measure-phrases) in `/b/` immediately after the channel word, and it becomes the **offset**, how far the event sits from now. The amount is **signed**: `-` is earlier than now, `+` is later than now. The offset always dates the event, not the moment you learned about it.
+English *three hours ago* and *in three hours* count from now. In Ageben the amount goes with the channel word, the `/th/` word that says how you know the claim. Put a time [measure phrase](/measures-and-percent#measure-phrases), a unit noun with its number after it, in `/b/` immediately after the channel word, and it becomes the **offset**, how far the event sits from now. The amount is **signed**: `-` is earlier than now, `+` is later than now.
 
-Any other noun in that `/b/` is the [source](/evidentiality#source). There is no bare *ago* word, so a dated claim always says how you know it.
+Watch the number in this pair. `grugel` is minus three, with the minus marker `ru`, and `gragel` is plus three, with `ra`:
 
-> `zazozon thevum blagorum grugel vowurol.`
+> `zalazun thebam blagorum grugel vudurul.`
 >
-> z-Azozon | [th-MEMORY | [bl-hour | g-minus-three]] | v-walk
+> z-Alazun | [th-REPORTED | [bl-hour | g-minus-three]] | v-departure
 >
-> "I saw Azozon walk three hours ago."
+> "I hear Alazun left three hours ago."
 
 > `zalazun thebam blagorum gragel vudurul.`
 >
@@ -30,7 +31,19 @@ Any other noun in that `/b/` is the [source](/evidentiality#source). There is no
 >
 > "I hear Alazun leaves in three hours."
 
-Some channels only point one way:
+The offset always dates the event, not the moment you learned about it. In the first sentence, three hours ago is when Alazun left, whenever it was that you heard.
+
+There is no bare *ago* word, so a dated claim always says how you know it. With MEMORY `thevum`, the offset dates something you saw yourself:
+
+> `zazozon thevum blagorum grugel vowurol.`
+>
+> z-Azozon | [th-MEMORY | [bl-hour | g-minus-three]] | v-walk
+>
+> "I saw Azozon walk three hours ago."
+
+Only a time measure is an offset. Any other noun in that `/b/` is the [source](/evidentiality#source), who or what you got the claim from: `zalazun thebam blazozon vudurul.` is *Alazun left, according to Azozon*.
+
+Not every channel takes both signs:
 
 | Channel | Sign | Why |
 |---------|------|-----|
@@ -40,23 +53,15 @@ Some channels only point one way:
 | `theyom` CLUES, `thebam` REPORTED, `thabem` INTUITION | `-` or `+` | the channel does not fix the time |
 | [PLAN](/intention#plan-predict) `thagom` | `+` only | the intended act is later |
 
-The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a sentence.
+The table's first and last rows are the one-way words. What you remember has already happened, so `thevum` takes a minus offset. What you plan to do is still to come, so `thagom` takes a plus offset:
 
-A [carried](/evidentiality#carry-forward) channel keeps its offset. Date the first sentence of a story, and the bare sentences after it happen then too, so a past story needs no tense and no offset on every line. A new offset sets a new time for the sentences after it.
+> `zuwen thagom blazurom grabal vudurul.`
+>
+> z-speaker | [th-plan-itinerary | [bl-day | g-one]] | v-departure
+>
+> "I plan to leave tomorrow."
 
-> `zazozon thevum blazurom grubal vowurol. zazozon vehohel.`
->
-> z-Azozon | [th-MEMORY | [bl-day | g-minus-one]] | v-walk . z-Azozon | v-sit
->
-> "I saw Azozon walk yesterday. Azozon sat down." (the sitting was yesterday too, as I remember)
-
-A signed measure in the `/b/` of a [time hinge](/dependents#time-hinges) (`harum` *until*, `huvahum` *by*, `habam` *before*, `halam` *after*, `herom` *during*) counts from now, the same way. The hinge itself needs no channel, but its clause must already be a command, a request, a prohibition, or a plan, or carry a channel of its own (a channel carried from an earlier sentence does not count). So a command or a plan can name a day without saying how anyone knows, while a plain statement cannot use a hinge to slip in a past or future without saying how you know it. An absolute date in the hinge (`harum bl_#22,7`) needs none of this.
-
-> `yol vuhamum zawan harum blazurom grabal.`
->
-> y-command | v-confidentiality | z-listener | [h-until | [bl-day | g-one]]
->
-> "Keep the secret until tomorrow."
+The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a sentence. If you want *Azozon walks in three hours*, `thevum` can't take `gragel`, so use a channel that takes `+`, as REPORTED does in the pair above. LIVE `thugem` takes no offset of either sign, because a LIVE scene is in view now.
 
 With `thubom` PATTERN, a past offset says it happened then, if the pattern held.
 
@@ -66,7 +71,35 @@ With `thubom` PATTERN, a past offset says it happened then, if the pattern held.
 >
 > "Going by the pattern, Alazun slept three hours ago."
 
-A channel used as a comparison [bar](/bars#bars) takes the same offset, which dates the bar: MEMORY with a day before is *than yesterday*.
+Change `grugel` to `gragel` and it's *Going by the pattern, Alazun sleeps in three hours*: it will happen, if the pattern holds.
+
+A channel [carries forward](/evidentiality#carry-forward): your later claims with no channel keep it, and they keep its offset too. Date the first sentence of a story, and the bare sentences after it happen then too, so a past story needs no tense and no offset on every line. A new offset sets a new time for the sentences after it.
+
+> `zazozon thevum blazurom grubal vowurol. zazozon vehohel.`
+>
+> z-Azozon | [th-MEMORY | [bl-day | g-minus-one]] | v-walk . z-Azozon | v-sit
+>
+> "I saw Azozon walk yesterday. Azozon sat down." (the sitting was yesterday too, as I remember)
+
+A [time hinge](/dependents#time-hinges) takes an event or period in a `bl-` word right after it: `harum` *until*, `huvahum` *by*, `habam` *before*, `halam` *after*, `herom` *during*. A signed measure in that `/b/` counts from now, the same way as on a channel. The hinge itself needs no channel, so a command can name a day without saying how anyone knows:
+
+> `yol vuhamum zawan harum blazurom grabal.`
+>
+> y-command | v-confidentiality | z-listener | [h-until | [bl-day | g-one]]
+>
+> "Keep the secret until tomorrow."
+
+This works only in some clauses. The hinge's clause must already be a command, a request, a prohibition, or a plan, or carry a channel of its own (a channel carried from an earlier sentence does not count). A plain statement cannot use a hinge to bring in a past or a future without saying how you know it, so it needs a channel word in the same clause:
+
+> `zazozon thebam vowurol harum blazurom grabal.`
+>
+> z-Azozon | th-REPORTED | v-walk | [h-until | [bl-day | g-one]]
+>
+> "I hear Azozon walks until tomorrow."
+
+Take `thebam` out and this is not a sentence. An absolute date in the hinge (`harum bl_#22,7`) needs none of this.
+
+A channel word can also be a comparison [bar](/bars#bars): written right before a rank join such as `zol`, it says what you rank against. There it takes the same offset, which dates the bar: MEMORY with a day before is *than yesterday*.
 
 > `zazozon thevum blazurom grubal zol guzemel.`
 >
@@ -87,8 +120,9 @@ A [date](/digit-strings#time) can also go right after the channel word, in the o
 A date with no digits, `blrel`, is *at some date or time*: the event has a set date, and the sentence does not say which.
 
 ### Now and today {#now}
+<!-- Agent summary: *now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it. The unit sets how wide *now* is: zero hours = right now (`zalazun theyom blagorum gramol vezuvel.`, `zazozon thebam blagorum gramol vozuyel.`), zero days = today (`zazozon thebam blazurom gramol vozuyel.`). Use zero on a channel that takes either sign (PATTERN, CLUES, REPORTED, INTUITION). LIVE `thugem` already = now in view → no offset (`zazozon thugem vowurol.`). MEMORY `-` only, PLAN `+` only → zero is not a sentence on them. -->
 
-English *now* and *today* place the event at the moment you speak. Ageben has no short *now* word: give the channel an offset of zero, so the event sits no time away from that moment. The channel stays, so *now* still says how you know it.
+English *now* and *today* place the event at the moment you speak. Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event sits no time away from that moment. The channel stays, so *now* still says how you know it.
 
 > `zalazun theyom blagorum gramol vezuvel.`
 >
@@ -96,7 +130,13 @@ English *now* and *today* place the event at the moment you speak. Ageben has no
 >
 > "Alazun must be asleep right now."
 
-The unit sets how wide *now* is. Zero hours is *right now*; zero [days](/measures-and-percent#stock-units) is *today*.
+The unit sets how wide *now* is. Zero hours is *right now*; zero [days](/measures-and-percent#stock-units) is *today*. Watch the unit noun in this pair, `agorum` *hour* and then `azurom` *day*:
+
+> `zazozon thebam blagorum gramol vozuyel.`
+>
+> z-Azozon | [th-REPORTED | [bl-hour | g-zero]] | v-sing
+>
+> "I hear Azozon is singing right now."
 
 > `zazozon thebam blazurom gramol vozuyel.`
 >
@@ -104,7 +144,7 @@ The unit sets how wide *now* is. Zero hours is *right now*; zero [days](/measure
 >
 > "I hear Azozon sings today."
 
-Use zero on a channel that takes either sign. LIVE `thugem` already means *now in view*, so it needs no offset. MEMORY takes `-` only and PLAN takes `+` only, so zero is not a sentence on them.
+Use zero on a channel that takes either sign: PATTERN, CLUES, REPORTED or INTUITION. LIVE `thugem` already means *now in view*, so it needs no offset, and `zazozon thugem vowurol.` is *Azozon is walking, I can see it* as it stands. MEMORY takes `-` only and PLAN takes `+` only, so zero is not a sentence on them.
 
 ### Practice {#intermediate-practice}
 
