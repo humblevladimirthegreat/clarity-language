@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- initials.md
 
 English shortens a long title to its initials (*FBI*). Ageben does too: take each root of a long [hyphenated name](/proper-names#multipart-names), in order, and write its first consonant as a [letter code](/number-markers#letter-codes) with `@` (`-n`, an official designation). A root always starts with a vowel, so its first letter would leave only four choices; its first consonant is the letter you hear. The short form lets you name a long-titled office in one short word.
 
-Take an office whose full title is *Book-Courage*. The title is one word, `zanaxalazun`, with the roots `ana` and `alazu` joined by `x`. The first consonant of `ana` is `n` and the first consonant of `alazu` is `l`, so the initials are `nl`. In a sentence, the initials go where the full title would go:
+Take an office whose full title is *Book-Courage*. The title is one word, `zanaxalazun`, with the roots `ana` and `alazu` joined by `x`. The first consonant of `ana` is `n` and the first consonant of `alazu` is `l`, so the initials are `nl`, written `z@_nl`. In a sentence, the initials go where the full title would go:
 
 > `z@_nl vezuyol.`
 >
