@@ -9,6 +9,7 @@ import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
 import { type RolePos, STANDALONE, ownFrames, noRule, marked, withPlural, landmarkOf, unit, adjectives } from "./terms.js";
 import type { Ending } from "./words.js";
+import { numberBlankLeaf } from "./numbers.js";
 
 /** A fill-ask blank in a role (blankTerm). */
 function blankRoleWord(term: Extract<MeaningTerm, { kind: "blank" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
@@ -23,9 +24,15 @@ export const BLANK_TERMS = termEntry(["blank"], blankRoleWord);
  * after it, then any adjectives.
  */
 export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: string, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
-  const { series, ending, hook, plural, ...rest } = term.values ?? {};
+  const { series, ending, hook, plural, number, marker, ...rest } = term.values ?? {};
   void plural;
+  void marker;
   if (Object.keys(rest).length || ownFrames(term.frames).length) throw noRule("a blank with its own frame");
+  // A number blank (digitless-exponents.md#how-many: `drar`), its number on -r with no join, hook or adjective.
+  if (number !== undefined) {
+    if (series !== undefined || hook !== undefined || ending !== "r" || term.details?.length) throw noRule("a number blank with a word on it");
+    return marked(term.frames, withPlural(numberBlankLeaf(number, pos), term.values));
+  }
   // A number blank (`grar`, digitless-exponents.md#how-many) keeps its number word, not a join.
   if (!series || ending !== "r") throw noRule("a number blank");
   const plain = fillAskGloss(`${pos}${series}${ending}`, tables);

@@ -8,7 +8,8 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
-import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf } from "./numbers.js";
+import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
+import { quoteVerbWord } from "./terms-quote.js";
 import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
@@ -435,7 +436,12 @@ function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListStyle): 
   if (term.kind === "list") return listGloss(term, "v", undefined, listWriters((m) => verbTerm(m, tables), tables, style), term.members.length ? { ...style, standalone: true } : style);
   if (term.kind === "blank") return blankTerm(term, "v", tables, style);
   if (term.kind === "clause") return clauseVerb(term, tables);
+  if (term.kind === "quote") return quoteVerbWord(term, tables);
   if (term.kind !== "thing") throw noRule(`a ${term.kind} verb`);
+  // A number as the action (special-values.md: `vrawal`), written by its number, not its spelling.
+  if (term.values.number !== undefined && !term.details.length && !ownFrames(term.frames).length) {
+    return marked(term.frames, withPlural(numberVerbLeaf(term.values.number, term.values.ending), term.values));
+  }
   // A built verb's hosted party (label-seams.md: `venumuthel blalazun`) is its `bl-` word, right after it.
   const [hosted, ...rest] = term.details;
   const party = hosted?.key === "slot:hosted" && hosted.hosted && term.values.built && !rest.length ? hosted.hosted : undefined;

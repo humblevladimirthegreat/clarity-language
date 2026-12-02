@@ -27,3 +27,8 @@ function quoteRoleWord(term: Extract<MeaningTerm, { kind: "quote" }>, pos: RoleP
 }
 
 export const QUOTE_TERMS = termEntry(["quote"], quoteRoleWord);
+
+/** A cite in the verb slot (spans.md#pos: `v[vezohul]`, `v-CITE[v-stop]`): its sentence under `v`. */
+export function quoteVerbWord(term: Extract<MeaningTerm, { kind: "quote" }>, tables: ClassifyTables): string {
+  return citeGloss("v", term.readings, (reading) => claimGloss(reading, tables));
+}

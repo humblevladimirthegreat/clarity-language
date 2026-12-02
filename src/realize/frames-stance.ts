@@ -15,6 +15,7 @@ import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
 import { frameEntry } from "./entries.js";
 import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
+import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
 
 /**
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
@@ -42,6 +43,7 @@ const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "t
   "overlay:decision:th": ["intention", "th"],
   "overlay:attempt:h": ["intention", "h"],
   "lexReading:ability": ["ability", "h"],
+  "lexReading:number:th": ["stance", "th"],
 };
 
 /**
@@ -58,6 +60,8 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   // A stance word on an ordinary root is that root on its ending (speech-manner.md#speech-manner).
   if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending");
   // The hostless ability word on the clause (can-and-cant.md#ability-fallback) is its letter, ability vowel and ending.
+  // A number on `/th/` (number-roles.md, special-values.md) is its number, marker and ending.
+  if (isStanceNumber(frame)) return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "number" || key === "marker" || key === "ending");
   if (frame.family === "ability") return !frame.hosted && !frame.holderHost && frame.values.pos === "h" && Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost));
 }
@@ -113,6 +117,10 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
     }
     if (ending !== "l" && ending !== "m" && ending !== "n") throw new Unrealized("noRule", `a stance word on -${ending}`);
     return leafOf("th", root, ending, tables);
+  }
+  if (isStanceNumber(frame)) {
+    if (holder) throw new Unrealized("noRule", "a holder on a stance number");
+    return numberStanceGloss(frame);
   }
   if (frame.family === "ability") {
     // Read off the gloss index by its spelling: the hostless ability root, `x`, the ability vowel and the ending.

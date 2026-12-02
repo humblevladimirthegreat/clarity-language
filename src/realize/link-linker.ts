@@ -12,6 +12,7 @@ import { builtLeaf } from "./built.js";
 import { linkEntry } from "./entries.js";
 import { leafOf, noRule, stemLabel, withPlural } from "./terms.js";
 import { leaf, type Ending } from "./words.js";
+import { linkerNumberLeaf } from "./numbers.js";
 
 /**
  * A topic word's leaf (topic.md#topic): an introduce on `-l`, `-m` or `-n` as the noun on its ending (`x-dog`,
@@ -47,6 +48,11 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   if (values?.gloss) {
     if (values.ending === "r") return false;
     words.linkers.push(`x-${values.gloss}`);
+    return true;
+  }
+  // A number word as a linker (special-values.md#special-number-as-discourse: `xrowal`, *finally*), by its number.
+  if (values?.number !== undefined && !link.to) {
+    words.linkers.push(linkerNumberLeaf(values.number, values.ending));
     return true;
   }
   // A resumed linker (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes (`to`) and

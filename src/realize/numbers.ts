@@ -124,6 +124,35 @@ function onR(num: Num, pos: string, blank: boolean): string {
   return `${pos}-${blank ? labels.ask : labels.some}`;
 }
 
+/**
+ * A number blank in a role (digitless-exponents.md#how-many: `drar`, *how many?*; `bror`, *which place?*): the
+ * blank of its marker under `pos`, from the number the meaning view keeps.
+ */
+export function numberBlankLeaf(number: string | undefined, pos: string): string {
+  return onR(numOfBody(number), pos, true);
+}
+
+/** A number as the action (special-values.md: `vrawal`, *goes to infinity*): its label under `v` on its ending. */
+export function numberVerbLeaf(number: string | undefined, ending: string | undefined): string {
+  return leafOf(numOfBody(number), "v", ending, true);
+}
+
+/** A digitless rank as a sentence linker (special-values.md#special-number-as-discourse), by its shorthand body. */
+const LINKER_RANK: Record<string, string> = { "#e": "finally", "#e-": "starting-with", "#-": "starting-with" };
+
+/**
+ * A number word as a sentence linker (special-values.md#special-number-as-discourse): `xrowal` *finally*, `xrowul`
+ * *starting with*, else the number's own label under `x` on its ending (`x#3e2`).
+ */
+export function linkerNumberLeaf(number: string | undefined, ending: string | undefined): string {
+  const num = numOfBody(number);
+  const rank = num.groups.length ? undefined : LINKER_RANK[`${num.marker}${num.exp}`];
+  if (!rank) return leafOf(num, "x", ending);
+  const suffix = ENDING_SUFFIX[ending ?? ""];
+  if (suffix === undefined) throw noRule(`a number linker on -${ending ?? "?"}`);
+  return `x-${rank}${suffix}`;
+}
+
 /** A digitless signed number on `/b/`, an unmeasured offset from now (evidentiality.md#forecast), by its sign. */
 const OFFSET: Record<string, string> = { "+": "later", "-": "earlier" };
 
@@ -223,11 +252,12 @@ export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, p
  */
 export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: MeaningTerm) => string): string {
   if (detail.content || detail.details?.length || detail.frames?.length) throw noRule("a number with a detail or frame");
-  // The count blank on a noun (digitless-exponents.md#how-many: `dogozelx grar`), which the reader marks by a hosted blank.
+  // The count blank on a noun (digitless-exponents.md#how-many: `dogozelx grar`), which the reader marks by a hosted
+  // blank; with none, an unnamed amount (digitless-exponents.md#digitless: `g-some-amount`).
   if (detail.values.ending === "r") {
-    if (detail.hosted?.kind !== "blank") throw new Unrealized("missingValue", "a number on -r with no blank mark in the view");
+    if (detail.hosted && detail.hosted.kind !== "blank") throw noRule("a number on -r with a hosted word");
     if (detail.values.gloss) throw noRule("a number with a reading of its own");
-    return onR(numOfBody(detail.values.number), "g", true);
+    return onR(numOfBody(detail.values.number), "g", detail.hosted?.kind === "blank");
   }
   if (detail.hosted && !landmark) throw noRule("a number with a hosted word");
   if (detail.values.gloss) throw noRule("a number with a reading of its own");

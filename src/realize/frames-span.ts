@@ -19,7 +19,8 @@ export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
   const hosted = frame.hosted;
   if (!hosted) throw missing("a span whose words the view does not hold");
   if (hosted.kind !== "quote" || frame.party || frame.inner?.length || frame.details?.length) return false;
-  if (!Object.values(slots.view.claim.roles).includes(hosted)) return false;
+  // A cite in the verb slot (spans.md#pos: `v[vezohul]`) is written by the verb word (terms.ts `verbWord`).
+  if (slots.view.claim.verb !== hosted && !Object.values(slots.view.claim.roles).includes(hosted)) return false;
   if (frame.values.ending !== "l") throw missing(`a cite's mark (on -${frame.values.ending ?? "?"})`);
   return true;
 }
