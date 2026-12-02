@@ -11,6 +11,7 @@ import type { ListStyle } from "./lists.js";
 import { assignedTags } from "./tags.js";
 import { actOrder, isStatementAct } from "./acts.js";
 import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
+import { offsetGroundsDetail } from "./grounds-offset.js";
 import { placeHinges, type ClauseTerm } from "./frames-hinge.js";
 import { placeSays } from "./frames-say.js";
 import { earlyPieces } from "./frames-order.js";
@@ -199,7 +200,9 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     detail.hosted?.kind === "blank" || detail.values.ask === "fillAsk" || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, (detail) => adverb(detail, tables), writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
-  const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail) && !occasions.has(detail)));
+  // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
+  const grounds = offsetGroundsDetail(view);
+  const details = placeAll(claim.details.filter((detail) => !hostsBlank(detail) && !occasions.has(detail) && detail !== grounds));
   const asked = placeAll(claim.details.filter(hostsBlank));
   const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after, ...asked.hinges];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).
@@ -254,7 +257,10 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act))) : "statement";
   // A fill-ask puts its blank first and the rest in statement order (questions.md#fill-ask).
   const blankRole = placed.findIndex((r, i) => roles[i] !== "b" && claim.roles[r]!.kind === "blank");
-  const blankFirst = actOrdered !== "command" && (askedFirst.length > 0 || blankRole >= 0 || claim.predicate.some((term) => term.kind === "blank"));
+  // A predicate whose degree word is the blank is asked as a blank predicate is (digitless-exponents.md#how-big: `yel wrar gelazem zodozel`).
+  const askedPredicate = (term: MeaningTerm): boolean =>
+    term.kind === "blank" || ("details" in term && !!term.details?.some((d) => d.details?.some((degree) => degree.hosted?.kind === "blank")));
+  const blankFirst = actOrdered !== "command" && (askedFirst.length > 0 || blankRole >= 0 || claim.predicate.some(askedPredicate));
   const order = blankFirst ? "statement" : actOrdered;
   const lead = order === "question" ? (groups.shift() ?? []) : blankRole >= 0 && blankFirst ? groups.splice(blankRole, 1)[0]! : [];
   const before = groups.flat();

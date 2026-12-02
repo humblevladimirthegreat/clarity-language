@@ -44,16 +44,24 @@ export function sayGloss(frame: MeaningFrame, tables: ClassifyTables): string {
 
 /**
  * The frame pairs a say word is in: one that covers another frame goes first in the body (frames-order.ts), else after
- * the outcome; an unordered pair is a gap, and so is a denied verb list, whose denial the view does not order against
- * the say word (say-tense.md: "Put permission before the verb and deny the act"), a reader gap.
+ * the outcome; an unordered pair is a gap, and so is a denied verb list whose denial the view does not show the say
+ * word covering (`termOrder`, coversVerb).
  */
 function checkPlace(view: MeaningReading, index: number): void {
   const says = (i: number): boolean => view.frames[i]?.family === "say";
   for (const [a, b] of view.unordered) if ((a === index || b === index) && !(says(a) && says(b))) throw noRule("a say word unordered against another frame");
   const verb = view.claim.verb;
-  if (verb?.kind === "list" && verb.frames?.some((f) => f.family === "polarity")) {
+  if (verb?.kind === "list" && verb.frames?.some((f) => f.family === "polarity") && !coversVerb(view, index)) {
     throw new Unrealized("missingValue", "a say word beside a denied verb: the view does not say which covers which");
   }
+}
+
+/**
+ * True when the say word covers a frame on the verb (`termOrder`), as a denied verb list's denial (say-tense.md: "Put
+ * permission before the verb and deny the act", `zazozon hwuvam vowurol vul`): it goes first in the body, before it.
+ */
+function coversVerb(view: MeaningReading, index: number): boolean {
+  return (view.termOrder ?? []).some((pair) => pair.over === index && pair.term === "verb");
 }
 
 /** The say words' indices in the order they cover each other (clause.md#which-covers-which), else in text order. */
@@ -82,7 +90,7 @@ export function placeSays(slots: FrameSlots): string[] {
   const late: string[] = [];
   for (const index of sayOrder(view, slots.says)) {
     const word = attempt(view.frames[index]!.key, () => (checkPlace(view, index), sayGloss(view.frames[index]!, tables)), PLACEHOLDER);
-    if (word !== PLACEHOLDER && coversLater(view, index)) slots.early.push({ index, pieces: [word] });
+    if (word !== PLACEHOLDER && (coversLater(view, index) || coversVerb(view, index))) slots.early.push({ index, pieces: [word] });
     else late.push(word);
   }
   return late;

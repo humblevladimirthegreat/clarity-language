@@ -1,0 +1,29 @@
+/**
+ * The realizer on a forecast channel with grounds (grounds-offset.ts, evidentiality.md#evidence-clause): the channel
+ * writes its offset, then the grounds clause's stand-in word, and the clause follows the body.
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { loadDefaultTables } from "../parse/index.js";
+import { readTurn } from "../round-trip/corpus.js";
+import { project } from "./meaning.js";
+import { realize } from "./realize.js";
+
+const tables = loadDefaultTables();
+
+/** Each reading of a text realized: its spelling, or its gap's detail. */
+function realized(text: string): string[] {
+  return project(readTurn(text, tables), tables).map((view) => {
+    const out = realize(view, tables);
+    return "ageben" in out ? out.ageben : out.gap.detail;
+  });
+}
+
+describe("realizer: a forecast channel with grounds", () => {
+  it("keeps the offset and puts the grounds after it (evidentiality.md#evidence-clause)", () => {
+    for (const text of ["verulal thubol blral blarl zugalal gagulel.", "verulal theyol blarl zugalal gagulel."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
+});

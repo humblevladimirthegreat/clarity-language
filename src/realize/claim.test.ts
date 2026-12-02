@@ -46,3 +46,9 @@ describe("realizer: a lone noun and its /ɡ/ predicate", () => {
     }
   });
 });
+
+describe("realizer: a predicate whose degree word is the blank", () => {
+  it("writes it first, as a blank predicate (questions.md#fill-ask, digitless-exponents.md)", () => {
+    assert.deepEqual(realized("yel wrar gelazem zodozel."), ["yel wrar gelazem zodozel."]);
+  });
+});

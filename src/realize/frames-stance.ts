@@ -16,6 +16,7 @@ import { seamGloss } from "../parse/gloss-inverse.js";
 import { frameEntry } from "./entries.js";
 import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
 import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
+import { offsetGroundsOf } from "./grounds-offset.js";
 
 /**
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
@@ -95,12 +96,12 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
  * its `bl-` word right after it (evidentiality.md#source, dated-channel.md#counting-from-now). The unpicked marker
  * (knowing.md#when-unsure) goes right before it, in its unit (unpicked.ts).
  */
-export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter): string {
-  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, holder, clause)));
+export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter, grounds?: ClauseTerm): string {
+  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, holder, clause, grounds)));
 }
 
 /** A MAY or channel word with no unpicked marker before it, as {@link stanceWordGloss} writes it. */
-function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter): string {
+function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter, grounds?: ClauseTerm): string {
   if (frame.family === "sake") {
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
     return sakeWordGloss(frame, tables);
@@ -134,7 +135,12 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");
   const letter = STANCE_WORDS[frame.key]?.[1] ?? "th";
   const word = holder ? `${letter}-${gloss}-${holderLabel(holder, tables)}` : `${letter}-${gloss}`;
-  return frame.hosted ? unit([word, sourceOf(frame.hosted, tables, clause)]) : word;
+  if (!frame.hosted) return word;
+  const source = sourceOf(frame.hosted, tables, clause);
+  // A forecast's grounds follow its offset (evidentiality.md#evidence-clause: "keep the offset `blral` and put `blarl` after it").
+  if (!grounds) return unit([word, source]);
+  if (!clause) throw new Unrealized("noRule", "an evidence clause where no stand-in word can host it");
+  return unit([word, unit([source, clause(grounds)])]);
 }
 
 /** Writes a hosted clause's stand-in word on `bl`, its clause kept for after the body (body-stand-in.ts). */
@@ -286,9 +292,10 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
   const framedNouns = new Set(slots.framed.keys());
   for (const index of stanceOrder(view, slots.stances)) {
     const write = (): void => {
-      const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause);
+      const grounds = offsetGroundsOf(view, view.frames[index]!);
+      const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause, grounds);
       const place = stancePlace(view, index, framedNouns);
-      if (hostsClause(view.frames[index]!)) {
+      if (hostsClause(view.frames[index]!) || grounds) {
         if (place === "early") throw new Unrealized("noRule", "an evidence clause on a stance word that covers a framed noun");
         slots.grounds.push(word);
       } else if (place === "early") slots.early.push({ index, pieces: [word] });
