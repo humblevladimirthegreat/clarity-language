@@ -15,23 +15,45 @@ Inbound links: npm run page-refs -- spans-as-words.md
 A span is written only, with no spoken form of its own. In a sentence it can stand like a word: a word as spelling, a noun, an adjective before the noun, or one thing a title names.
 
 ### Written only {#written-only}
+<!-- Agent summary: a span is written only: no word for its open or close, no spoken resume; aloud, say the words inside it and say its marks as words. Cite `[…]` and opaque (angle brackets) work the same apart from what is inside: same role letters in the same places, same `~` / `@` marks, same topic and `/y/` rules. Only difference: inside read as Ageben (cite) or not (opaque: foreign, code, a name not to be read as Ageben). -->
 
-When you read a sentence aloud, a span has no spoken form of its own: there is no word for its open or close, and no spoken resume for it. You say the words inside it, and say its marks as words.
+When you read a sentence aloud, a span has no spoken form of its own: there is no word for its open or close, and no spoken resume for it. You say the words inside it, and you say its marks as words.
 
-Apart from what is inside, `[…]` and <code>&lt;…&gt;</code> work the same way: the same role letters in the same places, the same `~` / `@` marks, the same topic and `/y/` rules. The one difference is whether the inside is read as Ageben. Use `[…]` when the inside is Ageben, and <code>&lt;…&gt;</code> when it is foreign, code, or a name you do not want read as Ageben.
+The two kinds of bracket work the same way apart from what is inside. `[…]` and <code>&lt;…&gt;</code> take the same role letters in the same places, the same `~` / `@` marks, and the same topic and `/y/` rules. The one difference is whether the inside is read as Ageben. Use `[…]` when it is:
+
+> `zalazun d[odoze] varuyol.`
+>
+> z-Alazun | d-CITE["odoze"] | v-write
+>
+> "Alazun writes “odoze.”"
+
+Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do not want read as Ageben:
+
+> <code>zalazun d&lt;kimchi&gt; varuyol.</code>
+>
+> z-Alazun | d-OPAQUE["kimchi"] | v-write
+>
+> "Alazun writes “kimchi.”"
 
 ### Mention {#mention}
+<!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-` adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span; anywhere else the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.`). No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
 
-To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span. That is a **mention**: it is about the letters, not what they mean, and not a quote of what someone said (for that, use a [cite](/spans#writing)). The marker is a [left-bound adjective](/left-bound-adjectives#left-bound-adjectives), so a listener hears *this is a word as spelling* before the span arrives. In English, write *the word …* or *the phrase …* and keep the Ageben spelling (`odoze`, not *dog*).
+To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span. That is a **mention**, and it is about the letters rather than what they mean. It isn't a quote of what someone said either; for that, use a [cite](/spans#writing) with no marker. The marker is a [left-bound adjective](/left-bound-adjectives#left-bound-adjectives), a `gl-` word that describes the next noun, so a listener hears *this is a word as spelling* before the span arrives.
 
-The marker is the *letters* root `ego` as a `gl-` adjective, on `-l` (`glegol`) or `-n` (`glegon`). (cue: 🔤 a word is its letters)
+The marker is the *letters* root `ego` as a `gl-` adjective, on `-l` (`glegol`) or `-n` (`glegon`). (cue: same root as `egol` *letters*: a word is its letters)
 
 | Ageben | Reading |
 |--------|---------|
 | **`glegol`** | the word or phrase as spelling |
 | **`glegon`** | the name-string: a name as spelling |
 
-The span is a [cite](/spans#writing) `[…]` when the spelling is Ageben, and an [opaque](/spans#loans) <code>&lt;…&gt;</code> when it is not. Either way, the marker plus the span fills a role like any noun:
+Use `glegol` for an ordinary word or phrase. The span after it is a [cite](/spans#writing) `[…]` when the spelling is Ageben, and an [opaque](/spans#loans) <code>&lt;…&gt;</code> when it is not. Either way, the marker plus the span fills a role like any noun. The first sentence below is about a dog, and the second is about the word:
+
+> `zodozel gamezem.`
+>
+> z-dog | g-small
+>
+> "A dog is small."
 
 > `glegol z[odoze] gamezem.`
 >
@@ -39,11 +61,15 @@ The span is a [cite](/spans#writing) `[…]` when the spelling is Ageben, and an
 >
 > "The word “odoze” is small."
 
+In English, write *the word …* or *the phrase …* and keep the Ageben spelling (`odoze`, not *dog*). A phrase goes into the cite whole, with its role letters:
+
 > `glegol z[zazozon vozuyel] gamezem.`
 >
 > [gl-MENTION | z-CITE[z-Azozon | v-sing]] | g-small
 >
 > "The phrase “zazozon vozuyel” is small."
+
+A foreign word goes into an opaque span:
 
 > <code>glegol z&lt;kimchi&gt; gamezem.</code>
 >
@@ -51,13 +77,15 @@ The span is a [cite](/spans#writing) `[…]` when the spelling is Ageben, and an
 >
 > "The word “kimchi” is small." (a foreign word)
 
-With `-n`, the mention is a name as spelling (the title, which could be changed), even when the name is one word: `glegon d[onuren]` is not `donuren`. A cite with `@` is the work itself, and that span is for a title of several words (`d@[onuren alazun]`). The one-word *Onuren* as the work is an ordinary `-n` word (`donuren`).
+Use `glegon` when the spelling is a name. The mention is then a name as spelling (the title, which could be changed), even when the name is one word. On its own, `donuren` is *Onuren*, the work or person:
 
-> `zazozon d@[onuren alazun] vegugum.`
+> `zazozon donuren vegugum.`
 >
-> z-Azozon | d-NAME.CITE[Onuren | Alazun] | v-rejection
+> z-Azozon | d-Onuren | v-rejection
 >
-> "Azozon dislikes Onuren Alazun." (the work)
+> "Azozon dislikes Onuren."
+
+`glegon d[onuren]` is only the name:
 
 > `zazozon glegon d[onuren] vegugum.`
 >
@@ -65,9 +93,15 @@ With `-n`, the mention is a name as spelling (the title, which could be changed)
 >
 > "Azozon dislikes the name “onuren.”" (not the work)
 
-**Compare with:** `donuren` is *Onuren* (the work or person). `glegon d[onuren]` is only the name.
+A cite with `@` is the work itself, and that span is for a title of several words (`d@[onuren alazun]`). The one-word *Onuren* as the work is the ordinary `-n` word `donuren` you saw above.
 
-The marker is read as a marker only when it stands directly before a span. Anywhere else the same spelling is the ordinary adjective *lettered*. A mention marker does not go under `/y/`: a call or a reaction is not about a spelling. A `/w/` word is never a marker either, because `/w/` grades a `/ɡ/`, `/h/`, or `/th/` word, never a noun.
+> `zazozon d@[onuren alazun] vegugum.`
+>
+> z-Azozon | d-NAME.CITE[Onuren | Alazun] | v-rejection
+>
+> "Azozon dislikes Onuren Alazun." (the work)
+
+The marker is read as a marker only when it stands directly before a span. Anywhere else the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes the dog. A mention marker does not go under `/y/`, because a call or a reaction is not about a spelling. A `/w/` word is never a marker either, because `/w/` grades a `/ɡ/`, `/h/`, or `/th/` word, never a noun.
 
 A marker before a topic span works the same way:
 
@@ -78,8 +112,9 @@ A marker before a topic span works the same way:
 > "Now, about the word “odoze”: it is small."
 
 ### A span is an ordinary noun {#span-noun}
+<!-- Agent summary: a span fills a role like any noun → a role pointer for that role can point back to it: `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.` = Ahelan wrote that (the quote) down. Same for a loan word or any other span. Pointer on `-l` (`dwudel`) = another one of what the span holds. An aside gives role pointers nothing to point back to. A tag assigned inside a cite or an aside does not hold outside it; a pointer outside never reaches a word inside one. A span on `/v/` (`v[vezohul]`) has no resume pronoun. -->
 
-A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it. After a cite, `dwuder` is *that quote*: the latest thing done to.
+A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it, as it would to a person. After a cite, `dwuder` is *that quote*: the latest thing done to.
 
 > `zalazun d[azozon] vezuyol. zahelan dwuder varuyol.`
 >
@@ -87,23 +122,24 @@ A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) 
 >
 > "Alazun said “Azozon.” Ahelan wrote that down."
 
-The same holds for a loan word or any other span, and `dwudel` is [another one](/pronouns#a-new-one) of what the span holds.
+The same holds for a loan word or any other span. In <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwuder vayebel.</code> (*Azozon saw kimchi. Alazun saw it.*), `dwuder` is the kimchi.
 
-An aside gives role pointers nothing to point back to. A [tag](tag-pronouns.md#naming-with-a-tag) assigned inside a cite or an aside does not hold outside it, and a pointer outside never reaches a word inside one.
+With `-l` in place of `-r`, `dwudel` is [another one](/pronouns#a-new-one) of what the span holds: a new thing of that kind, where `dwuder` is the same one again.
+
+An aside gives role pointers nothing to point back to. A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one.
 
 A span on `/v/` (`v[vezohul]`) has no resume pronoun.
 
 ### Spans before the noun (`gl`) {#gl-spans}
+<!-- Agent summary: a span on `/ɡ/` can come before its noun, the way a `gl-` adjective does: write `gl` before the bracket. It describes the next noun, so a noun must follow it. Works for a loan adjective, a cite and a noun aside. Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks. Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself. -->
 
-A span on `/ɡ/` can also come **before** its noun, the way a [`gl-` adjective](/left-bound-adjectives#left-bound-adjectives) does: write **`gl`** before the bracket. It describes the next noun, so a noun must follow it. A noun aside before the noun (`gl(…)`) keeps the spot after the noun free for a plain adjective that picks out which one.
+A span on `/ɡ/` follows its noun, like any adjective. It can also come **before** its noun, the way a [`gl-` adjective](/left-bound-adjectives#left-bound-adjectives) does: write **`gl`** before the bracket. It then describes the next noun, so a noun must follow it. Both sentences below describe the dog with the same loan adjective, after the noun and then before it:
 
-> `gl(gerulol) zodozel gamezem vowurol.`
+> <code>zodozel g&lt;rouge&gt; vowurol.</code>
 >
-> [gl-ASIDE[g-red] | z-dog | g-small] | v-walk
+> [z-dog | g-OPAQUE["rouge"]] | v-walk
 >
-> "The small dog (it is red) walks."
-
-A loan adjective or a cite leans the same way:
+> "A rouge dog walks."
 
 > <code>gl&lt;rouge&gt; zodozel vowurol.</code>
 >
@@ -111,17 +147,36 @@ A loan adjective or a cite leans the same way:
 >
 > "A rouge dog walks."
 
+A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). An aside there keeps the spot after the noun free for a plain adjective that picks out which one:
+
+> `gl(gerulol) zodozel gamezem vowurol.`
+>
+> [gl-ASIDE[g-red] | z-dog | g-small] | v-walk
+>
+> "The small dog (it is red) walks."
+
 **Compare with:** the [mention](#mention) marker is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.
 
 ### One of a title (`^@`) {#one-of-a-title}
+<!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln` ending; like `-ln` it brings a new thing into the conversation. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it (`zahelan d^@[onuren alazun] vayebel.` = Ahelan sees a copy of Onuren Alazun); `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 
-A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`](proper-names.md#name-instance--ln) ending, and like `-ln` it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)
+A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`](proper-names.md#name-instance--ln) ending, which makes a name mean one thing the name applies to, and like `-ln` it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)
+
+With `@` the sentence is about the product, and with `^@` it is about one phone:
+
+> <code>zalazun d@&lt;iPhone&gt; vayebel.</code>
+>
+> z-Alazun | d-NAME.OPAQUE["iPhone"] | v-see
+>
+> "Alazun sees the iPhone."
 
 > <code>zalazun d^@&lt;iPhone&gt; vayebel.</code>
 >
 > z-Alazun | d-NAME.OPAQUE.instance["iPhone"] | v-see
 >
 > "Alazun sees an iPhone."
+
+A cite takes `^@` the same way, for one copy or one performance of a titled work. `~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:
 
 | Ageben | Use | English |
 |--------|-----|---------|

@@ -14,8 +14,9 @@ Inbound links: npm run page-refs -- quote-contents.md
 A cite holds someone else's words, with their own act word and their own topic. Your sentence around it keeps its own.
 
 ### Act words in a quote {#quote-acts}
+<!-- Agent summary: a quoted question or command keeps its own act word inside the cite (as it keeps a tone mark); the outer sentence is still your claim. `zazozon d[yel zalazun vowurol] vezuyol.` = Azozon said, "Does Alazun walk?"; `zalazun d[yol vowurol] vezuyol.` = Alazun said, "Walk!"; `yel zazozon d[zalazun vowurol] vezuyol.` = you ask whether Azozon said it. Nothing else in your sentence reaches into the cite: your act word and stance words are about your claim that the words were said, never about the words themselves (`thevemem zazozon d[zalazun vowurol] vezuyol.` = you doubt the saying, not the walking; `zazozon d[thevemem zalazun vowurol] vezuyol.` = the doubt is in Azozon's words); the reach of an *every* phrase stops at the cite. -->
 
-A quoted question or command keeps its own [act word](/speech-moves#speech-act-statement-question-command) inside the cite, the same way it keeps a tone mark. The outer sentence is still your claim (*said*), and `yel` or `yol` belongs to the quoted talk.
+A quoted question or command keeps its own [act word](/speech-moves#speech-act-statement-question-command) inside the cite, `yel` for a question or `yol` for a command, the same way it keeps a tone mark. The outer sentence is still your claim (*said*), and the act word belongs to the quoted talk.
 
 > `zazozon d[yel zalazun vowurol] vezuyol.`
 >
@@ -23,7 +24,21 @@ A quoted question or command keeps its own [act word](/speech-moves#speech-act-s
 >
 > "Azozon said, “Does Alazun walk?”"
 
-Nothing else in your sentence reaches into the cite either. Your act word and your stance words are about your claim that the words were said, never about the words themselves, and the reach of an [*every*](/joins#everything-ua) phrase stops at the cite.
+> `zalazun d[yol vowurol] vezuyol.`
+>
+> z-Alazun | d-CITE[y-command | v-walk] | v-tell
+>
+> "Alazun said, “Walk!”"
+
+Where `yel` stands says whose question it is. In front of the whole sentence it is yours, and you are asking whether Azozon said the words:
+
+> `yel zazozon d[zalazun vowurol] vezuyol.`
+>
+> y-question | z-Azozon | d-CITE[z-Alazun | v-walk] | v-tell
+>
+> "Did Azozon say, “Alazun walks”?"
+
+Nothing else in your sentence reaches into the cite either. Your act word and your stance words are about your claim that the words were said, never about the words themselves, and the reach of an [*every*](/joins#everything-ua) phrase stops at the cite. With `thevemem` in front, the doubt is yours:
 
 > `thevemem zazozon d[zalazun vowurol] vezuyol.`
 >
@@ -31,11 +46,29 @@ Nothing else in your sentence reaches into the cite either. Your act word and yo
 >
 > "I doubt Azozon said, “Alazun walks.”" (you doubt the saying, not the walking)
 
+Inside the cite, the same word is part of what Azozon said: `zazozon d[thevemem zalazun vowurol] vezuyol.` is *Azozon said, “I doubt Alazun walks.”*
+
 ### Topics in a quote {#topic-quotes}
+<!-- Agent summary: a topic never carries into a cite or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "About the dog: it is small."); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot find a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
 
-A cite holds someone else's words, so a [topic](topic.md#topic) never carries into it or out of it. The inside of a cite starts with no topic, no [tags](tag-pronouns.md#naming-with-a-tag), and its own targets for [role pointers](/pronouns#role-pointers), and may open with a topic word of its own. When the cite ends, your own topic and tags are as they were.
+A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A cite holds someone else's words, so a topic never carries into it or out of it. The inside of a cite starts with no topic, no [tags](tag-pronouns.md#naming-with-a-tag), and its own targets for [role pointers](/pronouns#role-pointers), and may open with a topic word of its own:
 
-A cite or opaque span can also be a topic word itself, under `/x/`: a titled work, a word as spelling (with the mention marker before it), or a foreign name.
+> `zalazun d[xodozel zalen gamezem] vezuyol.`
+>
+> z-Alazun | d-CITE[x-dog | z-TOPIC | g-small] | v-tell
+>
+> "Alazun said, “About the dog: it is small.”"
+
+When the cite ends, your own topic and tags are as they were. An `/x/` word in front of your own sentence sets your topic and leaves the quote without one, so quoted words that have a topic need their `/x/` word inside the brackets. A `-r` inside a cite cannot find a word outside it: the quoted words were said before the surrounding sentence existed.
+
+An aside works differently. It starts with your topic, and a topic word is not allowed inside it.
+
+| Span | Topic at the start | Topic words inside | Leaks out? |
+|------|--------------------|--------------------|------------|
+| Cite | none | allowed; the cite's own `/x/` word sets its topic | no |
+| Aside | yours | not allowed | n/a |
+
+A cite or opaque span can also be a topic word itself, under `/x/`: a titled work, a word as spelling (with the mention marker before it), or a foreign name. The `/x/` is then on the span, in front of your own sentence, and the topic it sets is yours.
 
 > `x@[onuren alazun] dalen vozuyel.`
 >
@@ -49,12 +82,7 @@ A cite or opaque span can also be a topic word itself, under `/x/`: a titled wor
 >
 > "Now, about Sam: Sam walks."
 
-| Span | Topic at the start | Topic words inside | Leaks out? |
-|------|--------------------|--------------------|------------|
-| Cite | none | allowed; the cite's own `/x/` word sets its topic | no |
-| Aside | yours | not allowed | n/a |
-
-A `-r` inside a cite cannot find a word outside it: the quoted words were said before the surrounding sentence existed.
+A word as spelling takes the mention marker first: `glegol x[odoze] zalen gamezem.` is *Now, about the word “odoze”: it is small.*
 
 ### Practice {#intermediate-practice}
 
