@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #abstract-m: 1 construction home, 1 interpreter row, 1 interpreter class
-- #greeting: 11 construction homes, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice
+- #greeting: 11 construction homes, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 2 canonical choices
 Inbound links: npm run page-refs -- word-endings.md
 -->
 

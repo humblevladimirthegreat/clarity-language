@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #bars: 3 construction homes, 2 rejections, 1 interpreter row, 1 interpreter class, 1 frame key
+- #bars: 3 construction homes, 2 rejections, 1 interpreter row, 1 interpreter class, 1 frame key, 1 canonical choice
 Inbound links: npm run page-refs -- bars.md
 -->
 
