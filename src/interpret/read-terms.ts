@@ -76,11 +76,12 @@ function quoteReadings(word: LexWord, here: Here, quiet = false): Reading[] {
     return [];
   }
   try {
-    // A cite's words start with nothing from outside; an aside's back references point out of it (spans.md#asides-th),
-    // to the terms already read there.
+    // A cite's words start with nothing from outside, so a topic pronoun with no `/x/` word in them is the quoted
+    // speaker's own, left unresolved (quote-contents.md#topic-quotes); an aside's back references point out of it
+    // (spans.md#asides-th), to the terms already read there.
     const aside = family.bracket === "(";
     const passing = aside ? here.ctx.result.resolve?.asides?.get(word) : undefined;
-    const sub = parseWithTables(text, tables, passing ? { aside: passing } : {});
+    const sub = parseWithTables(text, tables, aside ? (passing ? { aside: passing } : {}) : { cite: true });
     const { outerTerm: _, ...options } = here.ctx.options;
     const outerTerm = (at: LexWord): Term | undefined => here.ctx.terms.get(at) ?? here.ctx.options.outerTerm?.(at);
     // An aside's readings sit at `/a<at>`, a cite's at `/q<at>`: the step names the boundary (nestedKinds).

@@ -361,7 +361,10 @@ export class Translator {
       this.kinds.set(name(t.root), t);
       // A predicate whose word hosts a `bl-` landmark (predication.md#identity: `zalazun gorel blazozon.`) keeps it,
       // `kd(K, w(D, ..))` as a hook-held landmark's kind does, so *is Azozon* and *is Emezen* stay apart.
-      const held = t.details.filter((d) => d.hosted);
+      // An adjective graded by `wewem` / `wewel` claims only the match (relations.md#likeness): `kd(K, w(Likeness))`,
+      // so *about as big as a house* never answers *is big*.
+      const likeness = t.details.flatMap((d) => (d.key === "slot:adj" ? (d.details ?? []).filter((l) => l.key === "slot:likeness") : []));
+      const held = [...t.details.filter((d) => d.hosted), ...likeness];
       if (held.length) return `kd(${name(t.root)},w(${held.map((d) => this.detail(d, ctx)).join(",")}))`;
       return name(t.root);
     }

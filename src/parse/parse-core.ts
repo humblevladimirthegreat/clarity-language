@@ -41,7 +41,7 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
   }
 
   let result = resolve({ utterances }, tables, toned.tones, options.speakers, options.aside);
-  enforceResult(result, tables);
+  enforceResult(result, tables, options.cite);
   if (constructions) {
     addResolveConstructions(result.resolve, constructions);
     addReadingConstructions(result, constructions);

@@ -120,7 +120,8 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
 }
 
 /** Clause- and discourse-level checks on a parsed and resolved result. */
-export function enforceResult(result: ParseResult, tables: ClassifyTables): void {
+/** `cite`: the text is a cite's words, whose topic pronoun may stay unbound (`ParseOptions.cite`). */
+export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false): void {
   for (const { left, bodies } of result.utterances) {
     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
     const directive = DIRECTIVE_ACT.test(actWord(left)?.raw ?? "");
@@ -158,7 +159,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables): void
   enforceGlLeans(result);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units);
-  enforceBindings(result.resolve?.anaphors ?? [], tables);
+  enforceBindings(result.resolve?.anaphors ?? [], tables, cite);
   enforceVerbless(result);
 }
 

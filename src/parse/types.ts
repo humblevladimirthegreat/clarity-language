@@ -479,6 +479,11 @@ export type ParseOptions = {
    * passes in, as for a text or a cite.
    */
   aside?: AsideContext;
+  /**
+   * The text is a cite's words (quote-contents.md#topic-quotes): a topic pronoun with no `/x/` word before it is the
+   * quoted speaker's own topic, which the cite doesn't show, so it stays unbound. Unset: an unbound one has no reading.
+   */
+  cite?: boolean;
 };
 
 export type ParseResult = {

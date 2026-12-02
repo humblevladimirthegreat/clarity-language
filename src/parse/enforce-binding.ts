@@ -6,8 +6,11 @@ import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import type { AnaphorBind, LexWord } from "./types.js";
 import { slotAllows, type WordSlots } from "./word-slots.js";
 
-/** What resolve bound each pronoun, tag and pointer to: an unbound or misbound one has no reading. */
-export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables): void {
+/**
+ * What resolve bound each pronoun, tag and pointer to: an unbound or misbound one has no reading. In a cite (`cite`), an
+ * unbound topic pronoun is the quoted speaker's unshown topic (quote-contents.md#topic-quotes).
+ */
+export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables, cite = false): void {
   for (const bind of anaphors) {
     if (bind.kind === "pointer") enforcePointer(bind, tables.wordSlots);
     if (bind.kind === "tag" && bind.boundRebind) throw new ConstructionError("tagBoundRebind", bind.pronoun.raw);
@@ -17,7 +20,7 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables)
     if (bind.kind === "tag" && bind.placeholderHeld) throw new ConstructionError("tagNameHeld", bind.pronoun.raw);
     if (bind.kind === "tag" && bind.pairMixed) throw new ConstructionError("tagPairMixed", bind.pronoun.raw);
     if (bind.kind === "tag" && bind.pronoun.ending !== "l") throw new ConstructionError("tagUnbound", bind.pronoun.raw);
-    if (bind.kind === "topic") throw new ConstructionError("topicUnbound", bind.pronoun.raw);
+    if (bind.kind === "topic" && !cite) throw new ConstructionError("topicUnbound", bind.pronoun.raw);
     if (bind.kind === "landmark") throw new ConstructionError("hookedJoinUnbound", bind.pronoun.raw);
     if (bind.kind === "content" && !isLexiconStemResume(bind.pronoun, tables)) {
       throw new ConstructionError("resumeUnbound", bind.pronoun.raw);

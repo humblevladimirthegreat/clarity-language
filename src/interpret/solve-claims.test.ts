@@ -1,4 +1,4 @@
-/** Solver tests: what a named thing's words claim (docs/meta/solver.md row 14), always-except (restrictors.md#always-hual) and verdicts on a negative question (row 34). */
+/** Solver tests: what a named thing's words claim (docs/meta/solver.md row 14), a graded adjective (relations.md#likeness), always-except (restrictors.md#always-hual) and verdicts on a negative question (row 34). */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -34,6 +34,14 @@ describe("solve: what a named thing's words claim", () => {
     assert.equal(await verdict(["zazozon gadamul vezuvel hewem blodozel."], "zazozon gadamul."), "yes");
     // The dog is tired, not Azozon.
     assert.equal(await verdict(["zazozon vezuvel hewem blodozel gadamul."], "zazozon gadamul."), "unknown");
+  });
+
+  it("an adjective after wewem / wewel claims only the match, not the quality (relations.md#likeness)", async () => {
+    assert.equal(await verdict(["zazozon wewem badozal gelazem vowurol."], "zazozon gelazem."), "unknown");
+    assert.equal(await verdict(["zazozon wewem badozal gelazem."], "zazozon gelazem."), "unknown");
+    assert.equal(await verdict(["zazozon wewel badozal gelazem."], "zazozon gelazem."), "unknown");
+    assert.equal(await verdict(["zazozon wewem badozal gelazem."], "zazozon wewem badozal gelazem."), "yes");
+    assert.equal(await verdict(["zazozon gelazem vowurol."], "zazozon gelazem."), "yes");
   });
 
   it("an identity predicate keeps its bl- word (predication.md#identity)", async () => {

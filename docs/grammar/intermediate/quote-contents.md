@@ -49,7 +49,7 @@ Nothing else in your sentence reaches into the cite either. Your act word and yo
 Inside the cite, the same word is part of what Azozon said: `zazozon d[thevemem zalazun vowurol] vezuyol.` is *Azozon said, “I doubt Alazun walks.”*
 
 ### Topics in a quote {#topic-quotes}
-<!-- Agent summary: a topic never carries into a cite or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot find a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
+<!-- Agent summary: a topic never carries into a cite or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic (`zalazun d[zalen gamezem] vezuyol.` = Alazun said, "It is small.", never your topic); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r` inside a cite cannot find a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
 
 A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A cite holds someone else's words, so a topic never carries into it or out of it. The inside of a cite starts with no topic, no [tags](tag-pronouns.md#naming-with-a-tag), and its own targets for [role pointers](/pronouns#role-pointers), and may open with a topic word of its own:
 
@@ -59,13 +59,21 @@ A [topic](topic.md#topic) is set by an `/x/` word at the start of a sentence. A 
 >
 > "Alazun said, “Now, about the dog: it is small.”"
 
-When the cite ends, your own topic and tags are as they were. An `/x/` word in front of your own sentence sets your topic and leaves the quote without one, so quoted words that have a topic need their `/x/` word inside the brackets. A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed.
+A cite can also start partway through someone's talk. A `zalen` in it, with no `/x/` word inside the brackets, is then that speaker's topic, which the cite doesn't show. It is never your topic:
+
+> `zalazun d[zalen gamezem] vezuyol.`
+>
+> z-Alazun | d-CITE[z-TOPIC | g-small] | v-tell
+>
+> "Alazun said, “It is small.”" (whatever Alazun's topic was)
+
+When the cite ends, your own topic and tags are as they were. An `/x/` word in front of your own sentence sets your topic and leaves the quote without one, so to say what the quoted topic is, put its `/x/` word inside the brackets. A `-r` inside a cite can't point back to a word outside it, because the quoted words were said before the surrounding sentence existed.
 
 An aside works differently. It starts with your topic, and a topic word is not allowed inside it.
 
 | Span | Topic at the start | Topic words inside | Leaks out? |
 |------|--------------------|--------------------|------------|
-| Cite | none | allowed; the cite's own `/x/` word sets its topic | no |
+| Cite | none of yours; the quoted speaker's own, if the cite has a topic pronoun and no `/x/` word | allowed; the cite's own `/x/` word sets its topic | no |
 | Aside | yours | not allowed | n/a |
 
 A cite or opaque span can also be a topic word itself, under `/x/`: a titled work, a word as spelling (with the mention marker before it), or a foreign name. The `/x/` is then on the span, in front of your own sentence, and the topic it sets is yours.
@@ -196,5 +204,5 @@ The question is Ahelan's, so `yel` goes inside the cite; in front it asks whethe
 
 z-Ahelan | d-CITE[x-jar | z-Alazun | d-TOPIC | v-open] | v-tell
 
-A topic never carries into a cite, so the quoted words set their own topic inside the brackets.
+Your `xadal` sets your topic, not the quoted one, so `dalen` inside the cite is whatever Ahelan's topic was. For *about the jar* inside the quote, the `/x/` word goes inside the brackets.
 :::

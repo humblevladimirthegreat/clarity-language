@@ -114,9 +114,14 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   return raws(query.words) === raws(target.words);
 }
 
+/** An adjective graded by `wewem` / `wewel`: it names the scale and claims only the match (relations.md#likeness). */
+const graded = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some((x) => x.key === "slot:likeness");
+
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
   if (query.key !== target.key || !sameDetailWords(query, target)) return false;
+  // A plain adjective never fits a graded one: *about as big as a house* does not say *big*.
+  if (graded(target) && !graded(query)) return false;
   if (query.hosted && !(target.hosted && termMatch(query.hosted, target.hosted, state, `${at}/hosted`))) return false;
   return detailsSubset(query.details ?? [], target.details ?? [], state, at);
 }
