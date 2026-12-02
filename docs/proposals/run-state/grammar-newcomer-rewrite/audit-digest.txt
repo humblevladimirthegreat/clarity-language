@@ -42,7 +42,9 @@
   writer's own words instead of matching its partner (A17: feelings.md's `-r` half of the `-l` / `-r`
   pair); a writer's own translation of a form an owner page already translates (A18: `drar` *some
   amount*, where digitless-exponents.md says *some number of them*); a fix that narrows one claim but
-  leaves the same overstatement earlier on the page (A18: number-markers.md's *Word shape* line).
+  leaves the same overstatement earlier on the page (A18: number-markers.md's *Word shape* line); a
+  translation copied from a recipe page where the owning stage page words it differently (A19:
+  `zanal guwatham.` *is useful* from say-reasons.md, where sakes.md says *serves competence*).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

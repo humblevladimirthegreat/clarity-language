@@ -123,6 +123,9 @@
   translates (`drar` *some amount*, where digitless-exponents.md says *some number of them*); and
   when you scope one claim, fixing it in one place but leaving the same overstatement elsewhere on
   the page (a line and its summary included).
+- P19's audit (A19) found this; avoid it: a translation copied from a recipe page (`say-*.md`)
+  when the owning stage page words it differently (`zanal guwatham.` *my book is useful* from
+  say-reasons.md, where sakes.md says *my book serves competence*): take the owner's wording.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.
