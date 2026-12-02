@@ -1231,6 +1231,10 @@
     "hash": "02fcdc65660e",
     "reads": []
   },
+  "src/grammar/every-program.test.ts": {
+    "hash": "200bec7b0143",
+    "reads": []
+  },
   "src/interpret/accounting.test.ts": {
     "hash": "53069227d1d7",
     "reads": [
