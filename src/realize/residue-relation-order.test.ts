@@ -1,6 +1,7 @@
 /**
  * The realizer on a role word on -r as the predicate (terms.ts), a hosting relation word before its noun on `/ɡl/`
- * (terms-thing.ts) and a feeling's stimulus predicate packaged with its subject (claim.ts): each text realizes as itself.
+ * (terms-thing.ts), a feeling's stimulus predicate packaged with its subject and an object every joined verb shares
+ * before the subject, and a verb list's item that ends at its verb (claim.ts): each text realizes as itself.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -35,4 +36,15 @@ describe("realizer: relation words before a noun (longer-chains.md#complex-chain
 describe("realizer: a feeling's stimulus as the predicate (how-you-feel.md#feeling-word)", () => {
   it("packages it with its subject before a hinge", () => same("zezuyol wawethumel goyom thenam blezuyol."));
   it("packages it with its bl- word too", () => same("zezuyol wawethumem goyom blazozon thahum blerulal."));
+});
+
+describe("realizer: an object every joined verb shares, before the subject (verb-and-stance-joins.md#vp-clause-forms)", () => {
+  it("keeps it before the subject", () => same("dabedal zazozon vugudol vozedal val."));
+  it("keeps one after the join there", () => same("zazozon vugudol vozedal val dabedal."));
+});
+
+describe("realizer: a verb list's item ends at its verb (verb-and-stance-joins.md#vp-clause-forms)", () => {
+  it("writes an item's recipient before its verb", () => same("zazozon vowurol bahelan vezuyol val."));
+  it("writes each item's recipient before its verb", () => same("zalazun bahelan vezuyol bazozon varal val."));
+  it("writes an item's hook and its /b/ before its verb", () => same("zazozon vowurol al bahaham vezuvel val."));
 });

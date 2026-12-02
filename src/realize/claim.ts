@@ -245,6 +245,14 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
       .lastIndexOf(true);
     if (own >= 0) groups[own] = gAfter(groups[own]!);
   }
+  // An object every joined verb shares, read before the subject rather than after the join (no verbShared link), stays
+  // there (verb-and-stance-joins.md#vp-clause-forms: `dabedal zazozon vugudol vozedal val`); between the subject and the
+  // join it would be the first verb's own.
+  if (claim.verb?.kind === "list" && shared === undefined) {
+    const front = placed.filter((_, i) => roles[i] !== "b");
+    const [d, z] = [front.indexOf("d"), front.indexOf("z")];
+    if (d > z && z >= 0) groups.splice(z, 0, ...groups.splice(d, 1));
+  }
   const after = placed.filter((_, i) => roles[i] === "b").flatMap(piece);
   // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
   const verbWords = (term: MeaningTerm): string => standIns.verb(term, tables) ?? verbTerm(term, tables, style);
@@ -280,7 +288,13 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     return filled;
   };
   // A question or command (a verb, so `lead`, `verb` and `after` are not all empty) takes the verb-first order.
-  const positions = order === "statement" ? STATEMENT_ORDER : VERB_FIRST_ORDER;
+  // A verb list's item ends at its verb (verb-and-stance-joins.md#vp-clause-forms: `[b-Ahelan | v-tell]`).
+  const itemOrder = (): readonly BodyPosition[] => {
+    const rest = STATEMENT_ORDER.filter((position) => position !== "verb");
+    const at = rest.indexOf("detailsAfter") + 1;
+    return [...rest.slice(0, at), "verb", ...rest.slice(at)];
+  };
+  const positions = order === "statement" ? (style.item ? itemOrder() : STATEMENT_ORDER) : VERB_FIRST_ORDER;
   const clauseAt = positions.indexOf("standInClause");
   const body = positions.slice(0, clauseAt).flatMap(fill);
   standIns.check(body);

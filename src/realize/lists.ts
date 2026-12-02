@@ -92,6 +92,11 @@ export type ListStyle = {
    * (longer-chains.md#complex-chaining), so the term writes a relation word that hosts one before its noun as `gl-`.
    */
   beforeG?: boolean;
+  /**
+   * A verb list's item (verb-and-stance-joins.md#vp-clause-forms): the clause ends at its verb, so its recipient and
+   * extra nouns come before it (`[b-Ahelan | v-tell]`).
+   */
+  item?: boolean;
 };
 
 /**
