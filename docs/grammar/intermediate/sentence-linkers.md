@@ -161,6 +161,7 @@ What each linker says about the next claim:
 | *meanwhile* | holds at the same time as the last claim |
 | *next* | is the next frame |
 | *but* | goes against the continuation the last claim led you to expect: harder push-back than *however* |
+| *by the way* | is on a side topic, which the linker opens |
 
 A way to keep the six apart is to sort them by what the next claim does. It follows from the last claim (*therefore*), it's set against the last claim (*however*, *but*), it's placed beside the last claim or after it (*meanwhile*, *next*), or it's on a side topic (*by the way*). Under other role letters, the same roots keep their ordinary content readings.
 

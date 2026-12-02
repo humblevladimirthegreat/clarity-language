@@ -69,7 +69,7 @@ No `/z/` word follows `dorl` here. You may leave out the dependent clause's `/z/
 
 The missing subject is then that `/b/`, never the listener and never the outer `/z/`. In `dorl vehohel`, the sitter is Alazun. The outer sentence stays a statement: you're reporting Azozon's instruction and giving none yourself.
 
-In every other case, write the inner `/z/`: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/` (*wants to sit*, *tries to sit*). Here the outer sentence has no plain `/b/`, so you write the sitter:
+In every other case, write the inner `/z/`: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/` (*wishes to sit*). Here the outer sentence has no plain `/b/`, so you write the sitter:
 
 > `zazozon valom dorl zazozon vehohel.`
 >
