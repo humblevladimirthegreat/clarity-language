@@ -147,6 +147,15 @@
   knowing.md says any sense), and a placement rule restated as *written right before X* when your
   own example puts another word in between (a channel bar, then its offset, then the rank join):
   check each placement sentence against every example in the H3.
+- P25's audit (A25) found these; avoid them: the same placement test (a bar as *a stance word right
+  before a rank join*, which `thebam blalazun zuol` breaks: use bars.md's *in the second name's
+  place*), and a scope sweep (*wherever it sits, the channel covers the whole claim*) that undercuts
+  a placement rule stated earlier on the same page: a sentence that sums up scope must fit every case
+  the page gives.
+- P25's full verify failed on a test that reads the order of a page's code spans (initials-docs.test.ts
+  pairs each title with the next `z@_` span, and the read-by block does not name it): before you add
+  or move an example, run `grep -rl '<page>.md' src --include='*.test.ts'` for a test that reads the
+  page, and keep the order it relies on.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.

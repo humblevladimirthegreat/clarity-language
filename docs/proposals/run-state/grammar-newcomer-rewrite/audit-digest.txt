@@ -56,7 +56,9 @@
   looks*; a bar as *a `/th/` word*, where `/h/` bars exist too; A24: MEMORY as what you *saw*,
   where knowing.md says any sense); a placement rule restated as *written right before X* when the
   page's own example puts another word in between (A24: a channel bar before a rank join, with
-  its offset in between).
+  its offset in between); A25: a bar as *a stance word right before a rank
+  join*); a scope sweep (*wherever it sits, the channel covers the whole claim*) that undercuts a
+  placement rule earlier on the same page (A25, usually-vs-must.md).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

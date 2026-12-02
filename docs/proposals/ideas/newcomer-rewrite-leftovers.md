@@ -25,3 +25,8 @@ Logged by `grammar-newcomer-rewrite.md` P24 (2026-12-02):
 - **Holder on a WANT bar.** stance-bars.md says that for someone else's want you put a holder on the clause, *their name joined onto a channel or MAY*, but no page shows that with a WANT bar, and the form a learner may reach for, the name on the WANT word itself (`zanal theyomalazun thalom zuol garolem.`), is rejected (*a rank fence ranks one item against one bar*). Needs an example, or a near miss naming the rejected form.
 - **Missing examples on stance-bars.md:** `blarl` on a CLUES or PATTERN bar; `hodaxol` / `hodaxul` as bars (inline only).
 - **Missing examples on as-of.md** (no owner gives them): a signed offset or FORMER counted from a moved whose-now; PLAN or DECISION under `thenam`; `thevum` with `thenam`; a translated `/h/`-only sentence with MAY. The page also names no default between `henam` and `hunom`.
+
+Logged by `grammar-newcomer-rewrite.md` P25 (2026-12-02):
+
+- **Channel scope over a `blarl` condition.** No page says whether a main-clause channel covers a `blarl` condition. usually-vs-must.md said it does (*wherever it sits, the channel says how you know the whole claim, the cause or condition included*), with no owner and against its own each-case rule, so A25 cut it. Needs a reading, or nothing.
+- **Missing readings on open-ranges.md** (no owner gives them): what `zral oel zrazal` means (shown untranslated); a default when you are unsure whether a range's end is in; the order of the ends under `oel` on a ray (the table shows the lower end first, and no rule states it).
