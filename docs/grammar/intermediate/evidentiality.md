@@ -300,7 +300,7 @@ To leave the source unnamed, say `thebam bleyel blar` (*according to some person
 > "Alazun left, according to someone. I know who."
 
 ### Forecasts (`blral`) {#forecast}
-<!-- Agent summary: forecast = a claim that something will happen = channel + `blral` right after it in `/b/` (plus sign, no digits: some time after now); no *will* word. Always names what it rests on; a hunch → INTUITION: `thubom blral verulal.`, `zalazun thaber blral vudurul.` Opposite `blrul` = some time before now, a past claim with no measured amount (`thubom blrul verulal.` = it rained, going by the pattern). In a question the channel asks what the listener's answer rests on (`yel thubom blral verulal.`); they answer with that channel or name another; pick the one you expect them to have (`theyom` worked out from clues, `thebam` heard or read). On a feeling word (before `goyom`) the channel and offset date the stimulus, and on a feeling with no object a stimulus left unnamed; the feeling stays now (`zezuyol wawethumel goyom thevum blrul.`). PLAN `thagom` = what you intend, no channel (`zuwen thagom vudurul.`) vs forecast = a claim about the world (`zuwen thubom blral vudurul.`). Nothing behind it → MAY. -->
+<!-- Agent summary: forecast = a claim that something will happen = channel + `blral` right after it in `/b/` (plus sign, no digits: some time after now); no *will* word. Always names what it rests on; a hunch → INTUITION: `thubom blral verulal.`, `zalazun thaber blral vudurul.` *Hopefully … will* = `theguyom` (your feeling) + the channel (what the forecast rests on): `zazozon theguyom thubom blral vowurol.` Opposite `blrul` = some time before now, a past claim with no measured amount (`thubom blrul verulal.` = it rained, going by the pattern). In a question the channel asks what the listener's answer rests on (`yel thubom blral verulal.`); they answer with that channel or name another; pick the one you expect them to have (`theyom` worked out from clues, `thebam` heard or read). On a feeling word (before `goyom`) the channel and offset date the stimulus, and on a feeling with no object a stimulus left unnamed; the feeling stays now (`zezuyol wawethumel goyom thevum blrul.`). PLAN `thagom` = what you intend, no channel (`zuwen thagom vudurul.`) vs forecast = a claim about the world (`zuwen thubom blral vudurul.`). Nothing behind it → MAY. -->
 
 English *will* can make a forecast: a claim that something will happen. Ageben has no *will* word for this. Use a channel and put **`blral`** right after it in `/b/`: a number with a plus sign and no digits, meaning *some time after now*. Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION.
 
@@ -316,7 +316,15 @@ English *will* can make a forecast: a claim that something will happen. Ageben h
 >
 > "I have a faint hunch Alazun will leave."
 
-Its opposite, **`blrul`**, is *some time before now*, for a past claim with no measured amount. Put it where `blral` was in the first forecast, and the claim is about the past:
+A forecast can carry your feeling about it too. [`theguyom`](/feelings#speaker-attitude) gives the feeling, and the channel still gives what the forecast rests on:
+
+> `zazozon theguyom thubom blral vowurol.`
+>
+> z-Azozon | th-hope | [th-PATTERN | bl-later] | v-walk
+>
+> "Hopefully Azozon will walk, going by the pattern."
+
+The opposite of `blral`, **`blrul`**, is *some time before now*, for a past claim with no measured amount. Put it where `blral` was in the first forecast, and the claim is about the past:
 
 > `thubom blrul verulal.`
 >

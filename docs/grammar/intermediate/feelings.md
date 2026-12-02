@@ -167,7 +167,7 @@ When the stake is someone else's and the urge points at someone, say their stake
 In the second sentence, `uda` says some need of yours is involved without picking one.
 
 ### How strong {#feeling-strength}
-<!-- Agent summary: strength = a `/w/` degree word right before the feeling word (`wamezem` slightly, `wohalal` overwhelmingly); before a `/w/` feeling word it grades the feeling, not the stimulus: `zonal wamezem wawethumem goyom blalazun.` vs `zonal wohalal wawethumem goyom blalazun.` No degree word = strength unstated (`zonal wawethumem goyom blalazun.`); unsure how strong → leave it out. Strength is chosen apart from how long the feeling lasts: `zezuyol wohalal wuwathumael goyom.` vs `zezuyol wohalal wuwathumaer goyom.` -->
+<!-- Agent summary: strength = a `/w/` degree word right before the feeling word (`wamezem` slightly, `wohalal` overwhelmingly); before a `/w/` feeling word it grades the feeling, not the stimulus: `zonal wamezem wawethumem goyom blalazun.` vs `zonal wohalal wawethumem goyom blalazun.` A `/th/` feeling word takes the degree word the same way (`wohalal thawethumoem.`). No degree word = strength unstated (`zonal wawethumem goyom blalazun.`); unsure how strong → leave it out. Strength is chosen apart from how long the feeling lasts: `zezuyol wohalal wuwathumael goyom.` vs `zezuyol wohalal wuwathumaer goyom.` -->
 
 English *a little upset* and *overwhelmed* say how strong a feeling is. In Ageben, put a [degree word](/very-and-slightly#grading-a-quality) on `/w/` right before the feeling word, such as `wamezem` *slightly* or `wohalal` *overwhelmingly*. Before a `/w/` feeling it grades the feeling, not the stimulus. You can then say how strong a feeling is apart from how long it lasts.
 
@@ -184,6 +184,8 @@ Here is the same feeling about the memo, first slight and then overwhelming:
 > z-memo | [[w-ocean | w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Alazun]
 >
 > "The memo bothers me overwhelmingly, and I want to take it up with Alazun."
+
+A feeling word on `/th/` takes the degree word the same way: `wohalal thawethumoem.` is *Connection is missing, overwhelmingly, and I want someone with me*.
 
 With no degree word, strength is unstated: `zonal wawethumem goyom blalazun.` is *The memo costs me connection, and I want to take it up with Alazun*. Leave the degree word out when you can't tell how strong the feeling is.
 
@@ -233,7 +235,7 @@ Read these whole words part by part. The parentheses give the reading of each pa
 | `zezuyol wuwathumuor guzezam` | *the dialogue is frustratingly slow* (unmet competence at the slowness; pushing back; a wave) |
 
 ### Hopefully and other attitudes {#speaker-attitude}
-<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well. Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → make hope the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope = their want, given with how you know it, never `theguyom`. -->
+<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (example at evidentiality.md `#forecast`). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → make hope the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope: never `theguyom`. -->
 
 English *hopefully*, *luckily*, and *worryingly* say how *you*, the speaker, feel about the whole claim. In Ageben, put the content root for that feeling on `/th/` with `-m`. Like any [stance](/clause#stance-th), it is your feeling now, as you speak, and it does not change what is claimed. This lets you say how you feel about a claim without making your feeling the claim.
 
@@ -266,7 +268,7 @@ English *hopefully* can also describe how the subject does something, as in *Azo
 >
 > "Azozon is walking hopefully."
 
-Hope is not a way of knowing, so `theguyom` does not say what a forecast is based on. To say *hopefully … will*, add an evidence channel as well: `theguyom` gives your feeling about the claim, and the channel gives what the claim is based on.
+Hope is not a way of knowing, so `theguyom` does not say what a forecast is based on. To say *hopefully … will*, add an evidence channel as well (the later section on forecasts shows one): `theguyom` gives your feeling about the claim, and the channel gives what the claim is based on.
 
 Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*.
 
@@ -302,7 +304,7 @@ An attitude is one of the words that [stay yours even in a question](/clause#whi
 
 To ask what the listener hopes, make the hope the verb: `yel zawan veguyom darl zazozon vowurol.` is *Do you hope Azozon walks?*
 
-**Compare with:** *Azozon hopes Alazun walks* is Azozon's hope, not yours, so `theguyom` cannot say it. Someone else's hope is their want, which you give with how you know it.
+**Compare with:** *Azozon hopes Alazun walks* is Azozon's hope, not yours, so `theguyom` cannot say it.
 
 ### Practice {#intermediate-practice}
 
