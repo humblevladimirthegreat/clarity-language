@@ -125,7 +125,7 @@ After a join, `gobom` and `gaham` can limit the set the join covers. They do it 
 >
 > "Everyone from the town walks."
 
-With the hook instead, `zual ul banaham vowurol.` (*Everyone walks from the town.*) says where the walk starts, not who walks.
+With the hook instead, `zual ul banaham vowurol.` (*Everyone walks from the town.*) names the source of the walk and leaves the set unchanged.
 
 The table lists all seven roots; the six that also work on an event show their `/h/` form first. To learn them, take them in groups. Two give a piece of a thing (`gobom`, `gozowum`), and two say what fills it or what it's made of (`gadam`, `gulom`). `gaham` says where it comes from. The last two say what a work shows (`guvam`) or is about (`gehugom`).
 
