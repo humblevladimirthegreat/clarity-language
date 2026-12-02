@@ -11,6 +11,7 @@
  * - no flag: writes nothing; exits 1 when the file is missing or stale.
  * - `--write`: writes the file when it would change.
  */
+import { hookLabel } from "../src/parse/morph-gloss-labels.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,6 +70,9 @@ export function renderInventoryJobs(closed: readonly ClosedWordRow[], overlays: 
     "",
     "/** A discourse hook's form by its job: the word the realizer writes for the job. */",
     `export const HOOK_JOB_FORMS = ${objectLiteral([...hookForm], str)} as const;`,
+    "",
+    "/** A discourse hook job's gloss line: its form, glossed as a discourse hook (`add` → `additionally`). What the realizer writes for the job. */",
+    `export const HOOK_JOB_GLOSSES = ${objectLiteral([...hookForm].map(([job, form]) => [job, hookLabel(form, { hookJob: "discourse" })] as [string, string]), str)} as const;`,
     "",
     "/** A join-relation's job by its sense form (lexicon-overlays.csv, kind `join_relation`; one job for `/ɡ/` and `/h/`). */",
     `export const JOIN_RELATION_JOBS = ${objectLiteral([...joinJob], str)} as const;`,

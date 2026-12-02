@@ -39,6 +39,8 @@ import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
 import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm } from "./read-terms.js";
+/** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
+export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
 // ── Units ───────────────────────────────────────────────────────────────────
 

@@ -7,7 +7,7 @@ import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import { hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
-import { joinRelationGloss } from "../interpret/inventory-jobs.js";
+import { joinRelationGloss } from "../interpret/read.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 

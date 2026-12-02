@@ -14,7 +14,7 @@ import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.j
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
-import { joinRelationGloss } from "../interpret/inventory-jobs.js";
+import { joinRelationGloss } from "../interpret/read.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingeLabel, hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
