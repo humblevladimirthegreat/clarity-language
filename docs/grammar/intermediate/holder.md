@@ -14,14 +14,27 @@ Inbound links: npm run page-refs -- holder.md
 To report what someone else thinks or feels, you join their name onto the word that says how you know their view, so you never report someone's mind without saying how you know it. Someone else's plan, aim, or motive takes their name the same way. Once the name is on, the rest of the clause gives their view, not yours; only the word that carries the name is your own claim.
 
 ### Naming whose view a sentence gives {#naming-a-holder}
+<!-- Agent summary: holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l` / `-m` / `-r`): `theyom` + `azozon` → `theyomazozon`. `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim). The only way to name a holder, so a report of someone's view always says how you know it. Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe). Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours. The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m` when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`, never a seam. A holder carries forward like a channel until a new frame; on MAY the holder carries, the MAY covers only its own sentence. Holder word ending: `-n` a name; `-r` someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x` after the ending = the person and their associates (`theyomazozonx`); `-lx` on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone). No tag in the seam. The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`) can be the holder. -->
 
-English *Azozon thinks…*, *she's upset*, and *he doubts it* report what is in someone else's mind as if you could see it. In Ageben, you name whose view a sentence gives (the **holder**) by joining their name onto a channel or [MAY](/knowing#may). Keep that word's own last letter (`-l`, `-m`, or `-r`) and write the name straight after it: `theyom` plus `azozon` is `theyomazozon`. The joining letter is the **seam**. This is the only way to name a holder, so you can never report someone's view without saying how you know it. (cue: the name hangs off the way you know it)
+English *Azozon thinks…*, *she's upset*, and *he doubts it* report what is in someone else's mind as if you could see it. In Ageben you say how you know their view, and you name them on that same word. The person whose view a sentence gives is its **holder**. Start with a claim of your own, one that rests on clues:
+
+> `zalazun theyom vudurul.`
+>
+> z-Alazun | th-CLUES | v-departure
+>
+> "I gather Alazun left."
+
+To give Azozon's view instead, join the name onto the channel. Keep the channel's own last letter (`-l`, `-m`, or `-r`) and write the name straight after it: `theyom` plus `azozon` is `theyomazozon`.
 
 > `zalazun theyomazozon vudurul.`
 >
 > z-Alazun | th-CLUES-Azozon | v-departure
 >
 > "I gather Azozon thinks Alazun left."
+
+The letter the name is joined after is the **seam**, and the joined word is the seam word. Now the leaving is what Azozon thinks, and CLUES says how you know that Azozon thinks so. (cue: the name hangs off the way you know it) This is the only way to name a holder, so you can never report someone's view without saying how you know it.
+
+The name can go on any channel, the `/th/` words that say how you know, or on [MAY](/knowing#may), the word for a guess. With REPORTED you heard about their view, and with MAY you're guessing at it:
 
 > `zalazun thebamazozon vudurul.`
 >
@@ -35,9 +48,17 @@ English *Azozon thinks…*, *she's upset*, and *he doubts it* report what is in 
 >
 > "Maybe Azozon thinks Alazun left."
 
-**Compare with:** `zalazun thebam blazozon vudurul.` is *Alazun left, according to Azozon*. There Azozon is the [source](evidentiality.md#source), where the claim came to you from, and the claim stays yours to pass on. `zalazun thebamazozon vudurul.` gives Azozon's view instead, and you do not claim it yourself. English *Azozon says Alazun left* can mean either.
+**Compare with:** a name in a `bl-` word right after the channel is the [source](evidentiality.md#source), who or what you got the claim from. Watch whether the name is a separate `bl-` word or is joined on:
 
-The seam letter keeps its meaning: [evidence strength](evidentiality.md#evidence-strength) on a channel, the [follow-up ending](/knowing#follow-up-endings-may) on MAY. The name keeps its own `-n` at the end, and `-n` is never a seam.
+> `zalazun thebam blazozon vudurul.`
+>
+> z-Alazun | [th-REPORTED | bl-Azozon] | v-departure
+>
+> "Alazun left, according to Azozon."
+
+With the source, the claim stays yours to pass on. `zalazun thebamazozon vudurul.` gives Azozon's view instead, and you do not claim it yourself. English *Azozon says Alazun left* can mean either.
+
+The seam letter keeps its meaning. On a channel it is the [evidence strength](evidentiality.md#evidence-strength): `-l` when you could show your evidence, `-m` when you could describe it, and `-r` when you could only gesture at it. As on a plain channel, `-m` is the one to use when you're unsure how strong your evidence is.
 
 > `zalazun theyolazozon vudurul.`
 >
@@ -51,7 +72,9 @@ The seam letter keeps its meaning: [evidence strength](evidentiality.md#evidence
 >
 > "Rumor has it Azozon thinks Alazun left."
 
-A holder [carries forward](evidentiality.md#carry-forward) like a channel. After it, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it. A holder on MAY carries too, but the MAY itself covers only its own sentence.
+On MAY the seam letter is the [follow-up ending](/knowing#follow-up-endings-may), which says what you mean to do about the guess, so `zalazun thomarazozon vudurul.` is *maybe Azozon thinks Alazun left, who knows*. The name keeps its own `-n` at the end, and `-n` is never a seam.
+
+A holder [carries forward](evidentiality.md#carry-forward) like a channel, which your later claims keep when they have no channel of their own. After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it. A holder on MAY carries too, but the MAY itself covers only its own sentence.
 
 > `zalazun theyomazozon vudurul. zalazun vezuvel.`
 >
@@ -59,7 +82,7 @@ A holder [carries forward](evidentiality.md#carry-forward) like a channel. After
 >
 > "I gather Azozon thinks Alazun left. Alazun is asleep." (the sleeping is Azozon's view too)
 
-The holder word ends the way a noun for that person would:
+The holder doesn't have to be a name. The holder word ends the way a noun for that person would:
 
 | Ending | Holder |
 |--------|--------|
@@ -68,7 +91,7 @@ The holder word ends the way a noun for that person would:
 | [associative `-x`](/plurality#associative) after the ending | the person and their associates |
 | `-lx` on a kind of person | some people of that kind |
 
-A [tag](tag-pronouns.md#naming-with-a-tag) never goes in the seam, since the seam letter before its `w` would end a syllable mid-word. For a holder you don't name, name the kind of person: `zalazun theyomeyel vudurul.` is *I gather someone thinks Alazun left*.
+Every holder so far was a name on `-n`. Here are the other three rows in order, with Azozon named in the sentence before the first one:
 
 > `zazozon vowurol. zalazun theyomazozor vudurul.`
 >
@@ -88,7 +111,9 @@ A [tag](tag-pronouns.md#naming-with-a-tag) never goes in the seam, since the sea
 >
 > "I gather some people think Alazun left."
 
-The holder may be the [topic pronoun](topic.md#topic-pronoun), whoever the conversation is about now, or the [generic pronoun](/pronouns#generic-pronoun), the generic view. The generic pronoun takes no `-x`.
+For a holder you don't name, name the kind of person: `zalazun theyomeyel vudurul.` is *I gather someone thinks Alazun left*. A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for someone, never goes in the seam, since the seam letter before its `w` would end a syllable mid-word.
+
+The holder may also be the [topic pronoun](topic.md#topic-pronoun), whoever the conversation is about now, or the [generic pronoun](/pronouns#generic-pronoun), which means any person, as a rule. The generic pronoun takes no `-x`.
 
 > `xazozon theyomalen zalazun vudurul.`
 >
@@ -103,14 +128,25 @@ The holder may be the [topic pronoun](topic.md#topic-pronoun), whoever the conve
 > "I gather one would think Alazun left."
 
 ### Someone else's plan, aim, or motive {#holder-plans-and-motives}
+<!-- Agent summary: someone else's plan = a holder + PLAN: `zazozon thagom vowurol.` (I plan for Azozon to walk) vs `zazozon thebamazozon thagom vowurol.` (I hear Azozon plans to walk); the seam word says how you know what they plan; the holder and the one who acts can differ (`zazozon theyomalazun thagom vowurol.`). The seam word keeps its `/b/` source like any channel; a schedule = a plan known from a record, not a forecast, the record in `/b/`: `zazozon thebalazozon blagorol thagom vezuyol.` Aim: `thovam` alone = your aim (`zazozon vowurol thovam blarl zazozon vehohel.`); with a holder in the clause it is the holder's, wherever the hinge sits: `zazozon thebamazozon vowurol thovam blarl zazozon vehohel.` Motive word alone = what the act serves for you, not why the actor does it (`zazozon vezuyol thawethom.`); with a holder, the holder's motive, before or after the seam word: `zazozon vezuyol thawethom theyomazozon.` -->
 
-Someone else's plan takes a holder too. [PLAN](/intention#plan-predict) alone is yours; with a holder it is theirs, and the seam word says how you know what they plan.
+[PLAN](/intention#plan-predict), the stance word for what you mean to do, is your plan even when someone else does the walking:
+
+> `zazozon thagom vowurol.`
+>
+> z-Azozon | th-plan-itinerary | v-walk
+>
+> "I plan for Azozon to walk."
+
+Someone else's plan is their view, so it takes a holder. With a seam word in the clause, the plan is the holder's, and the seam word says how you know what they plan.
 
 > `zazozon thebamazozon thagom vowurol.`
 >
 > z-Azozon | th-REPORTED-Azozon | th-plan-itinerary | v-walk
 >
 > "I hear Azozon plans to walk."
+
+The holder and the one who walks can be different people:
 
 > `zazozon theyomalazun thagom vowurol.`
 >
@@ -126,9 +162,17 @@ The seam word keeps its `/b/` source like any channel. A schedule is not a forec
 >
 > "Going by the official calendar, Azozon plans to speak."
 
-**Compare with:** someone else's aim takes a holder the same way. The [so that](/dependents#so-that) hinge alone is your aim; with a holder in the clause it is the holder's, wherever the hinge sits, so `zazozon thebamazozon vowurol thovam blarl zazozon vehohel.` is *I hear Azozon walks in order to sit*.
+**Compare with:** someone else's aim takes a holder the same way. The [so that](/dependents#so-that) hinge `thovam` names the outcome an event aims at, and alone it is your aim: `zazozon vowurol thovam blarl zazozon vehohel.` is *Azozon walks, and my aim is for Azozon to sit*. With a holder in the clause the aim is the holder's, wherever the hinge sits, so `zazozon thebamazozon vowurol thovam blarl zazozon vehohel.` is *I hear Azozon walks in order to sit*.
 
-Someone else's motive goes the same way. A [motive](for-a-sake.md#sake-preference) word alone names what the act serves for you; it does not say why the actor does it. With a holder, the motive is the holder's, before or after the seam word, and the seam word says how you know their reason.
+Someone else's motive goes the same way. A [motive](for-a-sake.md#sake-preference) word says why an act is happening. Alone, it names what the act serves for you, even when someone else acts:
+
+> `zazozon vezuyol thawethom.`
+>
+> z-Azozon | v-tell | th-relatedness-motive-for-a-while
+>
+> "Azozon talks, and to me it is about feeling connected."
+
+That sentence does not say why Azozon talks. With a holder, the motive is the holder's, before or after the seam word, and the seam word says how you know their reason.
 
 > `zazozon vezuyol thawethom theyomazozon.`
 >
@@ -137,8 +181,9 @@ Someone else's motive goes the same way. A [motive](for-a-sake.md#sake-preferenc
 > "I gather Azozon talks to feel connected."
 
 ### What belongs to the holder {#what-the-holder-covers}
+<!-- Agent summary: the seam word is yours wherever it sits: it says how you know the holder's view (inferred, heard, guessed), with no claim that the holder is right and none about your own view. The rest of the clause, before or after the seam word, is the holder's: the event (you do not assert it); MAY, CAUSE hinges, *so that*, PLAN, prescription; sake and feeling words with their endings; a `/ɡ/` sake's *my* reading (`zanal guwatham theyomazozon.`); another channel = how the holder knows (`zalazun theyomazozon thugem vudurul.`); a standalone stance join such as `thul` (`zazozon vowurol thul thevumazozon.`; your own *no judgment* → a sentence of its own, no holder); the grounds after `blarl` (not asserted by you). MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`). Exception: a holder right before `thezem` gives the holder only the hinge's expectation; the event and the obstacle stay your claim (`zazozon vowurol theyomalazun thezem blerulal.`). Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`); on MEMORY, a sweeping *never* / *always* covers only the times you both remember (`zawan vebal hal thevumayan.`). Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`). You are never the holder. Someone else's hope = the holder with WANT, never `theguyom`. The holder's view is their view now. A channel with a holder still takes its own `/b/`. One holder per clause: it covers the clause and any dependent sentence inside it; a new `/x/` sentence is yours again unless it has its own seam word; a dependent with its own seam word switches holder for that sentence only. Only the seven channels and MAY take a holder; their own words → a cite. Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word. -->
 
-The seam word is yours wherever it sits; the rest of the clause is the holder's. So the seam word covers every other word the holder owns, whether that word comes before it or after it. The word that carries the name says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view. Everything else in the clause, wherever it sits, belongs to the holder:
+The seam word is yours wherever it sits. It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view. The rest of the clause gives the holder's view, whether a word comes before the seam word or after it. The table says what that means for each kind of word, and the few things that stay yours come after it.
 
 | In the clause | With no holder | With a holder |
 |---------------|----------------|---------------|
@@ -150,15 +195,23 @@ The seam word is yours wherever it sits; the rest of the clause is the holder's.
 | A [standalone stance join](/verb-and-stance-joins#standalone-stance-joins) such as `thul` *no judgment* | how you take the claim | how the holder takes it |
 | The grounds after an inferring or pattern host's [`blarl`](evidentiality.md#evidence-clause) | grounds you assert | the holder's grounds; you do not assert them |
 
-> `zazozon vowurol thul thevumazozon.`
->
-> z-Azozon | v-walk | th-not | th-MEMORY-Azozon
->
-> "As Azozon remembers it, Azozon walks, and Azozon takes no view on it."
+You've seen the event, PLAN, and *so that* under a holder already, and the other words in the second row go to the holder the same way. MAY needs care, because it can also carry the name. Joined to the name it is your guess about Azozon's view, as in `zalazun thomamazozon vudurul.`, *maybe Azozon thinks Alazun left*. As a word of its own under a holder, it is Azozon's guess:
 
-Here *no judgment* is Azozon's, like any other stance word under the holder. To take no view yourself, say it in a sentence of its own, with no holder.
+> `zalazun theyomazozon thomam vudurul.`
+>
+> z-Alazun | th-CLUES-Azozon | th-MAY | v-departure
+>
+> "I gather Azozon thinks Alazun may have left."
 
-One place is different: a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation, that the obstacle would have stopped the event. The event and the obstacle are still your claim.
+A second channel works the same way. The seam word is how you know, and the other channel is how Azozon knows:
+
+> `zalazun theyomazozon thugem vudurul.`
+>
+> z-Alazun | th-CLUES-Azozon | th-LIVE | v-departure
+>
+> "I gather Azozon is watching Alazun leave."
+
+A sake word or a feeling word under a holder gives the holder's stake and the holder's feeling:
 
 > `zonal wawethumel goyom blalazun theyomazozon.`
 >
@@ -166,11 +219,7 @@ One place is different: a holder right before the [*although* hinge](/dependents
 >
 > "I gather Azozon resents Alazun over the memo, and it has settled in."
 
-> `zalazun theyomazozon thugem vudurul.`
->
-> z-Alazun | th-CLUES-Azozon | th-LIVE | v-departure
->
-> "I gather Azozon is watching Alazun leave."
+A sake word on `/ɡ/` also says the noun is yours, so `zanal guwatham.` is *my book is useful*. Under a holder the book is the holder's: `zanal guwatham theyomazozon.` is *I gather Azozon finds their own book useful*.
 
 A [feeling with no object](how-you-feel.md#feeling-no-object) works the same way: the holder makes it someone else's feeling.
 
@@ -179,6 +228,26 @@ A [feeling with no object](how-you-feel.md#feeling-no-object) works the same way
 > th-MAY | th-competence-unmet-modifiable-UNPLACED-LINGERING | th-CLUES-Alazun
 >
 > "I gather Alazun is anxious."
+
+A standalone stance join such as `thul` *no judgment* goes to the holder too:
+
+> `zazozon vowurol thul thevumazozon.`
+>
+> z-Azozon | v-walk | th-not | th-MEMORY-Azozon
+>
+> "As Azozon remembers it, Azozon walks, and Azozon takes no view on it."
+
+Here *no judgment* is Azozon's, like any other stance word under the holder. To take no view yourself, say it in a sentence of its own, with no holder.
+
+The last row is about grounds, the fact that tells you a claim holds, given in the sentence after a channel's `blarl`. With no holder you assert that fact. Under a holder it is what the holder goes by, and you do not assert it.
+
+One place is different: a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation, that the obstacle would have stopped the event. The event and the obstacle are still your claim. Here the obstacle is a noun, English *despite*:
+
+> `zazozon vowurol theyomalazun thezem blerulal.`
+>
+> z-Azozon | v-walk | th-CLUES-Alazun | [th-although | bl-rain]
+>
+> "Azozon walks despite the rain, which as far as I can tell Alazun expected to stop them."
 
 With the interlocutors (you and the listener together) as holder, the view is one you both share. On MEMORY this is the history you both know, so a sweeping *never* or *always* covers only the times you both remember:
 
@@ -198,9 +267,11 @@ The interlocutors work as holder on any host. With PLAN, the plan is one you cla
 >
 > "I gather we both plan to walk."
 
-Pronouns, speech moves, and [speaker attitudes](feelings.md#speaker-attitude) stay yours: `uwen` is still you, the sentence is still your turn, and *hopefully* is still your hope. You are never the holder: your own view needs no seam. Someone else's hope is their want, so *Azozon hopes Alazun walks* is the holder with WANT, never with `theguyom`. The holder's view is their view now. A channel with a holder still takes its own `/b/`, so `thebamazozon blral` is *I hear Azozon expects it*.
+Pronouns, speech moves, and [speaker attitudes](feelings.md#speaker-attitude) stay yours: `uwen` is still you, the sentence is still your turn, and `theguyom` *hopefully* is still your hope. Someone else's hope is their want, so *Azozon hopes Alazun walks* is the holder with WANT, never with `theguyom`.
 
-Each clause has one holder. The holder covers its clause and any dependent sentence inside it; a new `/x/` sentence is yours again unless it has its own seam word. A dependent with its own seam word switches holder for that sentence only. That is how you take a stance on someone else's stance: your stance in the main sentence, theirs in a dependent.
+You are never the holder, because your own view needs no seam. The holder's view is their view now. A channel with a holder still takes its own `/b/`, so `thebamazozon blral` is *I hear Azozon expects it*.
+
+Each clause has one holder. The holder covers its clause and any dependent sentence inside it. A new `/x/` sentence is yours again unless it has its own seam word. A dependent with its own seam word switches holder for that sentence only. That is how you take a stance on someone else's stance: your stance in the main sentence, theirs in a dependent.
 
 > `wawethum goyom zarl zalazun wawethum goyom theyomazozon.`
 >
@@ -212,7 +283,7 @@ The first sake word has no holder, so it is yours. The second is Azozon's.
 
 Only the seven channels and MAY take a holder: they are the ways you can have access to someone else's view. When they told you in their own words, a [cite](/spans#writing) keeps their wording instead.
 
-**Compare with:** being upset *for* Azozon is your own feeling about Azozon's stake ([whose stake](feelings.md#feeling-whose-stake) after a feeling word); with a holder the feeling is Azozon's. *On behalf of* Azozon is [proxy](/relations#proxy) (`hanem`). A `/b/` on [permission](permission-consent.md#permission) or [consent](permission-consent.md#consent) names someone who granted or agreed openly, not a holder whose mind you report. A [dictionary compound](/compounds#dictionary-compounds) also joins with an ending letter, but it is a listed word; the holder seam is built on the spot, and only after these closed hosts.
+**Compare with:** being upset *for* Azozon is your own feeling about Azozon's stake ([whose stake](feelings.md#feeling-whose-stake) after a feeling word), as in `thunathulam blazozon.`, *Azozon lost their say for good, and I'm sitting with that*. With a holder the feeling is Azozon's. *On behalf of* Azozon is [proxy](/relations#proxy) (`hanem`). A `/b/` on [permission](permission-consent.md#permission) or [consent](permission-consent.md#consent) names someone who granted or agreed openly, not a holder whose mind you report. A [dictionary compound](/compounds#dictionary-compounds) also joins with an ending letter, but it is a listed word; the holder seam is built on the spot, and only after these closed hosts.
 
 ### Practice {#intermediate-practice}
 
