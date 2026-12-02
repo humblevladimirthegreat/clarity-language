@@ -566,7 +566,7 @@ describe("round trip", () => {
     assert.equal(firstDifference(['{"a":1}'], ['{"a":1}']), "");
   });
 
-  it("lowers the ratchet, raises only an accepted key that had failures, and drops a note once the key falls", () => {
+  it("lowers the ratchet, raises only an accepted key that had failures or is new, and drops a note once the key falls", () => {
     const stored = { ok: 10, keys: { a: 3, b: 2, z: 0 }, accepted: { b: "1 → 2 (d0): old" } };
     const lowered = lowerRatchet(stored, { ok: 12, keys: { a: 4, b: 1 } });
     assert.ok(!("error" in lowered));
@@ -576,8 +576,14 @@ describe("round trip", () => {
     assert.ok(!("error" in accepted));
     assert.deepEqual(accepted.next, { ok: 10, keys: { a: 4, b: 2, z: 0 }, accepted: { a: "3 → 4 (d1): trips get further", b: "1 → 2 (d0): old" } });
     assert.deepEqual(accepted.rose, []);
-    for (const [key, now] of [["z", { z: 1 }], ["new", { new: 1 }], ["a", { a: 3 }]] as const)
+    for (const [key, now] of [["z", { z: 1 }], ["new", {}], ["a", { a: 3 }]] as const)
       assert.ok("error" in lowerRatchet(stored, { ok: 10, keys: now }, [key], "r", "d"), key);
+    // A key the file never held is a new part key on trips that already failed: accepted at its count, with its note.
+    const added = lowerRatchet(stored, { ok: 10, keys: { a: 3, b: 2, new: 2 } }, ["new"], "new link kind", "d2");
+    assert.ok(!("error" in added));
+    assert.deepEqual(added.next.keys, { a: 3, b: 2, new: 2, z: 0 });
+    assert.equal(added.next.accepted?.new, "new → 2 (d2): new link kind");
+    assert.deepEqual(added.rose, []);
   });
 
   it("checks the ratchet with --lower's comparison: fails on a risen key, a new key or a fallen ok, not on a fallen key", () => {

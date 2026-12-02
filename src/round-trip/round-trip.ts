@@ -125,9 +125,10 @@ export function roundTrip(tables: ClassifyTables): Trip[] {
 export type Ratchet = { ok: number; keys: Record<string, number> };
 
 /**
- * The ratchet file: the counts, and `accepted`, by key, why a key was raised (`was → now (date): reason`). Only a key
- * that already had failures can be accepted: its rise means trips got further and stop at a later item, while a rise on
- * a key at 0 means an `ok` trip failed.
+ * The ratchet file: the counts, and `accepted`, by key, why a key was raised (`was → now (date): reason`). A key that
+ * already had failures can be accepted: its rise means trips got further and stop at a later item, while a rise on a key
+ * at 0 means an `ok` trip failed. So can a key the file has never held (`new → now`): a new part key (a new link kind or
+ * construction) that trips which already failed now carry.
  */
 export type StoredRatchet = Ratchet & { accepted?: Record<string, string> };
 
@@ -156,14 +157,19 @@ export type Lowered = { next: StoredRatchet; changes: string[]; rose: string[] }
 
 /**
  * Lower the stored ratchet to `now` (`npm run round-trip -- --lower`): `ok` only rises, each key only falls, no key is
- * added. Each key in `accept` is raised to its current count instead, with `reason` recorded under `accepted`; a key that
- * is lowered later loses its note. Refuses an accepted key that is missing, stored at 0, or not above its stored count.
+ * added. Each key in `accept` is raised to its current count instead, or added at it when the file has never held it,
+ * with `reason` recorded under `accepted`; a key that is lowered later loses its note. Refuses an accepted key stored at
+ * 0, one not above its stored count, and a new one with no failed trips.
  */
 export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readonly string[] = [], reason = "", date = ""): Lowered {
   for (const key of accept) {
     const was = stored.keys[key];
     const count = now.keys[key] ?? 0;
-    if (!was) return { error: `Cannot accept ${key}: ${was === undefined ? "it is not in the ratchet" : "it is stored at 0"}, so its rise means an ok trip failed (npm run round-trip -- --texts ${key}).` };
+    if (was === undefined) {
+      if (count === 0) return { error: `Cannot accept ${key}: it has no failed trips; --lower alone handles it.` };
+      continue;
+    }
+    if (was === 0) return { error: `Cannot accept ${key}: it is stored at 0, so its rise means an ok trip failed (npm run round-trip -- --texts ${key}).` };
     if (count <= was) return { error: `Cannot accept ${key}: ${count} is not above the stored ${was}; --lower alone handles it.` };
   }
   const diff = compareRatchet(stored, now);
@@ -185,7 +191,14 @@ export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readon
       changes.push(`${key} ${rose.was} → ${rose.now} accepted`);
     }
   }
-  const next: StoredRatchet = { ok, keys };
+  for (const { key, now: count } of diff.added) {
+    if (!accept.includes(key)) continue;
+    keys[key] = count;
+    accepted[key] = `new → ${count} (${date}): ${reason}`;
+    changes.push(`${key} new (${count}) accepted`);
+  }
+  const added = diff.added.some((a) => accept.includes(a.key));
+  const next: StoredRatchet = { ok, keys: added ? Object.fromEntries(Object.entries(keys).sort(([a], [b]) => a.localeCompare(b))) : keys };
   if (Object.keys(accepted).length) next.accepted = Object.fromEntries(Object.entries(accepted).sort(([a], [b]) => a.localeCompare(b)));
   return { next, changes, rose: risesOf(diff, accept) };
 }
@@ -195,7 +208,7 @@ function risesOf(diff: RatchetDiff, accept: readonly string[] = []): string[] {
   return [
     ...(diff.ok.now < diff.ok.was ? [`ok fell ${diff.ok.was} → ${diff.ok.now}`] : []),
     ...diff.rose.filter((r) => !accept.includes(r.key)).map((r) => `${r.key} rose ${r.was} → ${r.now}`),
-    ...diff.added.map((a) => `${a.key} new (${a.now}): the ratchet test fails on it`),
+    ...diff.added.filter((a) => !accept.includes(a.key)).map((a) => `${a.key} new (${a.now}): the ratchet test fails on it`),
   ];
 }
 
