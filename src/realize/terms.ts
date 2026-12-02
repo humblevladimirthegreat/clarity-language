@@ -15,6 +15,7 @@ import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
+import { holderLabel } from "./frames-stance.js";
 import { tableOf } from "./entries.js";
 import { TERM_ENTRIES } from "./tables.generated.js";
 import { blankTerm } from "./terms-blank.js";
@@ -130,7 +131,9 @@ function stemLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: string, en
   if (term.stem.some((part) => part.length !== 1)) throw noRule("a stem of several roots");
   const roots = term.stem.map((part) => rootOf(part[0]!, tables));
   if (!roots.length || roots.some((root) => !root)) throw new Unrealized("missingValue", "a built word's stem with no root");
-  return builtLeaf({ ...term.values, built }, pos, stemLabel(roots as string[], built, pos, ending, tables));
+  // A hook prefix on a listed hook compound (hook-compounds.md#hook-compounds: `guoxowurolul`) labels its stem by the
+  // compound's own row (`g-against-x-leave`).
+  return builtLeaf({ ...term.values, built }, pos, stemLabel(roots as string[], term.values.stemHook ? "hookCompound" : built, pos, ending, tables));
 }
 
 /**
@@ -139,7 +142,7 @@ function stemLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: string, en
  * butter*), each part's root by its sense, joined at the mid-word `x`, the last part a kind of the first, on the word's
  * one ending.
  */
-function stemLabel(roots: string[], built: string, pos: string, ending: Ending, tables: ClassifyTables): string {
+export function stemLabel(roots: string[], built: string, pos: string, ending: Ending, tables: ClassifyTables): string {
   const strip = (gloss: string): string => gloss.slice(pos.length + 1);
   if (built === "hookCompound") {
     const listed = roots.length === 1 ? listedLeaf(pos, roots[0]!, tables) : undefined;
@@ -206,7 +209,11 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   });
   // A built word (built.ts) is its front and its stem, which the reader records as `root`, parts joined at `x`.
   const built = detail.values.built;
-  const head = built ? builtLeaf(detail.values, pos, stemLabel(root.split("x"), built, pos, ending, tables)) : leafOf(pos, root, ending, tables);
+  // A hook prefix on a listed hook compound (hook-compounds.md#hook-compounds) labels its stem, the root and its hook,
+  // by the compound's own row (`g-against-x-leave`).
+  const stemHook = detail.values.stemHook;
+  const stem = stemHook ? stemLabel([`${root}${stemHook}`], "hookCompound", pos, ending, tables) : built && stemLabel(root.split("x"), built, pos, ending, tables);
+  const head = built ? builtLeaf(detail.values, pos, stem as string) : leafOf(pos, root, ending, tables);
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
   const restrictor = restrictors.length ? [restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables)] : [];
   return unit([...moods, ...degrees, ...restrictor, ...asOfPairs, withPlural(head, detail.values), ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
@@ -312,6 +319,12 @@ function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
 function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
   const [frame, ...rest] = ownFrames(term.frames);
   if (frame?.key !== "slot:bar" || rest.length) return undefined;
+  // A holder-seam bar (bars.md#bars: `thabemalazun`, `th-INTUITION-Alazun`) is its channel's word with the holder on its
+  // seam, from the frame's gloss and party: the bar thing's own stem names both roots.
+  const { built, gloss, pos } = frame.values;
+  if (built === "holder" && gloss && frame.party && !frame.hosted && !frame.content && !frame.inner?.length && !frame.details?.length && !term.details.length) {
+    return `${pos ?? "th"}-${gloss}-${holderLabel(frame, tables)}`;
+  }
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || term.details.length) {
     throw noRule("a bar with a party or its own detail");
   }

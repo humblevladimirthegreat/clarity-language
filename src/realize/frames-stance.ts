@@ -126,7 +126,17 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");
   const letter = STANCE_WORDS[frame.key]?.[1] ?? "th";
   const word = holder ? `${letter}-${gloss}-${holderLabel(holder, tables)}` : `${letter}-${gloss}`;
-  return frame.hosted ? unit([word, landmarkOf(frame.hosted, tables)]) : word;
+  return frame.hosted ? unit([word, sourceOf(frame.hosted, tables)]) : word;
+}
+
+/**
+ * A stance word's `bl-` word (evidentiality.md#source): a source left unnamed with a join on **-r** after its member
+ * (`thebam bleyel blar`, *according to some person*) has the join word on `bl-` too, which `b-` would read as a
+ * recipient.
+ */
+function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables): string {
+  const source = landmarkOf(hosted, tables);
+  return hosted.kind === "list" && hosted.values?.ending === "r" ? source.replace(/\| b-([^|[\]]*)\]$/, "| bl-$1]") : source;
 }
 
 /** Where a stance word goes: `early`, first in the body, or `late`, after the roles and right before the verb. */

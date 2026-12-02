@@ -1,14 +1,57 @@
 /**
- * Sentence linkers for the realizer (sentence-linkers.md#sentence-linkers): a linker is its `/x/` word starting the
- * sentence's body, after the `/y/` turn words and a fronted discourse hook (the `linker` opening position,
- * body-order.ts), which links the sentence to the one before it again when read; its link carries its gloss. A linker
- * resumed on `-r` carries none, and is not written here.
+ * Sentence linkers and topic words for the realizer: a linker is its `/x/` word starting the sentence's body, after the
+ * `/y/` turn words and a fronted discourse hook (the `linker` opening position, body-order.ts,
+ * sentence-linkers.md#sentence-linkers), which links the sentence to the one before it again when read; its link
+ * carries its gloss. A linker resumed on `-r` carries none, and is not written here. A topic word (topic.md#topic) is
+ * an `/x/` noun the reader records on the same link kind with its root and ending, written in the `topic` position
+ * right after any linker.
  */
+import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { builtLeaf } from "./built.js";
 import { linkEntry } from "./entries.js";
+import { leafOf, noRule, stemLabel, withPlural } from "./terms.js";
+import { leaf, type Ending } from "./words.js";
 
-/** A linker link with its gloss, written as its `/x/` word at the start of the body. */
-export const LINKER_LINKS = linkEntry(["linker"], (link, words) => {
-  if (!link.values?.gloss || link.values.ending === "r") return false;
-  words.linkers.push(`x-${link.values.gloss}`);
+/**
+ * A topic word's leaf (topic.md#topic): an introduce on `-l`, `-m` or `-n` as the noun on its ending (`x-dog`,
+ * `x-Azozon`), one of a name on `-ln` marked `.instance` (proper-names.md#name-instance--ln), a built noun as its
+ * built word (`x-episode-agent-teach`), and a return on `-r` as `←` and the noun's label, a house name's by the name
+ * (glosses.md#house-cast: `x-←Azozon`); each with its own plural `-x`.
+ */
+export function topicLeaf(values: Record<string, string>, tables: ClassifyTables): string {
+  const { root, ending, built } = values;
+  if (!root || !ending) throw noRule("a topic word with no root or ending");
+  const name = (): string => leaf("x", root, "n", tables) ?? `x-${root.charAt(0).toUpperCase()}${root.slice(1)}n`;
+  let head: string;
+  if (ending === "r") {
+    if (built) throw noRule("a built topic word on -r");
+    const known = HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf("x", root, "l", tables);
+    head = `x-←${known.slice(2)}`;
+  } else if (ending === "ln") {
+    if (built) throw noRule("a built topic word on -ln");
+    head = `${name()}.instance`;
+  } else if (ending !== "l" && ending !== "m" && ending !== "n") {
+    throw noRule(`a topic word on -${ending}`);
+  } else if (built) {
+    head = builtLeaf(values, "x", stemLabel(root.split("x"), built, "x", ending as Ending, tables));
+  } else {
+    head = leafOf("x", root, ending, tables);
+  }
+  return withPlural(head, values);
+}
+
+/** A linker link with its gloss, written as its `/x/` word at the start of the body; a topic word, after it. */
+export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
+  const values = link.values;
+  if (values?.gloss) {
+    if (values.ending === "r") return false;
+    words.linkers.push(`x-${values.gloss}`);
+    return true;
+  }
+  // A resumed linker (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes (`to`) and
+  // carries no gloss; it is not a topic word.
+  if (!values?.root || link.to) return false;
+  words.topics.push(topicLeaf(values, tables));
   return true;
 });

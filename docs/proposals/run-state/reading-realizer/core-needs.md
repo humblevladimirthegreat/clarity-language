@@ -66,23 +66,18 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 
 ### From U14c (phase 12)
 
-- `term:thing` (hook-compounds.md:150, `zalazun guoxowurolul.`): the view's stem for a hook prefix on a listed hook compound is now the compound's row (`leave`). The realizer still throws in `builtLeaf` (`built.ts:73`, *a hook prefix on a hook-compound stem*); drop that throw so `stemHook` writes `g-against-x-leave`.
-- `shared:scale` / `slot:bar` (bars.md:96, `zazozon thabemalazun zol guzemel.`): the holder-seam bar frame now has `values.gloss` (`INTUITION`), `values.built` `holder` and the holder as `party`. The realizer (`barWord`, `terms.ts`) needs a rule for `built: holder` (write `th-GLOSS-HOLDER`). The bar thing's own stem still lists both roots (`heart`, `lion`); the rule should use the frame, not the stem.
 - `joinSeries:a` (verb-and-stance-joins.md:233, `yel thar zazozon vowurol.`): the asked `thar` adverb detail now has `values.ask` `fillAsk` and `values.pos` `th`. Needs a detail rule (`th-why` first in the body, as fill-ask blanks are).
 - Restrictor blanks (`har`, `hor`, `her`) were already realized at the phase's start (`yel har zahelan vowurol.` and `yel hor zazozon vowurol.` are `ok`).
 - Fields rows `overlay:evidential:th` and `overlay:may:th` grade (l m r) and xFamily (holder): no field added. The grade is already in the host gloss (`CLUES.strong`), and the holder in the `xFamily:holder` frame with `holderHost`, so all sampled trips are `ok`.
 
 ### From C13 (phase 13)
 
-- `term:pronoun` / `overlay:clause_hinge:th` (stand-in-vowels.md:253, `zalazun vezuyol. zazozon vowurol thahum blarth.`; also `blarl`, `darth`): a stand-in's pronoun term, bound or not, now carries `values.series` (its vowel) and `values.ending` (`rl`, `rm`, `rth`). The trip still stops at `noRule overlay:clause_hinge:th: a standInBack link` (`linkWords`, `claim.ts`), a family rule for the hinge's hosted stand-in.
 - (U14c left) `read.test.ts` cases for the holder-seam bar (`built: holder`, gloss, party) and the asked `thar` (`ask: fillAsk`, `pos: th`): added, with a stand-in values case. Need closed.
 
 ### From C14 (phase 14)
 
-- `unit:linker` (topic words; topic.md:49 `xazozon zazozon vowurol.`, also `xodozel`, `xazozor`, `xemowur`, `xwuzeduyol`): the link's `values` now hold the noun's `root` (the earlier word's stem on `-r`), `ending`, `plural` and, for a built noun, `built` and its parts with the stem as `root`. Needs a `linkEntry` writing the topic word (`x-Azozon`, `x-←Azozon`, `x-dog`) into the `linker` opening position, apart from the sentence linkers' `x-GLOSS`.
 - `unit:h` (say-people-places.md:828, `zazozon varowem. zalazun hazozor vemowul.`): `ok` now (the resume's `h-←Azozon` from its hosted pronoun, `plainWord` in `terms.ts`). Nothing left to realize.
 
 ### From C14 (phase 14)
 
-- `unit:linker` (topic words): topic.md:49 `xazozon zazozon vowurol.` — the link's `values` now hold `root` (`azozo`), `ending`, `plural`, and for a built noun `built` with its parts (`xwuzeduyol`: `built: role, part: z, reach: u, root: eduyo`). A `linkEntry` for the topic word is left to phase 15's residue unit.
 - `unit:h`: say-people-places.md:828 `zazozon varowem. zalazun hazozor vemowul.` is `ok` (realized in this unit, item 1).

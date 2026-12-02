@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { LinkWords } from "./body-order.js";
-import { LINKER_LINKS } from "./link-linker.js";
+import { loadDefaultTables } from "../parse/index.js";
+import { LINKER_LINKS, topicLeaf } from "./link-linker.js";
 import type { MeaningLink } from "./meaning.js";
 
 const tables = {} as ClassifyTables;
 
 /** The linker realizer's verdict and the linker words it wrote. */
 function run(values: object | undefined): { done: boolean; linkers: string[] } {
-  const words: Pick<LinkWords, "front" | "resumes" | "polar" | "linkers"> = { front: [], resumes: [], polar: [], linkers: [] };
+  const words: Pick<LinkWords, "front" | "resumes" | "polar" | "linkers" | "topics"> = { front: [], resumes: [], polar: [], linkers: [], topics: [] };
   const link = { kind: "linker", key: "unit:linker", ...(values ? { values } : {}) } as unknown as MeaningLink;
   const done = LINKER_LINKS.value(link, words, tables);
   return { done, linkers: words.linkers };
@@ -28,5 +29,31 @@ describe("sentence linker links", () => {
     assert.deepEqual(run({ ending: "l" }), { done: false, linkers: [] });
     assert.deepEqual(run({ ending: "r", gloss: "therefore" }), { done: false, linkers: [] });
     assert.deepEqual(run(undefined), { done: false, linkers: [] });
+  });
+
+  it("leave a resumed linker, which links back to its sentence, to the noRule gap", () => {
+    const link = { kind: "linker", key: "unit:linker", values: { ending: "r", root: "eze" }, to: "t:0.1" } as unknown as MeaningLink;
+    assert.equal(LINKER_LINKS.value(link, { front: [], resumes: [], polar: [], linkers: [], topics: [] }, tables), false);
+  });
+});
+
+describe("topic words", () => {
+  const real = loadDefaultTables();
+  it("write an introduce on its noun's ending, a name on -n and -ln, and a built noun", () => {
+    assert.equal(topicLeaf({ root: "azozo", ending: "n" }, real), "x-Azozon");
+    assert.equal(topicLeaf({ root: "azozo", ending: "ln" }, real), "x-Azozon.instance");
+    assert.equal(topicLeaf({ root: "odoze", ending: "l" }, real), "x-dog");
+    assert.equal(topicLeaf({ root: "odoze", ending: "l", plural: "x" }, real), "x-dog-x");
+    assert.equal(topicLeaf({ root: "eduyo", ending: "l", built: "role", part: "z", reach: "u" }, real), "x-episode-agent-teach");
+  });
+  it("write a return on -r as the resume of its noun, a house name's by the name", () => {
+    assert.equal(topicLeaf({ root: "azozo", ending: "r" }, real), "x-←Azozon");
+    assert.equal(topicLeaf({ root: "odoze", ending: "r" }, real), "x-←dog");
+  });
+  it("put a topic word in the topic position, not among the linkers", () => {
+    const words = { front: [], resumes: [], polar: [], linkers: [], topics: [] };
+    const link = { kind: "linker", key: "unit:linker", values: { root: "odoze", ending: "l" } } as unknown as MeaningLink;
+    assert.equal(LINKER_LINKS.value(link, words, real), true);
+    assert.deepEqual(words, { front: [], resumes: [], polar: [], linkers: [], topics: ["x-dog"] });
   });
 });

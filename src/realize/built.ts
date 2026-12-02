@@ -70,7 +70,6 @@ export function builtLeaf(values: Record<string, string>, pos: string, stem: str
       return `${pos}-${labelOf(ROLE_REACH, values.reach, "reach vowel")}-${labelOf(ROLE_PART, values.part, "part")}-${stem}${ability}`;
     }
     case "hookPrefix": {
-      if (values.stemHook) throw noRule("a hook prefix on a hook-compound stem");
       const reach = values.reach ? `-th-${labelOf(ROLE_REACH, values.reach, "reach vowel")}` : "";
       return `${pos}-${labelOf(EXTRA_NOUN, values.hook, "hook")}-x-${stem}${reach}`;
     }

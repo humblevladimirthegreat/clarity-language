@@ -9,9 +9,9 @@ import { GROUNDS_LINKS } from "./link-grounds.js";
 describe("grounds links", () => {
   it("claim grounds and write no word", () => {
     assert.deepEqual(GROUNDS_LINKS.keys, ["grounds"]);
-    const words = { front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[] };
+    const words = { front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[], topics: [] as string[] };
     const link = { kind: "grounds", key: "slot:grounds", to: "t:1.0" } as unknown as MeaningLink;
     assert.equal(GROUNDS_LINKS.value(link, words, {} as ClassifyTables), true);
-    assert.deepEqual(words, { front: [], resumes: [], polar: [], linkers: [] });
+    assert.deepEqual(words, { front: [], resumes: [], polar: [], linkers: [], topics: [] });
   });
 });
