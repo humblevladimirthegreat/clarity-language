@@ -21,7 +21,7 @@ English can leave an amount open (*some*, *a few*), ask for it (*how many?*, *ho
 ### Digitless {#digitless}
 <a id="digitless-numbers"></a>
 <a id="bare-marker"></a>
-<!-- Agent summary: digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value. `ra` unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru` some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits. Endings: `-l` / `-m` / `-n` leave the amount, rank, or label unspecified; `-r` = a blank, *some number* in a statement (`zazozon drar vayebel.`), *which number?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one. `gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*. Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`). `-x` on the noun = a group, `gral` = an amount above one; both may sit on one noun (`zogozelx gral`); plain *some cats* → `-x` alone. *Many*, *few*, *enough*, *too much* = comparatives, not number words. Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed; written `bl+`; its `l` is a beat of its own. Repeat a number already given → keep a digit (`drager`). -->
+<!-- Agent summary: digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value. `ra` unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru` some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits. Endings: `-l` / `-m` / `-n` leave the amount, rank, or label unspecified; `-r` = a blank, *some number* in a statement (`zazozon drar vayebel.`), *how many?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one. `gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*. Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`). `-x` on the noun = a group, `gral` = an amount above one; both may sit on one noun (`zogozelx gral`); plain *some cats* → `-x` alone. *Many*, *few*, *enough*, *too much* = comparatives, not number words. Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed; written `bl+`; its `l` is a beat of its own. Repeat a number already given → keep a digit (`drager`). -->
 
 You already use `gral` for *more than one*: it is the count marker `ra` with no digits after it ([more than one](/numbers#more-than-one)). Any marker may drop every digit group the same way, leaving only the role letter, the marker, and the ending. The word still says what kind of number it is, but gives no value. So you can mention an amount, a rank, or a code without stating it, or ask for one.
 
@@ -41,7 +41,7 @@ On a [hosted](/clause#extra-nouns) offset right after a channel, digitless **`bl
 
 <a id="a-few"></a>
 
-The ending keeps its meaning on a word with no digits. With `-l`, `-m`, or `-n`, the amount, rank, or label is left unspecified. On the count marker, `-l` gives `gral`, which says *more than one* outright:
+On a word with no digits, with `-l`, `-m`, or `-n`, the amount, rank, or label is left unspecified. On the count marker, `-l` gives `gral`, which says *more than one* outright:
 
 > `zogozelx gral vehohel.`
 >

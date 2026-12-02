@@ -111,7 +111,7 @@ Every holder so far was a name on `-n`. Here are the other three rows in order, 
 >
 > "I gather some people think Alazun left."
 
-For a holder you don't name, name the kind of person: `zalazun theyomeyel vudurul.` is *I gather someone thinks Alazun left*. A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for someone, never goes in the seam, since the seam letter before its `w` would end a syllable mid-word.
+For a holder you don't name, name the kind of person: `zalazun theyomeyel vudurul.` is *I gather someone thinks Alazun left*. A [tag](tag-pronouns.md#naming-with-a-tag), a label word that stays on the same person or thing, never goes in the seam, since the seam letter before its `w` would end a syllable mid-word.
 
 The holder may also be the [topic pronoun](topic.md#topic-pronoun), whoever the conversation is about now, or the [generic pronoun](/pronouns#generic-pronoun), which means any person, as a rule. The generic pronoun takes no `-x`.
 
@@ -183,7 +183,7 @@ That sentence does not say why Azozon talks. With a holder, the motive is the ho
 ### What belongs to the holder {#what-the-holder-covers}
 <!-- Agent summary: the seam word is yours wherever it sits: it says how you know the holder's view (inferred, heard, guessed), with no claim that the holder is right and none about your own view. The rest of the clause, before or after the seam word, is the holder's: the event (you do not assert it); MAY, CAUSE hinges, *so that*, PLAN, prescription; sake and feeling words with their endings; a `/ɡ/` sake's *my* reading (`zanal guwatham theyomazozon.`); another channel = how the holder knows (`zalazun theyomazozon thugem vudurul.`); a standalone stance join such as `thul` (`zazozon vowurol thul thevumazozon.`; your own *no judgment* → a sentence of its own, no holder); the grounds after `blarl` (not asserted by you). MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`). Exception: a holder right before `thezem` gives the holder only the hinge's expectation; the event and the obstacle stay your claim (`zazozon vowurol theyomalazun thezem blerulal.`). Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`); on MEMORY, a sweeping *never* / *always* covers only the times you both remember (`zawan vebal hal thevumayan.`). Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`). You are never the holder. Someone else's hope = the holder with WANT, never `theguyom`. The holder's view is their view now. A channel with a holder still takes its own `/b/`. One holder per clause: it covers the clause and any dependent sentence inside it; a new `/x/` sentence is yours again unless it has its own seam word; a dependent with its own seam word switches holder for that sentence only. Only the seven channels and MAY take a holder; their own words → a cite. Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word. -->
 
-The seam word is yours wherever it sits. It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view. The rest of the clause gives the holder's view, whether a word comes before the seam word or after it. The table says what that means for each kind of word, and the few things that stay yours come after it.
+The seam word is yours wherever it sits. It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view. The rest of the clause gives the holder's view, whether a word comes before the seam word or after it. The table says what that means for each kind of word, and the few things that stay yours, and one exception, come after it.
 
 | In the clause | With no holder | With a holder |
 |---------------|----------------|---------------|
@@ -219,7 +219,7 @@ A sake word or a feeling word under a holder gives the holder's stake and the ho
 >
 > "I gather Azozon resents Alazun over the memo, and it has settled in."
 
-A sake word on `/ɡ/` also says the noun is yours, so `zanal guwatham.` is *my book is useful*. Under a holder the book is the holder's: `zanal guwatham theyomazozon.` is *I gather Azozon finds their own book useful*.
+A sake word on `/ɡ/` also says the noun is yours, so `zanal guwatham.` is *my book serves competence*. Under a holder the book is the holder's: `zanal guwatham theyomazozon.` is *I gather Azozon's own book serves their competence*.
 
 A [feeling with no object](how-you-feel.md#feeling-no-object) works the same way: the holder makes it someone else's feeling.
 
@@ -239,7 +239,7 @@ A standalone stance join such as `thul` *no judgment* goes to the holder too:
 
 Here *no judgment* is Azozon's, like any other stance word under the holder. To take no view yourself, say it in a sentence of its own, with no holder.
 
-The last row is about grounds, the fact that tells you a claim holds, given in the sentence after a channel's `blarl`. With no holder you assert that fact. Under a holder it is what the holder goes by, and you do not assert it.
+The last row is about grounds, the fact that tells you a claim holds, given in the sentence after `blarl` on CLUES, PATTERN, or DEDUCED. With no holder you assert that fact. Under a holder it is what the holder goes by, and you do not assert it.
 
 One place is different: a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation, that the obstacle would have stopped the event. The event and the obstacle are still your claim. Here the obstacle is a noun, English *despite*:
 
