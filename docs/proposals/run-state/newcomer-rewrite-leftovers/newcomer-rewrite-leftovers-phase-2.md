@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P2 (G5, G6, FX1, FX2), finished and consolidated; next is P3
+- Commits: 278652d3 53f60832 50eedb8e 163ef714 b7715ff6 af72f9ed
+- Decided by agent: none
+- Blocking: none settled. 24 new write-ups wait for the sitting after P3 (G5 10, G6 10, FX1 2, FX2 2), 66 in all. G5 write-ups 7 and 8 would each need a parser unit if taken. The FX1 and FX2 write-ups and the compounds.md Practice item that now marks an allowed form as an error need an apply unit (AP7), which the consolidation after the sitting places.
+- Gate: verify PASS, 0 new, 0 resolved (191s); no rebase needed (main unchanged); round-trip ratchet holds (2108); no recall gate.
+- Units: 4
+- Inefficient: FX2 used 52 calls against a cap of 40. FX1 and FX2 each spent a verify run finding that forward links fail lint, which `parse.mjs --at` does not check (now a digest line). G6 spent calls on page labels in the plan that were off by one.
