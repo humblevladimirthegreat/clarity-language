@@ -1126,7 +1126,7 @@
     ]
   },
   "src/interpret/equal.test.ts": {
-    "hash": "33643b743bd2",
+    "hash": "38a34a9922d6",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1535,6 +1535,10 @@
     "hash": "0550c32856d6",
     "reads": []
   },
+  "src/realize/body-framed-early.test.ts": {
+    "hash": "52d305140769",
+    "reads": []
+  },
   "src/realize/body-front.test.ts": {
     "hash": "cc94e635cedb",
     "reads": []
@@ -1662,6 +1666,10 @@
     "hash": "008312be300c",
     "reads": []
   },
+  "src/realize/numbers-plural.test.ts": {
+    "hash": "6f099520bcba",
+    "reads": []
+  },
   "src/realize/realize-turn.test.ts": {
     "hash": "fe38a7de8610",
     "reads": []
@@ -1684,6 +1692,10 @@
   },
   "src/realize/residue-relation-order.test.ts": {
     "hash": "22853b15a4d7",
+    "reads": []
+  },
+  "src/realize/residue-resume-gloss.test.ts": {
+    "hash": "a044ce2540e2",
     "reads": []
   },
   "src/realize/residue.test.ts": {
