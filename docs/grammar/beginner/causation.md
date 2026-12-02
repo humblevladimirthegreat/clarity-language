@@ -35,7 +35,7 @@ English *if* says a condition is enough for an outcome: whenever the condition h
 
 *If* leaves other routes to the outcome open, so Azozon may walk on dry days too.
 
-The hinge's role letter follows the outcome. Here the outcome is an event, so the hinge comes after the verb and takes `/th/`: **`thohem`**. When the outcome is a noun, the hinge takes `/ɡ/`: **`gohem`**. A noun with a `/ɡ/` word after it is a claim about that noun, as with a [property](predication.md#classification-property) such as `zazozon gamahum.` (*Azozon is challenging*). In the next example the noun names rain and the hinge says when there is rain, so a noun outcome reads *there is X if there is Y*.
+The hinge's role letter follows the outcome. Here the outcome is an event, so the hinge comes after the verb and takes `/th/`: **`thohem`**. When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**. A noun with a `/ɡ/` word after it is a claim about that noun, as with a [property](predication.md#classification-property) such as `zazozon gamahum.` (*Azozon is challenging*). In the next example the noun names rain and the hinge says when there is rain, so a noun outcome reads *there is X if there is Y*.
 
 > `zerulal gohem blugalal.`
 >
@@ -43,7 +43,7 @@ The hinge's role letter follows the outcome. Here the outcome is an event, so th
 >
 > "There is rain if there are clouds."
 
-To choose between them, look at the outcome. The condition is a `bl-` noun in both sentences, so it tells you nothing. When the outcome is the event the verb names, the hinge is `thohem`. When the outcome is a noun, as in a sentence with no verb, the hinge is `gohem`. Either way, keep the hinge and its `bl-` word together.
+The condition is a `bl-` noun in both sentences, so it doesn't help you choose the hinge. Either way, keep the hinge and its `bl-` word together.
 
 When the condition is a whole sentence, put the stand-in `blarl` as the `bl-` word, as with [*because*](dependents.md#hinges). The main sentence ends at `thohem blarl`, and the next sentence is the condition:
 

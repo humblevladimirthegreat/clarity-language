@@ -109,7 +109,7 @@ Now the reply. If the blank asks who or what (`zar` or `dar`) and the reply is o
 >
 > "Azozon."
 
-Written after the question, the reply is a new [turn](speech-moves.md#turn-y), so it opens with a statement word. Use `yal` to give the answer outright: `yel zar vowurol. yal azozon.` To hedge it, open with the soft statement word `yam` (*Azozon, I think*) or the for-now statement word `yar` (*Azozon, as things stand*). *Firm and soft* teaches both, and either reply still answers the question.
+Written after the question, the reply is a new [turn](speech-moves.md#turn-y), so it opens with a statement word. Use `yal` to give the answer outright: `yel zar vowurol. yal azozon.` To hedge it, open with the soft statement word `yam` (*Azozon, I think*) or the for-now statement word `yar` (*Azozon, as things stand*). A later lesson teaches both words, and either reply still answers the question.
 
 > `yel zar vowurol. yam azozon.`
 >

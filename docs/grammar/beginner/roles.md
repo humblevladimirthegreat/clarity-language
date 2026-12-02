@@ -467,4 +467,4 @@ The plain root on `/ɡ/` says Azozon is sleeping right now; the role compound sa
 ## See also
 
 - Event resume vs participant: [Pronouns](pronouns.md)
-- Mid-word **`x`** families: [Compounds](compounds.md)
+- One word built from two roots: [Compounds](compounds.md)

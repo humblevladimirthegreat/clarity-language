@@ -139,8 +139,6 @@ One thing doesn't always take an `x`. *A raincoat* is one thing, but that word i
 | `x` in the middle | one thing; you can still hear both roots | `gagamaxolamal` *in love* (the crush kind); `zuwedaxubudal` *peanut butter*; `zazozoxalazun` (one person) | `x` ≈ plus |
 | dictionary word | one familiar kind, listed as a single entry | `zerulalogobal` *raincoat*; `zoheleboral` *doorbell* | in the dictionary, no `x` |
 
-**Compare with:** a property on a noun uses `/ɡ/`, the adjective right after the noun (or `/w/`, the detail word before that adjective). A list uses a [join](joins.md).
-
 **Related form:** to name someone from an event (*someone who teaches*, or with `-r` *the one teaching*), use a [role compound](roles.md#role-compounds).
 
 ### Practice {#beginner-practice}

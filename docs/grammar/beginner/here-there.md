@@ -10,7 +10,7 @@ Inbound links: npm run page-refs -- here-there.md
 
 # Here, there, and somewhere {#here-there-and-somewhere}
 
-English *somewhere*, *nowhere*, *here*, *there*, *this*, and *that* point to a place or a thing without naming it. Ageben says both with a place hook: followed by an unnamed place for *somewhere*, or by a person in the conversation for *here* and *there*.
+English *somewhere*, *nowhere*, *here*, *there*, *this*, and *that* point to a place or a thing without naming it. In Ageben you say all six with a place hook: put an unnamed place after it for *somewhere* and *nowhere*, or a person in the conversation for *here*, *there*, *this*, and *that*.
 
 ### Somewhere, nowhere, everywhere {#place-indefinites}
 <!-- Agent summary: *somewhere* / *nowhere* / *everywhere* = place hook + standalone join on `/b/`; the join keeps its meaning from other roles (`dar`, `dur`, `dal`, `dual`). `el bar` = *somewhere*, some unnamed place, as `zar` = *someone* (under `yel`: the *where?* blank); `el bur` = *somewhere else*; `el bal` = *nowhere*, also English *not … anywhere*; `el bual` = *everywhere*; `el ber` = *anywhere*, any one place will do (under `yel`: *anywhere?*). Contrast set: `zodozel vezuvel el bar.`, `zodozel vezuvel el bur.`, `zodozel vezuvel el bal.`; `zazozon vowurol el bual.`; `zazozon vehohel el ber.` -->

@@ -18,7 +18,7 @@ Inbound links: npm run page-refs -- speech-moves.md
 
 # Speech moves {#speech-moves}
 
-How to start a new speech move (one statement, question, command, or other act) with `/y/`: call someone, react, or say whether you are stating, asking, commanding, or forbidding. You can also keep the move you started going with `/x/`.
+To start a new speech move (one statement, question, command, or other act), use a `/y/` word: with one you call someone, react, or say whether you are stating, asking, commanding, or forbidding. To keep going with the move you started, use `/x/`.
 
 ### Turn (`/y/`): start a new speech move {#turn-y}
 <!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. -->

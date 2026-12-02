@@ -11,14 +11,11 @@ Inbound links: npm run page-refs -- intention.md
 
 # Intention {#intention}
 
-English *will* and *going to* can state either an **intention** (what someone means to do) or a **forecast** (what someone expects to happen later). Ageben marks intention with a `/th/` stance word before an ordinary verb. That lets you state a plan without claiming that the event will happen.
-
-
 ### Plan
 <a id="plan-predict"></a>
 <!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance; someone else's plan comes later, through a word naming whose view it is. Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out (soft default: the middle, the form when unsure, knowing.md#when-unsure); `thagor` (`-r`) sketch, direction only; `-n` → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
 
-To say what you mean to do (*I plan to walk*), keep the ordinary verb and put a [stance](clause.md#stance-th) word before it, the `/th/` word that says how you stand toward the whole claim. For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**. It's about a later act, and as with any `/th/` word with nothing else marked, the plan is yours, the speaker's. (cue: same root as `agol` *map*: a map charts a course you mean to take)
+English *will* and *going to* can state either an intention (what someone means to do) or a forecast (what someone expects to happen later). To say what you mean to do (*I plan to walk*), keep the ordinary verb and put a [stance](clause.md#stance-th) word before it, the `/th/` word that says how you stand toward the whole claim. For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**. It's about a later act, and as with any `/th/` word with nothing else marked, the plan is yours, the speaker's. (cue: same root as `agol` *map*: a map charts a course you mean to take)
 
 > `zuwen thagom vowurol.`
 >

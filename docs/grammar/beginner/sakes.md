@@ -245,7 +245,7 @@ A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my
 >
 > "The book serves competence."
 
-To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` plus a `bl-` word for the owner, and never a sake word alone on `/ɡ/`:
+To say who owns something without naming a sake, or to name someone else's thing, use `gegunum` *owned by* plus a `bl-` word for the owner, and never a sake word alone on `/ɡ/`:
 
 > `zanal gegunum blazozon.`
 >

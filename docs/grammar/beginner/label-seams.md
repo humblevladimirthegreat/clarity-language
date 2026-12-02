@@ -49,10 +49,10 @@ Add a reach vowel when that reach matters, the way you would add *this time* or 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`tha`** | a type across scenes: the quality follows them | *an anxious type*, *a teacher type* | `a` ≈ biggest (the claim covers scenes) |
-| **`tho`** | a practiced role: the office they inhabit | *a teacher*, *misstating as their craft* | `o` ≈ medium (a life they inhabit) |
-| **`the`** | this pair: true in one relationship | *a stranger to Azozon*, *misstating, in dealings with Alazun* | `e` ≈ small (one person in reach) |
-| **`thu`** | this episode: this stretch of doing | *angry this time*, *misstated (this once)* | `u` ≈ none (a speck of time) |
+| **`tha`** | a type across scenes: the kind of person they are | *an anxious type*, *a teacher type* | `a` ≈ biggest (the claim covers scenes) |
+| **`tho`** | a practiced role: something they do as a practice | *a teacher*, *misstating as their craft* | `o` ≈ medium (the scenes of one role) |
+| **`the`** | this pair: true in one relationship | *a stranger to Azozon*, *misstating, in dealings with Alazun* | `e` ≈ small (scenes with one other person) |
+| **`thu`** | this episode: this stretch of doing | *angry this time*, *misstated (this once)* | `u` ≈ none (one short stretch of time) |
 
 Learn the four in the table's order: `tha` is the widest claim, and each row under it covers less. The parts below show each vowel in a sentence, from the narrowest up.
 
@@ -176,7 +176,7 @@ The four reach vowels also combine in pairs. They're the pairs used by [joins](j
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`thae`** | the **situation**, not the person | *angry, but it's the situation*; *a teacher by circumstance* | `ae` ≈ over: the label hangs over the scene |
+| **`thae`** | the **situation**, not the person | *angry, but it's the situation*; *a teacher by circumstance* | `ae` ≈ over: the label is on the whole situation |
 | **`thao`** | **using** the role for a purpose | *playing the teacher* | `ao` ≈ using |
 | **`thoe`** | **toward** the role | *becoming a teacher* | `oe` ≈ toward |
 | **`thua`** | type, **except** this episode | *a teacher type, except this time* | `ua` ≈ everything but: every time but this one |

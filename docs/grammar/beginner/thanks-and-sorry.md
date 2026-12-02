@@ -100,7 +100,7 @@ The ending is the same [changeability](sakes.md#sake-changeability) as on any un
 | `…thum blawan` | the harm can be softened (default) | *I'm sorry* |
 | `…thur blawan` | the harm is passing | *my bad* |
 
-Here is the first apology at the two ends. With `-l` the harm is fixed as far as you can tell, and with `-r` it has no lasting impact:
+Here is the first apology at the two ends. With `-l` the harm can't be undone as far as you can tell, and with `-r` it has no lasting impact:
 
 > `thawethul blawan.`
 >
