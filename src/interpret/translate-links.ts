@@ -15,27 +15,16 @@ import { throughAntecedent, type ListTerm } from "./steps.js";
 import { readingParts, type Translator } from "./translate.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { answerable, claimTerms, name, negativeBody, str, termFrames } from "./translate-helpers.js";
+import { hookJobs } from "./translate-rows.js";
 import type { Ctx, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 
 /** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
-const KEPT_HOOKS: ReadonlySet<string> = new Set([
-  "add",
-  "addOpen",
-  "goFurther",
-  "goFurtherOpen",
-  "instance",
-  "instanceOpen",
-  "reword",
-  "rewordOpen",
-  "addToEarlier",
-  "restate",
-  "backToMain",
-]);
+const KEPT_HOOKS = hookJobs("kept");
 /** O-2: the discourse hooks, by job, that withdraw the claim they point to. */
-const WITHDRAW_HOOKS: ReadonlySet<string> = new Set(["replace", "replaceOpen", "dropLast"]);
+const WITHDRAW_HOOKS = hookJobs("withdraw");
 /** O-3: the discourse hooks, by job, that state an exception to the claim they point to. */
-const EXCEPT_HOOKS: ReadonlySet<string> = new Set(["except", "exceptOpen"]);
+const EXCEPT_HOOKS = hookJobs("except");
 
 /** For talk(): whether `l` is a withdrawing or excepting hook that points back; a withdrawal names its reading in `out`. */
 export function pointBack(l: Link, out: Talk): boolean {

@@ -30,6 +30,7 @@ import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Fram
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
+import { viewClashes, viewWrap } from "./translate-rows.js";
 import { sakeOf, sakeRow } from "./translate-sake.js";
 import {
   because,
@@ -74,7 +75,7 @@ function sayRules(w: (t: string) => string): string[] {
 }
 
 /** R4a-13: say rows 6 to 8 inside a holder's view, written only when a reading holds a say word in a view. */
-const VIEW_SAY = sayRules((t) => `view(V, ${t})`).filter((l) => !l.startsWith("%"));
+const VIEW_SAY = sayRules(viewWrap("V")).filter((l) => !l.startsWith("%"));
 
 const VIEW_SAY_TITLE = "Say words inside a holder's view (R4a-13).";
 
@@ -87,8 +88,7 @@ const GENERIC = [
   "used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).",
   "holds(neg(P)) :- candidate(P), not holds(P), switch(closed).",
   "% A holder's view (R2-1 row 1, R2-2): one holder's views clash; two holders' never do, nor a view and your claim.",
-  "clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).",
-  "clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).",
+  ...viewClashes(),
   "% Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.",
   "clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).",
   "clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).",

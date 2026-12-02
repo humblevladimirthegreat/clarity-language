@@ -1,6 +1,7 @@
 /** Translator types and the wrap helpers (docs/meta/solver.md): what `translate` takes and returns. */
 import { match, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
+import { viewTerm } from "./translate-rows.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 export type TranslateOptions = {
@@ -69,8 +70,8 @@ export function sayOf(wrap: Wrap | undefined): SayWrap | undefined {
 /** A claim term inside its wrap, as the program writes it. */
 export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (!wrap) return inner;
-  // R3-6: the holder's own MAY is a term inside the view.
-  if (wrap.kind === "view") return `view(${wrap.holder},${wrap.may ? `may(${inner})` : wrapText(wrap.say, inner)})`;
+  // Holders row 1 and R3-6 (the holder's own MAY, a term inside the view), from the holder's rows.
+  if (wrap.kind === "view") return wrap.may ? viewTerm(wrap.holder, inner, true) : viewTerm(wrap.holder, wrapText(wrap.say, inner));
   return `say(${wrap.who},${wrap.part},${wrap.reach},${wrap.answer},${wrap.ending},${inner}${wrap.to ? `,${wrap.to}` : ""})`;
 }
 
