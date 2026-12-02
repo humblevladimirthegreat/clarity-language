@@ -142,7 +142,7 @@ A role pointer's share, `zwuzem`, picks the event by role, and `zwam` picks it b
 
 Because a share is a part of an event, `-m` takes no `-x`.
 
-Tags fill `/z/`, `/d/`, and `/b/` only. To call someone, use their name (`yalazun`). A word that is already a pronoun with one fixed form takes no tag: the [special pronouns](/pronouns#special-pronouns) which name people by their part in this conversation, the generic pronoun, a topic pronoun, and a tag itself. A resume and a role pointer do take one, because a tag keeps them fixed while they would otherwise follow the latest match.
+Tags fill `/z/`, `/d/`, and `/b/` only. To call someone, use their name (`yalazun`). A word that is already a pronoun with one fixed form takes no tag: the [special pronouns](/pronouns#special-pronouns), which name people by their part in this conversation, the generic pronoun, a topic pronoun, and a tag itself. A resume and a role pointer do take one, because a tag keeps them fixed while they would otherwise follow the latest match.
 
 A tag on a phrase, a list, or nothing lasts until it is assigned again or the conversation ends with a [goodbye](/word-endings#greeting). Distance does not blur it, and a [topic change](topic.md#topic-resets), which a role pointer can't reach back across, does not reset it. So placeholder reasoning can run through other sentences, or a side topic, and back. A tag assigned inside a [dependent](/dependents#dependent-clauses), a whole sentence that fills one role in another, holds after it, because the dependent is the same talk. A quote keeps its own tags.
 

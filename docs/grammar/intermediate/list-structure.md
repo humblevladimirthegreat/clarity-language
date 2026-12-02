@@ -75,7 +75,7 @@ A plain `/ɡ/` after that SHARED pair describes its `/b/`. This is the rule from
 
 **Compare with:** a [sakes](/sakes) need on `/ɡ/` already means the speaker’s belonging (`guwathal` *my … serves competence*).
 
-What a SHARED `/ɡ/` says depends on the join before it, and the rows below fall into three groups. After an `a` join it's a property, of each item or (with `-x`) of the list as one unit. After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on. After `ua` or `ue` it's a kind.
+What a SHARED `/ɡ/` says depends on the join before it, and the rows below fall into three groups. After an `a` join it's a property, of each item or (with `-x`) of the list as one unit. After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on. After `ua` or `ue` it's a kind or domain.
 
 | Join family | Use of SHARED `/ɡ/` |
 |-------------|----------------------|
@@ -119,7 +119,7 @@ Any other `/h/` after a join is an ordinary adverb on the verb, as `hahunom` is 
 > "Azozon and Alazun walk intensely."
 
 ### Respectively (`wubam`) {#respectively}
-<!-- Agent summary: two `a` lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before the `a` join word (`-l` or `-m`) of either list (usually the later one): the lists pair by position (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.` = Azozon saw the cat, Alazun the dog; swap the two objects and the pairs swap). Partner = another `a` list in the same clause with the same number of items. `wubam` goes nowhere else, and no other `/w/` word goes before a join word. The lists can differ in role: adjectives (`zazozon zalazun zal gelazem gamezem wubam gal.`) or verbs (`zazozon zalazun zal vowurol veruvol wubam val.`) pair with the subject list. Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own. Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item (`zazozon zalazun zal gewem blagayul guzemel wubam gal.` = Azozon is like the guard, Alazun is sleepy); with no closing `gal` the row is not a list (`zazozon zalazun zal gewem blagayul guzemel.` = both are like the sleepy guard). Cue: same root as `ubal` *socks*. -->
+<!-- Agent summary: two `a` lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before the `a` join word (`-l` or `-m`) of the later list: the lists pair by position (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.` = Azozon saw the cat, Alazun the dog; swap the two objects and the pairs swap). Partner = another `a` list in the same clause with the same number of items. `wubam` goes nowhere else, and no other `/w/` word goes before a join word. The lists can differ in role: adjectives (`zazozon zalazun zal gelazem gamezem wubam gal.`) or verbs (`zazozon zalazun zal vowurol veruvol wubam val.`) pair with the subject list. Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own. Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item (`zazozon zalazun zal gewem blagayul guzemel wubam gal.` = Azozon is like the guard, Alazun is sleepy); with no closing `gal` the row is not a list (`zazozon zalazun zal gewem blagayul guzemel.` = both are like the sleepy guard). Cue: same root as `ubal` *socks*. -->
 
 Two *and*-lists in one clause do not say who goes with what. `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of the second list. (cue: same root as `ubal` *socks*: socks sort into matched pairs, and `wubam` matches each item to its partner)
 
@@ -141,7 +141,7 @@ Three conditions hold wherever you use it:
 
 | Rule | Pattern |
 |------|---------|
-| Where | right before the `a` join word (`-l` or `-m`) of either list |
+| Where | right before the `a` join word (`-l` or `-m`) of the later list |
 | Partner | another `a` list in the same clause with the same number of items |
 | Only there | `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m` |
 

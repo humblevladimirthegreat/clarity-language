@@ -20,7 +20,7 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 <a id="associate-resolution"></a>
 <!-- Agent summary: `-x` leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x` (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x` like any noun (`xazozonx`); the published linkers take none. -->
 
-English *Azozon and them* doesn't say who belongs. Ageben [`-x`](/plurality#associative), the ending that adds a name's associates, is the same: who counts is **open** unless you say.
+English *Azozon and them* doesn't say who belongs. Ageben [`-x`](/plurality#associative), the ending that adds the associates around a person or thing, is the same: who counts is **open** unless you say.
 
 > `zazozonx vowurol.`
 >
@@ -234,7 +234,7 @@ For *red books*, put `-x` on the noun and leave the color word plain, since each
 >
 > "The books are red."
 
-A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. The trait belongs to one person, so nothing takes `-x`:
+A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here the trait belongs to one person, so nothing takes `-x`:
 
 > `zazozon gugowul hual.`
 >
@@ -247,7 +247,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. The tra
 **Compare with:** a scale in [comparatives](/comparatives) is one line, so that adjective is singular.
 
 ### Addressing several people
-<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`). Inclusive *shall we* is still `aya`. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
+<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x` = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`). Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`. -->
 
 English *you* doesn't say whether you are talking to one person or several. Ageben does: one addressee is `awa`, and the listener root plus associative `-x` (`awanx`) names everyone this turn addresses.
 
@@ -271,7 +271,7 @@ English *you* doesn't say whether you are talking to one person or several. Ageb
 >
 > "Azozon, Alazun, you all sit."
 
-Inclusive *shall we* is still `aya`.
+Inclusive *shall we* is still `aya`, and soft **`zayam`** hedges whether you really share the act.
 
 **Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x` ([plurality](/plurality#associative)).
 
@@ -333,7 +333,7 @@ Beginner already used `-x` on nouns and on the special pronouns for the speaker 
 | `/ɡ/`…`-x` | collective property | the set as one pile |
 | inner words of a non-opaque span | group reference inside the span | `-x` on those inner words |
 
-The rows fall into two groups. On the first four, `-x` makes the word stand for a group. A noun gives a name and associates, or *some dogs* on a kind word (`zodozelx`), and a call addresses a group the same way (`yogozenx`). The speaker and listener words give the speaker's people (`uwenx`) and everyone you address (`awanx`). A join in `-r` stands for one member you aren't naming, and with `-x` it stands for an unnamed group of members: `zarx vowurol.` is *some of them walk*.
+The first six rows fall into two groups. On the first four, `-x` makes the word stand for a group. A noun gives a name and associates, or *some dogs* on a kind word (`zodozelx`), and a call addresses a group the same way (`yogozenx`). The speaker and listener words give the speaker's people (`uwenx`) and everyone you address (`awanx`). A join in `-r` stands for one member you aren't naming, and with `-x` it stands for an unnamed group of members: `zarx vowurol.` is *some of them walk*.
 
 On a verb or an adjective, `-x` doesn't say who is in the group. It says that the event is one shared act, or that the property holds of the set as one pile.
 
