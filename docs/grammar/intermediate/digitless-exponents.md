@@ -16,7 +16,9 @@ Inbound links: npm run page-refs -- digitless-exponents.md
 
 # How many and how big {#how-many-and-how-big}
 
-English can leave an amount open (*some*, *a few*), ask for it (*how many?*, *how big?*), or say how big a number is (*27 million*, *thousands*). In Ageben a number word with its digits dropped leaves the amount, rank, or code open, and the same word with another ending asks for one. An exponent inside the number word gives its size: with digits after it, it writes a large or tiny amount in one word; alone, it names a band such as *thousands*; and in casual talk a conversation may set one for the numbers that follow. A long number is said group by group, with a spoken comma between groups. Everyday *three cats* and *the second book* stay in [numbers](/numbers).
+English can leave an amount open (*some*, *a few*), ask for it (*how many?*, *how big?*), or say how big a number is (*27 million*, *thousands*). In Ageben a number word with its digits dropped leaves the amount, rank, or code open, and the same word with another ending asks for one. An exponent inside the number word gives its size: with digits after it, the one word is a large or tiny amount, and alone the exponent names a band such as *thousands*. In casual talk, a conversation may also set an exponent for the numbers that follow. A long number is said group by group, with a spoken comma between groups.
+
+Everyday *three cats* and *the second book* stay in [numbers](/numbers).
 
 ### Digitless {#digitless}
 <a id="digitless-numbers"></a>
@@ -37,7 +39,7 @@ The table has one row for each marker, with the marker's written symbol in paren
 
 **Compare with:** noun [`-x`](/plurality) names a group of things. Digitless `ra` names a count or amount above one without saying how many. Both may sit on the same noun (`zogozelx gral`). For plain English *some cats*, `-x` on the noun is enough (`zogozelx vuzuvem.`); add `gral` when the amount being more than one is what you mean.
 
-On a [hosted](/clause#extra-nouns) offset right after a channel, digitless **`blral`** is *later* and **`blrul`** is *earlier*, with no amount claimed. A hosted number keeps its `bl` in writing too (`bl+` for `blral`), and its `l` is a [beat of its own](phonotactics.md#syllabic-l).
+A digitless number can also be [hosted](/clause#extra-nouns): a `bl` word placed right after its host, the word it completes. Right after a channel, the word that says how you know, it is a time offset: **`blral`** is *later* and **`blrul`** is *earlier*, with no amount claimed. A hosted number keeps its `bl` in writing too (`bl+` for `blral`), and its `l` is a [beat of its own](phonotactics.md#syllabic-l).
 
 <a id="a-few"></a>
 
@@ -89,7 +91,7 @@ In a [fill-ask](/questions#fill-ask-r), a question that leaves a blank for the l
 >
 > "How many does Azozon see?"
 
-A digitless `-r` never repeats a number. To repeat a number already given, keep at least one digit (`drager`), as in [number endings](number-markers.md#number-endings), where `-r` with a digit is a resume of a number already stated.
+A digitless `-r` never repeats a number. To repeat a number already given, keep at least one digit (`drager`), as in [number endings](number-markers.md#number-endings), where `-r` with a digit is a resume: it points back to a number already stated.
 
 ### How many? {#how-many}
 <!-- Agent summary: ask for a number = number word with no digits and ending `-r` (written `=` after the role letter): the blank of a fill-ask, as `zar` is for *who?*. Marker = the kind of number asked for: `grar` (`g=+`) *how many?* / *how much?*; `gror` (`g=#`) *which place?* (floor, chapter); `grer` (`g=_`) *what number?* (phone, room). `yel dogozelx grar zazozon vayebel.`; `yel el bror zalazun vehohel.`; `yel drer zazozon vayebel.` Answer: the number as a citation (`yal ragel.`), with the counted noun (`yal ogozelx gragel.`), or a full sentence. Outside a question the same word = *some number* (`zazozon drar vayebel.`). Repeat a number already given → keep a digit (`drager`). Cue: `-r` names this member; marker vowel = count, place, or code. -->
@@ -209,7 +211,7 @@ An exponent sits in a sentence like any other number word:
 >
 > "There are 4 million cats."
 
-Ordinary amounts usually omit exponent `0`: write `gragel`. When you do write an exponent, the default is **engineering notation**: exponents are usually multiples of 3 (e.g. `27e6`).
+Ordinary amounts usually omit exponent `0`: write `gragel`. When you do write an exponent, the default is **engineering notation**: exponents are usually multiples of 3, as in `27e6`.
 
 ### *Hundreds*, *thousands*: a size without a count {#bare-oom}
 <a id="bare-oom-bands"></a>
@@ -245,9 +247,9 @@ A bare OoM never gives a count. For an exact count inside a band, write a mantis
 <a id="ambient-magnitude"></a>
 <!-- Agent summary: careful writing: an omitted exponent = ones place (`gragel` = 3); write the exponent when the magnitude matters. Casual measure-heavy talk: a stretch of conversation may set an ambient order of magnitude (often an engineering `e3` / `e6`); numbers written without an exponent are then heard at that magnitude until cancelled. Topic change → new stretch, bare numbers back to ones until an ambient is set again. Written `e0` = ones outright, cancels the ambient. Ambient OoM 3: `g+3` often 3×10³; `g+3e3` three at 10³; `g+3e0` = 3 (`zogozelx g+3e0 vuzuvem.`); `g+e0` = ones band (bare OoM), not ambient thousands. `Ne0` (nonzero mantissa N) insists on ones; formal prose with no ambient rarely needs `e0`: leave it out when ones are already clear. -->
 
-In careful writing, an omitted exponent means ones-place (`gragel` = 3), as [exponents](#exponents) say. Prefer writing the exponent when the magnitude matters.
+When everyone in a conversation is counting in thousands, English speakers often say *three* and mean three thousand. Casual Ageben allows the same thing. In measure-heavy talk, a stretch of conversation may set an **ambient** order of magnitude: a size that applies to every number written without an exponent (often an engineering `e3` / `e6` / …). Those numbers are then heard at that magnitude until you cancel it. A [topic change](/topic#topic-resets) starts a new stretch, so bare numbers go back to ones until an ambient magnitude is set again.
 
-In casual measure-heavy talk, a stretch of conversation may set an **ambient** order of magnitude (often an engineering `e3` / `e6` / …). Numbers written without an exponent are then heard at that magnitude until you cancel it. A [topic change](/topic#topic-resets) starts a new stretch, so bare numbers go back to ones until an ambient magnitude is set again.
+Careful writing doesn't rely on this. There, an omitted exponent means the ones place, so `gragel` is 3, as [exponents](#exponents) says. Prefer writing the exponent when the magnitude matters.
 
 Writing `e0` says *ones* outright and cancels the ambient magnitude:
 
@@ -268,7 +270,7 @@ Suppose the talk is counting in thousands. `zogozelx gragel vuzuvem.` is then of
 >
 > "There are three cats."
 
-Write `Ne0` (any nonzero mantissa N) to insist on ones. With no mantissa, `g+e0` is the bare [ones band](#bare-oom), an amount from 1 to 9, and never an amount in ambient thousands. Formal prose that never sets an ambient magnitude rarely needs `e0`: leave it out when ones are already clear.
+The `e0` that cancels needs a mantissa in front of it: `Ne0`, with any nonzero N. With no mantissa, `g+e0` is the bare [ones band](#bare-oom), an amount from 1 to 9, and never an amount in ambient thousands. Formal prose that never sets an ambient magnitude rarely needs `e0`: leave it out when ones are already clear.
 
 ### Group separator {#group-separator}
 <!-- Agent summary: a number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Code: `d_555,123,4567`. Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->

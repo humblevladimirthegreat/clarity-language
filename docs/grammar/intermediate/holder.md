@@ -130,7 +130,7 @@ The holder may also be the [topic pronoun](topic.md#topic-pronoun), whoever the 
 ### Someone else's plan, aim, or motive {#holder-plans-and-motives}
 <!-- Agent summary: someone else's plan = a holder + PLAN: `zazozon thagom vowurol.` (I plan for Azozon to walk) vs `zazozon thebamazozon thagom vowurol.` (I hear Azozon plans to walk); the seam word says how you know what they plan; the holder and the one who acts can differ (`zazozon theyomalazun thagom vowurol.`). The seam word keeps its `/b/` source like any channel; a schedule = a plan known from a record, not a forecast, the record in `/b/`: `zazozon thebalazozon blagorol thagom vezuyol.` Aim: `thovam` alone = your aim (`zazozon vowurol thovam blarl zazozon vehohel.`); with a holder in the clause it is the holder's, wherever the hinge sits: `zazozon thebamazozon vowurol thovam blarl zazozon vehohel.` Motive word alone = what the act serves for you, not why the actor does it (`zazozon vezuyol thawethom.`); with a holder, the holder's motive, before or after the seam word: `zazozon vezuyol thawethom theyomazozon.` -->
 
-[PLAN](/intention#plan-predict), the stance word for what you mean to do, is your plan even when someone else does the walking:
+English *Azozon plans to walk* reports a plan that is in someone else's mind. [PLAN](/intention#plan-predict), the stance word for what you mean to do, doesn't say that alone. It is your plan even when someone else does the walking:
 
 > `zazozon thagom vowurol.`
 >
@@ -183,7 +183,9 @@ That sentence does not say why Azozon talks. With a holder, the motive is the ho
 ### What belongs to the holder {#what-the-holder-covers}
 <!-- Agent summary: the seam word is yours wherever it sits: it says how you know the holder's view (inferred, heard, guessed), with no claim that the holder is right and none about your own view. The rest of the clause, before or after the seam word, is the holder's: the event (you do not assert it); MAY, CAUSE hinges, *so that*, PLAN, prescription; sake and feeling words with their endings; a `/ɡ/` sake's *my* reading (`zanal guwatham theyomazozon.`); another channel = how the holder knows (`zalazun theyomazozon thugem vudurul.`); a standalone stance join such as `thul` (`zazozon vowurol thul thevumazozon.`; your own *no judgment* → a sentence of its own, no holder); the grounds after `blarl` (not asserted by you). MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`). Exception: a holder right before `thezem` gives the holder only the hinge's expectation; the event and the obstacle stay your claim (`zazozon vowurol theyomalazun thezem blerulal.`). Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`); on MEMORY, a sweeping *never* / *always* covers only the times you both remember (`zawan vebal hal thevumayan.`). Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`). You are never the holder. Someone else's hope = the holder with WANT, never `theguyom`. The holder's view is their view now. A channel with a holder still takes its own `/b/`. One holder per clause: it covers the clause and any dependent sentence inside it; a new `/x/` sentence is yours again unless it has its own seam word; a dependent with its own seam word switches holder for that sentence only. Only the seven channels and MAY take a holder; their own words → a cite. Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word. -->
 
-The seam word is yours wherever it sits. It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view. The rest of the clause gives the holder's view, whether a word comes before the seam word or after it. The table says what that means for each kind of word, and the few things that stay yours, and one exception, come after it.
+In a clause with a holder, the seam word is your own claim, wherever it sits. It says how you know about the holder's view: you inferred it, heard it, or guess it. You claim nothing about whether the holder is right, and nothing about your own view. The rest of the clause gives the holder's view, whether a word comes before the seam word or after it.
+
+The table says what that means for each kind of word. After it come one exception and the few things that stay yours.
 
 | In the clause | With no holder | With a holder |
 |---------------|----------------|---------------|
@@ -259,7 +261,7 @@ With the interlocutors (you and the listener together) as holder, the view is on
 
 MEMORY says the claim rests on your memory, and the holder says the view is one you both share. You can't know the listener's memory, only claim the view is shared, and the listener can answer with a memory of their own. `ham thevumayan` adds *as far as I know*.
 
-The interlocutors work as holder on any host. With PLAN, the plan is one you claim you both have, and the seam word still says how you know:
+The interlocutors can be the holder on any channel or on MAY. With PLAN, the plan is one you claim you both have, and the seam word still says how you know:
 
 > `zayan theyomayan thagom vowurol.`
 >
@@ -271,7 +273,7 @@ Pronouns, speech moves, and [speaker attitudes](feelings.md#speaker-attitude) st
 
 You are never the holder, because your own view needs no seam. The holder's view is their view now. A channel with a holder still takes its own `/b/`, so `thebamazozon blral` is *I hear Azozon expects it*.
 
-Each clause has one holder. The holder covers its clause and any dependent sentence inside it. A new `/x/` sentence is yours again unless it has its own seam word. A dependent with its own seam word switches holder for that sentence only. That is how you take a stance on someone else's stance: your stance in the main sentence, theirs in a dependent.
+Each clause has one holder, which covers the clause and any dependent sentence inside it. A new `/x/` sentence is yours again unless it has its own seam word, and a dependent with its own seam word switches holder for that sentence only. That is how you take a stance on someone else's stance: your stance in the main sentence, theirs in a dependent.
 
 > `wawethum goyom zarl zalazun wawethum goyom theyomazozon.`
 >
@@ -283,7 +285,14 @@ The first sake word has no holder, so it is yours. The second is Azozon's.
 
 Only the seven channels and MAY take a holder: they are the ways you can have access to someone else's view. When they told you in their own words, a [cite](/spans#writing) keeps their wording instead.
 
-**Compare with:** being upset *for* Azozon is your own feeling about Azozon's stake ([whose stake](feelings.md#feeling-whose-stake) after a feeling word), as in `thunathulam blazozon.`, *Azozon lost their say for good, and I'm sitting with that*. With a holder the feeling is Azozon's. *On behalf of* Azozon is [proxy](/relations#proxy) (`hanem`). A `/b/` on [permission](permission-consent.md#permission) or [consent](permission-consent.md#consent) names someone who granted or agreed openly, not a holder whose mind you report. A [dictionary compound](/compounds#dictionary-compounds) also joins with an ending letter, but it is a listed word; the holder seam is built on the spot, and only after these closed hosts.
+**Compare with:** four things that are not a holder, though each can look like one.
+
+| What you have | What it is |
+|---------------|------------|
+| Being upset *for* Azozon | Your own feeling about Azozon's stake ([whose stake](feelings.md#feeling-whose-stake) after a feeling word), as in `thunathulam blazozon.`, *Azozon lost their say for good, and I'm sitting with that*. With a holder the feeling is Azozon's |
+| *On behalf of* Azozon | [Proxy](/relations#proxy) (`hanem`) |
+| A `/b/` on [permission](permission-consent.md#permission) or [consent](permission-consent.md#consent) | Someone who granted or agreed openly, not a holder whose mind you report |
+| A [dictionary compound](/compounds#dictionary-compounds) | A listed word. It also joins with an ending letter, but the holder seam is built on the spot, and only after a channel or MAY |
 
 ### Practice {#intermediate-practice}
 
