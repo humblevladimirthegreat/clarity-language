@@ -119,16 +119,17 @@ function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyl
   const front: string[] = [];
   const resumes: string[] = [];
   const polar: string[] = [];
+  const linkers: string[] = [];
   // An assigning tag is its word right after the term it names (tag-pronouns.md#naming-with-a-tag).
   const { tags, rest } = assignedTags(view.links);
   if (tags.size) style = { ...style, tags };
-  const words = { front, resumes, polar };
+  const words = { front, resumes, polar, linkers };
   const links = rest.filter((link) => !linkRealizers()[link.kind]?.(link, words, tables));
   for (const link of links) skip(link.key, noRule(`a ${link.kind} link`));
   const pairing = view.links.find((link) => link.kind === "pairing")?.key ?? "claim";
   const respectively = attempt(pairing, () => respectivelyLists(view), new Set<MeaningTerm>());
   if (respectively.size) style = { ...style, respectively };
-  return { front, resumes, polar, tags, style };
+  return { front, resumes, polar, linkers, tags, style };
 }
 
 /** The whole-clause frames, each by its family's realizer (frames.ts); a frame that fails leaves a placeholder first. */
@@ -277,12 +278,12 @@ function lonePackage(body: string[], before: readonly string[], predicate: reado
 /**
  * The opening words and the body as one gloss with their tone marks (tone-marks.md#showing-your-tone): the calls and
  * reactions first, a discourse hook right before the first act word (firm-soft.md#firm-or-soft-act), then the act words
- * and polar words; a sentence mark first, and each copied mark before the first piece that carries it.
+ * and polar words, a sentence linker (sentence-linkers.md#sentence-linkers); a sentence mark first, and each copied mark before the first piece that carries it.
  */
 function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[], restMarks: ReadonlyMap<string, string>): string {
   const { opening, actWords, sentenceMark } = slots;
-  const { front, polar } = said;
-  const words: Record<OpeningPosition, readonly string[]> = { opening, front, actWords, polar, body };
+  const { front, polar, linkers } = said;
+  const words: Record<OpeningPosition, readonly string[]> = { opening, front, actWords, polar, linker: linkers, body };
   const pieces = OPENING_ORDER.flatMap((position) => words[position]);
   if (!pieces.length) throw noRule("an empty claim");
   if (sentenceMark && (opening.length || actWords.length || polar.length)) throw noRule("a sentence tone mark before the opening /y/ words");
