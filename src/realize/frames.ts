@@ -42,6 +42,8 @@ export type FrameSlots = {
   hinges: number[];
   /** The stance list, or a standalone stance join, written last in the body. */
   stanceList: string[];
+  /** A channel with grounds and its `blarl`, which ends the body (evidentiality.md#evidence-clause). */
+  grounds: string[];
   /** The claim details a restrictor writes as its occasions, which the body leaves out. */
   occasions: Set<MeaningDetail>;
   /** Restrictors with their occasions that cover no other frame, written after the verb. */

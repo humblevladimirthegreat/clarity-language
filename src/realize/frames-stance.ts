@@ -95,12 +95,12 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
  * its `bl-` word right after it (evidentiality.md#source, dated-channel.md#counting-from-now). The unpicked marker
  * (knowing.md#when-unsure) goes right before it, in its unit (unpicked.ts).
  */
-export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame): string {
-  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, holder)));
+export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter): string {
+  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, holder, clause)));
 }
 
 /** A MAY or channel word with no unpicked marker before it, as {@link stanceWordGloss} writes it. */
-function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame): string {
+function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame, clause?: ClauseWriter): string {
   if (frame.family === "sake") {
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
     return sakeWordGloss(frame, tables);
@@ -134,7 +134,15 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");
   const letter = STANCE_WORDS[frame.key]?.[1] ?? "th";
   const word = holder ? `${letter}-${gloss}-${holderLabel(holder, tables)}` : `${letter}-${gloss}`;
-  return frame.hosted ? unit([word, sourceOf(frame.hosted, tables)]) : word;
+  return frame.hosted ? unit([word, sourceOf(frame.hosted, tables, clause)]) : word;
+}
+
+/** Writes a hosted clause's stand-in word on `bl`, its clause kept for after the body (body-stand-in.ts). */
+export type ClauseWriter = (term: ClauseTerm) => string;
+
+/** Whether a stance word hosts a clause: a reasoned channel's grounds (evidentiality.md#evidence-clause). */
+export function hostsClause(frame: MeaningFrame): boolean {
+  return frame.hosted?.kind === "clause";
 }
 
 /**
@@ -142,7 +150,12 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
  * (`thebam bleyel blar`, *according to some person*) has the join word on `bl-` too, which `b-` would read as a
  * recipient.
  */
-function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables): string {
+function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: ClassifyTables, clause?: ClauseWriter): string {
+  // Grounds (evidentiality.md#evidence-clause: "Each one takes `blarl` as its `/b/`") are the clause's stand-in word.
+  if (hosted.kind === "clause") {
+    if (!clause) throw new Unrealized("noRule", "an evidence clause where no stand-in word can host it");
+    return clause(hosted);
+  }
   const source = landmarkOf(hosted, tables);
   return hosted.kind === "list" && hosted.values?.ending === "r" ? source.replace(/\| b-([^|[\]]*)\]$/, "| bl-$1]") : source;
 }
@@ -264,16 +277,21 @@ export function standaloneJoinFrame(frame: MeaningFrame, index: number, slots: F
 /**
  * The stance words, each first in the body (`early`, into the slots' early frames) or after the framed nouns that cover
  * it (`late`, clause.md#which-covers-which, returned), in the order they cover each other; a failed one leaves a
- * placeholder late.
+ * placeholder late. A channel with grounds goes last in the body (`grounds`), its `blarl` written by `clause`, since
+ * "the main sentence stops after `blarl`, and the next sentence is the grounds" (evidentiality.md#evidence-clause).
  */
-export function placeStanceWords(slots: FrameSlots): string[] {
+export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): string[] {
   const { view, tables, holders } = slots;
   const late: string[] = [];
   const framedNouns = new Set(slots.framed.keys());
   for (const index of stanceOrder(view, slots.stances)) {
     const write = (): void => {
-      const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1]);
-      if (stancePlace(view, index, framedNouns) === "early") slots.early.push({ index, pieces: [word] });
+      const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause);
+      const place = stancePlace(view, index, framedNouns);
+      if (hostsClause(view.frames[index]!)) {
+        if (place === "early") throw new Unrealized("noRule", "an evidence clause on a stance word that covers a framed noun");
+        slots.grounds.push(word);
+      } else if (place === "early") slots.early.push({ index, pieces: [word] });
       else late.push(word);
     };
     if (!attempt(view.frames[index]!.key, () => (write(), true), false)) late.push(PLACEHOLDER);

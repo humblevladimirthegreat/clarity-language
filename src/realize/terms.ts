@@ -211,7 +211,8 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   });
   const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => {
     // A number as a degree word (special-values.md: `wruwul gonumul`) is the number's leaf on `/w/`.
-    if (d.key === "lexReading:number" && !d.hosted) return `w-${numberDetailLeaf(d).slice(2)}`;
+    // The asked number on -r (digitless-exponents.md#how-many: `wrar`) hosts a blank, as a count's blank does.
+    if (d.key === "lexReading:number" && (!d.hosted || d.hosted.kind === "blank")) return `w-${numberDetailLeaf(d).slice(2)}`;
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
     if (d.details?.length) throw noRule(`a degree word with its own detail`);
     return plainWord(d, "w", d.values.root, tables);
