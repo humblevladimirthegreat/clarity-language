@@ -124,7 +124,7 @@ Each of the three roots has an `/h/` form for the verb and a `/ɡ/` form for a n
 ### Past, along, opposite, beyond {#path-and-far-side}
 <!-- Agent summary: four more relation roots, each + one landmark in a `bl-` word right after it; `/h/` form on the verb, `/ɡ/` form on a noun. `hegalom` / `gegalom` past: the path comes near the landmark and goes on, no stop, no going in (`zazozon vowurol hegalom blohahal.`); vs `em` near = only close (`zazozon vowurol em bohahal.`); vs `hohom` across = the path reaches both edges; `gegalom` on a noun = what you reach by going past the landmark (`zohahal gegalom blezahol`). `herahom` / `gerahom` along: the path, or a row of things, follows the long side of the landmark, on it or beside it (`zalazun veruvol herahom bledavol.`, `zohahalx gerahom bledavol`). `havunam` / `gavunam` opposite: faces the landmark with a gap between (`zahelan vehohel havunam blazozon.`, `zohahal gavunam blezahol`); name the gap with `hohom` + the gap as its landmark (`zahelan vehohel havunam blazozon hohom blezahol.`). `huzurum` / `guzurum` beyond: on the far side of the landmark from where the speaker stands (`zalazun vehohel huzurum blezahol.`); past = a route that goes by the landmark, beyond = only the far side, no route (`zohahal guzurum blezahol`). Plain nouns: `zegalol` comet, `zerahol` railway, `zavunal` volleyball, `zuzurul` sunset. Cues: same roots as `egalol` *comet*, `erahol` *railway*, `avunal` *volleyball*, `uzurul` *sunset*. -->
 
-English has four more words for where a path or a place sits against one landmark: *past*, *along*, *opposite*, and *beyond*. Each is a relation root too, and takes one landmark in a `bl-` word, the same way *across* and *around* do.
+English has four more words that say where a path or a place is in relation to one landmark: *past*, *along*, *opposite*, and *beyond*. Each is a relation root too, and takes one landmark in a `bl-` word, the same way *across* and *around* do.
 
 *Past* is **`hegalom`**: the path comes near the landmark and goes on, without stopping there and without going in. (cue: same root as `egalol` *comet*: a comet swings by the sun and keeps going)
 
@@ -142,7 +142,7 @@ The hook `em` *near* says only that the person is close:
 >
 > "Azozon walks near a house."
 
-With `hohom` *across*, the path reaches both edges of the landmark.
+*Across* differs from *past* as well: with `hohom`, the path reaches both edges of the landmark.
 
 On a noun, **`gegalom`** names what you reach by going past the landmark: `zohahal gegalom blezahol` *a house past the station*. As a plain noun, `zegalol` is *a comet*.
 

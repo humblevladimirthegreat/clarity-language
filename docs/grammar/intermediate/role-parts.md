@@ -81,7 +81,7 @@ Reach works on [role pointers](/pronouns#role-pointers) too, the short words tha
 ### Acting as (`/h/`) {#acting-as}
 <!-- Agent summary: a role compound with a participant part (`z`, `d`, `b`) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as Alazun's teacher (pair `e` takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`), `hwobezuyol` as a confidant (`b`). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
 
-English *as a teacher, I …* names the role the act is done in, not a person standing in the clause. Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`. A person can't be an adverb, so on `/h/` the word is the role the act is done in.
+English *as a teacher, I …* names the role the act is done in, and adds no person to the event. Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`. A person can't be an adverb, so on `/h/` the word means the role.
 
 > `zazozon vezuyol hwozeduyol.`
 >
@@ -89,7 +89,7 @@ English *as a teacher, I …* names the role the act is done in, not a person st
 >
 > "Azozon speaks as a teacher."
 
-The reach vowel does its usual work. Pair reach `e` takes its `bl-` party, as on `/ɡ/`.
+The reach vowel means what it means on any role word. Pair reach `e` takes its `bl-` party, as on `/ɡ/`.
 
 | Ageben | English |
 |--------|---------|
@@ -108,7 +108,7 @@ The first four rows are one role, the doer of teaching, at four reaches. The las
 >
 > "Alazun speaks as a patient."
 
-English *like a teacher* is a near miss. It's resemblance, which is [likeness](/relations#likeness): the role compound is the `bl-` partner of `hewem` *like*, and it isn't on `/h/` itself.
+Don't use this form for English *like a teacher*. That's resemblance, which is [likeness](/relations#likeness): the role compound is the `bl-` partner of `hewem` *like*, and it isn't on `/h/` itself.
 
 > `zazozon vezuyol hewem blwozeduyol.`
 >
@@ -123,7 +123,7 @@ English *like a teacher* is a near miss. It's resemblance, which is [likeness](/
 ### Places, tools, and times {#places-tools-times}
 <!-- Agent summary: a role compound names participants only (the doer, what the event acts on or makes, the extra `/b/` party); a place, tool, or time = a landmark on an extra-noun hook (`al bohahal`, `aol banewul`), no role compound. A kind of tool, place, or time → an ordinary compound with a head root (`daruyoxuwal` a writing tool, `dezuvexodurol` bedtime). The landmark a clause named, as a thing → resume its noun (`zazozon vuguyol aol banewul. zahelan danewur vayebel.`). That landmark as a place or means → the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol banewul. zahelan vuguyol aor.`). A landmark nobody named → two sentences: a place exists; the event happened there. Who pays, who it is for → the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume. -->
 
-A role compound names a participant: the doer, what the event acts on or makes, or the extra `/b/` party. A place, tool, or time is a landmark, brought in with an [extra-noun hook](/hooks#extra-noun) (`al bohahal` *in a house*, `aol banewul` *using a knife*), and it has no role compound. Name it with words you already have:
+English *a writing tool*, *bedtime*, and *that knife* name a tool or a time, where *a teacher* names someone who takes part in an event. A role compound names a participant only: the doer, what the event acts on or makes, or the extra `/b/` party. A place, tool, or time is a landmark, brought in with an [extra-noun hook](/hooks#extra-noun) (`al bohahal` *in a house*, `aol banewul` *using a knife*), and it has no role compound. Name it with words you already have:
 
 | Job | Ageben | English |
 |-----|--------|---------|

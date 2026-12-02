@@ -66,7 +66,7 @@ You read the zone hooks the same way. A zone hook ends in `-m`, and its landmark
 >
 > "Azozon writes contrary to the policy."
 
-With `uol`, the policy is what Azozon opposes. With `uom`, the policy is something the writing is contrary to, which English often says with *despite*.
+With `uom`, the policy is no longer what Azozon opposes. It's something the writing is contrary to, which English often says with *despite*.
 
 **Compare with:** the two `-m` endings do different jobs. On the landmark, `-m` means its abstract sense (`babowum` *catastrophe*, where `babowul` is *bomb*). On the hook (`am`, `uom`), `-m` means the landmark is the setting. You choose each one separately, and one phrase can have both, as `am babowum` does.
 
