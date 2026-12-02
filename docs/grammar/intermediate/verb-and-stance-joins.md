@@ -181,7 +181,7 @@ A clause join with no clause before it is standalone, like `zal` *nothing*: `xal
 > "Nothing happened, as far as I know."
 
 ### Stance joins {#stance-joins}
-<!-- Agent summary: a `/th/` join word after stance words works on those stance words only: the claim stands and its grounds are denied or weighed (`zazozon vowurol thahum blerulal thul.` = walks, but not because of the rain; it also denies `thahur` partly because and `thahul` to blame). To deny the event, the join goes on the verb (`zazozon vowurol vul thahum blerulal.` = doesn't walk, because of the rain). Vowels as on a phrase list: `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thael` open list, `thoel` equal weight. Nothing SHARED after an `/h/` or `/th/` join; a detail on the whole list = a `/w/` word right before the join word. Clause as grounds: the join goes between the hinge and `blarl` (`zazozon vowurol thahum thul blarl zalazun veruvol.`); one join only, and only when the last stance word before it is a hinge with no `/b/` yet; every join vowel, every hinge. Standalone (no stance word before it) = how to take the claim, claim untouched: `thul` no judgment, `thal` at face value, `thual` all things considered (table: 10 vowels × `-l` / `-m` / `-r`); `-m` = the open version of `-l`; one-vowel `-r` = a reason not named (`thar`, `thor`, `thur`, `ther`); a two-vowel `-r` is a word only under a question. Under a question a standalone `-r` stance join = fill-ask for the grounds, every vowel (`yel thar zazozon vowurol.` = on what grounds do you say Azozon walks; table of ten). `thul` withholds any stance; a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds; what caused the event = `thahum blar`. Reach: a join works on the stance words right before it with nothing between (a hinge's `bl-` word doesn't count); a stance word with other words between it and the join is a stance of its own, and the join is standalone (`zazozon vowurol thomam thul.` = walks, and not just maybe; `thomam zazozon vowurol thul.` = may walk, no judgment; the earlier covers the later). -->
+<!-- Agent summary: a `/th/` join word after stance words works on those stance words only: the claim stands and its grounds are denied or weighed (`zazozon vowurol thahum blerulal thul.` = walks, but not because of the rain; it also denies `thahur` partly because and `thahul` to blame). To deny the event, the join goes on the verb (`zazozon vowurol vul thahum blerulal.` = doesn't walk, because of the rain). Vowels as on a phrase list: `thal` these grounds and no others (`zazozon vowurol thahum blerulal thohem blalazun thal.`; open `tham` = *(and possibly more)*), `thel` one of these grounds, not both, `thael` at least one of them (*and/or*), `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thoel` equal weight. One ground + `thal` closes the list of grounds (`zazozon vowurol thahum blerulal thal.` = because of the rain, and for no other reason); *only because* = `thebem thahum`, the claim needs the ground. Nothing SHARED after an `/h/` or `/th/` join. Clause as grounds: the join goes between the hinge and `blarl` (`zazozon vowurol thahum thul blarl zalazun veruvol.`); one join only, and only when the last stance word before it is a hinge with no `/b/` yet; every join vowel, every hinge. Standalone (no stance word before it) = how to take the claim, claim untouched: `thul` no judgment, `thal` at face value, `thual` all things considered (table: 10 vowels × `-l` / `-m` / `-r`); `-m` = the open version of `-l`; one-vowel `-r` = a reason not named (`thar`, `thor`, `thur`, `ther`); a two-vowel `-r` is a word only under a question. Under a question a standalone `-r` stance join = fill-ask for the grounds, every vowel (`yel thar zazozon vowurol.` = on what grounds do you say Azozon walks; table of ten). A standalone stance join is optional: unsure which one fits → leave it out; vowel known, ending unsure → `-m` (`zazozon vowurol thum.`). No stance word = your stance is unsaid and the listener may guess one; `thul` says outright that you give none (no cause, likelihood or value to read into the claim); a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds; what caused the event = `thahum blar`. Reach: a join works on the stance words right before it with nothing between (a hinge's `bl-` word doesn't count); a stance word with other words between it and the join is a stance of its own, and the join is standalone (`zazozon vowurol thomam thul.` = walks, and not just maybe; `thomam zazozon vowurol thul.` = may walk, no judgment; the earlier covers the later). -->
 
 English can deny or weigh the grounds you give for a claim and keep the claim: *Azozon walks, but not because of the rain*. In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words, the words that say how you stand toward the claim, such as why it holds. The join works only on the stance words before it, so the claim itself still stands and only its grounds are denied or ranked. (cue: same vowels as every other join.)
 
@@ -213,17 +213,31 @@ Change `thol` to `thuol` and the same two grounds are ranked the other way, with
 
 | Vowel | After stance words | Example reading |
 |---|---|---|
+| `a` | `thal` these grounds and no others | *because of the rain and if Alazun, and for no other reason* |
 | `o` | `thol` ranked, first is the main ground | *mainly because of the rain, also if Alazun* |
 | `ao` | `thaol` in the order the grounds arose | *first because of the rain, then if Alazun* |
 | `ua` | `thual` every ground but these | *on every ground but these two* |
 | `uo` | `thuol` ranked, first is the weakest | *chiefly if Alazun, a little because of the rain* |
-| `ae` | `thael` open list of grounds | *because of the rain, if Alazun, and maybe more* |
+| `e` | `thel` one of these grounds, not both | *either because of the rain or if Alazun* |
+| `ae` | `thael` at least one of these grounds | *because of the rain and/or if Alazun* |
 | `oe` | `thoel` equal weight | *the rain and the if-clause count the same* |
 | `ue` | `thuel` any ground but these | *any ground but these two will do* |
 
-You can learn the table in groups. `o`, `uo` and `ao` put the listed grounds in an order: by weight from the top, by weight from the bottom, or as they arose. `ua` and `ue` are about the grounds you didn't list, every one of them or any one of them. Of the last two, `ae` leaves the list of grounds open, and `oe` gives the listed grounds equal weight.
+You can learn the table in groups. `a`, `e` and `ae` say how many of the listed grounds hold: all of them and no others, one and not both, or at least one. `o`, `uo` and `ao` put the listed grounds in an order: by weight from the top, by weight from the bottom, or as they arose. `ua` and `ue` are about the grounds you didn't list, every one of them or any one of them. `oe` gives the listed grounds equal weight.
 
-Nothing is SHARED after an `/h/` or `/th/` join. To add a detail that covers the whole list, put a `/w/` word right before the join word.
+Closed `thal` says the grounds you list are the only ones:
+
+> `zazozon vowurol thahum blerulal thohem blalazun thal.`
+>
+> z-Azozon | v-walk | [[th-because | bl-rain] | [th-if | bl-Alazun] | th-and]
+>
+> "Azozon walks because of the rain and if Alazun is involved, and for no other reason."
+
+With `tham` the list of grounds stays open: *(and possibly more)*. Change `thal` to `thel` and only one of the two grounds holds: `zazozon vowurol thahum blerulal thohem blalazun thel.` is *Azozon walks either because of the rain or if Alazun is involved, not both.*
+
+**Compare with:** with one ground, closed `thal` says the ground you give is the only one: `zazozon vowurol thahum blerulal thal.` is *Azozon walks because of the rain, and for no other reason*. English *only because* is the hinge pair `thebem thahum`, which says the walk needs the rain: `zazozon vowurol thebem thahum blerulal.`
+
+Nothing is SHARED after an `/h/` or `/th/` join.
 
 #### Stance join before `blarl` {#stance-join-before-barl}
 
@@ -278,6 +292,8 @@ In the table, *reason* means any grounds a stance word can give: a cause, a sour
 
 The endings give you a way to learn the table by its columns. Each `-m` word is the open version of the `-l` word beside it, and most of them say so with *I think* or *that I know of*: `thuol` is *no reason to object*, and `thuom` is *no objection that I know of*. Each of the four `-r` words says there is a reason and leaves it unnamed, as `-r` on any join stands for a member you aren't naming. As a memory aid for the rows, start from what the vowel does on any join: `u` denies (*no judgment*), `o` ranks (*no decisive grounds*), `ao` puts in order (*in no particular order*), and `ua` is *everything* (*all things considered*).
 
+A standalone stance join is optional. If you can't tell which one fits, leave it out, and the sentence says nothing about how to take the claim ([when you're not sure](/knowing#when-unsure)). If you know the vowel and can't tell the ending, use `-m`: `zazozon vowurol thum.` (*Azozon walks. Not weighing in.*)
+
 Outside a question, only the single-vowel `-r` cells are words. Under a question, a standalone `-r` stance join is a [fill-ask](/questions#fill-ask-r) for the grounds: it is the blank, and the reply names the grounds that fill it. Every vowel takes `-r` there.
 
 > `yel thar zazozon vowurol.`
@@ -302,6 +318,8 @@ With `thor`, the same question asks for one ground, the main one: `yel thor zazo
 | `thuor` | *What's your objection?* |
 
 The four single-vowel words are the `-r` words from the table above, asked instead of stated. As a statement `thor` says *for one main reason, not named*, and under `yel` it asks for that reason. To learn a two-vowel question, pair it with the `-l` word of the same vowel where the two match: `thuol` is *no reason to object* and `thuor` asks *What's your objection?*, and `thoel` is *equally balanced* and `thoer` asks *What are you torn between?*
+
+**Compare with:** with no stance word, the sentence leaves your stance unsaid, and the listener may still guess one. `thul` says outright that you give none: after `zazozon vowurol thul.` the listener shouldn't read a cause, a likelihood or a value into *Azozon walks*.
 
 **Compare with:** `thul` *no judgment* gives no stance at all, while a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds. To ask what caused the event (*Why does it happen?*), use [`thahum blar`](/fill-ask-jobs#why).
 
