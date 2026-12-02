@@ -5,17 +5,19 @@
  *
  * Options: --save  write the counts to tmp/state/round-trip.json
  *          --diff  print only the counts that changed since the save (with --save, then save the new counts)
- *          --ratchet  instead of counts, the ratchet's counts as JSON (`ratchetOf`: `ok`, and the failed trips under the
- *                  key of every part of every reading)
- *          --lower  lower src/round-trip/round-trip-ratchet.json to the current counts: `ok` only rises, each stored
- *                  key only falls, no key is added; prints each change, and any key that rose or is new (the ratchet
- *                  test fails on a new key)
- *          --check  --lower's comparison with nothing written (`checkRatchet`): `ok` stored → current, each key that
- *                  rose or is new (with its `accepted` note) and each that fell; exits 1 when `ok` fell or a key rose
- *                  or is new, the rises --lower names. Takes no other flag
- *          --lower --accept KEY … --reason TEXT  also raise each KEY to its current count and record why under
- *                  `accepted` in the file, so later --lower runs stop naming the rise: only for a key that already had
- *                  failures, whose trips now get further and stop at a later item (refused for a key at 0 or new)
+ *          --ratchet  instead of counts, the ratchet's counts as JSON (`ratchetOf`: the ok list's size, and the failed
+ *                  trips under the key of every part of every reading)
+ *          --lower  lower the stored ratchet (src/round-trip/round-trip-ratchet.json, -ratchet-ok.txt and
+ *                  -ratchet-notes.tsv, `ratchet-files.ts`) to the current run: the ok list gains each new ok trip and
+ *                  drops each one no longer in the corpus, each stored key only falls, no key is added; prints each
+ *                  change, and any listed trip no longer ok or key that rose or is new (the ratchet test fails on them)
+ *          --check  --lower's comparison with nothing written (`checkRatchet`): the ok list's size stored → current,
+ *                  each listed trip no longer ok, each key that rose or is new (with its accepted note) and each that
+ *                  fell; exits 1 on a listed trip no longer ok or a key that rose or is new, the rises --lower names.
+ *                  Takes no other flag
+ *          --lower --accept KEY … --reason TEXT  also raise each KEY to its current count and record why in the notes
+ *                  file, so later --lower runs stop naming the rise: only for a key that already had failures, whose
+ *                  trips now get further and stop at a later item (refused for a key at 0 or new)
  *          (no flag, or --diff)  after the counts, every trip of each verdict with 10 trips or fewer (`different`,
  *                  `unsettled`, rare gaps), with its file:line and key, so they need no --texts run; the whole output
  *                  is also saved to tmp/logs/round-trip-last.log, named on the last line
@@ -50,9 +52,8 @@
  *      npm run round-trip -- --all-gaps [--json]
  * One text or one gloss: npm run realize -- view TEXT … | view --key KEY [--has TEXT] | spell GLOSS …
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { gapSite } from "../src/realize/gaps.js";
@@ -66,10 +67,10 @@ import {
   roundTrip,
   type Lowered,
   type Ratchet,
-  type StoredRatchet,
   type Trip,
   type TripGaps,
 } from "../src/round-trip/round-trip.js";
+import { readRatchet, writeRatchet, type RatchetName } from "../src/round-trip/ratchet-files.js";
 import { sameAsOriginal, variantCorpus, variantTrips } from "../src/round-trip/variants.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
@@ -89,7 +90,7 @@ const argv = process.argv.slice(2).filter((a) => a !== "--variants");
 /** A save or log name, `round-trip` → `round-trip-variants` under `--variants`. */
 const named = (name: string): string => (variants ? name.replace("round-trip", "round-trip-variants") : name);
 const SAVE = named("round-trip.json");
-const RATCHET = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "round-trip", variants ? "variant-ratchet.json" : "round-trip-ratchet.json");
+const RATCHET: RatchetName = variants ? "variant" : "round-trip";
 const RARE = 10;
 
 const listFlag = argv.find((a) => a === "--texts" || a === "--detail" || a === "--tally");
@@ -164,11 +165,12 @@ if (listFlag === "--tally") {
   process.exit(0);
 }
 if (ratchet) {
-  console.log(JSON.stringify(ratchetOf(trips), null, 2));
+  const now = ratchetOf(trips);
+  console.log(JSON.stringify({ ok: now.ok.length, keys: now.keys }, null, 2));
   process.exit(0);
 }
 if (check) {
-  const { lines, failed: rose } = checkRatchet(JSON.parse(readFileSync(RATCHET, "utf8")) as StoredRatchet, ratchetOf(trips));
+  const { lines, failed: rose } = checkRatchet(readRatchet(RATCHET), ratchetOf(trips));
   console.log(lines.join("\n"));
   console.log(rose ? "\nThe ratchet rose: see the rises above (npm run round-trip -- --texts KEY)." : "\nThe ratchet holds.");
   process.exit(rose ? 1 : 0);
@@ -216,16 +218,15 @@ function printDetail(all: readonly Trip[], keys: readonly string[], max: number,
 
 /** Lower the stored ratchet to `now` (`lowerRatchet`), raising the `accept` keys with `reason`, and write the file. */
 function writeLowered(now: Ratchet, accept: readonly string[], reason: string): void {
-  const stored = JSON.parse(readFileSync(RATCHET, "utf8")) as StoredRatchet;
-  const out = lowerRatchet(stored, now, accept, reason, new Date().toISOString().slice(0, 10));
+  const out = lowerRatchet(readRatchet(RATCHET), now, accept, reason, new Date().toISOString().slice(0, 10));
   if ("error" in out) fail(out.error);
   const { next, changes, rose } = out as Exclude<Lowered, { error: string }>;
-  writeFileSync(RATCHET, `${JSON.stringify(next, null, 2)}\n`);
+  writeRatchet(RATCHET, next);
   console.log(changes.length ? `Lowered ${changes.length}: ${changes.join(", ")}` : "Nothing to lower.");
   if (!rose.length) return;
   console.log(`Not lowered (worse than stored): ${rose.join(", ")}`);
   if (rose.some((r) => r.includes(" rose ")))
-    console.log(`A key that rose because trips now get further (a later gap, no new failure): record it with --lower --accept KEY … --reason TEXT (notes already accepted are under "accepted" in src/round-trip/round-trip-ratchet.json).`);
+    console.log(`A key that rose because trips now get further (a later gap, no new failure): record it with --lower --accept KEY … --reason TEXT (notes already accepted are in src/round-trip/${RATCHET}-ratchet-notes.tsv).`);
 }
 
 /** The variants that read the same as their original (`sameAsOriginal`): their count, and each in a log. */

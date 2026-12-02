@@ -2,7 +2,7 @@
  * The variant corpus (docs/meta/realizer.md#variants): each doc example changed one letter slot at a time with the
  * `find --map` letter-slot maps (`src/find/rewrite.ts`), for each word and each slot every other value the corpus holds
  * for that slot, kept when it parses with no `unread` entry and projects, deduped by gloss and capped per example. The
- * round trip runs on them with their own ratchet (`variant-ratchet.json`), and `spell-docs --variants` spells their
+ * round trip runs on them with their own ratchet (`variant-ratchet.json` and its ok list and notes, `ratchet-files.ts`), and `spell-docs --variants` spells their
  * glosses with the bare index.
  */
 import { sameReadings } from "../interpret/equal.js";

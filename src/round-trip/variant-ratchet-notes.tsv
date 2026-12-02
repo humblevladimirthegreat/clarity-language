@@ -1,0 +1,5 @@
+hookJob:clause	32 → 39 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code
+hookJob:span	39 → 41 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): variants of the run's new and reworded doc examples; the branch changes no realizer or reader code
+overlay:evidential:th	16 → 18 (2026-12-02): coverage: evidentiality.md (P4 regloss made the evidence-clause gloss flat, so its two blaerl variants no longer dedupe against the original; they gapped before; realizer.md Gaps blaerl entry)
+shared:ordinary	186 → 187 (2026-12-02): coverage: comparative-arity.md (realizer-gaps RD-3: the set-join variant of the new grol example in #amount-scale)
+slot:grounds	2 → 3 (2026-12-02): coverage: evidentiality.md (P4 regloss made the evidence-clause gloss flat, so its two blaerl variants no longer dedupe against the original; they gapped before; realizer.md Gaps blaerl entry)

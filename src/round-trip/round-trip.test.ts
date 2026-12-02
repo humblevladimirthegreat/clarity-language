@@ -1,13 +1,10 @@
 /**
- * The round trip over the doc examples (docs/meta/realizer.md#round-trip) and its ratchet (`round-trip-ratchet.json`):
- * the `ok` count does not fall, and a key with no failures does not gain one. A failed trip counts under the key of every
- * part of every reading (`ratchetOf`), so its keys do not move as the realizer improves. When the counts improve, lower
- * the file to the new counts (`npm run round-trip -- --ratchet` prints them).
+ * The round trip over the doc examples (docs/meta/realizer.md#round-trip) and its ratchet (`ratchet-files.ts`): every
+ * trip in the ok list still round-trips, and a key with no failures does not gain one. A failed trip counts under the key
+ * of every part of every reading (`ratchetOf`), so its keys do not move as the realizer improves. When the counts
+ * improve, lower the files to the new counts (`npm run round-trip -- --lower`).
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
@@ -15,10 +12,9 @@ import { allGaps, realize, spellGloss, type Line } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
 import { isPhrase, readTurn } from "./corpus.js";
-import { checkRatchet, firstDifference, lowerRatchet, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
+import { formatKeys, readRatchet } from "./ratchet-files.js";
+import { checkRatchet, compareRatchet, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, roundTrip, tripEntry, tripId, type Ratchet } from "./round-trip.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const ratchetPath = join(here, "round-trip-ratchet.json");
 const tables = loadDefaultTables();
 
 describe("round trip", () => {
@@ -573,52 +569,97 @@ describe("round trip", () => {
     assert.equal(firstDifference(['{"a":1}'], ['{"a":1}']), "");
   });
 
+  it("ids a trip by its page and text, so it survives moving on its page, and lists it with its text", () => {
+    const id = tripId({ source: "joins.md:12", ageben: "zazozon vayebel." });
+    assert.equal(tripId({ source: "joins.md:90", ageben: "zazozon vayebel." }), id);
+    assert.equal(tripId({ source: "joins.md:12 (swap roles)", ageben: "zazozon vayebel." }), id, "a variant's source names its page the same way");
+    assert.notEqual(tripId({ source: "joins.md:12", ageben: "zazozon vayebel" }), id);
+    assert.notEqual(tripId({ source: "clause.md:12", ageben: "zazozon vayebel." }), id);
+    assert.match(id, /^joins\.md [0-9a-f]{10}$/);
+    const line = okLine({ source: "joins.md:12", ageben: "zazozon\n  vayebel." });
+    assert.equal(line, `${tripId({ source: "joins.md:12", ageben: "zazozon\n  vayebel." })} zazozon vayebel.`);
+    assert.equal(lineId(line), tripId({ source: "joins.md:12", ageben: "zazozon\n  vayebel." }));
+  });
+
+  it("writes the key counts with a blank line between entries, and reads them back", () => {
+    const keys = { a: 3, "b:c": 0 };
+    assert.equal(formatKeys(keys), '{\n  "a": 3,\n\n  "b:c": 0\n}\n');
+    assert.deepEqual(JSON.parse(formatKeys(keys)), keys);
+    assert.equal(formatKeys({}), "{}\n");
+  });
+
+  const seen = (...lines: string[]): string[] => lines.map(lineId);
+
   it("lowers the ratchet, raises only an accepted key that had failures or is new, and drops a note once the key falls", () => {
-    const stored = { ok: 10, keys: { a: 3, b: 2, z: 0 }, accepted: { b: "1 → 2 (d0): old" } };
-    const lowered = lowerRatchet(stored, { ok: 12, keys: { a: 4, b: 1 } });
+    const ok = ["p 1 one", "p 2 two"];
+    const stored = { ok, keys: { a: 3, b: 2, z: 0 }, accepted: { b: "1 → 2 (d0): old" } };
+    const lowered = lowerRatchet(stored, { ok: [...ok, "p 3 three"], seen: seen(...ok, "p 3"), keys: { a: 4, b: 1 } });
     assert.ok(!("error" in lowered));
-    assert.deepEqual(lowered.next, { ok: 12, keys: { a: 3, b: 1, z: 0 } });
+    assert.deepEqual(lowered.next, { ok: ["p 1 one", "p 2 two", "p 3 three"], keys: { a: 3, b: 1, z: 0 } });
     assert.deepEqual(lowered.rose, ["a rose 3 → 4"]);
-    const accepted = lowerRatchet(stored, { ok: 10, keys: { a: 4, b: 2 } }, ["a"], "trips get further", "d1");
+    const accepted = lowerRatchet(stored, { ok, seen: seen(...ok), keys: { a: 4, b: 2 } }, ["a"], "trips get further", "d1");
     assert.ok(!("error" in accepted));
-    assert.deepEqual(accepted.next, { ok: 10, keys: { a: 4, b: 2, z: 0 }, accepted: { a: "3 → 4 (d1): trips get further", b: "1 → 2 (d0): old" } });
+    assert.deepEqual(accepted.next, { ok, keys: { a: 4, b: 2, z: 0 }, accepted: { a: "3 → 4 (d1): trips get further", b: "1 → 2 (d0): old" } });
     assert.deepEqual(accepted.rose, []);
     for (const [key, now] of [["z", { z: 1 }], ["new", {}], ["a", { a: 3 }]] as const)
-      assert.ok("error" in lowerRatchet(stored, { ok: 10, keys: now }, [key], "r", "d"), key);
+      assert.ok("error" in lowerRatchet(stored, { ok, seen: seen(...ok), keys: now }, [key], "r", "d"), key);
     // A key the file never held is a new part key on trips that already failed: accepted at its count, with its note.
-    const added = lowerRatchet(stored, { ok: 10, keys: { a: 3, b: 2, new: 2 } }, ["new"], "new link kind", "d2");
+    const added = lowerRatchet(stored, { ok, seen: seen(...ok), keys: { a: 3, b: 2, new: 2 } }, ["new"], "new link kind", "d2");
     assert.ok(!("error" in added));
     assert.deepEqual(added.next.keys, { a: 3, b: 2, new: 2, z: 0 });
     assert.equal(added.next.accepted?.new, "new → 2 (d2): new link kind");
     assert.deepEqual(added.rose, []);
+    // A listed trip that is no longer ok stays listed and is named; one no longer in the corpus is dropped.
+    const moved = lowerRatchet(stored, { ok: ["p 3 three"], seen: seen("p 1", "p 3"), keys: stored.keys });
+    assert.ok(!("error" in moved));
+    assert.deepEqual(moved.next.ok, ["p 1 one", "p 3 three"]);
+    assert.deepEqual(moved.rose, ["ok trip no longer ok: p 1 one"]);
+    // A note a union merge brought back no longer matches its key's count, and is dropped.
+    const stale = lowerRatchet({ ...stored, accepted: { a: "2 → 5 (d0): stale", b: "1 → 2 (d0): old" } }, { ok, seen: seen(...ok), keys: stored.keys });
+    assert.ok(!("error" in stale));
+    assert.deepEqual(stale.next.accepted, { b: "1 → 2 (d0): old" });
   });
 
-  it("checks the ratchet with --lower's comparison: fails on a risen key, a new key or a fallen ok, not on a fallen key", () => {
-    const stored = { ok: 10, keys: { a: 3, b: 2, c: 1 }, accepted: { a: "2 → 3 (d0): trips get further" } };
-    const risen = checkRatchet(stored, { ok: 10, keys: { a: 4, b: 2, c: 1 } });
+  it("checks the ratchet with --lower's comparison: fails on a risen key, a new key or a lost ok trip, not on a fallen key", () => {
+    const ok = ["p 1 one", "p 2 two"];
+    const stored = { ok, keys: { a: 3, b: 2, c: 1 }, accepted: { a: "2 → 3 (d0): trips get further" } };
+    const risen = checkRatchet(stored, { ok, seen: seen(...ok), keys: { a: 4, b: 2, c: 1 } });
     assert.ok(risen.failed);
     assert.ok(risen.lines.includes("  a 3 → 4  (accepted: 2 → 3 (d0): trips get further)"), "a risen key shows its accepted note");
-    const added = checkRatchet(stored, { ok: 10, keys: { a: 3, b: 2, c: 1, d: 2 } });
+    const staleNote = checkRatchet({ ...stored, accepted: { a: "2 → 5 (d0): stale" } }, { ok, seen: seen(...ok), keys: { a: 4, b: 2, c: 1 } });
+    assert.ok(staleNote.lines.includes("  a 3 → 4"), "a note that no longer applies is not shown");
+    const added = checkRatchet(stored, { ok, seen: seen(...ok), keys: { a: 3, b: 2, c: 1, d: 2 } });
     assert.ok(added.failed);
     assert.ok(added.lines.includes("  d new (2)"));
-    const fell = checkRatchet(stored, { ok: 11, keys: { a: 3, b: 1 } });
-    assert.ok(!fell.failed, "a fallen key is for --lower to record, not a failure");
-    assert.deepEqual(fell.lines, ["ok 10 → 11", "fell (npm run round-trip -- --lower records them):", "  b 2 → 1", "  c 1 → 0"]);
-    const okFell = checkRatchet(stored, { ok: 9, keys: stored.keys });
-    assert.ok(okFell.failed);
-    assert.deepEqual(okFell.lines, ["ok 10 → 9 (fell)"]);
-    for (const now of [{ ok: 10, keys: { a: 4, b: 2, c: 1 } } as Ratchet, { ok: 10, keys: { a: 3, b: 2, c: 1, d: 2 } }, { ok: 11, keys: { a: 3, b: 1 } }, { ok: 9, keys: stored.keys }]) {
+    const fell = checkRatchet(stored, { ok: [...ok, "p 3 three"], seen: seen(...ok, "p 3"), keys: { a: 3, b: 1 } });
+    assert.ok(!fell.failed, "a fallen key or a new ok trip is for --lower to record, not a failure");
+    assert.deepEqual(fell.lines, ["ok 2 → 3", "fell (npm run round-trip -- --lower records them):", "  b 2 → 1", "  c 1 → 0", "  ok list: 1 new, 0 gone"]);
+    const lost = checkRatchet(stored, { ok: ["p 2 two"], seen: seen(...ok), keys: stored.keys });
+    assert.ok(lost.failed);
+    assert.deepEqual(lost.lines, ["ok 2 → 1", "listed ok trips that are no longer ok:", "  p 1 one"]);
+    const gone = checkRatchet(stored, { ok: ["p 2 two"], seen: seen("p 2"), keys: stored.keys });
+    assert.ok(!gone.failed, "a listed trip no longer in the corpus is not a failure");
+    assert.deepEqual(gone.lines, ["ok 2 → 1", "fell (npm run round-trip -- --lower records them):", "  ok list: 0 new, 1 gone"]);
+    const cases: Ratchet[] = [
+      { ok, seen: seen(...ok), keys: { a: 4, b: 2, c: 1 } },
+      { ok, seen: seen(...ok), keys: { a: 3, b: 2, c: 1, d: 2 } },
+      { ok: [...ok, "p 3 three"], seen: seen(...ok, "p 3"), keys: { a: 3, b: 1 } },
+      { ok: ["p 2 two"], seen: seen(...ok), keys: stored.keys },
+      { ok: ["p 2 two"], seen: seen("p 2"), keys: stored.keys },
+    ];
+    for (const now of cases) {
       const lowered = lowerRatchet(stored, now);
       assert.ok(!("error" in lowered));
       assert.equal(checkRatchet(stored, now).failed, lowered.rose.length > 0, "--check fails exactly when --lower names a rise");
     }
   });
 
-  it("ratchet: the ok count does not fall, and a key with no failures does not gain one", () => {
+  it("ratchet: every listed ok trip still round-trips, and a key with no failures does not gain one", () => {
     const now = ratchetOf(roundTrip(tables));
-    const stored = JSON.parse(readFileSync(ratchetPath, "utf8")) as Ratchet;
+    const stored = readRatchet("round-trip");
     const gained = Object.keys(now.keys).filter((key) => !stored.keys[key]);
     assert.deepEqual(gained, [], "keys with no round-trip failures before now have some (npm run round-trip -- --texts KEY)");
-    assert.ok(now.ok >= stored.ok, `round-trip ok fell: ${stored.ok} → ${now.ok} (npm run round-trip)`);
+    const lost = compareRatchet(stored, now).ok.lost;
+    assert.deepEqual(lost, [], "listed ok trips no longer round-trip (npm run round-trip -- --check)");
   });
 });

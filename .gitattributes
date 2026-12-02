@@ -1,0 +1,4 @@
+# Round-trip ratchets (docs/meta/realizer.md#round-trip): the ok lists and the accepted notes merge by keeping both
+# sides' lines; the next `npm run round-trip -- --lower` drops any line that no longer applies.
+src/round-trip/*-ratchet-ok.txt merge=union
+src/round-trip/*-ratchet-notes.tsv merge=union

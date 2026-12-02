@@ -2,6 +2,7 @@
  * The round trip (docs/meta/realizer.md#round-trip): each doc example read as a one-turn log, every reading projected
  * and realized, the realized sentences joined in order and judged against the original with `sameReadings`.
  */
+import { createHash } from "node:crypto";
 import { canonicalReadings, sameReadings } from "../interpret/equal.js";
 import { allReadings, readText } from "../interpret/read.js";
 import type { Reading } from "../interpret/types.js";
@@ -118,31 +119,64 @@ export function roundTrip(tables: ClassifyTables): Trip[] {
 // ── Counts ──
 
 /**
- * The ratchet (`round-trip-ratchet.json`): the `ok` count, and by part key the failed trips (not `ok`, not skipped) with
- * a reading that has a part with that key. A trip counts once under each of its `partKeys`, so its keys stay put as the
- * realizer gets further into it, and a key with no failures gains one only when an `ok` trip fails.
+ * A trip's id in the ok list: its page (the source up to its line number) and a hash of its text, so the id survives the
+ * example moving on its page. Editing the text gives the example a new id.
  */
-export type Ratchet = { ok: number; keys: Record<string, number> };
+export function tripId(trip: Pick<Trip, "source" | "ageben">): string {
+  const page = trip.source.replace(/:\d+.*$/, "") || "-";
+  return `${page} ${createHash("sha1").update(trip.ageben).digest("hex").slice(0, 10)}`;
+}
+
+/** A trip's line in the ok list: its id, then its text on one line and clipped, so a diff of the list is readable. */
+export function okLine(trip: Pick<Trip, "source" | "ageben">): string {
+  const text = trip.ageben.replace(/\s+/g, " ").trim();
+  return `${tripId(trip)} ${text.length > 60 ? `${text.slice(0, 59)}…` : text}`;
+}
+
+/** The id at the head of an ok-list line (`okLine`). */
+export const lineId = (line: string): string => line.split(" ", 2).join(" ");
 
 /**
- * The ratchet file: the counts, and `accepted`, by key, why a key was raised (`was → now (date): reason`). A key that
- * already had failures can be accepted: its rise means trips got further and stop at a later item, while a rise on a key
- * at 0 means an `ok` trip failed. So can a key the file has never held (`new → now`): a new part key (a new link kind or
- * construction) that trips which already failed now carry.
+ * The ratchet of a run (`ratchetOf`): the ok list, one `okLine` per id whose trips are all `ok`, sorted; the id of every
+ * trip (`seen`); and by part key the failed trips (not `ok`, not skipped) with a reading that has a part with that key. A
+ * trip counts once under each of its `partKeys`, so its keys stay put as the realizer gets further into it, and a key
+ * with no failures gains one only when an `ok` trip fails.
  */
-export type StoredRatchet = Ratchet & { accepted?: Record<string, string> };
+export type Ratchet = { ok: string[]; seen: string[]; keys: Record<string, number> };
 
-/** How `now` differs from the stored ratchet: `ok` (stored, current), and each key that rose, is new or fell. */
+/**
+ * The stored ratchet (`ratchet-files.ts`): the ok list, the key counts, and `accepted`, by key, why a key was raised
+ * (`was → now (date): reason`). A key that already had failures can be accepted: its rise means trips got further and
+ * stop at a later item, while a rise on a key at 0 means an `ok` trip failed. So can a key the file has never held
+ * (`new → now`): a new part key (a new link kind or construction) that trips which already failed now carry.
+ */
+export type StoredRatchet = { ok: string[]; keys: Record<string, number>; accepted?: Record<string, string> };
+
+/**
+ * How `now` differs from the stored ratchet. `ok`: the list's sizes (stored, current); `lost`, each stored line whose id
+ * was seen and is not `ok`; `gone`, each stored line whose id was not seen (its example was edited or removed);
+ * `gained`, each current line the list lacks. Then each key that rose, is new or fell.
+ */
 export type RatchetDiff = {
-  ok: { was: number; now: number };
+  ok: { was: number; now: number; lost: string[]; gone: string[]; gained: string[] };
   rose: { key: string; was: number; now: number }[];
   added: { key: string; now: number }[];
   fell: { key: string; was: number; now: number }[];
 };
 
 /** The comparison under both `--lower` and `--check`: stored keys in file order, then the keys `now` adds. */
-export function compareRatchet(stored: Ratchet, now: Ratchet): RatchetDiff {
-  const diff: RatchetDiff = { ok: { was: stored.ok, now: now.ok }, rose: [], added: [], fell: [] };
+export function compareRatchet(stored: StoredRatchet, now: Ratchet): RatchetDiff {
+  const okNow = new Set(now.ok.map(lineId));
+  const seen = new Set(now.seen);
+  const listed = new Set(stored.ok.map(lineId));
+  const ok = {
+    was: stored.ok.length,
+    now: now.ok.length,
+    lost: stored.ok.filter((line) => seen.has(lineId(line)) && !okNow.has(lineId(line))),
+    gone: stored.ok.filter((line) => !seen.has(lineId(line))),
+    gained: now.ok.filter((line) => !listed.has(lineId(line))),
+  };
+  const diff: RatchetDiff = { ok, rose: [], added: [], fell: [] };
   for (const [key, was] of Object.entries(stored.keys)) {
     const count = now.keys[key] ?? 0;
     if (count > was) diff.rose.push({ key, was, now: count });
@@ -155,11 +189,26 @@ export function compareRatchet(stored: Ratchet, now: Ratchet): RatchetDiff {
 /** What `lowerRatchet` did: the file to write, each change, each rise left in place, or why it refused. */
 export type Lowered = { next: StoredRatchet; changes: string[]; rose: string[] } | { error: string };
 
+/** The count a note raised its key to (`3 → 4 (date): …` gives 4), or undefined when the note does not say. */
+export function noteCount(note: string): number | undefined {
+  const match = /→ (\d+) \(/.exec(note);
+  return match ? Number(match[1]) : undefined;
+}
+
 /**
- * Lower the stored ratchet to `now` (`npm run round-trip -- --lower`): `ok` only rises, each key only falls, no key is
- * added. Each key in `accept` is raised to its current count instead, or added at it when the file has never held it,
- * with `reason` recorded under `accepted`; a key that is lowered later loses its note. Refuses an accepted key stored at
- * 0, one not above its stored count, and a new one with no failed trips.
+ * The notes that still apply: each one whose key is stored at the count the note raised it to. A union merge can bring
+ * back a note that a lowering removed; it no longer matches its key's count, so it is dropped here.
+ */
+export function liveNotes(accepted: Readonly<Record<string, string>> = {}, keys: Readonly<Record<string, number>>): Record<string, string> {
+  return Object.fromEntries(Object.entries(accepted).filter(([key, note]) => keys[key] !== undefined && noteCount(note) === keys[key]));
+}
+
+/**
+ * Lower the stored ratchet to `now` (`npm run round-trip -- --lower`): the ok list gains each `gained` line and drops
+ * each `gone` one, but keeps a `lost` one; each key only falls, no key is added. Each key in `accept` is raised to its
+ * current count instead, or added at it when the file has never held it, with `reason` recorded under `accepted`; a key
+ * that is lowered later loses its note, as does a note that no longer applies (`liveNotes`). Refuses an accepted key
+ * stored at 0, one not above its stored count, and a new one with no failed trips.
  */
 export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readonly string[] = [], reason = "", date = ""): Lowered {
   for (const key of accept) {
@@ -174,9 +223,12 @@ export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readon
   }
   const diff = compareRatchet(stored, now);
   const changes: string[] = [];
-  const accepted = { ...stored.accepted };
-  const ok = Math.max(stored.ok, now.ok);
-  if (ok !== stored.ok) changes.push(`ok ${stored.ok} → ${ok}`);
+  const accepted = liveNotes(stored.accepted, stored.keys);
+  const gone = new Set(diff.ok.gone.map(lineId));
+  const lines = new Map<string, string>();
+  for (const line of [...stored.ok.filter((l) => !gone.has(lineId(l))), ...diff.ok.gained]) if (!lines.has(lineId(line))) lines.set(lineId(line), line);
+  const ok = [...lines.values()].sort();
+  if (diff.ok.gained.length || diff.ok.gone.length) changes.push(`ok ${stored.ok.length} → ${ok.length} (${diff.ok.gained.length} new, ${diff.ok.gone.length} gone)`);
   const keys: Record<string, number> = { ...stored.keys };
   for (const key of Object.keys(stored.keys)) {
     const fell = diff.fell.find((f) => f.key === key);
@@ -203,29 +255,35 @@ export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readon
   return { next, changes, rose: risesOf(diff, accept) };
 }
 
-/** The rises `--lower` leaves in place and `--check` fails on: `ok` fell, a key rose (not in `accept`), a key is new. */
+/** The rises `--lower` leaves in place and `--check` fails on: a listed `ok` trip fails, a key rose (not in `accept`), a key is new. */
 function risesOf(diff: RatchetDiff, accept: readonly string[] = []): string[] {
   return [
-    ...(diff.ok.now < diff.ok.was ? [`ok fell ${diff.ok.was} → ${diff.ok.now}`] : []),
+    ...diff.ok.lost.map((line) => `ok trip no longer ok: ${line}`),
     ...diff.rose.filter((r) => !accept.includes(r.key)).map((r) => `${r.key} rose ${r.was} → ${r.now}`),
     ...diff.added.filter((a) => !accept.includes(a.key)).map((a) => `${a.key} new (${a.now}): the ratchet test fails on it`),
   ];
 }
 
 /**
- * `npm run round-trip -- --check`: `--lower`'s comparison with nothing written. Lines for `ok` (stored → current), each
- * rise `--lower` would name (with the key's `accepted` note, if any), and each key that fell; `failed` when there is a rise.
+ * `npm run round-trip -- --check`: `--lower`'s comparison with nothing written. Lines for `ok` (the list's size stored →
+ * current), each listed trip that is no longer `ok`, each rise `--lower` would name (with the key's `accepted` note, if
+ * it still applies), and what `--lower` would record: each key that fell, and the ok list's new and gone lines;
+ * `failed` when there is a rise or a lost trip.
  */
 export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: string[]; failed: boolean } {
   const diff = compareRatchet(stored, now);
-  const note = (key: string): string => (stored.accepted?.[key] ? `  (accepted: ${stored.accepted[key]})` : "");
+  const notes = liveNotes(stored.accepted, stored.keys);
+  const note = (key: string): string => (notes[key] ? `  (accepted: ${notes[key]})` : "");
+  const { gained, gone, lost } = diff.ok;
   const lines = [
-    `ok ${diff.ok.was} → ${diff.ok.now}${diff.ok.now < diff.ok.was ? " (fell)" : ""}`,
+    `ok ${diff.ok.was} → ${diff.ok.now}`,
+    ...(lost.length ? ["listed ok trips that are no longer ok:", ...lost.map((line) => `  ${line}`)] : []),
     ...(diff.rose.length || diff.added.length ? ["rose or new:"] : []),
     ...diff.rose.map((r) => `  ${r.key} ${r.was} → ${r.now}${note(r.key)}`),
     ...diff.added.map((a) => `  ${a.key} new (${a.now})`),
-    ...(diff.fell.length ? ["fell (npm run round-trip -- --lower records them):"] : []),
+    ...(diff.fell.length || gained.length || gone.length ? ["fell (npm run round-trip -- --lower records them):"] : []),
     ...diff.fell.map((f) => `  ${f.key} ${f.was} → ${f.now}`),
+    ...(gained.length || gone.length ? [`  ok list: ${gained.length} new, ${gone.length} gone`] : []),
   ];
   return { lines, failed: risesOf(diff).length > 0 };
 }
@@ -233,11 +291,23 @@ export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: stri
 /** A trip the realizer failed: not `ok`, and not skipped before the realizer ran. */
 export const failed = (trip: Trip): boolean => trip.verdict !== "ok" && !trip.verdict.startsWith("skipped:");
 
-/** The ratchet counts of a run: how many trips are `ok`, and per part key how many failed trips carry it, keys sorted. */
+/**
+ * The ratchet of a run: the ok list (an id is `ok` when every trip with it is), every trip's id, and per part key how
+ * many failed trips carry it, keys sorted.
+ */
 export function ratchetOf(trips: readonly Trip[]): Ratchet {
   const keys = new Map<string, number>();
   for (const trip of trips) if (failed(trip)) for (const key of trip.partKeys) keys.set(key, (keys.get(key) ?? 0) + 1);
-  return { ok: trips.filter((t) => t.verdict === "ok").length, keys: Object.fromEntries([...keys].sort(([a], [b]) => a.localeCompare(b))) };
+  const ids = new Map<string, { line: string; ok: boolean }>();
+  for (const trip of trips) {
+    const id = tripId(trip);
+    ids.set(id, { line: okLine(trip), ok: (ids.get(id)?.ok ?? true) && trip.verdict === "ok" });
+  }
+  return {
+    ok: [...ids.values()].filter((entry) => entry.ok).map((entry) => entry.line).sort(),
+    seen: [...ids.keys()].sort(),
+    keys: Object.fromEntries([...keys].sort(([a], [b]) => a.localeCompare(b))),
+  };
 }
 
 // ── Every gap ──
