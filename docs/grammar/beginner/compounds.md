@@ -82,7 +82,7 @@ A [role compound](roles.md#role-compounds) is not built with `x`, but a noun tha
 
 ### Words you look up, not build
 <a id="dictionary-compounds"></a>
-<!-- Agent summary: dictionary word = a word of two full roots listed as one entry: look it up, never build it with `x`; role letter + the entry's ending, as on any word (`zoheleboral` = a doorbell). Inside, the left root keeps its own ending, and that ending is the join: `-l` everyday sense (`ohel` + `eboral` → `oheleboral`; `anal` + `ayebel` → `analayebel` = read), `-m` abstract sense (`anam` + `urewel` → `anamurewel` = technology). Last letter = ending of the whole entry. Right root = the kind of thing, so the word keeps that root's tail (`eboral`, `oheleboral`: `ra`). A dictionary word exists → use it: the entry names the familiar kind, and a hand-built `x` word means only the literal pairing (`zohexeboral` = a bell on a door, not a doorbell); pairing not in the dictionary → join with `x` or use two words. Cue: `m` ≈ meaning. -->
+<!-- Agent summary: dictionary word = a word of two full roots listed as one entry: look it up; role letter + the entry's ending, as on any word (`zoheleboral` = a doorbell). Inside, the left root keeps its own ending, and that ending is the join: `-l` everyday sense (`ohel` + `eboral` → `oheleboral`; `anal` + `ayebel` → `analayebel` = read), `-m` abstract sense (`anam` + `urewel` → `anamurewel` = technology). Last letter = ending of the whole entry. Right root = the kind of thing, so the word keeps that root's tail (`eboral`, `oheleboral`: `ra`). A few entries end in a bare tail in place of a second root and have no join letter (`zebahehal` = bedroom: `ebahe` *bed* + `ha`). A dictionary word exists → prefer it: the entry names the familiar kind; a hand-built `x` word is correct too and says only the literal pairing (`zohexeboral` = a bell on a door); pairing not in the dictionary → join with `x` or use two words. Cue: `m` ≈ meaning. -->
 
 English *doorbell*, *raincoat* and *textbook* are each one word made from two. Ageben has each of them as a **dictionary word**, a word of two full roots that the dictionary lists as one entry. You look the word up rather than making it on the spot by putting `x` between *door* and *bell*. In a sentence you add a role letter in front and keep the entry's ending, the same way you do for *dog* or *hammer*.
 
@@ -98,6 +98,8 @@ From the join letter you can read which sense of the left root the word uses. It
 
 The right root names what kind of thing the word is (a doorbell is a bell), so the word keeps that root's [tail](/root-tails#root-tails), the two letters before the ending that hint at its kind and job. `eboral` and `oheleboral` both have `ra` there.
 
+A few dictionary words end in a bare tail in place of a second root, and those have no join letter. `zebahehal` *bedroom* is the root `ebahe` (`ebahel` *bed*), then the tail `ha`, then the ending. You look these up like any other dictionary word.
+
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -106,7 +108,7 @@ The right root names what kind of thing the word is (a doorbell is a bell), so t
 | `zerulalogobal` | rain `-l` coat | raincoat | left piece everyday |
 | `…m…` | left root in its [abstract](word-endings.md#abstract-m) sense | same two roots, join `-m` | `m` ≈ meaning |
 
-Use the dictionary word whenever there is one. The entry names the familiar kind, while a word you build with `x` means only the literal pairing: `zohexeboral` is *a bell on a door*, any bell that happens to hang there, not *a doorbell*. If the pairing is not in the dictionary, either join the roots with `x` (`zuwedaxubudal` *peanut butter*) or use two words.
+When the dictionary has the word, prefer it. The entry names the familiar kind, while a word you build with `x` says only the literal pairing: `zohexeboral` is *a bell on a door*, any bell that happens to hang there. That word is correct too, and it's the one to use when the literal pairing is what you mean. If the pairing is not in the dictionary, either join the roots with `x` (`zuwedaxubudal` *peanut butter*) or use two words.
 
 ### One thing or two?
 <a id="compound-vs-separate"></a>

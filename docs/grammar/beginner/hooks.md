@@ -324,7 +324,7 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 **Compare with:** at the front of a sentence, look at the word after the hook. `al bohahal zazozon vowurol.` is *In a house, Azozon walks*. *Additionally, Azozon walks* is a hook at the front whose next word is *not* `/b/` (`al zazozon vowurol`).
 
 ### Since (`ul` on a time) {#since}
-<!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in `/b/` (`zazozon vehohel ul bozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). Starting point an event = `ul barl`, then the sentence for the starting event, after the main clause, because the sentence after `barl` runs to the period (`zazozon vowurol ul barl zalazun vezuvel.`). As a short answer, `ul barl` and the starting event can stand alone. `ul` is the only hook that takes `barl`; every other hook needs a real noun in `/b/`. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->
+<!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in `/b/` (`zazozon vehohel ul bozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). Starting point an event = `ul barl`, then the sentence for the starting event, after the main clause, because the sentence after `barl` runs to the period (`zazozon vowurol ul barl zalazun vezuvel.`). As a short answer, `ul barl` and the starting event can stand alone. `ul` is the only hook that takes `barl`; every other hook takes a noun in `/b/`, or `bar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->
 
 English *since* names a starting point and says the event is still true now. Use `ul` *from* with a time where a place would go: *from the thunderstorm on*. (cue: think of `u` as *undo*: you leave the starting point behind)
 
@@ -358,7 +358,7 @@ English often puts *since* first (*Since Alazun fell asleep, Azozon has been wal
 >
 > "Since when has Azozon been walking?" "Since Alazun fell asleep."
 
-`ul` is the only hook that takes `barl`. Every other hook needs a real noun in `/b/`.
+`ul` is the only hook that takes `barl`. Every other hook takes a noun in `/b/`, or `bar` when you ask (`el bar` *where?*), and never a sentence.
 
 **Compare with:** English *since* can also mean *because*. That meaning is `thahum blarl`, and `ul` gives only the time meaning.
 
