@@ -13,8 +13,11 @@ Inbound links: npm run page-refs -- vague-amounts.md
 # Many and few {#many-and-few}
 
 ### Vague amounts (*many* / *few*) {#vague-amounts}
+<!-- Agent summary: *many* / *few* / *often* / *late* = a comparison against a named bar: a `/th/` stance word right before the rank join, then the scale (`gral` amount, `hral` how often, `bral` when). Than usual → PATTERN `thubom`: `zogozelx thubom zol gral vuzuvem.` = there are many cats (more than usual), `zuol` = few (`zogozelx thubom zuol gral vuzuvem.`); `zazozon thubom zol hral vowurol.` = often, `zuol` = rarely; `zazozon thubom zol bral vavurol.` = late, `zuol` = early. `thubom` with no `/b/` = than usual for the same person or thing. Against a need or a limit → a met sake bar (`thudatham`): `zol` too much (`zedudal thudatham zol gral vuzuvem.`), `zoel` enough (`zedudal thudatham zoel gral vuzuvem.`), `zuol` not enough; with `bral`, `zol` too late, `zuol` too soon, too early (`zazozon thudatham zuol bral vavurol.`). The bar is never dropped: single-item `zogozelx zol gral` = the most cats (a superlative). `thubom` after the comparison = the channel of the whole claim (`zazozon zol hral vowurol thubom.` = Azozon walks the most often, going by the pattern). -->
 
-English *many*, *few*, *often*, and *late* rank against an unstated baseline, and *too much* and *too late* against an unstated need or limit. Ageben always names the bar: put it in the fence and rank on [amount](comparative-arity.md#amount-scale), the [frequency scale](comparative-arity.md#frequency-scale), or the [time scale](comparative-arity.md#time-scale). The listener then hears what *many* or *late* is measured against.
+English *many*, *few*, *often*, and *late* rank against an unstated baseline, and *too much* and *too late* against an unstated need or limit. Ageben always names what you measure against. That is the [bar](bars.md#bars): a `/th/` stance word right before the rank join, where a second name would go. After the join comes the scale you already know: `gral` for [amount](comparative-arity.md#amount-scale), `hral` for the [frequency scale](comparative-arity.md#frequency-scale), or `bral` for the [time scale](comparative-arity.md#time-scale). The listener then hears what *many* or *late* is measured against.
+
+For *many*, the bar is PATTERN `thubom`, which as a bar is *than usual*:
 
 > `zogozelx thubom zol gral vuzuvem.`
 >
@@ -22,11 +25,49 @@ English *many*, *few*, *often*, and *late* rank against an unstated baseline, an
 >
 > "There are many cats." (more than usual)
 
+With `zuol` in place of `zol`, the same sentence is *few*:
+
+> `zogozelx thubom zuol gral vuzuvem.`
+>
+> [z-cat-x | th-PATTERN | z-rank/less | g-amount] | v-exist
+>
+> "There are few cats." (fewer than usual)
+
+The other two scales take the same bar. With `hral` the pair is *often* and *rarely*, and with `bral` it is *late* and *early*:
+
 > `zazozon thubom zol hral vowurol.`
 >
 > [z-Azozon | th-PATTERN | z-rank/more | h-how-often] | v-walk
 >
 > "Azozon often walks." (more often than usual)
+
+> `zazozon thubom zol bral vavurol.`
+>
+> [z-Azozon | th-PATTERN | z-rank/more | b-later] | v-arrival
+>
+> "Azozon arrives late." (later than usual)
+
+When you measure against a need or a limit, the bar is a [met sake word](bars.md#sake-bars) such as `thudatham`, which stands for what the sake needs. Above it with `zol` is *too much*, at it with `zoel` is *enough*, and below it with `zuol` is *not enough*:
+
+> `zedudal thudatham zol gral vuzuvem.`
+>
+> [z-tea | th-sake-met-for-a-while | z-rank/more | g-amount] | v-exist
+>
+> "There is too much tea."
+
+> `zedudal thudatham zoel gral vuzuvem.`
+>
+> [z-tea | th-sake-met-for-a-while | z-equal-rank | g-amount] | v-exist
+>
+> "There is enough tea."
+
+On the time scale, the same bar with `zol` is *too late*, and with `zuol` it is *too soon* or *too early*:
+
+> `zazozon thudatham zuol bral vavurol.`
+>
+> [z-Azozon | th-sake-met-for-a-while | z-rank/less | b-later] | v-arrival
+>
+> "Azozon arrives too early."
 
 <!-- cheat-sheet: comparing -->
 | English | Bar and rank |
@@ -38,7 +79,15 @@ English *many*, *few*, *often*, and *late* rank against an unstated baseline, an
 | *too much* / *enough* / *not enough* | a met sake bar (`thudatham`), `zol` / `zoel` / `zuol` |
 | *too late* / *too soon* | a met sake bar (`thudatham`), `zol` / `zuol` with `bral` |
 
-The bar is never dropped. A single-item `zogozelx zol gral` already means *the most cats* (a [superlative](/comparatives#superlatives)).
+To choose the bar, ask what you measure against: `thubom` for more or less than usual, and a sake bar for more or less than is needed. In the *than usual* row, `thubom` has no `/b/` word on it, and the usual is then that of the same person or thing: in the *often* example, Azozon walks more often than Azozon usually does.
+
+The bar is never dropped. A single-item `zogozelx zol gral` already means *the most cats* (a [superlative](/comparatives#superlatives)), so a sentence without the bar says something else. The place of the bar matters too. Right before the rank join, `thubom` is the bar. After the comparison, it is the channel of the whole claim, the way you know it:
+
+> `zazozon zol hral vowurol thubom.`
+>
+> [z-Azozon | z-rank/more | h-how-often] | v-walk | th-PATTERN
+>
+> "Azozon walks the most often, going by the pattern."
 
 ### Practice {#intermediate-practice}
 

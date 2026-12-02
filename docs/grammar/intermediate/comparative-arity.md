@@ -22,8 +22,23 @@ English *less than*, *the second biggest*, *more often than*, *earlier than*, *t
 
 ### *Less than*, *the least*, and *no biggest* {#full-comparative-arity}
 <a id="comparative-arity"></a>
+<!-- Agent summary: pattern = names, rank join, shared adjective naming the scale. Join: `zol` first name higher (`zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun); reverse rank `uo`, `zuol` first name lower (`zazozon zalazun zuol gamahum.` = less challenging than). Count the names before the join: 2+ = comparative, earlier above later under `zol`, later above earlier under `zuol`; 1 = superlative (`zazozon zuol gamahum.` = the least challenging); 0 = empty superlative (`zol gamahum.` = there is no most challenging; `zuol gamahum.` = no least). A rank join with no names says only that nothing is at that end, not why (a tie, no end to the scale, items that do not compare); `-l` = a fact, `-m` = none comes to mind (`zom gamahum.`), unsure → `zom`; tie → `zoel`; someone on top, not saying who → `zor` (`zor gamahum.`; `zazozon zalazun zor gamahum.` = whichever of the two ranks higher). `zom` after 2+ names = others may fit in the ranking too (`zazozon zalazun zahelan zom gamahum.`). No shared adjective → an ordinary rank join (*A matters more than B*). *Not as ADJ as* = `zuol` (`zalazun zazozon zuol gamahum.`); *no more ADJ than* (below or tied) = the `zol` comparison + `zul` (`zalazun zazozon zol gamahum zul.`); firm tie → `zoel`. -->
 
-You have already ranked two names with `zol` (*more … than*) and picked out one name as the top (*the …-est*). The same pattern, names, then a rank join, then the shared adjective that names the scale, also works with reverse rank **`uo`** (*less … than* / *the least*) and with zero names. That gives you *less than*, *the least*, and *there is no biggest*.
+You have already ranked two names with `zol` (*more … than*) and picked out one name as the top (*the …-est*). The pattern is the names, then a rank join, then the shared adjective that names the scale. Two parts of that pattern can change. The first is the join: reverse rank **`uo`** puts the first name below the second.
+
+> `zazozon zalazun zol gamahum.`
+>
+> [z-Azozon | z-Alazun | z-rank/more | g-challenge]
+>
+> "Azozon is more challenging than Alazun."
+
+> `zazozon zalazun zuol gamahum.`
+>
+> [z-Azozon | z-Alazun | z-rank/less | g-challenge]
+>
+> "Azozon is less challenging than Alazun."
+
+The second is the number of names before the join: two or more, one, or none. Count them to know which sentence you have.
 
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English | Cue |
@@ -32,7 +47,27 @@ You have already ranked two names with `zol` (*more … than*) and picked out on
 | **Single-item (1)** + shared scale under `o` / `uo` | superlative | *the …-est* / *the least …* under `uo` | one name is the extreme |
 | **Standalone (0)** + shared scale under `o` / `uo` | empty superlative | *there is no biggest* / *there is no smallest* under `uo`; open `-m` = none comes to mind | empty list: nobody is on top |
 
-A standalone ladder says only that nothing is on top. It does not say why (a tie, no end to the scale, or items that do not compare). To assert a tie, use [equative](/comparatives#equatives) `zoel`. To say someone is on top without naming them, use **`zor`**.
+With one name, that name is at the end of the scale: the top under `zol`, and the bottom under `zuol`.
+
+> `zazozon zuol gamahum.`
+>
+> [z-Azozon | z-rank/less | g-challenge]
+>
+> "Azozon is the least challenging."
+
+With no name, the join stands alone before the adjective, and the sentence says that nobody is at that end.
+
+> `zol gamahum.`
+>
+> [z-rank/more | g-challenge]
+>
+> "There is no most challenging."
+
+A rank join with no names says only that nothing is on top. It does not say why (a tie, no end to the scale, or items that do not compare). To assert a tie, use [equative](/comparatives#equatives) `zoel`. To say someone is on top without naming them, use **`zor`**.
+
+The ending on a join with no names says how much you claim. Closed `zol` states it as a fact, and open `zom` says only that no top one comes to mind. If you can't tell which fits, use `zom`. After two or more names, the open ending leaves the list open instead: the ranking holds, and others may fit in it too.
+
+Here is one sentence for each case:
 
 <!-- cheat-sheet: comparing -->
 | Example | Reading |
@@ -46,11 +81,15 @@ A standalone ladder says only that nothing is on top. It does not say why (a tie
 | `zor gamahum` | *whatever ranks highest on challenging* (someone is on top; not saying who) |
 | `zazozon zalazun zor gamahum` | *whichever of Azozon or Alazun ranks higher on challenging* |
 
-**Compare with:** a rank join with no shared adjective is an ordinary [rank join](rank-joins.md#rank-joins) (*A matters more than B*). Add the shared `/ɡ/` when you mean *more ADJ than*.
+**Compare with:** a rank join with no shared adjective is an ordinary [rank join](rank-joins.md#rank-joins), which says which item matters more (*A matters more than B*). Add the shared `/ɡ/` when you mean *more ADJ than*.
 
-English *not as challenging as* says the first name is below the second, so it is `zuol`: `zalazun zazozon zuol gamahum` is *Alazun is not as challenging as Azozon*. For a firm tie, use [`zoel`](/comparatives#equatives).
+Two English phrasings are easy to mix up here. *Not as challenging as* says the first name is below the second, so it is `zuol`. *No more challenging than* says less: the first name is below the second or tied with them. For that one, write the whole `zol` comparison as usual, then put `zul` (*not*) after it, the way you [deny a whole list](set-joins.md#exclusivity-and-denying-a-whole-list).
 
-English *no more challenging than* says less: the first name is below the second or tied with them. Write the whole comparison as usual, then deny it with `zul`, the way you [deny a whole list](set-joins.md#exclusivity-and-denying-a-whole-list). What English often only hints (that neither is very challenging) is not said.
+> `zalazun zazozon zuol gamahum.`
+>
+> [z-Alazun | z-Azozon | z-rank/less | g-challenge]
+>
+> "Alazun is not as challenging as Azozon."
 
 > `zalazun zazozon zol gamahum zul.`
 >
@@ -58,9 +97,12 @@ English *no more challenging than* says less: the first name is below the second
 >
 > "Alazun is no more challenging than Azozon."
 
-### Place on a scale (`w#N`) {#place-on-a-scale}
+The `zul` sentence allows a tie, and the `zuol` sentence doesn't. What English often only hints with *no more … than* (that neither is very challenging) is not said. For a firm tie, use [`zoel`](/comparatives#equatives).
 
-English *the second biggest* names a place just below the winner. Keep the superlative shape (one name before `zol`) and put an ordinal in the degree role, `/w/` right before the adjective: **`wrodol`** (`w#2`) is *second*. The place is on the scale the adjective names. (cue: `o` ≈ rank, as in `grodol` *the second*)
+### Place on a scale (`w#N`) {#place-on-a-scale}
+<!-- Agent summary: *the Nth ADJ-est* = the superlative shape (one name + `zol`) + an ordinal in the degree role, `/w/` right before the adjective: `wrodol` (`w#2`) second, `wrogel` (`w#3`) third; `zazozon zol wrodol gelazem.` = the second biggest. Under `zuol` the place counts from the bottom (`zazozon zuol wrodol gelazem.` = the second smallest). From second on; first place = the plain superlative. One name only: with two names the ordinal has no group to rank within; outside a rank fence an ordinal on `/w/` has no reading. A name holds one place only (the second biggest → not the biggest, not the third biggest). Near misses: an ordinal after a noun = the Nth thing (`zodozel grodol` = the second dog); a factor (*twice as big*) goes on `/h/`. Cue: `o` ≈ rank. -->
+
+English *the second biggest* names a place just below the winner. Keep the superlative shape, one name before `zol`, and put an ordinal in the degree role, on `/w/` right before the adjective: **`wrodol`** (`w#2`) is *second*, and `wrogel` (`w#3`) is *third*. The place is on the scale the adjective names. (cue: think of the marker vowel `o` as *rank*, as in `grodol` *the second*)
 
 > `zazozon zol wrodol gelazem.`
 >
@@ -68,13 +110,22 @@ English *the second biggest* names a place just below the winner. Keep the super
 >
 > "Azozon is the second biggest."
 
-Under `zuol` the same place counts from the bottom, so `zazozon zuol wrodol gelazem` is *the second smallest*. Use it from *second* on, because first place is the plain superlative. Write it only with one name before `zol` or `zuol`. With two names, the ordinal has no group to rank within, and outside a rank fence an ordinal on `/w/` has no reading.
+Under `zuol` the same place counts from the bottom:
+
+> `zazozon zuol wrodol gelazem.`
+>
+> [z-Azozon | z-rank/less | [w-2nd | g-big]]
+>
+> "Azozon is the second smallest."
+
+Use the ordinal from *second* on, because first place is the plain superlative. Write it only with one name before `zol` or `zuol`. With two names, the ordinal has no group to rank within, and outside a rank fence an ordinal on `/w/` has no reading.
 
 A name holds only one place on a scale: if Azozon is the second biggest, Azozon is neither the biggest nor the third biggest.
 
-**Compare with:** an ordinal after a noun picks the Nth *thing* (`zodozel grodol` *the second dog*), not the Nth on a scale. A factor (*twice as big*) goes on `/h/`, not `/w/`.
+**Compare with:** an ordinal after a noun picks the Nth *thing* and ranks nothing: `zodozel grodol` is *the second dog*. That word is on `/ɡ/`, and the place on a scale is on `/w/`. A factor (*twice as big*) goes on `/h/`.
 
 ### Manner scale (`/h/`) {#manner-scale}
+<!-- Agent summary: rank how they act = names, rank join, a manner adverb (`/h/`) immediately after the join, then the verb; the first name is higher on that manner: `zalazun zazozon zol hahunom vowurol.` = Alazun walks more intensely than Azozon. One name = *the most* (`zalazun zol hahunom vowurol.`); tie `zoel` = *as … as* (`zalazun zazozon zoel hahunom vowurol.`). Every name in the rank does the act; the rank or the tie compares only how. Near misses: `/ɡ/` after the join with no verb = a quality of the people (`zalazun zazozon zol gahunom.` = Alazun is more intense than Azozon); `hahunom` after the verb = an ordinary *how*, ranks nothing. -->
 
 When English would say *Alazun walks more intensely than Azozon*, you rank how they walk, not a quality of the people. Keep the same rank join. Write a manner adverb (`/h/`) immediately after it, then the verb. The first name sits higher on that manner.
 
@@ -83,6 +134,8 @@ When English would say *Alazun walks more intensely than Azozon*, you rank how t
 > [z-Alazun | z-Azozon | z-rank/more | h-intensity] | v-walk
 >
 > "Alazun walks more intensely than Azozon."
+
+The rest works as it does with an adjective. One name before `zol` is *the most*, and the tie `zoel` is *as … as*:
 
 > `zalazun zol hahunom vowurol.`
 >
@@ -98,17 +151,28 @@ When English would say *Alazun walks more intensely than Azozon*, you rank how t
 
 With a verb, every name in the rank does the act: in both `zalazun zazozon zol hahunom vowurol` and `zalazun zazozon zoel hahunom vowurol`, Alazun and Azozon both walk. The rank or the tie compares only how they walk.
 
-**Compare with:** `gahunom` after `zol` (no verb) is *more intense* as a quality of the people. After the verb, `hahunom` is an ordinary *how* they walk and ranks nothing.
+**Compare with:** the role letter and the place of the word decide what is ranked. With `g` after `zol` and no verb, the same root is a quality of the people:
+
+> `zalazun zazozon zol gahunom.`
+>
+> [z-Alazun | z-Azozon | z-rank/more | g-intensity]
+>
+> "Alazun is more intense than Azozon."
+
+After the verb, `hahunom` is an ordinary *how* they walk and ranks nothing.
 
 ### Amount scale (`gral`) {#amount-scale}
+<!-- Agent summary: rank how many or how much = names, rank join, digitless `gral` as the shared word (after a rank join = *by amount*), then the verb: `zogozelx zodozelx zol gral vuzuvem.` = there are more cats than dogs; `zuol` = fewer (`zogozelx zodozelx zuol gral vuzuvem.`); `zoel` = as many as (`zogozelx zodozelx zoel gral vuzuvem.`). The same `gral` for counted and measured nouns (`zedudal zogudal zol gral vuzuvem.` = there is more tea than coffee). `gral` = you counted or measured; open `gram` = a rough impression, *it looks like more* (`zogozelx zodozelx zol gram vuzuvem.`). How many more = the difference in a `bl-` word right after `gral`, no unit noun for a count (`zogozelx zodozelx zol gral blragel vuzuvem.` = three more cats than dogs). Another digitless number names the scale of its own kind: `grol` by placing (`zazozon zalazun zoel grol vavurol.` = tied for place), `grul` by a negative amount, `grel` by code. Near misses: after set join `a` the shared `gral` describes each item (`zogozelx zodozelx zal gral vuzuvem.` = several cats and several dogs); a named quantity (weight, time) takes its own word (`garolem`, `godurom`). -->
 
-When English would say *more cats than dogs*, you rank how many, not a quality. Keep the rank join. For the shared word, write the [digitless number](digitless-exponents.md#digitless) **`gral`**: after a rank join it means *by amount*.
+When English would say *more cats than dogs*, you rank how many, not a quality. Keep the rank join. For the shared word, write **`gral`**, a [digitless number](digitless-exponents.md#digitless): a number word that gives no value. After a rank join it means *by amount*.
 
 > `zogozelx zodozelx zol gral vuzuvem.`
 >
 > [z-cat-x | z-dog-x | z-rank/more | g-amount] | v-exist
 >
 > "There are more cats than dogs."
+
+The join still says which way the ranking goes. `zuol` is *fewer*, and the tie `zoel` is *as many as*:
 
 > `zogozelx zodozelx zuol gral vuzuvem.`
 >
@@ -123,6 +187,12 @@ When English would say *more cats than dogs*, you rank how many, not a quality. 
 > "There are as many cats as dogs."
 
 The noun decides whether English says *many* or *much*: cats are counted, tea is measured. Ageben uses the same `gral` for both.
+
+> `zedudal zogudal zol gral vuzuvem.`
+>
+> [z-tea | z-coffee | z-rank/more | g-amount] | v-exist
+>
+> "There is more tea than coffee."
 
 Open **`gram`** ranks by a rough impression instead of a count: *it looks like more cats than dogs*. Use `gral` when you counted or measured, and `gram` when you are going by how it seems.
 
@@ -148,9 +218,18 @@ Another digitless number after a rank join names the scale of its own kind: `gro
 >
 > "Azozon arrives tied for place with Alazun."
 
-**Compare with:** after set join `a`, a shared word describes each item, so `zogozelx zodozelx zal gral` is *several cats and several dogs*. Only a rank join turns `gral` into the scale. For a named quantity such as weight or time, use its own word (`garolem`, `godurom`), not `gral`.
+**Compare with:** `gral` names the scale only after a rank join. After set join `a`, a shared word describes each item, so the same word says *several* of each:
+
+> `zogozelx zodozelx zal gral vuzuvem.`
+>
+> [z-cat-x | z-dog-x | z-and | g-more-than-one] | v-exist
+>
+> "There are several cats and several dogs."
+
+For a named quantity such as weight or time, the scale is that quantity's own word (`garolem`, `godurom`): `zodozel zogozel zol garolem` is *the dog is heavier than the cat*.
 
 ### Frequency scale (`hral`) {#frequency-scale}
+<!-- Agent summary: rank how often = digitless `hral` (*multiple times*) in the manner role, right after the rank join, then the verb: `zazozon zalazun zol hral vowurol.` = Azozon walks more often than Alazun; `zuol` = less often (`zazozon zalazun zuol hral vowurol.`). Only digitless `hral` sets this scale; other number words do not rank how often. -->
 
 English *walks more often than* ranks how many times something happens. Write digitless **`hral`** (*multiple times*) in the manner role, right after the rank join. Only digitless `hral` sets this scale; other number words do not rank how often.
 
@@ -160,9 +239,18 @@ English *walks more often than* ranks how many times something happens. Write di
 >
 > "Azozon walks more often than Alazun."
 
-### Time scale (`bral`) {#time-scale}
+With `zuol` in place of `zol`, the first name is the one who does it less often:
 
-English *arrives earlier than* ranks when something happens. Write digitless **`bral`** (*later*) in the same place, right after the rank join. Rank `o` is *later than*, and `uo` is *earlier than*.
+> `zazozon zalazun zuol hral vowurol.`
+>
+> [z-Azozon | z-Alazun | z-rank/less | h-how-often] | v-walk
+>
+> "Azozon walks less often than Alazun."
+
+### Time scale (`bral`) {#time-scale}
+<!-- Agent summary: rank when = digitless `bral` (*later*) right after the rank join, then the verb. `zol` = *later than* (`zazozon zalazun zol bral vavurol.`); `zuol` = *earlier than* (`zazozon zalazun zuol bral vavurol.`). -->
+
+English *arrives earlier than* ranks when something happens. Write digitless **`bral`** (*later*) in the same place, right after the rank join. The scale it names is *later*: rank `o` is *later than*, and `uo` is *earlier than*.
 
 > `zazozon zalazun zol bral vavurol.`
 >
@@ -177,8 +265,9 @@ English *arrives earlier than* ranks when something happens. Write digitless **`
 > "Azozon arrives earlier than Alazun."
 
 ### *The more …, the more …*: two amounts rise together {#covarying}
+<!-- Agent summary: *the more …, the more …* = digitless `hral` (*multiple times*) or another amount word in each clause, the clauses joined with `xoel`: under the equal-rank join each amount is a scale, and the two move in step (`zazozon hral vowurol xoel zalazun hral vezuvel.` = the more Azozon walks, the more Alazun sleeps). *The more …, the less …* = `xuol`: when the first scale rises, the second falls (`zazozon hral vowurol xuol zalazun hral vezuvel.`). States only that the two go together, not which one causes the other; cause → a causation hinge. -->
 
-English *the more Azozon walks, the more Alazun sleeps* says two amounts rise together. Put digitless `hral` (*multiple times*) or another amount word in each clause, and join the clauses with **`xoel`**. As with the [frequency scale](#frequency-scale), the equal-rank join turns each amount into a scale and says the two scales move in step.
+English *the more Azozon walks, the more Alazun sleeps* says two amounts rise together. Put digitless `hral` (*multiple times*) or another amount word in each clause, and join the clauses with **`xoel`**, the equal-rank join on the clause letter `x`. On the [frequency scale](#frequency-scale), `hral` after a rank join is the scale of how often. Here too, under the equal-rank join each amount is a scale, and the sentence says the two scales move in step.
 
 > `zazozon hral vowurol xoel zalazun hral vezuvel.`
 >
@@ -197,14 +286,25 @@ For *the more …, the less …*, use **`xuol`**: when the first scale rises, th
 **Compare with:** `xoel` / `xuol` state only that the two go together, not which one causes the other. To say the first causes the second, use a [causation](/causation) hinge.
 
 ### Factor (*twice as … as*) {#factor}
+<!-- Agent summary: *N times as ADJ as* = equative `zoel` + the shared adjective + a factor number right after the adjective (`/h/` + marker `ra`): the first name is at N times the second's height on the scale (`zazozon zalazun zoel gelazem hradol.` = twice as big; `zazozon zalazun zoel gelazem hragel.` = three times as big). Inverse marker `ru` divides: `hrudol` = *half as* (`zalazun zazozon zoel gelazem hrudol.`). The factor hosts nothing: no `bl-` word after it. *Three times bigger* usually = the same ratio → `zoel` + `hragel`, not rank `zol`; after `zol` a number `/h/` = an ordinary *N times* on the clause. A gap in units (*two meters taller*) → a measure noun on the scale, not a factor. -->
 
-English *twice as big as* gives the ratio between the two heights. Use the [equative](/comparatives#equatives) `zoel` and its shared adjective, then a factor number (`/h/` + marker `ra`, [numbers](number-roles.md#number-as-adverb-by-marker)) right after the adjective. The first name sits at that many times the second's height.
+English *twice as big as* gives the ratio between the two heights on the scale. Use the [equative](/comparatives#equatives) `zoel` (*as … as*) and its shared adjective, then a factor number right after the adjective: `/h/` plus the marker `ra`, a [number used as an adverb](number-roles.md#number-as-adverb-by-marker). The first name sits at that many times the second's height.
 
 > `zazozon zalazun zoel gelazem hradol.`
 >
 > [z-Azozon | z-Alazun | z-equal-rank | g-big | h-two]
 >
 > "Azozon is twice as big as Alazun."
+
+English *three times bigger* usually means the same ratio: use `zoel` with `hragel`, not rank `zol`.
+
+> `zazozon zalazun zoel gelazem hragel.`
+>
+> [z-Azozon | z-Alazun | z-equal-rank | g-big | h-three]
+>
+> "Azozon is three times as big as Alazun."
+
+After `zol`, a number on `/h/` is not a factor; it is an ordinary *N times* on the clause.
 
 Inverse marker `ru` divides: `hrudol` is *half as*. The factor hosts nothing, so no `bl-` word comes after it.
 
@@ -214,7 +314,7 @@ Inverse marker `ru` divides: `hrudol` is *half as*. The factor hosts nothing, so
 >
 > "Alazun is half as big as Azozon."
 
-English *three times bigger* usually means the same ratio: use `zoel` with `hragel`, not rank `zol`. After `zol`, a number `/h/` is not a factor; it is an ordinary *N times* on the clause. For a gap in units (*two meters taller*), put a measure noun on the scale instead of a factor.
+For a gap in units (*two meters taller*), put a measure noun on the scale instead of a factor.
 
 ### Practice {#intermediate-practice}
 
