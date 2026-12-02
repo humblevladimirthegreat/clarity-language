@@ -292,6 +292,8 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
   const [pos, name] = SCALE[scale] ?? [];
   const suffix = ENDING_SUFFIX[detail.values.ending ?? ""];
   if (!pos || suffix === undefined) throw noRule(`a ${scale} scale on -${detail.values.ending ?? "?"}`);
+  // The scale pages give the scale reading to the count marker only (`gral`, `hral`, `bral`); the label drops any other.
+  if (detail.values.marker !== "+") throw noRule(`a scale word with marker ${detail.values.marker ?? "?"}`);
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a scale word with a detail, frame or hosted word");
   return `${pos}-${name}${suffix}`;
 }
