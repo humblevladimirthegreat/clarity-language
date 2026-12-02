@@ -18,31 +18,31 @@ import { answerable, claimTerms, name, negativeBody, str, termFrames } from "./t
 import type { Ctx, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 
-/** R4d-5: the discourse hooks, by gloss, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
+/** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
 const KEPT_HOOKS: ReadonlySet<string> = new Set([
-  "additionally",
-  "additionally.open",
-  "in.fact",
-  "in.fact.open",
-  "for.example",
-  "for.example.open",
-  "in.other.words",
-  "in.other.words.open",
-  "going.back.to.that",
-  "as.I.said",
-  "anyway",
+  "add",
+  "addOpen",
+  "goFurther",
+  "goFurtherOpen",
+  "instance",
+  "instanceOpen",
+  "reword",
+  "rewordOpen",
+  "addToEarlier",
+  "restate",
+  "backToMain",
 ]);
-/** O-2: the discourse hooks, by gloss, that withdraw the claim they point to. */
-const WITHDRAW_HOOKS: ReadonlySet<string> = new Set(["instead", "instead.open", "never.mind.that"]);
-/** O-3: the discourse hooks, by gloss, that state an exception to the claim they point to. */
-const EXCEPT_HOOKS: ReadonlySet<string> = new Set(["except", "except.open"]);
+/** O-2: the discourse hooks, by job, that withdraw the claim they point to. */
+const WITHDRAW_HOOKS: ReadonlySet<string> = new Set(["replace", "replaceOpen", "dropLast"]);
+/** O-3: the discourse hooks, by job, that state an exception to the claim they point to. */
+const EXCEPT_HOOKS: ReadonlySet<string> = new Set(["except", "exceptOpen"]);
 
 /** For talk(): whether `l` is a withdrawing or excepting hook that points back; a withdrawal names its reading in `out`. */
 export function pointBack(l: Link, out: Talk): boolean {
   if (l.key !== "edge:hook" || l.kind !== "discourse" || !l.to) return false;
-  const gloss = l.values?.gloss ?? "";
-  if (WITHDRAW_HOOKS.has(gloss)) out.withdraws = l.to;
-  return WITHDRAW_HOOKS.has(gloss) || EXCEPT_HOOKS.has(gloss);
+  const job = l.values?.job ?? "";
+  if (WITHDRAW_HOOKS.has(job)) out.withdraws = l.to;
+  return WITHDRAW_HOOKS.has(job) || EXCEPT_HOOKS.has(job);
 }
 
 /** O-2: the program's lines with each withdrawn reading's `on(Id).` fact dropped. */
@@ -61,7 +61,7 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
   const roles = (["z", "d", "b"] as const).filter((r) => claim.roles[r] === list);
   const out: string[] = [];
   for (const r of tr.byId.values()) {
-    if (!r.links.some((l) => l.key === "edge:hook" && l.to === prior && EXCEPT_HOOKS.has(l.values?.gloss ?? ""))) continue;
+    if (!r.links.some((l) => l.key === "edge:hook" && l.to === prior && EXCEPT_HOOKS.has(l.values?.job ?? ""))) continue;
     for (const role of roles) {
       const t = r.claim.roles[role];
       for (const m of t?.kind === "list" ? t.members : t ? [t] : []) {
@@ -144,7 +144,7 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
     if (l.key === "unit:linker" || l.key === "body:topicMarker" || l.key === "slot:tag") {
       out.used.push(l);
       if (l.key === "unit:linker" && l.values?.gloss === "therefore" && l.to) out.therefore = l.to;
-    } else if (l.key === "edge:hook" && l.kind === "discourse" && (KEPT_HOOKS.has(l.values?.gloss ?? "") || pointBack(l, out))) out.used.push(l);
+    } else if (l.key === "edge:hook" && l.kind === "discourse" && (KEPT_HOOKS.has(l.values?.job ?? "") || pointBack(l, out))) out.used.push(l);
     else if (l.key === "edge:polar") {
       const series = l.values?.series;
       if (!series) continue;

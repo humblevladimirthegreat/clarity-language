@@ -121,6 +121,8 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   const q = detailNumber(query);
   const t = detailNumber(target);
   if (q && t) return sameNumberWord(q, t);
+  // A word read by its job (a join-relation, inventory-jobs.ts) matches any spelling of that job.
+  if (query.values.job || target.values.job) return query.values.job === target.values.job;
   return raws(query.words) === raws(target.words);
 }
 

@@ -7,6 +7,7 @@ import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import { hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
+import { joinRelationGloss } from "../interpret/inventory-jobs.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -20,7 +21,8 @@ export const isRelation = (detail: MeaningDetail): boolean =>
  */
 export function relationDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (!isRelation(detail)) return false;
-  const gloss = detail.values.gloss;
+  // A join-relation carries its job; its `/h/` word is the gloss its overlay row gives the job on `/h/`.
+  const gloss = detail.values.job ? joinRelationGloss(detail.values.job, "h") : detail.values.gloss;
   if (!gloss) throw noRule(`${detail.key} with no gloss`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
   out.before.push(unit([`h-${gloss}`, context.landmark(hostedOf(detail))]));

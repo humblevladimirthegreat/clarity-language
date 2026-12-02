@@ -14,6 +14,7 @@ import { leaf, listedLeaf, restrictorLeaf, rootOf, type Ending } from "./words.j
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
+import { joinRelationGloss } from "../interpret/inventory-jobs.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingeLabel, hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
@@ -541,9 +542,12 @@ function predicateUnit(term: MeaningTerm, tables: ClassifyTables, style: ListSty
 /** A detail with no words of its own on it. */
 const isBare = (detail: MeaningDetail): boolean => !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length && !detail.values.built;
 
-/** A join relation on `/ɡ/` (join-relations.md#join-relations: `gan bluwedal`, `[g-including | bl-peanut]`): its gloss and its `bl-` word. */
+/**
+ * A join relation on `/ɡ/` (join-relations.md#join-relations: `gan bluwedal`, `[g-including | bl-peanut]`): the gloss
+ * its overlay row gives its job on `/ɡ/`, and its `bl-` word.
+ */
 function joinRelationWord(detail: MeaningDetail, tables: ClassifyTables): string {
-  const gloss = detail.values.gloss;
+  const gloss = detail.values.job ? joinRelationGloss(detail.values.job, "g") : detail.values.gloss;
   if (!gloss || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} that is not one plain relation word`);
   return unit([`g-${gloss}`, landmarkOf(detail.hosted, tables)]);
 }

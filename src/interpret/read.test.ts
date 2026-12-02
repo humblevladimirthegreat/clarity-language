@@ -1376,12 +1376,25 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual(hooks("zalazun veruvol. yal al zalazun vowurol."), ["al"]);
   });
 
-  it("interpreter.md#links: a linker, hook, polar word or stand-in link carries its word's gloss, series and ending", () => {
+  it("join-relations.md#join-relations: a join-relation carries its row's job, the same on /ɡ/ and /h/", () => {
+    const joinOf = (text: string) => {
+      const r = allReadings(readText(text, tables)).at(-1)!;
+      const details = [...r.claim.details, ...r.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details : []))];
+      return details.find((d) => d.key === "lexReading:joinRelation")?.values;
+    };
+    assert.equal(joinOf("zalazun vowurol hun bluwedal.")?.job, "against");
+    assert.equal(joinOf("zugedal gun bluwedal.")?.job, "against");
+    assert.equal(joinOf("zugedal gun bluwedal.")?.gloss, undefined);
+  });
+
+  it("interpreter.md#links: a linker, polar word or stand-in link carries its word's gloss, series and ending; a discourse hook its row's job", () => {
     const valuesOf = (text: string, key: string, at = -1) => allReadings(readText(text, tables)).at(at)!.links.find((l) => l.key === key)?.values;
     assert.deepEqual(valuesOf("zalazun veruvol. xahom zalazun vezuvel.", "unit:linker"), { ending: "m", gloss: "therefore" });
-    assert.deepEqual(valuesOf("zalazun veruvol. el zalazun vezuvel.", "edge:hook"), { ending: "l", series: "e", gloss: "instead" });
-    assert.deepEqual(valuesOf("zalazun veruvol. aol zalazun vezuvel.", "edge:hook"), { ending: "l", series: "ao", gloss: "in.fact" });
-    assert.deepEqual(valuesOf("zalazun veruvol xal ul zazozon vezuvel.", "hookJob:discourse"), { ending: "l", series: "u", gloss: "except" });
+    assert.deepEqual(valuesOf("zalazun veruvol. el zalazun vezuvel.", "edge:hook"), { job: "replace" });
+    assert.deepEqual(valuesOf("zalazun veruvol. aol zalazun vezuvel.", "edge:hook"), { job: "goFurther" });
+    // A hook with no row in closed-words.csv (`an` at the front) keeps its gloss, series and ending.
+    assert.deepEqual(valuesOf("zalazun veruvol. an zalazun vezuvel.", "edge:hook"), { ending: "n", series: "a", gloss: "additionally.named" });
+    assert.deepEqual(valuesOf("zalazun veruvol xal ul zazozon vezuvel.", "hookJob:discourse"), { job: "except" });
     assert.deepEqual(valuesOf("zalazun veruvol. yaor.", "edge:polar"), { series: "ao", ending: "r", gloss: "yes-for-now" });
     assert.deepEqual(valuesOf("zalazun veruvol thahum blarl zazozon vehohel.", "lexReading:standIn", 0), { series: "a", ending: "rl", gloss: "that-clause" });
     assert.deepEqual(valuesOf("zalazun veruvol. zazozon vehohel barth.", "lexReading:standInBack"), { series: "a", ending: "rth", gloss: "that-same-claim" });

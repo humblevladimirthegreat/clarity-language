@@ -18,6 +18,7 @@ import type {
 } from "../parse/types.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { classOf, overlayClassKey } from "./classes.js";
+import { hookJob, joinRelationJob } from "./inventory-jobs.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 
@@ -175,7 +176,10 @@ export function wordValues(word: LexWord): Record<string, string> {
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
   if (family.kind === "hook" && word.ending) values.series = family.form.slice(0, -word.ending.length);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
-  if (word.overlay) values.gloss = word.overlay.gloss;
+  // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
+  const job = word.overlay?.kind === "join_relation" ? joinRelationJob(word.overlay.senseForm) : undefined;
+  if (job) values.job = job;
+  else if (word.overlay) values.gloss = word.overlay.gloss;
   if (word.ending && family.kind !== "say") values.ending = word.ending;
   // A plural `-x` on the word (plurality.md#associative).
   if (word.plural) values.plural = "x";
@@ -415,6 +419,9 @@ export function link(kind: LinkKind, key: string, words: LexWord[], extra: Parti
  * and, for a word built from a vowel series and an ending (a hook, a polar word, a stand-in), `series` and `ending`.
  */
 function linkValues(word: LexWord, kind: LinkKind): Record<string, string> {
+  // A discourse hook with a row is its row's job alone (hooks.md#discourse-hooks); its word stays on the link.
+  const job = kind === "discourse" && word.family.kind === "hook" ? hookJob(word.family.form) : undefined;
+  if (job) return { job };
   const values = wordValues(word);
   const family = word.family;
   let gloss: string | undefined;
