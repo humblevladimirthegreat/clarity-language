@@ -4,8 +4,9 @@
  * - `add <ID>…`: a worktree at `tmp/worktrees/<ID>` of the main checkout, on a new branch `unit/<ID>`
  *   from the current HEAD. Refuses while the checkout has uncommitted changes to tracked files (the
  *   worktree would not see them). From the checkout it runs in (the main checkout or a run checkout),
- *   symlinks `node_modules` and `.venv` (to their real directories) and copies `tmp/cache/` and the
- *   top-level `tmp/state/*.json`, and prints each worktree's absolute path.
+ *   symlinks `node_modules` and `.venv` (to their real directories), copies `tmp/cache/` and the
+ *   top-level `tmp/state/*.json`, makes an empty `tmp/scratch/` for the unit's probes and scripts, and
+ *   prints each worktree's absolute path.
  * - `merge <ID>…`: cherry-picks each unit branch's commits not yet on the current branch, in the order
  *   given. Stops at the first conflict, names the files, and leaves the cherry-pick to resolve or abort.
  * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<ID>`. Refuses while the branch
@@ -95,7 +96,8 @@ export function pendingCommits(checkout: string, id: string): string[] {
 
 /**
  * Copy the caches and saved state of `source`, the checkout the unit forks from, into a new worktree,
- * and link its installed packages. A run checkout saves its own baseline and round-trip snapshot, so
+ * link its installed packages, and make its `tmp/scratch/` (git ignores `tmp/`, so a new worktree has
+ * none, and a shell write there would fail). A run checkout saves its own baseline and round-trip snapshot, so
  * they come from there, not from the main checkout. A link points at the real directory, so a unit
  * made from a run checkout whose packages are links still works after that checkout is removed.
  */
@@ -104,6 +106,7 @@ function seedWorktree(source: string, path: string): void {
     const target = join(source, name);
     if (existsSync(target) && !existsSync(join(path, name))) symlinkSync(realpathSync(target), join(path, name), "dir");
   }
+  mkdirSync(join(path, tmpRel("scratch")), { recursive: true });
   const cache = join(source, tmpRel("cache"));
   if (existsSync(cache)) cpSync(cache, join(path, tmpRel("cache")), { recursive: true });
   const state = join(source, tmpRel("state"));

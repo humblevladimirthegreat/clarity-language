@@ -11,6 +11,7 @@ import {
   readlinkSync,
   realpathSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -81,6 +82,7 @@ describe("unit-worktree add", () => {
     assert.ok(existsSync(join(path, "tmp", "state", "verify-baseline.json")));
     assert.ok(!existsSync(join(path, "tmp", "state", "full-runs.jsonl")), "only .json files");
     assert.ok(!existsSync(join(path, "tmp", "state", "full-runs")), "only top-level files");
+    assert.ok(statSync(join(path, "tmp", "scratch")).isDirectory(), "an empty tmp/scratch/ for probes");
   });
 
   it("seeds from the checkout it runs in, linking the real package directories", () => {
