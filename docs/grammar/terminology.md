@@ -42,7 +42,7 @@ SMALLCAPS labels as morph lines print them: psychological moods, evidentials, fe
 | **AIMED** | Feeling urge: act on a target | `thunathumem` | [How you feel](/how-you-feel#urges) |
 | **ASIDE** | An aside span | `th(zemem gelazem)` | [Spans](/spans#asides) |
 | **ALLOW** | Say word answer: yes, allow (*may*, *they agreed*) | `hwuvam` | [Permission and consent](/permission-consent#say-words) |
-| **ATTEMPT** | Try mood: committed / unstated / trial run | `howam` | [Try](/try#trying) |
+| **ATTEMPT** | Try mood: committed / real go (the middle) / trial run | `howam` | [Try](/try#trying) |
 | **AWAY** | Feeling urge: move off from a target | `thudathumum` | [How you feel](/how-you-feel#urges) |
 | **CAUSE** | Mechanism-framing mood (*make X do*) | `thewom` | [CAUSE](/cause#mechanism) |
 | **CITE** | A cite span: quoted wording | `d[azozon]` | [Spans](/spans#writing) |
@@ -57,15 +57,15 @@ SMALLCAPS labels as morph lines print them: psychological moods, evidentials, fe
 | **HELD** | Feeling urge: stuck on the spot, frozen or keeping a lid on it | `wawethumaem` | [Feelings](/feelings#emotion-compose) |
 | **IDENTITY** | Identity copula | `gorel` | [Predication](/predication#identity) |
 | **INTUITION** | Evidential: gut sense you cannot fully spell out | `thabem` | [How you know](/evidentiality#evidentiality) |
+| **LINGERING** | Feeling duration: it stays a while, then passes | `thudathumum` | [How you feel](/how-you-feel#feeling-word) |
 | **LIVE** | Evidential: sensed now, by any sense | `thugem` | [Knowing](/knowing#live-vs-memory) |
-| **MAY** | Potential mood (*could be*; find out / default / who knows) | `thomam` | [Knowing](/knowing#may) |
+| **MAY** | Potential mood (*could be*; find out / we'll see / who knows) | `thomam` | [Knowing](/knowing#may) |
 | **MEMORY** | Evidential: firsthand, remembered (reconstructive) | `thevum` | [Knowing](/knowing#live-vs-memory) |
 | **MENTION** | Mention marker: the span is a word or phrase as spelling | `glegol z[odoze] gamezem.` | [Spans as words](/spans-as-words#mention) |
 | **MIRATIVE** | News against expectation (*it turns out*, *to my surprise*) | `themem` | [It turns out](/mirative#mirative) |
 | **NAME** | A package titled with `-n` | `zobodel zubudal zan` | [Named phrases](/named-phrases#named-list) |
 | **NOTIONAL** | As-if / pretense mood | `theyum` | [As if](/notional#notional) |
 | **OPAQUE** | An opaque span: foreign or raw writing | <code>d&lt;kimchi&gt;</code> | [Spans](/spans#loans) |
-| **OPEN** | Feeling duration: how long is not said | `thudathumum` | [How you feel](/how-you-feel#feeling-word) |
 | **PATTERN** | Evidential: from regularity | `thubom` | [How you know](/evidentiality#evidentiality) |
 | **PLACATING** | Feeling urge: use yourself to keep the peace | `thobathumaom` | [Feelings](/feelings#emotion-compose) |
 | **PLAN** | Intention-framing mood | `thagom` | [Intention](/intention#plan-predict) |
@@ -78,8 +78,9 @@ SMALLCAPS labels as morph lines print them: psychological moods, evidentials, fe
 | **SETTLED** | Feeling duration: it has settled in | `wawethumel` | [Feelings](/feelings#feeling-duration) |
 | **STAYING** | Feeling urge: stay in it, no pull to move | `thawethamam` | [How you feel](/how-you-feel#urges) |
 | **TOWARD** | Feeling urge: turn to someone, for comfort or to share | `thawethumoem` | [Feelings](/feelings#emotion-compose) |
+| **UNPICKED** | The unpicked marker: the next word's `-m` ending is not claimed | `wohevem` | [Knowing](/knowing#when-unsure) |
 | **UNPLACED** | Feeling urge: can't tell which way it pulls | `thuwathumuem` | [Feelings](/feelings#emotion-compose) |
-| **WANT** | Desire mood: lasting / unstated / passing | `thalom` | [Want and decide](/want-and-decide#want) |
+| **WANT** | Desire mood: lasting / these days (the middle) / passing | `thalom` | [Want and decide](/want-and-decide#want) |
 
 **Compare with:** [quasi](#quasi) (`-e-xROOT`) is not **NOTIONAL**.
 
@@ -1046,7 +1047,7 @@ Single-item rank with a number = bound on a line.
 
 ### Time horizon
 
-Met-sake `tha` endings: `-l` lasting, `-m` unstated (default), `-r` immediate. Neither end is better.
+Met-sake `tha` endings: `-l` lasting, `-m` for a while (the middle, the form when unsure), `-r` immediate. Neither end is better.
 
 [Sakes](/sakes#time-horizon-endings-on-met)
 

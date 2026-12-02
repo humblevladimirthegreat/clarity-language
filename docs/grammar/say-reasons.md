@@ -10,15 +10,18 @@ Recipes for English *because* / *if* / *would have*, habits, *start* / *stop* do
 
 ### English → Ageben {#english-cues}
 
-**Needs:** [Dependent clauses](/dependents#dependent-clauses) · [Contrary to a stance](/contrary-to#contrary-to-stance) · [Continue](/speech-moves#continue-x) · [Linking sentences](/sentence-linkers#sentence-linkers) · [Stacked discourse hooks](/discourse-hooks#stacked-discourse) · [Because](/because-and-iff#choosing-a-hinge) · [Discourse hooks with -r](/discourse-hooks#discourse) · [Clause sequence](/clause-sequence#clause-sequence)
+**Needs:** [Dependent clauses](/dependents#dependent-clauses) · [Contrary to a stance](/contrary-to#contrary-to-stance) · [Continue](/speech-moves#continue-x) · [Linking sentences](/sentence-linkers#sentence-linkers) · [Stacked discourse hooks](/discourse-hooks#stacked-discourse) · [Because](/because-and-iff#choosing-a-hinge) · [Discourse hooks with -r](/discourse-hooks#discourse) · [Clause sequence](/clause-sequence#clause-sequence) · [If](/causation#if) · [Only if](/causation#only-if) · [Closed hinges](/because-and-iff#closed-hinges) · [Clause joins](/joins#clause-joins)
 
-English links a time, a contrast or a reason to a claim with one word, such as *while*, *although* or *therefore*. Inside one sentence, Ageben hangs the second clause on a hinge word with **`blarl`**, the same shape as *if* / *because*. After a finished sentence, the link is an `/x/` continue word, not a hinge root, so pick the row by whether the second claim sits inside the sentence or starts a new one.
+English links a time, a contrast or a reason to a claim with one word, such as *while*, *although* or *therefore*. Inside one sentence, Ageben hangs the second clause on a hinge word with **`blarl`**, the same shape as *if* / *because*. After a finished sentence, the link is an `/x/` continue word, not a hinge root, so pick the row by whether the second claim sits inside the sentence or starts a new one. Between two clauses, plain *and* is **`xam`**, which claims no order ([clause joins](/joins#clause-joins)); say **`xan`** only for *and then*, when the order is part of what you mean.
 
 | English | Ageben |
 |---------|---------|
 | *while* / *whilst* / *until* / *till* / *before* / *after* (time) | same hinge + **`blarl`** shape on adverb `/h/`, `-m` ([dependent clauses](/dependents#dependent-clauses)): **`herom`** / **`harum`** / **`habam`** / **`halam`** |
 | *although* / *even though* / *though* | **`thezem blarl`** + the sentence, on adverb `/th/`: the speaker expected otherwise ([hinges](/dependents#hinges)). Someone else's expectation adds a [holder](/holder#what-the-holder-covers) on a channel before it: **`theyomalazun thezem blarl`** (*although, as Alazun saw it*) |
 | *even if* | **`thezem thohem blarl`** ([even if](/because-and-iff#unless-and-even-if)) |
+| *if* | **`thohem blarl`** + the sentence, or **`thohem`** + `bl-` noun: enough for the outcome, other routes left open, even where English hints *only then* ([if](/causation#if)) |
+| *only if* / *needs* | **`thebem blarl`** + the sentence, or **`thebem`** + `bl-` noun: the outcome needs it, and other things may be needed too ([only if](/causation#only-if)) |
+| *if and only if* | **`thewum blarl`** + the sentence, or **`thewum`** + `bl-` noun: both ways, neither side first ([only if](/causation#only-if)); the [closed hinges](/because-and-iff#closed-hinges) say the same from one side |
 | *so that* / *in order to* / *my aim is for* | same shape: **`thovam`** ([so that](/dependents#so-that)), your own aim; NP intended get = **`thovam`** + `/b/` noun. Someone else's aim adds a [holder](/holder#holder-plans-and-motives) |
 | *despite* (NP) | same **`thezem`** (or **`gezem`**) + `/b/` noun, not a second hinge: `zazozon vowurol thezem blalazun.` |
 | *against the rules* / *against their will* / *contrary to the plan* / *against my decision* / *contrary to what I was told* | hook **`uom`** + the stance it goes against: `uom hwuvul` / `uom hwudum` / `uom thagom` / `uom thogel` / `uom thebam` ([contrary to a stance](/contrary-to#contrary-to-stance)) |
@@ -35,6 +38,7 @@ English links a time, a contrast or a reason to a claim with one word, such as *
 | *however* / *meanwhile* (discourse) | **`xezem`** / **`xugorom`** |
 | *regardless of* (NP) | same **`thezem`** + `/b/` noun as *despite* |
 | *anyway* / *anyhow* (back to the main line) | the resume hook **`er …`** ([back to the main line](/discourse-hooks#discourse)) |
+| *and then* | **`xan`** between the clauses: they happened in the order told ([clause sequence](/clause-sequence#clause-sequence)) |
 | *otherwise* / *or else* (failing that) | **`xen`** between the clauses ([clause sequence](/clause-sequence#clause-sequence)) |
 | *nevertheless* / *nonetheless* (discourse) | **`xezem`** after the finished claim; inside one sentence, **`thezem blarl`** |
 | *whereas* / *while* (contrast: two facts side by side, no expectation) | **`xezem`** before the second claim, or **`hezem blarl`** inside one sentence: `zazozon vowurol hezem blarl zalazun vezuvel.` ([hinges](/dependents#hinges)) |
@@ -151,7 +155,7 @@ English *reason* covers three jobs, and *purpose*, *justify* and *guilty* each s
 
 > `zazozon vezuyol thawethom thebamazozon.`
 >
-> z-Azozon | v-tell | th-relatedness-motive-any-term | th-REPORTED-Azozon
+> z-Azozon | v-tell | th-relatedness-motive-for-a-while | th-REPORTED-Azozon
 >
 > "I hear Azozon's reason for talking is feeling connected." (for someone else's reason, say [how you know it](/holder#holder-plans-and-motives))
 
@@ -169,7 +173,7 @@ English *reason* covers three jobs, and *purpose*, *justify* and *guilty* each s
 
 > `thawethumam thahul blarl zuwen vezuyol.`
 >
-> th-relatedness-unmet-modifiable-STAYING-OPEN | [th-because.fault | bl-that-clause] | z-speaker | v-tell
+> th-relatedness-unmet-modifiable-STAYING-LINGERING | [th-because.fault | bl-that-clause] | z-speaker | v-tell
 >
 > "I feel guilty for speaking, and I'm sitting with it." (a cost to a tie, and my speaking broke a norm)
 
@@ -298,13 +302,13 @@ English turns reasons and feelings into nouns (*condition*, *motivation*, *satis
 
 > `zuwen vowurol thawethom.`
 >
-> z-speaker | v-walk | th-relatedness-motive-any-term
+> z-speaker | v-walk | th-relatedness-motive-for-a-while
 >
 > "I walk to feel connected." (that is my motive)
 
 > `thodetham.`
 >
-> th-pleasure-met-any-term
+> th-pleasure-met-for-a-while
 >
 > "That was a pleasure."
 
@@ -328,7 +332,7 @@ English *biased* says a view may be bent by what the holder wants from it. Agebe
 
 > `thavewom zuwen thomam vevemel thudathom.`
 >
-> th-revelation | z-speaker | th-MAY | v-think | th-sake-motive-any-term
+> th-revelation | z-speaker | th-MAY | v-think | th-sake-motive-for-a-while
 >
 > "To be honest, I may be biased."
 
@@ -554,7 +558,7 @@ On a noun that is yours, the sake word sits on `/ɡ/`. On another noun, put it o
 
 > `zanal guwatham.`
 >
-> z-book | g-competence-met-any-term
+> z-book | g-competence-met-for-a-while
 >
 > "My book is useful." (it helps me get things done)
 
@@ -566,7 +570,7 @@ On a noun that is yours, the sake word sits on `/ɡ/`. On another noun, put it o
 
 > `zazozon vowurol thawetham blalazun.`
 >
-> z-Azozon | v-walk | [th-relatedness-met-any-term | bl-Alazun]
+> z-Azozon | v-walk | [th-relatedness-met-for-a-while | bl-Alazun]
 >
 > "Azozon's walking benefits Alazun."
 
@@ -732,7 +736,7 @@ Many English adjectives are the plain opposite of something that has a root (*un
 
 > `zonal wuwathamam goyom.`
 >
-> z-memo | [w-competence-met-any-term-STAYING-OPEN | g-stimulus]
+> z-memo | [w-competence-met-for-a-while-STAYING-LINGERING | g-stimulus]
 >
 > "Proud of the memo."
 
@@ -872,19 +876,19 @@ With the `bl-` word, a row becomes a sentence:
 
 > `thewathumom blazozon.`
 >
-> [th-beneficence-unmet-modifiable-GIVING-OPEN | bl-Azozon]
+> [th-beneficence-unmet-modifiable-GIVING-LINGERING | bl-Azozon]
 >
 > "I cost Azozon something, and I want to make it right." (guilty)
 
 > `thawethumaom blazozon.`
 >
-> [th-relatedness-unmet-modifiable-PLACATING-OPEN | bl-Azozon]
+> [th-relatedness-unmet-modifiable-PLACATING-LINGERING | bl-Azozon]
 >
 > "Things with Azozon are strained, and I want to smooth them over." (appeasing)
 
 > `thawethamom blazozon.`
 >
-> [th-relatedness-met-any-term-GIVING-OPEN | bl-Azozon]
+> [th-relatedness-met-for-a-while-GIVING-LINGERING | bl-Azozon]
 >
 > "I feel connected, and I want to give back to Azozon." (grateful)
 
@@ -898,7 +902,7 @@ An urge names the stronger pull. When two pulls are both strong, as in *torn* or
 
 > `thawethumem blazozon thawethumum blazozon.`
 >
-> [th-relatedness-unmet-modifiable-AIMED-OPEN | bl-Azozon] | [th-relatedness-unmet-modifiable-AWAY-OPEN | bl-Azozon]
+> [th-relatedness-unmet-modifiable-AIMED-LINGERING | bl-Azozon] | [th-relatedness-unmet-modifiable-AWAY-LINGERING | bl-Azozon]
 >
 > "Things with Azozon are strained. I want to have it out with them, and I want to get away from them."
 
@@ -981,7 +985,7 @@ An urge says where the feeling *pulls* you. It does not say who *caused* it. Nam
 
 > `zezuyol wawethumem goyom blazozon thahum blerulal.`
 >
-> [z-speech | [[w-relatedness-unmet-modifiable-AIMED-OPEN | g-stimulus] | bl-Azozon]] | [th-because | bl-rain]
+> [z-speech | [[w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Azozon]] | [th-because | bl-rain]
 >
 > "Irritated at Azozon about the dialogue, but the rain caused it."
 
@@ -1027,7 +1031,7 @@ Most of these feelings are about the *understanding* sake: whether something mak
 
 > `zewal wodethamar goyom themem.`
 >
-> [z-present | [w-pleasure-met-any-term-STAYING-FLEETING | g-stimulus]] | th-MIRATIVE
+> [z-present | [w-pleasure-met-for-a-while-STAYING-FLEETING | g-stimulus]] | th-MIRATIVE
 >
 > "Pleasantly surprised by the present, and savoring the moment."
 
@@ -1358,7 +1362,7 @@ z-speech | th-MAY | [w-competence-unmet-passing-AWAY-FLEETING | g-stimulus] | [t
 ::: details Show answer
 `zonal wawethumem goyom blazozon thahum blerulal.`
 
-[z-memo | [[w-relatedness-unmet-modifiable-AIMED-OPEN | g-stimulus] | bl-Azozon]] | [th-because | bl-rain]
+[z-memo | [[w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Azozon]] | [th-because | bl-rain]
 :::
 
 #### Ageben → English {#reasons-feelings-ageben-to-english}

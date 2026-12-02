@@ -59,7 +59,7 @@ The bar's ending keeps its own job: on a channel it is [evidence strength](/evid
 
 > `zanal thalom zuol garolem.`
 >
-> [z-book | th-WANT-unstated | z-rank/less | g-heavy]
+> [z-book | th-WANT-these-days | z-rank/less | g-heavy]
 >
 > "The book is lighter than I wanted."
 

@@ -4,6 +4,8 @@
  * Order carries no meaning (D-44), so any order parses; this lint only warns where a doc example leaves its act's
  * default order, which a listener leans on when the act word is missed.
  *
+ * The act word's vowel sets the act, whatever its ending (`yal`, `yam`, `yar` are all statements).
+ *
  * - statement and prohibition: verb late (no `/z/` or `/d/` after the verb)
  * - question: verb second (one phrase before it)
  * - fill-ask: every blank first, then the other words in statement order
@@ -43,7 +45,15 @@ export type OrderFinding = {
   sentence: number;
 };
 
-const ACTS: Record<string, ActKind> = { yal: "statement", yel: "question", yol: "command", yul: "prohibition" };
+/** Every act word by its vowel: firm `-l`, soft `-m`, and for-now `-r` all take the order of the vowel's act (firm-soft.md). */
+const ACTS: Record<string, ActKind> = Object.fromEntries(
+  (["l", "m", "r"] as const).flatMap((ending) => [
+    [`ya${ending}`, "statement"],
+    [`ye${ending}`, "question"],
+    [`yo${ending}`, "command"],
+    [`yu${ending}`, "prohibition"],
+  ]),
+);
 
 /** The real act: the outer of two stacked act words (more-turn-words.md#stacked-acts), else the act word; none is a statement. */
 export function utteranceAct(utterance: Utterance): ActKind | undefined {

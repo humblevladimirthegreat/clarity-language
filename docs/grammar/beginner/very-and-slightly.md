@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- very-and-slightly.md
 English grades with words like *very* and *kind of*, and Ageben puts such a word in one of two places. A degree word in `/w/`, right before an adjective or adverb, grades a quality or how something is done. One fixed word in `/h/` grades the action itself, saying it happened only to some degree, not fully.
 
 ### Grading a quality {#grading-a-quality}
-<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Five fixed words, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wahuram` completely = the quality holds in full. No degree word = the quality holds, strength unstated (like English *angry*). Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). A degree word alone as a short reply: fill-ask-jobs.md#short-replies. -->
+<!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Five fixed words, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wahuram` completely = the quality holds in full. No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). A degree word alone as a short reply: fill-ask-jobs.md#short-replies. -->
 
 English says how much of a quality something has with words like *very*, *slightly*, and *completely*. In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades. You've used one already: [extra detail on an adjective](clause.md#adjective-detail-w) put `welazem` *very* before an adjective to say how strongly it holds. Four more fixed words go in the same place.
 
@@ -30,7 +30,7 @@ English says how much of a quality something has with words like *very*, *slight
 
 From weakest to strongest: `wamezem`, `wadowem`, `welazem`, `wohalal`; `wahuram` says the quality holds in full.
 
-With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English *angry* does.
+With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English *angry* does. So when you are unsure how strong a quality is, leave the degree word out ([when unsure](knowing.md#when-unsure)).
 
 Change the degree word and you change how angry the dog is. The rest of the sentence stays as it was.
 

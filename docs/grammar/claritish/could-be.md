@@ -16,24 +16,24 @@ Inbound links: npm run page-refs -- claritish/could-be.md
 English *I think* often introduces a guess, and a painful guess introduced that way is easily mistaken for a fact. *Probably*, *maybe*, and *definitely* are vague, and two people can interpret the same one very differently. Ageben has one word for *could be*, and its ending says what you plan to do about your guess.
 
 ## The forms {#forms}
-<!-- Agent summary: three drop-ins for could be (table): says it could be so, not that it is, and gives no reason. Ending = what you'll do about the guess: `thomal` find out, `thomam` (default) unsaid, `thomar` not followed up. Placement: where English puts *probably*; covers its clause. Unsure → `thomam`. Omit when you mean it is so. Most useful on painful guesses. *I think* resting on reasons (worked out, heard, sensed) → a channel drop-in from How do you know?, not `thomam`. -->
+<!-- Agent summary: three drop-ins for could be (table): says it could be so, not that it is, and gives no reason. Ending = what you'll do about the guess: `thomal` find out, `thomam` we'll see (take the answer if it comes, don't chase it), the most common, `thomar` not followed up. Placement: where English puts *probably*; covers its clause. Unsure → `thomam`. Omit when you mean it is so. Most useful on painful guesses. *I think* resting on reasons (worked out, heard, sensed) → a channel drop-in from How do you know?, not `thomam`. -->
 
 Each drop-in marks a sentence as a guess. It says that something *could be* so, without claiming that it is, and it gives no reason for the guess.
 
-The three differ only in their last letter, which says what you will do about the guess: find out, say nothing about a next step, or not follow it up.
+The three differ only in their last letter, which says what you will do about the guess: find out, wait and see, or not follow it up.
 
 | Drop-in | Meaning | What you'll do about the guess | Sounds like |
 |---------|---------|--------------------------------|-------------|
 | `thomal` | could be, and I'll find out | find out | *oh, Mom*: oh, Mom, could be: I'm only guessing |
-| `thomam` | could be (the default) | say nothing about it | *oh, Mom*: oh, Mom, could be: I'm only guessing |
+| `thomam` | could be, we'll see (the most common) | take the answer if it comes, but not chase it | *oh, Mom*: oh, Mom, could be: I'm only guessing |
 | `thomar` | could be, who knows | not follow it up | *oh, Mom*: oh, Mom, could be: I'm only guessing |
 
-Put the drop-in where English would put *probably*: at the end of the clause, at the start, or next to the word you are unsure of. Wherever it goes, it applies to the whole clause it sits in. When you can't tell which ending fits, use `thomam`, which says *could be* and nothing about a next step.
+Put the drop-in where English would put *probably*: at the end of the clause, at the start, or next to the word you are unsure of. Wherever it goes, it applies to the whole clause it sits in. When you can't tell which ending fits, use `thomam`, which says *could be, we'll see*.
 
 Use the drop-in most on painful guesses, such as a rejection, a loss, or a friend who seems upset with you. These are the guesses most often said with *I think* and then believed as facts. When you mean that something is so, leave the drop-in out. When your *I think* rests on reasons (you worked it out, you heard it, or you sense it), say how you know instead, with the drop-in that *How do you know?* has for each of those.
 
 ## What the ending says {#endings}
-<!-- Agent summary: ending = follow-up on the guess: `-l` you will find out, `-m` (default) unsaid, `-r` a passing thought you're not pursuing right now. None is better. This is the settled-to-passing scale: `-l` most settled (≈ lasting), `-m` default, `-r` most passing (≈ right now). It recurs on other drop-ins; each word gives the three endings its own meaning, same direction. -->
+<!-- Agent summary: ending = follow-up on the guess: `-l` you will find out, `-m` we'll see (take the answer if it comes, don't chase it), `-r` a passing thought you're not pursuing right now. None is better. This is the settled-to-passing scale: `-l` most settled (≈ lasting), `-m` the middle and most common, `-r` most passing (≈ right now). It recurs on other drop-ins; each word gives the three endings its own meaning, same direction. -->
 
 The last letter of the drop-in is its ending. On this word, the ending says whether you will follow up on the guess. For example, here is the same worry with each ending:
 
@@ -41,11 +41,11 @@ The last letter of the drop-in is its ending. On this word, the ending says whet
 > She's upset with me `thomam`.  
 > She's upset with me `thomar`.
 
-With `thomal`, you will find out, for example by asking her tonight. With `thomam`, you say it could be and say nothing about a next step. With `thomar`, it is a passing thought: you considered it and will not follow it up now.
+With `thomal`, you will find out, for example by asking her tonight. With `thomam`, it could be, and you'll see: if she tells you, you'll take the answer, but you won't ask. With `thomar`, it is a passing thought: you considered it and will not follow it up now.
 
-No ending is better than the others. Checking, leaving a guess at *could be*, and not following it up are all reasonable, so choose the ending that matches what you will do.
+No ending is better than the others. Checking, waiting to see, and not following it up are all reasonable, so choose the ending that matches what you will do.
 
-The same three endings, `-l`, `-m`, and `-r`, appear on many other drop-ins. Together they form the **settled-to-passing scale**, which runs from most settled to most passing. `-l` is the settled end, and on this word it means the question will be settled. `-m` is the middle and the default. `-r` is the passing end, and on this word it means a thought that applies only to right now.
+The same three endings, `-l`, `-m`, and `-r`, appear on many other drop-ins. Together they form the **settled-to-passing scale**, which runs from most settled to most passing. `-l` is the settled end, and on this word it means the question will be settled. `-m` is the middle and the most common: on this word, *we'll see*. `-r` is the passing end, and on this word it means a thought that applies only to right now.
 
 Each drop-in gives the three endings its own meaning, but the direction is always the same, and later lessons rely on it. Think of `-l` as *lasting* and `-r` as *right now*. When a later drop-in takes an ending, ask what lasting and right now mean for that word.
 

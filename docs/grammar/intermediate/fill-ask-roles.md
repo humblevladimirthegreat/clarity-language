@@ -24,7 +24,7 @@ English asks a listener to fill a blank in many ways: *who?*, *anything?*, *whic
 | 1 | *What/which (unknown) X?* | *Any X?* | *Which X is first?* | *What else (besides X)?* |
 | 2+ | *Which of these?* | *Any of these?* | *Which ranks highest?* | *What else?* / *Other than these?* |
 
-The vowel means what it does on any join in `-r`: `…ar` *something*, `…er` *anything*, `…or` *whatever ranks highest*, `…ur` *something else*. In a fill-ask, you ask the listener to name it. Here are the four vowels after one item. Azozon sees a dog, and the listener asks about the dog:
+The vowel means what it does on any join in `-r`: `…ar` *something*, `…er` *anything*, `…or` *whatever ranks highest*, `…ur` *something else*. In a fill-ask, you ask the listener to name it: with `…ar` you want the one that's meant, and with `…er` any one that fits will do. Here are the four vowels after one item. Azozon sees a dog, and the listener asks about the dog:
 
 > `zazozon dodozel vayebel. yel dodozel dar.`
 >

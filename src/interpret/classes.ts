@@ -87,6 +87,8 @@ const OTHER_ROWS: Record<string, ClassRow> = {
   "overlay:of_relation:h": { cls: "detail:relation", anchor: "of-relations.md#of-relations" },
   "overlay:of_relation:g": { cls: "detail:relation", anchor: "of-relations.md#of-relations" },
   "overlay:pairing:w": { cls: "link", anchor: "list-structure.md#respectively" },
+  "overlay:unpicked:w": { cls: "detail:unpicked", anchor: "knowing.md#when-unsure" },
+  "overlay:unpicked:g": { cls: "detail:unpicked", anchor: "stand-in-vowels.md#stand-in" },
   "overlay:mention:g": { cls: "structure", anchor: "spans-as-words.md#mention" },
   "overlay:likeness:cite": { cls: "detail:likeness", anchor: "same-role-words.md#same-role-like" },
   "joinSeries:a": { cls: "structure", anchor: "joins.md#and-lists-a" },

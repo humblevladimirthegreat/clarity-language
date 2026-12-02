@@ -87,14 +87,14 @@ Relatedness is about the bond between people, and the bond goes both ways. Benef
 With `thawetham`, the afternoon you spent together is what paid off. With `thewatham`, what paid off is the families who ate because you came to help.
 
 ## How long it lasts {#endings}
-<!-- Agent summary: on thanks, ending = how long the payoff lasts: `-l` it will stay with me, `-m` (default) unstated, `-r` got me through right now. On sorry, = how lasting the harm is: `-l` fixed as far as you can tell (deeply sorry), `-m` (default) effort or circumstance may soften it, `-r` passing (my bad). Neither end is better. Unsure → `-m`. Same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). -->
+<!-- Agent summary: on thanks, ending = how long the payoff lasts: `-l` it will stay with me, `-m` for a while (the payoff covers a stretch: this week, this project), the most common, `-r` got me through right now. On sorry, = how lasting the harm is: `-l` fixed as far as you can tell (deeply sorry), `-m` (default) effort or circumstance may soften it, `-r` passing (my bad). Neither end is better. Unsure → `-m`. Same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). -->
 
-The last letter of a thanks or sorry word is its ending, and it says how long the effect lasts. You met these three endings in *How sure are you?*, where you could think of `-l` as *lasting* and `-r` as *right now*. They go in the same direction here, from lasting to right now, with `-m` as the everyday default between them. If you're not sure which ending fits, use `-m`.
+The last letter of a thanks or sorry word is its ending, and it says how long the effect lasts. You met these three endings in *How sure are you?*, where you could think of `-l` as *lasting* and `-r` as *right now*. They go in the same direction here, from lasting to right now, with `-m` in the middle as the most common. If you're not sure which ending fits, use `-m`.
 
 | Ending | Thanks (how long the payoff lasts) | Sorry (how lasting the harm is) |
 |--------|------------------------------------|---------------------------------|
 | `-l` | it will stay with me | I'm deeply sorry |
-| `-m` | thank you (the default) | I'm sorry (the default) |
+| `-m` | thank you: it pays off for a while, such as this week or this project (the most common) | I'm sorry (the most common) |
 | `-r` | that got me through right now | my bad |
 
 On a thanks, the ending says how long the payoff will last:
@@ -109,7 +109,7 @@ On a sorry, the ending says how lasting the harm is:
 > I missed your recital. `thawethur blawan`.  
 > I missed your recital. `thawethul blawan`.
 
-With `thawethur blawan`, there's another recital next month, and the harm will pass. With `thawethul blawan`, it was the last one, and as far as you can tell nothing will repair the harm. The default `-m` is between them: the harm is real, and effort or a change in circumstance could soften it.
+With `thawethur blawan`, there's another recital next month, and the harm will pass. With `thawethul blawan`, it was the last one, and as far as you can tell nothing will repair the harm. The middle `-m` is between them: the harm is real, and effort or a change in circumstance could soften it.
 
 ## Thanks for something you own {#possession}
 <!-- Agent summary: thank a thing you own: `g` for `th`, right after the English noun (*my coat* `gobathal`); the word already says it's yours. Only for things you own; for anything else, thank the event with the `th` word after the clause. -->

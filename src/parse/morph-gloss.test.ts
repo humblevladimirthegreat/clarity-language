@@ -345,7 +345,7 @@ describe("morphGlossLine — glosses.md dialogue turns", () => {
   it("ability + value motive", () => {
     expectLine(
       "yuol zuwen vowuroxol thuwathom.",
-      "y-no | z-speaker | v-walk-unable-temporary | th-competence-motive-any-term",
+      "y-no | z-speaker | v-walk-unable-temporary | th-competence-motive-for-a-while",
     );
   });
 
@@ -552,9 +552,9 @@ describe("compareMorphGloss", () => {
     expectLine("zewal gawethal", "z-present | g-relatedness-met-lasting");
     expectLine("zabowam wunathur goyom", "z-gathering | [w-autonomy-unmet-passing | g-stimulus]");
     expectLine("zezuyol wuwathuraer goyom", "z-speech | [w-competence-unmet-passing-HELD-FLEETING | g-stimulus]");
-    expectLine("zobewom guwathamar", "z-draft | g-competence-met-any-term-STAYING-FLEETING");
+    expectLine("zobewom guwathamar", "z-draft | g-competence-met-for-a-while-STAYING-FLEETING");
     expectLine("zonal wawethumuor goyom", "z-memo | [w-relatedness-unmet-modifiable-RESISTING-FLEETING | g-stimulus]");
-    expectLine("gawethaluem", "g-relatedness-met-lasting-UNPLACED-OPEN");
+    expectLine("gawethaluem", "g-relatedness-met-lasting-UNPLACED-LINGERING");
   });
 
   it("span interiors: cite and aside gloss English; an opaque interior passes through", () => {
@@ -689,6 +689,19 @@ describe("morphGlossLine — stance joins and emphatic prohibition", () => {
     expectLine("zazozon vowurol thul.", "z-Azozon | v-walk | th-not");
     expectLine("thomam zazozon vowurol thul.", "th-MAY | z-Azozon | v-walk | th-not");
     expectLine("zazozon vowurol thomam hahunom thul.", "z-Azozon | v-walk | th-MAY | h-intensity | th-not");
+  });
+
+  it("brackets the unpicked marker with the stance word it marks", () => {
+    expectLine("zahelan wohevem thomam vagamul.", "z-Ahelan | [w-UNPICKED | th-MAY] | v-cry");
+    expectLine("zazozon wohevem howam vudurul.", "z-Azozon | [w-UNPICKED | h-ATTEMPT-real-go] | v-departure");
+    expectLine("zazozon dahobal wohevem womam gerulol vayebel.", "z-Azozon | [d-hat | [w-UNPICKED | w-MAY | g-red]] | v-see");
+  });
+
+  it("keeps the unpicked marker in its join's list and beside its stand-in", () => {
+    expectLine("zazozon zalazun wohevem zoem gamahum.", "[z-Azozon | z-Alazun | w-UNPICKED | z-equal-rank.open | g-challenge]");
+    expectLine("zazozon wohevem zexam blohahal vowurol.", "[z-Azozon | w-UNPICKED | z-at-x-and.open | bl-house] | v-walk");
+    expectLine("zazozon vezuyol darm gohevem zalazun vehohel.", "z-Azozon | v-tell | [d-that-clause.open | g-UNPICKED] | z-Alazun | v-sit");
+    expectLine("zazozon vezuyol glohevem darm zalazun vehohel.", "z-Azozon | v-tell | [gl-UNPICKED | d-that-clause.open] | z-Alazun | v-sit");
   });
 
   it("nests an earlier stance fence inside a later one", () => {

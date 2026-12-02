@@ -27,7 +27,7 @@ You start without `AGENTS.md`, as a process or as a subagent; these are the part
 
 ## Workers
 
-- Launch only `proposal-worker`, `checkpoint-writer`, `style-editor` and `Explore`, with the model and effort the plan names for each unit. Never launch a `phase-executor`.
+- Launch only `proposal-worker`, `checkpoint-writer`, `style-editor` and `Explore`, passing the model and effort the plan names for each unit as the Agent tool's `model` and `effort` on every launch. Never launch a `phase-executor`.
 - Workers never commit; you do, per `proposals.md`.
 - Run each phase as one wave (`proposals.md` step 9): up to four units, all launched in one message, each in its own worktree (`npm run unit-worktree -- add <ID>`, after saving the verify baseline in the background with a 3600000 ms Bash timeout, as `proposals.md` step 5 says), plus at most one tail review unit (the style gate, an audit) that runs after the merge in the main checkout. Never reorder or split a wave yourself. Each wave brief gives the worktree's absolute path and requires `cd <wt> && ` on every Bash command and `<wt>/` on every Read, Edit and Write path.
 - After launching the wave, end your turn and handle each completion notice as it comes. Never poll or sleep while workers run.

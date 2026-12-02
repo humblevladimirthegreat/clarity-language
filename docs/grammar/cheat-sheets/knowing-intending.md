@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/knowing-intending.md
 
 # Knowing and intending cheat sheet {#knowing-intending-cheat-sheet}
 
-A quick look at [knowing](/knowing), [notional and standing](/residue-and-former), and [intention](/intention). Stage: **B** Beginner, **I** Intermediate, **A** Advanced. Endings: `-l` firm, `-m` default, `-r` for now.
+A quick look at [knowing](/knowing), [notional and standing](/residue-and-former), and [intention](/intention). Stage: **B** Beginner, **I** Intermediate, **A** Advanced. Endings: `-l` firm, `-m` middle, `-r` for now.
 
 ## How you know {#how-you-know}
 
@@ -129,13 +129,13 @@ MAY, NOTIONAL, and MIRATIVE are `/th/` words; RESIDUE and FORMER are `/h/` words
 | `haram` | residue mood (outcome still on the current tally) | [What is still in effect](/residue-and-former#residue) | I |
 | `helam` | former-climate mood (not the climate claimed now) | [A pattern that used to hold](/residue-and-former#former-climate) | I |
 | `themel` | mirative mood overturning a firm expectation | [It turns out (themem)](/mirative#mirative) | I |
-| `themem` | mirative mood (newly found out and not expected) | [It turns out (themem)](/mirative#mirative) | I |
+| `themem` | mirative mood against an ordinary expectation (newly found out and not expected) | [It turns out (themem)](/mirative#mirative) | I |
 | `themer` | mirative mood against a loose expectation | [It turns out (themem)](/mirative#mirative) | I |
 | `theyul` | notional mood rehearsal follow-up (practicing a possible scene to prepare for action) | [Follow-up endings (NOTIONAL)](/notional#follow-up-endings-notional) | I |
 | `theyum` | notional mood default follow-up (imagining a scene without a further purpose) | [Imagining a scene (as if)](/notional#notional-as-if-framing) | I |
 | `theyur` | notional mood suppose follow-up (toying with a possibility or assumption for now) | [Follow-up endings (NOTIONAL)](/notional#follow-up-endings-notional) | I |
 | `thomal` | may mood find-out follow-up (I'll / let's find out) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
-| `thomam` | may mood (could be; default) | [MAY](/knowing#may) | B |
+| `thomam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it) | [MAY](/knowing#may) | B |
 | `thomar` | may mood who-knows follow-up (leave unsettled; may never know) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
 <!-- /generated -->
 
@@ -174,13 +174,13 @@ A want, a plan, and a decision are three steps, and they stack in that order. Al
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
 | `howal` | attempt mood committed (keep going until it works or is ruled out) | [Saying someone tries](/try#trying) | I |
-| `howam` | attempt mood (commitment unstated) | [Saying someone tries](/try#trying) | I |
+| `howam` | attempt mood real go (a proper effort; dropped if a fair try fails) | [Saying someone tries](/try#trying) | I |
 | `howar` | attempt mood trial run (low-stakes probe; failing is useful data) | [Saying someone tries](/try#trying) | I |
 | `thagol` | plan mood atlas map-resolution (includes backups; fully prepared) | [Plan](/intention#plan) | B |
 | `thagom` | plan mood itinerary map-resolution (steps on the map; detail unstated) | [Plan](/intention#plan) | B |
 | `thagor` | plan mood sketch map-resolution (direction only; details left open) | [Plan](/intention#plan) | B |
 | `thalol` | want mood lasting (a wish that keeps returning) | [Want](/want-and-decide#want) | I |
-| `thalom` | want mood (duration unstated) | [Want](/want-and-decide#want) | I |
+| `thalom` | want mood these days (a want that holds through this stretch of life) | [Want](/want-and-decide#want) | I |
 | `thalor` | want mood passing (a whim that fades) | [Want](/want-and-decide#want) | I |
 | `thogel` | decision mood irreversible changeability (settled pick; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |
 | `thogem` | decision mood modifiable changeability (open to revision; no time) | [Saying you have decided, and how final it is](/want-and-decide#decision-revisability) | I |

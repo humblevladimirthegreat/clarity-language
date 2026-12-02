@@ -43,7 +43,7 @@ export function isSakeWord(frame: MeaningFrame): boolean {
 }
 
 /**
- * A sake word's gloss under its own letter (`th-competence-met-any-term`, `w-relatedness-unmet-modifiable-AIMED-OPEN`):
+ * A sake word's gloss under its own letter (`th-competence-met-for-a-while`, `w-relatedness-unmet-modifiable-AIMED-LINGERING`):
  * its form from the reader's values (sake root, `th`, stance vowel, then the grain ending, or for a feeling word the
  * horizon letter, urge vowels and duration ending) is only a key the gloss is read off; a stake holder or an urge's
  * landmark is its `bl-` word right after it.

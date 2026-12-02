@@ -132,7 +132,7 @@ Someone else's motive goes the same way. A [motive](for-a-sake.md#sake-preferenc
 
 > `zazozon vezuyol thawethom theyomazozon.`
 >
-> z-Azozon | v-tell | th-relatedness-motive-any-term | th-CLUES-Azozon
+> z-Azozon | v-tell | th-relatedness-motive-for-a-while | th-CLUES-Azozon
 >
 > "I gather Azozon talks to feel connected."
 
@@ -176,7 +176,7 @@ A [feeling with no object](how-you-feel.md#feeling-no-object) works the same way
 
 > `thomam thuwathumuem theyomalazun.`
 >
-> th-MAY | th-competence-unmet-modifiable-UNPLACED-OPEN | th-CLUES-Alazun
+> th-MAY | th-competence-unmet-modifiable-UNPLACED-LINGERING | th-CLUES-Alazun
 >
 > "I gather Alazun is anxious."
 

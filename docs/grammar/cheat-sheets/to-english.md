@@ -105,6 +105,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `goen` | join-relation on a par with (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `gohel` | IF clause hinge closed (B is enough and B is the only route: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gohem` | IF clause hinge (one-way conditional) | [If](/causation#if) | B |
+| `gohevem` | unpicked marker on a stand-in (gohevem after or glohevem before a stand-in on -rm leaves its ending choice unclaimed) | [Stand-in vowels (-rl / -rm)](/stand-in-vowels#stand-in) | I |
 | `gohom` | locative across (edge to far edge of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `gon` | join-relation prioritizing (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `gorel` | IDENTITY copula (identical-to / same-as) | [Identity](/predication#identity) | B |
@@ -178,7 +179,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `hohom` | locative across (edge to far edge of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
 | `hon` | join-relation prioritizing (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `howal` | attempt mood committed (keep going until it works or is ruled out) | [Saying someone tries](/try#trying) | I |
-| `howam` | attempt mood (commitment unstated) | [Saying someone tries](/try#trying) | I |
+| `howam` | attempt mood real go (a proper effort; dropped if a fair try fails) | [Saying someone tries](/try#trying) | I |
 | `howar` | attempt mood trial run (low-stakes probe; failing is useful data) | [Saying someone tries](/try#trying) | I |
 | `huan` | join-relation excluding (adverb) | [Join-relations](/join-relations#join-relations) | I |
 | `huen` | join-relation barring anything but (adverb) | [Join-relations](/join-relations#join-relations) | I |
@@ -212,7 +213,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
 | `thabel` | intuition evidential with strong evidence (strong gut sense) | [Evidence strength](/evidentiality#evidence-strength) | I |
-| `thabem` | intuition evidential (gut sense you cannot fully spell out) | [Evidentiality](/evidentiality#evidentiality) | I |
+| `thabem` | intuition evidential with fair evidence (gut sense you cannot fully spell out) | [Evidentiality](/evidentiality#evidentiality) | I |
 | `thaber` | intuition evidential with weak evidence (faint hunch) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thagol` | plan mood atlas map-resolution (includes backups; fully prepared) | [Plan](/intention#plan) | B |
 | `thagom` | plan mood itinerary map-resolution (steps on the map; detail unstated) | [Plan](/intention#plan) | B |
@@ -221,13 +222,13 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `thahum` | BECAUSE clause hinge (explanatory reason) | [Because, although (hinges)](/dependents#hinges) | B |
 | `thahur` | BECAUSE clause hinge with a share (the reason contributed among others) | [Fault](/fault#fault) | B |
 | `thalol` | want mood lasting (a wish that keeps returning) | [Want](/want-and-decide#want) | I |
-| `thalom` | want mood (duration unstated) | [Want](/want-and-decide#want) | I |
+| `thalom` | want mood these days (a want that holds through this stretch of life) | [Want](/want-and-decide#want) | I |
 | `thalor` | want mood passing (a whim that fades) | [Want](/want-and-decide#want) | I |
 | `thanal` | deduced evidential with strong evidence (every step could be shown) | [Evidence strength](/evidentiality#evidence-strength) | I |
-| `thanam` | deduced evidential (follows from the premises) | [Evidentiality](/evidentiality#evidentiality) | I |
+| `thanam` | deduced evidential with fair evidence (follows from the premises) | [Evidentiality](/evidentiality#evidentiality) | I |
 | `thanar` | deduced evidential with weak evidence (seems to follow; steps unchecked) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thebal` | reported evidential with strong evidence (reliable source) | [Evidence strength](/evidentiality#evidence-strength) | I |
-| `thebam` | reported evidential (hearsay / said or written by someone else / reportative) | [Evidentiality](/evidentiality#evidentiality) | I |
+| `thebam` | reported evidential with fair evidence (hearsay / said or written by someone else / reportative) | [Evidentiality](/evidentiality#evidentiality) | I |
 | `thebar` | reported evidential with weak evidence (rumor) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thebel` | ONLY-IF clause hinge closed (B is needed and B is the only requirement: if and only if) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `thebem` | ONLY-IF clause hinge (necessary condition) | [Only if, and if and only if](/causation#only-if) | B |
@@ -244,17 +245,17 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 |--------|---------|-----------|-------|
 | `thelor` | NOT-YET phasal (the change has not happened); -r the change may never come | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `themel` | mirative mood overturning a firm expectation | [It turns out (themem)](/mirative#mirative) | I |
-| `themem` | mirative mood (newly found out and not expected) | [It turns out (themem)](/mirative#mirative) | I |
+| `themem` | mirative mood against an ordinary expectation (newly found out and not expected) | [It turns out (themem)](/mirative#mirative) | I |
 | `themer` | mirative mood against a loose expectation | [It turns out (themem)](/mirative#mirative) | I |
 | `thenam` | AS-OF stance hinge (asserted whose-now / dated ledger) | [Stance as-of](/as-of#stance-as-of) | A |
 | `thenar` | AS-OF stance hinge (asserted whose-now / dated ledger) resume | [Stance as-of](/as-of#stance-as-of) | A |
 | `thevul` | memory evidential with strong evidence (vivid memory) | [Evidence strength](/evidentiality#evidence-strength) | I |
-| `thevum` | memory evidential (remembered firsthand / reconstructive) | [Live vs memory](/knowing#live-vs-memory) | B |
+| `thevum` | memory evidential with fair evidence (remembered firsthand / reconstructive) | [Live vs memory](/knowing#live-vs-memory) | B |
 | `thevur` | memory evidential with weak evidence (hazy memory) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thewom` | CAUSE mood (mechanism framing); a hosted /b/ with no hinge is the causer (make) | [What makes it happen](/cause#mechanism) | I |
 | `thewum` | IFF clause hinge (biconditional) | [Only if, and if and only if](/causation#only-if) | B |
 | `theyol` | clues evidential with strong evidence (strong clues) | [Evidence strength](/evidentiality#evidence-strength) | I |
-| `theyom` | clues evidential (reasoned from clues about this case) | [Evidentiality](/evidentiality#evidentiality) | I |
+| `theyom` | clues evidential with fair evidence (reasoned from clues about this case) | [Evidentiality](/evidentiality#evidentiality) | I |
 | `theyor` | clues evidential with weak evidence (a weak clue) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `theyul` | notional mood rehearsal follow-up (practicing a possible scene to prepare for action) | [Follow-up endings (NOTIONAL)](/notional#follow-up-endings-notional) | I |
 | `theyum` | notional mood default follow-up (imagining a scene without a further purpose) | [Imagining a scene (as if)](/notional#notional-as-if-framing) | I |
@@ -275,15 +276,15 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 |--------|---------|-----------|-------|
 | `thohem` | IF clause hinge (one-way conditional) | [If](/causation#if) | B |
 | `thomal` | may mood find-out follow-up (I'll / let's find out) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
-| `thomam` | may mood (could be; default) | [MAY](/knowing#may) | B |
+| `thomam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it) | [MAY](/knowing#may) | B |
 | `thomar` | may mood who-knows follow-up (leave unsettled; may never know) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
 | `thoval` | SO-THAT clause hinge closed (B is the whole aim: only so that) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `thovam` | SO-THAT clause hinge (the speaker's aim; intended outcome; NP for-goal) | [Because, although (hinges)](/dependents#hinges) | B |
 | `thubol` | pattern evidential with strong evidence (well-established pattern) | [Evidence strength](/evidentiality#evidence-strength) | I |
-| `thubom` | pattern evidential (from trail of cases) | [Evidentiality](/evidentiality#evidentiality) | I |
+| `thubom` | pattern evidential with fair evidence (from trail of cases) | [Evidentiality](/evidentiality#evidentiality) | I |
 | `thubor` | pattern evidential with weak evidence (a few cases) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thugel` | live evidential with strong evidence (clear full view) | [Evidence strength](/evidentiality#evidence-strength) | I |
-| `thugem` | live evidential (sensed now: in view / in earshot / on the skin) | [Live vs memory](/knowing#live-vs-memory) | B |
+| `thugem` | live evidential with fair evidence (sensed now: in view / in earshot / on the skin) | [Live vs memory](/knowing#live-vs-memory) | B |
 | `thuger` | live evidential with weak evidence (a glimpse) | [Evidence strength](/evidentiality#evidence-strength) | I |
 | `thunom` | AS-OF stance hinge (unasserted whose-now / placeholder now) | [Stance as-of](/as-of#stance-as-of) | A |
 | `thunor` | AS-OF stance hinge (unasserted whose-now / placeholder now) resume | [Stance as-of](/as-of#stance-as-of) | A |
@@ -314,10 +315,10 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
 | `wabel` | intuition evidential with strong evidence (strong gut sense) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wabem` | intuition evidential (gut sense you cannot fully spell out) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wabem` | intuition evidential with fair evidence (gut sense you cannot fully spell out) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `waber` | intuition evidential with weak evidence (faint hunch) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wanal` | deduced evidential with strong evidence (every step could be shown) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wanam` | deduced evidential (follows from the premises) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wanam` | deduced evidential with fair evidence (follows from the premises) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wanar` | deduced evidential with weak evidence (seems to follow; steps unchecked) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `waram` | residue mood (outcome still on the current tally) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wavel` | ALREADY phasal (the change has happened); -l not expected to change back | [How far a change has come](/already-still-yet#stage-of-change) | B |
@@ -327,7 +328,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wawum` | phasal still (the state continues); -m could change | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `wawur` | phasal still (the state continues); -r for now: about to end | [How far a change has come](/already-still-yet#stage-of-change) | B |
 | `webal` | reported evidential with strong evidence (reliable source) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `webam` | reported evidential (hearsay / said or written by someone else / reportative) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `webam` | reported evidential with fair evidence (hearsay / said or written by someone else / reportative) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `webar` | reported evidential with weak evidence (rumor) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `welam` | former-climate mood (not the climate claimed now) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `welol` | NOT-YET phasal (the change has not happened; the speaker expects it); -l firmly expected: but it will | [How far a change has come](/already-still-yet#stage-of-change) | B |
@@ -345,27 +346,27 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
 | `wevul` | memory evidential with strong evidence (vivid memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wevum` | memory evidential (remembered firsthand / reconstructive) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wevum` | memory evidential with fair evidence (remembered firsthand / reconstructive) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevur` | memory evidential with weak evidence (hazy memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wewel` | likeness exactly like (exact degree match on the adjective after it) | [Exactly like (hewel / gewel)](/exactly-like#exactly-like) | I |
 | `wewem` | likeness like (degree match on the adjective after it) | [Likeness (like)](/relations#likeness) | B |
 | `wewom` | CAUSE mood (mechanism framing) | [What makes it happen](/cause#mechanism) | I |
 | `weyol` | clues evidential with strong evidence (strong clues) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `weyom` | clues evidential (reasoned from clues about this case) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `weyom` | clues evidential with fair evidence (reasoned from clues about this case) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `weyor` | clues evidential with weak evidence (a weak clue) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `weyul` | notional mood rehearsal follow-up (practicing a possible scene to prepare for action) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `weyum` | notional mood default follow-up (imagining a scene without a further purpose) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `weyur` | notional mood suppose follow-up (toying with a possibility or assumption for now) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wodam` | hostless ability fallback (capacity) | [When there is no single verb (oda)](/can-and-cant#ability-fallback) | B |
+| `wohevem` | unpicked marker (the next word on -m leaves its ending choice unclaimed) | [When you're not sure](/knowing#when-unsure) | B |
 | `womal` | may mood find-out follow-up (I'll / let's find out) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `womam` | may mood (could be; default) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `womam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `womar` | may mood who-knows follow-up (leave unsettled; may never know) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wubam` | respective pairing (item N of one list goes with item N of the other) | [Respectively (wubam)](/list-structure#respectively) | I |
 | `wubol` | pattern evidential with strong evidence (well-established pattern) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wubom` | pattern evidential (from trail of cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `wubom` | pattern evidential with fair evidence (from trail of cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wubor` | pattern evidential with weak evidence (a few cases) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wugel` | live evidential with strong evidence (clear full view) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wugem` | live evidential (sensed now: in view / in earshot / on the skin) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 <!-- /generated -->
 
 <PageBreak />
@@ -375,6 +376,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 <!-- generated: overlays pos=w skip=44 -->
 | Ageben | English | Taught in | Stage |
 |--------|---------|-----------|-------|
+| `wugem` | live evidential with fair evidence (sensed now: in view / in earshot / on the skin) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wuger` | live evidential with weak evidence (a glimpse) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wunom` | AS-OF clause hinge (unasserted whose-now / placeholder now) | [As-of (whose now)](/as-of#as-of) | A |
 | `wunor` | AS-OF clause hinge (unasserted whose-now / placeholder now) resume | [As-of (whose now)](/as-of#as-of) | A |

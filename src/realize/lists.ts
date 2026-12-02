@@ -6,6 +6,7 @@
  */
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
+import { unpickedJoin } from "./unpicked.js";
 import type { Ending } from "./words.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
@@ -136,7 +137,11 @@ function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
 export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: string, ending: Ending | undefined, writers: ListWriters, style: ListStyle): string {
   const { member } = writers;
   const parts = term.parts.length ? term.parts : [{ members: term.members }];
-  const joins = parts.map((part, i) => part.values ?? (i === parts.length - 1 ? term.values : undefined));
+  const read = parts.map((part, i) => part.values ?? (i === parts.length - 1 ? term.values : undefined));
+  // The unpicked marker before a join (knowing.md#when-unsure) is written right before the join word, on the ending
+  // the reader moved to `values.unpicked` (unpicked.ts).
+  const marked = parts.map((part, i) => (read[i] ? unpickedJoin("details" in part ? part.details : undefined, read[i]) : undefined));
+  const joins = marked.map((join) => join?.values);
   // A `u` join's denial reaches only its items (joins.md#negation-u): the join's own frame, which its word writes.
   const other = (term.frames ?? []).filter((frame) => !joins.some((values) => values && ownFrame(frame, values)));
   for (const frame of other) skip(frame.key, noRule(`a list with the frame ${frame.key}`));
@@ -184,6 +189,6 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? [attempt(term.bound.key, () => boundLandmark(term.bound!, writers), PLACEHOLDER)] : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).
     const respectively = style.respectively?.has(term) && i === parts.length - 1 ? ["w-respectively"] : [];
-    return [...members, ...respectively, join, ...landmark, ...shared];
+    return [...members, ...respectively, ...(marked[i]?.marker ?? []), join, ...landmark, ...shared];
   }
 }

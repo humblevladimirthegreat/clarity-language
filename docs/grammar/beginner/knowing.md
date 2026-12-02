@@ -6,6 +6,7 @@ band: beginner
 Sections named by data:
 - #may: 1 rejection, 1 overlay row, 1 interpreter row, 1 interpreter class, 1 frame key
 - #follow-up-endings-may: 2 overlay rows
+- #when-unsure: 3 rejections, 1 overlay row, 1 slot rule, 1 interpreter row, 1 interpreter class
 - #live-vs-memory: 2 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key
 Inbound links: npm run page-refs -- knowing.md
 -->
@@ -15,9 +16,9 @@ Inbound links: npm run page-refs -- knowing.md
 English *I think* can be a guess, a memory, or a conclusion from clues, and the listener has to work out which. Ageben keeps the ordinary verb and adds a `/th/` stance word that says which: MAY for what could be so, or a word for how you know it. That way a guess stays marked as a guess.
 
 ### MAY {#may}
-<!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Default `thomam`. Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). -->
+<!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). -->
 
-English *maybe* and *I think* let you say something *could be* so without claiming that it is: *Alazun may be leaving*. Ageben keeps the ordinary sentence and adds one [stance](clause.md#stance-th) word, the `/th/` word that says how you stand toward the whole claim. For a guess, that word is **MAY**: **`oma`** plus an ending, by default **`thomam`**. It says the leaving is possible, and it gives no reason for thinking so. (cue: same root as `omal` *thought*: a *may* is a thought about the scene, not a report of it)
+English *maybe* and *I think* let you say something *could be* so without claiming that it is: *Alazun may be leaving*. Ageben keeps the ordinary sentence and adds one [stance](clause.md#stance-th) word, the `/th/` word that says how you stand toward the whole claim. For a guess, that word is **MAY**: **`oma`** plus an ending, most often **`thomam`**. It says the leaving is possible, and it gives no reason for thinking so. (cue: same root as `omal` *thought*: a *may* is a thought about the scene, not a report of it)
 
 > `zalazun thomam dahelan vudurul.`
 >
@@ -45,14 +46,14 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 
 ### Follow-up endings (MAY) {#follow-up-endings-may}
 <a id="settled-to-passing"></a>
-<!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, default): follow-up unstated, use when unsure; `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` default, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
+<!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't chase it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 
 After a guess, English often adds what you mean to do about it: *I'll find out*, or *who knows*. In Ageben the ending on MAY says this, so the guess and your follow-up are one word. There are three follow-ups, on `-l`, `-m` and `-r`. With `-n`, the word is an ordinary name.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`thomal`** | could be, and you are committed to settling it | *may, I'll find out* / *let's find out* | `omal` *thought* | 💭: balloon plus a magnifying glass (`-l` the full run) |
-| **`thomam`** | could be (default; follow-up unstated) | *may* / *could be* | `omal` *thought* | 💭: balloon (`-m` middle) |
+| **`thomam`** | could be, and you'll take the answer if it comes, but won't chase it | *may* / *could be* / *may, we'll see* | `omal` *thought* | 💭: balloon left to float until the answer comes (`-m` middle) |
 | **`thomar`** | could be, as a passing thought you are not pursuing right now | *may, who knows* | `omal` *thought* | 💭: balloon drifting off (`-r` ≈ right now) |
 
 Here's the same guess with each ending:
@@ -67,7 +68,7 @@ Here's the same guess with each ending:
 >
 > z-Ahelan | th-MAY | v-cry
 >
-> "Ahelan may be crying."
+> "Ahelan may be crying, we'll see."
 
 > `zahelan thomar vagamul.`
 >
@@ -75,7 +76,7 @@ Here's the same guess with each ending:
 >
 > "Ahelan may be crying, who knows."
 
-To keep the three in order, read them as one line from settled to passing. `-l` is the settled end because the question will be settled: you will find out the answer. It doesn't mean you hold the guess more firmly. `-m` is the middle and the default, and `-r` is the passing end, a thought that holds right now. This order is the **settled-to-passing scale**, and many later endings reuse it: each word gives `-l`, `-m`, and `-r` its own meaning, always running from settled to passing.
+To keep the three in order, read them as one line from settled to passing. `-l` is the settled end because the question will be settled: you will find out the answer. It doesn't mean you hold the guess more firmly. `-m` is the middle and the most common reading, *we'll see* (you'll take the answer if it comes, but won't go looking), and `-r` is the passing end, a thought that holds right now. This order is the **settled-to-passing scale**, and many later endings reuse it: each word gives `-l`, `-m`, and `-r` its own meaning, always running from settled to passing.
 
 No ending is better than the others. Finding out, leaving it at *may*, and letting it go are all fine choices, so pick the one that matches what you'll do. When you're not sure, use `thomam`.
 
@@ -102,6 +103,44 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 > y-question | z-Azozon | v-punch | th-MAY-find-out | d-Alazun
 >
 > "Might Azozon be punching Alazun? Let's find out."
+
+### When you're not sure {#when-unsure}
+<!-- Agent summary: what to say when unsure. (1) An optional word (such as degree `welazem` *very*): leave it out, and its point stays unstated: `zalazun gonumul.` claims the anger, how strong unstated. (2) An ending chosen from the `-l` / `-m` / `-r` set: use `-m`. On a scale such as settled-to-passing, `-m` is the middle and the likeliest value, so it's the best guess: `zazozon thomam vudurul.` (may be leaving, we'll see). On a set with no middle, `-m` is the member that set's page names as the everyday one. Pages that own an ending set state this for their set and link here. (3) Not claiming even the `-m` reading: put the unpicked marker `wohevem` (`w` + joker root `oheve` + `-m`, abstract *wildcard*; gloss UNPICKED; cue: a joker stands in for any card) right before a `/th/`, `/h/`, `/ɡ/` or `/w/` word on `-m` whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said. Never before a `/y/` act word (`unpickedHost`: how firmly you hold your act is yours to set), an ordinary noun or adjective such as `welazem` (`unpickedContent`: the ending picks a sense), or a word not on `-m` (`unpickedEnding`: the marker sits on the placeholder member). Plain `-m` stays the form when simply unsure. -->
+
+Sometimes you have to speak before you know every detail a sentence could carry. Two habits cover this, and a marker covers the case where you won't vouch even for the safe choice.
+
+**An optional word: leave it out.** A word that only adds a point, such as the [degree word](clause.md#adjective-detail-w) `welazem` *very*, can always be left out, and then the sentence says nothing about that point. If Alazun is angry and you can't tell how angry, say only that:
+
+> `zalazun gonumul.`
+>
+> z-Alazun | g-angry
+>
+> "Alazun is angry."
+
+The anger is claimed, and how strong it is stays unstated.
+
+**An ending chosen from a set: use `-m`.** When a word has to end in `-l`, `-m` or `-r`, the choice can't be left out, so pick `-m`. On a scale like settled-to-passing, `-m` is the middle and the likeliest value, so it's the best guess. If you guess that Azozon may be leaving and haven't decided whether to find out, say `thomam`:
+
+> `zazozon thomam vudurul.`
+>
+> z-Azozon | th-MAY | v-departure
+>
+> "Azozon may be leaving, we'll see."
+
+Some sets of endings have no middle. There, `-m` is the member the set's own page names as the everyday one. Each page that teaches a set of endings says which one to use when you're not sure.
+
+**An ending you won't vouch for: put `wohevem` before it.** A plain `-m` still claims its own reading: `thomam` says you'll take the answer if it comes and won't chase it. When you don't want to say even that, put **`wohevem`**, the unpicked marker, right before the `-m` word. It's `w` plus the joker root `oheve` plus `-m`, which gives the root's abstract *wildcard*. The `-m` word keeps its place, and its ending no longer says which member you mean. (cue: a joker stands in for any card)
+
+> `zahelan wohevem thomam vagamul.`
+>
+> z-Ahelan | [w-UNPICKED | th-MAY] | v-cry
+>
+> "Ahelan may be crying; I'm not saying what I'll do about it."
+
+The guess is still claimed: Ahelan may be crying. Only the follow-up is left open, so the listener can't take the `-m` as *we'll see*. Without the marker, `thomam` is still the best guess, and it's what to say when you simply aren't sure.
+
+The marker never goes before an act word such as `yel`, since how firmly you hold your own act is yours to set. It never goes before an ordinary noun or adjective such as `welazem`, whose ending picks a sense of the word, not a stance. It never goes before a word on another ending, such as `thomal`: if you mean *find out*, say `thomal` and leave the marker off.
+
 
 ### Live vs memory {#live-vs-memory}
 <a id="memory-record"></a>
@@ -203,15 +242,19 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *scream* | `vozumul` |
 | *sandwich* | `edal` |
 | *punch* | `vabuvul` |
+| *cookie* | `ugedel` |
+| *throw* | `vobovol` |
 
 #### English → Ageben {#beginner-english-to-ageben}
 
-**1.** *Ahelan may be leaving Azozon.*
+**1.** *Alazun may be throwing a cookie, we'll see.*
 
 ::: details Show answer
-`zahelan thomam dazozon vudurul.`
+`zalazun thomam dugedel vobovol.`
 
-z-Ahelan | th-MAY | d-Azozon | v-departure
+z-Alazun | th-MAY | d-cookie | v-throw
+
+*We'll see* is **`thomam`**, the middle of the settled-to-passing scale: you'll take the answer if it comes, but won't chase it.
 :::
 
 **2.** *Azozon may be fighting Alazun, I'll find out.*
@@ -288,12 +331,12 @@ z-Azozon | th-MAY-who-knows | d-sandwich | v-eat
 *Azozon may be eating a sandwich, who knows.*
 :::
 
-**5.** `zahelan thomam dalazun vabuvul.`
+**5.** `zahelan wohevem thomam dalazun vabuvul.`
 
 ::: details Show answer
-z-Ahelan | th-MAY | d-Alazun | v-punch
+z-Ahelan | [w-UNPICKED | th-MAY] | d-Alazun | v-punch
 
-*Ahelan may be punching Alazun.*
+*Ahelan may be punching Alazun; I'm not saying what I'll do about it.*
 :::
 
 **6.** `zahelan thevum dedal vozedal.`
@@ -306,14 +349,14 @@ z-Ahelan | th-MEMORY | d-sandwich | v-eat
 
 #### Pick one {#beginner-pick-one}
 
-**1.** *Azozon may be crying, I'll find out.* `zazozon thomal vagamul.` or `zazozon thomar vagamul.`
+**1.** *Azozon may be crying.* (You haven't decided whether to find out.) `zazozon thomal vagamul.` or `zazozon thomam vagamul.`
 
 ::: details Show answer
-`zazozon thomal vagamul.`
+`zazozon thomam vagamul.`
 
-z-Azozon | th-MAY-find-out | v-cry
+z-Azozon | th-MAY | v-cry
 
-**-l** commits to settling it; **-r** is a passing thought you are not pursuing.
+When you're not sure which follow-up you mean, use **-m**, the middle of the scale. **-l** would commit you to finding out.
 :::
 
 #### Fix it {#beginner-fix-it}

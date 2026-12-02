@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #stand-in: 3 construction homes, 3 rejections, 1 interpreter row, 1 interpreter class
+- #stand-in: 3 construction homes, 4 rejections, 1 overlay row, 1 slot rule, 2 interpreter rows, 2 interpreter classes
 - #stand-in-back: 6 construction homes, 2 interpreter rows, 2 interpreter classes, 12 pair-table rules, 8 discourse slot cells
 Inbound links: npm run page-refs -- stand-in-vowels.md
 -->
@@ -17,11 +17,19 @@ This page adds to what a stand-in word says. In the first section its vowel says
 
 ### Stand-in vowels (`-rl` / `-rm`) {#stand-in}
 <a id="clause-member"></a>
-<!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers: `-rl` the whole content (locked), `-rm` only the gist or not the only thing (open): `darm`, `dorm`, `derm`, `durm`. A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` / `xarm` have no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`). Inner `/z/` may be left out only when all three hold: the stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told) → the missing subject is that `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`). Otherwise write it: after `darl` / `derl`, after any hinge, with no plain `/b/` (`zazozon valom dorl zazozon vehohel.`), and when the doer is someone other than that `/b/` (resume `-r` if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join. Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
+<!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers: `-rl` the whole content (locked), `-rm` only the gist or not the only thing (open): `darm`, `dorm`, `derm`, `durm`; unsure whether it is the whole content → `-rm` (knowing.md#when-unsure). A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` / `xarm` have no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`). Inner `/z/` may be left out only when all three hold: the stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told) → the missing subject is that `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`). Otherwise write it: after `darl` / `derl`, after any hinge, with no plain `/b/` (`zazozon valom dorl zazozon vehohel.`), and when the doer is someone other than that `/b/` (resume `-r` if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join. Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
 
 In English a dependent clause can report a statement (*that …*), a question (*whether …*), an instruction (*to …*), or something to avoid (*not to …*). Beginner used `darl` / `barl` for *that …* and `derl` for *whether …*. A stand-in's vowel says which of these kinds the next sentence is, with the same four vowels as the [act words](/speech-moves#speech-act-beginner) `yal`, `yol`, `yel` and `yul`: `a` a statement, `o` an instruction, `e` a question, `u` something to avoid. With `o` and `u`, a dependent clause can report an instruction (*tells Alazun to sit*) or a warning (*tells Alazun not to sit*).
 
-Unlike a `/y/` act word, a stand-in does not itself state, ask, or command: it only lets that kind of content fill a role in the outer sentence. The ending says how much the next sentence covers: use `-rl` when it is the whole content (locked), and `-rm` when it gives only the gist or is not the only thing (open).
+Unlike a `/y/` act word, a stand-in does not itself state, ask, or command: it only lets that kind of content fill a role in the outer sentence. The ending says how much the next sentence covers: use `-rl` when it is the whole content (locked), and `-rm` when it gives only the gist or is not the only thing (open). If you're not sure the next sentence is the whole content, use `-rm` ([when unsure](/knowing#when-unsure)). To leave even that unclaimed, mark the `-rm` stand-in with the unpicked marker. On a stand-in it is an adjective, `gohevem` right after it or `glohevem` right before it, never `wohevem`:
+
+> `zazozon vezuyol darm gohevem zalazun vehohel.`
+>
+> z-Azozon | v-tell | [d-that-clause.open | g-UNPICKED] | z-Alazun | v-sit
+>
+> "Azozon says Alazun sits; I'm not saying whether that is all of it."
+
+`zazozon vezuyol glohevem darm zalazun vehohel.` says the same. Beside any other word, or beside a stand-in on `-rl`, `gohevem` has no reading.
 
 <!-- cheat-sheet: linking-clauses -->
 | Stand-in | Content type | `-rl` locked | `-rm` open |
@@ -365,6 +373,14 @@ z-Azozon | v-sit | [th-so-that | bl-lest-clause] | z-Alazun | v-dance
 z-Azozon | v-tell | b-Alazun | d-lest-clause | v-dance . z-Alazun | v-wish | d-that-same-prohibition
 
 *Azozon tells Alazun not to dance. Alazun wishes not to.*
+:::
+
+**5.** `zalazun vezuyol darm gohevem zahelan vudurol.`
+
+::: details Show answer
+z-Alazun | v-tell | [d-that-clause.open | g-UNPICKED] | z-Ahelan | v-dance
+
+*Alazun says Ahelan dances; I'm not saying whether that is all of it.*
 :::
 
 #### Pick one {#intermediate-pick-one}

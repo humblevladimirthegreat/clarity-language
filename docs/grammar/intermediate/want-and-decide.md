@@ -21,7 +21,7 @@ English *I want to …* says what you wish would happen. Put **`thalo`** plus an
 
 > `zazozon thalom vowurol.`
 >
-> z-Azozon | th-WANT-unstated | v-walk
+> z-Azozon | th-WANT-these-days | v-walk
 >
 > "I want Azozon to walk."
 
@@ -31,18 +31,18 @@ To want a person or thing (*want Azozon*), name the act that would get it (*see*
 
 > `zalazun thalom dazozon vayebel.`
 >
-> z-Alazun | th-WANT-unstated | d-Azozon | v-see
+> z-Alazun | th-WANT-these-days | d-Azozon | v-see
 >
 > "I want Alazun to see Azozon."
 
 #### Endings: lastingness {#want-endings}
 
-On `alo`, `-l` / `-m` / `-r` say how long the wanting lasts. This is the [settled-to-passing scale](/knowing#settled-to-passing) read as duration: `-l` is the settled end, a want that stays, and `-r` the passing end. With `-n`, the word is an ordinary [proper name](proper-names.md#proper-name--n). If you do not know, use `-m`.
+On `alo`, `-l` / `-m` / `-r` say how long the wanting lasts. This is the [settled-to-passing scale](/knowing#settled-to-passing) read as duration: `-l` is the settled end, a want that stays, and `-r` the passing end. `-m` is the middle, *these days*: a want that holds through this stretch of life. With `-n`, the word is an ordinary [proper name](proper-names.md#proper-name--n). When you are unsure how long a want will last, `-m` is the best guess ([when unsure](/knowing#when-unsure)).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `thalol` | a want that keeps coming back | *really want …* / *have long wanted …* | `-l` ≈ lasting (a steady star) |
-| `thalom` | duration unstated (soft default) | *want …* | `-m` ≈ open |
+| `thalom` | a want that holds through this stretch of life | *want …* / *these days I want …* | `-m` middle (a star that shines a while) |
 | `thalor` | a want that will pass | *feel like …* / *have a whim to …* | `-r` ≈ right now (a streak) |
 
 > `zalazun thalor vozuyel.`
@@ -63,7 +63,7 @@ For *against my wishes*, put WANT after the hook `uom` ([contrary to a stance](c
 
 > `zazozon vowurol uom thalom.`
 >
-> z-Azozon | v-walk | [contrary-to | th-WANT-unstated]
+> z-Azozon | v-walk | [contrary-to | th-WANT-these-days]
 >
 > "Azozon walks, against my wishes."
 
@@ -138,7 +138,7 @@ After a holder, WANT and DECISION are the holder's, just as PLAN is for [someone
 
 > `zazozon thebamazozon thalom vowurol.`
 >
-> z-Azozon | th-REPORTED-Azozon | th-WANT-unstated | v-walk
+> z-Azozon | th-REPORTED-Azozon | th-WANT-these-days | v-walk
 >
 > "I hear Azozon wants to walk."
 
@@ -150,7 +150,7 @@ After a holder, WANT and DECISION are the holder's, just as PLAN is for [someone
 
 > `zalazun vezuvel uom theyomazozon thalom.`
 >
-> z-Alazun | v-sleep | [contrary-to | th-CLUES-Azozon | th-WANT-unstated]
+> z-Alazun | v-sleep | [contrary-to | th-CLUES-Azozon | th-WANT-these-days]
 >
 > "Alazun sleeps, against Azozon's wishes, as far as I can tell."
 
@@ -158,13 +158,13 @@ In a question, a bare WANT, PLAN, or DECISION asks about the listener's mind, wi
 
 > `yel zawan vowurol thalom.`
 >
-> y-question | z-listener | v-walk | th-WANT-unstated
+> y-question | z-listener | v-walk | th-WANT-these-days
 >
 > "Do you want to walk?"
 
 > `yel zazozon vowurol theyomazozon thalom.`
 >
-> y-question | z-Azozon | v-walk | th-CLUES-Azozon | th-WANT-unstated
+> y-question | z-Azozon | v-walk | th-CLUES-Azozon | th-WANT-these-days
 >
 > "Can you tell whether Azozon wants to walk?"
 
@@ -172,19 +172,19 @@ With *we*, WANT, PLAN, or DECISION alone is still yours, with the group as the s
 
 > `zayan thalom vowurol.`
 >
-> z-interlocutors | th-WANT-unstated | v-walk
+> z-interlocutors | th-WANT-these-days | v-walk
 >
 > "I want us to walk."
 
 > `zayan theyomayan thalom vowurol.`
 >
-> z-interlocutors | th-CLUES-interlocutors | th-WANT-unstated | v-walk
+> z-interlocutors | th-CLUES-interlocutors | th-WANT-these-days | v-walk
 >
 > "I gather we both want to walk."
 
 > `zuwenx thalom vowurol.`
 >
-> z-speaker-x | th-WANT-unstated | v-walk
+> z-speaker-x | th-WANT-these-days | v-walk
 >
 > "I want us to walk." (my people and me)
 
@@ -200,7 +200,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 
 | English | Ageben | Cue |
 |---------|--------|-----|
-| *want-unstated* | `thalom` | 🌠 from *shooting star*: a wish |
+| *want-these-days* | `thalom` | 🌠 from *shooting star*: a wish |
 | *DECISION* | `thogem` | ✅ from *check*: the box is ticked |
 | *pen* | `abewol` | 🖊️ |
 
@@ -240,7 +240,7 @@ z-Azozon | th-WANT-passing | v-sing
 ::: details Show answer
 `zazozon thebamazozon thalom degodel vayebel.`
 
-z-Azozon | th-REPORTED-Azozon | th-WANT-unstated | d-cake | v-see
+z-Azozon | th-REPORTED-Azozon | th-WANT-these-days | d-cake | v-see
 :::
 
 **3.** *Azozon walks, against my wishes.*
@@ -248,7 +248,7 @@ z-Azozon | th-REPORTED-Azozon | th-WANT-unstated | d-cake | v-see
 ::: details Show answer
 `zazozon vowurol uom thalom.`
 
-z-Azozon | v-walk | [contrary-to | th-WANT-unstated]
+z-Azozon | v-walk | [contrary-to | th-WANT-these-days]
 :::
 
 **4.** *I've decided to sit down, and can still change that.*
@@ -280,7 +280,7 @@ z-Azozon | th-CLUES-Azozon | th-DECISION-modifiable | v-walk
 **2.** `zalazun vezuvel uom theyomazozon thalom.`
 
 ::: details Show answer
-z-Alazun | v-sleep | [contrary-to | th-CLUES-Azozon | th-WANT-unstated]
+z-Alazun | v-sleep | [contrary-to | th-CLUES-Azozon | th-WANT-these-days]
 
 *Alazun sleeps, against Azozon's wishes, as far as I can tell.*
 :::
@@ -326,11 +326,11 @@ z-Alazun | th-WANT-lasting | v-sing
 **1.** `zuwen thalom vowurol.` / `zuwen thalol vowurol.`
 
 ::: details Show answer
-z-speaker | th-WANT-unstated | v-walk
+z-speaker | th-WANT-these-days | v-walk
 
 z-speaker | th-WANT-lasting | v-walk
 
-With **`thalom`**, how long the wanting lasts is unstated. With **`thalol`**, it keeps coming back.
+With **`thalom`**, the want holds through this stretch of life, *these days*. With **`thalol`**, it keeps coming back.
 :::
 
 **2.** `zuwen thogem vehohel.` / `zuwen thogel vehohel.`

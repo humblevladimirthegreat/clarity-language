@@ -119,7 +119,7 @@ The ending says how binding the yes is. `-l` is a binding agreement: they signed
 - `hwuzor` is the unspoken *should*: *I feel I have to* when nobody asked. Beside `hwuvom blalazun` (someone asked), `hwuvol` (the rules), and `hwuzom` (pushing yourself), it shows where the pressure comes from.
 - `hwuzol` is a personal rule (*I don't drink on weekdays*). Naming a rigid rule as self-set makes it something to examine.
 - `hwudor` (*they'd want to know*) is a common excuse for acting on someone's behalf; `-r` marks it as an assumption, as `hwudar` does for consent.
-- `e` hands the choice to that party: neither allowed, forbidden, nor required, but up to them. `hwuzem` (*chose it freely*) differs from `hwuzam` (*let themself*), which suggests a reluctance overcome. *No answer yet* needs no vowel: ask it (`yem zazozon dalazun vayebel hwudam.`).
+- `e` hands the choice to that party: neither allowed, forbidden, nor required, but up to them. `hwuzem` (*chose it freely*) differs from `hwuzam` (*let themself*), which suggests a reluctance overcome. *No answer yet* needs no vowel: ask it (`yem zazozon vayebel dalazun hwudam.`).
 
 > `zalazun vezuvel hwuzem.`
 >

@@ -19,6 +19,7 @@ import { tableOf } from "./entries.js";
 import { TERM_ENTRIES } from "./tables.generated.js";
 import { blankTerm } from "./terms-blank.js";
 import { listWriters } from "./terms-list.js";
+import { unpickedPieces } from "./unpicked.js";
 
 export { blankTerm } from "./terms-blank.js";
 
@@ -169,7 +170,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   if (!root || !isEnding(ending) || ending === "n") throw noRule(`${detail.key} that is not a plain content word`);
   if (detail.content || (detail.hosted && !detail.values.built)) throw noRule(`${detail.key} with a hosted word or frame`);
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
-  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).map((frame) => moodWord(frame, tables));
+  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables)));
   if (moods.length && (pos !== "g" || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
   // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`; or a
   // likeness pair (relations.md#likeness: `wewem bohahal gelazem`), its model in `/b/`.

@@ -271,6 +271,44 @@ export function enforceLooseIdentity(word: LexWord, tokens: IToken[], i: number,
   if (!tokenWord(tokens[i + 1])?.bl) throw new ConstructionError("looseIdentityNoLabel", word.raw);
 }
 
+/**
+ * The unpicked marker `wohevem` goes right before the word it marks, a `/th/`, `/h/`, `/ɡ/` or `/w/` word on `-m` whose
+ * ending picks from a set, and says that pick is not claimed (knowing.md#when-unsure). Never before a `/y/` act word, a word
+ * on another ending, or an ordinary noun or adjective, whose ending picks a sense. Before a join word it goes only on the
+ * tie `zoem` or a hooked join on `-m` (comparatives.md#equatives-oe-shared-scale, hooked-joins.md#hooked-joins-endings). On a stand-in on
+ * `-rm` the marker is `/ɡ/`: `gohevem` right after it, `glohevem` right before it (stand-in-vowels.md#stand-in).
+ */
+export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, slots: WordSlots): void {
+  if (word.overlay?.kind !== "unpicked") return;
+  if (word.pos === "g") return enforceUnpickedStandIn(word, tokenWord(tokens[word.gl ? i + 1 : i - 1]));
+  if (word.pos !== "w") return;
+  const next = tokenWord(tokens[i + 1]);
+  if (!next?.pos) return;
+  if (next.family.kind === "joinMarker") return enforceUnpickedJoin(word, next);
+  if (!slotAllows(slots, "unpicked marker host", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
+  if (next.ending !== "m") throw new ConstructionError("unpickedEnding", `${word.raw} ${next.raw}`);
+  if (next.reading === "ordinary") throw new ConstructionError("unpickedContent", `${word.raw} ${next.raw}`);
+}
+
+/** A join word whose ending the unpicked marker may leave open: the tie `zoem` or a hooked join (`zexam`), on `-m`. */
+export function isUnpickedJoinHost(join: LexWord | undefined): boolean {
+  if (join?.family.kind !== "joinMarker" || join.ending !== "m") return false;
+  return Boolean(join.family.hook) || join.family.series === "oe";
+}
+
+function enforceUnpickedJoin(word: LexWord, join: LexWord): void {
+  if (isStandIn(join)) throw new ConstructionError("unpickedStandIn", `${word.raw} ${join.raw}`);
+  if (!joinHook(join) && series(join) !== "oe") throw new ConstructionError("unpickedJoin", `${word.raw} ${join.raw}`);
+  if (!isUnpickedJoinHost(join)) throw new ConstructionError("unpickedEnding", `${word.raw} ${join.raw}`);
+}
+
+/** `gohevem` right after, or `glohevem` right before, a stand-in (`dorm gohevem`); the stand-in ends in `-rm`. */
+function enforceUnpickedStandIn(word: LexWord, standIn: LexWord | undefined): void {
+  const pair = word.gl ? `${word.raw} ${standIn?.raw ?? ""}` : `${standIn?.raw ?? ""} ${word.raw}`;
+  if (!standIn || !isStandIn(standIn)) throw new ConstructionError("unpickedStandIn", pair.trim());
+  if (standIn.ending !== "rm") throw new ConstructionError("unpickedEnding", pair);
+}
+
 export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   const slots = tables.wordSlots;
   enforceHookedJoinWord(word, slots);

@@ -373,7 +373,7 @@ describe("ending notes", () => {
     assert.equal(scale.model, SET_MODEL);
     assert.equal(scale.guid, noteGuid("set", SCALE_NOTE_KEY, ""));
     assert.equal(cpOf(scale.tags), "ageben::cp::sakes::beginner");
-    assert.equal(scale.fields.text, cloze("settled", "default", "passing"));
+    assert.equal(scale.fields.text, cloze("settled", "middle", "passing"));
     assert.equal(scale.fields.link, "https://clarityconlang.com/grammar/knowing.html#settled-to-passing");
     assert.ok(inputs.pageText(SCALE_ANCHOR.split("#")[0]!).includes(`id="${SCALE_ANCHOR.split("#")[1]}"`));
   });
@@ -392,11 +392,11 @@ describe("ending notes", () => {
     const at = notes.endings.map((n) => order.get(cpOf(n.tags)!)!);
     assert.deepEqual(at, [...at].sort((a, b) => a - b));
     const evidential = notes.endings.find((n) => n.key === endingNoteKey("evidential"))!;
-    assert.ok(evidential.fields.text.startsWith(cloze("strong", "default", "weak")));
+    assert.ok(evidential.fields.text.startsWith(cloze("strong", "middle", "weak")));
     assert.equal(cpOf(evidential.tags), "ageben::cp::evidentiality::intermediate");
     // Lexical endings keep their word notes and stay off the ending note's forms.
     const phasal = notes.endings.find((n) => n.key === endingNoteKey("phasal"))!;
-    assert.ok(phasal.fields.text.startsWith(cloze("lasting", "default", "for now")));
+    assert.ok(phasal.fields.text.startsWith(cloze("lasting", "middle", "for now")));
     assert.ok(!phasal.fields.text.includes("elom"));
     for (const form of LEXICAL_ENDING_FORMS) assert.ok(notes.overlays.some((n) => n.key === form), form);
   });

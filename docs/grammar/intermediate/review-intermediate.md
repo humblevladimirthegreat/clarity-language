@@ -63,7 +63,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *competence* | `uwal` |
 | *PATTERN* | `thubom` |
 | *hope* | `theguyom` |
-| *want-unstated* | `thalom` |
+| *want-these-days* | `thalom` |
 | *possibility* | `hogugem` |
 | *around* | `hevam` |
 | *french* | `avranzam` |
@@ -412,7 +412,7 @@ z-Azozon | through | z-Ahelan | v-sit
 ::: details Show answer
 `zahelan vanuvel thawethom.`
 
-z-Ahelan | v-kneel | th-relatedness-motive-any-term
+z-Ahelan | v-kneel | th-relatedness-motive-for-a-while
 
 **`tho`** gives your reason; **`the`** would say Ahelan *ought* to kneel.
 
@@ -544,7 +544,7 @@ z-Azozon | th-hope | v-walk
 ::: details Show answer
 `zanewul guwathamal.`
 
-z-knife | g-competence-met-any-term-STAYING-SETTLED
+z-knife | g-competence-met-for-a-while-STAYING-SETTLED
 
 **-l** says the feeling has settled in; **-r** would be a flash that will pass.
 
@@ -582,7 +582,7 @@ The role the act is done in sits on `/h/`; `/ɡ/` on Alazun would say Alazun **i
 
 z-Azozon | th-WANT-lasting | v-walk
 
-**-l** keeps coming back; **-m** leaves duration unstated.
+**-l** keeps coming back; **-m** holds only through these days.
 
 **Rule:** [Want](want-and-decide.md#want)
 :::
@@ -760,7 +760,7 @@ th-revelation | z-Azozon | v-cook
 ::: details Show answer
 `zugedelx thudatham zoel gral vuzuvem.`
 
-[z-cookie-x | th-sake-met-any-term | z-equal-rank | g-amount] | v-exist
+[z-cookie-x | th-sake-met-for-a-while | z-equal-rank | g-amount] | v-exist
 
 **`zoel`** reaches what the sake needs; **`zol`** goes past it (*too many*).
 

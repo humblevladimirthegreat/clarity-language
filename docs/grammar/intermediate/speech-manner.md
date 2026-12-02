@@ -99,10 +99,10 @@ th-revelation | z-Azozon | d-trumpet | v-see
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `yem thavewom zalazun vayebel dadorol.`
+**1.** `yem thavewom vayebel zalazun dadorol.`
 
 ::: details Show answer
-y-soft-question | th-revelation | z-Alazun | v-see | d-trumpet
+y-soft-question | th-revelation | v-see | z-Alazun | d-trumpet
 
 *Honestly, does Alazun see the trumpet, I wonder?*
 :::

@@ -156,9 +156,9 @@ Here are the four vowels side by side:
 | `u` | subtract an exception | *except*: A except B | none of B |
 
 ### Closed and open endings
-<!-- Agent summary: the ending of a hook between two phrases says whether B is complete. Closed `-l` (`al` / `ol` / `el` / `ul`) = B is the whole of it, like plain *including B* or *except B* (`zuvayal ul zazozon`). Open `-m` (`am` / `om` / `em` / `um`) = there may be more than B, *and maybe more* (`zuvayal um zazozon` = the family except Azozon, and maybe others; `zuvayal am zazozon`; `dedudal em dogudal`). Unsure → `-m`. Cue: `l` ≈ locked, `m` ≈ maybe more. -->
+<!-- Agent summary: the ending of a hook between two phrases says whether B is complete. Closed `-l` (`al` / `ol` / `el` / `ul`) = B is the whole of it, like plain *including B* or *except B* (`zuvayal ul zazozon`). Open `-m` (`am` / `om` / `em` / `um`) = there may be more than B, *and maybe more* (`zuvayal um zazozon` = the family except Azozon, and maybe others; `zuvayal am zazozon`; `dedudal em dogudal`). Unsure → `-m` (#when-unsure). Cue: `l` ≈ locked, `m` ≈ maybe more. -->
 
-English adds *and maybe more* when B may not be the whole list. In Ageben, the ending of an `A HOOK B` hook says whether B is complete. With `-l`, B is the whole of it, as in plain English *including B* or *except B*, and with `-m` there may be more than B. When you're unsure, prefer `-m`.
+English adds *and maybe more* when B may not be the whole list. In Ageben, the ending of an `A HOOK B` hook says whether B is complete. With `-l`, B is the whole of it, as in plain English *including B* or *except B*, and with `-m` there may be more than B. When you're unsure whether B is complete, say `-m`, as with any ending set [when you're not sure](knowing.md#when-unsure).
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |

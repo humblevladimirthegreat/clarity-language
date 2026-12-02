@@ -31,6 +31,8 @@
   to an H3 where --at is quiet (phonology.md lost four bare words this way). Lines for examples
   already on the page are not yours.
 - Teach now: no previews of later pages, no forward links (the build lints them).
+- `-m` on a settled-to-passing scale is the middle, and the form to use when unsure, per
+  knowing.md#when-unsure.
 - Overlay cue, inline: (cue: same root as `<-l citation>` *<English>*: <one short why>), no emoji
   or scene literal (grammar-docs.md#when-to-state-a-scene-cue). Rewrite an old scene cue this way;
   table Cue cells keep their scenes.

@@ -18,12 +18,12 @@ Inbound links: npm run page-refs -- evidentiality.md
 
 # How you know {#how-you-know}
 
-English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it will rain* each rest a claim on some kind of evidence. Ageben names that evidence on one channel word, so the listener always knows what your claim rests on. This page covers the seven channels, how strong your evidence is, how many hands a claim passed through, who or what it came from, forecasts, the fact that tells you a claim holds, how one channel covers the sentences after it, and deduction.
+English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it will rain* each rest a claim on some kind of evidence. Ageben names that evidence on one channel word, so the listener knows what your claim rests on. This page covers the seven channels, how strong your evidence is, how many hands a claim passed through, who or what it came from, forecasts, the fact that tells you a claim holds, how one channel covers the sentences after it, and deduction.
 
 ### Evidentiality {#evidentiality}
 <a id="evidential"></a>
 <a id="content-readings"></a>
-<!-- Agent summary: seven channels, each a `/th/` stance word saying how you know; pick one. Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY. Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold). Received: `thebam` REPORTED (someone said or wrote it; a document counts). Internal: `thabem` INTUITION (a gut sense). Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.` Only LIVE and MEMORY place the event in time; another time on the other channels → a when-frame (time hinge, clock or date, signed offset on the channel); forecast = channel + later offset. Channel word alone = short reply (`yel zalazun varuyol. thebam.`). Heard it yourself → LIVE (`zalazun thugem vozuyel.`); told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act = `/v/` verb. Nothing behind the claim → MAY; a feeling ≠ INTUITION; what a schedule says → PLAN; a tale ≠ a report. -->
+<!-- Agent summary: seven channels, each a `/th/` stance word saying how you know; pick one. Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY. Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold). Received: `thebam` REPORTED (someone said or wrote it; a document counts). Internal: `thabem` INTUITION (a gut sense). Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.` Only LIVE and MEMORY place the event in time; another time on the other channels → a when-frame (time hinge, clock or date, signed offset on the channel); forecast = channel + later offset. Channel word alone = short reply (`yel zalazun varuyol. thebam.`). Heard it yourself → LIVE (`zalazun thugem vozuyel.`); told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act = `/v/` verb. Nothing behind the claim → MAY; can't name the channel → leave the channel word out (knowing.md#when-unsure); a feeling ≠ INTUITION; what a schedule says → PLAN; a tale ≠ a report. -->
 
 You already choose between [LIVE and MEMORY](/knowing#live-vs-memory): LIVE when the scene is in your senses as you speak, MEMORY when you remember sensing it. Five more channels complete the set, for a claim you know some other way: from similar cases, from clues about this case, from premises, from a report, or from a gut sense. With all seven you can report the same event seven ways, and each one says what your claim rests on.
 
@@ -112,20 +112,20 @@ A channel word alone is a [short reply](/fill-ask-jobs#short-replies), as Englis
 >
 > "Does Alazun write?" "So I hear."
 
-**For *could be* with nothing behind it, use:** [MAY](/knowing#may). English *I think* covers that case and the one where you have reasons: you worked it out, you heard it, or you sense it. When you have reasons, pick the channel for them instead.
+**For *could be* with nothing behind it, use:** [MAY](/knowing#may). English *I think* covers that case and the one where you have reasons: you worked it out, you heard it, or you sense it. When you have reasons, pick the channel for them instead. When you can't say which channel a claim reached you through, leave the channel word out: the sentence then doesn't say how you know ([when unsure](/knowing#when-unsure)).
 
 **Compare with:** hearing a door is something you do, so it's an ordinary `/v/` verb. A feeling such as fear or hope is an [emotion compose](feelings.md#emotion-compose), while INTUITION is a way of knowing. Something a schedule says will happen is someone's [PLAN](/intention#plan-predict). A tale you tell for its own sake is an imagined scene, not a report of fact.
 
 ### Evidence strength {#evidence-strength}
-<!-- Agent summary: ending on a channel = how strong the evidence is; test = what you could offer if asked *how do you know?* `-l`: you could show it (something checkable apart from you); `-m` (default): you could describe it; `-r`: you could only gesture at it. `zalazun thebal vudurul.` (reliable source) / `zalazun thebam vudurul.` / `zalazun thebar vudurul.` (rumor). Graded per channel: LIVE clarity of view (`thugel` / `thugem` / `thuger`), MEMORY vividness (`thevul` / `thevum` / `thevur`), PATTERN number and consistency of cases (`thubol` / `thubom` / `thubor`), CLUES strength of clues (`theyol` / `theyom` / `theyor`), DEDUCED how far you checked the steps, not the premises (`thanal` / `thanam` / `thanar`), REPORTED reliability of the source (`thebal` / `thebam` / `thebar`), INTUITION how well you can state the basis (`thabel` / `thabem` / `thaber`). LIVE, MEMORY `-l` = could narrate in fine detail; INTUITION `-l` = can say what it rests on. Same order as the settled-to-passing scale. Strength ≠ how sure you feel, ≠ likelihood (stance number: `verulal thubol th+50.`, `zalazun thebar th+99 vudurul.`), ≠ distance from the event (`th#N`). -->
+<!-- Agent summary: ending on a channel = how strong the evidence is; test = what you could offer if asked *how do you know?* `-l`: you could show it (something checkable apart from you); `-m` fair evidence, good enough to go on, neither vivid nor faint: you could describe it; the form to use when unsure of the strength (knowing.md#when-unsure); `-r`: you could only gesture at it. `zalazun thebal vudurul.` (reliable source) / `zalazun thebam vudurul.` / `zalazun thebar vudurul.` (rumor). Graded per channel: LIVE clarity of view (`thugel` / `thugem` / `thuger`), MEMORY vividness (`thevul` / `thevum` / `thevur`), PATTERN number and consistency of cases (`thubol` / `thubom` / `thubor`), CLUES strength of clues (`theyol` / `theyom` / `theyor`), DEDUCED how far you checked the steps, not the premises (`thanal` / `thanam` / `thanar`), REPORTED reliability of the source (`thebal` / `thebam` / `thebar`), INTUITION how well you can state the basis (`thabel` / `thabem` / `thaber`). LIVE, MEMORY `-l` = could narrate in fine detail; INTUITION `-l` = can say what it rests on. Same order as the settled-to-passing scale. Strength ≠ how sure you feel, ≠ likelihood (stance number: `verulal thubol th+50.`, `zalazun thebar th+99 vudurul.`), ≠ distance from the event (`th#N`). -->
 
 English grades evidence with words like *clearly*, *a glimpse*, and *rumor has it*. In Ageben the ending on the channel word says how strong your evidence is. To choose the ending, ask what you could offer if someone asked *how do you know?*:
 
 - `-l`: you could **show** it. You can hand over something checkable apart from you (the document, the clues, the source), and the hearer can weigh it themselves.
-- `-m`: you could **describe** it. You can say what you saw, were told, or noticed, and the hearer takes your account on trust.
+- `-m`: you could **describe** it. You can say what you saw, were told, or noticed, and the hearer takes your account on trust. This is **fair evidence**: good enough to go on, neither vivid nor faint.
 - `-r`: you could only **gesture** at it. You can point toward it but cannot state it precisely, so a follow-up question would find little behind it.
 
-Use `-m` by default. Here is one report at each strength, strongest first:
+`-m` is the middle of the three and the likeliest strength, so use it when you're unsure how strong your evidence is ([when unsure](/knowing#when-unsure)). Here is one report at each strength, strongest first:
 
 > `zalazun thebal vudurul.`
 >
@@ -148,15 +148,15 @@ Use `-m` by default. Here is one report at each strength, strongest first:
 What counts as showing depends on the channel, so the table names what each channel grades.
 
 <!-- cheat-sheet: knowing-intending -->
-| Channel | Graded on | `-l` show | `-m` (default) describe | `-r` gesture |
+| Channel | Graded on | `-l` show | `-m` fair: describe | `-r` gesture |
 |---------|-----------|-------------|---------------------------|----------------|
-| LIVE | clarity of view | `thugel` a clear, full view | `thugem` | `thuger` a glimpse |
-| MEMORY | vividness of memory | `thevul` a vivid memory | `thevum` | `thevur` a hazy memory |
-| PATTERN | number and consistency of cases | `thubol` a well-established pattern | `thubom` | `thubor` a few cases |
-| CLUES | strength of clues | `theyol` strong clues | `theyom` | `theyor` a weak clue |
-| DEDUCED | how far you checked the steps | `thanal` every step could be shown | `thanam` | `thanar` it seems to follow, steps unchecked |
-| REPORTED | reliability of the source | `thebal` a reliable source or an authoritative document | `thebam` | `thebar` a rumor or an unofficial note |
-| INTUITION | how well you can state the basis | `thabel` a strong gut sense | `thabem` | `thaber` a faint hunch |
+| LIVE | clarity of view | `thugel` a clear, full view | `thugem` a fair view | `thuger` a glimpse |
+| MEMORY | vividness of memory | `thevul` a vivid memory | `thevum` a fair memory | `thevur` a hazy memory |
+| PATTERN | number and consistency of cases | `thubol` a well-established pattern | `thubom` a fair run of cases | `thubor` a few cases |
+| CLUES | strength of clues | `theyol` strong clues | `theyom` fair clues | `theyor` a weak clue |
+| DEDUCED | how far you checked the steps | `thanal` every step could be shown | `thanam` the premises and the rule could be named | `thanar` it seems to follow, steps unchecked |
+| REPORTED | reliability of the source | `thebal` a reliable source or an authoritative document | `thebam` a fair source | `thebar` a rumor or an unofficial note |
+| INTUITION | how well you can state the basis | `thabel` a strong gut sense | `thabem` a fair gut sense | `thaber` a faint hunch |
 
 On three rows you have nothing to hand over, so *show* means something else there. A live view is gone once the moment passes, so for LIVE and MEMORY `-l` means you could narrate it in fine detail.
 
@@ -168,7 +168,7 @@ On three rows you have nothing to hand over, so *show* means something else ther
 
 INTUITION is private, so `-l` means you can say what the sense rests on. On DEDUCED, the ending grades how far you checked the steps, not the premises. A step can be valid and still start from a false premise, so a deduction with every step checked can still be wrong.
 
-The three endings run in the same order as on MAY, the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is the settled end, `-m` is the default in the middle, and `-r` is the passing end. On a channel, that scale reads as evidence strength.
+The three endings run in the same order as on MAY, the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is the settled end, `-m` is fair evidence in the middle, and `-r` is the passing end. On a channel, that scale reads as evidence strength.
 
 Strength grades your evidence. It doesn't say how sure you feel or how likely the event is. Likelihood is a separate [stance number](number-roles.md#number-as-stance-by-marker), a percent such as `th+70`, so a strong pattern can still give middling odds, and a rumor can claim certainty:
 
@@ -385,7 +385,7 @@ The `/th/` word that hosts `blarl` says what the clause after it is. After `thah
 | what has to hold for it to happen | the condition | `thohem blarl` / `thebem blarl` / `thewum blarl` |
 | how you know it happened | your grounds | `theyom blarl` / `thubom blarl` / `thanam blarl` |
 
-The ending on the channel grades the grounds ([evidence strength](#evidence-strength), what you could offer if asked how you know): `-l` for strong clues or a well-established pattern, `-m` by default, `-r` for a weak clue or a few cases. Strong clues still fall short of a proof: when the claim must hold if the grounds do, use DEDUCED.
+The ending on the channel grades the grounds ([evidence strength](#evidence-strength), what you could offer if asked how you know): `-l` for strong clues or a well-established pattern, `-m` for fair grounds, `-r` for a weak clue or a few cases. Strong clues still fall short of a proof: when the claim must hold if the grounds do, use DEDUCED.
 
 > `verulal theyol blarl zugalal gagulel.`
 >

@@ -35,11 +35,12 @@ import type {
 } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
-import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, nextSentence, placeFrame, previousSentence, takesParty, termValues, thing, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
+import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, nextSentence, placeFrame, previousSentence, takesParty, termValues, thing, unpick, unpickOn, unpickStandIn, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
+import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 
 
 // ── Terms ───────────────────────────────────────────────────────────────────
@@ -286,6 +287,7 @@ function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   const detail = aside ?? detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective");
   if (row?.cls.startsWith("frame:")) detail.frames = [frameOf(key, word, here)];
   for (const w of pkg.modifiers) modifier(w, here, detail);
+  unpick(detail);
   if (pkg.asOf) {
     // The as-of pair: the `/w/` word and its bound, the time the adjective holds as of (as-of.md#as-of).
     const asOf = detailOf("slot:asOf", pkg.asOf.word, "time");
@@ -319,7 +321,7 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   // The parser's `predicateAdj`, a stacked hinge pair's lead with it: what a verbless clause's noun is (predication.md#property-is-adj).
   const predicate = predicateAdjs(clause, pkg.adjs);
   const own = pkg.adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj));
-  const details = [...(pkg.glAdj ? [pkg.glAdj] : []), ...own].map((adj) => adjDetail(adj, here, clause));
+  const details = unpickStandIn([...(pkg.glAdj ? [pkg.glAdj] : []), ...own].map((adj) => adjDetail(adj, here, clause)), pkg.head, here);
   if (predicate.length) {
     const claim = thing(predicate.at(-1)!.word);
     addDetails(claim, predicate.map((adj) => adjDetail(adj, here, clause)));
@@ -363,6 +365,7 @@ function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
   const frame = row?.cls.startsWith("frame:") ? frameOf(key, word, here) : undefined;
   if (frame) detail.frames = [frame];
   for (const w of unit.modifiers) modifier(w, here, detail);
+  unpick(detail);
   const hosted = hostedTerm(unit.hosted, here, clause, frame);
   if (hosted) {
     if (frame && takesParty(frame)) frame.party = hosted;
@@ -415,28 +418,7 @@ function sharedOf(joins: (LexWord | undefined)[], here: Here, noKind: ReadonlySe
   return out;
 }
 
-/** A join's list-reach frame (`u`, `ue`): it denies only its items, so it nests in its list term (rule 2). */
-function listFrames(joins: (LexWord | undefined)[], here: Here): Frame[] {
-  const out: Frame[] = [];
-  for (const join of joins) {
-    if (!join) continue;
-    const key = wordKey(join);
-    if (classOf(key)?.reach === "list") out.push(frameOf(key, join, here));
-  }
-  return out;
-}
-
-/**
- * *No K* (`zul` + kind, universals-domains.md#universals-domains-generics): the fence is a binder, as `zual`'s is, and its
- * denial rides in it as `inner`, not on the list term. The reading has the binder from its scope record. `hostOnJoin`
- * hosts the list (interpreter.md `joinSeries:u:kind`).
- */
-function noKindBinder(join: LexWord, here: Here): void {
-  const frame = here.reading.frames.find((f) => f.key === "joinSeries:u:kind" && f.words[0] === join);
-  if (frame) frame.inner = [frameOf("joinSeries:u", join, here)];
-}
-
-type Part = { members: Term[]; join?: LexWord; values?: Record<string, string>; shared?: Detail[] };
+type Part = { members: Term[]; join?: LexWord; values?: Record<string, string>; shared?: Detail[]; details?: Detail[] };
 
 /**
  * A hooked join's bound (hooked-joins.md#hooked-joins): the hook says which members count, the ones in that relation
@@ -458,19 +440,6 @@ function tagLink(word: LexWord, here: Here): Link {
   return out;
 }
 
-/** `/w/` words right before a join word (`joinModifiers`): *respectively* is a pairing link (list-structure.md#respectively). */
-function joinModifiers(mods: LexWord[] | undefined, join: LexWord | undefined, here: Here): void {
-  for (const w of mods ?? []) {
-    const key = wordKey(w);
-    const row = classOf(key);
-    if (row?.cls === "link" && w.overlay?.kind === "pairing") {
-      const pairing = link("pairing", key, join ? [w, join] : [w]);
-      here.reading.links.push(pairing);
-      here.ctx.pairings.push({ link: pairing, marker: w });
-    } else unread(here, row ? "unplaced" : "noRow", key, w);
-  }
-}
-
 function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = [], noKind: ReadonlySet<LexWord> = new Set()): Term {
   if (parts.length === 1 && parts[0]!.members.length === 1 && !parts[0]!.join && shared.length === 0) return parts[0]!.members[0]!;
   const joins = parts.map((p) => p.join);
@@ -480,6 +449,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   if (join && members.length === 0 && here.ctx.blanks.has(join)) return { kind: "blank", word: join, values: wordValues(join), details: [...(bound ? [bound] : []), ...shared] };
   // Each fence's join says what that fence does (joins.md#right-close), so each part keeps its join's values.
   for (const part of parts) if (part.join) part.values = wordValues(part.join);
+  for (const part of parts) for (const marker of part.details ?? []) unpickOn(part, marker);
   const frames = listFrames(joins.filter((j) => !j || !noKind.has(j)), here);
   for (const j of noKind) noKindBinder(j, here);
   const term: Term = {
@@ -487,7 +457,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
     ...(join ? { join } : {}),
     members,
     shared: sharedOf(joins, here, noKind),
-    values: join ? wordValues(join) : {},
+    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join)) } : {},
     parts,
     ...(frames.length ? { frames } : {}),
     ...(bound ? { bound } : {}),
@@ -528,11 +498,11 @@ function npTerm(coord: NpCoord, here: Here, clause: Clause): Term {
       return barTerm(item.bar, here, clause);
     });
     if (part.tag) tags.push({ link: tagLink(part.tag, here), last: part === coord.parts.at(-1) });
-    joinModifiers(part.joinModifiers, part.join, here);
+    const marks = joinModifiers(part.joinModifiers, part.join, here);
     bound = boundOf(part.join, part.landmark, here, clause) ?? bound;
     const own = sharedDetails(part.shared, here, clause, part.factor, !!part.join && noKind.has(part.join));
     shared.push(...own);
-    return { members, ...(part.join ? { join: part.join } : {}), ...(own.length ? { shared: own } : {}) };
+    return { members, ...(part.join ? { join: part.join } : {}), ...(own.length ? { shared: own } : {}), ...(marks.length ? { details: marks } : {}) };
   });
   const term = listTerm(parts, here, bound, shared, noKind);
   // A tag after the last fence names the whole list (tag-pronouns.md#naming-with-a-tag); after an inner fence it names
@@ -544,7 +514,7 @@ function npTerm(coord: NpCoord, here: Here, clause: Clause): Term {
 function gTerm(coord: GCoord, here: Here, clause: Clause): Term {
   const shared: Detail[] = [];
   const parts = coord.parts.map((part) => {
-    joinModifiers(part.joinModifiers, part.join, here);
+    const marks = joinModifiers(part.joinModifiers, part.join, here);
     const own = sharedDetails(part.shared, here, clause);
     shared.push(...own);
     return {
@@ -556,6 +526,7 @@ function gTerm(coord: GCoord, here: Here, clause: Clause): Term {
         return term;
       }),
       ...(part.join ? { join: part.join } : {}),
+      ...(marks.length ? { details: marks } : {}),
     };
   });
   return listTerm(parts, here, undefined, shared);
@@ -589,7 +560,7 @@ function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
       if (label) addDetails(term, [label]);
       return term;
     };
-    joinModifiers(part.joinModifiers, part.join, here);
+    const marks = joinModifiers(part.joinModifiers, part.join, here);
     // Each item is a verb plus the words before it (verb-and-stance-joins.md#vp-clause-forms): an item with words of
     // its own is a nested reading whose verb is that verb.
     const itemUnits = new Map((part.itemUnits ?? []).map((item) => [item.verb, item]));
@@ -600,7 +571,7 @@ function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
       item.claim.verb = verbOf(w, { ...here, reading: item });
       return { kind: "clause", reading: item };
     });
-    return { members, ...(part.join ? { join: part.join } : {}), ...(own.length ? { shared: own } : {}) };
+    return { members, ...(part.join ? { join: part.join } : {}), ...(own.length ? { shared: own } : {}), ...(marks.length ? { details: marks } : {}) };
   });
   return listTerm(parts, here, undefined, shared);
 }
@@ -684,6 +655,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     for (const w of unit.modifiers) {
       const holder: Detail = detailOf(key, word, "frame");
       modifier(w, here, holder);
+      unpick(holder, [frame]);
       frame.inner = [...(frame.inner ?? []), ...(holder.frames ?? [])];
     }
     const hosted = hostedTerm(unit.hosted, here, clause, frame);

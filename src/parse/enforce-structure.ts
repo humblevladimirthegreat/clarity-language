@@ -4,7 +4,7 @@ import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, t
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { isRankMarker } from "./enforce-word.js";
+import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
@@ -51,7 +51,8 @@ function isRespectively(word: LexWord): boolean {
 function enforceRespectively(units: Unit[]): void {
   const lists: { length: number; marker?: string; raw: string }[] = [];
   for (const part of joinParts(units)) {
-    const joinModifiers = part.joinModifiers;
+    // The unpicked marker `wohevem` before a tie or hooked join on `-m` is `enforceUnpicked`'s, not a list marker.
+    const joinModifiers = part.joinModifiers.filter((w) => w.overlay?.kind !== "unpicked" || !isUnpickedJoinHost(part.join));
     for (const w of joinModifiers) {
       if (!isRespectively(w)) throw new ConstructionError("joinDetail", `${w.raw} ${part.join?.raw ?? ""}`.trim());
     }

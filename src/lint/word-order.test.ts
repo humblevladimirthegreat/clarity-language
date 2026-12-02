@@ -31,6 +31,25 @@ describe("word order by speech act (speech-moves.md#act-word-order)", () => {
     assert.deepEqual(rules("yol dubogal vabuvul."), ["command: verb first"]);
   });
 
+  it("reads a soft or for-now act word by its vowel's act (firm-soft.md)", () => {
+    for (const text of [
+      "yam zazozon dubogal vabuvul.",
+      "yar zazozon dubogal vabuvul.",
+      "yem zazozon vabuvul dubogal.",
+      "yer zazozon vabuvul dubogal.",
+      "yom vabuvul dubogal.",
+      "yor vabuvul dubogal.",
+      "yum dubogal vabuvul.",
+      "yur dubogal vabuvul.",
+    ]) {
+      assert.deepEqual(rules(text), [], text);
+    }
+    assert.deepEqual(rules("yam zazozon vabuvul dubogal."), ["statement: verb late"]);
+    assert.deepEqual(rules("yer zazozon dubogal vabuvul."), ["question: verb second"]);
+    assert.deepEqual(rules("yom dubogal vabuvul."), ["command: verb first"]);
+    assert.deepEqual(rules("yur vabuvul dubogal."), ["prohibition: verb late"]);
+  });
+
   it("warns on an object before the subject and a recipient before the verb", () => {
     assert.deepEqual(rules("dogozel zodozel vayebel."), ["subject before object"]);
     assert.deepEqual(rules("zazozon balazun vezuyol."), ["/b/ right after the verb"]);

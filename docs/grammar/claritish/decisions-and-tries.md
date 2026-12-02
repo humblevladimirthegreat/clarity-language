@@ -16,27 +16,27 @@ Inbound links: npm run page-refs -- claritish/decisions-and-tries.md
 *I've decided* sounds final even when you could still change your mind, and *I'll try* sounds like a hedge even when you are committed to trying. Neither *I've decided* nor *I'll try* says how settled you are. In Ageben, the ending on a decision word or a try word says how settled the decision is or how committed the try is.
 
 ## The forms {#forms}
-<!-- Agent summary: two sets of drop-ins. Decision `thogel` / `thogem` / `thoger`: you have made a choice to do the act; does not say the act happens. Try `howal` / `howam` / `howar`: the act is attempted; says nothing about whether it works. Placement: where English puts an adverb or tag, usually the end of the clause; covers its clause. Unsure → middle one: `thogem` (can still change; claims nothing about how firm the choice will turn out), `howam` (commitment unsaid). Omit the decision word when only saying the act happens (plain *We're moving to Denver*). English *for good* / *for now* grades the act and may be a forecast, so it does not say you decided; keep the drop-in with or without it (*I'm quitting for good `thogel`* = *I'm quitting `thogel`*). -->
+<!-- Agent summary: two sets of drop-ins. Decision `thogel` / `thogem` / `thoger`: you have made a choice to do the act; does not say the act happens. Try `howal` / `howam` / `howar`: the act is attempted; says nothing about whether it works. Placement: where English puts an adverb or tag, usually the end of the clause; covers its clause. Unsure → middle one: `thogem` (can still change; claims nothing about how firm the choice will turn out), `howam` (a real go: a proper effort, dropped if a fair try fails). Omit the decision word when only saying the act happens (plain *We're moving to Denver*). English *for good* / *for now* grades the act and may be a forecast, so it does not say you decided; keep the drop-in with or without it (*I'm quitting for good `thogel`* = *I'm quitting `thogel`*). -->
 
 The drop-ins in this lesson come in two sets of three. A **decision** word says that you have made a choice to do the act. A **try** word says that someone attempts the act, and it says nothing about whether the attempt works.
 
 | Drop-in | Meaning | Sounds like |
 |---------|---------|-------------|
 | `thogel` / `thogem` / `thoger` | have decided: for good / and can still change it (the default) / for now | *oh, get 'em*: you've decided to buy the shoes: oh, get 'em |
-| `howal` / `howam` / `howar` | try: until it works or is ruled out / with the commitment unsaid (the default) / as a trial run | *oh, wobble*: a first try on a bike, wobbling, with no word yet on whether it works |
+| `howal` / `howam` / `howar` | try: until it works or is ruled out / gives it a real go (the most common) / as a trial run | *oh, wobble*: a first try on a bike, wobbling, with no word yet on whether it works |
 
 Put the drop-in where English would put an adverb or a tag, usually at the end of the clause. Wherever it goes, it applies to the whole clause it sits in.
 
-When you can't tell which ending fits, use the middle one. `thogem` says you have decided and can still change your mind, and it is also the form to use when you don't know how settled the decision is. How firm a choice will turn out is hard to know even about your own choices, so `thogem` claims nothing either way. `howam` says that you try and leaves out how committed you are.
+When you can't tell which ending fits, use the middle one. `thogem` says you have decided and can still change your mind, and it is also the form to use when you don't know how settled the decision is. How firm a choice will turn out is hard to know even about your own choices, so `thogem` claims nothing either way. `howam` says that you give it a real go: a proper effort, which you drop if a fair try fails.
 
 Leave the decision word out when you are only saying what happens. *We're moving to Denver* with nothing added says that the move happens. *We're moving to Denver `thogel`* says that you have decided for good to move, and it does not claim that the move happens.
 
 When the English already says *for good* or *for now*, keep it or let it go, as you like, and keep the drop-in. *I'm quitting for good `thogel`* and *I'm quitting `thogel`* say the same thing. English *for good* grades the act, not the choice: *I'm quitting for good* says the quitting is permanent, and it could be a forecast, so it does not say that you decided. The decision word adds that, so it is not saying the same thing twice.
 
 ## What the ending says {#endings}
-<!-- Agent summary: endings follow the settled-to-passing scale from *How sure are you?*: `-l` lasting, `-m` the default, `-r` right now; each word gives them its own meaning. Decision = how final: `thogel` for good, `thogem` can still change, `thoger` for now only; the verb stays the same. Try = how committed: `howal` keeps trying until it works or is ruled out, `howam` unsaid, `howar` a trial run, a low-stakes probe that plans for failure (if it fails, finding that out was the point). Use `howar` to lower the stakes of starting, for yourself or someone else. -->
+<!-- Agent summary: endings follow the settled-to-passing scale from *How sure are you?*: `-l` lasting, `-m` the middle and most common, `-r` right now; each word gives them its own meaning. Decision = how final: `thogel` for good, `thogem` can still change, `thoger` for now only; the verb stays the same. Try = how committed: `howal` keeps trying until it works or is ruled out, `howam` a real go (a proper effort, dropped if a fair try fails), `howar` a trial run, a low-stakes probe that plans for failure (if it fails, finding that out was the point). Use `howar` to lower the stakes of starting, for yourself or someone else. -->
 
-The endings `-l`, `-m`, and `-r` are the three from *How sure are you?*, where they run from most settled to most passing. Think of `-l` as *lasting*, `-m` as the default in the middle, and `-r` as *right now*. Each word gives the three endings a meaning of its own, in that same order.
+The endings `-l`, `-m`, and `-r` are the three from *How sure are you?*, where they run from most settled to most passing. Think of `-l` as *lasting*, `-m` as the middle, the most common, and `-r` as *right now*. Each word gives the three endings a meaning of its own, in that same order.
 
 ### On a decision {#on-a-decision}
 
@@ -56,7 +56,7 @@ On a try word, the ending says how committed the attempt is, meaning how far you
 > I'm learning to swim `howam`.  
 > I'm learning to swim `howar`.
 
-With `howal`, you are committed: you will keep trying until you can swim or until it is ruled out. With `howam`, you are trying, and how committed you are is left unsaid. With `howar`, it is a trial run, a small probe such as a few lessons to see how it goes.
+With `howal`, you are committed: you will keep trying until you can swim or until it is ruled out. With `howam`, you give it a real go: a proper effort, such as a term of lessons, which you drop if a fair try fails. With `howar`, it is a trial run, a small probe such as a few lessons to see how it goes.
 
 A trial run plans for failure. If the lessons don't work out, finding that out was the point of the probe. So use `howar` when you want to lower the stakes of starting something, for yourself or for someone else.
 

@@ -151,6 +151,8 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
         for (const f of t.frames ?? []) frame(f, r, inside);
         if (t.bound) detail(t.bound, r, inside);
         for (const d of t.sharedDetails ?? []) detail(d, r, inside);
+        // The unpicked marker before a join word is a detail of that part (knowing.md#when-unsure).
+        for (const p of t.parts) for (const d of p.details ?? []) detail(d, r, inside);
         return;
       }
       case "quote":
@@ -189,6 +191,8 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
     for (const d of claim.details) detail(d, r, none);
     term(claim.clauses, r, none);
     for (const l of r.links) for (const w of l.words) hit(w, r, `link:${l.kind}`, none, true);
+    // The unpicked marker beside a stand-in is a detail of its link (stand-in-vowels.md#stand-in).
+    for (const l of r.links) for (const d of l.details ?? []) detail(d, r, none);
     for (const u of r.unread) hit(u.word, r, `unread:${u.reason}`, none, true);
     path.delete(r);
     hostedHere = outer;

@@ -25,10 +25,10 @@ const GRADED: [kind: string, l: string, m: string, r: string][] = [
 
 describe("stance grade", () => {
   for (const [kind, l, m, r] of GRADED) {
-    it(`grades ${kind} -l / -m / -r as settled / default / passing`, () => {
+    it(`grades ${kind} -l / -m / -r as settled / middle / passing`, () => {
       const expected: [string, StanceGrade][] = [
         [l, "settled"],
-        [m, "default"],
+        [m, "middle"],
         [r, "passing"],
       ];
       for (const [text, grade] of expected) {

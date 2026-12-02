@@ -471,3 +471,47 @@ export function nestedKinds(reading: Reading, byId: ReadonlyMap<ReadingId, Readi
   }
   return kinds;
 }
+
+/**
+ * The unpicked marker (knowing.md#when-unsure): each `detail:unpicked` among `holder.details` moves to the frame of
+ * the word right after it, as a detail of that frame, and leaves that frame's ending choice unclaimed: `values.ending`
+ * moves to `values.unpicked`, so no rule reads the `-m` member (MAY's follow-up, a sake's horizon, a grade) and the
+ * frame reads as its bare host. A marker with no frame after it stays where it was.
+ */
+export function unpick(holder: Detail, frames: Frame[] = holder.frames ?? []): void {
+  if (!holder.details?.some((d) => d.kind === "unpicked")) return;
+  holder.details = holder.details.filter((d) => {
+    const at = d.words[0]?.at;
+    const host = d.kind === "unpicked" && at !== undefined ? frames.find((f) => f.words[0]?.at === at + 1) : undefined;
+    if (!host) return true;
+    unpickOn(host, d);
+    return false;
+  });
+}
+
+/**
+ * Hosts one unpicked marker (knowing.md#when-unsure) on what it marks: a frame, a join's part (read-joins.ts
+ * `joinModifiers`) or a stand-in's link (`unpickStandIn`). The marker joins its `details` and its `values.ending`
+ * moves to `values.unpicked`, so no rule reads the `-m` member.
+ */
+export function unpickOn(host: { values?: Record<string, string>; details?: Detail[] }, marker: Detail): void {
+  if (!host.details?.includes(marker)) host.details = [...(host.details ?? []), marker];
+  const values = (host.values ??= {});
+  if (values.ending) values.unpicked = values.ending;
+  delete values.ending;
+}
+
+/**
+ * The `/ɡ/` unpicked marker beside a stand-in (`darm gohevem`, `glohevem darm`; stand-in-vowels.md#stand-in): it
+ * leaves the stand-in's `-rm` unclaimed, so it moves from the stand-in's adjectives onto its `standIn` link.
+ * Returns the adjectives left.
+ */
+export function unpickStandIn(details: Detail[], head: LexWord, here: Here): Detail[] {
+  const host = [...here.reading.links].reverse().find((l) => l.kind === "standIn" && l.words[0] === head);
+  if (!host) return details;
+  return details.filter((d) => {
+    if (d.kind !== "unpicked") return true;
+    unpickOn(host, d);
+    return false;
+  });
+}

@@ -1,6 +1,6 @@
 /**
  * Ageben set notes that teach endings once (`vocab-flashcards.md`, endings taught once): the scale note at
- * `sakes.md#beginner-practice` (`-l` settled · `-m` default · `-r` passing), and one ending note per
+ * `sakes.md#beginner-practice` (`-l` settled · `-m` middle · `-r` passing), and one ending note per
  * {@link SCALE_ENDING_KINDS} kind at the kind's first `-l` / `-r` checkpoint. Those kinds' `-l` / `-r` forms
  * get no word note ({@link coveredByEndingNote}); lexical endings keep theirs.
  */
@@ -46,7 +46,7 @@ export function endingCloze(readings: Record<Ending, string>): string {
 /**
  * The reading an ending adds to a gloss: the part after the last `.` (`MEMORY.strong`, `already.for-now`),
  * else after an upper-case head and `-` (`WANT-passing`), spaced (`for now`). Undefined for a bare gloss
- * (`MEMORY`, `already`): the `-m` default.
+ * (`MEMORY`, `already`): the `-m` middle.
  */
 export function endingReading(gloss: string): string | undefined {
   const suffix = /\.([^.]+)$/.exec(gloss)?.[1] ?? /^[A-Z]+-(.+)$/.exec(gloss)?.[1];

@@ -20,12 +20,12 @@ English *it turns out*, *to my surprise*, and *so … after all* say the news ra
 >
 > "Alazun left, it turns out."
 
-The ending says how firm the expectation was that the news overturned. The three run on the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is the settled end, an expectation that was locked in, and `-r` the passing end, a loose guess. If you do not know, use `-m`.
+The ending says how firm the expectation was that the news overturned. The three run on the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is the settled end, an expectation that was locked in, and `-r` the passing end, a loose guess. `-m` is the middle: the news overturns an ordinary expectation. That is the likeliest case, so use `-m` when you're unsure how firm the expectation was ([when unsure](/knowing#when-unsure)).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `themel` | it overturns a firm expectation | *astonishingly*, *I never expected that* | `-l` ≈ the expectation was locked in |
-| `themem` | it runs against what you expected (default) | *it turns out*, *surprisingly* | `-m` ≈ the ordinary case |
+| `themem` | it overturns an ordinary expectation | *it turns out*, *surprisingly* | `-m` ≈ the ordinary case |
 | `themer` | it runs against a loose expectation | *oh*, *as it happens* | `-r` ≈ a passing guess |
 
 > `zalazun thugem themel vowurol.`
@@ -50,7 +50,7 @@ The mirative says only that the news was unexpected, not whether it is good or b
 
 > `zewal wawethamar goyom themem.`
 >
-> [z-present | [w-relatedness-met-any-term-STAYING-FLEETING | g-stimulus]] | th-MIRATIVE
+> [z-present | [w-relatedness-met-for-a-while-STAYING-FLEETING | g-stimulus]] | th-MIRATIVE
 >
 > "To my surprise, the present gives me a moment of warmth, and I savor it."
 

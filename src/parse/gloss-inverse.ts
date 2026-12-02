@@ -86,7 +86,7 @@ export function restrictorGloss(surface: string, tables: ClassifyTables, listed:
 }
 
 /**
- * The gloss of a sake word (sakes.md#word-shape: `thuwatham` → `th-competence-met-any-term`; a feeling word,
+ * The gloss of a sake word (sakes.md#word-shape: `thuwatham` → `th-competence-met-for-a-while`; a feeling word,
  * how-you-feel.md#feeling-word, with its urge and duration); `undefined` when the surface is not one such word. The
  * index keeps sakes as roots (`GlossIndex.sakes`), not forms, so the realizer asks for one word's gloss here.
  */

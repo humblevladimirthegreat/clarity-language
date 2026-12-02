@@ -219,9 +219,9 @@ export const SAKE_STANCE: Record<string, string> = {
 
 /** Ending grain on values (time horizon / prescription warrant / time horizon / changeability). */
 export const SAKE_GRAIN: Record<string, Partial<Record<Ending, string>>> = {
-  a: { l: "lasting", m: "any-term", r: "immediate" },
+  a: { l: "lasting", m: "for-a-while", r: "immediate" },
   e: { l: "invited", m: "unasked", r: "tryout" },
-  o: { l: "lasting", m: "any-term", r: "immediate" },
+  o: { l: "lasting", m: "for-a-while", r: "immediate" },
   u: { l: "irreversible", m: "modifiable", r: "passing" },
 };
 
@@ -238,7 +238,7 @@ export const EMOTION_URGE: Record<string, string> = {
   ua: "RELEASING",
   ao: "PLACATING",
 };
-export const EMOTION_DURATION: Record<string, string> = { r: "FLEETING", m: "OPEN", l: "SETTLED" };
+export const EMOTION_DURATION: Record<string, string> = { r: "FLEETING", m: "LINGERING", l: "SETTLED" };
 
 export const GREETING_STANCE: Record<string, string> = {
   a: "presence",

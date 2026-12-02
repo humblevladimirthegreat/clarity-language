@@ -156,7 +156,7 @@ A call can come first in the same turn, before the act word:
 > "Alazun, walk!"
 
 ### Word order for each act {#act-word-order}
-<!-- Agent summary: the role letters already say who did what → the body can come in any order with the same meaning; still use each act's default order (the act word is one short syllable; if the listener misses it, the order still shows the act). Statement: verb late (subject, object, verb) `zazozon dubogal vabuvul.`; question: verb second (one word, the verb, the rest) `yel zazozon vabuvul dubogal.`; command: verb first `yol vabuvul dubogal.`; prohibition: verb late, as in a statement `yul dubogal vabuvul.`. Only a command starts with its verb; a question or prohibition whose act word gets lost sounds like a statement. `/b/` (who receives) stays right after the verb wherever the verb goes: `yol varal bazozon.`. Question with no subject: another word goes before the verb, so it still does not start with the verb: `yel dubogal vabuvul.`. -->
+<!-- Agent summary: the role letters already say who did what → the body can come in any order with the same meaning; still use each act's default order (the act word is one short syllable; if the listener misses it, the order still shows the act). Statement: verb late (subject, object, verb) `zazozon dubogal vabuvul.`; question: verb second (one word, the verb, the rest) `yel zazozon vabuvul dubogal.`; command: verb first `yol vabuvul dubogal.`; prohibition: verb late, as in a statement `yul dubogal vabuvul.`. The act word's vowel sets the order, whatever its ending. Only a command starts with its verb; a question or prohibition whose act word gets lost sounds like a statement. `/b/` (who receives) stays right after the verb wherever the verb goes: `yol varal bazozon.`. Question with no subject: another word goes before the verb, so it still does not start with the verb: `yel dubogal vabuvul.`. -->
 
 The first letter of each word already says its role, so the body can come in any order and who did what stays the same. Each act still has a **default order**, and you should use it: the act word is one short syllable, and if a listener misses it, the order still tells them which act you meant. Here is the same action as each act. Watch where the verb `vabuvul` goes:
 
@@ -193,6 +193,8 @@ In the default orders, only a command starts with its verb. English puts the ver
 | question | verb second: one word, then the verb, then the rest | the verb steps forward to be checked |
 | command | verb first | the action comes first: do it |
 | prohibition | verb late, as in a statement | the action is held back |
+
+The act word's vowel (`a`, `e`, `o`, `u`) sets the order. An act word with another ending, which you'll meet later, takes the same order as the `-l` word with its vowel.
 
 The person who receives (`/b/`) stays right after the verb, wherever the verb goes: `yol varal bazozon.` *Pay Azozon!*
 

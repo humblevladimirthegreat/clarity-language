@@ -921,7 +921,7 @@
     ]
   },
   "src/flashcards.test.ts": {
-    "hash": "099175f313cf",
+    "hash": "1f6e6697c923",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
@@ -1106,7 +1106,7 @@
     ]
   },
   "src/interpret/classes.test.ts": {
-    "hash": "9bcd1475cd65",
+    "hash": "8010da9f12e5",
     "reads": [
       "docs/meta/interpreter.md"
     ]
@@ -1161,7 +1161,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "99225c48dbb5",
+    "hash": "26321423fcaf",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1175,7 +1175,7 @@
     ]
   },
   "src/interpret/run.test.ts": {
-    "hash": "54f1db5c5841",
+    "hash": "c7e680704050",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1231,7 +1231,7 @@
     "reads": []
   },
   "src/interpret/translate.test.ts": {
-    "hash": "ed28402e575b",
+    "hash": "14097be6259e",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1378,7 +1378,7 @@
     "reads": []
   },
   "src/lint/word-order.test.ts": {
-    "hash": "e48ee4534a80",
+    "hash": "e8f44f53d063",
     "reads": []
   },
   "src/name-respell.test.ts": {
@@ -1398,7 +1398,7 @@
     "reads": []
   },
   "src/parse/classify.test.ts": {
-    "hash": "5ca9b8aacba4",
+    "hash": "acef72eacd43",
     "reads": []
   },
   "src/parse/cli-args.test.ts": {
@@ -1528,7 +1528,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "7e5340b85fb4",
+    "hash": "5b439c8e340c",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1536,20 +1536,20 @@
     "reads": []
   },
   "src/parse/llm-prompt.test.ts": {
-    "hash": "8fadc2c6160c",
+    "hash": "c55c365ae872",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "57d0417cd9f2",
+    "hash": "2bfa31f8d105",
     "reads": [
       "docs/meta/glosses.md"
     ]
   },
   "src/parse/overlay-grade.test.ts": {
-    "hash": "fe872eff2415",
+    "hash": "cdd2c70dbbcd",
     "reads": []
   },
   "src/parse/parse.test.ts": {
@@ -1565,7 +1565,7 @@
     "reads": []
   },
   "src/parse/scope.test.ts": {
-    "hash": "cb91e2c86a22",
+    "hash": "c48ea5ef3ee0",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1665,6 +1665,10 @@
   },
   "src/realize/replies.test.ts": {
     "hash": "97782ef939c4",
+    "reads": []
+  },
+  "src/realize/unpicked.test.ts": {
+    "hash": "a779d63ed7d7",
     "reads": []
   },
   "src/retie/comments.test.ts": {

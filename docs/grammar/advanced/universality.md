@@ -52,6 +52,14 @@ The other mood words work the same way. Each row below puts one on `/w/` before 
 | `zazozon dahobal weyur gerulol vayebel.` | *Azozon sees a hat; suppose it is red.* |
 | `zazozon dahobal weyul gerulol vayebel.` | *Azozon sees a hat that, for practice, is red.* |
 
+As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess, and `womam` is the one to say when you're [not sure](/knowing#when-unsure). To leave even that follow-up unsaid, put the unpicked marker `wohevem` right before `womam`:
+
+> `zazozon dahobal wohevem womam gerulol vayebel.`
+>
+> z-Azozon | [d-hat | [w-UNPICKED | w-MAY | g-red]] | v-see
+>
+> "Azozon sees a hat that may be red; I'm not saying what I'll do about it."
+
 ### Practice {#advanced-practice}
 
 Short drills for Advanced. Try each item before opening **Show answer**.

@@ -34,13 +34,13 @@ As with the four, no urge is the correct one to have, and the urge names the str
 
 > `zobewom guwathamoem.`
 >
-> z-draft | g-competence-met-any-term-TOWARD-OPEN
+> z-draft | g-competence-met-for-a-while-TOWARD-LINGERING
 >
 > "I'm proud of my draft, and I want to show someone."
 
 > `thawethumoem.`
 >
-> th-relatedness-unmet-modifiable-TOWARD-OPEN
+> th-relatedness-unmet-modifiable-TOWARD-LINGERING
 >
 > "Connection is missing, and I want someone with me."
 
@@ -48,13 +48,13 @@ As with the four, no urge is the correct one to have, and the urge names the str
 
 > `thunathumuom blalazun.`
 >
-> [th-autonomy-unmet-modifiable-RESISTING-OPEN | bl-Alazun]
+> [th-autonomy-unmet-modifiable-RESISTING-LINGERING | bl-Alazun]
 >
 > "My say was taken, and I want to push back against Alazun."
 
 > `thomam thobathumaom blalazun.`
 >
-> th-MAY | [th-physical-unmet-modifiable-PLACATING-OPEN | bl-Alazun]
+> th-MAY | [th-physical-unmet-modifiable-PLACATING-LINGERING | bl-Alazun]
 >
 > "I may be in danger, and I want to calm Alazun down."
 
@@ -62,13 +62,13 @@ As with the four, no urge is the correct one to have, and the urge names the str
 
 > `zonal wawethumaem goyom.`
 >
-> z-memo | [w-relatedness-unmet-modifiable-HELD-OPEN | g-stimulus]
+> z-memo | [w-relatedness-unmet-modifiable-HELD-LINGERING | g-stimulus]
 >
 > "The memo costs me connection, and I'm keeping a lid on it."
 
 > `thomam thuwathumuem.`
 >
-> th-MAY | th-competence-unmet-modifiable-UNPLACED-OPEN
+> th-MAY | th-competence-unmet-modifiable-UNPLACED-LINGERING
 >
 > "I may not be up to this, and I can't tell what I want to do."
 
@@ -78,12 +78,12 @@ A feeling word is built on a met (`tha`), motive (`tho`), or unmet (`thu`) sake 
 
 ### How long the feeling lasts {#feeling-duration}
 
-English tells *a flash of anger* from *a bad mood* that lasts for days. In Ageben the last ending of a feeling word says how long the feeling itself lasts, on the same [settled-to-passing scale](/knowing#settled-to-passing) as the sake word's own ending. `-m` leaves it open; `-l` says the feeling has settled in, and `-r` says it is a flash or a wave that will pass. You can then tell a mood that needs attention from a wave you can wait out.
+English tells *a flash of anger* from *a bad mood* that lasts for days. In Ageben the last ending of a feeling word says how long the feeling itself lasts, on the same [settled-to-passing scale](/knowing#settled-to-passing) as the sake word's own ending. `-l` says the feeling has settled in, `-r` says it is a flash or a wave that will pass, and `-m`, the middle, says it lingers: it stays a while, then passes. When you are unsure how long a feeling will last, `-m` is the best guess ([when unsure](/knowing#when-unsure)). You can then tell a mood that needs attention from a wave you can wait out.
 
 | Ending | Use | English | Cue |
 |--------|-----|---------|-----|
 | `-l` | SETTLED | *it has settled in*: hours, days, a mood | `-l` ≈ *lasting* |
-| `-m` | OPEN | how long is not said | `-m` ≈ the middle: left open |
+| `-m` | LINGERING | *it lingers*: it stays a while, then passes | `-m` middle |
 | `-r` | FLEETING | *a flash or a wave*: it will pass | `-r` ≈ *right now* |
 
 > `zonal wawethumel goyom blalazun.`
@@ -109,13 +109,13 @@ English *upset for Azozon* is your feeling about someone else's need. On a plain
 
 > `thunathulam blazozon.`
 >
-> [th-autonomy-unmet-irreversible-STAYING-OPEN | bl-Azozon]
+> [th-autonomy-unmet-irreversible-STAYING-LINGERING | bl-Azozon]
 >
 > "Azozon lost their say for good, and I'm sitting with that."
 
 > `zonal wawethumam goyom blazozon.`
 >
-> z-memo | [[w-relatedness-unmet-modifiable-STAYING-OPEN | g-stimulus] | bl-Azozon]
+> z-memo | [[w-relatedness-unmet-modifiable-STAYING-LINGERING | g-stimulus] | bl-Azozon]
 >
 > "The memo costs Azozon connection, and I'm sitting with that." (upset for Azozon about the memo)
 
@@ -123,7 +123,7 @@ A feeling word takes one `bl-` word. After the other seven urges it is the landm
 
 > `thunathul blazozon. thudathumoem blazozon.`
 >
-> [th-autonomy-unmet-irreversible | bl-Azozon] . [th-sake-unmet-modifiable-TOWARD-OPEN | bl-Azozon]
+> [th-autonomy-unmet-irreversible | bl-Azozon] . [th-sake-unmet-modifiable-TOWARD-LINGERING | bl-Azozon]
 >
 > "Azozon has lost their say for good. Something in me is off, and I want to go to them."
 
@@ -141,7 +141,7 @@ English *a little upset* and *overwhelmed* say how strong a feeling is. In Agebe
 
 > `zonal wamezem wawethumem goyom blalazun.`
 >
-> z-memo | [[w-small | w-relatedness-unmet-modifiable-AIMED-OPEN | g-stimulus] | bl-Alazun]
+> z-memo | [[w-small | w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Alazun]
 >
 > "The memo bothers me a little, and I want to take it up with Alazun."
 
@@ -264,7 +264,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 ::: details Show answer
 `zazozon vehohel thawethamoem.`
 
-z-Azozon | v-sit | th-relatedness-met-any-term-TOWARD-OPEN
+z-Azozon | v-sit | th-relatedness-met-for-a-while-TOWARD-LINGERING
 :::
 
 **2.** *The hug took away my say, and I want to push back against Alazun.*
@@ -272,7 +272,7 @@ z-Azozon | v-sit | th-relatedness-met-any-term-TOWARD-OPEN
 ::: details Show answer
 `zahuyal wunathumuom goyom blalazun.`
 
-z-hug | [[w-autonomy-unmet-modifiable-RESISTING-OPEN | g-stimulus] | bl-Alazun]
+z-hug | [[w-autonomy-unmet-modifiable-RESISTING-LINGERING | g-stimulus] | bl-Alazun]
 :::
 
 **3.** *For a moment the hug fills me completely with connection, and I want to stay in it.*
@@ -280,7 +280,7 @@ z-hug | [[w-autonomy-unmet-modifiable-RESISTING-OPEN | g-stimulus] | bl-Alazun]
 ::: details Show answer
 `zahuyal wohalal wawethamar goyom.`
 
-z-hug | [w-ocean | w-relatedness-met-any-term-STAYING-FLEETING | g-stimulus]
+z-hug | [w-ocean | w-relatedness-met-for-a-while-STAYING-FLEETING | g-stimulus]
 :::
 
 **4.** *Azozon has lost someone for good, and I'm sitting with that.*
@@ -288,7 +288,7 @@ z-hug | [w-ocean | w-relatedness-met-any-term-STAYING-FLEETING | g-stimulus]
 ::: details Show answer
 `thawethulam blazozon.`
 
-[th-relatedness-unmet-irreversible-STAYING-OPEN | bl-Azozon]
+[th-relatedness-unmet-irreversible-STAYING-LINGERING | bl-Azozon]
 :::
 
 **5.** *I may lose connection, and I want to keep Alazun calm.*
@@ -296,7 +296,7 @@ z-hug | [w-ocean | w-relatedness-met-any-term-STAYING-FLEETING | g-stimulus]
 ::: details Show answer
 `thomam thawethumaom blalazun.`
 
-th-MAY | [th-relatedness-unmet-modifiable-PLACATING-OPEN | bl-Alazun]
+th-MAY | [th-relatedness-unmet-modifiable-PLACATING-LINGERING | bl-Alazun]
 :::
 
 **6.** *Hopefully Alazun sleeps.*
@@ -314,7 +314,7 @@ z-Alazun | th-hope | v-sleep
 ::: details Show answer
 z-hug | [w-relatedness-unmet-modifiable-HELD-SETTLED | g-stimulus]
 
-*The hug leaves me feeling cut off, and I've been keeping a lid on it for a while.*
+*The hug leaves me feeling cut off, and I've been keeping a lid on it for days.*
 :::
 
 **2.** `thobathumuer blazozon.`
@@ -338,7 +338,7 @@ z-Alazun | v-walk | th-relatedness-unmet-modifiable-RELEASING-FLEETING
 ::: details Show answer
 th-sake-unmet-modifiable-TOWARD-SETTLED
 
-*Something is off, and I've wanted someone with me for a while.*
+*Something is off, and I've wanted someone with me for days.*
 :::
 
 #### Pick one {#intermediate-pick-one}
@@ -348,7 +348,7 @@ th-sake-unmet-modifiable-TOWARD-SETTLED
 ::: details Show answer
 `thawethumaem blalazun.`
 
-[th-relatedness-unmet-modifiable-HELD-OPEN | bl-Alazun]
+[th-relatedness-unmet-modifiable-HELD-LINGERING | bl-Alazun]
 
 After `ae` the `bl-` word says whose stake it is, so the missing connection is Alazun's. After `e` it is the landmark: your own connection is missing, and you want to take it up with Alazun.
 :::
@@ -370,7 +370,7 @@ z-Azozon | th-hope | v-sit
 ::: details Show answer
 `thawethum blazozon. thudathumoem blazozon.`
 
-[th-relatedness-unmet-modifiable | bl-Azozon] . [th-sake-unmet-modifiable-TOWARD-OPEN | bl-Azozon]
+[th-relatedness-unmet-modifiable | bl-Azozon] . [th-sake-unmet-modifiable-TOWARD-LINGERING | bl-Azozon]
 
 After `oe` the `bl-` word is the landmark, so one word says your own connection is missing. Say Azozon's stake first with a plain sake word, then your own feeling.
 :::

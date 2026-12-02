@@ -105,19 +105,19 @@ English *enough* and *too much* compare an amount with what a need requires. Wri
 
 > `zedudal thudatham zoel gral vuzuvem.`
 >
-> [z-tea | th-sake-met-any-term | z-equal-rank | g-amount] | v-exist
+> [z-tea | th-sake-met-for-a-while | z-equal-rank | g-amount] | v-exist
 >
 > "There is enough tea."
 
 > `zedudal thudatham zol gral vuzuvem.`
 >
-> [z-tea | th-sake-met-any-term | z-rank/more | g-amount] | v-exist
+> [z-tea | th-sake-met-for-a-while | z-rank/more | g-amount] | v-exist
 >
 > "There is too much tea."
 
 > `zedudal thudatham zuol gral vuzuvem.`
 >
-> [z-tea | th-sake-met-any-term | z-rank/less | g-amount] | v-exist
+> [z-tea | th-sake-met-for-a-while | z-rank/less | g-amount] | v-exist
 >
 > "There is not enough tea."
 
@@ -133,13 +133,13 @@ Name a sake to say which need sets the limit. With a quality as the scale, the s
 
 > `zedudal thobatham zol gohamul.`
 >
-> [z-tea | th-physical-met-any-term | z-rank/more | g-hot]
+> [z-tea | th-physical-met-for-a-while | z-rank/more | g-hot]
 >
 > "The tea is too hot to be safe."
 
 > `zedudal thobatham blalazun zol gohamul.`
 >
-> [z-tea | [th-physical-met-any-term | bl-Alazun] | z-rank/more | g-hot]
+> [z-tea | [th-physical-met-for-a-while | bl-Alazun] | z-rank/more | g-hot]
 >
 > "The tea is too hot for Alazun's health."
 
@@ -147,7 +147,7 @@ On the [time scale](comparative-arity.md#time-scale), a sake bar is *too late* a
 
 > `zazozon thudatham zuol bral vavurol.`
 >
-> [z-Azozon | th-sake-met-any-term | z-rank/less | b-later] | v-arrival
+> [z-Azozon | th-sake-met-for-a-while | z-rank/less | b-later] | v-arrival
 >
 > "Azozon arrives too early."
 
@@ -192,7 +192,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 ::: details Show answer
 `zagewol thobatham zol garolem.`
 
-[z-candle | th-physical-met-any-term | z-rank/more | g-heavy]
+[z-candle | th-physical-met-for-a-while | z-rank/more | g-heavy]
 :::
 
 **2.** *There are enough croissants.*
@@ -200,7 +200,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 ::: details Show answer
 `zagedelx thudatham zoel gral vuzuvem.`
 
-[z-croissant-x | th-sake-met-any-term | z-equal-rank | g-amount] | v-exist
+[z-croissant-x | th-sake-met-for-a-while | z-equal-rank | g-amount] | v-exist
 :::
 
 **3.** *There are not enough candles for now.*
@@ -232,7 +232,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **1.** `zagewol thobatham blahelan zol garolem.`
 
 ::: details Show answer
-[z-candle | [th-physical-met-any-term | bl-Ahelan] | z-rank/more | g-heavy]
+[z-candle | [th-physical-met-for-a-while | bl-Ahelan] | z-rank/more | g-heavy]
 
 *The candle is too heavy for Ahelan's health.*
 :::
@@ -248,7 +248,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **3.** `zagewolx thudatham zol gral vuzuvem.`
 
 ::: details Show answer
-[z-candle-x | th-sake-met-any-term | z-rank/more | g-amount] | v-exist
+[z-candle-x | th-sake-met-for-a-while | z-rank/more | g-amount] | v-exist
 
 *There are too many candles.*
 :::
@@ -256,7 +256,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **4.** `zagewol thudatham zoel gohamul.`
 
 ::: details Show answer
-[z-candle | th-sake-met-any-term | z-equal-rank | g-hot]
+[z-candle | th-sake-met-for-a-while | z-equal-rank | g-hot]
 
 *The candle is hot enough.*
 :::
@@ -276,7 +276,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 ::: details Show answer
 `zagewolx thudatham zuol gral vuzuvem.`
 
-[z-candle-x | th-sake-met-any-term | z-rank/less | g-amount] | v-exist
+[z-candle-x | th-sake-met-for-a-while | z-rank/less | g-amount] | v-exist
 
 **`zuol`** falls short of what the sake needs; **`zol`** goes past it (*too many*).
 :::
@@ -286,7 +286,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 ::: details Show answer
 `zagewol thobatham zol garolem.`
 
-[z-candle | th-physical-met-any-term | z-rank/more | g-heavy]
+[z-candle | th-physical-met-for-a-while | z-rank/more | g-heavy]
 
 The bar goes right before the rank join. After the fence, `thobatham` is about the whole claim: *the candle is the heaviest, and that serves my health*.
 :::

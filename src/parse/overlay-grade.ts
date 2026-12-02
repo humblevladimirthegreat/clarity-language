@@ -1,16 +1,16 @@
 /**
  * The settled-to-passing grade of a `/th/` stance overlay (`knowing.md#settled-to-passing`): `-l` settled,
- * `-m` default, `-r` passing. Derived from the sense form's ending, not stored in `lexicon-overlays.csv`;
+ * `-m` middle, `-r` passing. Derived from the sense form's ending, not stored in `lexicon-overlays.csv`;
  * each kind keeps its own gloss (`MEMORY.strong`, `WANT-passing`).
  */
 import type { OverlayKind } from "../lexicon-search.js";
 
-export type StanceGrade = "settled" | "default" | "passing";
+export type StanceGrade = "settled" | "middle" | "passing";
 
 /** The grade each scale ending names. */
 export const STANCE_GRADE_BY_ENDING: Readonly<Record<"l" | "m" | "r", StanceGrade>> = {
   l: "settled",
-  m: "default",
+  m: "middle",
   r: "passing",
 };
 
@@ -26,7 +26,7 @@ export const GRADED_STANCE_KINDS: ReadonlySet<OverlayKind> = new Set<OverlayKind
   "notional",
 ]);
 
-/** Sense forms of graded kinds that take no grade: `ogem` DECISION *modifiable* is a claim, not the default. */
+/** Sense forms of graded kinds that take no grade: `ogem` DECISION *modifiable* is its own claim, not a grade on the scale. */
 export const UNGRADED_STANCE_FORMS: ReadonlySet<string> = new Set(["ogem"]);
 
 /** The grade of an overlay row, or undefined when the row is not a graded `/th/` stance. */

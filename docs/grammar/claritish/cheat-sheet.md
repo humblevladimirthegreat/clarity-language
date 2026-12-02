@@ -25,12 +25,12 @@ Each vowel always sounds the same; two vowels in a row are two beats. All other 
 
 ## Sure, decided, wanted {#settled}
 
-| Word | `-l` lasting | `-m` default | `-r` right now |
+| Word | `-l` lasting | `-m` middle | `-r` right now |
 |------|----------------|----------------|------------------|
-| [could be](could-be.md) | `thomal` and I'll find out | `thomam` could be | `thomar` who knows |
+| [could be](could-be.md) | `thomal` and I'll find out | `thomam` we'll see | `thomar` who knows |
 | [decided](decisions-and-tries.md) | `thogel` for good | `thogem` can still change | `thoger` for now |
-| [tries](decisions-and-tries.md) | `howal` committed to trying | `howam` tries | `howar` a trial run |
-| [wants](wants-and-plans.md) | `thalol` for a long time | `thalom` wants to | `thalor` feels like it now |
+| [tries](decisions-and-tries.md) | `howal` committed to trying | `howam` a real go | `howar` a trial run |
+| [wants](wants-and-plans.md) | `thalol` for a long time | `thalom` these days | `thalor` feels like it now |
 
 | How worked out | `-l` | `-m` | `-r` |
 |----------------|------|------|------|
@@ -38,7 +38,7 @@ Each vowel always sounds the same; two vowels in a row are two beats. All other 
 
 ## [How you know](how-you-know.md) {#how-you-know}
 
-| Evidential channel | `-l` strong | `-m` default | `-r` weak |
+| Evidential channel | `-l` strong | `-m` fair | `-r` weak |
 |--------------------|---------------|----------------|-------------|
 | live: seeing, hearing, feeling it now | `thugel` | `thugem` | `thuger` |
 | from memory | `thevul` | `thevum` | `thevur` |
@@ -84,7 +84,7 @@ Sake word: `th` + sake + stance + ending.
 |--------|------|---------|--------|--------|--------|
 | `tha` met | [thanks](thanks-and-sorry.md) | `thawetham` | it will stay with me | thank you | got me through right now |
 | `thu` unmet | [sorry](thanks-and-sorry.md), with `blawan` for *yours* | `thawethum`, `thawethum blawan` | deeply sorry | I'm sorry | my bad |
-| `tho` motive | [being done](oughts-and-motives.md) for it | `thawethom` | over time | unstated | right away |
+| `tho` motive | [being done](oughts-and-motives.md) for it | `thawethom` | over time | for a while | right away |
 
 On an ought word, the ending says why the advice is welcome:
 
@@ -111,7 +111,7 @@ Feeling word: a thanks or sorry word + urge + how long it lasts. The first four 
 | | | `ae` | stay on the spot |
 | | | `ue` | go, but can't tell which way |
 
-How long it lasts: `-l` settled in, `-m` open, `-r` a wave that will pass.
+How long it lasts: `-l` settled in, `-m` lingering, `-r` a wave that will pass.
 
 A cost or payoff that may come: `thomam` right before the feeling word.
 

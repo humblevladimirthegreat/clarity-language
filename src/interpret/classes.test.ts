@@ -55,6 +55,13 @@ describe("classification table (interpreter.md#classification-table)", () => {
     const differ = [...listed].filter(([id, key]) => constructionKey(id, overlays) !== key).map(([id, key]) => `${id}: note ${key}`);
     assert.deepEqual(differ, []);
   });
+
+  it("reads the unpicked marker `wohevem` as a detail (knowing.md#when-unsure)", () => {
+    assert.equal(CLASSES["overlay:unpicked:w"]?.cls, "detail:unpicked");
+    assert.equal(constructionKey("overlay.ohevem.w", overlays), "overlay:unpicked:w");
+    assert.equal(CLASSES["overlay:unpicked:g"]?.cls, "detail:unpicked");
+    assert.equal(constructionKey("overlay.ohevem.g", overlays), "overlay:unpicked:g");
+  });
 });
 
 describe("pair table coverage (interpreter.md#pair-table)", () => {

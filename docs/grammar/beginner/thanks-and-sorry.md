@@ -13,13 +13,13 @@ Inbound links: npm run page-refs -- thanks-and-sorry.md
 You thank and apologize in Ageben by saying whose sake was served or harmed. For thanks, you say your own sake is met; for sorry, you say the other person's sake went unmet.
 
 ### Saying thanks {#saying-thanks}
-<!-- Agent summary: No set phrase for *thank you*. Thanks = a lone `/th/` sake word with stance vowel `a` (a met word): a whole sentence saying your sake is met, said to the one who acted. Pick the sake actually served: `thawetham.` (relatedness) vs `thuwatham.` (competence). Ending = time horizon of the payoff: `…thal` the help lasts, `…tham` unstated (default; use when unknown), `…thar` landed right when needed; neither end is better: `thuwathal.` vs `thuwathar.` Name who you thank with a call before it: `yalazun thawetham.` -->
+<!-- Agent summary: No set phrase for *thank you*. Thanks = a lone `/th/` sake word with stance vowel `a` (a met word): a whole sentence saying your sake is met, said to the one who acted. Pick the sake actually served: `thawetham.` (relatedness) vs `thuwatham.` (competence). Ending = time horizon of the payoff: `…thal` the help lasts, `…tham` *for a while* (the most common; use when unsure), `…thar` landed right when needed; neither end is better: `thuwathal.` vs `thuwathar.` Name who you thank with a call before it: `yalazun thawetham.` -->
 
 Ageben has no set phrase like *thank you*. To thank someone, you tell them that a sake of yours is met. The word is one you know: a [sake word on `/th/`](sakes.md#word-shape) with the stance vowel `a`, the word that says an event serves your sake. Alone, it's a whole sentence about you, and saying it to the one who acted is the thanks. (cue: thanks = *my sake is met*)
 
 > `thawetham.`
 >
-> th-relatedness-met-any-term
+> th-relatedness-met-for-a-while
 >
 > "Thank you, that meant a lot to me."
 
@@ -27,17 +27,17 @@ Pick the sake their help served, so the thanks tells them what it did for you. `
 
 > `thuwatham.`
 >
-> th-competence-met-any-term
+> th-competence-met-for-a-while
 >
 > "Thank you, that helped me get it right."
 
-The ending says how long the payoff lasts. It's the same [time horizon](sakes.md#time-horizon-endings-on-met) as on any met word: `-l` lasting, `-m` unstated, `-r` immediate.
+The ending says how long the payoff lasts. It's the same [time horizon](sakes.md#time-horizon-endings-on-met) as on any met word: `-l` lasting, `-m` *for a while*, `-r` immediate.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English |
 |--------|-----|---------|
 | `…thal` | the help lasts | *that will stay with me* |
-| `…tham` | the help, horizon unstated (default) | *thank you* |
+| `…tham` | the help pays off for a while, the most common case | *thank you* |
 | `…thar` | the help landed right when needed | *thanks, that got me through* |
 
 Here is thanks for competence at the two ends. With `-l` the help keeps paying off, and with `-r` it came right when you needed it:
@@ -60,7 +60,7 @@ To say who you're thanking, call them first. A [call](speech-moves.md#vocative) 
 
 > `yalazun thawetham.`
 >
-> y-Alazun | th-relatedness-met-any-term
+> y-Alazun | th-relatedness-met-for-a-while
 >
 > "Alazun, thank you, that meant a lot to me."
 
@@ -144,7 +144,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 ::: details Show answer
 `yagayul thawetham.`
 
-y-guard | th-relatedness-met-any-term
+y-guard | th-relatedness-met-for-a-while
 :::
 
 **2.** *I'm sorry; that hurt your sense of connection.*
@@ -196,9 +196,9 @@ y-basket | th-relatedness-met-immediate
 ::: details Show answer
 `thawetham.`
 
-th-relatedness-met-any-term
+th-relatedness-met-for-a-while
 
-**-m** leaves the horizon unstated; **`thawethar.`** is thanks that landed right when needed.
+**-m** is the help paying off for a while; **`thawethar.`** is thanks that landed right when needed.
 :::
 
 #### Fix it {#beginner-fix-it}

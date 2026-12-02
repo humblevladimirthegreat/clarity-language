@@ -726,9 +726,9 @@ Some English words have a second or third sense that a published root already ca
 
 ### Other, another, different {#other-different}
 
-**Needs:** [Unspecified member](/joins#unspecified-member-r-phrase) · [Likeness](/relations#likeness) · [Different from](#different)
+**Needs:** [Unspecified member](/joins#unspecified-member-r-phrase) · [Likeness](/relations#likeness) · [Exactly like](/exactly-like#exactly-like) · [Different from](#different)
 
-English *another dog* and *the other one* name something outside the ones already in play. Put **`zur`** (*something else*) after the kind: `zodozel zur` is *another dog*. Resemblance is likeness: `gewem` + `/b/` is *similar to*, and `hewem` is *similarly*. Denying it with **`gul`** (or **`hul`** on an adverb) gives *different* and *differently*.
+English *another dog* and *the other one* name something outside the ones already in play. Put **`zur`** (*something else*) after the kind: `zodozel zur` is *another dog*. Resemblance is likeness: `gewem` + `/b/` is *similar to*, and `hewem` is *similarly*. Denying it with **`gul`** (or **`hul`** on an adverb) gives *different* and *differently*. Plain *like* says only that they resemble, so it stays `hewem` / `gewem`; the `-l` forms `hewel` / `gewel` add that the match is exact, for *exactly like* and *just like*.
 
 > `zazozon dodozel dur vayebel.`
 >
@@ -740,6 +740,7 @@ English *another dog* and *the other one* name something outside the ones alread
 |---------|--------|
 | *similar* (*similar to Alazun*) | `gewem blalazun` |
 | *similarly* (*walks like Alazun*) | `hewem blalazun` |
+| *exactly like* / *just like* (*walks exactly like Alazun*) | `hewel blalazun`; on a noun, `gewel blalazun` |
 | *different* (*different from Alazun*) | `gewem blalazun gul` |
 | *differently* | `hewem blalazun hul` |
 | *differ* (*Azozon and Alazun differ*) | `zazozon zalazun zal gewem gul` |

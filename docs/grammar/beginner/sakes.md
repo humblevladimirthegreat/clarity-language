@@ -74,13 +74,13 @@ If you don't want to pick among the eight, use `uda`, the unspecified sake from 
 **Compare with:** autonomy is *I chose it*, and purpose is *it matters*. Being handed a task you believe in serves purpose and can still detract from autonomy.
 
 ### Met (`tha`): serves the sake {#met}
-<!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `a` + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m` leaves it unstated. -->
+<!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `a` + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m`, the most common, is *for a while*. -->
 
-To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending. That word is an adjective describing the noun. The ending says the payoff's **time horizon**, which is whether the payoff lasts or arrives right away, and `-m` leaves it unstated:
+To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending. That word is an adjective describing the noun. The ending says the payoff's **time horizon**, which is whether the payoff lasts, covers a stretch, or arrives right away. The most common is `-m`, *for a while*:
 
 > `zohahal guwatham.`
 >
-> z-house | g-competence-met-any-term
+> z-house | g-competence-met-for-a-while
 >
 > "My house serves competence."
 
@@ -90,21 +90,21 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 
 > `zohahal gobatham.`
 >
-> z-house | g-physical-met-any-term
+> z-house | g-physical-met-for-a-while
 >
 > "My house does my body good."
 
 ### Time horizon (endings on met) {#time-horizon-endings-on-met}
 <a id="sake-contact"></a>
-<!-- Agent summary: Ending on a `tha` word = time horizon of the payoff: `…thal` lasting, `…tham` unstated (use when unknown), `…thar` immediate. Same order as the settled-to-passing scale from MAY (`-l` settled end, `-m` middle and default, `-r` passing end); other sake endings reuse it. Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
+<!-- Agent summary: Ending on a `tha` word = time horizon of the payoff: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. Same order as the settled-to-passing scale from MAY (`-l` settled end, `-m` middle and most common, `-r` passing end); other sake endings reuse it. Horizon unsure → `…tham`, the best guess (knowing.md#when-unsure). Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 
-On a *serves* word, the ending says when the payoff comes: `-l` lasting, `-m` unstated, `-r` immediate. You met this order on MAY as the [settled-to-passing scale](knowing.md#settled-to-passing): `-l` is the settled end, `-m` is the middle and the default, and `-r` is the passing end. Other sake endings reuse it. If you don't know the time horizon, use `-m`.
+On a *serves* word, the ending says when the payoff comes: `-l` lasting, `-m` *for a while* (the payoff covers a stretch, such as this week or this project), `-r` immediate. You met this order on MAY as the [settled-to-passing scale](knowing.md#settled-to-passing): `-l` is the settled end, `-m` is the middle and the most common reading, and `-r` is the passing end. Other sake endings reuse it. When you're not sure of the time horizon, `…tham` is the best guess, as with any [ending chosen from a set](knowing.md#when-unsure).
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `…thal` | serves the sake over time | *lasting* | `-l` ≈ lasting |
-| `…tham` | serves the sake; time horizon unstated (soft default if unknown) | *serves* | `-m` ≈ open |
+| `…tham` | serves the sake over a stretch, such as this week or this project | *for a while* | `-m` ≈ middle |
 | `…thar` | serves the sake right away | *immediate* | `-r` ≈ right now |
 
 Keep the noun and the sake, change the ending, and the same payoff moves from the long term to right now:
@@ -145,7 +145,7 @@ To say that a belonging of yours *detracts from* a sake, write that thing as a n
 
 > `zanal guwatham.`
 >
-> z-book | g-competence-met-any-term
+> z-book | g-competence-met-for-a-while
 >
 > "My book serves competence."
 
@@ -197,7 +197,7 @@ The same word goes in two places. On `/ɡ/`, as in the sections above, it descri
 
 > `zazozon vezuyol thuwatham.`
 >
-> z-Azozon | v-tell | th-competence-met-any-term
+> z-Azozon | v-tell | th-competence-met-for-a-while
 >
 > "Azozon talks, and that boosts my confidence."
 
@@ -235,13 +235,13 @@ A sake word on `/ɡ/` also says the noun is yours, with no separate word for *my
 
 > `zanal guwatham.`
 >
-> z-book | g-competence-met-any-term
+> z-book | g-competence-met-for-a-while
 >
 > "My book serves competence."
 
 > `zanal wuwatham goyom.`
 >
-> z-book | [w-competence-met-any-term | g-stimulus]
+> z-book | [w-competence-met-for-a-while | g-stimulus]
 >
 > "The book serves competence."
 
@@ -277,13 +277,13 @@ The same `/w/` sake word can sit before any adjective, and then it is about *tha
 
 > `zedudal wodetham goyom.`
 >
-> z-tea | [w-pleasure-met-any-term | g-stimulus]
+> z-tea | [w-pleasure-met-for-a-while | g-stimulus]
 >
 > "The tea serves pleasure."
 
 > `zedudal wodetham gohamul.`
 >
-> z-tea | [w-pleasure-met-any-term | g-hot]
+> z-tea | [w-pleasure-met-for-a-while | g-hot]
 >
 > "The tea is pleasantly hot."
 
@@ -345,7 +345,7 @@ z-tent | g-physical-met-lasting
 ::: details Show answer
 `zanewul gudatham.`
 
-z-knife | g-sake-met-any-term
+z-knife | g-sake-met-for-a-while
 :::
 
 **3.** *The wind detracts from the physical sake right now.* (passing)
@@ -425,7 +425,7 @@ z-tent | [g-pleasure-unmet-passing | g-physical-met-lasting | g-and]
 **6.** `zanurul wowetham goyom.`
 
 ::: details Show answer
-z-night | [w-understanding-met-any-term | g-stimulus]
+z-night | [w-understanding-met-for-a-while | g-stimulus]
 
 *The night serves understanding.*
 :::
@@ -447,7 +447,7 @@ z-knife | g-competence-unmet-modifiable
 ::: details Show answer
 `zahelan vozuyel thodetham.`
 
-z-Ahelan | v-sing | th-pleasure-met-any-term
+z-Ahelan | v-sing | th-pleasure-met-for-a-while
 
 The singing is an event, so its sake word goes on `/th/`; on `/ɡ/` after `zahelan` it would describe Ahelan.
 :::
@@ -459,7 +459,7 @@ The singing is an event, so its sake word goes on `/th/`; on `/ɡ/` after `zahel
 ::: details Show answer
 `zerulal wodetham goyom.`
 
-z-rain | [w-pleasure-met-any-term | g-stimulus]
+z-rain | [w-pleasure-met-for-a-while | g-stimulus]
 
 A sake word alone on `/ɡ/` says the rain is yours; for a thing you do not keep, put the sake word on `/w/` before **`goyom`**.
 :::

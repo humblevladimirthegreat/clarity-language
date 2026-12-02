@@ -399,14 +399,14 @@ Grammar examples use three single-root names ([grammar-docs.md](grammar-docs.md#
 
 ### Mid-word `x` families
 
-Gloss each piece by **family** ([compounds.md](/compounds)) — English only. Drop sense-picking **-l / -m / -n**. On [values](/sakes), keep the stance **and** the ending table (contact / prescription warrant / time horizon / changeability): `thuwathom` → `th-competence-motive-any-term`, not `th-competence-th-motive`.
+Gloss each piece by **family** ([compounds.md](/compounds)) — English only. Drop sense-picking **-l / -m / -n**. On [values](/sakes), keep the stance **and** the ending table (contact / prescription warrant / time horizon / changeability): `thuwathom` → `th-competence-motive-for-a-while`, not `th-competence-th-motive`.
 
 | Family | Example Ageben | Morph gloss |
 |--------|-----------------|-------------|
 | Ordinary / name compound | `yaboduxezalan` | `y-Abodun-x-Ezalan` |
 | Ordinary (three roots) | `zogudaxedudaxowulan` | `z-Uguda-x-Ududa-x-Owulan` |
 | Ability / values stance | `vowuroxol` | `v-walk-unable-temporary` |
-| Values stance on need | `thuwathom` | `th-competence-motive-any-term` |
+| Values stance on need | `thuwathom` | `th-competence-motive-for-a-while` |
 | Role compound | `zwuzuvuvul` | `z-episode-agent-fight` ([role words](#round-trip)) |
 | Acting as | `hwozeduyol` | `h-role-agent-teach` ([role words](#round-trip)) |
 | Hook prefix | `guoxuvuvul` / `guomxawulol` | `g-against-x-fight` / `g-contrary-to-x-wind` ([hook prefixes](#round-trip)) |
@@ -528,7 +528,7 @@ No note: *as I remember* already says whose memory it is. Do not render the over
 
 > `yuol zuwen vowuroxol thuwathom.`
 >
-> y-no | z-speaker | v-walk-unable-temporary | th-competence-motive-any-term
+> y-no | z-speaker | v-walk-unable-temporary | th-competence-motive-for-a-while
 >
 > "No — I can't walk right now."
 

@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/how-you-know.md
 English often doesn't say how you know something, and when it does, the words are vague: *I heard* covers both a solid source and a rumor, and *I remember* covers both a vivid memory and a hazy one. *Obviously* or *must have* makes a strong hunch from the clues sound like a proof. In Ageben, a claim can take a word that names its **evidential channel**: how you came to know it.
 
 ## The forms {#forms}
-<!-- Agent summary: seven channel drop-ins (table), ending `-m` by default. Placement: where English puts *apparently*; covers its clause. No channel fits → `thomam`. Optional; omit when the source doesn't matter. Recording: `thugem` while watching, `thevum` after. Document: `thebam`. -->
+<!-- Agent summary: seven channel drop-ins (table), usually with `-m` (fair evidence). Placement: where English puts *apparently*; covers its clause. No channel fits → `thomam`. Optional; omit when the source doesn't matter. Recording: `thugem` while watching, `thevum` after. Document: `thebam`. -->
 
 Each drop-in below names one channel. To choose, think of what you'd say if someone asked *how do you know?*, and pick the row that matches your answer.
 
@@ -62,12 +62,12 @@ So use `thanam` only when you'd say *it follows* or *so it must be*. When you'd 
 A gut sense is about how you know something, so it goes on the claim itself. *He's lost `thabem`* says you have a gut sense that he's lost. Feeling worried that he's lost is something else, a feeling about the news, and this drop-in doesn't mean that.
 
 ## How strong the evidence is {#strength}
-<!-- Agent summary: ending grades evidence strength: `-l` could show it, `-m` (default) could describe it, `-r` could only gesture. What strong / weak means per channel: table. Grades evidence, not likelihood of the event. Same settled-to-passing scale as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). -->
+<!-- Agent summary: ending grades evidence strength: `-l` could show it, `-m` fair evidence, the most common: could describe it, `-r` could only gesture. What strong / weak means per channel: table. Grades evidence, not likelihood of the event. Same settled-to-passing scale as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). -->
 
 Two claims can come through the same channel and still deserve different amounts of trust. A notice from the airline and a remark you overheard at the gate are both reports, and a clear view and a quick glimpse are both live. The last letter of the drop-in marks the difference, and you can pick it by imagining how you'd answer if someone asked *how do you know?*
 
 - `-l` (strong): you could show them something they can check for themselves, such as the document, the clues, or the source.
-- `-m` (the default): you could describe what you saw, heard, or noticed, and they'd have to take your word for it.
+- `-m` (fair evidence, the most common): you could describe what you saw, heard, or noticed, and they'd have to take your word for it. The evidence is good enough to go on, neither vivid nor faint.
 - `-r` (weak): you could only point vaguely in its direction, and a follow-up question would find little more.
 
 If you're not sure which ending fits, use `-m`.

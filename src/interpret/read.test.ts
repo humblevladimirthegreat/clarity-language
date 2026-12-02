@@ -97,7 +97,7 @@ describe("reader: one fixture per frame family", () => {
   });
 
   it("intention: WANT and ATTEMPT", () => {
-    assert.deepEqual(families(read("th-WANT-unstated | z-Azozon | v-walk")[0]!), ["intention"]);
+    assert.deepEqual(families(read("th-WANT-these-days | z-Azozon | v-walk")[0]!), ["intention"]);
     assert.deepEqual(families(read("z-Azozon | h-ATTEMPT-trial | v-walk")[0]!), ["intention"]);
   });
 
@@ -128,7 +128,7 @@ describe("reader: one fixture per frame family", () => {
   });
 
   it("sake: stays outside the question", () => {
-    const [reading] = read("y-question | z-Azozon | v-walk | th-physical-met-any-term");
+    const [reading] = read("y-question | z-Azozon | v-walk | th-physical-met-for-a-while");
     assert.deepEqual(orders(reading!), ["sake>force rule"]);
   });
 
@@ -718,7 +718,7 @@ describe("reader: scope rows the reader needs (R6b)", () => {
   it("comparative-arity.md#frequency-scale and feelings.md#feeling-whose-stake: a detail and a party, no frame", () => {
     const [scale] = read("[z-Azozon | z-Alazun | z-rank/more | h-how-often] | v-walk");
     assert.deepEqual(scale!.frames, []);
-    const [stake] = read("[th-autonomy-unmet-irreversible-STAYING-OPEN | bl-Azozon]");
+    const [stake] = read("[th-autonomy-unmet-irreversible-STAYING-LINGERING | bl-Azozon]");
     assert.deepEqual(stake!.frames.map((f) => `${f.family} ${f.key}`), ["sake lexReading:sake"]);
     assert.equal(stake!.frames[0]!.party?.kind, "thing");
   });
@@ -1048,20 +1048,20 @@ describe("reader: carried frames (evidentiality.md#carry-forward)", () => {
 
   // Decided 2026-11-18 (15): a carried frame covers what you claim, never your own stance (evidentiality.md#carry-forward).
   it("a sentence that only wants, plans or decides neither takes nor ends the frame", () => {
-    for (const stance of ["th-WANT-unstated", "th-plan-itinerary", "th-DECISION-modifiable"]) {
+    for (const stance of ["th-WANT-these-days", "th-plan-itinerary", "th-DECISION-modifiable"]) {
       const readings = read(`z-Alazun | th-REPORTED | v-departure . z-Alazun | ${stance} | v-sing . z-Alazun | v-run`);
       assert.deepEqual(carried(readings).map((c) => c.map((s) => s.split("->")[1])), [[], [], [`${readings[0]!.id}:stance`]], stance);
     }
   });
 
   it("an attitude or a feeling word leaves the claim under the frame and sits over it", () => {
-    for (const [stance, family] of [["th-hostility", "attitude"], ["th-relatedness-met-any-term-STAYING-OPEN", "sake"]] as const) {
+    for (const [stance, family] of [["th-hostility", "attitude"], ["th-relatedness-met-for-a-while-STAYING-LINGERING", "sake"]] as const) {
       const readings = read(`z-Alazun | th-REPORTED | v-departure . z-Alazun | ${stance} | v-run`);
       const link = readings[1]!.links.find((l) => l.kind === "carriedFrame")!;
       assert.equal(link.to, readings[0]!.id, stance);
       assert.deepEqual(link.coveredBy, [frame(readings[1]!, family)], stance);
     }
-    const plainSake = read("z-Alazun | th-REPORTED | v-departure . z-Azozon | v-walk | th-physical-met-any-term");
+    const plainSake = read("z-Alazun | th-REPORTED | v-departure . z-Azozon | v-walk | th-physical-met-for-a-while");
     assert.equal(plainSake[1]!.links.find((l) => l.kind === "carriedFrame")!.coveredBy, undefined);
   });
 

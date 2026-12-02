@@ -14,9 +14,9 @@ const DURATION = byLabel(EMOTION_DURATION);
 
 /**
  * A sake word (sakes.md#word-shape): role letter (`th`, `w` or `g`, sakes.md#sake-inventory), sake root, `th`, the
- * stance vowel, and the ending its grain names (`g-competence-met-any-term` → `guwatham`, `th-relatedness-ought-unasked` → `thawethem`). A feeling tail
+ * stance vowel, and the ending its grain names (`g-competence-met-for-a-while` → `guwatham`, `th-relatedness-ought-unasked` → `thawethem`). A feeling tail
  * (how-you-feel.md#feeling-word) turns the grain ending mid-word and adds the urge vowels and the duration ending
- * (`w-relatedness-unmet-modifiable-AIMED-OPEN` → `wawethumem`).
+ * (`w-relatedness-unmet-modifiable-AIMED-LINGERING` → `wawethumem`).
  */
 export function sakeCandidates(core: string, index: GlossIndex): string[] {
   const parts = core.split("-");

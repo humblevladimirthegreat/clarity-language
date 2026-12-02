@@ -179,7 +179,7 @@ The seam word is the word that carries the holder's name. It covers every word t
 
 > `zazozon vezuyol thawethom theyomazozon.`
 >
-> z-Azozon | v-tell | th-relatedness-motive-any-term | th-CLUES-Azozon
+> z-Azozon | v-tell | th-relatedness-motive-for-a-while | th-CLUES-Azozon
 >
 > "I gather Azozon talks to feel connected."
 
@@ -335,7 +335,7 @@ th-doubt | z-Ahelan | v-tell | b-Azozon | d-that-clause | z-Alazun | v-ski
 ::: details Show answer
 `zalazun vuzunol thawethom theyomalazun.`
 
-z-Alazun | v-ski | th-relatedness-motive-any-term | th-CLUES-Alazun
+z-Alazun | v-ski | th-relatedness-motive-for-a-while | th-CLUES-Alazun
 
 **Also correct:** `zalazun theyomalazun vuzunol thawethom.`
 :::

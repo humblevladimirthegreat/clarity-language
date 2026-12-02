@@ -745,7 +745,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🪩,disco-ball,udova,doing,holds,medium,d,,,,,
 🪆,nesting-doll,eneva,doing,holds,small,n,layers,nesting dolls hide within each other; layers are levels within levels,,,
 ♟️,pawn,abevo,doing,order,small,b,sacrifice,pawn is traded in chess strategy; sacrifice is giving up for gain,,,intention.md#beginner-practice
-🃏,joker,oheve,doing,one,small,h,,,,,
+🃏,joker,oheve,doing,one,small,h,wildcard,a joker stands in for any card; a wildcard is a choice left open,,,
 🀄,mahjong,omeva,doing,holds,small,m,,,,,
 🎴,card,ageve,doing,one,small,g,,,,,mirative.md#intermediate-practice
 🎭,theater,eyu,person,takes-away,,,pretense,theater masks hide the actor; pretense is playing a role / as-if framing,,dramatic; drama; stage,
@@ -1099,7 +1099,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ™️,trademark,edunu,title,takes-away,none,d,claim,trademark claims brand identity; claim is asserting as yours,,brand,
 🫟,splatter,azula,nature,holds,none,z,disorder,splatter makes a mess; disorder is the unobservable lack of order,,mess; stain,
 #️⃣,hash,ehugo,sign,order,none,h,topic,hash marks a topic,m.h:as-for,issue; theme; matter; subject,
-*️⃣,asterisk,azugu,sign,takes-away,none,z,wildcard,an asterisk stands in for any characters,,,
+*️⃣,asterisk,azugu,sign,takes-away,none,z,caveat,an asterisk sends you to the small print; a caveat is a condition attached to a claim,,,
 🔠,upper-case,elugo,sign,order,none,b,,,,,
 🔡,lower-case,olugo,sign,order,none,l,casualness,lowercase skips the formality of capitals,,,
 🔢,numbers,onuro,counting,order,none,n,quantification,numbers let you count and measure,,mathematics,

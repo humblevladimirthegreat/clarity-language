@@ -914,7 +914,8 @@ export class Translator {
    *   the notes.
    * - D22: an ordinal on `/w/` there is a place on the scale, `place(S, A, N)` (comparative-arity.md#place-on-a-scale);
    *   no `more(..)`, since the set it ranks in is unstated. The generic rules clash two places and deny the top.
-   * - R4c-2 (D17): a tie, `tie(S, A, B, E)` per ordered pair, E `l` or `m` (comparatives.md#equatives).
+   * - R4c-2 (D17): a tie, `tie(S, A, B, E)` per ordered pair, E `l` or `m` (comparatives.md#equatives); the unpicked
+   *   marker before `zoem` (knowing.md#when-unsure) gives the bare `zoem` tie, E `m`.
    * - R4c decision 4: a closed tie of two with a factor is `ratio(S, A, B, V)`, no tie (comparative-arity.md#factor);
    *   D21: pooled for questions, since `match()` compares the scale, the factor and the ending.
    * - R4c decision 2, D17: with a verb the scale is `/h/` and each member's act holds (comparative-arity.md#manner-scale).
@@ -927,7 +928,10 @@ export class Translator {
     const shared = z.sharedDetails ?? [];
     const scale = shared[0];
     if (shared.length !== 1 || !scale) return undefined;
-    const { series, ending } = z.values;
+    // The unpicked marker before the tie (knowing.md#when-unsure) leaves its ending in `values.unpicked`: the tie is
+    // read as the bare `zoem` tie, as MAY with the marker is read as bare MAY.
+    const { series } = z.values;
+    const ending = z.values.ending ?? z.values.unpicked;
     const n = z.members.length;
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `z${i + 1}`, ctx));

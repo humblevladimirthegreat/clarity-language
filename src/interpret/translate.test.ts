@@ -61,6 +61,56 @@ describe("translate: golden program per solver fixture", () => {
 });
 
 describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
+  it("the unpicked marker keeps MAY and leaves its ending unclaimed (knowing.md#when-unsure)", () => {
+    const text = "zahelan wohevem thomam vagamul.";
+    const reading = logOf([text]).readings[0]!;
+    const may = reading.frames.find((f) => f.key === "overlay:may:th")!;
+    assert.deepEqual(may.values, { gloss: "MAY", unpicked: "m" }, "no `ending`: the follow-up member is not claimed");
+    assert.deepEqual(may.details?.map((d) => `${d.kind} ${d.key}`), ["unpicked overlay:unpicked:w"]);
+    assert.deepEqual(reading.unread, []);
+    const marked = program(text);
+    assert.deepEqual(marked.left, []);
+    assert.equal(marked.program, program("zahelan thomam vagamul.").program, "the same MAY rule as the bare host");
+  });
+
+  it("the unpicked marker before the tie or a hooked join sits on that join's part (comparatives.md#equatives-oe-shared-scale)", () => {
+    for (const [text, values] of [
+      ["zazozon zalazun wohevem zoem gamahum.", { series: "oe", unpicked: "m" }],
+      ["zazozon wohevem zexam blohahal vowurol.", { series: "a", hook: "el", unpicked: "m" }],
+    ] as const) {
+      const reading = logOf([text]).readings[0]!;
+      const list = reading.claim.roles.z;
+      assert.equal(list?.kind, "list", text);
+      if (list?.kind !== "list") continue;
+      assert.deepEqual(list.values, values, `${text}: no \`ending\`, the -m member is not claimed`);
+      assert.deepEqual(list.parts[0]!.values, values, text);
+      assert.deepEqual(list.parts[0]!.details?.map((d) => `${d.kind} ${d.key} ${d.words[0]!.raw}`), ["unpicked overlay:unpicked:w wohevem"], text);
+      assert.deepEqual(reading.unread, [], text);
+    }
+  });
+
+  it("the unpicked marker before the tie gives the bare zoem tie (knowing.md#when-unsure, solver.md row 24)", () => {
+    const marked = program("zazozon zalazun wohevem zoem gamahum.");
+    assert.deepEqual(marked.left, []);
+    assert.equal(marked.program, program("zazozon zalazun zoem gamahum.").program, "the same tie(…,m) as the bare zoem");
+    assert.match(marked.program, /holds\(tie\(dt\("slot:adj","gamahum"\),azozo,alazu,m\)\)/);
+  });
+
+  it("the /ɡ/ unpicked marker beside a stand-in sits on its standIn link (stand-in-vowels.md#stand-in)", () => {
+    for (const [text, marker] of [
+      ["zazozon vezuyol darm gohevem zalazun vehohel.", "gohevem"],
+      ["zazozon vezuyol glohevem darm zalazun vehohel.", "glohevem"],
+    ] as const) {
+      const reading = logOf([text]).readings[0]!;
+      const standIn = reading.links.find((l) => l.kind === "standIn")!;
+      assert.equal(standIn.values?.unpicked, "rm", text);
+      assert.equal(standIn.values?.ending, undefined, `${text}: the -rm member is not claimed`);
+      assert.deepEqual(standIn.details?.map((d) => `${d.kind} ${d.key} ${d.words[0]!.raw}`), [`unpicked overlay:unpicked:g ${marker}`], text);
+      assert.deepEqual(reading.unread, [], text);
+      assert.deepEqual(program(text).left, [], text);
+    }
+  });
+
   it("the MAY rows that have none yet are left out", () => {
     const key = (text: string) => program(text).left.map((l) => l.key ?? l.construction);
     // R4b-25 (D5): MAY on an only-if hinge's condition now has its row.

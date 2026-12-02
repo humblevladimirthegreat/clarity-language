@@ -82,13 +82,13 @@ Others name a sign that shows the feeling on your face. A teardrop (`odebel`) sh
 One root, `uremel` *relief*, gives two labels that differ in the last letter: `guremel` *relieved* and `guremem` *calm*. `-l` takes the root's everyday sense and `-m` its [abstract](word-endings.md#abstract-m) one: relief, and the calm it brings. That leaves three labels with no partner in the table, `gonumul` *angry*, `gewemul` *worried* and `gadamul` *tired*, to learn on their own.
 
 ### A feeling word {#feeling-word}
-<!-- Agent summary: feeling word = sake word (sake root + `tha` met / `thu` unmet + ending) + urge vowel + last `-m`; alone on `/th/` = whole sentence about you. `thudathum` + `u` + `-m` = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m` leaves it open. Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). Four-ways table: body → label → feeling word with `uda` → named sake; stop where what you can tell stops. -->
+<!-- Agent summary: feeling word = sake word (sake root + `tha` met / `thu` unmet + ending) + urge vowel + last `-m`; alone on `/th/` = whole sentence about you. `thudathum` + `u` + `-m` = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m` *lingering* (stays a while, then passes). Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). Four-ways table: body → label → feeling word with `uda` → named sake; stop where what you can tell stops. -->
 
 A **feeling word** says the two things a label leaves out: what you need, and what the feeling makes you want to do. Take a [sake word](sakes.md#word-shape), which already says which need is involved and whether it is met, and add two things to its end: one vowel for the **urge**, what the feeling pulls you to do, and a last `-m`. Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met. (cue: a feeling word is a sake word plus what it makes you want to do)
 
 > `thudathumum.`
 >
-> th-sake-unmet-modifiable-AWAY-OPEN
+> th-sake-unmet-modifiable-AWAY-LINGERING
 >
 > "Something is off, and I want to get away."
 
@@ -100,13 +100,13 @@ To build it, start from the plain sake word `thudathum` (a need of yours is unme
 >
 > "Something is off for me."
 
-The sake word's own ending now sits mid-word and keeps its meaning: the `-m` of `thudathum` still says the harm can be softened. The last ending says how long the feeling itself lasts. `-m` leaves that open, which is why every feeling word on this page ends in it.
+The sake word's own ending now sits mid-word and keeps its meaning: the `-m` of `thudathum` still says the harm can be softened. The last ending says how long the feeling itself lasts. `-m` says it is *lingering*: it stays a while, then passes. That's the most common case, which is why every feeling word on this page ends in it.
 
 In a command, a feeling word still says how you feel. The command asks the listener for the act, here to walk, and doesn't ask them to feel uneasy too:
 
 > `yol vowurol thudathumum.`
 >
-> y-command | v-walk | th-sake-unmet-modifiable-AWAY-OPEN
+> y-command | v-walk | th-sake-unmet-modifiable-AWAY-LINGERING
 >
 > "Walk! Something is off, and I want to get away."
 
@@ -114,7 +114,7 @@ The unspecified sake `uda` says some need is involved without picking one, so us
 
 > `thunathumum.`
 >
-> th-autonomy-unmet-modifiable-AWAY-OPEN
+> th-autonomy-unmet-modifiable-AWAY-LINGERING
 >
 > "My say was taken, and I want to get away."
 
@@ -134,7 +134,7 @@ The urge vowel says how the feeling moves you: to stay in it, to act on someone,
 
 > `thawethamam.`
 >
-> th-relatedness-met-any-term-STAYING-OPEN
+> th-relatedness-met-for-a-while-STAYING-LINGERING
 >
 > "I feel connected, and I want to stay in it."
 
@@ -151,7 +151,7 @@ The same sake can come with different urges. `thawethamam` above had `a`, the ur
 
 > `thawethamem.`
 >
-> th-relatedness-met-any-term-AIMED-OPEN
+> th-relatedness-met-for-a-while-AIMED-LINGERING
 >
 > "I feel connected, and I want to thank someone."
 
@@ -159,13 +159,13 @@ An unmet sake works the same way, here with `o` and then with `u`:
 
 > `thewathumom.`
 >
-> th-beneficence-unmet-modifiable-GIVING-OPEN
+> th-beneficence-unmet-modifiable-GIVING-LINGERING
 >
 > "I cost someone something, and I want to make it right."
 
 > `thewathumum.`
 >
-> th-beneficence-unmet-modifiable-AWAY-OPEN
+> th-beneficence-unmet-modifiable-AWAY-LINGERING
 >
 > "I cost someone something, and I want to get away."
 
@@ -182,13 +182,13 @@ Three of the urges move you relative to someone or something: `e` at them, `o` f
 
 > `thunathumem blalazun.`
 >
-> [th-autonomy-unmet-modifiable-AIMED-OPEN | bl-Alazun]
+> [th-autonomy-unmet-modifiable-AIMED-LINGERING | bl-Alazun]
 >
 > "My say was taken, and I want to take it up with Alazun."
 
 > `thewathumom blalazun.`
 >
-> [th-beneficence-unmet-modifiable-GIVING-OPEN | bl-Alazun]
+> [th-beneficence-unmet-modifiable-GIVING-LINGERING | bl-Alazun]
 >
 > "I cost Alazun something, and I want to make it right."
 
@@ -196,7 +196,7 @@ Keep the landmark and change the urge to `u`, and Alazun becomes the one you wan
 
 > `thewathumum blalazun.`
 >
-> [th-beneficence-unmet-modifiable-AWAY-OPEN | bl-Alazun]
+> [th-beneficence-unmet-modifiable-AWAY-LINGERING | bl-Alazun]
 >
 > "I cost Alazun something, and I want to get away from Alazun."
 
@@ -211,13 +211,13 @@ A feeling word is still a sake word, so it goes on a noun the way a plain sake w
 
 > `zobewom guwathamam.`
 >
-> z-draft | g-competence-met-any-term-STAYING-OPEN
+> z-draft | g-competence-met-for-a-while-STAYING-LINGERING
 >
 > "I'm proud of my draft, and I want to savor that."
 
 > `zonal wawethumem goyom blalazun.`
 >
-> z-memo | [[w-relatedness-unmet-modifiable-AIMED-OPEN | g-stimulus] | bl-Alazun]
+> z-memo | [[w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Alazun]
 >
 > "The memo costs me connection, and I want to take it up with Alazun."
 
@@ -225,7 +225,7 @@ Put the same feeling word on `/ɡ/`, and the memo becomes yours:
 
 > `zonal gawethumem blalazun.`
 >
-> z-memo | [g-relatedness-unmet-modifiable-AIMED-OPEN | bl-Alazun]
+> z-memo | [g-relatedness-unmet-modifiable-AIMED-LINGERING | bl-Alazun]
 >
 > "My memo costs me connection, and I want to take it up with Alazun."
 
@@ -240,7 +240,7 @@ You don't need a noun to say how you feel. A feeling word alone on `/th/`, with 
 
 > `thawethumum.`
 >
-> th-relatedness-unmet-modifiable-AWAY-OPEN
+> th-relatedness-unmet-modifiable-AWAY-LINGERING
 >
 > "Connection is missing, and I want to hide."
 
@@ -248,7 +248,7 @@ A lone feeling word can still name what caused the feeling, with [*because*](fau
 
 > `thudathumum thahum blerulal.`
 >
-> th-sake-unmet-modifiable-AWAY-OPEN | [th-because | bl-rain]
+> th-sake-unmet-modifiable-AWAY-LINGERING | [th-because | bl-rain]
 >
 > "Something is off, and I want to get away. The rain caused it."
 
@@ -256,7 +256,7 @@ To make the rain what the feeling is about, put the feeling word on the rain its
 
 > `zerulal wudathumum goyom.`
 >
-> z-rain | [w-sake-unmet-modifiable-AWAY-OPEN | g-stimulus]
+> z-rain | [w-sake-unmet-modifiable-AWAY-LINGERING | g-stimulus]
 >
 > "The rain costs me something, and I want to get away from it."
 
@@ -264,7 +264,7 @@ When the feeling is about something that happens, put the feeling word on the cl
 
 > `zalazun vowurol thawethamam.`
 >
-> z-Alazun | v-walk | th-relatedness-met-any-term-STAYING-OPEN
+> z-Alazun | v-walk | th-relatedness-met-for-a-while-STAYING-LINGERING
 >
 > "I'm moved that Alazun walks, and I want to stay in it."
 
@@ -277,13 +277,13 @@ Fear, worry, and hope are about something that hasn't happened yet. A sake word 
 
 > `thomam thobathumum.`
 >
-> th-MAY | th-physical-unmet-modifiable-AWAY-OPEN
+> th-MAY | th-physical-unmet-modifiable-AWAY-LINGERING
 >
 > "I may be in danger, and I want to get away."
 
 > `thomam thurothamem.`
 >
-> th-MAY | th-purpose-met-any-term-AIMED-OPEN
+> th-MAY | th-purpose-met-for-a-while-AIMED-LINGERING
 >
 > "This may serve my purpose, and I want to go after it."
 
@@ -339,7 +339,7 @@ z-foot | g-cold
 ::: details Show answer
 `zelowal gobathamam.`
 
-z-lamp | g-physical-met-any-term-STAYING-OPEN
+z-lamp | g-physical-met-for-a-while-STAYING-LINGERING
 :::
 
 **3.** *I'm moved that Ahelan is walking, and I want to thank Ahelan.*
@@ -347,7 +347,7 @@ z-lamp | g-physical-met-any-term-STAYING-OPEN
 ::: details Show answer
 `zahelan vowurol thawethamem blahelan.`
 
-z-Ahelan | v-walk | [th-relatedness-met-any-term-AIMED-OPEN | bl-Ahelan]
+z-Ahelan | v-walk | [th-relatedness-met-for-a-while-AIMED-LINGERING | bl-Ahelan]
 :::
 
 **4.** *The road takes away my say, and I want to take it up with Alazun.*
@@ -355,7 +355,7 @@ z-Ahelan | v-walk | [th-relatedness-met-any-term-AIMED-OPEN | bl-Ahelan]
 ::: details Show answer
 `zorahol wunathumem goyom blalazun.`
 
-z-road | [[w-autonomy-unmet-modifiable-AIMED-OPEN | g-stimulus] | bl-Alazun]
+z-road | [[w-autonomy-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Alazun]
 :::
 
 **5.** *I may have cost Azozon something, and I want to make it up to Azozon.*
@@ -363,7 +363,7 @@ z-road | [[w-autonomy-unmet-modifiable-AIMED-OPEN | g-stimulus] | bl-Alazun]
 ::: details Show answer
 `thomam thewathumom blazozon.`
 
-th-MAY | [th-beneficence-unmet-modifiable-GIVING-OPEN | bl-Azozon]
+th-MAY | [th-beneficence-unmet-modifiable-GIVING-LINGERING | bl-Azozon]
 :::
 
 #### Ageben → English {#beginner-ageben-to-english}
@@ -371,7 +371,7 @@ th-MAY | [th-beneficence-unmet-modifiable-GIVING-OPEN | bl-Azozon]
 **1.** `zalozul vuzuvem thudathumum.`
 
 ::: details Show answer
-z-owl | v-exist | th-sake-unmet-modifiable-AWAY-OPEN
+z-owl | v-exist | th-sake-unmet-modifiable-AWAY-LINGERING
 
 *Something is off now that the owl is here, and I want to get away.*
 :::
@@ -379,7 +379,7 @@ z-owl | v-exist | th-sake-unmet-modifiable-AWAY-OPEN
 **2.** `zorahol wobathumum goyom.`
 
 ::: details Show answer
-z-road | [w-physical-unmet-modifiable-AWAY-OPEN | g-stimulus]
+z-road | [w-physical-unmet-modifiable-AWAY-LINGERING | g-stimulus]
 
 *The road puts me in danger, and I want to get away from it.*
 :::
@@ -387,7 +387,7 @@ z-road | [w-physical-unmet-modifiable-AWAY-OPEN | g-stimulus]
 **3.** `thomam thobathamam.`
 
 ::: details Show answer
-th-MAY | th-physical-met-any-term-STAYING-OPEN
+th-MAY | th-physical-met-for-a-while-STAYING-LINGERING
 
 *I may be safe now, and I want to stay in that.*
 :::
@@ -407,7 +407,7 @@ th-MAY | th-physical-met-any-term-STAYING-OPEN
 ::: details Show answer
 `thawethamem blazozon.`
 
-[th-relatedness-met-any-term-AIMED-OPEN | bl-Azozon]
+[th-relatedness-met-for-a-while-AIMED-LINGERING | bl-Azozon]
 
 Thanking acts on someone, so the urge is `e`; `o` would be wanting to do something for Azozon in return.
 :::
@@ -419,7 +419,7 @@ Thanking acts on someone, so the urge is `e`; `o` would be wanting to do somethi
 ::: details Show answer
 `thomam thobathumem blalazun.`
 
-th-MAY | [th-physical-unmet-modifiable-AIMED-OPEN | bl-Alazun]
+th-MAY | [th-physical-unmet-modifiable-AIMED-LINGERING | bl-Alazun]
 
 Without `thomam` the danger is real; MAY makes it something that may happen.
 :::
@@ -429,9 +429,9 @@ Without `thomam` the danger is real; MAY makes it something that may happen.
 **1.** `thudathumem blalazun.` / `thudathumum blalazun.`
 
 ::: details Show answer
-[th-sake-unmet-modifiable-AIMED-OPEN | bl-Alazun]
+[th-sake-unmet-modifiable-AIMED-LINGERING | bl-Alazun]
 
-[th-sake-unmet-modifiable-AWAY-OPEN | bl-Alazun]
+[th-sake-unmet-modifiable-AWAY-LINGERING | bl-Alazun]
 
 Something is off either way. With `e` you want to take it up with Alazun; with `u` you want to get away from Alazun.
 :::

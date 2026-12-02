@@ -35,7 +35,7 @@ export const FIXED = {
   yes: { gloss: "y-yes", english: "Yes." },
   no: { gloss: "y-no", english: "No." },
   sure: { gloss: "y-sure", english: "Sure." },
-  thanks: { gloss: "th-relatedness-met-any-term", english: "Thank you, that meant a lot to me." },
+  thanks: { gloss: "th-relatedness-met-for-a-while", english: "Thank you, that meant a lot to me." },
 } as const;
 
 /** Whose *I* and *you* a line uses. */

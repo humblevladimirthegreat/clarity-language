@@ -64,14 +64,14 @@ With `tha`, your competence was met, so you want to tell someone the news. With 
 As with the first four, no urge is the right one to have, and the *Belongs when* column names some times when each one fits. When two urges mix, name the stronger one, or use two feeling words to say both.
 
 ## How long the feeling lasts {#duration}
-<!-- Agent summary: last ending = how long the feeling itself lasts: `-l` settled in (hours, days, a mood), `-m` (default) left open, `-r` a flash or a wave that will pass. Same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). `-r` → a feeling you can wait out; `-l` → a feeling that needs attention of its own. Can't tell how long: `-l` and `-r` say more than you know; `-m` says nothing about it. -->
+<!-- Agent summary: last ending = how long the feeling itself lasts: `-l` settled in (hours, days, a mood), `-m` lingering (it stays a while, then passes), the most common, `-r` a flash or a wave that will pass. Same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). `-r` → a feeling you can wait out; `-l` → a feeling that needs attention of its own. Can't tell how long: `-l` and `-r` say more than you know; use `-m`. -->
 
 The last letter of a feeling word is its ending, and it says how long the feeling itself lasts. These are the three endings from *How sure are you?*, where you could think of `-l` as *lasting* and `-r` as *right now*. They run in the same direction here.
 
 | Ending | The feeling |
 |--------|-------------|
 | `-l` | has settled in for hours or days, as a mood |
-| `-m` | lasts for a time the word leaves open (the default) |
+| `-m` | lingers: it stays a while, then passes (the most common) |
 | `-r` | comes as a flash or a wave, and will pass |
 
 Here is the same feeling with each end of the scale:
@@ -81,7 +81,7 @@ Here is the same feeling with each end of the scale:
 
 Both say your say was taken and you want to push back. With `-l`, the feeling has settled in, and it may last for days. With `-r`, it is a wave that will pass. That difference suggests what to do next, because a feeling marked `-r` is one you can wait out, and a feeling marked `-l` needs attention of its own.
 
-When you can't tell how long the feeling will last, `-l` and `-r` each say more than you know, and `-m` says nothing about how long.
+When you can't tell how long the feeling will last, `-l` and `-r` each say more than you know, so use `-m`, the middle: the feeling lingers a while and then passes.
 
 ## A cost that may come {#may-come}
 <!-- Agent summary: a feeling word alone says its cost or payoff is real. For fear, worry, or hope about what hasn't happened, put `thomam` (could be) right before the feeling word: the event may cost you or pay off. `thomam` keeps its endings: `thomal` adds that you'll find out whether the cost is real. Omit `thomam` when the cost or payoff has happened. -->
@@ -151,7 +151,7 @@ The feeling word has no part for strength, so say how strong the feeling is in E
 
 Build the feeling word from the parts in the note.
 
-**1.** *I passed the exam.* (competence met, default ending; I want to tell someone; a flash)
+**1.** *I passed the exam.* (competence met, paying off for a while; I want to tell someone; a flash)
 
 ::: details Show answer
 I passed the exam `thuwathamoer`.

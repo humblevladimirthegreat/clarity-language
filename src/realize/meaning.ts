@@ -108,9 +108,10 @@ export type MeaningTerm =
       members: MeaningTerm[];
       /**
        * The tree's parts, each with its members (the same objects as in `members`), its join's `values` and the SHARED
-       * words right after its join (the same objects as in `sharedDetails`).
+       * words right after its join (the same objects as in `sharedDetails`); a part whose join has the unpicked marker
+       * before it holds the marker in `details` and its ending in `values.unpicked` (knowing.md#when-unsure).
        */
-      parts: { members: MeaningTerm[]; values?: Record<string, string>; shared?: MeaningDetail[] }[];
+      parts: { members: MeaningTerm[]; values?: Record<string, string>; shared?: MeaningDetail[]; details?: MeaningDetail[] }[];
       shared: { role: SharedRole }[];
       values: Record<string, string>;
       frames?: MeaningFrame[];
@@ -296,6 +297,7 @@ export class Projector {
               members: part.members.map((member) => this.term(member)),
               ...(part.values ? { values: { ...part.values } } : {}),
               ...(part.shared ? { shared: this.details(part.shared) } : {}),
+              ...(part.details ? { details: this.details(part.details) } : {}),
             })),
             shared: term.shared.map((record) => ({ role: record.role })),
             values: { ...term.values },

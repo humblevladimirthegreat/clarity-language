@@ -15,17 +15,17 @@ Inbound links: npm run page-refs -- claritish/what-a-feeling-wants.md
 An English emotion word such as *anxious*, *angry*, or *proud* names the feeling and says nothing more about it. *I'm so angry* does not say which need went unmet, or what the anger makes you want to do. *It made me anxious* can send you off to hide before you have noticed that hiding is what you want. Ageben names the need and the urge in one word, so you can name the urge before you follow it.
 
 ## The forms {#forms}
-<!-- Agent summary: feeling word = thanks/sorry word (`th` + sake + `tha` met / `thu` unmet + ending) + urge vowel + last `-m`. Middle ending keeps its thanks/sorry meaning (how long the payoff or harm lasts); this lesson uses the default `-m`. Last `-m` = how long the feeling lasts, left open. Placement: after the English clause the feeling is about; alone, with no clause = a whole sentence about how you feel. Can't tell which sake → `uda` (`thudathumum`); naming the sake changes nothing else (`thunathumum`). Nothing makes you want to move → urge `a`. -->
+<!-- Agent summary: feeling word = thanks/sorry word (`th` + sake + `tha` met / `thu` unmet + ending) + urge vowel + last `-m`. Middle ending keeps its thanks/sorry meaning (how long the payoff or harm lasts); this lesson uses the middle `-m` (thanks: pays off for a while; sorry: the harm could still soften). Last `-m` = how long the feeling lasts: lingering, it stays a while, then passes. Placement: after the English clause the feeling is about; alone, with no clause = a whole sentence about how you feel. Can't tell which sake → `uda` (`thudathumum`); naming the sake changes nothing else (`thunathumum`). Nothing makes you want to move → urge `a`. -->
 
 A **feeling word** is one Ageben word that names a need and the **urge**, which is what the feeling makes you want to do. You build it from a thanks or sorry word from *Thanks and sorry*. That word starts with `th`, names a sake (the need involved), says with `tha` that the sake was met or with `thu` that it went unmet, and ends with an ending such as `-m`. To make a feeling word, keep that whole word, add one vowel for the urge, and end with another `-m`.
 
 | `thuwa` | `tha` | `m` | `a` | `m` |
 |---------|-------|-----|-----|-----|
-| competence | met | default ending | stay in it (urge) | how long: open |
+| competence | met | for a while (ending) | stay in it (urge) | how long: lingering |
 
 Read the table from left to right. `thuwatham` is the thanks word for competence met, *it worked; I can do this*. The urge `a` adds *I want to stay in it*, and the last `-m` ends the word, so `thuwathamam` says *I pulled it off, and I want to savor it*.
 
-The ending from *Thanks and sorry*, which says how long the payoff or the harm lasts, now sits in the middle of the word and keeps that meaning. Every feeling word in this lesson keeps it at the default, `-m`. The last `-m` is about the feeling itself, and it leaves open how long the feeling lasts.
+The ending from *Thanks and sorry*, which says how long the payoff or the harm lasts, now sits in the middle of the word and keeps that meaning. Every feeling word in this lesson keeps it at the middle, `-m`: a payoff that lasts for a while, or a harm that could still soften. The last `-m` is about the feeling itself, and it says the feeling lingers: it stays a while, then passes.
 
 Put the feeling word after the English clause the feeling is about, as in *We shipped the draft `thuwathamam`*. A feeling word on its own, with no clause, is a whole sentence about how you feel.
 
@@ -101,13 +101,13 @@ After a clause, the feeling is about what the clause says happened, here the lon
 
 Build the feeling word from the parts in the note.
 
-**1.** *My friend remembered my favorite song.* (connection met, default ending; I want to stay in it)
+**1.** *My friend remembered my favorite song.* (connection met, paying off for a while; I want to stay in it)
 
 ::: details Show answer
 My friend remembered my favorite song `thawethamam`.
 :::
 
-**2.** *My friend remembered my favorite song.* (connection met, default ending; I want to thank someone)
+**2.** *My friend remembered my favorite song.* (connection met, paying off for a while; I want to thank someone)
 
 ::: details Show answer
 My friend remembered my favorite song `thawethamem`.

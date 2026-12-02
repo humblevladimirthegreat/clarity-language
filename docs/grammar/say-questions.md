@@ -90,7 +90,7 @@ English *it sounds like you're anxious* and *I hear that you're upset* give the 
 
 > `thomam thuwathumuem theyomawan.`
 >
-> th-MAY | th-competence-unmet-modifiable-UNPLACED-OPEN | th-CLUES-listener
+> th-MAY | th-competence-unmet-modifiable-UNPLACED-LINGERING | th-CLUES-listener
 >
 > "It sounds like you're anxious."
 
@@ -98,7 +98,7 @@ To say the feeling *makes sense*, put your own stance in the main sentence and t
 
 > `wowetham goyom zarl zezuyol wawethumam goyom theyomawan.`
 >
-> [w-understanding-met-any-term | g-stimulus] | z-that-clause | [z-speech | [w-relatedness-unmet-modifiable-STAYING-OPEN | g-stimulus]] | th-CLUES-listener
+> [w-understanding-met-for-a-while | g-stimulus] | z-that-clause | [z-speech | [w-relatedness-unmet-modifiable-STAYING-LINGERING | g-stimulus]] | th-CLUES-listener
 >
 > "It makes sense to me that the talk weighs on you."
 

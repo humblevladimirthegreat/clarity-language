@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #shared-after-the-join: 2 construction homes, 1 rejection, 4 interpreter rows, 4 interpreter classes
-- #respectively: 3 construction homes, 2 rejections, 1 overlay row, 1 interpreter row, 1 interpreter class
+- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter row, 1 interpreter class
 Inbound links: npm run page-refs -- list-structure.md
 -->
 
@@ -15,7 +15,7 @@ A word right after a list, or inside it, can describe the whole list or one item
 
 ### SHARED after the join {#shared-after-the-join}
 <a id="scope-fence-p-join"></a>
-<!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-` (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om bahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om bahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence, so an item with its own hook goes last. A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = Azozon's dog and cat); a plain `/ɡ/` after that pair describes its `/b/`. SHARED `/ɡ/` by join: `a` = property of each item (*both ADJ*), with `-x` collective (`zodozel zogozel zal garolemx.`); `oe`, `o` / `uo`, `ao` = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua` / `ue` = a kind (`zual godozel`). What can be SHARED: after nouns a `/ɡ/`, and an `/h/` only as a scale after `o` / `uo`, `oe` or `ao`; after verbs a `/d/` object, a recipient `/b/` or an `/h/` adverb; after adjectives nothing (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
+<!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-` (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om bahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om bahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence, so an item with its own hook goes last. A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`. SHARED `/ɡ/` by join: `a` = property of each item (*both ADJ*), with `-x` collective (`zodozel zogozel zal garolemx.`); `oe`, `o` / `uo`, `ao` = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua` / `ue` = a kind (`zual godozel`). What can be SHARED: after nouns a `/ɡ/`, and an `/h/` only as a scale after `o` / `uo`, `oe` or `ao`; after verbs a `/d/` object, a recipient `/b/` or an `/h/` adverb; after adjectives nothing (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
 
 When an adjective or extra noun is meant for the whole list (*both challenging*, *Azozon's dog and cat*), write it immediately after the join word. A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them. A modifier that belongs to one item stays on that item instead, after its noun. Compare where `gamahum` sits in these two:
 
@@ -57,13 +57,13 @@ Only the item just before the join word takes a hook this way. A hook right afte
 
 A hook after an earlier item of the list is not a sentence. So an item with a hook of its own is the last item of its list, as *his dog* and *Ahelan's cat* are above.
 
-A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `gegunum` (*ownership*) with its `bl-` word right after the join gives the whole list one owner:
+Plain *Ahelan's dog and cat* is `om` after the join, as above; use `gegunum` (*ownership*) only when you mean [legal ownership](/social-ties#genitive). A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `gegunum` with its `bl-` word right after the join gives the whole list one legal owner:
 
 > `zodozel zogozel zam gegunum blazozon.`
 >
 > [z-dog | z-cat | z-and.open | [g-ownership | bl-Azozon]]
 >
-> "Azozon's dog and cat." (and possibly more)
+> "The dog and cat Azozon owns." (and possibly more)
 
 A plain `/ɡ/` after that SHARED pair describes its `/b/`. This is the rule from [complex chaining](longer-chains.md#complex-chaining): a plain adjective after a relation word and its `bl-` word describes the `bl-` noun. So `guzemel` here is about Azozon:
 
@@ -71,7 +71,7 @@ A plain `/ɡ/` after that SHARED pair describes its `/b/`. This is the rule from
 >
 > [z-dog | z-cat | z-and.open | [g-ownership | [bl-Azozon | g-sleepy]]]
 >
-> "Sleepy Azozon's dog and cat." (and possibly more)
+> "The dog and cat that sleepy Azozon owns." (and possibly more)
 
 **Compare with:** a [sakes](/sakes) need on `/ɡ/` already means the speaker’s belonging (`guwathal` *my … serves competence*).
 
@@ -143,7 +143,7 @@ Three conditions hold wherever you use it:
 |------|---------|
 | Where | right before the `a` join word (`-l` or `-m`) of either list |
 | Partner | another `a` list in the same clause with the same number of items |
-| Only there | `wubam` goes nowhere else, and no other `/w/` word goes before a join word |
+| Only there | `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m` |
 
 So both lists are *and*-lists, closed or open. Before a choice join such as `del`, `wubam` is an error.
 
@@ -254,7 +254,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 z-Alazun | [d-cake | [d-lollipop | [used-by | b-←Alazun]] | d-and] | v-eat
 :::
 
-**3.** *Alazun eats Ahelan's cake and doughnut.*
+**3.** *Alazun eats the cake and doughnut Ahelan owns.*
 
 ::: details Show answer
 `zalazun degodel dededel dal gegunum blahelan vozedal.`
@@ -287,7 +287,7 @@ z-Alazun | [[d-candy | d-chocolate | d-or-exactly-one] | d-ice-cream | d-and] | 
 ::: details Show answer
 [z-candy | z-chocolate | z-and.open | [g-ownership | [bl-Ahelan | g-sleepy]]]
 
-*Sleepy Ahelan's candy and chocolate.* (and possibly more)
+*The candy and chocolate that sleepy Ahelan owns.* (and possibly more)
 :::
 
 **2.** `zoledel zazedal zal gerulol gamezem wubam gal.`

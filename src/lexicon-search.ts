@@ -67,6 +67,7 @@ export const OVERLAY_KINDS = [
   "stimulus",
   "mirative",
   "mention",
+  "unpicked",
 ] as const;
 
 export type OverlayKind = (typeof OVERLAY_KINDS)[number];

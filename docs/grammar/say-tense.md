@@ -403,13 +403,13 @@ WANT, PLAN and DECISION alone are yours. For someone else's, put a holder before
 
 > `zalazun thebamalazun thalom vowurol.`
 >
-> z-Alazun | th-REPORTED-Alazun | th-WANT-unstated | v-walk
+> z-Alazun | th-REPORTED-Alazun | th-WANT-these-days | v-walk
 >
 > "I hear Alazun wants to walk."
 
 > `zazozon thalom vowurol.`
 >
-> z-Azozon | th-WANT-unstated | v-walk
+> z-Azozon | th-WANT-these-days | v-walk
 >
 > "If only Azozon would walk."
 

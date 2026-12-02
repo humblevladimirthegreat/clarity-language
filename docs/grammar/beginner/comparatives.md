@@ -6,7 +6,7 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #equatives-oe-shared-scale: 1 construction home, 1 rejection
+- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 1 slot rule
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
@@ -96,7 +96,7 @@ Without the degree word, this is `zazozon zalazun zol gamahum.` again, which say
 <a id="equatives"></a>
 <a id="equative"></a>
 <a id="as-as"></a>
-<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe` ≈ rank then choice (one shared rank). -->
+<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o` then `e`), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l` (`zoel`) = exact; open `-m` (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). Unsure whether exact → `zoem` (#when-unsure). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe` ≈ rank then choice (one shared rank). -->
 
 With *as challenging as*, you don't rank anyone higher: you say two people have the quality to the same degree. Write both names, then the tie **`zoel`**, then the shared adjective (`/ɡ/`). A tie is a rank join with two vowels, `o` then `e`. (cue: think of `oe` as *rank*, then *choice*: the two share one rank)
 
@@ -129,6 +129,16 @@ The ending says how close the match is. Closed `-l` (`zoel`) is an exact match, 
 > [z-Azozon | z-Alazun | z-equal-rank.open | g-bright]
 >
 > "Azozon is about as bright as Alazun."
+
+If you can't tell whether the match is exact, say `zoem`, as with any ending set [when you're not sure](knowing.md#when-unsure). If you won't vouch even for *about*, put the unpicked marker `wohevem` right before `zoem`. The tie still says the two match, and how closely stays open:
+
+> `zazozon zalazun wohevem zoem gamahum.`
+>
+> [z-Azozon | z-Alazun | w-UNPICKED | z-equal-rank.open | g-challenge]
+>
+> "Azozon is as challenging as Alazun; I'm not saying how closely."
+
+The marker goes only before `zoem`. With `zoel` you have picked an exact match, so there is nothing to leave open.
 
 A tie says only that the two match. It doesn't say that either one has the quality: `zazozon zalazun zoel gamahum` can describe two people who are both hardly challenging.
 
@@ -262,12 +272,12 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 *Azozon is about as angry as Alazun.*
 :::
 
-**5.** `zalazun zol gahunom.`
+**5.** `zalazun zahelan wohevem zoem gahunom.`
 
 ::: details Show answer
-[z-Alazun | z-rank/more | g-intensity]
+[z-Alazun | z-Ahelan | w-UNPICKED | z-equal-rank.open | g-intensity]
 
-*Alazun is the most intense.*
+*Alazun is as intense as Ahelan; I'm not saying how closely.*
 :::
 
 **6.** `zazozon zahelan zol guzemel.`

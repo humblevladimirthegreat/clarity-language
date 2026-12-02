@@ -22,19 +22,19 @@ As a plain noun, the root keeps its own meaning (`zowal` *a test tube*).
 
 > `zazozon howam varuyol.`
 >
-> z-Azozon | h-ATTEMPT-unstated | v-write
+> z-Azozon | h-ATTEMPT-real-go | v-write
 >
 > "Azozon tries to write."
 
 #### Endings: commitment
 <a id="attempt-commitment"></a>
 
-English *keeps trying*, *tries*, and *gives it a shot* say how far an attempt will go. On `owa`, the endings `-l` / `-m` / `-r` say the same. `-n` is ordinary [proper](proper-names.md#proper-name--n). If you do not know, use `-m`.
+English *keeps trying*, *gives it a real go*, and *gives it a shot* say how far an attempt will go. On `owa`, the endings `-l` / `-m` / `-r` say the same. `-m` is the middle: a proper effort, dropped if a fair try fails. `-n` is ordinary [proper](proper-names.md#proper-name--n). When you are unsure how committed an attempt is, `-m` is the best guess ([when unsure](/knowing#when-unsure)).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | **`howal`** | committed | *commits to trying …* / *keeps trying to …* until it works or is ruled out | `-l` the full run |
-| **`howam`** | unstated (soft default) | *tries to …* | `-m` middle |
+| **`howam`** | a real go | *tries to …* / *gives … a real go*: a proper effort, dropped if a fair try fails | `-m` middle |
 | **`howar`** | trial run | *tries out …* / *gives … a shot*: a low-stakes probe, and failing is useful to know | `-r` ≈ right now (a small sample) |
 
 > `zalazun howar vozuyel.`
@@ -92,7 +92,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 
 | English | Ageben | Cue |
 |---------|--------|-----|
-| *attempt-unstated* | `howam` | 🧪 from *test tube*: try a sample |
+| *attempt-real-go* | `howam` | 🧪 from *test tube*: try a sample |
 
 **Review:**
 
@@ -139,7 +139,7 @@ z-Alazun | h-ATTEMPT-trial | v-write | [using | b-pencil]
 ::: details Show answer
 `zalazun howam vabahom xen zalazur vuzuvel.`
 
-[z-Alazun | h-ATTEMPT-unstated | v-wait | x-or-else | z-←Alazun | v-stand]
+[z-Alazun | h-ATTEMPT-real-go | v-wait | x-or-else | z-←Alazun | v-stand]
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}

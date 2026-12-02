@@ -34,6 +34,7 @@ export const SLOT_FEATURES = [
   "tag pronoun",
   "role pointer",
   "plural -x",
+  "unpicked marker host",
 ] as const;
 export type SlotFeature = (typeof SLOT_FEATURES)[number];
 

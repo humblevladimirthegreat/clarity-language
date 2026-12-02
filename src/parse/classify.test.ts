@@ -95,6 +95,11 @@ describe("classify", () => {
     assert.equal(word.overlay, undefined);
   });
 
+  it("reads the unpicked marker wohevem as an overlay of its own kind", () => {
+    const word = expectOverlay("wohevem", "unpicked");
+    assert.equal(word.overlay?.gloss, "UNPICKED");
+  });
+
   it("overlay mood on residue and former-climate", () => {
     const residue = expectOverlay("haram");
     assert.equal(residue.overlay?.kind, "residue");

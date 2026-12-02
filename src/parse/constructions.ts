@@ -148,7 +148,7 @@ export const SENTENCE_CONSTRUCTIONS: Record<string, ConstructionEntry> = {
   "npJoinClose.JoinZ": { anchor: "joins.md#and-lists-a", summary: "/z/ join fence" },
   "npJoinClose.JoinD": { anchor: "joins.md#and-lists-a", summary: "/d/ join fence" },
   "npJoinClose.JoinB": { anchor: "joins.md#and-lists-a", summary: "/b/ join fence" },
-  "npJoinClose.W": { anchor: "list-structure.md#respectively", summary: "respectively /w/ before a noun join word" },
+  "npJoinClose.W": { anchor: "comparatives.md#equatives-oe-shared-scale", summary: "a /w/ word before a noun join word: the unpicked marker `wohevem` on the tie `zoem`, later respectively `wubam`" },
   "npJoinClose.factor": { anchor: "comparative-arity.md#factor", summary: "ratio number after an equative scale" },
   "npJoinClose.sharedAfterJoin": { anchor: "joins.md#right-close", summary: "shared word after a noun join" },
   "npJoinClose.joinLandmark": { anchor: "hooked-joins.md#hooked-joins", summary: "a hooked join's bl- landmark" },
@@ -283,7 +283,7 @@ export const WORD_XFAMILY_CONSTRUCTIONS: Record<XFamily, ConstructionEntry> = {
     anchor: "sakes.md#met",
     summary: "sake word",
     reader:
-      "A sake word `SAKE-STANCE-ending` (competence, relatedness, pleasure, purpose, …) says how something stands toward that payoff, for the speaker unless a holder, or a `b-` right after it, says whose (after a feeling whose urge moves you, that `b-` is instead what the urge is about). `met` = it serves it, `unmet` = it costs it, `motive` = done for that payoff, `ought` = advice that the act would serve it (`-unasked` not asked for, `-invited` asked for, `-tryout` worth a try); with `ought` the verb is what ought to happen, not what happens. On `g-` after a noun it is about that thing of mine; on `th-` it is about the whole event: `z-X | v-sing | th-pleasure-met-any-term` = X sings, and I enjoy it. With a capital tail (`-STAYING-FLEETING`, `-AIMED-OPEN`) it is the speaker's feeling about it, said piece by piece: the sake part says what happened to the payoff, the urge says which way the feeling pulls (STAYING stay with it, AIMED act on someone, TOWARD turn to someone, GIVING do something for someone, RESISTING push back, AWAY get away, RELEASING let go, PLACATING keep the peace, HELD frozen or holding it in, UNPLACED no clear pull), and the last part how long the feeling lasts (SETTLED it has set in, OPEN unsaid, FLEETING a passing wave). An English emotion word may sum it up (`th-competence-met-any-term-TOWARD-OPEN` = proud, and I want to show someone), but keep the pull it names. `[w-FEELING | g-stimulus]` after a noun = that feeling about the noun.",
+      "A sake word `SAKE-STANCE-ending` (competence, relatedness, pleasure, purpose, …) says how something stands toward that payoff, for the speaker unless a holder, or a `b-` right after it, says whose (after a feeling whose urge moves you, that `b-` is instead what the urge is about). `met` = it serves it, `unmet` = it costs it, `motive` = done for that payoff, `ought` = advice that the act would serve it (`-unasked` not asked for, `-invited` asked for, `-tryout` worth a try); on `met` and `motive` the ending says how far the payoff reaches (`-lasting`, `-for-a-while` a stretch such as this week, `-immediate`); with `ought` the verb is what ought to happen, not what happens. On `g-` after a noun it is about that thing of mine; on `th-` it is about the whole event: `z-X | v-sing | th-pleasure-met-for-a-while` = X sings, and I enjoy it. With a capital tail (`-STAYING-FLEETING`, `-AIMED-LINGERING`) it is the speaker's feeling about it, said piece by piece: the sake part says what happened to the payoff, the urge says which way the feeling pulls (STAYING stay with it, AIMED act on someone, TOWARD turn to someone, GIVING do something for someone, RESISTING push back, AWAY get away, RELEASING let go, PLACATING keep the peace, HELD frozen or holding it in, UNPLACED no clear pull), and the last part how long the feeling lasts (SETTLED it has set in, LINGERING it stays a while, then passes, FLEETING a passing wave). An English emotion word may sum it up (`th-competence-met-for-a-while-TOWARD-LINGERING` = proud, and I want to show someone), but keep the pull it names. `[w-FEELING | g-stimulus]` after a noun = that feeling about the noun.",
   },
   scope: { anchor: "label-seams.md#reach-vowels", summary: "label reach" },
   hookPrefix: {
@@ -302,7 +302,7 @@ export const WORD_XFAMILY_CONSTRUCTIONS: Record<XFamily, ConstructionEntry> = {
     anchor: "holder.md#naming-a-holder",
     summary: "holder seam",
     reader:
-      "`th-TAG-X` (a stance tag joined to a person X, or `←X`, one already named): the sentence gives that person's view, and the tag says how the speaker knows it. `th-CLUES-X` = I gather X thinks …; `th-MAY-X` = maybe X thinks …. Every other `th-` word in that sentence (a want, plan, decision, or feeling) is then X's, not the speaker's: `th-WANT-unstated | th-CLUES-X` = I gather X wants …; a feeling word with `th-CLUES-listener` = it sounds like you feel that. With `th-CLUES-interlocutors` the view is one the speaker claims you both share: `z-interlocutors | th-CLUES-interlocutors | th-WANT-unstated | v-walk` = I gather we both want to walk. In a question, the holder asks how the listener can tell: `y-question | z-X | v-walk | th-CLUES-X | th-WANT-unstated` = can you tell whether X wants to walk? A speaker attitude (`th-hope`) stays the speaker's after a holder.",
+      "`th-TAG-X` (a stance tag joined to a person X, or `←X`, one already named): the sentence gives that person's view, and the tag says how the speaker knows it. `th-CLUES-X` = I gather X thinks …; `th-MAY-X` = maybe X thinks …. Every other `th-` word in that sentence (a want, plan, decision, or feeling) is then X's, not the speaker's: `th-WANT-these-days | th-CLUES-X` = I gather X wants …; a feeling word with `th-CLUES-listener` = it sounds like you feel that. With `th-CLUES-interlocutors` the view is one the speaker claims you both share: `z-interlocutors | th-CLUES-interlocutors | th-WANT-these-days | v-walk` = I gather we both want to walk. In a question, the holder asks how the listener can tell: `y-question | z-X | v-walk | th-CLUES-X | th-WANT-these-days` = can you tell whether X wants to walk? A speaker attitude (`th-hope`) stays the speaker's after a holder.",
   },
   ability: { anchor: "can-and-cant.md#ability", summary: "ability (x + vowel); conversation-length bids reuse the same shape on a citation" },
   numeric: {
@@ -433,7 +433,7 @@ export const READING_CONSTRUCTIONS = {
     anchor: "feelings.md#feeling-whose-stake",
     summary: "a bl- word after a STAYING, HELD, or UNPLACED feeling: whose stake it is",
     reader:
-      "After a feeling with the urge STAYING, HELD, or UNPLACED, a `bl-` word says whose stake it is: the payoff is that person's, and the feeling is still the speaker's. `th-autonomy-unmet-irreversible-STAYING-OPEN | bl-X` = X lost their say for good, and I'm sitting with that.",
+      "After a feeling with the urge STAYING, HELD, or UNPLACED, a `bl-` word says whose stake it is: the payoff is that person's, and the feeling is still the speaker's. `th-autonomy-unmet-irreversible-STAYING-LINGERING | bl-X` = X lost their say for good, and I'm sitting with that.",
   },
 } satisfies Record<string, ConstructionEntry>;
 
@@ -819,6 +819,10 @@ const PURPOSE_READER =
 const OVERLAY_READERS: Readonly<Record<string, string>> = {
   "overlay.ovam.th": PURPOSE_READER,
   "overlay.ovam.g": PURPOSE_READER,
+  "overlay.ohevem.w":
+    "`w-UNPICKED` before a word in `-m` leaves that word's ending choice open: `z-X | [w-UNPICKED | th-MAY] | v-cry` = X may cry, said with no claim about what follows (MAY alone, not *we'll see*). It never adds a meaning of its own; drop it and the `-m` word reads as its usual middle.",
+  "overlay.ohevem.g":
+    "`g-UNPICKED` right after a stand-in on `-rm` (or `gl-UNPICKED` right before it) leaves the stand-in's ending choice open: `z-X | v-tell | b-Y | [d-to-clause.open | g-UNPICKED] | v-sit` = X tells Y to sit, with no claim whether that is the whole instruction or only its gist. It never adds a meaning of its own; drop it and the stand-in reads as its usual `-rm`.",
 };
 
 /** Every construction ID → entry, including one `overlay.*` entry per closed overlay row. */
@@ -986,7 +990,30 @@ export const REJECTIONS = {
   sayHost: { anchor: "permission-consent.md#permission", summary: "a bl- word after a say word names someone over the act (v), or the one party under pair reach e; a participant's say needs no bl- word" },
   saySpeaker: { anchor: "permission-consent.md#permission", summary: "a bare v say word on -m is the speaker saying so, so in a statement where the speaker is a participant name whose say it is: the rules (hwuvol), a person (hwuvom bl-), custom (hwuvor), or the speaker's own part (hwuzom)" },
   hingeOffsetWarrant: { anchor: "dated-channel.md#counting-from-now", summary: "a signed offset on a time hinge needs a command, request, prohibition, PLAN, or channel in its clause" },
-  joinDetail: { anchor: "list-structure.md#respectively", summary: "the only /w/ before a join word is respectively (`wubam`), and it goes only there, on a closed (-l) or open (-m) and-list" },
+  joinDetail: {
+    anchor: "list-structure.md#respectively",
+    summary: "the only /w/ before a join word is respectively (`wubam`), and it goes only there, on a closed (-l) or open (-m) and-list; the one other is the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on -m",
+  },
+  unpickedHost: {
+    anchor: "knowing.md#when-unsure",
+    summary: "the unpicked marker `wohevem` goes right before a /th/, /h/, /ɡ/ or /w/ word whose ending it leaves unclaimed; never before a /y/ act word, since how firmly you hold your own act is yours to set",
+  },
+  unpickedEnding: {
+    anchor: "knowing.md#when-unsure",
+    summary: "the word after the unpicked marker `wohevem` ends in -m, the placeholder, and a stand-in beside `gohevem` / `glohevem` ends in -rm; with another ending you have picked, so drop the marker",
+  },
+  unpickedJoin: {
+    anchor: "list-structure.md#respectively",
+    summary: "before a join word the unpicked marker `wohevem` goes only on the tie `zoem` or a hooked join on -m (`zexam`), whose ending picks from a set; an and-list's or rank join's ending is never left open",
+  },
+  unpickedStandIn: {
+    anchor: "stand-in-vowels.md#stand-in",
+    summary: "on a stand-in the unpicked marker is /ɡ/: `gohevem` right after it or `glohevem` right before it (`dorm gohevem`), never `wohevem`; `gohevem` beside any other word has no reading",
+  },
+  unpickedContent: {
+    anchor: "knowing.md#when-unsure",
+    summary: "the unpicked marker `wohevem` goes before a word whose ending picks from a set, such as MAY `thomam`; an ordinary noun or adjective's ending picks a sense, which is never left open",
+  },
   respectivePartner: { anchor: "list-structure.md#respectively", summary: "a respectively list pairs with another and-list of the same length in its clause" },
   wNoHost: {
     anchor: "clause.md#adjective-detail-w",

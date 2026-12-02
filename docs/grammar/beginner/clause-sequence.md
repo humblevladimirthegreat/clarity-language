@@ -45,7 +45,7 @@ The table below puts the same ending on two more join vowels. To remember the th
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| `xan` | sequence add | *and then…* | `a` ≈ add |
+| `xan` | sequence add | *and then* | `a` ≈ add |
 | `xen` | sequence fallback | *failing that…*; *otherwise…* | `e` ≈ choice |
 | `xun` | sequence deny | *and then not…* | `u` ≈ undo |
 

@@ -14,6 +14,7 @@ import { hingeGloss, isHinge } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
 import { frameEntry } from "./entries.js";
+import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
 
 /**
  * The stance frames this file writes, by family and key, with the letter each is written on: MAY (knowing.md#may),
@@ -45,9 +46,11 @@ const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "t
 
 /**
  * True when the frame is a MAY or channel word with nothing on it but its gloss, ending and a hosted `bl-` word, or a
- * holder on its seam (holder.md#naming-a-holder), whose `-x` the reader copies onto the word as `plural`.
+ * holder on its seam (holder.md#naming-a-holder), whose `-x` the reader copies onto the word as `plural`; the unpicked
+ * marker before it (knowing.md#when-unsure) is written with it (unpicked.ts).
  */
-export function isStanceWord(frame: MeaningFrame): boolean {
+export function isStanceWord(marked: MeaningFrame): boolean {
+  const frame = withoutUnpicked(marked);
   if (STANCE_WORDS[frame.key]?.[0] !== frame.family) return false;
   // A sake word on the event (sakes.md#word-shape) is a `/th/` word placed as a stance word (clause.md#stance-th).
   if (frame.family === "sake") return frame.values.pos === "th" && isSakeWord(frame);
@@ -85,9 +88,15 @@ export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): strin
 /**
  * A MAY or channel word: `th-` and the reader's gloss of its sense, which holds its ending's meaning (`PATTERN.weak`,
  * `MAY-who-knows`, evidentiality.md#evidence-strength, knowing.md#follow-up-endings-may); a hosted source or offset is
- * its `bl-` word right after it (evidentiality.md#source, dated-channel.md#counting-from-now).
+ * its `bl-` word right after it (evidentiality.md#source, dated-channel.md#counting-from-now). The unpicked marker
+ * (knowing.md#when-unsure) goes right before it, in its unit (unpicked.ts).
  */
 export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame): string {
+  return unit(unpickedPieces(frame, (own) => bareStanceWordGloss(own, tables, holder)));
+}
+
+/** A MAY or channel word with no unpicked marker before it, as {@link stanceWordGloss} writes it. */
+function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder?: MeaningFrame): string {
   if (frame.family === "sake") {
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
     return sakeWordGloss(frame, tables);

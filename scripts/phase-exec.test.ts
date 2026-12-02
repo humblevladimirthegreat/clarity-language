@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { buildPrompt, claudeArgs, claudeEnv, parseArgs, recordEnd, recordStart, reportRel, resultLine } from "./phase-exec.ts";
+import { buildPrompt, claudeArgs, claudeEnv, parseArgs, recordEnd, recordStart, reportRel, resultLine, versionAtLeast } from "./phase-exec.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -70,5 +70,16 @@ describe("phase-exec run record", () => {
     assert.equal(lines.length, 2);
     assert.deepEqual(lines[0], { proposal: "a.md", phase: 1, session: "s1", start: "t1", end: "t3", exit: 0, report: "r.md" });
     assert.deepEqual(lines[1], { proposal: "a.md", phase: 2, session: "s2", start: "t2" });
+  });
+});
+
+describe("phase-exec claude version", () => {
+  it("accepts the floor and later, and refuses older or unreadable versions", () => {
+    assert.equal(versionAtLeast("2.1.332 (Claude Code)", "2.1.332"), true);
+    assert.equal(versionAtLeast("2.1.334 (Claude Code)", "2.1.332"), true);
+    assert.equal(versionAtLeast("2.2.0 (Claude Code)", "2.1.332"), true);
+    assert.equal(versionAtLeast("2.1.285 (Claude Code)", "2.1.332"), false);
+    assert.equal(versionAtLeast("1.9.999", "2.1.332"), false);
+    assert.equal(versionAtLeast("", "2.1.332"), false);
   });
 });

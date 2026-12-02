@@ -55,14 +55,14 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 26 | Go away! | `yol vavobolum.` | y-command \| v-go-recede | covered |
 | 27 | Let's go! | `yom zayan vavobol.` | y-request \| z-interlocutors \| v-go | covered |
 | 28 | You should go. | `zawan vavobol thudathem.` | z-listener \| v-go \| th-sake-ought-unasked | covered |
-| 29 | I will be happy to go. | `zuwen thagom vavobol thodethamam.` | z-speaker \| th-plan-itinerary \| v-go \| th-pleasure-met-any-term-STAYING-OPEN | covered |
+| 29 | I will be happy to go. | `zuwen thagom vavobol thodethamam.` | z-speaker \| th-plan-itinerary \| v-go \| th-pleasure-met-for-a-while-STAYING-LINGERING | covered |
 | 30 | He will arrive soon. | `zazozon theyom blrawum vavurol.` | z-Azozon \| [th-CLUES \| b-+-e-.about] \| v-arrival | covered |
 | 31 | The baby's ball has rolled away. | `zobovel om beboyol haram vuwovolum.` | `[z-ball \| [used-by \| b-baby]] \| h-RESIDUE \| v-wheel-recede` | covered |
 | 32 | The two boys are working together. | `zoboyolx gradol thugem vuzubamx.` | [z-boy-x \| g-two] \| th-LIVE \| v-effort-x | covered |
 | 33 | This mist will probably clear away. | `zovulul em buwen thral theyom blral vememulum.` | `[z-fog \| [near \| b-speaker]] \| th-likely \| [th-CLUES \| bl-later] \| v-melt-recede` | covered |
 | 34 | Lovely flowers are growing everywhere. | `zevelalx gahelam thugem velom el bual.` | [z-flower-x \| g-beauty] \| th-LIVE \| v-growth \| [at \| b-everything] | covered |
 | 35 | We should eat more slowly. | `zayan thubom zol huzezam vozedal thudathem.` | [z-interlocutors \| th-PATTERN \| z-rank/more \| h-slow] \| v-eat \| th-sake-ought-unasked | covered |
-| 36 | You have come too soon. | `zawan thudatham zuol bral vavobol oel buwen.` | [z-listener \| th-sake-met-any-term \| z-rank/less \| b-later] \| v-go \| [toward \| b-speaker] | covered |
+| 36 | You have come too soon. | `zawan thudatham zuol bral vavobol oel buwen.` | [z-listener \| th-sake-met-for-a-while \| z-rank/less \| b-later] \| v-go \| [toward \| b-speaker] | covered |
 | 37 | You must write more neatly. | `zawan thubom zol hozebum varuyol hwuvom.` | [z-listener \| th-PATTERN \| z-rank/more \| h-cleanliness] \| v-write \| h-episode-event-REQUIRE-said | covered |
 | 38 | Directly opposite stands a wonderful palace. | `honuhothayan zugahul gemem vuzuvel.` | h-north-th-interlocutors \| [z-castle \| g-amazement] \| v-stand | covered |
 | 39 | Henry's dog is lost. | `zodozel gadurum om bazozon.` | `[z-dog \| g-loss \| [used-by \| b-Azozon]]` | covered |
@@ -108,26 +108,26 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 79 | The west wind blew across my face like a friendly caress. | `zawulol gewuhol thevum vawulol hohom blovemel om buwen hewem blahuyal gazamam.` | `[z-wind \| g-west] \| th-MEMORY \| v-wind \| [h-across \| [bl-face \| [used-by \| b-speaker]]] \| [h-like \| [bl-hug \| g-goodwill]]` | covered |
 | 80 | The spool of thread rolled across the floor. | `zayulal thevum vuwovol hohom blohahalagulal.` | z-yarn \| th-MEMORY \| v-wheel \| [h-across \| b-floor] | covered |
 | 81 | A box of growing plants stood in the Window. | `zubogal gadam blabolelx gwuzelom thevum vuzuvel al buwohel.` | `[z-box \| [g-contents \| [bl-plant-x \| g-episode-agent-growth]]] \| th-MEMORY \| v-stand \| [in \| b-window]` | covered |
-| 82 | I am very happy. | `welazem thodethamam.` | [w-very \| th-pleasure-met-any-term-STAYING-OPEN] | covered |
+| 82 | I am very happy. | `welazem thodethamam.` | [w-very \| th-pleasure-met-for-a-while-STAYING-LINGERING] | covered |
 | 83 | These oranges are juicy. | `zadederx guhudal em buwen.` | `[z-←tangerine-x \| g-juice \| [near \| b-speaker]]` | covered |
 | 84 | Sea water is salty. | `zuam gohalaxowulal gozudal.` | [z-everything.open \| g-ocean-x-drinking-water] \| g-salt | covered |
 | 85 | The streets are full of people. | `zeyelx thubom zol gral al boraholx.` | [z-person-x \| th-PATTERN \| z-rank/more \| g-amount] \| [in \| b-road-x] | covered |
 | 86 | Sugar tastes sweet. | `zual gagedam godem thubom.` | [z-everything \| g-sugar] \| g-sweetness \| th-PATTERN | covered |
 | 87 | The fire feels hot. | `zavulur gohamul thugem.` | [z-←fire \| g-hot] \| th-LIVE | covered |
-| 88 | The little girl seemed lonely. | `thawethumoem theyomegoyor.` | th-relatedness-unmet-modifiable-TOWARD-OPEN \| th-CLUES-←girl | by design (G-01) |
+| 88 | The little girl seemed lonely. | `thawethumoem theyomegoyor.` | th-relatedness-unmet-modifiable-TOWARD-LINGERING \| th-CLUES-←girl | by design (G-01) |
 | 89 | The little boy's father had once been a sailor. | `glemugel zeyel gwozahaval growubal bloboyol gamezem helam.` | `[gl-male \| z-person \| g-role-agent-ship \| [g-#-e-1 \| [bl-boy \| g-small]]] \| h-FORMER` | covered |
 | 90 | I have lost my blanket. | `zuwen haram dayulam om buwen vadurum.` | `z-speaker \| h-RESIDUE \| [d-blanket \| [used-by \| b-speaker]] \| v-loss` | covered |
 | 91 | A robin has built his nest in the apple tree. | `zeruloxebezel haram dunolal voguyol al baledexedalol.` | z-red-x-bird \| h-RESIDUE \| d-nest \| v-construct \| [in \| b-apple-x-tree] | covered |
 | 92 | At noon we ate our lunch by the roadside. | `h_12 zuwenx thevum dulodal em buwenx vozedal om borahol.` | h-_12 \| z-speaker-x \| th-MEMORY \| [d-bento \| [used-by \| b-speaker-x]] \| v-eat \| [near \| b-road] | covered |
 | 93 | Mr. Jones made a knife for his little boy. | `zahelan thevum danewul vomuyal ol boboyol gamezem growabal blahelar.` | `z-Ahelan \| th-MEMORY \| d-knife \| v-manufacture \| [for \| [b-boy \| g-small \| [g-#-e1 \| bl-←Ahelan]]]` | covered |
-| 94 | Their voices sound very happy. | `welazem thodethamam thugemeyerx.` | [w-very \| th-pleasure-met-any-term-STAYING-OPEN] \| th-LIVE-←person-x | covered |
+| 94 | Their voices sound very happy. | `welazem thodethamam thugemeyerx.` | [w-very \| th-pleasure-met-for-a-while-STAYING-LINGERING] \| th-LIVE-←person-x | covered |
 | 95 | Is today Monday? | `yel ? zolerom grobal thugem.` | y-question \| [? \| z-weekday \| g-1st] \| th-LIVE | covered |
 | 96 | Have all the leaves fallen from the tree? | `yel ? zual golelel ul bedalol havem voduhol.` | y-question \| [? \| z-everything \| g-leaf] \| [from \| b-tree] \| h-already \| v-fall | covered |
 | 97 | Will you be ready on time? | `yel ? zawan theyom blral vabam hawerom.` | `y-question \| ? \| z-listener \| [th-CLUES \| bl-later] \| v-preparation \| h-punctuality` | covered |
 | 98 | Will you send this message for me? | `yom zawan demunam em buwen voboham hanem bluwen.` | `y-request \| z-listener \| [d-message \| [near \| b-speaker]] \| v-dispatch \| [h-on-behalf-of \| bl-speaker]` | covered |
 | 99 | Are you waiting for me? | `yel ? zawan duwen vabahom.` | y-question \| ? \| z-listener \| d-speaker \| v-wait | covered |
 | 100 | Is this the first kitten of the litter? | `yel ? zeboyoxogozer g#1e0 em buwen.` | `y-question \| [? \| z-baby-x-cat \| g-#-1e0 \| [near \| b-speaker]]` | covered |
-| 101 | Are these shoes too big for you? | `yel ? zuhobarx thudatham blawan zol gelazem.` | `y-question \| [? \| z-←shoe-x \| [th-sake-met-any-term \| bl-listener] \| z-rank/more \| g-big]` | covered |
+| 101 | Are these shoes too big for you? | `yel ? zuhobarx thudatham blawan zol gelazem.` | `y-question \| [? \| z-←shoe-x \| [th-sake-met-for-a-while \| bl-listener] \| z-rank/more \| g-big]` | covered |
 | 102 | How wide is the River? | `yel zowular wrar gagoram.` | `y-question \| z-←water \| [w-how-many \| g-width]` | covered |
 | 103 | Listen. | `yol vebam.` | `y-command \| v-hearsay` | covered |
 | 104 | Sit here by me. | `yol vehohel om buwen.` | y-command \| v-sit \| [near \| b-speaker] | covered |
@@ -144,7 +144,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 115 | Is this tree an oak or a maple? | `yel zedalor guneduledalol gemalol ?gar.` | y-question \| z-←tree \| [g-oak \| g-maple \| ?g-wh] | covered |
 | 116 | Does the sky look blue or gray? | `yel zugalam gobulol gagulel ?gar thugem.` | `y-question \| [z-sky \| [g-blue \| g-gray \| ?g-wh]] \| th-LIVE` | covered |
 | 117 | Come with your father or mother. | `yol han bleyel growubal blawan vavobol oel buwen.` | `y-command \| [h-including \| [bl-person \| [g-#-e-1 \| bl-listener]]] \| v-go \| [toward \| b-speaker]` | covered |
-| 118 | I am tired, but very happy. | `zuwen gadamul. xugohum welazem thodethamam.` | z-speaker \| g-tired . x-but \| [w-very \| th-pleasure-met-any-term-STAYING-OPEN] | covered |
+| 118 | I am tired, but very happy. | `zuwen gadamul. xugohum welazem thodethamam.` | z-speaker \| g-tired . x-but \| [w-very \| th-pleasure-met-for-a-while-STAYING-LINGERING] | covered |
 | 119 | He played a tune on his wonderful flute. | `zazozon thevum dezurol vuwem aol buvorol gemem om bazozor.` | `z-Azozon \| th-MEMORY \| d-tune \| v-performance \| [using \| [b-flute \| g-amazement \| [used-by \| b-←Azozon]]]` | covered |
 | 120 | Toward the end of August the days grow much shorter. | `om b_#31,8 zazuromx thubom zuol welazem godurom thubom.` | [near \| b-_31,8] \| [z-day-x \| th-PATTERN \| z-rank/less \| [w-very \| g-duration]] \| th-PATTERN | covered |
 | 121 | A company of soldiers marched over the hill and across the meadow. | `aem bamahul gamezem zagayulx thevum vowurolx hohom blegudalx.` | `[over \| [b-mountain \| g-small]] \| z-guard-x \| th-MEMORY \| v-walk-x \| [h-across \| bl-greens-x]` | covered |
@@ -160,12 +160,12 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 131 | Take this note, carry it to your mother; and wait for an answer. | `yol demunam em buwen velobal oel beyel guvugel growubal blawan xal vabahom dezuyom.` | `y-command \| [[d-message \| [near \| b-speaker]] \| v-carry \| [toward \| [b-person \| g-female \| [g-#-e-1 \| bl-listener]]] \| x-and \| v-wait \| d-discourse]` | covered |
 | 132 | I awoke early, dressed hastily, and went down to breakfast. | `zuwen thubom zuol bral thevum vabuhol xan zuwen hadurom vedobal xan zuwen vavobol hoduhol oel bulodal gomurom.` | [[z-speaker \| th-PATTERN \| z-rank/less \| b-later] \| th-MEMORY \| v-up \| x-and-then \| z-speaker \| h-haste \| v-dress \| x-and-then \| z-speaker \| v-go \| h-down \| [toward \| [b-bento \| g-dawn]]] | covered |
 | 133 | Aha! I have caught you! | `!yalulun. zuwen haram dawan vamewul.` | !y-Alulun . z-speaker \| h-RESIDUE \| d-listener \| v-mousetrap | covered |
-| 134 | This string is too short! | `! zovular em buwen thudatham zuol guravam.` | [[! \| z-←thread \| [near \| b-speaker]] \| th-sake-met-any-term \| z-rank/less \| g-length] | covered |
+| 134 | This string is too short! | `! zovular em buwen thudatham zuol guravam.` | [[! \| z-←thread \| [near \| b-speaker]] \| th-sake-met-for-a-while \| z-rank/less \| g-length] | covered |
 | 135 | Oh, dear! the wind has blown my hat away! | `!yewemun. zawulor haram dazobul om buwen vawulolum.` | `!y-Ewemun . z-←wind \| h-RESIDUE \| [d-sun-hat \| [used-by \| b-speaker]] \| v-wind-recede` | covered |
-| 136 | Alas! that news is sad indeed! | `!yagamun. zunonar wawethumam goyom.` | !y-Agamun . z-←newspaper \| [w-relatedness-unmet-modifiable-STAYING-OPEN \| g-stimulus] | covered |
+| 136 | Alas! that news is sad indeed! | `!yagamun. zunonar wawethumam goyom.` | !y-Agamun . z-←newspaper \| [w-relatedness-unmet-modifiable-STAYING-LINGERING \| g-stimulus] | covered |
 | 137 | Whew! that cold wind freezes my nose! | `!yuvumen. zawulor gogomul donebel gobom bluwen vuzulel.` | !y-Uvumen . [z-←wind \| g-cold] \| [d-nose \| [g-part-of \| b-speaker]] \| v-ice | covered |
-| 138 | Are you warm enough now? | `yel ? zawan thudatham zoel gohamul thabem blagorum gramol.` | `y-question \| [? \| z-listener \| th-sake-met-any-term \| z-equal-rank \| g-hot] \| [th-INTUITION \| [bl-hour \| g-zero]]` | covered |
-| 139 | They heard the warning too late. | `zeyelx thudatham zol bral thevum dewugul vebal.` | [z-person-x \| th-sake-met-any-term \| z-rank/more \| b-later] \| th-MEMORY \| d-warning \| v-hear | covered |
+| 138 | Are you warm enough now? | `yel ? zawan thudatham zoel gohamul thabem blagorum gramol.` | `y-question \| [? \| z-listener \| th-sake-met-for-a-while \| z-equal-rank \| g-hot] \| [th-INTUITION \| [bl-hour \| g-zero]]` | covered |
+| 139 | They heard the warning too late. | `zeyelx thudatham zol bral thevum dewugul vebal.` | [z-person-x \| th-sake-met-for-a-while \| z-rank/more \| b-later] \| th-MEMORY \| d-warning \| v-hear | covered |
 | 140 | We are a brave people, and love our country. | `zuwenx galazum xal zuwenx dahal om buwenx volamal.` | `[z-speaker-x \| g-courage \| x-and \| z-speaker-x \| [d-country \| [used-by \| b-speaker-x]] \| v-love]` | covered |
 | 141 | All the children came except Mary. | `zual gohoyol ul zalazun thevum vavurol.` | [z-everything \| g-child] \| except \| z-Alazun \| th-MEMORY \| v-arrival | covered |
 | 142 | Jack seized a handful of pebbles and threw them into the lake. | `zahelan thevum dahebal gadam blarolelx gamezem vovebel xan zahelar darolerx vobovol al begavom.` | [z-Ahelan \| th-MEMORY \| [d-hand \| [g-contents \| [b-rock-x \| g-small]]] \| v-fist \| x-and-then \| z-←Ahelan \| d-←rock-x-x \| v-throw \| [in \| b-lake]] | covered |
@@ -179,13 +179,13 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 150 | We visited my uncle's village, the largest village in the world. | `zuwenx thevum dahaham om beyel gemugel growamol bleyel growubal bluwen vowurolol. zahahar zol gelazem al bogugal.` | `z-speaker-x \| th-MEMORY \| [d-locality \| [used-by \| [b-person \| g-male \| [g-#-e0 \| [bl-person \| [g-#-e-1 \| bl-speaker]]]]]] \| v-attend . [z-←locality \| z-rank/more \| g-big] \| [in \| b-globe]` | covered |
 | 151 | We learn something new each day. | `zuwenx veluyol dar gunonam hrabal hrubal blazurom.` | z-speaker-x \| v-learn \| [d-something \| g-news] \| h-one \| [h-divided-by-one \| b-day] | covered |
 | 152 | The market begins five minutes earlier this week. | `zudaham thubom zuel bral bumurom g+5 vebugol herom blagoror om buwen.` | [z-market \| th-PATTERN \| z-rank/less \| b-later] \| [b-minute \| g-five.short] \| v-begin \| [h-while \| [b-←calendar \| [near \| b-speaker]]] | covered |
-| 153 | Did you find the distance too great? | `yel ? zuravam thudatham blawan zol gelazem thevum.` | `y-question \| [? \| z-length \| [th-sake-met-any-term \| bl-listener] \| z-rank/more \| g-big] \| th-MEMORY` | covered |
+| 153 | Did you find the distance too great? | `yel ? zuravam thudatham blawan zol gelazem thevum.` | `y-question \| [? \| z-length \| [th-sake-met-for-a-while \| bl-listener] \| z-rank/more \| g-big] \| th-MEMORY` | covered |
 | 154 | Hurry, children. | `yohoyolx. yel vadurom.` | y-child-x . y-command \| v-haste | covered |
 | 155 | Madam, I will obey your command. | `yawan. zuwen thagom vuhozam dawan.` | y-listener . z-speaker \| th-plan-itinerary \| v-conformity \| d-listener | covered |
 | 156 | Here under this tree they gave their guests a splendid feast. | `zeyelx thevum om buwen hoduhol bledalor vewal beyelx gabodum bleyerx dulodal gemem.` | z-person-x \| th-MEMORY \| [near \| b-speaker] \| [h-down \| b-←tree] \| v-present \| [b-person-x \| [g-hospitality \| b-←person-x-x]] \| [d-bento \| g-amazement] | covered |
 | 157 | In winter I get up at night, and dress by yellow candlelight. | `zuwen huam herom blugebam vabuhol herom blanurul xal zuwen vedobal aol bagewol guyulol.` | `[z-speaker \| h-always.open \| [h-while \| bl-winter] \| v-up \| [h-while \| bl-night] \| x-and \| z-speaker \| v-dress \| [using \| [b-candle \| g-yellow]]]` | covered |
 | 158 | Tell the last part of that story again. | `yol herugom duvahum gobom blonom vezuyol.` | `y-command \| h-again \| [d-terminus \| [g-part-of \| bl-tale]] \| v-tell` | covered |
-| 159 | Be quick or you will be too late. | `yol gadurom xel zawan thudatham zol bral vavurol.` | y-command \| [g-haste \| x-or-exactly-one \| [z-listener \| th-sake-met-any-term \| z-rank/more \| b-later] \| v-arrival] | covered |
+| 159 | Be quick or you will be too late. | `yol gadurom xel zawan thudatham zol bral vavurol.` | y-command \| [g-haste \| x-or-exactly-one \| [z-listener \| th-sake-met-for-a-while \| z-rank/more \| b-later] \| v-arrival] | covered |
 | 160 | Will you go with us or wait here? | `yel ? zawan thagom han bluwenx vavobol xel zawan thagom vabahom om buwen.` | `y-question \| [? \| z-listener \| th-plan-itinerary \| [h-including \| bl-speaker-x] \| v-go \| x-or-exactly-one \| z-listener \| th-plan-itinerary \| v-wait \| [near \| b-speaker]]` | covered |
 | 161 | She was always, shabby, often ragged, and on cold days very uncomfortable. | `zalazun thevum hual gelahum. zalazun thubom zol hral welazem gelahum thevum. zalazun thevum welazem gahuyam gul herom blazuromx gogomul.` | `z-Alazun \| th-MEMORY \| h-always-except \| g-breakdown . [z-Alazun \| th-PATTERN \| z-rank/more \| h-how-often] \| [w-very \| g-breakdown] \| th-MEMORY . z-Alazun \| th-MEMORY \| [[w-very \| g-comfort] \| g-not] \| [h-while \| [bl-day-x \| g-cold]]` | covered |
 | 162 | Think first and then act. | `yol vevemel xan vuzubam.` | y-command \| [v-think \| x-and-then \| v-effort] | covered |
@@ -201,13 +201,13 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 172 | He proved himself trustworthy. | `zazozon thevum dazozor gegowom verenom.` | z-Azozon \| th-MEMORY \| [d-←Azozon \| g-trust] \| v-proof | covered |
 | 173 | We could see ourselves in the water. | `zuwenx thevum duwerx vayebel al bowulal.` | z-speaker-x \| th-MEMORY \| d-←speaker-x-x \| v-see \| [in \| b-drinking-water] | covered |
 | 174 | Do it yourself. | `yol zawan zal vuzubam.` | y-command \| [z-listener \| z-and] \| v-effort | covered |
-| 175 | I feel ashamed of myself. | `zuwen thawethumum.` | `z-speaker \| th-relatedness-unmet-modifiable-AWAY-OPEN` | covered |
+| 175 | I feel ashamed of myself. | `zuwen thawethumum.` | `z-speaker \| th-relatedness-unmet-modifiable-AWAY-LINGERING` | covered |
 | 176 | Sit here by yourself. | `yol zawan zal vehohel om buwen.` | y-command \| [z-listener \| z-and] \| v-sit \| [near \| b-speaker] | covered |
 | 177 | The dress of the little princess was embroidered with roses, the national flower of the Country. | `dedobal om begoyol gamezem gegobom venewul aol barelalx. zarelarx gevelal gobom blahal.` | `[d-dress \| [used-by \| [b-girl \| g-small \| g-leadership]]] \| v-needle \| [using \| b-rose-x] . [z-←rose-x-x \| g-flower \| [g-part-of \| bl-country]]` | covered |
 | 178 | They wore red caps, the symbol of liberty. | `zeyelx thevum dahobalx gerulol vedobal. zahobarx gezugal gehugom blezahem.` | z-person-x \| th-MEMORY \| [d-hat-x \| g-red] \| v-dress . [z-←hat-x \| g-symbols \| [g-about \| bl-liberty]] | covered |
 | 179 | With him as our protector, we fear no danger. | `han blazozon gagayul om buwenx zuwenx dugobum dul vevemul.` | `[h-including \| [bl-Azozon \| g-guard \| [used-by \| b-speaker-x]]] \| z-speaker-x \| [d-danger \| d-not] \| v-fear` | covered |
 | 180 | All her finery, lace, ribbons, and feathers, was packed away in a trunk. | `dual gerebom om balazun velobal al belobal.` | `[d-everything \| g-embellishment \| [used-by \| b-Alazun]] \| v-carry \| [in \| b-luggage]` | covered |
-| 181 | Light he thought her, like a feather. | `zazozon vevemel darl zalazun thudatham zuol garolem hewem bluvebol.` | `z-Azozon \| v-think \| d-that-clause \| [z-Alazun \| th-sake-met-any-term \| z-rank/less \| g-heavy] \| [h-like \| bl-feather]` | covered |
+| 181 | Light he thought her, like a feather. | `zazozon vevemel darl zalazun thudatham zuol garolem hewem bluvebol.` | `z-Azozon \| v-think \| d-that-clause \| [z-Alazun \| th-sake-met-for-a-while \| z-rank/less \| g-heavy] \| [h-like \| bl-feather]` | covered |
 | 182 | Every spring and fall our cousins pay us a long visit. | `zeyelx growabal bleyel growamol bleyel growubal bluwenx huam herom blual gahelom xal herom blual gavelum hodurom duwenx vowurolol.` | [[z-person-x \| [g-#-e1 \| [bl-person \| [g-#-e0 \| [bl-person \| [g-#-e-1 \| bl-speaker-x]]]]]] \| h-always.open \| [h-while \| [bl-everything \| g-spring]] \| x-and \| [h-while \| [bl-everything \| g-autumn]] \| h-duration \| d-speaker-x \| v-attend] | covered |
 | 183 | In our climate the grass remains green all winter. | `zual gegudal golol hawum herom blugebam am bogulum om buwenx.` | `[z-everything \| g-greens] \| g-green \| h-still \| [h-while \| [bl-winter \| [amid \| b-weather] \| [used-by \| b-speaker-x]]]` | covered |
 | 184 | The boy who brought the book has gone. | `zoboyol thevum danal velobal. zoboyor haram vavobolum.` | z-boy \| th-MEMORY \| d-book \| v-carry . z-←boy \| h-RESIDUE \| v-go-recede | covered |
@@ -260,7 +260,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-19, 21:** *came down* is *fall*; *has stopped* is *no longer* `huvum` (the rain no longer falls), so no *stop* verb is needed.
 - **STC-24, *once*:** FORMER `helam` (a past climate, not today's). *Here* is `em buwen`.
 - **STC-28, *should*:** prescription with the unnamed sake, `thudathem`. **STC-37, *must*:** `hwuvom`.
-- **STC-29, *happy to*:** emotion compose on `/th/`: pleasure met, STAYING, OPEN (`thodethamam`) — the speaker's own feeling, so no holder is needed.
+- **STC-29, *happy to*:** emotion compose on `/th/`: pleasure met, STAYING, LINGERING (`thodethamam`) — the speaker's own feeling, so no holder is needed.
 - **STC-33, *probably*:** stance number `thral` (*likely*, no figure).
 - **STC-38, *opposite*:** `honuhothayan` — in front, as the two of us face. *Directly* is dropped.
 - **STC-45, *village*:** *hut* in its abstract sense, `bahaham` (*locality*). *For a visit* is `thovam` + the *attend* compound as a noun.
@@ -287,7 +287,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-73, *your guests*:** people cannot take `om`, so *guests* is the *hospitality* tie (`gabodum blawan`); *from the city* goes before the noun with `gl-`, since two relation adjectives cannot follow one noun.
 - **STC-74, *sharply*:** `hanewum` (*severity*, the knife abstract). *Course turns* is `vazugom` (*turn*, the abstract on *refresh*).
 - **STC-75, 76, 78, 79:** an `/h/`-hosted `/b/` now keeps its adjectives (`hedam blamahulx gradol gadahom`, `hewem blemuyal gazamam`; parser fix).
-- **STC-82, 94, *happy*:** emotion compose, pleasure met, STAYING, OPEN (`thodethamam`). Someone else's feeling takes a holder (STC-88 `theyomegoyor`, STC-94 `thugemeyerx`); a holder can be a full-root resume, and a group takes **-x** (*those people*).
+- **STC-82, 94, *happy*:** emotion compose, pleasure met, STAYING, LINGERING (`thodethamam`). Someone else's feeling takes a holder (STC-88 `theyomegoyor`, STC-94 `thugemeyerx`); a holder can be a full-root resume, and a group takes **-x** (*those people*).
 - **STC-83, *these oranges*:** full-root resume (the ones we both see) plus *near me*; a new noun would read as *there are juicy oranges here*.
 - **STC-84, *sea water is salty*:** `zuam` + kind + `/ɡ/` is a property of every member, as a rule (exceptions not listed).
 - **STC-85, *full of people*:** approximated as *many people in the streets* (Typical bar). *Streets* is *road* (`boraholx`).

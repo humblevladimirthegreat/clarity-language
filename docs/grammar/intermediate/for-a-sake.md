@@ -18,11 +18,13 @@ English *for the sake of …* says what an act is for. Ageben says it with one s
 ### Motive (`tho`): time horizon
 <a id="sake-preference"></a>
 
-English *doing this for …* and *for the sake of …* name a **motive**: why the action is happening, as a description, not a *should*. Write `/th/` on the clause with the sake root, mid-word `th`, `o`, then an ending. That ending is the time horizon, on the same settled-to-passing scale as [met](/sakes#time-horizon-endings-on-met): whether the act serves the sake over time or right away. If you do not know, use `-m`. To say this is the usual reason, add `hual` after the motive word (`…thom` plus `hual`).
+English *doing this for …* and *for the sake of …* name a **motive**: why the action is happening, as a description, not a *should*. Write `/th/` on the clause with the sake root, mid-word `th`, `o`, then an ending. That ending is the time horizon, on the same settled-to-passing scale as [met](/sakes#time-horizon-endings-on-met): whether the act serves the sake over time or right away.
+
+`-m` is the middle, *for a while*: the payoff covers a stretch, such as this week or this project. When you are unsure of the horizon, `-m` is the best guess ([when unsure](/knowing#when-unsure)). To say this is the usual reason, add `hual` after the motive word (`…thom` plus `hual`).
 
 > `zuwen vezuyol thawethom.`
 >
-> z-speaker | v-tell | th-relatedness-motive-any-term
+> z-speaker | v-tell | th-relatedness-motive-for-a-while
 >
 > "I talk to feel connected."
 
@@ -45,7 +47,7 @@ Other jobs of English *for* use other forms:
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `…thol` | does this for the sake over time | *lasting* | `-l` ≈ lasting |
-| `…thom` | does this for the sake; time horizon unstated (soft default if unknown) | *for* | `-m` ≈ open |
+| `…thom` | does this for the sake over a stretch: this week, this project | *for a while* | `-m` middle |
 | `…thor` | does this for the sake right away | *immediate* | `-r` ≈ right now |
 
 Neither end is better; a good day needs both, and doing something for a payoff right now is often exactly what is needed. When the situation is what prompts the reason, say so with the [because hinge](/causation) and the situation as `/b/`.
@@ -87,7 +89,7 @@ A `/w/` word before a sake word on `/ɡ/` grades that adjective. A `/w/` sake wo
 
 > `zuwen vezuyol thuwathal thawethom.`
 >
-> z-speaker | v-tell | th-competence-met-lasting | th-relatedness-motive-any-term
+> z-speaker | v-tell | th-competence-met-lasting | th-relatedness-motive-for-a-while
 >
 > "I talk to feel connected, and it builds my confidence for the long run."
 
@@ -99,7 +101,7 @@ This holds on someone else's act too. `zazozon vezuyol thawetham` is *Azozon tal
 
 > `zazozon vezuyol thawethom blalazun.`
 >
-> z-Azozon | v-tell | [th-relatedness-motive-any-term | bl-Alazun]
+> z-Azozon | v-tell | [th-relatedness-motive-for-a-while | bl-Alazun]
 >
 > "Azozon talks for Alazun's sake." (Alazun's relatedness)
 
@@ -127,7 +129,7 @@ A sake word on the clause, with or without a `bl-` word, is your own remark on w
 
 > `yel zazozon vowurol thobatham.`
 >
-> y-question | z-Azozon | v-walk | th-physical-met-any-term
+> y-question | z-Azozon | v-walk | th-physical-met-for-a-while
 >
 > "Is Azozon walking? That would be good for my health."
 
@@ -202,7 +204,7 @@ z-Alazun | v-walk | th-relatedness-motive-lasting
 **1.** `zazozon vabuyal thawethom.`
 
 ::: details Show answer
-z-Azozon | v-pray | th-relatedness-motive-any-term
+z-Azozon | v-pray | th-relatedness-motive-for-a-while
 
 *Azozon prays, and to me it is about feeling connected.*
 :::
@@ -218,7 +220,7 @@ z-candle | g-relatedness-motive-lasting
 **3.** `zalazun vabuyal thawetham.`
 
 ::: details Show answer
-z-Alazun | v-pray | th-relatedness-met-any-term
+z-Alazun | v-pray | th-relatedness-met-for-a-while
 
 *Alazun prays, and that helps me feel connected.*
 :::
@@ -226,7 +228,7 @@ z-Alazun | v-pray | th-relatedness-met-any-term
 **4.** `zevelal wawethom goyom blahelan.`
 
 ::: details Show answer
-z-flower | [[w-relatedness-motive-any-term | g-stimulus] | bl-Ahelan]
+z-flower | [[w-relatedness-motive-for-a-while | g-stimulus] | bl-Ahelan]
 
 *The flower is for Ahelan's relatedness.* (not my flower)
 :::
@@ -246,7 +248,7 @@ z-flower | [g-relatedness-motive-lasting | bl-Azozon]
 ::: details Show answer
 `zuwen vanuvel thawethom.`
 
-z-speaker | v-kneel | th-relatedness-motive-any-term
+z-speaker | v-kneel | th-relatedness-motive-for-a-while
 
 **`tho`** gives your reason; **`the`** would say you *ought* to kneel.
 :::
@@ -258,7 +260,7 @@ z-speaker | v-kneel | th-relatedness-motive-any-term
 ::: details Show answer
 `zagewol gawetham.`
 
-z-candle | g-relatedness-met-any-term
+z-candle | g-relatedness-met-for-a-while
 
 A belonging's sake word is `/ɡ/` after the noun; on `/th/` it is about an event, here just the candle being there.
 :::

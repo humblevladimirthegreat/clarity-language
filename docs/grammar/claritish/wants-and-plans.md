@@ -5,7 +5,7 @@ Page shape read by code:
 - #gap: a level-2 section with id gap; each italic phrase in it raises the lesson's cue or is exempt (scripts/lint-claritish-editor.ts, src/claritish-editor/data.ts)
 - tables: each table row's spans are on the Claritish cheat sheet (scripts/lint-cheat-sheets.ts)
 - practice: numbered practice items, each a bold number, an italic prompt and an optional note, then the answer in a Show answer details block (src/claritish-editor/data.ts)
-Named by data: 4 cues (claritish-triggers.csv), 1 flow (claritish-flows.json), 2 cheat-sheet rows.
+Named by data: 5 cues (claritish-triggers.csv), 1 flow (claritish-flows.json), 2 cheat-sheet rows.
 Inbound links: npm run page-refs -- claritish/wants-and-plans.md
 -->
 
@@ -16,23 +16,23 @@ Inbound links: npm run page-refs -- claritish/wants-and-plans.md
 *I want to visit in March* and *I'm visiting in March* can sound like the same promise, so a wish said out loud is easily taken as a commitment you now owe someone. *I will* does not say how far a plan is worked out: whether you have backups, the steps, or only a direction. Ageben has separate words for a want and a plan, and the ending on each says how long the want lasts or how far the plan is worked out.
 
 ## The forms {#forms}
-<!-- Agent summary: two sets of drop-ins. Want `thalol` / `thalom` / `thalor`: you wish the act would happen; says nothing about meaning to do it. Plan `thagol` / `thagom` / `thagor`: you mean to do it. Neither claims the act happens. Placement: where English puts an adverb or tag, usually the end of the clause; covers its clause. No ending clearly fits → middle one: `thalom` (length unsaid), `thagom` (how much is worked out unsaid). Omit both when only saying what happens (plain *I'm visiting in March*). -->
+<!-- Agent summary: two sets of drop-ins. Want `thalol` / `thalom` / `thalor`: you wish the act would happen; says nothing about meaning to do it. Plan `thagol` / `thagom` / `thagor`: you mean to do it. Neither claims the act happens. Placement: where English puts an adverb or tag, usually the end of the clause; covers its clause. No ending clearly fits → middle one: `thalom` (these days: a want that holds through this stretch of life), `thagom` (how much is worked out unsaid). Omit both when only saying what happens (plain *I'm visiting in March*). -->
 
 The drop-ins in this lesson come in two sets of three. A want word says that you wish an act would happen, and it says nothing about whether you mean to do it. A plan word says that you mean to do the act. Neither word claims that the act will happen.
 
 | Drop-in | Meaning | Sounds like |
 |---------|---------|-------------|
-| `thalol` / `thalom` / `thalor` | want to: for a long time / for no stated length (the default) / right now, and it will pass | *shalom*: a wish for peace: something you want to happen |
+| `thalol` / `thalom` / `thalor` | want to: for a long time / these days (the most common) / right now, and it will pass | *shalom*: a wish for peace: something you want to happen |
 | `thagol` / `thagom` / `thagor` | mean to: with backups ready / with the steps laid out (the default) / with only the direction | *ah, go home*: you know every turn on the way home |
 
-Put the drop-in where English would put an adverb or a tag, usually at the end of the clause. Wherever it goes, it applies to the whole clause it sits in. When no ending clearly fits, use the middle one. `thalom` says you want to and leaves out how long, and `thagom` says you mean to without saying how much of the plan is worked out.
+Put the drop-in where English would put an adverb or a tag, usually at the end of the clause. Wherever it goes, it applies to the whole clause it sits in. When no ending clearly fits, use the middle one. `thalom` says you want to these days, a want that holds through this stretch of your life, and `thagom` says you mean to without saying how much of the plan is worked out.
 
 Leave both words out when you are only saying what happens. *I'm visiting in March* with nothing added says that the visit happens. *I'm visiting in March `thalom`* says that you want to visit, and it leaves open whether you will.
 
 ## What the ending says {#endings}
-<!-- Agent summary: endings follow the settled-to-passing scale from *How sure are you?*: `-l` lasting, `-m` the default, `-r` right now; each word gives them its own meaning. Want = how long the wanting lasts: `thalol` keeps coming back, `thalom` unsaid, `thalor` will pass. Plan = how fully worked out: `thagol` backups ready (hurdles anticipated and prepared for), `thagom` steps laid out or detail unsaid, `thagor` direction only, details open. No plan level is better; a direction often suits a small or early plan; for a plan that matters, have an answer to what could go wrong before saying `thagol`. `thagom` on your own plan implies no backups yet. -->
+<!-- Agent summary: endings follow the settled-to-passing scale from *How sure are you?*: `-l` lasting, `-m` the middle and most common, `-r` right now; each word gives them its own meaning. Want = how long the wanting lasts: `thalol` keeps coming back, `thalom` these days (holds through this stretch of life), `thalor` will pass. Plan = how fully worked out: `thagol` backups ready (hurdles anticipated and prepared for), `thagom` steps laid out or detail unsaid, `thagor` direction only, details open. No plan level is better; a direction often suits a small or early plan; for a plan that matters, have an answer to what could go wrong before saying `thagol`. `thagom` on your own plan implies no backups yet. -->
 
-The endings `-l`, `-m`, and `-r` are the three from *How sure are you?*, where they run from lasting to passing. Think of `-l` as *lasting*, `-m` as the default in the middle, and `-r` as *right now*. Each word gives the three endings a meaning of its own, in that same order.
+The endings `-l`, `-m`, and `-r` are the three from *How sure are you?*, where they run from lasting to passing. Think of `-l` as *lasting*, `-m` as the middle, the most common, and `-r` as *right now*. Each word gives the three endings a meaning of its own, in that same order.
 
 ### On a want {#on-a-want}
 
@@ -41,7 +41,7 @@ On a want word, the ending says how long the wanting lasts. For example, here is
 > I'm quitting my job `thalol`.  
 > I'm quitting my job `thalor`.
 
-With `thalol`, it is a want that keeps coming back, one you have had for a long time. With `thalor`, you feel like quitting right now, and the want will pass. The default, `thalom`, says you want to quit and leaves the length unsaid.
+With `thalol`, it is a want that keeps coming back, one you have had for a long time. With `thalor`, you feel like quitting right now, and the want will pass. The middle one, `thalom`, says you want to quit these days: the want holds through this stretch of your life.
 
 ### On a plan {#on-a-plan}
 
@@ -68,13 +68,13 @@ You know how far your own plan is worked out, so `thagom` about your own plan im
 *I'm going back to school `thalol`* is a want you have had for years, and it does not say that you will go. *I'm calling in sick `thalor`* is a want that will pass, perhaps by lunchtime. *I'm moving in the spring `thagol`* says the plan already covers what you will do if the lease falls through, while *we're redoing the kitchen `thagor`* says that only the idea is settled.
 
 ## Telling them apart {#telling-apart}
-<!-- Agent summary: near misses. Want vs plan: a spoken wish can sound like a plan; want word = a wish, no claim you mean to act; plan word = you mean to. Both together: want word first (`thalol` `thagom`). Plan vs forecast: English *I'm going to* = an intention or a forecast; a forecast (*I'm going to be late*) says what you expect to happen and takes no plan word; with `thagom` it becomes something you mean to do and no longer says it will happen. Whose: both words are the speaker's, even when someone else does the act (*Sam takes the late shift `thalom`* = you want Sam to); someone else's own want or plan has no drop-in here, so it stays English; in a question the word asks about the other person's want or plan (*Are you moving in the spring `thagom`?*). Wanting a thing: name the act that would get it (*I'm adopting a dog `thalom`*). -->
+<!-- Agent summary: near misses. Want vs plan: a spoken wish can sound like a plan; want word = a wish, no claim you mean to act; plan word = you mean to; *I'm going to* / *I'll* say neither, so ask whether you mean to do it. Both together: want word first (`thalol` `thagom`). Plan vs forecast: English *I'm going to* = an intention or a forecast; a forecast (*I'm going to be late*) says what you expect to happen and takes no plan word; with `thagom` it becomes something you mean to do and no longer says it will happen. Whose: both words are the speaker's, even when someone else does the act (*Sam takes the late shift `thalom`* = you want Sam to); someone else's own want or plan has no drop-in here, so it stays English; in a question the word asks about the other person's want or plan (*Are you moving in the spring `thagom`?*). Wanting a thing: name the act that would get it (*I'm adopting a dog `thalom`*). -->
 
 Four cases are easy to get wrong: a want and a plan, a plan and a forecast, whose want or plan a word means, and wanting a thing instead of an act.
 
 ### A want or a plan {#want-or-plan}
 
-A wish said out loud can sound like a plan, so the drop-in says which one you mean. *I'm going to learn Spanish `thalol`* says you have wanted to for a long time, and it does not say you mean to start. *I'm going to learn Spanish `thagom`* says you mean to, and that you have the steps laid out.
+A wish said out loud can sound like a plan, so the drop-in says which one you mean. *I'm going to learn Spanish `thalol`* says you have wanted to for a long time, and it does not say you mean to start. *I'm going to learn Spanish `thagom`* says you mean to, and that you have the steps laid out. English *I'm going to* and *I'll* can carry either one, so they don't tell you which word fits: ask yourself whether you only wish it or mean to do it.
 
 When you want something and also mean to do it, use both words, with the want word first. For example, *I'm going to learn Spanish `thalol` `thagom`* says that you have long wanted to and that you plan to.
 
@@ -138,7 +138,7 @@ I'm going to learn Spanish `thagom`.
 I'm skipping the party `thalor`.
 :::
 
-**8.** *I'm skipping the party.* (you want to; you aren't saying for how long)
+**8.** *I'm skipping the party.* (you want to these days; it isn't a passing urge or a lifelong wish)
 
 ::: details Show answer
 I'm skipping the party `thalom`.

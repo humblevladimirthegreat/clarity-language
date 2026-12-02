@@ -383,7 +383,7 @@ With no `/b/`, `thubom` is the item's own usual level or the usual case in the s
 
 > `zazozon thudatham zuol gabobem.`
 >
-> [z-Azozon | th-sake-met-any-term | z-rank/less | g-strength]
+> [z-Azozon | th-sake-met-for-a-while | z-rank/less | g-strength]
 >
 > "Azozon is not strong enough."
 

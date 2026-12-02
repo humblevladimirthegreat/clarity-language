@@ -17,9 +17,11 @@
 // result line is printed at exit:
 //   phase-exec: <report path> exit <code> session <uuid>
 //   phase-exec: FAIL report missing <report path> exit <code> session <uuid>
+// Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE and exits 2 with a
+// message when it is older, since an older Agent tool takes no `effort`.
 // The launcher exits with the process's exit code, or 1 when the report is missing or was not written
 // during this run (a report older than the start counts as missing).
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -29,6 +31,19 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+
+/** The oldest `claude` whose Agent tool takes `effort` in a `-p` process (2.1.285 does not), so units run at the plan's effort. */
+export const MIN_CLAUDE = "2.1.332";
+
+/** Whether `claude --version` output names a version at or above `min`; false when it names none. */
+export function versionAtLeast(text: string, min: string): boolean {
+  const found = /(\d+)\.(\d+)\.(\d+)/.exec(text);
+  if (!found) return false;
+  const have = found.slice(1).map(Number);
+  const want = min.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (have[i] !== want[i]) return have[i]! > want[i]!;
+  return true;
+}
 
 export type PhaseExecArgs = { name: string; phase: number; rest: boolean; model: string; effort: string };
 
@@ -146,6 +161,12 @@ async function main(): Promise<void> {
   }
   if (!proposalExists(args.name)) {
     console.error(`phase-exec: no proposal ${args.name}.md under docs/proposals/`);
+    process.exit(2);
+  }
+  const version = spawnSync("claude", ["--version"], { encoding: "utf8" });
+  if (version.error || !versionAtLeast(version.stdout ?? "", MIN_CLAUDE)) {
+    const have = version.error ? `could not run claude (${version.error.message})` : `claude is ${(version.stdout ?? "").trim() || "of unknown version"}`;
+    console.error(`phase-exec: ${have}; a full run needs ${MIN_CLAUDE} or later, whose Agent tool takes \`effort\`. Upgrade the claude on PATH, then launch again.`);
     process.exit(2);
   }
   const session = randomUUID();

@@ -80,7 +80,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   });
 
   it("a sake word and an attitude stay outside the question (for-a-sake.md#whose-stake, feelings.md#speaker-attitude)", () => {
-    const [sake] = scopeOf("y-question | z-Azozon | v-walk | th-physical-met-any-term");
+    const [sake] = scopeOf("y-question | z-Azozon | v-walk | th-physical-met-for-a-while");
     assert.deepEqual(orders(sake!), ["sake>force for-a-sake.md#whose-stake"]);
     const [attitude] = scopeOf("y-question | th-hope | z-Azozon | v-walk");
     assert.deepEqual(orders(attitude!), ["attitude>force feelings.md#speaker-attitude"]);

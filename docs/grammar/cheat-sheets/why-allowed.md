@@ -103,10 +103,10 @@ A sake is a kind of payoff. A sake word is a sake root, mid-word `th`, a stance 
 | Ending | Met `tha` | Unmet `thu` | Ought `the` | Motive `tho` | Stage |
 |--------|---------------|-----------------|-----------------|------------------|-------|
 | `-l` | [`…thal`](/sakes#time-horizon-endings-on-met) *lasting* | [`…thul`](/sakes#sake-changeability) *irreversible* | [`…thel`](/ought-for-a-sake#sake-force) *invited* | [`…thol`](/for-a-sake#sake-preference) *lasting* | B / I |
-| `-m` | [`…tham`](/sakes#time-horizon-endings-on-met) *unstated* | [`…thum`](/sakes#sake-changeability) *modifiable* | [`…them`](/ought-for-a-sake#sake-force) *unasked* | [`…thom`](/for-a-sake#sake-preference) *unstated* | B / I |
+| `-m` | [`…tham`](/sakes#time-horizon-endings-on-met) *for a while* | [`…thum`](/sakes#sake-changeability) *modifiable* | [`…them`](/ought-for-a-sake#sake-force) *unasked* | [`…thom`](/for-a-sake#sake-preference) *for a while* | B / I |
 | `-r` | [`…thar`](/sakes#time-horizon-endings-on-met) *immediate* | [`…thur`](/sakes#sake-changeability) *passing* | [`…ther`](/ought-for-a-sake#sake-force) *tryout* | [`…thor`](/for-a-sake#sake-preference) *immediate* | B / I |
 
-The scale runs `-l` most settled, `-m` the default, `-r` most passing. When unsure, use `-m`.
+The scale runs `-l` most settled, `-m` the middle, `-r` most passing. When unsure, use `-m`.
 
 <PageBreak />
 
@@ -131,7 +131,7 @@ A lone met word is a whole sentence about you: *my sake is met*. Sorry is about 
 | Ageben | Use | English | Stage |
 |--------|-----|---------|-------|
 | [`…thal`](/thanks-and-sorry#saying-thanks) | the help lasts | *that will stay with me* | I |
-| [`…tham`](/thanks-and-sorry#saying-thanks) | horizon unstated | *thank you* | I |
+| [`…tham`](/thanks-and-sorry#saying-thanks) | the help covers a stretch | *thank you* | I |
 | [`…thar`](/thanks-and-sorry#saying-thanks) | landed right when needed | *thanks, that got me through* | I |
 | [`…thul blawan`](/thanks-and-sorry#saying-sorry) | the harm is lasting | *I'm deeply sorry* | I |
 | [`…thum blawan`](/thanks-and-sorry#saying-sorry) | the harm can be softened | *I'm sorry* | I |
@@ -182,7 +182,7 @@ A [feeling word](/how-you-feel#feeling-word) is one word: the sake word, an urge
 | Ending | Use | English | Stage |
 |--------|-----|---------|-------|
 | [`-l`](/feelings#feeling-duration) | SETTLED | *it has settled in*: hours, days, a mood | I |
-| [`-m`](/how-you-feel#feeling-word) | OPEN | how long is not said | B |
+| [`-m`](/how-you-feel#feeling-word) | LINGERING | *it stays a while, then passes* | B |
 | [`-r`](/feelings#feeling-duration) | FLEETING | *a flash or a wave*: it will pass | I |
 
 Duration is how long the feeling lasts, not how strong it is. For strength, put a [degree word](/feelings#feeling-strength) on `/w/` before it. A feeling word takes one `bl-` word: after `e`, `oe`, `o`, `uo`, `u`, `ua`, or `ao` it names the [landmark](/how-you-feel#urge-landmark); after `a`, `ae`, or `ue` it names [whose stake](/feelings#feeling-whose-stake).

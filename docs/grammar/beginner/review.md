@@ -496,7 +496,7 @@ z-Azozon | v-departure | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
 ::: details Show answer
 `zuwen vudurol thuwathamam.`
 
-z-speaker | v-dance | th-competence-met-any-term-STAYING-OPEN
+z-speaker | v-dance | th-competence-met-for-a-while-STAYING-LINGERING
 
 Savoring stays in the feeling, so the urge is **`a`**; **`e`** would want to act on someone.
 

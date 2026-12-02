@@ -378,7 +378,7 @@ describe("run: a framed command fails closed", () => {
   }
 
   it("a sake or feeling word on the clause is your remark: the command runs and calls its handler; under a condition it is still beyond (for-a-sake.md#whose-stake, how-you-feel.md#feeling-word)", () => {
-    for (const gloss of ["y-command | v-walk | th-physical-met-any-term", "y-command | v-walk | [th-relatedness-motive-any-term | bl-Alazun]"]) {
+    for (const gloss of ["y-command | v-walk | th-physical-met-for-a-while", "y-command | v-walk | [th-relatedness-motive-for-a-while | bl-Alazun]"]) {
       const t = toy();
       const r = run(spell(gloss), createSession(t.host, tables));
       assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
@@ -386,11 +386,11 @@ describe("run: a framed command fails closed", () => {
       assert.equal(t.calls.length, 1);
     }
     const feeling = toy();
-    const f = run(spell("y-command | v-walk | th-relatedness-met-any-term-STAYING-OPEN"), createSession(feeling.host, tables));
+    const f = run(spell("y-command | v-walk | th-relatedness-met-for-a-while-STAYING-LINGERING"), createSession(feeling.host, tables));
     assert.equal(f.outcome, "ok", "a feeling word says how you feel (how-you-feel.md#feeling-word)");
     assert.equal(feeling.calls.length, 1);
     const t = toy({ accepts: () => [] });
-    const r = run(spell("y-command | v-sit | th-physical-met-any-term | [th-if | bl-that-clause] | z-Abodun | v-departure"), createSession(t.host, tables));
+    const r = run(spell("y-command | v-sit | th-physical-met-for-a-while | [th-if | bl-that-clause] | z-Abodun | v-departure"), createSession(t.host, tables));
     assert.equal(r.outcome, "beyond");
     assert.ok(r.beyond.some((p) => p.kind === "frame" && p.frame?.family === "hinge"));
     assert.ok(!r.beyond.some((p) => p.kind === "frame" && p.frame?.family === "sake"));
@@ -477,7 +477,7 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
   const COMMAND_OK: [string, string][] = [
     ["force", "y-command | y-command | v-walk"],
     ["force", "y-command | y-question | v-walk"],
-    ["sake", "y-command | v-walk | th-physical-met-any-term"],
+    ["sake", "y-command | v-walk | th-physical-met-for-a-while"],
     ["attitude", "y-command | th-revelation | v-walk"],
     ["attitude", "y-sleepy | y-command | v-walk"],
     ["binder", "y-command | d-door | v-open"],
@@ -491,7 +491,7 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["holder", "y-command | v-walk | th-REPORTED-Azozon"],
     ["hinge", "y-command | v-walk | [th-if | bl-rain]"],
     ["intention", "y-command | v-walk | th-plan-itinerary"],
-    ["intention", "y-command | v-walk | th-WANT-unstated"],
+    ["intention", "y-command | v-walk | th-WANT-these-days"],
     ["intention", "y-command | h-ATTEMPT-trial | v-walk"],
     ["ability", "y-command | h-ABIL-able | v-walk"],
     ["phase", "y-command | h-still | v-walk"],
@@ -575,7 +575,7 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["attitude", "y-question | th-hope | z-Alazun | b-Azozon | v-pay", false, "yes", 25],
     ["attitude", "y-sleepy | y-question | z-Alazun | b-Azozon | v-pay", false, "yes", 25],
     ["mirative", "y-question | z-Alazun | b-Azozon | v-pay | th-MIRATIVE", false, "yes", 25],
-    ["sake", "y-question | z-Alazun | b-Azozon | v-pay | th-physical-met-any-term", false, "yes", 25],
+    ["sake", "y-question | z-Alazun | b-Azozon | v-pay | th-physical-met-for-a-while", false, "yes", 25],
     ["binder", "y-question | z-Alazun | d-door | v-open", false, "yes", "z-Alazun | d-door | v-open"],
     ["bar", "y-question | [z-Alazun | th-plan-itinerary | z-rank/more | b-later] | v-departure", false, "cannotSay"],
   ];

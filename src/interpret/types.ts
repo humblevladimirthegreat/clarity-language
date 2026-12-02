@@ -200,9 +200,10 @@ export type Term =
       values: Record<string, string>;
       /**
        * The tree's parts: each part's members and the join that closes it, with that join's `values` (as `values` has
-       * the last one's), and the SHARED words right after that join (the same objects as in `sharedDetails`).
+       * the last one's), and the SHARED words right after that join (the same objects as in `sharedDetails`). A part
+       * whose join has the unpicked marker before it holds it in `details`, its ending in `values.unpicked` (knowing.md#when-unsure).
        */
-      parts: { members: Term[]; join?: LexWord; values?: Record<string, string>; shared?: Detail[] }[];
+      parts: { members: Term[]; join?: LexWord; values?: Record<string, string>; shared?: Detail[]; details?: Detail[] }[];
       /** List-reach frames (a `u` list join denies only its items, rule 2). */
       frames?: Frame[];
       /** A hooked join's bound: which members count (hooked-joins.md#hooked-joins). Its hook is in `values.hook`, its landmark is `hosted`. */
@@ -250,6 +251,8 @@ export type Link = {
    * plus `series` and `ending` where the word is a vowel series and an ending (a hook, a polar word, a stand-in).
    */
   values?: Record<string, string>;
+  /** standIn: the unpicked marker beside the stand-in, its ending then in `values.unpicked` (stand-in-vowels.md#stand-in). */
+  details?: Detail[];
   /** The reading it points to, where the tree or the resolve stage names one. */
   to?: ReadingId;
   bind?: AnaphorBind;
