@@ -28,7 +28,7 @@ import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } fr
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
-import { clauseSequence, duringOf, duringRules, excepted, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
+import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import { sakeOf, sakeRow } from "./translate-sake.js";
 import {
@@ -242,7 +242,7 @@ export class Translator {
       case "we":
         return this.we(this.people.get(t) ?? ctx.reading);
       case "listener":
-        return this.listener(this.people.get(t) ?? ctx.reading);
+        return linkedListener(this, t, ctx) ?? this.listener(this.people.get(t) ?? ctx.reading);
       case "pronoun": {
         // The generic pronoun in a role is written as the name its word is (pronouns.md#generic-pronoun); as a holder it is
         // `generic` (translate-say.ts).

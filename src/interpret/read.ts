@@ -920,6 +920,10 @@ function hookVowels(word: LexWord | undefined): string {
  *   one in the goodbye sentence still looks back (`goodbyes`, the sentences `ResolveInfo.goodbyes` names).
  * - A greeting claims nothing, so a sentence that only greets is no content for `-rth`, unless it answers a question
  *   (a bare name answering *who* also reads as a greeting) (stand-in-vowels.md#stand-in-back).
+ * - Singular *you* (`zawan`) is the one the speaker last called (speech-moves.md#vocative): `to` the latest reading with a
+ *   call (`edge:vocative`), its own reading or sentence first, then the same speaker's earlier sentences since the last
+ *   goodbye, and `frame` that call when the reading calls one person; with none, the link has no `to`. In an aside it is
+ *   the *you* of the sentence around it (spans.md#asides-th); in a quote, whoever the quoted person was talking to.
  */
 function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], goodbyes: ReadonlySet<ReadingId> = new Set()): void {
   const byId = new Map(allReadings(sentences).map((r) => [r.id, r]));
@@ -954,10 +958,20 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
   // A quote's words were read as their own text, which resolved its point-backs within the quote; where the slot's quote
   // cell blocks, the outer sentences do not resolve them again (interpreter.md#discourse-slots).
   const outside = (slot: SlotId, kinds: readonly NestedKind[]): boolean => reachesQuote(slot) || !kinds.includes("quote");
+  const calls = (reading: Reading): Frame[] => reading.frames.filter((f) => f.key === "edge:vocative");
   sentences.forEach((sentence, i) => {
     const before = sentences.slice(0, i).reverse();
-    const links = [{ reading: sentence, kinds: [] as NestedKind[] }, ...nestedOf(sentence)].flatMap(({ reading, kinds }) => reading.links.map((l) => ({ l, kinds })));
-    for (const { l, kinds } of links) {
+    const links = [{ reading: sentence, kinds: [] as NestedKind[] }, ...nestedOf(sentence)].flatMap(({ reading, kinds }) => reading.links.map((l) => ({ l, kinds, reading })));
+    for (const { l, kinds, reading } of links) {
+      if (l.kind === "listener" && outside("listener", kinds)) {
+        const own = reading === sentence ? [sentence] : [reading, sentence];
+        const found = [...own, ...earlierFor("listener", sentence, before)].find((s) => calls(s).length);
+        const only = found && calls(found).length === 1 ? calls(found)[0] : undefined;
+        if (found) l.to = found.id;
+        else delete l.to;
+        if (only) l.frame = only;
+        else delete l.frame;
+      }
       if (l.kind === "standInBack" && outside("standInBack", kinds)) {
         const vowel = seriesOf(l.words[0]);
         const found = earlierFor("standInBack", sentence, before).flatMap(contents).find((c) => c.vowel === vowel);

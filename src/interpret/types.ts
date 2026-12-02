@@ -251,7 +251,9 @@ export type LinkKind =
   /** A channel, holder, NOTIONAL or dated offset carried over a later bare sentence: points to the reading that set it. */
   | "carriedFrame"
   /** A question's NOTIONAL frame to the supposition it asks inside: the latest stated NOTIONAL reading in the log. */
-  | "supposition";
+  | "supposition"
+  /** Singular *you* (`zawan`) to the call that settles who it is: the speaker's latest call, the `listener` discourse slot. */
+  | "listener";
 
 export type Link = {
   kind: LinkKind;
@@ -271,7 +273,11 @@ export type Link = {
   bind?: AnaphorBind;
   shared?: SharedRecord;
   answer?: AnswerRecord;
-  /** grounds: the frame whose content the next sentence is; carriedFrame: the frame carried; supposition: the supposed reading's NOTIONAL frame. */
+  /**
+   * grounds: the frame whose content the next sentence is; carriedFrame: the frame carried; supposition: the supposed
+   * reading's NOTIONAL frame; listener: the call (`edge:vocative`) in `to` that settles who *you* is, absent when that
+   * reading calls several.
+   */
   frame?: Frame;
   /**
    * carriedFrame: the reading's own speaker attitudes and feeling words, which sit over the carried frame

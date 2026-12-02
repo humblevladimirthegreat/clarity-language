@@ -33,7 +33,7 @@ describe("link entries", () => {
     assert.deepEqual(POLAR_LINKS.keys, ["polar"]);
     assert.deepEqual(CARRIED_FRAME_LINKS.keys, ["carriedFrame"]);
     assert.deepEqual(STAND_IN_LINKS.keys, ["standIn"]);
-    assert.deepEqual(REMADE_LINKS.keys, ["anaphor", "shared", "pairing"]);
+    assert.deepEqual(REMADE_LINKS.keys, ["anaphor", "shared", "pairing", "listener"]);
     assert.deepEqual(ANSWER_LINKS.keys, ["answer"]);
     for (const entry of [DISCOURSE_LINKS, HOOK_RESUME_LINKS, POLAR_LINKS, CARRIED_FRAME_LINKS, STAND_IN_LINKS, REMADE_LINKS, ANSWER_LINKS]) assert.equal(entry.entry, "link");
   });

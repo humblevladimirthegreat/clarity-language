@@ -130,6 +130,7 @@ const OTHER_ROWS: Record<string, ClassRow> = {
   "slot:grounds": { cls: "link", anchor: "evidentiality.md#evidence-clause" },
   "slot:boundJoin": { cls: "structure", anchor: "joins.md#standalone-phrase" },
   "slot:tag": { cls: "link", anchor: "tag-pronouns.md#naming-with-a-tag" },
+  "slot:listener": { cls: "link", anchor: "speech-moves.md#vocative" },
   "slot:dependent": { cls: "structure", anchor: "dependents.md#dependent-clauses" },
   "edge:polar": { cls: "link", anchor: "questions.md#polar-particle" },
   "edge:hook": { cls: "link", anchor: "hooks.md#discourse-hooks" },

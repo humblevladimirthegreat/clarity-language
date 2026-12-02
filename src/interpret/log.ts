@@ -270,6 +270,13 @@ export type TurnPersons = { speaker: string; listener: string; we: string };
 /** A log speaker as the solver writes one: `sp("a")`. */
 export const speakerId = (speaker: string): string => `sp(${str(speaker)})`;
 
+/** A call's party as the solver writes it: a name in a role is written (through `-r`'s antecedent); none for any other term. */
+export function callParty(term: Term, party?: (term: Term) => string | undefined): string | undefined {
+  const t = throughAntecedent(term);
+  if (t.kind !== "thing") return undefined;
+  return party?.(t) ?? name(t.root);
+}
+
 /**
  * The persons of the turn at place `turn` in the log (`entry`; undefined for a turn the log does not hold, such as a
  * question: the constants `speaker`, `listener`, `we`).
@@ -285,12 +292,7 @@ export const speakerId = (speaker: string): string => `sp(${str(speaker)})`;
  */
 export function turnPersons(entry: Pick<LogEntry, "speaker" | "addressees"> | undefined, turn: number, party?: (term: Term) => string | undefined): TurnPersons {
   if (entry === undefined) return { speaker: "speaker", listener: "listener", we: "we" };
-  const person = (a: Addressee): string | undefined => {
-    if (a.kind === "speaker") return speakerId(a.speaker);
-    const t = throughAntecedent(a.party);
-    if (t.kind !== "thing") return undefined;
-    return party?.(t) ?? name(t.root);
-  };
+  const person = (a: Addressee): string | undefined => (a.kind === "speaker" ? speakerId(a.speaker) : callParty(a.party, party));
   const speaker = speakerId(entry.speaker);
   const to = entry.addressees?.to ?? [];
   const listener = (to.length === 1 ? person(to[0]!) : undefined) ?? `listener(${turn})`;

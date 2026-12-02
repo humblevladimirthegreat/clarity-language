@@ -9,12 +9,14 @@
  *   per-member pool terms skip `M`. An exception with no universal or list in that role (a first mention) skips nothing,
  *   and the two readings never clash through it.
  */
+import { callParty, turnPersons } from "./log.js";
 import { isThenNot } from "./read-clauses.js";
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import { readingParts, type Translator } from "./translate.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { answerable, claimTerms, name, negativeBody, str, termFrames } from "./translate-helpers.js";
 import type { Ctx, Talk, Why } from "./translate-types.js";
+import type { LexWord } from "../parse/types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 
 /** R4d-5: the discourse hooks, by gloss, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
@@ -70,6 +72,26 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
     }
   }
   return out;
+}
+
+// ── Who *you* is ────────────────────────────────────────────────────────────
+
+/**
+ * Singular *you* through its listener link (speech-moves.md#vocative): the party of the call it points to, as a turn's
+ * persons write a call's party. With no call found (a goodbye ended it, or no one was called), *you* is no one the log
+ * names (`listener(N)`), unless the turn is for the other of two speakers (`addressees.by` `otherSpeaker`); so is a
+ * call to several people. Undefined with no link (plural *you*) and in a question, which keep the turn's listener.
+ */
+export function linkedListener(tr: Translator, t: { word: LexWord }, ctx: Ctx): string | undefined {
+  const l = ctx.reading.links.find((l) => l.kind === "listener" && l.words.includes(t.word));
+  if (!l) return undefined;
+  tr.use(l);
+  const party = l.frame?.party ? callParty(l.frame.party, (p) => tr.consts.get(p)) : undefined;
+  if (party) return party;
+  const at = tr.turnOf.get(ctx.reading.id.split("/")[0]!);
+  if (!at) return undefined;
+  if (!l.to && at.entry.addressees?.by === "otherSpeaker") return tr.listener(ctx.reading);
+  return turnPersons({ speaker: at.entry.speaker }, at.turn).listener;
 }
 
 // ── What the pool keeps ─────────────────────────────────────────────────────

@@ -193,8 +193,7 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
     id: "listener",
     what: "who *you* is: the one the speaker last called",
     setBy: "a call (`/y/` + a name or title in `-n`)",
-    // The reader does not link `zawan` to the call that settles it yet, so no link records a read.
-    readBy: { what: "`zawan` (*you*) in a turn with no call", links: [] },
+    readBy: { what: "singular `awa` (*you*, `zawan`) in any role", links: ["listener slot:listener"] },
     endedBy: {
       newValue: ends(VOCATIVE),
       statementWord: keeps(VOCATIVE),
