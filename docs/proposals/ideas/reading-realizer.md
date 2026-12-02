@@ -8,9 +8,9 @@
 
 The round trip is meant to show that a reading keeps every distinction the grammar makes: every failure should end fixed in the reader, as a stated equivalence in `equal.ts`, or as a logged grammar gap. At the plan's end (2026-12-02) some failures still end nowhere:
 
-- **Doc examples:** 2108 `ok` of 2174. `gap:noRule` 51 (`slot:newMember` 9; `claim`, `overlay:evidential:th`, `overlay:may:th`, `shared:scale` 4 each; `lexReading:restrictor`, `overlay:clause_hinge:th`, `overlay:residue:h`, `unit:h` 3 each; 11 more keys with 1 or 2), `gap:noSpell` 8 (`edge:vocative` 3, `hookJob:span` 2, `overlay:clause_hinge:h` 2, `unit:writingSpan` 1), `skipped:unread` 6, `different` 1 (`zrawaxolamal vuzuvem.`, already a *Gaps* entry).
-- **Variants:** 5393 `ok` of 6198. `gap:noRule` 595, `gap:noSpell` 105, `different` 94 (triaged in [variants](../../meta/realizer.md#variants)), `gap:noParse` 11. 48 variants read the same as their original.
-- **Grammar gaps:** the 21 entries under [gaps](../../meta/realizer.md#gaps) were decided, and the plan `realizer-gaps.md` carried them out.
+- **Doc examples** (2026-12-02, after `realizer-gaps.md`): 2170 `ok` of 2201. `gap:noRule` 19 (`claim` 4; `lexReading:restrictor`, `overlay:clause_hinge:th`, `unit:h` 3 each; `edge:force` 2; `hookJob:clause`, `overlay:likeness:h`, `slot:newMember`, `unit:linker` 1 each), `gap:noSpell` 6 (`edge:vocative` 3, `hookJob:span` 2, `unit:writingSpan` 1), `skipped:unread` 6.
+- **Variants:** 5690 `ok` of 6219. `gap:noRule` 439, `gap:noSpell` 73, `different` 17 (triaged in [variants](../../meta/realizer.md#variants)).
+- **Grammar gaps:** the 21 entries under [gaps](../../meta/realizer.md#gaps) were decided, and the plan `realizer-gaps.md` carried them out. Seven entries are open there now, each with a recommendation.
 
 ## Sketch
 
