@@ -14,8 +14,19 @@ Inbound links: npm run page-refs -- contrary-to.md
 English *contrary to the plan*, *against the rules*, and *contrary to what I was told* each name what an event goes against. Ageben puts the hook `uom` right before the word that says it: a plan, a say word, or a channel. A holder word after `uom` makes that plan or view someone else's.
 
 ### Contrary to a stance (`uom`) {#contrary-to-stance}
+<!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → that word says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance anywhere else still applies to the claim: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom berulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
 
-English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs). That word then says what the event goes against, and it no longer applies to the claim. `zazozon vowurol thagom.` says you plan for Azozon to walk; `zazozon vowurol uom thagom.` says Azozon walks anyway. (cue: **uo** ≈ contrary; **-m** the opposing zone, which the stance spells out)
+English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. That word then says what the event goes against, and it no longer applies to the claim. (cue: `uo` is contrary, and `-m` is the opposing zone, which the stance spells out)
+
+Watch what the plan word is about in these two sentences. Without `uom`, it's your stance on the claim:
+
+> `zazozon vowurol thagom.`
+>
+> z-Azozon | v-walk | th-plan-itinerary
+>
+> "I plan for Azozon to walk."
+
+With `uom`, the plan is what the walk goes against:
 
 > `zazozon vowurol uom thagom.`
 >
@@ -23,7 +34,9 @@ English *contrary to the plan* says that the event happens even though a plan sa
 >
 > "Azozon walks, contrary to my plan."
 
-The stance keeps its endings. A [plan](/intention#plan) after `uom` is your own, like any stance.
+The first sentence states a plan and doesn't claim that the walk happens. The second claims the walk: Azozon walks anyway.
+
+The stance keeps its endings, so after `uom`, `thagor` is still a sketch of a plan, `thagom` an itinerary and `thagol` an atlas. A [plan](/intention#plan) after `uom` is your own, like any stance.
 
 On a command, request, or prohibition, `uom` and its stance make a reluctant or defiant order: the event you ask for goes against the stance, and you are still asking for it.
 
@@ -41,7 +54,7 @@ In a question, `uom` and its stance stay yours and outside what is asked, as a [
 >
 > "Is Azozon walking, against my plan?"
 
-Only the stance right after `uom` is what the event goes against. A stance anywhere else in the clause still applies to the claim:
+Only the stance right after `uom` is what the event goes against. A stance anywhere else in the clause still applies to the claim, as `thomam` does here:
 
 > `zazozon vowurol uom thagom thomam.`
 >
@@ -59,11 +72,20 @@ The word after `uom` has to say something the event can go against, such as a pl
 
 Sake words cannot follow `uom`: to say an act goes against someone's interest, put an [unmet](/sakes#sake-changeability) sake word on the clause (`zazozon vowurol thudathum blalazun.` *Azozon's walking harms Alazun's interests*).
 
-**Compare with:** *despite the rain* is `uom` or `thezem` with a [noun](/extra-noun-hooks#extra-noun-intermediate) in `/b/` (`zazozon vowurol uom berulal.`). *Although Alazun said no* goes against an event, so it is `thezem blarl` plus that sentence. `uom` goes against a stance; the hinge goes against an event. The sentence after `blarl` needs an event or a thing, so a stance word alone cannot fill it; use `uom` with the stance instead.
+**Compare with:** *despite the rain* is `uom` or `thezem` with a [noun](/extra-noun-hooks#extra-noun-intermediate) in `/b/` (`zazozon vowurol uom berulal.`). *Although Alazun said no* goes against an event, so it is `thezem blarl` plus that sentence. `uom` goes against a stance; the hinge goes against an event. The sentence after `blarl` needs an event or a thing, so a stance word alone cannot fill it. For a stance, use `uom`.
 
 ### Say words after `uom` {#contrary-to-say}
+<!-- Agent summary: `uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim: `zazozon vowurol hwuvul.` = the rules forbid Azozon to walk; `zazozon vowurol uom hwuvul.` = Azozon walks against the rules; `zazozon vezuyol balazun uom hwubum.` = Azozon tells Alazun, against Alazun's will (Alazun said no). No say word with answer `a` after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`. Answer `e` (their call) sets nothing to go against either. A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `hezem blarl`: `zuwen vezuvel hezem blarl zuwen vowurol hwuzal.` -->
 
-English *against the rules* and *against their will* say the event breaks a rule or someone's refusal. Put `uom` right before a [say word](/permission-consent#say-words) for that rule or refusal. That word then names what the event goes against, and it no longer applies to the claim.
+English *against the rules* and *against their will* say the event breaks a rule or someone's refusal. A [say word](/permission-consent#say-words) is the one `/h/` word for who has a say over an act and what they say. Put `uom` right before the say word for that rule or refusal. That word then names what the event goes against, and it no longer applies to the claim.
+
+On its own, a say word states the say and not the act. After `uom`, the sentence claims the act, and the say is what the act goes against:
+
+> `zazozon vowurol hwuvul.`
+>
+> z-Azozon | v-walk | h-episode-event-FORBID-rule
+>
+> "The rules forbid Azozon to walk."
 
 > `zazozon vowurol uom hwuvul.`
 >
@@ -71,17 +93,30 @@ English *against the rules* and *against their will* say the event breaks a rule
 >
 > "Azozon walks against the rules."
 
+The say can be a person's refusal too. Here `hwubum` is the recipient's no:
+
 > `zazozon vezuyol balazun uom hwubum.`
 >
 > z-Azozon | v-tell | b-Alazun | [contrary-to | h-episode-recipient-FORBID-said]
 >
 > "Azozon tells Alazun, against Alazun's will." (Alazun said no)
 
-A yes only lifts a restriction, so no say word with answer `a` follows `uom`: not permission (`hwuvam`), and not consent (`hwudam`, `hwuzal`). *Their call* (`e`) sets nothing to go against either. A yes that was taken back is a no, so use the refusal: `zazozon vezuyol bahelan uom hwubum.` To say you broke a promise, give the promise its own sentence after `hezem blarl`: `zuwen vezuvel hezem blarl zuwen vowurol hwuzal.`
+A yes only lifts a restriction, so no say word with answer `a` follows `uom`: not permission (`hwuvam`), and not consent (`hwudam`, `hwuzal`). *Their call* (`e`) sets nothing to go against either.
+
+Two cases look as if they need a yes after `uom`, and neither does. A yes that was taken back is a no, so use the refusal: `zazozon vezuyol bahelan uom hwubum.` To say you broke a promise, give the promise its own sentence after `hezem blarl`: `zuwen vezuvel hezem blarl zuwen vowurol hwuzal.`
 
 ### Channels after `uom` {#channel-zone}
+<!-- Agent summary: a channel after `uom` → the pair names what the event goes against (what that source led you to expect), and the channel then says nothing about how you know the claim: `zazozon vowurol thebam.` = Azozon walks, so they say; `zazozon vowurol uom thebam.` = Azozon walks, contrary to what I was told; `zazozon vowurol uom thabem.` = against my gut. After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut. *Off schedule* goes against a plan: `uom thagom`. MAY does not follow `uom`: not something the event could go against. -->
 
-English *contrary to what I was told* and *against my gut* say the event went against what a source led you to expect. Put the channel after the hook `uom` (*contrary to*), the same way as a plan ([contrary to a stance](#contrary-to-stance)) or a ban ([say words after `uom`](#contrary-to-say)). The pair names what the event goes against; the channel then says nothing about how you know the claim.
+English *contrary to what I was told* and *against my gut* say the event went against what a source led you to expect. Put the channel after the hook `uom` (*contrary to*), the same way as a plan ([contrary to a stance](#contrary-to-stance)) or a ban ([say words after `uom`](#contrary-to-say)). The pair names what the event goes against, and the channel then says nothing about how you know the claim.
+
+Compare REPORTED on the claim with REPORTED after `uom`:
+
+> `zazozon vowurol thebam.`
+>
+> z-Azozon | v-walk | th-REPORTED
+>
+> "Azozon walks, so they say."
 
 > `zazozon vowurol uom thebam.`
 >
@@ -89,11 +124,15 @@ English *contrary to what I was told* and *against my gut* say the event went ag
 >
 > "Azozon walks, contrary to what I was told."
 
+In the first sentence, what you were told is how you know about the walk. In the second, it's what the walk goes against.
+
 > `zazozon vowurol uom thabem.`
 >
 > z-Azozon | v-walk | [contrary-to | th-INTUITION]
 >
 > "Azozon walks, against my gut."
+
+The table gives the channels with what the event goes against after `uom`. You already know each channel as a way of knowing, and that's the pattern to learn the rows by: what the channel led you to expect is what the event goes against.
 
 | After `uom` | Goes against | English |
 |-----------------|--------------|---------|
@@ -104,17 +143,22 @@ English *contrary to what I was told* and *against my gut* say the event went ag
 | REPORTED `thebam` | what was said or written | *contrary to what I was told* / *contrary to legend* |
 | INTUITION `thabem` | your gut expectation | *against my gut* |
 
+The PATTERN row is how you say *unusually*: `zazozon vowurol uom thubom.` is *Azozon walks, contrary to habit*.
+
 *Off schedule* goes against a plan: `uom thagom` ([contrary to a stance](#contrary-to-stance)). MAY does not follow `uom`: it is not something the event could go against.
 
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
+<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder covers only that pair; the event is still your claim. The hinge `thezem` *although* / *despite* overturns an expectation too, yours by default; a holder word right before `thezem` makes it someone else's: `zazozon vowurol theyomalazun thezem blerulal.` MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
 
-English *against their plan* names whose plan the event goes against. A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's. For someone else's plan, after `uom`, write the holder word, then the plan:
+English *against their plan* names whose plan the event goes against. A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's. A holder word is a channel or MAY with the person's name joined onto its end, such as `theyomalazun`. For someone else's plan, after `uom`, write the holder word, then the plan:
 
 > `zazozon vowurol uom theyomalazun thagom.`
 >
 > z-Azozon | v-walk | [contrary-to | th-CLUES-Alazun | th-plan-itinerary]
 >
 > "Azozon walks, against Alazun's plan, as far as I can tell."
+
+Without the holder word, `zazozon vowurol uom thagom.` is *contrary to my plan*. The channel in the holder word says how you know Alazun's plan, and here CLUES gives *as far as I can tell*.
 
 A holder on a channel after `uom` names whose view the event goes against. The holder covers only that pair: the event is still your claim.
 

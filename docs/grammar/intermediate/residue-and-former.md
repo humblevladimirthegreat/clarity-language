@@ -16,8 +16,9 @@ English *has left* and *used to tell* mix two things: when the event happened, a
 Neither word says when anything happened, so use them alongside a channel or a word that places the event in time, never as a past or present tense. Ageben places events in time with other tools: [*before* / *after* / *while*](/dependents#time-hinges), a clock or date, [LIVE](/knowing#live-vs-memory) / [MEMORY](/knowing#live-vs-memory), or a [forecast](evidentiality.md#forecast).
 
 ### What is still in effect {#residue}
+<!-- Agent summary: RESIDUE = `haram` (`h` + root `ara` + `-m`): the outcome of the event is still in effect now: `zalazun haram vudurul.` = Alazun has left and is still gone. No `haram` → no claim that anything is left over. It does not say when or how you know, so a channel goes beside it: `zalazun thevum vudurul.` = I remember Alazun leaving; `zalazun thevum haram vudurul.` = …and Alazun is still gone; `zalazun thugem haram vudurul.` = what is left over is in view. ≠ *after* (`halam` + a `bl-` word orders two events; `haram` does not say the leaving was earlier). ≠ LIVE (how you know, not what is left over). A result as a property → ordinary `/ɡ/` adjective, no residue word. After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling. -->
 
-RESIDUE (`ara`) says the result still counts: an unpaid tab, a door that is still shut. Without it, you make no claim that anything is left over (the event is over and done, or nothing remains from it). As a plain noun, `zaram` is *debt*. (cue: 💰 a debt still on the books)
+RESIDUE is `haram`. It says the result of an event still counts now: an unpaid tab, a door that is still shut. As a plain noun, `zaram` is *debt*. (cue: same root as `aral` *money*: residue is an unpaid balance still on the books)
 
 > `zalazun haram vudurul.`
 >
@@ -25,11 +26,23 @@ RESIDUE (`ara`) says the result still counts: an unpaid tab, a door that is stil
 >
 > "Alazun has left and is still gone."
 
+Without `haram`, you make no claim that anything is left over: for all the sentence says, the event is over and done, or nothing remains from it.
+
+`haram` doesn't say when Alazun left or how you know, so a channel can go beside it. Watch what `haram` adds to a leaving you remember:
+
+> `zalazun thevum vudurul.`
+>
+> z-Alazun | th-MEMORY | v-departure
+>
+> "I remember Alazun leaving."
+
 > `zalazun thevum haram vudurul.`
 >
 > z-Alazun | th-MEMORY | h-RESIDUE | v-departure
 >
 > "I remember Alazun leaving, and Alazun is still gone."
+
+[LIVE](/knowing#live-vs-memory) and RESIDUE are both about now, and they say different things. LIVE is how you know, and `haram` is what is left over, so one sentence can hold both:
 
 > `zalazun thugem haram vudurul.`
 >
@@ -37,13 +50,22 @@ RESIDUE (`ara`) says the result still counts: an unpaid tab, a door that is stil
 >
 > "Alazun has left and is still gone, I can see it." (what is left over is in view)
 
-**Compare with:** [*after*](/dependents#time-hinges) (`halam blohel`) orders two events. `haram` does not say the leaving was earlier; it says the outcome is still in effect. [LIVE](/knowing#live-vs-memory) is how you know, not what is left over. A result as a property can stay ordinary `/ɡ/` (*the door is shut*) with no residue word.
+**Compare with:** [*after*](/dependents#time-hinges) (`halam blohel`) orders two events: `zalazun vudurul halam blozulul.` puts the leaving later than the thunderstorm. `haram` does not say the leaving was earlier than anything; it says the outcome is still in effect. When the result is a property of a thing, it can stay an ordinary `/ɡ/` adjective (*the door is shut*) with no residue word.
 
 **Compare with:** after an act that broke a norm, `haram` says only that the outcome is still in effect: the money is still owed, the window still broken. That the act still counts against the person is [fault](/fault#fault) plus [a feeling](/how-you-feel#feeling-word), and both are yours to say.
 
 ### A pattern that used to hold {#former-climate}
+<!-- Agent summary: FORMER = `helam` (`h` + root `ela` + `-m`): a usual pattern held, and you are not claiming it holds now. `zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now. Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over). Never `helam` right before `hual` (that spot = the restrictor's list of occasions): `hual` first, FORMER after the verb. As a comparison bar: `helam` right before the rank word = than it used to be. Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`. Neither follows `uom`. -->
 
-FORMER (`ela`) says a usual pattern held, but you are not claiming it holds now: *Azozon always sings* as a past habit. Without it, [always](/restrictors) `hual` describes the pattern as it stands now. As a plain noun, `zelam` is *emptiness*. (cue: 🪹 the nesting season is over; a former climate, not today's weather)
+FORMER is `helam`. It says a usual pattern held, and that you aren't claiming it holds now: *Azozon always sings* as a past habit. As a plain noun, `zelam` is *emptiness*. (cue: same root as `elal` *empty-nest*: the nesting season is over, a former climate and not today's weather)
+
+Without it, [always](/restrictors) `hual` describes the pattern as it stands now. Watch what `helam` after the verb does to the same sentence:
+
+> `zazozon hual vozuyel.`
+>
+> z-Azozon | h-always | v-sing
+>
+> "Azozon always sings."
 
 > `zazozon hual vozuyel helam.`
 >
@@ -51,11 +73,15 @@ FORMER (`ela`) says a usual pattern held, but you are not claiming it holds now:
 >
 > "Azozon always used to sing." (no claim about now)
 
+`helam` isn't a past tense, and it doesn't say how you know. A channel says that, as MEMORY does here:
+
 > `thevum zazozon hual vozuyel helam.`
 >
 > th-MEMORY | z-Azozon | h-always | v-sing | h-FORMER
 >
 > "As I remember, Azozon always used to sing."
+
+`helam` works with LIVE and in a forecast too. This forecast rests on PATTERN:
 
 > `thubom blral zazozon hual vozuyel helam.`
 >
@@ -63,18 +89,20 @@ FORMER (`ela`) says a usual pattern held, but you are not claiming it holds now:
 >
 > "Going by the pattern, always singing will be something Azozon used to do."
 
-**Compare with:** PATTERN `thubom` says how you know (from repeated cases); it does not say the pattern is over. `helam` is not a past tense either: it works with LIVE and in a forecast.
+**Compare with:** PATTERN `thubom` is about what usually happens too, but it says how you know (from repeated cases). It does not say the pattern is over, and `helam` does not say how you know.
 
-Do not write `helam` right before `hual`: that spot holds the restrictor's list of occasions (*always except when …*). Put `hual` first (bare *always*) and FORMER after the verb.
+Do not write `helam` right before `hual`: that spot holds the restrictor's list of occasions (*always except when …*). Put `hual` first (bare *always*) and FORMER after the verb, as in the examples above with `helam`.
 
-FORMER also works as a [comparison bar](bars.md#channel-bars): `helam` right before the rank word ranks against how it used to be, *than it used to be*.
+FORMER also works as a [comparison bar](bars.md#channel-bars), the value the comparison ranks against: `helam` right before the rank word ranks against how it used to be, *than it used to be*.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
-| `haram` | outcome still in effect | *still counts* / residue | `aram` *debt* | 💰: unpaid balance still on the books |
-| `helam` | usual pattern not claimed for now | *former climate* | `elam` *emptiness* | 🪹: the nesting season is over |
+| `haram` | outcome still in effect | *still counts* / residue | `aral` *money* | 💰: unpaid balance still on the books |
+| `helam` | usual pattern not claimed for now | *former climate* | `elal` *empty-nest* | 🪹: the nesting season is over |
 
-Put RESIDUE and FORMER on `/h/`, anywhere in the sentence: like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER is the exception with a restrictor such as `hual`: it says that pattern no longer holds, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`. Use `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`. Neither follows `uom` ([contrary to](/contrary-to#channel-zone)): neither is something the event could go against.
+Put RESIDUE and FORMER on `/h/`, anywhere in the sentence. Like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER with a restrictor such as `hual` is the exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.
+
+Use `/w/` only when the word applies to the one `/ɡ/` adjective right after it. In *Alazun has left and is still gone*, RESIDUE is about the whole clause, so it's `haram` and never a `/w/` word before the verb. Both words always end in `-m`. Neither follows the hook `uom` *contrary to* ([contrary to](/contrary-to#channel-zone)): neither is something the event could go against.
 
 ### Practice {#intermediate-practice}
 
