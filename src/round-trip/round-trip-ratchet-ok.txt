@@ -275,11 +275,15 @@ conversation-length.md c659f50ff0 uwexen.
 conversation-length.md ede0166a10 uwexun.
 dated-channel.md 14f75f45a8 zalazun thebam blagorum gragel vudurul.
 dated-channel.md 15521e8e4d zazozon thevum blagorum grugel vowurol.
+dated-channel.md 208c9772a0 zalazun thebam blagorum grugel vudurul.
 dated-channel.md 610cb7f844 zazozon thevum blazurom grubal zol guzemel.
 dated-channel.md 61b862720b yol vuhamum zawan harum blazurom grabal.
+dated-channel.md 61f91f44eb zazozon thebam vowurol harum blazurom grabal.
 dated-channel.md 658f58485a zazozon thevum blazurom grubal vowurol. zazozon vehohel.
 dated-channel.md 8153f63579 zazozon thebam blazurom gramol vozuyel.
 dated-channel.md 9e1cbfa283 zalazun theyom blagorum gramol vezuvel.
+dated-channel.md ae1ef333b8 zazozon thebam blagorum gramol vozuyel.
+dated-channel.md b87a9e209f zuwen thagom blazurom grabal vudurul.
 dated-channel.md c1920d2890 zalazun thubom blagorum grugel vezuvel.
 dated-channel.md fe7a9627a0 zazozon thebam bl_#22,7 vowurol.
 dependents.md 0210212f8a zazozon vayebel derl zalazun vowurol.
@@ -932,8 +936,10 @@ measures-and-percent.md ae158d3749 zedudal grugel vehohel.
 measures-and-percent.md d44cf2685d zuderem bodurum gradol vabuhom.
 measures-and-percent.md f154cbd581 zogozelx g+25 vehohel.
 mirative.md 0bc04edc27 zalazun thugem themel vowurol.
+mirative.md 307b4ad43f zalazun themel vudurul.
 mirative.md 7c09ab5637 zazozon wemem gadamul vowurol.
 mirative.md 849a5cd201 zalazun themem theyomazozon vudurul.
+mirative.md a1e67ffc87 zalazun themer vudurul.
 mirative.md c0a43e78dc zewal wawethamar goyom themem.
 mirative.md cdf9f7447e zalazun themem vudurul.
 mirative.md e19c671284 yel themem vowurol zazozon.
@@ -1018,10 +1024,12 @@ no-subject.md 5aea33c0a1 zazozon vayebel.
 no-subject.md b47c412187 dazozon vayebel.
 no-subject.md d2d3140f25 varal balazun.
 notional.md 2bc55fcf4f zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon v…
+notional.md 48a2758a7e zahelan theyur vozuyel.
 notional.md 505322185e zahelan theyul vozuyel.
 notional.md 8291713a21 zazozon theyum vowurol.
 notional.md d38c7419a1 zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.
 notional.md e8c6c5ca9b zazozon theyur varuyol.
+notional.md ee7a1394b6 zahelan theyum vozuyel.
 number-markers.md 2ea994abe2 zazozon d_7 vayebel. zalazun d=_7 vayebel.
 number-markers.md 33702d524e h~_15,30 zazozon vowurol.
 number-markers.md 36ad681a0e zragel vezuvel.
@@ -2147,19 +2155,26 @@ viewpoint.md dca87ab56d yol vowurol hewuhol.
 viewpoint.md e0828d9c4d yabuhol.
 viewpoint.md f1b558bce6 zebezel vehohel gabuhol blodozel.
 want-and-decide.md 039b9377ab zayan theyomayan thalom vowurol.
+want-and-decide.md 0c1eb31a0f zuwen thoger vozuyel.
+want-and-decide.md 2154a877c8 zalazun thalom vozuyel.
 want-and-decide.md 410ad9d253 zazozon theyomazozon thogem vowurol.
+want-and-decide.md 414bd71168 zalazun thalol vozuyel.
 want-and-decide.md 4bfde80bd7 zazozon vowurol uom thalom.
 want-and-decide.md 5888c82297 zuwen vowurol uom thogel.
 want-and-decide.md 5a71bfa5f9 zazozon vowurol uom thogem.
 want-and-decide.md 694d838aab zalazun thalom dazozon vayebel.
+want-and-decide.md 73e427250c zuwen thalom vowurol.
 want-and-decide.md 76ec38d68e zuwen thogem vozuyel.
+want-and-decide.md 7797e82c6e zuwen thagom vozuyel.
 want-and-decide.md 815f53955c zazozon thalom vowurol.
 want-and-decide.md 87e503fb33 zalazun thalor vozuyel.
 want-and-decide.md 8fb88bcf5b zuwen thalol thagom vowurol.
+want-and-decide.md 9491296bc6 zuwen thalom dazozon vayebel.
 want-and-decide.md 9c25cde893 zuwenx thalom vowurol.
 want-and-decide.md a9a06bad0f yel zawan vowurol thalom.
 want-and-decide.md b1fe2d6caf zuwen thagor thoger vowurol.
 want-and-decide.md ba9d9e07c3 zalazun vezuvel uom theyomazozon thalom.
+want-and-decide.md c0c4cce17c zuwen thogel vozuyel.
 want-and-decide.md cb1e78361a zuwen thagom thogel vowurol.
 want-and-decide.md e29d59e43e zayan thalom vowurol.
 want-and-decide.md e8315c98c5 yel zazozon vowurol theyomazozon thalom.
