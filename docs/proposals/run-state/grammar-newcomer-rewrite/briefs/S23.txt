@@ -1,0 +1,57 @@
+Brief: grammar-newcomer-rewrite, unit S23 (style unit, tail of P23)
+
+You are a fresh style-editor. Wording only. You work in the main checkout
+(/workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite), after the wave has merged;
+there is no worktree. Start every Bash command with
+`cd /workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite && `.
+
+## Pages, in this order
+
+1. docs/grammar/intermediate/comparative-arity.md
+2. docs/grammar/intermediate/bars.md
+3. docs/grammar/intermediate/vague-amounts.md
+4. docs/grammar/intermediate/contrary-to.md
+5. docs/grammar/intermediate/residue-and-former.md
+
+Your sections: `npm run -s changed-sections -- f8cadcc3 2>&1 | grep -E 'comparative-arity|bars|vague-amounts|contrary-to|residue-and-former'`
+(f8cadcc3 is P22's briefs commit, before P22 rewrote them). The pages were rewritten whole, so expect
+nearly every teaching section. The audit A23 has already merged its fixes; do not undo a fact fix.
+
+Review them against docs/meta/doc-style.md (including #tone and the #checklist) and
+docs/meta/grammar-docs.md#newcomer. List headings first and read slices.
+
+Five pages. Work in the order above; if the cap comes first, stop at the page boundary and
+report **left:** by page.
+
+## Notes
+
+- Labels already glossed are those on pages before comparative-arity.md in reading order
+  (docs/grammar/.vitepress/lib/reading-order.ts); a label first glossed on an earlier page of your
+  list counts for the later ones.
+- comparative-arity.md has two cheat-sheet markers (comparing), bars.md one, vague-amounts.md one;
+  contrary-to.md and residue-and-former.md have none. Leave them. Every teaching heading has an
+  explicit id; keep every heading and id word for word.
+- The wording-only check compares removed spans per H3, so a point stated in two H3s cannot be cut
+  from either: report it instead.
+- Change an agent summary only where your wording edit changes what it restates.
+- Watch for P22's audit pattern: a whole-sentence translation for an example built from pieces whose
+  meaning depends on context (A22: *thank someone* for `zanal guwathamel.`, where the urge `e`
+  points at the noun; *`yu` on the change noun gives its size*, which no owner states). Do not widen
+  or narrow a claim; report one that looks wrong. Do not change a translation another page also
+  gives; report a mismatch instead.
+
+## May edit
+
+The five pages above, and the prose baseline. Reserved (never edit): every other file, including
+the P23 rewrite pages (mirative.md, notional.md, dated-channel.md, want-and-decide.md), data/, cheat sheets, TODO.md, AGENTS.md, .claude/.
+
+## Check and cap
+
+Check with `npm run verify -- --changed --allow-generate` (its own Bash call, timeout 300000); never
+the full verify. Hard cap: 40 tool calls; stop at the first page boundary after 40, leave the tree
+green, run the scoped verify, and report **left:**. Do not commit.
+
+## Report (about 150 words)
+
+Edits made (count per page); summaries changed; anything left for the user that is not a wording
+edit (with page and anchor); verify line; **left:**; **inefficient:**.
