@@ -13,12 +13,9 @@ Inbound links: npm run page-refs -- try.md
 English *try to*, how hard someone tries, and *failing that* say that someone attempts an act, how far they will go, and what comes next if it fails. In Ageben, an `/h/` word before the verb marks the attempt and how committed it is. A clause join then adds a backup that comes into play only if the attempt fails.
 
 ### Saying someone tries {#trying}
+<!-- Agent summary: attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write. Says the attempt happens, not whether it works; without it the act itself is reported (`zazozon varuyol.`). Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write). Not a stance, no holder, since others can watch an attempt: `zazozon howam vowurol.` = Azozon tries to walk, where PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk). As a plain noun the root keeps its meaning (`zowal` a tube). Endings = commitment: `howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes); `-n` → ordinary name. -->
 
-To say that someone is trying to do something, put **`howa`** plus an ending on `/h/` before the ordinary verb; the ending says how committed the attempt is. The sentence says the attempt happens, not whether it works, so you can report an attempt without claiming how it turned out. (Cue: 🧪 A test tube tries a sample to see what happens.)
-
-It is an [intention adverb](/can-and-cant#intention-adverbs): it is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). Unlike PLAN, an attempt is something others can watch, so it is not a stance and needs no holder (no one named whose view it gives).
-
-As a plain noun, the root keeps its own meaning (`zowal` *a test tube*).
+To say that someone is trying to do something (*Azozon tries to write*), keep the ordinary verb and put **`howa`** plus an ending before it, as an `/h/` word. The ending says how committed the attempt is. The sentence says that the attempt happens and doesn't say whether it works, so you can report an attempt without claiming how it turned out. (cue: same root as `owal` *tube*: you try a sample in a test tube to see what happens)
 
 > `zazozon howam varuyol.`
 >
@@ -26,10 +23,42 @@ As a plain noun, the root keeps its own meaning (`zowal` *a test tube*).
 >
 > "Azozon tries to write."
 
+Take `howam` out, and the same words report the writing itself:
+
+> `zazozon varuyol.`
+>
+> z-Azozon | v-write
+>
+> "Azozon writes."
+
+English *tries to write* looks like one verb in front of another. In Ageben the attempt is the `/h/` word, and `varuyol` is still the only verb. As a plain noun, the root keeps its own meaning (`zowal` *a tube*).
+
+`howam` is an [intention adverb](/can-and-cant#intention-adverbs). An ordinary adverb such as `hadurom` *hastily* tells how the action happens, and an intention adverb is about the whole clause. So next to another word about the whole clause, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). Here MAY comes first, and the guess is about the attempt:
+
+> `zazozon thomam howam varuyol.`
+>
+> z-Azozon | th-MAY | h-ATTEMPT-real-go | v-write
+>
+> "Azozon may be trying to write."
+
+[PLAN](/intention#plan-predict) goes before the verb too, but it is a stance: the plan is the speaker's, even when someone else does the act. An attempt is something others can watch, so it isn't a stance and needs no holder (no one named whose view it gives). Compare the same sentence with each word:
+
+> `zazozon thagom vowurol.`
+>
+> z-Azozon | th-plan-itinerary | v-walk
+>
+> "I plan for Azozon to walk."
+
+> `zazozon howam vowurol.`
+>
+> z-Azozon | h-ATTEMPT-real-go | v-walk
+>
+> "Azozon tries to walk."
+
 #### Endings: commitment
 <a id="attempt-commitment"></a>
 
-English *keeps trying*, *gives it a real go*, and *gives it a shot* say how far an attempt will go. On `owa`, the endings `-l` / `-m` / `-r` say the same. `-m` is the middle: a proper effort, dropped if a fair try fails. `-n` is ordinary [proper](proper-names.md#proper-name--n). When you are unsure how committed an attempt is, `-m` is the best guess ([when unsure](/knowing#when-unsure)).
+English *keeps trying*, *gives it a real go*, and *gives it a shot* say how far an attempt will go. On `owa`, the endings `-l` / `-m` / `-r` say the same. `-m` is the middle: a proper effort, dropped if a fair try fails. When you're unsure how committed an attempt is, `-m` is the best guess ([when unsure](/knowing#when-unsure)). With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -37,11 +66,29 @@ English *keeps trying*, *gives it a real go*, and *gives it a shot* say how far 
 | **`howam`** | a real go | *tries to …* / *gives … a real go*: a proper effort, dropped if a fair try fails | `-m` middle |
 | **`howar`** | trial run | *tries out …* / *gives … a shot*: a low-stakes probe, and failing is useful to know | `-r` ≈ right now (a small sample) |
 
+The first example on this page used `howam`. Here is the same sentence with the other two endings:
+
+> `zazozon howal varuyol.`
+>
+> z-Azozon | h-ATTEMPT-committed | v-write
+>
+> "Azozon keeps trying to write."
+
+> `zazozon howar varuyol.`
+>
+> z-Azozon | h-ATTEMPT-trial | v-write
+>
+> "Azozon gives writing a try."
+
+A trial run (`-r`) plans for failure: if it fails, that is what the probe was for. Use it when you want to lower the stakes, for yourself or for someone else.
+
 > `zalazun howar vozuyel.`
 >
 > z-Alazun | h-ATTEMPT-trial | v-sing
 >
 > "Alazun gives singing a try."
+
+Use `-l` for an attempt that goes on until the act works or is ruled out:
 
 > `zalazun howal vowurol.`
 >
@@ -49,10 +96,9 @@ English *keeps trying*, *gives it a real go*, and *gives it a shot* say how far 
 >
 > "Alazun keeps trying to walk."
 
-A trial run (`-r`) plans for failure: if it fails, that is what the probe was for. Use it when you want to lower the stakes, for yourself or for someone else.
-
 ### Failing that: a backup {#fallback}
 <a id="or-else"></a>
+<!-- Agent summary: *try A; failing that, B* = clause join `xen` between the attempt and the backup: `zazozon howar vowurol xen zazozor vozuyel.`; as with any `xen`, the backup comes into play only if the attempt before it fails, so exactly one of them holds. An intention adverb covers only its own clause: the backup is plain unless it takes its own (`zazozon howar vowurol xen zazozor howal vozuyel.` = probe the first, commit to the backup). A fully prepared PLAN (`thagol`) already has backups; to name them, chain the clauses with `xen`, first choice first, PLAN on each: `zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.` Near misses: plain *or* `xel` has no first choice and no backup (`zazozon howar vowurol xel zazozor vozuyel.`); ability (`zazozon varuyoxal.`) says whether someone can, an attempt makes no claim either way; PLAN = intention before acting, attempt = acting with the outcome open. -->
 
 For *try A; failing that, B*, put the clause join `xen` ([clause sequence](/clause-sequence#clause-sequence)) between the attempt and the backup. As with any `xen`, the backup comes into play only if the attempt before it fails, so exactly one of them ends up holding.
 
@@ -78,9 +124,15 @@ A fully prepared [PLAN](/intention#plan-predict) (`thagol`) already has backups.
 >
 > "My plan is to walk; failing that, to sing; failing that, to sleep."
 
-**Compare with:** [ability](/can-and-cant#ability) says whether someone *can* do something; an attempt makes no claim either way. [PLAN](/intention#plan-predict) is intention before acting; an attempt is acting with the outcome open.
+**Compare with:** [ability](/can-and-cant#ability) says whether someone *can* do something, as in `zazozon varuyoxal.` (*Azozon can write*); an attempt makes no claim either way. [PLAN](/intention#plan-predict) is intention before acting, and an attempt is acting with the outcome open.
 
-**Not the same job as:** plain *or*, `xel` ([clause joins](/joins#clause-joins)), which has no first choice and no backup.
+**Not the same job as:** plain *or*, `xel` ([clause joins](/joins#clause-joins)), which has no first choice and no backup. Here it is in the first example, in place of `xen`:
+
+> `zazozon howar vowurol xel zazozor vozuyel.`
+>
+> [z-Azozon | h-ATTEMPT-trial | v-walk | x-or-exactly-one | z-←Azozon | v-sing]
+>
+> "Azozon gives walking a try, or Azozon sings: exactly one of the two."
 
 ### Practice {#intermediate-practice}
 
