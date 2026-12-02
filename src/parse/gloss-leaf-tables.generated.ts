@@ -6,6 +6,7 @@ import { ABILITY_LEAVES as gloss_leaf_ability_ABILITY_LEAVES } from "./gloss-lea
 import { BUILT_LEAVES as gloss_leaf_built_BUILT_LEAVES } from "./gloss-leaf-built.js";
 import { DIGITLESS_LEAVES as gloss_leaf_digitless_DIGITLESS_LEAVES } from "./gloss-leaf-digitless.js";
 import { FRACTION_LEAVES as gloss_leaf_fraction_FRACTION_LEAVES } from "./gloss-leaf-fraction.js";
+import { SPECIAL_GREETING_LEAVES as gloss_leaf_greeting_special_SPECIAL_GREETING_LEAVES } from "./gloss-leaf-greeting-special.js";
 import { GREETING_LEAVES as gloss_leaf_greeting_GREETING_LEAVES } from "./gloss-leaf-greeting.js";
 import { HOLDER_LEAVES as gloss_leaf_holder_HOLDER_LEAVES } from "./gloss-leaf-holder.js";
 import { INDEXED_LEAVES as gloss_leaf_indexed_INDEXED_LEAVES } from "./gloss-leaf-indexed.js";
@@ -24,6 +25,7 @@ export const LEAF_ENTRIES: readonly SourcedLeaf[] = [
   { file: "src/parse/gloss-leaf-built.ts", name: "BUILT_LEAVES", get entry() { return gloss_leaf_built_BUILT_LEAVES; } },
   { file: "src/parse/gloss-leaf-digitless.ts", name: "DIGITLESS_LEAVES", get entry() { return gloss_leaf_digitless_DIGITLESS_LEAVES; } },
   { file: "src/parse/gloss-leaf-fraction.ts", name: "FRACTION_LEAVES", get entry() { return gloss_leaf_fraction_FRACTION_LEAVES; } },
+  { file: "src/parse/gloss-leaf-greeting-special.ts", name: "SPECIAL_GREETING_LEAVES", get entry() { return gloss_leaf_greeting_special_SPECIAL_GREETING_LEAVES; } },
   { file: "src/parse/gloss-leaf-greeting.ts", name: "GREETING_LEAVES", get entry() { return gloss_leaf_greeting_GREETING_LEAVES; } },
   { file: "src/parse/gloss-leaf-holder.ts", name: "HOLDER_LEAVES", get entry() { return gloss_leaf_holder_HOLDER_LEAVES; } },
   { file: "src/parse/gloss-leaf-indexed.ts", name: "INDEXED_LEAVES", get entry() { return gloss_leaf_indexed_INDEXED_LEAVES; } },

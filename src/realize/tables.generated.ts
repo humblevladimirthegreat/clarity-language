@@ -15,6 +15,7 @@ import { STANCE_LIST_PIECE as body_frames_STANCE_LIST_PIECE } from "./body-frame
 import { ZONES_PIECE as body_frames_ZONES_PIECE } from "./body-frames.js";
 import { RESUMES_PIECE as body_links_RESUMES_PIECE } from "./body-links.js";
 import { ADVERB_DETAILS as details_adverb_ADVERB_DETAILS } from "./details-adverb.js";
+import { ASIDE_DETAILS as details_aside_ASIDE_DETAILS } from "./details-aside.js";
 import { TIME_HINGE_DETAILS as details_hinge_TIME_HINGE_DETAILS } from "./details-hinge.js";
 import { ISLAND_DETAILS as details_island_ISLAND_DETAILS } from "./details-island.js";
 import { LIKENESS_DETAILS as details_likeness_LIKENESS_DETAILS } from "./details-likeness.js";
@@ -42,8 +43,10 @@ import { REMADE_LINKS as link_remade_REMADE_LINKS } from "./link-remade.js";
 import { HOOK_RESUME_LINKS as link_resume_HOOK_RESUME_LINKS } from "./link-resume.js";
 import { STAND_IN_BACK_LINKS as link_stand_in_STAND_IN_BACK_LINKS } from "./link-stand-in.js";
 import { STAND_IN_LINKS as link_stand_in_STAND_IN_LINKS } from "./link-stand-in.js";
+import { VERB_SHARED_LINKS as link_verb_shared_VERB_SHARED_LINKS } from "./link-verb-shared.js";
 import { BLANK_TERMS as terms_blank_BLANK_TERMS } from "./terms-blank.js";
 import { LIST_TERMS as terms_list_LIST_TERMS } from "./terms-list.js";
+import { LITERAL_TERMS as terms_literal_LITERAL_TERMS } from "./terms-literal.js";
 import { NUMBER_TERMS as terms_number_NUMBER_TERMS } from "./terms-number.js";
 import { PRONOUN_TERMS as terms_pronoun_PRONOUN_TERMS } from "./terms-pronoun.js";
 import { QUOTE_TERMS as terms_quote_QUOTE_TERMS } from "./terms-quote.js";
@@ -66,6 +69,7 @@ export const FRAME_ENTRIES: readonly Sourced<FrameEntry>[] = [
 
 export const DETAIL_ENTRIES: readonly Sourced<DetailEntry>[] = [
   { file: "src/realize/details-adverb.ts", name: "ADVERB_DETAILS", get entry() { return details_adverb_ADVERB_DETAILS; } },
+  { file: "src/realize/details-aside.ts", name: "ASIDE_DETAILS", get entry() { return details_aside_ASIDE_DETAILS; } },
   { file: "src/realize/details-hinge.ts", name: "TIME_HINGE_DETAILS", get entry() { return details_hinge_TIME_HINGE_DETAILS; } },
   { file: "src/realize/details-island.ts", name: "ISLAND_DETAILS", get entry() { return details_island_ISLAND_DETAILS; } },
   { file: "src/realize/details-likeness.ts", name: "LIKENESS_DETAILS", get entry() { return details_likeness_LIKENESS_DETAILS; } },
@@ -77,6 +81,7 @@ export const DETAIL_ENTRIES: readonly Sourced<DetailEntry>[] = [
 export const TERM_ENTRIES: readonly Sourced<TermEntry>[] = [
   { file: "src/realize/terms-blank.ts", name: "BLANK_TERMS", get entry() { return terms_blank_BLANK_TERMS; } },
   { file: "src/realize/terms-list.ts", name: "LIST_TERMS", get entry() { return terms_list_LIST_TERMS; } },
+  { file: "src/realize/terms-literal.ts", name: "LITERAL_TERMS", get entry() { return terms_literal_LITERAL_TERMS; } },
   { file: "src/realize/terms-number.ts", name: "NUMBER_TERMS", get entry() { return terms_number_NUMBER_TERMS; } },
   { file: "src/realize/terms-pronoun.ts", name: "PRONOUN_TERMS", get entry() { return terms_pronoun_PRONOUN_TERMS; } },
   { file: "src/realize/terms-quote.ts", name: "QUOTE_TERMS", get entry() { return terms_quote_QUOTE_TERMS; } },
@@ -110,4 +115,5 @@ export const LINK_ENTRIES: readonly Sourced<LinkEntry>[] = [
   { file: "src/realize/link-resume.ts", name: "HOOK_RESUME_LINKS", get entry() { return link_resume_HOOK_RESUME_LINKS; } },
   { file: "src/realize/link-stand-in.ts", name: "STAND_IN_BACK_LINKS", get entry() { return link_stand_in_STAND_IN_BACK_LINKS; } },
   { file: "src/realize/link-stand-in.ts", name: "STAND_IN_LINKS", get entry() { return link_stand_in_STAND_IN_LINKS; } },
+  { file: "src/realize/link-verb-shared.ts", name: "VERB_SHARED_LINKS", get entry() { return link_verb_shared_VERB_SHARED_LINKS; } },
 ];
