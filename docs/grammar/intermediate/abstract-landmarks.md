@@ -9,7 +9,7 @@ Inbound links: npm run page-refs -- abstract-landmarks.md
 # In a crisis, out of debt {#in-a-crisis-out-of-debt}
 
 ### Abstract landmarks (*in a crisis*, *out of debt*) {#abstract-landmarks}
-<!-- Agent summary: abstract landmark = a noun in its abstract `-m` sense right after an extra-noun hook; the hook keeps the meaning it has with a place, so no new word (`zalazun vavobol ual baram.` = gets out of debt; `zazozon varuyol uol bonam.` = writes against the policy). Landmark ending: `-l` = the thing, `-m` = the abstract sense (`zalazun vavobol oel babowul.` toward a bomb vs `zalazun vavobol oel babowum.` toward a catastrophe). Place: `al` in a state or condition, `ael` on a plan / rule / footing, `el` at a point of concern or a status. Path: `oel` toward a tendency, `ul` from what something comes from or owes to, `ual` out of a condition you leave, `uel` through something you last through. Then `ol` for what you favor, `aol` using = what you go by (`aol bogarem` = *by tradition*), `uol` against what you oppose. Choose the hook by its place meaning, whatever the English preposition. Zone hooks (`-m` on the hook) read the same way, landmark = the general setting: `am babowum` amid the crisis, `uom bonam` contrary to the policy (`zazozon varuyol uom bonam.`). Landmark `-m` and hook `-m` are separate choices; one phrase can have both. A meaning that doesn't match the hook's place meaning → no hook; its own word. -->
+<!-- Agent summary: abstract landmark = a noun in its abstract `-m` sense right after an extra-noun hook; the hook keeps the meaning it has with a place, so no new word (`zalazun vavobol ual baram.` = gets out of debt; `zazozon varuyol uol bonam.` = writes against the policy). Landmark ending: `-l` = the thing, `-m` = the abstract sense (`zalazun vavobol oel babowul.` toward a bomb vs `zalazun vavobol oel babowum.` toward a catastrophe, also English *crisis*). Place: `al` in a state or condition, `ael` on a plan / rule / footing, `el` at a point of concern or a status. Path: `oel` toward a tendency, `ul` from what something comes from or owes to, `ual` out of a condition you leave, `uel` through something you last through. Then `ol` for what you favor, `aol` using = what you go by (`aol bogarem` = *by tradition*), `uol` against what you oppose. Choose the hook by its place meaning, whatever the English preposition. Zone hooks (`-m` on the hook) read the same way, landmark = the general setting: `am babowum` amid the catastrophe, `uom bonam` contrary to the policy (`zazozon varuyol uom bonam.`). Landmark `-m` and hook `-m` are separate choices; one phrase can have both. A meaning that doesn't match the hook's place meaning → no hook; its own word. -->
 
 English uses the same prepositions for states, plans, and conditions as for places: *in a crisis*, *on a policy*, *out of debt*. Ageben does the same, so you need no new word for *in a crisis* or *out of debt*. Put a noun in its [abstract `-m` sense](/word-endings#abstract-m) right after an [extra-noun hook](/extra-noun-hooks#extra-noun-intermediate) such as `ual` *out of*. The hook keeps the meaning it has with a place:
 
@@ -27,7 +27,7 @@ English uses the same prepositions for states, plans, and conditions as for plac
 
 Debt is a condition Alazun leaves, and the policy is what Azozon opposes.
 
-The ending of the landmark says whether you mean the thing or its abstract sense. The root `abowu` is *a bomb* with `-l` and *a catastrophe* with `-m`. Watch the last letter of the landmark:
+The ending of the landmark says whether you mean the thing or its abstract sense. The root `abowu` is *a bomb* with `-l` and *a catastrophe* with `-m`, which is also how you say *a crisis*. Watch the last letter of the landmark:
 
 > `zalazun vavobol oel babowul.`
 >
@@ -45,20 +45,20 @@ The table gives the abstract landmark for each hook. To learn it, take the hooks
 
 | Hook | Abstract landmark | Example | English |
 |------|-------------------|---------|---------|
-| `al` *in* | a state or condition you are inside | `al babowum` | *in a crisis* |
+| `al` *in* | a state or condition you are inside | `al babowum` | *in a catastrophe* |
 | `ael` *on* | a plan, rule, or footing you stand on | `ael bonam` | *on policy* |
 | `el` *at* | a point of concern or a status | `el bobevam` | *at issue* |
 | `oel` *toward* | a tendency you head toward | `oel buzebum` | *toward a habit* |
 | `ul` *from* | what something comes from or owes to | `ul buzobam` | *from heritage* |
 | `ual` *out of* | a condition you leave | `ual baram` | *out of debt* |
-| `uel` *through* | something you last through | `uel babowum` | *through the crisis* |
+| `uel` *through* | something you last through | `uel babowum` | *through the catastrophe* |
 | `ol` *for* | what you favor | `ol bonam` | *for the policy* |
 | `aol` *using* | what you go by | `aol bogarem` | *by tradition* |
 | `uol` *against* | what you oppose | `uol bonam` | *against the policy* |
 
 Choose the hook by what it means with a place, because the English preposition can be a different one. English says *by tradition*, and the hook is `aol` *using*, because a tradition is what you go by. If the meaning you want does not match what the hook means with a place, you can't use the hook for it; say it with its own word.
 
-You read the zone hooks the same way. A zone hook ends in `-m`, and its landmark is only the general surroundings of the act: `am babowum` *amid the crisis*, `uom bonam` *contrary to the policy*. Put `uom` where the second example has `uol`:
+You read the zone hooks the same way. A zone hook ends in `-m`, and its landmark is only the general surroundings of the act: `am babowum` *amid the catastrophe*, `uom bonam` *contrary to the policy*. Put `uom` where the second example has `uol`:
 
 > `zazozon varuyol uom bonam.`
 >

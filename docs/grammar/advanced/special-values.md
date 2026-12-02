@@ -148,7 +148,7 @@ The two tiny amounts, a hair over and a hair short, also date an event. With no 
 >
 > "It looks like it's about to rain."
 
-For *soon*, soften that hair with open `-m`: **`blrawum`** is *a short while after now*. It is later than *about to* (`blrawul`) but still close, unlike open-ended *later* (`blral`).
+For *soon*, soften that hair with soft `-m`: **`blrawum`** is *a short while after now*. It is later than *about to* (`blrawul`) but still close, unlike open-ended *later* (`blral`).
 
 > `theyom blrawum verulal.`
 >
