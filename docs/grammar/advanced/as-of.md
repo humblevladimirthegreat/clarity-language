@@ -18,16 +18,13 @@ English *as of Friday* and *I was sure then* measure a sentence from a moment ot
 ### As-of (whose now) {#as-of}
 <a id="as-of-ledger"></a>
 <a id="as-of-bookmark"></a>
+<!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al bohahal.` vs `zazozon hunom bl_#22,7 vehohel al bohahal.` The pair covers its own clause; resume on a following `/x/` clause = same word with `-r`, no `/b/` (`henar`, `hunor`): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective. Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now; never a bare person (a person after `hanem` = proxy). No separate `h_#22,7` for the same snapshot; a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb. Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). A pair inside a finished inner clause can't be resumed in the main clause; write `henar` only after a clause with `henam` + `/b/`. ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't carry an as-of forward. -->
 
 English *as of Friday*, *would*, *was going to*, and *if he had* mix two times: when the event happens, and which “now” the rest of the sentence is measured from (what is still left over, what used to be the pattern, what is planned, what is forecast). Call that second one **whose-now**.
 
-Ageben keeps the two apart: with no extra marking, whose-now is **speech-now**, the moment you are speaking. To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it; the two together are the *as-of* pair. Use **`henam`** when you claim that moment as real (a dated entry in the record) and **`hunom`** when it is only a placeholder you are not claiming. Because the two times stay apart, a sentence can set its now with the pair and still place the event itself with *before* or *after*. (cue: 📒 *ledger* stamps a dated line in the books; 🔖 *bookmark* holds the place without stamping)
+With no extra marking, whose-now is **speech-now**, the moment you are speaking. To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it. The two together are the *as-of* pair.
 
-> `zalazun haram henam bl_#22,7 vudurul.`
->
-> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure
->
-> "As of 22 July, Alazun had left and was still gone."
+There are two *as-of* words, and you choose between them by whether you claim the snapshot. Use **`henam`** when you claim that moment as real, a dated entry in the record. (cue: same root as `enal` *ledger*: a ledger holds the dated line) Use **`hunom`** when the moment is only a placeholder you are not claiming. (cue: same root as `unol` *bookmark*: a bookmark holds the place without stamping) Here is one sentence with each word. English often needs *would* for the `hunom` one:
 
 > `zazozon henam bl_#22,7 vehohel al bohahal.`
 >
@@ -35,9 +32,23 @@ Ageben keeps the two apart: with no extra marking, whose-now is **speech-now**, 
 >
 > "As of 22 July, Azozon is sitting in a house."
 
+> `zazozon hunom bl_#22,7 vehohel al bohahal.`
+>
+> z-Azozon | [h-as-of.bookmark | bl-_#22,7] | v-sit | [in | b-house]
+>
+> "Taking 22 July as now, Azozon would be sitting in a house."
+
 With nothing else marked, the sitting happens at that now.
 
-The pair covers only its own clause. To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`). A new pair with its own `/b/` replaces whose-now, whether it repeats the word or switches between `henam` and `hunom`. A clause (or a noun or adjective, below) takes at most one *as-of* pair.
+Other words in the clause are measured from whose-now too. [RESIDUE](/residue-and-former#residue), written `haram`, says the outcome of an event is still in effect now. On its own, that now is speech-now: `zalazun haram vudurul.` is *Alazun has left and is still gone*. Add the pair, and *still* is measured from the snapshot:
+
+> `zalazun haram henam bl_#22,7 vudurul.`
+>
+> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure
+>
+> "As of 22 July, Alazun had left and was still gone."
+
+The pair covers only its own clause. To keep the same whose-now in a following `/x/` clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`). This saves restating the date when the next sentence looks at the same moment.
 
 > `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.`
 >
@@ -51,42 +62,25 @@ The pair covers only its own clause. To keep the same whose-now in a following `
 >
 > "Taking 23 July as now, Alazun would walk, going by the pattern. From that same now, Azozon would sit."
 
-The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam` *the tab as of Friday*), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`). These are separate, so one clause may carry a clause snapshot and an adjective snapshot at once. A noun or adjective snapshot does not reach the verb: if the verb should also count from that now, the clause needs its own `/h/` *as-of* (or a resume).
+A new pair with its own `/b/` replaces whose-now, whether it repeats the word or switches between `henam` and `hunom`. In the next example the second sentence's own pair replaces the 22 July now:
 
-The `bl-` word after the pair can be:
-
-- a clock time or date digit string
-- an event noun
-- `blarl`, with the next sentence as whose-now (the pair then goes last)
-- extra-noun `-r`, which points back to a time already said (on a date, `-r` is written `=`: `bl=_#22,7` is *that 22 July again*; see the example below where Alazun walks on 22 July)
-
-It is never an offset from speech-now such as *three hours ago*: that would date the event without saying how you know the date. The *as-of* word already carries the date, so do not also write a separate `h_#22,7` for the same snapshot. A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)). A clock time, *before*, or *after* may sit beside an *as-of* pair.
-
-Do not put a bare person in `/b/` to mean “from Alazun’s now.” A person after `hanem` is [proxy](/relations#proxy). To mean *as of when Alazun told it*, use `blarl` and a sentence: `henam blarl zalazun vezuyol`.
-
-Once whose-now is set, these count from it:
-
-- A [forecast](/evidentiality#forecast) offset (`blral`) counts forward *from* that now.
-- A [signed offset](/dated-channel#counting-from-now) counts *from* that now, not from the moment you speak.
-- [RESIDUE](/residue-and-former#residue) is what is still left over *at* that now.
-- [FORMER](/residue-and-former#former-climate) means the pattern no longer held *at* that now.
-- A bare verb happens *at* that now.
-
-[MAY](/knowing#may), [CAUSE](/cause#mechanism), and every other stance still count from speech-now. Channel words, apart from LIVE at the snapshot, still say how *you* know at speech-now.
-
-> `zazozon zalazun zol wenam b_#22,7 gamahum.`
+> `zalazun haram henam bl_#22,7 vudurul. xazozon thubom blral hunom bl_#23,7 vowurol.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]]
+> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure . x-Azozon | [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#23,7] | v-walk
 >
-> "As of 22 July, Azozon is more challenging than Alazun."
+> "As of 22 July, Alazun had left and was still gone. Taking 23 July as now, Azozon would walk, going by the pattern."
 
-Here the snapshot covers only *challenging*. It does not reach a verb: a verb in this clause would still count from speech-now unless the clause had its own `/h/` pair.
+A clause (or a noun or adjective, below) takes at most one *as-of* pair.
 
-> `zazozon zalazun zol wunom b_#23,7 gamahum.`
+The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam` *the tab as of Friday*), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`). These are separate, so one clause may carry a clause snapshot and an adjective snapshot at once.
+
+Compare a clause snapshot with a noun snapshot. In the first sentence the pair is on `/h/`, so the seeing happens at that now. In the second the pair is on `/ɡ/` after `dohahal`, and it applies to the house alone:
+
+> `zazozon henam bl_#22,7 dohahal vayebel.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.bookmark | b-_#23,7] | g-challenge]]
+> z-Azozon | [h-as-of.ledger | bl-_#22,7] | d-house | v-see
 >
-> "Taking 23 July as now, Azozon would be more challenging than Alazun."
+> "As of 22 July, Azozon sees the house."
 
 > `zazozon dohahal genam bl_#22,7 vayebel.`
 >
@@ -94,13 +88,31 @@ Here the snapshot covers only *challenging*. It does not reach a verb: a verb in
 >
 > "Azozon sees the house as of 22 July."
 
+A noun or adjective snapshot does not reach the verb, so the seeing in the second sentence still counts from speech-now. If the verb should also count from that now, the clause needs its own `/h/` *as-of* (or a resume).
+
+`gunom` is the placeholder on a noun:
+
 > `zazozon dohahal gunom bl_#23,7 vayebel.`
 >
 > z-Azozon | [d-house | [g-as-of.bookmark | bl-_#23,7]] | v-see
 >
 > "Azozon sees the house as it would be on 23 July."
 
-A noun or adjective snapshot resumes the same way as the clause one. In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`. This saves restating the date when the next sentence looks at the same moment.
+On an adjective, the pair comes first and the adjective follows it. In the next two sentences the snapshot covers only *challenging*:
+
+> `zazozon zalazun zol wenam b_#22,7 gamahum.`
+>
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]]
+>
+> "As of 22 July, Azozon is more challenging than Alazun."
+
+> `zazozon zalazun zol wunom b_#23,7 gamahum.`
+>
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.bookmark | b-_#23,7] | g-challenge]]
+>
+> "Taking 23 July as now, Azozon would be more challenging than Alazun."
+
+A noun or adjective snapshot resumes the same way as the clause one. In a following `/x/` clause, `genar` / `gunor` on a noun and `wenar` / `wunor` before an adjective take the same snapshot as the earlier pair: the same word with `-r` and no `/b/`.
 
 > `zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.`
 >
@@ -126,25 +138,22 @@ A noun or adjective snapshot resumes the same way as the clause one. In a follow
 >
 > "Taking 23 July as now, Azozon would be more challenging than Alazun. From that same now, Alazun would be challenging too."
 
+The `bl-` word after the pair can be:
+
+- a clock time or date digit string
+- an event noun
+- `blarl`, with the next sentence as whose-now (the pair then goes last)
+- extra-noun `-r`, which points back to a time already said (on a date, `-r` is written `=`: `bl=_#22,7` is *that 22 July again*; see the example below where Alazun walks on 22 July)
+
+Every example so far has a date as its snapshot. Here are the other three kinds, in the order of the list. With an event noun, the event is the now:
+
 > `zaral haram henam bludurul vuzuvem.`
 >
 > z-money | h-RESIDUE | [h-as-of.ledger | bl-departure] | v-exist
 >
 > "As of the departure, the money still stood."
 
-> `zazozon henam bl_#22,7 habam bludurul vehohel al bohahal.`
->
-> z-Azozon | [h-as-of.ledger | bl-_#22,7] | [h-before | bl-departure] | v-sit | [in | b-house]
->
-> "As of 22 July, Azozon is sitting in a house before the departure."
-
-*Before the departure* places the sitting itself; *as of 22 July* only sets the now the clause is measured from. The two times are separate.
-
-> `zalazun vowurol el b_#22,7. xalazun haram henam bl=_#22,7 vudurul.`
->
-> z-Alazun | v-walk | [at | b-_#22,7] . x-Alazun | h-RESIDUE | [h-as-of.ledger | bl-←_#22,7] | v-departure
->
-> "Alazun walked on 22 July. As of that day, Alazun had left and was still gone."
+With `blarl`, the pair goes last and the sentence after it is the snapshot:
 
 > `zalazun haram vudurul henam blarl zalazun vezuyol.`
 >
@@ -152,19 +161,43 @@ A noun or adjective snapshot resumes the same way as the clause one. In a follow
 >
 > "As of when Alazun spoke, Alazun had left and was still gone."
 
-The speaking only sets the now; it is not what is left over.
+The speaking only sets the now. RESIDUE still applies to the departure.
 
-> `zalazun haram henam bl_#22,7 vudurul. xazozon thubom blral hunom bl_#23,7 vowurol.`
->
-> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure . x-Azozon | [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#23,7] | v-walk
->
-> "As of 22 July, Alazun had left and was still gone. Taking 23 July as now, Azozon would walk, going by the pattern."
+When the date was said a moment ago, `=` points back to it:
 
-The second sentence's own pair replaces the 22 July now.
+> `zalazun vowurol el b_#22,7. xalazun haram henam bl=_#22,7 vudurul.`
+>
+> z-Alazun | v-walk | [at | b-_#22,7] . x-Alazun | h-RESIDUE | [h-as-of.ledger | bl-←_#22,7] | v-departure
+>
+> "Alazun walked on 22 July. As of that day, Alazun had left and was still gone."
+
+The snapshot is never an offset from speech-now such as *three hours ago*: that would date the event without saying how you know the date. It is never a bare person either, to mean “from Alazun’s now.” A person after `hanem` is [proxy](/relations#proxy), the person someone acts on behalf of. To mean *as of when Alazun told it*, use `blarl` and a sentence, as in the example above: `henam blarl zalazun vezuyol`.
+
+The *as-of* word already carries the date, so don't also write a separate `h_#22,7` for the same snapshot. A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now: `zazozon h_#22,7 vehohel al bohahal.` is *On 22 July Azozon sits in a house*.
+
+Because whose-now and the time of the event are two separate times, a clock time, *before*, or *after* may sit beside an *as-of* pair:
+
+> `zazozon henam bl_#22,7 habam bludurul vehohel al bohahal.`
+>
+> z-Azozon | [h-as-of.ledger | bl-_#22,7] | [h-before | bl-departure] | v-sit | [in | b-house]
+>
+> "As of 22 July, Azozon is sitting in a house before the departure."
+
+*Before the departure* places the sitting itself; *as of 22 July* only sets the now the clause is measured from.
+
+Once whose-now is set, these count from it:
+
+- A [forecast](/evidentiality#forecast) offset (`blral`) counts forward *from* that now.
+- A [signed offset](/dated-channel#counting-from-now) counts *from* that now, not from the moment you speak.
+- [RESIDUE](/residue-and-former#residue) is what is still left over *at* that now.
+- [FORMER](/residue-and-former#former-climate) means the pattern no longer held *at* that now.
+- A bare verb happens *at* that now.
+
+[MAY](/knowing#may), [CAUSE](/cause#mechanism), and every other stance still count from speech-now. Channel words, apart from LIVE at the snapshot, still say how *you* know at speech-now.
 
 An *as-of* pair inside a finished inner clause cannot be resumed later in the main clause. `henar` on its own parses, but write it only after a clause that set whose-now with `henam` and a `/b/`.
 
-**Compare with:** [*after*](/dependents#time-hinges) `halam` and extra-noun `el` *at* place the event in time or next to a landmark; they do not set whose-now. [Causal *if*](/causation#if) `thohem` is a condition judged at speech-now, not English *if he had* (`hunom`). [NOTIONAL](/notional#notional) is pretend, not a placeholder now. [Scope islands](/scope-islands#scope-islands) limit how far a join reaches; they do not carry an *as-of* forward. On the next clause, repeat the channel word, resume the *as-of*, or both.
+**Compare with:** [*after*](/dependents#time-hinges) `halam` and extra-noun `el` *at* place the event in time or next to a landmark, and neither sets whose-now. [Causal *if*](/causation#if) `thohem` is a condition judged at speech-now, and English *if he had* is `hunom`. [NOTIONAL](/notional#notional) is pretend, not a placeholder now. [Scope islands](/scope-islands#scope-islands) limit how far a join reaches, and they don't carry an *as-of* forward. On the next clause, repeat the channel word, resume the *as-of*, or both.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as | Cue |
@@ -174,10 +207,11 @@ An *as-of* pair inside a finished inner clause cannot be resumed later in the ma
 | **`henar` / `genar` / `wenar`, `hunor` / `gunor` / `wunor`** | resume that whose-now | *same books* | same | `-r` restates the stem; no `/b/` |
 
 ### Stance as-of {#stance-as-of}
+<!-- Agent summary: a bare stance = yours at speech-now. Stance as-of = the as-of pair on `/th/`: `thenam` (a real now) or `thunom` (a now you don't claim, *I'd think*) + the snapshot in `/b/`. Every stance word in the clause (MAY, WANT, CAUSE, sakes, feelings) then counts from that now, with no claim about what you think now: `zalazun thenam bl_#22,7 thomam vudurul.` vs `zalazun thomam vudurul.` PLAN is planned from that now; DECISION is held at it. The `/th/` pair dates only the stances and the `/h/` pair sets the event's now; a clause may carry one of each: `zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.` The pair on `/h/` alone leaves the doubt at speech-now. `thenam` = a stance you held vs `thunom` = one you would hold: `zalazun thunom bl_#22,7 thomam vudurul.` Resume = `thenar`, `thunor`, no `/b/`, on the next `/x/` clause. Unlike the `/h/` pair, its `/b/` may be a signed offset from speech-now; digitless `blrul` = back then, no amount claimed. A channel word = how you know at speech-now, even under the `/th/` pair. With a holder, `thenam` dates the holder's stance. *I remember feeling it* = `thevum` + `thenam`. -->
 
-English *I was sure then*, *back then it stung*, and *I'd be relieved* date the stance itself, not the event. A bare stance is yours at speech-now: `thomam` is how unsure you are as you speak, and a sake or feeling word is how you stand now. To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`. Every stance word in the clause, including MAY, WANT, CAUSE, sakes, and feelings, then reads from that now, so you can say what you thought then without a claim about what you think now.
+English *I was sure then*, *back then it stung*, and *I'd be relieved* date the stance itself, not the event. A bare stance is yours at speech-now: `thomam` is how unsure you are as you speak, and a sake or feeling word is how you stand now. To date it, put the same *as-of* pair on `/th/`: **`thenam`** for a real now, **`thunom`** for a now you are not claiming, then the snapshot in `/b/`. Every stance word in the clause, including MAY, WANT, CAUSE, sakes, and feelings, then counts from that now, so you can say what you thought then without a claim about what you think now.
 
-A [PLAN](/intention#plan-predict) is then planned *from* that now, and a [DECISION](/want-and-decide#decision) is held *at* it.
+Here is one guess with the pair and without it:
 
 > `zalazun thenam bl_#22,7 thomam vudurul.`
 >
@@ -191,7 +225,9 @@ A [PLAN](/intention#plan-predict) is then planned *from* that now, and a [DECISI
 >
 > "Alazun might leave."
 
-`/th/` *as-of* moves only the stances. `/h/` *as-of* moves the now the event is measured from. A clause may carry one of each, so a past stance can sit next to a past event:
+A [PLAN](/intention#plan-predict) is then planned *from* that now, and a [DECISION](/want-and-decide#decision) is held *at* it.
+
+`/th/` *as-of* moves only the stances, and `/h/` *as-of* moves the now the event is measured from. With the pair on `/h/` in place of `/th/` (`zalazun henam bl_#22,7 thomam vudurul.`), the doubt stays at speech-now. A clause may carry one of each, so a past stance can sit next to a past event:
 
 > `zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.`
 >
@@ -199,7 +235,15 @@ A [PLAN](/intention#plan-predict) is then planned *from* that now, and a [DECISI
 >
 > "On 22 July, I thought Alazun might have left by then."
 
-With `thunom`, the stance is one you would hold, not one you held:
+With `thunom`, the stance is one you would hold from that now. Compare this with the first example, where `thenam` dates a stance you did hold:
+
+> `zalazun thunom bl_#22,7 thomam vudurul.`
+>
+> z-Alazun | [th-as-of.bookmark | bl-_#22,7] | th-MAY | v-departure
+>
+> "Taking 22 July as now, I'd think Alazun might leave."
+
+The snapshot can be a sentence here too, with `blarl` and the pair last:
 
 > `zalazun thomam vudurul thunom blarl zazozon vezuyol.`
 >
@@ -221,7 +265,7 @@ Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next 
 >
 > "Taking 23 July as now, I'd think Alazun might leave. From that same now, I'd think Azozon might walk."
 
-Unlike the event pair, stance *as-of* also takes a signed offset from speech-now in its `/b/`, because it dates only your stance, not the event. Digitless `blrul` is *back then*, with no amount claimed:
+Unlike the event pair, stance *as-of* also takes a signed offset from speech-now in its `/b/`, an amount of time earlier or later than now, because it dates only your stance. Digitless `blrul` is *back then*, with no amount claimed:
 
 > `zalazun thenam blrul thomam vudurul.`
 >
@@ -229,7 +273,7 @@ Unlike the event pair, stance *as-of* also takes a signed offset from speech-now
 >
 > "Back then, I thought Alazun might leave."
 
-Changing your mind is then a change of now, not a contradiction: *I was fairly sure on the 22nd* (`thenam`) and *I'm unsure now* (no pair) are both true.
+Changing your mind is then a change of now, so *I was fairly sure on the 22nd* (`thenam`) and *I'm unsure now* (no pair) are both true.
 
 **Compare with:** a channel word is how you know at speech-now, even under `/th/` *as-of*. Someone else's stance takes a [holder](/holder#naming-a-holder); with one, `thenam` dates *their* stance. *I remember feeling it* is a remembering channel (`thevum`) plus `thenam`.
 
