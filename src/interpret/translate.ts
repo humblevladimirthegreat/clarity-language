@@ -27,7 +27,7 @@ import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js"
 import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
-import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
+import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseSequence, duringOf, duringRules, excepted, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import { sakeOf, sakeRow } from "./translate-sake.js";
@@ -231,7 +231,7 @@ export class Translator {
         return name(t.root);
       }
       case "list": {
-        const text = `ls(${str(ctx.reading.id)},${place})`;
+        const text = `ls(${holderId(ctx)},${place})`;
         this.consts.set(t, text);
         return text;
       }
@@ -281,7 +281,7 @@ export class Translator {
 
   /** R1-3: a fresh constant per reading and place, its kind and details as facts. */
   firstMention(t: Extract<Term, { kind: "thing" }>, place: string, ctx: Ctx): string {
-    const text = `nm(${str(ctx.reading.id)},${place})`;
+    const text = `nm(${holderId(ctx)},${place})`;
     this.consts.set(t, text);
     this.individuals.set(text, t);
     this.kinds.set(name(t.root), t);

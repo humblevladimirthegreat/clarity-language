@@ -3,7 +3,7 @@ import { namedEnglish } from "../closed-roots.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading, Term } from "./types.js";
 import { wrapText, type Ctx, type Frames, type Why, type Wrap } from "./translate-types.js";
-import { CONDITIONAL, ZONE_INTENTIONS, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, str, termFrames } from "./translate-helpers.js";
+import { CONDITIONAL, ZONE_INTENTIONS, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, str, termFrames } from "./translate-helpers.js";
 import { condition, nounCondition } from "./translate-conditions.js";
 import { readingParts, type Translator } from "./translate.js";
 
@@ -220,7 +220,7 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
       return known;
     }
     if (!through.named) {
-      text = `nm(${str(ctx.reading.id)},h)`;
+      text = `nm(${holderId(ctx)},h)`;
       tr.kinds.set(name(through.root), through);
       tr.witness(ctx, `isa(${text},${name(through.root)})`);
       tr.holders.set(text, through.head.plural ? "some people's" : "someone's");

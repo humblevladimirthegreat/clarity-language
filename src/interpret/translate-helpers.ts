@@ -30,6 +30,17 @@ export const isNotionalHolder = (holder: string): boolean => holder.startsWith(`
 export const ZONE_INTENTIONS: Record<string, string> = { "overlay:plan:th": "plan", "overlay:want:th": "want", "overlay:decision:th": "decision" };
 
 export const str = (s: string): string => JSON.stringify(s);
+/**
+ * The id a list `ls(Id, ..)` or a first mention `nm(Id, ..)` is keyed by: `ctx.id` for the reading it files, and a
+ * nested reading's own suffix on that id (`"t:0.0/d"` for a content clause), so the inner list is not the outer one. An
+ * answer re-says its question's claim under its own id, so the question's reading never lends its id.
+ */
+export function holderId(ctx: Ctx): string {
+  const own = ctx.reading.id;
+  const slash = own.indexOf("/");
+  if (slash < 0 || str(own) === ctx.id) return ctx.id;
+  return str((JSON.parse(ctx.id) as string).split("/")[0] + own.slice(slash));
+}
 export const name = (s: string): string => (/^[a-z][a-z0-9_]*$/.test(s) && !RESERVED.has(s) ? s : str(s));
 export const raws = (words: readonly { raw: string }[]): string => words.map((w) => w.raw).join(" ");
 
