@@ -1,5 +1,5 @@
 // Runs a short script under scripts/lib/heavy-lock.mjs, never a build. Each test points
-// HEAVY_LOCK_PATH at a temp file, so it never contends with a real build's heavy.lock.
+// HEAVY_LOCK_PATH and RECALL_LOCK_PATH at temp files, so it never contends with a real build's locks.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -8,15 +8,15 @@ import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { heavyLockPath, recordUnitOwner, unitOwner } from "./heavy-lock.mjs";
+import { heavyLockPath, recallLockPath, recordUnitOwner, unitOwner } from "./heavy-lock.mjs";
 
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heavy-lock.mjs")).href;
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
-// Takes the lock (shared when SHARED is set), logs `<name> start`, sleeps for argv[3] ms, logs `<name> end`.
+// Takes the heavy lock, or the recall lock when RECALL is set (shared when SHARED is set), logs `<name> start`, sleeps for argv[3] ms, logs `<name> end`.
 const HOLDER = `import { appendFileSync } from "node:fs";
-import { holdHeavyLock } from ${JSON.stringify(MODULE)};
-await holdHeavyLock(process.cwd(), { shared: Boolean(process.env.SHARED) });
+import { holdHeavyLock, holdRecallLock } from ${JSON.stringify(MODULE)};
+await (process.env.RECALL ? holdRecallLock : holdHeavyLock)(process.cwd(), { shared: Boolean(process.env.SHARED) });
 const [, , name, ms] = process.argv;
 appendFileSync(process.env.LOG, name + " start\\n");
 await new Promise((r) => setTimeout(r, Number(ms)));
@@ -31,7 +31,15 @@ function holder(name: string, ms: number, env: Record<string, string> = {}): { c
   const child = spawn(process.execPath, [join(dir, "holder.mjs"), name, String(ms)], {
     cwd: dir,
     stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, HEAVY_LOCK_HELD: "", HEAVY_LOCK_PATH: join(dir, "heavy.lock"), LOG: logPath(), ...env },
+    env: {
+      ...process.env,
+      HEAVY_LOCK_HELD: "",
+      HEAVY_LOCK_PATH: join(dir, "heavy.lock"),
+      RECALL_LOCK_HELD: "",
+      RECALL_LOCK_PATH: join(dir, "recall.lock"),
+      LOG: logPath(),
+      ...env,
+    },
   });
   let out = "";
   child.stdout?.on("data", (d) => (out += d));
@@ -119,6 +127,30 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     assert.deepEqual(lines(), ["a start", "b start", "b end"]);
   });
 
+  it("the recall lock: an exclusive holder makes a second taker wait", async () => {
+    rmSync(logPath(), { force: true });
+    const a = holder("a", 800, { RECALL: "1" });
+    await until(() => lines().includes("a start"));
+    const b = holder("b", 0, { RECALL: "1", SHARED: "1" });
+    const [ra, rb] = await Promise.all([a.done, b.done]);
+    assert.equal(ra.code, 0);
+    assert.equal(rb.code, 0);
+    assert.deepEqual(lines(), ["a start", "a end", "b start", "b end"]);
+    assert.match(rb.out, /^waiting for a recall check on this lock to finish \(.*recall\.lock\)$/m);
+  });
+
+  it("the recall lock: a heavy holder does not make a recall taker wait", async () => {
+    rmSync(logPath(), { force: true });
+    const a = holder("a", 800);
+    await until(() => lines().includes("a start"));
+    const b = holder("b", 0, { RECALL: "1" });
+    const rb = await b.done;
+    assert.equal(rb.code, 0);
+    assert.deepEqual(lines(), ["a start", "b start", "b end"]);
+    assert.doesNotMatch(rb.out, /waiting/);
+    await a.done;
+  });
+
   it("outside git, with no HEAVY_LOCK_PATH, runs unlocked", async () => {
     rmSync(logPath(), { force: true });
     const a = holder("a", 800);
@@ -157,6 +189,8 @@ describe("heavy lock path", () => {
     assert.equal(heavyLockPath(repo, {}), join(repo, ".git", "heavy.lock"));
     assert.equal(heavyLockPath(a, {}), join(repo, ".git", "worktrees", "run-a", "heavy.lock"));
     assert.equal(heavyLockPath(b, {}), join(repo, ".git", "worktrees", "run-b", "heavy.lock"));
+    assert.equal(recallLockPath(repo, {}), join(repo, ".git", "recall.lock"));
+    assert.equal(recallLockPath(a, {}), join(repo, ".git", "worktrees", "run-a", "recall.lock"));
   });
 
   it("a unit worktree shares the lock of the checkout that made it, through a unit made from a unit", () => {
@@ -173,5 +207,6 @@ describe("heavy lock path", () => {
     assert.equal(heavyLockPath(u1, {}), runLock);
     assert.equal(heavyLockPath(u2, {}), runLock);
     assert.equal(heavyLockPath(main, {}), join(repo, ".git", "heavy.lock"));
+    assert.equal(recallLockPath(u2, {}), join(dirname(runLock!), "recall.lock"));
   });
 });

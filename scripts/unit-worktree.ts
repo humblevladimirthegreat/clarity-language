@@ -10,8 +10,13 @@
  *   main checkout or a run checkout), symlinks `node_modules` and `.venv` (to their real
  *   directories), copies `tmp/cache/` and the top-level `tmp/state/*.json`, makes an empty
  *   `tmp/scratch/` for the unit's probes and scripts, and prints each worktree's absolute path.
+ *   Before it makes any worktree it takes the heavy lock shared, so it waits for a running baseline
+ *   (a full verify) but never for scoped checks. Then, when `tmp/state/verify-baseline.json` names
+ *   no `head` or another commit than HEAD, it prints one warning line and goes on (baselineWarning).
  * - `merge <ID>…`: cherry-picks each unit branch's commits not yet on the current branch, in the order
  *   given. Stops at the first conflict, names the files, and leaves the cherry-pick to resolve or abort.
+ *   First it takes the recall lock (shared), so it waits for a running `english-helper-recall --check`
+ *   and never changes the files that check reads.
  * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<key>`. Refuses while the branch
  *   has commits not on the current branch, unless `--force`.
  * - `list`: each unit worktree of this checkout's run with its branch, commits ahead, and changed-file count.
@@ -21,12 +26,12 @@
  * it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync, symlinkSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { tmpRel } from "../src/tmp-paths.ts";
-import { recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
+import { holdHeavyLock, holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -298,15 +303,48 @@ export function listUnits(cwd: string): UnitInfo[] {
     });
 }
 
-function main(argv: string[]): number {
+/**
+ * The warning `add` prints about the baseline it copies, or null when the baseline's `head` is
+ * `head`. `text` is `verify-baseline.json`'s content, or null when there is none; a file that is
+ * missing, unparsable or has no string `head` counts as having no head.
+ */
+export function baselineWarning(text: string | null, head: string): string | null {
+  let saved: unknown = null;
+  try {
+    saved = text === null ? null : (JSON.parse(text) as { head?: unknown }).head;
+  } catch {
+    saved = null;
+  }
+  if (typeof saved !== "string" || !saved) return "baseline has no head: run verify -- --baseline --reuse first";
+  return saved === head ? null : `baseline from ${saved.slice(0, 12)}, HEAD is ${head.slice(0, 12)}`;
+}
+
+/** Prints baselineWarning for the checkout `cwd` is in, on stderr. */
+function warnBaseline(cwd: string): void {
+  const checkout = checkoutRoot(cwd);
+  const file = join(checkout, tmpRel("state", "verify-baseline.json"));
+  let text: string | null = null;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    text = null;
+  }
+  const warning = baselineWarning(text, git(checkout, ["rev-parse", "HEAD"]));
+  if (warning) console.error(`warning: ${warning}`);
+}
+
+async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   const force = rest.includes("--force");
   const ids = rest.filter((arg) => arg !== "--force");
   const cwd = process.cwd();
   try {
     if (command === "add") {
+      await holdHeavyLock(checkoutRoot(cwd), { shared: true });
+      warnBaseline(cwd);
       for (const path of addUnits(cwd, ids)) console.log(path);
     } else if (command === "merge") {
+      await holdRecallLock(checkoutRoot(cwd), { shared: true });
       const result = mergeUnits(cwd, ids);
       for (const { id, commits } of result.picked) console.log(`${id}: ${commits} commit(s) picked`);
       if (!result.ok) {
@@ -333,4 +371,4 @@ function main(argv: string[]): number {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

@@ -14,14 +14,19 @@
 // that sees it takes no lock (the build's own `npm test`, a scoped check's lints and tests).
 // Without `flock` (macOS) or outside git, the script runs unlocked. HEAVY_LOCK_PATH names another
 // lock file (tests use a temp file, so they never contend with a real build).
+// A second lock, `recall.lock` beside `heavy.lock` (holdRecallLock), keeps the English-helper recall
+// check apart from what changes its inputs: `english-helper-recall --check` and `--write-baseline`
+// take it exclusive, `unit-worktree merge` and `english-helper-recall --wait` take it shared. A heavy
+// run never waits on it. Its re-run gets RECALL_LOCK_HELD=1; RECALL_LOCK_PATH names another file.
 import { spawn, spawnSync } from "node:child_process";
 import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 /** flock's exit code when `-n` finds the lock taken; explicit, since plain `flock -n` exits 1, like a failed build. */
 const BUSY = 75;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 };
 const LOCK_FILE = "heavy.lock";
+const RECALL_LOCK_FILE = "recall.lock";
 /** In a unit worktree's git directory: `{ owner, lock }`, the checkout that made the unit and the lock it shares. */
 export const UNIT_OWNER_FILE = "unit-owner.json";
 
@@ -68,6 +73,13 @@ export function heavyLockPath(root, env = process.env) {
   return gitDir && join(gitDir, LOCK_FILE);
 }
 
+/** The recall lock for the checkout at `root`: `recall.lock` beside its heavy lock, or null outside git. RECALL_LOCK_PATH overrides it. */
+export function recallLockPath(root, env = process.env) {
+  if (env.RECALL_LOCK_PATH) return env.RECALL_LOCK_PATH;
+  const heavy = heavyLockPath(root, {});
+  return heavy && join(dirname(heavy), RECALL_LOCK_FILE);
+}
+
 function hasFlock() {
   return !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 }
@@ -102,15 +114,29 @@ function runFlock(flags, lock, command, env) {
  */
 export async function holdHeavyLock(root, { shared = false } = {}) {
   if (process.env.HEAVY_LOCK_HELD) return;
-  const lock = heavyLockPath(root);
+  await holdLock(heavyLockPath(root), "HEAVY_LOCK_HELD", shared, shared ? "a build" : "a build or checks");
+}
+
+/**
+ * Takes the recall lock for the calling script, the way holdHeavyLock takes the heavy one: returns
+ * when RECALL_LOCK_HELD=1 or there is no lock to take, else re-runs the script under the lock and
+ * exits with its code. `shared` waits only for an exclusive holder (a running recall check).
+ */
+export async function holdRecallLock(root, { shared = false } = {}) {
+  if (process.env.RECALL_LOCK_HELD) return;
+  await holdLock(recallLockPath(root), "RECALL_LOCK_HELD", shared, shared ? "a recall check" : "a recall check or a merge");
+}
+
+/** Re-runs the calling script under `flock` on `lock` with `held`=1 set, and exits with its code; returns when there is no lock to take. */
+async function holdLock(lock, held, shared, waitingFor) {
   if (!lock || !hasFlock()) return;
   closeSync(openSync(lock, "a"));
   const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
-  const env = { ...process.env, HEAVY_LOCK_HELD: "1" };
+  const env = { ...process.env, [held]: "1" };
   const mode = shared ? ["-s"] : [];
   let code = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env);
   if (code === BUSY) {
-    console.error(`waiting for ${shared ? "a build" : "a build or checks"} on this lock to finish (${lock})`);
+    console.error(`waiting for ${waitingFor} on this lock to finish (${lock})`);
     code = await runFlock(mode, lock, command, env);
   }
   process.exit(code);

@@ -8,6 +8,10 @@
  *      npm run english-helper-recall -- --json
  *      npm run english-helper-recall -- --check            (fail when a headline metric fell past tolerance)
  *      npm run english-helper-recall -- --write-baseline   (save this run's headline metrics)
+ *      npm run english-helper-recall -- --wait             (wait for a running --check or --write-baseline, then exit 0)
+ *
+ * `--check` and `--write-baseline` hold the checkout's recall lock (scripts/lib/heavy-lock.mjs), so
+ * two of them never overlap and `unit-worktree merge` waits for them; `--wait` takes it shared.
  *
  * Sets, scored apart:
  *   doc         doc example pairs the translation prompt can show (llm-examples.ts); in-sample,
@@ -94,6 +98,7 @@ import { constructionRegistry } from "../src/parse/constructions.js";
 import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { clip } from "./lib/build-output.ts";
+import { holdRecallLock } from "./lib/heavy-lock.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
@@ -112,6 +117,9 @@ const args = process.argv.slice(2);
 const json = args.includes("--json");
 const check = args.includes("--check");
 const writeBaseline = args.includes("--write-baseline");
+const wait = args.includes("--wait");
+if (wait || check || writeBaseline) await holdRecallLock(REPO_ROOT, { shared: wait });
+if (wait) process.exit(0);
 const setArg = args.includes("--set") ? args[args.indexOf("--set") + 1] : "all";
 if (setArg !== "all" && !SETS.includes(setArg as SetName)) {
   console.error(`--set needs one of ${[...SETS, "all"].join(", ")}`);

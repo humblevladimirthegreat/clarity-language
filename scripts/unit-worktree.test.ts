@@ -21,7 +21,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { unitOwner } from "./lib/heavy-lock.mjs";
-import { UnitWorktreeError, addUnits, listUnits, mergeUnits, pendingCommits, removeUnits, worktreePath } from "./unit-worktree.ts";
+import { UnitWorktreeError, addUnits, baselineWarning, listUnits, mergeUnits, pendingCommits, removeUnits, worktreePath } from "./unit-worktree.ts";
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "unit-worktree.ts");
 const TSX = join(dirname(fileURLToPath(import.meta.url)), "..", "node_modules", ".bin", "tsx");
@@ -266,6 +266,7 @@ describe("unit-worktree CLI", () => {
     const add = run("add", "U1");
     assert.equal(add.status, 0, add.stderr);
     assert.equal(add.stdout.trim(), join(repo, "tmp", "worktrees", "U1"));
+    assert.match(add.stderr, /^warning: baseline has no head: run verify -- --baseline --reuse first$/m);
     const list = run("list");
     assert.match(list.stdout, /^U1\tunit\/U1\t0 ahead\t0 files\t\//m);
     commit(join(repo, "tmp", "worktrees", "U1"), "b.txt", "b\n");
@@ -274,5 +275,22 @@ describe("unit-worktree CLI", () => {
     assert.match(refused.stderr, /not on the current branch/);
     assert.equal(run("remove", "--force", "U1").status, 0);
     assert.equal(run("bogus").status, 2);
+  });
+});
+
+describe("baselineWarning", () => {
+  const head = "a".repeat(40);
+  it("is quiet when the baseline was saved at HEAD", () => {
+    assert.equal(baselineWarning(JSON.stringify({ head, keys: [] }), head), null);
+  });
+  it("names both commits when the baseline is from another one", () => {
+    assert.equal(baselineWarning(JSON.stringify({ head: "b".repeat(40) }), head), `baseline from ${"b".repeat(12)}, HEAD is ${"a".repeat(12)}`);
+  });
+  it("says there is no head for a missing file, a missing field, or unparsable JSON", () => {
+    const none = "baseline has no head: run verify -- --baseline --reuse first";
+    assert.equal(baselineWarning(null, head), none);
+    assert.equal(baselineWarning(JSON.stringify({ saved: "x", keys: [] }), head), none);
+    assert.equal(baselineWarning("{not json", head), none);
+    assert.equal(baselineWarning("null", head), none);
   });
 });
