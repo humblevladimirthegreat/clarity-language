@@ -22,6 +22,11 @@ describe("sameReadings: the practice-item cases", () => {
     assert.equal(verdict("zahelan dazozon vayebel.", "yal zahelan dazozon vayebel."), "same");
   });
 
+  it("matches an explicit yal beside a cite against the omitted one: a quote is never in a pair (interpreter.md#pair-table)", () => {
+    assert.equal(verdict("zalazun v[vezohul].", "yal zalazun v[vezohul]."), "same");
+    assert.equal(verdict("zalazun d[zodozel vowurol] varuyol.", "yal zalazun d[zodozel vowurol] varuyol."), "same");
+  });
+
   it("matches a role pointer against a resume of the same one", () => {
     assert.equal(verdict("zazozon vowurol. zwuzer vehohel.", "zazozon vowurol. zazozor vehohel."), "same");
   });

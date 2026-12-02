@@ -98,6 +98,12 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     readStanceList(unit, key, here);
     return;
   }
+  // An asked standalone `-r` join of any vowel (`yel thar …`, `yel thuar …`) is the fill-ask blank for the grounds, an
+  // adverb detail, before its series' row: "Every vowel takes `-r` there" (verb-and-stance-joins.md#standalone-stance-joins).
+  if (word.pos === "th" && word.family.kind === "joinMarker" && word.ending === "r" && !standalone && here.ctx.blanks.has(word)) {
+    here.reading.claim.details.push(detailOf(key, word, "adverb"));
+    return;
+  }
   const restrictor = occasionOf(word, here, clause);
   if (restrictor) {
     // An occasion is a plain `/h/` word on its restrictor's list, whatever its own reading (restrictors.md#only-when-never-hal,
@@ -522,11 +528,6 @@ export function readDependent(clause: Clause, here: Here): Reading | undefined {
 }
 
 /**
- * A sentence linker's link. A **-r** linker that resumes a published linker (`xahor` after `xahom`) is only that
- * linker again (topic.md#topic, as the resolve stage reads it), so it takes the resumed linker's gloss in place of a
- * topic word's root.
- */
-/**
  * The mention marker before a topic span (spans-as-words.md#mention): its root and ending (`glegol` the spelling,
  * `glegon` the name-string) ride on the `topic` link.
  */
@@ -536,6 +537,11 @@ function topicLink(word: LexWord): Link {
   return link("topic", "body:topicMarker", [word], { values });
 }
 
+/**
+ * A sentence linker's link. A **-r** linker that resumes a published linker (`xahor` after `xahom`) is only that
+ * linker again (topic.md#topic, as the resolve stage reads it), so it takes the resumed linker's gloss in place of a
+ * topic word's root.
+ */
 function linkerLink(word: LexWord, here: Here): Link {
   const out = link("linker", "unit:linker", [word], prevTo(here));
   const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;

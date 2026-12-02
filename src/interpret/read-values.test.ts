@@ -137,3 +137,40 @@ describe("reader (U19): values the realizer reads", () => {
     assert.equal(verb?.kind === "quote" ? verb.readings.length : 0, 1);
   });
 });
+
+describe("reader (C19): values the realizer reads", () => {
+  it("spans-as-words.md#gl-spans: a /ɡ/ span before its noun has side gl; one after it has no side", () => {
+    const [before] = keyed(read("gl(gerulol) zodozel vowurol."), "unit:writingSpan") as Frame[];
+    assert.equal(before?.values.side, "gl");
+    assert.equal(before?.values.pos, "g");
+    const [after] = keyed(read("zodozel g(gerulol) vowurol."), "unit:writingSpan") as Frame[];
+    assert.equal(after?.values.side, undefined);
+    assert.equal(after?.values.pos, "g");
+  });
+
+  it("spans-as-words.md#mention: the topic link carries the mention marker's root, ending and gloss", () => {
+    const [reading] = read("glegol x[odoze] zalen gamezem.");
+    const topic = reading!.links.find((l) => l.kind === "topic");
+    assert.equal(topic?.values?.root, "ego");
+    assert.equal(topic?.values?.ending, "l");
+    assert.equal(topic?.values?.gloss, "MENTION");
+  });
+
+  it("verb-and-stance-joins.md#standalone-stance-joins: an asked standalone -r join of any vowel is the fill-ask blank", () => {
+    for (const [text, key] of [["yel thar zazozon vowurol.", "joinSeries:a"], ["yel thuar zazozon vowurol.", "joinSeries:ua"], ["yel thuor zazozon vowurol.", "joinSeries:uo"]] as const) {
+      const [reading] = read(text);
+      assert.deepEqual(reading!.unread, [], text);
+      const blank = reading!.claim.details.find((d) => d.key === key);
+      assert.equal(blank?.values.ask, "fillAsk", text);
+      assert.equal(blank?.values.pos, "th", text);
+    }
+  });
+
+  it("list-verbs.md#list-verbs: a list verb is no name, and its gloss is the act its vowel names", () => {
+    const verb = read("zazozon daledel van.")[0]!.claim.verb;
+    assert.ok(verb?.kind === "thing");
+    assert.equal(verb.named, false);
+    assert.equal(verb.values?.gloss, "includes");
+    assert.equal(verb.values?.ending, "n");
+  });
+});

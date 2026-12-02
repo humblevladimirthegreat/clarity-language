@@ -390,8 +390,15 @@ class Canon {
   }
 }
 
+/**
+ * The families that are never in a pair (interpreter.md#pair-table, "Never in a pair"): a written act word gets no pair
+ * with them (`scope.ts`), so the omitted one gets none either (`yal zalazun v[vezohul].` is `zalazun v[vezohul].`).
+ */
+const NEVER_PAIRS = new Set(["bar", "quote", "unknown"]);
+
 /** Where the statement act sits against a whole-clause frame, from the pair table (interpreter.md#pair-table). */
 function actOrder(frame: Frame): "over" | "under" | "unsettled" | undefined {
+  if (NEVER_PAIRS.has(frame.family)) return undefined;
   const row = pairRow("force", frame.family);
   // No row: the decided rule, text order; the act word is on the turn's left edge, so it is earlier.
   if (!row) return "over";
