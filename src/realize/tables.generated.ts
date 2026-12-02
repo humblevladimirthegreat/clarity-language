@@ -6,6 +6,7 @@ import { DETAILS_AFTER_PIECE as body_details_DETAILS_AFTER_PIECE } from "./body-
 import { DETAILS_BEFORE_PIECE as body_details_DETAILS_BEFORE_PIECE } from "./body-details.js";
 import { DETAILS_LEAD_PIECE as body_details_DETAILS_LEAD_PIECE } from "./body-details.js";
 import { DETAIL_HINGES_PIECE as body_details_DETAIL_HINGES_PIECE } from "./body-details.js";
+import { FRAMED_EARLY_PIECE as body_framed_early_FRAMED_EARLY_PIECE } from "./body-framed-early.js";
 import { EARLY_PIECE as body_frames_EARLY_PIECE } from "./body-frames.js";
 import { HINGES_PIECE as body_frames_HINGES_PIECE } from "./body-frames.js";
 import { LATE_PIECE as body_frames_LATE_PIECE } from "./body-frames.js";
@@ -99,6 +100,7 @@ export const PIECE_ENTRIES: readonly Sourced<PieceEntry>[] = [
   { file: "src/realize/body-details.ts", name: "DETAILS_BEFORE_PIECE", get entry() { return body_details_DETAILS_BEFORE_PIECE; } },
   { file: "src/realize/body-details.ts", name: "DETAILS_LEAD_PIECE", get entry() { return body_details_DETAILS_LEAD_PIECE; } },
   { file: "src/realize/body-details.ts", name: "DETAIL_HINGES_PIECE", get entry() { return body_details_DETAIL_HINGES_PIECE; } },
+  { file: "src/realize/body-framed-early.ts", name: "FRAMED_EARLY_PIECE", get entry() { return body_framed_early_FRAMED_EARLY_PIECE; } },
   { file: "src/realize/body-frames.ts", name: "EARLY_PIECE", get entry() { return body_frames_EARLY_PIECE; } },
   { file: "src/realize/body-frames.ts", name: "HINGES_PIECE", get entry() { return body_frames_HINGES_PIECE; } },
   { file: "src/realize/body-frames.ts", name: "LATE_PIECE", get entry() { return body_frames_LATE_PIECE; } },
