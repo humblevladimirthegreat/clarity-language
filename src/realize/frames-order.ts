@@ -28,18 +28,31 @@ export function coversLater(view: MeaningReading, index: number): boolean {
   });
 }
 
+/** The pieces of the early frames: those first in the body, and those right after the framed nouns that cover them. */
+export type EarlyPieces = { first: string[]; afterFramed: string[] };
+
 /**
- * The pieces of the frames first in the body, in the order they cover each other (clause.md#which-covers-which); frames
- * no pair orders keep the order they were placed in. A framed noun is written after them, so one that covers a frame
- * placed first is a gap.
+ * The pieces of the early frames, in the order they cover each other (clause.md#which-covers-which); frames no pair
+ * orders keep the order they were placed in. One a framed noun covers, and each it covers in turn, goes right after the
+ * framed nouns (`zual godozel hwuvam vowurol thomam.`); the rest go first in the body. A framed noun that one of those
+ * covers in turn is a gap.
  */
-export function earlyPieces(view: MeaningReading, early: readonly EarlyFrame[], framed: ReadonlySet<number>): string[] {
+export function earlyPieces(view: MeaningReading, early: readonly EarlyFrame[], framed: ReadonlySet<number>): EarlyPieces {
   const own = new Set(early.map((frame) => frame.index));
-  if (view.order.some((pair) => own.has(pair.under) && framed.has(pair.over))) {
-    throw new Unrealized("noRule", "a frame first in the body that a framed noun covers");
-  }
   const pairs = view.order.filter((pair) => own.has(pair.over) && own.has(pair.under));
+  const after = new Set(view.order.filter((pair) => own.has(pair.under) && framed.has(pair.over)).map((pair) => pair.under));
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const pair of pairs) if (after.has(pair.over) && !after.has(pair.under)) grew = !!after.add(pair.under);
+  }
+  if (view.order.some((pair) => after.has(pair.over) && framed.has(pair.under))) {
+    throw new Unrealized("noRule", "a framed noun between frames first in the body that cover each other");
+  }
   const depth = (index: number, seen: ReadonlySet<number> = new Set()): number =>
     Math.max(0, ...pairs.filter((pair) => pair.under === index && !seen.has(pair.over)).map((pair) => depth(pair.over, new Set([...seen, index])) + 1));
-  return [...early].sort((a, b) => depth(a.index) - depth(b.index)).flatMap((frame) => frame.pieces);
+  const sorted = [...early].sort((a, b) => depth(a.index) - depth(b.index));
+  return {
+    first: sorted.filter((frame) => !after.has(frame.index)).flatMap((frame) => frame.pieces),
+    afterFramed: sorted.filter((frame) => after.has(frame.index)).flatMap((frame) => frame.pieces),
+  };
 }

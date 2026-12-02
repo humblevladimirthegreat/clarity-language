@@ -114,6 +114,7 @@ export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: st
   // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
   // A house name's is by the name (glosses.md#house-cast: `y-←Azozon`), as an unbound pronoun's is (terms-pronoun.ts).
   if (own === "r" && !ending) {
+    if (term.values.gloss && !term.values.built) return `${pos}-←${term.values.gloss}`;
     const root = term.stem.length === 1 && term.stem[0]!.length === 1 && !term.values.built ? oneRoot(term, tables) : undefined;
     const house = root !== undefined && HOUSE_CAST.some((name) => CLOSED[name] === root);
     const resumed = house ? leafOf(pos, root, "n", tables) : stemLeaf(term, pos, "l", tables);
@@ -193,6 +194,9 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   // A `/h/` resume the resolver binds (`hazozor`, `h-←Azozon`) is its pronoun's resume of the thing it names, by the
   // name when that thing is named (pronouns.md#resume-r).
   const own = !detail.content && !detail.frames?.length && !detail.details?.length && !detail.values.built;
+  // A resume of a word the reader glosses (`hewer` after `hewem`, `h-←like`) is `←` and that word's label, not its
+  // root's on **-l** (glosses.md#round-trip).
+  if (ending === "r" && own && detail.values.gloss && (!detail.hosted || detail.hosted.kind === "pronoun")) return `${pos}-←${detail.values.gloss}`;
   if (ending === "r" && own && detail.hosted?.kind === "pronoun") return termRealizers().pronoun!(detail.hosted, pos as RolePos, undefined, tables, STANDALONE);
   if (root && ending === "r" && bare) return `${pos}-←${leafOf(pos, root, "l", tables).slice(pos.length + 1)}`;
   // A name on another letter (proper-names.md: `huronon`, `h-Uronon`) is its own root on **-n**, as a thing's name is.
