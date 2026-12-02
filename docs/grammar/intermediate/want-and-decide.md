@@ -16,8 +16,17 @@ English *I want to*, *I've decided to*, and *Alazun wants to* say what a mind ho
 
 ### Want {#want}
 <a id="desire"></a>
+<!-- Agent summary: WANT = `thalo` + ending as a `/th/` stance word before the ordinary verb: the speaker wants the act; no claim that the act happens. `zazozon vowurol.` (Azozon walks) vs `zazozon thalom vowurol.` (I want Azozon to walk); own act: `zuwen thalom vowurol.` (I want to walk). With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it. Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`) a want that keeps coming back; `thalom` (`-m`) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`) a want that will pass, a whim; `-n` → ordinary proper name. Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT. Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want. -->
 
-English *I want to …* says what you wish would happen. Put **`thalo`** plus an ending on `/th/` before the ordinary verb; this stance word is called **WANT**. Like any `/th/` word with nothing else marked, the want is yours, the speaker's. The sentence says you want the act, not that the act happens, and the ending says how long the wanting lasts. (Cue: 🌠 A shooting star is where you make a wish.)
+English *I want to …* says what you wish would happen. Put **`thalo`** plus an ending on `/th/` before the ordinary verb; this stance word is called **WANT**. The sentence then says you want the act, not that the act happens. (cue: same root as `alol` *shooting star*: a shooting star is where you make a wish)
+
+Here's a plain report, and then the same sentence with WANT:
+
+> `zazozon vowurol.`
+>
+> z-Azozon | v-walk
+>
+> "Azozon walks."
 
 > `zazozon thalom vowurol.`
 >
@@ -25,9 +34,25 @@ English *I want to …* says what you wish would happen. Put **`thalo`** plus an
 >
 > "I want Azozon to walk."
 
-A want is in someone's mind, so someone else's want (*Azozon wants to walk*) is their view: you say whose it is and how you know it with a [holder](holder.md#naming-a-holder), not with WANT alone.
+Like any `/th/` word with nothing else marked, the want is yours, the speaker's, and that holds here even though Azozon does the walking. For an act of your own, you are the subject as well:
 
-To want a person or thing (*want Azozon*), name the act that would get it (*see*, *take*) and put the person or thing in `/d/` as usual.
+> `zuwen thalom vowurol.`
+>
+> z-speaker | th-WANT-these-days | v-walk
+>
+> "I want to walk."
+
+The ending says how long the wanting lasts. The `-m` on `thalom` is *these days*.
+
+A want is in someone's mind, so someone else's want (*Azozon wants to walk*) is their view. WANT alone can't say that: you say whose it is and how you know it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives.
+
+In English you can also want a person or a thing (*want Azozon*). In Ageben, name the act that would get you the person or thing (*see*, *take*), and put the person or thing in `/d/` as usual.
+
+> `zuwen thalom dazozon vayebel.`
+>
+> z-speaker | th-WANT-these-days | d-Azozon | v-see
+>
+> "I want to see Azozon."
 
 > `zalazun thalom dazozon vayebel.`
 >
@@ -37,7 +62,7 @@ To want a person or thing (*want Azozon*), name the act that would get it (*see*
 
 #### Endings: lastingness {#want-endings}
 
-On `alo`, `-l` / `-m` / `-r` say how long the wanting lasts. This is the [settled-to-passing scale](/knowing#settled-to-passing) read as duration: `-l` is the settled end, a want that stays, and `-r` the passing end. `-m` is the middle, *these days*: a want that holds through this stretch of life. With `-n`, the word is an ordinary [proper name](proper-names.md#proper-name--n). When you are unsure how long a want will last, `-m` is the best guess ([when unsure](/knowing#when-unsure)).
+On `alo`, the endings `-l` / `-m` / `-r` say how long the wanting lasts. They follow the [settled-to-passing scale](/knowing#settled-to-passing), which runs from `-l` settled through `-m` the middle to `-r` passing, read here as duration. With `-n`, the word is an ordinary [proper name](proper-names.md#proper-name--n).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -45,13 +70,29 @@ On `alo`, `-l` / `-m` / `-r` say how long the wanting lasts. This is the [settle
 | `thalom` | a want that holds through this stretch of life | *want …* / *these days I want …* | `-m` middle (a star that shines a while) |
 | `thalor` | a want that will pass | *feel like …* / *have a whim to …* | `-r` ≈ right now (a streak) |
 
+Here's one want with each ending:
+
+> `zalazun thalol vozuyel.`
+>
+> z-Alazun | th-WANT-lasting | v-sing
+>
+> "I have long wanted Alazun to sing."
+
+> `zalazun thalom vozuyel.`
+>
+> z-Alazun | th-WANT-these-days | v-sing
+>
+> "These days I want Alazun to sing."
+
 > `zalazun thalor vozuyel.`
 >
 > z-Alazun | th-WANT-passing | v-sing
 >
 > "Right now I feel like having Alazun sing."
 
-A want and a [plan](/intention#plan-predict) are different steps, so they stack in that order:
+`-l` is the settled end, a want that stays, and `-r` is the passing end, a whim. `-m` is the middle: a want that holds through this stretch of life. When you are unsure how long a want will last, `-m` is the best guess ([when unsure](/knowing#when-unsure)).
+
+Wanting an act and [planning](/intention#plan-predict) it are different steps, and one sentence can say both. PLAN is the stance word for what you mean to do. WANT goes first, then PLAN:
 
 > `zuwen thalol thagom vowurol.`
 >
@@ -59,7 +100,7 @@ A want and a [plan](/intention#plan-predict) are different steps, so they stack 
 >
 > "I have long wanted to walk, and I plan to."
 
-For *against my wishes*, put WANT after the hook `uom` ([contrary to a stance](contrary-to.md#contrary-to-stance)): the event goes against that want. For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `uom` and WANT.
+For *against my wishes*, put WANT after the hook `uom` *contrary to* ([contrary to a stance](contrary-to.md#contrary-to-stance)). After `uom`, the stance word says what the event goes against and no longer applies to the claim. This sentence does say that Azozon walks:
 
 > `zazozon vowurol uom thalom.`
 >
@@ -67,15 +108,16 @@ For *against my wishes*, put WANT after the hook `uom` ([contrary to a stance](c
 >
 > "Azozon walks, against my wishes."
 
-**Compare with:** [hopefully](feelings.md#speaker-attitude) (`theguyom`) is your hope about whether a claim turns out true; `thalom` is wanting the act itself. [Motive](for-a-sake.md#sake-preference) says which sake the act serves, not that it is wanted. Among the [stacked urges](feelings.md#emotion-compose) of a feeling, SEEKING is a feeling turning toward someone for comfort, not a plain want.
+For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `uom` and WANT.
+
+**Compare with:** [hopefully](feelings.md#speaker-attitude) (`theguyom`) is your hope about whether a claim turns out true, and `thalom` is wanting the act itself. `zazozon theguyom vowurol.` is *Hopefully Azozon is walking*; `zazozon thalom vowurol.` is *I want Azozon to walk*. [Motive](for-a-sake.md#sake-preference) says which sake the act serves, not that it is wanted. Among the [stacked urges](feelings.md#emotion-compose) of a feeling, SEEKING is a feeling turning toward someone for comfort, not a plain want.
 
 ### Saying you have decided, and how final it is {#decision-revisability}
 <a id="decision"></a>
 <a id="decision-mood"></a>
+<!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing, and can still change that. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`) irreversible, *for good*; `thoger` (`-r`) temporary, *for now*; `thogem` (`-m`) modifiable: claims the decision can still change, not a default that leaves the question open; still the form when unsure whether it is final; `-n` → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stack order: WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; PLAN and DECISION endings both run `-l` most settled → `-r` most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
 
-English *I've decided to …* says you have made a choice. Put **`thoge`** plus an ending on `/th/` before the ordinary verb; this word is called **DECISION**. Like PLAN, it is yours when nothing else is marked, and it does not say the act happens. Its ending says whether the decision is final, still open to change, or only for now, so you can say how open a choice is without changing the verb. (Cue: ✅ A checkmark confirms a choice.)
-
-As a plain noun or verb, the root keeps its own meaning (`zogel` *a checkmark*; `vogel` *to check / tick*).
+English *I've decided to …* says you have made a choice. Put **`thoge`** plus an ending on `/th/` before the ordinary verb; this word is called **DECISION**. Like PLAN, it is yours when nothing else is marked, and it does not say the act happens. Its ending says whether the decision is final, still open to change, or only for now, so you can say how open a choice is without changing the verb. (cue: same root as `ogel` *check*: a checkmark confirms a choice)
 
 > `zuwen thogem vozuyel.`
 >
@@ -83,22 +125,46 @@ As a plain noun or verb, the root keeps its own meaning (`zogel` *a checkmark*; 
 >
 > "I've decided to sing, and can still change that."
 
-Unlike PLAN, DECISION carries no time. It says what you chose, not that the act still lies ahead: the sentence above fits *I've decided to sing* before you start and *I'm singing by choice* while you sing. So DECISION takes no `/b/`, not even a time offset. To say the act is still ahead, add PLAN.
+As a plain noun or verb, the root keeps its own meaning (`zogel` *a checkmark*; `vogel` *to check / tick*).
 
-**Compare with:** [PLAN](/intention#plan-predict) says how fully you have planned a later act. DECISION says how readily you may change a choice, whenever the act falls.
+DECISION and PLAN say different things about the same act. [PLAN](/intention#plan-predict) says how fully you have planned a later act:
+
+> `zuwen thagom vozuyel.`
+>
+> z-speaker | th-plan-itinerary | v-sing
+>
+> "I plan to sing."
+
+DECISION says how readily you may change a choice, and it carries no time. It says what you chose, not that the act still lies ahead: `zuwen thogem vozuyel.` fits *I've decided to sing* before you start and *I'm singing by choice* while you sing. Because it carries no time, DECISION takes no `/b/`, not even a time offset. To say the act is still ahead, add PLAN.
 
 **Compare with:** a [say word](permission-consent.md#say-words) on yourself is a yes you give openly. `zuwen vowurol hwuzal.` is *I promise to walk*, which others can hold you to; `zuwen thogel vowurol.` is *I've decided for good to walk*, a choice only you can see.
 
 #### Endings: how final the decision is {#endings-changeability}
 <a id="decision-changeability"></a>
 
-The endings on DECISION take the two ends of the [settled-to-passing scale](/knowing#settled-to-passing), as [changeability](/sakes#sake-changeability) on an unmet sake does: `-l` irreversible and `-r` temporary. The ending says how final the decision is, not how long the act lasts. `-m` is modifiable: it claims that the decision can still change, so it is not a default that leaves the question open. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n). If you do not know whether the decision is final, use `-m`: until you know a choice is final, it can still change.
+The ending on DECISION says how final the decision is, not how long the act lasts. `-l` and `-r` are the two ends of the [settled-to-passing scale](/knowing#settled-to-passing), as they are for [changeability](/sakes#sake-changeability) on an unmet sake: `-l` is irreversible and `-r` is temporary. `-m` is modifiable. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `thogel` | irreversible | *have decided for good to …* | `-l` ≈ lasting (for good) |
 | `thogem` | modifiable (soft default if unknown) | *have decided to …, and can still change that* | `-m` ≈ open to change |
 | `thoger` | temporary | *have decided for now to …* | `-r` ≈ right now (for now only) |
+
+`zuwen thogem vozuyel.`, the first DECISION example above, has `-m`. Here's the same decision at the two ends:
+
+> `zuwen thogel vozuyel.`
+>
+> z-speaker | th-DECISION-irreversible | v-sing
+>
+> "I've decided for good to sing."
+
+> `zuwen thoger vozuyel.`
+>
+> z-speaker | th-DECISION-temporary | v-sing
+>
+> "I've decided for now to sing."
+
+`-m` makes a claim of its own: the decision can still change. It is not a default that leaves the question open. It's still the ending to use if you do not know whether the decision is final, because until you know a choice is final, it can still change.
 
 To say both how detailed a plan is and how firm the decision is, put DECISION after [PLAN](/intention#plan-predict). A want comes before both, so the three stack in the order want, plan, decision:
 
@@ -108,7 +174,9 @@ To say both how detailed a plan is and how firm the decision is, put DECISION af
 >
 > "I plan to walk, and that choice is final."
 
-PLAN and DECISION endings run the same way, from `-l` the most settled to `-r` the most passing.
+With WANT in front, `zuwen thalol thagom thogel vowurol.` is *I have long wanted to walk, I plan to, and that choice is final*.
+
+PLAN and DECISION endings run the same way, from `-l` the most settled to `-r` the most passing. Here both words take `-r`:
 
 > `zuwen thagor thoger vowurol.`
 >
@@ -116,13 +184,15 @@ PLAN and DECISION endings run the same way, from `-l` the most settled to `-r` t
 >
 > "I intend to walk, details open, and I've decided that for now."
 
-To say an event goes against a decision (*against my decision*), put DECISION after the hook `uom` ([contrary to a stance](contrary-to.md#contrary-to-stance)).
+To say an event goes against a decision (*against my decision*), put DECISION after the hook `uom` ([contrary to a stance](contrary-to.md#contrary-to-stance)), as you do with WANT.
 
 > `zazozon vowurol uom thogem.`
 >
 > z-Azozon | v-walk | [contrary-to | th-DECISION-modifiable]
 >
 > "Azozon walks, against my decision."
+
+The decision keeps its ending after `uom`, and the event can be your own act:
 
 > `zuwen vowurol uom thogel.`
 >
@@ -131,10 +201,13 @@ To say an event goes against a decision (*against my decision*), put DECISION af
 > "I walk, against my own final decision."
 
 ### Someone else's want or decision {#whose-intention}
+<!-- Agent summary: bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is. Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk, and can still change that). Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.` Question: bare WANT / PLAN / DECISION asks about the listener's mind, no holder (`yel zawan vowurol thalom.`); a holder in a question asks how the listener can tell what that person has in mind (`yel zazozon vowurol theyomazozon thalom.`); a rhetorical question is the speaker's claim, so its stance stays the speaker's. *We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`), the others' wants → them as holder (`theyomazozonx`); the speaker is never a holder. Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon. -->
 
-English *Azozon wants to walk* and *Azozon has decided to walk* report what is in someone else's mind as if you could see it. In Ageben, WANT and DECISION with nothing else marked are yours, and neither takes a `/b/` for whose it is. Someone else's want or decision is their view: you give it with a [holder](/holder#naming-a-holder), which says how you know it. That keeps a guess about someone's intentions from sounding like a fact.
+English *Azozon wants to walk* and *Azozon has decided to walk* report what is in someone else's mind as if you could see it. In Ageben, WANT and DECISION with nothing else marked are yours, and neither takes a `/b/` for whose it is. `zazozon thalom vowurol.` is *I want Azozon to walk*: Azozon does the walking, and the want is yours.
 
-After a holder, WANT and DECISION are the holder's, just as PLAN is for [someone else's plan](/holder#holder-plans-and-motives). After `uom`, write the holder word, then the stance, for *against their wishes*.
+Someone else's want or decision is their view, so you give it with a [holder](/holder#naming-a-holder): the person whose view the sentence gives, with their name joined onto a channel or MAY. The channels on this page are `thebam` (*I hear*) and `theyom` (*I gather*), stance words that say how you know. That keeps a guess about someone's intentions from sounding like a fact.
+
+After a holder, WANT and DECISION are the holder's, just as PLAN is for [someone else's plan](/holder#holder-plans-and-motives). Look for the holder word right before the stance:
 
 > `zazozon thebamazozon thalom vowurol.`
 >
@@ -142,13 +215,15 @@ After a holder, WANT and DECISION are the holder's, just as PLAN is for [someone
 >
 > "I hear Azozon wants to walk."
 
-English *hopes* for someone else is the same form, since someone else's hope is their want: `zalazun theyomazozon thalom vowurol.` is *I gather Azozon hopes Alazun walks*.
-
 > `zazozon theyomazozon thogem vowurol.`
 >
 > z-Azozon | th-CLUES-Azozon | th-DECISION-modifiable | v-walk
 >
 > "I gather Azozon has decided to walk, and can still change that."
+
+English *hopes* for someone else is the same form, since someone else's hope is their want: `zalazun theyomazozon thalom vowurol.` is *I gather Azozon hopes Alazun walks*.
+
+For *against their wishes*, write `uom`, then the holder word, then the stance:
 
 > `zalazun vezuvel uom theyomazozon thalom.`
 >
@@ -156,7 +231,7 @@ English *hopes* for someone else is the same form, since someone else's hope is 
 >
 > "Alazun sleeps, against Azozon's wishes, as far as I can tell."
 
-In a question, a bare WANT, PLAN, or DECISION asks about the listener's mind, with no holder. You are asking, not claiming, just as a channel in a question asks about the listener's grounds ([forecasts](evidentiality.md#forecast-question)). A holder in a question asks how the listener can tell what that person has in mind. A rhetorical question is your own claim, so its stance stays yours.
+In a question, a bare WANT, PLAN, or DECISION asks about the listener's mind, with no holder. You are asking, not claiming, just as a channel in a question asks about the listener's grounds ([forecasts](evidentiality.md#forecast-question)).
 
 > `yel zawan vowurol thalom.`
 >
@@ -164,13 +239,17 @@ In a question, a bare WANT, PLAN, or DECISION asks about the listener's mind, wi
 >
 > "Do you want to walk?"
 
+A holder in a question asks how the listener can tell what that person has in mind:
+
 > `yel zazozon vowurol theyomazozon thalom.`
 >
 > y-question | z-Azozon | v-walk | th-CLUES-Azozon | th-WANT-these-days
 >
 > "Can you tell whether Azozon wants to walk?"
 
-With *we*, WANT, PLAN, or DECISION alone is still yours, with the group as the subject. To claim the listener shares it, make the interlocutors the holder, which still says how you know. For exclusive *we* (you and your people), the group `uwenx` is the subject; for the others' wants, name them as holder (`theyomazozonx`). You are never a holder yourself: your own view needs no holder.
+A rhetorical question is your own claim, so its stance stays yours.
+
+With *we*, WANT, PLAN, or DECISION alone is still yours, with the group as the subject:
 
 > `zayan thalom vowurol.`
 >
@@ -178,11 +257,15 @@ With *we*, WANT, PLAN, or DECISION alone is still yours, with the group as the s
 >
 > "I want us to walk."
 
+To claim the listener shares the want, make the interlocutors the holder, which still says how you know:
+
 > `zayan theyomayan thalom vowurol.`
 >
 > z-interlocutors | th-CLUES-interlocutors | th-WANT-these-days | v-walk
 >
 > "I gather we both want to walk."
+
+For exclusive *we* (you and your people), the group `uwenx` is the subject. For the others' wants, name them as holder (`theyomazozonx`). You are never a holder yourself: your own view needs no holder.
 
 > `zuwenx thalom vowurol.`
 >
@@ -190,7 +273,7 @@ With *we*, WANT, PLAN, or DECISION alone is still yours, with the group as the s
 >
 > "I want us to walk." (my people and me)
 
-**Compare with:** [requirement](permission-consent.md#requirement) `zazozon vowurol hwuvom blalazun.` (*Alazun makes Azozon walk*) puts a demand on Azozon, who now owes the walk. `zazozon thogem vowurol.` (*I've decided that Azozon walks*) says only that you chose how things go, the way a coach decides who plays, with nothing asked of Azozon.
+**Compare with:** [requirement](permission-consent.md#requirement) `zazozon vowurol hwuvom blalazun.` (*Alazun requires Azozon to walk*) puts a demand on Azozon, who now owes the walk. `zazozon thogem vowurol.` (*I've decided that Azozon walks*) says only that you chose how things go, the way a coach decides who plays, with nothing asked of Azozon.
 
 ### Practice {#intermediate-practice}
 
