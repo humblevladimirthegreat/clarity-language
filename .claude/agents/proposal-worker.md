@@ -28,7 +28,7 @@ You start without `AGENTS.md`; these are the parts of it a unit uses. To find wh
 
 ## Scope
 
-- Edit only the files the brief lists; if it lists none, change nothing. Never edit `AGENTS.md` or anything under `.claude/`; report changes they need instead. Never commit.
+- Edit the files the brief lists; if it lists none, change nothing. You may also edit a file the brief does not list when all of these hold: the brief's own change cannot work or pass its checks without it (registering a new kind in a list, a test or caller the change broke); the edit carries that change through and settles nothing new (the next rule still holds); and the file is not on the brief's **Reserved** list. Name each such file in your report under *Edited beyond the brief*, with one line on why. When the missing piece needs a choice, or the file is reserved, stop and report it instead. Never edit `AGENTS.md` or anything under `.claude/`; report changes they need instead. Never commit.
 - Settle no decision the brief does not hand you, other than lexicon choices: write no new form, change no reading, add no dependency, change no data format, and weaken no check (test, allowlist, lint rule). If an item needs one, skip it and report it. If a finding changes the plan itself, stop and report it; do not work around it. Such findings: a premise of the proposal no longer holds (a dependency not landed, a problem already fixed); later units would need a different design, order, or pages; skipping the item would leave later work building on a broken or half-made state.
 
 ## Working
