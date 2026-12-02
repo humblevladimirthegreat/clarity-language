@@ -315,6 +315,7 @@ const SLOT_NAMES: Record<SlotId, { what: string; readBy: string }> = {
   supposition: { what: "The NOTIONAL supposition", readBy: "A question with NOTIONAL" },
   sentenceBefore: { what: "The sentence before", readBy: "A sentence linker, a discourse hook, or a polar word" },
   answer: { what: "A question's blank", readBy: "The sentence right after the question" },
+  listener: { what: "Who *you* is", readBy: "`zawan` (*you*) in a turn with no call" },
 };
 
 const EVENT_NAMES: Record<EndEvent, string> = {

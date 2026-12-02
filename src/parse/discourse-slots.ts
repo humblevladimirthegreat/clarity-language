@@ -12,7 +12,7 @@
  */
 
 /** The slots. */
-export type SlotId = "carriedFrame" | "topic" | "standInBack" | "hookResume" | "supposition" | "sentenceBefore" | "answer";
+export type SlotId = "carriedFrame" | "topic" | "standInBack" | "hookResume" | "supposition" | "sentenceBefore" | "answer" | "listener";
 
 /**
  * What may end a slot's value. A cell says whether the sentence that is the event, and those after it, still read the
@@ -58,7 +58,7 @@ export type SlotRow = {
   anchors: readonly string[];
 };
 
-export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "standInBack", "hookResume", "supposition", "sentenceBefore", "answer"];
+export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "standInBack", "hookResume", "supposition", "sentenceBefore", "answer", "listener"];
 
 export const END_EVENTS: Readonly<Record<EndEvent, string>> = {
   newValue: "a new value",
@@ -80,6 +80,8 @@ const PAST = "sentence-linkers.md#past-a-period";
 const FILL = "questions.md#fill-ask";
 const ASIDES = "spans.md#asides-th";
 const ASIDE_TOPIC = "quote-contents.md#topic-quotes";
+const VOCATIVE = "speech-moves.md#vocative";
+const QUOTED_PERSON = "spans.md#exact-approximate-proper";
 
 /** Stated as passing into an aside: a back reference in it reads the value where the aside sits. */
 const asidePasses = (anchor: string): AsideCell => ({ verdict: "passes", anchor });
@@ -186,6 +188,24 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
     quote: { verdict: "blocks", anchor: FILL },
     aside: asideBlocks,
     anchors: [FILL],
+  },
+  {
+    id: "listener",
+    what: "who *you* is: the one the speaker last called",
+    setBy: "a call (`/y/` + a name or title in `-n`)",
+    // The reader does not link `zawan` to the call that settles it yet, so no link records a read.
+    readBy: { what: "`zawan` (*you*) in a turn with no call", links: [] },
+    endedBy: {
+      newValue: ends(VOCATIVE),
+      statementWord: keeps(VOCATIVE),
+      byTheWay: keeps(VOCATIVE),
+      next: keeps(VOCATIVE),
+      goodbye: { verdict: "ends", anchor: VOCATIVE, everyone: true },
+    },
+    kept: { verdict: "speaker", anchor: VOCATIVE },
+    quote: { verdict: "blocks", anchor: QUOTED_PERSON },
+    aside: asidePasses(ASIDES),
+    anchors: [VOCATIVE],
   },
 ];
 

@@ -64,13 +64,21 @@ describe("discourse slot table", () => {
     assert.equal(slotOfLink("standIn lexReading:standIn"), undefined);
   });
 
+  it("ends who *you* is only at a new call or anyone's goodbye, and keeps one per speaker", () => {
+    // speech-moves.md#vocative: *you* is whoever you last called, until you call someone else or someone says goodbye.
+    const ended = (["newValue", "statementWord", "byTheWay", "next", "goodbye"] as const).filter((e) => endsAt("listener", e));
+    assert.deepEqual(ended, ["newValue", "goodbye"]);
+    assert.equal(goodbyeEndsEveryone("listener"), true);
+    assert.equal(perSpeaker("listener"), true);
+  });
+
   it("lets nothing from outside into a quote", () => {
     for (const row of DISCOURSE_SLOTS) assert.equal(reachesQuote(row.id), false, row.id);
     assert.equal(slotCellLabel(DISCOURSE_SLOTS.find((row) => row.id === "standInBack")!.quote), "blocks");
     assert.equal(slotCellLabel(DISCOURSE_SLOTS.find((row) => row.id === "hookResume")!.quote), "blocks");
   });
 
-  it("lets only point-backs and the topic into an aside", () => {
+  it("lets only point-backs, the topic and who *you* is into an aside", () => {
     const aside = DISCOURSE_SLOTS.map((row) => `${row.id}: ${slotCellLabel(row.aside)}`);
     assert.deepEqual(aside, [
       "carriedFrame: blocks",
@@ -80,6 +88,7 @@ describe("discourse slot table", () => {
       "supposition: blocks",
       "sentenceBefore: blocks",
       "answer: blocks",
+      "listener: passes",
     ]);
   });
 

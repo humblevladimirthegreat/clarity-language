@@ -7,10 +7,10 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #writing: 4 construction homes, 2 interpreter rows, 2 interpreter classes, 1 frame key
-- #exact-approximate-proper: 2 construction homes
+- #exact-approximate-proper: 2 construction homes, 1 discourse slot cell
 - #loans: 1 construction home, 1 interpreter row, 1 interpreter class
 - #y-spans: 1 rejection
-- #asides-th: 1 construction home, 1 interpreter row, 1 interpreter class, 7 boundary cells, 6 discourse slot cells
+- #asides-th: 1 construction home, 1 interpreter row, 1 interpreter class, 7 boundary cells, 7 discourse slot cells
 - #pos: 1 rejection, 2 slot rules, 5 canonical choices
 Inbound links: npm run page-refs -- spans.md
 -->
@@ -45,7 +45,7 @@ The `z` and `v` inside the brackets are roles in the quoted sentence. In the out
 
 ### Exact, approximate, proper {#exact-approximate-proper}
 <a id="when-required"></a>
-<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[azozon]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → ordinary `-n` word (`donuren`), not `d@[onuren]`, unless a role letter or an ending is part of the title. `~@` (`~` first) = the work, its title only roughly recalled. Words inside keep their usual endings. -->
+<!-- Agent summary: a mark goes after the role letter, right before the opening bracket. No mark = exact words (`d[azozon]`). `~` = approximate quote: the quoted person's own sentence as near as recalled, a few words perhaps wrong; whole meaning claimed, words only roughly; *I* inside = the person quoted, *you* inside = whoever they spoke to; use it when unsure of every word. Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite. `@` = proper: a work whose title has several words (song, proverb, book); the span means the work itself, and bare brackets quote the title as words. One-word name → ordinary `-n` word (`donuren`), not `d@[onuren]`, unless a role letter or an ending is part of the title. `~@` (`~` first) = the work, its title only roughly recalled. Words inside keep their usual endings. -->
 
 English shows how closely a quote follows the original with extra words, such as *something like “…”* when you aren’t sure of every word. Ageben uses a mark after the role letter, right before the opening bracket. With no mark, you claim the **exact** words as they were said. The two marks are `~` for wording you recall only roughly and `@` for the title of a work.
 
@@ -70,7 +70,7 @@ English shows how closely a quote follows the original with extra words, such as
 >
 > "Alazun wrote something like “Azozon sings.”"
 
-An approximate quote is still the quoted person’s own sentence, as an exact one is, so *I* inside it is the person quoted. You claim its whole meaning, and its words only roughly.
+An approximate quote is still the quoted person’s own sentence, as an exact one is, so *I* inside it is the person quoted, and *you* is whoever they were talking to. You claim its whole meaning, and its words only roughly.
 
 When you give only the meaning, in your own words, don’t quote at all. Use a [dependent clause](dependents.md#dependent-clauses), a whole sentence that fills one role in another: `darl` for what they said, `derl` for what they asked. Here you report what Alazun wrote without quoting it:
 
@@ -166,7 +166,7 @@ When a clause follows, the span still comes first, before the question word `yel
 
 ### Asides (`th(…)`) {#asides-th}
 <a id="asides"></a>
-<!-- Agent summary: aside = role letter + `(…)`, a side comment; the letter says what it comments on, and the aside sits where a word with that letter sits. `th(…)` = the whole sentence, anywhere a stance word may sit; `g(…)` = the noun before it; `w(…)` = the next `/ɡ/`, `/h/` or `/th/` word; `h(…)` = the action, anywhere an adverb may sit. `th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would. Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb). Inside = ordinary Ageben, a fragment or a clause, self-contained: a pointer inside may point back to the outer sentence or the sentences before it, nothing else crosses in either direction, and dropping the aside leaves the sentence's meaning the same. Own act word, a statement when none; a question inside is wondered aloud and a reply answers the outer sentence. `g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does). `w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says. One-word comment with nothing to package → a plain word (`zazozon vowurol hugowul.`); one word may still go in an aside: `h(hugowul)` = a droppable side comment; plain `hugowul` = part of the claim. *Because* → hinge word + `blarl`; a second name for the same person → identity. -->
+<!-- Agent summary: aside = role letter + `(…)`, a side comment; the letter says what it comments on, and the aside sits where a word with that letter sits. `th(…)` = the whole sentence, anywhere a stance word may sit; `g(…)` = the noun before it; `w(…)` = the next `/ɡ/`, `/h/` or `/th/` word; `h(…)` = the action, anywhere an adverb may sit. `th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would. Never under `/y/` (an aside does not call or react) or `/z/`, `/d/`, `/b/`, `/v/` (it fills no role of the verb). Inside = ordinary Ageben, a fragment or a clause, self-contained: a pointer inside may point back to the outer sentence or the sentences before it, `zawan` inside = the same *you* as the sentence around it, nothing else crosses in either direction, and dropping the aside leaves the sentence's meaning the same. Own act word, a statement when none; a question inside is wondered aloud and a reply answers the outer sentence. `g(…)` adds to a noun the listener already has and does not pick out which one (a plain adjective or another sentence does). `w(…)` narrows the comment to one word: `zodozel w(zazozon vezuyol) gerulol vowurol.` = only the color is what Azozon says. One-word comment with nothing to package → a plain word (`zazozon vowurol hugowul.`); one word may still go in an aside: `h(hugowul)` = a droppable side comment; plain `hugowul` = part of the claim. *Because* → hinge word + `blarl`; a second name for the same person → identity. -->
 
 To add a side comment in parentheses, write a role letter, then **`(`** … **`)`**. That span is an **aside**. The role letter says what the comment is about, and the aside sits where a word with that letter sits. (cue: round parentheses, as in English)
 
@@ -191,7 +191,7 @@ Start with `th(…)`, the comment on the whole sentence. What goes inside is ord
 >
 > "Azozon walks (Alazun is asleep)."
 
-An aside is self-contained. A pronoun or other pointer in it may point back to the outer sentence or to the sentences before it. Nothing else from outside applies inside the parentheses, and nothing inside applies to the words outside. That’s why you can drop the aside and the sentence means the same.
+An aside is self-contained. A pronoun or other pointer in it may point back to the outer sentence or to the sentences before it. The aside is still said to the same listener, so `zawan` (*you*) in it is the same person as in the sentence around it. Nothing else from outside applies inside the parentheses, and nothing inside applies to the words outside. That’s why you can drop the aside and the sentence means the same.
 
 The act word is part of this. An aside takes its own act word, which may differ from the outer sentence’s, and with none it’s a statement. A question in an aside is one you wonder aloud: nobody answers it, and a reply answers the outer sentence. Watch where the question word `yel` stands:
 
