@@ -13,15 +13,22 @@ import { Worker } from "node:worker_threads";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { CURRENT_PARSER } from "./examples.js";
-import { mergeRecords, scanFile, scopeFile, type FileRecord, type FindOptions } from "./pass.js";
+import { mergeBatchRecords, mergeRecords, scanFile, scanFileBatch, scopeFile, type FileRecord, type FindOptions } from "./pass.js";
 import type { ImportedParser } from "./rev-parser.js";
 import type { ScopeParser, ScopeRecord } from "./scope-diff.js";
 
-/** One file's work: a query scan (`runPass`), or a scope pass with the current parser or the one at `--diff` REV. */
-export type PassTask = { kind: "scan"; file: string } | { kind: "scope"; file: string; rev: boolean; filter: boolean };
+/**
+ * One file's work: a query scan (`runPass`), every `--batch` query over one parse (`runBatchPass`),
+ * or a scope pass with the current parser or the one at `--diff` REV.
+ */
+export type PassTask =
+  | { kind: "scan"; file: string }
+  | { kind: "batch"; file: string }
+  | { kind: "scope"; file: string; rev: boolean; filter: boolean };
 
 export type TaskReply =
   | { kind: "scan"; record: FileRecord }
+  | { kind: "batch"; records: FileRecord[] }
   | { kind: "scope"; records: ScopeRecord[]; sawScope: boolean };
 
 /** What a worker starts with: the CLI arguments, the cwd paths are relative to, and the `--diff` parser bundle. */
@@ -42,6 +49,7 @@ export function currentContext(options: FindOptions, revParser?: ImportedParser,
 export function runTask(task: PassTask, context: TaskContext): TaskReply {
   const { options, tables, revParser, cwd } = context;
   if (task.kind === "scan") return { kind: "scan", record: scanFile(task.file, options, tables, cwd) };
+  if (task.kind === "batch") return { kind: "batch", records: scanFileBatch(task.file, options, tables, cwd) };
   if (task.rev && !revParser) throw new Error("find: a --diff task without the parser at REV");
   const parser: ScopeParser = task.rev ? revParser! : { tables, ...CURRENT_PARSER };
   const records = scopeFile(task.file, options, parser, task.filter, cwd);
@@ -128,6 +136,14 @@ export async function poolPass(files: string[], options: FindOptions, workerUrl:
   const tasks: PassTask[] = files.map((file) => ({ kind: "scan", file }));
   const replies = await runTasks(tasks, options, passJobs(options, files.length), workerUrl);
   return mergeRecords(replies.map((reply) => (reply as Extract<TaskReply, { kind: "scan" }>).record));
+}
+
+/** `runBatchPass` in workers: one batch task per file, each parsed once; one merged record per batch query. */
+export async function poolBatch(files: string[], options: FindOptions, workerUrl: URL | string): Promise<FileRecord[]> {
+  const tasks: PassTask[] = files.map((file) => ({ kind: "batch", file }));
+  const replies = await runTasks(tasks, options, passJobs(options, files.length), workerUrl);
+  const perFile = replies.map((reply) => (reply as Extract<TaskReply, { kind: "batch" }>).records);
+  return mergeBatchRecords(perFile, options.batch?.length ?? 0);
 }
 
 /**

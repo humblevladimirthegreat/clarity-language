@@ -31,7 +31,8 @@
  * is checked against what it adds to REV; it implies --changed. It runs build.mjs's lint jobs one at
  * a time under the same labels (`tsc` only when something other than Markdown or plain text
  * changed), `lint ageben` on the changed grammar pages, and one-shard `npm test` on the changed test
- * files, each changed source's sibling test, and the tests recorded as reading a changed doc
+ * files, each changed source's sibling test, the browser-entries test on any `src/` code change, and
+ * the tests recorded as reading a changed doc
  * (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; a test with no current record runs for
  * any doc change, and `npm run test-doc-reads -- --write FILE…` records it). While unit worktrees
  * of this run exist (scripts/lib/wave-active.ts) the tests run in one shard and the doc-reading tests are left

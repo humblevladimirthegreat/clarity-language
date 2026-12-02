@@ -5,8 +5,16 @@
  */
 
 import { formatCapped } from "./output.js";
-import { FIND_USAGE, FindUsageError, parseFindArgs, passFiles, type FindOptions } from "./pass.js";
-import { poolPass, poolScopeDiff } from "./pool.js";
+import {
+  batchQueryOptions,
+  FIND_USAGE,
+  FindUsageError,
+  parseFindArgs,
+  passFiles,
+  type FileRecord,
+  type FindOptions,
+} from "./pass.js";
+import { poolBatch, poolPass, poolScopeDiff } from "./pool.js";
 import { FindDiffError, loadRevParser } from "./rev-parser.js";
 import { diffScopeRecords, formatScopeDiff } from "./scope-diff.js";
 
@@ -23,7 +31,7 @@ try {
   if (error instanceof FindUsageError) usage(error.message, error.code);
   throw error;
 }
-const { output, maps, list, all } = options;
+const { output, all } = options;
 const print = (lines: string[]) => {
   if (lines.length) console.log(lines.join("\n"));
 };
@@ -63,30 +71,67 @@ if (options.diff) {
   process.exit(0);
 }
 
-const { results, replacements, skips, reviews, parseErrors, tally } = await poolPass(passFiles(options.paths), options, workerUrl);
+/** Tally rows of a `--values` / `--constructions` pass, most frequent first. */
+function tallyRows(record: FileRecord): [string, number][] {
+  return Object.entries(record.tally).sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+}
+
+/** What `--json` prints for one pass. */
+function jsonValue(record: FileRecord, pass: FindOptions): unknown {
+  const { results, replacements, skips, reviews } = record;
+  if (pass.list) return Object.fromEntries(tallyRows(record));
+  if (pass.maps) return { replacements, skips, reviews };
+  return results.map(({ shown: _, ...r }) => r);
+}
+
+/** What `--count` prints for one pass. */
+function countValue(record: FileRecord, pass: FindOptions): number {
+  return pass.list ? tallyRows(record).length : record.results.length;
+}
+
+/** Prints one pass's text output (stdout), and a `--map` run's skips and reviews (stderr). */
+function printText(record: FileRecord, pass: FindOptions): void {
+  const { results, replacements, skips, reviews } = record;
+  if (pass.list) {
+    for (const [value, n] of tallyRows(record)) console.log(`${String(n).padStart(6)}  ${value === "" ? '""' : value}`);
+  } else if (pass.maps) {
+    const render = (r: (typeof replacements)[number]) => [`${r.file}:${r.line}  ${r.from} → ${r.to}`];
+    print(formatCapped({ items: replacements, render, file: (r) => r.file, noun: ["replacement", "replacements"], all }));
+    for (const s of skips) console.error(`${s.file}:${s.line}  skip: ${s.text}`);
+    for (const r of reviews) console.error(`${r.file}:${r.line}  review: ${r.raw} (${r.message})`);
+  } else {
+    const render = (r: (typeof results)[number]) => [`${r.file}:${r.line}  ${r.shown}`];
+    print(formatCapped({ items: results, render, file: (r) => r.file, noun: ["example", "examples"], all }));
+  }
+}
+
+const files = passFiles(options.paths);
+const batch = options.batch;
+/** Each pass with the options it ran under: one for a single run, one per query of a `--batch` file. */
+const passes: { label?: string; record: FileRecord; options: FindOptions }[] = batch
+  ? (await poolBatch(files, options, workerUrl)).map((record, i) => ({
+      label: batch[i]!.label,
+      record,
+      options: batchQueryOptions(options, batch[i]!),
+    }))
+  : [{ record: await poolPass(files, options, workerUrl), options }];
+const parseErrors = passes.flatMap((pass) => pass.record.parseErrors);
 for (const error of parseErrors) console.error(`${error.file}:${error.line}  ${error.reason}: ${error.span}`);
 
-if (list) {
-  const rows = Object.entries(tally).sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
-  if (output === "json") console.log(JSON.stringify(Object.fromEntries(rows), null, 2));
-  else if (output === "count") console.log(rows.length);
-  else for (const [value, n] of rows) console.log(`${String(n).padStart(6)}  ${value === "" ? '""' : value}`);
+if (!batch) {
+  const { record } = passes[0]!;
+  if (output === "json") console.log(JSON.stringify(jsonValue(record, options), null, 2));
+  else if (output === "count") console.log(countValue(record, options));
+  else printText(record, options);
 } else if (output === "json") {
-  if (maps) {
-    console.log(JSON.stringify({ replacements, skips, reviews }, null, 2));
-  } else {
-    console.log(JSON.stringify(results.map(({ shown: _, ...r }) => r), null, 2));
-  }
+  console.log(JSON.stringify(Object.fromEntries(passes.map((pass) => [pass.label, jsonValue(pass.record, pass.options)])), null, 2));
 } else if (output === "count") {
-  console.log(results.length);
-} else if (maps) {
-  const render = (r: (typeof replacements)[number]) => [`${r.file}:${r.line}  ${r.from} → ${r.to}`];
-  print(formatCapped({ items: replacements, render, file: (r) => r.file, noun: ["replacement", "replacements"], all }));
-  for (const s of skips) console.error(`${s.file}:${s.line}  skip: ${s.text}`);
-  for (const r of reviews) console.error(`${r.file}:${r.line}  review: ${r.raw} (${r.message})`);
+  for (const pass of passes) console.log(`${pass.label}\t${countValue(pass.record, pass.options)}`);
 } else {
-  const render = (r: (typeof results)[number]) => [`${r.file}:${r.line}  ${r.shown}`];
-  print(formatCapped({ items: results, render, file: (r) => r.file, noun: ["example", "examples"], all }));
+  for (const pass of passes) {
+    console.log(`== ${pass.label}`);
+    printText(pass.record, pass.options);
+  }
 }
 
 if (parseErrors.length) process.exit(1);

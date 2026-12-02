@@ -94,7 +94,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `interpreter.md` | Interpreter (`src/interpret/`): reading terms, frame families, family profiles, boundaries, discourse slots, classification table, pair table, reader rules, matcher rules, host contract, the loop and its pass-through list, which tools read readings and which the parse. |
 | `solver.md` | Solver (`src/interpret/solve.ts`, `translate.ts`): encoding, translation table, jobs and options, what stands, CLI. |
 | `realizer.md` | Realizer (`src/realize/`) and round trip (`src/round-trip/`): meaning view, canonical choices, round trip, all-gaps report, variants, realizer gaps; `npm run round-trip`, `npm run spell-docs`, `npm run reader-fields`. |
-| `code-layout.md` | Source file size limit and its lint, splitting a file, `npm run deps`. |
+| `code-layout.md` | Source file size limit and its lint, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
 | `TODO.md` (root) | Planned revisions; fold into grammar docs as work proceeds. |
 
 ### Procedures (`docs/meta/procedures/`, not published)

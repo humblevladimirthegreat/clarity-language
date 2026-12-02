@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./changed-scope.ts";
+import { BROWSER_ENTRIES_TEST, changedScope, LINT_JOBS, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./changed-scope.ts";
 
 /** The three fields the earlier tests compare. */
 const core = (s: ChangedScope) => ({ pages: s.pages, tests: s.tests, corpus: s.corpus });
@@ -23,6 +23,12 @@ describe("changedScope", () => {
   it("a src/ edit with a sibling test selects that test", () => {
     const exists = tree("src/parse/word.ts", "src/parse/word.test.ts");
     assert.deepEqual(core(changedScope(["src/parse/word.ts"], exists)), { pages: [], tests: ["src/parse/word.test.ts"], corpus: false });
+  });
+
+  it("a src/ code edit also selects the browser-entries test; a scripts/ edit does not", () => {
+    const exists = tree("src/interpret/read.ts", "scripts/lib/x.ts", BROWSER_ENTRIES_TEST);
+    assert.deepEqual(changedScope(["src/interpret/read.ts"], exists).tests, [BROWSER_ENTRIES_TEST]);
+    assert.deepEqual(changedScope(["scripts/lib/x.ts"], exists).tests, []);
   });
 
   it("a src/ edit without a sibling test selects nothing", () => {

@@ -8,6 +8,7 @@ import { relative } from "node:path";
 
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
+import { BatchLineError, readBatchLines } from "./batch.js";
 import { CURRENT_PARSER, type Example } from "./examples.js";
 import { matchScopeQuery, scopeStrings, type ScopeParser, type ScopeRecord } from "./scope-diff.js";
 import {
@@ -54,7 +55,12 @@ export type FindOptions = {
   diff: string | undefined;
   /** `--jobs N`: worker threads for the pass; undefined is one per spare core, 1 scans inline. */
   jobs: number | undefined;
+  /** `--batch FILE`: the file's queries in order, each with the options its line's flags give. */
+  batch: BatchQuery[] | undefined;
 };
+
+/** One query of a `--batch` file: only `queries`, `sameClause` and `list` of its options are its own. */
+export type BatchQuery = { label: string; options: FindOptions };
 
 export type FindResult = {
   file: string;
@@ -93,7 +99,7 @@ export class FindUsageError extends Error {
   }
 }
 
-export const FIND_USAGE = `usage: find.mjs [--word TERM] [--seq TERM|... TERM…] [--same-clause] [--construction ID|prefix*|/regex/] [--over F] [--under G] [--unordered] [--diff REV] [--values KEY | --constructions] [--map field=from:to[,…]] [--write] [--tests] [--check-ambiguity] [--jobs N] [--json|--count|--all] [paths…]\n  TERM is key=regex[,key!=regex…]; keys: ${TERM_KEYS.join(" ")}; --help lists each key and flag`;
+export const FIND_USAGE = `usage: find.mjs [--word TERM] [--seq TERM|... TERM…] [--same-clause] [--construction ID|prefix*|/regex/] [--over F] [--under G] [--unordered] [--diff REV] [--values KEY | --constructions] [--map field=from:to[,…]] [--write] [--tests] [--check-ambiguity] [--batch FILE] [--jobs N] [--json|--count|--all] [paths…]\n  TERM is key=regex[,key!=regex…]; keys: ${TERM_KEYS.join(" ")}; --help lists each key and flag`;
 
 /** `--help`: every key with what it holds and sample values, every flag, and how a construction ID is built. */
 export const FIND_HELP = `find.mjs: search docs examples by parse, not spelling; with --map, rewrite matched letter slots.
@@ -143,6 +149,13 @@ Flags:
   --write                patch docs, TSV and non-test source; a span that does not reparse is left
   --tests                with --write, patch *.test.ts too
   --check-ambiguity      with --write, refuse a patch that gives two trees
+  --batch FILE           run many queries over one parse: each line of FILE is LABEL<TAB>flags, the
+                         flags one run's query flags (--word --seq --same-clause --construction --over
+                         --under --unordered --values --constructions), split with '…' and "…" quoting;
+                         blank and # lines skipped; paths, --json, --count, --all and --jobs stay on the
+                         command line; prints == LABEL and that run's output, or LABEL<TAB>N with
+                         --count, or one JSON object keyed by label; for more than a few queries use
+                         this, never a shell loop over find.mjs
   --jobs N               worker threads, capped at the file count (default 1: scan inline); output is
                          the same with any N
   --json                 print hits as JSON: each word with its key fields, constructions, overlayKind,
@@ -169,6 +182,11 @@ Examples:
   node scripts/find.mjs --word frame=stance,reach=adjective
   node scripts/find.mjs --over stance/channel --under occasion
   node scripts/find.mjs --diff HEAD~1 --count
+  node scripts/find.mjs --batch tmp/scratch/queries.tsv --count, where queries.tsv holds
+    # label<TAB>flags
+    joins\t--word family=joinMarker
+    channel\t--same-clause --seq 'frame=binder|occasion' ... overlayKind=evidential
+    roots\t--values root
   node scripts/find.mjs --word family=joinMarker,series=e|o --map series=e:o,o:e --write`;
 
 /** `--construction` pattern: `/regex/` (unanchored), `prefix*`, or an exact ID. */
@@ -195,6 +213,56 @@ function term(text: string): Term {
   }
 }
 
+/** The flags a `--batch` line may carry: one run's query flags. On the command line they refuse `--batch`. */
+const BATCH_QUERY_FLAGS = new Set([
+  "--word",
+  "--seq",
+  "--same-clause",
+  "--construction",
+  "--over",
+  "--under",
+  "--unordered",
+  "--values",
+  "--constructions",
+]);
+
+/** Reads a `--batch` file: each query line's flags parsed as one run's. Throws `FindUsageError` naming FILE:LINE. */
+function readBatch(file: string): BatchQuery[] {
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (error) {
+    throw new FindUsageError(`--batch: cannot read ${file}: ${(error as Error).message}`);
+  }
+  try {
+    const lines = readBatchLines(text);
+    if (lines.length === 0) throw new FindUsageError(`--batch: ${file} holds no query lines (LABEL<TAB>flags…)`);
+    return lines.map(({ line, label, args }) => {
+      const at = (message: string) => new FindUsageError(`--batch ${file}:${line}: ${message}`);
+      const flag = args.find((arg) => arg.startsWith("-") && !BATCH_QUERY_FLAGS.has(arg));
+      if (flag) throw at(`${flag} goes on the command line or not at all; a batch line takes only query flags`);
+      let options: FindOptions;
+      try {
+        options = parseFindArgs(args);
+      } catch (error) {
+        if (error instanceof FindUsageError) throw at(error.message);
+        throw error;
+      }
+      if (options.paths.length) throw at(`${options.paths[0]} is not a flag or its value; paths go on the command line`);
+      return { label, options };
+    });
+  } catch (error) {
+    if (error instanceof BatchLineError) throw new FindUsageError(`--batch ${file}:${error.line}: ${error.message}`);
+    throw error;
+  }
+}
+
+/** A single run's options for one query of a `--batch` pass: the shared flags with the query's own. */
+export function batchQueryOptions(options: FindOptions, query: BatchQuery): FindOptions {
+  const { queries, sameClause, list } = query.options;
+  return { ...options, queries, sameClause, list, batch: undefined };
+}
+
 /** Parses find's command line (without `node` and the script). Throws `FindUsageError`. */
 export function parseFindArgs(args: string[]): FindOptions {
   const options: FindOptions = {
@@ -211,11 +279,16 @@ export function parseFindArgs(args: string[]): FindOptions {
     list: undefined,
     diff: undefined,
     jobs: undefined,
+    batch: undefined,
   };
+  let batchFile: string | undefined;
+  /** The first query flag on the command line, which `--batch` refuses. */
+  let queryFlag: string | undefined;
   /** The scope query the previous flag opened, so `--over F --under G` is one pair. */
   let openScope: Extract<FindQuery, { kind: "scope" }> | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
+    if (BATCH_QUERY_FLAGS.has(arg)) queryFlag ??= arg;
     if (arg === "--over" || arg === "--under") {
       const value = args[i + 1];
       if (!value || value.startsWith("--")) throw new FindUsageError(`${arg} needs a frame: FAMILY or FAMILY/MEMBER`);
@@ -268,6 +341,9 @@ export function parseFindArgs(args: string[]): FindOptions {
       const value = args[++i];
       if (!value || !/^[1-9]\d*$/.test(value)) throw new FindUsageError("--jobs needs a positive whole number");
       options.jobs = Number(value);
+    } else if (arg === "--batch") {
+      if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--batch needs a file");
+      batchFile = args[++i]!;
     } else if (arg === "--same-clause") options.sameClause = true;
     else if (arg === "--write") options.write = true;
     else if (arg === "--tests") options.writeTests = true;
@@ -279,9 +355,17 @@ export function parseFindArgs(args: string[]): FindOptions {
     else if (arg.startsWith("--")) throw new FindUsageError(`unknown flag ${arg}`);
     else options.paths.push(arg);
   }
+  if (batchFile !== undefined) {
+    if (queryFlag) throw new FindUsageError(`--batch: ${queryFlag} goes in the batch file, not on the command line`);
+    if (options.maps || options.write || options.writeTests || options.checkAmbiguity || options.diff) {
+      throw new FindUsageError("--batch does not take --map, --write, --tests, --check-ambiguity or --diff");
+    }
+    options.batch = readBatch(batchFile);
+    return options;
+  }
   if (options.queries.length === 0 && !options.list && !options.diff) {
     throw new FindUsageError(
-      "give at least one --word, --seq, --construction, --over/--under or --unordered (or --values KEY / --constructions / --diff REV)",
+      "give at least one --word, --seq, --construction, --over/--under or --unordered (or --values KEY / --constructions / --diff REV / --batch FILE)",
     );
   }
   if (options.diff && (options.maps || options.list)) {
@@ -331,17 +415,40 @@ function highlight(example: Example, hits: Set<number>): string {
     .join(" ");
 }
 
+/** One file read and its examples parsed: what each query of a pass matches against. */
+export type ParsedFile = ReturnType<typeof collectFileSpans> & {
+  file: string;
+  /** The path as reported, relative to the pass's cwd. */
+  rel: string;
+  original: string;
+};
+
+/** Reads `file` and parses its examples once. `cwd` makes the reported path relative. */
+export function parseFile(file: string, tables: ClassifyTables, cwd = process.cwd()): ParsedFile {
+  const original = readFileSync(file, "utf8");
+  return { file, rel: relative(cwd, file), original, ...collectFileSpans(file, original, tables) };
+}
+
 /**
  * Scans one file: matches every example against all queries and, with `--map`,
  * plans the rewrite. Under `--write` it writes the file itself, so a file must
  * belong to one scanner. `cwd` makes the reported paths relative.
  */
 export function scanFile(file: string, options: FindOptions, tables: ClassifyTables, cwd = process.cwd()): FileRecord {
+  return matchFile(parseFile(file, tables, cwd), options, tables);
+}
+
+/** `scanFile` for a `--batch` pass: the file parsed once, then one record per batch query, in batch order. */
+export function scanFileBatch(file: string, options: FindOptions, tables: ClassifyTables, cwd = process.cwd()): FileRecord[] {
+  const parsed = parseFile(file, tables, cwd);
+  return (options.batch ?? []).map((query) => matchFile(parsed, batchQueryOptions(options, query), tables));
+}
+
+/** `scanFile` on a file already parsed: the record `options` give, and under `--write` the patched file. */
+export function matchFile(parsed: ParsedFile, options: FindOptions, tables: ClassifyTables): FileRecord {
   const { queries, maps, write, writeTests, checkAmbiguity, sameClause, list } = options;
   const record: FileRecord = { results: [], replacements: [], skips: [], reviews: [], parseErrors: [], tally: {} };
-  const original = readFileSync(file, "utf8");
-  const rel = relative(cwd, file);
-  const { examples, unparsed } = collectFileSpans(file, original, tables);
+  const { file, rel, original, examples, unparsed } = parsed;
   const lineOf = (index: number) => original.slice(0, index).split("\n").length;
   if (maps) {
     for (const span of unparsed) {
@@ -463,4 +570,14 @@ export function scopeFile(
 /** Runs one pass over `files` and merges the records in that order. */
 export function runPass(files: string[], options: FindOptions, tables: ClassifyTables = loadDefaultTables()): FileRecord {
   return mergeRecords(files.map((file) => scanFile(file, options, tables)));
+}
+
+/** `runPass` for a `--batch` pass: each file parsed once, one merged record per batch query, in batch order. */
+export function runBatchPass(files: string[], options: FindOptions, tables: ClassifyTables = loadDefaultTables()): FileRecord[] {
+  return mergeBatchRecords(files.map((file) => scanFileBatch(file, options, tables)), options.batch?.length ?? 0);
+}
+
+/** Per-file batch records (each one record per query) merged into one record per query, in file order. */
+export function mergeBatchRecords(perFile: FileRecord[][], queryCount: number): FileRecord[] {
+  return Array.from({ length: queryCount }, (_, q) => mergeRecords(perFile.map((records) => records[q]!)));
 }

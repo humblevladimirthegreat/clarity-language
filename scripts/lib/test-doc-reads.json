@@ -77,7 +77,7 @@
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "b145ab3f0783",
+    "hash": "784b6e473799",
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
@@ -715,6 +715,10 @@
   },
   "scripts/unit-worktree.test.ts": {
     "hash": "105fc92a24a2",
+    "reads": []
+  },
+  "src/browser-entries.test.ts": {
+    "hash": "4c4462f1ddb9",
     "reads": []
   },
   "src/claritish-editor/data.test.ts": {

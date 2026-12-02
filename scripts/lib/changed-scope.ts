@@ -5,7 +5,8 @@
  * build.mjs's labels and commands so their keys compare against the phase baseline; `tsc` runs only
  * when something other than Markdown or plain text changed. `lint ageben` runs on the changed grammar
  * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
- * and the tests recorded as reading a changed doc (scripts/lib/doc-reads.ts). A change to checkpoint material
+ * the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
+ * (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section, a deleted grammar page, the drill allowlist, or a `core` column)
  * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
  * coverage, taught-at-home and level-review checks run only there (a scoped run checks learning order
@@ -93,6 +94,8 @@ export function porcelainPaths(output: string): string[] {
 
 const TEST_ROOTS = ["src/", "scripts/", "docs/grammar/.vitepress/"];
 const SOURCE = /\.(?:ts|mjs)$/;
+/** Bundles each browser entry the site uses (about a second); runs on any `src/` code change, since any file may be reached from one. */
+export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
 
 /**
  * Changed grammar pages, the test files that cover the changed code and read the changed docs, and
@@ -130,6 +133,7 @@ export function changedScope(
     else if (!path.endsWith(".d.ts")) {
       const sibling = path.replace(SOURCE, ".test.ts");
       if (exists(sibling)) tests.add(sibling);
+      if (path.startsWith("src/") && exists(BROWSER_ENTRIES_TEST)) tests.add(BROWSER_ENTRIES_TEST);
     }
   }
   const changedDocs = [...docs].sort();
