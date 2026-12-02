@@ -442,7 +442,7 @@ function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
  * comes from `ra`, `ru` or `ro`; `ruo` gives none (special-values.md#special-values).
  */
 function enforceSpecialValueMarker(word: LexWord, stem: NumberStem): void {
-  const special = stem.groups.length === 0 && !!stem.digitlessExp && !/^e[1-9]/.test(stem.digitlessExp);
+  const special = stem.groups.length === 0 && !!stem.digitlessExp;
   if (special && (stem.marker === "#-" || stem.marker === "ruo")) throw new ConstructionError("specialValueMarker", word.raw);
 }
 
