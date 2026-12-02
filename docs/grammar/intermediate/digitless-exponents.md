@@ -273,9 +273,9 @@ Suppose the talk is counting in thousands. `zogozelx gragel vuzuvem.` is then of
 The `e0` that cancels needs a mantissa in front of it: `Ne0`, with any nonzero N. With no mantissa, `g+e0` is the bare [ones band](#bare-oom), an amount from 1 to 9, and never an amount in ambient thousands. Formal prose that never sets an ambient magnitude rarely needs `e0`: leave it out when ones are already clear.
 
 ### Group separator {#group-separator}
-<!-- Agent summary: a number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Code: `d_555,123,4567`. Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
+<!-- Agent summary: a long count is broken into groups of at most three digits where English writes its commas (*5,860*); a code into its fields; a rank takes a comma only for a place within a place. A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Code: `d_555,123,4567`. Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
 
-When a number has more than one digit group, you say each comma aloud as `the`, whatever the marker. Written text keeps the comma.
+A long count is broken into groups of at most three digits, where English writes its commas (*5,860*). A code is broken into its fields, and a rank takes a comma only for a place within a place (below). When a number has more than one digit group, you say each comma aloud as `the`, whatever the marker. Written text keeps the comma.
 
 > `g+5e3,860`
 >
@@ -286,6 +286,16 @@ When a number has more than one digit group, you say each comma aloud as `the`, 
 > "5860."
 
 Syllable by syllable: `g` + `ra` + wa ge ya za + `the` + lu vo mo + `l`. The first group is `5e3`, five thousand, and the second is `860`.
+
+On a count, a group with no exponent that is not the last counts in thousands, as an English comma does. So `g+5,860` is also 5860, and `g+12,345,678` is 12,345,678. A group with an exponent is added as written, as `5e3` is above. After the first group, each of these thousands groups has exactly three digits, so `g+1,5` has no reading: for *1.5*, write the decimal point, `g+1.5`.
+
+> `g+5,860`
+>
+> 🔊 `grazatheluvomol`
+>
+> g-5,860
+>
+> "5860."
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English |

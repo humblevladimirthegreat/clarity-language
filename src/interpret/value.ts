@@ -66,7 +66,13 @@ export function numberValue(stem: NumberStem): NumberValue | undefined {
   const percents = new Set(stem.groups.map((g) => g.percent).filter((p) => p !== undefined));
   if (percents.size > 1) return undefined;
   const closer = [...percents][0];
-  const sum = (amounts as number[]).reduce((a, b) => a + b, 0);
+  // A count's group with no exponent that is not the last counts in thousands, as an English comma does
+  // (`g+5,860` = 5860); a group with an exponent adds as written (`g+5e3,860`; digitless-exponents.md#group-separator).
+  const last = stem.groups.length - 1;
+  const sum = (amounts as number[]).reduce((total, amount, i) => {
+    const thousands = stem.groups[i]!.exponentDigits ? 0 : last - i;
+    return total + amount * 1000 ** thousands;
+  }, 0);
   return {
     kind: "scalar",
     value: kind === "scalar-" ? -sum : sum,

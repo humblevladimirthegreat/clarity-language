@@ -260,6 +260,7 @@ const ROWS: Row[] = [
   { invalid: "azozon. alazun. zazozon zwal vowurol. azozon. alazun. zwar vowurol.", rejection: "tagUnbound", valid: "azozon. alazun. zazozon zwal vowurol. zwar vowurol." },
   { invalid: "zazozon vowurol. z=#1x vezuvel.", rejection: "numberPlural", valid: "zazozon vowurol. z_90x vezuvel." },
   { invalid: "z+90x.", rejection: "numberPlural", valid: "zazozon vowurol herom bl_90x." },
+  { invalid: "zogozelx g+1,5 vuzuvem.", rejection: "thousandsGroup", valid: "zogozelx g+5,860 vuzuvem." },
   { invalid: "zam zezedel zogozel.", rejection: "leftFence", valid: "zezedel zogozel zam" },
   { invalid: "{ } zazozon vowurol.", rejection: "emptyIsland", valid: "{ zazozon zalazun zam } vowurol." },
   { invalid: "{ zazozon } vowurol.", rejection: "islandBinder", valid: "{ zazozon zalazun zam } vowurol." },

@@ -20,7 +20,7 @@ A number word can do more than count. You can give an amount of a unit (*two met
 <a id="units"></a>
 <a id="unit-amount"></a>
 <a id="si-units"></a>
-<!-- Agent summary: amount of a unit (*two meters*) = unit noun in abstract `-m` + `/ɡ/` number after it, like a count on a noun: `zazozon bozerom gradol vowurol.` = Azozon walks two meters. Unit = abstract sense of an ordinary root (`ozerol` set-square → `ozerom` meter); say that word, never a Latin abbreviation (`m`, `kg`, `s`). Amount takes number endings: `-l` exact, `-m` about (`zazozon bozerom gradom vowurol.` = about two meters); unit takes ordinary word endings; unit phrase already mentioned → resume with `-r` (`bozeror`). Role letter on the unit: `/b/` extra noun (`bozerom g+2`), subject / object (`zazerom g+3`; `zazozon duberem grazal vayebel.` = sees five grams); `/ɡ/` unit after a noun (`gozerom g+2`) = modifier, rare → prefer `/b/` or a freestanding noun phrase. Price (*for five grams*) = the measure phrase in a `bl-` word after `heham`. The amount hosts nothing → no `bl-` word after it; a plain `/b/` there = the recipient (`zazozon duberem grazal balazun varal.` = pays Alazun five grams). Stock units: 20 roots, unit = `-m`, everyday thing = `-l` on the same root (`agorul` hourglass / `agorum` hour); groups: rows 1–9 the metric units + the minute (meter … candela), five clock and calendar lengths (hour … year), four customary (inch, foot, mile, pound), heat grade, percentage point. Quantity words (`arolem` heavy, `godurom` duration) = ordinary roots, not units. Shorthand `bagorum g+3` = spelled `bagorum gragel`. -->
+<!-- Agent summary: amount of a unit (*two meters*) = unit noun in abstract `-m` + `/ɡ/` number after it, like a count on a noun: `zazozon bozerom gradol vowurol.` = Azozon walks two meters. Unit = abstract sense of an ordinary root (`ozerol` set-square → `ozerom` meter); say that word, never a Latin abbreviation (`m`, `kg`, `s`). Amount takes number endings: `-l` exact, `-m` about (`zazozon bozerom gradom vowurol.` = about two meters); unit takes ordinary word endings; unit phrase already mentioned → resume with `-r` (`bozeror`). Role letter on the unit: `/b/` extra noun (`bozerom g+2`), subject / object (`zazerom g+3`; `zazozon duberem grazal vayebel.` = sees five grams); `/ɡ/` unit after a noun (`gozerom g+2`) = modifier, rare → prefer `/b/` or a freestanding noun phrase. Price (*for five grams*) = the measure phrase in a `bl-` word after `heham` (`zazozon danal heham bluberem grazal veham.` = Azozon trades a book for five grams). The amount hosts nothing → no `bl-` word after it; a plain `/b/` there = the recipient (`zazozon duberem grazal balazun varal.` = pays Alazun five grams). Stock units: 20 roots, unit = `-m`, everyday thing = `-l` on the same root (`agorul` hourglass / `agorum` hour); groups: rows 1–9 the metric units + the minute (meter … candela), five clock and calendar lengths (hour … year), four customary (inch, foot, mile, pound), heat grade, percentage point. Quantity words (`arolem` heavy, `godurom` duration) = ordinary roots, not units. Shorthand `bagorum g+3` = spelled `bagorum gragel`. -->
 
 To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count sits on a noun. Each metric or everyday unit is the [abstract](/word-endings#abstract-m) sense of an ordinary root, so the unit noun ends in `-m`: `ozerol` is a set-square, and `ozerom` is a meter. Say that word, not a Latin abbreviation (`m`, `kg`, `s`).
 
@@ -58,6 +58,12 @@ The role letter on the unit noun says what the measure does in the sentence. In 
 In the second row, `zazerom g+3` is *three seconds* as a subject. The third row puts the unit in `/ɡ/` after another noun, and that is rare. When a measure describes a noun, prefer the unit as a `/b/` word or as a noun phrase of its own.
 
 For a price (*for five grams*), put the same measure phrase in a `bl-` word after the [exchange](/relations#exchange) word `heham`, whose `bl-` word names what is given in return.
+
+> `zazozon danal heham bluberem grazal veham.`
+>
+> z-Azozon | d-book | [h-in-exchange-for | [bl-gram | g-five]] | v-convertibility
+>
+> "Azozon trades a book for five grams."
 
 The amount itself hosts nothing, so no `bl-` word comes after it. A plain `/b/` word there is the recipient:
 

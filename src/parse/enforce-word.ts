@@ -332,6 +332,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceRetiredWord(word, stemRoot);
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
+  if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
   if (word.plural && isGenericPronoun(word)) throw new ConstructionError("genericPlural", word.raw);
   if (word.plural && word.family.kind === "number" && !isPluralLabel(word)) {
     throw new ConstructionError("numberPlural", word.raw);
@@ -413,6 +414,22 @@ function enforceStanceNumber(word: LexWord, stem: NumberStem): void {
   const blank = word.ending === "r" && groups.length === 0 && !stem.digitlessExp;
   const depth = plainDigits(stem);
   if (!blank && (depth === undefined || depth < 2)) throw new ConstructionError("handDepth", word.raw);
+}
+
+const isCountMarker = (m: NumberMarker) => m === "+" || m === "ra" || isMinus(m);
+
+/**
+ * A count's groups with no exponent count in thousands, as English commas do (`g+5,860`), so in a run of
+ * such groups each one after the first has three digits; `g+1,5` reads as a decimal comma (*1.5* is `g+1.5`).
+ * A rank's comma (a place within a place) and a code's fields are not counts (digitless-exponents.md#group-separator).
+ */
+function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
+  if (!isCountMarker(stem.marker)) return;
+  stem.groups.forEach((group, i) => {
+    const prev = stem.groups[i - 1];
+    if (!prev || prev.exponentDigits || group.exponentDigits || group.code !== undefined) return;
+    if ((group.mantissa ?? "").split(".")[0]!.length !== 3) throw new ConstructionError("thousandsGroup", word.raw);
+  });
 }
 
 /** `/w/` + number: the *how much?* blank, *barely* / *almost*, or an ordinal place on a scale (checked in a rank frame). */

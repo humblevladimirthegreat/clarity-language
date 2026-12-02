@@ -33,6 +33,10 @@ describe("numberValue", () => {
   it("digitless-exponents.md#group-separator: a scalar is the sum of its groups; a rank, ranks within ranks", () => {
     assert.deepEqual(count("g+5e3,860"), { kind: "scalar", value: 5860 });
     assert.deepEqual(count("grawageyazatheluvomol"), { kind: "scalar", value: 5860 });
+    // A group with no exponent that is not the last counts in thousands, as an English comma does.
+    assert.deepEqual(count("g+5,860"), { kind: "scalar", value: 5860 });
+    assert.deepEqual(count("grazatheluvomol"), { kind: "scalar", value: 5860 });
+    assert.deepEqual(count("g+12,345,678"), { kind: "scalar", value: 12345678 });
     assert.deepEqual(count("g#2,3"), { kind: "rank", ranks: [2, 3] });
   });
 
