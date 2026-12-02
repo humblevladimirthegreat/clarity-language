@@ -186,6 +186,14 @@ With `herol`, the walk happens during the storm and at no other time:
 >
 > "Azozon walks only while the thunderstorm lasts."
 
+B can be a whole clause, with `blarl` and the clause after it:
+
+> `zazozon vowurol herol blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [h-while.only | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks only while Alazun is asleep."
+
 `thebem` says B is needed, and other things may be needed too. `thebel` says B is the only requirement, which English puts as *all it takes*:
 
 > `zazozon vowurol thebel blarl zalazun vezuvel.`

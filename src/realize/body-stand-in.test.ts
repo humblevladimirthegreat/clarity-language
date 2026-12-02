@@ -1,4 +1,4 @@
-/** The stand-in words (body-stand-in.ts): the word on `/b/`, its clause after the body, and the checks on them. */
+/** The stand-in words (body-stand-in.ts): the word on `/b/` or a role, its clause after the body, point-backs, and the checks on them. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -17,6 +17,29 @@ describe("standInWords", () => {
     assert.deepEqual(words.trailing, ["clause"]);
     words.check(["z-dog", "b-that"]);
     assert.throws(() => words.check(["b-that", "z-dog"]), Unrealized);
+  });
+
+  it("writes a role's clause as its stand-in word right before the clause, after the body", () => {
+    const words = standInWords(view, () => "clause");
+    assert.equal(words.role(clause, "d"), true);
+    assert.deepEqual(words.trailing, ["d-that", "clause"]);
+    words.check(["z-dog", "v-tell"]);
+    assert.equal(words.role({ kind: "thing" } as unknown as MeaningTerm, "d"), false);
+  });
+
+  it("accepts a landmark's stand-in word on bl-", () => {
+    const words = standInWords(view, () => "clause");
+    words.phrase(clause, "b");
+    words.check(["v-walk", "[h-while.only | bl-that]"]);
+  });
+
+  it("writes a point-back on -rth by its link's word", () => {
+    const back = { links: [{ kind: "standInBack", key: "back:1", to: "r1", values: { series: "a", ending: "rth", gloss: "that-same-claim" } }] } as unknown as MeaningReading;
+    const words = standInWords(back, () => "clause");
+    const pronoun = (series: string) => ({ kind: "pronoun", values: { series, ending: "rth" } }) as unknown as MeaningTerm;
+    assert.equal(words.phrase(pronoun("a"), "d"), "d-that-same-claim");
+    assert.equal(words.phrase(pronoun("a"), "bl"), "bl-that-same-claim");
+    assert.equal(words.phrase(pronoun("o"), "d"), undefined);
   });
 
   it("leaves other phrases to the caller", () => {

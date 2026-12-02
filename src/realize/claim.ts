@@ -163,11 +163,12 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   const standIns = standInWords(view, (reading) => claimGloss(reading, tables, style, true));
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
   for (const term of listClauses) slots.stanceList.push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
-  const hinges = placeHinges(slots, (term) => standIns.clause(term, "bl"));
+  const hinges = placeHinges(slots, (term) => (term.kind === "clause" ? standIns.clause(term, "bl") : standIns.phrase(term, "bl")));
   const says = placeSays(slots);
   const early = earlyPieces(view, slots.early, new Set(framed.keys()));
   const claim = view.claim;
-  const roles = ROLES.filter((r) => claim.roles[r]);
+  // A clause in a role is its stand-in word, written with the clause after the body (stand-in-roles.md#stand-in-words).
+  const roles = ROLES.filter((r) => claim.roles[r] && !standIns.role(claim.roles[r]!, r));
   // Framed roles keep the default slots, filled in the order their frames cover each other.
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
@@ -209,7 +210,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
     if (mark) restMarks.set(piece, mark);
     return piece;
   };
-  const piece = (r: Role): string[] => withAttached(r, carrying(claim.roles[r], roleTerm(claim.roles[r]!, r, endings.get(r), tables, style)));
+  const piece = (r: Role): string[] => withAttached(r, carrying(claim.roles[r], standIns.phrase(claim.roles[r]!, r) ?? roleTerm(claim.roles[r]!, r, endings.get(r), tables, style)));
   const groups = placed.filter((_, i) => roles[i] !== "b").map(piece);
   // A same-role hook between two `/ɡ/` words goes right after the first (hooks.md#rather): the predicate, or with none,
   // the last noun before the verb whose own `/ɡ/` word ends it.

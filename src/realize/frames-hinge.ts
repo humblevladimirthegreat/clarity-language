@@ -42,9 +42,10 @@ export function hingeWord(frame: MeaningFrame): string {
 
 /**
  * Writes a clause that a hinge's `bl-` word stands for: its stand-in word (`bl-that-clause`), with the clause written
- * after the body (dependents.md#dependent-clauses).
+ * after the body (dependents.md#dependent-clauses), or a point-back to an earlier clause (`bl-that-same-claim`,
+ * stand-in-vowels.md#pointing-back); undefined for any other condition.
  */
-export type ClauseLandmark = (term: ClauseTerm) => string;
+export type ClauseLandmark = (term: MeaningTerm) => string | undefined;
 
 /** A clause term: a hinge's condition written by its stand-in word. */
 export type ClauseTerm = Extract<MeaningTerm, { kind: "clause" }>;
@@ -55,7 +56,8 @@ export type ClauseTerm = Extract<MeaningTerm, { kind: "clause" }>;
  */
 export function hingeGloss(frame: MeaningFrame, tables: ClassifyTables, clause?: ClauseLandmark): string {
   const hosted = frame.hosted!;
-  if (hosted.kind === "clause" && clause) return hingePair(hingeWord(frame), clause(hosted));
+  const stood = clause?.(hosted);
+  if (stood !== undefined) return hingePair(hingeWord(frame), stood);
   return hingePair(hingeWord(frame), landmarkOf(hosted, tables));
 }
 
