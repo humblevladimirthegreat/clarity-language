@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P2 (tools), complete. Pre-wave types, index and inventory job ids; T1, T2, T3 and J1 merged. Proposal consolidated; P3 starts from its beginning.
+- Commits: faf773bd bd6c664c 1f364e17 cb5366fb 0b9831fc ea27c9f3 18c39044 b0bab5db 266f5fa7 2b4ec039 596c192b 9e2f354e 7f35c87c
+- Decided by agent: none review-later. Autonomous: J1's hook jobs reach the browser-safe reader through a generated module (medium); `JobId` holds inventory jobs only (medium); the realizer reaches the job lookups through `read.ts`, its allowlisted import, so the allowlist is unchanged.
+- Blocking: none new. For the user: the discourse hooks are in the flashcard deck but not on the closed-words cheat sheet, which shows only pronouns and linkers. I left that unchanged.
+- Gate: `verify: PASS, 0 new, 15 resolved` (one warning: `read.test.ts` is 1512 lines, noted for E2). Round trip `ok 2171 → 2171`. No recall gate.
+- Units: 4 (J1 restarted once)
+- Inefficient: the first J1 worker spent 39 calls only to find that the reader must stay Node-free. My brief should have said so.

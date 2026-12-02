@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P4 (engines and blocks), complete; the pilot is done and the run stops for the user's sitting on open decisions 2 to 4.
+- Commits: 434202ee E1, 4c7e465c E2, bd150b44 E3, 9cb10df8 B1, e8121af7 registry (test-doc-reads), 7772e5f1 consolidation
+- Decided by agent: none
+- Blocking: open decisions 2 (fields), 3 (differences; P4 added 2 class-key mismatches) and 4 (whether the rest is planned), all due at the sitting; no phase is left to need them. Evidence is in run-state p4-engines.md and b1-blocks.md.
+- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (213s); engine-diff 0 differences; sweep --diff no change; round-trip ratchet holds (2171). Nothing new on main, so no rebase. No recall gate.
+- Units: 4 (E1, E2, E3, B1), none left over
+- Inefficient: my brief said the discourse-hooks rows cite hooks.md, but they now cite the page's own anchors (stale digest note). E1's `npm test -- src/parse/` matched only 1 file, so it reran with a glob. The start baseline Bash used `&` inside a background call (harmless here, since it was reused).

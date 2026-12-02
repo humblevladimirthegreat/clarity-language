@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P3 (rows), complete; proposal consolidated, P4 starts from its beginning.
+- Commits: 5a286123 07c68d90 3c0ddca9 b72a772a 1042a46a 99a61d13 53d96c87 f80942fc 522d2149 952747a0
+- Decided by agent: none. Autonomous: let the row check and page-readers read a cite on a meta page (every-program.ts cites solver.md). Dropped R4's copy of the holder/MAY pair exception, which had the direction reversed; holder.ts keeps its own.
+- Blocking: none new. The units' differences and missing fields go to open decisions 3 and 2 (due at the sitting after P4), listed in run-state `p3-rows.md`. P4 does not need them settled.
+- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (225s). Round-trip check: 2171 → 2171. No rebase needed. No recall gate.
+- Units: 5 (R1, R2, R3, R4, R3b for R3's leftover compare/prefer)
+- Inefficient: R3's left item needed a second worker; workers lost Writes to read-first refusals (R1, R2, R3, R4); I mis-`cd`ed once into src/grammar.
