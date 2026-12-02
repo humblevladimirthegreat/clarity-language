@@ -1153,7 +1153,7 @@
     ]
   },
   "src/interpret/read-clauses.test.ts": {
-    "hash": "eab1be84d25a",
+    "hash": "0e4503ad00f4",
     "reads": []
   },
   "src/interpret/read-reply.test.ts": {
@@ -1223,7 +1223,7 @@
     ]
   },
   "src/interpret/translate-clauses.test.ts": {
-    "hash": "ae4f43ae2add",
+    "hash": "1e56e9abe2f8",
     "reads": []
   },
   "src/interpret/translate-sake.test.ts": {
@@ -1528,7 +1528,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "5b439c8e340c",
+    "hash": "f1f131d64834",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1557,7 +1557,7 @@
     "reads": []
   },
   "src/parse/resolve.test.ts": {
-    "hash": "68b0dfe9d53f",
+    "hash": "0519650b09f2",
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
@@ -1622,6 +1622,10 @@
   },
   "src/realize/body-stand-in.test.ts": {
     "hash": "3ec5f7921f04",
+    "reads": []
+  },
+  "src/realize/claim.test.ts": {
+    "hash": "296f5606749b",
     "reads": []
   },
   "src/realize/details-adverb.test.ts": {
