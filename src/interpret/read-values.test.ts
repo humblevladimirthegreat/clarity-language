@@ -208,4 +208,15 @@ describe("reader (C19): values the realizer reads", () => {
     }
   });
 
+  it("say-people-places.md: a plain word on -r resuming a relation word keeps the resumed word's gloss", () => {
+    const [, mic] = read("zalazun hewem blazozon vemowul. zuzewel gewer.");
+    const predicate = mic!.claim.predicate[0];
+    assert.ok(predicate?.kind === "thing");
+    assert.equal(predicate.values?.gloss, "like");
+    assert.equal(predicate.details?.[0]?.values.gloss, "like");
+    const [, radio] = read("zalazun hewem blazozon vemowul. zarowel wewer gelazem.");
+    assert.equal(keyed(radio, "slot:w")[0]?.values.gloss, "like");
+    const [, broadcast] = read("zalazun hewem blazozon vemowul. zahelan hewer varowem.");
+    assert.equal(broadcast!.claim.details.find((d) => d.key === "unit:h")?.values.gloss, "like");
+  });
 });

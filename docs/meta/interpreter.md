@@ -208,7 +208,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | ending | `rn` | link | `stand-in-roles.md#speech-act-verbs` | |
 | ending | `rth` | link | `stand-in-vowels.md#stand-in-back` | |
 | slot | `adj` | detail:adjective | `clause.md#adjectives-ɡ` | A `/ɡ/` on a noun: a detail of that term |
-| slot | `w` | detail:degree | `clause.md#adjective-detail-w` | A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#cross-role-recast`), as a `/h/` resume does |
+| slot | `w` | detail:degree | `clause.md#adjective-detail-w` | A plain `/w/`; a `/w/` frame form takes its `overlay` row with adjective reach. A plain `/w/` resume the resolver binds (`welazer`, *very* again) hosts its pronoun term, with the antecedent it names (`resume-sense.md#cross-role-recast`), as a `/h/` resume does. A plain `/w/`, `/h/` or `/ɡ/` word on **-r** that resumes a relation word (`wewer`, `hewer`, `gewer` after `hewem`, *that way*; `say-people-places.md`) means that relation again, so its `values` (and a `/ɡ/` predicate term's) carry the resumed word's `gloss` (`like`), not its root's own sense on another ending |
 | slot | `hosted` | structure | `clause.md#extra-nouns` | The hosted `/b/`: its host's landmark or content |
 | slot | `gl` | detail:adjective | `left-bound-adjectives.md#left-bound-adjectives` | |
 | slot | `asOf` | detail:time | `as-of.md#as-of` | |

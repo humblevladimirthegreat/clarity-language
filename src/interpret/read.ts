@@ -33,7 +33,7 @@ import type {
 import { classOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { overTermDenials } from "./read-joins.js";
-import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, takesParty, termValues, thing, unpick, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
+import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
@@ -152,6 +152,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   }
   const kind = row.cls.startsWith("detail:") ? row.cls.slice(7) : word.reading === "number" ? (word.pos === "w" ? "degree" : "adverb") : "adverb";
   const detail = detailOf(key, word, kind);
+  resumedRelation(word, here, detail.values);
   for (const w of unit.modifiers) modifier(w, here, detail);
   const hosted = hostedTerm(unit.hosted, here, clause, undefined, key);
   if (hosted) detail.hosted = hosted;
@@ -448,6 +449,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       return;
     case "predicate": {
       const term = thing(unit.adj.word);
+      if (term.kind === "thing") resumedRelation(unit.adj.word, here, term.values);
       addDetails(term, [adjDetail(unit.adj, here, clause)]);
       here.reading.claim.predicate.push(term);
       return;

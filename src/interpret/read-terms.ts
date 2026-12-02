@@ -4,7 +4,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
-import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues } from "./read-context.js";
+import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame } from "./types.js";
@@ -217,6 +217,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
   }
   if (!row) unread(here, "noRow", key, word);
   const detail = detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree");
+  resumedRelation(word, here, detail.values);
   // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#cross-role-recast):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term, as a `/h/` resume's is.
   if (word.pos === "w" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
@@ -270,6 +271,7 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
   if (!row && !aside) unread(here, "noRow", key, word);
   const detail = aside ?? detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective");
   if (row?.cls.startsWith("frame:")) detail.frames = [frameOf(key, word, here)];
+  if (!aside) resumedRelation(word, here, detail.values);
   for (const w of pkg.modifiers) modifier(w, here, detail);
   unpick(detail);
   if (pkg.asOf) {
@@ -308,6 +310,7 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   const details = unpickStandIn([...(pkg.glAdj ? [pkg.glAdj] : []), ...own].map((adj) => adjDetail(adj, here, clause)), pkg.head, here);
   if (predicate.length) {
     const claim = thing(predicate.at(-1)!.word);
+    if (claim.kind === "thing") resumedRelation(predicate.at(-1)!.word, here, claim.values);
     addDetails(claim, predicate.map((adj) => adjDetail(adj, here, clause)));
     here.reading.claim.predicate.push(claim);
   }

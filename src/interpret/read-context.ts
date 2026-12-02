@@ -436,6 +436,25 @@ function linkValues(word: LexWord, kind: LinkKind): Record<string, string> {
   return values;
 }
 
+/**
+ * A plain content word on **-r** that resumes a relation word means that relation again (say-people-places.md: after
+ * `hewem`, *like*, `zuzewel gewer` is *a studio mic is that way*, glossed `g-←like`), so its values take the resumed
+ * word's gloss, through a resume of a resume to the first word, as the parser glosses the resume, not the root's own
+ * sense on another ending (`ewel`, *exactly like*). A `-r` linker takes its resumed linker's gloss the same way
+ * (`linkerLink`, read.ts).
+ */
+export function resumedRelation(word: LexWord, here: Here, values: Record<string, string> | undefined): void {
+  if (!values || word.ending !== "r" || word.family.kind !== "content" || word.overlay) return;
+  let first = here.ctx.anaphors.get(word)?.antecedent;
+  for (const seen = new Set<LexWord>(); first?.ending === "r" && !seen.has(first); ) {
+    seen.add(first);
+    const next: LexWord | undefined = here.ctx.anaphors.get(first)?.antecedent;
+    if (!next) break;
+    first = next;
+  }
+  if (first?.overlay?.gloss) values.gloss = first.overlay.gloss;
+}
+
 export function unread(here: Here, reason: Unread["reason"], key: string, word?: LexWord): void {
   here.reading.unread.push({ construction: constructionFor(key, word), key, ...(word ? { word } : {}), reason });
 }
