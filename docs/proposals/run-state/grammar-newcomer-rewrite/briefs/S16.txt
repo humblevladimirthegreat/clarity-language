@@ -1,0 +1,47 @@
+Brief: grammar-newcomer-rewrite, unit S16 (style unit, tail of P16)
+
+You are a fresh style-editor. Wording only. You work in the main checkout
+(/home/user/clarity-language), after the wave has merged; there is no worktree.
+
+## Pages, in this order
+
+1. docs/grammar/intermediate/list-verbs.md
+2. docs/grammar/intermediate/join-relations.md
+3. docs/grammar/intermediate/cause.md
+4. docs/grammar/intermediate/for-a-sake.md
+
+Your sections: `npm run -s changed-sections -- 8a2695a 2>&1 | grep -E 'list-verbs|join-relations|cause|for-a-sake'`
+(8a2695a is P15's briefs commit, before P15 rewrote them). The pages were rewritten whole, so expect
+nearly every teaching section. The audit A16 has already merged its fixes; do not undo a fact fix.
+
+Review them against docs/meta/doc-style.md (including #tone and the #checklist) and
+docs/meta/grammar-docs.md#newcomer. List headings first and read slices.
+
+## Notes
+
+- Labels already glossed are those on pages up to verb-and-stance-joins.md in reading order
+  (docs/grammar/.vitepress/lib/reading-order.ts); a label first glossed on one of your pages counts
+  for the ones after it in the order above.
+- list-verbs.md has two cheat-sheet markers and for-a-sake.md three: leave them. Keep every heading
+  word for word.
+- Change an agent summary only where your wording edit changes what it restates.
+- Watch for P15's audit pattern: a writer replacing an owner's published translation of a sentence
+  another page also translates with their own wording. Do not change a translation another page
+  also gives; report a mismatch instead.
+
+## May edit
+
+The four pages above, and the prose baseline. Reserved (never edit): every other file, including
+the P16 rewrite pages (feelings.md, permission-consent.md, try.md), data/, cheat sheets, TODO.md,
+AGENTS.md, .claude/.
+
+## Check and cap
+
+Check with `npm run verify -- --changed --allow-generate` (its own Bash call, timeout 300000); never
+the full verify. Hard cap: 40 tool calls; stop at the first page boundary after 40, leave the tree
+green, run the scoped verify, and report **left:**. Do not commit.
+
+## Report (about 150 words)
+
+Edits made (count per page); summaries changed; anything left for the user that is not a wording
+edit (with page and anchor); verify line; **left:**; **inefficient:**.
