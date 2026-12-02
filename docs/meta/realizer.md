@@ -169,6 +169,11 @@ Where the grammar allows several forms with the same meaning, the realizer write
 | A predicate with its `bl-` word packaged with the noun as a plain `/ɡ/` predicate is: inside the noun's own `/ɡ/` package (`[z-guard \| g-sleepy \| [g-IDENTITY \| bl-Azozon]]`), and with a bare noun when another word follows | `claim` | `predication.md#identity`, `longer-chains.md#complex-chaining` |
 | A join relation on `/ɡ/` as its gloss, then its `bl-` word, as the predicate or after its noun (`[g-including \| bl-peanut]`) | `claim` | `join-relations.md#join-relations` |
 | A name's later part on `/ɡ/` as the name, as a role's name is (`zaloln golowon`, `g-Olowon`) | `claim` | `proper-names.md#multipart-names` |
+| A role word on **-r** as the predicate (`zazozon gwuzuvuvur.`) is `←` and its built label, its stem the event on **-l** (`g-←episode-agent-fight`), as a role compound resumed in a role is | `slot:adj` | `roles.md#this-instance-r` |
+| A noun with two relation words that each host a `bl-` word writes all but the last before it on `/ɡl/` (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`); a lone subject before its `/ɡ/` predicate writes its last one there too (`glorel blazozon zagayul gorel blebayol.`), since a `/ɡ/` word after a `bl-` word describes it | `overlay:*:g`, `slot:newMember` | `longer-chains.md#complex-chaining` |
+| A feeling's stimulus predicate with its `/w/` feeling words, and its `bl-` word if any, packages with a lone subject as a plain predicate does (`[z-speech \| [w-… \| g-stimulus]] \| [th-as-of.ledger \| bl-speech]`) | `overlay:stimulus:g` | `predication.md#property-is-adj`, `how-you-feel.md#feeling-word` |
+| An object every joined verb shares, read before the subject (no `verbShared` link), stays before the subject (`dabedal zazozon vugudol vozedal val.`); between the subject and the join it would be the first verb's own | `slot:newMember` | `verb-and-stance-joins.md#vp-clause-forms` |
+| A verb list's item ends at its verb: its recipient, extra nouns and their hooks come before it (`zazozon vowurol bahelan vezuyol val.`, `[[in \| b-locality] \| v-sleep]`) | `claim` | `verb-and-stance-joins.md#vp-clause-forms` |
 
 
 ## Round trip
