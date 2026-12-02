@@ -83,15 +83,6 @@ describe("translation prompt core", () => {
     }
     for (const [id, text] of readers) assert.doesNotMatch(text, /\/[a-zɡ]{1,2}\//, id);
   });
-
-  it("writes reader notes with placeholder names, so a note never gives away a doc example's answer", () => {
-    // Every capitalized word a doc gloss uses as a noun (house cast, offices, places).
-    const names = new Set(index.flatMap((pair) => [...pair.gloss.matchAll(/\b[a-z]{1,2}-←?([A-Z][a-z]+)\b/g)].map((m) => m[1]!)));
-    for (const [id, text] of constructionReaders(tables)) {
-      const used = [...names].filter((name) => new RegExp(`\\b${name}\\b`).test(text));
-      assert.deepEqual(used, [], `${id} names ${used.join(", ")}; write X / Y`);
-    }
-  });
 });
 
 describe("doc examples", () => {

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
-import { anchorLinks, deadAnchors, githubSlug, linkTargetFile, pageIds } from "./lint-anchors.ts";
+import { anchorLinks, bandPathLinks, deadAnchors, githubSlug, linkTargetFile, pageIds } from "./lint-anchors.ts";
 import { pageKeyFile } from "./lib/link-rewrite.ts";
 
 describe("anchorLinks", () => {
@@ -61,5 +61,20 @@ describe("deadAnchors", () => {
       dead.map((d) => [d.line, d.target, d.id]),
       [[1, joins, "gone"]],
     );
+  });
+});
+
+describe("bandPathLinks", () => {
+  it("fails a relative path into a band folder from outside it, naming the site path", () => {
+    const from = join(GRAMMAR_DIR, "intermediate", "list-structure.md");
+    const found = bandPathLinks(from, "see [x](../beginner/social-ties.md#genitive)");
+    assert.deepEqual(
+      found.map((b) => [b.line, b.href, b.sitePath]),
+      [[1, "../beginner/social-ties.md#genitive", "/social-ties#genitive"]],
+    );
+  });
+  it("passes same-folder names, site paths and relative paths outside the bands", () => {
+    assert.deepEqual(bandPathLinks(join(GRAMMAR_DIR, "beginner", "social-ties.md"), "[a](clause.md#role-letters) [b](/clause)"), []);
+    assert.deepEqual(bandPathLinks(join(GRAMMAR_DIR, "claritish", "learn.md"), "[c](../introduction.md#how-to-learn)"), []);
   });
 });

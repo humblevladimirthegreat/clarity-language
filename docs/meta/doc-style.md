@@ -93,6 +93,8 @@ To add a phrase or a term, edit the list in `src/lint/prose-style.ts` and add a 
 
 The build also runs `scripts/lint-agent-summaries.ts` (rules in `src/lint/agent-summaries.ts`) over every page under `docs/grammar/`, the HTML comments included. It fails on an [agent summary](grammar-docs.md#agent-summaries) that is not one `<!-- Agent summary: … -->` line, is not directly under a heading (or its `<a id>` line), is a second one under its heading, or sits under Practice, See also, Gap or Examples. On a stage page, a recipe page or a Claritish lesson that has any summary, it fails on a teaching heading with none: a stage H3, a recipe H3 or an H2 with no H3 under it, a lesson H2. `COVERAGE_REQUIRED` there lists the page kinds held to coverage before they have a summary. Backticked forms in a summary get the same Ageben checks as the page's other code spans.
 
+`scripts/lint-anchors.ts` (a `verify` lint job, so `--changed` runs it) fails a dead `#id` in a link. On a page under `docs/grammar/`, it also fails a relative link that reaches a page in a band folder (`beginner/`, `intermediate/`, `advanced/`) through a folder path, such as `../beginner/social-ties.md#genitive`. The site publishes band pages flat, so that link is dead there. Write the site path (`/social-ties#genitive`) instead. A bare same-folder name (`clause.md#role-letters`) and a relative link to a page outside the bands (`../introduction.md`) pass.
+
 Two commands support a style review. Neither runs in the build.
 
 | Command | Use it to |

@@ -6,6 +6,10 @@
  * targets resolve by path. A page's ids are its headings plus `<a id>` tags (grammar-anchors.ts);
  * a retired grammar id with a `hash-redirect.ts` row passes. Pages outside docs/grammar render on
  * GitHub, so their headings' GitHub slugs count too.
+ *
+ * Also fails a relative link from a grammar page into a band folder (`beginner/`, `intermediate/`,
+ * `advanced/`) other than a bare same-folder name: the site publishes band pages flat, so only the
+ * site path (`/social-ties#genitive`) or a same-folder name reaches them.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -22,6 +26,9 @@ const EXTERNAL = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
 
 export type AnchorLink = { line: number; href: string; id: string };
 export type DeadAnchor = { file: string; line: number; target: string; id: string };
+export type BandPathLink = { file: string; line: number; href: string; sitePath: string };
+
+const BAND_DIRS = ["beginner", "intermediate", "advanced"];
 
 /** Markdown with fenced code and inline code spans blanked out, offsets and newlines kept. */
 export function blankCode(markdown: string): string {
@@ -50,6 +57,28 @@ export function anchorLinks(markdown: string): AnchorLink[] {
   for (const m of text.matchAll(/\]\(<?([^)\s#>]*)#([^)\s>]+)>?(?:\s+"[^"]*")?\)/g)) {
     const line = text.slice(0, m.index).split("\n").length;
     out.push({ line, href: m[1]!, id: decodeURIComponent(m[2]!) });
+  }
+  return out;
+}
+
+/**
+ * Relative links in the grammar page `file` that reach a page in a band folder through a folder path
+ * (`../beginner/social-ties.md`, `beginner/x.md`). A bare name (`clause.md`) and a site path
+ * (`/clause`) pass, as does a relative path to a page outside the bands (`../introduction.md`).
+ */
+export function bandPathLinks(file: string, markdown: string): BandPathLink[] {
+  if (!isGrammar(file)) return [];
+  const text = blankCode(markdown);
+  const out: BandPathLink[] = [];
+  for (const m of text.matchAll(/\]\(<?([^)\s#>]*)(#[^)\s>]+)?>?(?:\s+"[^"]*")?\)/g)) {
+    const href = m[1]!;
+    const path = href.split("?")[0]!.replace(/^(?:\.\/)+/, "");
+    if (!path || path.startsWith("/") || EXTERNAL.test(path) || !path.includes("/")) continue;
+    const rel = relative(GRAMMAR_DIR, resolve(dirname(file), path)).split(sep);
+    if (rel.length < 2 || !BAND_DIRS.includes(rel[0]!)) continue;
+    const stem = rel.at(-1)!.replace(/\.(?:md|html)$/, "");
+    const line = text.slice(0, m.index).split("\n").length;
+    out.push({ file, line, href: `${href}${m[2] ?? ""}`, sitePath: `/${stem}${m[2] ?? ""}` });
   }
   return out;
 }
@@ -154,10 +183,20 @@ function main(): void {
     return cache.get(file);
   };
   const dead = deadAnchors(files, read);
-  if (!dead.length) {
+  const banded = files.flatMap((file) => bandPathLinks(file, read(file) ?? ""));
+  if (!dead.length && !banded.length) {
     console.log(`OK: every anchored link in ${files.length} files resolves.`);
     return;
   }
+  process.exitCode = 1;
+  if (banded.length) {
+    console.error(`Band-folder paths (${banded.length}):`);
+    for (const b of banded) console.error(`  ${relative(REPO_ROOT, b.file)}:${b.line} → ${b.href}: write ${b.sitePath}`);
+    console.error(
+      "Fix: link a page in a band folder by its site path (`/social-ties#genitive`); the site publishes band pages flat, so a folder path is dead there. A bare same-folder name also works.",
+    );
+  }
+  if (!dead.length) return;
   console.error(`Dead anchors (${dead.length}):`);
   for (const d of dead) console.error(`  ${relative(REPO_ROOT, d.file)}:${d.line} → ${relative(REPO_ROOT, d.target)}#${d.id}`);
   console.error(
