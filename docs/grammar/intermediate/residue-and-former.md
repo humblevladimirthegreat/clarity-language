@@ -89,7 +89,7 @@ Without it, [always](/restrictors) `hual` describes the pattern as it stands now
 >
 > "Going by the pattern, always singing will be something Azozon used to do."
 
-**Compare with:** PATTERN `thubom` is about what usually happens too, but it says how you know (from repeated cases). It does not say the pattern is over, and `helam` does not say how you know.
+**Compare with:** PATTERN `thubom` says how you know (from repeated cases). It does not say the pattern is over, and `helam` does not say how you know.
 
 Do not write `helam` right before `hual`: that spot holds the restrictor's list of occasions (*always except when …*). Put `hual` first (bare *always*) and FORMER after the verb, as in the examples above with `helam`.
 

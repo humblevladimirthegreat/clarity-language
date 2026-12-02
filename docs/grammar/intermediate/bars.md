@@ -129,11 +129,11 @@ With `thevum` in that place the book is *heavier than I remember*, and with `the
 | REPORTED `thebam` | what was said or written | *than advertised* / *than the stories say* |
 | INTUITION `thabem` | your gut expectation | *than I expected* |
 
-To learn the table, take the rows in the groups you know these channels by. LIVE and MEMORY are the direct channels: how the thing looks, and how you remember it. PATTERN and CLUES are reasoned: what similar cases showed, and what you worked out from clues. REPORTED is what you received from someone else, and INTUITION is your gut sense.
+To learn the table, take the rows in the groups you know these channels by. LIVE and MEMORY are the direct channels: what you sense now, and what you remember sensing. PATTERN and CLUES are reasoned: what similar cases showed, and what you worked out from clues. REPORTED is what you received from someone else, and INTUITION is your gut sense.
 
 MAY gives no expected value to compare against, so it cannot be a bar. *Than scheduled* ranks against a plan: that is the [PLAN bar](#bars) (`thagom`), as in `zazozon thagom zol bral vavurol.` (*Azozon arrives later than planned*).
 
-A [holder](holder.md#naming-a-holder) says whose view a sentence gives: you join their name onto a channel word. On a comparison bar, the holder names whose expectation you rank against. With no holder the expectation is yours:
+A [holder](holder.md#naming-a-holder) says whose view a sentence gives: you join their name onto a channel word or MAY. On a comparison bar, the holder names whose expectation you rank against. With no holder the expectation is yours:
 
 > `zazozon thabem zol guzemel.`
 >
