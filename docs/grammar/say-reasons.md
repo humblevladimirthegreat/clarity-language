@@ -795,7 +795,7 @@ LIVE plus *as-of* puts the camera in that snapshot. MEMORY plus *as-of* is memor
 
 > `zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum henar vowurol.`
 >
-> z-Alazun | th-MEMORY | [h-as-of.ledger | bl-_#22,7] | h-RESIDUE | v-departure . x-Azozon | th-MEMORY | h-as-of.ledger | v-walk
+> z-Alazun | th-MEMORY | [h-as-of.ledger | bl-_#22,7] | h-RESIDUE | v-departure . x-Azozon | th-MEMORY | h-←as-of.ledger | v-walk
 >
 > "I remember that as of 22 July, Alazun had left and was still gone. I also remember Azozon walking at that point."
 
@@ -828,7 +828,7 @@ LIVE plus *as-of* puts the camera in that snapshot. MEMORY plus *as-of* is memor
 
 > `thubom blral hunom bl_#22,7 verulal. xazozon thubom blral hunor vowurol.`
 >
-> [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#22,7] | v-rain . x-Azozon | [th-PATTERN | bl-later] | h-as-of.bookmark | v-walk
+> [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#22,7] | v-rain . x-Azozon | [th-PATTERN | bl-later] | h-←as-of.bookmark | v-walk
 >
 > "Taking 22 July as now, it would rain, going by the pattern. From that same now, Azozon would walk too, going by the pattern."
 

@@ -41,13 +41,13 @@ The pair covers only its own clause. To keep the same whose-now in a following `
 
 > `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.`
 >
-> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure . x-Azozon | h-RESIDUE | h-as-of.ledger | v-walk
+> z-Alazun | h-RESIDUE | [h-as-of.ledger | bl-_#22,7] | v-departure . x-Azozon | h-RESIDUE | h-←as-of.ledger | v-walk
 >
 > "As of 22 July, Alazun had left and was still gone. As of that same day, Azozon's walk still counted too."
 
 > `zalazun thubom blral hunom bl_#23,7 vowurol. xazozon thubom blral hunor vehohel.`
 >
-> z-Alazun | [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#23,7] | v-walk . x-Azozon | [th-PATTERN | bl-later] | h-as-of.bookmark | v-sit
+> z-Alazun | [th-PATTERN | bl-later] | [h-as-of.bookmark | bl-_#23,7] | v-walk . x-Azozon | [th-PATTERN | bl-later] | h-←as-of.bookmark | v-sit
 >
 > "Taking 23 July as now, Alazun would walk, going by the pattern. From that same now, Azozon would sit."
 
@@ -104,25 +104,25 @@ A noun or adjective snapshot resumes the same way as the clause one. In a follow
 
 > `zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.`
 >
-> z-Azozon | [d-house | [g-as-of.ledger | bl-_#22,7]] | v-see . x-Alazun | [d-house | g-as-of.ledger] | v-see
+> z-Azozon | [d-house | [g-as-of.ledger | bl-_#22,7]] | v-see . x-Alazun | [d-house | g-←as-of.ledger] | v-see
 >
 > "Azozon sees the house as of 22 July. Alazun sees it as of that same day too."
 
 > `zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel.`
 >
-> z-Azozon | [d-house | [g-as-of.bookmark | bl-_#23,7]] | v-see . x-Alazun | [d-house | g-as-of.bookmark] | v-see
+> z-Azozon | [d-house | [g-as-of.bookmark | bl-_#23,7]] | v-see . x-Alazun | [d-house | g-←as-of.bookmark] | v-see
 >
 > "Azozon sees the house as it would be on 23 July. Alazun sees it as it would be then too."
 
 > `zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]] . x-Alazun | [w-as-of.ledger | g-challenge]
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]] . x-Alazun | [w-←as-of.ledger | g-challenge]
 >
 > "As of 22 July, Azozon is more challenging than Alazun. As of that same day, Alazun is challenging too."
 
 > `zazozon zalazun zol wunom b_#23,7 gamahum. xalazun wunor gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.bookmark | b-_#23,7] | g-challenge]] . x-Alazun | [w-as-of.bookmark | g-challenge]
+> [z-Azozon | z-Alazun | z-rank/more | [[w-as-of.bookmark | b-_#23,7] | g-challenge]] . x-Alazun | [w-←as-of.bookmark | g-challenge]
 >
 > "Taking 23 July as now, Azozon would be more challenging than Alazun. From that same now, Alazun would be challenging too."
 
@@ -211,13 +211,13 @@ Resume works as on `/h/`: **`thenar`** / **`thunor`** with no `/b/` on the next 
 
 > `zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.`
 >
-> z-Alazun | [th-as-of.ledger | bl-_#22,7] | th-MAY | v-departure . x-Azozon | th-as-of.ledger | th-MAY | v-walk
+> z-Alazun | [th-as-of.ledger | bl-_#22,7] | th-MAY | v-departure . x-Azozon | th-←as-of.ledger | th-MAY | v-walk
 >
 > "On 22 July, I thought Alazun might leave. Then too, I thought Azozon might walk."
 
 > `zalazun thunom bl_#23,7 thomam vudurul. xazozon thunor thomam vowurol.`
 >
-> z-Alazun | [th-as-of.bookmark | bl-_#23,7] | th-MAY | v-departure . x-Azozon | th-as-of.bookmark | th-MAY | v-walk
+> z-Alazun | [th-as-of.bookmark | bl-_#23,7] | th-MAY | v-departure . x-Azozon | th-←as-of.bookmark | th-MAY | v-walk
 >
 > "Taking 23 July as now, I'd think Alazun might leave. From that same now, I'd think Azozon might walk."
 
@@ -310,7 +310,7 @@ z-book | [g-as-of.ledger | bl-_#22,7]
 **1.** `zahelan haram henam bl_#23,7 vudurul. xazozon haram henar vehohel.`
 
 ::: details Show answer
-z-Ahelan | h-RESIDUE | [h-as-of.ledger | bl-_#23,7] | v-departure . x-Azozon | h-RESIDUE | h-as-of.ledger | v-sit
+z-Ahelan | h-RESIDUE | [h-as-of.ledger | bl-_#23,7] | v-departure . x-Azozon | h-RESIDUE | h-←as-of.ledger | v-sit
 
 *As of 23 July, Ahelan had left and was still gone. As of that same day, Azozon had sat down and was still sitting.*
 :::

@@ -117,7 +117,7 @@ Many roots have two senses, a concrete one on `-l` and an abstract one on `-m`: 
 
 > `zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel.`
 >
-> z-Azozon | d-dog | v-see . z-Alazun | d-loyalty | v-see . z-Azozon | d-←dog | v-see . z-Alazun | d-←loyalty | v-see
+> z-Azozon | d-dog | v-see . z-Alazun | d-loyalty | v-see . z-Azozon | d-←dog.pinned | v-see . z-Alazun | d-←loyalty.pinned | v-see
 >
 > "Azozon sees a dog. Alazun sees loyalty. Azozon sees the dog. Alazun sees the loyalty."
 
@@ -270,7 +270,7 @@ z-Ahelan | d-tea | v-pour | h-quiet . z-Azozon | d-←tea | v-drink | h-←quiet
 ::: details Show answer
 `zalazun dedodal velobal. zahelan dedodam vayebel. zazozon dedodarl vayebel.`
 
-z-Alazun | d-teapot | v-carry . z-Ahelan | d-ceremony | v-see . z-Azozon | d-←teapot | v-see
+z-Alazun | d-teapot | v-carry . z-Ahelan | d-ceremony | v-see . z-Azozon | d-←teapot.pinned | v-see
 :::
 
 **5.** *Ahelan pours tea. Alazun does the same with Ahelan.*
@@ -338,7 +338,7 @@ z-Alazun | [d-teapot | g-blue] | v-carry . z-Ahelan | [d-something | g-←teapot
 ::: details Show answer
 `zalazun dedodam vayebel. zazozon dedodal velobal. zahelan dedodarm vayebel.`
 
-z-Alazun | d-ceremony | v-see . z-Azozon | d-teapot | v-carry . z-Ahelan | d-←ceremony | v-see
+z-Alazun | d-ceremony | v-see . z-Azozon | d-teapot | v-carry . z-Ahelan | d-←ceremony.pinned | v-see
 
 The teapot came up last, so **-rm** reaches back past it to the ceremony; **-rl** would be the teapot.
 :::
