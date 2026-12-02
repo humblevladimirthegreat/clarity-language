@@ -43,11 +43,11 @@ Each piece of the number word has its own job:
 
 | Piece | Job |
 |-------|-----|
-| **Marker `#` / `#-`** | Count from the start / from the end within that generation’s cohort |
-| **Digitful exp `eK` / `e-K`** | Generation +K (descendants / nested deeper) or −K (ancestors / enclosing layer) |
-| **Mantissa** | Which member of that cohort (omit mantissa = bare OoM: the generation as a whole) |
-| **Exp omitted** | Same generation as the focus (`g#3` = 3rd peer); formal default |
-| **Named `e0`** | Assert current generation (gen 0); usually redundant when omit already means current |
+| Marker `#` / `#-` | Counts from the start / from the end within that generation’s cohort |
+| Exponent with digits, `eK` / `e-K` | Names generation +K (descendants / nested deeper) or −K (ancestors / enclosing layer) |
+| Mantissa | Says which member of that cohort (no mantissa: the generation as a whole) |
+| No exponent | Means the same generation as the focus (`g#3` = 3rd peer); formal default |
+| `e0` written out | Names the current generation (generation 0) outright; usually redundant, because no exponent already means current |
 
 The next table puts the pieces together, with the focus's own generation in its first four rows and the other generations after them.
 
@@ -56,14 +56,14 @@ The next table puts the pieces together, with the focus's own generation in its 
 |------|---------|
 | **`g#3`** | 3rd of the focus’s own generation (from the start) |
 | **`g#-3`** | 3rd of the focus’s own generation (from the end) |
-| **`g#3e0`** | 3rd of the **current** generation, exp asserted (gen 0) |
-| **`g#e0`** | **current generation** cohort as a whole (member unspecified) |
-| **`g#3e2`** | 3rd from the start **in generation +2** (e.g. 3rd in the grandchild cohort) |
-| **`g#3e-2`** | 3rd from the start **in generation −2** (e.g. 3rd in the grandparent cohort) |
-| **`g#-1e2`** | last of generation +2 (end-framed within that cohort) |
+| **`g#3e0`** | 3rd of the current generation, with the exponent written out (generation 0) |
+| **`g#e0`** | current generation's cohort as a whole (member unspecified) |
+| **`g#3e2`** | 3rd from the start in generation +2 (e.g. 3rd in the grandchild cohort) |
+| **`g#3e-2`** | 3rd from the start in generation −2 (e.g. 3rd in the grandparent cohort) |
+| **`g#-1e2`** | last of generation +2 (counted from the end within that cohort) |
 | **`g#e2`** | generation +2 cohort as a whole (member unspecified) |
 | **`g#e-1`** | generation −1 / parent layer (member unspecified) |
-| **`g#1e-1`** | 1st of generation −1 (often *the parent* when the cohort is singleton-framed) |
+| **`g#1e-1`** | 1st of generation −1 (often *the parent* when the cohort is treated as having one member) |
 
 The table shows every form in shorthand, which is easy to scan. In a sentence, a rank is [spelled out](/number-markers#writing-style) when it has one digit or none, exponent digits included, so the paragraphs below spell those forms the way you say them.
 
@@ -73,7 +73,7 @@ Leave the mantissa off to name a whole cohort, with no member picked. `growamol`
 
 `g#-1e2` (said `gruowadoyabal`) counts from the end, so it's the last member of the generation two steps down. `g#1e-1` (said `growubayabal`) is the 1st of the generation one step up, which is often *the parent* when that cohort is treated as having one member.
 
-On `/x/`, generations are levels of an outline: `x#3e2` is the *3rd sub-sub-point under the current point*, and **`xrowamol`** is *the point or points on the current level*. `/h/`, `/v/`, and `/y/` read generations the same way when the series comes in levels (*for the 3rd time at level +2*, *place 3rd at level +2*, …). For a plain count of occasions, use `h#N`.
+On `/x/`, generations are levels of an outline: `x#3e2` is the *3rd sub-sub-point under the current point*, and `xrowamol` is *the point or points on the current level*. On `/h/`, `/v/`, and `/y/`, generations work the same way when the series comes in levels (*for the 3rd time at level +2*, *place 3rd at level +2*, …). For a plain count of occasions, use `h#N`.
 
 ### Kin {#kin-generations}
 <!-- Agent summary: generation numbers name close kin only, never a side branch (aunts, cousins, nieces): a cohort holds only the members attached at the same point of the family tree. `growubal` (`e-1`) the layer directly above the focus = parents, not aunts / uncles; `growamol` (`e0`) the others under the same parent = siblings, not cousins, never the focus; `growabal` (`e1`) / `growadol` (`e2`) the focus's own children / grandchildren, not nieces / nephews. Whose family → that person in a `bl-` word right after the number: `zalazun growamol blazozon vowurol.`; `zeyelx growubal blalazun vehohel.` parents / `zeyelx growabal blalazun vehohel.` children. No `bl-` word after a joined subject → each member is a sibling of the others: `zazozon zalazun zal growamol.` Mantissa = birth order in that cohort: `g#1e0` eldest sibling, `g#-1e0` youngest, `g#2e1` second child. Side branch → steps through close kin, from the person to a close relative, then on from that relative to the one meant: aunt or uncle = two steps, a sibling of a parent, `zalazun growamol bleyel g#1e-1 blazozon vowurol.` Friends, bosses, other non-kin relations are not generations → these forms do not name them. Cue: the number says how far up or down the tree; `/b/` says from whom. -->

@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- stacked-markers.md
 
 # Stacked markers, from the end first {#stacked-markers-from-the-end-first}
 
-To name a place counted from the last one, as in *second-to-last*, a number takes the end-relative marker. That marker is one of four stacks of two marker symbols, which also cover labels below zero, error bounds of plus or minus N, and calendar dates.
+To name a place counted from the last one, as in *second-to-last*, you give a rank number a marker that counts back from the end. That marker is one of four stacks of two marker symbols. The other three mark labels below zero, error bounds of plus or minus N, and calendar dates.
 
 ### From the end: end-relative ordinal marker **`#-`** / **`uo`** {#from-the-end-end-relative-ordinal-marker-uo}
 <a id="from-the-end"></a>
@@ -35,7 +35,7 @@ English counts from the last place with words like *penultimate* and phrases lik
 >
 > "There is a second-to-last book."
 
-Speech uses the marker vowels in u-first order: `#-` is spelled and pronounced **ruo** before its digit syllables and ending, so `gruodol` is `g` + `ruo` + `do` (*2*) + `l`. Say the two vowels as two syllables. The join word `uo` has the same two vowels, but a number has `r` right after its role letter, so a listener can tell the two apart. The marker counts back within the same generation, which means among peers at one level, so the number takes no exponent.
+You say the marker's two vowels with `u` first: `#-` is spelled and pronounced **`ruo`** before its digit syllables and ending, so `gruodol` is `g` + `ruo` + `do` (*2*) + `l`. Say the two vowels as two syllables. The join word `uo` has the same two vowels, but a number has `r` right after its role letter, so a listener can tell the two apart. The marker counts back within the same generation, which means among peers at one level, so the number takes no exponent.
 
 The table shows other places from the end, then the [ending marks](/number-markers#number-endings) you use on any number: `~` for *about*, `@` for a title or official label, and `=` for a resume.
 
@@ -52,9 +52,9 @@ The table shows other places from the end, then the [ending marks](/number-marke
 
 Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.
 
-`grodol` = numbered *2nd* (from the start); `gruodol` = *2nd from the end*. `g#-1` names the same thing as last place, and you use it when you are counting from the end and start with the last one. Last place as a landmark is a digitless exponent ([digitless and exponents](/digitless-exponents)).
+`g#-1` names the same thing as last place, and you use it when you are counting from the end and start with the last one. Last place as a landmark is a digitless exponent ([digitless and exponents](/digitless-exponents)).
 
-A number takes another role when you change its first letter, and the marker and digits stay. On `/v/`, `/h/`, `/y/`, and `/x/`:
+A number takes another role when you change its first letter, and the marker and digits stay. The next table gives the forms on `/h/`, `/v/`, `/y/`, and `/x/`.
 
 | Form | Reading |
 |------|---------|
@@ -77,9 +77,9 @@ The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second 
 ### Stacked markers {#stacked-markers}
 <!-- Agent summary: two marker symbols on one number word, written in their conventional order; the vowels are spoken `u` first. `#_` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `burahal grebal` room 1 vs `burahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N (`gruagel` = ±3; `dogozelx grazal gruabal` = five cats, give or take one); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 
-Some numbers need two marks at once: a label for a value below zero, such as a basement floor, or a value with an uncertainty of plus or minus N, written `+-N`. Ageben writes both marker symbols in their conventional order and pronounces the vowels with `u` first. The spelling and speech therefore use **rue** for a negative digit-string label (`#_`) and **rua** for a symmetric error bound (`+-`). These stacked forms take the ordinary number endings, so a floor label or an error bound works as one number word.
+Some numbers need two marks at once: a label for a value below zero, such as a basement floor, or a value with an uncertainty of plus or minus N, written `+-N`. You write both marker symbols in their conventional order and say the two vowels with `u` first. So you spell and say **`rue`** for a negative digit-string label (`#_`) and **`rua`** for a symmetric error bound (`+-`). These stacked forms take the ordinary number endings, so a floor label or an error bound works as one number word.
 
-Write the role letter, symbol stack, then digits: `gruebal` labels a floor numbered −1; `gruagel` gives an uncertainty of ±3.
+Write the role letter, then the symbol stack, then the digits: `gruebal` labels a floor numbered −1, and `gruagel` gives an uncertainty of ±3.
 
 <!-- cheat-sheet: numbers -->
 | Symbol stack | Spelled and spoken marker | Use |
@@ -117,7 +117,7 @@ Without `gruabal`, the sentence says *Azozon sees five cats* and gives no bound.
 
 You've used the last two rows already. `ruo` counts from the end, as in the section before this one. `roe` marks a calendar date, as in `h_#22,7` *on 22 July*.
 
-These four are the whole set. The other two standard stacks, **r-a-o** and **r-a-e**, are not used. A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.
+These four are the whole set. The other two standard stacks, *r-a-o* and *r-a-e*, are not used. A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.
 
 ### Practice {#advanced-practice}
 
