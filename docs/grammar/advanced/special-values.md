@@ -8,6 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #special-values: 1 construction home
 - #special-referential: 1 construction home
+- #special-number-as-discourse: 1 canonical choice
 - #zero-exponent: 1 construction home
 - #hyperbole: 1 construction home
 Inbound links: npm run page-refs -- special-values.md

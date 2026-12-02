@@ -10,8 +10,8 @@ Sections named by data:
 - #direct-object-d: 2 construction homes
 - #adjectives-ɡ: 2 construction homes, 1 interpreter row, 1 interpreter class
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class
-- #adverbs-h: 3 construction homes, 1 interpreter row, 1 interpreter class, 6 canonical choices
-- #stance-th: 6 canonical choices
+- #adverbs-h: 3 construction homes, 1 interpreter row, 1 interpreter class, 9 canonical choices
+- #stance-th: 7 canonical choices
 - #which-covers-which: 99 pair-table rules, 8 canonical choices
 - #extra-nouns: 4 construction homes, 2 rejections, 1 overlay row, 2 interpreter rows, 2 interpreter classes, 1 canonical choice
 Inbound links: npm run page-refs -- clause.md

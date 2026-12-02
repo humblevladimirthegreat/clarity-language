@@ -6,8 +6,8 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (4): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #digitless: 1 canonical choice
-- #how-many: 1 canonical choice
+- #digitless: 2 canonical choices
+- #how-many: 2 canonical choices
 - #exponents: 2 construction homes
 - #bare-oom: 1 construction home
 Inbound links: npm run page-refs -- digitless-exponents.md
