@@ -40,6 +40,26 @@ export const HOOK_JOB_FORMS = {
   "rewordOpen": "om",
 } as const;
 
+/** A discourse hook job's gloss line: its form, glossed as a discourse hook (`add` → `additionally`). What the realizer writes for the job. */
+export const HOOK_JOB_GLOSSES = {
+  "add": "additionally",
+  "addOpen": "additionally.open",
+  "addToEarlier": "going.back.to.that",
+  "backToMain": "anyway",
+  "dropLast": "never.mind.that",
+  "except": "except",
+  "exceptOpen": "except.open",
+  "goFurther": "in.fact",
+  "goFurtherOpen": "in.fact.open",
+  "instance": "for.example",
+  "instanceOpen": "for.example.open",
+  "replace": "instead",
+  "replaceOpen": "instead.open",
+  "restate": "as.I.said",
+  "reword": "in.other.words",
+  "rewordOpen": "in.other.words.open",
+} as const;
+
 /** A join-relation's job by its sense form (lexicon-overlays.csv, kind `join_relation`; one job for `/ɡ/` and `/h/`). */
 export const JOIN_RELATION_JOBS = {
   "aen": "openTo",
