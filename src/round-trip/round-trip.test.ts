@@ -15,7 +15,7 @@ import { allGaps, realize, spellGloss } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
 import { corpus, isPhrase, readTurn } from "./corpus.js";
-import { firstDifference, lowerRatchet, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
+import { checkRatchet, firstDifference, lowerRatchet, ratchetOf, roundTrip, tripEntry, type Ratchet } from "./round-trip.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ratchetPath = join(here, "round-trip-ratchet.json");
@@ -573,6 +573,27 @@ describe("round trip", () => {
     assert.deepEqual(accepted.rose, []);
     for (const [key, now] of [["z", { z: 1 }], ["new", { new: 1 }], ["a", { a: 3 }]] as const)
       assert.ok("error" in lowerRatchet(stored, { ok: 10, keys: now }, [key], "r", "d"), key);
+  });
+
+  it("checks the ratchet with --lower's comparison: fails on a risen key, a new key or a fallen ok, not on a fallen key", () => {
+    const stored = { ok: 10, keys: { a: 3, b: 2, c: 1 }, accepted: { a: "2 → 3 (d0): trips get further" } };
+    const risen = checkRatchet(stored, { ok: 10, keys: { a: 4, b: 2, c: 1 } });
+    assert.ok(risen.failed);
+    assert.ok(risen.lines.includes("  a 3 → 4  (accepted: 2 → 3 (d0): trips get further)"), "a risen key shows its accepted note");
+    const added = checkRatchet(stored, { ok: 10, keys: { a: 3, b: 2, c: 1, d: 2 } });
+    assert.ok(added.failed);
+    assert.ok(added.lines.includes("  d new (2)"));
+    const fell = checkRatchet(stored, { ok: 11, keys: { a: 3, b: 1 } });
+    assert.ok(!fell.failed, "a fallen key is for --lower to record, not a failure");
+    assert.deepEqual(fell.lines, ["ok 10 → 11", "fell (npm run round-trip -- --lower records them):", "  b 2 → 1", "  c 1 → 0"]);
+    const okFell = checkRatchet(stored, { ok: 9, keys: stored.keys });
+    assert.ok(okFell.failed);
+    assert.deepEqual(okFell.lines, ["ok 10 → 9 (fell)"]);
+    for (const now of [{ ok: 10, keys: { a: 4, b: 2, c: 1 } } as Ratchet, { ok: 10, keys: { a: 3, b: 2, c: 1, d: 2 } }, { ok: 11, keys: { a: 3, b: 1 } }, { ok: 9, keys: stored.keys }]) {
+      const lowered = lowerRatchet(stored, now);
+      assert.ok(!("error" in lowered));
+      assert.equal(checkRatchet(stored, now).failed, lowered.rose.length > 0, "--check fails exactly when --lower names a rise");
+    }
   });
 
   it("ratchet: the ok count does not fall, and a key with no failures does not gain one", () => {

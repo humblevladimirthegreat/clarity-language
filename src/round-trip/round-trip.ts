@@ -132,6 +132,26 @@ export type Ratchet = { ok: number; keys: Record<string, number> };
  */
 export type StoredRatchet = Ratchet & { accepted?: Record<string, string> };
 
+/** How `now` differs from the stored ratchet: `ok` (stored, current), and each key that rose, is new or fell. */
+export type RatchetDiff = {
+  ok: { was: number; now: number };
+  rose: { key: string; was: number; now: number }[];
+  added: { key: string; now: number }[];
+  fell: { key: string; was: number; now: number }[];
+};
+
+/** The comparison under both `--lower` and `--check`: stored keys in file order, then the keys `now` adds. */
+export function compareRatchet(stored: Ratchet, now: Ratchet): RatchetDiff {
+  const diff: RatchetDiff = { ok: { was: stored.ok, now: now.ok }, rose: [], added: [], fell: [] };
+  for (const [key, was] of Object.entries(stored.keys)) {
+    const count = now.keys[key] ?? 0;
+    if (count > was) diff.rose.push({ key, was, now: count });
+    if (count < was) diff.fell.push({ key, was, now: count });
+  }
+  for (const [key, count] of Object.entries(now.keys)) if (!(key in stored.keys)) diff.added.push({ key, now: count });
+  return diff;
+}
+
 /** What `lowerRatchet` did: the file to write, each change, each rise left in place, or why it refused. */
 export type Lowered = { next: StoredRatchet; changes: string[]; rose: string[] } | { error: string };
 
@@ -147,32 +167,55 @@ export function lowerRatchet(stored: StoredRatchet, now: Ratchet, accept: readon
     if (!was) return { error: `Cannot accept ${key}: ${was === undefined ? "it is not in the ratchet" : "it is stored at 0"}, so its rise means an ok trip failed (npm run round-trip -- --texts ${key}).` };
     if (count <= was) return { error: `Cannot accept ${key}: ${count} is not above the stored ${was}; --lower alone handles it.` };
   }
+  const diff = compareRatchet(stored, now);
   const changes: string[] = [];
-  const rose: string[] = [];
   const accepted = { ...stored.accepted };
   const ok = Math.max(stored.ok, now.ok);
   if (ok !== stored.ok) changes.push(`ok ${stored.ok} → ${ok}`);
-  if (now.ok < stored.ok) rose.push(`ok fell ${stored.ok} → ${now.ok}`);
-  const keys: Record<string, number> = {};
-  for (const [key, was] of Object.entries(stored.keys)) {
-    const count = now.keys[key] ?? 0;
-    if (accept.includes(key)) {
-      keys[key] = count;
-      accepted[key] = `${was} → ${count} (${date}): ${reason}`;
-      changes.push(`${key} ${was} → ${count} accepted`);
-      continue;
-    }
-    keys[key] = Math.min(was, count);
-    if (count < was) {
-      changes.push(`${key} ${was} → ${count}`);
+  const keys: Record<string, number> = { ...stored.keys };
+  for (const key of Object.keys(stored.keys)) {
+    const fell = diff.fell.find((f) => f.key === key);
+    const rose = diff.rose.find((r) => r.key === key);
+    if (fell) {
+      keys[key] = fell.now;
       delete accepted[key];
+      changes.push(`${key} ${fell.was} → ${fell.now}`);
+    } else if (rose && accept.includes(key)) {
+      keys[key] = rose.now;
+      accepted[key] = `${rose.was} → ${rose.now} (${date}): ${reason}`;
+      changes.push(`${key} ${rose.was} → ${rose.now} accepted`);
     }
-    if (count > was) rose.push(`${key} rose ${was} → ${count}`);
   }
-  for (const key of Object.keys(now.keys)) if (!(key in stored.keys)) rose.push(`${key} new (${now.keys[key]}): the ratchet test fails on it`);
   const next: StoredRatchet = { ok, keys };
   if (Object.keys(accepted).length) next.accepted = Object.fromEntries(Object.entries(accepted).sort(([a], [b]) => a.localeCompare(b)));
-  return { next, changes, rose };
+  return { next, changes, rose: risesOf(diff, accept) };
+}
+
+/** The rises `--lower` leaves in place and `--check` fails on: `ok` fell, a key rose (not in `accept`), a key is new. */
+function risesOf(diff: RatchetDiff, accept: readonly string[] = []): string[] {
+  return [
+    ...(diff.ok.now < diff.ok.was ? [`ok fell ${diff.ok.was} → ${diff.ok.now}`] : []),
+    ...diff.rose.filter((r) => !accept.includes(r.key)).map((r) => `${r.key} rose ${r.was} → ${r.now}`),
+    ...diff.added.map((a) => `${a.key} new (${a.now}): the ratchet test fails on it`),
+  ];
+}
+
+/**
+ * `npm run round-trip -- --check`: `--lower`'s comparison with nothing written. Lines for `ok` (stored → current), each
+ * rise `--lower` would name (with the key's `accepted` note, if any), and each key that fell; `failed` when there is a rise.
+ */
+export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: string[]; failed: boolean } {
+  const diff = compareRatchet(stored, now);
+  const note = (key: string): string => (stored.accepted?.[key] ? `  (accepted: ${stored.accepted[key]})` : "");
+  const lines = [
+    `ok ${diff.ok.was} → ${diff.ok.now}${diff.ok.now < diff.ok.was ? " (fell)" : ""}`,
+    ...(diff.rose.length || diff.added.length ? ["rose or new:"] : []),
+    ...diff.rose.map((r) => `  ${r.key} ${r.was} → ${r.now}${note(r.key)}`),
+    ...diff.added.map((a) => `  ${a.key} new (${a.now})`),
+    ...(diff.fell.length ? ["fell (npm run round-trip -- --lower records them):"] : []),
+    ...diff.fell.map((f) => `  ${f.key} ${f.was} → ${f.now}`),
+  ];
+  return { lines, failed: risesOf(diff).length > 0 };
 }
 
 /** A trip the realizer failed: not `ok`, and not skipped before the realizer ran. */
