@@ -11,7 +11,7 @@ Inbound links: npm run page-refs -- join-relations.md
 # With and without {#with-and-without}
 
 ### Join-relations {#join-relations}
-<!-- Agent summary: join-relation = adjective `g` or adverb `h` + join vowel (same ten as the list verbs) + `-n`, then right away one `/b/` word (a `bl-` word) naming the extra thing; keep the pair together. `gan` + `/b/` describes a noun (`zugedal gan bluwedal.`); `han` + `/b/` = one adverb (`zazozon han blalazun vowurol.`). `gan` always needs its `/b/` word. `-n` here marks no name; associative group → noun `-x` on the `/b/` word. Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol.`); unnamed member or none → a standalone `/b/` join (`zugedal gan blar.`, `zugedal guan blal.`). Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing. Close pairs: `zugedal gun blumudel.` / `zugedal guan blumudel.`; `zugedal guan bluwedal.` / `zugedal guen bluwedal.`; `zuhunam gen blazozon.` / `zuhunam gaen blazozon.`; `zobeval gon blurewem.` / `zobeval gaon blurewem.` Near misses: a tool = hook `aol` + `/b/` (`zazozon vuruyel aol bohowel.`), not `han`; *on behalf of* = proxy `hanem`, not `hen`; *against* a party = hook `uol`, not `hun`; adjective joins `gal` / `gam` / `gar` close a list and take no `/b/` word; *including* as an afterthought = hook `al` between same-role phrases (`zuhunam al zazozon vowurol.`); *like* = `gewem` / `hewem`, not `goen` / `hoen`. -->
+<!-- Agent summary: join-relation = adjective `g` or adverb `h` + join vowel (same ten as the list verbs) + `-n`, then right away one `/b/` word (a `bl-` word) naming the extra thing; keep the pair together. `gan` + `/b/` describes a noun (`zugedal gan bluwedal.`); `han` + `/b/` = one adverb (`zazozon han blalazun vowurol.`). `gan` can stand with no `/b/` word; the extra thing is then left unstated (`zugedal gan`). `-n` here marks no name; associative group → noun `-x` on the `/b/` word. Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol.`); unnamed member or none → a standalone `/b/` join (`zugedal gan blar.`, `zugedal guan blal.`). Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing. Close pairs: `zugedal gun blumudel.` / `zugedal guan blumudel.`; `zugedal guan bluwedal.` / `zugedal guen bluwedal.`; `zuhunam gen blazozon.` / `zuhunam gaen blazozon.`; `zobeval gon blurewem.` / `zobeval gaon blurewem.` Near misses: a tool = hook `aol` + `/b/` (`zazozon vuruyel aol bohowel.`), not `han`; *on behalf of* = proxy `hanem`, not `hen`; *against* a party = hook `uol`, not `hun`; adjective joins `gal` / `gam` / `gar` close a list and take no `/b/` word; *including* as an afterthought = hook `al` between same-role phrases (`zuhunam al zazozon vowurol.`); *like* = `gewem` / `hewem`, not `goen` / `hoen`. -->
 
 English ties one extra thing to a noun or an action with words like *with*, *without*, and *prioritizing*: *a cupcake with peanuts*, *walk without meat*, *work prioritizing the bug*. Ageben writes each of these as an adjective (first letter `g`) or an adverb (first letter `h`), with the same join vowel as [list verbs](list-verbs.md#list-verbs) and the ending `-n` (`gan` / `han`, …), followed right away by one `/b/` word that names the extra thing. The `g` or `h` word is called a **join-relation**. With these you can say *including*, *without*, or *prioritizing* without building a new list.
 
@@ -29,9 +29,17 @@ The `/b/` word is a `bl-` word, the spelling for the second person or thing of a
 >
 > "Azozon walks with Alazun."
 
-`gan` always needs its `/b/` word (`gan b…`). Here too, `-n` does not mark a name, and an associative group on the `/b/` word takes noun `-x` as usual (`zuhunam gan blazozonx`, *a team including Azozon and company*).
+After `gan` you can leave the `/b/` word out. The extra thing is then left unstated:
 
-**Compare with:** *writes with a hammer* is an extra-noun [hook](/hooks#extra-noun) (`aol` + `/b/`), not `han`. `han` means company or *including*, and the hook names the tool. The same verb takes one or the other:
+> `zugedal gan`
+>
+> z-cupcake | g-including
+>
+> "A cupcake with something in it." (what it includes is left unstated)
+
+On a join-relation `-n` does not mark a name, and an associative group on the `/b/` word takes noun `-x` as usual (`zuhunam gan blazozonx`, *a team including Azozon and company*).
+
+**Compare with:** *repairs with a hammer* is an extra-noun [hook](/hooks#extra-noun) (`aol` + `/b/`), not `han`. `han` means company or *including*, and the hook names the tool. The same verb takes one or the other:
 
 > `zazozon han blalazun vuruyel.`
 >

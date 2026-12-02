@@ -30,21 +30,21 @@ The hinge you pick gives both answers. In the table, *asserted* means you claim 
 
 One way to learn the table: `thohem`, `thebem` and `thewum` leave the condition open, and `thahum` is in both rows that claim it. As plain words, the same roots take ordinary endings: `zahul` is *a wall*, and `zewum` is *reciprocity*.
 
-To see what claiming the condition changes, take one sentence with `thohem` and then with `thahum`. With `thohem`, Alazun's sleep is enough for the walk, and you don't say whether Alazun is asleep:
+To see what claiming the condition changes, take one sentence with `thohem` and then with `thahum`. With `thohem`, Alazun's sleep is enough for the walk, and you don't say whether Alazun sleeps:
 
 > `zazozon vowurol thohem blarl zalazun vezuvel.`
 >
 > z-Azozon | v-walk | [th-if | bl-that-clause] | z-Alazun | v-sleep
 >
-> "Azozon walks if Alazun is asleep."
+> "Azozon walks if Alazun sleeps."
 
-With `thahum`, you state that Alazun is asleep and give it as the reason:
+With `thahum`, you state that Alazun sleeps and give it as the reason:
 
 > `zazozon vowurol thahum blarl zalazun vezuvel.`
 >
 > z-Azozon | v-walk | [th-because | bl-that-clause] | z-Alazun | v-sleep
 >
-> "Azozon walks because Alazun is asleep."
+> "Azozon walks because Alazun sleeps."
 
 After a noun, the hinge takes `/ɡ/`. This sentence has no verb, so `gahum` and its condition are the claim about the rain:
 
@@ -60,7 +60,7 @@ After a noun, the hinge takes `/ɡ/`. This sentence has no verb, so `gahum` and 
 >
 > z-Azozon | v-walk | [th-iff | bl-that-clause] | z-Alazun | v-sleep
 >
-> "Azozon walks if and only if Alazun is asleep."
+> "Azozon walks if and only if Alazun sleeps."
 
 That rules out a walk while Alazun is awake, and it rules out Alazun asleep with no walk. After a noun, the form is `gewum`:
 
@@ -86,7 +86,7 @@ Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azozon walks only if it
 >
 > "There is rain only because there are clouds."
 
-Several conditions can go in `/b/` together as a [join](/joins), a list of items with one join word after them (`thohem blugalal blozulal baem` *if clouds and/or snow*).
+Several conditions can go in `/b/` together as a [join](/joins), a list of items with one join word after them (`thohem blugalal blozulal baem` *if clouds and/or snow (and possibly more)*).
 
 English *because of Alazun* names a person, but a noun after a because hinge names an act or a thing. Say what Alazun did, as a sentence after `blarl`:
 
@@ -104,7 +104,7 @@ A stance word inside the sentence after `blarl` belongs to that sentence, and so
 >
 > z-Azozon | v-walk | [th-because | bl-that-clause] | z-Alazun | th-MAY | v-sleep
 >
-> "Azozon walks because Alazun may be asleep."
+> "Azozon walks because Alazun may sleep."
 
 Sometimes the reason is a fact and the outcome is the part that's only possible. Then say the reason as its own statement, start the next sentence with the hinge and `blarth`, the stand-in that points back to the last statement, and put MAY after it:
 
@@ -112,20 +112,20 @@ Sometimes the reason is a fact and the outcome is the part that's only possible.
 >
 > z-Alazun | v-sleep . [th-because | bl-that-same-claim] | th-MAY | z-Azozon | v-walk
 >
-> "Alazun is asleep. Because of that, Azozon may walk."
+> "Alazun sleeps. Because of that, Azozon may walk."
 
 **Compare with:** *if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`, as *Closed hinges* shows. `thewum` says both ways in one word.
 
 ### Unless and even if {#unless-and-even-if}
 <!-- Agent summary: *unless* = *if … not*: `thohem blurl`, with the stand-in `blurl` in place of `blarl` (`u` = something to avoid); the outcome holds unless the next sentence is true (`zazozon vowurol thohem blurl zalazun vezuvel.` vs `zazozon vowurol thohem blarl zalazun vezuvel.` = *if*). *Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`). `thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`). -->
 
-English *unless* means *if … not*. Keep `thohem`, and change the stand-in after it from `blarl` to `blurl`, the [stand-in](stand-in-vowels.md#stand-in) whose `u` marks the next sentence as something to avoid. The outcome then holds unless the next sentence is true. With `blarl`, `zazozon vowurol thohem blarl zalazun vezuvel.` is *Azozon walks if Alazun is asleep*. Here is the same sentence with `blurl`:
+English *unless* means *if … not*. Keep `thohem`, and change the stand-in after it from `blarl` to `blurl`, the [stand-in](stand-in-vowels.md#stand-in) whose `u` marks the next sentence as something to avoid. The outcome then holds unless the next sentence is true. With `blarl`, `zazozon vowurol thohem blarl zalazun vezuvel.` is *Azozon walks if Alazun sleeps*. Here is the same sentence with `blurl`:
 
 > `zazozon vowurol thohem blurl zalazun vezuvel.`
 >
 > z-Azozon | v-walk | [th-if | bl-lest-clause] | z-Alazun | v-sleep
 >
-> "Azozon walks unless Alazun is asleep."
+> "Azozon walks unless Alazun sleeps."
 
 For *even if*, put the *although* hinge `thezem` right before `thohem`. On its own, `thezem blarl` is *although*, and it takes the obstacle as a fact:
 
@@ -133,15 +133,15 @@ For *even if*, put the *although* hinge `thezem` right before `thohem`. On its o
 >
 > z-Azozon | v-walk | [th-although | bl-that-clause] | z-Alazun | v-sleep
 >
-> "Azozon walks although Alazun is asleep."
+> "Azozon walks although Alazun sleeps."
 
-With `thohem` after it, you don't claim that Alazun is asleep, and the walk holds either way:
+With `thohem` after it, you don't claim that Alazun sleeps, and the walk holds either way:
 
 > `zazozon vowurol thezem thohem blarl zalazun vezuvel.`
 >
 > z-Azozon | v-walk | th-although | [th-if | bl-that-clause] | z-Alazun | v-sleep
 >
-> "Azozon walks even if Alazun is asleep."
+> "Azozon walks even if Alazun sleeps."
 
 | Ageben | English |
 |--------|---------|
@@ -159,7 +159,7 @@ Here is *if* with each ending. Plain `thohem` leaves room for other routes to th
 >
 > z-Azozon | v-walk | [th-iff.enough | bl-that-clause] | z-Alazun | v-sleep
 >
-> "Azozon walks if and only if Alazun is asleep."
+> "Azozon walks if and only if Alazun sleeps."
 
 The table lists the closed hinges:
 
@@ -176,7 +176,7 @@ The other three close the same way. `herom` is *while*, and it leaves room for a
 >
 > z-Azozon | v-walk | [h-while | bl-storm]
 >
-> "Azozon walks while the thunderstorm lasts."
+> "Azozon walks during the thunderstorm."
 
 With `herol`, the walk happens during the storm and at no other time:
 
@@ -184,7 +184,7 @@ With `herol`, the walk happens during the storm and at no other time:
 >
 > z-Azozon | v-walk | [h-while.only | bl-storm]
 >
-> "Azozon walks only while the thunderstorm lasts."
+> "Azozon walks only during the thunderstorm."
 
 B can be a whole clause, with `blarl` and the clause after it:
 
@@ -192,7 +192,7 @@ B can be a whole clause, with `blarl` and the clause after it:
 >
 > z-Azozon | v-walk | [h-while.only | bl-that-clause] | z-Alazun | v-sleep
 >
-> "Azozon walks only while Alazun is asleep."
+> "Azozon walks only while Alazun sleeps."
 
 `thebem` says B is needed, and other things may be needed too. `thebel` says B is the only requirement, which English puts as *all it takes*:
 
@@ -200,7 +200,7 @@ B can be a whole clause, with `blarl` and the clause after it:
 >
 > z-Azozon | v-walk | [th-iff.needed | bl-that-clause] | z-Alazun | v-sleep
 >
-> "All it takes for Azozon to walk is that Alazun is asleep."
+> "All it takes for Azozon to walk is that Alazun sleeps."
 
 `thovam` is *so that*, your aim for the event, and `thoval` says B is the whole aim:
 

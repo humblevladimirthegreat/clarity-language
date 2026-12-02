@@ -1,0 +1,29 @@
+### collectives.md `#adjectives-g`: may a comparative's adjective take `-x`?
+
+- **Found:** The section ends with **Compare with:** *a scale in comparatives is one line, so that adjective is singular*, and its Agent summary ends *A scale in a comparative is one line → singular adjective*. comparatives.md (the owner) says nothing about `-x` on the shared adjective, and nothing about a scale being *one line*. The parser reads the form: `zavonalx zuwalx zol garolemx.` → `[z-file-box-x | z-tool-x | z-rank/more | g-heavy-x]`. The reader gives the same claim with and without the `-x` (`z list zol(zavonalx, zuwalx) shared scale adjective slot:adj garolemx`, link `shared:scale "zol"`), so it records no collective reading there. `find-english.mjs` phrases tried: *heavier as a group* (only the group-noun rows of say-amounts.md and say-people-places.md). FX3 left the line as it is, because removing it stops forbidding a form, and that form is not on the Design authority list.
+- **Options:**
+  - (a) Delete the line and the summary sentence. The learner reads nothing about `-x` on a comparative's adjective on either page; the parser goes on reading it.
+  - (b) Keep the rule and state it on comparatives.md as well: *the adjective after `zol` takes no `-x`*. The learner reads one rule on both pages. The parser accepts the form today, so this needs a parser change and a row in unassigned-reserved.md.
+  - (c) Allow the form and teach a reading (the groups compared as wholes: *the boxes together are heavier than the tools together*). The learner gains a way to compare piles. The reading is the user's to give, and the reader would have to carry it.
+- **Recommendation:** (a) (medium). The sentence gives a reason no owning page states, for a ban the parser does not apply. A learner at this point loses nothing by not reading it.
+- **If accepted:** delete the paragraph `**Compare with:** a scale in [comparatives](/comparatives) is one line, so that adjective is singular.` and the last sentence of the section's Agent summary. No form is added.
+
+### join-relations.md `#join-relations`: do `han` and the other nine pairs stand without the `/b/` word too?
+
+- **Found:** After FX3 the page says *After `gan` you can leave the `/b/` word out. The extra thing is then left unstated*, with the example `zugedal gan` → `z-cupcake | g-including`. The lead still says every join-relation is *followed right away by one `/b/` word*, and the page says nothing about the other nineteen words. The parser reads them alone as well: `zazozon han vowurol.` → `z-Azozon | h-including | v-walk`; `zugedal guan.` → `z-cupcake | g-without`. The reader gives the relation with no second party (`detail relation lexReading:joinRelation han`; `pred guan {relation lexReading:joinRelation guan}`). `find-english.mjs` phrases tried: *with something* and *without anything* (they find only `bar` / `ber` and this page's `guan` rows; the page's own `gan blar` *including something* and `guan blal` *excluding nothing* are the nearest forms).
+- **Options:**
+  - (a) Say it of all twenty words: *After a join-relation you can leave the `/b/` word out, and the extra thing is then left unstated.* The learner reads one rule, with one `g` example and one `h` example.
+  - (b) Keep it to `gan` and say the other words need their `/b/` word. The learner reads an exception. The parser accepts the other words alone, so this needs a parser change and rows in unassigned-reserved.md.
+  - (c) Leave the page as FX3 wrote it. A learner who reads that `gan` can stand alone will try `han` or `guan` next and finds nothing about them.
+- **Recommendation:** (a) (medium). The parser and reader already treat the twenty words alike, and one rule is easier to learn than one word's exception. The English of `guan`, `guen` and `gun` with nothing named (*without something*) reads oddly, so the user may want the examples kept to `gan` and `han`.
+- **If accepted:** replace the sentence *After `gan` you can leave the `/b/` word out.* with *After a join-relation you can leave the `/b/` word out.*, keep the `zugedal gan` example, and add `zazozon han vowurol.` (*Azozon walks with someone or something left unstated*). Both forms parse (`z-cupcake | g-including`; `z-Azozon | h-including | v-walk`).
+
+### list-structure.md `#respectively`: `wubam` on both lists at once
+
+- **Found:** After FX3 the page says *put `wubam` right before the join word of one of the two lists*, with an example on each list. The parser also reads it on both lists in one clause: `zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.` → `[z-Azozon | z-Alazun | w-respectively | z-and] | [d-cat | d-dog | w-respectively | d-and] | v-see`. The reader gives two pairing links, each list paired with the other, so the pairs are the ones a single `wubam` gives. `find-english.mjs` phrase tried: *respectively* (only this section and its practice rows).
+- **Options:**
+  - (a) Add one sentence: *`wubam` on both lists means the same.* The learner knows a doubled `wubam` is not an error and adds nothing.
+  - (b) Say `wubam` goes on one list only. The parser accepts the doubled form, so this needs a parser change and a row in unassigned-reserved.md.
+  - (c) Leave the page silent on it.
+- **Recommendation:** (c) (low). The page tells the learner where to put the one `wubam` they need; a sentence about a doubled one teaches nothing they would want to say. (a) is harmless if the user prefers every accepted form to be named.
+- **If accepted:** under (a), the sentence above after the second example, with the form `zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.` (parses, gloss above).

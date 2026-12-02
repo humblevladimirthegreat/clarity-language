@@ -119,9 +119,9 @@ Any other `/h/` after a join is an ordinary adverb on the verb, as `hahunom` is 
 > "Azozon and Alazun walk intensely."
 
 ### Respectively (`wubam`) {#respectively}
-<!-- Agent summary: two `a` lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before the `a` join word (`-l` or `-m`) of the later list: the lists pair by position (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.` = Azozon saw the cat, Alazun the dog; swap the two objects and the pairs swap). Partner = another `a` list in the same clause with the same number of items. `wubam` goes nowhere else, and no other `/w/` word goes before a join word. The lists can differ in role: adjectives (`zazozon zalazun zal gelazem gamezem wubam gal.`) or verbs (`zazozon zalazun zal vowurol veruvol wubam val.`) pair with the subject list. Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own. Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item (`zazozon zalazun zal gewem blagayul guzemel wubam gal.` = Azozon is like the guard, Alazun is sleepy); with no closing `gal` the row is not a list (`zazozon zalazun zal gewem blagayul guzemel.` = both are like the sleepy guard). Cue: same root as `ubal` *socks*. -->
+<!-- Agent summary: two `a` lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before the `a` join word (`-l` or `-m`) of either list: the lists pair by position (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.` = `zazozon zalazun wubam zal dogozel dodozel dal vayebel.` = Azozon saw the cat, Alazun the dog; swap the two objects and the pairs swap). With a list of adjectives, `wubam` goes on the adjective list. Partner = another `a` list in the same clause with the same number of items. `wubam` goes nowhere else, and no other `/w/` word goes before a join word. The lists can differ in role: adjectives (`zazozon zalazun zal gelazem gamezem wubam gal.`) or verbs (`zazozon zalazun zal vowurol veruvol wubam val.`) pair with the subject list. Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own. Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item (`zazozon zalazun zal gewem blagayul guzemel wubam gal.` = Azozon is like the guard, Alazun is sleepy); with no closing `gal` the row is not a list (`zazozon zalazun zal gewem blagayul guzemel.` = both are like the sleepy guard). Cue: same root as `ubal` *socks*. -->
 
-Two *and*-lists in one clause do not say who goes with what. `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of the second list. (cue: same root as `ubal` *socks*: socks sort into matched pairs, and `wubam` matches each item to its partner)
+Two *and*-lists in one clause do not say who goes with what. `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of one of the two lists. (cue: same root as `ubal` *socks*: socks sort into matched pairs, and `wubam` matches each item to its partner)
 
 > `zazozon zalazun zal dogozel dodozel wubam dal vayebel.`
 >
@@ -129,7 +129,15 @@ Two *and*-lists in one clause do not say who goes with what. `zazozon zalazun za
 >
 > "Azozon and Alazun saw a cat and a dog, respectively."
 
-Azozon saw the cat, and Alazun saw the dog. The lists pair up by position, so the order of the items now matters: `zazozon zalazun zal dodozel dogozel wubam dal vayebel.` pairs Azozon with the dog and Alazun with the cat. For the same reason, the two lists must have the same number of items:
+Azozon saw the cat, and Alazun saw the dog. `wubam` can go on either list. Here it is before the join word of the first list, and the pairs are the same:
+
+> `zazozon zalazun wubam zal dogozel dodozel dal vayebel.`
+>
+> [z-Azozon | z-Alazun | w-respectively | z-and] | [d-cat | d-dog | d-and] | v-see
+>
+> "Azozon and Alazun saw a cat and a dog, respectively."
+
+The lists pair up by position, so the order of the items now matters: `zazozon zalazun zal dodozel dogozel wubam dal vayebel.` pairs Azozon with the dog and Alazun with the cat. For the same reason, the two lists must have the same number of items:
 
 > `zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.`
 >
@@ -141,7 +149,7 @@ Three conditions hold wherever you use it:
 
 | Rule | Pattern |
 |------|---------|
-| Where | right before the `a` join word (`-l` or `-m`) of the later list |
+| Where | right before the `a` join word (`-l` or `-m`) of one of the two lists |
 | Partner | another `a` list in the same clause with the same number of items |
 | Only there | `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m` |
 
@@ -161,7 +169,7 @@ The lists can be of different roles. A list of adjectives or verbs pairs with th
 >
 > "Azozon and Alazun walk and run, respectively."
 
-Without `wubam`, an adjective right after a noun join is [SHARED](#shared-after-the-join): it describes every noun. When `wubam` and `gal` close the adjectives, they are a list of their own, so the first one is not shared.
+Without `wubam`, an adjective right after a noun join is [SHARED](#shared-after-the-join): it describes every noun. When `wubam` and `gal` close the adjectives, they are a list of their own, so the first one is not shared. For that reason, with a list of adjectives `wubam` goes on the adjective list, not on the subject list.
 
 Inside such a list, a plain `/ɡ/` after an item's hosted `/b/` is the next item, not a description of that `/b/`. You can tell from the closing join: with `gal` ending the row, every `/ɡ/` in it belongs to the list and so to the subjects.
 
