@@ -371,12 +371,15 @@ When you retie a published literal (`dancing` → `dance`), morph lines that cop
 
 The binder **is** the gloss root. No trailing `-r` (resume is already marked by `←`).
 
-A [resume](/pronouns#resume-r) spells its antecedent's whole stem, so the antecedent's label rebuilds the exact word. The label copies the antecedent's own stem gloss, with none of the antecedent's marking after the stem (no plural `-x`); the resume then adds only its own marking: `vozuyerx` after `vozuyelx` is `v-←sing-x`, a plain `vozuyer` after it is `v-←sing`, and `dodozerx` after `zodozelx` is `d-←dog-x`. A pinned resume (**-rl** / **-rm**) with no antecedent of that sense glosses the root in the pinned sense: `zodozerm` → `z-←loyalty`.
+A [resume](/pronouns#resume-r) spells its antecedent's whole stem, so the antecedent's label rebuilds the exact word. The label copies the antecedent's own stem gloss, with none of the antecedent's marking after the stem (no plural `-x`); the resume then adds only its own marking: `vozuyerx` after `vozuyelx` is `v-←sing-x`, a plain `vozuyer` after it is `v-←sing`, and `dodozerx` after `zodozelx` is `d-←dog-x`. A pinned resume (**-rl** / **-rm**, [resume-sense](/resume-sense#resume-sense)) marks its pin after the label, so it never shares a gloss with plain **-r**: `dodozerl` after `dodozel. … dodozem` → `d-←dog.pinned`, `dodozerm` → `d-←loyalty.pinned`, plural `dodozerlx` → `d-←dog.pinned-x`. With no antecedent of that sense it glosses the root in the pinned sense: `zodozerm` → `z-←loyalty.pinned`.
 
 | Case | Ageben | Morph gloss |
 |------|--------|-------------|
 | Resume of a name | `zazozor` | `z-←Azozon` |
 | Resume of a content word | `vezuver` | `v-←sleep` |
+| Pinned resume (**-rl** / **-rm**) | `dodozerl` / `zodozerm` | `d-←dog.pinned` / `z-←loyalty.pinned` |
+| Resumed ability host (**-r**) | `vowuroxar` | `v-←walk-able`, with or without an antecedent |
+| Resumed *as-of* word (**-r**, no `/b/`; [as-of](/as-of#as-of)) | `henar` / `thenar` / `wenar` / `hunor` | `h-←as-of.ledger` / `th-←as-of.ledger` / `w-←as-of.ledger` / `h-←as-of.bookmark` (a hosted `henam` stays `[h-as-of.ledger \| bl-…]`) |
 | Compound name | `zaboduxezalar` | `z-←Abodun-x-Ezalan` |
 | Resume of one of a name (**-ln**) | `zazozor` after `dazozoln` | `z-←Azozon.instance` |
 | Resume of a prior content word | | `z-←someone` / `d-←tea` |

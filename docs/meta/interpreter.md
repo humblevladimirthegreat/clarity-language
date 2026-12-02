@@ -240,7 +240,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | reading | `bareQuestion` | frame:force | `questions.md#question` | No body: asks about what was just said |
 | reading | `greeting` | frame:force | `word-endings.md#greeting` | The named citation alone, in a turn with nothing on its left edge; a one-name reply after a statement word (`yal`, `yam`, `yar`), or one that answers a `zar` or `dar` blank or a range blank on `/z/` or `/d/` ends, is an answer (`questions.md#fill-ask`, `ranges.md#ranges`). The frame keeps the name and hosts the role's term. A bid on the citation (`alahexon.`, no `/y/`; `conversation-length.md#conversation-length`) sits on the left edge and is this frame too, hosting the name it greets with (the microphone named as the speaker term, the headphones as the listener term), as a plain greeting hosts its role's term; under `/y/` it is a call. Never pairs: a greeting turn holds no other frame |
 | reading | `verbFirstItem` | structure | `verb-and-stance-joins.md#vp-clause-forms` |  |
-| reading | `verbSharedNoun` | link | `verb-and-stance-joins.md#vp-clause-forms` | An argument shared by joined verbs |
+| reading | `verbSharedNoun` | link | `verb-and-stance-joins.md#vp-clause-forms` | An argument or adverb shared by joined verbs |
 | reading | `fromTo` | detail:range | `ranges.md#ranges` |  |
 | reading | `feelingLandmark` | structure | `feelings.md#feeling-whose-stake` | The `bl-` is the urge's landmark, the `hosted` term of the feeling word's sake frame (`lexReading:sake`), not its `party` (`thewathumum blalazun.`, how-you-feel.md#urge-landmark) |
 | reading | `feelingStake` | structure | `feelings.md#feeling-whose-stake` | No frame of its own: the `bl-` is the `party` of the feeling word's sake frame (`lexReading:sake`), "the need is theirs, and the feeling is yours" |
@@ -257,7 +257,7 @@ Each link type joins two readings, or a word and a reading. Confirmed against it
 | Pronoun, role pointer, topic pronoun, tag | `AnaphorBind` | `pronouns.md#resume-r`, `pronouns.md#role-pointers`, `topic.md#topic-pronoun`, `tag-pronouns.md#naming-with-a-tag` |
 | Landmark pointed back to by a hooked join | `anaphor:landmark` | `hooked-joins.md#hooked-joins` |
 | Item shared by a list's members | `SharedRecord` | `list-structure.md#shared-after-the-join` |
-| Argument shared by joined verbs; the link's `values.part` is the shared noun's role letter, which names its role term | `sharedUnits` on `VpCoord` | `verb-and-stance-joins.md#vp-clause-forms`; `reading:verbSharedNoun` |
+| Argument or adverb shared by joined verbs; the link's `values.part` is the shared noun's role letter, which names its role term, or `h` for a plain `/h/` adverb after the join (after a shared noun, or after the join's own shared adverb), whose link `details` hold that adverb: the same object as its claim detail, so it is told from an adverb before the subject, which covers every verb too | `sharedUnits` on `VpCoord` | `verb-and-stance-joins.md#vp-clause-forms`; `reading:verbSharedNoun` |
 | *Respectively* pairs, to its partner list (`partners`, from the resolve stage's `PairingRecord`); `list` is the list whose join it sits right before | `overlay:pairing:w` | `list-structure.md#respectively` |
 | Reply filling a blank | `AnswerRecord` | `questions.md#fill-ask` |
 | Stand-in to the dependent it stands for | `lexReading:standIn`, `ending:rl` / `rm` / `rn` | `dependents.md#dependent-clauses`, `stand-in-vowels.md#stand-in`, `stand-in-roles.md#speech-act-verbs` |

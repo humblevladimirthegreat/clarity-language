@@ -421,7 +421,7 @@ export const READING_CONSTRUCTIONS = {
   bareQuestion: { anchor: "questions.md#question", summary: "yol. / yom. with no body: Huh? / Hm?" },
   greeting: { anchor: "word-endings.md#greeting", summary: "a named citation said alone: hello / goodbye" },
   verbFirstItem: { anchor: "verb-and-stance-joins.md#vp-clause-forms", summary: "words between the subject and the first joined verb: that verb's own" },
-  verbSharedNoun: { anchor: "verb-and-stance-joins.md#vp-clause-forms", summary: "/d/ or /b/ right after a verb join: every verb's" },
+  verbSharedNoun: { anchor: "verb-and-stance-joins.md#vp-clause-forms", summary: "/d/, /b/ or /h/ right after a verb join: every verb's" },
   fromTo: { anchor: "digit-strings.md#time", summary: "ul + /b/ + oel + /b/: one from … to unit" },
   feelingLandmark: {
     anchor: "how-you-feel.md#urge-landmark",
