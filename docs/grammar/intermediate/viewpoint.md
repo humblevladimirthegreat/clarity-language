@@ -180,7 +180,7 @@ The third root in the table, `evuho`, is the up–down axis only: it names the v
 ### Viewpoint vs landmark
 <!-- Agent summary: facing person after `th`, landmark (tree, door, wall) in `/b/`: `zanal gewuhothazozon bledalol.` = the book is left of the tree, from Azozon's view; the `/b/` word is the landmark, whose left comes from the word after `th`. Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree. Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`). *Up the hill* = a path on the slope, not the space above it: *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`; *down* swaps in `hoduhol`). Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading. -->
 
-English *left of the tree, from Azozon’s view* needs both a facing person and a landmark. Put the facing person after `th`; put the tree, door, or wall in `/b/`. The `/b/` word is always the landmark, and whose left it is comes from the word after `th`.
+English *left of the tree, from Azozon’s view* needs both a facing person and a landmark. Put the facing person after `th`; put the tree, door, or wall in `/b/`. The `/b/` word is the landmark, and whose left it is comes from the word after `th`.
 
 > `zanal gewuhothazozon bledalol.`
 >
@@ -312,7 +312,7 @@ Write the ordinary [word ending](/word-endings) at the end of the whole compound
 | `-n` | named viewpoint anchor | that named viewpoint’s left |
 | `-r` | resume the most recent matching viewpoint anchor in a `DIR th ANCHOR` compound, or the anchor alone when it is the latest match: ordinary [pronoun](/pronouns) rules | that viewpoint’s left |
 
-With `-n` the anchor is a named person, as in `hewuhothazozon`. With `-l` it's one of a kind, mentioned for the first time:
+With `-n` the anchor is a named person, as in `hewuhothazozon`. With `-l` it's indefinite, any one of a kind, mentioned for the first time:
 
 > `zalazun vehohel hewuhothodozel.`
 >

@@ -208,7 +208,7 @@ If that clause named no manner word, `dwuher` is the event's own manner: how wal
 | `x` | what followed from it | `dwuxowurol` *what comes of walking* | `dwuxer` *what came of it* |
 | `v` | the event itself | (no compound: the event noun is the stem, `dowurol`) | `dwuver` *that event* |
 
-Here is a memory aid for the seven parts. Five of them you already write at the front of a word: `h` is the adverb letter (how, when, or where), `g` the adjective letter, `th` the stance letter, `w` the letter of the words that grade an adjective, and `v` the verb letter. `x` is the first letter of the consequence linkers, such as `xahom` *therefore*. That leaves `y`, the turn, to learn on its own.
+Here is a memory aid for the seven parts. Six of them you already write at the front of a word: `h` is the adverb letter (how, when, or where), `g` the adjective letter, `th` the stance letter, `w` the letter of the words that grade an adjective, `v` the verb letter, and `y` the letter that starts a new turn, as in `yol` for a command. `x` is the first letter of the consequence linkers, such as `xahom` *therefore*.
 
 Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*. `v` has no compound, because the event noun is the stem (`dowurol`), and its pointer `dwuver` is *that event*. Reach `a` / `e` / `o` / `u` still say how far the label reaches: `dwohowurol` is *someone's usual way of walking*, `dwahowurol` *a walking style*.
 
