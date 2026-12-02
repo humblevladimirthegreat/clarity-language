@@ -1126,7 +1126,7 @@
     ]
   },
   "src/interpret/equal.test.ts": {
-    "hash": "ad69dbc0a120",
+    "hash": "33643b743bd2",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1161,7 +1161,7 @@
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "3c51675b9029",
+    "hash": "05c90df7f078",
     "reads": []
   },
   "src/interpret/read.test.ts": {
@@ -1552,7 +1552,7 @@
     "reads": []
   },
   "src/realize/claim.test.ts": {
-    "hash": "296f5606749b",
+    "hash": "c607810e07f3",
     "reads": []
   },
   "src/realize/clause-join.test.ts": {
@@ -1592,11 +1592,15 @@
     "reads": []
   },
   "src/realize/frames-number.test.ts": {
-    "hash": "cc597d9665c8",
+    "hash": "d738c476c304",
     "reads": []
   },
   "src/realize/frames-sake.test.ts": {
     "hash": "bd3918f78162",
+    "reads": []
+  },
+  "src/realize/frames-say.test.ts": {
+    "hash": "87253a5a2877",
     "reads": []
   },
   "src/realize/frames-span.test.ts": {
@@ -1613,6 +1617,10 @@
   },
   "src/realize/gaps.test.ts": {
     "hash": "728b76d65874",
+    "reads": []
+  },
+  "src/realize/grounds-offset.test.ts": {
+    "hash": "523b5e695e4e",
     "reads": []
   },
   "src/realize/link-entries.test.ts": {
@@ -1654,12 +1662,16 @@
     "hash": "97782ef939c4",
     "reads": []
   },
+  "src/realize/residue-hinge-scale.test.ts": {
+    "hash": "7feb500c570d",
+    "reads": []
+  },
   "src/realize/residue-linkers.test.ts": {
     "hash": "7a056551ff7f",
     "reads": []
   },
   "src/realize/residue.test.ts": {
-    "hash": "2329443f81c6",
+    "hash": "a0a9aaaf52e5",
     "reads": []
   },
   "src/realize/terms-asked-degree.test.ts": {
@@ -1680,6 +1692,10 @@
   },
   "src/realize/terms-stand-in.test.ts": {
     "hash": "fd95c8085a96",
+    "reads": []
+  },
+  "src/realize/terms-thing.test.ts": {
+    "hash": "f851e8fb05e6",
     "reads": []
   },
   "src/realize/unpicked.test.ts": {
