@@ -1,6 +1,6 @@
 # Newcomer rewrite leftovers
 
-**Status:** IN PROGRESS, 2026-12-02. P1 under way. NL1's `<rev>` (the commit before this plan's first): `6aab6909`. Planned from the idea of the same name, which took over the items that phases P2 to P21 (with H1 to H5) of `grammar-newcomer-rewrite.md` left for the user. Decided 2026-12-02 (user): the teaching-order, heading and wording items (the idea's types 5 to 7) are folded into that rewrite as its units LO1 to LO4, so they are no longer here. Decided 2026-12-02 (user): where the parser accepts what a page forbids, the page loosens and allows the form, unless the page states a cost (AGENTS.md: *ban an intuitive form only for a stated cost*). Decided 2026-12-02 (user): the gaps and rulings are written up with options and a recommendation each, and the user settles them all in one sitting ([the sitting](#the-sitting)); no agent settles one, whatever its [decision class](../../meta/procedures/proposals.md#decision-classes). The forms under [P3](#p3) and [K1](#k1-parser-and-lint) were probed again on 2026-12-02; no other item has been re-checked since the phase that logged it. Each item ends with the phase that found it.
+**Status:** IN PROGRESS, 2026-12-02. P1 done 2026-12-02: G1 to G4 wrote 42 write-ups (11, 11, 6, 14) in the run-state folder; the already-still-yet test is retitled and the realizer, gloss and reader gaps are in `TODO.md`. G3 found three of its five items already fixed on the pages by the grammar-gaps run (`610db1aa`, `8651b3da`, `d5dd19de`), and G4 found its digitless-exponents and `w#N` premises partly settled; those write-ups record what is left. Next: P2. NL1's `<rev>` (the commit before this plan's first): `6aab6909`. Planned from the idea of the same name, which took over the items that phases P2 to P21 (with H1 to H5) of `grammar-newcomer-rewrite.md` left for the user. Decided 2026-12-02 (user): the teaching-order, heading and wording items (the idea's types 5 to 7) are folded into that rewrite as its units LO1 to LO4, so they are no longer here. Decided 2026-12-02 (user): where the parser accepts what a page forbids, the page loosens and allows the form, unless the page states a cost (AGENTS.md: *ban an intuitive form only for a stated cost*). Decided 2026-12-02 (user): the gaps and rulings are written up with options and a recommendation each, and the user settles them all in one sitting ([the sitting](#the-sitting)); no agent settles one, whatever its [decision class](../../meta/procedures/proposals.md#decision-classes). The forms under [P3](#p3) and [K1](#k1-parser-and-lint) were probed again on 2026-12-02; no other item has been re-checked since the phase that logged it. Each item ends with the phase that found it.
 
 **Related:** the stage pages each unit names under [`docs/grammar/`](../../grammar/); [grammar-docs.md](../../meta/grammar-docs.md#newcomer), [doc-style.md](../../meta/doc-style.md), [design-decisions.md](../../meta/design-decisions.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [interpreter.md](../../meta/interpreter.md#classification-table), [claritish-editor-data.md](../../meta/claritish-editor-data.md); [`data/claritish-triggers.csv`](../../../data/claritish-triggers.csv), [`data/claritish-flows.json`](../../../data/claritish-flows.json), [`data/lexicon-overlays.csv`](../../../data/lexicon-overlays.csv); [`src/parse/constructions.ts`](../../../src/parse/constructions.ts), [`src/interpret/`](../../../src/interpret/), [`TODO.md`](../../../TODO.md).
 
@@ -9,26 +9,6 @@
 **Order:** a phase of this plan never runs beside a phase of `grammar-newcomer-rewrite.md`, because both edit stage pages; run them in turn. Pages that rewrite has not reached yet are not edited here: their items went to its units X9, X12, E2 and E8 as notes. `reading-realizer.md` owns the realizer; this plan edits nothing under `src/realize/`.
 
 **Design authority:** under the second decision above, these forms that a page now forbids become allowed, each with the reading the parser already gives it, and with no parser change: `gan` without its `/b/` word (join-relations.md); a second discourse hook in a sentence opening (discourse-hooks.md); the topic pronoun inside a cite (quote-contents.md); `th` on a gravity word (viewpoint.md); a `bl-` word on an amount (measures-and-percent.md); `wubam` on either list (list-structure.md); a mid-word `x` compound where a dictionary word exists (compounds.md, which keeps the dictionary word as the preferred style). Every other form or reading changes only as the user settles a write-up in the sitting; the consolidation after the sitting adds each one to this line.
-
-## Problem
-
-The rewrite's audit and style units fix only what the grammar already settles and what wording alone can fix. What they could not fix is listed here: places where the parser or a tool disagrees with a page, pages that contradict each other, forms and rules with no example, and claims the writers needed that no owning page states. Each kind needs a different fix. A contradiction follows from the owning page. A missing example comes from the owner or the form goes. A gap or a disputed ruling is the user's to decide.
-
-## Goals
-
-- Every gap and ruling below reaches the user as a write-up with options and a recommendation, in one list, for one sitting.
-- Every content conflict that an owning page settles is fixed, and every form or rule on these pages has an example or is gone.
-- The seven forms under [Design authority](#newcomer-rewrite-leftovers) are taught as allowed, with the parser's reading.
-- The tool divergences that need no ruling are fixed, and the realizer gaps are logged where the realizer's work is tracked.
-- After the sitting, each settled reading is on its grammar page.
-
-## Non-goals
-
-- The teaching-order, heading and wording items: they are units LO1 to LO4 of `grammar-newcomer-rewrite.md`.
-- Realizer and gloss gaps. P1 logs them in `TODO.md`. The examples the rewrite moved inline because a block failed a tool check stay inline until their gap closes.
-- Parser changes before the sitting. A ruling that tightens or changes the parser gets its code unit planned at the consolidation after the sitting.
-- Pages the rewrite has not reached (hook-compounds.md, join-limits.md, say-amounts.md, say-tense.md): their items are notes on that rewrite's units.
-- New checkpoints. A Practice item changes only when it is wrong.
 
 ## Implementation plan
 
@@ -40,7 +20,6 @@ The run uses subagents: the items sit on about 50 pages in clusters that share l
 
 | Phase | Wave | Cut after it because |
 |-------|------|----------------------|
-| P1 | G1, G2, G3, G4 | the fix units read a different digest section and edit pages |
 | P2 | G5, G6, FX1, FX2 | four units fill the wave |
 | P3 | FX3, FX4, FX5, K2 | the user's decisions are due |
 | P4 | AP1, AP2, AP3, K1 | four units fill the wave |
@@ -62,62 +41,6 @@ The run uses subagents: the items sit on about 50 pages in clusters that share l
 When an owning page already states the answer, the write-up says **Settled by owner:** with the anchor and the sentence to add, in place of options. The AP unit applies those without a decision.
 
 **Items logged later.** P22 and later phases of the rewrite add their items of these kinds under [Logged later](#logged-later). At each consolidation the orchestrator gives each new item to a unit that has not been briefed yet and holds its page, or else to the unit of that kind with the fewest pages.
-
-### P1
-
-Before the wave, the orchestrator:
-
-1. Saves `npm run verify -- --baseline`, in the background.
-2. Retitles the test at `src/interpret/read.test.ts:283`. Its title names `already-still-yet.md:66`, a line the example (`z-Alazun | th-MAY | th-not-yet | v-departure`) no longer sits on; find the line with `grep -n` and use it. (P7)
-3. Logs the realizer and gloss gaps in `TODO.md`, each with its text and key, leaving out any already there:
-   - `zazozon d[thevemem zalazun vowurol] vezuyol.`: the realizer moves the stance word after the subject inside a cite, so the round trip reads *different*. Possibly a realizer bug. (P17)
-   - The examples moved inline, which can go back to blocks once their gap closes: `y<Wow>.` on spans.md (`edge:interjection`; P5); `h_#9 zazozon vowurol.` (the gloss drops a date's `#`; P7); `zazozon d[?azozon] vezuyol.` (a tone mark inside a cite does not spell back; P10); `zodozel veruvol. zazozon dodozer vayebel.` (the resume's gloss spells back as `dodozerl`; P11); verb-and-stance-joins.md's `thuol` and `thor` examples (`joinSeries:uo`, `joinSeries:o`; P14); `zogozelx grawagel vuzuvem.` (`gap:noSpell`; P18); `zual ul banaham vowurol.` (`lexReading:ordinary`; P21).
-4. Writes the four briefs with a script from the [digest](#rule-digest) and each unit's paragraph, then `npm run unit-worktree -- add G1 G2 G3 G4`.
-
-**G1 Joins.**
-`proposal-worker`, `model: fable`, `effort: high`. One write-up per item.
-
-- I14 (rank-joins.md, set-joins.md): `zuol` *less ADJ than*; the English for an open multi-item `ae` list; `-m` when unsure for routes and the single-item tables.
-- I16 (verb-and-stance-joins.md): which standalone stance join to use when unsure; how `thul` differs from no stance word; a `/w/` word before a `/th/` join; a reading for `thal` / `thel` after stance words.
-- I17 (list-verbs.md, join-relations.md): a default for either the list-verb or the join-relation inventory; where the `han` pair sits in the clause.
-- list-verbs.md: a list verb's whole-stem `-r` resume does not parse, while `var` reads *does something*. The page keeps its sentence and shows no form. `node scripts/parse.mjs --check-lexicon 'vanr' 'var'` → `ERROR word "vanr": Expected …` and `v-something`. Which side changes? (P15)
-- list-structure.md: the parser rejects a hook after an earlier list item. The old line *a hook anywhere else in the clause is an extra noun of the clause* is dropped, and no page says what replaces it. Build the reproduction from the page's own list example with a hook after its first item. (P14)
-
-**May edit:** `docs/proposals/run-state/newcomer-rewrite-leftovers/writeups-G1.txt`.
-
-**G2 Causes and feelings.**
-`proposal-worker`, `model: fable`, `effort: high`. One write-up per item.
-
-- I18 (cause.md): what a plain `thahum` sentence says about how the outcome comes about; whether `dorl` + tell leaves the act open; whether `thohem` + a person may follow `thewom`.
-- I20 (feelings.md): a *hopefully … will* example (it needs evidentiality.md, taught later); a degree word before a `/th/` feeling word.
-- I21 (permission-consent.md): a default reach vowel; a say word over an *if* / *because* / *maybe* clause.
-- permission-consent.md is mixed on whether a say word asserts the act: the `v` examples don't (*Azozon may walk*), the consent and `-r` examples do (*…and Alazun agreed*). (P17)
-- I22 (try.md): that a second verb before the verb is wrong; the settled-to-passing scale of the try endings.
-- fill-ask-jobs.md `#why`: *in a question the aim is the listener's. So ask the one who acts* is hard to follow, and clearer wording needs a rule the page doesn't state. (H2)
-
-**May edit:** `docs/proposals/run-state/newcomer-rewrite-leftovers/writeups-G2.txt`.
-
-**G3 Calls, turns and ownership.**
-`proposal-worker`, `model: fable`, `effort: high`. One write-up per item.
-
-- sentence-linkers.md: a period-closed call leaves the addressee *up to the conversation*; speech-moves.md says `zawan` is the one called until the next call. (H3)
-- more-turn-words.md: the `?` placement rule for stacked act words disagrees with its own `yal yel` and `yel yal ? zar …` examples. A11 leans, low, to scoping it to stacks whose first word asks. (P11)
-- more-turn-words.md `#stacked-acts`: *a missed `yul` never leaves an order to act* looks wrong, since `yol dubogal vabuvul.` in another order reads as the same command. Unparsed: probe it. (P11)
-- social-ties.md's tables and sakes.md `#personal-possession` say `gegunum` + `/b/`; the parser takes the owner as a `bl-` word. `node scripts/parse.mjs 'zodozel gegunum bazozon.' 'zodozel gegunum blazozon.'` → an `ERROR` (a short reply) and `z-dog | [g-ownership | bl-Azozon]`. Which side changes? (H1, P8)
-- spans.md Practice E→A 6 and `#asides-th` use `th(hugowul)`, while the H3 says a one-word comment needs no aside; no page says what the aside adds. (P6)
-
-**May edit:** `docs/proposals/run-state/newcomer-rewrite-leftovers/writeups-G3.txt`.
-
-**G4 Spans and numbers.**
-`proposal-worker`, `model: fable`, `effort: high`. One write-up per item.
-
-- spans-as-words.md, scope-islands.md: what `gul` reaches without braces in `zodozel gerulol gamezem gul gal vowurol.`; a translated example of `dwudel` after a span; why the binder comes second in the `/b/` island. (P17)
-- number-markers.md: a when-unsure rule for number endings beyond the `-l` default; what a bare `/z/` number counts. (P17)
-- number-roles.md: why `w#N` and `th#N` start at 2; a `/y/` number before a clause; whether *twice as big* uses the `/h/` factor; a when-unsure default for the `/x/` markers. (P17)
-- I26 (digitless-exponents.md): no example for `blral` / `blrul`, since channels are taught on a later page. `#group-separator`'s lead gives no when-to-use. (P18, P19)
-- I37 (measures-and-percent.md): a price example on `heham` (it draws a learning-order line to dated-channel.md `#counting-from-now`); `yu` on a noun; a translation of the `gozerom g+2` modifier row.
-
-**May edit:** `docs/proposals/run-state/newcomer-rewrite-leftovers/writeups-G4.txt`.
 
 ### P2
 
@@ -166,8 +89,9 @@ Before the wave, the orchestrator:
 - for-a-sake.md's Attachment sites table has no `th…thu…` on-the-clause row, though `#whose-stake` and sakes.md teach it. (P15)
 - sentence-linkers.md's table *What each linker says about the next claim* has no *by the way* row; the prose covers it. (H4)
 - feelings.md `#speaker-attitude`: *someone else's hope is their want, which you give with how you know it*, with no form, example or link. Link the holder seam on holder.md, and take the example from there. (P17)
+- stand-in-vowels.md `#stand-in` (line 72) names *tries to sit* among the cases with no plain `/b/` that write the inner `/z/`, but try.md teaches no such form. Fix it from try.md, or write it up. (newcomer-rewrite-leftovers P1, G2)
 
-**May edit:** `docs/grammar/beginner/relations.md`, and under `docs/grammar/intermediate/`: exactly-like.md, for-a-sake.md, sentence-linkers.md, feelings.md; `writeups-FX2.txt`.
+**May edit:** `docs/grammar/beginner/relations.md`, and under `docs/grammar/intermediate/`: exactly-like.md, for-a-sake.md, sentence-linkers.md, feelings.md, stand-in-vowels.md; `writeups-FX2.txt`.
 
 ### P3
 
@@ -183,6 +107,7 @@ The six forms FX3 to FX5 allow, with the one in FX1, are the [Design authority](
 - collectives.md: *a plain `-r` after a collective verb leaves together or separately open* is the writer's inference from can-and-cant.md's resume rule. Keep it only if that rule carries it. (P14)
 - more-hinges.md's lead says the hinge *attaches to a single word*; `#result-hinge` puts the pair at the end of the main sentence. (P13)
 - The same sentence translated two ways. Make because-and-iff.md match the earlier page in reading order: `zazozon vowurol thohem blarl zalazun vezuvel` (*sleeps* on stand-in-vowels.md, *is asleep* on because-and-iff.md); `zazozon vowurol herom blozulul` (*during the thunderstorm* on dependents.md, *while the thunderstorm lasts* on because-and-iff.md). (P16)
+- because-and-iff.md shows an open multi-item `ae` list on `baem` with no *(and possibly more)* in its English; joins.md `#join-type-vowel-series` (the `-m` row) gives that English. (newcomer-rewrite-leftovers P1, G1 write-up 2)
 
 **May edit:** under `docs/grammar/intermediate/`: join-relations.md, list-structure.md, collectives.md, more-hinges.md, because-and-iff.md; `writeups-FX3.txt`.
 
@@ -226,7 +151,23 @@ The six forms FX3 to FX5 allow, with the one in FX1, are the [Design authority](
 **AP1 to AP6 Apply.**
 `proposal-worker`, `model: fable`, `effort: high`. AP*n* takes the pages of G*n*: AP1 to AP3 in P4, AP4 to AP6 in P5. Its brief holds each decision settled in the sitting for those pages (the option chosen and the write-up's **If accepted:** text) and each **Settled by owner:** line. For each, the unit puts the settled reading on its grammar page with one example, updates the section's agent summary in the same edit, and adds a [design-decisions.md](../../meta/design-decisions.md) entry as reported text when a form is rejected for a reason. It applies nothing the sitting left open, and it changes no parser behavior: a decision that needs one is a code unit the consolidation planned.
 
-**May edit:** the pages of its G unit, as listed in that unit's items. `design-decisions.md` and `unassigned-reserved.md` are the orchestrator's: report each entry as exact text.
+**May edit:** the pages its G unit's write-ups name in their headings and **If accepted:** lines, which for P1's units are (under `docs/grammar/`, path from `find docs/grammar -name`):
+
+- AP1: rank-joins.md, set-joins.md, verb-and-stance-joins.md, list-verbs.md, join-relations.md, list-structure.md.
+- AP2: cause.md, feelings.md, permission-consent.md, try.md, fill-ask-jobs.md, and because-and-iff.md `#choosing-a-hinge` (write-up 3) and evidentiality.md `#forecast` (write-up 4).
+- AP3: sentence-linkers.md, more-turn-words.md, social-ties.md, sakes.md, spans.md, word-reach.md (write-up 1's residue, if taken), and of-relations.md `#of-relations` and english.md `#of`, which still say `gegunum` + a `/b/` word where social-ties.md and sakes.md now say a `bl-` word (settled by owner, G3 write-up 5). english.md puts P4 under the recall gate ([gates](#gates)).
+- AP4: spans-as-words.md, scope-islands.md, number-markers.md, number-roles.md, digitless-exponents.md, measures-and-percent.md.
+- AP5 also takes more-occasions.md's open `ae` list on `haem`, which lacks *(and possibly more)* (settled by joins.md `#join-type-vowel-series`, G1 write-up 2).
+
+`design-decisions.md` and `unassigned-reserved.md` are the orchestrator's: report each entry as exact text.
+
+**Notes from P1's write-ups** for the briefs and for the consolidation after the sitting:
+
+- G1 write-up 3: in a few cells `-m` is a different claim, not a weaker one (`zem` *optional*, standalone `zuem`, `zuom`); knowing.md `#when-unsure` has no exception for them, so AP1 leaves those cells alone unless the sitting says otherwise.
+- G1 write-up 11, option (a): only `om` is rejected after an earlier list item; `aol` and `uol` there parse, split the list, and the reader leaves the second noun unplaced (`unread … "zalazun" (unplaced)`). If (a) is taken, plan a parser unit that widens `listHookNotLast`, with its `unassigned-reserved.md` row (D-84) and grammar edit.
+- G4 write-up 12, option (a): if taken, plan a code unit that moves the anchor of `hUnitRule.G` in `src/parse/constructions.ts` from `dated-channel.md#counting-from-now` to `measures-and-percent.md#measure-phrases`.
+- G4 write-up 8 adds a forward link to `comparative-arity.md#factor`; G2 write-ups 4 and 5 add block examples. Their AP units run `npm run round-trip -- --check`.
+- G2 write-up 7 settles from clause.md `#which-covers-which` that a say word over an *if* / *because* / *maybe* clause follows text order; permission-consent.md `#say-words` now says it covers the whole clause.
 
 <a id="k1-parser-and-lint"></a>
 **K1 Parser and lint.**
@@ -270,19 +211,41 @@ Copied into every brief, with the unit's paragraph and its worktree path.
 ### Gates
 
 - Each unit: `npm run verify -- --changed` in its worktree. A G unit, which edits only a `.txt` file, runs no check.
-- After each merge, in order: `npm run cheat-sheet-blocks -- --write`, committed alone when it writes anything; the registry edits (the units' reported entries, and `npm run lint:prose -- --update-baseline <the wave's changed pages>`, with `git diff src/lint/prose-style-baseline.json` showing no count that rose); `npm run round-trip -- --lower`, sorting any risen key per [commits](../../meta/procedures/proposals.md#commits), step 4; the [rebase onto `main`](../../meta/procedures/proposals.md#rebase-before-the-final-check); then one full `npm run verify` against the phase's baseline. P1 changes no grammar page, so its gate is that full `verify` alone.
+- After each merge, in order: `npm run cheat-sheet-blocks -- --write`, committed alone when it writes anything; the registry edits (the units' reported entries, and `npm run lint:prose -- --update-baseline <the wave's changed pages>`, with `git diff src/lint/prose-style-baseline.json` showing no count that rose); `npm run round-trip -- --lower`, sorting any risen key per [commits](../../meta/procedures/proposals.md#commits), step 4; the [rebase onto `main`](../../meta/procedures/proposals.md#rebase-before-the-final-check); then one full `npm run verify` against the phase's baseline.
 - The final gate is P5's full `verify`.
-- No recall gate: no unit edits `say-*.md`, `english.md` or `src/english-helper/`.
-- Style gate: while `grammar-newcomer-rewrite.md` is unfinished, this plan runs no style unit, and that rewrite's unit NL1 reviews this plan's prose after its own final gate. P1's orchestrator records the commit before this plan's first on the Status line as NL1's `<rev>`. If that rewrite is gone when P5 starts, P5 gains a tail instead: a fresh `style-editor` (`model: fable`, `effort: high`) reviews the `npm run changed-sections -- <rev>` list.
+- Recall gate in P4 only, since AP3 edits english.md `#of` ([proposals.md](../../meta/procedures/proposals.md#running-with-subagents), step 5). No other unit edits `say-*.md`, `english.md` or `src/english-helper/`.
+- Style gate: while `grammar-newcomer-rewrite.md` is unfinished, this plan runs no style unit, and that rewrite's unit NL1 reviews this plan's prose after its own final gate. NL1's `<rev>` is on the Status line. If that rewrite is gone when P5 starts, P5 gains a tail instead: a fresh `style-editor` (`model: fable`, `effort: high`) reviews the `npm run changed-sections -- <rev>` list.
 
 ### Commits
 
-About 35, each `newcomer-rewrite-leftovers <ID>: <what> [skip-cd]` with the co-author line: one for each of the 20 units, in its worktree, staged from its **May edit** list only; P1's test title and `TODO.md` entries; the cheat-sheet blocks and the ratchet where they change, each alone; the registry edits of each phase; and each phase's consolidated proposal. P5's last commit deletes this proposal and its run-state folder, or cuts it down to an idea for what the sitting left open.
+About 30 left, each `newcomer-rewrite-leftovers <ID>: <what> [skip-cd]` with the co-author line: one for each of the 20 units, in its worktree, staged from its **May edit** list only; the cheat-sheet blocks and the ratchet where they change, each alone; the registry edits of each phase; and each phase's consolidated proposal. P5's last commit deletes this proposal and its run-state folder, or cuts it down to an idea for what the sitting left open.
 
 ## Open decisions
 
-None yet. P1 to P3 write them, and the orchestrator joins them here for [the sitting](#the-sitting).
+None yet. P1 to P3 write them, and the orchestrator joins them here for [the sitting](#the-sitting). P1's 42 are in `writeups-G1.txt` to `writeups-G4.txt` in the run-state folder.
 
 ## Logged later
 
 Items of these kinds that P22 and later phases of `grammar-newcomer-rewrite.md` log go here, each ending with its phase.
+
+## Background
+
+### Problem
+
+The rewrite's audit and style units fix only what the grammar already settles and what wording alone can fix. What they could not fix is listed here: places where the parser or a tool disagrees with a page, pages that contradict each other, forms and rules with no example, and claims the writers needed that no owning page states. Each kind needs a different fix. A contradiction follows from the owning page. A missing example comes from the owner or the form goes. A gap or a disputed ruling is the user's to decide.
+
+### Goals
+
+- Every gap and ruling below reaches the user as a write-up with options and a recommendation, in one list, for one sitting.
+- Every content conflict that an owning page settles is fixed, and every form or rule on these pages has an example or is gone.
+- The seven forms under [Design authority](#newcomer-rewrite-leftovers) are taught as allowed, with the parser's reading.
+- The tool divergences that need no ruling are fixed, and the realizer gaps are logged where the realizer's work is tracked.
+- After the sitting, each settled reading is on its grammar page.
+
+### Non-goals
+
+- The teaching-order, heading and wording items: they are units LO1 to LO4 of `grammar-newcomer-rewrite.md`.
+- Realizer and gloss gaps. They are logged in `TODO.md`, with two reader gaps P1's units found. The examples the rewrite moved inline because a block failed a tool check stay inline until their gap closes.
+- Parser changes before the sitting. A ruling that tightens or changes the parser gets its code unit planned at the consolidation after the sitting.
+- Pages the rewrite has not reached (hook-compounds.md, join-limits.md, say-amounts.md, say-tense.md): their items are notes on that rewrite's units.
+- New checkpoints. A Practice item changes only when it is wrong.
