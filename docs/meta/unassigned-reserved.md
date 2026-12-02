@@ -40,6 +40,10 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 - Positive **`…0eN`** and other **`±0eN`** / **`±0e-N`** bands. Only **`±0e-1`** is assigned ([zero × exponent](/special-values#zero-exponent)); no job has asked for a wipe or residue at another named scale.
 
+### Short digit groups in a count
+
+- **closed (D-91):** **`g+1,5`**: a count's group with no exponent after the first in its run of such groups must have three digits; `g+1,5` would read as a decimal comma. For *1.5* write `g+1.5` ([group separator](/digitless-exponents#group-separator)).
+
 ### Codes (`_`)
 
 - **closed (D-60):** **`x`** as a code character (`_1xzy`).
