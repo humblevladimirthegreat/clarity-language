@@ -1,6 +1,6 @@
 # Full execution (editors)
 
-How one session carries out a whole proposal, every phase, without the user starting each one. This is optional. The default is one phase per session, per [proposals.md](proposals.md#phases), and every other procedure page assumes it. Run a proposal this way only when the user asks for it (*Run all of `name.md`*); any `READY` or `IN PROGRESS` plan may run this way. The run goes in the main checkout unless the user asks for a worktree ([running in a worktree](#running-in-a-worktree)). Everything in [proposals.md](proposals.md) still holds except where this page says otherwise.
+How one session carries out a whole proposal, every phase, without the user starting each one. This is optional. The default is one phase per session, per [proposals.md](proposals.md#phases), and every other procedure page assumes it. Run a proposal this way only when the user asks for it (*Run all of `name.md`*); any `READY` or `IN PROGRESS` plan may run this way. A full run never goes in `main` unless the user explicitly says to run it there. When the session is already on a branch other than `main`, run in that checkout; otherwise run in a worktree ([running in a worktree](#running-in-a-worktree)). Everything in [proposals.md](proposals.md) still holds except where this page says otherwise.
 
 ## Roles
 
@@ -27,7 +27,7 @@ The runner stays lean so that it can last the whole run:
 ## Running in a worktree
 <a id="running-in-a-worktree"></a>
 
-A run can go in a checkout of its own, so the main checkout stays free for other work while it runs. Do this only when the user asks for it (*do the full run in a worktree*). Otherwise everything on this page holds as written, with *the main checkout* read as the run checkout.
+A run goes in a checkout of its own, so the main checkout stays free for other work while it runs. Do this whenever the session is on `main` and the user has not explicitly said to run in `main`. Everything on this page holds as written, with *the main checkout* read as the run checkout; a session already on a branch runs in that checkout and skips steps 1 and 5.
 
 1. **Where.** Make the run checkout with `git worktree add -b run/<name> .claude/worktrees/<name> main`. It must not sit under `tmp/worktrees/`: a checkout there counts as a unit worktree, so heavy builds refuse to start in it. `.claude/worktrees/` is ignored by git.
 2. **Seed it.** Link `node_modules` and `.venv` to the main checkout's. Copy `tmp/cache/` and `tmp/state/`; the copied `rate-limits.jsonl` and `full-runs.jsonl` give the [forecast](#usage-gate) its history.
