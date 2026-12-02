@@ -104,7 +104,13 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
   if (frame.key === "slot:th") {
     const { root, ending } = frame.values;
     if (!root || !ending) throw new Unrealized("missingValue", "a stance word with no root or ending in the view");
-    // A resume of a stance word on -r (resume-sense.md) names the word it resumes, which the view does not hold.
+    // A resume of a stance word on -r (resume-sense.md#resume-sense) is `←` and its root's concrete sense, as a thing's
+    // resume is (`th-←door`, terms.ts `thingLeaf`); reading it after the word it resumes finds that word again.
+    if (ending === "r") {
+      const sense = tables.published.get(root)?.concrete;
+      if (!sense) throw new Unrealized("noSpell", `no sense for the resumed stance root ${root}`);
+      return `th-←${sense}`;
+    }
     if (ending !== "l" && ending !== "m" && ending !== "n") throw new Unrealized("noRule", `a stance word on -${ending}`);
     return leafOf("th", root, ending, tables);
   }

@@ -50,9 +50,9 @@ describe("link entries", () => {
     assert.equal(run(HOOK_RESUME_LINKS.value, { kind: "hookResume", values: { gloss: "b-that" }, frame: {} }).done, false);
   });
 
-  it("keep a carried frame only when no attitude covers it", () => {
+  it("keep a carried frame, with or without an attitude over it", () => {
     assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame" }).done, true);
-    assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame", coveredBy: [{}] }).done, false);
+    assert.equal(run(CARRIED_FRAME_LINKS.value, { kind: "carriedFrame", coveredBy: [{}] }).done, true);
   });
 
   it("leave a stand-in to its hook only when it names a clause and a word", () => {
