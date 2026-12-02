@@ -59,6 +59,9 @@ Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its ke
   -verb-and-stance-joins.md's `thuol` and `thor` examples (`joinSeries:uo`, `joinSeries:o`; P14)
   -`zogozelx grawagel vuzuvem.` (`gap:noSpell`; P18)
   -`zual ul banaham vowurol.` (`lexReading:ordinary`; P21)
+-reader gaps found by newcomer-rewrite-leftovers P1:
+  -a `/w/` degree word right before a `/th/` feeling word is dropped silently: `wamezem thawethumem.` gives only `frame sake lexReading:sake` with `unread` empty (before a `/w/` feeling word it gives `{degree slot:w wamezem}`)
+  -a `/ɡ/` unit plus number (`zodozel gozerom gradol`) reads as two separate adjectives on the head noun, with no measure grouping
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
