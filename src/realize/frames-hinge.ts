@@ -34,7 +34,7 @@ export function isHinge(frame: MeaningFrame): boolean {
 }
 
 /** A hinge's word: its letter and the reader's gloss of its sense (`th-if`, `th-because.share`), which holds its ending's meaning. */
-function hingeWord(frame: MeaningFrame): string {
+export function hingeWord(frame: MeaningFrame): string {
   const gloss = frame.values.gloss;
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
   return `${HINGE_LETTER[frame.key]}-${gloss}`;
@@ -44,7 +44,10 @@ function hingeWord(frame: MeaningFrame): string {
  * Writes a clause that a hinge's `bl-` word stands for: its stand-in word (`bl-that-clause`), with the clause written
  * after the body (dependents.md#dependent-clauses).
  */
-export type ClauseLandmark = (term: Extract<MeaningTerm, { kind: "clause" }>) => string;
+export type ClauseLandmark = (term: ClauseTerm) => string;
+
+/** A clause term: a hinge's condition written by its stand-in word. */
+export type ClauseTerm = Extract<MeaningTerm, { kind: "clause" }>;
 
 /**
  * A hinge with its condition as the `bl-` word right after it (causation.md#if: "keep the hinge and its `/b/` together");
@@ -72,38 +75,50 @@ function writtenBefore(view: MeaningReading, index: number): boolean {
  * The hinges' pieces after the outcome, in the order they cover each other. A hinge over another with the same
  * condition is stacked (because-and-iff.md#choosing-a-hinge: `thebem` then `thahum` with the condition; cause.md#mechanism:
  * `thewom` right before a hinge): written bare,
- * right before it. Written after the outcome, a hinge is covered by every word before it; a stack with a hinge over
- * another frame goes first in the body (frames-order.ts), in `early`.
+ * right before it. A hinge over another with a different condition is not stacked: each is its own pair, the earlier
+ * covering the later (clause.md#which-covers-which). Written after the outcome, a hinge is covered by every word before
+ * it; a stack with a hinge over another frame goes first in the body (frames-order.ts), in `early`.
  */
 function hingePieces(view: MeaningReading, hinges: readonly number[], tables: ClassifyTables, early: EarlyFrame[], clause?: ClauseLandmark): string[] {
   const own = new Set(hinges);
   const pairs = [...view.order.map((p) => [p.over, p.under] as const), ...view.unordered.map(([a, b]) => [a, b] as const)];
   if (pairs.some(([a, b]) => own.has(b) && !own.has(a) && !writtenBefore(view, a))) throw noRule("a hinge ordered against another frame");
   if (view.unordered.some(([a, b]) => own.has(a) || own.has(b))) throw noRule("a hinge no rule orders against another frame");
-  // Each stacked hinge by the one it sits on.
+  // Each stacked hinge by the one it sits on; a hinge over another with a different condition, by the pair.
   const stackedOn = new Map<number, number>();
+  const covering: (readonly [number, number])[] = [];
   for (const { over, under } of view.order) {
     if (!own.has(over) || !own.has(under)) continue;
-    if (stackedOn.has(over) || !sameTerm(view.frames[over]!, view.frames[under]!)) throw noRule("a hinge over another with a different condition");
-    stackedOn.set(over, under);
+    if (!sameTerm(view.frames[over]!, view.frames[under]!)) covering.push([over, under]);
+    else if (stackedOn.has(over)) throw noRule("a hinge stacked on two others");
+    else stackedOn.set(over, under);
   }
   const under = new Set(stackedOn.values());
+  if (under.size !== stackedOn.size) throw noRule("two hinges stacked on one");
+  // Each stack by its top, from the top down to the hinge that holds the condition.
+  const stacks = new Map<number, number[]>();
+  for (const top of hinges.filter((i) => !under.has(i))) {
+    const stack = [top];
+    while (stackedOn.has(stack.at(-1)!)) stack.push(stackedOn.get(stack.at(-1)!)!);
+    stacks.set(top, stack);
+  }
+  // The stacks in the order their hinges cover each other: the earlier covers the later.
+  const topOf = new Map([...stacks].flatMap(([top, stack]) => stack.map((i) => [i, top] as const)));
+  const left = [...stacks.keys()];
+  const ordered: number[] = [];
+  while (left.length) {
+    const next = left.findIndex((top) => !covering.some(([a, b]) => topOf.get(b) === top && topOf.get(a) !== top && left.includes(topOf.get(a)!)));
+    if (next < 0) throw noRule("hinges that cover each other");
+    ordered.push(...left.splice(next, 1));
+  }
   const pieces: string[] = [];
   const first: EarlyFrame[] = [];
-  for (const top of hinges.filter((i) => !under.has(i))) {
-    const stack: string[] = [];
-    let at = top;
-    let covers = coversLater(view, at);
-    while (stackedOn.has(at)) {
-      stack.push(hingeWord(view.frames[at]!));
-      at = stackedOn.get(at)!;
-      covers ||= coversLater(view, at);
-    }
-    stack.push(hingeGloss(view.frames[at]!, tables, clause));
-    if (covers) first.push({ index: top, pieces: stack });
-    else pieces.push(...stack);
+  for (const top of ordered) {
+    const stack = stacks.get(top)!;
+    const words = [...stack.slice(0, -1).map((i) => hingeWord(view.frames[i]!)), hingeGloss(view.frames[stack.at(-1)!]!, tables, clause)];
+    if (stack.some((i) => coversLater(view, i))) first.push({ index: top, pieces: words });
+    else pieces.push(...words);
   }
-  if (under.size !== stackedOn.size) throw noRule("two hinges stacked on one");
   early.push(...first);
   return pieces;
 }

@@ -33,4 +33,16 @@ describe("realizer: clause hinges", () => {
       assert.deepEqual(realized(text), [text], text);
     }
   });
+
+  it("spells two hinges with different conditions as two pairs, the earlier covering the later (clause.md#which-covers-which)", () => {
+    for (const text of ["zazozon vowurol thohem blalazun thahum blerulal.", "zazozon vowurol thahum blerulal thohem blalazun.", "zazozon vowurol thohem blalazun thahum blarl zalazun vehohel."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
+
+  it("spells a stance-list hinge whose condition is a clause with its join before blarl (verb-and-stance-joins.md#stance-join-before-barl)", () => {
+    for (const text of ["zazozon vowurol thahum thul blarl zalazun veruvol.", "zazozon vowurol thohem blalazun thahum thol blarl zalazun vehohel."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
 });

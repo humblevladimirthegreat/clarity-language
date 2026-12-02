@@ -11,7 +11,7 @@ import type { ListStyle } from "./lists.js";
 import { assignedTags } from "./tags.js";
 import { actOrder, isStatementAct } from "./acts.js";
 import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
-import { placeHinges } from "./frames-hinge.js";
+import { placeHinges, type ClauseTerm } from "./frames-hinge.js";
 import { placeSays } from "./frames-say.js";
 import { earlyPieces } from "./frames-order.js";
 import { type Role, ROLES } from "./frames-binder.js";
@@ -84,13 +84,14 @@ function withRestMarks(pieces: readonly string[], marks: ReadonlyMap<string, str
 
 /**
  * The frame stage's slots, with the stance list already written: it goes last in the body, its join right after its
- * stance words (verb-and-stance-joins.md#stance-joins); a standalone stance join goes there in its place.
+ * stance words (verb-and-stance-joins.md#stance-joins); a standalone stance join goes there in its place. A list hinge's
+ * clause condition goes into `listClauses`, its stand-in word written with the body's (`bodyPieces`).
  */
-function frameSlots(view: MeaningReading, tables: ClassifyTables): FrameSlots {
+function frameSlots(view: MeaningReading, tables: ClassifyTables, listClauses: ClauseTerm[]): FrameSlots {
   for (const extra of view.stanceLists?.slice(1) ?? []) skip(extra.key, noRule("more than one stance list"));
   const listed = new Set<number>();
   const firstList = view.stanceLists?.[0];
-  const stanceList = firstList ? [attempt(firstList.key, () => stanceListGloss(view, firstList, tables, listed), PLACEHOLDER)] : [];
+  const stanceList = firstList ? [attempt(firstList.key, () => stanceListGloss(view, firstList, tables, listed, listClauses), PLACEHOLDER)] : [];
   // A holder is written in the stance word it sits on (holder.md#naming-a-holder).
   const holders = holderHosts(view);
   const written = new Set([...holders.values(), ...listed]);
@@ -154,10 +155,12 @@ function bodyPieceTable(): Readonly<Partial<Record<string, BodyPiece>>> {
  * gap is found in; each other position is a piece that reads the context, and the positions join in the order
  * body-order.ts gives.
  */
-function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependent: boolean): { body: string[]; restMarks: Map<string, string> } {
+function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependent: boolean, listClauses: readonly ClauseTerm[]): { body: string[]; restMarks: Map<string, string> } {
   const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
   const { style, tags } = said;
   const standIns = standInWords(view, (reading) => claimGloss(reading, tables, style, true));
+  // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
+  for (const term of listClauses) slots.stanceList.push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
   const hinges = placeHinges(slots, (term) => standIns.clause(term, "bl"));
   const says = placeSays(slots);
   const early = earlyPieces(view, slots.early, new Set(framed.keys()));
@@ -291,11 +294,12 @@ function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[],
  * frames, the stance words, the body, then the tone marks.
  */
 export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }, dependent = false): string {
-  const slots = frameSlots(view, tables);
+  const listClauses: ClauseTerm[] = [];
+  const slots = frameSlots(view, tables, listClauses);
   const said = linkWords(view, tables, style);
   if (view.claim.clauses) skip("claim", noRule("clause-join members"));
   clauseFrames(slots);
-  const { body, restMarks } = bodyPieces(slots, said, placeStanceWords(slots), dependent);
+  const { body, restMarks } = bodyPieces(slots, said, placeStanceWords(slots), dependent, listClauses);
   return toneMarked(slots, said, body, restMarks);
 }
 

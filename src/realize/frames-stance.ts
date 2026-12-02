@@ -10,7 +10,7 @@ import { landmarkOf, leafOf, roleTerm, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
-import { hingeGloss, isHinge } from "./frames-hinge.js";
+import { hingeGloss, hingeWord, isHinge, type ClauseTerm } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
 import { frameEntry } from "./entries.js";
@@ -166,20 +166,30 @@ function coverPairs(view: MeaningReading): (readonly [number, number])[] {
 /**
  * A stance list (verb-and-stance-joins.md#stance-joins): its stance words or hinges (each with its condition), then its `/th/` join right after them, with
  * nothing between (verb-and-stance-joins.md#stance-join-reach). The join's polarity frame is the join word itself.
- * Each member's index in `frames` goes into `members`, so the claim does not write it again.
+ * Each member's index in `frames` goes into `members`, so the claim does not write it again. Given `clauses`, a hinge
+ * whose condition is a clause is written bare, and its clause goes into `clauses` for the caller to write its stand-in
+ * word after the join (verb-and-stance-joins.md#stance-join-before-barl: `thahum thul blarl`).
  */
-export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, tables: ClassifyTables, members: Set<number>): string {
+export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, tables: ClassifyTables, members: Set<number>, clauses?: ClauseTerm[]): string {
+  const held: ClauseTerm[] = [];
   if (list.details?.length) throw new Unrealized("noRule", "a stance list with a /w/ word before its join");
   if (list.inner?.some((frame) => frame.key !== list.key || frame.family !== "polarity")) throw new Unrealized("noRule", "a stance list with a frame on its join");
   const words = list.members.map((member) => {
     const index = "family" in member ? view.frames.indexOf(member) : -1;
-    if (index >= 0 && isHinge(member as MeaningFrame)) return members.add(index), hingeGloss(member as MeaningFrame, tables);
+    if (index >= 0 && isHinge(member as MeaningFrame)) {
+      members.add(index);
+      const hosted = (member as MeaningFrame).hosted!;
+      if (hosted.kind !== "clause" || !clauses) return hingeGloss(member as MeaningFrame, tables);
+      held.push(hosted);
+      return hingeWord(member as MeaningFrame);
+    }
     if (index < 0 || !isStanceWord(member as MeaningFrame)) throw new Unrealized("noRule", "a stance list member that is not a MAY or channel word");
     members.add(index);
     return stanceWordGloss(member as MeaningFrame, tables);
   });
   const own = new Set(members);
   if (coverPairs(view).some(([a, b]) => own.has(a) !== own.has(b))) throw new Unrealized("noRule", "a stance list ordered against another frame");
+  clauses?.push(...held);
   return unit([...words, joinLeaf(list.values, "th", false)]);
 }
 
