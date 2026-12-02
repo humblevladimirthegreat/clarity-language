@@ -129,6 +129,13 @@
 - P20's audit (A20) found this; avoid it: an English cue for a whole class kept from the old page
   ("`/h/` (*when*)") beside a new example translated otherwise (`herom` *while*): make the cue say
   what the examples and the owner show, or report the mismatch.
+- P21's audit (A21) found these; avoid them: a memory aid that matches items to letters and calls one
+  an exception when it matches too (role-parts.md's `y`, which also starts a turn); an English idiom
+  in a translation or gloss that means something else (*one of a kind* reads as *unique*; say *any
+  one of a kind*). P21's full verify failed the reader sweep on a new block example
+  (`zual ul banaham vowurol.`: the reader doubled `banaham`) whose round trip had also raised a key
+  (`joinSeries:ua` 3 → 4): the scoped check runs neither the sweep nor the round trip, so a new block
+  that `npm run round-trip -- --check` shows raising any key goes inline.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.

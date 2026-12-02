@@ -46,7 +46,10 @@
   translation copied from a recipe page where the owning stage page words it differently (A19:
   `zanal guwatham.` *is useful* from say-reasons.md, where sakes.md says *serves competence*); an
   English cue for a whole class kept from the old page beside a new example translated otherwise
-  (A20: "`/h/` (*when*)" beside `herom` *while*, where dependents.md gives no `/h/` hinge for *when*).
+  (A20: "`/h/` (*when*)" beside `herom` *while*, where dependents.md gives no `/h/` hinge for *when*); a
+  memory aid that calls one item an exception when it matches too (A21: role-parts.md's `y`, which also
+  starts a turn); an English idiom in a translation that means something else (A21: *one of a kind*,
+  read as *unique*).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
