@@ -1,5 +1,5 @@
 {
-  "ok": 1915,
+  "ok": 2092,
   "keys": {
     "anaphor:content": 3,
     "anaphor:landmark": 2,
@@ -14,7 +14,7 @@
     "carry:holder": 0,
     "carry:notional": 0,
     "claim": 12,
-    "edge:force": 2,
+    "edge:force": 3,
     "edge:hook": 0,
     "edge:interjection": 0,
     "edge:polar": 0,
@@ -35,7 +35,7 @@
     "joinSeries:uo": 0,
     "lexReading:ability": 0,
     "lexReading:joinRelation": 0,
-    "lexReading:number": 1,
+    "lexReading:number": 2,
     "lexReading:number:th": 1,
     "lexReading:restrictor": 3,
     "lexReading:restrictor:w": 0,
@@ -79,18 +79,23 @@
     "shared:scale": 4,
     "slot:dependent": 0,
     "slot:grounds": 0,
-    "slot:newMember": 21,
+    "slot:newMember": 22,
     "slot:tag": 0,
     "slot:th": 0,
     "slot:w": 0,
-    "unit:h": 3,
+    "unit:h": 5,
     "unit:island": 0,
-    "unit:linker": 12,
+    "unit:linker": 13,
     "unit:writingSpan": 1,
     "wordFamily:say": 0,
     "xFamily:holder": 0
   },
   "accepted": {
-    "anaphor:landmark": "1 → 2 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now."
+    "anaphor:landmark": "1 → 2 (2026-12-01): Every new trip under these keys is a new or reworded doc text (hooked-joins, sentence-linkers, stand-in-vowels, topic, tag-pronouns, evidentiality, special-values, digit-strings, because-and-iff, more-hinges, longer-chains, social-ties); no trip that passed at the setting commit fails now.",
+    "edge:force": "2 → 3 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level",
+    "lexReading:number": "1 → 2 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level",
+    "slot:newMember": "21 → 22 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level",
+    "unit:h": "3 → 5 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level",
+    "unit:linker": "12 → 13 (2026-12-02): rebase of grammar-newcomer-rewrite P14-P21 onto main (2026-12-02): coverage of the run's rewritten pages, re-accepted after taking main's ratchet; each count is under the branch's pre-rebase accepted level"
   }
 }
