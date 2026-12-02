@@ -8,7 +8,7 @@
  * (vocatives, force, linkers, …) stay flat at clause level.
  */
 
-import { isKindReference } from "./ast-walk.js";
+import { isKindReference, predicateAdjs } from "./ast-walk.js";
 import type {
   Clause,
   CoordShared,
@@ -236,9 +236,29 @@ function stanceJoinItems(units: Unit[], k: number): number {
   return same ? closes.length : 0;
 }
 
+/**
+ * A verbless clause's subject and predicate, as clause-level sisters, though the tree keeps the predicate in the noun's
+ * package: `z-Azozon | g-dog | h-always`, a stacked hinge pair as one predicate `z-rain | [g-only-if | [g-because | bl-cloud]]`
+ * (glosses.md#phrase-brackets). Undefined when the clause has no such predicate.
+ */
+function subjectAndPredicate(cur: Cursor, clause: Clause): GlossNode[] | undefined {
+  const unit = clause.units[0];
+  if (!clause.predicateAdj || unit?.kind !== "np") return undefined;
+  const item = unit.coord.parts[0]?.items[0];
+  if (item?.kind !== "package" || item.package.tag || item.package.adjCoord) return undefined;
+  const pack = item.package;
+  const preds = predicateAdjs(clause, pack.adjs);
+  if (preds.length === 0) return undefined;
+  const gl = pack.glAdj ? gPackage(cur, pack.glAdj) : undefined;
+  const own = pack.adjs.filter((adj) => !preds.includes(adj)).map((adj) => gPackage(cur, adj));
+  const subject = group([gl, cur.take(pack.head), ...own]);
+  const predicate = group(preds.map((adj) => gPackage(cur, adj)));
+  return [subject, predicate].filter((n): n is GlossNode => n !== undefined);
+}
+
 /** Clause units, then the sentence a stand-in opens. */
 function clauseNodes(cur: Cursor, clause: Clause): GlossNode[] {
-  const out = unitListNodes(cur, clause.units);
+  const out = unitListNodes(cur, clause.units, subjectAndPredicate(cur, clause));
   if (clause.dependent) {
     const orodo = cur.take(clause.dependent.orodo);
     if (orodo) out.push(orodo);
@@ -248,9 +268,9 @@ function clauseNodes(cur: Cursor, clause: Clause): GlossNode[] {
 }
 
 /** One unit list, with hook packages: extra noun `[in | b-house]`, from–to `[from | b-_9 | toward | b-_17]`, named hook `NAME[a | on | b]`. */
-function unitListNodes(cur: Cursor, units: Unit[]): GlossNode[] {
+function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNode[] {
   const out: GlossNode[] = [];
-  const nodes = units.map((u) => unitNodes(cur, u));
+  const nodes = units.map((u, k) => (k === 0 && first ? first : unitNodes(cur, u)));
   const kinds: NodeKind[] = [];
   const push = (node: GlossNode, kind: NodeKind = "plain"): void => {
     out.push(node);

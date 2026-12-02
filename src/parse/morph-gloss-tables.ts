@@ -199,6 +199,9 @@ export const POLAR_JOB: Record<string, string> = {
   oe: "decline-to-answer",
 };
 
+/** The mark on the hostless ability word's **-m** (`w-ABIL-able.abstract`, can-and-cant.md#ability-fallback). */
+export const ABIL_ABSTRACT = ".abstract";
+
 export const ABILITY_STANCE: Record<string, string> = {
   a: "able",
   o: "unable-temporary",

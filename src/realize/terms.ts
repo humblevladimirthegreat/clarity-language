@@ -18,6 +18,7 @@ import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingeLabel, hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
 import { holderLabel } from "./frames-stance.js";
+import { hostlessAbilityGloss, isHostlessAbility } from "./frames-ability.js";
 import { tableOf } from "./entries.js";
 import { TERM_ENTRIES } from "./tables.generated.js";
 import { blankTerm } from "./terms-blank.js";
@@ -300,6 +301,11 @@ function moodWord(frame: MeaningFrame, tables: ClassifyTables): string {
     if (frame.values.pos !== "w" || !isSakeWord(frame)) throw noRule(`a ${frame.key} frame on an adjective`);
     return sakeWordGloss(frame, tables);
   }
+  // The hostless ability word on `/w/` (can-and-cant.md#ability-fallback: `wodaxam guzemel`, *can be sleepy*).
+  if (frame.family === "ability") {
+    if (!isHostlessAbility(frame, "w")) throw noRule(`a ${frame.key} frame on an adjective`);
+    return hostlessAbilityGloss(frame, tables);
+  }
   const gloss = frame.values.gloss;
   const plain = !frame.party && !frame.content && !frame.inner?.length && !frame.details?.length && !frame.hosted && !frame.holderHost;
   if (!gloss || !plain || toneOf(frame) || !Object.keys(frame.values).every((key) => key === "gloss" || key === "ending")) {
@@ -557,6 +563,12 @@ function identityWord(detail: MeaningDetail, tables: ClassifyTables): string {
   return detail.hosted ? unit([word, landmarkOf(detail.hosted, tables)]) : word;
 }
 
+/** Two `/ɡ/` condition hinges on **-m** that share one hosted `bl-` word: one hinge (because-and-iff.md, `gebem gahum`). */
+function stacksHinge(first: MeaningDetail, second: MeaningDetail): boolean {
+  const hinge = (d: MeaningDetail) => d.key === "overlay:clause_hinge:g" && d.values.ending === "m" && isRelationWord(d, "g") && !!d.hosted;
+  return hinge(first) && hinge(second) && JSON.stringify(first.hosted) === JSON.stringify(second.hosted);
+}
+
 /** A predicate thing's word, its word-scope tone mark aside. */
 function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
   const [self, ...rest] = term.details;
@@ -578,6 +590,9 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   // A relation or hinge word as the predicate (relations.md#likeness: `zazozon gewem bladozal.`, because-and-iff.md:
   // "with no verb, the pair is what the sentence says about the noun, as a single hinge is"): its gloss, then its `bl-` word.
   if (self && !rest.length && isRelationWord(self, "g")) return plainWord(self, "g", undefined, tables);
+  // A stacked hinge pair as the predicate (because-and-iff.md: `zerulal gebem gahum blugalal.`, "the pair is what the
+  // sentence says about the noun"): the first hinge's word, then the second with the `bl-` word they share.
+  if (self && rest.length === 1 && stacksHinge(self, rest[0]!)) return unit([plainWord({ ...self, hosted: undefined }, "g", undefined, tables), plainWord(rest[0]!, "g", undefined, tables)]);
   if (!self || rest.length || self.key !== "slot:adj") throw noRule("a predicate that is not one plain adjective");
   const root = oneRoot(term, tables);
   if (self.values.root !== root) throw noRule("a predicate whose word is not its own root");

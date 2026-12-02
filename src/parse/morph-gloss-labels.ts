@@ -9,7 +9,7 @@ import { linkerEnglish } from "./linkers.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, ABILITY_STANCE, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
+import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, JOIN_JOB_STANDALONE, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, HOOK_JOB, HOOK_IN_CLAUSE, HOOK_EXTRA_NOUN, FORCE_JOB, FORCE_JOB_SOFT, FORCE_JOB_FOR_NOW, POLAR_JOB, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -429,6 +429,9 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
     // With no antecedent, a resumed host keeps its arrow, as a plain resume does (`vowuroxar` → `v-←walk-able`);
     // the hostless ability root's ending is no resume (`hodaxor` → `h-ABIL-unable-temporary`).
     if (word.ending === "r" && host !== "ABIL") return [`←${host}-${stance}`];
+    // The hostless ability root names no sense, so its abstract **-m** is marked (`wodaxam` → `w-ABIL-able.abstract`,
+    // can-and-cant.md#ability-fallback; `hodaxal` → `h-ABIL-able`).
+    if (host === "ABIL" && word.ending === "m") return [`${host}-${stance}${ABIL_ABSTRACT}`];
     return [`${host}-${stance}`];
   }
 

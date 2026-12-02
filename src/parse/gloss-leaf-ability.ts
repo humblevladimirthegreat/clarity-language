@@ -1,7 +1,7 @@
 /** Leaf family: ability words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import type { GlossIndex } from "./gloss-inverse.js";
 import { ENDINGS } from "./gloss-inverse.js";
-import { ABILITY_STANCE } from "./morph-gloss-tables.js";
+import { ABIL_ABSTRACT, ABILITY_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /** Ability stance label → its vowel after the `x` seam (can-and-cant.md#ability), reversed from `ABILITY_STANCE`. */
@@ -18,16 +18,19 @@ export function abilityTail(body: string): { host: string; vowel: string } | und
 /**
  * An ability word (can-and-cant.md#ability): the host root, `x`, the stance vowel, and the ending the host's sense
  * names (`v-sing-able` → `vozuyexal`, `v-expression-able` → `vozuyexam`); `ABIL` is the hostless ability root
- * (`h-ABIL-unable-temporary` → `hodaxol`), and a resumed host is **-r** (`v-←walk-able` → `vowuroxar`).
+ * (`h-ABIL-unable-temporary` → `hodaxol`), its **-m** marked (`w-ABIL-able.abstract` → `wodaxam`), and a resumed host
+ * is **-r** (`v-←walk-able` → `vowuroxar`).
  */
 export function abilityCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?(←)?(.+)$/);
   if (!leaf) return [];
-  const tail = abilityTail(leaf[3]!);
-  if (!tail) return [];
+  const abstract = leaf[3]!.endsWith(ABIL_ABSTRACT);
+  const tail = abilityTail(abstract ? leaf[3]!.slice(0, -ABIL_ABSTRACT.length) : leaf[3]!);
+  if (!tail || (abstract && (tail.host !== "ABIL" || leaf[2]))) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   const roots = tail.host === "ABIL" ? (index.ability ? [index.ability] : []) : [...(index.roots.get(tail.host) ?? [])];
-  const endings = leaf[2] ? ["r"] : ENDINGS;
+  const plain = tail.host === "ABIL" ? ENDINGS.filter((ending) => ending !== "m") : ENDINGS;
+  const endings = leaf[2] ? ["r"] : abstract ? ["m"] : plain;
   return roots.flatMap((root) => endings.map((ending) => `${pos}${root}x${tail.vowel}${ending}`));
 }
 

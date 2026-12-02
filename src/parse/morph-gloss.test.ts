@@ -323,6 +323,17 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("durl", "d-lest-clause");
     expectLine("darm", "d-that-clause.open");
     expectLine("hodaxol", "h-ABIL-unable-temporary");
+    // Its abstract -m is marked (can-and-cant.md#ability-fallback); -l stays plain.
+    expectLine("hodaxal", "h-ABIL-able");
+    expectLine("zazozon dogozel wodaxam guzemel vayebel.", "z-Azozon | [d-cat | [w-ABIL-able.abstract | g-sleepy]] | v-see");
+  });
+
+  it("a verbless clause's predicate stays a clause-level sister of its subject", () => {
+    // glosses.md#phrase-brackets: roles at clause level stay flat, with or without a following /h/ word.
+    expectLine("zazozon godozel hual.", "z-Azozon | g-dog | h-always");
+    expectLine("zodozel gonumul gelazem hual.", "[z-dog | g-angry] | g-big | h-always");
+    // A stacked /ɡ/ hinge pair is one predicate (because-and-iff.md).
+    expectLine("zerulal gebem gahum blugalal.", "z-rain | [g-only-if | [g-because | bl-cloud]]");
   });
 
   it("lexicon senses use packed role English when present", () => {

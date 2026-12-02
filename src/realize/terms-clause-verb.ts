@@ -10,5 +10,5 @@ import { claimGloss } from "./claim.js";
 
 /** A clause in the verb's place: its claim's words in one bracket. */
 export function clauseVerb(term: Extract<MeaningTerm, { kind: "clause" }>, tables: ClassifyTables): string {
-  return `[${claimGloss(term.reading, tables, { standalone: true, item: true }, true)}]`;
+  return `[${claimGloss(term.reading, tables, { standalone: true, item: true })}]`;
 }

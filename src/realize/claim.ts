@@ -160,7 +160,7 @@ function bodyPieceTable(): Readonly<Partial<Record<string, BodyPiece>>> {
  * gap is found in; each other position is a piece that reads the context, and the positions join in the order
  * body-order.ts gives.
  */
-function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependent: boolean, listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string> } {
+function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string> } {
   const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
   const { style, tags } = said;
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
@@ -308,33 +308,7 @@ function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], dependen
   const body = positions.slice(0, clauseAt).flatMap(fill);
   standIns.check(body);
   const whole = [...body, ...positions.slice(clauseAt).flatMap(fill)];
-  const kept = !claim.verb && roles.length === 1 && !!claim.roles.z;
-  const thing = claim.roles.z?.kind === "thing";
-  return { body: kept ? lonePackage(whole, before, predicate, dependent, thing) : whole, restMarks };
-}
-
-/**
- * A lone noun and its `/ɡ/` predicate, written next to each other, as one package (predication.md#property-is-adj):
- * a noun with its own `/ɡ/` words always (`zodozel gonumul gelazem.` = [z-dog | g-angry | g-big]), a bare noun when
- * any other word is in its body (`zazozon guzemel hwuzel.` = [z-Azozon | g-sleepy] | h-…) or the clause is a
- * dependent one. A universal's restriction package stays closed (`zual gavulul gohamul.` = [z-everything | g-fire] |
- * g-hot); `zazozon guzemel.` and `yel zodozel gelazem.` (only act words before) stay unbracketed.
- */
-function lonePackage(body: string[], before: readonly string[], predicate: readonly string[], dependent: boolean, thing: boolean): string[] {
-  const plain = predicate.length === 1 && /^g-[^\s|[\]]+$/.test(predicate[0]!);
-  // A predicate with its `bl-` word (`[g-IDENTITY | bl-Azozon]`, longer-chains.md#complex-chaining) packages as one word does.
-  // A feeling's stimulus word with its `/w/` feeling words (how-you-feel.md#feeling-word: `zezuyol wawethumel goyom`),
-  // with or without its `bl-` word, packages as one word does too.
-  const word = "[^\\s|[\\]]+";
-  const feeling = predicate.length === 1 && new RegExp(`^\\[(\\[)?(w-${word} \\| )+g-stimulus\\]( \\| bl-.*\\])?$`).test(predicate[0]!);
-  const hosting = feeling || (predicate.length === 1 && /^\[g-[^\s|[\]]+ \| bl-/.test(predicate[0]!));
-  if (before.length !== 1 || !(plain || hosting)) return body;
-  const at = body.indexOf(before[0]!);
-  if (at < 0 || body[at + 1] !== predicate[0]) return body;
-  const noun = before[0]!;
-  const packaged = isGPackage(noun) ? (thing ? noun.slice(1, -1) : undefined) : /^z-[^\s|[\]]+$/.test(noun) && (dependent || body.length > 2) ? noun : undefined;
-  if (packaged === undefined) return body;
-  return [...body.slice(0, at), `[${packaged} | ${predicate[0]}]`, ...body.slice(at + 2)];
+  return { body: whole, restMarks };
 }
 
 /**
@@ -357,7 +331,7 @@ function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[],
  * {@link Unrealized}. The stages run in the order a part's gap is found in: the stance list, the links, the clause
  * frames, the stance words, the body, then the tone marks.
  */
-export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }, dependent = false): string {
+export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }): string {
   const listClauses: ClauseTerm[] = [];
   const slots = frameSlots(view, tables, listClauses);
   // A join on -r in a fill-ask question is the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list).
@@ -365,28 +339,11 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   const said = linkWords(view, tables, style);
   clauseFrames(slots);
   // The stand-in words, made before the stance words so a channel's grounds (evidentiality.md#evidence-clause) is one.
-  const standIns = standInWords(view, (reading) => claimGloss(reading, tables, said.style, true));
+  const standIns = standInWords(view, (reading) => claimGloss(reading, tables, said.style));
   const late = placeStanceWords(slots, view.claim.clauses ? undefined : (term) => standIns.clause(term, "bl"));
   // A clause join is its members with its join words between them, after the opening words (joins.md#clause-joins).
   const joined = view.claim.clauses && attempt("claim", () => joinedBody(view, slots, late, said.resumes, (reading) => claimGloss(reading, tables)), [PLACEHOLDER]);
-  const { body, restMarks } = joined ? { body: joined, restMarks: new Map<string, string>() } : bodyPieces(slots, said, late, dependent, listClauses, standIns);
+  const { body, restMarks } = joined ? { body: joined, restMarks: new Map<string, string>() } : bodyPieces(slots, said, late, listClauses, standIns);
   return toneMarked(slots, said, body, restMarks);
 }
 
-/** A noun package with only `/ɡ/` words after its head, one bracket (`[z-dog | g-angry]`, `[z-dog | [g-if | bl-cloud]]`). */
-function isGPackage(piece: string): boolean {
-  if (!piece.startsWith("[z-") || !piece.endsWith("]")) return false;
-  const items: string[] = [];
-  let depth = 0;
-  let start = 1;
-  for (let i = 1; i < piece.length - 1; i++) {
-    if (piece[i] === "[") depth++;
-    else if (piece[i] === "]" && --depth < 0) return false;
-    else if (depth === 0 && piece.startsWith(" | ", i)) {
-      items.push(piece.slice(start, i));
-      start = i + 3;
-    }
-  }
-  items.push(piece.slice(start, -1));
-  return depth === 0 && items.length > 1 && items.slice(1).every((item) => /^\[?g-/.test(item));
-}
