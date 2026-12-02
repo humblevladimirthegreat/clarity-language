@@ -1257,7 +1257,7 @@
     ]
   },
   "src/interpret/equal.test.ts": {
-    "hash": "38a34a9922d6",
+    "hash": "0852562a578c",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1389,7 +1389,7 @@
     "reads": []
   },
   "src/lexicon-published-lint.test.ts": {
-    "hash": "1ac7e3868425",
+    "hash": "769c32922e61",
     "reads": []
   },
   "src/lexicon-search.test.ts": {
@@ -1564,7 +1564,7 @@
     "reads": []
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "d3514f7fdbbc",
+    "hash": "04199c9b7f38",
     "reads": [
       "docs/grammar/"
     ]
@@ -1578,7 +1578,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "0ef7d05cd4dc",
+    "hash": "9116d9611aba",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1593,7 +1593,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "a4ae660de8b8",
+    "hash": "4be018e16668",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -1850,7 +1850,7 @@
     "reads": []
   },
   "src/realize/terms-pronoun.test.ts": {
-    "hash": "fe5860889c71",
+    "hash": "defa6f59e520",
     "reads": []
   },
   "src/realize/terms-quote.test.ts": {
