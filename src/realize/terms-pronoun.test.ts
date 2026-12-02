@@ -50,4 +50,16 @@ describe("realizer: the pronoun term entry", () => {
       assert.ok(PRONOUN_TERMS.keys.some((kind) => kinds.has(kind)), text);
     }
   });
+
+  it("writes a house name's resume with no antecedent by the name (glosses.md#house-cast)", () => {
+    for (const text of ["zazozor vehohel.", "zazozorx vehohel."]) assert.deepEqual(realized(text).out, [text], text);
+  });
+
+  it("writes a role pointer back to a cite as the pointer (spans-as-words.md#span-noun)", () => {
+    const [cite, view] = project(readTurn("zalazun d[azozon] vezuyol. zahelan dwuder varuyol.", tables), tables);
+    const before = realize(cite!, tables);
+    assert.ok("ageben" in before);
+    const out = realize(view!, tables, { context: [before] });
+    assert.ok("ageben" in out && out.ageben === "zahelan dwuder varuyol.", JSON.stringify(out));
+  });
 });

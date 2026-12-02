@@ -2,7 +2,7 @@
  * Pronouns as role terms (pronouns.md): the `TERM_REALIZERS` entry for the `pronoun` kind, with its head word's
  * helpers: the generic and topic pronouns, tag pronouns, resumes, role pointers and role compounds.
  */
-import { CLOSED } from "../closed-roots.js";
+import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ROLE_REACH } from "./built.js";
 import { Unrealized } from "./gaps.js";
@@ -72,13 +72,17 @@ function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: strin
   const values = term.values ?? {};
   // A tag pronoun is its tag vowels and ending (tag-pronouns.md#naming-with-a-tag); reading it binds it again.
   if (values.tag) return `${pos}-${tagLabel(values)}`;
-  // A `-r` that reaches nothing earlier, the one you both already know (pronouns.md#resume-r), by its own root.
+  // A `-r` that reaches nothing earlier, the one you both already know (pronouns.md#resume-r), by its own root: a
+  // house name's by the name (glosses.md#house-cast: `z-←Azozon`), else the root's concrete sense.
   if (!term.antecedent && values.ending === "r" && values.root && !values.sense) {
-    const known = leafOf(pos, values.root, "l", tables);
+    const house = HOUSE_CAST.some((name) => CLOSED[name] === values.root);
+    const known = leafOf(pos, values.root, house ? "n" : "l", tables);
     return `${pos}-←${known.slice(pos.length + 1)}`;
   }
   if (!term.antecedent) throw noRule("a pronoun with no antecedent");
   if (term.bind === "role") return roleResumeLeaf(term, values, pos, tables);
+  // A pinned resume glosses as a plain one (`d-←dog` for `dodozerl`), and a line is spelled alone before it is spelled
+  // after its turn's earlier lines, so the pin is lost where it matters (resume-sense.md#resume-sense).
   if (values.sense) throw noRule("a resume pinned to a sense");
   if (values.ending === "l") {
     const copied = term.antecedent;
@@ -94,7 +98,8 @@ function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: strin
   if (term.antecedent.kind === "number") return `${pos}-←${resumedNumberLabel(term.antecedent)}`;
   const thing = referent(term.antecedent);
   // A list has no resume (joins.md#and-lists-a): "A role pointer back to that role picks up the whole group."
-  if (!thing && term.antecedent.kind === "list" && term.bind === "pointer") return pointerLeaf(values, pos);
+  // A span is an ordinary noun, so a role pointer picks it up too (spans-as-words.md#span-noun: `dwuder`, *that quote*).
+  if (!thing && term.bind === "pointer") return pointerLeaf(values, pos);
   if (!thing) throw noRule(`a resume of a ${term.antecedent.kind} term`);
   // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
   const named =
