@@ -62,6 +62,11 @@ Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its ke
 -reader gaps found by newcomer-rewrite-leftovers P1:
   -a `/w/` degree word right before a `/th/` feeling word is dropped silently: `wamezem thawethumem.` gives only `frame sake lexReading:sake` with `unread` empty (before a `/w/` feeling word it gives `{degree slot:w wamezem}`)
   -a `/ɡ/` unit plus number (`zodozel gozerom gradol`) reads as two separate adjectives on the head noun, with no measure grouping
+-reader and doc gaps found by newcomer-rewrite-leftovers P2:
+  -`ozowum` is in neither `overlay:of_relation` set, so the reader takes `gozowum` as a plain adjective
+  -interpreter.md's `restrictor` row says each occasion is one simple content word, which contradicts more-occasions.md (an `/h/` word with its `/b/` word)
+  -of-relations.md says *six roots* in one place and *seven roots, each with its `/h/` form* in another
+  -english.md's *goal reached* and `al` rows state a rule that locative-relations.md, the page they point to, does not
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
