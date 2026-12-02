@@ -101,7 +101,7 @@ export type MeaningTerm =
   | ({ kind: "speaker" | "listener" | "we"; values?: Record<string, string> } & Attached)
   | ({ kind: "blank"; values?: Record<string, string> } & Attached)
   | ({ kind: "pronoun"; sort?: "generic" | "topic"; bind?: AnaphorKind; antecedent?: MeaningTerm; values?: Record<string, string> } & Attached)
-  | ({ kind: "literal"; payload: string } & Attached)
+  | ({ kind: "literal"; payload: string; values?: Record<string, string> } & Attached)
   | ({ kind: "number"; stem: NumberStem; values?: Record<string, string> } & Attached)
   | {
       kind: "list";
@@ -286,7 +286,7 @@ export class Projector {
             ...attached(term),
           };
         case "literal":
-          return { kind: "literal", payload: term.payload, ...attached(term) };
+          return { kind: "literal", payload: term.payload, values: opt(term.values, (values) => ({ ...values })), ...attached(term) };
         case "number":
           return { kind: "number", stem: structuredClone(term.stem), values: opt(term.values, (values) => ({ ...values })), ...attached(term) };
         case "list":

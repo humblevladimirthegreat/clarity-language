@@ -95,7 +95,7 @@ export function spanTerm(word: LexWord, here: Here): Term {
   if (family.kind !== "writingSpan") return thing(word);
   // An opaque span, an empty one, or a named span (a title, spans-as-words.md) is a literal term.
   if (family.bracket === "<" || !family.payload.trim() || family.marks.includes("@") || family.marks.includes("^@")) {
-    return { kind: "literal", word, payload: family.payload };
+    return { kind: "literal", word, payload: family.payload, values: wordValues(word) };
   }
   const aside = asideDetail(word, here);
   if (aside) {
@@ -282,7 +282,7 @@ export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
 function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   // A mention marker before a span: the span is a literal term (spans-as-words.md#mention).
   const mention = pkg.glAdj?.word.reading === "mention" && pkg.head.family.kind === "writingSpan";
-  const term = mention && pkg.head.family.kind === "writingSpan" ? ({ kind: "literal", word: pkg.head, payload: pkg.head.family.payload } as Term) : headTerm(pkg.head, here, clause);
+  const term = mention && pkg.head.family.kind === "writingSpan" ? ({ kind: "literal", word: pkg.head, payload: pkg.head.family.payload, values: wordValues(pkg.head) } as Term) : headTerm(pkg.head, here, clause);
   // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
   // adjectives flat, so only the ones outside it are read one by one.
   const inList = pkg.adjCoord ? gPackagesOf(pkg.adjCoord) : new Set<GPackage>();

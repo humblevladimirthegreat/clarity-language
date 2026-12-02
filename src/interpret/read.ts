@@ -12,6 +12,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
 import { titledPhrases } from "../parse/scope.js";
+import { visitUnit } from "../parse/ast-walk.js";
 import { isGenericPronoun } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
 import type {
@@ -219,6 +220,23 @@ function occasionOf(word: LexWord, here: Here, clause: Clause): Frame | undefine
   return scoped ? here.reading.frames.find((f) => f.occasions && f.words[0] === scoped.word) : undefined;
 }
 
+/**
+ * The noun a hook on its left describes (extra-noun-hooks.md: "It goes right after a noun"; "A hook and its `/b/` right
+ * after a landmark … describe that landmark"): the term of the last noun the unit before the hook read, if it has one.
+ * The hook is that term's detail, as a hook inside a noun phrase is: this gives the term's details.
+ */
+function leftDetails(unit: Unit, here: Here, clause: Clause): Detail[] | undefined {
+  const before = clause.units[clause.units.indexOf(unit) - 1];
+  if (!before) return undefined;
+  const words: LexWord[] = [];
+  visitUnit(before, { word: (w) => words.push(w) });
+  const last = words.filter((w) => w.pos !== "w").at(-1);
+  const term = last ? here.ctx.terms.get(last) : undefined;
+  if (!term || !("details" in term)) return undefined;
+  const host = term as { details?: Detail[] };
+  return (host.details ??= []);
+}
+
 function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Clause): void {
   const word = unit.word;
   switch (unit.job) {
@@ -261,7 +279,7 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
       if (list) {
         detail.values.role = "distribute";
         list.sharedDetails = [...(list.sharedDetails ?? []), detail];
-      } else here.reading.claim.details.push(detail);
+      } else (unit.onLeft ? leftDetails(unit, here, clause) : undefined)?.push(detail) ?? here.reading.claim.details.push(detail);
       here.pendingHook = detail;
     }
   }

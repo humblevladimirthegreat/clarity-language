@@ -124,6 +124,23 @@ export function numberBody(stem: NumberStem): string {
   return `${marker}${stem.digitlessExp ?? ""}${stem.groups.map(formatNumberGroup).join(",")}`;
 }
 
+/**
+ * A span's own marks (spans.md#exact-approximate-proper): its `bracket` (`[` a cite, `<` opaque, `(` an aside), its
+ * `marks` before the bracket (`~` approximate, `@` a name, `^@` one of a title), an editorial `close` just inside a
+ * cite's or aside's closing bracket (`#`, `|`; span-nesting.md#close-forms-complete-editorial-close-all), and its
+ * letter as `pos`, which says what the span is or, for an aside, what it comments on (spans.md#asides-th).
+ */
+function spanValues(word: LexWord): Record<string, string> {
+  const family = word.family;
+  if (family.kind !== "writingSpan") return {};
+  const values: Record<string, string> = { bracket: family.bracket };
+  if (family.marks.length > 0) values.marks = family.marks.join("");
+  const close = family.bracket === "<" ? "" : (family.payload.trim().match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/)?.[1] ?? "");
+  if (close) values.close = close;
+  if (word.pos) values.pos = word.pos;
+  return values;
+}
+
 export function wordValues(word: LexWord): Record<string, string> {
   const family = word.family;
   const values: Record<string, string> = {};
@@ -143,6 +160,7 @@ export function wordValues(word: LexWord): Record<string, string> {
   if (family.kind === "tag") values.tag = family.vowels.join("");
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
   if (family.kind === "hook" && word.ending) values.series = family.form.slice(0, -word.ending.length);
+  if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   if (word.overlay) values.gloss = word.overlay.gloss;
   if (word.ending && family.kind !== "say") values.ending = word.ending;
   // A plural `-x` on the word (plurality.md#associative).
@@ -214,7 +232,11 @@ export function frameOf(key: string, word: LexWord | undefined, here: Here | und
     return { family: "unknown", construction: constructionFor(key, word), key, anchor: "", words: word ? [word] : [], values: {} };
   }
   const family = row.cls.slice("frame:".length) as Frame["family"];
-  return { family, construction: constructionFor(key, word), key, anchor: row.anchor, words: word ? [word] : [], values: word ? wordValues(word) : {} };
+  const values = word ? wordValues(word) : {};
+  // An opaque span's frame (a loan word on a describing letter, `h<allegro>`; spans.md#pos) has no readings to hold its
+  // words, so it keeps them.
+  if (word?.family.kind === "writingSpan" && word.family.bracket === "<") values.payload = word.family.payload;
+  return { family, construction: constructionFor(key, word), key, anchor: row.anchor, words: word ? [word] : [], values };
 }
 
 /** Urges with no landmark: STAYING, HELD, UNPLACED (how-you-feel.md#urge-landmark). */
@@ -249,6 +271,9 @@ export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined)
   if (frame.holderHost) out.values = { ...holderHostValues(frame.word, tables), ...out.values };
   // A reaction is its root under `/y/` (speech-moves.md#interjections-reactions): the root is what it reacts with.
   if (frame.key === "edge:interjection" && frame.word?.family.kind === "content") out.values.root = frame.word.family.roots.join("");
+  // A span with no term of its own (an opaque reaction `y<…>`, a loan word on a describing letter `h<…>`; spans.md#pos,
+  // spans.md#y-spans) keeps its words on the frame.
+  if (frame.word?.family.kind === "writingSpan") out.values.payload = frame.word.family.payload;
   // A stance word built on an ordinary root (speech-manner.md#speech-manner, clause.md#stance-th): the root is the stance.
   if (frame.key === "slot:th" && frame.word?.family.kind === "content") out.values.root = frame.word.family.roots.join("");
   return {
@@ -381,6 +406,8 @@ function linkValues(word: LexWord, kind: LinkKind): Record<string, string> {
   // it was built, its stem as the root, as a built detail does (builtValues).
   if (kind === "linker" && !gloss) {
     if (family.kind === "content") values.root = family.roots.join("");
+    // A topic span (`x[odoze]`, `x@[onuren alazun]`; spans-as-words.md) is its words, with its bracket and marks.
+    if (family.kind === "writingSpan") values.payload = family.payload;
     const built = builtValues(word);
     if (built.built) Object.assign(values, built, { root: stemOf(word) });
   }

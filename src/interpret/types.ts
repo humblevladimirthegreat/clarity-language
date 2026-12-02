@@ -181,7 +181,7 @@ export type Term =
       details?: Detail[];
       frames?: Frame[];
     }
-  | { kind: "literal"; word: LexWord; payload: string; details?: Detail[]; frames?: Frame[] }
+  | { kind: "literal"; word: LexWord; payload: string; values?: Record<string, string>; details?: Detail[]; frames?: Frame[] }
   | {
       kind: "number";
       word: LexWord;
