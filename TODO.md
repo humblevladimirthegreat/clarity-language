@@ -34,8 +34,6 @@ Finger code (experimental, docs/grammar/finger-code.md; remove the warning once 
 -speech edges (phonology.md#speech-edges): the finger code has its word and sentence rests, but no channel renders the scope-island break (the next beat half a beat late, before and after the island)
 -render parsed doc examples through the finger code (the site player covers typed text only)
 
-Grammar gaps (points the lesson rewrites left out because no grammar page states them; state each on its owning page, then teach it). Gaps logged before 2026-12-01 moved to `grammar-gaps.md`, `unsure-defaults.md` and `reading-realizer.md`. None are logged until `grammar-gaps.md` closes; later ones go here for a follow-up batch:
-
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
 -apology
