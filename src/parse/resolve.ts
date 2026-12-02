@@ -38,10 +38,11 @@ import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { endsAt, slotRow } from "./discourse-slots.js";
 import { isTopicCompound, isTopicSpan, linkerEnglish, topicEffect } from "./linkers.js";
+import { bindLatest, bindContent } from "./resolve-anaphor.js";
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
-type Antecedent =
+export type Antecedent =
   | { kind: "content"; word: LexWord; stem: string; sense?: "l" | "m" }
   | { kind: "number"; word: LexWord; identity: string }
   | { kind: "roleFrame"; word: LexWord; stem: string };
@@ -71,7 +72,7 @@ type Topic = { word: LexWord; key: string };
 /** A landmark in play (hooked-joins.md#hooked-joins-point-back): a hook's `/b/`, a hosted `bl-` word, or a hooked join's. */
 type Landmark = { word: LexWord; time: boolean };
 
-type Ctx = {
+export type Ctx = {
   /** The left edge of the turn being walked: a greeting is said with nothing on it (word-endings.md#greeting). */
   turnLeft?: Utterance["left"];
   antecedents: Antecedent[];
@@ -274,7 +275,7 @@ function isPointer(word: LexWord): boolean {
  * The person a seam's own **-r** resumes: a holder's (`thevemazawar`, holder.md#naming-a-holder) or a viewpoint lateral's facing
  * anchor (`howuhethuzozer`, viewpoint.md#viewpoint-laterals).
  */
-function holderRoots(word: LexWord): string[] {
+export function holderRoots(word: LexWord): string[] {
   const family = word.family;
   if (family.kind !== "x") return [];
   if (family.xFamily === "holder" || (family.xFamily === "lateral" && !family.landmark)) return family.rightRoots ?? [];
@@ -289,25 +290,6 @@ function isContentAnaphor(word: LexWord): boolean {
   if (word.family.kind === "hook") return false;
   if (isNumberAnaphor(word) || isRoleAnaphor(word) || isPointer(word)) return false;
   return contentRoots(word).length > 0 || holderRoots(word).length > 0;
-}
-
-function bindLatest(antecedents: Antecedent[], pred: (item: Antecedent) => boolean): LexWord | undefined {
-  for (let i = antecedents.length - 1; i >= 0; i--) {
-    const item = antecedents[i]!;
-    if (pred(item)) return item.word;
-  }
-  return undefined;
-}
-
-function bindContent(ctx: Ctx, pronoun: LexWord): void {
-  const holder = holderRoots(pronoun);
-  const stem = holder.length > 0 ? holder.join("x") : wholeStem(pronoun);
-  const sense = pronoun.resumeSense;
-  const antecedent = bindLatest(
-    ctx.antecedents,
-    (item) => item.kind === "content" && item.stem === stem && (!sense || item.sense === sense),
-  );
-  ctx.anaphors.push({ pronoun, kind: "content", antecedent });
 }
 
 function bindNumber(ctx: Ctx, pronoun: LexWord): void {
