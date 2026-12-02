@@ -17,8 +17,9 @@ A rank join puts the listed items in order: a tie, the order reversed, or a rout
 
 ### Rank joins {#rank-joins}
 <a id="priority-ranking-e"></a>
+<!-- Agent summary: tie = a rank join with two vowels, `o` then `e`: closed `zoel`, open `zoem`. *A is as ADJ as B* = the names, the tie, then the adjective right after it (`zazozon zalazun zoel gamahum.`); the adjective grades the whole list. In a tie the order of the names does not matter (`zalazun zazozon zoel gamahum.` = the same claim). Ending: `zoel` = exact match; `zoem` = *about as … as* (`zazozon zalazun zoem gamahum.`); unsure → `zoem`. Near miss: plain rank `zol` in the same place ranks the first name higher (`zazozon zalazun zol gamahum.` = more challenging than). *More* / *most* and *least* = `o` / `uo` + the same shared adjective. -->
 
-When English would say two people are *as ADJ as* each other, use a tie: a rank join with two vowels, `o` then `e` (**`zoel`**, or open **`zoem`**). Write the names, then the tie, then the adjective right after it, so the adjective grades the whole list. In a tie, the order of the names does not matter.
+When English would say two people are *as ADJ as* each other, use a tie: a rank join with two vowels, `o` then `e` (**`zoel`**, or open **`zoem`**). Write the names, then the tie, then the adjective right after it, so the adjective grades the whole list.
 
 > `zazozon zalazun zoel gamahum.`
 >
@@ -26,11 +27,36 @@ When English would say two people are *as ADJ as* each other, use a tie: a rank 
 >
 > "Azozon is as challenging as Alazun."
 
+In a tie, the order of the names doesn't matter. Swap them and you've made the same claim:
+
+> `zalazun zazozon zoel gamahum.`
+>
+> [z-Alazun | z-Azozon | z-equal-rank | g-challenge]
+>
+> "Alazun is as challenging as Azozon."
+
+The ending says how close the match is. Closed `zoel` is an exact match, and open `zoem` is *about as … as*. If you can't tell whether the match is exact, say `zoem`, as with any ending you choose from a set ([when you're not sure](/knowing#when-unsure)).
+
+> `zazozon zalazun zoem gamahum.`
+>
+> [z-Azozon | z-Alazun | z-equal-rank.open | g-challenge]
+>
+> "Azozon is about as challenging as Alazun."
+
+Plain rank `zol` goes in the same place as the tie, and there the order of the names does matter, because the first name ranks higher:
+
+> `zazozon zalazun zol gamahum.`
+>
+> [z-Azozon | z-Alazun | z-rank/more | g-challenge]
+>
+> "Azozon is more challenging than Alazun."
+
 **Compare with:** *more / most* and *least* use `o` / `uo` plus the same shared adjective ([comparatives](/comparatives)).
 
 ### *Everything but*, *last first*, *anything but these* {#invert-u-stacks}
+<!-- Agent summary: a leading `u` inverts the vowel after it. `ua` (invert add) = *everything but* the listed (`zedudal zogudal zual`); `ue` (invert menu) = *anything but* the listed, a free choice outside the list (`zedudal zogudal zuel`); `uo` (invert rank) = the ranking reversed, *A after B after C*, last first (`zazozon zalazun zahelan zuol`; with `zol` the first name ranks highest). What *everything* / *anything* ranges over = context, or a SHARED `/ɡ/` that names the kind (`zual gogozel` = every cat). Endings: *optional* = plain `…em` only; on `ue`, `-m` leaves the list open (`zedudal zogudal zuem`). `-r` only on one-vowel `a` / `o` / `e` / `u`. Near miss: plain `u` = *not* / *none of* the listed (`zedudal zogudal zul` = neither tea nor coffee), not an invert stack. Cues: `u` ≈ undo + `a` ≈ add / `o` ≈ rank / `e` ≈ choice. -->
 
-You already know *everything but* (`ua`): a leading `u` inverts the add vowel `a`. It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list. So one join word says *last first* or *anything but these*.
+You already know *everything but* (`ua`): a leading `u` inverts the add vowel `a`, which turns *these items* into *all but these items*. It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list. So one join word says *last first* or *anything but these*.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -38,44 +64,100 @@ You already know *everything but* (`ua`): a leading `u` inverts the add vowel `a
 | `uo` | invert rank | *A after B after C* (last first) | `u` ≈ undo + `o` ≈ rank |
 | `ue` | invert menu | *anything but* the listed (free choice outside) | `u` ≈ undo + `e` ≈ choice |
 
-What *everything* or *anything* ranges over comes from context, or from a [SHARED](list-structure.md#shared-after-the-join) `/ɡ/` that names the kind. Only plain `…em` means *optional*; on `ue`, `-m` leaves the list open as usual. `-r` still attaches only to one-vowel `a` / `o` / `e` / `u`.
+`ua` and `ue` both set the listed items aside. `ua` then takes all the rest, and `ue` offers the rest as a free choice:
 
 > `zedudal zogudal zual`
 >
 > [z-tea | z-coffee | z-everything-but]
 >
-> "everything but tea and coffee."
+> "everything but tea and coffee"
+
+> `zedudal zogudal zuel`
+>
+> [z-tea | z-coffee | z-anything-but]
+>
+> "anything but tea and coffee"
+
+Which things *everything* or *anything* covers comes from context, or from a [SHARED](list-structure.md#shared-after-the-join) `/ɡ/` that names the kind. SHARED is a word right after the join word: *every cat* is `zual gogozel`.
+
+`uo` reverses the ranking of the same names. With plain `o` the first name ranks highest, and with `uo` it ranks last:
+
+> `zazozon zalazun zahelan zol`
+>
+> [z-Azozon | z-Alazun | z-Ahelan | z-rank/more]
+>
+> "Azozon before Alazun before Ahelan"
 
 > `zazozon zalazun zahelan zuol`
 >
 > [z-Azozon | z-Alazun | z-Ahelan | z-rank/less]
 >
-> "Azozon, Alazun, Ahelan, from last to first."
+> "Azozon, Alazun, Ahelan, from last to first"
 
-**Compare with:** plain `u` is *not* / *none of* the listed, not an invert stack. *Every cat* uses SHARED kind after `zual`: `zual gogozel`.
+On `ue`, open `-m` leaves the list open, as it does on an and-list: `zedudal zogudal zuem` is *anything but tea and coffee (and possibly more)*. It doesn't mean *optional*, which is the reading of plain `…em` only. The ending `-r`, for a member you aren't naming, attaches only to a join with one vowel (`a`, `o`, `e` or `u`), so none of these three two-vowel stacks takes it.
+
+**Compare with:** plain `u` is *not* / *none of* the listed, not an invert stack. It only denies the items:
+
+> `zedudal zogudal zul`
+>
+> [z-tea | z-coffee | z-not]
+>
+> "neither tea nor coffee"
 
 ### In order: *A, then B* {#route-ao}
+<!-- Agent summary: *A, then B* (an itinerary, a turn order, *from 3 to 5*) = the items in that order, closed with `ao` (`zazozon zalazun zahelan zaol`). First item = where the sequence starts, not the winner; rank `o` would put the first item at the top (`zazozon zalazun zahelan zol` = Azozon before Alazun before Ahelan). Open `zaom` = *roughly A, then B* (`zazozon zalazun zaom`). One item: `zazozon zaol` = *start with Azozon* / *from Azozon on*; `zazozon zaom` = *maybe start with Azozon*. Standalone: `zaol` = *in no particular order* / *any order*; `zaom` = *not sure where to start*. A route does not say which item is better; with a SHARED quality it sorts the list from low to high (`zazozon zalazun zahelan zaol gamahum.`). Two numbers in a route = two values in order (`zragel zrazal zaol` = 3, then 5). Cue: `a` ≈ add, then `o` ≈ rank: *and then*. -->
 
-When English says *A, then B* (an itinerary, a turn order, *from 3 to 5*), write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner. Rank `o` would instead put the first item at the top (*A matters more than B*).
+When English says *A, then B* (an itinerary, a turn order, *from 3 to 5*), write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner.
 
 > `zazozon zalazun zahelan zaol`
 >
 > [z-Azozon | z-Alazun | z-Ahelan | z-in-order]
 >
-> "Azozon, then Alazun, then Ahelan."
+> "Azozon, then Alazun, then Ahelan"
+
+Rank `o` on the same names would instead put the first item at the top (*A matters more than B*):
+
+> `zazozon zalazun zahelan zol`
+>
+> [z-Azozon | z-Alazun | z-Ahelan | z-rank/more]
+>
+> "Azozon before Alazun before Ahelan"
+
+The table gives the route with two or more items, with one, and with none.
 
 <!-- cheat-sheet: joins-hooks -->
-| Arity | Closed `-l` | Open `-m` |
+| Items before the join | Closed `-l` | Open `-m` |
 |-------|---------------|-------------|
 | Multi (2+) | `A B zaol` *A, then B* | `A B zaom` *roughly A, then B* |
 | Single-item | `X zaol` *start with X* / *from X on* | `X zaom` *maybe start with X* |
 | Standalone | `zaol` *in no particular order* / *any order* | `zaom` *not sure where to start* |
 
-A route does not say which item is better. With a SHARED quality it sorts the list from low to high. Two numbers in a route are two values in order (`zragel zrazal zaol` = *3, then 5*). (cue: `a` ≈ add + `o` ≈ rank: *and then*)
+With two or more items, closed `-l` gives the order and open `-m` gives it roughly:
+
+> `zazozon zalazun zaom`
+>
+> [z-Azozon | z-Alazun | z-in-order.open]
+>
+> "roughly Azozon, then Alazun"
+
+One item before the join is where the route starts: `zazozon zaol` is *start with Azozon* or *from Azozon on*, and open `zazozon zaom` is *maybe start with Azozon*. The join alone is a route with no items. `zaol` is then *in no particular order* or *any order*, and `zaom` is *not sure where to start*.
+
+A route does not say which item is better. With a SHARED quality it sorts the list from low to high:
+
+> `zazozon zalazun zahelan zaol gamahum.`
+>
+> [z-Azozon | z-Alazun | z-Ahelan | z-in-order | g-challenge]
+>
+> "Azozon, Alazun, Ahelan, from least to most challenging."
+
+Two numbers in a route are two values in order: `zragel zrazal zaol` is *3, then 5*. (cue: think of `a` as *add*, then `o` as *rank*: *and then*)
 
 ### Rank with one item or none {#rank-single-standalone}
+<!-- Agent summary: a rank join closes a list of one item, or of none, like the set joins. Both tables hold the same eleven join words; count the items before the join. Vowels: `o` rank, `oe` tie, `ao` route, `uo` last place. Endings: `-l` closed, `-m` open, `-n` fixed phrase (`on`, `oen`), `-r` unspecified member (`or`). One item: `zazozon zol` = *only Azozon matters*, `zazozon zom` = *mainly Azozon*; `zazozon zuol` = *Azozon last*, `zazozon zuom` = *mainly leave Azozon for last*; `zazozon zoel` / `zazozon zoem` = equal priority to Azozon, closed / soft; `zazozon zaol` = *start with Azozon*; `zazozon zon` = *Azozon first* (fixed phrase) / *Azozon, as usual*; `zedudal zor` = *preferably some tea*. + SHARED scale: `zol` → superlative, `zuol` → *least* (`zazozon zuol gamahum.`). Standalone: `zol` = nothing on top (*no favorite*; + SHARED scale *there is no biggest*); `zuol` = nothing at the bottom (*no least-favorite*, no veto); neither = tied (that is `zoel`, *it's a draw*) or *whichever is on top* (that is `zor`); `-l` = a fact about the set, `-m` = you know of none. -->
 
-You already know single-item *just X* and standalone *nothing*. A rank join takes one item, or none, the same way: a rank of one, a tie of one, a route start, or a last place. So one join word can say *only X matters*, *X last*, or *it's a draw*.
+You already know single-item *just X* and standalone *nothing*: a join can close a list of one item, or of none. A rank join takes one item, or none, the same way: a rank of one, a tie of one, a route start, or a last place. So one join word can say *only X matters*, *X last*, or *it's a draw*.
+
+Both tables below hold the same eleven join words, and you can learn them as four vowels and four endings. The vowels are `o` for rank, `oe` for a tie, `ao` for a route, and `uo` for last place. The endings are closed `-l`, open `-m`, `-n` for a fixed phrase (in these tables on `o` and `oe`), and `-r` for a member you aren't naming (on `o`). To know which table a join word is in, count the items before it.
 
 **Rank: single-item**
 
@@ -92,6 +174,32 @@ You already know single-item *just X* and standalone *nothing*. A rank join take
 | `…uom` (`zuom` / …) | open last place | *mainly leave X for last* |
 | `…on` (`zon` / …) | fixed first | *X first* (fixed phrase) / *X, as usual* |
 | `…or` (`zor` / …) | unspecified ranked member | *preferably some X* / *X as a priority* |
+
+With one item, watch the ending. Closed `zuol` puts Azozon last, and open `zuom` says *mainly*:
+
+> `zazozon zuol`
+>
+> [z-Azozon | z-rank/less]
+>
+> "Azozon last"
+
+> `zazozon zuom`
+>
+> [z-Azozon | z-rank/less.open]
+>
+> "mainly leave Azozon for last"
+
+Rank `o` has the same pair, which you know from Beginner: `zazozon zol` is *only Azozon matters*, and `zazozon zom` is *mainly Azozon*. On a tie, `zazozon zoel` is equal priority to Azozon, and `zazozon zoem` is soft equal priority. On a route, `zazozon zaol` is *start with Azozon* and `zazozon zaom` is *maybe start with Azozon*.
+
+A SHARED scale right after the join makes a rank of one a superlative, and a last place of one *least*:
+
+> `zazozon zuol gamahum.`
+>
+> [z-Azozon | z-rank/less | g-challenge]
+>
+> "Azozon is the least challenging."
+
+The `-n` forms are fixed phrases. `zazozon zon` is *Azozon first* as a set expression, or *Azozon, as usual*, and `zazozon zoen` is *Azozon tied for* as a conventional draw label. With `-r` the join stands for a ranked member you aren't naming, so `zedudal zor` is *preferably some tea*.
 
 **Rank: standalone**
 
@@ -110,6 +218,22 @@ Standalone `o` says nothing is on top (no favorite; with a SHARED scale, *there 
 | `…uom` (`zuom` / …) | open empty last | *no objection* (not naming a veto) |
 | `…on` (`zon` / …) | fixed empty rank | *no favorite* (fixed phrase) |
 | `…or` (`zor` / …) | unspecified empty rank | *whatever's most important* |
+
+The same join word reads differently with one item and with none:
+
+> `zazozon zol`
+>
+> [z-Azozon | z-rank/more]
+>
+> "only Azozon matters"
+
+> `zol`
+>
+> z-rank/more
+>
+> "no favorite"
+
+A tie with no items is `zoel`, *it's a draw*, with open `zoem` for *probably a tie* and `zoen` as the fixed phrase. A route with no items is `zaol`, *in no particular order*, or `zaom`, *not sure where to start*. `zuom` is *no objection*: you aren't naming a veto. `zon` is *no favorite* as a fixed phrase, and `zor` is *whatever's most important*.
 
 ### Practice {#intermediate-practice}
 

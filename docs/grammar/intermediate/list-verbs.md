@@ -13,8 +13,9 @@ Inbound links: npm run page-refs -- list-verbs.md
 # List verbs {#list-verbs-sitting}
 
 ### List verbs {#list-verbs}
+<!-- Agent summary: list verb = `v` + join vowel + `-n`: the act a join does to a list, done to its object = one `/d/` phrase, one thing or a group closed with a phrase join (`zazozon daledel van.`; `zazozon dalazun dahelan dal voen.`). `-n` here marks no name. Associative group → noun `-x` on the object (`zazozon dalazunx van.`); `-x` on the verb = collective. Ten verbs: `van` includes, `ven` chooses as the one choice, `vaen` picks (more may follow), `vun` refuses, `vuan` excludes, `vuen` bars, `von` prioritizes, `vaon` starts with, `voen` ties, `vuon` deprioritizes. Shape: one vowel `a` add, `e` choice, `u` undo, `o` rank; `ua` / `ue` / `uo` = undo + the second move; then `ae`, `ao`, `oe`. Contrasts: `zazozon dumudel vun.` / `zazozon dumudel vuan.`; `zazozon duwedal ven.` / `zazozon duwedal vaen.`; `zazozon durewem von.` (first by importance) / `zazozon durewem vaon.` (first in order). Near misses: two acts joined = a verb join (`zazozon vowurol veruvol val.`), not `van`; *and then* = clause sequence (`zazozon vehohel xan zazozor vowurol.`): `/x/` forms connect clauses and keep one speech act, `/v/` forms take an object and name an act. Clause sequence exists for `xan`, `xen`, `xun`, `xaen`, `xuon` only. Sentence-initial `xuon` = *before that*; `xaen` and `xen` can't start a sentence. Ordinary content verbs: refer back with a whole-stem `-r` resume, or say the verb again in full. -->
 
-English has verbs for what a join does to a list: *includes*, *chooses*, *leaves out*. Ageben makes each of these moves a verb: first letter `v`, the join vowel for that move, and the ending `-n` (`van`, `ven`, …). Its object is one `/d/` phrase: one thing, or a group joined with a [phrase join](/joins). You can now name the act itself instead of only joining a list. On these verbs, `-n` does not mark a [name](proper-names.md#proper-name--n).
+English has verbs for what a join does to a list: *includes*, *chooses*, *leaves out*. Ageben makes each of these moves a verb: first letter `v`, the join vowel for that move, and the ending `-n` (`van`, `ven`, …). With one of these verbs you name the act itself instead of only joining a list. What the act is done to is the verb's object, one `/d/` phrase:
 
 > `zazozon daledel van.`
 >
@@ -22,11 +23,21 @@ English has verbs for what a join does to a list: *includes*, *chooses*, *leaves
 >
 > "Azozon adds an apple."
 
-For an associative group (*Alazun and company*), put noun `-x` on the object as usual. `-x` on the verb itself is [collective](collectives.md#verbs-v).
+On these verbs, `-n` does not mark a [name](proper-names.md#proper-name--n), as it does on `azozon`.
 
-**Compare with:** joining two acts uses a [verb join](verb-and-stance-joins.md#vp-clause-forms): `zazozon vowurol veruvol val` is *Azozon walks and runs*. `van` is itself an act, done to its object.
+The object is one thing, as above, or a group joined with a [phrase join](/joins): the members, then one join word after the last of them. `voen` puts its objects at the same rank, and here the object is a group of two:
 
-**Compare with:** *and then* between sentences uses clause [sequence](/clause-sequence#sequence) (`xan`, …), not `van`.
+> `zazozon dalazun dahelan dal voen.`
+>
+> z-Azozon | [d-Alazun | d-Ahelan | d-and] | v-equates
+>
+> "Azozon puts Alazun and Ahelan at the same rank."
+
+For an associative group (*Alazun and company*), put noun `-x` on the object as usual: `zazozon dalazunx van` is *Azozon adds Alazun and company*. `-x` on the verb itself is [collective](collectives.md#verbs-v): one shared act.
+
+**Compare with:** joining two acts uses a [verb join](verb-and-stance-joins.md#vp-clause-forms): `zazozon vowurol veruvol val` is *Azozon walks and runs*. There `val` closes a list of two verbs. `van` is itself an act, done to its object.
+
+**Compare with:** *and then* between sentences uses clause [sequence](/clause-sequence#sequence) (`xan`, …), not `van`. `xan` goes between two clauses and says they happened in the order you tell them: `zazozon vehohel xan zazozor vowurol` is *Azozon sits, and then they walk*. The two sets of words share their vowels:
 
 <!-- cheat-sheet: joins-hooks -->
 | Clause sequence | List verb | Shared vowel move |
@@ -35,7 +46,9 @@ For an associative group (*Alazun and company*), put noun `-x` on the object as 
 | `xen` | `ven` | one / choose |
 | `xun` | `vun` | undo / refuse |
 
-The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterparts take an object and name an act on it. Prioritizing (`von`) has no clause sequence, and of the stacked vowels only `xaen` and `xuon` have one; the `/v/` forms follow the same series in the inventory below. At the start of a sentence, `xuon` links its clause to the sentence before (*before that*), and `xaen` can't start a sentence, just as `xen` can't:
+The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterparts take an object and name an act on it. Not every list verb has a clause sequence to match: prioritizing (`von`) has none, and of the two-vowel forms only `xaen` and `xuon` have one. The table further down has all ten `/v/` forms.
+
+`xaen` can't start a sentence, and neither can `xen`. At the start of a sentence, `xuon` links its clause to the sentence before (*before that*):
 
 > `zazozon vehohel. xuon zazozor vowurol.`
 >
@@ -43,9 +56,9 @@ The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterpart
 >
 > "Azozon sits. Before that, Azozon walks."
 
-These are ordinary content verbs. To refer back to one of these acts you already named, use a whole-stem `-r` resume or say it again in full.
+List verbs are ordinary content verbs. To refer back to an act you already named with one, use a whole-stem `-r` resume or say the verb again in full.
 
-Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
+The four single vowels are the four join vowels, and the cues below read each as a move: `a` add, `e` choice, `u` undo, `o` rank. Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
 
 | Ageben | Use | English | Cue | Example |
 |--------|-----|---------|-----|---------|
@@ -60,7 +73,49 @@ Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
 | **`voen`** | put the objects at the same rank | *equates / ties* | `oe` ≈ rank then choice (same height) | `zazozon dalazun dahelan dal voen` |
 | **`vuon`** | rank the object lower | *deprioritizes* | `uo` ≈ undo + rank (drop this rank) | `zazozon dugedam vuon` |
 
-English *refuse* vs *leave out*: `zazozon dumudel vun` (*Azozon refuses meat*) vs `zazozon dumudel vuan` (*Azozon excludes meat*). One locked choice vs an open pick: `zazozon duwedal ven` vs `zazozon duwedal vaen`. Rank vs route: `zazozon durewem von` (*prioritizes the workaround*: first by importance) vs `zazozon durewem vaon` (*starts with the workaround*: first in order).
+To learn the ten, start with the four one-vowel verbs: `van` adds, `ven` chooses, `vun` refuses, and `von` ranks first. The other six stack two of those vowels. Three of them start with `u`, and their cues read them as undo plus the second move: `vuan` leaves the object out, `vuen` bars it, and `vuon` ranks it lower. The last three are `vaen` for an open pick, `vaon` for where you start, and `voen` for a tie.
+
+Three pairs are close in English, and in each pair the two verbs differ by one vowel. *Refuse* and *leave out* are `vun` and `vuan`. With `vun` Azozon rejects the meat, and with `vuan` Azozon leaves it out of the set:
+
+> `zazozon dumudel vun.`
+>
+> z-Azozon | d-meat | v-denies
+>
+> "Azozon refuses meat."
+
+> `zazozon dumudel vuan.`
+>
+> z-Azozon | d-meat | v-excludes
+>
+> "Azozon excludes meat."
+
+`ven` and `vaen` both choose, and they differ in whether the choice is closed. After `ven` the peanuts are the only pick. After `vaen` more picks may follow:
+
+> `zazozon duwedal ven.`
+>
+> z-Azozon | d-peanut | v-choose
+>
+> "Azozon chooses peanuts as the one choice."
+
+> `zazozon duwedal vaen.`
+>
+> z-Azozon | d-peanut | v-picks
+>
+> "Azozon picks peanuts, and more picks may follow."
+
+`von` and `vaon` both put the workaround first: `von` first by importance, and `vaon` first in order.
+
+> `zazozon durewem von.`
+>
+> z-Azozon | d-workaround | v-prioritizes
+>
+> "Azozon prioritizes the workaround."
+
+> `zazozon durewem vaon.`
+>
+> z-Azozon | d-workaround | v-starts-with
+>
+> "Azozon starts with the workaround."
 
 ### Practice {#intermediate-practice}
 

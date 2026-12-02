@@ -14,8 +14,9 @@ Inbound links: npm run page-refs -- set-joins.md
 A set join says which listed items count: *and/or*, a denial of the whole list, and the set readings with one item or none.
 
 ### Exclusivity and denying a whole list {#exclusivity-and-denying-a-whole-list}
+<!-- Agent summary: *and/or* (several listed items at once) = stack `a` then `e`: `ae` (`zazozon vowurol veruvol vael.`): at least one is true, without saying how many. `e` alone = at most one: closed `-l` = pick one (`zazozon vowurol veruvol vel.` = either walks or runs, not both); open `-m` = *(optional)* (`zedudal zogudal zem`: tea, coffee, or neither). On `ae`, even `-m` needs at least one of the listed items (`zedudal zogudal zaem`). Deny a list as a whole (*not both*) = close the list with its own join, then a `u` join after it; the inner list is the one item before the `u` join, so this is single-item *not X* with the whole list as X: `vowurol veruvol val vul.` = not both; `vowurol veruvol vel vul.` = not exactly one (both, or neither). Deny each item (*neither A nor B*) = the items straight before the `u` join: `vowurol veruvol vul.` -->
 
-When English would allow several listed items at once (*and/or*), stack `a` then `e` (**`ae`**). `e` alone is still at most one: closed `-l` is pick one; open `-m` is *(optional)*. On `ae`, even `-m` still needs at least one of the listed items. So you can say that at least one is true without saying how many.
+When English would allow several listed items at once (*and/or*), stack `a` then `e` (**`ae`**). It says that at least one of them is true, without saying how many.
 
 > `zazozon vowurol veruvol vael.`
 >
@@ -23,7 +24,27 @@ When English would allow several listed items at once (*and/or*), stack `a` then
 >
 > "Azozon walks and/or runs."
 
+`e` alone is still at most one, and closed `-l` is pick one. Put `vel` in place of `vael` and both at once is ruled out:
+
+> `zazozon vowurol veruvol vel.`
+>
+> z-Azozon | [v-walk | v-run | v-or-exactly-one]
+>
+> "Azozon either walks or runs, not both."
+
+The open endings differ too. On plain `e`, open `-m` is *(optional)*: `zedudal zogudal zem` offers tea, coffee, or neither. On `ae`, even `-m` still needs at least one of the listed items, so `zedudal zogudal zaem` is at least one of tea and coffee.
+
 When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it. The inner list is the one item before the `u` join, so this is single-item *not X* with the whole list as X. To deny each item instead (*neither A nor B*), put the items straight before the `u` join, as in Beginner [negation](/joins#negation-u).
+
+Watch whether the verbs' own list is closed before `vul`. When the verbs come straight before it, `vul` denies each verb:
+
+> `vowurol veruvol vul.`
+>
+> [v-walk | v-run | v-not]
+>
+> "neither walk nor run."
+
+When their own `val` or `vel` closes them first, `vul` denies what that inner list says:
 
 > `vowurol veruvol val vul.`
 >
@@ -44,8 +65,11 @@ When English would deny a list as a whole (*not both*), close the list with its 
 | `vowurol veruvol vel vul` | *not exactly one of walk and run* |
 
 ### Full single-item and standalone inventories {#full-single-item-and-standalone-inventories}
+<!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings `-l` closed, `-m` open, `-r` unspecified, `-n` fixed phrase (named on `zan`). One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
 
 You already know single-item *just X* and standalone *nothing* / *everything*. The tables below are the rest of the set readings with one item or none. Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins)).
+
+Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive, the *and/or* join) and `u` (deny). The endings are closed `-l`, open `-m`, `-r` for a member you aren't naming, and `-n` for a fixed phrase or, on `zan`, a name. To know which table a join word is in, count the items before it.
 
 **Set: single-item**
 
@@ -67,6 +91,36 @@ You already know single-item *just X* and standalone *nothing* / *everything*. T
 | `…um` (`zum` / …) | open deny of one | *not X (and possibly more)* |
 | `…un` (`zun` / …) | fixed denial of one | *not X* (fixed / conventional) |
 | `…ur` (`zur` / …) | unspecified leftover | *something other than X* |
+
+The two inclusive forms are easy to mix up. Closed `zael` says the item is enough, and open `zaem` says *at least* that item:
+
+> `zedudal zael`
+>
+> [z-tea | z-and/or]
+>
+> "tea is enough"
+
+> `zedudal zaem`
+>
+> [z-tea | z-and/or.open]
+>
+> "at least tea"
+
+On `am`, `uam`, `uem` and `um`, open `-m` leaves the list open: *(and possibly more)*. On plain `e` it's *(optional)*, as in Beginner, so `zedudal zem` is *tea (optional)* next to `zedudal zel`, *the only option is tea*.
+
+With `-r`, the join stands for a member you aren't naming: `zar` is *some X*, `zer` is *any X*, and `zur` is *something other than X*. Compare `dur` with `dual` after the same name:
+
+> `zazozon dalazun dur vayebel.`
+>
+> z-Azozon | [d-Alazun | d-something-else] | v-see
+>
+> "Azozon sees someone other than Alazun."
+
+> `zazozon dalazun dual vayebel.`
+>
+> z-Azozon | [d-Alazun | d-everything-but] | v-see
+>
+> "Azozon sees everyone but Alazun."
 
 `…un` is the fixed denial: a conventional *not X* (a set phrase). Ordinary denials use `…ul` / `…um`.
 
@@ -92,6 +146,32 @@ You already know single-item *just X* and standalone *nothing* / *everything*. T
 | `…ar` (`zar` / …) | unspecified empty add | *something* / *someone* |
 | `…er` (`zer` / …) | unspecified empty menu | *anything* / *anyone* |
 | `…ur` (`zur` / …) | unspecified empty leftover | *something else* / *someone else* |
+
+A memory aid for this table: in the add and menu groups, the join with a leading `u` is the opposite of the join without it. `zal` is *nothing* and `zual` is *everything*; `zel` is *no options* and `zuel` is *anything goes*.
+
+> `zazozon dal vayebel.`
+>
+> z-Azozon | d-none | v-see
+>
+> "Azozon sees nothing."
+
+> `zazozon dual vayebel.`
+>
+> z-Azozon | d-everything | v-see
+>
+> "Azozon sees everything."
+
+Open `-m` adds *as far as I know* in every group but `ue`, where `zuem` is *anything offered*. `zael` alone is *all set*: nothing more is needed. `zul` alone is *no*.
+
+The `-r` forms have the same readings as with one item, without the X: `zar` is *something*, `zer` is *anything*, and `zur` is *something else*.
+
+> `zazozon dur vayebel.`
+>
+> z-Azozon | d-something-else | v-see
+>
+> "Azozon sees something else."
+
+Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone* or *everything* as a fixed phrase. `zan` is *null* or *void*, and with items before it, `-n` instead names the bundle.
 
 ### Practice {#intermediate-practice}
 

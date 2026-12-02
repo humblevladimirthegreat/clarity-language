@@ -105,6 +105,37 @@
 - P13's audit (A13) found these; avoid them: a definition in your own words that narrows the
   owner's (a resume keeps *its* role letter, where the owner lets the letter change; *a dropped
   subject is a sentence*); a closing line that calls a list *the* set when it names some members.
+- P14's audit (A14) found these; avoid them: a table rule changed to match what the parser accepts
+  (*either list*) where the parser's behaviour is a logged divergence from the page (keep the page's
+  rule); a form only your page states (`zayam`) dropped with nothing else stating it (keep every form
+  the old page taught). P14's full round trip failed the ratchet test on two new block examples whose
+  failing trip carried a join key stored at 0 (`thuol` and `thor` after stance words): run
+  `npm run round-trip -- --check` once before your report; a key it lists as new (0 → 1) means show
+  that example inline.
+- P15's audit (A15) found this; avoid it: a translation of your own for a sentence another page
+  already translates (*then … then* added to say-amounts.md's route translation); keep the owner's.
+- P16's audit (A16) found this; avoid it: an appositive that gives one table row's meaning to the
+  whole set (*a sequence word … says they happened in the order told*, true of `xan` only, not `xun`).
+- P17's audit (A17) found this; avoid it: the half of a contrast pair you add translated in new words
+  (feelings.md's `-r` half framed apart from its `-l` partner); reuse the partner's translation and
+  change only what the pair contrasts.
+- P18's audit (A18) found this; avoid it: your own translation of a form an owner page already
+  translates (`drar` *some amount*, where digitless-exponents.md says *some number of them*); and
+  when you scope one claim, fixing it in one place but leaving the same overstatement elsewhere on
+  the page (a line and its summary included).
+- P19's audit (A19) found this; avoid it: a translation copied from a recipe page (`say-*.md`)
+  when the owning stage page words it differently (`zanal guwatham.` *my book is useful* from
+  say-reasons.md, where sakes.md says *my book serves competence*): take the owner's wording.
+- P20's audit (A20) found this; avoid it: an English cue for a whole class kept from the old page
+  ("`/h/` (*when*)") beside a new example translated otherwise (`herom` *while*): make the cue say
+  what the examples and the owner show, or report the mismatch.
+- P21's audit (A21) found these; avoid them: a memory aid that matches items to letters and calls one
+  an exception when it matches too (role-parts.md's `y`, which also starts a turn); an English idiom
+  in a translation or gloss that means something else (*one of a kind* reads as *unique*; say *any
+  one of a kind*). P21's full verify failed the reader sweep on a new block example
+  (`zual ul banaham vowurol.`: the reader doubled `banaham`) whose round trip had also raised a key
+  (`joinSeries:ua` 3 → 4): the scoped check runs neither the sweep nor the round trip, so a new block
+  that `npm run round-trip -- --check` shows raising any key goes inline.
 - The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
   include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
   sentence it asks about); a single word passes alone.

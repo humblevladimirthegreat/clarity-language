@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P18 (I26, I28, A18, S18), complete and consolidated; next is P19.
+- Commits: 0123876 1b6640e f3a1b91 d5c9d62 d76ee34 52ff804 056b31e
+- Decided by agent: none review-later. Two autonomous decisions (following the grammar): number-roles.md's old bold `yrel` / `yral` stay dropped, because they parse as other words (medium confidence); holder.md `#3`'s lead no longer says everything else belongs to the holder.
+- Blocking: none.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open`. No rebase was needed, since `origin/main` had no new commits. The recall gate is not part of this phase.
+- Units: 4 (3 in the wave, plus the S18 tail). The ratchet's `ok` rose 1838 → 1846, and three key rises were accepted as coverage of digitless-exponents.md.
+- Inefficient: I26 spent one verify on a `g+25%` lint that `--at` does not catch, plus three round-trip runs to trace the rises. S18 needed an extra wording-only round.

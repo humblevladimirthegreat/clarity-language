@@ -17,10 +17,9 @@ English *for the sake of …* says what an act is for. Ageben says it with one s
 
 ### Motive (`tho`): time horizon
 <a id="sake-preference"></a>
+<!-- Agent summary: Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th` + `o` + ending: `zuwen vezuyol thawethom.` (I talk to feel connected). Ending = time horizon, the settled-to-passing scale as on met: `…thol` lasting (serves the sake over time), `…thom` *for a while* (a stretch: this week, this project; the middle, use when unsure), `…thor` immediate (right away): `zuwen vezuyol thawethol.` vs `zuwen vezuyol thawethor.` Neither end is better. Usual reason → add `hual` after the motive word. The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening. On `/ɡ/` after a noun, `tho` = your noun's purpose: `zewal gawethom.` (my gift is for relatedness). Other jobs of English *for*: an event you aim at → so that (`thovam`), not a sake; the other side of a swap → exchange (`heham`); acting for someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent. The situation prompts the reason → because hinge, the situation as `/b/`. -->
 
-English *doing this for …* and *for the sake of …* name a **motive**: why the action is happening, as a description, not a *should*. Write `/th/` on the clause with the sake root, mid-word `th`, `o`, then an ending. That ending is the time horizon, on the same settled-to-passing scale as [met](/sakes#time-horizon-endings-on-met): whether the act serves the sake over time or right away.
-
-`-m` is the middle, *for a while*: the payoff covers a stretch, such as this week or this project. When you are unsure of the horizon, `-m` is the best guess ([when unsure](/knowing#when-unsure)). To say this is the usual reason, add `hual` after the motive word (`…thom` plus `hual`).
+English *doing this for …* and *for the sake of …* name a **motive**: why the action is happening. A motive describes the act and isn't a *should*. To state one, put a `/th/` word on the clause: the sake root, mid-word `th`, `o`, then an ending. It's built like the [met and unmet words](/sakes#word-shape) from Beginner, with `o` as the stance vowel.
 
 > `zuwen vezuyol thawethom.`
 >
@@ -28,20 +27,19 @@ English *doing this for …* and *for the sake of …* name a **motive**: why th
 >
 > "I talk to feel connected."
 
-The reason is yours. On someone else's act, a motive word still names what the act serves for you: `zazozon vezuyol thawethom` is *Azozon talks, and to me it is about feeling connected*. It does not say why Azozon talks; their reasons are in their mind, and Ageben has no way to say a reason belongs to whoever is acting.
+The ending is the time horizon: whether the act serves the sake over time or right away. It's on the same settled-to-passing scale as the [endings on met](/sakes#time-horizon-endings-on-met), with `-l` at the lasting end and `-r` at the immediate end. Here is the same motive at each end:
 
-**Not the same job as:** prescription `the`, which says the act *ought* to serve this sake. `tho` describes why the act is happening: *doing it for this sake*.
+> `zuwen vezuyol thawethol.`
+>
+> z-speaker | v-tell | th-relatedness-motive-lasting
+>
+> "I talk to feel connected in the long term."
 
-On `/ɡ/`, the same stance gives your noun’s purpose (*my gift for relatedness*).
-
-Other jobs of English *for* use other forms:
-
-| English *for* | Example | Use |
-|---------------|---------|-----|
-| an event you aim at | *I walk so that Alazun sits* | [so that](/dependents#so-that) (`thovam`), not a sake; like motive, the aim is yours |
-| the other side of a swap | *a book for a hammer* | [exchange](/relations#exchange) (`heham`) |
-| acting for someone | *tells on behalf of Alazun* | [proxy](/relations#proxy) (`hanem`) |
-| a reason held to keep a cost off | | a *so that … not* dependent ([so that](/dependents#so-that), `thovam blurl`), as with prescription |
+> `zuwen vezuyol thawethor.`
+>
+> z-speaker | v-tell | th-relatedness-motive-immediate
+>
+> "I talk to feel connected right now."
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
@@ -50,11 +48,65 @@ Other jobs of English *for* use other forms:
 | `…thom` | does this for the sake over a stretch: this week, this project | *for a while* | `-m` middle |
 | `…thor` | does this for the sake right away | *immediate* | `-r` ≈ right now |
 
-Neither end is better; a good day needs both, and doing something for a payoff right now is often exactly what is needed. When the situation is what prompts the reason, say so with the [because hinge](/causation) and the situation as `/b/`.
+`-m` is the middle, *for a while*: the payoff covers a stretch, such as this week or this project. When you're unsure of the horizon, `-m` is the best guess, because the middle of a scale is its likeliest value ([when unsure](/knowing#when-unsure)). Neither end is better. A good day needs both, and doing something for a payoff right now is often exactly what is needed.
+
+To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`).
+
+The reason is yours. On someone else's act, a motive word still names what the act serves for you:
+
+> `zazozon vezuyol thawethom.`
+>
+> z-Azozon | v-tell | th-relatedness-motive-for-a-while
+>
+> "Azozon talks, and to me it is about feeling connected."
+
+That sentence doesn't say why Azozon talks. Their reasons are in their mind, and Ageben has no way to say a reason belongs to whoever is acting.
+
+**Not the same job as:** prescription `the`, which says the act *ought* to serve this sake. `tho` describes why the act is happening: *doing it for this sake*. Here is the last sentence with `e` in place of `o`:
+
+> `zazozon vezuyol thawethem.`
+>
+> z-Azozon | v-tell | th-relatedness-ought-unasked
+>
+> "Azozon ought to talk; it would help me feel connected." (unasked advice)
+
+On `/ɡ/` after a noun of yours, the same stance gives the noun's purpose:
+
+> `zewal gawethom.`
+>
+> z-present | g-relatedness-motive-for-a-while
+>
+> "My gift is for relatedness."
+
+A motive word names a sake. Other jobs of English *for* use other forms:
+
+| English *for* | Example | Use |
+|---------------|---------|-----|
+| an event you aim at | *I walk so that Alazun sits* | [so that](/dependents#so-that) (`thovam`), not a sake; like motive, the aim is yours |
+| the other side of a swap | *a book for a hammer* | [exchange](/relations#exchange) (`heham`) |
+| acting for someone | *tells on behalf of Alazun* | [proxy](/relations#proxy) (`hanem`) |
+| a reason held to keep a cost off | | a *so that … not* dependent ([so that](/dependents#so-that), `thovam blurl`), as with prescription |
+
+When the situation is what prompts the reason, say so with the [because hinge](/causation) and the situation as `/b/`.
 
 ### Which ending table?
+<!-- Agent summary: Each stance vowel takes its own ending table, so an ending is read by the vowel before it: `tha` (*serves* / *met*) → time horizon; `the` (*ought this act for this sake*) → invited / unasked / tryout; `tho` (*doing for this sake*) → time horizon; `thu` (*detracts from* / *unmet*) → changeability. Same `-l`, two tables: `zazozon vezuyol thawethal.` (helps me feel connected in the long term) vs `zazozon vezuyol thawethul.` (does lasting harm to my relatedness); after `e` it is invited (`thawethel`), after `o` lasting (`thawethol`). Memory aid: how much of the sake is in (`a` the payoff, `e` only the advice, `o` doing-for, `u` none). On `the`: `-l` invitation, `-m` unasked advice, `-r` tryout; none of the three applies → drop `the`. On `tha`, `thu` and `tho`: `-m` when you cannot tell which ending fits. -->
 
-Each stance vowel takes its own ending table: *serves* and *detracts from* from Beginner, and *ought this act for* and *doing for* from Intermediate. Pick the table that matches the vowel; the vowel says how much of the sake is in.
+Each stance vowel takes its own ending table: *serves*, *detracts from* and *ought this act for* from Beginner, and *doing for* from this page. So an ending doesn't have one meaning across sake words, and you read it from the table that matches the vowel before it. Here `-l` follows `a` and then `u`:
+
+> `zazozon vezuyol thawethal.`
+>
+> z-Azozon | v-tell | th-relatedness-met-lasting
+>
+> "Azozon talks, and that helps me feel connected in the long term."
+
+> `zazozon vezuyol thawethul.`
+>
+> z-Azozon | v-tell | th-relatedness-unmet-irreversible
+>
+> "Azozon talks, and that does lasting harm to my relatedness."
+
+After `e`, the same `-l` says the advice was invited (`thawethel`). After `o`, it's the lasting horizon again (`thawethol`), since `tha` and `tho` share the time horizon endings.
 
 <!-- cheat-sheet: why-allowed -->
 | Ageben | Use | English | Cue |
@@ -64,9 +116,14 @@ Each stance vowel takes its own ending table: *serves* and *detracts from* from 
 | `tho` | [time horizon](#sake-preference) endings | *doing for this sake* | `o` ≈ doing-for |
 | `thu` | [changeability](/sakes#sake-changeability) endings | *detracts from* / *unmet* | `u` ≈ none of the sake |
 
-### Attachment sites
+To remember the vowels, think of how much of the sake is in. With `a` the payoff is in, with `e` there is only the advice, and with `u` there is none of the sake. `o` is the *doing for*.
 
-Beginner already attached `/ɡ/` after a noun and `/th/` on the clause for met and unmet. This table lists every place a sake word can attach:
+On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tryout. If none of the three applies, drop `the`. On `tha`, `thu` and `tho`, prefer `-m` when you cannot tell which ending fits.
+
+### Attachment sites
+<!-- Agent summary: Where a sake word attaches, by its role letter. `/ɡ/` after a noun of yours: `tha` praise (serves the sake), `thu` criticism (detracts from it), `tho` the noun's purpose; `gl-` + sake word = the same adjective before the noun (`glawethal zewal`). `/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours: `zewal gawethal.` (my gift) vs `zewal wawethal goyom.` (the gift); before another adjective = the stance on that one property, `zedudal wodetham gohamul.` (pleasantly hot). `/th/` on the clause: `tha` the event serves the sake, `the` prescription, `tho` motive. A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal.`, very relatedness-serving). `the` on `/th/` only (it is about an act; a noun is not an act); what a noun is for → `tho`. Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract). -->
+
+In Beginner you put met and unmet words on `/ɡ/` after a noun and on `/th/` on the clause. This table lists every place a sake word can attach:
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -81,11 +138,29 @@ Beginner already attached `/ɡ/` after a noun and `/th/` on the clause for met a
 | `th…tho…` on the clause | motive | *I talk (to feel connected)* (`thawetho…`) |
 | `/w/` before a sake `/ɡ/` | extra detail on that adjective | *very relatedness-serving* |
 
-Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act. For what a noun is *for*, use `tho`. On `the`, use `-l` for an invitation, `-m` for unasked advice, and `-r` for a tryout. On `thu` and `tho`, prefer `-m` when you cannot tell which ending fits.
+You can learn the table by the sake word's role letter. On `/ɡ/`, the sake word describes a noun of yours, and the `gl-` form is the same adjective placed [before the noun](/left-bound-adjectives#left-bound-adjectives): `glawethal zewal` means the same as `zewal gawethal`. On `/th/`, it's about the clause's act or event: that it serves the sake, detracts from it, ought to serve it, or is done for it.
+
+On `/w/`, a sake word sits immediately before another adjective. Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession)). Here the same sake word is on `/ɡ/` and then on `/w/` before `goyom`:
+
+> `zewal gawethal.`
+>
+> z-present | g-relatedness-met-lasting
+>
+> "My gift serves relatedness in the long term."
+
+> `zewal wawethal goyom.`
+>
+> z-present | [w-relatedness-met-lasting | g-stimulus]
+>
+> "The gift serves relatedness in the long term."
+
+Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*.
+
+The last row of the table is a different case. A `/w/` word before a sake word on `/ɡ/` grades that adjective, as the [degree word](/clause#adjective-detail-w) `welazem` *very* does in `zewal welazem gawethal`. A `/w/` sake word immediately before `goyom` is the sake itself.
+
+Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act. For what a noun is *for*, use `tho`.
 
 For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each. The noun or verb the sake word describes keeps its own ending, which says whether it is concrete or abstract.
-
-A `/w/` word before a sake word on `/ɡ/` grades that adjective. A `/w/` sake word immediately before `goyom` is the sake itself.
 
 > `zuwen vezuyol thuwathal thawethom.`
 >
@@ -94,16 +169,19 @@ A `/w/` word before a sake word on `/ɡ/` grades that adjective. A `/w/` sake wo
 > "I talk to feel connected, and it builds my confidence for the long run."
 
 ### Whose stake {#whose-stake}
+<!-- Agent summary: A sake word with no `/b/` = your sake, on someone else's act too: `zazozon vezuyol thawetham.` ≈ Azozon talks, and that helps me feel connected (what the act serves is your stake, as you see it). Someone else's sake → that person in a `bl-` word right after the sake word, on every stance and placement (met, unmet, motive on a noun; met, unmet, prescription, motive on the clause): `zazozon vezuyol thawethom blalazun.` (for Alazun's sake), `zalazun vabuyol thawethem blazozon.`, `zewal gawethal blalazun.`, `zabowam wawethul goyom blalazun.` `/b/` = whose stake the act serves, not whose reason it is; it does not change who owns the noun: on `/ɡ/` the noun is still yours (my gift, good for Alazun); someone else's thing → `gegunum` + `/b/`, or `goyom`. A sake word on the clause, with or without `bl-`, is your own remark and stays yours: a question or command asks only about the act, `yel zazozon vowurol thobatham.` (Is Azozon walking? That would be good for my health.) Asking whether the act serves a need → say the act first, then ask about it: `zazozon vowurol. yel zarth gobatham blawan.` vs the *for* hook `ol` + a `/b/` word: who the act is for, no sake named. -->
 
-English *for Alazun's sake* names whose sake an act serves. A sake word with no `/b/` is about your sake; to say it is someone else's, put that person in a `bl-` word right after the sake word. This works on every stance and every placement: met, unmet and motive on a noun, and met, unmet, prescription and motive on the clause.
+English *for Alazun's sake* names whose sake an act serves. A sake word with no `/b/` is about your sake. To say it's someone else's, put that person in a `bl-` word right after the sake word. This works on every stance and every placement: met, unmet and motive on a noun, and met, unmet, prescription and motive on the clause.
 
-This holds on someone else's act too. `zazozon vezuyol thawetham` is *Azozon talks, and that helps me feel connected*: what the act serves is your stake, as you see it. A `/b/` names whose stake the act serves, not whose reason it is.
+Your sake is the reading on someone else's act too. `zazozon vezuyol thawetham` is *Azozon talks, and that helps me feel connected*: what the act serves is your stake, as you see it. In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness. Add `blalazun`, and it's about Alazun's:
 
 > `zazozon vezuyol thawethom blalazun.`
 >
 > z-Azozon | v-tell | [th-relatedness-motive-for-a-while | bl-Alazun]
 >
 > "Azozon talks for Alazun's sake." (Alazun's relatedness)
+
+A `/b/` names whose stake the act serves, not whose reason it is. The same `bl-` word follows a prescription, a sake word on a noun, and a `/w/` sake word with its `goyom`:
 
 > `zalazun vabuyol thawethem blazozon.`
 >
@@ -123,7 +201,7 @@ This holds on someone else's act too. `zazozon vezuyol thawetham` is *Azozon tal
 >
 > "The gathering does lasting harm to Alazun's relatedness."
 
-The `/b/` names whose stake it is, not who owns the noun. On `/ɡ/` the noun is still yours: `zewal gawethal blalazun` is *my gift, good for Alazun*. Someone else's thing is `gegunum` plus `/b/`, or `goyom`.
+The `/b/` doesn't change who owns the noun. On `/ɡ/` the noun is still yours: `zewal gawethal blalazun` is *my gift, good for Alazun*. Someone else's thing is `gegunum` plus `/b/`, as in `zanal gegunum blazozon` *the book is Azozon's*, or `goyom`.
 
 A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.
 

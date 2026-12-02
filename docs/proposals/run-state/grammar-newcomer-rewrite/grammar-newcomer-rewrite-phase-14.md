@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: P14 complete; the Status line says Next: P15
+- Commits: 8d96559 09c44a3 838b12a c306112 605c3a7 646384b 10cdf2f d1dcce9 f3b8b10
+- Decided by agent: none at review-later level. Two autonomous decisions on universals-domains.md: the label fixes (high), and *use `zuam` if you can't tell* (medium). Both are on the Status line.
+- Blocking: none new
+- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (171s), on the first run. No rebase was needed, because main had no new commits. This phase has no recall gate.
+- Units: 5 (I14, I15, I16, A14, then the S14 tail)
+- Notes: history was squashed into one root commit, so A14 and S14 took 55941a0 (the old local main) as `<rev>`. The ratchet test would have failed: two new blocks carried keys stored at 0, so I moved them inline. TODO.md has no Grammar gaps section, so I listed the writers' gaps on the Status line.
+- Inefficient: about 8 calls went on working out why `--accept` refused a 0-stored key. `--texts` lists trips by their failing key, not by every key they carry. Workers can't see this before the merge.

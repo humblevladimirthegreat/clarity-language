@@ -13,8 +13,9 @@ Inbound links: npm run page-refs -- discourse-hooks.md
 English *In fact*, *for example*, *among other things*, and *anyway* tie a sentence to what was said before. At the front of a sentence, Ageben uses the same hook spellings as everyday *Additionally* and *Instead* ([hooks](/hooks)). The first section gives them `-m`, for one sentence among several you could say, and `-r`, to point back to an earlier stretch of talk. The second adds two-vowel hooks for *In fact* and *For example*, and the third shows the other places in a sentence where these hooks can sit.
 
 ### Opening a sentence with a hook {#discourse}
+<!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m` = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r` = points back to an earlier stretch of talk, not just the last sentence: `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). -->
 
-At the front of a sentence, `-m` says this sentence is one of several you could say there: one more point among others, one way to reword, one possible replacement, one exception among others.
+Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`, it says this sentence is one of several you could say there.
 
 <!-- cheat-sheet: joins-hooks -->
 | | `-l` | `-m` |
@@ -24,7 +25,23 @@ At the front of a sentence, `-m` says this sentence is one of several you could 
 | `e` (*instead*) | `el`: *Instead, …* | `em`: *Instead, for instance, …* |
 | `u` (*except*) | `ul`: *Except, …* | `um`: *Except, among other exceptions, …* |
 
-With `-r`, a hook at the front points back to an earlier stretch of talk, not just the last sentence, the way [`-r`](in-clause-hooks.md#hook-resume) on a hook inside the clause points back to a landmark.
+Here is *additionally* with each ending. After `al`, the sentence is a single extra point, and after `am` it is one more point among others:
+
+> `al zazozon vowurol.`
+>
+> additionally | z-Azozon | v-walk
+>
+> "Additionally, Azozon walks."
+
+> `am zazozon vowurol.`
+>
+> additionally.open | z-Azozon | v-walk
+>
+> "Among other things, Azozon walks."
+
+The other three vowels take `-m` the same way. `om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others.
+
+With `-r`, a hook at the front points back to an earlier stretch of talk, not just the last sentence, the way [`-r`](in-clause-hooks.md#hook-resume) on a hook inside the clause points back to a landmark already named.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -33,11 +50,35 @@ With `-r`, a hook at the front points back to an earlier stretch of talk, not ju
 | `ar …` | add to an earlier point, not the last one | *Going back to that, …* | `a` ≈ add |
 | `ur …` | drop the last point | *Never mind that, …* | `u` ≈ undo |
 
+Suppose you were saying that Azozon walks, turned to a side topic, and now want the main line back. `er …` returns to it, and `el …` in the same place would replace the last claim:
+
 > `er zazozon vowurol.`
 >
 > anyway | z-Azozon | v-walk
 >
 > "Anyway, Azozon walks."
+
+> `el zazozon vowurol.`
+>
+> instead | z-Azozon | v-walk
+>
+> "Instead, Azozon walks."
+
+`or …` says an earlier point again. `ar …` adds to an earlier point, where `al …` adds a separate point next to the last one.
+
+> `or zazozon vowurol.`
+>
+> as.I.said | z-Azozon | v-walk
+>
+> "As I said, Azozon walks."
+
+> `ar zalazun vezuvel.`
+>
+> going.back.to.that | z-Alazun | v-sleep
+>
+> "Going back to that, Alazun sleeps."
+
+`ur …` drops the last point:
 
 > `ur zalazun vezuvel.`
 >
@@ -45,9 +86,10 @@ With `-r`, a hook at the front points back to an earlier stretch of talk, not ju
 >
 > "Never mind that: Alazun sleeps."
 
-**Compare with:** `el …` *Instead* replaces the last claim. `er …` *Anyway* leaves the side topic standing and returns to the main one; it leaves the [topic](topic.md#topic) alone too, so after a side topic the full return is `er xazozor …`. To go back to a *person or thing* rather than a line of talk, return to it as the [topic](topic.md#topic-return) (`xazozor`), which also makes it the topic again.
+**Compare with:** `el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing. It also leaves the [topic](topic.md#topic) alone, the one set by an `/x/` word opening a sentence, so after a side topic the full return is `er xazozor …`. To go back to a *person or thing* rather than a line of talk, return to it as the [topic](topic.md#topic-return) (`xazozor`), which also makes it the topic again.
 
 ### Opening a sentence with stacked hooks {#stacked-discourse}
+<!-- Agent summary: two-vowel hook at the front of a sentence, with no `/b/` right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 
 English *In fact, …* or *What's more, …* adds a point that goes further than what came before. At the front of a sentence, with no `/b/` right after it, the two-vowel hook **`aol`** does this job. (cue: `ao` ≈ add, ranked upward)
 
@@ -57,7 +99,15 @@ English *In fact, …* or *What's more, …* adds a point that goes further than
 >
 > "In fact, Alazun sleeps."
 
-Opening with **`ael …`** gives English *For example, …*: this sentence is one case of what you just said. (cue: `ae` ≈ add one sample) With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: for *next*, *by the way*, and *on the contrary*, use a [linker](sentence-linkers.md#sentence-linkers).
+Plain `al` in the same place adds a separate point:
+
+> `al zalazun vezuvel.`
+>
+> additionally | z-Alazun | v-sleep
+>
+> "Additionally, Alazun sleeps."
+
+Opening with **`ael …`** gives English *For example, …*: this sentence is one case of what you just said. (cue: `ae` ≈ add one sample)
 
 > `zuvayal vowurol. ael zalazun vowurol.`
 >
@@ -65,22 +115,23 @@ Opening with **`ael …`** gives English *For example, …*: this sentence is on
 >
 > "The family walks. For example, Alazun walks."
 
+With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe more*. In the example above, `aem zalazun vowurol` would give *For example, among others, Alazun walks.* No other two-vowel hook opens a sentence: for *next*, *by the way*, and *on the contrary*, use a [linker](sentence-linkers.md#sentence-linkers).
+
 **Compare with:** `al …` *Additionally* adds a separate point next to the last one; `ael …` gives an instance of it. Inside a clause, *such as* is `am` (*including, and maybe more*).
 
 ### Other places these hooks can sit {#discourse-placements}
+<!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` before a written turn marker, after any vocatives and interjections (`yazozon al zalazun vowurol.`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective enough → plain `al …` or plain `xahom …`. A sentence opening takes only one discourse hook, no chaining. After a written turn marker, a hook inside the body is an in-clause hook. Packaging a list = prefixed joins (`zal` / `zam` / `val`). -->
 
-Beginner put a discourse hook at the front of a plain statement. It can sit in three more places, with the same spellings and vowel meanings:
+Beginner put a discourse hook at the front of a plain statement, which is the second row below. It can sit in three more places, with the same spellings and vowel meanings:
 
-| Placement | Ageben | Use |
+| Placement | Ageben | Notes |
 |-----------|--------|-----|
-| Before a written turn marker | `HOOK yal BODY` | The written `yal` / `yel` / …, after any vocatives and interjections |
-| Before a default-statement body | `HOOK BODY` | Implied `yal` ([speech moves](/firm-soft#firm-or-soft-act)) |
-| Later clause under `/x/` | `… JOIN HOOK BODY` | Same as the opener |
-| Before an `/x/` linker | `HOOK LINKER BODY` | Same as prior talk |
+| Before a written turn marker | `HOOK yal BODY` | The written `yal` / `yel` / …; the hook comes after any vocatives and interjections |
+| Before a default-statement body | `HOOK BODY` | `yal` is implied ([speech moves](/firm-soft#firm-or-soft-act)) |
+| Later clause under `/x/` | `… JOIN HOOK BODY` | The hook comes right after the join, before that clause's body |
+| Before an `/x/` linker | `HOOK LINKER BODY` | The hook applies to the linker and the rest of the sentence together |
 
-A sentence opening takes only one discourse hook; you cannot chain them the way you chain in-clause hooks. After a written turn marker, a hook inside the body is an in-clause hook.
-
-On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, before that clause’s body: `A xam al B` → *A and additionally B*. Before an `/x/` linker (*therefore*, *however*, …), it applies to the linker and the rest of the sentence together: `al xahom …` → *Additionally, therefore …*. When one connective is enough, prefer plain `al …` or plain `xahom …`.
+When the sentence starts with a call to someone, the call comes first, then the discourse hook, then the body:
 
 > `yazozon al zalazun vowurol.`
 >
@@ -88,9 +139,13 @@ On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes r
 >
 > "Azozon! Additionally, Alazun walks."
 
-The call comes first, then the discourse hook, then the body.
+A written turn marker such as `yal` also comes after the hook: `al yal zalazun vowurol` is `al zalazun vowurol` with its `yal` written out. After a written turn marker, a hook inside the body is an in-clause hook. In `yal zazozon al zalazun vowurol`, the `al` sits between two subjects, so it is *including*: *Azozon, including Alazun, walks.*
 
-**Compare with:** packaging a list uses prefixed [joins](/joins#join-series-ending-shared) (`zal` / `zam` / `val` …).
+A sentence opening takes only one discourse hook; you cannot chain them the way you chain in-clause hooks.
+
+On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, before that clause's body: `A xam al B` is *A and additionally B*, as in `zazozon vowurol xam al zalazun vezuvel` *Azozon walks, and additionally Alazun sleeps.* Before an `/x/` linker (*therefore*, *however*, …), it applies to the linker and the rest of the sentence together: `al xahom …` is *Additionally, therefore …*, as in `al xahom zalazun vezuvel`. When one connective is enough, prefer plain `al …` or plain `xahom …`.
+
+**Compare with:** to join items into a list, use prefixed [joins](/joins#join-series-ending-shared) (`zal` / `zam` / `val` …).
 
 ### Practice {#intermediate-practice}
 
