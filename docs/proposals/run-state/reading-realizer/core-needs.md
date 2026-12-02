@@ -16,17 +16,9 @@ Open core needs and unblocked keys between phases, appended after each merge fro
 2. `unit:linker` / `anaphor:content` (C15b tried it): `xun` denies the clause (sentence-linkers.md#sentence-linkers, *with `xun`, as `xevewom` and the clause denied as `vul` denies it*), and the view shows that denial on the verb too, so the realizer writes `xun … vul`: `zazozon vehohel. xun zazozor vowurol.` (sentence-linkers.md:257), `different` at `1.claim.verb.parts.0.members.0.frames`. Need: mark the verb's denial as the linker's (or leave it off the verb), so the realizer writes no `vul`. C15b found that any mark (`values.from` = `linker` on the list or its frame) turns the in-sentence `zazozon vehohel xun zazozor vowurol.` (clause-sequence.md:66, `ok` today because the realizer writes `vul` and the explicit `vul` rereads the same) into `different` or `noRule` (`ownFrame` in `lists.ts` compares every frame value), so the mark must land with the `lists.ts` rule that writes no `vul` for it: one unit owning both files, or a residue unit given `read-clauses.ts` `denyThenNot`. Also: `xrowal` (special-values.md:313) still has no `gloss` (it is a number word, `values.ending` only).
 5. `edge:vocative`: a call that resumes is realized as `y-←swan` (the sense), where the parser glosses `y-←Azozon` (the name), so it does not spell even in context: `yazozon. yazozor.` (edge:vocative, 2 `noSpell`). The fix is in the resume gloss for a named antecedent (acts.ts or terms.ts, not U16a's files).
 
-### From U14e (phase 13)
-
-- **A label-seam adverb's stem** (`unit:h`, 4 trips; C15c: the word is an `xFamily: lateral` word, not `scope`, which `builtValues` does not build, so the field needs `lateral` added to `BUILT_X` with its anchor root as a value of its own, `viewpoint.md#viewpoint-laterals`): `yol vowurol hewuhothazozon.` (viewpoint.md:28), `zazozon vowurol honuhothel blohel.` (viewpoint.md:165): the `unit:h` detail has only `values.ending`, no `values.root` or `values.built`/`reach`, so the realizer cannot write `h-west-th-Azozon` / `h-north-th-landmark`. Field: `builtValues` on the `/h/` detail (stem as `values.root`, `values.built` = `scope`, its reach), as on other built details.
-
 ### From U16c (phase 14)
 
 - `edge:force` (`carry:channel`): a written `yal` that ends a carried channel (`evidentiality.md#carry-forward`). The view does not record that the statement's `yal` ended a carried channel, so `acts.ts` leaves `yal` out as the turn's only act word and the reread line takes the channel again (`different`, path `1.links.0`). Sample: `zalazun thebam vudurul. yal zalazun vezuvel.` (evidentiality.md:492). Need: the carry end in the view, e.g. a value on the `edge:force` frame (`values.endsCarry`), which the act-word writer then keeps. Recommendation: the view, as U10a said (medium).
-
-### From U16b (phase 14)
-
-- `lexReading:standIn`: an open stand-in's `/ɡ/` word (`darm gohevem`, stand-in-vowels.md:26, `g-UNPICKED`) is not in the meaning view (no `details` on the clause term or `values` on the link); the round trip cannot see it dropped.
 
 ### From U16d (phase 14)
 

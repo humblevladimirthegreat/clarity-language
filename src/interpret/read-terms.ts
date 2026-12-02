@@ -207,6 +207,9 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
   // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#cross-role-recast):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term, as a `/h/` resume's is.
   if (word.pos === "w" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
+  // A digitless `-r` degree number under a question is the blank *how big?* (digitless-exponents.md#how-big), hosted as
+  // a count's blank is (`headDetail`).
+  else if (here.ctx.blanks.has(word) && word.family.kind === "number") detail.hosted = { kind: "blank", word };
   into.details = [...(into.details ?? []), detail];
 }
 

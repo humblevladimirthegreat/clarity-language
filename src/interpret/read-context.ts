@@ -125,6 +125,18 @@ export function numberBody(stem: NumberStem): string {
 }
 
 /**
+ * A number word's value (numbers.md#counts, number-roles.md#number-as-stance-by-marker): its stem in shorthand as `number`, and
+ * its marker symbol apart as `marker`, since the body alone cannot tell the marker `+-` from `+` with the exponent `-`
+ * (number-markers.md). A digitless blank (`drar`, *how many?*; digitless-exponents.md#how-many) is its marker alone.
+ */
+function numberValues(word: LexWord): Record<string, string> {
+  const family = word.family;
+  if (family.kind !== "number") return {};
+  const stem = family.stem;
+  return { number: numberBody(stem), marker: stem.calendarOrdinal ? "_#" : (MARKER_SYMBOL[stem.marker] ?? stem.marker) };
+}
+
+/**
  * A span's own marks (spans.md#exact-approximate-proper): its `bracket` (`[` a cite, `<` opaque, `(` an aside), its
  * `marks` before the bracket (`~` approximate, `@` a name, `^@` one of a title), an editorial `close` just inside a
  * cite's or aside's closing bracket (`#`, `|`; span-nesting.md#close-forms-complete-editorial-close-all), and its
@@ -143,7 +155,7 @@ function spanValues(word: LexWord): Record<string, string> {
 
 export function wordValues(word: LexWord): Record<string, string> {
   const family = word.family;
-  const values: Record<string, string> = {};
+  const values: Record<string, string> = { ...numberValues(word) };
   if (family.kind === "say") Object.assign(values, SAY_VALUES(word));
   if (family.kind === "joinMarker") {
     values.series = family.series;
@@ -348,14 +360,16 @@ export function detailOf(key: string, word: LexWord, kind: string): Detail {
 }
 
 /** The `x` families that build a word from a stem (word-building), as against a seam that frames a host. */
-const BUILT_X: ReadonlySet<string> = new Set(["role", "hookPrefix", "numeric", "scope", "compound"]);
+const BUILT_X: ReadonlySet<string> = new Set(["role", "hookPrefix", "numeric", "scope", "lateral", "compound"]);
 
 /**
  * How a built word was built, since each way says something of its own (interpreter.md#terms): `built` is
  * `role` (a role word, roles.md#role-compounds: its `part` consonant and `reach` vowel), `hookPrefix` (an extra-noun
  * hook before the seam, hook-compounds.md#hook-prefixes: its `hook`, and a `reach` after the stem's `th` seam),
  * `numeric` (a number before the seam, numeric-derivation.md: its `number` in shorthand, and `approx` for the `mx`
- * seam), `scope` (a label seam, label-seams.md: its `stanceVowel`), `compound` (two roots at a mid-word `x`,
+ * seam), `scope` (a label seam, label-seams.md: its `stanceVowel`), `lateral` (a viewpoint lateral `DIR th ANCHOR`,
+ * viewpoint.md#viewpoint-laterals: its arrow root as the stem, its `anchor`, and `landmark` when it faces the hosted
+ * landmark, viewpoint.md#landmark-facing, with that facing's `reach`), `compound` (two roots at a mid-word `x`,
  * compounds.md) or `hookCompound` (a hook fused after a cited word, hook-compounds.md#hook-compounds: its `hook`).
  * A word built none of these ways gives nothing.
  */
@@ -372,11 +386,16 @@ export function builtValues(word: LexWord): Record<string, string> {
   if (family.stemHook) values.stemHook = `${family.stemHook.leftEnding}${family.stemHook.hook}`;
   if (family.numberStem) values.number = numberBody(family.numberStem);
   if (family.approx) values.approx = "mx";
+  if (family.xFamily === "lateral" && family.rightRoots?.length) values.anchor = family.rightRoots.join("");
+  if (family.landmark) values.landmark = "true";
   return values;
 }
 
 /** A built word's stem: its roots, parts joined at `x`; a listed hook compound's whole stem (`owurolul`). */
 function stemOf(word: LexWord): string {
+  const family = word.family;
+  // A lateral's stem is its arrow root; what it faces from is its `anchor` (builtValues).
+  if (family.kind === "x" && family.xFamily === "lateral") return family.leftRoots.join("");
   return word.hookCompound?.stem ?? rootOf(word);
 }
 
@@ -454,6 +473,8 @@ export function thing(word: LexWord): Term {
 export function termValues(word: LexWord): Record<string, string> {
   return {
     ...builtValues(word),
+    // A number word in a slot a thing fills (the verb, `vrawal`; number-roles.md#number-as-verb-by-marker) is its number.
+    ...numberValues(word),
     // A standalone join as a term (a `bl-` landmark, hooked-joins.md#hooked-joins-endings: `zexual blual`) is the
     // widest bound its series names, *everything*, *none*: its series says which.
     ...(word.family.kind === "joinMarker" ? { series: word.family.series } : {}),
