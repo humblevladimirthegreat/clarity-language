@@ -33,7 +33,7 @@ Watch the number in this pair. `grugel` is minus three, with the minus marker `r
 
 The offset always dates the event, not the moment you learned about it. In the first sentence, three hours ago is when Alazun left, whenever it was that you heard.
 
-There is no bare *ago* word, so a dated claim always says how you know it. With MEMORY `thevum`, the offset dates something you saw yourself:
+There is no bare *ago* word, so a dated claim always says how you know it. With MEMORY `thevum`, the offset dates something you remember sensing yourself:
 
 > `zazozon thevum blagorum grugel vowurol.`
 >
@@ -99,7 +99,7 @@ This works only in some clauses. The hinge's clause must already be a command, a
 
 Take `thebam` out and this is not a sentence. An absolute date in the hinge (`harum bl_#22,7`) needs none of this.
 
-A channel word can also be a comparison [bar](/bars#bars): written right before a rank join such as `zol`, it says what you rank against. There it takes the same offset, which dates the bar: MEMORY with a day before is *than yesterday*.
+A channel word can also be a comparison [bar](/bars#bars): written with its offset right before a rank join such as `zol`, it says what you rank against. There it takes the same offset, which dates the bar: MEMORY with a day before is *than yesterday*.
 
 > `zazozon thevum blazurom grubal zol guzemel.`
 >
@@ -136,7 +136,7 @@ The unit sets how wide *now* is. Zero hours is *right now*; zero [days](/measure
 >
 > z-Azozon | [th-REPORTED | [bl-hour | g-zero]] | v-sing
 >
-> "I hear Azozon is singing right now."
+> "I hear Azozon sings right now."
 
 > `zazozon thebam blazurom gramol vozuyel.`
 >
