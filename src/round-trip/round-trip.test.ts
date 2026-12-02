@@ -535,9 +535,9 @@ describe("round trip", () => {
     // Two links and two frames with no rule: four gaps, where the default stops at the first.
     const several = gapsOf("thezem thohem blarl");
     assert.ok(new Set(several.map((g) => g.key)).size >= 2 && several.filter((g) => !g.nested).length >= 2, JSON.stringify(several));
-    // A span as the topic word, with no rule, leaves an empty claim: the second gap comes from the first, so it is nested.
-    const knockOn = gapsOf("x[odoze].");
-    assert.ok(knockOn.some((g) => !g.nested) && knockOn.some((g) => g.nested && g.detail.endsWith("an empty claim")), JSON.stringify(knockOn));
+    // A loan as the verb, whose span frame has no rule, leaves a verb word that does not spell: the second gap comes from the first, so it is nested.
+    const knockOn = gapsOf("zalazun dazozon v<google>.");
+    assert.ok(knockOn.some((g) => !g.nested) && knockOn.some((g) => g.nested && g.kind === "noSpell" && g.key === "term:thing"), JSON.stringify(knockOn));
     // A verb whose word does not spell alone (a name verb, `van`): a noSpell gap with that word's gloss as its detail.
     const word = gapsOf("zazozon daledel van.");
     assert.ok(word.some((g) => g.kind === "noSpell" && /^v-\S+$/.test(g.detail)), JSON.stringify(word));
