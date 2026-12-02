@@ -14,13 +14,22 @@ Inbound links: npm run page-refs -- verb-and-stance-joins.md
 
 # Joins on verbs and stances {#joins-on-verbs-and-stances}
 
-The join vowels and endings from [joins](/joins) also join verbs (`/v/`), whole clauses (`/x/`), and stance words (`/th/`). Joining verbs or clauses lets you say several acts in one sentence. A stance join denies or weighs the grounds you give for a claim, or, with no grounds before it, says how to take the claim; either way the claim itself still stands.
+The join vowels and endings from [joins](/joins) also join verbs (`/v/`), whole clauses (`/x/`), and stance words (`/th/`). Joining verbs or clauses lets you say several acts in one sentence. A stance join denies or weighs the grounds you give for a claim, or, with no grounds before it, says how to take the claim. Either way the claim itself still stands.
 
 ### Verb-phrase and clause forms {#vp-clause-forms}
 <a id="vowels--endings"></a>
 <a id="ending-senses-clause-joins"></a>
+<!-- Agent summary: a join word for verbs starts `v` and closes its list on the right (`zazozon vowurol veruvol val.`); one for whole clauses starts `x` and goes between the clauses (`zazozon vowurol xan zalazun veruvol.`); `th` joins stance words. Vowel and ending keep their phrase-list meanings: `val` listed acts only, `vam` and possibly more, `var` an act not named; `vol` rank = earlier act preferred (would rather walk than run); `vaol` = steps in order, the first item is the start; `vel` exactly one; `vul` neither. A two-vowel join takes no `-r` under `/v/` or `/x/`; a two-vowel `-r` exists only on a stance join, in a question. Items: an item = a verb + its words and ends at its verb; a word before a verb belongs to that verb; an `/h/`, `/d/` or `/b/` word, or a hook with its `/b/`, between two joined verbs → the verb after it (`zazozon vowurol dahelan vayebel val.` = walks, and sees Ahelan; `vowurol hadurom veruvol val` = hastily is on run). The first item starts at the subject, or at the start of the clause with no subject. SHARED (every verb takes it) = after the join (`/d/` object, recipient `/b/`, `/h/` adverb: `zazozon vugudol vozedal val dabedal.`; the join counts as the verb, so a recipient right after it is in its usual place) or before the subject (scene-setting words; a shared object when the verbs should come last: `dabedal zazozon vugudol vozedal val.`). A verb with its own object takes no shared object, and one with its own recipient no shared recipient; put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`). A `/th/` stance word and an intention adverb are never item words; a `bl-` word right after an `/h/`, `/ɡ/` or `/th/` word still completes that word. No subject + shared object: the statement starts with its verbs (`vugudol vozedal val dabedal`) = the default order of a command → name the subject when the act could be misheard. `/x/`: nothing SHARED after it, each clause carries its own words; all clauses share one speech act, any `/y/` word before the first clause only; `xaol` = steps whose order is part of the message, standalone `xaol` = any order; `xan` = what happened next; `xuon` = the later clause happened first; standalone `xal` = nothing happened, `xam.` = nothing happened, as far as I know. -->
 
-English joins acts with *and* or *or*: *Azozon walks and sees Ahelan*. Ageben joins them with the same vowels and `-l` / `-m` / `-r` endings as a phrase list: a `/v/` join word joins verbs, and an `/x/` join word joins whole clauses. [Joins](/joins) already used `vam` and `xam`. One clause can then hold several acts by one subject, and where you put each object or adverb tells the listener which verbs share it. Clause `-n` forms are in [Sequence](/clause-sequence#sequence).
+English joins acts with *and* or *or*: *Azozon walks and runs*. Ageben joins them with the join words you already use on a phrase list. A join word that starts with `v` goes after the verbs it joins, and one that starts with `x` goes between whole clauses, as `xam` did in [Joins](/joins#clause-joins). With a `/v/` join, one clause holds several acts by one subject, and where you put each object or adverb says which verbs it goes with.
+
+> `zazozon vowurol veruvol val.`
+>
+> z-Azozon | [v-walk | v-run | v-and]
+>
+> "Azozon walks and runs."
+
+You can read every word in the table below in three parts. The first letter says what the word joins: `v` for verbs, `x` for clauses, and `th` for stance words, which the next section teaches. The vowel and the ending mean what they mean on a phrase list. So with `val` the listed acts are the only ones in play, `vam` adds *and possibly more*, and `var` stands for an act you aren't naming (`zazozon var` *Azozon does something*). The clause joins that end in `-n`, such as `xan` *and then*, are in [Sequence](/clause-sequence#sequence).
 
 | | `-l` | `-m` | `-r` |
 |---|--------|--------|--------|
@@ -35,9 +44,27 @@ English joins acts with *and* or *or*: *Azozon walks and sees Ahelan*. Ageben jo
 | `oe` | `voel` / `xoel` / `thoel` | `voem` / `xoem` / `thoem` | none |
 | `ue` | `vuel` / `xuel` / `thuel` | `vuem` / `xuem` / `thuem` | none |
 
-Stacked vowels take no `-r` under `/v/` or `/x/` (the *none* cells); only a stance join has stacked `-r`, as a fill-ask.
+A two-vowel join takes no `-r` under `/v/` or `/x/`, which is why those cells say *none*. Only a stance join has a two-vowel `-r`, and only as a question word.
 
-Each item in a verb-phrase join is a verb plus the words that go with it, and an item ends at its verb. One rule places every word: a word before a verb belongs to that verb. An `/h/`, `/d/`, or `/b/` word, or a hook with its `/b/`, between two joined verbs belongs to the verb after it. In `vowurol hadurom veruvol val`, *hastily* is on *run*, not *walk*. In the same way, an object or a `/b/` party between two verbs goes only with the second verb:
+Change the vowel, and the same two verbs are joined another way. A rank join on verb phrases puts the acts in order of priority, so the earlier act is the one preferred:
+
+> `zazozon vowurol veruvol vol.`
+>
+> z-Azozon | [v-walk | v-run | v-rank/more]
+>
+> "Azozon would rather walk than run."
+
+Route `ao`, the join for *A, then B*, keeps its [phrase meaning](rank-joins.md#route-ao): the first item is where you start. Under `/v/` that is one subject doing steps in order:
+
+> `zazozon vowurol veruvol vaol.`
+>
+> z-Azozon | [v-walk | v-run | v-in-order]
+>
+> "Azozon walks, then runs."
+
+The choice vowel and the denying vowel work here too: `vowurol veruvol vel` is *walks or runs*, exactly one of the two, and `vowurol veruvol vul` is *neither walks nor runs*.
+
+When one of the verbs has an object or an adverb of its own, where does that word go? Each item in a verb-phrase join is a verb plus the words that go with it, and an item ends at its verb. One rule places every word: a word before a verb belongs to that verb. An `/h/`, `/d/`, or `/b/` word, or a hook with its `/b/`, between two joined verbs belongs to the verb after it. So an object or a `/b/` party between two verbs goes only with the second verb:
 
 > `zazozon vowurol dahelan vayebel val.`
 >
@@ -51,13 +78,15 @@ Each item in a verb-phrase join is a verb plus the words that go with it, and an
 >
 > "Azozon walks and talks to Ahelan."
 
+An adverb follows the same rule, and here English word order can mislead you. In `vowurol hadurom veruvol val`, *hastily* comes right after *walk*, but it stands before *run*, so it is on *run*: Azozon walks, and runs hastily.
+
 The first item starts at the subject: the words between the subject and the first verb belong to the first verb. With no subject in the clause, the first item reaches back to the start of the clause.
 
 > `zazozon dabedal vugudol vehohel val.`
 >
 > z-Azozon | [[d-popcorn | v-cooking] | v-sit | v-and]
 >
-> "Azozon cooked popcorn and sat."
+> "Azozon cooks popcorn and sits."
 
 > `zazozon hadurom vugudol veruvol val.`
 >
@@ -73,7 +102,7 @@ Each verb takes its own recipient the same way, so one clause can name two:
 >
 > "Alazun talks to Ahelan and pays Azozon."
 
-A hook with its `/b/` is an item word too:
+A hook with its `/b/`, the pair that does the job of an English preposition and its noun, is an item word too:
 
 > `zazozon vowurol al bahaham vezuvel val.`
 >
@@ -81,7 +110,13 @@ A hook with its `/b/` is an item word too:
 >
 > "Azozon walks, and sleeps in the village."
 
-Words that every verb shares go in one of two places: after the join, or before the subject. After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED: every verb takes it. The join counts as *the verb*, so a recipient right after it is in its [usual place](/speech-moves#act-word-order).
+Words that every verb shares go in one of two places: after the join, or before the subject. After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it. Compare popcorn between the verbs, where it is the object of *eat* alone, with popcorn after the join:
+
+> `zazozon vugudol dabedal vozedal val.`
+>
+> z-Azozon | [v-cooking | [d-popcorn | v-eat] | v-and]
+>
+> "Azozon cooks, and eats popcorn."
 
 > `zazozon vugudol vozedal val dabedal.`
 >
@@ -89,11 +124,15 @@ Words that every verb shares go in one of two places: after the join, or before 
 >
 > "Azozon cooks and eats popcorn."
 
+An adverb after the join is shared the same way:
+
 > `zazozon vowurol veruvol val hahunom.`
 >
 > z-Azozon | [v-walk | v-run | v-and | h-intensity]
 >
 > "Azozon walks and runs, both intensely."
+
+A recipient normally stays right after its verb. The join counts as *the verb*, so a shared recipient right after the join is in its [usual place](/speech-moves#act-word-order).
 
 > `zalazun vezuyol varal val bazozon hahunom.`
 >
@@ -101,49 +140,21 @@ Words that every verb shares go in one of two places: after the join, or before 
 >
 > "Alazun talks to Azozon and pays them, both intensely."
 
-Before the subject, a word covers every verb. That is the place for scene-setting words (`h_15,30 zazozon vowurol veruvol val` *at 15:30 Azozon walks and runs*), and for a shared object when you want the verbs last. English works the same way: a fronted object is shared, and *cooked popcorn and ate* is not.
+Before the subject, a word covers every verb. That is the place for scene-setting words (`h_15,30 zazozon vowurol veruvol val` *at 15:30 Azozon walks and runs*), and for a shared object when you want the verbs last. English works the same way: an object at the front is shared, and the popcorn in *cooks popcorn and eats* is not.
 
 > `dabedal zazozon vugudol vozedal val.`
 >
 > d-popcorn | z-Azozon | [v-cooking | v-eat | v-and]
 >
-> "Popcorn, Azozon cooked and ate."
+> "Popcorn, Azozon cooks and eats."
 
-A verb that has its own object takes no shared object, and a verb that has its own recipient takes no shared recipient. After `dabedal vugudol vozedal val`, a shared object would give *cook* two objects, so it is not a sentence. Put the second object in its own verb's item instead (`dabedal vugudol daledel vozedal val`).
+A verb that has its own object takes no shared object, and a verb that has its own recipient takes no shared recipient. After `dabedal vugudol vozedal val`, a shared object would give *cook* two objects, so it is not a sentence. Put the second object in its own verb's item instead (`dabedal vugudol daledel vozedal val`, where *cook* has the popcorn and *eat* has an apple).
 
-A [stance](/clause#stance-th) `/th/` word and an [intention adverb](/can-and-cant#intention-adverbs) are never item words, wherever they sit: like any stance word, each is about the whole claim. A `bl-` word right after an `/h/`, `/ɡ/`, or `/th/` word still completes that word.
+Two kinds of word are never item words, wherever they sit: a [stance](/clause#stance-th) `/th/` word, which says how you stand toward the whole claim, and an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word that is also about the whole claim. A `bl-` word right after an `/h/`, `/ɡ/`, or `/th/` word still completes that word.
 
-With no subject, a statement with a shared object starts with its verbs (`vugudol vozedal val dabedal`), which is the default order for a command. Name the subject when the act could be misheard.
+With no subject, a statement with a shared object starts with its verbs (`vugudol vozedal val dabedal`), and that is also the default order for a command. Name the subject when the act could be misheard.
 
-A rank join on verb phrases puts the acts in order of priority, so the earlier act is the one preferred: *would rather walk than run*.
-
-> `zazozon vowurol veruvol vol.`
->
-> z-Azozon | [v-walk | v-run | v-rank/more]
->
-> "Azozon would rather walk than run."
-
-Nothing is SHARED after a clause (`/x/`) join; each clause carries its own words.
-
-Route `ao` keeps its [phrase meaning](rank-joins.md#route-ao) in both roles: the first item is where you start. Under `/v/` it is one subject doing steps in order; under `/x/` it fences a list of steps whose order is part of the message (a recipe, directions). Standalone **`xaol`**, with no clause before it, says the steps can go in any order.
-
-> `zazozon vowurol veruvol vaol.`
->
-> z-Azozon | [v-walk | v-run | v-in-order]
->
-> "Azozon walks, then runs."
-
-**Compare with:** clause `xan` ([sequence](/clause-sequence#sequence)) tells what happened next, one step at a time. `xaol` makes the order part of the claim (a recipe, directions): `A xaol B xaol C` says these steps go in this order. With rank `uo`, **`xuon`** steps backward: `A xuon B` says B happened before A.
-
-A clause join with no clause before it is standalone, like `zal` *nothing*: `xal` means *nothing happened*, and open `xam` adds *as far as I know*.
-
-> `xam.`
->
-> x-and.open
->
-> "Nothing happened, as far as I know."
-
-All the clauses in an `/x/` join share one speech act. Any `/y/` word goes before the first clause only; the later clauses take the same act and leave `/y/` out.
+A clause join differs on shared words. Nothing is SHARED after a clause (`/x/`) join, and each clause carries its own words. What the clauses do share is one speech act. Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out.
 
 > `zazozon vowurol xan zalazun veruvol.`
 >
@@ -157,9 +168,22 @@ All the clauses in an `/x/` join share one speech act. Any `/y/` word goes befor
 >
 > "Either Azozon walks or Alazun runs, and Ahelan sleeps." (only one of the first two)
 
-### Stance joins {#stance-joins}
+Under `/x/`, route `ao` joins a list of steps whose order is part of the message, as in a recipe or directions. Standalone **`xaol`**, with no clause before it, says the steps can go in any order.
 
-English can deny or weigh the grounds you give for a claim and keep the claim: *Azozon walks, but not because of the rain*. In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words. The join works only on the stance words before it, so the claim itself still stands and only its grounds are denied or ranked. (cue: same vowels as every other join.)
+**Compare with:** clause `xan` ([sequence](/clause-sequence#sequence)) tells what happened next, one step at a time. `xaol` makes the order part of the claim: `A xaol B xaol C` says these steps go in this order. With rank `uo`, **`xuon`** steps backward: `A xuon B` says B happened before A.
+
+A clause join with no clause before it is standalone, like `zal` *nothing*: `xal` means *nothing happened*, and open `xam` adds *as far as I know*.
+
+> `xam.`
+>
+> x-and.open
+>
+> "Nothing happened, as far as I know."
+
+### Stance joins {#stance-joins}
+<!-- Agent summary: a `/th/` join word after stance words works on those stance words only: the claim stands and its grounds are denied or weighed (`zazozon vowurol thahum blerulal thul.` = walks, but not because of the rain; it also denies `thahur` partly because and `thahul` to blame). To deny the event, the join goes on the verb (`zazozon vowurol vul thahum blerulal.` = doesn't walk, because of the rain). Vowels as on a phrase list: `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thael` open list, `thoel` equal weight. Nothing SHARED after an `/h/` or `/th/` join; a detail on the whole list = a `/w/` word right before the join word. Clause as grounds: the join goes between the hinge and `blarl` (`zazozon vowurol thahum thul blarl zalazun veruvol.`); one join only, and only when the last stance word before it is a hinge with no `/b/` yet; every join vowel, every hinge. Standalone (no stance word before it) = how to take the claim, claim untouched: `thul` no judgment, `thal` at face value, `thual` all things considered (table: 10 vowels × `-l` / `-m` / `-r`); `-m` = the open version of `-l`; one-vowel `-r` = a reason not named (`thar`, `thor`, `thur`, `ther`); a two-vowel `-r` is a word only under a question. Under a question a standalone `-r` stance join = fill-ask for the grounds, every vowel (`yel thar zazozon vowurol.` = on what grounds do you say Azozon walks; table of ten). `thul` withholds any stance; a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds; what caused the event = `thahum blar`. Reach: a join works on the stance words right before it with nothing between (a hinge's `bl-` word doesn't count); a stance word with other words between it and the join is a stance of its own, and the join is standalone (`zazozon vowurol thomam thul.` = walks, and not just maybe; `thomam zazozon vowurol thul.` = may walk, no judgment; the earlier covers the later). -->
+
+English can deny or weigh the grounds you give for a claim and keep the claim: *Azozon walks, but not because of the rain*. In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words, the words that say how you stand toward the claim, such as why it holds. The join works only on the stance words before it, so the claim itself still stands and only its grounds are denied or ranked. (cue: same vowels as every other join.)
 
 > `zazozon vowurol thahum blerulal thul.`
 >
@@ -169,6 +193,14 @@ English can deny or weigh the grounds you give for a claim and keep the claim: *
 
 *Not because* rules the rain out as any part of the reason. So it also denies that the rain played a part ([`thahur`](/fault#fault) *partly because*) and that it is to blame (`thahul`).
 
+English *not* can deny the event too, as in *Azozon does not walk*. Then the join goes on the verb (`vowurol vul`), and the reason is left as it is. Watch which word the `u` join follows:
+
+> `zazozon vowurol vul thahum blerulal.`
+>
+> z-Azozon | [v-walk | v-not] | [th-because | bl-rain]
+>
+> "Azozon doesn't walk, because of the rain."
+
 The other join vowels work on stance words the same way they work on a phrase list ([recap](/joins#join-type-vowel-series)). A rank join says which ground matters most: the first stance word is the main one.
 
 > `zazozon vowurol thahum blerulal thohem blalazun thol.`
@@ -176,6 +208,14 @@ The other join vowels work on stance words the same way they work on a phrase li
 > z-Azozon | v-walk | [[th-because | bl-rain] | [th-if | bl-Alazun] | th-rank/more]
 >
 > "Azozon walks mainly because of the rain, and also if Alazun is involved."
+
+Change `thol` to `thuol` and the same two grounds are ranked the other way, with the first as the weakest:
+
+> `zazozon vowurol thahum blerulal thohem blalazun thuol.`
+>
+> z-Azozon | v-walk | [[th-because | bl-rain] | [th-if | bl-Alazun] | th-rank/less]
+>
+> "Azozon walks chiefly if Alazun is involved, and a little because of the rain."
 
 | Vowel | After stance words | Example reading |
 |---|---|---|
@@ -187,13 +227,13 @@ The other join vowels work on stance words the same way they work on a phrase li
 | `oe` | `thoel` equal weight | *the rain and the if-clause count the same* |
 | `ue` | `thuel` any ground but these | *any ground but these two will do* |
 
-Nothing is SHARED after an `/h/` or `/th/` join. To add a detail that covers the whole list, put a `/w/` word right before the join word.
+You can learn the table in groups. `o`, `uo` and `ao` put the listed grounds in an order: by weight from the top, by weight from the bottom, or as they arose. `ua` and `ue` are about the grounds you didn't list, every one of them or any one of them. Of the last two, `ae` leaves the list of grounds open, and `oe` gives the listed grounds equal weight.
 
-**Compare with:** *Azozon does not walk* denies the event, so the join goes on the verb (`vowurol vul`), not on `/th/`.
+Nothing is SHARED after an `/h/` or `/th/` join. To add a detail that covers the whole list, put a `/w/` word right before the join word.
 
 #### Stance join before `blarl` {#stance-join-before-barl}
 
-When the grounds are a whole clause (*not because Alazun runs*), the hinge takes `blarl` and the next sentence is the grounds ([hinges](/dependents#hinges)). That sentence comes last, so the join cannot go after it. Put the join word between the hinge and `blarl` instead. It closes the stance words before it as usual, and `blarl` still belongs to the hinge.
+When the grounds are a whole clause (*not because Alazun runs*), the [hinge](/dependents#hinges), the word that names the link (here `thahum` *because*), takes the stand-in `blarl`, and the next sentence is the grounds. That sentence comes last, so the join can't go after it the way `thul` goes after `blerulal` above. Put the join word between the hinge and `blarl` instead. It closes the stance words before it as usual, and `blarl` still belongs to the hinge.
 
 > `zazozon vowurol thahum thul blarl zalazun veruvol.`
 >
@@ -205,13 +245,27 @@ Only one join fits there, and only when the last stance word before it is a hing
 
 #### Standalone stance joins {#standalone-stance-joins}
 
-When English would say how to take a claim without naming any grounds (*at face value*, *no judgment*, *all things considered*), put a `/th/` join with no stance words before it. It works like standalone `zal` *nothing*: the list of stance words is empty, and the join says what that empty stance means. The claim itself is untouched. (cue: same vowels as every other join.)
+When English would say how to take a claim without naming any grounds (*at face value*, *no judgment*, *all things considered*), put a `/th/` join with no stance words before it. It works like standalone `zal` *nothing*: the list of stance words is empty, and the join says what that empty stance means. The claim itself is untouched.
 
 > `zazozon vowurol thul.`
 >
 > z-Azozon | v-walk | th-not
 >
 > "Azozon walks. No judgment."
+
+A different vowel says a different thing about how to take the same claim:
+
+> `zazozon vowurol thal.`
+>
+> z-Azozon | v-walk | th-and
+>
+> "Azozon walks, at face value."
+
+> `zazozon vowurol thual.`
+>
+> z-Azozon | v-walk | th-everything-but
+>
+> "Azozon walks, all things considered."
 
 In the table, *reason* means any grounds a stance word can give: a cause, a source, a likelihood, or a value.
 
@@ -228,13 +282,23 @@ In the table, *reason* means any grounds a stance word can give: a cause, a sour
 | `oe` | `thoel` *equally balanced* | `thoem` *equally balanced, I think* | question only |
 | `ue` | `thuel` *anything goes* | `thuem` *anything goes, I think* | question only |
 
-Outside a question, only the single-vowel `-r` cells are words. Under a question, a standalone `-r` stance join is a [fill-ask](/questions#fill-ask-r) for the grounds. Every vowel takes `-r` there.
+The endings give you a way to learn the table by its columns. Each `-m` word is the open version of the `-l` word beside it, and most of them say so with *I think* or *that I know of*: `thuol` is *no reason to object*, and `thuom` is *no objection that I know of*. Each of the four `-r` words says there is a reason and leaves it unnamed, as `-r` on any join stands for a member you aren't naming. As a memory aid for the rows, start from what the vowel does on any join: `u` denies (*no judgment*), `o` ranks (*no decisive grounds*), `ao` puts in order (*in no particular order*), and `ua` is *everything* (*all things considered*).
+
+Outside a question, only the single-vowel `-r` cells are words. Under a question, a standalone `-r` stance join is a [fill-ask](/questions#fill-ask-r) for the grounds: it is the blank, and the reply names the grounds that fill it. Every vowel takes `-r` there.
 
 > `yel thar zazozon vowurol.`
 >
 > y-question | th-why | z-Azozon | v-walk
 >
 > "On what grounds do you say Azozon walks?"
+
+With `thor`, the same question asks for one ground, the main one:
+
+> `yel thor zazozon vowurol.`
+>
+> y-question | th-which-rank | z-Azozon | v-walk
+>
+> "What's the main reason you say Azozon walks?"
 
 | Word | Question |
 |---|---|
@@ -249,11 +313,13 @@ Outside a question, only the single-vowel `-r` cells are words. Under a question
 | `thoer` | *What are you torn between?* |
 | `thuor` | *What's your objection?* |
 
-**Compare with:** `thul` *no judgment* withholds any stance; a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds, not what caused the event; for *Why does it happen?* use [`thahum blar`](/fill-ask-jobs#why).
+The four single-vowel words are the `-r` words from the table above, asked instead of stated. As a statement `thor` says *for one main reason, not named*, and under `yel` it asks for that reason. To learn a two-vowel question, pair it with the `-l` word of the same vowel where the two match: `thuol` is *no reason to object* and `thuor` asks *What's your objection?*, and `thoel` is *equally balanced* and `thoer` asks *What are you torn between?*
+
+**Compare with:** `thul` *no judgment* withholds any stance, while a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds. To ask what caused the event (*Why does it happen?*), use [`thahum blar`](/fill-ask-jobs#why).
 
 #### How far a stance join reaches {#stance-join-reach}
 
-When a sentence has more than one stance word, a `/th/` join works only on the stance words right before it, with nothing between them and the join. A hinge's `bl-` word does not count as something between, because it belongs to the hinge (`thahum blerulal thul`). A stance word with other words between it and the join is a stance of its own, and the join after it is standalone. So where MAY (the *maybe* stance) sits changes what the join works on:
+When a sentence has more than one stance word, which of them does the join work on? A `/th/` join works only on the stance words right before it, with nothing between them and the join. A hinge's `bl-` word does not count as something between, because it belongs to the hinge (`thahum blerulal thul`). A stance word with other words between it and the join is a stance of its own, and the join after it is standalone. Watch where MAY (the *maybe* stance) sits in this pair:
 
 > `zazozon vowurol thomam thul.`
 >
@@ -267,7 +333,7 @@ When a sentence has more than one stance word, a `/th/` join works only on the s
 >
 > "Azozon may walk. No judgment."
 
-In the first, the join denies MAY, the way `thul` denies *because of the rain* above. In the second, MAY and the standalone join each work on the whole claim, and the earlier covers the later ([which covers which](/clause#which-covers-which)).
+In the first, the join denies MAY, the way `thul` denies *because of the rain* above. In the second, MAY and the standalone join are each about the whole claim, and the earlier covers the later: it is about the later word and the claim together ([which covers which](/clause#which-covers-which)).
 
 ### Practice {#intermediate-practice}
 
