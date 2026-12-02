@@ -77,7 +77,11 @@ function selectFiles(names: string[]): GrammarFile[] {
 function runCheck(names: string[]): boolean {
   const files = selectFiles(names);
   const tables = loadDefaultTables();
-  const readPage = (page: string) => (existsSync(grammarFile(page)) ? readFileSync(grammarFile(page), "utf8") : undefined);
+  // A grammar page by name, else a meta page (every-program.ts cites solver.md).
+  const readPage = (page: string) => {
+    for (const path of [grammarFile(page), join(REPO_ROOT, "docs/meta", page)]) if (existsSync(path)) return readFileSync(path, "utf8");
+    return undefined;
+  };
   const { rows, findings } = checkGrammarFiles(files, { tables, readPage });
   const byKind = new Map<string, number>();
   for (const f of findings) byKind.set(f.kind, (byKind.get(f.kind) ?? 0) + 1);
