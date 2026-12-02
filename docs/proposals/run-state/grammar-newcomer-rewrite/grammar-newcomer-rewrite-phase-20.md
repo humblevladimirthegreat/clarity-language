@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P20 of `grammar-newcomer-rewrite.md`, complete; next is P21
+- Commits: 51ef1b8 557add2 4584b54 d69239f ba4bb17 7245ffd d6e1369 d052c6c
+- Decided by agent: none review-later. One autonomous decision (following the grammar, high): viewpoint.md Pick one 1's answer now names `the` instead of `tho`.
+- Blocking: none. Left for the user, on the Status line: viewpoint.md's `-m` anchor row disagrees with the parser and word-endings.md; `habuhothazozon` parses although the page says gravity words take no `th`; abstract-landmarks.md's *crisis* / *catastrophe* mismatch; role-parts.md's `zwuzuduyethel` stem.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (177s). No rebase was needed (main unchanged). No recall gate in this phase.
+- Units: 5 (I32, I33, I34, A20 in the wave; S20 as the tail)
+- Inefficient: I33 spent three round-trip runs working out which of its examples raised the ratchet keys, and one verify run on a backticked non-root. I34 used a script that quoted old text where Edit calls fit. Otherwise none.

@@ -1,0 +1,10 @@
+- Outcome: DONE
+- Phase: P15 (I17, I18, I19, A15, S15) complete; proposal consolidated, Next: P16
+- Commits: 8a2695a c0b4a9f 50aa237 e7bf3fd 8bab4c1 c92e691 1fad31f fe3ebcc
+- Decided by agent: none (I19's band correction for *ought this act for* to Beginner, autonomous, following the grammar)
+- Blocking: none
+- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (166s); no recall gate this phase; no rebase needed (main unchanged)
+- Units: 5 (4 wave + S15 tail)
+- Round trip: ok 1781 → 1794; claim 50 → 51 and slot:newMember 74 → 84 accepted as coverage (list-verbs.md, join-relations.md)
+- For the user: say-amounts.md line 15 labels the route `ae` where its example is `ao` (noted on E2); for-a-sake.md Attachment sites lacks a `th…thu…` row; `zugedal gan.` parses against join-relations.md's rule; list-verb `-r` resume `vanr` does not parse. Full list on the Status line.
+- Inefficient: none of note (workers each lost one call to a blocked whole-file read or chained command)

@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: P16 of `grammar-newcomer-rewrite.md`, complete (I20, I21, I22, A16, S16); proposal consolidated, Next: P17
+- Commits: ed621e1 2c8f9e2 c6bf124 7bb2d9b 37d239b 31fd3d5 b6b192a 258aab5
+- Decided by agent: none review-later. One autonomous decision (writing, medium): feelings.md's RELEASING-with-landmark translation, built from the table's English.
+- Blocking: none
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open, 0 on generate rows (expected)`; no recall gate this phase. No rebase was needed, because origin/main had no new commits. Round-trip ok 1794 → 1819, no key rose.
+- Units: 5 (4 in the wave, plus the S16 tail)
+- Left for the user (Status line): try.md's Practice cue and the overlay mnemonics still say *test tube* for `owal` *tube*; three sentences are translated two ways across pages (S16); join-relations.md has a hammer *writes*/*repairs* mismatch, and `gan` still needs its `/b/` word.
+- Inefficient: `verify --since HEAD` on the proposal-only consolidation ran 35 doc-reads tests with no record (78s); the writers each had one blocked whole-file read.
