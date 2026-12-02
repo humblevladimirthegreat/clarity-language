@@ -65,7 +65,7 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 |--------------|------------|-------|
 | in B's use (*Azozon's dog*, *my house*, *my seat*), B's turn or occasion (*Azozon's birthday*) | hook **`om`** + `/b/` | [Whose](/social-ties#genitive) |
 | care of a person (*Azozon's patient*) | **`gabolem`** + `/b/` | [Social relations](/social-ties#social-relations) |
-| legal ownership (*the dog Azozon owns*) | **`gegunum`** + `/b/` | [Of relations](/of-relations#of-relations) |
+| legal ownership (*the dog Azozon owns*) | **`gegunum`** + a `bl-` word | [Of relations](/of-relations#of-relations) |
 | social tie (*Azozon's friend*) | tie root on `/ɡ/` `-m` + `/b/` | [Social relations](/social-ties#social-relations) |
 | part / contents / material (*a hand of Alazun*, *a teapot of tea*) | **`gobom`** / **`gadam`** / **`gulom`** + `/b/` | [Of relations](/of-relations#of-relations) |
 | origin (*Alazun of the city*, *the sound of the drums*) | **`gaham`** + `/b/` | [Of relations](/of-relations#of-relations) |
