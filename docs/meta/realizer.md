@@ -161,6 +161,14 @@ Where the grammar allows several forms with the same meaning, the realizer write
 | A join's binder handed on to a later clause-join member (`zual gwozeduyol veduyol xam zazozon gwozeduyol.`): no word in the later member; the earlier member's list writes it | `joinSeries:ua` | `joins.md#everything-ua`, `evidentiality.md#deduced` |
 | A zero likelihood on `/th/` (`thramol`) as `th-0-percent-likely`; a zero rank (`#0`) stays a gap | `lexReading:number:th` | `special-values.md#special-number-as-stance` |
 | A topic word on `-r` resuming an earlier word by the label of the latest word with that stem, as the reader records it (`xelazer` after `welazem`: `x-←very`) | `unit:linker` | `pronouns.md#resume-r` |
+| A list verb (a `/v/` join on **-n**, `van`, `vaen`) written by its gloss, `v-includes`, `v-picks` (`zazozon daledel van.`) | `slot:newMember` | `list-verbs.md#list-verbs` |
+| A `/ɡ/` span after its noun among the noun's adjectives: an aside as `g-ASIDE[…]`, a loan word by its payload (`g-OPAQUE["rouge"]`); a `/ɡl/` span before its noun before the noun's head (`gl-ASIDE[…]`, `gl-OPAQUE[…]`) | `unit:writingSpan` | `spans-as-words.md#gl-spans`, `spans.md#pos` |
+| The mention marker right before its topic span, in the topic position (`[gl-MENTION \| x-CITE["odoze"]]`) | `body:topicMarker` | `spans-as-words.md#mention` |
+| A statement act over a span left out (`yal zalazun v[vezohul].` is written `zalazun v[vezohul].`), since a cite is never in a pair | `edge:force` | [pair table](interpreter.md#pair-table) |
+| A loan verb as its span on `/v/` (`zalazun dazozon v<google>.`, `v-OPAQUE["google"]`) | `unit:writingSpan` | `spans.md#pos` |
+| A predicate with its `bl-` word packaged with the noun as a plain `/ɡ/` predicate is: inside the noun's own `/ɡ/` package (`[z-guard \| g-sleepy \| [g-IDENTITY \| bl-Azozon]]`), and with a bare noun when another word follows | `claim` | `predication.md#identity`, `longer-chains.md#complex-chaining` |
+| A join relation on `/ɡ/` as its gloss, then its `bl-` word, as the predicate or after its noun (`[g-including \| bl-peanut]`) | `claim` | `join-relations.md#join-relations` |
+| A name's later part on `/ɡ/` as the name, as a role's name is (`zaloln golowon`, `g-Olowon`) | `claim` | `proper-names.md#multipart-names` |
 
 
 ## Round trip
