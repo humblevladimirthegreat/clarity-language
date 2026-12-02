@@ -138,7 +138,7 @@ Beginner already attached `/ɡ/` after a noun and `/th/` on the clause for met a
 | `th…tho…` on the clause | motive | *I talk (to feel connected)* (`thawetho…`) |
 | `/w/` before a sake `/ɡ/` | extra detail on that adjective | *very relatedness-serving* |
 
-You can learn the table by the sake word's role letter. On `/ɡ/`, the sake word describes a noun of yours, and the `gl-` form is the same adjective placed [before the noun](/left-bound-adjectives#left-bound-adjectives): `glawethal zewal` means the same as `zewal gawethal`. On `/th/`, it's about the clause's act or event: that it serves the sake, ought to serve it, or is done for it.
+You can learn the table by the sake word's role letter. On `/ɡ/`, the sake word describes a noun of yours, and the `gl-` form is the same adjective placed [before the noun](/left-bound-adjectives#left-bound-adjectives): `glawethal zewal` means the same as `zewal gawethal`. On `/th/`, it's about the clause's act or event: that it serves the sake, detracts from it, ought to serve it, or is done for it.
 
 On `/w/`, a sake word sits immediately before another adjective. Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession)). Here the same sake word is on `/ɡ/` and then on `/w/` before `goyom`:
 

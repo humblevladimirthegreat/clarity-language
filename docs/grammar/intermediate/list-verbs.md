@@ -37,7 +37,7 @@ For an associative group (*Alazun and company*), put noun `-x` on the object as 
 
 **Compare with:** joining two acts uses a [verb join](verb-and-stance-joins.md#vp-clause-forms): `zazozon vowurol veruvol val` is *Azozon walks and runs*. There `val` closes a list of two verbs. `van` is itself an act, done to its object.
 
-**Compare with:** *and then* between sentences uses clause [sequence](/clause-sequence#sequence) (`xan`, …), not `van`. A sequence word goes between two clauses and says they happened in the order told: `zazozon vehohel xan zazozor vowurol` is *Azozon sits, and then Azozon walks*. The two sets of words share their vowels:
+**Compare with:** *and then* between sentences uses clause [sequence](/clause-sequence#sequence) (`xan`, …), not `van`. `xan` goes between two clauses and says they happened in the order you tell them: `zazozon vehohel xan zazozor vowurol` is *Azozon sits, and then they walk*. The two sets of words share their vowels:
 
 <!-- cheat-sheet: joins-hooks -->
 | Clause sequence | List verb | Shared vowel move |
@@ -56,7 +56,7 @@ The `/x/` forms connect clauses and keep one speech act. Their `/v/` counterpart
 
 These are ordinary content verbs. To refer back to one of these acts you already named, use a whole-stem `-r` resume or say it again in full.
 
-The four single vowels are the four moves of the joins: `a` add, `e` choice, `u` undo, `o` rank. Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
+The four single vowels are the four join vowels, and the cues below read each as a move: `a` add, `e` choice, `u` undo, `o` rank. Stacked vowels combine the same four moves (`a` / `o` / `e` / `u`):
 
 | Ageben | Use | English | Cue | Example |
 |--------|-----|---------|-----|---------|
