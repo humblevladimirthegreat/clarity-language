@@ -18,6 +18,7 @@ import { type Role, ROLES } from "./frames-binder.js";
 import { writeFrame, type FrameSlots } from "./frames.js";
 import { OPENING_ORDER, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
 import { standInWords } from "./body-stand-in.js";
+import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
 
@@ -297,9 +298,11 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   const listClauses: ClauseTerm[] = [];
   const slots = frameSlots(view, tables, listClauses);
   const said = linkWords(view, tables, style);
-  if (view.claim.clauses) skip("claim", noRule("clause-join members"));
   clauseFrames(slots);
-  const { body, restMarks } = bodyPieces(slots, said, placeStanceWords(slots), dependent, listClauses);
+  const late = placeStanceWords(slots);
+  // A clause join is its members with its join words between them, after the opening words (joins.md#clause-joins).
+  const joined = view.claim.clauses && attempt("claim", () => joinedBody(view, slots, late, said.resumes, (reading) => claimGloss(reading, tables)), [PLACEHOLDER]);
+  const { body, restMarks } = joined ? { body: joined, restMarks: new Map<string, string>() } : bodyPieces(slots, said, late, dependent, listClauses);
   return toneMarked(slots, said, body, restMarks);
 }
 

@@ -1,0 +1,82 @@
+/**
+ * Clause joins for the realizer (joins.md#clause-joins, clause-sequence.md#clause-sequence): a join that starts with `x`
+ * goes between the clauses it joins (first clause, join, second clause); a different join word closes everything before
+ * it as one group, which stays on the left (`[[A | x-or-exactly-one | B] | x-and | C]`); `-n` on a clause join tells
+ * the clauses in the order they happened (`x-and-then`). The act words at the start of the turn are about every clause,
+ * so they stand before the bracket (`y-command | [v-sit | x-and-then | v-walk]`).
+ */
+import type { MeaningReading, MeaningTerm } from "./meaning.js";
+import type { FrameSlots } from "./frames.js";
+import { joinLeaf } from "./lists.js";
+import { Unrealized } from "./gaps.js";
+
+const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
+
+/**
+ * Each sequence join's job in a morph gloss (clause-sequence.md#clause-sequence): `-n` on a clause join orders the
+ * clauses. The realizer writes the label itself, as `lists.ts` does a join's; `spell` keeps only a line that glosses
+ * back to it.
+ */
+const SEQUENCE: Record<string, string> = { a: "and-then", e: "or-else", u: "and-then-not", ae: "and-or-else", uo: "and-before-that" };
+
+/**
+ * A clause join on **-r** with no clause before it, which stands for an unspecified clause (joins.md#clause-joins:
+ * `xar` *something happened*, `xur` *something else happened*), by its series.
+ */
+const UNSPECIFIED: Record<string, string> = { a: "something", u: "something-else" };
+
+/**
+ * A join word with no clause before it, which stands for a clause of its own (joins.md#clause-joins: `xal.` *nothing
+ * happened*, `xual` *everything happened*): on **-l** its standalone job, on **-r** an unspecified clause.
+ */
+function clauseOfItsOwn(values: Record<string, string>): string {
+  if (values.ending !== "r") return joinLeaf(values, "x", values.ending === "l");
+  const job = values.series ? UNSPECIFIED[values.series] : undefined;
+  if (!job) throw noRule(`an unspecified clause of series ${values.series ?? "?"}`);
+  return `x-${job}`;
+}
+
+/** A clause join's word under `x`: a sequence join on **-n** by its job, any other by its series' job (`x-and.open`). */
+export function clauseJoinLeaf(values: Record<string, string>): string {
+  if (values.ending !== "n") return joinLeaf(values, "x", false);
+  const job = values.series ? SEQUENCE[values.series] : undefined;
+  if (!job) throw noRule(`a sequence join of series ${values.series ?? "?"}`);
+  return `x-${job}`;
+}
+
+/**
+ * The words around a clause join that the bracket leaves no place for: the join's own claim has only its members, and
+ * its frames are the act words before them (joins.md#clause-joins: a stance word "sits in one clause"), so anything
+ * else the frame stage placed, or a body word on the outer claim, is a gap.
+ */
+function checkOuter(view: MeaningReading, slots: FrameSlots, late: readonly string[], resumes: readonly string[]): void {
+  const claim = view.claim;
+  if (claim.verb || Object.keys(claim.roles).length || claim.predicate.length || claim.details.length) throw noRule("a clause join with words of the outer claim");
+  const placed = late.length + slots.says.length + slots.zones.length + slots.hinges.length + slots.stanceList.length + slots.restrictors.length + slots.early.length + resumes.length;
+  if (placed) throw noRule("a clause join with a frame of the whole join");
+}
+
+/**
+ * A clause join's gloss unit (joins.md#clause-joins): its clauses with its join word between each two; a group a
+ * different join word closed is a member list of its own, one unit on the left (`[[A | x-or-exactly-one | B] | x-and
+ * | C]`: "a group always sits on the left"). `write` writes one member clause.
+ */
+export function clauseJoinGloss(term: MeaningTerm, write: (reading: MeaningReading) => string): string {
+  if (term.kind !== "list") throw noRule(`clause-join members that are a ${term.kind}`);
+  if (term.frames?.length || term.bound || term.sharedDetails?.length || term.shared.length) throw noRule("a clause join with a frame, bound or shared word");
+  if (term.parts.some((part) => part.values || part.shared?.length || part.details?.length)) throw noRule("a clause join with a join of its own on a part");
+  if (!term.members.length) return clauseOfItsOwn(term.values);
+  const join = clauseJoinLeaf(term.values);
+  const items = term.members.map((member) => {
+    if (member.kind === "clause") return write(member.reading);
+    if (member.kind === "list") return member.members.length ? clauseJoinGloss(member, write) : clauseOfItsOwn(member.values);
+    throw noRule(`a clause-join member that is a ${member.kind}`);
+  });
+  return `[${items.flatMap((item, j) => (j ? [join, item] : [item])).join(" | ")}]`;
+}
+
+/** The body of a turn that joins clauses: the clause join as one unit, after the opening words; or a gap. */
+export function joinedBody(view: MeaningReading, slots: FrameSlots, late: readonly string[], resumes: readonly string[], write: (reading: MeaningReading) => string): string[] {
+  checkOuter(view, slots, late, resumes);
+  return [clauseJoinGloss(view.claim.clauses!, write)];
+}
