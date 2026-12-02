@@ -106,14 +106,19 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
  * An earlier clause-join member's new-member frame, which the scope stage hands on to each later member
  * (joins.md#everything-ua: `zodozel vowurol xam zogozel veruvol.`, the second member's view keeps `zodozel`'s frame):
  * its hosted noun is no role, predicate word or hosted phrase of this member, and the earlier member's noun writes it,
- * so it writes no word here.
+ * so it writes no word here. A join's binder handed on the same way (evidentiality.md#deduced: `zual gwozeduyol veduyol
+ * xam zazozon gwozeduyol.`, *every teacher* in the second member's view) keeps no list, since its list is the earlier
+ * member's.
  */
 function reachesOver(frame: MeaningFrame, slots: FrameSlots): boolean {
-  if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return false;
+  const join = frame.key.startsWith("joinSeries:");
+  if ((frame.key !== "slot:newMember" && !join) || frame.party || frame.content || frame.inner?.length || frame.details?.length) return false;
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return false;
   const { view } = slots;
   const hosted = frame.hosted;
-  if (!/\/m\d+$/.test(view.id) || hosted?.kind !== "thing") return false;
+  if (!/\/m\d+$/.test(view.id)) return false;
+  if (join) return !hosted;
+  if (hosted?.kind !== "thing") return false;
   const claim = view.claim;
   const terms: unknown[] = [...Object.values(claim.roles), claim.verb, ...claim.predicate, ...claim.details.map((d) => d.hosted)];
   return !terms.includes(hosted);

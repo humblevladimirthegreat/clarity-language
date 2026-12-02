@@ -26,9 +26,12 @@ const HINGE_LETTER: Readonly<Record<string, string>> = {
   "overlay:cause:th": "th",
 };
 
-/** True when the frame is a hinge with nothing on it but its gloss, its ending and the condition it hosts. */
+/**
+ * True when the frame is a hinge with nothing on it but its gloss, its ending and the condition it hosts. A hinge with
+ * no condition is a hinge word cited on its own (because-and-iff.md#choosing-a-hinge: `thebem thahum`), written bare.
+ */
 export function isHinge(frame: MeaningFrame): boolean {
-  if (frame.family !== "hinge" || !HINGE_LETTER[frame.key] || !frame.hosted) return false;
+  if (frame.family !== "hinge" || !HINGE_LETTER[frame.key]) return false;
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions || frame.holderHost) return false;
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending");
 }
@@ -55,7 +58,8 @@ export type ClauseTerm = Extract<MeaningTerm, { kind: "clause" }>;
  * a clause condition is its stand-in word, written by `clause`.
  */
 export function hingeGloss(frame: MeaningFrame, tables: ClassifyTables, clause?: ClauseLandmark): string {
-  const hosted = frame.hosted!;
+  const hosted = frame.hosted;
+  if (!hosted) return hingeWord(frame);
   const stood = clause?.(hosted);
   if (stood !== undefined) return hingePair(hingeWord(frame), stood);
   return hingePair(hingeWord(frame), landmarkOf(hosted, tables));

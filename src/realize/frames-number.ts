@@ -46,6 +46,8 @@ function stanceLabel(body: string | undefined): string {
   const [group, ...more] = num.groups;
   if (num.exp || !group) throw noRule(`a stance number ${body}`);
   if (num.marker === "_") return `per-source-${num.groups.join(",")}`;
+  // A zero likelihood is a count too (special-values.md#special-number-as-stance: `thramol`, *0 percent likely*); a zero hand is no rank.
+  if (num.marker === "+" && !more.length && group === "0") return "0-percent-likely";
   if (more.length || !/^[1-9]\d*$/.test(group)) throw noRule(`a stance number ${body}`);
   if (num.marker === "#") return `${ordinal(Number(group))}-hand`;
   if (num.marker === "+") return `${group}-percent-likely`;

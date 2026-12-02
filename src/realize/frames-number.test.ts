@@ -15,6 +15,8 @@ describe("numberStanceGloss", () => {
   it("writes a rank as a hand and a count as a likelihood", () => {
     assert.equal(numberStanceGloss(frame({ ending: "l", number: "#2" })), "th-2nd-hand");
     assert.equal(numberStanceGloss(frame({ ending: "l", number: "+70" })), "th-70-percent-likely");
+    assert.equal(numberStanceGloss(frame({ ending: "l", number: "+0" })), "th-0-percent-likely");
+    assert.throws(() => numberStanceGloss(frame({ ending: "l", number: "#0" })), /a stance number #0/);
   });
   it("is a gap with no number in the view", () => {
     assert.throws(() => numberStanceGloss(frame({ ending: "l" })), /no number in the view/);

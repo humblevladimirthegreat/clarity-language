@@ -221,8 +221,8 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
     const index = "family" in member ? view.frames.indexOf(member) : -1;
     if (index >= 0 && isHinge(member as MeaningFrame)) {
       members.add(index);
-      const hosted = (member as MeaningFrame).hosted!;
-      if (hosted.kind !== "clause" || !clauses) return hingeGloss(member as MeaningFrame, tables);
+      const hosted = (member as MeaningFrame).hosted;
+      if (hosted?.kind !== "clause" || !clauses) return hingeGloss(member as MeaningFrame, tables);
       held.push(hosted);
       return hingeWord(member as MeaningFrame);
     }

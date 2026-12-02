@@ -19,9 +19,14 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
   return {
     member,
     // A vague amount on a scale (vague-amounts.md: `zol gral`, *more*) is a number word; a factor on the scale word
-    // (comparative-arity.md#factor) is an `/h/` number right after it.
+    // (comparative-arity.md#factor) is an `/h/` number right after it. The difference a scale word hosts is the `bl-`
+    // word right after it (comparative-arity.md#amount-scale: `zol gral blragel`, *three more*).
     shared: (detail) => {
-      if (detail.key === "lexReading:number" && !detail.values.built) return sharedNumberLeaf(detail);
+      if (detail.key === "lexReading:number" && !detail.values.built) {
+        const { hosted, ...word } = detail;
+        if (!hosted || detail.values.scale === undefined) return sharedNumberLeaf(detail);
+        return `[${sharedNumberLeaf(word)} | ${landmarkOf(hosted, tables, style)}]`;
+      }
       const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
       const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
       return [plainWord(word, detail.key === "unit:h" ? "h" : "g", detail.values.root, tables), ...factors.map(hNumberLeaf)].join(" | ");
