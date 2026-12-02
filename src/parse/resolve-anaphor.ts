@@ -1,5 +1,5 @@
 import { type Antecedent, type Ctx, holderRoots, wholeStem } from "./resolve.js";
-import type { LexWord } from "./types.js";
+import type { LexWord, Pos } from "./types.js";
 
 export function bindLatest(antecedents: Antecedent[], pred: (item: Antecedent) => boolean): LexWord | undefined {
   for (let i = antecedents.length - 1; i >= 0; i--) {
@@ -9,13 +9,22 @@ export function bindLatest(antecedents: Antecedent[], pred: (item: Antecedent) =
   return undefined;
 }
 
+/** A word's kind for a resume: the noun roles `/z/`, `/d/`, `/b/` are one kind; every other role letter is its own. */
+function resumeKind(pos: Pos | undefined): string | undefined {
+  return pos === "z" || pos === "d" || pos === "b" ? "noun" : pos;
+}
+
+/**
+ * A resume binds the most recent word with its stem and its own kind, else the most recent of any kind (a recast);
+ * a `-rl` / `-rm` pin narrows both (resume-sense.md#resume-sense, resume-sense.md#cross-role-recast).
+ */
 export function bindContent(ctx: Ctx, pronoun: LexWord): void {
   const holder = holderRoots(pronoun);
   const stem = holder.length > 0 ? holder.join("x") : wholeStem(pronoun);
   const sense = pronoun.resumeSense;
-  const antecedent = bindLatest(
-    ctx.antecedents,
-    (item) => item.kind === "content" && item.stem === stem && (!sense || item.sense === sense),
-  );
+  const matches = (item: Antecedent) => item.kind === "content" && item.stem === stem && (!sense || item.sense === sense);
+  const kind = resumeKind(pronoun.pos);
+  const antecedent =
+    bindLatest(ctx.antecedents, (item) => matches(item) && resumeKind(item.word.pos) === kind) ?? bindLatest(ctx.antecedents, matches);
   ctx.anaphors.push({ pronoun, kind: "content", antecedent });
 }

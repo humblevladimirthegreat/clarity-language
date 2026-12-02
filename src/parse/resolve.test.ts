@@ -44,6 +44,18 @@ describe("resolve — content anaphors (pronouns.md#resume-r)", () => {
     );
   });
 
+  it("binds a word of the resume's own kind first (resume-sense.md#english-words-for-the-same-one-again)", () => {
+    const adverb = resolveOf("zazozon welazem gelazem. zalazun welazer gugowul.").anaphors.find((a) => a.pronoun.raw === "welazer");
+    assert.equal(adverb?.antecedent?.raw, "welazem");
+    const noun = resolveOf("zodozel vowurol. zazozon dodozel vayebel. zodozer veruvol.").anaphors.find((a) => a.pronoun.raw === "zodozer");
+    assert.equal(noun?.antecedent?.raw, "dodozel");
+  });
+
+  it("recasts a word of another kind only when none of its own kind has the stem (resume-sense.md#cross-role-recast)", () => {
+    const { anaphors } = resolveOf("zazozon vehohel. zalazun vazozor.");
+    assert.equal(anaphors.find((a) => a.pronoun.raw === "vazozor")?.antecedent?.raw, "zazozon");
+  });
+
   it("reads a pinned resume as the one both know when that sense never came up", () => {
     const { anaphors } = resolveOf("zodozel vuwalal. zodozerm vayul.");
     assert.equal(anaphors[0]?.antecedent, undefined);
