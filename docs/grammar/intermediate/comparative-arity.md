@@ -6,6 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
+- #comparative-arity: 1 canonical choice
 - #place-on-a-scale: 1 rejection
 - #manner-scale: 1 rejection
 - #amount-scale: 1 construction home
