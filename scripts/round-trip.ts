@@ -14,7 +14,8 @@
  *          --check  --lower's comparison with nothing written (`checkRatchet`): the ok list's size stored → current,
  *                  each listed trip no longer ok, each key that rose or is new (with its accepted note) and each that
  *                  fell; exits 1 on a listed trip no longer ok or a key that rose or is new, the rises --lower names.
- *                  Takes no other flag
+ *                  Takes no other flag. Saves its output, with the failed trips behind each key that rose or is new
+ *                  (`risenTexts`), to tmp/logs/round-trip-check.log, named on the last line, so a rise needs no --texts run
  *          --lower --accept KEY … --reason TEXT  also raise each KEY to its current count and record why in the notes
  *                  file, so later --lower runs stop naming the rise: only for a key that already had failures, whose
  *                  trips now get further and stop at a later item (refused for a key at 0 or new)
@@ -22,7 +23,8 @@
  *                  `unsettled`, rare gaps), with its file:line and key, so they need no --texts run; the whole output
  *                  is also saved to tmp/logs/round-trip-last.log, named on the last line
  *          --texts KEY …  instead of counts, the examples behind each key: a verdict (`gap:noRule`, `skipped:unread`),
- *                  a key (`claim`, `edge:force`), or a type that heads keys (`edge`); each text with its count and file
+ *                  a key (`claim`, `edge:force`), or a type that heads keys (`edge`); each text with its count and file;
+ *                  also saved to tmp/logs/round-trip-texts.log, named on the last line
  *          --detail KEY …  as --texts, but each trip in full: verdict, key, file, text, realized gloss and spelling,
  *                  path, detail, and for a gap `at:`, the src/realize/ frames that raised it (`gapSite`). Prints the first 20 (`--limit N` for more; `--per-key N` for at most N from each key)
  *                  and saves all to tmp/logs/round-trip-detail.txt
@@ -74,7 +76,7 @@ import { readRatchet, writeRatchet, type RatchetName } from "../src/round-trip/r
 import { sameAsOriginal, variantCorpus, variantTrips } from "../src/round-trip/variants.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
-import { countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
+import { collectTexts, countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
 import { formatTally, pickTrips, shortLines, tallyTrips, writeLog } from "./lib/trip-triage.ts";
 
 const USAGE = "Usage: npm run round-trip -- [--variants] [--save] [--diff] | --ratchet | --check | --lower [--accept KEY … --reason TEXT] | --texts KEY … | --detail KEY … [--limit N] [--per-key N] | --tally KEY … | --all-gaps [--json]";
@@ -170,9 +172,10 @@ if (ratchet) {
   process.exit(0);
 }
 if (check) {
-  const { lines, failed: rose } = checkRatchet(readRatchet(RATCHET), ratchetOf(trips));
+  const { lines, failed: rose, risen } = checkRatchet(readRatchet(RATCHET), ratchetOf(trips));
   console.log(lines.join("\n"));
-  console.log(rose ? "\nThe ratchet rose: see the rises above (npm run round-trip -- --texts KEY)." : "\nThe ratchet holds.");
+  const file = writeLog(named("round-trip-check.log"), [...lines, ...risenTexts(trips, risen)]);
+  console.log(rose ? `\nThe ratchet rose: the trips behind each rise are in ${file}.` : `\nThe ratchet holds. Output saved to ${file}`);
   process.exit(rose ? 1 : 0);
 }
 if (lower) {
@@ -227,6 +230,16 @@ function writeLowered(now: Ratchet, accept: readonly string[], reason: string): 
   console.log(`Not lowered (worse than stored): ${rose.join(", ")}`);
   if (rose.some((r) => r.includes(" rose ")))
     console.log(`A key that rose because trips now get further (a later gap, no new failure): record it with --lower --accept KEY … --reason TEXT (notes already accepted are in src/round-trip/${RATCHET}-ratchet-notes.tsv).`);
+}
+
+/**
+ * For `--check`'s log: the failed trips behind each key that rose or is new, grouped by text. The ratchet counts a
+ * trip under each of its part keys, so this matches `partKeys`, not the key a trip is filed under (as `--texts` does).
+ */
+function risenTexts(all: readonly Trip[], keys: readonly string[]): string[] {
+  if (!keys.length) return [];
+  const hits = keys.flatMap((key) => all.filter((t) => failed(t) && t.partKeys.includes(key)).map((t) => ({ key, text: `${t.verdict} ${t.key}  ${t.ageben}`, file: t.source })));
+  return ["", "failed trips behind each key that rose or is new:", ...formatTexts(collectTexts(hits), keys, { counted: "trips", none: "trip" })];
 }
 
 /** The variants that read the same as their original (`sameAsOriginal`): their count, and each in a log. */

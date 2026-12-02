@@ -631,6 +631,7 @@ describe("round trip", () => {
     const added = checkRatchet(stored, { ok, seen: seen(...ok), keys: { a: 3, b: 2, c: 1, d: 2 } });
     assert.ok(added.failed);
     assert.ok(added.lines.includes("  d new (2)"));
+    assert.deepEqual([risen.risen, added.risen], [["a"], ["d"]], "risen names each key that rose or is new");
     const fell = checkRatchet(stored, { ok: [...ok, "p 3 three"], seen: seen(...ok, "p 3"), keys: { a: 3, b: 1 } });
     assert.ok(!fell.failed, "a fallen key or a new ok trip is for --lower to record, not a failure");
     assert.deepEqual(fell.lines, ["ok 2 → 3", "fell (npm run round-trip -- --lower records them):", "  b 2 → 1", "  c 1 → 0", "  ok list: 1 new, 0 gone"]);

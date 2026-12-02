@@ -268,9 +268,10 @@ function risesOf(diff: RatchetDiff, accept: readonly string[] = []): string[] {
  * `npm run round-trip -- --check`: `--lower`'s comparison with nothing written. Lines for `ok` (the list's size stored →
  * current), each listed trip that is no longer `ok`, each rise `--lower` would name (with the key's `accepted` note, if
  * it still applies), and what `--lower` would record: each key that fell, and the ok list's new and gone lines;
- * `failed` when there is a rise or a lost trip.
+ * `failed` when there is a rise or a lost trip; `risen`, each key that rose or is new, whose trips the script saves to
+ * its log.
  */
-export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: string[]; failed: boolean } {
+export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: string[]; failed: boolean; risen: string[] } {
   const diff = compareRatchet(stored, now);
   const notes = liveNotes(stored.accepted, stored.keys);
   const note = (key: string): string => (notes[key] ? `  (accepted: ${notes[key]})` : "");
@@ -285,7 +286,7 @@ export function checkRatchet(stored: StoredRatchet, now: Ratchet): { lines: stri
     ...diff.fell.map((f) => `  ${f.key} ${f.was} → ${f.now}`),
     ...(gained.length || gone.length ? [`  ok list: ${gained.length} new, ${gone.length} gone`] : []),
   ];
-  return { lines, failed: risesOf(diff).length > 0 };
+  return { lines, failed: risesOf(diff).length > 0, risen: [...diff.rose, ...diff.added].map((r) => r.key) };
 }
 
 /** A trip the realizer failed: not `ok`, and not skipped before the realizer ran. */
