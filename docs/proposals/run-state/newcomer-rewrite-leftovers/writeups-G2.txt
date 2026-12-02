@@ -1,0 +1,196 @@
+# G2
+
+Causes and feelings: eleven write-ups. Every Ageben form below was run through `node scripts/parse.mjs --check-lexicon`; a form marked ERROR is quoted with its error line. Reader lines come from `npm run -s reading`.
+
+## cause.md#mechanism: what a plain `thahum` sentence says about how the outcome comes about
+
+**Found:** The page calls `zalazun vobuvul thahum blavulul.` a sentence that "names fire as the reason", then says that with `thewom` "the fire is how the pouring comes about". It never says whether the plain sentence leaves the mechanism open or denies it. The hinge's owner, `because-and-iff.md#choosing-a-hinge`, gives `thahum` as "enough; condition asserted as the reason" and says nothing about mechanism. The reader differs by one frame:
+
+- `zalazun vobuvul thahum blavulul.` → `frame hinge overlay:clause_hinge:th "thahum" hosted blavulul`
+- `zalazun vobuvul thewom thahum blavulul.` → the same frame plus `frame hinge overlay:cause:th "thewom" hosted blavulul`, with `order overlay:cause:th > overlay:clause_hinge:th (rule)`
+
+The plain sentence has no frame that denies a mechanism. `find-english.mjs` phrases tried: *makes someone* (no hit that states it).
+
+**Settled by owner:** `knowing.md#when-unsure`: "A word that only adds a point … can always be left out, and then the sentence says nothing about that point." `thewom` is such a word, so a plain `thahum` sentence says nothing about how the outcome comes about.
+
+**If accepted:** after "This sentence names fire as the reason:" and its example, `cause.md#mechanism` gains: "It says nothing about how the pouring comes about. The fire could be what produces it, or only the reason Alazun chooses to pour." The Agent summary gains "plain `thahum` leaves the mechanism unstated". Forms: `zalazun vobuvul thahum blavulul.` parses.
+
+## cause.md#make: whether tell + `dorl` leaves the act open
+
+**Found:** The **Compare with** paragraph gives *get someone to* (ask, persuade) as tell with `dorl`, and glosses `zazozon vezuyol balazun dorl vezuyol.` as *Azozon tells Alazun to speak*. It does not say whether Alazun speaks. With `thewom blazozon` the speaking is the claim; here the reader puts it under the telling:
+
+- `zalazun vezuyol thewom blazozon.` → `claim verb vezuyol | z zalazun (named)`
+- `zazozon vezuyol balazun dorl vezuyol.` → `claim verb vezuyol | z zazozon (named) | d clause t:0.0/d | b balazun (named)`, and under `t:0.0/d` only `claim verb vezuyol`
+
+`find-english.mjs` phrases tried: *tells to*, *makes someone*.
+
+**Settled by owner:** `stand-in-vowels.md#stand-in`: a stand-in "does not itself state, ask or command", and "The outer sentence stays a statement: you're reporting Azozon's instruction and giving none yourself." So the sentence states the telling and leaves open whether Alazun speaks.
+
+**If accepted:** after the `dorl` example, `cause.md#make` gains: "This reports the instruction only. A stand-in doesn't state its clause, so the sentence leaves open whether Alazun speaks. To say that Alazun did, add it as its own sentence: `zazozon vezuyol balazun dorl vezuyol. zalazun vezuyol.`" (parses: `z-Azozon | v-tell | b-Alazun | d-to-clause | v-tell . z-Alazun | v-tell`). English *get someone to* implies they did it, so the paragraph's cue should read *ask* or *tell someone to*; that is a wording change, with no new rule.
+
+## cause.md#make: a person after `thewom thohem`
+
+**Found:** The page says: "A noun after a because hinge names an act or a thing, so a person who makes someone act goes right after `thewom`." It is silent on `thohem`. The owner, `because-and-iff.md#choosing-a-hinge`, states the rule for *because* only: "a noun after a because hinge names an act or a thing" and "A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun." `causation.md#if` has no sentence about a person after `thohem`. The parser accepts both, and the reader gives the name to both frames:
+
+- `zalazun vezuyol thewom thohem blazozon.` → `z-Alazun | v-tell | th-CAUSE | [th-if | bl-Azozon]`; reader: `frame hinge overlay:cause:th "thewom" hosted blazozon (named)`, `frame hinge overlay:clause_hinge:th "thohem" hosted blazozon (named)`
+- `zalazun vezuyol thewom thahum blazozon.` parses the same way with `th-because` (the page's Fix-it uses this shape as the wrong answer)
+
+The page states no cost for either form. The owner's sentence is a reading rule (a name there is an event or a place), not a ban, so nothing needs loosening under the 2026-12-02 decision; the open point is only what the page says about `thohem`. `find-english.mjs` phrases tried: *makes someone*, *may walk if*.
+
+**Options:**
+
+- (a) One rule for every condition hinge. The learner reads: "The same holds after `thohem`: a hinge's `/b/` names a condition, an act or a thing, and a name there is a named event or place. For *if Azozon makes them*, say what Azozon does in a sentence after `blarl`." The parser stays as it is.
+- (b) A person after `thewom thohem` is a conditional *make*: *if Azozon is involved, Azozon is what makes Alazun speak*. The learner gets a short form, but it is a new reading (a person as a condition) that no owner states, and it breaks the parallel with `thahum`.
+- (c) Say nothing. The learner who tries `thewom thohem blazozon` gets a sentence that parses and no page that says what it means.
+
+**Recommendation:** (a) (medium). It adds no reading and keeps *if* and *because* alike. It needs the user's nod because `causation.md#if` does not state the rule for `thohem` today.
+
+**If accepted:** `cause.md#make` gains, after "so a person who makes someone act goes right after `thewom`": "The same holds after `thohem`. For *if Azozon speaks, that is what makes Alazun speak*, say what Azozon does after `blarl`: `zalazun vezuyol thewom thohem blarl zazozon vezuyol.`" (parses: `z-Alazun | v-tell | th-CAUSE | [th-if | bl-that-clause] | z-Azozon | v-tell`; reader: both hinge frames `hosted clause t:0.0/d`). `because-and-iff.md#choosing-a-hinge` widens "a noun after a because hinge" to "a noun after a condition hinge".
+
+## feelings.md#speaker-attitude: a *hopefully … will* example
+
+**Found:** The page says: "To say *hopefully … will*, add an evidence channel as well: `theguyom` gives your feeling about the claim, and the channel gives what the claim is based on." It gives no example. The form parses, and the channel is taught later:
+
+- `zazozon theguyom thubom blral vowurol.` → `z-Azozon | th-hope | [th-PATTERN | bl-later] | v-walk`
+- with `--at intermediate/feelings.md#speaker-attitude`: `learning-order  overlay.ubom.th  →  evidentiality.md#evidentiality  (taught after feelings.md#speaker-attitude: rewrite with forms taught by here)`
+- reader: `frame attitude slot:th "theguyom"`, `frame stance overlay:evidential:th "thubom" hosted number blral member channel`, and no `order` line: neither covers the other
+
+`find-english.mjs` phrases tried: *hopefully will* (hits: `say-reasons.md#emotion-lookup` `thomam thurothamem` *hopeful*; `say-tense.md#future` `blral` *the world will*; no example with both).
+
+**Options:**
+
+- (a) The example goes on `evidentiality.md#forecast`, where every piece is taught, and the sentence on feelings.md gains a forward link to it. The learner reads the warning on feelings.md and meets the worked example when channels arrive.
+- (b) The example goes on feelings.md with a learning-order exception. The learner meets `thubom blral` two pages before it is explained.
+- (c) The sentence leaves feelings.md, and only evidentiality.md teaches the combination. The learner on feelings.md is then not warned that `theguyom` alone is no forecast.
+
+**Recommendation:** (a) (high). The learner sees each form once it is taught, and the warning stays where *hopefully* is taught.
+
+**If accepted:** feelings.md's sentence ends "…add an evidence channel as well ([forecasts](evidentiality.md#forecast) shows one)". `evidentiality.md#forecast` gains, after the two forecast examples: "A forecast can carry your feeling about it too. `theguyom` gives the feeling, and the channel still gives what the forecast rests on:"
+
+> `zazozon theguyom thubom blral vowurol.`
+>
+> z-Azozon | th-hope | [th-PATTERN | bl-later] | v-walk
+>
+> "Hopefully Azozon will walk, going by the pattern."
+
+This is a new block example: the unit that adds it runs `npm run round-trip -- --check`.
+
+## feelings.md#feeling-strength: a degree word before a `/th/` feeling word
+
+**Found:** The page says to put a `/w/` degree word "right before the feeling word", and adds: "Before a `/w/` feeling it grades the feeling, not the stimulus." Every example has a `/w/` feeling word. `find.mjs --count --seq 'role=w' 'role=th,frame=sake'` gives 0 doc examples; the same query with `role=w,frame=sake` gives 7. The degree word's owner, `very-and-slightly.md#grading-a-quality`, puts it "right before the adjective or adverb it grades" and names no `/th/` word. The page states no cost against a `/th/` feeling word. The parser accepts it:
+
+- `wamezem thawethumem.` → `[w-small | th-relatedness-unmet-modifiable-AIMED-LINGERING]`
+- `wohalal thawethumoem.` → `[w-ocean | th-relatedness-unmet-modifiable-TOWARD-LINGERING]`
+- `wamezem thunathumuom blalazun.` → `[[w-small | th-autonomy-unmet-modifiable-RESISTING-LINGERING] | bl-Alazun]`
+- `thomam wohalal thuwathumuem.` → `th-MAY | [w-ocean | th-competence-unmet-modifiable-UNPLACED-LINGERING]`
+
+The reader does not read the degree word there. `wamezem thawethumem.` gives `frame sake lexReading:sake "thawethumem"` and `claim verb -`, with `wamezem` in no frame and `unread` empty. Before a `/w/` feeling word it gives `{degree slot:w wamezem}`. `find-english.mjs` phrases tried: *a little upset*, *slightly anxious*.
+
+**Options:**
+
+- (a) The page says a `/th/` feeling word takes the degree word the same way, with one example. The learner can grade a feeling that has no stimulus (*a little uneasy, and I can't say why*). The reader has to learn to read the degree there; that is a code change for a later unit.
+- (b) Strength stays on `/w/` feeling words only, and the page says so. The learner cannot grade a feeling with no stimulus, and the parser would have to reject a form it accepts. No page states a cost that would justify the ban.
+- (c) Say nothing. The learner cannot tell whether `wamezem thawethumem.` is allowed.
+
+**Recommendation:** (a) (high). The form is the intuitive one, the parser accepts it, and the page's own rule ("right before the feeling word") already reads that way.
+
+**If accepted:** after "Before a `/w/` feeling it grades the feeling, not the stimulus.", the page gains: "A feeling word on `/th/` takes the degree word the same way:"
+
+> `wohalal thawethumoem.`
+>
+> [w-ocean | th-relatedness-unmet-modifiable-TOWARD-LINGERING]
+>
+> "Connection is missing, overwhelmingly, and I want someone with me."
+
+Form newly stated as allowed: a `/w/` degree word right before a `/th/` feeling word. Two things follow for the orchestrator: the reader drops the degree word silently (a gap to log, and a classification-table row when it is read), and the new block example needs `npm run round-trip -- --check`.
+
+## permission-consent.md#say-words: which reach vowel to write when you don't know the reach
+
+**Found:** The page gives a fallback for the ending ("If you don't know how it was given, use `-m`.") and none for the reach vowel. It says only "`u` is this act, and most of the say words on this page have it." The vowel cannot be left out:
+
+- `zazozon vowurol hwvam.` → `ERROR word "hwvam": Expected "ae", "ao", "oe", "ua", "ue", "uo", or [aeou] but "v" found.`
+- `zazozon vowurol hwuvam.` → `z-Azozon | v-walk | h-episode-event-ALLOW-said`
+
+The owner of the vowels, `label-seams.md#reach-vowels`, says a label with "no reach vowel … says nothing about reach, so add one only when the reach matters". A say word has no such form. `knowing.md#when-unsure` covers an optional word and an ending, not a required vowel. `design-decisions.md` D-78 names a default (`e`) only for an owner's yes with a `bl-` word. So no owner says what to write. `find-english.mjs` phrases tried: *by default*.
+
+**Options:**
+
+- (a) `u` is the fallback. The learner reads one rule beside the `-m` rule: "If you don't know how far the say reaches, use `u`. This act is the smallest reach, so it claims the least." No new form.
+- (b) The vowel may be left out (`hwvam`) for *reach unstated*, as on a label. The learner gets the same habit as on labels (leave it out), but it is a new spelling with a parser change, and `hwv` is a three-consonant onset.
+- (c) Say nothing. The learner has to pick a reach for every say word with no guidance, where the ending has guidance.
+
+**Recommendation:** (a) (medium). It is the least claim, it matches what the page's examples already do, and it adds no form. It is a new default that no owner states, so it is the user's call.
+
+**If accepted:** after "If you don't know how it was given, use `-m`.", `#say-words` gains: "If you don't know how far the say reaches, use `u`: this act is the smallest reach, so it claims the least." The same sentence goes into `#say-reach` after "`u` is this act", and into both Agent summaries.
+
+## permission-consent.md#say-words: a say word and an *if*, *because* or *maybe* in one clause
+
+**Found:** The page says a say word "covers the whole clause", and: "That matters when the clause has an *if*, a *because*, a *maybe*, or a *contrary to* in it: the say word allows or forbids that whole thought. It says nothing about any part of the thought on its own." It gives no example, and its own examples put the say word last. The reader follows text order, so the page's sentence holds only when the say word comes first:
+
+- `zazozon vowurol hwuvam thohem blerulal.` → `order wordFamily:say > overlay:clause_hinge:th (rule)`
+- `zazozon vowurol thohem blerulal hwuvam.` → `order overlay:clause_hinge:th > wordFamily:say (rule)`
+- `hwuvam zazozon vowurol thohem blerulal.` → `order wordFamily:say > overlay:clause_hinge:th (rule)`
+- `zazozon hwuvam thomam vowurol.` → `order wordFamily:say > overlay:may:th:may (rule)`
+- `zazozon thomam vowurol hwuvam.` → `order overlay:may:th:may > wordFamily:say (rule)`
+- `verulal. thohem blarth zazozon vowurol hwuvam.` → `order overlay:clause_hinge:th > wordFamily:say (rule)`
+
+`interpreter.md`'s pair table has the same for `say × hinge` and `say × stance`: "Text order: the earlier covers the later". `find-english.mjs` phrases tried: *may walk if*.
+
+**Settled by owner:** `clause.md#which-covers-which`: "When one sentence has two such words, the earlier one **covers** the later one", and for a *because* or *if* word: "Keeps its clause last, so the words before it cover it. To put it over them, say its clause first and point back to it". `can-and-cant.md#intention-adverbs` says the same of an `/h/` word about the whole claim: "next to another word about the whole claim, the earlier of the two covers the later".
+
+**If accepted:** the paragraph that starts "That matters when…" becomes: "When the clause also has an *if*, a *because*, a *maybe* or a *contrary to*, the earlier of the two words covers the later ([which word covers which](/clause#which-covers-which)). Put the say word first, and it allows or forbids the whole thought, and says nothing about a part of it alone: `hwuvam zazozon vowurol thohem blerulal.` is *I allow this: Azozon walks if it rains*, which does not allow a walk in dry weather. Put it after the other word, and that word covers it: `zazozon vowurol thohem blerulal hwuvam.` is *If it rains, Azozon may walk*, and `zazozon thomam vowurol hwuvam.` is *Maybe Azozon is allowed to walk*." The Agent summary's last sentence changes to match. All four forms parse (glosses above; `hwuvam zazozon vowurol thohem blerulal.` → `h-episode-event-ALLOW-said | z-Azozon | v-walk | [th-if | bl-rain]`).
+
+## permission-consent.md: whether a say word asserts the act
+
+**Found:** The page's English goes both ways. Not asserted: `zazozon vowurol hwuvam.` *Azozon may walk; I'm allowing it*; `zahelan vehohel hwuval.` *The rules allow Ahelan to sit*; `zalazun vezuvel hwuvor.` *Alazun is supposed to sleep*; `zuwen vowurol hwuzal.` *I promise to walk*; `yem zuwen vehohel hwuvam.` *May I sit?* Asserted: `zahelan vehohel hwuvar.` *Ahelan sits, and no one's stopping it*; `zazozon dalazun vayebel hwudam.` *Azozon looks at Alazun, and Alazun agreed*; `zazozon dalazun vayebel hwudum.` *…and Alazun refused*; `zalazun vezuvel hwuzem.` *Alazun sleeps, by their own choice*. No sentence on the page says which holds. The reader gives every one the same shape, a say frame over the claim:
+
+- `zazozon vowurol hwuvam.` → `frame say wordFamily:say "hwuvam" party speaker hwuvam`, `claim verb vowurol | z zazozon (named)`
+- `zazozon dalazun vayebel hwudam.` → `frame say wordFamily:say "hwudam"`, `claim verb vayebel | z zazozon (named) | d dalazun (named)`
+- `zahelan vehohel hwuvar.` → `frame say wordFamily:say "hwuvar"`, `claim verb vehohel | z zahelan (named)`
+
+`interpreter.md` defines a frame as "a construction that changes the claim's truth, force, or owner", and its pair table reads `hwuvam` as *it is allowed that Azozon walks*. `contrary-to.md#contrary-to-say` says a say word after `uom` "no longer applies to the claim", and there the event is asserted. No owner states whether a plain say word asserts the act. `find-english.mjs` phrases tried: *may walk if*, *by default* (nothing on this point).
+
+**Options:**
+
+- (a) A say word never asserts the act. The learner reads: "The sentence states the say: who allows, refuses or asks for the act. It doesn't say whether the act takes place." The consent glosses change to match (*Alazun agreed to Azozon looking at them*; *No one's stopping Ahelan from sitting*). To say the act happened as well, the learner adds the plain sentence. This fits the reader's frame, and it is the only reading the ban, the promise and the question can have.
+- (b) A say word always leaves the act asserted, as a remark on it. The learner reads `zazozon vowurol hwuvam.` as *Azozon walks, with my permission*. Then *may walk*, *I promise to walk*, a ban and *May I sit?* each need another form the page does not have.
+- (c) Split by letter: `v` leaves the act open, and `z` / `d` / `b` assert it. The learner has a second rule to hold, and `hwuzal` (*I promise to walk*) and `hwuzol` (a rule set for oneself) break it.
+
+**Recommendation:** (a) (medium). The learner gets one rule, and it matches the frame the reader builds. The cost is that *they did it, with consent* takes two sentences; the page should show that pair.
+
+**If accepted:** `#say-words` gains, after the build table: "A say word states the say and doesn't say whether the act takes place. `zazozon vowurol hwuvam.` allows the walk, and leaves open whether Azozon walks." The English of the consent and `-r` examples is reworded (*Alazun agreed to Azozon looking at them*, *Alazun refused to be looked at by Azozon*, *No one's stopping Ahelan from sitting*, *It is Alazun's own choice to sleep*). `#consent` gains one pair that asserts the act as well: `zazozon dalazun vayebel. zazozon dalazun vayebel hwudam.` The pair parses: `z-Azozon | d-Alazun | v-see . z-Azozon | d-Alazun | v-see | h-episode-patient-ALLOW-said`.
+
+## try.md#trying: a second verb before the verb
+
+**Found:** The page says: "English *tries to write* looks like one verb in front of another. In Ageben the attempt is the `/h/` word, and `varuyol` is still the only verb." It does not say the two-verb form is wrong, and the Fix-it drill tests only the ending. The parser rejects it:
+
+- `zazozon vowal varuyol.` → `ERROR vowal varuyol: two nouns of one role side by side, or two verbs in one clause, close with a join word (`zazozon zalazun zal`) — joins.md#right-close`
+- `zazozon howam varuyol.` → `z-Azozon | h-ATTEMPT-real-go | v-write`; reader: `frame intention overlay:attempt:h "howam"`
+- `zazozon vowal dorl zazozor varuyol.` → `z-Azozon | v-tube | d-to-clause | z-←Azozon | v-write`; reader: `claim verb vowal | z zazozon (named) | d clause t:0.0/d`, with no attempt frame. It is a sentence about the plain verb of the root (the lexicon gives *tube*, with the sense *experiment*), not an attempt.
+
+One leftover on another page points the wrong way: `stand-in-vowels.md#stand-in` lists "(*wants to sit*, *tries to sit*)" as outer sentences that take `dorl` with the inner `/z/` written. *Wants to sit* has that form (`zazozon valom dorl zazozon vehohel.`); *tries to sit* has none. `find-english.mjs` phrases tried: *tries to* (hits: `say-tense.md#will-want` `howam` *tries to*; try.md's own examples).
+
+**Settled by owner:** `try.md#trying` owns the attempt ("the attempt is the `/h/` word, and `varuyol` is still the only verb"), and `joins.md#right-close` owns the rejection of two verbs in one clause.
+
+**If accepted:** after "…and `varuyol` is still the only verb.", try.md gains: "Don't put the root on `/v/` in front of it: `zazozon vowal varuyol.` has two verbs in one clause, and that is not a sentence." A second Fix-it item can test it (*Azozon tries to write.* wrong: `zazozon vowal varuyol.`; right: `zazozon howam varuyol.`). In `stand-in-vowels.md#stand-in`, *tries to sit* comes out of the parenthesis. That page is outside this unit's list.
+
+## try.md#attempt-commitment: the try endings and the settled-to-passing scale
+
+**Found:** The page calls `-m` "the middle" and uses the scale's cues (`-l` the full run, `-m` middle, `-r` ≈ right now), but never names the scale or links it. feelings.md names and links it for its own endings. The parser glosses the three as `h-ATTEMPT-committed`, `h-ATTEMPT-real-go`, `h-ATTEMPT-trial`; the reader gives `frame intention overlay:attempt:h "howal"` and the same for `howam`. `find-english.mjs` phrases tried: *tries to*.
+
+**Settled by owner:** `knowing.md#settled-to-passing`: "This order is the **settled-to-passing scale**, and many later endings reuse it: each word gives `-l`, `-m`, and `-r` its own meaning, always running from settled to passing." `claritish/decisions-and-tries.md` states it for these endings ("endings follow the settled-to-passing scale … Try = how committed"), and `docs/meta/grammar-docs.md` requires that "each lesson points out when the scale comes back".
+
+**If accepted:** in "Endings: commitment", the sentence "On `owa`, the endings `-l` / `-m` / `-r` say the same." becomes: "On `owa`, the endings `-l` / `-m` / `-r` say the same, on the [settled-to-passing scale](/knowing#settled-to-passing): `-l` is an attempt kept up until the question is settled, and `-r` is one made right now, as a sample." The section's Agent summary gains "on the settled-to-passing scale". Forms: `howal`, `howam`, `howar` parse in `zazozon howal varuyol.` and its two partners.
+
+## fill-ask-jobs.md#why: whose aim *what for?* asks about
+
+**Found:** The page says: "*What for?* asks about an aim, and in a question the aim is the listener's. So ask the one who acts:" The step from the first sentence to the second needs a rule the page leaves out: in a statement the aim `thovam` names is the speaker's, whoever does the act. Both questions parse, and the reader marks no party on the hinge, so it does not show whose aim it is:
+
+- `yel thovam blar zawan vowurol.` → `y-question | [th-so-that | bl-wh] | z-listener | v-walk`; reader: `frame force edge:force "yel"`, `frame hinge overlay:clause_hinge:th "thovam" hosted blank blar`, `claim verb vowurol | z listener zawan`
+- `yel thovam blar zazozon vowurol.` → `y-question | [th-so-that | bl-wh] | z-Azozon | v-walk`; the same frames, with `z zazozon (named)`
+
+`find-english.mjs` phrases tried: *what for* (hits: this section; `say-reasons.md#reason-purpose-guilty`, whose table row reads "*What for?*: the listener's aim").
+
+**Settled by owner:** `dependents.md#so-that` states the statement half: the aim is the speaker's, and "with another subject it is the speaker's aim for their act", never *Azozon wants*. `design-decisions.md` D-64 states both halves: "Purpose is `thovam`: bare, the speaker's own aim; in a question, the listener's; someone else's aim goes through a holder." No grammar page says in one sentence what the question asks when the subject is a third person; that reading follows from the two together.
+
+**If accepted:** the two sentences become: "*What for?* asks about an aim. In a statement, the aim `thovam` names is yours, even when someone else does the act ([so that](/dependents#so-that)). In a question you are asking, so the aim is the listener's. People can report only their own aims, so make the listener the subject:" After the example the page gains: "With another subject, the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for." The Agent summary changes to match. If the user prefers not to state the third-person reading on a Beginner page, the first four sentences stand without the last.
