@@ -19,13 +19,24 @@ To name a place counted from the last one, as in *second-to-last*, a number take
 <a id="from-the-end"></a>
 <a id="nth-from-the-end"></a>
 <a id="negative-ordinal"></a>
+<!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Counts back within the same generation (peers at one level) → no exponent. Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = same referent as last place, framed as counting from the end; last place as a landmark = a digitless exponent. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
 
-English counts from the last place with words like *penultimate* and phrases like *starting with the last one*. Ageben gives the number the marker **`uo`**, written `#-`, and counts back within the same generation (among peers at one level, so the number takes no exponent). Speech uses the marker vowels in u-first order: `#-` is spelled and pronounced **ruo** before its digit syllables and ending (e.g. `gruodol`). Because the role letter is followed by `r`, a listener can tell this number from the join word `uo`.
+English counts from the last place with words like *penultimate* and phrases like *starting with the last one*. In Ageben you give the rank number the marker **`uo`**, written `#-`. The [rank marker](/number-markers#marker-vowel-referential-identity) you know, `ro` (`#`), counts from the start, and this one counts back from the end. In the pair below, watch the marker after the role letter `g`: `ro` in the first sentence and `ruo` in the second.
+
+> `zanal grodol vuzuvem.`
+>
+> [z-book | g-2nd] | v-exist
+>
+> "There is a second book."
 
 > `zanal gruodol vuzuvem.`
 > [z-book | g-2nd-from-end] | v-exist
 >
 > "There is a second-to-last book."
+
+Speech uses the marker vowels in u-first order: `#-` is spelled and pronounced **ruo** before its digit syllables and ending, so `gruodol` is `g` + `ruo` + `do` (*2*) + `l`. Say the two vowels as two syllables. The join word `uo` has the same two vowels, but a number has `r` right after its role letter, so a listener can tell the two apart. The marker counts back within the same generation, which means among peers at one level, so the number takes no exponent.
+
+The table shows other places from the end, then the [ending marks](/number-markers#number-endings) you use on any number: `~` for *about*, `@` for a named rank, and `=` for a resume.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading |
@@ -38,9 +49,11 @@ English counts from the last place with words like *penultimate* and phrases lik
 | **`g=#-2`** | resume that prior end-relative place |
 | **`g#-`** | unspecified end-relative rank ([zero groups](/digitless-exponents#digitless)) |
 
-`grodol` = numbered *2nd* (from the start); `gruodol` = *2nd from the end*. Last place as a landmark is a digitless exponent ([digitless and exponents](/digitless-exponents)).
+Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.
 
-On `/v/`, `/h/`, `/y/`, and `/x/`:
+`grodol` = numbered *2nd* (from the start); `gruodol` = *2nd from the end*. `g#-1` names the same thing as last place, and you use it when you are counting from the end and start with the last one. Last place as a landmark is a digitless exponent ([digitless and exponents](/digitless-exponents)).
+
+A number takes another role when you change its first letter, and the marker and digits stay. On `/v/`, `/h/`, `/y/`, and `/x/`:
 
 | Form | Reading |
 |------|---------|
@@ -50,7 +63,18 @@ On `/v/`, `/h/`, `/y/`, and `/x/`:
 | **`x#-1`** | *1st-from-end point:* / *Starting with the last one:* |
 | **`x#-2`** | *2nd-from-end point:* / *penultimate item:* |
 
+The `/h/` form goes where an adverb goes and says which time this is, counted from the last time:
+
+> `zazozon hruodol vowurol.`
+>
+> z-Azozon | h-2nd-from-end | v-walk
+>
+> "Azozon walks for the second-to-last time."
+
+The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second from the end.* The `/y/` form stands alone as an exclamation (`yruodol.` *Penultimate!*). An `/x/` form opens a sentence and numbers it as a point in a list that you count from the end, as in `x#-1 zazozon vowurol.` *Starting with the last one: Azozon walks.*
+
 ### Stacked markers {#stacked-markers}
+<!-- Agent summary: two marker symbols on one number word, written in their conventional order; the vowels are spoken `u` first. `#_` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `burahal grebal` room 1 vs `burahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N (`gruagel` = ±3; `dogozelx grazal gruabal` = five cats, give or take one); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 
 Some numbers need two marks at once: a label for a value below zero, such as a basement floor, or a value with an uncertainty of plus or minus N, written `+-N`. Ageben writes both marker symbols in their conventional order and pronounces the vowels with `u` first. The spelling and speech therefore use **rue** for a negative digit-string label (`#_`) and **rua** for a symmetric error bound (`+-`). These stacked forms take the ordinary number endings, so a floor label or an error bound works as one number word.
 
@@ -64,7 +88,35 @@ Write the role letter, symbol stack, then digits: `gruebal` labels a floor numbe
 | **`#-`** | **r-u-o** | Count from the end ([from the end](#from-the-end)). |
 | **`_#`** | **r-o-e** | A calendar date, day then month then year ([time](/digit-strings#time)). |
 
-These four are the whole set. The other two standard stacks, **r-a-o** and **r-a-e**, are not used. Labels carry no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.
+As a memory aid for the three stacks that start with `u`, read the second vowel as the marker you know: `e` is the label marker, `a` the amount marker, and `o` the rank marker.
+
+A plain label and a label below zero differ in the marker, `re` or `rue`. Here a room is labeled 1, and then −1:
+
+> `zazozon al burahal grebal vehohel.`
+>
+> z-Azozon | [in | [b-room | g-_1.spelled]] | v-sit
+>
+> "Azozon sits in room 1."
+
+> `zazozon al burahal gruebal vehohel.`
+>
+> z-Azozon | [in | [b-room | g-negative-label-1]] | v-sit
+>
+> "Azozon sits in room −1."
+
+An error bound is a number word of its own. In this sentence it follows the count it belongs to, as a second `/ɡ/` word on the same noun:
+
+> `zazozon dogozelx grazal gruabal vayebel.`
+>
+> z-Azozon | [d-cat-x | g-five | g-plus-minus-1] | v-see
+>
+> "Azozon sees five cats, give or take one."
+
+Without `gruabal`, the sentence says *Azozon sees five cats* and gives no bound.
+
+You've used the last two rows already. `ruo` counts from the end, as in the section before this one. `roe` is the marker of a calendar date under `/h/`: `h_#22,7` is *on 22 July*.
+
+These four are the whole set. The other two standard stacks, **r-a-o** and **r-a-e**, are not used. A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.
 
 ### Practice {#advanced-practice}
 

@@ -9,8 +9,11 @@ Inbound links: npm run page-refs -- initials.md
 # Initials {#initials-page}
 
 ### Initials {#initials}
+<!-- Agent summary: initials of a long hyphenated name = each root's first consonant, in order, as a letter code with `@` (`-n`, an official designation): `zanaxalazun` (`ana` × `alazu`) → `z@_nl`, spoken `zrenulan`. First consonant, not first letter: every root starts with a vowel. `z=_nl` (`zrenular`) resumes; without `@`, `z_nl` is only a code. One syllable per initial → same first consonant twice = a doubled letter (`zanaxanomun` → `z@_nn`, `zrenunun`); any length gives one letter per root. Initials can be shared, context sorts it out; a name nobody else has = one published root + `-n`. Rule usable mid-sentence: say each root's first consonant by its letter name. -->
 
 English shortens a long title to its initials (*FBI*). Ageben does too: take each root of a long [hyphenated name](/proper-names#multipart-names), in order, and write its first consonant as a [letter code](/number-markers#letter-codes) with `@` (`-n`, an official designation). A root always starts with a vowel, so its first letter would leave only four choices; its first consonant is the letter you hear. The short form lets you name a long-titled office in one short word.
+
+Take an office whose full title is *Book-Courage*. The title is one word, `zanaxalazun`, with the roots `ana` and `alazu` joined by `x`. The first consonant of `ana` is `n` and the first consonant of `alazu` is `l`, so the initials are `nl`. In a sentence, the initials go where the full title would go:
 
 > `z@_nl vezuyol.`
 >
@@ -20,11 +23,15 @@ English shortens a long title to its initials (*FBI*). Ageben does too: take eac
 >
 > "The NL announces." (the office whose full title is *Book-Courage*)
 
+You say the initials as you say any letter code: the marker `re`, then each consonant by its letter name, `nu` for *n* and `lu` for *l*, then the ending. That gives `z` + `re` + `nu` + `lu` + `n`.
+
 | Ageben | Use | English |
 |--------|-----|---------|
 | `zanaxalazun` | long title (`ana` × `alazu`) | *Book-Courage* |
 | `z@_nl` (🔊 `zrenulan`) | initials: `n` from `ana`, `l` from `alazu` | *the NL*, the same office |
 | `z=_nl` (🔊 `zrenular`) | resume | *that office again* |
+
+The last letter of a code is one of its characters, so the ending is written as a mark before the code: `@` for `-n`, and `=` for the resume `-r`, which you use once the office has been named. Initials are the office's official designation, so they take the `@`; without it, `z_nl` is only a code.
 
 - **Any title works.** Each initial is its own syllable, so two roots with the same first consonant give a doubled letter (`zanaxanomun` → `z@_nn`, 🔊 `zrenunun`), and a title of any length gives one letter per root.
 - **Initials can be shared,** as in English. Context sorts out which office is meant. When you need a name nobody else has, give the office a [proper name](/proper-names#proper-name--n) of its own instead: one published root + `-n`.
