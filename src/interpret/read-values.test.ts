@@ -67,6 +67,13 @@ describe("reader (C15): values the realizer reads", () => {
     assert.ok(term && "details" in term && term.details?.some((d) => d.values.onLeft));
   });
 
+  it("proper-names.md#titled-phrases: a hook on -n names the unit it titles with its landmark", () => {
+    const titled = (text: string) => keyed(read(text), "hookJob:extraNoun").map((d) => d.values.titleLeft);
+    assert.deepEqual(titled("zazozon danal aon babewol varuyol."), ["d"]);
+    assert.deepEqual(titled("zazozon vozuyel aon bedudal."), ["v"]);
+    assert.deepEqual(titled("zazozon vozuyel aol bedudal."), [undefined]);
+  });
+
   it("conversation-length.md: a talk-length greeting hosts the name it greets with", () => {
     const [named] = read("alazuxen.");
     const greeting = named!.frames.find((f) => f.key === "reading:greeting");

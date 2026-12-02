@@ -238,6 +238,30 @@ function leftDetails(unit: Unit, here: Here, clause: Clause): Detail[] | undefin
   return (host.details ??= []);
 }
 
+/**
+ * What a hook on `-n` titles together with its landmark (proper-names.md#titled-phrases: "Put `-n` on the hook … that
+ * holds those words together, and that ending names the whole phrase"): the unit right before it, by its role letter
+ * (`z`, `d`, `b`), `v` a verb, `g` a predicate, `h` a stance or adverb.
+ */
+function titleLeft(unit: Unit, clause: Clause): string | undefined {
+  const before = clause.units[clause.units.indexOf(unit) - 1];
+  switch (before?.kind) {
+    case "vp":
+      return "v";
+    case "predicate":
+      return "g";
+    case "h":
+      return "h";
+    case "np": {
+      let pos: string | undefined;
+      visitUnit(before, { word: (w) => void (pos ??= w.pos === "z" || w.pos === "d" || w.pos === "b" ? w.pos : undefined) });
+      return pos;
+    }
+    default:
+      return undefined;
+  }
+}
+
 function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Clause): void {
   const word = unit.word;
   switch (unit.job) {
@@ -275,6 +299,8 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
       const detail = detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "hook");
       if (unit.onLeft) detail.values.onLeft = "true";
       if (unit.fromTo) detail.values.fromTo = "true";
+      const titled = word.ending === "n" ? titleLeft(unit, clause) : undefined;
+      if (titled) detail.values.titleLeft = titled;
       for (const w of unit.modifiers) modifier(w, here, detail);
       const list = unit.job === "span" ? undefined : sharedHookList(word, here);
       if (list) {

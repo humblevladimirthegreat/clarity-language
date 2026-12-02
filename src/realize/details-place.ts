@@ -19,14 +19,16 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "hookJob:extraNoun") return false;
   if (detail.values.onLeft) throw noRule("an extra-noun hook on the left");
-  // A hook on -n names the verb and its landmark together (proper-names.md#titled-phrases: `vozuyel aon bedudal`,
-  // `NAME[v-sing | using | b-tea]`): the hook's plain label and the landmark go right after the verb, which the claim
-  // writes as one name with them.
+  // A hook on -n names the unit before it and its landmark together (proper-names.md#titled-phrases: `vozuyel aon
+  // bedudal`, `NAME[v-sing | using | b-tea]`): the hook's plain label and the landmark go right after that unit (the
+  // reader's `titleLeft`: a role letter, `v` the verb, `g` the predicate), which the claim writes as one name with them.
   if (detail.values.ending === "n" && !detail.values.gloss && !detail.values.fromTo) {
+    const left = detail.values.titleLeft;
+    if (!left) throw noRule("a titled extra-noun hook with nothing before it");
     const plain = { ...detail, values: { ...detail.values, ending: "l" } };
     const pieces = [hookWord(plain, EXTRA_NOUN, context), context.phrase(hostedOf(detail), "b", context.endingOf(hostedOf(detail)))];
-    out.attached.set("v", [...(out.attached.get("v") ?? []), ...pieces]);
-    out.named.add("v");
+    out.attached.set(left, [...(out.attached.get(left) ?? []), ...pieces]);
+    out.named.add(left);
     return true;
   }
   // A range on the landmark's count follows the hook's bracket (terms-range.ts: `[in | [b-room | g-_3]] | through | g-_5`).
