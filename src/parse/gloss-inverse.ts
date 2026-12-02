@@ -11,7 +11,7 @@
  */
 
 import type { ClassifyTables } from "./classify.js";
-import { classify, SAME_ROLE_POS } from "./classify.js";
+import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
 import { sameRoleLabel } from "./morph-gloss-labels.js";
 import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
@@ -242,7 +242,10 @@ export function indexLineForms(index: GlossIndex, lines: readonly string[], tabl
   }
 }
 
-/** Context-free label collisions: one gloss for several content forms (glosses.md § Round trip). */
+/**
+ * Context-free label collisions: one gloss for several content forms (glosses.md § Round trip), and a root sense that
+ * is also a built word's front label ({@link builtFrontClashes}).
+ */
 export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
   const forms = new Map<string, Set<string>>();
   const roots = new Set<string>([...tables.published.keys(), ...tables.compounds.keys()]);
@@ -255,12 +258,55 @@ export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
       }
     }
   }
-  return [...forms]
-    .filter(([, set]) => set.size > 1)
-    .map(([gloss, set]) => ({ gloss, forms: [...set].sort() }))
-    .sort((a, b) => a.gloss.localeCompare(b.gloss));
+  return [
+    ...[...forms].filter(([, set]) => set.size > 1).map(([gloss, set]) => ({ gloss, forms: [...set].sort() })),
+    ...builtFrontClashes(tables, roots),
+  ].sort((a, b) => a.gloss.localeCompare(b.gloss));
 }
 
+/** Digitless number bodies before `x` (numeric-derivation.md#limit-polarity-stage): marker, then exponent spelling. */
+const DIGITLESS_MARKERS = ["ra", "ru", "ro"];
+const DIGITLESS_EXPONENTS = ["", "wa", "wu"];
+
+/**
+ * A built word's front label read as a sense: a digitless number body's kind label (`z-infinity-x-love`,
+ * numeric-derivation.md) or a hook prefix's label (`z-by-x-love`) that is also a root's sense would name two words,
+ * `LABEL-x-STEM`, so no root sense may equal one. Overlay senses (lexicon-overlays.csv) are grammar labels, not
+ * root senses, and are left out.
+ */
+function builtFrontClashes(tables: ClassifyTables, roots: ReadonlySet<string>): GlossCollision[] {
+  const stem = [...tables.published.keys()][0];
+  if (!stem) return [];
+  const fronts = new Map<string, string>();
+  const bodies = [
+    ...DIGITLESS_MARKERS.flatMap((marker) => DIGITLESS_EXPONENTS.map((exp) => `${marker}${exp}`)),
+    ...HOOK_VOWELS.map((vowels) => `${vowels}m`),
+  ];
+  for (const body of bodies) {
+    const surface = `z${body}x${stem}l`;
+    const label = glossOne(surface, tables, {})?.match(/^z-(.+)-x-/)?.[1];
+    if (label) fronts.set(label, surface);
+  }
+  const clashes = new Map<string, Set<string>>();
+  for (const root of roots) {
+    const senses = new Map<string, string>();
+    const front = glossOne(`z${root}x${stem}l`, tables, {})?.match(/^z-(.+)-x-/)?.[1];
+    if (front) senses.set(front, `z${root}x${stem}l`);
+    for (const ending of ENDINGS) {
+      for (const prefix of [...POS, "gl"]) {
+        if (tables.overlays.has(overlayKey(prefix === "gl" ? "g" : prefix, `${root}${ending}`))) continue;
+        const surface = `${prefix}${root}${ending}`;
+        const body = glossOne(surface, tables, {})?.replace(/^(?:th|gl|bl|[zdbvgwhxy])-/, "");
+        if (body) senses.set(body, surface);
+      }
+    }
+    for (const [sense, surface] of senses) {
+      const built = fronts.get(sense);
+      if (built) for (const form of [built, surface]) add(clashes, sense, form);
+    }
+  }
+  return [...clashes].map(([gloss, set]) => ({ gloss, forms: [...set].sort() }));
+}
 
 /**
  * Rebuild Ageben from a morph gloss line. Throws when no form sequence

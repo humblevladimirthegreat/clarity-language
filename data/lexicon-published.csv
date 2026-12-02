@@ -110,7 +110,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 💫,dizzy,edemu,mind,takes-away,,d,dazzle,dizzy stars swirl until the eyes are overwhelmed,,,
 💦,sweat,uzuba,body,holds,none,z,effort,sweat drops show hard work; effort is work that costs you,,labor; strain,
 💨,dash,aduro,counting,order,none,d,haste,dash of wind moves fast; haste is moving quickly,,rush; hasty,clause.md#beginner-practice
-🕳️,hole,ohohu,place,takes-away,medium,h,void,a hole is an empty space with nothing in it,,gap,
+🕳️,hole,ohohu,place,takes-away,medium,h,absence,a hole is where something is absent: an empty space with nothing in it,,gap; void,
 💬,speech,ezuyo,person,order,none,z,discourse,speech is audible; discourse is the unobservable social practice,v:tell,say; talk; word; speak; language; discuss; discussion; description; communicate; communication; report; declare,dependents.md#beginner-practice
 👁️‍🗨️,attest,uge,sign,one,,,testimony,eye-in-speech attests; testimony is the claim that seeing warrants saying,,swear; demonstrate,plurality.md#beginner-practice
 🗯️,rant,eruyu,person,takes-away,none,r,outrage,rant shows outrage,,complain; complaint,
@@ -399,7 +399,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🌳,tree,edalo,nature,order,big,d,stability,tree roots give stability,,steady,
 🌴,palm,abalo,nature,order,big,b,escape,a palm means vacation escape,,,
 🌵,cactus,egolu,nature,takes-away,medium,g,,,,,
-🌾,grain,ogela,nature,holds,small,g,harvest,a sheaf of grain marks harvest,,crop,tag-pronouns.md#intermediate-practice
+🌾,cereal-grain,ogela,nature,holds,small,g,harvest,a sheaf of grain marks harvest,,crop; grain,tag-pronouns.md#intermediate-practice
 🌿,herb,ebela,nature,holds,small,b,,,,,
 🍀,clover,ogele,nature,one,small,g,,,,,
 🍁,maple,emalo,nature,order,big,m,change,maple leaves mark seasonal change,,switch; variable; alter; modify; shift; convert,
@@ -1077,7 +1077,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ➖,minus,amuru,counting,takes-away,none,m,subtraction,minus takes one thing away; subtraction is taking away from,,negative; reduction,
 ➗,divide,oduru,counting,takes-away,none,d,percentage-point,divide splits a whole into a hundred parts; a percentage point is one step on that hundred-part scale,,split,measures-and-percent.md#intermediate-practice
 🟰,equals,egure,counting,one,none,g,equality,both sides equal; equality is equal standing,,peer; equivalent; equation,
-♾️,infinity,enuro,counting,order,none,n,boundlessness,infinity loop never closes; boundlessness is the unobservable without-limit,,,
+♾️,infinity-sign,enuro,counting,order,none,n,boundlessness,infinity loop never closes; boundlessness is the unobservable without-limit,,infinity,
 ‼️,bang,abugo,sign,order,none,b,,,,knock; snap; pop; tap,
 ⁉️,interrobang,onugo,sign,order,none,n,,,,,
 ❓,question-mark,oguge,sign,one,none,g,possibility,a questionmark marks the open case; possibility is maybe-so,,theory; hypothesis,scope-islands.md#intermediate-practice

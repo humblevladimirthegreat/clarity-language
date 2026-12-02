@@ -75,4 +75,14 @@ describe("glossCollisions", () => {
   it("gives every published root + ending its own morph gloss label", () => {
     assert.deepEqual(glossCollisions(loadDefaultTables()), []);
   });
+
+  it("flags a root sense that is also a built word's front label (numeric-derivation.md)", () => {
+    const tables = loadDefaultTables();
+    const published = new Map(tables.published);
+    published.set("enuro", { ...published.get("enuro")!, concrete: "infinity" });
+    published.set("ohohu", { ...published.get("ohohu")!, abstract: "by" });
+    const clashes = glossCollisions({ ...tables, published }).map((c) => c.gloss);
+    assert.ok(clashes.includes("infinity"), clashes.join(", "));
+    assert.ok(clashes.includes("by"), clashes.join(", "));
+  });
 });
