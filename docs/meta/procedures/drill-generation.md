@@ -467,7 +467,7 @@ For each spoiler token family:
 4. English *I* / *you* (`uwen` / `awan`) on a page earlier in the path than pronouns.md → **fail**. A greeting or bid with the **`SELF`** slot is fine anywhere from word-endings Beginner on.
 5. Most items test **this** stage’s decision, not a prior quiz → else rewrite.
 6. Missing morph in a translation item, or morph that only repeats loose English when it should have been omitted → **fail**.
-7. Unassigned cells from [unassigned-reserved.md](../unassigned-reserved.md) → **fail**.
+7. Unassigned cells from [unassigned-reserved.md](../unassigned-reserved.md), or a form `npm run unassigned-rows -- --taken FORM` finds in a reservation row → **fail**.
 8. No **Setting** line, the phrase matches any **other** **Setting** cell ([settings](#settings), including synonym / article variants), or the allowlist row's cell was not updated → **fail** (when replacing or generating; do not fail a pre-policy checkpoint until replace).
 
 Converted (`### Practice`) checkpoints only:
@@ -492,5 +492,5 @@ Converted (`### Practice`) checkpoints only:
 | [learning-levels.md](../learning-levels.md) | Bands and cross-doc path |
 | [grammar-docs.md](../grammar-docs.md) | Learner prose, house cast |
 | [glosses.md](../glosses.md) | Morph / free English (teaching lines, not spoilers) |
-| [unassigned-reserved.md](../unassigned-reserved.md) | Unused-slot inventory — do not drill |
+| [unassigned-reserved.md](../unassigned-reserved.md) | Unused-slot inventory — do not drill; `npm run unassigned-rows -- --taken FORM` checks a form against the reservation rows |
 | [grammar-gaps.md](../grammar-gaps.md) | Untaught helper jobs — do not drill open rows as if taught |

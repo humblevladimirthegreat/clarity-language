@@ -19,7 +19,8 @@ Grammar docs under `docs/grammar/` teach **defined** readings only. A spelling t
 | Close a cell for a reason | Add the reason to [design-decisions.md](design-decisions.md); mark the entry **closed** with the D-id |
 | Reopen a **closed** cell | Retire or narrow the D-row first |
 | Defer a speculative feature | [TODO.md](../../TODO.md) |
-| Parser / drill guard | [drill-generation.md](procedures/drill-generation.md): do not drill cells listed here |
+| Any of these for a family with [grammar rows](grammar-tables.md#families) | The entry is a reservation row in `src/grammar/`: assign, close or reopen it by a [row change](grammar-tables.md#changing), then run `npm run unassigned-rows -- --write` |
+| Parser / drill guard | [drill-generation.md](procedures/drill-generation.md): do not drill cells listed here, nor a form `npm run unassigned-rows -- --taken FORM` finds |
 
 Number cells are **open** unless marked **closed**. Most extend advanced forms, and no learner job has asked for them.
 
