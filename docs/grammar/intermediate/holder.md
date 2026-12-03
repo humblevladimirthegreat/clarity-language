@@ -6,7 +6,7 @@ band: intermediate
 Sections named by data:
 - #naming-a-holder: 1 construction home, 1 rejection, 1 interpreter row, 1 interpreter class, 1 frame key, 1 discourse slot cell, 1 canonical choice, 7 grammar row cites (src/grammar/)
 - #holder-plans-and-motives: 1 grammar row cite (src/grammar/)
-- #what-the-holder-covers: 1 rejection, 40 pair-table rules, 4 boundary cells, 1 canonical choice, 19 grammar row cites (src/grammar/)
+- #what-the-holder-covers: 1 rejection, 40 pair-table rules, 4 boundary cells, 1 canonical choice, 20 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- holder.md
 -->
 
