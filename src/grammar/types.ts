@@ -47,6 +47,11 @@ export type RejectionStatus = {
   decision?: string;
   /** The rule has no spelling to write down (it rejects a shape, not a form), so the row has no witness. */
   noSpelling?: true;
+  /**
+   * The rule rejects by giving no word: the parser raises no rejection id (the word grammar has no alternative for the
+   * spelling, `word.peggy`). It stands in place of `rejection`, and each plain reject witness must fail with no id.
+   */
+  noWord?: true;
 };
 
 // ---- word and construction rows (parser) ----
@@ -65,18 +70,38 @@ export type Slot = {
   root?: string;
   /** A seam the word carries (`x` holder seam, `th` reach seam). */
   seam?: string;
+  /** A number body inside the word (a numeric prefix's body before its `x`). */
+  body?: NumberBody;
+};
+
+/**
+ * A spoken number body as a slot picks it out (numeric-derivation.md): its marker syllables (`ra`, `ru`, `ro`,
+ * `re`), how many digit syllables follow, and the digitless tails it may end in. Every field given must hold.
+ */
+export type NumberBody = {
+  /** The marker syllables, spelled (`ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for `_`). */
+  markers?: string[];
+  /** How many digit syllables: `min` to `max` (omit `max` for no bound). */
+  digits?: { min: number; max?: number };
+  /** The digitless tails, spelled (`wa`, `wu`, `mowa`, …); `[]` for none. */
+  tails?: string[];
+  /** Decimal, percent or digit groups allowed. */
+  decimal?: true;
+  percent?: true;
+  groups?: true;
 };
 
 /** An exception to a word rule, listed by name. */
 export type RuleException =
-  | { id: string; status: "open"; slot: Slot; note: string; noSpelling?: true }
-  | { id: string; status: "closed"; slot: Slot; decision: string; noSpelling?: true };
+  | { id: string; status: "open"; slot: Slot; note: string; noSpelling?: true; noWord?: true }
+  | { id: string; status: "closed"; slot: Slot; decision: string; noSpelling?: true; noWord?: true };
 
 /** One row per feature: the letters and endings it goes on (today's `word-slots.csv` rows). */
 export type WordRule = {
   id: string;
   feature: string;
-  rejection: RejectionId;
+  /** The rejection id it raises; a rule that gives no word has `noWord` instead. */
+  rejection?: RejectionId;
   letters?: Letter[];
   endings?: Ending[];
   exceptions?: RuleException[];
@@ -105,14 +130,20 @@ export type Partner = {
 /** What a rule depends on beyond the word and its neighbor. */
 export type Reach = "none" | "antecedent" | "clause" | "fence" | "priorSentence";
 
-/** Where a template is laid over the text. */
-export type TemplateScope = "sentence" | "clause" | "list" | "island";
+/** Where a template is laid over the text. `word`: the parts of one word, in spelling order (body, seam, stem, ending). */
+export type TemplateScope = "sentence" | "clause" | "list" | "island" | "word";
 
 /** One position of a slot template, in text order. Optional and repeated positions are `min` and `max`. */
 export type TemplatePosition = {
   /** Label used in the rendered string and in reports. */
   name: string;
   slot?: Slot;
+  /** In a `word` template: the spellings this part may take (`x`, `mx`; an ending `l`). */
+  spell?: string[];
+  /** In a `word` template: the part is a content root (`V(CV)+`). */
+  root?: true;
+  /** In a `word` template: the part is a number body. */
+  body?: NumberBody;
   /** Any word not picked out by an earlier position (the rest of the clause). */
   rest?: true;
   min: number;
@@ -159,6 +190,10 @@ export type Reads = {
    * template names that reading with the placeholders `T@to` (its claim term) and `@to` (its id).
    */
   to?: string;
+  /** Values the reader sets on the word (`approx: "mx"`, `built: "numeric"`), by the reader's value name. */
+  values?: Record<string, string>;
+  /** The label the realizer and the glosser give the word's body (a digitless body's `quasi`, `grain`). */
+  label?: string;
 };
 
 /** Where a detail attaches (`Reads.attaches`). */
@@ -284,7 +319,12 @@ export type SolverField =
 export type WrapKind = "view" | "say" | "mayChoice" | "mayGate" | "mayTerm" | "deny" | "marker" | "bind" | "members" | "mark";
 
 /** How a frame wraps whatever is under it (`m3-solver.md` § The wraps). */
-export type Wrap = { kind: WrapKind; premises: "wrapped" | "bare" };
+export type Wrap = {
+  kind: WrapKind;
+  premises: "wrapped" | "bare";
+  /** The term a term wrap writes, with `T` for the term under it (`say(W, P, R, A, E, T)`, `view(H, T)`). */
+  term?: string;
+};
 
 /** A frame over another, as a family name or `family.member`. */
 export type FrameRef = FrameFamily | `${FrameFamily}.${string}`;
@@ -303,6 +343,8 @@ export type PairException = {
   over: PairSide;
   under: PairSide;
   rules: SolverRule[] | "noRow" | "data";
+  /** Where `under` sits in `over`, when `over` has parts (a hinge's condition or outcome); omit for anywhere. */
+  in?: "condition" | "outcome";
   cite: AnchorCites;
 };
 
@@ -335,6 +377,10 @@ export type MemberRow = {
   claims?: false;
   cases?: { with: FrameFamily; order: "commutes" | "over"; cites: AnchorCite[] }[];
   anchor: string;
+  /** How this member wraps what is under it, where it differs from its family's `wrap` (MAY in `stance`). */
+  wrap?: Wrap[];
+  /** The frames this member composes with by its wrap (an allow list, as on the family row). */
+  composesWith?: FrameRef[];
 };
 
 /** What a frame family does: today's `FamilyProfile` plus the forms, the boundary, the carry and the wrap. */
@@ -354,7 +400,7 @@ export type FamilyRow = {
   members?: MemberRow[];
   never?: true;
   /** The forms that are this family (today's `FRAME_KEYS` rows). */
-  forms: { key: string; reach: FrameReach; anchor: string }[];
+  forms: { key: string; reach: FrameReach; anchor: string; inShortReply?: "carried" | "dropped" }[];
   boundaryColumn: Extract<BoundaryColumn, "outerFrames" | "holder" | "binder" | "tone">;
   /** The cells of `boundaryColumn` that this family's page states, one per nested kind. */
   boundaryCells?: BoundaryCellRow[];
@@ -365,8 +411,8 @@ export type FamilyRow = {
   asks?: true;
   /** How it wraps what is under it, innermost first. */
   wrap?: Wrap[];
-  /** The families it composes with by its wrap; any other pair keeps today's result (an allow list). */
-  composesWith?: FrameFamily[];
+  /** The frames it composes with by its wrap (a family, or `family.member`); any other pair keeps today's result (an allow list). */
+  composesWith?: FrameRef[];
 };
 
 // ---- one file ----

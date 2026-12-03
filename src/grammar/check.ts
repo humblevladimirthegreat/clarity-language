@@ -110,10 +110,10 @@ function checkStatus(row: WordRule | ConstructionRow, rejection: string | undefi
   const status = row.status;
   if (status !== "open" && status !== "closed") {
     if (citesOf(row.cite).length === 0) add(row.id, "cite", `a row with status ${status ?? "(none)"} needs a cite`);
-    for (const field of ["note", "decision", "noSpelling"] as const) if (row[field] !== undefined) add(row.id, "status", `${field} goes on an open or closed row, not status ${status ?? "(none)"}`);
+    for (const field of ["note", "decision", "noSpelling", "noWord"] as const) if (row[field] !== undefined) add(row.id, "status", `${field} goes on an open or closed row, not status ${status ?? "(none)"}`);
     return;
   }
-  if (!rejection) add(row.id, "status", `status ${status} is for a rejection row, and this row has no rejection id`);
+  if (!rejection && !row.noWord) add(row.id, "status", `status ${status} is for a rejection row, and this row has no rejection id or noWord`);
   if (status === "open" && !row.note) add(row.id, "status", "an open row needs a note");
   if (status === "closed") {
     if (!row.decision) add(row.id, "status", "a closed row needs a decision");
@@ -175,7 +175,8 @@ function checkWitnesses(row: WordRule | ConstructionRow, rejection: string | und
   for (const reject of row.reject) {
     const { text, expected } = rejectOf(reject, rejection);
     const error = parseError(text, tables);
-    if (!error) add(row.id, "reject", `\`${text}\` parses; it should fail${expected ? ` with ${expected}` : ""}`);
+    if (!error) add(row.id, "reject", `\`${text}\` parses; it should fail${expected ? ` with ${expected}` : row.noWord ? " as no word" : ""}`);
+    else if (!expected && row.noWord && error instanceof ConstructionError) add(row.id, "reject", `\`${text}\` fails with ${error.rejection}, not as no word`);
     else if (expected && !(error instanceof ConstructionError && error.rejection === expected)) {
       const got = error instanceof ConstructionError ? error.rejection : "no rejection id";
       add(row.id, "reject", `\`${text}\` fails with ${got}, not ${expected}: ${firstLine(error)}`);
@@ -314,7 +315,7 @@ export function namedIds(files: readonly GrammarFile[]): Record<CoverageKind, Se
   for (const file of files) {
     for (const r of file.wordRules ?? []) {
       named.construction.add(r.id);
-      named.rejection.add(r.rejection);
+      if (r.rejection) named.rejection.add(r.rejection);
       rejects(r.reject);
     }
     // A set row names its own id and each member row's.
@@ -328,7 +329,7 @@ export function namedIds(files: readonly GrammarFile[]): Record<CoverageKind, Se
     for (const f of file.families ?? []) {
       for (const form of f.forms) named.class.add(form.key);
       for (const m of f.members ?? []) for (const c of m.cases ?? []) named.pair.add(pairId(f.family, c.with));
-      for (const other of f.composesWith ?? []) named.pair.add(pairId(f.family, other));
+      for (const other of f.composesWith ?? []) named.pair.add(pairId(f.family, familyOf(other)));
     }
     for (const p of file.pairExceptions ?? []) for (const over of sideRefs(p.over)) for (const under of sideRefs(p.under)) named.pair.add(pairId(familyOf(over), familyOf(under)));
   }

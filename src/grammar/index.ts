@@ -6,7 +6,8 @@ import { grammar as hinge } from "./hinge.js";
 import { grammar as holder } from "./holder.js";
 import { grammar as joinRelations } from "./join-relations.js";
 import { grammar as may } from "./may.js";
+import { grammar as numericPrefixes } from "./numeric-prefixes.js";
 import { grammar as say } from "./say.js";
 import type { GrammarFile } from "./types.js";
 
-export const GRAMMAR_FILES: readonly GrammarFile[] = [joinRelations, discourseHooks, holder, everyProgram, may, say, hinge];
+export const GRAMMAR_FILES: readonly GrammarFile[] = [joinRelations, discourseHooks, holder, everyProgram, may, say, hinge, numericPrefixes];
