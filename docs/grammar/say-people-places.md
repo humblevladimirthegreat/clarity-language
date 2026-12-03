@@ -1008,13 +1008,13 @@ Examples:
 > "Azozon hits mute. Alazun throws a punch. Going back to the muting, Ahelan screams."
 
 #### Antecedent was an adjective (`/ɡ/`)
-<!-- Agent summary: adjective antecedent + `-r`: `/z/` `/d/` `/b/` = the property as an entity (`zarowel gerulol. zerulor vozumul.`); `/v/` = be / do that (`zahelan gerulol. zazozon verulor.`); `/ɡ/` = the same property again, *such* (`zarowel gerulol. zuzewel gerulor.`); `/w/` = that degree (`zarowel welazem gerulol. zuzewel werulor gerulol.`); `/h/` = in that way (`zarowel gerulol. zazozon herulor varowem.`); `/y/` = *it was that?!* (`zarowel gerulol. yerulor.`); `/x/` = going back to that property (`zarowel gerulol. zalazun vabuvul. xerulor zazozon vozumul.`). -->
+<!-- Agent summary: adjective antecedent + `-r`: `/z/` `/d/` `/b/` = the property as a thing, *that quality*, not the one that has it (`zarowel gerulol. zalazun derulor vayebel.`; *the red one* = `zar` + the `/ɡ/` resume, `zarowel gerulol. zar gerulor vozumul.`); `/v/` = be / do that (`zahelan gerulol. zazozon verulor.`); `/ɡ/` = the same property again, *such* (`zarowel gerulol. zuzewel gerulor.`); `/w/` = that degree (`zarowel welazem gerulol. zuzewel werulor gerulol.`); `/h/` = in that way (`zarowel gerulol. zazozon herulor varowem.`); `/y/` = *it was that?!* (`zarowel gerulol. yerulor.`); `/x/` = going back to that property (`zarowel gerulol. zalazun vabuvul. xerulor zazozon vozumul.`). -->
 
 After an adjective, the stem under `/ɡ/` is the same property again, and under another letter it's that property in the role the letter names.
 
 | Ageben | Use | English |
 |--------|-----|---------|
-| `/z/` `/d/` `/b/` … `-r` | the property as an entity | *the … one*; *that quality*; *those who are …* |
+| `/z/` `/d/` `/b/` … `-r` | the property as a thing | *that quality* (*the … one* is `zar`, `dar` or `bar` + the `/ɡ/` resume) |
 | `/v/` … `-r` | act characterized by the property | *be/do that* |
 | `/ɡ/` … `-r` | same property again | *such* / *that* |
 | `/w/` … `-r` | degree of the property | *that* degree |
@@ -1022,13 +1022,21 @@ After an adjective, the stem under `/ɡ/` is the same property again, and under 
 | `/y/` … `-r` | named category as a call | *It was that?!* |
 | `/x/` … `-r` | discourse resume of the property | *Going back to that (property / category)* |
 
-Examples:
+The `/z/` `/d/` `/b/` row is the property itself, not the thing that has it. For *the red one*, write `zar` *something* and resume the adjective on `/ɡ/` ([the quiet one](/resume-sense#resuming-in-a-different-role)):
 
-> `zarowel gerulol. zerulor vozumul.`
+> `zarowel gerulol. zar gerulor vozumul.`
 >
-> z-radio | g-red . z-←red | v-scream
+> z-radio | g-red . [z-something | g-←red] | v-scream
 >
 > "A radio is red. The red one screams."
+
+Examples:
+
+> `zarowel gerulol. zalazun derulor vayebel.`
+>
+> z-radio | g-red . z-Alazun | d-←red | v-see
+>
+> "A radio is red. Alazun sees that red."
 
 > `zahelan gerulol. zazozon verulor.`
 >
@@ -1067,9 +1075,9 @@ Examples:
 > "A radio is red. Alazun throws a punch. Going back to the redness, Azozon screams."
 
 #### Antecedent was an adjective extra (`/w/`)
-<!-- Agent summary: `/w/` antecedent (here `welazem` *very*) + `-r`: `/z/` `/d/` `/b/` = that degree, scale or criterion as a thing (`zarowel welazem gerulol. zalazun delazer vayebel.`); `/ɡ/` = the host property under that frame again (`zarowel welazem gerulol. zuzewel gelazer.` = very red too, not *big*); `/w/` = the same degree word again, on any adjective (`zarowel welazem gerulol. zuzewel welazer gelazem.` = very big too); `/v/` `/h/` = act or clause framed by that degree (`zarowel welazem gerulol. zazozon helazer varowem.`); `/y/` = *that much?!* (`zarowel welazem gerulol. yelazer.`); `/x/` = going back to that degree (`zarowel welazem gerulol. zalazun vabuvul. xelazer zazozon vozumul.`). -->
+<!-- Agent summary: adjective extra = a `/w/` word, a detail such as a degree on the adjective right after it. `/w/` antecedent (here `welazem` *very*) + `-r`: `/z/` `/d/` `/b/` = that degree, scale or criterion as a thing (`zarowel welazem gerulol. zalazun delazer vayebel.`); `/ɡ/` = the host property under that frame again (`zarowel welazem gerulol. zuzewel gelazer.` = very red too, not *big*); `/w/` = the same degree word again, on any adjective (`zarowel welazem gerulol. zuzewel welazer gelazem.` = very big too); `/v/` `/h/` = act or clause framed by that degree (`zarowel welazem gerulol. zazozon helazer varowem.`); `/y/` = *that much?!* (`zarowel welazem gerulol. yelazer.`); `/x/` = going back to that degree (`zarowel welazem gerulol. zalazun vabuvul. xelazer zazozon vozumul.`). -->
 
-The antecedent in these examples is `welazem` *very*, a `/w/` word that gives the degree of the adjective after it. Its resume points back at that degree.
+An **adjective extra** is a `/w/` word: it adds a detail, such as a degree, to the adjective right after it ([extra detail on an adjective](/clause#adjective-detail-w)). The antecedent in these examples is `welazem` *very*. Its resume points back at that degree.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -1213,7 +1221,7 @@ Examples:
 ## Talk moves and quoting {#talk-quoting}
 
 ### Compass directions as moves in the talk {#arrow-roots-as-talk-moves}
-<!-- Agent summary: *east* / *west* / *southwest* as a move in the talk, not a map point = the published arrow root bare (no `th` + facing person); the table's forms are on `-m`: `ahom` progress (the talk moves on; linker `xahom` therefore: `zazozon vowurol. xahom zalazun veruvol.`), `ewuhom` return (the talk comes back), `uzuhom` retreat (the talk pulls back). The same root as a map heading: `yol vowurol hahol.` = walk east. `urol` = a heading in general, *compass / direction* (root `uro`). Ahead / back / left / right from a body still take `th` + the facing person (`yol vowurol honuhothawan.` = walk ahead). -->
+<!-- Agent summary: *east* / *west* / *southwest* as a move in the talk, not a map point = the published arrow root bare (no `th` + facing person); the table's forms are on `-m`: `ahom` progress (the talk moves on; linker `xahom` therefore: `zazozon vowurol. xahom zalazun veruvol.`), `ewuhom` return (the talk comes back: `zazozon vezuyol. zalazun vewuhom.` = Azozon talks, Alazun comes back to it), `uzuhom` retreat (the talk pulls back: `zazozon vezuyol. zalazun vuzuhom.` = Alazun pulls back); these two are ordinary words. The same root as a map heading: `yol vowurol hahol.` = walk east. `urol` = a heading in general, *compass / direction* (root `uro`). Ahead / back / left / right from a body still take `th` + the facing person (`yol vowurol honuhothawan.` = walk ahead). -->
 
 **Needs:** [The eight arrow roots](/viewpoint#the-eight-arrow-roots) · [Linking sentences](/sentence-linkers#sentence-linkers)
 
@@ -1243,6 +1251,20 @@ In the second it's the linker `xahom` *therefore*, where the talk moves forward 
 | **`urol`** | heading in general | *compass* / *direction* |
 
 The three talk words in the table all end in `-m`. `ewuhom` is the talk coming back and `uzuhom` is the talk pulling back, built on the *west* and *southwest* roots the way `ahom` is built on *east*. The generic heading is **`uro`** (*direction*): `urol` is a heading in general, English *compass* or *direction*.
+
+`ewuhom` and `uzuhom` are ordinary words. After Azozon talks, `vewuhom` is Alazun coming back to it and `vuzuhom` is Alazun pulling back:
+
+> `zazozon vezuyol. zalazun vewuhom.`
+>
+> z-Azozon | v-tell . z-Alazun | v-return
+>
+> "Azozon talks. Alazun comes back to it."
+
+> `zazozon vezuyol. zalazun vuzuhom.`
+>
+> z-Azozon | v-tell . z-Alazun | v-retreat
+>
+> "Azozon talks. Alazun pulls back."
 
 **For *therefore*, use:** the [linker](/sentence-linkers#sentence-linkers) **`xahom`**.
 
@@ -1349,6 +1371,7 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 | *big* | `elazem` | `elazel` *elephant* | 🐘: the huge animal |
 | *punch* | `vabuvul` | | |
 | *scream* | `vozumul` | | |
+| *see* | `vayebel` | | |
 
 #### English → Ageben {#people-pointing-back-english-to-ageben}
 
@@ -1379,9 +1402,9 @@ z-Azozon | v-broadcast . z-Alazun | h-←broadcast | v-mute
 **4.** *A radio is red. The red one screams.*
 
 ::: details Show answer
-`zarowel gerulol. zerulor vozumul.`
+`zarowel gerulol. zar gerulor vozumul.`
 
-z-radio | g-red . z-←red | v-scream
+z-radio | g-red . [z-something | g-←red] | v-scream
 :::
 
 **5.** *Alazun throws a punch. That punch is big.*
@@ -1421,13 +1444,13 @@ z-Azozon | d-studio-mic | v-mute . z-Alazun | v-←studio-mic
 *Azozon mutes a studio mic. Alazun does the same to it.*
 :::
 
-**4.** `zarowel gelazem. zelazer vozumul.`
+**4.** `zarowel gelazem. zalazun delazer vayebel.`
 
 ::: details Show answer
 
-z-radio | g-big . z-←big | v-scream
+z-radio | g-big . z-Alazun | d-←big | v-see
 
-*A radio is big. The big one screams.*
+*A radio is big. Alazun sees that bigness.*
 :::
 
 **5.** `zahelan gerulol. zazozon verulor.`
