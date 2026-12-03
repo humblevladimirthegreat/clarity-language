@@ -172,14 +172,7 @@ Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 - **closed ([D-49](design-decisions.md)):** Spellings: `zamozal dobedol vozedal uom hwuvam.`, `zazozon vowurol uom hwudam.`, `zazozon vowurol uom hwuzal.`; parser: `zoneKind`. Row `reserved.zoneKindSayYes`.
 <!-- /generated -->
 
-- **closed (D-84):** any extra-noun hook + `/b/` after a list item that is not the last (`zodozel om bahelan zogozel zal vowurol.`, `zodozel aol bohowel zogozel zal vowurol.`); put the item with the hook last ([list-structure.md](/list-structure#a-word-for-the-whole-list)). Parser: `listHookNotLast`.
-- **open:** same-role **`ael`** (and **`aem`** / **`aen`** / **`aer`**) between two words. The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`. The parser rejects it (`hookSameRoleStack`); extra-noun and discourse uses are unaffected.
 - **open:** a range of named landmarks (`al bX oel bY` as *in everything from X through Y*). A hook and a `/b/` right after a landmark are an extra noun on it, so `al bX oel bY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al burahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul bX oel bY`. A scope island cannot help: a hook is never a binder.
-- **closed (D-63):** a range between two numbers of different kinds (`zragel oel zrodol`, `zrodol oel zrawal`). Parser: `rangeEndpointKind`.
-- **open:** a stacked hook with **-r** that is not a range hook (**`aer`**) right after a phrase and before the verb (`zazozon aer grazal vayebel.`, `zazozon dodozel zalazun aer vayebel.`, `zazozon dogozelx gragel aer grazal vayebel.`). A point-back hook comes after the verb with no phrase on its left ([in-clause-hooks.md](/in-clause-hooks#hook-resume)), and only a range hook (`oer`, `uer`, `uor`, `uar`, `aor`) with `-r` stands for one value between two phrases ([open-ranges.md](/open-ranges#named-ranges)); `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them. Say it after the verb (`zazozon grazal vayebel aer.`). Parser: `stackedPointBackBeforeVerb`.
-- **open:** a hook + `barl` other than `ul` (`hookStandIn`). Most have no guess (*in that…*, *at that…*). *Contrary to* an event is `thezem blarl`, and no job has turned up for `uom barl`.
-- **open:** `uom` before a stance with no content an event can contradict (`zoneKind`): a say word's *their call* (`hwuvem`; it sets nothing), MIRATIVE (it already says *against expectation*), MAY, NOTIONAL (held by no one as true; use INTUITION), RESIDUE, FORMER (use a PATTERN frame for *unlike before*), sake words (*against Alazun's interest* is `thudathum blalazun`), clause hinges, CAUSE, ATTEMPT, ability, and stance numbers. There is nothing for the event to go against.
-- **closed (D-49):** `uom` before a say word's yes (`uom hwuvam`, `uom hwudam`, `uom hwuzal`) (`zoneKind`).
 
 ## Hook compounds
 
@@ -188,8 +181,6 @@ Source: [hooks.md](/hook-compounds#hook-compounds)
 <!-- generated:unassigned-rows hooks -->
 - **closed ([D-50](design-decisions.md)):** A three-letter root takes the free hook as its own word (`ul banal`). Spellings: `zazozon vanalul.`; parser: no word. Row `reserved.hookCompound.threeLetterRoot`.
 <!-- /generated -->
-
-- **closed (D-50):** a three-letter root + **-l** / **-m** + an extra-noun hook (*map* + *from*). It reads as a five-letter root + ending, or as nothing.
 
 ## Hook prefixes {#hook-prefixes}
 
@@ -203,13 +194,6 @@ Source: [hooks.md](/hook-compounds#hook-prefixes)
 - **open:** Not guessable which piece the hook would cover. A separate `/ɡ/` word says it. Spellings: `zazozon gaxawahaxal.`; parser: no word. Row `reserved.hookPrefix.nested`.
 - **open:** No reading yet. A hook prefix names a stance toward its stem, and on `/v/` the verb would have to say which act carries that stance (opposing, campaigning, refusing), which the hook does not tell; the others have no guess yet (a degree of opposition? a stance word for *as an opponent*? a topic or call by stance?). Spellings: `zazozon vuoxuvuvul.`, `zazozon wuoxuvuvul.`, `zazozon thuoxuvuvul.`, `zazozon xuoxuvuvul.`, `yuoxuvuvul.`; parser: `hookPrefixSlot`. Row `hookPrefixSlot`.
 <!-- /generated -->
-
-- **open:** a vowel pair that is no hook (`ea`, `eo`, `eu`, `oa`, `ou`, `au`, …) before **`x`** or **`mx`** (`geaxavuvul`, `gouxavuvul`). No hook to read. Parser: no word.
-- **open:** **`n`** between hook vowels and the seam (`guenxavuvul`). It would need a job of the hook's **-n** inside a word. Parser: no word.
-- **closed ([hooked joins](design-decisions.md#hooked-joins)):** **`r`** between hook vowels and the seam (`gorxawahal`). The stem is the landmark, so nothing is left unsaid to point back to. Parser: no word.
-- **closed (D-57):** `lx` after hook vowels (`guelxavuvul`). Plain **`x`** already spells the **-l** reading. Parser: no word.
-- **open:** a hook prefix on `/v/` / `/w/` / `/th/` / `/x/` / `/y/` (`vuoxuvuvul`). No reading yet. A hook prefix names a stance toward its stem, and on `/v/` the verb would have to say which act carries that stance (opposing, campaigning, refusing), which the hook does not tell; the others have no guess yet (a degree of opposition? a stance word for *as an opponent*? a topic or call by stance?). Parser: `hookPrefixSlot`.
-- **open:** a hook prefix inside a larger word: as a piece of an ordinary compound (*an anti-war house*), as a role-compound stem, or with ability after its stem (`gaxawahaxal`). Not guessable which piece the hook would cover; a separate `/ɡ/` word says it. Parser: no word.
 
 ## Hooked joins {#hooked-joins}
 
@@ -229,15 +213,6 @@ Source: [hooks.md](/hooked-joins#hooked-joins)
 <!-- generated:unassigned-rows numeric-prefixes -->
 - **closed ([hooked joins](design-decisions.md#hooked-joins)):** Spellings: `zragexual vayebel.`; parser: no word. Row `numeric.joinAfterSeam`.
 <!-- /generated -->
-
-- **open:** join **-n** or hook **-n** on a hooked join (`zoxuan`, `zonxual`), and a stand-in coda after the join (`zoxarl`). A named bounded set, or a named hook inside a word, has no job yet. Parser: no word.
-- **closed (D-57):** `l` before the seam (`zolxual`). Plain **`x`** already spells the hook's **-l** reading. Parser: no word.
-- **open:** a join after the seam on `/ɡ/` (`gexual`), `/v/`, `/w/`, `/th/`, `/x/`, or `/y/`, or as a hosted `bl-` word (`blexual`). An adjective, act, stance, clause, or call has no set a landmark could bound. Parser: `hookedJoinSlot`.
-- **open:** `r` before the seam on a hook whose free **-r** does not point back (`oe`, `ua`, `ue`: `zoerxual`). Those hooks' **-r** is a range. Parser: `hookedJoinPointBack`.
-- **open:** `blarl` after a `/z/` `/d/` `/b/` hooked join (`zoxual blarl`). No reading for a set bounded by a clause yet. Parser: `hookedJoinClause`.
-- **open:** on `/h/`, a hook with no time reading (`ua`, `ao`, `e`, `ae`, `ue`: `hoxal`), or hook **-m** other than `am`, `em`, `oem` (`humxal`, `huemxal`). *Away from*, *by way of*, or *over* a time has no reading a reader could guess. Parser: `hookedJoinTime`.
-- **open:** on `/h/`, a join other than a bare restrictor (`huxoel`, `huxel`). Parser: `hookedJoinRestrictor`.
-- **closed ([hooked joins](design-decisions.md#hooked-joins)):** a role-compound stem before **`x`** + a join (`zwazuduyexual`). Parser: no word.
 
 ## Label reach
 
