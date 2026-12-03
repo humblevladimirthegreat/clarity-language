@@ -40,6 +40,18 @@ export const TIME_HOOKS = new Set(["al", "el", "ul", "oel", "uel", "em", "am", "
 /** The bare restrictors an `/h/` hooked join bounds (restrictors.md): *never*, *always*, and the **-r** occasions. */
 export const TIME_JOINS = new Set(["al", "am", "ual", "uam", "ar", "er", "ur", "or"]);
 
+/** Join series whose list part binds a scope frame over its clause (`ua` every, `uo` any; joins.md#everything, rank-joins.md). */
+export const BINDER_SERIES = new Set(["ua", "uo"]);
+
+/** Sequence `-n` is on `xan` `xen` `xun` `xaen` `xuon` only; the other clause joins have no `-n` reading (clause-sequence.md#clause-sequence). */
+export const SEQUENCE_SERIES = new Set(["a", "e", "u", "ae", "uo"]);
+
+/** The role letters on which a stacked join's `-r` is rejected (`stackedJoinResume`, joins.md). */
+export const STACKED_JOIN_R_POS = new Set(["z", "d", "b", "v", "x", "g", "h"]);
+
+/** The endings of an and-list join that *respectively* (`wazem`) may sit on (list-structure.md#respectively). */
+export const RESPECTIVELY_ENDINGS = new Set(["l", "m"]);
+
 /** Stacked hook vowels whose `-r` is not held to a range between same-role words (`enforceStackedHookR`, ranges.md#ranges). */
 export const STACKED_R_EXEMPT_VOWELS = new Set(["ao", "ae", "ue"]);
 

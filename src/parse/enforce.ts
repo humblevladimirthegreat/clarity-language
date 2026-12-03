@@ -235,6 +235,9 @@ const DESCRIBING = [G, W, HostedB];
  * two nouns of one role (or two verbs) with no join after them. `enforceOnePerRole` names the same rule on a
  * sentence that parses, when other words stand between the two.
  */
+/** The join tokens *respectively* (`wazem`) may sit right before (list-structure.md#respectively). */
+export const PAIRING_JOINS = [JoinZ, JoinD, JoinB, JoinG, JoinV];
+
 export function diagnoseParseError(input: IToken[], error: unknown): void {
   if (!(error instanceof SentenceParseError)) return;
   const failed = (error.parserErrors[0] as { token?: IToken } | undefined)?.token;
@@ -265,7 +268,7 @@ export function diagnoseParseError(input: IToken[], error: unknown): void {
     throw new ConstructionError("checkBackBody", tokens.slice(polar, at).map((token) => token.image).join(" "));
   }
   // *Respectively* (`wazem`) sits only right before a join word (list-structure.md#respectively).
-  const pairing = tokens.findIndex((token, i) => tokenMatcher(token, WPairing) && !isAny(tokens[i + 1] ?? token, [JoinZ, JoinD, JoinB, JoinG, JoinV]));
+  const pairing = tokens.findIndex((token, i) => tokenMatcher(token, WPairing) && !isAny(tokens[i + 1] ?? token, PAIRING_JOINS));
   if (pairing >= 0) throw new ConstructionError("joinDetail", tokens[pairing]!.image);
   // A `gl-` adjective leans on the noun or call after its hosted `/b/` (left-bound-adjectives.md#left-bound-adjectives). The parser
   // stops at the adjective (or a `/w/` before it) when no unit can start there, or at the word after it.

@@ -9,7 +9,7 @@ import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { mixedSpanEnds, SPAN_VOWELS } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
-import { joinHook, KIND_SERIES, RANK_SERIES, actWord } from "./series.js";
+import { joinHook, KIND_SERIES, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
@@ -61,7 +61,7 @@ function enforceRespectively(units: Unit[]): void {
       if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
       continue;
     }
-    if (joinModifiers.length > 0 && part.join!.ending !== "l" && part.join!.ending !== "m") {
+    if (joinModifiers.length > 0 && !RESPECTIVELY_ENDINGS.has(part.join!.ending ?? "")) {
       throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join!.raw}`);
     }
     lists.push({ length: part.items, marker: joinModifiers[0]?.raw, raw: part.join!.raw });

@@ -8,7 +8,7 @@ import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
-import { joinHook, STACKED_R_EXEMPT_VOWELS } from "./series.js";
+import { joinHook, SEQUENCE_SERIES, STACKED_JOIN_R_POS, STACKED_R_EXEMPT_VOWELS } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { slotAllows, type WordSlots } from "./word-slots.js";
@@ -228,7 +228,7 @@ function enforceNameInstance(word: LexWord, slots: WordSlots): void {
 function enforceStackedJoinR(word: LexWord): void {
   const family = word.family;
   if (family.kind !== "joinMarker" || word.ending !== "r" || family.series.length < 2) return;
-  if (["z", "d", "b", "v", "x", "g", "h"].includes(word.pos ?? "")) throw new ConstructionError("stackedJoinResume", word.raw);
+  if (STACKED_JOIN_R_POS.has(word.pos ?? "")) throw new ConstructionError("stackedJoinResume", word.raw);
 }
 
 /** A stand-in fills a `/z/` `/d/` `/b/` slot; `/v/` has the verbal dependents (dependents.md § Stand-in vowels). */
@@ -246,8 +246,6 @@ function enforceClauseStandIn(word: LexWord): void {
   if (word.ending === "rl" || word.ending === "rm") throw new ConstructionError("standInClause", word.raw);
 }
 
-/** Sequence `-n` is on `xan` `xen` `xun` `xaen` `xuon` only; the other clause joins have no `-n` reading (clause-sequence.md#clause-sequence). */
-const SEQUENCE_SERIES = new Set(["a", "e", "u", "ae", "uo"]);
 function enforceSequenceSeries(word: LexWord): void {
   const family = word.family;
   if (word.pos !== "x" || family.kind !== "joinMarker" || family.hook || word.ending !== "n") return;

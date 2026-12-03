@@ -15,7 +15,7 @@ import { fillsStandIn, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
-import { stackKind } from "./series.js";
+import { BINDER_SERIES, stackKind } from "./series.js";
 import { isGreeting, isNoKindFence } from "./ast-walk.js";
 import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance } from "./types.js";
 
@@ -457,7 +457,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         const join = part.join;
         if (join?.family.kind !== "joinMarker") continue;
         const series = join.family.series;
-        if (series === "ua" || series === "uo") {
+        if (BINDER_SERIES.has(series)) {
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {

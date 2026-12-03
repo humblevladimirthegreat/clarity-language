@@ -232,6 +232,9 @@ export type OverlayWantMember = "alol" | "alom" | "alor";
 // parser.BAR_SERIES
 export type ParserBarSeriesMember = "o" | "oe" | "uo";
 
+// parser.BINDER_SERIES
+export type ParserBinderSeriesMember = "ua" | "uo";
+
 // parser.CLEARING_LINKERS
 export type ParserClearingLinkersMember = "avedam" | "evewom";
 
@@ -421,6 +424,15 @@ export type ParserHookJobsMember =
   | "stray"
   | "zone";
 
+// parser.JOIN_BY_POS
+export type ParserJoinByPosMember = "b" | "d" | "g" | "h" | "th" | "v" | "w" | "x" | "z";
+
+// parser.JOIN_JOB_STANDALONE
+export type ParserJoinJobStandaloneMember = "a" | "e" | "u" | "ua";
+
+// parser.JOIN_PLURAL_CONSTRUCTIONS
+export type ParserJoinPluralConstructionsMember = "plural";
+
 // parser.JOIN_SERIES
 export type ParserJoinSeriesMember = "a" | "ae" | "ao" | "e" | "o" | "oe" | "u" | "ua" | "ue" | "uo";
 export type ParserJoinSeriesJob =
@@ -463,6 +475,9 @@ export type ParserNestedKindsMember =
   | "slotDependent"
   | "standInDependent";
 
+// parser.PAIRING_JOINS
+export type ParserPairingJoinsMember = "JoinB" | "JoinD" | "JoinG" | "JoinV" | "JoinZ";
+
 // parser.POINT_BACK_HOOKS
 export type ParserPointBackHooksMember = "aer" | "aor" | "ar" | "er" | "or" | "uer" | "ur";
 
@@ -475,11 +490,17 @@ export type ParserRangeMemberConstructionsMember = "aor" | "oer" | "uar" | "uer"
 // parser.RANK_SERIES
 export type ParserRankSeriesMember = "ao" | "o" | "oe" | "uo";
 
+// parser.RESPECTIVELY_ENDINGS
+export type ParserRespectivelyEndingsMember = "l" | "m";
+
 // parser.RESTRICTOR_CONSTRUCTIONS
 export type ParserRestrictorConstructionsMember = "always" | "onlyWhen" | "ranked" | "set" | "sometimes";
 
 // parser.SCALE_SERIES
 export type ParserScaleSeriesMember = "ao" | "o" | "uo";
+
+// parser.SEQUENCE_SERIES
+export type ParserSequenceSeriesMember = "a" | "ae" | "e" | "u" | "uo";
 
 // parser.SPAN_ENDPOINT_KIND
 export type ParserSpanEndpointKindMember =
@@ -499,6 +520,9 @@ export type ParserSpanEndpointKindMember =
 
 // parser.SPAN_VOWELS
 export type ParserSpanVowelsMember = "ao" | "oe" | "ua" | "ue" | "uo";
+
+// parser.STACKED_JOIN_R_POS
+export type ParserStackedJoinRPosMember = "b" | "d" | "g" | "h" | "v" | "x" | "z";
 
 // parser.STACKED_R_EXEMPT_VOWELS
 export type ParserStackedRExemptVowelsMember = "ae" | "ao" | "ue";
@@ -597,6 +621,7 @@ export type SetName =
   | "overlay.unpicked"
   | "overlay.want"
   | "parser.BAR_SERIES"
+  | "parser.BINDER_SERIES"
   | "parser.CLEARING_LINKERS"
   | "parser.CLOSED_ENTRIES"
   | "parser.ENDINGS"
@@ -608,19 +633,26 @@ export type SetName =
   | "parser.HOOK_FORM_CONSTRUCTIONS"
   | "parser.HOOK_IN_CLAUSE"
   | "parser.HOOK_JOBS"
+  | "parser.JOIN_BY_POS"
+  | "parser.JOIN_JOB_STANDALONE"
+  | "parser.JOIN_PLURAL_CONSTRUCTIONS"
   | "parser.JOIN_SERIES"
   | "parser.JOIN_SERIES_CONSTRUCTIONS"
   | "parser.KIND_SERIES"
   | "parser.LINKER_ENGLISH"
   | "parser.NESTED_KINDS"
+  | "parser.PAIRING_JOINS"
   | "parser.POINT_BACK_HOOKS"
   | "parser.POLAR_CONSTRUCTIONS"
   | "parser.RANGE_MEMBER_CONSTRUCTIONS"
   | "parser.RANK_SERIES"
+  | "parser.RESPECTIVELY_ENDINGS"
   | "parser.RESTRICTOR_CONSTRUCTIONS"
   | "parser.SCALE_SERIES"
+  | "parser.SEQUENCE_SERIES"
   | "parser.SPAN_ENDPOINT_KIND"
   | "parser.SPAN_VOWELS"
+  | "parser.STACKED_JOIN_R_POS"
   | "parser.STACKED_R_EXEMPT_VOWELS"
   | "parser.STAND_IN_CONSTRUCTIONS"
   | "parser.TIME_HOOKS"
@@ -782,6 +814,9 @@ export const GRAMMAR_SETS = {
   "parser.BAR_SERIES": {
     members: ["o", "oe", "uo"],
   },
+  "parser.BINDER_SERIES": {
+    members: ["ua", "uo"],
+  },
   "parser.CLEARING_LINKERS": {
     members: ["avedam", "evewom"],
   },
@@ -831,6 +866,15 @@ export const GRAMMAR_SETS = {
   "parser.HOOK_JOBS": {
     members: ["clause", "discourse", "extraNoun", "genitive", "resume", "span", "stray", "zone"],
   },
+  "parser.JOIN_BY_POS": {
+    members: ["b", "d", "g", "h", "th", "v", "w", "x", "z"],
+  },
+  "parser.JOIN_JOB_STANDALONE": {
+    members: ["a", "e", "u", "ua"],
+  },
+  "parser.JOIN_PLURAL_CONSTRUCTIONS": {
+    members: ["plural"],
+  },
   "parser.JOIN_SERIES": {
     members: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"],
     jobs: [
@@ -850,6 +894,9 @@ export const GRAMMAR_SETS = {
   "parser.NESTED_KINDS": {
     members: ["aside", "grounds", "island", "member", "quote", "slotDependent", "standInDependent"],
   },
+  "parser.PAIRING_JOINS": {
+    members: ["JoinB", "JoinD", "JoinG", "JoinV", "JoinZ"],
+  },
   "parser.POINT_BACK_HOOKS": {
     members: ["aer", "aor", "ar", "er", "or", "uer", "ur"],
   },
@@ -862,17 +909,26 @@ export const GRAMMAR_SETS = {
   "parser.RANK_SERIES": {
     members: ["ao", "o", "oe", "uo"],
   },
+  "parser.RESPECTIVELY_ENDINGS": {
+    members: ["l", "m"],
+  },
   "parser.RESTRICTOR_CONSTRUCTIONS": {
     members: ["always", "onlyWhen", "ranked", "set", "sometimes"],
   },
   "parser.SCALE_SERIES": {
     members: ["ao", "o", "uo"],
   },
+  "parser.SEQUENCE_SERIES": {
+    members: ["a", "ae", "e", "u", "uo"],
+  },
   "parser.SPAN_ENDPOINT_KIND": {
     members: ["#", "#-", "#_", "+", "-", "_", "ra", "re", "ro", "roe", "ru", "rue", "ruo"],
   },
   "parser.SPAN_VOWELS": {
     members: ["ao", "oe", "ua", "ue", "uo"],
+  },
+  "parser.STACKED_JOIN_R_POS": {
+    members: ["b", "d", "g", "h", "v", "x", "z"],
   },
   "parser.STACKED_R_EXEMPT_VOWELS": {
     members: ["ae", "ao", "ue"],

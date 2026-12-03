@@ -348,7 +348,8 @@ export const allTokens = [
   WritingSpanB,
 ];
 
-const JOIN_BY_POS = {
+/** The join token of each role letter (`token.join`). */
+export const JOIN_BY_POS = {
   z: JoinZ,
   d: JoinD,
   b: JoinB,

@@ -32,6 +32,7 @@ import { HOLDER_HOST_KINDS } from "../src/parse/classify.js";
 import {
   FORCE_CONSTRUCTIONS,
   HOOK_FORM_CONSTRUCTIONS,
+  JOIN_PLURAL_CONSTRUCTIONS,
   JOIN_SERIES_CONSTRUCTIONS,
   POLAR_CONSTRUCTIONS,
   RANGE_MEMBER_CONSTRUCTIONS,
@@ -47,9 +48,11 @@ import { ENDINGS } from "../src/parse/gloss-inverse.js";
 import { EXTRA_NOUN_HOOKS } from "../src/parse/hook-compounds.js";
 import { HOOK_JOBS, SPAN_ENDPOINT_KIND, SPAN_VOWELS } from "../src/parse/hook-jobs.js";
 import { CLEARING_LINKERS, LINKER_ENGLISH } from "../src/parse/linkers.js";
-import { HOOK_EXTRA_NOUN, HOOK_IN_CLAUSE } from "../src/parse/morph-gloss-tables.js";
+import { HOOK_EXTRA_NOUN, HOOK_IN_CLAUSE, JOIN_JOB_STANDALONE } from "../src/parse/morph-gloss-tables.js";
+import { PAIRING_JOINS } from "../src/parse/enforce.js";
+import { JOIN_BY_POS } from "../src/parse/tokens.js";
 import { GRADED_STANCE_KINDS, UNGRADED_STANCE_FORMS } from "../src/parse/overlay-grade.js";
-import { BAR_SERIES, JOIN_SERIES, KIND_SERIES, POINT_BACK_HOOKS, RANK_SERIES, SCALE_SERIES, STACKED_R_EXEMPT_VOWELS, TIME_HOOKS, TIME_JOINS } from "../src/parse/series.js";
+import { BAR_SERIES, BINDER_SERIES, JOIN_SERIES, KIND_SERIES, POINT_BACK_HOOKS, RANK_SERIES, RESPECTIVELY_ENDINGS, SCALE_SERIES, SEQUENCE_SERIES, STACKED_JOIN_R_POS, STACKED_R_EXEMPT_VOWELS, TIME_HOOKS, TIME_JOINS } from "../src/parse/series.js";
 import { readData } from "../src/repo-paths.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -59,6 +62,7 @@ export const OUTPUT = "src/grammar/sets.generated.ts";
 /** The exported parser inventories of the sets probe, by export name. Unexported ones are not reachable here. */
 const PARSER_INVENTORIES: Record<string, unknown> = {
   BAR_SERIES,
+  BINDER_SERIES,
   CLEARING_LINKERS,
   CLOSED_ENTRIES,
   ENDINGS,
@@ -70,19 +74,26 @@ const PARSER_INVENTORIES: Record<string, unknown> = {
   HOOK_FORM_CONSTRUCTIONS,
   HOOK_IN_CLAUSE,
   HOOK_JOBS,
+  JOIN_BY_POS,
+  JOIN_JOB_STANDALONE,
+  JOIN_PLURAL_CONSTRUCTIONS,
   JOIN_SERIES,
   JOIN_SERIES_CONSTRUCTIONS,
   KIND_SERIES,
   LINKER_ENGLISH,
   NESTED_KINDS,
+  PAIRING_JOINS,
   POINT_BACK_HOOKS,
   POLAR_CONSTRUCTIONS,
   RANGE_MEMBER_CONSTRUCTIONS,
   RANK_SERIES,
+  RESPECTIVELY_ENDINGS,
   RESTRICTOR_CONSTRUCTIONS,
   SCALE_SERIES,
+  SEQUENCE_SERIES,
   SPAN_ENDPOINT_KIND,
   SPAN_VOWELS,
+  STACKED_JOIN_R_POS,
   STACKED_R_EXEMPT_VOWELS,
   STAND_IN_CONSTRUCTIONS,
   TIME_HOOKS,

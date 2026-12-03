@@ -7,7 +7,13 @@ import { grammar as coreHooks } from "./hooks/core.js";
 import { grammar as discourseHooks } from "./hooks/discourse.js";
 import { grammar as inClauseHooks } from "./hooks/in-clause.js";
 import { grammar as joinedHooks } from "./hooks/joined.js";
+import { grammar as joinClauses } from "./joins/clauses.js";
+import { grammar as joinListVerbs } from "./joins/list-verbs.js";
+import { grammar as joinLists } from "./joins/lists.js";
 import { grammar as joinRelations } from "./joins/relations.js";
+import { grammar as joinStructure } from "./joins/structure.js";
+import { grammar as joinUniversals } from "./joins/universals.js";
+import { grammar as joinVerbs } from "./joins/verbs.js";
 import { grammar as may } from "./may.js";
 import { grammar as numericPrefixes } from "./numeric-prefixes.js";
 import { grammar as say } from "./say.js";
@@ -15,6 +21,12 @@ import type { GrammarFile } from "./types.js";
 
 export const GRAMMAR_FILES: readonly GrammarFile[] = [
   joinRelations,
+  joinLists,
+  joinClauses,
+  joinStructure,
+  joinUniversals,
+  joinVerbs,
+  joinListVerbs,
   discourseHooks,
   coreHooks,
   inClauseHooks,
