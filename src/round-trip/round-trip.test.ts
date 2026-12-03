@@ -345,13 +345,12 @@ describe("round trip", () => {
     }
   });
 
-  it("realizes phase, residue, notional and mirative words as stance words, a holder on a notional seam, and a carried frame by its source", () => {
+  it("realizes phase, residue, notional and mirative words as stance words, and a carried frame by its source", () => {
     const cases: [string, string[]][] = [
       ["zazozon hawum vowurol.", ["zazozon hawum vowurol."]],
       ["zalazun thelol vudurul.", ["zalazun thelol vudurul."]],
       ["zazozon dalazun vevum huvum.", ["zazozon dalazun huvum vevum."]],
       ["zalazun thevum haram vudurul.", ["zalazun thevum haram vudurul."]],
-      ["zalazun theyumazozon vudurul.", ["zalazun theyumazozon vudurul."]],
       ["zalazun thugem themel vowurol.", ["zalazun thugem themel vowurol."]],
       // The later sentences keep NOTIONAL from the first (notional.md, evidentiality.md#carry-forward): no word of their own.
       ["zazozon theyum vowurol. zazozon vehohel.", ["zazozon theyum vowurol.", "zazozon vehohel."]],

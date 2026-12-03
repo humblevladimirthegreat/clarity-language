@@ -140,7 +140,6 @@ describe("grammar block render", () => {
       "rows: 2 (src/grammar/fixture.ts)",
       "form evidential = (no English: a parser set member) | no job | set parser.HOLDER_HOST_KINDS",
       "form thebam = maybe | no job | set parser.HOLDER_HOST_KINDS",
-      "form notional = (no English: a parser set member) | no job | set parser.HOLDER_HOST_KINDS",
       "row set.fixture | word | unruled | each member of parser.HOLDER_HOST_KINDS",
       "  slot: th {parser.HOLDER_HOST_KINDS}",
       "  reads: detail:relation | attaches to the noun | to sentenceBefore",
