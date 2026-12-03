@@ -4,7 +4,7 @@
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, Slot } from "../grammar/types.js";
-import { type ClassifyTables, isHolderSeamW } from "./classify.js";
+import { type ClassifyTables, isHolderSeamW, isNonHostSeam } from "./classify.js";
 import type { RejectionId } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
 import type { LexWord } from "./types.js";
@@ -16,10 +16,12 @@ type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
 const PREDICATES: Record<string, WordPredicate> = {
   // Host + seam + `w`: where the seam sits depends on a lexicon lookup of each cut of the root (holder.md#naming-a-holder).
   isHolderSeamW,
+  // A seam on a `/th/` overlay that is no holder host: the same lookup, on the hosts the classifier did not take.
+  isNonHostSeam,
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "root"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "root", "seam"]);
 
 // A set row comes in as its member rows (expand.ts).
 const ROWS = new Map<string, ConstructionRow>(expandFiles(GRAMMAR_FILES).flatMap((file) => (file.constructions ?? []).map((row) => [row.id, row] as const)));
@@ -33,6 +35,7 @@ function rejectionRow(id: string, shape: ConstructionRow["shape"]): Construction
   for (const slot of [...read, ...(row.partner ? [row.partner.slot] : [])]) {
     const extra = Object.keys(slot).filter((key) => !SLOT_FIELDS.has(key));
     if (extra.length) throw new Error(`grammar row ${id}: the parser cannot read slot field ${extra.join(", ")}`);
+    if (slot.seam !== undefined && slot.seam !== "x") throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x")`);
   }
   return row as ConstructionRow & { rejection: RejectionId };
 }
@@ -51,6 +54,8 @@ export function slotMatches(slot: Slot, word: LexWord): boolean {
   if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
   if (slot.notEndings?.includes(word.ending ?? "")) return false;
   if (slot.root !== undefined && slotRoot(word) !== slot.root) return false;
+  // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
+  if (slot.seam === "x" && !(word.family.kind === "x" && word.family.xFamily === "holder")) return false;
   return true;
 }
 
@@ -82,4 +87,22 @@ export function enforcePartnerRow(id: string, neighbours: { before?: LexWord; af
   const found = sides.some((word) => word !== undefined && slotMatches(partner.slot, word));
   if (partner.need === "required" && !found) throw new ConstructionError(row.rejection, detail);
   if (partner.need === "forbidden" && found) throw new ConstructionError(row.rejection, detail);
+}
+
+/**
+ * Shape `partner` with `reach: "clause"` and a partner anywhere in it: each clause word a row slot picks out forbids
+ * another word the partner slot picks out (`holderTwice`). `words` are the clause's own words, as the caller finds them.
+ */
+export function enforceClausePartnerRow(id: string, words: readonly LexWord[]): void {
+  const row = rejectionRow(id, "partner");
+  const partner = row.partner!;
+  const clauseWide = !partner.adjacent && row.reach === "clause" && partner.need === "forbidden" && partner.side === "both";
+  if (!clauseWide || partner.count !== undefined || partner.whenEnding || partner.unlessEnding) {
+    throw new Error(`grammar row ${id}: the parser reads a clause-wide partner only as forbidden, on both sides, with no count or ending condition`);
+  }
+  for (const word of words) {
+    if (!(row.slots ?? []).some((slot) => slotMatches(slot, word))) continue;
+    const others = words.filter((other) => other !== word && slotMatches(partner.slot, other));
+    if (others.length) throw new ConstructionError(row.rejection, [word, ...others].map((w) => w.raw).join(" "));
+  }
 }

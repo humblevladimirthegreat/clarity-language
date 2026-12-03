@@ -370,9 +370,9 @@ Each clause has one holder, which covers the clause and any dependent sentence i
 >
 > "It sits badly with me that, as I gather, Alazun sits badly with Azozon."
 
-The first sake word has no holder, so it is yours. The second is Azozon's.
+The first sake word has no holder, so it is yours. The second is Azozon's. A second seam word in the same clause is an error: for two people's views, use two clauses.
 
-Only the seven channels and MAY take a holder: they are the ways you can have access to someone else's view. When they told you in their own words, a [cite](/spans#writing) keeps their wording instead.
+Only the seven channels and MAY take a holder: they are the ways you can have access to someone else's view. Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`). When they told you in their own words, a [cite](/spans#writing) keeps their wording instead.
 
 **Compare with:** four things that are not a holder, though each can look like one.
 

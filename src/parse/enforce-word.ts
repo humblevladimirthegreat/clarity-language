@@ -331,6 +331,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   }
   if (word.family.kind === "tag") enforceTag(word, slots);
   enforceWordRow("holderSeamW", word, tables);
+  enforceWordRow("holderHost", word, tables);
   // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers).
   if (holder && word.family.kind === "x" && word.family.rightRoots?.[0] === CLOSED.microphone) throw new ConstructionError("holderSeamSpeaker", word.raw);
   enforceJoinPlural(word);

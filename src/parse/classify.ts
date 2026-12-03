@@ -558,28 +558,45 @@ function tailLateral(word: MorphWord, tables: ClassifyTables): MorphWord | undef
 }
 
 /** Overlay kinds whose `/th/` word can take a holder after its grade letter (holder.md#naming-a-holder). */
-export const HOLDER_HOST_KINDS = new Set(["evidential", "may", "notional"]);
+export const HOLDER_HOST_KINDS = new Set(["evidential", "may"]);
 
-/**
- * `HOST GRADE NAME` on `/th/`: an evidential, MAY or NOTIONAL root, its own **-l / -m / -r** as the seam,
- * then whose view the clause reports (`thevemazawan`). The word grammar sees one long content root.
- */
-function holderSeam(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+/** Each `/th/` overlay a one-root content word's root opens with, its grade letter after it and a holder's vowel next. */
+function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; grade: "l" | "m" | "r"; holder: string; kind: string }[] {
   const family = word.family;
-  if (word.pos !== "th" || family.kind !== "content" || family.roots.length !== 1) return undefined;
+  if (word.pos !== "th" || family.kind !== "content" || family.roots.length !== 1) return [];
   const root = family.roots[0]!;
-  if (tables.published.has(root)) return undefined;
+  if (tables.published.has(root)) return [];
+  const hosts = [];
   for (let cut = 1; cut < root.length - 2; cut++) {
     const host = root.slice(0, cut);
-    const grade = root[cut];
+    const grade = root[cut]!;
     const holder = root.slice(cut + 1);
     if (grade !== "l" && grade !== "m" && grade !== "r") continue;
     if (!/^[aeou]/.test(holder)) continue;
     const row = tables.overlays.get(overlayKey("th", `${host}${grade}`));
-    if (!row || !HOLDER_HOST_KINDS.has(row.kind)) continue;
-    return { ...word, family: { kind: "x", xFamily: "holder", leftRoots: [host], rightRoots: [holder], grade } };
+    if (row) hosts.push({ host, grade: grade as "l" | "m" | "r", holder, kind: row.kind });
   }
-  return undefined;
+  return hosts;
+}
+
+/**
+ * `HOST GRADE NAME` on `/th/`: an evidential or MAY root, its own **-l / -m / -r** as the seam,
+ * then whose view the clause reports (`thevemazawan`). The word grammar sees one long content root.
+ */
+function holderSeam(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
+  const seam = seamHosts(word, tables).find((hit) => HOLDER_HOST_KINDS.has(hit.kind));
+  if (!seam) return undefined;
+  const { host, grade, holder } = seam;
+  return { ...word, family: { kind: "x", xFamily: "holder", leftRoots: [host], rightRoots: [holder], grade } };
+}
+
+/**
+ * A seam on a `/th/` overlay that is no holder host (`thagomazozon`, `thememazozon`, `theyumazozon`): only a channel
+ * or MAY takes a holder (holder.md#what-the-holder-covers). A host's seam was already read as a holder, so a hit left
+ * on a content word is on a non-host.
+ */
+export function isNonHostSeam(word: MorphWord, tables: ClassifyTables): boolean {
+  return seamHosts(word, tables).length > 0;
 }
 
 /**

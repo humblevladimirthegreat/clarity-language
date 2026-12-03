@@ -5,7 +5,7 @@ export const grammar = {
   file: "src/grammar/holder.ts",
   constructions: [
     {
-      // The seam word: a host (an evidential, MAY or NOTIONAL `/th/` overlay), its own `-l` / `-m` / `-r` as the seam,
+      // The seam word: a host (an evidential or MAY `/th/` overlay), its own `-l` / `-m` / `-r` as the seam,
       // then whose view the clause gives. `predicate` is the one rule here that stays code: the holder over the host
       // its seam sits on, fixed by word shape (`orderPair`, src/parse/scope.ts).
       id: "word.xFamily.holder",
@@ -36,7 +36,6 @@ export const grammar = {
         "zalazun theyolazozon vudurul.",
         "zalazun thebarazozon vudurul.",
         "zalazun thomarazozon vudurul.",
-        "zalazun theyumazozon vudurul.",
         "zalazun vudurul theyomazozon.",
         "zazozon vowurol. zalazun theyomazozor vudurul.",
         "zalazun theyomazozonx vudurul.",
@@ -46,7 +45,6 @@ export const grammar = {
         "xazozon theyomalen zalazun vudurul.",
         "theyomeyen zalazun vudurul.",
         "zalazun theyomazozon vudurul. zalazun vezuvel.",
-        "zalazun theyomazozon thebamalazun vudurul.",
       ],
       reject: [
         "theyomeyenx zalazun vudurul.",
@@ -89,6 +87,59 @@ export const grammar = {
       cite: { anchor: "holder.md#what-the-holder-covers", quote: "You are never the holder, because your own view needs no seam." },
       accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul."],
       reject: ["zalazun theyomuwen vudurul."],
+    },
+    {
+      // A seam on a `/th/` overlay that is no holder host. Where the seam sits depends on a lexicon lookup of each cut of
+      // the root, as for `holderSeamW`.
+      id: "holderHost",
+      shape: "word",
+      rejection: "holderHost",
+      slots: [{ letters: ["th"], endings: ["l", "m", "r"] }],
+      predicate: "isNonHostSeam",
+      status: "allowed",
+      cite: {
+        anchor: "holder.md#what-the-holder-covers",
+        quote: "Only the seven channels and MAY take a holder",
+      },
+      accept: ["zalazun theyomazozon vudurul.", "zalazun thomamazozon vudurul.", "zazozon thebamazozon thagom vowurol."],
+      reject: [
+        { text: "zalazun thagomazozon vudurul.", rejection: "holderHost" },
+        { text: "zalazun thememazozon vudurul.", rejection: "holderHost" },
+      ],
+    },
+    {
+      // Reserved: NOTIONAL takes no holder seam; an imagined view is your own.
+      id: "reserved.holderHostNotional",
+      shape: "word",
+      rejection: "holderHost",
+      slots: [{ letters: ["th"], endings: ["l", "m", "r"] }],
+      status: "open",
+      note: "A holder on NOTIONAL (an imagined scene as someone else sees it) has no reading yet.",
+      accept: [],
+      reject: ["zalazun theyumazozon vudurul."],
+    },
+    {
+      // One seam word per clause: a second holder word anywhere in the same clause, not in a dependent inside it.
+      id: "holderTwice",
+      shape: "partner",
+      rejection: "holderTwice",
+      slots: [{ letters: ["th"], seam: "x" }],
+      partner: { side: "both", need: "forbidden", adjacent: false, slot: { letters: ["th"], seam: "x" } },
+      reach: "clause",
+      status: "allowed",
+      cite: {
+        anchor: "holder.md#what-the-holder-covers",
+        quote: "Each clause has one holder, which covers the clause and any dependent sentence inside it.",
+      },
+      accept: [
+        "zalazun theyomazozon vudurul.",
+        "zalazun theyomazozon vudurul. zalazun thebamalazun vezuvel.",
+        "wawethum goyom zarl zalazun wawethum goyom theyomazozon.",
+      ],
+      reject: [
+        { text: "zalazun theyomazozon thebamalazun vudurul.", rejection: "holderTwice" },
+        { text: "zalazun theyomazozon vudurul theyomalazun.", rejection: "holderTwice" },
+      ],
     },
     {
       // Reserved: a role pointer in a holder seam. Its stem opens with `w`, as a tag's does (D-56).
@@ -227,7 +278,6 @@ export const grammar = {
     { over: "holder", under: "ability", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "phase", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "residue", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
-    { over: "holder", under: { anyOf: ["notional"], seam: true }, rules: "noRow", cite: { anchor: "notional.md#follow-up-endings-notional" } },
     {
       // The seam word over a frame the holder owns (the scope stage's seam cases): a channel's `via` is data beside the
       // view, which holds the frame under it as the holder's composesWith says.
@@ -250,22 +300,6 @@ export const grammar = {
       under: "hinge",
       rules: "noRow",
       cite: { anchor: "holder.md#what-the-holder-covers" },
-    },
-    {
-      // NOTIONAL as the seam word over a frame the holder owns: holder over a NOTIONAL seam has no row.
-      over: { anyOf: ["notional"], seam: true },
-      under: {
-        anyOf: ["hinge", "polarity", "mirative", "sake", "contrary", "say", "intention", "ability", "phase", "residue", "occasion", "binder"],
-      },
-      rules: "noRow",
-      cite: { anchor: "notional.md#follow-up-endings-notional" },
-    },
-    {
-      // Two seam words in one clause parse and nest in text order; the solver has no row for the pair.
-      over: "holder",
-      under: "holder",
-      rules: "noRow",
-      cite: { anchor: "holder.md#what-the-holder-covers", quote: "Each clause has one holder" },
     },
   ],
   // How the frames these pairs name are written: a stance frame by its member, any other by its family (a hinge then by
