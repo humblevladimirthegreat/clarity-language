@@ -443,7 +443,7 @@ export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; bra
   if (reading === "listVerb") return { type: VPlain, branch: "listVerb" };
   if (reading === "joinRelation") {
     if (pos === "g") return { type: word.gl ? GGl : GPlain, branch: "joinRelationG" };
-    if (pos === "h" || pos === "th") return { type: pos === "th" ? HTh : HPlain, branch: "joinRelationH" };
+    if (pos === "h") return { type: HPlain, branch: "joinRelationH" };
   }
 
   if (reading === "greeting") return { type: Vocative, branch: "greeting" };

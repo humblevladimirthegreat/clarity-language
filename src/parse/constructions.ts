@@ -209,10 +209,10 @@ export const SENTENCE_CONSTRUCTIONS: Record<string, ConstructionEntry> = {
   "npPackage.Citation": { anchor: "word-endings.md#greeting", summary: "word with no role letter, with what describes it" },
   "npPackage.tag": { anchor: "tag-pronouns.md#naming-with-a-tag", summary: "tag -l, or a pseudonym -n, naming the noun before it" },
 
-  "hUnitRule.boundJoinTail": { anchor: "join-relations.md#join-relations", summary: "hosted /b/ slot filled by a join" },
-  "gPackage.boundJoinTail": { anchor: "join-relations.md#join-relations", summary: "hosted /b/ slot on /ɡ/ filled by a join" },
-  "boundJoinTail.B": { anchor: "join-relations.md#join-relations", summary: "later member of a hosted /b/ join" },
-  "boundJoinTail.JoinB": { anchor: "join-relations.md#join-relations", summary: "join word closing a hosted /b/ slot" },
+  "hUnitRule.boundJoinTail": { anchor: "locative-relations.md#locative-relations", summary: "hosted /b/ slot filled by a join" },
+  "gPackage.boundJoinTail": { anchor: "locative-relations.md#locative-relations", summary: "hosted /b/ slot on /ɡ/ filled by a join" },
+  "boundJoinTail.B": { anchor: "locative-relations.md#locative-relations", summary: "later member of a hosted /b/ join" },
+  "boundJoinTail.JoinB": { anchor: "locative-relations.md#locative-relations", summary: "join word closing a hosted /b/ slot" },
   "asOfWPair.W": { anchor: "as-of.md#as-of", summary: "as-of /w/" },
   "asOfWPair.B": { anchor: "as-of.md#as-of", summary: "as-of /b/ bound" },
   "gPackage.W": { anchor: "clause.md#adjective-detail-w", summary: "/w/ detail on an adjective" },
@@ -883,7 +883,7 @@ export const REJECTIONS = {
   rangeEndpointKind: { anchor: "ranges.md#ranges", summary: "two number ends of a range share one line: amounts (and ±∞), ranks (and first / last place), or labels; an amount through a rank has no reading" },
   discourseHookCall: { anchor: "discourse-hooks.md#discourse", summary: "a discourse hook ends in -l, -m or -r: `an` `on` `en` `un` `aon` `aen` (-n) have no reading at the front of a sentence, after a clause join or after a linker" },
   hookBeforeJoin: { anchor: "discourse-hooks.md#discourse-placements", summary: "a hook on a later clause comes right after the clause join, not before it (`zazozon vowurol xam al zalazun vezuvel.`)" },
-  hookDiscourseStack: { anchor: "hooks.md#discourse-hooks", summary: "at the front of a sentence only al el ol ul, aol and ael have a reading; for next, by the way, on the contrary use a linker" },
+  hookDiscourseStack: { anchor: "hooks.md#discourse-hooks", summary: "at the front of a sentence only the one-vowel hooks (al el ol ul, am em om um, ar er or ur), aol / aom and ael / aem have a reading; for next, by the way, on the contrary use a linker" },
   stackedJoinResume: { anchor: "verb-and-stance-joins.md#vp-clause-forms", summary: "stacked join vowels take no -r on /z/ /d/ /b/ /v/ /x/ /ɡ/ /h/ /th/ (only a / o / e / u do); the one exception is a /th/ stance join under a question, the fill-ask for the grounds" },
   spanSlot: { anchor: "spans.md#pos", summary: "an aside goes only under /th/ /ɡ/ /w/ /h/; a cite, mention or opaque span fills a content slot (/z/ /d/ /b/ /v/ /ɡ/ /h/) or /w/, or sets the topic under /x/" },
   turnWordModifier: {

@@ -24,6 +24,7 @@ export const grammar = {
       cite: [
         { anchor: "join-relations.md#join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
         { anchor: "join-relations.md#join-relations", quote: "After a join-relation you can leave the `/b/` word out. The extra thing is then left unstated" },
+        { anchor: "join-relations.md#join-relations", quote: "a join with no items before it, as the only `/b/` word (`gan blar` is *including something*, and `guan blal` is *excluding nothing*)" },
       ],
       accept: [
         "zugedal gan bluwedal.",
@@ -53,23 +54,8 @@ export const grammar = {
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
       ],
       differ: [
-        ["zugedal gun blumudel.", "zugedal guan blumudel."],
-        ["zugedal guan bluwedal.", "zugedal guen bluwedal."],
-        ["zuhunam gen blazozon.", "zuhunam gaen blazozon."],
-        ["zobeval gon blurewem.", "zobeval gaon blurewem."],
         ["zugedal gan.", "zugedal gan bluwedal."],
         ["zuhunam gan blazozon vowurol.", "zuhunam al zazozon vowurol."],
-        // each sense form against a near neighbor
-        ["zugedal gan bluwedal.", "zugedal gon bluwedal."],
-        ["zugedal gon bluwedal.", "zugedal gaon bluwedal."],
-        ["zugedal gaon bluwedal.", "zugedal gun bluwedal."],
-        ["zugedal gun bluwedal.", "zugedal guan bluwedal."],
-        ["zugedal guan bluwedal.", "zugedal guon bluwedal."],
-        ["zugedal guon bluwedal.", "zugedal gen bluwedal."],
-        ["zugedal gen bluwedal.", "zugedal gaen bluwedal."],
-        ["zugedal gaen bluwedal.", "zugedal goen bluwedal."],
-        ["zugedal goen bluwedal.", "zugedal guen bluwedal."],
-        ["zugedal guen bluwedal.", "zugedal gan bluwedal."],
       ],
     },
     {
@@ -112,21 +98,9 @@ export const grammar = {
         ["han blalazun zazozon vowurol.", "zazozon han blalazun vowurol."],
       ],
       differ: [
-        ["zazozon han blalazun vowurol.", "zazozon huan blalazun vowurol."],
         ["zazozon han vowurol.", "zazozon han blalazun vowurol."],
         ["zazozon hanem blalazun vuguyol.", "zazozon hen blalazun vuguyol."],
         ["zazozon hewem blalazun vozuyel.", "zazozon hoen blalazun vozuyel."],
-        // each sense form against a near neighbor
-        ["zazozon han blalazun vowurol.", "zazozon hon blalazun vowurol."],
-        ["zazozon hon blalazun vowurol.", "zazozon haon blalazun vowurol."],
-        ["zazozon haon blalazun vowurol.", "zazozon hun blalazun vowurol."],
-        ["zazozon hun blalazun vowurol.", "zazozon huan blalazun vowurol."],
-        ["zazozon huan blalazun vowurol.", "zazozon huon blalazun vowurol."],
-        ["zazozon huon blalazun vowurol.", "zazozon hen blalazun vowurol."],
-        ["zazozon hen blalazun vowurol.", "zazozon haen blalazun vowurol."],
-        ["zazozon haen blalazun vowurol.", "zazozon hoen blalazun vowurol."],
-        ["zazozon hoen blalazun vowurol.", "zazozon huen blalazun vowurol."],
-        ["zazozon huen blalazun vowurol.", "zazozon han blalazun vowurol."],
       ],
     },
 
@@ -145,7 +119,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: { anchor: "join-relations.md#join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them" },
+      cite: { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" },
       accept: [
         "zazozon han blalazun blahelan bal vowurol.",
         "zazozon hewem blalazun blahelan bal vozuyel.",
@@ -170,7 +144,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: { anchor: "join-relations.md#join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them" },
+      cite: { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" },
       accept: ["zugedal gan bluwedal blugedam bal.", "zodozel gewem blalazun blahelan bal."],
       reject: [
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
@@ -182,7 +156,7 @@ export const grammar = {
       shape: "placement",
       placement: { scope: "list", positions: [{ name: "members", slot: { letters: ["b"] }, min: 0 }] },
       status: "allowed",
-      cite: { anchor: "join-relations.md#join-relations", quote: "the members, then one join word after the last of them" },
+      cite: { anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`" },
       accept: ["zugedal gan bluwedal blugedam bal.", "zugedal gan bluwedal blugedam blumudel bal."],
       reject: [{ text: "zazozon han blalazun bahelan bal vowurol.", rejection: "blListItem" }],
     },
@@ -191,7 +165,7 @@ export const grammar = {
       shape: "placement",
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       status: "allowed",
-      cite: { anchor: "join-relations.md#join-relations", quote: "then one join word after the last of them" },
+      cite: { anchor: "locative-relations.md#locative-relations", quote: "the join word needs none (`bl-` on it is also correct)" },
       accept: ["zugedal gan bluwedal bal.", "zugedal gan bluwedal blugedam bam.", "zazozon han blalazun blahelan bar vowurol."],
       reject: [
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
@@ -201,7 +175,7 @@ export const grammar = {
 
     // ---- the inventory: one row per sense form and letter (`lexicon-overlays.csv`, kind `join_relation`) ----
     // Each set row gives ten member rows `overlay.<member>.<letter>`, each with its member's job. Each member against a
-    // near neighbor, and a second witness for each, are on the token rows above.
+    // other is on the set row; a second witness for each is on the token rows above.
     {
       id: "overlay.joinRelation.g",
       shape: "word",
@@ -213,6 +187,8 @@ export const grammar = {
       cite: { anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
       accept: ["zugedal g{member} bluwedal."],
       reject: [],
+      // each member against every other
+      differ: [["zugedal g{member} bluwedal.", "zugedal g{other} bluwedal."]],
     },
     {
       id: "overlay.joinRelation.h",
@@ -225,6 +201,8 @@ export const grammar = {
       cite: { anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
       accept: ["zazozon h{member} blalazun vowurol."],
       reject: [],
+      // each member against every other
+      differ: [["zazozon h{member} blalazun vowurol.", "zazozon h{other} blalazun vowurol."]],
     },
 
     // ---- reservations: shapes with no reading yet ----
@@ -235,9 +213,17 @@ export const grammar = {
       slots: [{ letters: ["w"], endings: ["n"] }],
       status: "open",
       note: "`/w/` is never a phrase-list item, so there is no package to name.",
+      advice: "A join-relation goes on `/ɡ/` or `/h/` (`zugedal gan bluwedal.`, `zazozon han blalazun vowurol.`).",
       noWord: true,
       accept: [],
       reject: ["zazozon wan vowurol.", "zugedal wan."],
     },
   ],
+  prose: {
+    judged: ["join-relations.md"],
+    noise: [
+      { anchor: "join-relations.md#join-relations", quote: "After `hewem` the `bl-` word only names what the act is compared to", why: "a reading claim about `hewem`, a relation of another page; no form is ruled out" },
+    ],
+    pending: [],
+  },
 } satisfies GrammarFile;
