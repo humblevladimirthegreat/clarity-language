@@ -233,7 +233,7 @@ English names a person by what they usually do (*a singer*, *a manager*). Ageben
 >
 > "A student writes."
 
-Only roots whose everyday sense is the event work this way, so one stem often covers several English jobs.
+The stem takes the root's verb sense, even when the same root as a plain noun names a thing: `zayebel` is *an eye*, but `zwuzayebel` is *someone who sees*. One stem often covers several English jobs.
 
 | Ageben | English | Same root as |
 |--------|---------|--------------|
@@ -416,7 +416,7 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 | *contribute money* | `zazozon daral vewal ol buvayal.` | give money for a family's sake |
 | *contribute to* (be part of the cause) | `…therar barl …` | one share among several causes |
 
-Three rows aren't a handing-over, and each takes its own recipe. *Earn* is an act done in exchange for money, with `heham`. *Owe* is the debt relation `garam` with the other person in `/b/`. *Get* as *go after something* is an act with the hook `ol` on the thing. *Contribute money* is the giving verb again, with `ol` on the one whose sake it is for.
+*Earn*, *owe* and *get* as *go after something* aren't a handing-over, and each takes its own recipe. *Earn* is an act done in exchange for money, with `heham`. *Owe* is the debt relation `garam` with the other person in `/b/`. *Get* as *go after something* is an act with the hook `ol` on the thing. *Contribute money* is the giving verb again, with `ol` on the one whose sake it is for.
 
 > `zazozon danal vewal balazun.`
 >
@@ -638,7 +638,7 @@ An English noun like *case* or *board* covers several jobs, and Ageben has a dif
 | *rough* (approximate) | `gram` | about five |
 | *rough* (texture) | `gabedel gul` | not smooth |
 
-Where an English word has several rows, they sit together, and the parenthesis says which job each row is for (*case*, *object*, *board*, *operation*, *holder*, *reduce*, *rough*). Most cells in the Ageben column are one of three things: a word to put in your own sentence (`zuhuyolobeval`, `gurom`), a whole sentence to copy with your own people and things (`zazozon danal vumewel.`), or a piece that goes on another word or clause, as the cell says (`huam` on the verb, `hwudal` on the clause).
+Where an English word has several rows, they sit together, and the parenthesis or the Reading column says which job each row is for (*case*, *object*, *board*, *operation*, *holder*, *reduce*, *rough*). Most cells in the Ageben column are one of three things: a word to put in your own sentence (`zuhuyolobeval`, `gurom`), a whole sentence to copy with your own people and things (`zazozon danal vumewel.`), or a piece that goes on another word or clause, as the cell says (`huam` on the verb, `hwudal` on the clause).
 
 A *bid* or *offer* is the giving verb with the price in `/d/` and the thing it is for after `heham`:
 

@@ -396,9 +396,9 @@ When both phrases play the same role (both walk, or one doer does both acts), a 
 For *like*, ask whether B is a separate member (`ewem`) or one example of A (the hook `am`).
 
 ### *and maybe more* {#and-maybe-more}
-<!-- Agent summary: *and maybe more* = the open `-m` ending on the word that closes the piece: a list's join (`zodozel zogozel zam`), an including or except hook (`am` / `um`), a stand-in on `-rm` (`dorm`, `darm`, `derm`, `durm`). Closed `-l` = these are the only items (`zodozel zogozel zal`). -->
+<!-- Agent summary: *and maybe more* = the open `-m` ending on the word that marks the piece: a list's join (`zodozel zogozel zam`), an including or except hook (`am` / `um`), a stand-in on `-rm` (`dorm`, `darm`, `derm`, `durm`). Closed `-l` = these are the only items (`zodozel zogozel zal`). -->
 
-English adds *and maybe more* after whatever might not be complete. In Ageben you put the open `-m` ending on the word that closes that piece.
+English adds *and maybe more* after whatever might not be complete. In Ageben you put the open `-m` ending on the word that marks that piece: the list's join, the including or except hook, or the stand-in before the clause.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -455,7 +455,7 @@ For *follow* and *behind*, ask whether the one in front moves too. When both wal
 When the thing in front stays put, as a house does, use the direction word `hazuhothel` with the landmark in `/b/`.
 
 ### Matched lists and last resorts {#matched-lists}
-<!-- Agent summary: two *and*-lists in one clause do not say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = the subject list, the second list, then `wubam` before the second join: first item with first, second with second (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.`); the same shape works on adjectives and on verbs. *As a last resort* = the occasion + `huol` (`herulal huol`). -->
+<!-- Agent summary: two *and*-lists in one clause do not say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before a list's join word: first item with first, second with second (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.`); the same shape works on adjectives and on verbs. *As a last resort* = the occasion + `huol` (`herulal huol`). -->
 
 Two *and*-lists in one clause do not say who goes with what. *Respectively* pairs them: the first item goes with the first, the second with the second.
 
@@ -623,7 +623,7 @@ A number as its own word counts, ranks, or labels something in the sentence, and
 ### *-ing*, *-er*, and *-ed* words (*walking*, *teacher*, *seen*) {#participles}
 <!-- Agent summary: pick the job. *-ing* = the event root on /ɡ/ (`zazozon dodozel gowurol vayebel.`); after a thing root, a role compound with reach `u` (`dagayul gwuzehohel`). *Someone who teaches* = role compound with reach `u` (`zwuzeduyol`); *a teacher* (a practiced role or job) = reach `o` (`zwozeduyol`); *the one teaching* (this event) = the role compound on `-r` (`zwuzeduyor`). *Seen* = the undergoer `d` (`zwudayebel`); *visible* = the undergoer with ability (`zodozel gwudayebexal`). On a plain root: `thu` this time, `tho` as a craft, `tha` a type, `the` + /b/ in dealings with; stacked reach for *becoming*, *as a tool*, *as myself*, *except this time*. Reach vowels: after `w` in a role compound, after `th` on a root; `u` = one time, `o` = a practice. *Often* / *usually* = a restrictor (`huam`, `war`). Past *walked* = no participle, pick how you know. *The guard who fought (that time)* = two sentences. -->
 
-English makes several words from one verb: *walking*, *walker*, *walked*. In Ageben you pick the job instead: a person or thing in the middle of the act, someone who does it, someone it is their role, or someone it happens to.
+English makes several words from one verb: *walking*, *walker*, *walked*. In Ageben you pick the job instead: a person or thing in the middle of the act, someone who does it, someone whose role it is, or someone it happens to.
 
 Many of the later rows vary the reach. Its vowels come after `w` in a role compound (`zwuzeduyol`, `zwozeduyol`) and after `th` on a plain root (`thu`, `tho`, `tha`). In both places `u` is for one time and `o` is for a practice.
 
