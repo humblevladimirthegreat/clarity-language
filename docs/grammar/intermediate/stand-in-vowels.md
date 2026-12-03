@@ -157,7 +157,7 @@ To join another clause to the main sentence instead, end the sentence and start 
 >
 > "Azozon sees whether Alazun walks. Or Ahelan runs."
 
-A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and that*. A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge. `/x/` marks no role, so the sentence after it would have nowhere to sit. To add a clause with *and*, use the clause join `xal` (or `xan` for *and then*):
+A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and that*. A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge. `/x/` marks no role, so the sentence after it would have no role to fill. To add a clause with *and*, use the clause join `xal` (or `xan` for *and then*):
 
 > `zazozon vowurol xal zalazun vehohel.`
 >

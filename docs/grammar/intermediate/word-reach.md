@@ -122,7 +122,7 @@ Some stretches of a sentence keep words apart from the sentence around them: a c
 | A quote | `d[…]` | Nothing | Everything in your sentence: the quote keeps its own act word, tone mark, and frame |
 | An aside | `th(…)` | Only a pronoun or other pointer back to earlier words | Everything else, and nothing in the aside reaches out |
 
-You saw the first row at work in [From one word to past the period](#reach-sizes): in a join, `yel` reaches both clauses, and `thevemem` stays in the clause it's in.
+You saw the first row in [From one word to past the period](#reach-sizes): in a join, `yel` reaches both clauses, and `thevemem` stays in the clause it's in.
 
 A dependent only fills a role in the main sentence. So your act word and your stance words in the main sentence are about the main claim, and they say nothing about the inner sentence ([dependent clauses](/dependents#dependent-clauses)):
 

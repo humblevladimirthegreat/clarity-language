@@ -100,7 +100,7 @@ Use `-l` for an attempt that goes on until the act works or is ruled out:
 <a id="or-else"></a>
 <!-- Agent summary: *try A; failing that, B* = clause join `xen` between the attempt and the backup: `zazozon howar vowurol xen zazozor vozuyel.`; as with any `xen`, the backup comes into play only if the attempt before it fails, so exactly one of them holds. An intention adverb covers only its own clause: the backup is plain unless it takes its own (`zazozon howar vowurol xen zazozor howal vozuyel.` = probe the first, commit to the backup). A fully prepared PLAN (`thagol`) already has backups; to name them, chain the clauses with `xen`, first choice first, PLAN on each: `zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.` Near misses: plain *or* `xel` has no first choice and no backup (`zazozon howar vowurol xel zazozor vozuyel.`); ability (`zazozon varuyoxal.`) says whether someone can, an attempt makes no claim either way; PLAN = intention before acting, attempt = acting with the outcome open. -->
 
-For *try A; failing that, B*, put the clause join `xen` ([clause sequence](/clause-sequence#clause-sequence)) between the attempt and the backup. As with any `xen`, the backup comes into play only if the attempt before it fails, so exactly one of them holds.
+For *try A; failing that, B*, put the clause join `xen` ([clause sequence](/clause-sequence#clause-sequence)) between the attempt and the backup. As with any `xen`, the backup applies only if the attempt before it fails, so exactly one of them holds.
 
 > `zazozon howar vowurol xen zazozor vozuyel.`
 >

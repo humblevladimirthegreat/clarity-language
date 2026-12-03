@@ -155,7 +155,7 @@ Here a question's act carries into the topic sentence, so both sentences ask:
 >
 > "Does the dog walk? Now, about Azozon: does Azozon run?"
 
-A role pointer such as `zwuder` names someone by the part they played in an earlier event, and a topic change is the one thing that stops it from looking further back. Inside one stretch, `zwuder` reaches Alazun, the one it happened to in the latest sentence:
+A role pointer such as `zwuder` names someone by the part they played in an earlier event, and a topic change is the one thing that stops it from reaching further back. Inside one stretch, `zwuder` reaches Alazun, the one it happened to in the latest sentence:
 
 > `xazozon zalen dalazun vayebel. zwuder veruvol.`
 >

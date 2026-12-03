@@ -148,7 +148,7 @@ The two tiny amounts, a hair over and a hair short, also date an event. With no 
 >
 > "It looks like it's about to rain."
 
-For *soon*, soften that hair with soft `-m`: **`blrawum`** is *a short while after now*. It is later than *about to* (`blrawul`) but still close, unlike open-ended *later* (`blral`).
+For *soon*, put soft `-m` on that word: **`blrawum`** is *a short while after now*. It is later than *about to* (`blrawul`) but still close, unlike open-ended *later* (`blral`).
 
 > `theyom blrawum verulal.`
 >
@@ -415,7 +415,7 @@ The `/v/` rows repeat the amounts as acts: `vramowal` is *annihilate*, to wipe t
 
 On `/h/`, `zazozon hramowal vehohel.` is *Azozon sits zero times, totally*. The *never* that is a restrictor is a different word, `hal`.
 
-The ones band and the asserting `e0` work as verb, adverb, interjection, and discourse in the ordinary bare-OoM way (`Ne0`, `vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost deci-null*, …).
+The ones band and the asserting `e0` work as verb, adverb, interjection, and discourse in the ordinary bare order-of-magnitude (OoM) way (`Ne0`, `vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost deci-null*, …).
 
 #### Number as interjection {#zero-exponent-number-as-interjection}
 
