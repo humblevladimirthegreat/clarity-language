@@ -165,6 +165,10 @@
 - P28's audit (A28) found this; avoid it: a *so far* or *until now* line that lists the uses the
   reader has seen and misses one an earlier page taught (stand-in-roles.md left out `ul barl`, taught
   on hooks.md). Name the uses without *so far*, or check the earlier pages.
+- P29's audit (A29) found this; avoid it: a count of a table's rows (*Three rows aren't a
+  handing-over*) that misses one, and an old sentence kept beside a table that the table's own rows
+  and the owner contradict (*Only roots whose everyday sense is the event work this way*). Count
+  against every row, and check each kept sentence against the rows under it.
 - P25's full verify failed on a test that reads the order of a page's code spans (initials-docs.test.ts
   pairs each title with the next `z@_` span, and the read-by block does not name it): before you add
   or move an example, run `grep -rl '<page>.md' src --include='*.test.ts'` for a test that reads the

@@ -68,7 +68,9 @@
   respell a registered form; a grouping in the writer's own words over table rows (*the last two are
   about …*, *after A or B*) that fails on one row (A27, singability.md); a *so far* line that lists
   the uses already seen and misses one an earlier page taught (A28: stand-in-roles.md left out
-  `ul barl` from hooks.md).
+  `ul barl` from hooks.md); a count of a table's rows (*Three rows aren't …*) that misses one, and an
+  old sentence kept beside a table that its own rows and the owner contradict (A29:
+  say-people-places.md `#give-get`, `#agent-nouns`).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
