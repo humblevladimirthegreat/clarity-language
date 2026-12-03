@@ -130,11 +130,11 @@ describe("rewrite spans", () => {
       rewritten.replacements.map((r) => [r.from, r.to]),
       [
         ["zol", "zel"],
-        ["zel", "zol"],
+        ["bel", "bol"],
       ],
     );
     assert.equal(rewritten.nextSource.includes(" ol "), true);
-    assert.match(rewritten.nextSource, /zazozon zel vowurol ol buwen zol\./);
+    assert.match(rewritten.nextSource, /zazozon zel vowurol ol buwen bol\./);
   });
 
   it("lists speech ordinals and not writing shorthand", () => {
@@ -163,7 +163,7 @@ describe("rewrite spans", () => {
     });
     const out = rewriteMarkdownSpans(page, patches, tables);
     assert.equal(out.parseErrors.length, 0);
-    assert.match(out.text, /zazozon zel vowurol ol buwen zol\./);
+    assert.match(out.text, /zazozon zel vowurol ol buwen bol\./);
     assert.match(out.text, /zazozon zel vowurol\./);
     assert.equal(
       out.text.includes(morphGlossLine("zazozon zel vowurol.", tables)),

@@ -1018,7 +1018,7 @@ describe("reader: carried frames (evidentiality.md#carry-forward)", () => {
     assert.deepEqual(carried(story).map((c) => c.length), [0, 1, 1]);
     assert.equal(story[2]!.links.find((l) => l.kind === "carriedFrame")!.frame?.family, "notional");
     const supposed = read(
-      "z-Azozon | th-NOTIONAL-suppose | g-role-agent-teach . x-it-follows | z-Azozon | v-teach . z-Azozon | v-teach | th-DEDUCED | [th-if | bl-that-clause] | [z-Azozon | g-role-agent-teach]",
+      "z-Azozon | th-NOTIONAL-suppose | g-role-agent-teach . x-it-follows | z-Azozon | v-teach . z-Azozon | v-teach | th-DEDUCED | [th-if | bl-that-clause] | z-Azozon | g-role-agent-teach",
     );
     assert.deepEqual(carried(supposed).map((c) => c.length), [0, 1, 0]);
   });
