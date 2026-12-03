@@ -11,7 +11,7 @@ Inbound links: npm run page-refs -- singability.md
 Ageben's word shapes keep it easy to sing, and each vowel has its own pitch above your home note. A few small words that change a claim are never said quietly, and a rise or fall in your voice adds nothing the words do not say. Silence counted in beats marks the sentence edges that have no word, a word that can only open a sentence makes a new one easy to hear, and a line sung on one note still says everything it says in speech.
 
 ### Singability constraints {#singability-constraints}
-<!-- Agent summary: word shapes chosen for singing; table = constraint, why it helps, how it is kept. One vowel per letter (stacked vowels = separate syllables); few clusters; voiced preferred (unvoiced = style only); no mid-word syllable-final consonant (roots V(CV)+; a final consonant only at the word edge, the `m` before `x` on a hook prefix or a numeric prefix, the `m` / `r` before `x` on a hooked join; the syllabic `l` of `blr` / `blw` is a held beat); no lexical stress (same beat always, unwritten, music may move it; first syllable best on a strong beat); song drops vowel pitch; spelling = pronunciation; audible word edges (content words end `-l` / `-m` / `-n` / `-ln` / `-r` / `-rl` / `-rm`, optional `-x`; stand-ins `-rl` / `-rm` / `-rth`). Allowed clusters by place: word start `gl-` (`glonumul zodozel`), `bl-`, role letter + `r` (number word: `zragel`), role letter + `w` (`zwan`); word end `-lx` / `-mx` / `-nx` / `-rx`, `-ln` / `-lnx`, `-rl` / `-rm` (`darl`, `darm`), `-rth` (`darth`); mid-word `mx` / `rx` after hook vowels or a number body, and consonant runs in a place-name root. The `m` or `r` before `x` = the only syllable-final consonant inside an ordinary word. -->
+<!-- Agent summary: word shapes chosen for singing; table = constraint, why it helps, how it is kept. One vowel per letter (stacked vowels = separate syllables); few clusters; voiced preferred (unvoiced = style only); no mid-word syllable-final consonant (roots V(CV)+; a final consonant only at the word edge, the `m` before `x` on a hook prefix or a numeric prefix, the `m` / `r` before `x` on a hooked join; the syllabic `l` of `blr` / `blw` is a held beat); no lexical stress (same beat always, unwritten, music may move it; first syllable best on a strong beat); song drops vowel pitch; spelling = pronunciation; audible word edges (content words end `-l` / `-m` / `-n` / `-ln` / `-r` / `-rl` / `-rm`, optional `-x`; stand-ins `-rl` / `-rm` / `-rth`). Allowed clusters by place: word start `gl-` (`glonumul zodozel`), `bl-`, role letter + `r` (number word: `zragel`), role letter + `w` (`zwan`); word end `-lx` / `-mx` / `-nx` / `-rx`, `-ln` / `-lnx`, `-rl` / `-rm` (`darl`, `darm`), `-rth` (`darth`); mid-word `mx` / `rx` after hook vowels, `mx` after a number body, and consonant runs in a place-name root. The `m` or `r` before `x` = the only syllable-final consonant inside an ordinary word. -->
 
 Ageben words are shaped so you can sing them quickly and hold them on a note. Each row gives one choice about word shape, why it helps a singer, and how Ageben keeps it:
 
@@ -28,7 +28,7 @@ Ageben words are shaped so you can sing them quickly and hold them on a note. Ea
 
 To learn the eight rows, take them in three groups. The first four are about the sounds inside a word: one vowel per letter, few clusters, voiced consonants, and no consonant closing a syllable mid-word. They keep a line quick to say and a held note unbroken.
 
-The next two leave emphasis and pitch to the music: stress isn't written and may move to fit the beat, and in song you drop the vowel pitches. The last two are about telling words apart. Each spelling has one pronunciation, so there are no special readings to memorize. A content word or a stand-in ends in one of a short list of endings, so you can hear where it stops even when a song removes the pauses of speech.
+The next two leave emphasis and pitch to the music: stress isn't written and may move to fit the beat, and in song you drop the vowel pitches. The last two are about reading and hearing words. Each spelling has one pronunciation, so there are no special readings to memorize. A content word or a stand-in ends in one of a short list of endings, so you can hear where it stops even when a song removes the pauses of speech.
 
 These are the clusters Ageben allows:
 
@@ -46,7 +46,7 @@ These are the clusters Ageben allows:
 | `-rth` | Stand-in |
 | Consonant runs | Inside a [place-name root](place-name-roots.md#place-name-roots) |
 
-To learn the list, sort the clusters by where they come in a word. At the start you'll meet `gl-`, `bl-`, and a role letter followed by `r` or `w`, as in `glonumul zodozel` *an angry dog*, the number word `zragel` *three*, and the tag pronoun `zwan`. At the end you'll meet the endings with `x`, the `-ln` of a name instance, and `-rl`, `-rm` and `-rth`, as in the stand-ins `darl`, `darm` and `darth`. Inside a word there are two kinds: `mx` or `rx` after hook vowels or a number body, and the consonant runs of a place-name root. That `m` or `r` before `x` is the only syllable-final consonant inside an ordinary word.
+To learn the list, sort the clusters by where they come in a word. At the start you'll meet `gl-`, `bl-`, and a role letter followed by `r` or `w`, as in `glonumul zodozel` *an angry dog*, the number word `zragel` *three*, and the tag pronoun `zwan`. At the end you'll meet the endings with `x`, the `-ln` of a name instance, and `-rl`, `-rm` and `-rth`, as in the stand-ins `darl`, `darm` and `darth`. Inside a word you meet `mx` or `rx` after hook vowels, `mx` after a number body, and the consonant runs of a place-name root. That `m` or `r` before `x` is the only syllable-final consonant inside an ordinary word.
 
 Try singing a short Ageben line quickly at a high but comfortable pitch:
 
@@ -104,7 +104,7 @@ Negation shows why. These two sentences differ by one short word at the end:
 >
 > "Azozon doesn't walk."
 
-A listener who misses `vul` has heard a complete sentence that says the opposite. MAY is like that too: take `thomam` out of `zazozon thomam vowurol.` *Azozon may be walking*, and what's left is the first sentence, a report.
+A listener who misses `vul` has heard a complete sentence that says the opposite. MAY is like that too: take `thomam` out of `zazozon thomam vowurol.` *Azozon may be walking*, and what's left is the first sentence, which sounds certain.
 
 ### Voice and certainty {#voice-and-certainty}
 <!-- Agent summary: only the words and the written tone marks carry meaning. Asking = the act word `yel` (`yel zazozon vowurol.`); how firmly you stand behind a claim = the act word's ending, `-l` stand behind, `-m` offer (`yam zazozon vowurol.`); how sure you are = MAY (`zazozon thomam vowurol.`). Pitch carries two things only: each vowel's own pitch, and the `?` mark, which raises a word's whole range. An unwritten rise or fall adds nothing: a statement said with a rising voice is still a statement (`zazozon vowurol.`), and a firm `-l` claim said hesitantly is still firm. Listening: go by the words; a voice that rises at the end is not hedging, a confident voice is not evidence. -->
@@ -196,7 +196,7 @@ In writing, the period shows where one sentence ends and the next begins. In spe
 >
 > "Azozon walks. Alazun runs."
 
-When the rest could be missed, begin the next sentence with a word that can only start one. The statement word `yal` is one. A sentence with no act word is already a statement, so adding `yal` doesn't change the meaning:
+When the rest could be missed, begin the next sentence with a word that can only start one. The statement word `yal` is one. A period already marks a statement, so adding `yal` doesn't change the meaning:
 
 > `zazozon vowurol. yal zalazun veruvol.`
 >

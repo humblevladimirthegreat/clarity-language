@@ -92,7 +92,7 @@ A concrete object goes in the same `/d/` slot:
 >
 > "Alazun serves tea."
 
-Other roots fuse the same way: `vezuyoluol` *contradict* is *tell* fused with *against*.
+Other roots fuse with a hook too: `vezuyoluol` *contradict* is *tell* fused with *against*.
 
 **Compare with:** same-role *including* / *rather* / *instead* / *except* never fuse. They are always separate hook words. A [dictionary compound](/compounds#dictionary-compounds) like *doorbell* glues two content roots with a join letter; this glues a citation to an extra-noun hook.
 

@@ -62,7 +62,7 @@ row numeric.body.otherExponent | word | unruled
   accept: zrawagexolamal vayebel.
 -->
 
-English often names a *kind of thing* with a number idea built in (*essence of love*, *a three-part dialogue*, *a quasi-friend*, *specimen #1*). In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending. The number body has no role letter and no ending of its own: the role letter and one [word ending](/word-endings) belong to the whole word, and you can use that word in any role. (cue: the hyphen in *tri-dialogue*)
+English often names a *kind of thing* with a number idea built in (*essence of love*, *a three-part dialogue*, *a quasi-friend*, *sample #1*). In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending. The number body has no role letter and no ending of its own: the role letter and one [word ending](/word-endings) belong to the whole word, and you can use that word in any role. (cue: the hyphen in *tri-dialogue*)
 
 > `zrawaxolamal vuzuvem.`
 >
@@ -299,10 +299,10 @@ In this pair the marker vowel is the difference. `ra` gives the kind with two si
 | **`+3xROOT`** | triad / triplet / 3-part / ternary | `zragexezuyol`: *a three-part dialogue* | `zrugexogahom` | *non-tripartite institution* | **3** = three parts |
 | **`+4xROOT`** | quad / 4-part / square / frame | `zrahuxuhuyom`: *a four-part / framed judgment* | `zruhuxemunam` | *an unframed message* | **4** = four sides of a frame |
 | **`+5xROOT`** | hand / pentad / agency-set | `zrazaxuwal`: *a handy / five-fold toolkit* | `zruzaxagom` | *a plan without practical grasp* | **5** = fingers of a hand |
-| **`+6xROOT`** | hex / 6-part / honeycomb / pack | `zravoxuvahal`: *a hexagonal / six-pack product* | `zruvoxuhunam` | *an unpacked team* | **6** = honeycomb / six-pack |
+| **`+6xROOT`** | hex / 6-part / honeycomb / pack | `zravoxuvahal`: *a hexagonal / six-part factory* | `zruvoxuhunam` | *an unpacked team* | **6** = honeycomb / six-pack |
 | **`+7xROOT`** | heptad / week-cycle / complete series | `zrarexorudam`: *a seven-fold / week-cycle ritual* | `zrurexorudam` | *a broken-cycle ritual* | **7** = days that close a week |
 | **`+8xROOT`** | octet / 8-part / doubled-quad | `zraluxugohum`: *an octet / eight-part blockage* | `zruluxugohum` | *a non-octet blockage* | **8** = two frames (4+4) |
-| **`+9xROOT`** | ennead / near-full / almost-ten | `zranaxonurel`: *a nine-part / near-full choir* | `zrunaxonurel` | *a far-from-full choir* | **9** = one short of ten |
+| **`+9xROOT`** | ennead / near-full / almost-ten | `zranaxonurel`: *a nine-part / near-full note* | `zrunaxonurel` | *a far-from-full note* | **9** = one short of ten |
 | **`+0xROOT`** | null / reset / emptied | `vramoxodoram`: *to zero-score / null the score* | `grumoxodoram` | *a score that won’t null* / *stubborn residual score* (**anti-null**) | **0** = empty count |
 
 The Cue column gives each digit a picture to remember its sense by. For 1, 2 and 3 the picture is the count itself: one piece, two sides, three parts. From 4 to 8 it is a thing with that many parts: a frame, a hand, a honeycomb or six-pack, a week, and two frames. 9 is one short of ten, and 0 is the empty count. The privative words use the same pictures: `zrurexorudam` is a ritual with a broken cycle, and `zruhuxemunam` is a message with no frame.
@@ -392,7 +392,7 @@ The ending on the whole word works as on any numeric prefix: `-m` for the root's
 | `+0e-xROOT` | sterile grain |
 | `+0e-1xROOT` | engineering null at 10⁻¹ |
 
-Keep these bodies apart from the free number `grawamol`, where the `mo` comes after the `wa`. Bare `grawamol` / `Ne0` instead [asserts order of magnitude 0](/digitless-exponents#bare-oom-bands), which is an ordinary size.
+Keep these bodies apart from the free number `grawamol`, where the `mo` comes after the `wa`. Bare `grawamol` / `Ne0` instead [asserts order of magnitude 0](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
 
 On a free number, `±0e-1` is an amount. Before a root, the same bodies wipe the kind, or leave a residue of it, at that scale.
 
@@ -496,7 +496,7 @@ The role letter works as on the other prefixes. Two rows also give the free numb
 **Related form:** `_N` says which code, and free `g#N` says which item in the current series.
 
 ### Label / code sense (`_`) {#label-code-sense}
-<!-- Agent summary: `_NxROOT` = item #N: the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` specimen #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
+<!-- Agent summary: `_NxROOT` = item #N: the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
@@ -505,18 +505,18 @@ row numeric.body.code | word | allowed
   accept: zrexubewal vayebel.
 -->
 
-When English makes a code part of what a thing is (*specimen #1*, *room 12* as a kind of room), the digits are a **catalog ID**, not a count or a rank. Put the digit-string marker `_` before the `x`; its digits are the code.
+When English makes a code part of what a thing is (*sample #1*, *room 12* as a kind of room), the digits are a **catalog ID**, not a count or a rank. Put the digit-string marker `_` before the `x`; its digits are the code.
 
 > `zazozon drebaxubewal vayebel.`
 >
 > z-Azozon | d-_1-x-petri-dish | v-see
 >
-> "Azozon sees specimen #1."
+> "Azozon sees sample #1."
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`_xROOT`** | ROOT as something that **bears a code** (taggable unit; code unnamed) | `zrexubewal`: *a coded specimen* / *a specimen-as-ID* | **`_`** = catalog stamp, digits not yet filled |
-| **`_NxROOT`** | **specimen / item #N**: the code is part of the kind | `zrebaxubewal`: *specimen #1*; `zrebadoxurahal`: *room-12* as a coded kind; `brebadoxurahal`: *room-12* as `/b/` | the digits **are** the name, not a count |
+| **`_xROOT`** | ROOT as something that **bears a code** (taggable unit; code unnamed) | `zrexubewal`: *a coded sample* / *a sample-as-ID* | **`_`** = catalog stamp, digits not yet filled |
+| **`_NxROOT`** | **sample / item #N**: the code is part of the kind | `zrebaxubewal`: *sample #1*; `zrebadoxurahal`: *room-12* as a coded kind; `brebadoxurahal`: *room-12* as `/b/` | the digits **are** the name, not a count |
 
 Use `_NxROOT` when the code is part of the concept (specimen ID, SKU, protocol code). When the number is only an argument of an ordinary noun, prefer ordinary syntax, with the label as a free number after the noun. Here is room 12 both ways, first as a coded kind and then as a room with a number:
 
@@ -534,7 +534,7 @@ Use `_NxROOT` when the code is part of the concept (specimen ID, SKU, protocol c
 >
 > "Azozon sees the room numbered 12."
 
-With no digits after the marker, `_xROOT` is a thing that bears a code, with the code unnamed: `zrexubewal` is *a coded specimen*. To cite a numbered point in the conversation, use free `x_…`. To dial or enter a code, use free `v_…`.
+With no digits after the marker, `_xROOT` is a thing that bears a code, with the code unnamed: `zrexubewal` is *a coded sample*. To cite a numbered point in the conversation, use free `x_…`. To dial or enter a code, use free `v_…`.
 
 Digitless `+`/`-`/`#` on ROOT say *what the kind is*, and digitless `_` says *how the catalog names it*.
 
@@ -548,7 +548,7 @@ row numeric.body.hyperbole | word | allowed
   accept: zrabawaxazulam vayebel.
 -->
 
-To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth attempt*), put a mantissa (the digit in front) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole). Use `1` as the mantissa unless the joke needs another digit.
+To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digit in front) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole). Use `1` as the mantissa unless the joke needs another digit.
 
 The mantissa is what tells a comic body from a limit body. `rawa` alone, with no mantissa, is the essence:
 
@@ -564,7 +564,7 @@ With `ba`, the digit one, before the `wa`, the body is the comic huge amount: `z
 |--------|-----|---------|-----|
 | **`+1exROOT`** | *gazillion-ROOT* (comic huge) | `zrabawaxazulam`: *a gazillion-mess* | **1e** = one × unbounded: comic huge |
 | **`+1e-xROOT`** | *gazillionth-ROOT* (comic tiny) | `zrabawuxadevem`: *a gazillionth-of-a-chance* | **1e-** = one × unbounded tiny |
-| **`#1exROOT`** | *umpteenth-ROOT* (comic late rank) | `zrobawaxoguvol`: *an umpteenth attempt* (as a kind) | **#1e** = unbounded place: “umpteenth” |
+| **`#1exROOT`** | *umpteenth-ROOT* (comic late rank) | `zrobawaxoguvol`: *an umpteenth climb* (as a kind) | **#1e** = unbounded place: “umpteenth” |
 
 A way to remember the three rows: each is a limit body with the mantissa added. `+1e` sits beside `+e`, `+1e-` beside `+e-`, and `#1e` beside `#e`.
 
