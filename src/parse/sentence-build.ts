@@ -476,6 +476,35 @@ function barNodes(parent: CstNode): CstNode[] {
   return childNodes(parent, "bar").flatMap((node) => (node.name === "barsGrounds" ? barNodes(node) : [node]));
 }
 
+/**
+ * A part's bar items. A bare holder word right before a PLAN or WANT bar (`theyomalazun thalom`) is that bar's holder,
+ * not a bar of its own (bars.md#bars); before any other bar it stays a bar, which `barCount` rejects.
+ */
+function barItems(part: CstNode): NpItem[] {
+  const bars = barNodes(part).map(buildHUnit);
+  const items: NpItem[] = [];
+  for (let i = 0; i < bars.length; i += 1) {
+    const bar = bars[i]!;
+    const next = bars[i + 1];
+    if (next && isBareHolder(bar) && isHeldBar(next)) {
+      items.push({ kind: "bar", bar: next, holder: bar });
+      i += 1;
+    } else items.push({ kind: "bar", bar });
+  }
+  return items;
+}
+
+function isBareHolder(unit: HUnit): boolean {
+  const family = unit.word.family;
+  return family.kind === "x" && family.xFamily === "holder" && unit.modifiers.length === 0 && !unit.hosted;
+}
+
+/** A `/th/` PLAN or WANT word with nothing before it: the two bars someone else's goes through a holder word for. */
+function isHeldBar(unit: HUnit): boolean {
+  const kind = unit.word.overlay?.kind;
+  return unit.word.pos === "th" && (kind === "plan" || kind === "want") && unit.modifiers.length === 0;
+}
+
 function buildNpCoord(cst: CstNode): NpCoord {
   const parts = npCoordParts(cst);
   const built: NpCoord["parts"] = parts.map((part) => {
@@ -491,7 +520,7 @@ function buildNpCoord(cst: CstNode): NpCoord {
     }
     const items: NpItem[] = [
       ...packages.map((pkg): NpItem => ({ kind: "package", package: pkg })),
-      ...barNodes(part).map((bar): NpItem => ({ kind: "bar", bar: buildHUnit(bar) })),
+      ...barItems(part),
     ];
     const tag = childToken(part, "groupTag");
     return {

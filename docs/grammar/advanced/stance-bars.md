@@ -105,7 +105,7 @@ A WANT bar is the level wanted. Its ending still says how long the wanting lasts
 > "The book is lighter than I wanted."
 
 ### Who sets the bar {#who-sets-the-bar}
-<!-- Agent summary: the bar's `/b/` works as on the clause. REPORTED → the source (`zanal thebam blalazun zuol gagebem.` = than Alazun said). A say word over the act (`hwuvom`, `hwuvam`) → the person who demands or grants (`zohahal hwuvom blalazun zoel gabobem.` = as strong as Alazun demands; `zedudal hwuvam blalazun zol gral.` = more tea than Alazun allows). WANT takes no `/b/`: someone else's wants → a holder on the clause, and the whole comparison is then theirs (`zanal thalom zuol garolem theyomalazun.` = I gather Alazun finds the book lighter than they wanted). PATTERN → whose cases set the pattern, the population compared against (`zazozon thubom blwozeluyolx zol gozuyel.` = sings well for a learner); no `/b/` → the ranked item's own usual level, or the usual case in the situation (`zazozon thubom zol gozuyel.`). On a rank join an event root on `/ɡ/` = the scale, how well the act goes. An adjective after that `/b/` describes it and narrows the population (`zazozon thubom blwozeluyolx guzemel zol gozuyel.`). -->
+<!-- Agent summary: the bar's `/b/` works as on the clause. REPORTED → the source (`zanal thebam blalazun zuol gagebem.` = than Alazun said). A say word over the act (`hwuvom`, `hwuvam`) → the person who demands or grants (`zohahal hwuvom blalazun zoel gabobem.` = as strong as Alazun demands; `zedudal hwuvam blalazun zol gral.` = more tea than Alazun allows). WANT takes no `/b/`: someone else's wants → a holder on the clause, and the whole comparison is then theirs (`zanal thalom zuol garolem theyomalazun.` = I gather Alazun finds the book lighter than they wanted); a holder word right before the WANT or PLAN bar covers only that pair, so the ranking stays yours (`zanal theyomalazun thalom zuol garolem.` = lighter than Alazun wanted, as far as I can tell). PATTERN → whose cases set the pattern, the population compared against (`zazozon thubom blwozeluyolx zol gozuyel.` = sings well for a learner); no `/b/` → the ranked item's own usual level, or the usual case in the situation (`zazozon thubom zol gozuyel.`). On a rank join an event root on `/ɡ/` = the scale, how well the act goes. An adjective after that `/b/` describes it and narrows the population (`zazozon thubom blwozeluyolx guzemel zol gozuyel.`). -->
 
 Some bars are set by someone: a source, a person who demands or grants, the people whose cases make the pattern. You name them with a `/b/` word after the bar, and that `/b/` works as it does on the clause.
 
@@ -138,6 +138,14 @@ WANT takes no `/b/`. A bare WANT is your own, and for someone else's wants you p
 > [z-book | th-WANT-these-days | z-rank/less | g-heavy] | th-CLUES-Alazun
 >
 > "I gather Alazun finds the book lighter than they wanted." (the ranking and the want are both Alazun's)
+
+To rank the book yourself against what Alazun wanted, write the holder word right before the WANT bar, inside the fence. There it is [not a second bar](/bars#bars): it covers only that pair, so the want is Alazun's and the ranking is still your claim. A PLAN bar takes a holder word the same way.
+
+> `zanal theyomalazun thalom zuol garolem.`
+>
+> [z-book | th-CLUES-Alazun | th-WANT-these-days | z-rank/less | g-heavy]
+>
+> "The book is lighter than Alazun wanted, as far as I can tell."
 
 On PATTERN the `/b/` is whose cases set the pattern: the population you compare against. With no `/b/`, PATTERN is the ranked item's own usual level, or the usual case in the situation. Compare Azozon with Azozon's own usual singing, and then with learners:
 

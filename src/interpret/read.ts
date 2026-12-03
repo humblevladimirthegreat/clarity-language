@@ -225,12 +225,12 @@ function sayParty(frame: Frame, word: LexWord): void {
 }
 
 /**
- * A holder seam word's frame where no scope record gave one (after `uom`, contrary-to.md#contrary-to-holder): the holder
- * with its party, and its host stance with the stance word's own gloss (holder.md#naming-a-holder). On a clause the two
+ * A holder seam word's frame where no scope record gave one (after `uom`, contrary-to.md#contrary-to-holder; before a
+ * PLAN or WANT bar, bars.md#bars): the holder with its party, and its host stance with the stance word's own gloss (holder.md#naming-a-holder). On a clause the two
  * are sibling frames the word-shape order puts the holder over; here no order is kept, so the host nests in the holder
  * (rule 2), one place for the word.
  */
-function holderFrame(word: LexWord, here: Here): Frame {
+export function holderFrame(word: LexWord, here: Here): Frame {
   const holder = frameOf("xFamily:holder", word, here);
   const party = holderParty(word, here);
   if (party) holder.party = party;

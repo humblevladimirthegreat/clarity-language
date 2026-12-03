@@ -96,9 +96,10 @@ function npPackage(cur: Cursor, pack: NpPackage): GlossNode | undefined {
   return group([gl, head, ...adjs, cur.take(pack.tag)]);
 }
 
-function npItem(cur: Cursor, item: NpItem): GlossNode | undefined {
+function npItem(cur: Cursor, item: NpItem): GlossNode | undefined | (GlossNode | undefined)[] {
   if (item.kind === "package") return npPackage(cur, item.package);
-  if (item.kind === "bar") return hUnit(cur, item.bar);
+  // A bar's holder word stands before it, flat in the fence: `[z-book | th-CLUES-Alazun | th-WANT | z-rank/less | …]`.
+  if (item.kind === "bar") return item.holder ? [hUnit(cur, item.holder), hUnit(cur, item.bar)] : hUnit(cur, item.bar);
   return island(cur, item.island);
 }
 
@@ -106,7 +107,7 @@ function npItem(cur: Cursor, item: NpItem): GlossNode | undefined {
 function fences<T>(
   cur: Cursor,
   parts: { items: T[]; join?: LexWord; landmark?: LexWord; shared: CoordShared[]; joinModifiers?: LexWord[]; factor?: LexWord; tag?: LexWord }[],
-  item: (x: T) => GlossNode | undefined,
+  item: (x: T) => GlossNode | undefined | (GlossNode | undefined)[],
   /** Kind reference (`zuan` + kind) is not a named package; only a noun list can hold one. */
   isKind: (part: (typeof parts)[number]) => boolean = () => false,
   /** Shared words after the join that are whole units (a verb list's shared `/d/` / `/b/`). */
@@ -114,7 +115,7 @@ function fences<T>(
 ): GlossNode[] {
   let acc: GlossNode[] = [];
   for (const part of parts) {
-    const items = part.items.map(item);
+    const items = part.items.flatMap((x) => item(x));
     const sharedNodes = [...part.shared.map((s) => shared(cur, s)), ...sharedAfter(part)];
     if (!part.join) {
       acc = [...acc, ...items, ...sharedNodes].filter((n): n is GlossNode => n !== undefined);

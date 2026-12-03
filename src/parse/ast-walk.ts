@@ -313,8 +313,10 @@ function visitNpPackage(pkg: NpPackage, v: Visitor): void {
 
 function visitNpItem(item: NpItem, v: Visitor): void {
   if (item.kind === "package") visitNpPackage(item.package, v);
-  else if (item.kind === "bar") visitHUnit(item.bar, v);
-  else visitIsland(item.island, v);
+  else if (item.kind === "bar") {
+    if (item.holder) visitHUnit(item.holder, v);
+    visitHUnit(item.bar, v);
+  } else visitIsland(item.island, v);
 }
 
 function visitShared(join: LexWord | undefined, shared: CoordShared[], v: Visitor): void {

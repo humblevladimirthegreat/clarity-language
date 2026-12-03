@@ -343,8 +343,11 @@ export type CoordShared = GPackage | HUnit | ScaleShared;
 export type NpItem =
   | { kind: "package"; package: NpPackage }
   | { kind: "island"; island: IslandUnit }
-  /** A `/th/` stance word as the comparee of a rank fence: the bar (comparatives.md § bars). */
-  | { kind: "bar"; bar: HUnit };
+  /**
+   * A `/th/` stance word as the comparee of a rank fence: the bar (comparatives.md § bars). `holder` is a holder word
+   * right before a PLAN or WANT bar: whose plan or want the bar is, and no second bar (bars.md#bars).
+   */
+  | { kind: "bar"; bar: HUnit; holder?: HUnit };
 
 export type NpCoord = {
   level: "z" | "d" | "b";

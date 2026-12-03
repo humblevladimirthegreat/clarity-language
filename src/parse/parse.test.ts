@@ -788,6 +788,32 @@ describe("parse — comparatives.md bars", () => {
     assert.ok(object?.kind === "np" && object.coord.parts[0]!.items.some((i) => i.kind === "bar" && i.bar.word.raw === "thagom"));
   });
 
+  it("takes a holder word right before a PLAN or WANT bar as that bar's holder, not a second bar", () => {
+    for (const [text, holder, bar] of [
+      ["zanal theyomalazun thalom zuol garolem.", "theyomalazun", "thalom"],
+      ["zazozon theyomalazun thagom zol bral vavurol.", "theyomalazun", "thagom"],
+    ] as const) {
+      const items = fence(text)!.items;
+      assert.deepEqual(items.map((i) => i.kind), ["package", "bar"], text);
+      const item = items[1]!;
+      assert.ok(item.kind === "bar" && item.holder?.word.raw === holder && item.bar.word.raw === bar, text);
+    }
+    // On the clause the holder word is no part of the fence, and a seam on the bar itself needs no second word.
+    for (const text of ["zanal thalom zuol garolem theyomalazun.", "zazozon thabemalazun zol guzemel."]) {
+      const item = fence(text)!.items[1]!;
+      assert.ok(item.kind === "bar" && !item.holder, text);
+    }
+    // Any other order or bar is still a second bar.
+    for (const text of [
+      "zanal thalom theyomalazun zuol garolem.",
+      "zazozon theyomalazun thubom zol guzemel.",
+      "zanal theyomalazun theyomazozon thalom zuol garolem.",
+      "zanal zalazun theyomalazun thalom zuol garolem.",
+    ]) {
+      assert.throws(() => parseText(text), /a rank fence ranks one item against one bar/, text);
+    }
+  });
+
   it("keeps a bar's hosted /b/ and dated offset inside the fence", () => {
     assert.equal(barOf("zanal thebam blalazun zuol gagebem.")?.hosted?.bound.raw, "blalazun");
     const dated = barOf("zazozon thevum blazurom grubal zol guzemel.");

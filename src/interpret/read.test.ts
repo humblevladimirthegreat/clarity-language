@@ -1479,6 +1479,28 @@ describe("reader (C13): values the realizer reads", () => {
     assert.ok(bar?.party?.kind === "thing" && bar.party.root === "alazu");
   });
 
+  it("bars.md#bars: a holder word before a PLAN or WANT bar is held in the bar's frame, and the ranking stays the speaker's", () => {
+    for (const [text, barWord] of [
+      ["zanal theyomalazun thalom zuol garolem.", "thalom"],
+      ["zazozon theyomalazun thagom zol bral vavurol.", "thagom"],
+    ] as const) {
+      const [reading] = readText(text, tables);
+      const [bar] = keyed(reading, "slot:bar") as Frame[];
+      assert.equal(bar?.words[0]?.raw, barWord, text);
+      assert.equal(bar?.values.built, undefined, text);
+      const [holder] = bar!.inner ?? [];
+      assert.equal(holder?.key, "xFamily:holder", text);
+      assert.ok(holder?.party?.kind === "thing" && holder.party.root === "alazu", text);
+      assert.ok(holder?.inner?.[0]?.key === "overlay:evidential:th" && holder.inner[0].holderHost, text);
+      assert.ok(!reading!.frames.some((f) => f.family === "holder" || f.holderHost), text);
+      assert.deepEqual(reading!.unread, [], text);
+    }
+    // On the clause the same holder word covers the whole comparison (holder.md#what-the-holder-covers).
+    const [whole] = readText("zanal thalom zuol garolem theyomalazun.", tables);
+    assert.ok(whole!.frames.some((f) => f.family === "holder"));
+    assert.equal((keyed(whole, "slot:bar") as Frame[])[0]?.inner, undefined);
+  });
+
   it("verb-and-stance-joins.md: an asked `thar` standing as an adverb is the blank, and keeps its role letter", () => {
     const asked = keyed(readText("yel thar zazozon vowurol.", tables), "joinSeries:a").find((d) => d.values.ask);
     assert.equal(asked?.values.ask, "fillAsk");

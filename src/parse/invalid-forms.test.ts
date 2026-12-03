@@ -171,6 +171,8 @@ const ROWS: Row[] = [
   { invalid: "zedudal hwavul zol gral.", rejection: "barKind", valid: "zedudal hwuval zol gral." },
   { invalid: "zazozon zalazun thubom zol guzemel.", rejection: "barCount", valid: "zazozon zalazun zol guzemel." },
   { invalid: "zazozon thubom thevum zol guzemel.", rejection: "barCount", valid: "zazozon thubom zol guzemel thevum." },
+  { invalid: "zanal thalom theyomalazun zuol garolem.", rejection: "barCount", valid: "zanal theyomalazun thalom zuol garolem." },
+  { invalid: "zazozon theyomalazun thubom zol guzemel.", rejection: "barCount", valid: "zazozon thubom zol guzemel theyomalazun." },
   { invalid: "zazozon thevum blazurom grabal zol guzemel.", rejection: "channelOffsetSign", valid: "zazozon thevum blazurom grubal zol guzemel." },
   { invalid: "zazozon thebam blarl zol guzemel zalazun vozumul.", rejection: "standInHost", valid: "zazozon theyom blarl zol guzemel zalazun vozumul." },
  { invalid: "zazozon vowurol veruvol vaor.", rejection: "stackedJoinResume", valid: "zazozon vowurol veruvol var." },

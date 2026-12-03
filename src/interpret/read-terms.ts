@@ -7,7 +7,7 @@ import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit,
 import { classOf } from "./classes.js";
 import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
-import { readParse, readDependent, holderParty, readIsland, readUnit } from "./read.js";
+import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame } from "./types.js";
 
 /**
@@ -512,7 +512,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
 }
 
 /** A stance word as a rank fence's comparee (comparatives.md § bars): a bar frame, with its hosted `/b/` and modifiers. */
-function barTerm(unit: HUnit, here: Here, clause: Clause): Term {
+function barTerm(unit: HUnit, here: Here, clause: Clause, holder?: HUnit): Term {
   const bar = thing(unit.word) as Extract<Term, { kind: "thing" }>;
   const frame = frameOf("slot:bar", unit.word, here);
   // The bar's letter (`/th/` stance word or `/h/` adverb) and, for an ability word, its family (bars.md#bars,
@@ -529,7 +529,10 @@ function barTerm(unit: HUnit, here: Here, clause: Clause): Term {
   bar.frames = [frame];
   const box = detailOf("slot:bar", unit.word, "frame");
   for (const w of unit.modifiers) modifier(w, here, box);
-  if (box.frames?.length) frame.inner = box.frames;
+  // A holder word right before a PLAN or WANT bar (bars.md#bars: `theyomalazun thalom`) makes the bar that person's
+  // and covers only that pair, so its frame is held in the bar's frame and never reaches the clause (rule 2).
+  const held = holder ? [holderFrame(holder.word, here)] : [];
+  if (held.length || box.frames?.length) frame.inner = [...held, ...(box.frames ?? [])];
   if (box.details?.length) bar.details.push(...box.details);
   const hosted = hostedTerm(unit.hosted, here, clause, frame);
   if (hosted) frame.hosted = hosted;
@@ -545,7 +548,7 @@ export function npTerm(coord: NpCoord, here: Here, clause: Clause): Term {
     const members = part.items.map((item): Term => {
       if (item.kind === "package") return itemTerm(item.package, here, clause);
       if (item.kind === "island") return { kind: "clause", reading: readIsland(item.island, here) };
-      return barTerm(item.bar, here, clause);
+      return barTerm(item.bar, here, clause, item.holder);
     });
     if (part.tag) tags.push({ link: tagLink(part.tag, here), last: part === coord.parts.at(-1) });
     const marks = joinModifiers(part.joinModifiers, part.join, here);

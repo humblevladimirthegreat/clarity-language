@@ -223,6 +223,8 @@ function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
   for (const part of coord.parts) {
     const bars = part.items.flatMap((item) => (item.kind === "bar" ? [item.bar] : []));
     if (bars.length === 0) continue;
+    // A holder word right before a PLAN or WANT bar is that bar's holder, built onto it, and no bar of its own.
+    const words = part.items.flatMap((item) => (item.kind === "bar" ? [...(item.holder ? [item.holder.word.raw] : []), item.bar.word.raw] : []));
     for (const bar of bars) {
       if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", `${bar.word.raw} ${part.join?.raw ?? ""}`.trim());
       enforceChannelSign(bar.word, bar.hosted);
@@ -232,7 +234,7 @@ function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
       }
     }
     if (bars.length > 1 || part.items.length - bars.length > 1) {
-      throw new ConstructionError("barCount", `${bars.map((bar) => bar.word.raw).join(" ")} ${part.join?.raw ?? ""}`.trim());
+      throw new ConstructionError("barCount", `${words.join(" ")} ${part.join?.raw ?? ""}`.trim());
     }
   }
 }
