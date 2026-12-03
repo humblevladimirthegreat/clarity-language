@@ -85,8 +85,8 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 Source: [numeric-derivation.md](/numeric-derivation).
 
 <!-- generated:unassigned-rows numeric-prefixes -->
-- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `numeric.rootFirst`.
-- **closed ([D-57](design-decisions.md)):** Spellings: `zragelxezuyel vayebel.`; parser: no word. Row `numeric.seamLx`.
+- **closed ([D-58](design-decisions.md)):** Write the number body first and the kind last, joined by `x` (`zragexezuyel`). Spellings: `zolamalrawal vayebel.`; parser: no word. Row `numeric.rootFirst`.
+- **closed ([D-57](design-decisions.md)):** Plain `x` already spells an exact number (`zragexezuyel`). Spellings: `zragelxezuyel vayebel.`; parser: no word. Row `numeric.seamLx`.
 - **open:** A named or resumed number inside a kind has no job yet. Spellings: `zragenxezuyel vayebel.`, `zragerxezuyel vayebel.`; parser: no word. Row `numeric.seamNxRx`.
 - **open:** A stem is at least three letters, so this is no numeric prefix, and no other reading is guessable. Spellings: `zragexal vayebel.`, `zragemxal vayebel.`; parser: no word. Row `numeric.oneVowelStem`.
 - **open:** Not guessable which piece the number or the hook would cover; a separate word says it. Spellings: `zragexezuyethel vayebel.`, `zragexezuyexal vayebel.`, `guexragexezuyel zazozon vayebel.`, `zragexuexavuvul vayebel.`, `zwazragexezuyel vayebel.`; parser: no word. Row `numeric.nesting`.
@@ -110,7 +110,7 @@ The cells below are all **open**.
 Source: [restrictors.md](/restrictors)
 
 <!-- generated:unassigned-rows join-relations -->
-- **open:** `/w/` is never a phrase-list item, so there is no package to name. Spellings: `zazozon wan vowurol.`, `zugedal wan.`; parser: no word. Row `reserved.wJoinRelation`.
+- **open:** `/w/` is never a phrase-list item, so there is no package to name. A join-relation goes on `/ɡ/` or `/h/` (`zugedal gan bluwedal.`, `zazozon han blalazun vowurol.`). Spellings: `zazozon wan vowurol.`, `zugedal wan.`; parser: no word. Row `reserved.wJoinRelation`.
 <!-- /generated -->
 
 - **open:** bare restrictors beyond `hal` / `hual` / `har` / `her` / `hur` / `hor`: **`hel` / `hem`**, **`hael` / `haem`**, **`hul` / `hum`**, **`huel` / `huem`**, **`hol` / `hom`**, **`haol` / `haom`**. With no occasions two readings compete: the restrictor's empty list (*never* / *always*) and the matching standalone join (`zel` *no options*, `zael` *nothing more needed*, `zuel` *anything goes*, `zol` *no favorite*, `zaol` *in no particular order*), so none is guessable.
@@ -230,8 +230,8 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 Source: [pronouns.md](/pronouns#role-pointers)
 
 <!-- generated:unassigned-rows holder -->
-- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun theyomwuzer vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamPointer`.
-- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.holderSeamPointer.lateral`.
+- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Resume the person instead (`theyomazozor`). Spellings: `zalazun theyomwuzer vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamPointer`.
+- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Resume the person instead (`hewuhothazozor`). Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.holderSeamPointer.lateral`.
 <!-- /generated -->
 
 - **open:** a role pointer on `/v/` / `/ɡ/` / `/w/` / `/th/` (`vwuzer`, `thwuzer`). A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**. Parser: `pointerSlot`. On `/h/` the pointer shape is a [say word](/permission-consent#say-words) (`hwuzam`).
@@ -282,7 +282,7 @@ Source: [feelings.md](/permission-consent#say-words)
 Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 
 <!-- generated:unassigned-rows holder -->
-- **closed ([D-68](design-decisions.md)):** Spellings: `zalazun theyomuwen vudurul.`, `zalazun theyomuwenx vudurul.`; parser: `holderSeamSpeaker`. Row `reserved.holderSeamSpeaker`.
+- **closed ([D-68](design-decisions.md)):** Your own view needs no holder. Spellings: `zalazun theyomuwen vudurul.`, `zalazun theyomuwenx vudurul.`; parser: `holderSeamSpeaker`. Row `reserved.holderSeamSpeaker`.
 <!-- /generated -->
 
 - **open:** **-x** on `/h/` / `/w/` and the six linkers. An adverb, a degree word, or a linker names no group.
