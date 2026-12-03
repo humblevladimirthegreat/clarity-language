@@ -162,6 +162,9 @@
 - P27's audit (A27) found this; avoid it: a grouping in your own words over a table's rows (*the last
   two are about telling words apart*; *`rx` after a number body*) that fails on one row. Check a
   grouping against every row it covers, or name the rows.
+- P28's audit (A28) found this; avoid it: a *so far* or *until now* line that lists the uses the
+  reader has seen and misses one an earlier page taught (stand-in-roles.md left out `ul barl`, taught
+  on hooks.md). Name the uses without *so far*, or check the earlier pages.
 - P25's full verify failed on a test that reads the order of a page's code spans (initials-docs.test.ts
   pairs each title with the next `z@_` span, and the read-by block does not name it): before you add
   or move an example, run `grep -rl '<page>.md' src --include='*.test.ts'` for a test that reads the
