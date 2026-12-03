@@ -240,7 +240,7 @@ Closing *if* gives *if and only if*, because `thohel` still says B is enough. *O
 
 `thohel` and `thebel` make the same claim as `thewum`, so you have three ways to say *if and only if*. Pick `thohel` when you start from *B is enough*, `thebel` when you start from *B is needed*, and `thewum` when neither side comes first.
 
-The exception to closing with `-l` is `thahul`. You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that meets an English job.
+The exception to closing with `-l` is `thahul`. You met it under [fault](/fault#fault) as *because* where the reason broke a rule, and it keeps that reading, so *only because* stays `thebem thahum`. The other hinges (*until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, and the *as of* hinges) have no closed form, since none of them has a closed reading that matches something English says.
 
 ### Practice {#intermediate-practice}
 

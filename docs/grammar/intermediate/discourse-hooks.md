@@ -286,9 +286,9 @@ A sentence opening can take a second discourse hook right after the first. Each 
 >
 > "Anyway, additionally, Alazun walks."
 
-On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, before that clause's body: `A xam al B` is *A and additionally B*, as in `zazozon vowurol xam al zalazun vezuvel` *Azozon walks, and additionally Alazun sleeps.* A hook on a later clause comes right after the join, not before it. As at the front, a later clause can take a second discourse hook right after the first: `zazozon vowurol xam al el zalazun vezuvel` is *Azozon walks, and additionally, instead, Alazun sleeps.*
+On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, not before it, and before that clause's body: `A xam al B` is *A and additionally B*, as in `zazozon vowurol xam al zalazun vezuvel` *Azozon walks, and additionally Alazun sleeps.* As at the front, a later clause can take a second discourse hook right after the first: `zazozon vowurol xam al el zalazun vezuvel` is *Azozon walks, and additionally, instead, Alazun sleeps.*
 
-Before an `/x/` linker (*therefore*, *however*, …), it applies to the linker and the rest of the sentence together: `al xahom …` is *Additionally, therefore …*, as in `al xahom zalazun vezuvel`. A hook right after the linker is a discourse hook too, inside the linker's reach: `xahom al zalazun vezuvel` is *Therefore, additionally, Alazun sleeps.* When one connective is enough, prefer plain `al …` or plain `xahom …`.
+Before an `/x/` linker (*therefore*, *however*, …), a discourse hook applies to the linker and the rest of the sentence together: `al xahom …` is *Additionally, therefore …*, as in `al xahom zalazun vezuvel`. A hook right after the linker is a discourse hook too, inside the linker's reach: `xahom al zalazun vezuvel` is *Therefore, additionally, Alazun sleeps.* When one connective is enough, prefer plain `al …` or plain `xahom …`.
 
 **Compare with:** to join items into a list, use prefixed [joins](/joins#join-series-ending-shared) (`zal` / `zam` / `val` …).
 

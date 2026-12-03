@@ -55,7 +55,7 @@ A listed occasion doesn't have to be a single word. It can be a longer unit: an 
 >
 > "Ahelan sings only after the thunderstorm."
 
-### Set / invert / inclusive {#more-occasions}
+### *Either when*, *and/or when*, *not when* {#more-occasions}
 <a id="defined-core-full"></a>
 <!-- Agent summary: restrictor vowels = join vowels; the `/h/` occasion words + their restrictor = one unit. `a` listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`). `e` one exclusive time menu: `hel` *either when A or when B (not both)* (`zazozon vowurol herulal hanurul hel.`); `hem` also allows *or never* (`zazozon vowurol herulal hanurul hem.`). `ae` any of the listed times suffices: `hael` / `haem` *when A and/or when B*, open `haem` adds *and maybe at other times* (`zalazun vezuvel herulal hozulal hael.`). `u` inverts the list: `hul` *not when…* (`zazozon vowurol herulal hul.`), `hum` *not when…, for one*. `ua` every time minus the listed exceptions: `hual` / `huam` *always except when…*, bare *always* / *usually* (`zazozon vowurol herulal hual.`). `ue` any leftover time minus the listed exceptions: `huel` / `huem` *anytime except when…*, open `huem` adds *for one* (`zazozon vowurol herulal huel.`). Near miss: `hur` = some leftover occasion (*some other time*) vs `huel` = leftover times in general. Unsure the list is complete → `ham` / `huam`. Same map on `/w/` before an adjective or prefix-less hook (`wal`, `wam`, `wual`, `wuam`, `war`, `wer`, `wur`, and every row of the table), in one run of words immediately before it (`zazozon werulal wanurul wael guzemel.`, `zazozon werulal wanurul wel guzemel.`). Cues: `a` ≈ add, `e` ≈ choice, `u` ≈ undo. -->
 

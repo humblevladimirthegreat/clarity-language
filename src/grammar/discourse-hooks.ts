@@ -83,7 +83,7 @@ export const grammar = {
       cite: [
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A written turn marker such as `yal` may come before or after the hook" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A sentence opening can take a second discourse hook right after the first." },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "it applies to the linker and the rest of the sentence together" },
+        { anchor: "discourse-hooks.md#discourse-placements", quote: "a discourse hook applies to the linker and the rest of the sentence together" },
       ],
       accept: [
         "al zalazun vowurol.",
@@ -161,7 +161,7 @@ export const grammar = {
       reads: { class: "link", edge: "hookJob:discourse", job: "fromMember", classKey: "hookJob:discourse" },
       status: "allowed",
       cite: [
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "the hook goes right after the join, before that clause's body" },
+        { anchor: "discourse-hooks.md#discourse-placements", quote: "the hook goes right after the join, not before it, and before that clause's body" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A hook right after the linker is a discourse hook too" },
       ],
       accept: [
