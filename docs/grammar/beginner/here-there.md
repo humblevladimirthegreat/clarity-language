@@ -5,6 +5,9 @@ band: beginner
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+Sections named by data:
+- #place-indefinites: 1 grammar row cite (src/grammar/)
+- #deixis: 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- here-there.md
 -->
 

@@ -6,15 +6,17 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #including-am-al: 6 construction homes, 2 rejections, 2 interpreter rows, 2 interpreter classes
-- #rather-ol: 1 construction home
+- #hooks: 2 grammar row cites (src/grammar/)
+- #including-am-al: 6 construction homes, 2 rejections, 2 interpreter rows, 2 interpreter classes, 5 grammar row cites (src/grammar/)
+- #rather-ol: 1 construction home, 1 grammar row cite (src/grammar/)
 - #rather: 1 canonical choice
 - #instead-el: 1 construction home
 - #except-ul: 1 construction home
 - #closed-and-open-endings: 3 construction homes
-- #discourse-hooks: 1 construction home, 1 rejection, 4 closed words, 2 interpreter rows, 2 interpreter classes, 1 discourse slot cell
-- #extra-noun: 2 canonical choices
-- #since: 1 rejection
+- #discourse-hooks: 1 construction home, 1 rejection, 4 closed words, 2 interpreter rows, 2 interpreter classes, 1 discourse slot cell, 4 grammar row cites (src/grammar/)
+- #extra-noun: 2 canonical choices, 5 grammar row cites (src/grammar/)
+- #since: 1 rejection, 4 grammar row cites (src/grammar/)
+- #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->
 

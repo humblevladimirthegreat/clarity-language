@@ -4,8 +4,8 @@ band: advanced
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #hook-compounds: 1 construction home, 1 interpreter row, 1 interpreter class, 1 canonical choice
-- #hook-prefixes: 1 construction home, 1 rejection, 1 slot rule, 1 interpreter row, 1 interpreter class
+- #hook-compounds: 1 construction home, 1 interpreter row, 1 interpreter class, 1 canonical choice, 12 grammar row cites (src/grammar/)
+- #hook-prefixes: 1 construction home, 1 rejection, 1 slot rule, 1 interpreter row, 1 interpreter class, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hook-compounds.md
 -->
 
