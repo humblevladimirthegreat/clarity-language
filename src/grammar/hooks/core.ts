@@ -3,5 +3,266 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/hooks/core.ts",
-  constructions: [],
+  constructions: [
+    // A hook word: a vowel part and an ending `l`, `m`, `n` or `r`, with no part-of-speech letter (`HookForm`,
+    // word.peggy). No set lists the forms, so the slot names the kind.
+    {
+      id: "word.family.hook",
+      shape: "word",
+      slots: [{ kind: "hook" }],
+      reads: { class: "structure", classKey: "wordFamily:hook" },
+      status: "allowed",
+      cite: [
+        { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
+        { anchor: "hooks.md#hooks", quote: "Ageben does this with **hooks**: short words with no role letter (no `z` / `v` / `g` / …), only a vowel or two and an ending." },
+      ],
+      accept: ["zuvayal al zazozon vowurol.", "zazozon vowurol oel bohahal.", "al zalazun vowurol."],
+      reject: [],
+    },
+    // Every hook is one token kind; `markContext` retypes it as hosting when a `/b/` word (or, after `uom`, a stance)
+    // follows (`hostsAhead`, mark-context.ts). What it does is the hook-job pass's (`hookJob`).
+    {
+      id: "token.hook",
+      shape: "word",
+      slots: [{ kind: "hook" }],
+      reads: { class: "structure", classKey: "wordFamily:hook" },
+      status: "allowed",
+      cite: [
+        { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
+        { anchor: "hooks.md#hooks", quote: "You tell them apart by what comes right *after* the hook, and by whether a `/b/` word comes right *before* it." },
+      ],
+      accept: ["zuvayal al zazozon vowurol.", "zodozel vezuvel al bohahal.", "al zalazun vowurol."],
+      reject: [],
+    },
+    // A hook unit inside a clause's unit list: any `/w/` details, then the hook (`hookUnitRule`, modifier-rules.ts).
+    // The parser also takes a hook with nothing after it (`zazozon vowurol bazozon al.`); see the run-state file.
+    {
+      id: "sentence.unit.hookUnit",
+      shape: "placement",
+      slots: [{ kind: "hook" }],
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "detail", slot: { letters: ["w"] }, min: 0 },
+          { name: "hook", slot: { kind: "hook" }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "structure", classKey: "unit:hook" },
+      status: "allowed",
+      cite: [{ anchor: "hooks.md#including-am-al", quote: "You've named something, A, and you want to add what English adds with *including B*." }],
+      accept: ["zuvayal al zazozon vowurol.", "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
+      reject: [],
+    },
+    // An in-clause hook (job `clause`) pairs two phrases in the same role: the word before it and the word after it,
+    // each skipping `/w/`, share a part-of-speech letter (`enforceSameRole`, enforce-structure.ts). The parser skips the
+    // test when a side is missing or the unit before is a clause join (`xual ul …`): no field holds that exception, so
+    // the predicate names the code.
+    {
+      id: "hookSameRole",
+      shape: "partner",
+      rejection: "hookSameRole",
+      slots: [{ kind: "hook", job: ["clause"] }],
+      predicate: "enforceSameRole",
+      partner: { side: "both", need: "optional", adjacent: true, slot: {}, skip: ["w"], agree: "letter", scope: "unitList" },
+      status: "open",
+      note: "A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.",
+      cite: { anchor: "hooks.md#including-am-al", quote: "Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …)." },
+      accept: ["zuvayal al zazozon vowurol.", "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
+      reject: ["zazozon al gadamul vowurol.", "zazozon ol vowurol.", "zazozon vowurol ael zalazun."],
+    },
+    // Reserved (unassigned-reserved.md, Hooks — in-clause): `ae` on any ending as an in-clause hook (job `clause`).
+    // The parser tests the vowels `ae` only (`enforceHookSlot`); `aer` there takes the job `resume`, not this one.
+    {
+      id: "hookSameRoleStack",
+      shape: "placement",
+      rejection: "hookSameRoleStack",
+      slots: [{ kind: "hook", vowels: ["ae"], job: ["clause"] }],
+      status: "open",
+      note: "The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`; extra-noun and discourse uses are unaffected.",
+      advice: "For *such as*, use `am`.",
+      accept: ["zazozon vehohel ael behohel.", "ael zalazun vowurol.", "zazozon vehohel aem bedohel."],
+      reject: ["zazozon ael zalazun vowurol.", "zazozon aem zalazun vowurol.", "zazozon aen zalazun vowurol."],
+    },
+    // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook (not `uom` with a stance) + a `/b/` stand-in. Only
+    // `ul` + a stand-in of series `a` (`barl`) has a reading (`enforceHookStandIn`, enforce-structure.ts): no field
+    // holds an exception by form and partner on a construction row, so the predicate names the code.
+    {
+      id: "hookStandIn",
+      shape: "partner",
+      rejection: "hookStandIn",
+      slots: [{ kind: "hook" }],
+      predicate: "enforceHookStandIn",
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, scope: "unitList" },
+      status: "open",
+      note: "A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom barl`.",
+      advice: "For *contrary to* an event, use `thezem blarl`.",
+      cite: [
+        { anchor: "hooks.md#since", quote: "`ul` is the only hook that takes `barl`." },
+        { anchor: "hooks.md#since", quote: "Every other hook takes a noun in `/b/`, or `bar` when you ask (`el bar` *where?*), and never a sentence." },
+      ],
+      accept: ["zazozon vowurol ul barl zalazun vezuvel.", "yel zazozon vowurol ul bar. ul barl zalazun vezuvel."],
+      reject: [
+        "zazozon vowurol al barl zalazun vezuvel.",
+        "zazozon vowurol el barl zalazun vezuvel.",
+        "zazozon vowurol uom barl zalazun vezuvel.",
+        "zazozon vowurol ul berl zalazun vezuvel.",
+        "al barl zalazun vezuvel.",
+      ],
+    },
+    // The extra-noun job: a hook with a `/b/` right after it, where the unit before is not a `/b/` (or ends in a
+    // landmark, which the hook then describes). `hookJob` (hook-jobs.ts) picks the job, first match wins; the order
+    // has no field, so the predicate names the code.
+    {
+      id: "sentence.hookUnit.ExtraNoun",
+      shape: "placement",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }],
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "hook", slot: { set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
+        ],
+      },
+      predicate: "hookJob",
+      reads: { class: "detail:place", classKey: "hookJob:extraNoun" },
+      status: "allowed",
+      cite: [
+        {
+          anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
+          quote: "The test is the same too: `/b/` comes right after the hook, and the word right before the hook (skipping any `/w/`) is *not* a recipient `/b/`.",
+        },
+        {
+          anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
+          quote: "A hook and its `/b/` right after a landmark (the `/b/` of another extra) describe that landmark and no longer the clause, as in *the house near me*.",
+        },
+        { anchor: "hooks.md#extra-noun", quote: "So the test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
+        { anchor: "hooks.md#extra-noun", quote: "A recipient is different: it receives what the verb passes on, and it takes no hook (`zazozon vezuyol balazun` *tells Alazun*)." },
+        {
+          anchor: "hooks.md#extra-noun",
+          quote: "The hook already marks its landmark, so the landmark is a plain `/b/` word, never a [`bl-` word](clause.md#extra-nouns), which completes a relation word such as *like*.",
+        },
+        { anchor: "hooks.md#extra-noun", quote: "To say where something is (*a dog is in a house*), write the noun with no verb, then the hook and its `/b/`." },
+        { anchor: "hooks.md#discourse-hooks", quote: "A hook at the front is glue only when the next word is not a `/b/` word." },
+      ],
+      accept: [
+        "zodozel vezuvel al bohahal.",
+        "zazozon vowurol oel bohahal.",
+        "zodozel al bohahal.",
+        "al bohahal zazozon vowurol.",
+        "zazozon vowurol al bohahal em buwen.",
+        "zazozon al bohahal vowurol em buwen.",
+      ],
+      reject: [{ text: "zazozon vowurol al blohahal.", rejection: "blNoHost" }],
+      differ: [
+        ["al bohahal zazozon vowurol.", "al zazozon vowurol."],
+        ["zazozon vowurol al bohahal em buwen.", "zazozon al bohahal vowurol em buwen."],
+        ["zazozon daral varal ol balazun.", "zazozon daral varal balazun."],
+        ["zazozon vehohel el bedohel.", "zazozon vehohel em bedohel."],
+      ],
+    },
+    // The eight two-vowel extra-noun hooks with no discourse job, each as an extra noun. No row gives them a class
+    // key: a `hook.*` row's `reads.classKey` would be the key of every job of the form (`constructionKey`), and the
+    // form is a range hook too (ranges.md), so each keeps `wordFamily:hook`.
+    {
+      id: "hook.oel",
+      shape: "word",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "oel", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`oel` names where a path *ends*" },
+      accept: ["zazozon vowurol oel bohahal."],
+      reject: [],
+    },
+    {
+      id: "hook.oem",
+      shape: "word",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "oem", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the same way, `oem bohahal` is *in the direction of a house*" },
+        {
+          anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
+          quote: "With `-m`, the landmark is only the general surroundings of the act (the *setting* in the table), and an extra like that is called a **zone extra**.",
+        },
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "With `-m`, the landmark of a path hook is only the setting of the path" },
+      ],
+      accept: ["zazozon vowurol oem bohahal."],
+      reject: [],
+      differ: [["zazozon vowurol oem bohahal.", "zazozon vowurol oel bohahal."]],
+    },
+    {
+      id: "hook.ual",
+      shape: "word",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "ual", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`ual` *out of* has the `u` of `ul` *from* and the `a` of `al` *in*" },
+      accept: ["zazozon vowurol ual bohahal."],
+      reject: [],
+    },
+    {
+      id: "hook.uam",
+      shape: "word",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uam", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uam buvayal` is *out from among the family*" },
+      accept: ["zazozon vowurol uam buvayal."],
+      reject: [],
+      differ: [["zazozon vowurol uam buvayal.", "zazozon vowurol ual buvayal."]],
+    },
+    {
+      id: "hook.uol",
+      shape: "word",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uol", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the third group, `aol` names the tool and `uol` names the opponent" },
+      accept: ["zazozon uol bagayul vuvuvul."],
+      reject: [],
+    },
+    {
+      id: "hook.uom",
+      shape: "word",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uom", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uom` names something the act is contrary to, which English often says with *despite*" },
+      accept: ["zazozon vowurol uom berulal."],
+      reject: [],
+    },
+    {
+      id: "hook.uel",
+      shape: "word",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uel", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "Path: `oel` *toward*, `ul` *from*, `ual` *out of*, `uel` *through*." },
+      accept: ["zazozon vowurol uel bohahal."],
+      reject: [],
+    },
+    {
+      id: "hook.uem",
+      shape: "word",
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uem", job: ["extraNoun"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uem bohahal` is *by way of a house*" },
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "With `-m`, the landmark of a path hook is only the setting of the path" },
+      ],
+      accept: ["zazozon vowurol uem bohahal."],
+      reject: [],
+      differ: [["zazozon vowurol uem bohahal.", "zazozon vowurol uel bohahal."]],
+    },
+  ],
+  prose: {
+    judged: ["hooks.md", "extra-noun-hooks.md"],
+    noise: [
+      { anchor: "hooks.md#including-am-al", quote: "With `al` there's no list: the family is the subject, and Azozon is added in that same role.", why: "It reads the example above; it states no rule on forms." },
+      { anchor: "hooks.md#rather-ol", quote: "B is a better way to say A, and both words describe the *same* thing, so `ol` adds no extra member the way `al` does.", why: "It gives the meaning of `ol`; it states no rule on forms." },
+      { anchor: "hooks.md#discourse-hooks", quote: "It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands.", why: "It gives the meaning of `ul` at the front; it states no rule on forms." },
+      { anchor: "hooks.md#discourse-hooks", quote: "Everyone else in the family still walks, so the two sentences never contradict each other.", why: "It reads the example; it states no rule on forms." },
+      { anchor: "hooks.md#discourse-hooks", quote: "A hook at the front only adds, rephrases, replaces, or takes out.", why: "It sums up the four meanings, against the linkers; it states no rule on forms." },
+      { anchor: "hooks.md#extra-noun", quote: "Here `ol` describes the act and names no one's aim.", why: "It gives the meaning of `ol` with a thing; it states no rule on forms." },
+      { anchor: "hooks.md#since", quote: "English *after* is close in meaning, but [`halam`](dependents.md#time-hinges) *after* only places the event later than the storm:", why: "It gives the meaning of `halam`; it states no rule on forms." },
+      { anchor: "hooks.md#since", quote: "That meaning is `thahum blarl`, and `ul` gives only the time meaning.", why: "It gives the meaning of `ul`; it states no rule on forms." },
+      { anchor: "hooks.md#beginner-pick-one", quote: "Open **-m** leaves room for more exceptions; **`ul`** says Alazun is the only one.", why: "A practice answer's meaning; it states no rule on forms." },
+      { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "**Compare with:** not every English preposition is a hook.", why: "It compares with English; it states no rule on forms." },
+    ],
+    pending: [],
+  },
 } satisfies GrammarFile;
