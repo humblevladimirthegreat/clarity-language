@@ -265,7 +265,7 @@ A promise is a vow, **`hwuzal`**, after the verb: `zuwen vowurol hwuzal.`, said 
 
 **Needs:** [Dated channel](/dated-channel#counting-from-now) · [Just and soon](/special-values#just-short) · [Now and today](/dated-channel#now) · [RESIDUE and FORMER](/residue-and-former#residue) · [Already, still, not yet](/already-still-yet#stage-of-change) · [Forecasts](/evidentiality#forecast) · [Dependent clauses](/dependents#dependent-clauses)
 
-English time words (*today*, *previously*, *continue*) mostly use the same channels and offsets as tense, so you need few new words for them. Each row says which one.
+English time words (*today*, *previously*, *continue*) mostly use the same channels and offsets as tense, so you need few new words for them. Each row gives the form to use.
 
 | English | Ageben |
 |---------|--------|
@@ -567,7 +567,7 @@ English *should* and *ought to* give advice, and advice names a sake: what the a
 >
 > "Azozon ought to talk; it would help them feel connected." (unasked advice)
 
-For *shouldn't*, it is the same ought with the act denied. Put the sake word before the act and **`vul`** (*not*) after the verb:
+*Shouldn't* is the same ought with the act denied. Put the sake word before the act and **`vul`** (*not*) after the verb:
 
 > `zazozon thawethem blwuzor vezuyol vul.`
 >
@@ -585,7 +585,7 @@ With **`tho`** in place of `the`, the sake word reports why someone does the act
 
 *Should* can also be a forecast (*it should pay off*). That one is a channel with **`blral`**, as in the future recipe.
 
-For *should have*, date the ought with [stance as-of](/as-of#stance-as-of) **`thenam`**; **`thenam blrul`** is *back then*. The ought then reads from that past moment. English also implies the act did not happen; if that matters, say it in its own sentence.
+For *should have*, date the ought with [stance as-of](/as-of#stance-as-of) **`thenam`**; **`thenam blrul`** is *back then*. The ought then holds at that past moment. English also implies the act did not happen; if that matters, say it in its own sentence.
 
 > `zawan thenam blrul thudathem vezuyol. zawan vezuyol vul.`
 >
@@ -608,7 +608,7 @@ For *should have*, date the ought with [stance as-of](/as-of#stance-as-of) **`th
 
 **Needs:** [Plan](/intention#plan-predict) · [Want](/want-and-decide#want) · [Decision](/want-and-decide#decision-revisability) · [Try](/try#trying) · [Hopefully](/feelings#speaker-attitude) · [Speech act](/firm-soft#firm-or-soft-act) · [Whose view](/holder#holder-plans-and-motives)
 
-English *want*, *plan*, *decide*, *try* and *let's* say what someone means to do. Most of them are WANT, PLAN or DECISION, and the ending adds a shade, such as lasting or passing. Which one you pick says whether you only want it, have a plan, or have decided.
+English *want*, *plan*, *decide*, *try* and *let's* say what someone means to do. Most of them are WANT, PLAN or DECISION, and the ending says more about it, such as whether a want is lasting or passing. Which one you pick says whether you only want it, have a plan, or have decided.
 
 | English | Ageben |
 |---------|--------|

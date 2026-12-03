@@ -863,7 +863,7 @@ Each table below starts from the antecedent's role, and its rows give the pronou
 
 - The row for the antecedent's own kind is the same thing again: *he* / *she* / *it* after a noun, *do so* after a verb, *such* after an adjective, *thus* after an adverb.
 - After a verb, an adjective, a `/w/` word or an adverb, the `/z/` `/d/` `/b/` row names it as a thing: *that action*, *that quality*, *that degree*, *that time* or *that manner*.
-- The `/y/` row calls the antecedent after a noun (*Hey, Azozon!*), and in those other four tables an exclamation about the antecedent (*Azozon did that?!*). The `/x/` row is *going back to …* in each of the first five tables.
+- The `/y/` row calls the antecedent after a noun (*Hey, Azozon!*), and in those other four tables it's an exclamation about the antecedent (*Azozon did that?!*). The `/x/` row is *going back to …* in each of the first five tables.
 
 #### Antecedent was a noun (`/z/`, `/d/`, or `/b/`)
 <!-- Agent summary: noun antecedent + `-r`: `/z/` `/d/` `/b/` = *he / she / it / they* (`zazozon vemowul. zalazun dazozor vayebel.`); `/v/` = do the same to / with it (`zazozon duzewel vemowul. zalazun vuzewer.`); `/ɡ/` = of that kind, not possession (`zarowel gelazem. zuzewel garower.`); `/w/` = that degree or frame (`zarowel welazem gelazem. zuzewel warower gelazem.`); `/h/` = occasion framed by it (`zazozon varowem. zalazun hazozor vemowul.`); `/y/` = call it (`zazozon vemowul. yazozor.`); `/x/` = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`). -->
@@ -1062,7 +1062,7 @@ The antecedent in these examples is `welazem` *very*, a `/w/` word that gives th
 | `/y/` … `-r` | vocative on that frame | *In that manner?!* |
 | `/x/` … `-r` | discourse resume of the scale | *Going back to that (scale / criterion)* |
 
-Compare the `/ɡ/` row with the `/w/` row in the second and third examples below. `gelazer` is *very red too*: under `/ɡ/` the resume is the host property, red, under the same degree. It isn't *big*, though `gelazem` is, because no `/ɡ/` word above it has the stem `elaze`, so it reaches `welazem`. `welazer` is the degree word alone, so a different adjective can follow it, and `welazer gelazem` is *very big too*.
+Compare the `/ɡ/` row with the `/w/` row in the second and third examples below. `gelazer` is *very red too*: under `/ɡ/` the resume is the property that `welazem` applied to, red, with the same degree. It doesn't mean *big*, though `gelazem` does. No `/ɡ/` word before it has the stem `elaze`, so it reaches `welazem`. `welazer` is the degree word alone, so a different adjective can follow it, and `welazer gelazem` is *very big too*.
 
 Examples:
 
@@ -1199,7 +1199,7 @@ Examples:
 
 **Needs:** [Arrow rose](/viewpoint#arrow-rose-compass-vs-face) · [Linking sentences](/sentence-linkers#sentence-linkers)
 
-English uses direction words for where a talk is going: it *moves on*, *comes back*, *pulls back*. Ageben does this with three of the arrow roots, the ones for *east*, *west* and *southwest*. When one of them names a move in the talk and not a point on a map, write the published root *bare*, with no `th` and no facing person after it.
+English uses direction words for where a talk is going: it *moves on*, *comes back*, *pulls back*. Ageben does this with three of the arrow roots, the ones for *east*, *west* and *southwest*. When one of them names a move in the talk and not a point on a map, write the published root *bare*: no `th` after it, and no person whose facing counts.
 
 Compare *Walk east* with *Therefore Alazun runs*. Both use the root `aho`. In the first it's a compass heading:
 
@@ -1237,7 +1237,7 @@ Directions from a body are a different recipe. *Ahead*, *back*, *left* and *righ
 
 **Needs:** [Opaque and loan words](/spans#loans)
 
-When a fence glyph (`[` / `]` / `(` / `)` / `<` / `>` / `{` / `}` / `=` / `|` / `#`) or a [tone mark](/tone-marks#showing-your-tone) (`!` / `?`) must appear *as content*, wrap that one token in an opaque `<…>` span. The inside of an opaque span is taken exactly as spelled, so there the mark is only a character. The outer span’s wording is then what's inside the wrapper: the `d<` and `>` around the mark are packaging, not extra cited words.
+When a fence glyph (`[` / `]` / `(` / `)` / `<` / `>` / `{` / `}` / `=` / `|` / `#`) or a [tone mark](/tone-marks#showing-your-tone) (`!` / `?`) must appear *as content*, wrap that one token in an opaque `<…>` span. The inside of an opaque span is taken exactly as spelled, so there the mark is only a character. A span around the wrapper then takes what's inside the wrapper as its wording: the `d<` and `>` around the mark are packaging, not extra cited words.
 
 ```ageben
 d[ varuyol d<]> ]
@@ -1247,9 +1247,9 @@ d[ vezuyol d<#> ]
 
 The first line cites the word `varuyol` and then a literal `]`. Without the wrapper, that `]` would close the cite. The second line cites a single `|`.
 
-`d[ vezuyol d<#> ]` is a whole cite whose last content character is `#` (a bare `#]` would be editorial close). A hyphen before a closer is ordinary content.
+`d[ vezuyol d<#> ]` is a whole cite whose last content character is `#` (a bare `#]` would be an editorial closer). A hyphen before a closer is ordinary content.
 
-Opaque `d<…>` closes on the first `>`. If the blob *contains* `>`, write it as a cite instead, which closes on the first `]`:
+Opaque `d<…>` closes on the first `>`. If the content *contains* `>`, write it as a cite instead, which closes on the first `]`:
 
 ```ageben
 d[code > 1]
@@ -1262,7 +1262,7 @@ d[code > 1]
 
 **Needs:** [Role compounds](/roles#role-compounds) · [Kind / role](/predication#classification) · [Cite](/spans#writing) · [Call someone](/speech-moves#vocative) · [Vocatives](/collectives#vocatives-y)
 
-These three English nouns each hide two jobs, so decide which one you mean before you pick a row. *Role* is the function someone plays. Say it as a kind on `/ɡ/`, and for a practiced role such as a job, make that kind a role compound with the reach vowel `o`. *Title* is either the name of a work or a claim to own something. *Address* is either speaking to someone or a speech.
+These three English nouns each cover two jobs, so decide which one you mean before you pick a row. *Role* is the function someone plays. Say it as a kind on `/ɡ/`, and for a practiced role such as a job, make that kind a role compound with the reach vowel `o`. *Title* is either the name of a work or a claim to own something. *Address* is either speaking to someone or a speech.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -1279,9 +1279,9 @@ These three English nouns each hide two jobs, so decide which one you mean befor
 >
 > "Alazun is a teacher." / "Alazun's role is teacher."
 
-With reach `o` the word claims a practiced role: `zwozeduyol` is *a teacher*. With `u` in its place, `zwuzeduyol` is *someone who teaches*, and one act is enough for it ([one time or a practice](/roles#one-time-or-a-practice)).
+With reach `o` the word names a practiced role: `zwozeduyol` is *a teacher*. With `u` in its place, `zwuzeduyol` is *someone who teaches*, and one act is enough for it ([one time or a practice](/roles#one-time-or-a-practice)).
 
-The two *title* rows answer different English sentences. *Ahelan sang “Onuren Alazun”* names a work, so the title is a cite with `@`, the mark for a name or title: `zahelan d@[onuren alazun] vozuyel.` *Azozon has title to the book* is a claim to own, and it uses the root `egunu`, as in `zanal gegunum blazozon.` *The book is Azozon's.*
+The two *title* rows are for different English sentences. *Ahelan sang “Onuren Alazun”* names a work, so the title is a cite with `@`, the mark for a name or title: `zahelan d@[onuren alazun] vozuyel.` *Azozon has title to the book* is a claim to own, and it uses the root `egunu`, as in `zanal gegunum blazozon.` *The book is Azozon's.*
 
 For *address*, `yalazun.` calls one person by name. For a group, call the kind as a title with `-nx`, the way `yogozenx.` is *Hey, cats!* When *address* means the speech itself, it's the telling, `vezuyol`.
 
