@@ -34,6 +34,7 @@ row word.xFamily.holder | word | allowed
   prefer: slot afterRoles | implied when absent: carried
   predicate: orderPair (kept as code)
   solve: takes xFamily:holder, carry:holder | holds(view(H, T)) :- on(Id). % trace Id
+  also cites: holder.md#naming-a-holder, holder.md#naming-a-holder
   accept: zalazun theyomazozon vudurul.
   reject: theyomeyenx zalazun vudurul.
 row holderSeamW | word | allowed | rejects holderSeamW
@@ -226,8 +227,9 @@ row holderSeamSpeaker | word | allowed | rejects holderSeamSpeaker
 row holderHost | word | allowed | rejects holderHost
   slot: th -l|m|r
   predicate: isNonHostSeam (kept as code)
+  also cites: holder.md#what-the-holder-covers, holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
-  reject: zalazun thagomazozon vudurul. (holderHost)
+  reject: zalazun theguyomazozon vudurul.
 row holderTwice | partner | allowed | rejects holderTwice
   slot: th +x
   partner: both th +x [forbidden, not adjacent] in clause

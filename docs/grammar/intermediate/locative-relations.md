@@ -22,19 +22,23 @@ rows: 4 (src/grammar/joins/relations.ts)
 row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
   template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
+  at: hosted
   accept: zazozon han blalazun blahelan bal vowurol.
   reject: zazozon han blalazun blahelan vowurol. (blNoHost)
 row sentence.gPackage.boundJoinTail | placement | allowed
   slot: g
   template: [list] host:g first:b members:b* join:(b {parser.JOIN_SERIES})
+  at: hosted
   accept: zugedal gan bluwedal blugedam bal.
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 row sentence.boundJoinTail.B | placement | allowed
   template: [list] members:b*
+  at: hosted
   accept: zugedal gan bluwedal blugedam bal.
   reject: zazozon han blalazun bahelan bal vowurol. (blListItem)
 row sentence.boundJoinTail.JoinB | placement | allowed
   template: [list] join:(b {parser.JOIN_SERIES})
+  at: hosted
   accept: zugedal gan bluwedal bal.
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 -->

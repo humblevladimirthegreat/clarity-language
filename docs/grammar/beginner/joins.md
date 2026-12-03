@@ -426,6 +426,12 @@ row sentence.zCoordPart.standaloneJoin | placement | allowed
   reads: structure | key wordFamily:joinMarker
   accept: zul vowurol.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/joins/verbs.ts)
+family polarity | seat body | order text | forms joinSeries:u/list, joinSeries:u:standalone/clause, joinSeries:ue/list
+  in a short reply: carried
+  boundary: outerFrames
+-->
 
 To deny the items in a list, close it with vowel `u`. One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*. (cue: think of `u` as *undo*)
 
