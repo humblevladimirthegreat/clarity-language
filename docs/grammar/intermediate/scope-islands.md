@@ -189,7 +189,7 @@ z-Ahelan | [d-newspaper | [g-red | SCOPE[g-small | g-not] | g-and]] | v-see
 
 z-Azozon | SCOPE[h-possibility | d-untruth] | v-see
 
-Inside braces, **`hogugem`** reaches only that chunk; outside, it frames the whole seeing.
+Inside braces, **`hogugem`** reaches only that chunk; outside, it applies to the whole seeing.
 :::
 
 #### Fix it {#intermediate-fix-it}
@@ -201,6 +201,6 @@ Inside braces, **`hogugem`** reaches only that chunk; outside, it frames the who
 
 z-Azozon | SCOPE[b-Alazun | h-possibility] | v-tell
 
-The binder sits **inside** the island with the recipient it frames.
+The binder sits **inside** the island with the recipient it applies to.
 :::
 

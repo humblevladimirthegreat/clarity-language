@@ -192,8 +192,8 @@ Braces `{ … }` group one chunk so a binder inside reaches only it. The edges a
 
 | Placement | Reading | Stage |
 |-----------|---------|-------|
-| [`/h/` or `/th/` inside](/scope-islands#scope-islands) | frames that chunk | I |
-| [`/h/` or `/th/` outside](/scope-islands#scope-islands) | as usual: frames the verb or clause | I |
+| [`/h/` or `/th/` inside](/scope-islands#scope-islands) | applies to that chunk | I |
+| [`/h/` or `/th/` outside](/scope-islands#scope-islands) | as usual: applies to the verb or clause | I |
 | [Join inside](/scope-islands#scope-islands) | joins only the items inside | I |
 | [Join outside](/scope-islands#scope-islands) | reaches back as usual; the edges do not limit it | I |
 

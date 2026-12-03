@@ -1634,7 +1634,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "c450cc0a26f4",
+    "hash": "15a53e677ecf",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -1649,7 +1649,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "9f5240a6d056",
+    "hash": "d440b4d4cef4",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -1659,7 +1659,7 @@
     "reads": []
   },
   "src/parse/parse.test.ts": {
-    "hash": "87ea59e8c069",
+    "hash": "c055d9e0ae3a",
     "reads": []
   },
   "src/parse/resolve.test.ts": {

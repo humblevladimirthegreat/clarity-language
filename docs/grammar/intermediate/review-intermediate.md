@@ -816,7 +816,7 @@ z-Alazun | v-fight | h-night | h-always-except
 
 With **`hul`**, Alazun fights, but not at night, and other times are left open. With **`hual`**, Alazun fights at every time except at night.
 
-**Rule:** [Set / invert / inclusive](more-occasions.md#more-occasions)
+**Rule:** [*Either when*, *and/or when*, *not when*](more-occasions.md#more-occasions)
 :::
 
 **2.** `zuwen thogel varal.` / `zuwen thoger varal.`
