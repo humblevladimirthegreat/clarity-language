@@ -1660,6 +1660,7 @@ say-questions.md 4397314248 ! zodozel welazem gelazem.
 say-questions.md 48218ae2ab yel zazozon vowurol. yuam zazozon vehohel.
 say-questions.md 5c600dd548 th(zalazun vezuvel) zazozon vowurol.
 say-questions.md 64d7f95918 wowetham goyom zarl zezuyol wawethumam goyom theyomawan.
+say-questions.md 6509e41f63 zazozon vowurol. yaom.
 say-questions.md 6f13e16b73 zazozon vezuyol derl zar vowurol.
 say-questions.md 6f754395f1 yel ?!dar zawan vayebel.
 say-questions.md 77cb36cb52 zazozon dalazun vabodum.
@@ -1668,6 +1669,9 @@ say-questions.md a5ae948931 yom vezuyol balazun zawan dorl vehohel.
 say-questions.md b886ddb71f yaol zazozon vowurol. xugohum zalazun vehohel.
 say-questions.md b903ceef4b zazozon vowurol. yaol. xugohum zalazun vehohel.
 say-questions.md ba673b7906 thomam thuwathumuem theyomawan.
+say-questions.md df77fcba56 yel zazozon vowurol. yuol.
+say-questions.md e63011ebad zazozon vowurol. yem.
+say-questions.md f0a6a10dee zazozon d~[zalazun vezuyol] vezuyol.
 say-questions.md f178b0af7c yel zarx vowurol. yel zazozon zol.
 say-questions.md fe7e727cf7 !yelazem.
 say-reasons.md 0ac31e1272 zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum…
