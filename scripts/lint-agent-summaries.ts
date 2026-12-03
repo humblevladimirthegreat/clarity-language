@@ -41,5 +41,5 @@ if (problems.length) {
   console.error(`Fix: put one \`<!-- Agent summary: … -->\` line directly under each teaching heading, none elsewhere, and write its forms as the page does (${AGENT_SUMMARIES_ANCHOR}).`);
   process.exitCode = 1;
 } else {
-  console.log(`OK: ${summaries} agent summaries are well formed and placed, and every page that has one covers its teaching headings.`);
+  console.log(`OK: ${summaries} agent summaries are well formed and placed, and every stage page, recipe page and Claritish lesson covers its teaching headings.`);
 }

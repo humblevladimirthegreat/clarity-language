@@ -81,13 +81,13 @@ describe("lintAgentSummaries", () => {
       [[8, "coverage"]],
     );
   });
-  it("passes a page with no summary unless its kind is required", () => {
+  it("needs summaries on a page with none when its kind is required, as every stage page is", () => {
     const md = "# P\n\n### A\n\ntext\n";
-    assert.deepEqual(lintAgentSummaries("beginner/p.md", md), []);
     assert.deepEqual(
-      lintAgentSummaries("beginner/p.md", md, new Set(["stage"])).map((f) => f.kind),
+      lintAgentSummaries("beginner/p.md", md).map((f) => f.kind),
       ["coverage"],
     );
+    assert.deepEqual(lintAgentSummaries("beginner/p.md", md, new Set()), []);
   });
   it("rejects a summary under Practice or a heading inside it", () => {
     const md = ["# P", "### Practice", S("drill."), "#### Fix it", S("fix.")].join("\n");

@@ -13,10 +13,10 @@ export const AGENT_SUMMARIES_ANCHOR = "docs/meta/grammar-docs.md#agent-summaries
 export type SummaryPageKind = "stage" | "recipe" | "lesson";
 
 /**
- * Page kinds held to full coverage even when the page has no summary yet. A page of another of these kinds that has
- * any summary is held to full coverage too.
+ * Page kinds held to full coverage even when the page has no summary yet: every stage page, recipe page and Claritish
+ * lesson. A page of a kind left out of this set is held to full coverage once it has any summary.
  */
-export const COVERAGE_REQUIRED: ReadonlySet<SummaryPageKind> = new Set<SummaryPageKind>([]);
+export const COVERAGE_REQUIRED: ReadonlySet<SummaryPageKind> = new Set<SummaryPageKind>(["stage", "recipe", "lesson"]);
 
 /** A well-formed summary line: the whole comment on one line. */
 const SUMMARY_RE = /^<!-- Agent summary: (.*\S)\s*-->\s*$/;
