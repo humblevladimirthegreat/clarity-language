@@ -19,7 +19,7 @@ English *In fact*, *for example*, *among other things*, and *anyway* tie a sente
 ### Opening a sentence with a hook {#discourse}
 <!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m` = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r` = points back to an earlier stretch of talk, not just the last sentence: `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 13 (src/grammar/discourse-hooks.ts)
+rows: 9 (src/grammar/discourse-hooks.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
 form el = instead, actually | job replace | set closed.discourseHook
@@ -36,10 +36,6 @@ form aol = in fact, what's more | job goFurther | set closed.discourseHook
 form aom = in fact, and maybe more | job goFurtherOpen | set closed.discourseHook
 form ael = for example | job instance | set closed.discourseHook
 form aem = for example, among others | job instanceOpen | set closed.discourseHook
-form an = (no English) | no job | no inventory row
-form on = (no English) | no job | no inventory row
-form en = (no English) | no job | no inventory row
-form un = (no English) | no job | no inventory row
 row hook | word | allowed | each member of closed.discourseHook
   slot: {closed.discourseHook}
   reach: none
@@ -95,22 +91,6 @@ row hook.ur | word | allowed
   reads: link | edge edge:hook | job:dropLast | to sentenceBefore
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   accept: ur zalazun vezuvel.
-row hook.an | word | unruled
-  slot: root an
-  reads: link | edge edge:hook
-  accept: an zalazun vezuvel.
-row hook.on | word | unruled
-  slot: root on
-  reads: link | edge edge:hook
-  accept: on zalazun vezuvel.
-row hook.en | word | unruled
-  slot: root en
-  reads: link | edge edge:hook
-  accept: en zalazun vezuvel.
-row hook.un | word | unruled
-  slot: root un
-  reads: link | edge edge:hook
-  accept: un zalazun vezuvel.
 -->
 
 Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`, it says this sentence is one of several you could say there. A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place.
@@ -189,27 +169,17 @@ Suppose you were saying that Azozon walks, turned to a side topic, and now want 
 ### Opening a sentence with stacked hooks {#stacked-discourse}
 <!-- Agent summary: two-vowel hook at the front of a sentence, with no `/b/` right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 3 (src/grammar/discourse-hooks.ts)
+rows: 1 (src/grammar/discourse-hooks.ts)
 form oe = (no English) | no job | no inventory row
 form ua = (no English) | no job | no inventory row
 form uo = (no English) | no job | no inventory row
 form ue = (no English) | no job | no inventory row
 form ao = (no English) | no job | no inventory row
 form ae = (no English) | no job | no inventory row
-form aon = (no English) | no job | no inventory row
-form aen = (no English) | no job | no inventory row
 row hookDiscourseStack | placement | allowed | rejects hookDiscourseStack
   slot: root oe ; root ua ; root uo ; root ue ; root ao -r ; root ae -r
   accept: aol zalazun vezuvel.
   reject: oel zalazun vezuvel.
-row hook.aon | word | unruled
-  slot: root aon
-  reads: link | edge edge:hook
-  accept: aon zalazun vezuvel.
-row hook.aen | word | unruled
-  slot: root aen
-  reads: link | edge edge:hook
-  accept: aen zalazun vezuvel.
 -->
 
 English *In fact, …* or *What's more, …* adds a point that goes further than what came before. At the front of a sentence, with no `/b/` right after it, the two-vowel hook **`aol`** does this job. (cue: `ao` ≈ add, ranked upward)
@@ -243,7 +213,7 @@ With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe 
 ### Other places these hooks can sit {#discourse-placements}
 <!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` or `yal HOOK BODY` next to a written turn marker, with vocatives and interjections before or after the hook (`yazozon al zalazun vowurol.` = `al yazozon zalazun vowurol.`; `yal al …` = `al yal …`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective enough → plain `al …` or plain `xahom …`. A sentence opening can take a second discourse hook after the first (`er al zalazun vowurol.` = Anyway, additionally, Alazun walks). So can a later clause, right after the join (`xam al el …`); a hook before the join has no reading. A hook right after a linker is a discourse hook (`xahom al …` = Therefore, additionally …). A hook later in the body, after a turn marker, is an in-clause hook. Packaging a list = prefixed joins (`zal` / `zam` / `val`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 3 (src/grammar/discourse-hooks.ts)
+rows: 4 (src/grammar/discourse-hooks.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
 form el = instead, actually | job replace | set closed.discourseHook
@@ -274,13 +244,19 @@ row sentence.hookUnit.Hook | placement | allowed
   template: [clause] join:x hook:{closed.discourseHook} body:…*
   reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
+  also cites: discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
 row sentence.hookUnit.SecondHook | placement | allowed
   slot: {closed.discourseHook}
   template: [clause] join:x hook:{closed.discourseHook} secondHook:{closed.discourseHook} body:…*
-  reads: detail:hook | edge hookJob:clause
+  reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
   accept: zazozon vowurol xam al el zalazun vezuvel.
+row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
+  slot: !-r
+  template: [clause] body:…+ hook:{closed.discourseHook} join:x
+  accept: zazozon vowurol xam al zalazun vezuvel.
+  reject: zazozon vowurol al xam zalazun vezuvel.
 -->
 
 Beginner put a discourse hook at the front of a plain statement, which is the second row below. It can sit in three more places, with the same spellings and vowel meanings:
