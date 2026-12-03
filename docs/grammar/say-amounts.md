@@ -179,7 +179,7 @@ The percent word takes the same endings as other numbers: with `-m` it is *about
 A ratio (*three cats to one dog*) is a different recipe. It is a [factor](/comparative-arity#factor), an `/h/` number placed after the scale of an equative, here the amount scale `gral`: `zogozelx zodozelx zoel gral hragel` is *three times as many cats as dogs*.
 
 ### Percent points, factors, and other wholes
-<!-- Agent summary: `yu` (written `%*`) = percentage points, a point-scale amount or change (`gradoyul` = two percentage points; `gradoyol` = two percent); often on `/v/`, where `ra` / `ru` = increase / decrease by that point amount. *From A% to B%* = a range. *+50% relative to baseline* = a multiplicative `/h/` factor (`h+1.5`) or ordinary *relative-to* wording. Whole ≠ the modified head → a complex `/ɡ/` or `/h/` of relation (`gobom` *part of*) + `/b/` whole, with the percent elsewhere in the clause. `…yu` point amounts, `h+…` factor change, *top / bottom N%* rank bands and *N% done* take their whole from context or a separately named class. Bare `…yo` with no named whole = grammatical, but prefer an explicit whole; bare `…yu` = fine when the quantity being moved is clear. Rates outside everyday percent talk = a plain scalar (`ye` / `e-N`). Numbers take no `/w/` and no open arguments. -->
+<!-- Agent summary: `yu` (written `%*`) = percentage points, a point-scale amount or change (`gradoyul` = two percentage points; `gradoyol` = two percent); often on `/v/`, where `ra` / `ru` = increase / decrease by that point amount. *From A% to B%* = a range. *+50% relative to baseline* = a multiplicative `/h/` factor (`h+1.5`) or ordinary *relative-to* wording. Whole ≠ the modified head → a complex `/ɡ/` or `/h/` of relation (`gobom` *part of*) + `/b/` whole, with the percent elsewhere in the clause. `…yu` point amounts, `h+…` factor change, *top / bottom N%* rank bands and *N% done* take their whole from context or a separately named class. Bare `…yo` with no named whole = grammatical, but prefer an explicit whole; bare `…yu` = fine when the quantity being moved is clear. Rates outside everyday percent talk = a plain scalar (`ye` / `e-N`). Numbers take no `/w/`. -->
 
 **Needs:** [Percent](/measures-and-percent#percent-and-percentage-points) · [Number as adverb](/number-roles#number-as-adverb-by-marker) · [Of relations](/of-relations#of-relations)
 
@@ -189,7 +189,7 @@ English *two percentage points* moves a percent by points, not by a share of its
 
 Three more points cover where the whole comes from when it is not the noun the percent follows:
 
-- When the whole is not the noun the percent follows, name it with an [of relation](/of-relations#of-relations): a `/ɡ/` or `/h/` relation word (`gobom` *part of*) with the whole in the `/b/` right after it. The percent then goes elsewhere in the clause as needed. Numbers take no `/w/` and no open arguments.
+- When the whole is not the noun the percent follows, name it with an [of relation](/of-relations#of-relations): a `/ɡ/` or `/h/` relation word (`gobom` *part of*) with the whole in the `/b/` right after it. The percent then goes elsewhere in the clause as needed. Numbers take no `/w/`.
 - `…yu` point amounts, factor change (`/h/` `h+…`), *top / bottom N%* rank bands, and *N% done* take their “whole” from context or a separately named class.
 - A bare `/z/` (or other freestanding) `…yo` percent with no named whole is grammatical, but prefer an explicit whole (*percent of what*). Bare `…yu` point amounts are fine when the percent-scale quantity being moved is already clear.
 
@@ -219,11 +219,11 @@ Under [question](/questions#fill-ask-r) force, these are fill-asks (*which value
 ## Degree, manner and frequency words {#degree-manner}
 
 ### How much: *very*, *slightly*, *barely* {#degree-words}
-<!-- Agent summary: degree word = a `/w/` word before the adjective or adverb, weakest to strongest `wamezem` slightly, `wadowem` quite, `welazem` very, `wohalal` extremely; `wahuram` completely = the quality holds in full (`zodozel wadowem gelazem vowurol.`); *huge* = `wohalal gelazem`. *Barely* / *almost* = a pair of special numbers, a hair either way: `hrawul` / `hruwul` on the verb (`zazozon hrawul vehohel.` / `zazozon hruwul vehohel.`), `wrawul` / `wruwul` before an adjective. *Definitely* / *certainly* = the stance number `th+e`. -->
+<!-- Agent summary: degree word = a `/w/` word before the adjective or adverb, weakest to strongest `wamezem` slightly, `wadowem` quite, `welazem` very, `wohalal` extremely; `wahuram` completely = the quality holds in full (`zodozel wadowem gelazem vowurol.`); *huge* = `wohalal gelazem`. *Barely* / *almost* = a pair of special numbers, a hair either way: `hrawul` / `hruwul` on the verb (`zazozon hrawul vehohel.` / `zazozon hruwul vehohel.`), `wrawul` / `wruwul` before an adjective. *Definitely* / *certainly* = the stance number `thrawal`. -->
 
 **Needs:** [Degree](/very-and-slightly#grading-a-quality) · [Number as verb and adverb](/special-values#special-number-as-verb-and-adverb) · [Number as stance](/special-values#special-number-as-stance)
 
-English degree words (*really*, *quite*, *barely*) say how far a quality or an action goes. Ageben has stock degree words for the adjective or adverb that follows them, and a pair for *barely* and *almost*. A claim you are sure of takes the stance number `th+e`.
+English degree words (*really*, *quite*, *barely*) say how far a quality or an action goes. Ageben has stock degree words for the adjective or adverb that follows them, and a pair for *barely* and *almost*. A claim you are sure of takes the stance number `thrawal`.
 
 | English | Ageben |
 |---------|--------|
@@ -235,7 +235,7 @@ English degree words (*really*, *quite*, *barely*) say how far a quality or an a
 | *huge* | `wohalal gelazem` (*extremely big*) |
 | *barely* / *hardly* | `hrawul` on the verb, `wrawul` before an adjective |
 | *almost* | `hruwul` on the verb, `wruwul` before an adjective |
-| *definitely* / *absolutely* / *certainly* | stance number `th+e` |
+| *definitely* / *absolutely* / *certainly* | stance number `thrawal` |
 
 The first five rows are `/w/` words, and each goes right before the word it grades. From weakest to strongest they are `wamezem`, `wadowem`, `welazem` and `wohalal`, and `wahuram` says the quality holds in full.
 

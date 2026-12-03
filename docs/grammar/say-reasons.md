@@ -427,9 +427,9 @@ Two rows are stance words, which English says as a noun: an *assumption* is NOTI
 **Compare with:** a sake word names the sake that is met, so pick the one you mean: relatedness, competence, pleasure ([sakes](/sakes#sake-inventory)). A noun that says what someone did is a [free relative](say-people-places.md#free-relative-what).
 
 ### Biased, wishful thinking, overconfident {#biased}
-<!-- Agent summary: *biased* → a motive on the thinking: `zuwen thomam vevemel thudathom.` = I may be biased; name the sake if known, else unspecified `uda`. Someone else: `zazozon vevemel thudathom blwuzor.` *wishful thinking* → a want on the thinking: `zuwen thalom vevemel darl zalazun vowurol.` *overconfident* → CLUES bar on trust: `zuwen theyom zol gegowom.`; *underconfident* = `zuol` in place of `zol`. `thavewom` = to be honest. The motive says why the view is held, not how sure you are → MAY for a guess. -->
+<!-- Agent summary: *biased* → a motive on the thinking: `zuwen thomam vevemel thudathom.` = I may be biased; name the sake if known, else unspecified `uda`. Someone else: `zazozon vevemel thudathom blwuzor.`; `blwuzor` (themself) = the stake is the thinker's own, and with no `bl-` word the stake is yours. *wishful thinking* → a want on the thinking: `zuwen thalom vevemel darl zalazun vowurol.` *overconfident* → CLUES bar on trust: `zuwen theyom zol gegowom.`; *underconfident* = `zuol` in place of `zol`. `thavewom` = to be honest. The motive says why the view is held, not how sure you are → MAY for a guess. -->
 
-**Needs:** [Motive](/for-a-sake#sake-preference) · [Want](/want-and-decide#want) · [MAY](/knowing#may) · [Speech manner](/speech-manner#speech-manner) · [Every bar](/stance-bars#which-bar)
+**Needs:** [Motive](/for-a-sake#sake-preference) · [Want](/want-and-decide#want) · [MAY](/knowing#may) · [Speech manner](/speech-manner#speech-manner) · [Every bar](/stance-bars#which-bar) · [Whose stake](/for-a-sake#whose-stake) · [Themself](/pronouns#themself)
 
 English *biased* says someone may hold a view because of what they want from it. In Ageben you say that outright: put a [motive](/for-a-sake#sake-preference) on the thinking, so the view is held *for a stake*. Name the sake when you know which one, or use the unspecified sake **`uda`**. *Wishful thinking* and *I'd like to believe* are a want on the thinking itself. *Overconfident* ranks your trust against what the clues warrant: a CLUES [bar](/stance-bars#which-bar) on *trust*.
 
@@ -442,6 +442,14 @@ English *biased* says someone may hold a view because of what they want from it.
 | *overconfident* | `zuwen theyom zol gegowom.` | surer than the clues warrant |
 | *underconfident* | `zazozon theyom zuol gegowom.` | less sure than the clues warrant |
 | *to be honest*, before owning a bias | `thavewom` | [speech manner](/speech-manner#speech-manner) |
+
+In the *someone else* rows, `blwuzor` says whose stake it is. A motive word with no `bl-` word is about your own stake, so `zazozon vevemel thudathom.` would say Azozon's view serves a stake of yours. `blwuzor` is the *themself* pointer: it points back to Azozon, the one doing the thinking ([whose stake](/for-a-sake#whose-stake)).
+
+> `zazozon vevemel thudathom blwuzor.`
+>
+> z-Azozon | v-think | [th-sake-motive-for-a-while | bl-←episode-agent.self]
+>
+> "As I see it, Azozon's view serves a stake of their own." (biased)
 
 > `thavewom zuwen thomam vevemel thudathom.`
 >
@@ -479,7 +487,7 @@ English *because* and *if* can hide whether you claim the *if* / *because* part 
 >
 > "Azozon walks if it rains." (whether it rains is left open)
 
-English *If he'd left, the door would still be locked* is not this hinge. Write it with `hunom`, the bookmark [*as-of*](/as-of#as-of) word, which marks a moment you don't claim as real. Add [RESIDUE](/residue-and-former#residue) (`haram`: the outcome is still in effect) or a [forecast](/evidentiality#forecast) (a channel such as CLUES plus `blral`) as the sentence needs, and no `thohem`. Keep `thohem` for a condition judged as you speak (*if it rains*).
+English *If he'd left, the door would still be locked* is not this hinge. Write it with `hunom`, the [*as-of*](/as-of#as-of) word for a moment you don't claim as real. Its gloss is *as-of.bookmark*: like a bookmark, it holds a place without recording anything there, and this page calls such a moment a bookmark. Add [RESIDUE](/residue-and-former#residue) (`haram`: the outcome is still in effect) or a [forecast](/evidentiality#forecast) (a channel such as CLUES plus `blral`) as the sentence needs, and no `thohem`. Keep `thohem` for a condition judged as you speak (*if it rains*).
 
 A sentence can need both: *If it rains, the 22 July tab still stands* has `thohem`, and a date in the `bl-` word of an *as-of* word.
 
@@ -707,7 +715,7 @@ English *I hope X will happen* is two claims: you want it, and you expect it. **
 ## Judging and helping {#judging}
 
 ### Important, useful, helpful, benefit, satisfy, upset {#sake-words}
-<!-- Agent summary: *useful* / *important* / *benefit* → name the sake served. Sake word on `/ɡ/` after a noun that is yours (`zanal guwatham.`); on `/w/` before `goyom` for a thing that isn't (`zanal wuwatham goyom.`). Met ending = how long the payoff lasts: `-l` lasting (`wurothal goyom` important), `-m` for a while (`wurotham goyom` meaningful; `-m` when unsure), `-r` immediate. Unmet: `wurothum goyom` pointless. On `/th/` with no noun, an act met a sake of yours: `thewatham.` glad to help, `thawetham.` thanks; a `bl-` word right after names whose sake when it isn't yours (`zazozon vowurol thawetham blalazun.` benefits Alazun; `thawetham blawan` satisfies the listener). Ranks: `zol` for *more important than* / *advantage* (`zonal zezuyol zol gurothal.`, `zazozon zalazun zol gozuyel.`); ties with `zoel`: `hwuvol zoel` + scale meets a requirement, `thudatham zoel` enough for a need. *Upset* = feeling word `wawethumar goyom` (`zonal wawethumar goyom.`); for someone else `wawethumam goyom` + `/b/`. *Too* / *enough* → sake bar. Bare *good* / *nice*: no root → a met sake. -->
+<!-- Agent summary: *useful* / *important* / *benefit* → name the sake served. Sake word on `/ɡ/` after a noun that is yours (`zanal guwatham.`); on `/w/` before `goyom` for a thing that isn't (`zanal wuwatham goyom.`). Met ending = how long the payoff lasts: `-l` lasting (`wurothal goyom` important), `-m` for a while (`wurotham goyom` meaningful; `-m` when unsure), `-r` immediate. Unmet: `wurothum goyom` pointless. On `/th/` with no noun, an act met a sake of yours: `thewatham.` glad to help, `thawetham.` thanks; a `bl-` word right after names whose sake when it isn't yours (`zazozon vowurol thawetham blalazun.` benefits Alazun; `thawetham blawan` satisfies the listener). Ranks: `zol` for *more important than* / *advantage* (`zonal zezuyol zol gurothal.`, `zazozon zalazun zol gozuyel.`); ties with `zoel`: `hwuvol zoel` + scale meets a requirement, `thudatham zoel` enough for a need. *Upset* = feeling word `wawethumar goyom` (`zonal wawethumar goyom.`); for someone else, keep urge `a` and add a `bl-` word after `goyom` for whose stake it is; the feeling stays yours (`zonal wawethumam goyom blazozon.`). *Too* / *enough* → sake bar. Bare *good* / *nice*: no root → a met sake. -->
 
 **Needs:** [Sake inventory](/sakes#sake-inventory) · [Met](/sakes#time-horizon-endings-on-met) · [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [How long the feeling lasts](/feelings#feeling-duration) · [Whose stake](/feelings#feeling-whose-stake) · [Thanks and sorry](/thanks-and-sorry#saying-thanks) · [Bars](/bars#bars)
 
@@ -750,7 +758,7 @@ On a met word, the ending says when the payoff comes: `-l` is lasting, `-m` is *
 | *suitable* / *appropriate* (for a need) | `guwatham` or `thudatham zoel` | met, or enough for the need |
 | *more important than* | `zol` between the nouns, then `gurothal` | rank on the lasting met sake |
 | *upset* | `wawethumar goyom` | relatedness, unmet; you stay with it; a wave that will pass |
-| *upset for someone* | `wawethumam goyom` + `/b/` | their relatedness, unmet; you stay with it ([whose stake](/feelings#feeling-whose-stake)) |
+| *upset for someone* | `wawethumam goyom` + a `bl-` word | their relatedness, unmet; you stay with it ([whose stake](/feelings#feeling-whose-stake)) |
 
 A sake word on `/th/` with no noun beside it says an act met a sake of yours: `thewatham.` is beneficence (*glad to help*), and `thawetham.` is the thanks. When the sake is someone else's, put that person in `/b/`, in a `bl-` word right after the sake word. That gives *benefit*, and it gives *satisfy* with the listener in the `bl-` word (`thawetham blawan`).
 
@@ -784,7 +792,13 @@ A sake word on `/th/` with no noun beside it says an act met a sake of yours: `t
 >
 > "Upset about the memo, a wave that will pass."
 
-For *upset for someone*, the feeling word ends in `-m`, and a `bl-` word after `goyom` names the person whose relatedness is unmet ([whose stake](/feelings#feeling-whose-stake)).
+For *upset for someone*, keep the urge `a` and add a `bl-` word after `goyom` for the person whose relatedness is unmet: after `a` the `bl-` word names whose stake it is, and the feeling is still yours ([whose stake](/feelings#feeling-whose-stake)).
+
+> `zonal wawethumam goyom blazozon.`
+>
+> z-memo | [[w-relatedness-unmet-modifiable-STAYING-LINGERING | g-stimulus] | bl-Azozon]
+>
+> "The memo costs Azozon connection, and I'm sitting with that." (upset for Azozon about the memo)
 
 **Compare with:** *too* and *enough* rank against a [sake bar](/bars#bars). Bare *good* and *nice* have no root. For them, name the sake the thing meets, as the rows above do.
 
@@ -947,7 +961,7 @@ Many English adjectives are the plain opposite of something that has a root (*un
 | *general* / *generally true* | `zuam` with the kind | every member, as a rule |
 | *universal* / *absolute* / *without exception* | `zual` with the kind | every member, no exceptions |
 | *comprehensive* / *covers everything* | `zual` with the scope | every member, nothing left out |
-| *sure* / *confident* (I am) | stance number `thrawal` (`th+e`) | certain, no exceptions |
+| *sure* / *confident* (I am) | stance number `thrawal` | certain, no exceptions |
 | *proud* (of something) | `wuwathamam goyom` after the thing | competence met; you stay in it |
 
 The first three rows close a word with `gul`:
@@ -986,7 +1000,7 @@ For something of yours, it goes on `/ɡ/`:
 >
 > "I'm proud of my draft, and I want to savor that."
 
-**Compare with:** the sake in *proud* is whichever one the pride serves: competence for a skill, relatedness for a tie ([sakes](/sakes#sake-inventory)). *Confident* about someone else's claim needs a [holder](/holder#naming-a-holder). `th+e` is only the speaker's own certainty.
+**Compare with:** the sake in *proud* is whichever one the pride serves: competence for a skill, relatedness for a tie ([sakes](/sakes#sake-inventory)). *Confident* about someone else's claim needs a [holder](/holder#naming-a-holder). `thrawal` is only the speaker's own certainty.
 
 ## Starting and stopping {#phase-verbs}
 <!-- Agent summary: *start* / *stop* / *finish* doing = ordinary verbs `vuyugom` / `vezohul` / `vuvahul`; the activity is an ordinary noun in `/d/` (`zazozon dowurol vuyugom.`, `zazozon dowurol vezohul.`, `zazozon dowurol vuvahul.`). *Stop* = the activity ends, finished or not; *finish* = it reached its end. *Still* / *no longer* / *not yet* → phasal words, not these verbs. -->
@@ -1188,9 +1202,9 @@ The two feeling words are one letter apart: the urge is `e` in the first, for ha
 **Compare with:** one feeling word with `ue` says you cannot tell which way it pulls ([six more urges](/feelings#emotion-compose)).
 
 ### When the stimulus happens {#emotion-stimulus-time}
-<!-- Agent summary: A feeling word = how you feel now; the stimulus can sit anywhere in time. Channel + offset right after `goyom`: the offset dates the stimulus (`blral` coming, `blrul` over), the channel says how you know it. Cost or payoff not yet happened → `thomam` before the feeling word. `zezuyol thomam wuwathurur goyom thebal blral.` (a reliable source) vs `zezuyol thomam wuwathurur goyom thaber blral.` (a hunch); over, no `thomam`: `zezuyol wawethumel goyom thevum blrul.` Over and still counting → RESIDUE `haram`; recurring → `hual`; did not happen → NOTIONAL. No object: `thomam thuwathurur thaber blral.` = the stimulus is real but unnamed (when it is, not what it is). -->
+<!-- Agent summary: A feeling word = how you feel now; the stimulus can sit anywhere in time. Channel + offset right after `goyom`: the offset dates the stimulus (`blral` coming, `blrul` over), the channel says how you know it. Cost or payoff not yet happened → `thomam` before the feeling word. `zezuyol thomam wuwathurur goyom thebal blral.` (a reliable source) vs `zezuyol thomam wuwathurur goyom thaber blral.` (a hunch); over, no `thomam`: `zezuyol wawethumel goyom thevum blrul.` Over, its outcome still in effect → the stimulus as a clause, RESIDUE `haram` before its verb, the feeling word on the clause (`zalazun haram vudurul thawethumam.`); recurring → `hual` last, after `goyom` (`zezuyol wuwathurur goyom hual.`); did not happen → NOTIONAL. No object: `thomam thuwathurur thaber blral.` = the stimulus is real but unnamed (when it is, not what it is). -->
 
-**Needs:** [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [A feeling about what may happen](/how-you-feel#predicted-feeling) · [How long the feeling lasts](/feelings#feeling-duration) · [forecasts](/evidentiality#forecast) · [evidentiality](/evidentiality#evidentiality) · [evidence strength](/evidentiality#evidence-strength) · [RESIDUE](/residue-and-former#residue) · [NOTIONAL](/notional#notional)
+**Needs:** [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [A feeling about what may happen](/how-you-feel#predicted-feeling) · [How long the feeling lasts](/feelings#feeling-duration) · [forecasts](/evidentiality#forecast) · [evidentiality](/evidentiality#evidentiality) · [evidence strength](/evidentiality#evidence-strength) · [RESIDUE](/residue-and-former#residue) · [NOTIONAL](/notional#notional) · [Feeling on a clause](/how-you-feel#feeling-no-object) · [Always](/restrictors)
 
 A feeling word says how you feel *now*, but the stimulus can sit anywhere in time. To place it, write a channel and an offset right after **`goyom`**, as for any [forecast](/evidentiality#forecast) or [dated claim](/dated-channel#counting-from-now): the offset dates the stimulus, and the channel says how you know it. When the cost or payoff hasn't happened yet, put MAY, `thomam`, before the feeling word, so the sake word says what the stimulus *may* cost.
 
@@ -1216,15 +1230,31 @@ When the stimulus is over, the offset is `blrul` (*earlier*). The cost has happe
 >
 > "I resent the dialogue, which is over, and the feeling has settled in; I was there."
 
-The table lists those two shapes and three more. For a stimulus that is over and still counts, use RESIDUE, `haram`. For one that recurs, use `hual` (*always*). For one that didn't happen, use NOTIONAL.
+The table lists those two shapes and three more. For one that didn't happen, use NOTIONAL. The other two have an example each below the table.
 
 | Stimulus | Write | English |
 |----------|-------|---------|
 | coming | channel + `blral` | *dreading*, *hoping* |
 | over | channel + `blrul` | *regretting*, *relieved*, *grieving* |
-| over, still counting | [RESIDUE](/residue-and-former#residue) `haram` | *still stung, though it's done* |
-| recurring | [always](/restrictors) `hual` | *dreading every dialogue* |
+| over, its outcome still in effect | [RESIDUE](/residue-and-former#residue) `haram` before the verb of the stimulus clause | *still stung, though it's done* |
+| recurring | [always](/restrictors) `hual` after `goyom` | *dreading every dialogue* |
 | did not happen | [NOTIONAL](/notional#notional) | *relieved about what didn't happen* |
+
+When the stimulus is over and its outcome is still in effect, say the stimulus as a clause. RESIDUE, `haram`, goes before its verb, and the feeling word goes on the clause, as for any [feeling about something that happens](/how-you-feel#feeling-no-object):
+
+> `zalazun haram vudurul thawethumam.`
+>
+> z-Alazun | h-RESIDUE | v-departure | th-relatedness-unmet-modifiable-STAYING-LINGERING
+>
+> "Alazun has left and is still gone, and that costs me connection; I'm sitting with it."
+
+For a stimulus that recurs, put `hual` (*always*) last, after `goyom`, where the channel and offset go in the sentences above:
+
+> `zezuyol wuwathurur goyom hual.`
+>
+> z-speech | [w-competence-unmet-passing-AWAY-FLEETING | g-stimulus] | h-always
+>
+> "A dialogue costs me competence every time: a wave of wanting out." (dreading every dialogue)
 
 A [feeling with no object](/how-you-feel#feeling-no-object) can take a channel and offset too. Then the stimulus is real but unnamed: you know when it is, not what it is.
 
