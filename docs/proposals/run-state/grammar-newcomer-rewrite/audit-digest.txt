@@ -75,7 +75,8 @@
   fill-asks); an owner's sentence about one word given to a whole class it fails on (A30: the `zal`
   line over `…ual`, `…aol`, `…ael`); a gloss name that differs from the parser's (A30: `e` *or*); a
   lead that lists *the X in this table* and misses rows further down (A31: `#tense-jobs`' channels
-  left out NOTIONAL).
+  left out NOTIONAL); a rule about one member turned into one about the whole set (A32: LIVE is
+  read at the snapshot, written as *a channel in the same clause is measured from the snapshot*).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other

@@ -177,6 +177,9 @@
 - P31's audit (A31) found this; avoid it: a lead that lists *the X in this table* and misses rows
   further down (`#tense-jobs` named its channels and left out NOTIONAL, which two rows use). Read the
   whole table before you list what it holds.
+- P32's audit (A32) found this; avoid it: a rule the owner states for one member (LIVE is read at
+  the snapshot) written as true of the whole set (*a channel in the same clause is measured from the
+  snapshot*). Say which member the owner names.
 - P25's full verify failed on a test that reads the order of a page's code spans (initials-docs.test.ts
   pairs each title with the next `z@_` span, and the read-by block does not name it): before you add
   or move an example, run `grep -rl '<page>.md' src --include='*.test.ts'` for a test that reads the
