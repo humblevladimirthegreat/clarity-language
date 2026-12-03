@@ -58,9 +58,9 @@ describe("set rows", () => {
     assert.deepEqual(al.cite, cite);
   });
 
-  it("takes each member's job from the inventory: the jobs the sixteen written hook rows state", () => {
+  it("takes each member's job from the inventory: the jobs the sixteen hook rows of discourse-hooks.ts state", () => {
     const rows = expandRows([setRow], MEMBER_JOBS);
-    const written: ConstructionRow[] = discourseHooks.constructions.filter((r: ConstructionRow) => r.slots?.[0]?.set === "closed.discourseHook" && r.slots[0].root);
+    const written: ConstructionRow[] = expandRows(discourseHooks.constructions, MEMBER_JOBS).filter((r: ConstructionRow) => r.slots?.[0]?.set === "closed.discourseHook" && r.slots[0].root);
     assert.equal(written.length, 16);
     for (const row of written) {
       const member = rows.find((r) => r.id === `hook.${row.slots![0]!.root}`);
