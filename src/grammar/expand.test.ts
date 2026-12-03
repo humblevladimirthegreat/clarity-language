@@ -33,10 +33,14 @@ describe("set rows", () => {
     assert.equal(expandFiles([file])[0], file);
   });
 
-  it("gives the loaders the rows they see today: no grammar file is changed by the expansion", () => {
+  it("gives the loaders each grammar file with no set row as it is, and rows with unique ids", () => {
     const expanded = expandFiles(GRAMMAR_FILES, MEMBER_JOBS);
     assert.equal(expanded.length, GRAMMAR_FILES.length);
-    for (const [i, file] of GRAMMAR_FILES.entries()) assert.equal(expanded[i], file, file.file);
+    for (const [i, file] of GRAMMAR_FILES.entries()) {
+      if (!file.constructions?.some((row) => row.eachMember)) assert.equal(expanded[i], file, file.file);
+      const ids = (expanded[i]!.constructions ?? []).map((row) => row.id);
+      assert.deepEqual(ids.filter((id, at) => ids.indexOf(id) !== at), [], file.file);
+    }
   });
 
   it("writes one row per member, in the set's order and the set row's place", () => {
