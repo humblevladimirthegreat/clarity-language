@@ -16,6 +16,35 @@ English *A through B*, *up to but not including B*, *strictly between*, *outside
 
 ### Ranges (`oel` / `uel` / `ual` / `uol` / `aol`) {#ranges}
 <!-- Agent summary: range = two same-role words on one ordered line with a stacked hook between them, `A HOOK B`, running from A to B in the order said. `oel` = A, B and everything between (`zazozon oel zahelan vowurol.`); `uel` = the end said second left out (`zahelan uel zazozon` leaves out Azozon); with `oel`, `uol`, `ual` either order names the same members, and only `uel` and `aol` depend on which end comes first; `uol` = both ends out; `ual` = only what lies outside, the ends left out with the stretch (everything `oel` does not keep); `aol` = A through B one after another, in the order said (`oel` = a set, all at once). Endings as on other hooks: `-m` soft ends (`oem`), `-n` names the range as a whole as a title (`zazozon oen zahelan vowurol.` = Azozon-Through-Ahelan walks), `-r` = one member not named (`uor`, `uer`); on `aol`, `-r` = whoever's turn it is now (`aor`). Under a question `-r` on `oel` asks which one, on `aol` whose turn; the range is the fill-ask blank and goes first (`yel zazozon oer zahelan varuyol.`). A range `-r` has a word on each side; with nothing on the right the hook is the point-back hook. Ends share any role (`bazozon oel bahelan`); with `/b/` on the right and no `/b/` on the left the hook is an extra-noun hook (`zazozon vowurol uel bohahal.` = walks through the house). A word right after B describes B alone; `/w/` right before the hook describes the range (`zazozon wemem oel zahelan vowurol.`). *Through* in a range = `oel`. `zal` join = the two ends only; `zaol` join = an order that names every member. A hook and a `/b/` right after a landmark describe the landmark (`al bohahal oel bobewol`); *from X to Y* = `ul` … `oel` with a `/b/` after each. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 4 (src/grammar/hooks/in-clause.ts)
+form aor = (no English: a parser set member) | no job | set parser.RANGE_MEMBER_CONSTRUCTIONS
+form oer = (no English: a parser set member) | no job | set parser.RANGE_MEMBER_CONSTRUCTIONS
+form uar = (no English: a parser set member) | no job | set parser.RANGE_MEMBER_CONSTRUCTIONS
+form uer = (no English: a parser set member) | no job | set parser.RANGE_MEMBER_CONSTRUCTIONS
+form uor = (no English: a parser set member) | no job | set parser.RANGE_MEMBER_CONSTRUCTIONS
+row hookJob.span | word | allowed
+  slot: hook vowels oe|ue|ua|uo|ao job span
+  reads: detail:range | key hookJob:span
+  also cites: ranges.md#number-ranges, ranges.md#number-ranges
+  accept: zazozon oel zahelan vowurol.
+row rangeMember | word | allowed | each member of parser.RANGE_MEMBER_CONSTRUCTIONS
+  slot: {parser.RANGE_MEMBER_CONSTRUCTIONS} job span
+  reads: detail:range | key word:rangeMember
+  accept: zazozon {member} zahelan vezuvel.
+row stackedHookResume | partner | open | rejects stackedHookResume
+  slot: hook vowels oe|ua|uo -r
+  partner: both * [required, adjacent, skipping w, sides agree in letter]
+  note: A range hook on `-r` stands for one member between two ends; with no word on a side it names no range, and `oe`, `ua` and `uo` on `-r` have no point-back reading.
+  also cites: ranges.md#ranges
+  accept: zazozon oer zahelan vezuvel.
+  reject: oer zalazun vezuvel.
+row hookJob.fromTo | word | allowed
+  slot: hook job extraNoun
+  reads: detail:range | key reading:fromTo
+  also cites: ranges.md#ranges
+  accept: zazozon vowurol ul bohahal oel bohowel.
+-->
 
 When people or things sit on a line with an order (people in a queue, days, chapters, numbers), English *A through B* names a **range**: A, B, and everything between. To say one, put a stacked hook, one with two vowels, between two words in the same role: `A HOOK B`. The hook says which ends are in, and whether the members count all at once or one after another.
 
@@ -170,6 +199,16 @@ To describe the range itself, put `/w/` right before the hook:
 
 ### Ranges of numbers {#number-ranges}
 <!-- Agent summary: range of numbers = two numbers with a range hook between them, `A oel B` (`zragel oel zrazal` = from 3 to 5, both ends in); no join word closes it and no extra word names the scale. Range of a count: both ends on the counted noun (`zodozel gragel oel grazal vowurol.` = three to five dogs walk); the noun names the line; a word on the counted noun describes the whole range, a word after B describes B alone. A landmark's number: range hook + second `/ɡ/` label after the noun's label (`zazozon al burahal g_3 oel g_5 vowurol.` = walks in rooms 3 through 5); counts and ordinals the same way. With a `/b/` on the right the second end is a second landmark, a path (`zazozon ul burahal g_3 oel burahal g_5 vowurol.` = from room 3 to room 5). Other hooks and endings as on any range: `uel` leaves out the end said second (`zrazal uel zragel` = more than 3, up to 5); `oem` = roughly 3 to 5; `uem` = soft exclusion; `-m` on one number = that end alone fuzzy (`zragel oel zrazam` = 3 to about 5). Both ends the same kind of number, on one line: amounts, ordinals, or labels and times; a number with no digits is an end too; an amount through an ordinal has no reading; a name pairs with any number (`zazozon oel zrogel`). `zragel al zrazal` = 3, including 5, a plain hook; `zragel zrazal zaol` = 3, then 5; `zragel zrazal zal` = 3 and 5; a place path = two extra-noun hooks, each with its `/b/`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/hooks/in-clause.ts)
+row rangeEndpointKind | partner | closed | rejects rangeEndpointKind
+  slot: hook job span
+  partner: both * [required, adjacent, sides agree in endpointKind]
+  decision: D-63
+  also cites: ranges.md#number-ranges, ranges.md#number-ranges
+  accept: zragel oel zrazal vezuvel.
+  reject: zragel oel zrogel vezuvel.
+-->
 
 A range of numbers (*from 3 to 5*, *3 through 5*) takes the same [range hooks](#ranges) as a range of people or days. Write the two numbers with the hook between them: `A oel B`. That's the whole range: no join word closes it, and no extra word names the scale.
 

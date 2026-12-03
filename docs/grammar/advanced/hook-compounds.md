@@ -15,6 +15,14 @@ A hook can join a dictionary word in two ways. A hook compound fuses an extra-no
 
 ### Hook compounds (cite + extra-noun hook) {#hook-compounds}
 <!-- Agent summary: hook compound = a five-letter dictionary citation (root + its own `-l` / `-m`) with an extra-noun hook fused on the end, no mid-word `x` → one verb: `owurol` + `ul` → `owurolul` = leave. Every hook in the extra-noun grid fuses; the hook keeps its own ending (`owurolul` leave vs `owurolum` recede). In a clause add a role letter (`vowurolul`); the extra participant is an ordinary object `/d/`, not `/b/` (after a verb `/b/` is still a recipient): `zazozon dezahol vowurolul.` = Azozon leaves a station; the two words still say *walks from a station* (`zazozon vowurol ul bezahol.`). Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*). The fused word always splits as root (five letters) + `-l` / `-m` + hook (`owuro` + `l` + `ul`). An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluol.` = gets through the crisis). Three-letter roots never fuse (*from a book* = `ul banal`). Same-role *including* / *rather* / *instead* / *except* never fuse. The dictionary lists the citation (`owurolul`). Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/hooks/joined.ts)
+row word.family.hookCompound | word | allowed
+  template: [word] ROOT:* ending:* HOOK:{parser.HOOK_EXTRA_NOUN}
+  reads: label | key wordFamily:hookCompound
+  also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds
+  accept: zazozon dezahol vowurolul.
+-->
 
 English has single verbs for moving in relation to a place: *enter*, *leave*, *oppose*. In Ageben you build them from two pieces you already know: a dictionary word, and an [extra-noun hook](/extra-noun-hooks#extra-noun-intermediate), the short word such as `ul` *from* that brings in a `/b/` landmark. Write the hook onto the end of the dictionary word and the two **fuse** into one verb: *walk* + *from* is *leave*. Every hook in the extra-noun grid can fuse this way.
 
@@ -102,6 +110,19 @@ Other roots fuse with a hook too: `vezuyoluol` *contradict* is *tell* fused with
 
 ### Hook prefixes (hook + `x` + stem) {#hook-prefixes}
 <!-- Agent summary: hook prefix = role letter + an extra-noun hook's vowels + `x` + stem + ending → one word for something that stands in that relation to the stem (the hook's landmark): `guoxuvuvul` = anti-fighting, `gaoxowulal` = water-powered. Plain `x` = the hook's `-l` reading; `m` right before `x` = its `-m` zone (`gexohahal` at the house vs `gemxohahal` near the house; `guomxawulol` = contrary to the wind). Stem ending = the stem's own sense: `-l` concrete, `-m` abstract (`gomxegayal` group-owned vs `gomxegayam` community-held). One word → describes a noun, fills any noun role, can be a dictionary word. Role letter as on any content word: `/ɡ/` a property, `/z/` `/d/` `/b/` someone or something in that relation (`zuoxuvuvul` = an opponent of fighting), `/h/` how the clause stands to the stem (`hoexohahal` = houseward). Stem may be an ordinary compound (`guoxohahaxowurol`) or a hook-compound citation (`guoxowurolul`). Label reach goes after the stem (`guoxuvuvuthul`); `-r` resumes the whole word (`zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`). Dictionary citation has no role letter (`uoxuvuvul`). Speech: `x` starts the stem's first syllable (*guo-xu-vu-vul*); in `mx` the `m` closes the hook's syllable (*guem-xo-hol*). Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol boduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`). Which to use: free hook when the landmark needs anything of its own (a describing word, a number, a later word pointing back to it); prefix when the bare stem says enough and the relation should be one word. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/hooks/joined.ts)
+row word.xFamily.hookPrefix | word | allowed
+  template: [word] PoS:g|z|d|b|h HOOK:* seam:* ROOT:* ((x:* ROOT:*))* reach:*? ending:* plural:*?
+  reads: label | key xFamily:hookPrefix
+  also cites: hook-compounds.md#hook-prefixes
+  accept: zazozon guoxuvuvul.
+row hookPrefixSlot | word | open | rejects hookPrefixSlot
+  slot: g|z|d|b|h
+  note: No reading yet. A hook prefix names a stance toward its stem, and on `/v/` the verb would have to say which act carries that stance (opposing, campaigning, refusing), which the hook does not tell; the others have no guess yet (a degree of opposition? a stance word for *as an opponent*? a topic or call by stance?).
+  accept: zazozon guoxuvuvul.
+  reject: zazozon vuoxuvuvul.
+-->
 
 English builds describing words from a relation and a thing: *anti-war*, *indoor*, *transoceanic*, *water-powered*. In Ageben you write one word: the role letter, then the vowels of an extra-noun hook, then `x`, then a stem, then the ending. The stem is the hook's landmark, and the word names something that stands in that relation to it. `guoxuvuvul` is *against fighting* as one word: `g`, the `uo` of `uol` *against*, `x`, then `uvuvul` *fight*. (cue: read `x` as *plus*, the hyphen in *anti-war*)
 

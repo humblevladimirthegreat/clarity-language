@@ -19,6 +19,24 @@ English narrows a word like *everyone* or *someone* by adding a place or a relat
 
 ### Bounding who counts {#hooked-joins}
 <!-- Agent summary: hooked join = role letter (`/z/`, `/d/`, `/b/`, `/h/`) + extra-noun hook vowels (the hook's `-l` unwritten; optional `m` zone or `r` point back) + seam `x` + standalone join (vowels + ending), then the landmark right after as a `bl-` word: `zexual blohahal vezuvel.` = everyone at the house sleeps. The hook bounds the join's own set (the members in that relation to the landmark); the join keeps its meaning and ending. Near miss: a free hook after a join is an extra of the whole clause, `zual vezuvel el bohahal.` = everyone sleeps at the house; both in one clause: `zaxual bluzahal vezuvel el bohahal.` Landmark = any `bl-` word: name `blazozon`, content word `blohahal`, special pronoun `bluwen`, resume `blohahar`, standalone join; a SHARED `/ɡ/` comes after the landmark (`zexual blohahal gogozel` = every cat at the house). A sweeping claim names its bound: `zuoxual bluwen` closed = every one of them, `zuoxuam bluwen` open = as far as I know. Speech: `x` starts the join's syllable, `m` / `r` closes the hook's; one stressed beat in `zarxar` (someone in there) vs a fresh beat on `ar` in `zarx ar` (some people, in there). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/hooks/joined.ts)
+row word.hookedJoin | word | allowed
+  template: [word] PoS:z|d|b|h HOOK:* hookEnd:*? seam:* JOIN:{parser.JOIN_SERIES} ending:* plural:*?
+  also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause
+  accept: zexual blohahal vezuvel.
+row sentence.npJoinClose.joinLandmark | partner | allowed
+  slot: z|d|b|h +x ; z|d|b|h +mx
+  partner: after * [required, adjacent]
+  reads: detail:bound | key word:hookedJoin
+  also cites: hooked-joins.md#hooked-joins
+  accept: zexual blohahal vezuvel.
+row hookedJoinSlot | word | open | rejects hookedJoinSlot
+  slot: z|d|b|h !bl
+  note: An adjective, act, stance, clause, or call has no set a landmark could bound.
+  accept: zexual blohahal vezuvel.
+  reject: zazozon gexual vezuvel.
+-->
 
 English narrows *everyone*, *someone*, and *nothing* with a preposition: *everyone at the house*, *something for me*, *everyone against me*. In Ageben, a free hook after a [standalone join](/joins#standalone-phrase) such as `zual` *everyone* doesn't narrow it, because a free hook is an extra of the whole clause ([every and none](/universals-domains#universals-domains-generics)). `zual vezuvel el bohahal.` says where the sleeping happens, not who counts.
 
@@ -167,6 +185,34 @@ A hooked join goes wherever a join with its role letter goes. A plain `/b/` one 
 
 ### Point back (hook `-r`) {#hooked-joins-point-back}
 <!-- Agent summary: `r` before `x` and no `bl-` word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el bohahal. zerxual vezuvel.`). The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it. Landmark in play = a free hook's `/b/`, any hosted `bl-` word, or an earlier hooked join's landmark; the latest one counts (`zazozon vehohel el bohahal. zalazun vehohel el buzahal. zerxual vezuvel.` → there = the school). A hooked join with `r` needs a landmark already in play; every other hooked join needs its `bl-` word. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/hooks/joined.ts)
+row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
+  slot: z|d|b|h +x ; z|d|b|h +mx
+  partner: after * [required, adjacent]
+  accept: zexual blohahal vezuvel.
+  reject: zexual vezuvel.
+row hookedJoinPointBack | word | open | rejects hookedJoinPointBack
+  slot: vowels a|ao|e|u|ue|o|ae +rx
+  note: Those hooks' **-r** is a range.
+  accept: zazozon vehohel el bohahal. zerxual vezuvel.
+  reject: zoerxual vezuvel.
+row hookedJoinPointBackLandmark | partner | allowed | rejects hookedJoinPointBackLandmark
+  slot: +rx
+  partner: after * [forbidden, adjacent]
+  accept: zazozon vehohel el bohahal. zerxual vezuvel.
+  reject: zerxual blohahal vezuvel.
+row hookedJoinUnbound | reach | allowed | rejects hookedJoinUnbound
+  slot: +rx
+  reach: antecedent
+  accept: zazozon vehohel el bohahal. zerxual vezuvel.
+  reject: zerxual vezuvel.
+row resolve.landmark.bound | reach | allowed
+  slot: +rx
+  reach: antecedent
+  reads: link | key anaphor:landmark
+  accept: zazozon vehohel el bohahal. zerxual vezuvel.
+-->
 
 Once a place has been named, English says *everyone there* and doesn't name it again. To do the same, write `r` before the seam and leave out the `bl-` word. The hook then points back to a landmark that has already been named, the way the free hook [`er`](/in-clause-hooks#hook-resume) *there* does on its own: `zerxual` is *everyone there*.
 
@@ -192,6 +238,39 @@ Here *there* is the school. A hooked join with `r` needs a landmark that has alr
 
 ### Bounding a time (`/h/`) {#hooked-joins-time}
 <!-- Agent summary: on `/h/`, the join of a hooked join is a bare restrictor, spelled as after the `h` of `hal` never, `ham`, `hual` always, `huam`, `har` sometimes, `her`, `hur`, `hor`; the restrictor says how often, the hook + time landmark say over which stretch (`zawan vebal huxam blozulul.` = you haven't listened since the thunderstorm, as far as I know). Exact bounds: `a` within the landmark's span (`haxual` always, during), `ue` every part of the span (`huexual` always, throughout), `e` at that moment (`hexar` at some point at), `u` from that point on (`huxal` never since), `oe` up to that point (`hoexual` always, until). Zones: `am` the busiest part of the span (`hamxual` in the thick of), `em` around that moment (`hemxual` around the time of), `oem` the stretch leading up to it (`hoemxual` in the run-up to). A loose bound is often the honest one (`hemxual`). Near misses: time hinges `harum` until and `habam` before place the event itself, where `hoexual` and `hoemxual` bound the always; `haxual` counts the times within the span, `huexual` says they fill every part of it, `hamxual` keeps to its busiest part. Point back: with `r`, `ar`, `er`, `ur` also point back to the latest time landmark = the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either; a place landmark does not count (`zazozon vowurol halam blozulul. zawan vebal hurxal.` = never since then). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/hooks/joined.ts)
+form al = (no English: a parser set member) | no job | set parser.TIME_JOINS
+form am = (no English: a parser set member) | no job | set parser.TIME_JOINS
+form ar = (no English: a parser set member) | no job | set parser.TIME_JOINS
+form er = (no English: a parser set member) | no job | set parser.TIME_JOINS
+form or = (no English: a parser set member) | no job | set parser.TIME_JOINS
+form ual = (no English: a parser set member) | no job | set parser.TIME_JOINS
+form uam = (no English: a parser set member) | no job | set parser.TIME_JOINS
+form ur = (no English: a parser set member) | no job | set parser.TIME_JOINS
+form al = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form am = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form ar = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form el = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form em = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form er = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form oel = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form oem = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form uel = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form ul = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form ur = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+row hookedJoinRestrictor | word | open | rejects hookedJoinRestrictor
+  slot: h {parser.TIME_JOINS}
+  note: Another join bounded by a time has no reading yet.
+  also cites: hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-time
+  accept: zawan vebal huxam blozulul.
+  reject: zawan vebal huxoel blozulul.
+row hookedJoinTime | word | open | rejects hookedJoinTime
+  slot: h {parser.TIME_HOOKS}
+  note: *Away from*, *by way of*, or *over* a time has no reading a reader could guess.
+  accept: zawan vebal huxam blozulul.
+  reject: zawan vebal hoxal blozulul.
+-->
 
 English *never since …* and *always, until …* bound how often something happens by a stretch of time. On `/h/`, the join part of a hooked join is a bare [restrictor](/restrictors). Its spelling is what follows the `h` of `hal` *never*, `ham`, `hual` *always*, `huam`, `har` *sometimes*, `her`, `hur`, or `hor`. A time landmark bounds which times it covers, so the restrictor still says how often, and the hook says over which stretch.
 
@@ -274,6 +353,15 @@ With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time. Th
 
 ### Bounded by a clause {#hooked-joins-clause}
 <!-- Agent summary: a sentence as the time bound: the stand-in `blarl` after an `/h/` hooked join, then the sentence that names the time (as `ul barl` takes one for since); that sentence runs to the period, so the hooked join comes last in the main clause: `zawan vebal huxal blarl zayan vavobol al bohahal.` = you haven't listened since we moved into the house. Near miss, the hook prefix (`guoxuvuvul` = anti-fighting): a root after `x` → a prefix, and the stem is its landmark; only vowels and an ending after `x` → a hooked join, the join is the head and the landmark is the `bl-` word (`zuoxual bluwen` = everyone against me). Prefix for a kind of member that can enter the dictionary (`zual gexohahal` everyone at-home); hooked join for one landmark (`zexual blohahal` everyone at that house), which may be a name, a special pronoun, a resume, a standalone join or a clause, and may be pointed back to. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/hooks/joined.ts)
+row hookedJoinClause | partner | open | rejects hookedJoinClause
+  slot: z|d|b +x ; z|d|b +mx
+  partner: after standIn [forbidden, adjacent]
+  note: No reading for a set bounded by a clause yet.
+  accept: zawan vebal huxal blarl zayan vavobol al bohahal.
+  reject: zexual blarl zazozon vowurol.
+-->
 
 A noun landmark names the stretch with a thing: `huxal blozulul` is *never since the thunderstorm*. To name it with a sentence (*never, in all the time since we moved in*), put the stand-in `blarl` after an `/h/` hooked join, as [`ul barl`](/hooks#since) takes one for *since*. `blarl` fills the landmark's slot, and the sentence after it is the time that bounds the restrictor. That sentence runs to the period, so the hooked join comes last in the main clause.
 

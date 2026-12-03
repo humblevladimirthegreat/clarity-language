@@ -30,6 +30,31 @@ The same spellings work in all three places. You tell them apart by what comes r
 ### Including (`am` / `al`)
 <a id="including"></a>
 <!-- Agent summary: a hook goes between two phrases in the same clause role (both subjects, both objects, both adjectives, …): A, hook, B. `al` = *including*: B is added in A's role, and A and B are not a two-item list (`zuvayal al zazozon` = the family, including Azozon). A list of two is a join, not a hook (`zuvayal zazozon zal vowurol.` = the family and Azozon walk; `zodozel zogozel zam`). Sound: a hook starts with a vowel, so the last consonant of the word before may start the hook's syllable; they are still two words. Cue: `a` ≈ add. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 4 (src/grammar/hooks/core.ts)
+row word.family.hook | word | allowed
+  slot: hook
+  reads: structure | key wordFamily:hook
+  also cites: hooks.md#hooks
+  accept: zuvayal al zazozon vowurol.
+row token.hook | word | allowed
+  slot: hook
+  reads: structure | key wordFamily:hook
+  also cites: hooks.md#hooks
+  accept: zuvayal al zazozon vowurol.
+row sentence.unit.hookUnit | placement | allowed
+  slot: hook
+  template: [clause] detail:w* hook:hook
+  reads: structure | key unit:hook
+  accept: zuvayal al zazozon vowurol.
+row hookSameRole | partner | open | rejects hookSameRole
+  slot: hook job clause
+  partner: both * [optional, adjacent, skipping w, sides agree in letter] in unitList
+  predicate: enforceSameRole (kept as code)
+  note: A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.
+  accept: zuvayal al zazozon vowurol.
+  reject: zazozon al gadamul vowurol.
+-->
 
 You've named something, A, and you want to add what English adds with *including B*. Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …). For everyday *including*, the hook is **`al`**, which adds B in A's role. (cue: think of `a` as *add*)
 
@@ -335,6 +360,18 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 
 ### Since (`ul` on a time) {#since}
 <!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in `/b/` (`zazozon vehohel ul bozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). Starting point an event = `ul barl`, then the sentence for the starting event, after the main clause, because the sentence after `barl` runs to the period (`zazozon vowurol ul barl zalazun vezuvel.`). As a short answer, `ul barl` and the starting event can stand alone. `ul` is the only hook that takes `barl`; every other hook takes a noun in `/b/`, or `bar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/hooks/core.ts)
+row hookStandIn | partner | open | rejects hookStandIn
+  slot: hook
+  partner: after standIn [forbidden, adjacent] in unitList
+  predicate: enforceHookStandIn (kept as code)
+  note: A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom barl`.
+  advice: For *contrary to* an event, use `thezem blarl`.
+  also cites: hooks.md#since
+  accept: zazozon vowurol ul barl zalazun vezuvel.
+  reject: zazozon vowurol al barl zalazun vezuvel.
+-->
 
 English *since* names a starting point and says the event is still true now. Use `ul` *from* with a time where a place would go: *from the thunderstorm on*. (cue: think of `u` as *undo*: you leave the starting point behind)
 
