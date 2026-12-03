@@ -1,0 +1,58 @@
+Brief: grammar-newcomer-rewrite, unit S27 (style unit, tail of P27)
+
+You are a fresh style-editor. Wording only. You work in the main checkout
+(/workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite), after the wave has merged;
+there is no worktree. Start every Bash command with
+`cd /workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite && `.
+
+## Pages, in this order
+
+1. docs/grammar/advanced/numeric-derivation.md
+2. docs/grammar/advanced/singability.md
+3. docs/grammar/advanced/hook-compounds.md
+
+Your sections: `npm run -s changed-sections -- 4ec96e47 2>&1 | grep -E 'numeric-derivation|singability|hook-compounds'`
+(4ec96e47 is P26's briefs commit, before P26 rewrote them). The pages were rewritten whole, so expect
+nearly every teaching section. The audit A27 has already merged its fixes; do not undo a fact fix.
+
+Review them against docs/meta/doc-style.md (including #tone and the #checklist) and
+docs/meta/grammar-docs.md#newcomer. List headings first and read slices.
+
+Three pages; numeric-derivation.md is long. Work in the order above; if the cap comes first, stop
+at the page boundary (or an H3 boundary inside numeric-derivation.md) and report **left:** by page
+and H3.
+
+## Notes
+
+- Labels already glossed are those on pages before numeric-derivation.md in reading order
+  (docs/grammar/.vitepress/lib/reading-order.ts); a label first glossed on an earlier page of your
+  list counts for the later ones.
+- None of the three pages has a cheat-sheet marker. numeric-derivation.md has three headings with
+  no explicit id (`### Quasi-ROOT (…)`, `#### Quasi-N (…)`, `### Zero × exponent (…)`), which stay
+  so; keep every heading and id word for word.
+- The wording-only check compares removed spans per H3, so a point stated in two H3s cannot be cut
+  from either: report it instead.
+- Change an agent summary only where your wording edit changes what it restates.
+- Leave every syllable italic and every spelling on hook-compounds.md as it is (its fused-verb
+  table and two blocks keep the lexicon's spelling on purpose, logged in TODO.md).
+- Watch for P26's audit pattern: a writer's own spoken breakdown (letter names, syllables) not
+  checked against the owner's table; a paraphrase of a marker or ending narrower than the owner's;
+  a count of steps the page's own pattern contradicts. Do not widen or narrow a claim; report one
+  that looks wrong. Do not change a translation another page also gives; report a mismatch instead.
+
+## May edit
+
+The three pages above, and the prose baseline. Reserved (never edit): every other file, including
+the P27 pages (tail-suffixes.md, stand-in-roles.md, nested-dependents.md, span-nesting.md,
+join-limits.md, named-phrases.md), data/, cheat sheets, TODO.md, AGENTS.md, .claude/.
+
+## Check and cap
+
+Check with `npm run verify -- --changed --allow-generate` (its own Bash call, timeout 300000); never
+the full verify. Hard cap: 40 tool calls; stop at the first page boundary after 40, leave the tree
+green, run the scoped verify, and report **left:**. Do not commit.
+
+## Report (about 150 words)
+
+Edits made (count per page); summaries changed; anything left for the user that is not a wording
+edit (with page and anchor); verify line; **left:**; **inefficient:**.
