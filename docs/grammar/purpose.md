@@ -4,23 +4,26 @@ Inbound links: npm run page-refs -- purpose.md
 
 # Why Ageben
 
-What Ageben is for, what it looks like, a tour of the features that serve its aims, and what it does not claim.
+This page says what Ageben is for, shows what it looks like, tours the features that serve its aims, and says what the language doesn't claim.
 
 ## Purpose {#purpose}
+<!-- Agent summary: Ageben builds psychological concepts and self-improvement techniques into its vocabulary and grammar; intent = using it helps you form healthier habits of thought. Psychological goals = three outcomes: compassion, rationality, empowerment. Structural goals: one reading per sentence, sounds easy to sing, a few patterns for many jobs. Not therapy; effects = design intent, not a proven result; in beta. -->
 
 Ageben builds psychological concepts and self-improvement techniques into its vocabulary and grammar, with the intent that using the language helps you form healthier habits of thought.
 
 Its psychological goals are three outcomes: [compassion](#compassion), [rationality](#rationality), and [empowerment](#empowerment). [Psychological features](#psychological-features) describes each one with the features that serve it. Ageben also has [structural goals](introduction.md#structural-goals): every sentence has exactly one reading, the sounds are easy to sing, and a few patterns do many jobs.
 
-Ageben is not therapy, and its effects are a design intent, not a proven result. The language is in beta ([limits](#limits)).
+Ageben isn't therapy, and its effects are a design intent, not a proven result. The language is in beta ([limits](#limits)).
 
 ## Why language can help {#why-language-can-help}
+<!-- Agent summary: Premise of the design: unhelpful thoughts are often automatic, and healthier framings are hard to think of in the moment. Ageben puts those framings into ordinary words and into optional pieces added to words, so the helpful distinction is already in the sentence for the speaker to choose. -->
 
-Unhelpful thoughts are often automatic: catastrophizing a small setback into *my life is ruined*, treating two options as the only ones, or calling a feeling *anger* without asking what need is behind it. Healthier framings exist, but they are hard to think of in the moment.
+Unhelpful thoughts are often automatic: catastrophizing a small setback into *my life is ruined*, treating two options as the only ones, or calling a feeling *anger* without asking what need is behind it. Healthier framings exist, but they're hard to think of in the moment.
 
-Ageben puts those framings into ordinary words and into optional pieces added to words. When you speak or think in the language, the helpful distinction is already part of the sentence, where you can choose it.
+Ageben puts those framings into ordinary words and into optional pieces added to words. When you speak or think in the language, the helpful distinction is already in the sentence for you to choose.
 
 ## Ageben at a glance {#at-a-glance}
+<!-- Agent summary: Worked example `zoguvom thaber guwathum. zuwen vevuyoxem.`: three of its five words make the speaker choose something English lets you skip. `thaber` = how you know (a faint gut sense; said once, covers the next sentence too). `guwathum` = the cost is competence (a sake), and the ending says it can change. `vevuyoxem` = can't succeed yet. The gentler answer is not forced (`zuwen vevuyoxum.` = can never succeed); choosing among *right now*, *yet*, *never* is a chance to notice when *yet* is honest. First letter = role (`/z/` subject, `/ɡ/` what the subject is, `/v/` verb, `/th/` what is in your mind) → free word order, one reading per sentence. -->
 
 Here is a common ruminating thought in English: *I failed. I'm no good at this, and I never will be.* English lets you say all of that without checking any of it. Here is how the same thought might be said in Ageben:
 
@@ -32,25 +35,27 @@ Here is a common ruminating thought in English: *I failed. I'm no good at this, 
 >
 > "It's only a faint hunch, but my failure set back my competence, in a way that can change. I can't succeed yet."
 
-That is five words, and three of them make you choose something English lets you skip. Each choice is a question about the thought itself, and answering it honestly is what turned *never* into *yet*:
+That's five words, and three of them make you choose something English lets you skip. Each choice is a question about the thought itself, and answering it honestly is what turned *never* into *yet*:
 
 - `thaber` says how you know: a gut sense, and only a faint one. Other words say you saw it, remember it, worked it out from clues, or were told, and other endings say the hunch is strong. Said once, it covers the next sentence too ([evidentiality](/evidentiality#evidentiality)).
-- `guwathum` names what the failure costs: competence, one of the [sakes](/sakes) (things that are good for a person). Its ending says the cost can change with effort or circumstance; other endings say it is lasting, or only for now. Other sakes, such as relatedness or purpose, name a different cost, and swapping the *unmet* vowel for the *met* one names a gain instead. The sake word also makes the failure yours, with no separate word for *my*.
+- `guwathum` names what the failure costs: competence, one of the [sakes](/sakes) (things that are good for a person). Its ending says the cost can change with effort or circumstance; other endings say it's lasting, or only for now. Other sakes, such as relatedness or purpose, name a different cost, and swapping the *unmet* vowel for the *met* one names a gain instead. The sake word also makes the failure yours, with no separate word for *my*.
 - `vevuyoxem` is *can't succeed*, but only *yet*: it may still change. Other vowels say *right now* (you usually can) or *never* ([ability](/can-and-cant#ability)).
 
-Ageben does not force the gentler answer. You can still say *I can never succeed* (`zuwen vevuyoxum.`), call the hunch strong, or call the cost lasting, and sometimes that is true. But English *I'll never be good at this* does not ask how you know or how lasting it is, so the harsh version goes unexamined. In Ageben you cannot say *can't* without choosing among *right now*, *yet*, and *never*, and that moment of choosing is a chance to notice when *yet* is the honest answer.
+Ageben doesn't force the gentler answer. You can still say *I can never succeed* (`zuwen vevuyoxum.`), call the hunch strong, or call the cost lasting, and sometimes that's true. But in English you can say *I'll never be good at this* without saying how you know or how lasting it is, so the harsh version goes unexamined. In Ageben you can't say *can't* without choosing among *right now*, *yet*, and *never*, and that moment of choosing is a chance to notice when *yet* is the honest answer.
 
 The first letter of each word tells you its role in the sentence: `/z/` the subject, `/ɡ/` what the subject is, `/v/` the verb, `/th/` what is in your mind. Because the letters mark the roles, word order is free, and every sentence still has exactly one reading. [Inspect](inspect.md) opens with this sentence loaded, so you can click through each word.
 
 ## Try it in English first {#try-it-in-english}
+<!-- Agent summary: Claritish = short lessons on using single Ageben words in everyday English, with no need to learn the whole language first (*I'm `anxious-tha`* = this stretch, not who you are). Every word it teaches is already real Ageben. -->
 
-You don't have to learn the whole language to start using these ideas. [Claritish](claritish/index.md) is a set of short lessons on dropping single Ageben words into everyday English. For example, English *I'm anxious* can mean anxious right now or an anxious person. *I'm `anxious-tha`* says it is this stretch, not who you are, where English would need a whole extra clause. Other lessons cover how you know, how far a label reaches, thanks that name the need, and more.
+You don't have to learn the whole language to start using these ideas. [Claritish](claritish/index.md) is a set of short lessons on using single Ageben words in everyday English. For example, English *I'm anxious* can mean anxious right now or an anxious person. *I'm `anxious-tha`* says it's this stretch, not who you are, which English would need a whole extra clause to say. Other lessons cover how you know, how far a label reaches, thanks that name the need, and more.
 
-Every word Claritish teaches is already real Ageben, so nothing you learn there is wasted.
+Every word Claritish teaches is already real Ageben, so what you learn there stays correct when you go on to the grammar.
 
 ## Psychological features {#psychological-features}
+<!-- Agent summary: Tour of the three aims; under each, features grouped by the thinking trap they answer. Each entry = what English blurs, what Ageben marks, what that helps you do; the linked pages teach the forms. A group's name = the habit its features are meant to counter, not a bias shown to be cured. Compassion = accepting yourself and others, and seeing a judgment as a judgment (traps: a moment as identity, a feeling as a label, a cause as a fault). Rationality = seeing what a claim rests on (a guess as fact, a wish as a law, a few options as all of them). Empowerment = authentic choice, acting for reasons you can see (a choice as forced, effort as all or nothing, silence as a yes). Conceptual metaphors: many roots tie an abstract sense to a concrete scene that contains a warning against its trap. -->
 
-This section tours how the three aims show up in vocabulary and grammar. Under each aim, the features are grouped by the thinking trap they answer. Each feature says what English blurs, what Ageben marks instead, and what that helps you do; the linked pages teach the forms. A group's name is the habit its features are meant to counter, not a bias they have been shown to cure ([limits](#limits)).
+This section tours the vocabulary and grammar that serve the three aims. Under each aim, the features are grouped by the thinking trap they answer. Each entry says what English blurs, what Ageben marks instead, and what that helps you do, and the linked pages teach the forms. A group's name is the habit its features are meant to counter, not a bias they have been shown to cure ([limits](#limits)).
 
 ### Compassion {#compassion}
 
@@ -86,11 +91,11 @@ English *has done* and *used to* mix two questions: when something happened, and
 
 [Residue](/residue-and-former#residue) says the result of a past event still counts now, like a debt still unpaid or a door still shut. A [former pattern](/residue-and-former#former-climate) says something was usual without claiming it is how things are now. Both are measured from a moment you can name (*as of Friday*, [whose now](/as-of#as-of)), and neither is a past tense.
 
-Because residue is marked, an event you mention without it counts as closed, so carrying a past event forward is a choice and not a default. Marking a former pattern lets *I was always this way* describe the past without claiming the present, and naming the moment lets you weigh an old situation by its own date instead of against today.
+Because residue is marked, an event you mention without it counts as closed, so saying that a past event still counts is a choice you make and not the default. Marking a former pattern lets you say *I was always this way* about the past without claiming the present, and naming the moment lets you assess an old situation as of its own date instead of against today.
 
 #### Treating a feeling as a label {#trap-feeling}
 
-A feeling, a thanks, or a *should* is often said as a single label, which does not say what is met or unmet or what would help.
+A feeling, a thanks, or a *should* is often said as a single label, which doesn't say what is met or unmet or what would help.
 
 ##### Sakes, gratitude, and oughts {#sakes-gratitude-and-oughts}
 
@@ -111,7 +116,7 @@ In English: [Claritish: Oughts and motives](claritish/oughts-and-motives.md).
 
 ##### Emotions as composition {#emotions-as-composition}
 
-Labels such as *angry*, *anxious*, and *proud* do not say which sake is involved or what to ask for.
+Labels such as *angry*, *anxious*, and *proud* don't say which sake is involved or what to ask for.
 
 Ageben [builds a feeling word](/how-you-feel#feeling-word) from three parts: the need (a sake, and whether it is met or unmet), the urge (what the feeling makes you want to do, such as stay, act on someone, or move away), and how long the feeling lasts (settled in, or a wave that will pass).
 
@@ -123,7 +128,7 @@ In English: [Claritish: What a feeling wants](claritish/what-a-feeling-wants.md)
 
 English *thank you* says you are grateful, but not for what.
 
-Ageben has no set phrase for [thanks](/thanks-and-sorry#saying-thanks). You say which of your sakes was met, and whether the payoff lasts or is only for now; saying that to the person who acted is the thanks. The same word, said about a thing you own, appreciates what you already have ([personal possession](/sakes#personal-possession)).
+Ageben has no set phrase for [thanks](/thanks-and-sorry#saying-thanks). You say which of your sakes was met, and whether the benefit lasts or is only for now. Saying that to the person who acted is the thanks. The same word, said about a thing you own, appreciates what you already have ([personal possession](/sakes#personal-possession)).
 
 Naming the need that was met makes thanks specific, which helps both of you notice what helped.
 
@@ -147,7 +152,7 @@ Rationality here means seeing what a claim rests on, so that the common biases t
 
 #### Treating a guess as fact {#trap-certainty}
 
-A guess, a rumor, a hazy memory, or a wish gets treated as settled fact, and a few cases get treated as a rule. Forecasts belong here too, and they are described with plans and decisions under [wanting, planning, and deciding](#wanting-planning-and-deciding).
+A guess, a rumor, a hazy memory, or a wish gets treated as settled fact, and a few cases get treated as a rule. Forecasts belong here too, and they're described with plans and decisions under [wanting, planning, and deciding](#wanting-planning-and-deciding).
 
 ##### How you know, and *could be* {#how-you-know-and-could-be}
 
@@ -161,11 +166,11 @@ In English: [Claritish: How sure are you?](claritish/could-be.md) and [How do yo
 
 ##### What someone else knew or meant {#what-they-knew-or-meant}
 
-English *you lied*, *you ignored me*, and *you're mocking me* each name an act and, in the same word, what the other person knew, meant, or felt while doing it. The act is something others could check; the mind behind it is something you infer.
+English *you lied*, *you ignored me*, and *you're mocking me* each name an act and, in the same word, what the other person knew, meant, or felt while doing it. The act is something others could check, and what was in their mind is something you infer.
 
 Ageben's words for these acts name only the act, such as *said something untrue*. What the other person knew or meant is said in its own words, which name [whose view](/holder#naming-a-holder) it is and how you know it, or say that it [could be](/knowing#may).
 
-This helps you notice, in the middle of an argument, which part you saw and which part you are guessing, and it still lets you say both.
+This helps you notice, in the middle of an argument, which part you saw and which part you're guessing, and it still lets you say both.
 
 ##### Always, usually, and how many cases {#always-usually-how-many-cases}
 
@@ -181,7 +186,7 @@ A link between events, a habit, or an ought gets treated as a law the world must
 
 ##### Causes and *if* {#causes-and-if}
 
-Everyday English *because*, *leads to*, and *have to* blur three distinctions: a condition that is enough vs one that is required, a reason in the world vs your grounds for saying something, and a wish vs a law of nature.
+Everyday English *because*, *leads to*, and *have to* blur three distinctions: between a condition that is enough and one that is required, between a reason in the world and your grounds for saying something, and between a wish and a law of nature.
 
 [Causation](/causation) gives each link its own word: *if*, *only if*, *because*, and *if and only if*. An intended result ([so that](/dependents#so-that)) has a separate word, which names your aim for the action without claiming the outcome happens. When the "rule" is an ought (*hard work should earn promotion*), you say it as a sakes [prescription](/ought-for-a-sake#sake-force) on the act, not with a causation word.
 
@@ -197,7 +202,7 @@ It is easy to present two options as if they were the only ones possible.
 
 [Joins](/joins) mark what kind of list you are building (inventory, exclusive choice, inclusive *and/or*, rank, …) and whether the listed items are the only ones in play (a closed list) or more could be added (an open list).
 
-Saying whether a list is open or closed helps you notice false dichotomies, and leaves room for options you have not named yet.
+Saying whether a list is open or closed helps you notice false dichotomies and allow for options you haven't named yet.
 
 ##### The standard behind a comparison {#judgment-bars}
 
@@ -217,7 +222,7 @@ Wanting, needing, and being obliged blur into a bare *should*, and a plan or a p
 
 ##### Who says you must {#who-says-you-must}
 
-English *must*, *have to*, and *is supposed to* sound equally binding, whether a law requires something, a person demands it, or people only expect it. *May* hides the same split for permission.
+English *must*, *have to*, and *is supposed to* sound equally binding, whether a law requires something, a person demands it, or people only expect it. *May* leaves the same split unsaid for permission.
 
 A [say word](/permission-consent#say-words) says where a *must* comes from: a rule, a person who demands it, only an unwritten expectation that nobody demands, or you yourself. It does the same for *may*: a rule allows it, someone said yes, or nobody objected.
 
@@ -231,7 +236,7 @@ English *will* mixes plan and prediction, and *I want to* can sound like a promi
 
 Ageben splits them: a [want](/want-and-decide#want) is what you wish for, without meaning to do it yet; a [plan](/intention#plan-predict) is what you mean to do; a [decision](/want-and-decide#decision) says how revisable a pick is; and a [forecast](/evidentiality#forecast) is what the world will do. A forecast has no word of its own: you say how you know and add a word for *later*, so every forecast says what it rests on. Someone else's want, plan, or decision takes a [holder](/holder#naming-a-holder), a word that says how you know what is in their mind.
 
-Splitting these helps you hold a want without owing it to anyone, avoid treating a wishful forecast as settled fact or as a commitment, and keep a revisable pick from sounding final. Marking how you know someone else's intention keeps a guess about what they mean to do from being stated as fact.
+Splitting these helps you say what you want without promising it to anyone, avoid treating a wishful forecast as settled fact or as a commitment, and keep a revisable pick from sounding final. Marking how you know someone else's intention keeps a guess about what they mean to do from being stated as fact.
 
 In English: [Claritish: Wants and plans](claritish/wants-and-plans.md) and [Decisions and tries](claritish/decisions-and-tries.md).
 
@@ -241,11 +246,11 @@ Every attempt can feel like a full commitment that either succeeds or fails, eve
 
 ##### Trying it out {#trying-it-out}
 
-English *try* does not say whether you are committing to keep going or only testing whether something works, so every attempt can sound like it will end in success or failure.
+English *try* doesn't say whether you're committing to keep going or only testing whether something works, so every attempt can sound like it will end in success or failure.
 
 [Try](/try#trying) says that an attempt happens and leaves the outcome open. Its ending says how far the attempt will go: a committed attempt keeps going until it works or is ruled out, and a trial run is a low-stakes probe where failing is useful to know.
 
-Calling an attempt a trial run helps you start without committing to it fully: if it fails, finding that out was the point.
+Calling an attempt a trial run helps you start without committing to it fully: if it fails, finding that out was what the attempt was for.
 
 In English: [Claritish: Decisions and tries](claritish/decisions-and-tries.md).
 
@@ -253,7 +258,7 @@ In English: [Claritish: Decisions and tries](claritish/decisions-and-tries.md).
 
 A plan made in English often names only the first choice, and it either stays vague or feels like it has to be complete before you act.
 
-A [fallback](/try#fallback) joins an attempt to its backup: *try A; failing that, B*. The backup counts only if the attempt before it fails. The ending on a [plan](/intention#plan-predict) says how much of it is drawn: backups included, steps filled in, or only a direction.
+A [fallback](/try#fallback) joins an attempt to its backup: *try A; failing that, B*. The backup counts only if the attempt before it fails. The ending on a [plan](/intention#plan-predict) says how much of it is worked out: backups included, steps filled in, or only a direction.
 
 Naming the backup before you start helps you treat a setback as the signal for the next step, not as the end of the plan. No level of detail is better than another, so matching the detail to the task keeps planning from becoming a reason not to start.
 
@@ -263,7 +268,7 @@ English *enough* and *too much* often compare a result with an unstated ideal, s
 
 A [sake bar](/bars#sake-bars) measures an amount against what a sake needs: *enough*, *too much*, or *not enough* for that need. When you do not name which sake, the unspecified sake stands in.
 
-Measuring against the need instead of against perfect helps you notice when a result is good enough to stop.
+Measuring against the need instead of against an ideal helps you notice when a result is good enough to stop.
 
 #### Treating silence as a yes {#trap-terms}
 
@@ -271,7 +276,7 @@ An act that touches someone else's body, things, or time can go ahead on a yes n
 
 ##### Consent: whose yes, and how firm {#consent}
 
-English *she's fine with it* does not say whether she signed on, said yes and can take it back, or was never asked.
+English *she's fine with it* doesn't say whether she made a binding agreement, said yes and can take it back, or was never asked.
 
 A [say word](/permission-consent#say-words) names whose yes it is (the one the act happens to, the one it is told or given to, the doer, or someone whose things or time it uses, by name) and says how binding it is: a binding agreement made in advance, a yes they can take back at any time, or a yes you are only assuming because nobody objected.
 
@@ -279,17 +284,17 @@ Marking an assumed yes as an assumption helps you check before acting, and marki
 
 ##### How long you can talk {#how-long-you-can-talk}
 
-English *hi* does not say whether you can stay a while, have only a few minutes, have one thing to ask, or are just passing by.
+English *hi* does not say whether you can stay a while, have only a few minutes, have one thing to ask, or are only passing by.
 
 A [greeting](/word-endings#greeting) is your own name said as a sentence. A [conversation-length bid](/conversation-length#conversation-length) adds one vowel to your name: open-ended, a few minutes, one thing to ask, or passing by. The other person can answer with their own bid, and the shorter bid sets the limit for both of you.
 
-Marking the opening that way lets you agree on how long to talk, so saying hello does not commit you to unlimited time.
+Marking the opening that way lets you agree on how long to talk, so saying hello doesn't commit you to unlimited time.
 
 ### Conceptual metaphors {#conceptual-metaphors}
 
-Abstract ideas are hard to remember, and without a concrete picture you can forget the useful reading of a word in the moment. This cuts across all the groups above.
+Abstract ideas are hard to remember, and without a concrete picture you can forget the useful reading of a word in the moment. This applies to all the groups above.
 
-Many roots have an abstract sense beside a concrete one, so an idea you cannot see is tied to a familiar scene that already carries the caution. For example:
+Many roots have an abstract sense beside a concrete one, so an idea you can't see is tied to a familiar scene. For example:
 
 - [Memory as fishing](/evidentiality#evidentiality) ([a guess as fact](#trap-certainty)): you cast into opaque water and may pull up a fish or a boot, so the memory can be wrong.
 - [Live look as attesting](/knowing#live-vs-memory) ([a guess as fact](#trap-certainty)): you report what you see while the scene is still in view.
@@ -303,6 +308,7 @@ Many roots have an abstract sense beside a concrete one, so an idea you cannot s
 Each picture already contains a warning against its trap. The intent is that it helps you choose the healthier frame in the moment and remember it later.
 
 ## Limits {#limits}
+<!-- Agent summary: Ageben encodes psychological concepts and techniques, but it is not therapy, counseling, or medical advice, and no substitute for professional care. The aims (compassion, rationality, empowerment) and each feature's target (a common, everyday problem, with research used where it exists) are design intent: no claim that speaking or studying Ageben has been shown to improve mental health or other outcomes. In beta: grammar, lexicon, and docs can change. -->
 
 Ageben encodes psychological concepts and techniques, but it is **not therapy, counseling, or medical advice**, and it is not a substitute for professional care when you need it.
 
@@ -311,6 +317,7 @@ The design aims at compassion, rationality, and empowerment, and each feature is
 The language is currently in beta: grammar, lexicon, and these docs can change as the design settles.
 
 ## Criticisms {#criticisms}
+<!-- Agent summary: The author's answers to three objections. Thought: framing affects how people think, and Ageben builds particular frames in, so an effect is expected; that is a reason to expect one, not a measurement, and it is untested. Ethics: a language like Ageben is ethical on three conditions (use is voluntary, the speaker knows how it is meant to influence their thinking, it does what it says); language influences thought but does not determine it. Evolution: the language can and should change as its speakers' needs change, and the author expects it to keep its beneficial properties. -->
 
 ### Can a language change how you think? {#can-a-language-change-how-you-think}
 
@@ -328,7 +335,7 @@ That is a reason to expect an effect, not a measurement of one. Whether the effe
 
 Some people are reminded of Newspeak from *1984*, where a totalitarian government alters the language to make the populace more compliant. A language designed to steer thought, on this view, is manipulation whatever its aims.
 
-My view is that what makes Newspeak unethical is that it is forced on people who do not know what it is doing to them. A language like Ageben is ethical on three conditions: using it is voluntary, the speaker knows how it is meant to influence their thinking, and it does what it says. On those conditions, learning it is like enrolling in a self-help course to change your thought patterns.
+My view is that what makes Newspeak unethical is that it is forced on people who don't know what it's doing to them. A language like Ageben is ethical on three conditions: using it is voluntary, the speaker knows how it is meant to influence their thinking, and it does what it says. On those conditions, learning it is like enrolling in a self-help course to change your thought patterns.
 
 Language influences thought but does not determine it. Speakers who want to think or communicate in a way the language discourages can still do so, though their sentences will likely be longer.
 
