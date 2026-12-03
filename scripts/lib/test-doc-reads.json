@@ -1466,6 +1466,10 @@
     "hash": "ad0dbe072b74",
     "reads": []
   },
+  "src/lint/grammar-absolutes.test.ts": {
+    "hash": "ca5872c83a0e",
+    "reads": []
+  },
   "src/lint/grammar-literals.test.ts": {
     "hash": "e874b074201d",
     "reads": []
@@ -1599,6 +1603,10 @@
     "hash": "59988802c40e",
     "reads": []
   },
+  "src/parse/discourse-hook-rulings.test.ts": {
+    "hash": "6272768e7753",
+    "reads": []
+  },
   "src/parse/discourse-slots.test.ts": {
     "hash": "bbdb7e684c44",
     "reads": []
@@ -1615,6 +1623,10 @@
   },
   "src/parse/gloss-leaf-greeting-special.test.ts": {
     "hash": "432d119bb3f8",
+    "reads": []
+  },
+  "src/parse/holder-rulings.test.ts": {
+    "hash": "36fc6ecc1aa9",
     "reads": []
   },
   "src/parse/inspect.test.ts": {
