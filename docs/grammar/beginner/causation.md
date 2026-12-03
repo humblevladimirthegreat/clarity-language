@@ -4,7 +4,7 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #if: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 2 canonical choices
+- #if: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 2 canonical choices, 5 grammar row cites (src/grammar/)
 - #only-if: 3 overlay rows
 Inbound links: npm run page-refs -- causation.md
 -->

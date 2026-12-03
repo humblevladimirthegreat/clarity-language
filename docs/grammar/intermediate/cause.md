@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #mechanism: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice
+- #mechanism: 2 overlay rows, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- cause.md
 -->
 
