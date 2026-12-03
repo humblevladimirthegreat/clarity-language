@@ -205,7 +205,7 @@ To describe the range itself, put `/w/` right before the hook:
 rows: 1 (src/grammar/hooks/in-clause.ts)
 row rangeEndpointKind | partner | closed | rejects rangeEndpointKind
   slot: hook job span
-  partner: both * [required, adjacent, sides agree in endpointKind]
+  partner: both * [required, adjacent, skipping w, sides agree in endpointKind]
   decision: D-63
   also cites: ranges.md#number-ranges, ranges.md#number-ranges
   accept: zragel oel zrazal vezuvel.

@@ -20,7 +20,7 @@ English *In fact*, *for example*, *among other things*, and *anyway* tie a sente
 ### Opening a sentence with a hook {#discourse}
 <!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m` = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r` = points back to an earlier stretch of talk, not just the last sentence: `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 10 (src/grammar/hooks/discourse.ts)
+rows: 7 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
 form el = instead, actually | job replace | set closed.discourseHook
@@ -37,10 +37,6 @@ form aol = in fact, what's more | job goFurther | set closed.discourseHook
 form aom = in fact, and maybe more | job goFurtherOpen | set closed.discourseHook
 form ael = for example | job instance | set closed.discourseHook
 form aem = for example, among others | job instanceOpen | set closed.discourseHook
-form a = (no English) | no job | no inventory row
-form o = (no English) | no job | no inventory row
-form e = (no English) | no job | no inventory row
-form u = (no English) | no job | no inventory row
 row hook | word | allowed | each member of closed.discourseHook
   slot: {closed.discourseHook}
   reach: none
@@ -78,26 +74,12 @@ row hook.ur | word | allowed
   reads: link | edge edge:hook | job:dropLast | to sentenceBefore
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   accept: ur zalazun vezuvel.
-row hook.an | placement | open | rejects discourseHookCall
-  slot: root a -n job discourse
+row discourseHookCall | placement | open | rejects discourseHookCall
+  slot: hook -n job discourse
   at: leftEdge, afterJoin, afterLinker
-  note: A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue.
+  note: A discourse hook takes `-l`, `-m` or `-r` (*in fact* and *for example* take `-l` or `-m`); on `-n` it gives no guessable sentence-to-sentence glue.
+  also cites: discourse-hooks.md#stacked-discourse
   reject: an zalazun vezuvel.
-row hook.on | placement | open | rejects discourseHookCall
-  slot: root o -n job discourse
-  at: leftEdge, afterJoin, afterLinker
-  note: A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue.
-  reject: on zalazun vezuvel.
-row hook.en | placement | open | rejects discourseHookCall
-  slot: root e -n job discourse
-  at: leftEdge, afterJoin, afterLinker
-  note: A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue.
-  reject: en zalazun vezuvel.
-row hook.un | placement | open | rejects discourseHookCall
-  slot: root u -n job discourse
-  at: leftEdge, afterJoin, afterLinker
-  note: A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue.
-  reject: un zalazun vezuvel.
 -->
 
 Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`, it says this sentence is one of several you could say there. A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place.
@@ -176,7 +158,7 @@ Suppose you were saying that Azozon walks, turned to a side topic, and now want 
 ### Opening a sentence with stacked hooks {#stacked-discourse}
 <!-- Agent summary: two-vowel hook at the front of a sentence, with no `/b/` right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 5 (src/grammar/hooks/discourse.ts)
+rows: 3 (src/grammar/hooks/discourse.ts)
 form oe = (no English) | no job | no inventory row
 form ua = (no English) | no job | no inventory row
 form uo = (no English) | no job | no inventory row
@@ -196,16 +178,6 @@ row reserved.discourseZoneHooks | placement | open | rejects hookDiscourseStack
   slot: root oe -l|m|n ; root ua -l|m|n ; root ue -l|m|n ; root uo -l|m|n
   note: *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue.
   reject: oel zalazun vezuvel.
-row hook.aon | placement | open | rejects discourseHookCall
-  slot: root ao -n job discourse
-  at: leftEdge, afterJoin, afterLinker
-  note: *In fact* and *for example* take `-l` or `-m`; on `-n` they give no guessable sentence-to-sentence glue.
-  reject: aon zalazun vezuvel.
-row hook.aen | placement | open | rejects discourseHookCall
-  slot: root ae -n job discourse
-  at: leftEdge, afterJoin, afterLinker
-  note: *In fact* and *for example* take `-l` or `-m`; on `-n` they give no guessable sentence-to-sentence glue.
-  reject: aen zalazun vezuvel.
 -->
 
 English *In fact, …* or *What's more, …* adds a point that goes further than what came before. At the front of a sentence, with no `/b/` right after it, the two-vowel hook **`aol`** does this job. (cue: `ao` ≈ add, ranked upward)
