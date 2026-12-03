@@ -16,7 +16,7 @@ These pages are recipes, not lessons. Each one shows how forms you already learn
 
 ## One English word, many jobs {#many-jobs}
 
-English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover several jobs. Pick the Ageben job, then open the section that teaches it.
+English *by*, *for*, *to*, *'s* / *of*, *about*, *as*, *since*, and *against* each cover several jobs. Pick the Ageben job, then open the section that teaches it.
 
 ### *by*
 <!-- Agent summary: *by* → pick the job. Doer (*seen by Azozon*) = subject /z/. Tool = hook `aol` (*using*) + /b/. Place = hook `em` (*near*) or `el` (*at*) + /b/ (`zazozon vehohel em bedohel.`). Passing = `hegalom` (*past*) + the landmark (`zazozon vowurol hegalom blohahal.`). Deadline = `huvahum` + /b/, or `huvahum blarl` + sentence; a day away = `huvahum` + a signed count in /b/. Manner = ordinary adverb /h/, no /b/. Origin = `haham` / `gaham` + /b/. -->
@@ -51,7 +51,7 @@ A *by* phrase can name who acts, a tool, a place, something you pass, a deadline
 ### *for*
 <!-- Agent summary: *for* → pick the job. Recipient / addressee = plain /b/. Swap = `heham` + /b/ (`zazozon danal heham blohowel veham.`). Intended get = hook `ol` + /b/. Intended outcome, your own aim = `thovam` + /b/. Sake as reason = sake `tho` on /th/; a noun's purpose = sake `tho` on /ɡ/; someone's sake = sake word + /b/; *my* belonging + sake = sake `tha` / `thu` on /ɡ/. Duration = measure phrase. What one sentence concerns (*as for*) = `hehugom` + /b/. -->
 
-*for* can mark who receives something, a swap, what someone means to get or bring about, a sake, a length of time, or what a sentence concerns.
+*for* can mark who receives something, a swap, what someone means to get or bring about, a sake (something good for a person), a length of time, or what a sentence concerns.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -156,7 +156,7 @@ English *'s* and *of* join two nouns and cover many connections. In Ageben you n
 ### *about*
 <!-- Agent summary: *about* → pick the job. What one sentence concerns (*talks about*, *as for*) = `hehugom` + /b/ (`zazozon vezuyol hehugom blalazun bahelan.`). A thing about X = `gehugom` + /b/ right after the noun (`zazozon danal gehugom blalazun vayebel.`). *Now, about X* = /x/ + the noun (`xazozon`). What was said = stand-in `darl`. Approximate amount = number `-m`; approximate clock = clock `-m`; roughly the words = approximate quote, span `~`. Place (*walks about the house*) = hook `am` (*amid*) or `uel` (*through*), not topic. -->
 
-The first four rows are about a subject: what a sentence concerns, what a thing is about, a new topic, or what was said. The next three mean *roughly*. The last one is a place.
+*about* has three kinds of job. In the first four rows it names a subject: what a sentence concerns, what a thing is about, a new topic, or what was said. In the next three it means *roughly*, and in the last it names a place.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -186,7 +186,7 @@ The first four rows are about a subject: what a sentence concerns, what a thing 
 ### *as*
 <!-- Agent summary: *as* → pick the job. Kind / role = classification /ɡ/; same one = IDENTITY + /b/. Before a sentence: same time = `herom blarl` (`zazozon vozuyel herom blarl zalazun vowurol.`); reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuyol.`); grounds = `theyom blarl` / `thubom blarl`. Degree: equal = equative `oe`; falls short = reverse rank `ue`; *as … as possible* = ABIL bar `hodaxal` + tie `oe`. *As for* = `hehugom` + /b/. Role one acts in = role compound on /h/ (`hwozeduyol`); not in that role = `hwuozeduyol`. Resemblance = `hewem` + /b/; exact match = `hewel`; graded = /w/ before `hewem`; to an event = `hewem blarl` + the event. Pretense (*as if*) = NOTIONAL. *As of* = `henam` / `hunom` + /b/. -->
 
-The rows go in this order: what someone is (a kind, or the same one); *as* before a second sentence (same time, reason, grounds); degree; *as for*; a role; resemblance; and last *as if* and *as of*.
+Find the job *as* does in your sentence. The rows go in this order: what someone is (a kind, or the same one); *as* before a second sentence (same time, reason, grounds); degree; *as for*; a role; resemblance; and last *as if* and *as of*.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -207,7 +207,7 @@ The rows go in this order: what someone is (a kind, or the same one); *as* befor
 | pretense (*as if they walk*) | **NOTIONAL** | [Notional](/notional#notional) |
 | dated books (*as of Friday*) | **`henam` / `hunom`** + `/b/` | [*As-of*](/as-of#as-of) |
 
-English *as Alazun walks* can give a time or a reason, and there is a hinge for each. `herom blarl` is for the same time, and `thahum blarl` is for the reason:
+English *as Alazun walks* can give a time or a reason, and each has its own hinge, the word that names the link to the second sentence. `herom blarl` is for the same time, and `thahum blarl` is for the reason:
 
 > `zazozon vozuyel herom blarl zalazun vowurol.`
 >
@@ -278,7 +278,7 @@ A guard you fight is an opponent, so *against a guard* takes `uol`. Rain is a no
 
 ## Everyday words {#everyday-words}
 
-One English word, one row: the form that says it and the section that teaches it.
+Each row in the tables below is one English word, with the form that says it and the section that teaches it.
 
 ### Place and path {#place-path}
 <!-- Agent summary: place words. Hook + /b/: `al` in / into (leave out the /b/ when the place is clear), `ael` on / onto, `em` beside, `am` among, `aem` over (the landmark's face as the setting), `uel` via (`uem` for a setting), `ul` off / away from, `uol` versus; the verb says whether anything moves (`zalazun ual bohahal veruvol al bedavol.` runs into; `zagayul al babahal vehohel.` in a bank). Gravity + /b/: `habuhol` above, `hoduhol` under (on a noun, `gabuhol` / `goduhol`). Behind / in front / left / right = a direction with `th` + `o` + /b/ landmark. With = `han` + /b/; without = `huan` + /b/. Path and far side, + the landmark: `herahom` along, `hegalom` past, `havunam` opposite, `huzurum` beyond. Resume hooks: `aer` on it, `uer` through there, `aor` with it. Outside = `al bohahal bul`. Somewhere / nowhere / everywhere / elsewhere = `el bar` / `el bal` / `el bual` / `el bur`; anywhere = `el ber`. -->
@@ -457,7 +457,7 @@ When the thing in front stays put, as a house does, use the direction word `hazu
 ### Matched lists and last resorts {#matched-lists}
 <!-- Agent summary: two *and*-lists in one clause do not say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before a list's join word: first item with first, second with second (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.`); the same shape works on adjectives and on verbs. *As a last resort* = the occasion + `huol` (`herulal huol`). -->
 
-Two *and*-lists in one clause do not say who goes with what. *Respectively* pairs them: the first item goes with the first, the second with the second.
+Two *and*-lists in one clause don't say who goes with what. *Respectively* pairs them: the first item goes with the first, the second with the second. In Ageben that word is `wubam`, right before a list's join word.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -515,7 +515,7 @@ Four short words recur in this table, each on the role letter its sentence needs
 
 English often makes an adjective from a noun by adding an ending (*golden* from *gold*, *solar* from *sun*). In Ageben no ending is needed for that. Put the noun's root on `/ɡ/` ([adjectives](/clause#adjectives-ɡ)): the adjective means *of that kind*. A root whose sense is an event reads as an act [in progress](#participles) instead.
 
-With `-l` the root is the everyday thing, and with `-m` it is the abstract quality. Use `-l` for stuff you can touch (*gold*, *sun*) and `-m` for a quality or field (*royalty*, *life*, *institution*). For *made of*, the [of-relation](/of-relations#of-relations) with the stuff in `/b/` says it outright.
+With `-l` the root is the everyday thing, and with `-m` it is the abstract quality. Use `-l` for stuff you can touch (*gold*, *sun*) and `-m` for a quality or field (*royalty*, *life*, *institution*). For *made of*, the [of-relation](/of-relations#of-relations) with the stuff in `/b/` says it directly.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -543,7 +543,7 @@ With `-l` the root is the everyday thing, and with `-m` it is the abstract quali
 >
 > "Azozon sees a golden house."
 
-The adjective above says the house is of that kind. The of-relation `gulom` names the material, here with wood:
+Here is the of-relation, `gulom`, with wood as the material:
 
 > `zazozon dohahal gulom blulol vayebel.`
 >
@@ -554,7 +554,7 @@ The adjective above says the house is of that kind. The of-relation `gulom` name
 ### *anti-*, *pro-*, *trans-*, *-ward* words {#relation-prefixes}
 <!-- Agent summary: relation + noun in one word = hook prefix: an extra-noun hook's vowels, `x` (or `mx` for the hook's zone), and the noun's root. On /ɡ/ = the adjective (`zazozon guoxuvuvul.`); on /z/ /d/ /b/ = someone or something with that stance (`zuoxuvuvul vowurol.`); on /h/ = how the clause stands to the noun (`hoexohahal`). Rows: for or against the noun (`guoxonam`, `goxonam`, `guomxonam`); in, amid, near, across, toward it (`gaxohahal`, `gamxohalal`, `gemxobevam`, `guexohalal`, `goexohahal`); powered by or based on, free of, derived from (`gaoxowulal`, `guaxaram`, `guxuzobam`). -->
 
-English has many words made from a relation and a noun: *anti-war*, *indoor*, *transoceanic*, *homeward*, *water-powered*. In Ageben you make them the same way, from an extra-noun hook's vowels, `x` (or `mx` for the hook's zone), and the noun's root: a [hook prefix](/hook-compounds#hook-prefixes). The first four rows are for or against the noun. The next five place something in, amid, near, across or toward it. The last three say what something is powered by or based on, is free of, or is derived from.
+English has many words made from a relation and a noun: *anti-war*, *indoor*, *transoceanic*, *homeward*, *water-powered*. In Ageben you make them the same way, from an extra-noun hook's vowels, `x` (or `mx` for the hook's zone: *amid* where plain `x` is *in*), and the noun's root: a [hook prefix](/hook-compounds#hook-prefixes). The first four rows are for or against the noun. The next five place something in, amid, near, across or toward it. The last three say what something is powered by or based on, is free of, or is derived from.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -588,7 +588,7 @@ The role letter says what kind of word the result is. On `/ɡ/` it is the adject
 ### *quasi-*, *proto-*, *multi-*, *tri-* words {#number-prefixes}
 <!-- Agent summary: number idea + noun in one word = numeric prefix: a number body, `x` (or `mx` for *roughly* that number), and the noun's root. The word is a kind of the noun, never a count of things in the sentence (`zazozon dragexezuyol vayebel.` = a three-part dialogue; `zazozon dezuyolx gragel vayebel.` = three dialogues). Quasi = `gruwuxezazem`. A kind at its limit: essence / grain / proto- = `zrawaxolamal` / `zrawuxolamal` / `zrowuxolamal`; multi- = `zraxehaham`; de- = `vruxonom`. Parts = `zrabaxadowem`, `gradoxabewom`, `zragexezuyol`; one-sided = `grudoxabewom`. Rank = `drobaxobewom`, `grodoxumunom`, `zrogexobevam`. Null = `vramoxodoram`. Label = `zrebaxubewal`, `zrebadoxurahal`. Hyperbole = `zrabawaxazulam`. Roughly three-part = `dragemxezuyol`. -->
 
-English names many kinds with a number idea in front: *quasi-friend*, *proto-love*, *multi-faith*, *a three-part dialogue*, *a first draft*. In Ageben you make them the same way, from a number body, `x` (or `mx` for *roughly* that number), and the noun's root: a [numeric prefix](/numeric-derivation#numeric-derivation). The word is a kind of the noun, never a count of things in the sentence. The Teach column groups the rows: a kind at its limit, how many parts it has, which rank it holds, and single senses such as *quasi-*, *null* and a label.
+English names many kinds with a number idea in front: *quasi-friend*, *proto-love*, *multi-faith*, *a three-part dialogue*, *a first draft*. Ageben builds each one as a single word: a number body (a number without its own role letter and ending), then `x` (or `mx` for *roughly* that number), then the noun's root. That's a [numeric prefix](/numeric-derivation#numeric-derivation). The word is a kind of the noun, never a count of things in the sentence. The Teach column groups the rows: a kind at its limit, how many parts it has, which rank it holds, and single senses such as *quasi-*, *null* and a label.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -625,7 +625,7 @@ A number as its own word counts, ranks, or labels something in the sentence, and
 
 English makes several words from one verb: *walking*, *walker*, *walked*. In Ageben you pick the job instead: a person or thing in the middle of the act, someone who does it, someone whose role it is, or someone it happens to.
 
-Many of the later rows vary the reach. Its vowels come after `w` in a role compound (`zwuzeduyol`, `zwozeduyol`) and after `th` on a plain root (`thu`, `tho`, `tha`). In both places `u` is for one time and `o` is for a practice.
+Many of the later rows vary the reach, which says how much of a person's scenes a label covers. Its vowels come after `w` in a role compound, a word that names a participant in an act (`zwuzeduyol`, `zwozeduyol`), and after `th` on a plain root (`thu`, `tho`, `tha`). In both places `u` is for one time and `o` is for a practice.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -682,7 +682,7 @@ Reach is the difference between *someone who teaches* and *a teacher*:
 ### Topic and talk {#topic-talk}
 <!-- Agent summary: set a topic = /x/ + the noun (`xazozon`); a mentioned word or a cited work = /x/ on the span (`glegol x[odoze]`, `x@[onuren alazun]`). Return to a topic = /x/ + whole stem + `-r` (`xazozor`); after a side topic, `er xazozor …` (`xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.`). Paraphrase = stand-in `darl` + the sentence; `derl` for what they asked. *What are we talking about?* = `zazozon vezuyol. yel hehugom blar.` Generic *one* / *you* / *people* = `eyen`. *The latter* / *the other one* = role pointers `zwuzer` / `zwuzar`; *call it A* = tag + `-l` after the phrase (`zodozel zwal`), then `zwar`. -->
 
-The first four rows set a topic with `/x/`, and the next two return to an earlier topic by adding `-r`. The remaining rows are separate jobs.
+To set a topic, put `/x/` on the noun or the span, as the first four rows do. To return to an earlier topic, add `-r`, as the next two do. The remaining rows are separate jobs.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -720,7 +720,7 @@ A greeting is your own name said with a period. The other rows are about writing
 | full name (*Alon Olowon*), family-first name, *Mary-Kate* | given name, then the family name on `/ɡ/` + `-n` (`zalon golowon`); a hyphenated name is one `x` word | [Multipart names](/proper-names#multipart-names) |
 | business or product name (*Ford Mustang*, *Coffee-Tea*, *Coffee-Instead-of-Tea*) | maker on `/ɡ/` + `-n`, a compact `x` word, or a titled phrase / span when the name has grammar inside | [Multipart names](/proper-names#multipart-names) |
 
-Said by you, your name alone is *hello* or *goodbye*:
+The same word says *hello* and *goodbye*:
 
 > `SELFn.`
 >
