@@ -108,6 +108,7 @@ export const grammar = {
     {
       id: "sentence.hUnitRule.boundJoinTail",
       shape: "placement",
+      at: ["hosted"],
       slots: [{ letters: ["h", "th"] }],
       placement: {
         scope: "list",
@@ -133,6 +134,7 @@ export const grammar = {
     {
       id: "sentence.gPackage.boundJoinTail",
       shape: "placement",
+      at: ["hosted"],
       slots: [{ letters: ["g"] }],
       placement: {
         scope: "list",
@@ -154,6 +156,7 @@ export const grammar = {
     {
       id: "sentence.boundJoinTail.B",
       shape: "placement",
+      at: ["hosted"],
       placement: { scope: "list", positions: [{ name: "members", slot: { letters: ["b"] }, min: 0 }] },
       status: "allowed",
       cite: { anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`" },
@@ -163,6 +166,7 @@ export const grammar = {
     {
       id: "sentence.boundJoinTail.JoinB",
       shape: "placement",
+      at: ["hosted"],
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       status: "allowed",
       cite: { anchor: "locative-relations.md#locative-relations", quote: "the join word needs none (`bl-` on it is also correct)" },
