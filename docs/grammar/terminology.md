@@ -24,17 +24,18 @@ Inbound links: npm run page-refs -- terminology.md
 
 # Terminology
 
-English names these grammar pages use. Each entry is a short gloss plus a link to the teaching section. The teaching page is the source of truth for how the form works.
+This page lists the English names the grammar pages use. Each entry gives a short gloss and a link to the section that teaches the term. Where an entry and its teaching page differ, go by the teaching page.
 
 This is not a dictionary of roots. For word senses, use the [Lexicon](lexicon.md).
 
 ## Closed labels
+<!-- Agent summary: Closed sets, spelled as the lessons print them: SMALLCAPS mood labels (stance `/th/`, not adverb `/h/`; quasi `-e-xROOT` ≠ NOTIONAL), join-vowel names (`a` additive, `o` rank, `e` choice, `u` negation, + stacks), number marker identities (`+` / `-` scalar, `#` ordinal, `#-` end-relative ordinal, `_` digit-string). -->
 
-SMALLCAPS labels and series names as the lessons print them.
+These tables list the labels in small capitals and the series names, spelled as the lessons print them.
 
 ### Mood labels
 
-SMALLCAPS labels as morph lines print them: psychological moods, evidentials, feeling urges and durations, and span / island / name groups. Mood words are [stance](#stance) `/th/`, not ordinary [adverb](#adverb) `/h/`. Each example is a form from the teaching page.
+The morph lines print these labels in small capitals. They cover psychological moods, evidentials, feeling urges and durations, and the span, island and name groups. Mood words are [stance](#stance) `/th/`, not ordinary [adverb](#adverb) `/h/`. Each example is a form from the teaching page.
 
 | Label | Gloss | Example | Teach |
 |-------|-------|---------|-------|
@@ -42,21 +43,21 @@ SMALLCAPS labels as morph lines print them: psychological moods, evidentials, fe
 | **AIMED** | Feeling urge: act on a target | `thunathumem` | [How you feel](/how-you-feel#urges) |
 | **ASIDE** | An aside span | `th(zemem gelazem)` | [Spans](/spans#asides) |
 | **ALLOW** | Say word answer: yes, allow (*may*, *they agreed*) | `hwuvam` | [Permission and consent](/permission-consent#say-words) |
-| **ATTEMPT** | Try mood: committed / real go (the middle) / trial run | `howam` | [Try](/try#trying) |
+| **ATTEMPT** | Try mood: committed / a real attempt (the middle) / a trial | `howam` | [Try](/try#trying) |
 | **AWAY** | Feeling urge: move off from a target | `thudathumum` | [How you feel](/how-you-feel#urges) |
 | **CAUSE** | Mechanism-framing mood (*make X do*) | `thewom` | [CAUSE](/cause#mechanism) |
 | **CITE** | A cite span: quoted wording | `d[azozon]` | [Spans](/spans#writing) |
 | **CLUES** | Evidential: reasoned from clues about this case | `theyom` | [How you know](/evidentiality#evidentiality) |
-| **CHOICE** | Say word answer: their call | `hwuvem` | [Permission and consent](/permission-consent#say-words) |
+| **CHOICE** | Say word answer: it is theirs to decide | `hwuvem` | [Permission and consent](/permission-consent#say-words) |
 | **DECISION** | Pick-firmness mood | `thogem` | [Want and decide](/want-and-decide#decision) |
 | **DEDUCED** | Evidential: must hold if the premises hold | `thanam` | [How you know](/evidentiality#deduction) |
 | **FLEETING** | Feeling duration: a flash or a wave that will pass | `thawethuluar` | [Feelings](/feelings#feeling-duration) |
 | **FORBID** | Say word answer: no, forbid | `hwuvul` | [Contrary to](/contrary-to#contrary-to-say) |
 | **FORMER** | Episode standing: not the climate claimed now | `helam` | [Residue and former](/residue-and-former#former-climate) |
 | **GIVING** | Feeling urge: do something for someone | `thewathumom` | [How you feel](/how-you-feel#urges) |
-| **HELD** | Feeling urge: stuck on the spot, frozen or keeping a lid on it | `wawethumaem` | [Feelings](/feelings#emotion-compose) |
+| **HELD** | Feeling urge: unable to move, frozen or holding it in | `wawethumaem` | [Feelings](/feelings#emotion-compose) |
 | **IDENTITY** | Identity copula | `gorel` | [Predication](/predication#identity) |
-| **INTUITION** | Evidential: gut sense you cannot fully spell out | `thabem` | [How you know](/evidentiality#evidentiality) |
+| **INTUITION** | Evidential: a sense you can't fully explain | `thabem` | [How you know](/evidentiality#evidentiality) |
 | **LINGERING** | Feeling duration: it stays a while, then passes | `thudathumum` | [How you feel](/how-you-feel#feeling-word) |
 | **LIVE** | Evidential: sensed now, by any sense | `thugem` | [Knowing](/knowing#live-vs-memory) |
 | **MAY** | Potential mood (*could be*; find out / we'll see / who knows) | `thomam` | [Knowing](/knowing#may) |
@@ -86,7 +87,7 @@ SMALLCAPS labels as morph lines print them: psychological moods, evidentials, fe
 
 ### Join-vowel names
 
-English names for set / rank join vowels ([joins](/joins)):
+The English names for the vowels of set and rank joins ([joins](/joins)):
 
 | Name | Vowel | Gloss |
 |------|-------|--------|
@@ -169,7 +170,7 @@ Four `/h/` words for how a change stands now, not when it happened.
 
 ### Ambient magnitude
 
-Casual claim that an omitted exponent inherits a discourse order of magnitude; `Ne0` asserts OoM 0.
+A casual claim in which an omitted exponent takes the order of magnitude the conversation is already using. `Ne0` asserts order of magnitude 0.
 
 [How many and how big](/digitless-exponents#ambient-magnitude)
 
@@ -181,7 +182,7 @@ The word a `-r` form points back to.
 
 ### Arity (list / single-item / standalone)
 
-How many items sit before a join: **list** (2+), **single-item** (1), **standalone** (0).
+How many items come before a join: **list** (2+), **single-item** (1), **standalone** (0).
 
 [Joins](/joins#single-item-phrase)
 
@@ -199,7 +200,7 @@ A parenthetical comment span (`th(…)` on the sentence; `g(…)`, `w(…)`, or 
 
 ### Audible start
 
-Prefer an audible left `/y/` rather than implied `yal`.
+Prefer saying the left-edge `/y/` word aloud to leaving `yal` implied.
 
 [Voicing Ageben](/singability#audible-start)
 
@@ -211,13 +212,13 @@ A `/th/` stance word in the comparee slot of a rank join: the value you rank aga
 
 ### Bare OoM
 
-Digitless exponent naming a magnitude band (`g+e0`, `grawagel`).
+A digitless exponent that names a magnitude band (`g+e0`, `grawagel`).
 
 [How many and how big](/digitless-exponents#bare-oom-bands)
 
 ### Binder
 
-Inside a scope island: scope-taking `/h/` or `/th/` and/or a join.
+The part inside a scope island that takes scope: an `/h/` or `/th/` word, a join, or both.
 
 [Scope islands](/scope-islands#scope-islands)
 
@@ -305,7 +306,7 @@ Speech act `yol` / `yom` / `yul` / `yum`.
 
 ### Comparative / superlative / equative
 
-Rank join + SHARED **scale** (`/ɡ/` quality or `/h/` manner); single-item = superlative; `oe` = equative.
+A rank join plus a SHARED **scale** (`/ɡ/` quality or `/h/` manner). A single-item rank join is the superlative, and `oe` is the equative.
 
 [Comparatives](/comparatives)
 
@@ -335,7 +336,7 @@ A role word whose part consonant names a quality of the event (`dwuhowurol` *a w
 
 ### Continue (`/x/`)
 
-Same-speech-act forward motion.
+An `/x/` word that goes on within the same speech act.
 
 [Speech moves](/speech-moves#continue-x)
 
@@ -389,7 +390,7 @@ Advanced free-number specials (`+e`, `-e-`, `+0e`, …). **Just short** is free 
 
 ### Distributive
 
-Set `a` + singular SHARED = *both/each are ADJ*.
+Set join `a` plus a singular SHARED word means *both/each are ADJ*.
 
 [Amounts, sizes and time](say-amounts.md#distributive-both)
 
@@ -403,7 +404,7 @@ Closed `-l` allows no exceptions; open `-m` leaves the exceptions open (*as far 
 
 ### Echo
 
-A memory-aid pointer from a root-tail kind to a letter job. Grammar does not read it.
+A memory aid that points from a root-tail kind to a letter job. No rule of the grammar depends on it.
 
 [Root tails](/root-tails#root-tails), [consonants cheat sheet](/cheat-sheets/consonants)
 
@@ -427,13 +428,13 @@ Reason for the *could be* (**MAY**), not a *because* about the world (`thahum`).
 
 ### Equative
 
-`oe` SHARED scale = *as ADJ as*.
+Join vowel `oe` with a SHARED scale means *as ADJ as*.
 
 [Comparatives](/comparatives#equatives)
 
 ### Evidence strength
 
-Endings on an evidential channel: `-l` strong evidence, `-m` default, `-r` weak evidence. How much the claim rests on, not how likely it is.
+Endings on an evidential channel: `-l` strong evidence, `-m` default, `-r` weak evidence. They say how much evidence the claim has, not how likely it is.
 
 [How you know](/evidentiality#evidence-strength)
 
@@ -445,13 +446,13 @@ Closed `/th/` how-you-know roots: seven channels, two direct (LIVE, MEMORY), thr
 
 ### Exchange (*for*)
 
-Hosted `heham` / `geham` plus consideration `/b/` (*in exchange for* a hammer). Not recipient `/b/`, not sakes motive `tho`, not intended-outcome [`thovam`](/dependents#so-that).
+Hosted `heham` / `geham` plus consideration `/b/` (*in exchange for* a hammer). It isn't recipient `/b/`, sakes motive `tho`, or intended-outcome [`thovam`](/dependents#so-that).
 
 [Relations](/relations#exchange)
 
 ### Extra noun (`/b/`)
 
-Hosted: noun bolted onto a complex `/ɡ/`, `/h/`, or `/th/`. Unhosted: recipient or addressee of the verb.
+Hosted, it is a noun attached to a complex `/ɡ/`, `/h/`, or `/th/`. Unhosted, it is the recipient or addressee of the verb.
 
 [Clause](/clause#extra-nouns)
 
@@ -463,13 +464,13 @@ Whether *if* vs *because* treats the dependent as asserted.
 
 ### Fault
 
-Endings on *because*: `-l` the reason broke a rule the actor could have kept, `-m` plain cause, `-r` one share among others. The act sits in `/b/`, not the person.
+Endings on *because*: `-l` the reason broke a rule the actor could have kept, `-m` plain cause, `-r` one share among others. The `/b/` word names the act, not the person.
 
 [Fault](/fault#fault)
 
 ### Fill-ask / fill-all
 
-Under question, join `-r` is a blank; several `-r` = fill all.
+In a question, a join with `-r` is a blank to fill, and several `-r` joins mean fill all of them.
 
 [Questions](/questions#fill-ask-r)
 
@@ -487,7 +488,7 @@ Why a series reuses a parent scale’s leftover-logic or cell logic, in one affi
 
 ### Follow-up endings
 
-**MAY** find-out / who-knows endings / **NOTIONAL** play endings.
+The find-out and who-knows endings on **MAY**, and the play endings on **NOTIONAL**.
 
 [Knowing](/knowing#follow-up-endings-may), [As if](/notional#follow-up-endings-notional)
 
@@ -513,13 +514,13 @@ A channel, NOTIONAL, or holder that keeps covering your later claims with no cha
 
 ### Greeting / conversation length
 
-A named citation is a hello (`azozon.`). Add mid-word `x` plus `a` / `e` / `o` / `u` to say how long the conversation is expected to last: open-ended, a few minutes, one slot, or passing. At departure, `xon` means leaving soon, `xen` about to leave, and `xun` leaving now. When people set different lengths at arrival, the lesser bid holds.
+A named citation is a hello (`azozon.`). Add mid-word `x` plus `a` / `e` / `o` / `u` to say how long the conversation is expected to last: open-ended, a few minutes, one slot, or passing. At departure, `xon` means leaving soon, `xen` about to leave, and `xun` leaving now. When people set different lengths at arrival, the lesser of them applies.
 
 [Word endings](/word-endings#greeting) · [Conversation length](/conversation-length#conversation-length)
 
 ### Hangs on
 
-A series has its own slogans; its letters and leftover-logic or cell logic come from a parent series or scale.
+A series hangs on a parent series or scale when it takes its letters and its leftover-logic or cell logic from that parent. Its slogans are its own.
 
 [Vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants)
 
@@ -533,7 +534,7 @@ Whose view a clause reports. The name is fused onto an evidential, **MAY**, or *
 
 ### Hook
 
-Prefix-less *including / rather / instead / except*, discourse glue, extra-noun *in* / *on* / *at* / *toward* / *from* / *out of* / *through* / *for* / *using* / *against* (zone `-m` *amid* / *over* / *near* / *in the direction of* / *away from* / *out from among* / *by way of* / *used by* (whose) / *by* / *contrary to*; placement decides the job; `uom` before a `/th/` stance is *contrary to* that stance), and fused [Cite plus a hook](/hook-compounds#hook-compounds) (citation plus extra-noun hook). Optional `/w/` immediately before the free hook grades that hook (including restrictors); `/b/` sits immediately after the free hook. Parallel chains, detail on the hook, and `-r` pointing back to a landmark are [hooks inside the clause](/in-clause-hooks). `-m` and `-r` at the front of a sentence, stacked discourse, and extra placements are [discourse hooks](/discourse-hooks).
+Prefix-less *including / rather / instead / except*, discourse hooks, extra-noun *in* / *on* / *at* / *toward* / *from* / *out of* / *through* / *for* / *using* / *against* (zone `-m` *amid* / *over* / *near* / *in the direction of* / *away from* / *out from among* / *by way of* / *used by* (whose) / *by* / *contrary to*; placement decides the job; `uom` before a `/th/` stance is *contrary to* that stance), and fused [Cite plus a hook](/hook-compounds#hook-compounds) (citation plus extra-noun hook). Optional `/w/` immediately before the free hook grades that hook (including restrictors); `/b/` goes immediately after the free hook. Parallel chains, detail on the hook, and `-r` pointing back to a landmark are [hooks inside the clause](/in-clause-hooks). `-m` and `-r` at the front of a sentence, stacked discourse, and extra placements are [discourse hooks](/discourse-hooks).
 
 [Hooks](/hooks)
 
@@ -555,7 +556,7 @@ Role letter + extra-noun hook vowels (+ `m` for the zone or `r` to point back) +
 
 ### Host
 
-Content root a sake `th`-stance or an ability `x`-stance attaches to.
+The content root that a sake `th`-stance or an ability `x`-stance attaches to.
 
 [Can and can't](/can-and-cant#ability), [sakes](/sakes)
 
@@ -595,7 +596,7 @@ Prescription endings on sake `the`: why a move is welcome. `-l` invited, `-m` un
 
 ### Join / conjunct
 
-Right-close list closer; **conjunct** = listed item.
+The word that closes a list on its right. A **conjunct** is one listed item.
 
 [Joins](/joins)
 
@@ -627,7 +628,7 @@ Mid-word `th` plus a vowel on a content root, or the vowel right after `w` on a 
 
 ### Left edge
 
-Vocative → polar particle → act word, then body.
+The start of an utterance, in this order: vocative, polar particle, act word. The body follows.
 
 [Speech moves](/speech-moves#turn-y)
 
@@ -639,7 +640,7 @@ What a consonant does in a position: first letter is a [role letter](#role-lette
 
 ### Likeness (*like*)
 
-Hosted `hewem` / `gewem` plus model `/b/` (*like* a duck / *like* Azozon’s); with `-l`, `hewel` / `gewel` is *exactly like*. Not IDENTITY, not equative *as … as*, not NOTIONAL *as if*, not join-relation *on a par with*.
+Hosted `hewem` / `gewem` plus model `/b/` (*like* a duck / *like* Azozon’s); with `-l`, `hewel` / `gewel` is *exactly like*. It isn't IDENTITY, equative *as … as*, NOTIONAL *as if*, or join-relation *on a par with*.
 
 [Relations](/relations#likeness), [Exactly like](/exactly-like#exactly-like)
 
@@ -657,7 +658,7 @@ Content `/v/` or `/ɡ/` `/h/` + join vowel + `-n`.
 
 ### Locative relation
 
-Place how (*in*, *at*, *on*, *from*, *toward*, *through*, *out of*; zone `-m` *amid* / *near* / *over* / *away from* / *in the direction of* / *out from among* / *by way of*) as extra-noun [hooks](/hooks#extra-noun) plus landmark `/b/`. *Between* is hosted `/h/` or `/ɡ/` plus a `/b/` join. *Across*, *around*, *past*, *along*, *opposite*, and *beyond* are hosted the same way with one `bl-` landmark. A *from A to B* path is two hook extras (source, then goal).
+A relation to a place (*in*, *at*, *on*, *from*, *toward*, *through*, *out of*; zone `-m` *amid* / *near* / *over* / *away from* / *in the direction of* / *out from among* / *by way of*) as extra-noun [hooks](/hooks#extra-noun) plus landmark `/b/`. *Between* is hosted `/h/` or `/ɡ/` plus a `/b/` join. *Across*, *around*, *past*, *along*, *opposite*, and *beyond* are hosted the same way with one `bl-` landmark. A *from A to B* path is two hook extras (source, then goal).
 
 [Landmark relations](/locative-relations#locative-relations)
 
@@ -711,7 +712,7 @@ Number ending `-n`: the number as a name or title (*the Second*, an official lab
 
 ### Negation
 
-Vowel `u` in a join denies the items of its list: one item is *not X* (`zazozon zul` *not Azozon*), two are *neither A nor B*, more are *none of these*. Because it is a join, the rest of the sentence still stands. A `/th/` `u` join with no stance words before it (`thul` *no judgment*) leaves the claim untouched and says how to take it.
+Vowel `u` in a join denies the items of its list: one item is *not X* (`zazozon zul` *not Azozon*), two are *neither A nor B*, more are *none of these*. Because it is a join, the rest of the sentence still stands. A `/th/` `u` join with no stance words before it (`thul` *no judgment*) leaves the claim as it is and says how to take it.
 
 [Joins](/joins#negation-u) · [Joins on verbs and stances](/verb-and-stance-joins#standalone-stance-joins)
 
@@ -723,7 +724,7 @@ Number word under `/v/` `/h/` `/th/` `/y/` `/x/`.
 
 ### Numbered alternatives
 
-Number problem / solution / goal candidates with free ordinals.
+Number the candidate problems, solutions or goals with free ordinals.
 
 [Amounts, sizes and time](say-amounts.md#numbered-alternatives)
 
@@ -777,7 +778,7 @@ Special reading of a published root under a PoS.
 
 ### Placement
 
-Where a consonant sits picks its letter job: first, last, or mid-word. Same letter, different job by placement.
+A consonant's position in the word (first, last, or mid-word) decides its letter job, so one letter has a different job in each position.
 
 [Consonants cheat sheet](/cheat-sheets/consonants)
 
@@ -789,7 +790,7 @@ Closed `/y/` particles `yaol` / `yuol` / ….
 
 ### Practiced role
 
-A role compound with reach `o` after its `w` (`zwozeduyol`): the role as the office they inhabit (*a teacher*). With reach `u`, a role compound makes no claim about how often.
+A role compound with reach `o` after its `w` (`zwozeduyol`): the role as a position the person holds (*a teacher*). With reach `u`, a role compound makes no claim about how often.
 
 [Role compounds](/roles#one-time-or-a-practice)
 
@@ -807,7 +808,7 @@ Singling out one word against others: the contrast mark `&`. Word order adds no 
 
 ### Proxy (*on behalf of*)
 
-Hosted `hanem` / `ganem` plus principal `/b/` (*on behalf of* Alazun). Not hook *instead*, not recipient `/b/`.
+Hosted `hanem` / `ganem` plus principal `/b/` (*on behalf of* Alazun). It isn't hook *instead* or recipient `/b/`.
 
 [Relations](/relations#proxy)
 
@@ -863,7 +864,7 @@ Closed `/th/` episode standing: leftover on the tally, or usual weather you are 
 
 ### Restrictor
 
-Join-shaped `/h/` `/w/` *when the host applies*.
+A join-shaped `/h/` or `/w/` word that says when the host applies.
 
 [Restrictors](/restrictors)
 
@@ -887,7 +888,7 @@ Role letter + `w` + reach vowel + part consonant + stem (`zwuzeduyol`). The part
 
 ### Role letter
 
-Word-initial job letter.
+The first letter of a word, which gives the word's job.
 
 [Clause](/clause#role-letters)
 
@@ -947,7 +948,7 @@ Clause join `-n` (`xan` *and then*; `xen` *failing that*; `xun` *and then not*).
 
 ### Settled-to-passing scale
 
-The shared `-l` / `-m` / `-r` ladder on many stance endings: `-l` the most settled (cue: *lasting*), `-m` the default, `-r` the most passing (cue: *right now*). Neither end is better. Each slot gives the three endings its own meaning.
+The shared `-l` / `-m` / `-r` scale on many stance endings: `-l` the most settled (cue: *lasting*), `-m` the default, `-r` the most passing (cue: *right now*). Neither end is better. Each slot gives the three endings its own meaning.
 
 [Knowing](/knowing#settled-to-passing)
 
@@ -959,13 +960,13 @@ After-join `/ɡ/` (quality) or manner `/h/` in comparatives.
 
 ### Short reply
 
-A sentence with no verb that is not a claim (`har` *sometimes*, `hanurul` *at night*): it reaches back to the sentence right before it, replacing or adding to that sentence's words. Fills a blank, answers a yes/no question, or adds to or corrects a statement.
+A sentence with no verb that is not a claim (`har` *sometimes*, `hanurul` *at night*): it reaches back to the sentence right before it, replacing or adding to that sentence's words. It fills a blank, answers a yes/no question, or adds to or corrects a statement.
 
 [Fill-ask jobs](/fill-ask-jobs#short-replies)
 
 ### So that / event purpose
 
-Clause-hinge `thovam`: the speaker's own aim for the host (*so that Alazun sits*; NP *for a money-bag*); in a question, the listener's aim. Someone else's aim takes a holder. Not locative *toward*, not sake `tho`, not discourse *therefore*.
+Clause-hinge `thovam`: the speaker's own aim for the host (*so that Alazun sits*; NP *for a money-bag*); in a question, the listener's aim. Someone else's aim takes a holder. It isn't locative *toward*, sake `tho`, or discourse *therefore*.
 
 [Dependents](/dependents#so-that), [Whose view](/holder#naming-a-holder)
 
@@ -997,7 +998,7 @@ Utterance setting: statement / question / command / prohibition.
 
 [Firm and soft](/firm-soft#firm-or-soft-act)
 
-**Compare with:** sake **prescription warrant** is [invited / unasked / tryout](#invited-unasked-tryout), not speech act. A [polar particle](#polar-particle) sits at the left edge.
+**Compare with:** sake **prescription warrant** is [invited / unasked / tryout](#invited-unasked-tryout), not speech act. A [polar particle](#polar-particle) goes at the left edge.
 
 ### Stance
 
@@ -1009,7 +1010,7 @@ Utterance setting: statement / question / command / prohibition.
 
 ### Stand-in
 
-Short word in a role slot (`darl` / `barl` / `derl` / `dorl` / `durl`, open `-rm`) that stands for the **following sentence**. Same vowels as speech acts; not a join (joins close a list already said).
+Short word in a role slot (`darl` / `barl` / `derl` / `dorl` / `durl`, open `-rm`) that stands for the **following sentence**. It uses the same vowels as the speech acts. It isn't a join, because a join closes a list already said.
 
 [Stand-in vowels](/stand-in-vowels#stand-in)
 
@@ -1041,7 +1042,7 @@ A lone `/th/` met word is thanks (*my sake is met*). *Sorry* is unmet plus a `bl
 
 ### Threshold
 
-Single-item rank with a number = bound on a line.
+A single-item rank join with a number: a bound on a line.
 
 [Measures and percent](/measures-and-percent)
 
@@ -1073,7 +1074,7 @@ What the talk is about from here on, set only by an `/x/` word: introduce (`xazo
 
 ### Topic stretch
 
-The talk between two topic changes. Each starts the [role pointer](#role-pointer) anchors over; [tags](#tag-pronoun) carry across.
+The talk between two topic changes. Each stretch starts the [role pointer](#role-pointer) anchors over, and [tags](#tag-pronoun) carry across.
 
 [Topic](/topic#topic-resets)
 
@@ -1115,7 +1116,7 @@ The fixed, optional pitch of each vowel: `u` high, `e` mid-high, `o` mid-low, `a
 
 ### Vowel series
 
-A four-cell English map on `a` / `o` / `e` / `u`. The leftover-list map is the [join series](#join-series); other series hang on size or order, or on join. Ending series are the parallel on `-l` / `-m` / `-r` / `-n`: own slogans, cell logic from an ending scale.
+A four-cell English map on `a` / `o` / `e` / `u`. The leftover-list map is the [join series](#join-series); other series hang on size or order, or on join. Ending series are the parallel on `-l` / `-m` / `-r` / `-n`: they have their own slogans and take their cell logic from an ending scale.
 
 [Joins](/joins#join-type-vowel-series), [vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants)
 
