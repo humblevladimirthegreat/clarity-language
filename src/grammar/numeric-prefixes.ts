@@ -13,6 +13,7 @@ export const grammar = {
     {
       id: "numeric.spelledBody",
       feature: "the number body is spelled out (r + marker vowel + digit syllables), never shorthand",
+      noWord: true,
       cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "The Ageben columns below write the shape in shorthand (`+exROOT`), but a real word is always spelled out (`zrawaxolamal`): shorthand is for free numbers only." },
       accept: ["zragexezuyol vayebel."],
       reject: ["z+3xezuyol vayebel."],
@@ -21,6 +22,7 @@ export const grammar = {
       id: "numeric.ending",
       feature: "one word ending on the whole word; the body has none (`-rl` / `-rm` / `-rn` parse too: numeric.ending.r)",
       endings: ["l", "m", "n", "r", "rl", "rm", "rn"],
+      noWord: true,
       cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "The number body has no role letter and no ending of its own; the role letter and one [word ending](/word-endings) belong to the whole word." },
       accept: ["zragexezuyol vayebel.", "zragexezuyom vayebel.", "zragexezuyon vayebel.", "zragexezuyor vayebel."],
       reject: ["zragexezuyeln vayebel."],
@@ -36,6 +38,7 @@ export const grammar = {
     {
       id: "numeric.stem",
       feature: "the stem is a content root V(CV)+ or an ordinary x compound; its last root is the kind",
+      noWord: true,
       cite: [
         { anchor: "numeric-derivation.md#numeric-derivation-page", quote: "The root comes last, as in every `x` compound, so the word is a kind of the root." },
         { anchor: "numeric-derivation.md#numeric-derivation", quote: "Any content root (`V(CV)+`), or an ordinary [`x` compound](/compound-families#ordinary-compound-order), whose last root is the kind" },
