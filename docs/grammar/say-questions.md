@@ -261,7 +261,7 @@ Put the same aside at the end of the sentence, and it's the remark English write
 
 ### Confirming or offering a choice (*How about X?*) {#single-item-and-standalone-inventory}
 <a id="single-item-standalone-inventory"></a>
-<!-- Agent summary: a check or an offer about a choice = a join word in a question of its own, after a single item or standing alone in place of the items. Ending = what you ask: single-item `-l` = confirm a reading (`zal`: this one item alone is meant), single-item `-m` = offer one (`zam`: the item) (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?* vs `yel zarx vowurol. yel zahelan zal.` *Just Ahelan?*); `-r` → fill-ask; rows marked stock / as usual end in `-n`. Vowels = the join's kind, Rank or Set: `yel zarx vowurol. yel zazozon zol.` *Is Azozon the only priority?* Standalone: `yel dar zazozon vayebel. yel dal.` *Nothing?* In the tables `…` = the join's role letter; group rows by vowel, by the gloss names of a join after an item: Rank `o` rank/more, `ao` in order, `uo` rank/less, `oe` equal rank; Set `a` and, `e` or-exactly-one, `ua` everything but, `ue` anything but, `ae` and/or, `u` not. List of two or more, no `-r`: `-l` picks from that closed menu, `-m` allows another name (with `e`, also *or none*), `u` none of the listed, `ua` / `ue` everything except the listed, `uo` ranks the listed in reverse, `-n` the stock or usual answer. Not proper-name `-n`; fill-ask length uses join `-r`. The four tables give every reading. -->
+<!-- Agent summary: a check or an offer about a choice = a join word in a question of its own, after a single item or standing alone in place of the items. Ending = what you ask: single-item `-l` = confirm a reading (`zal`: this one item alone is meant), single-item `-m` = offer one (`zam`: the item) (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?* vs `yel zarx vowurol. yel zahelan zal.` *Just Ahelan?*); `-r` → fill-ask; rows marked stock / as usual end in `-n`. Vowels = the join's kind, Rank or Set: `yel zarx vowurol. yel zazozon zol.` *Is Azozon the only priority?* Standalone: `yel dar zazozon vayebel. yel dal.` *Nothing?*; standalone endings read as in a statement, and the question asks the listener to confirm that: `-l` = the reading as a fact, `-m` adds *as far as I know* (`…am` *Got nothing?*); the one standalone `-m` that offers = `…uem`. In the tables `…` = the join's role letter; group rows by vowel, by the gloss names of a join after an item: Rank `o` rank/more, `ao` in order, `uo` rank/less, `oe` equal rank; Set `a` and, `e` or-exactly-one, `ua` everything but, `ue` anything but, `ae` and/or, `u` not. List of two or more, no `-r`: `-l` picks from that closed menu, `-m` allows another name (with `e`, also *or none*), `u` none of the listed, `ua` / `ue` everything except the listed, `uo` ranks the listed in reverse, `-n` the stock or usual answer. Not proper-name `-n`; fill-ask length uses join `-r`. The four tables give every reading. -->
 
 **Needs:** [Ask](/questions#question) · [Fill-ask](/questions#fill-ask-r) · [How many items](/joins#standalone-phrase) · [Checking one guess](/polar-inventory#yes-no-with-single-item-standalone)
 
@@ -303,6 +303,8 @@ Each of the four tables below covers one kind of join, Rank or Set, either after
 
 To learn the rows, read a row's ending first. The two single-item tables follow the pair above: each `-l` row asks the listener to confirm, and each `-m` row is an offer. In all four tables `-r` turns the join into a fill-ask, a blank for the listener to fill, and the rows marked *stock* or *as usual* end in `-n`.
 
+In the two standalone tables the endings read as they do in a statement: `-l` gives the reading as a fact, and `-m` adds *as far as I know* to it ([how many items](/joins#standalone-phrase)), and the question asks the listener to confirm that. So `…al` is *Nothing?* and `…am` is *Got nothing?* The one standalone `-m` row that offers is `…uem`, *anything offered*.
+
 Then group the rows by vowel, using the names the gloss lines give a join after an item. For Rank these are `o` *rank/more*, `ao` *in order*, `uo` *rank/less* and `oe` *equal rank*. For Set they are `a` *and*, `e` *or-exactly-one*, `ua` *everything but*, `ue` *anything but*, `ae` *and/or* and `u` *not*.
 
 After a list of two or more, with no `-r`, the endings and vowels read as follows. Join `-n` here is the stock or usual answer.
@@ -339,7 +341,7 @@ For example, the second question in `yel zarx vowurol. yel zazozon zalazun zol.`
 | Ageben | English |
 |--------|---------|
 | `…ol` | *No favorite?* |
-| `…om` | *Easy-going?* / *Whichever?* |
+| `…om` | *Easy-going?* |
 | `…oel` | *Tie?* |
 | `…oem` | *Probably a tie?* |
 | `…oen` | *Draw?* (stock) |
@@ -396,7 +398,7 @@ For example, the second question in `yel zarx vowurol. yel zazozon zalazun zol.`
 ## Speech acts in everyday talk {#speech-acts}
 
 ### Ask, interview, conversation {#ask-words}
-<!-- Agent summary: English *ask* = four jobs, each with its own shape; pick the row by the job. Put a question = act word `yel`. Ask for something = request `yom`. Report a question = a telling + `derl` + the blank (`zazozon vezuyol derl zar vowurol.`). Ask / tell someone to do something = a telling + to-clause stand-in `dorl`, the person told plain `/b/` (`zazozon vezuyol balazun dorl vehohel.`); *not to* = `durl`. *Ask* vs *tell* is politeness → on the act word, not the verb: `yom vezuyol balazun zawan dorl vehohel.` *Please ask Alazun to sit.* Two act words in a row: first = what you really do, second = how it sounds (rows for *could you…?*, quiz, rhetorical question, demanded question). Question with WANT or PLAN alone asks the listener's; with a holder, how the listener can tell. One question as a bid for time = `alazuxen.`; interview = call (`yalazun.`), then a run of `yel` questions; conversation = `zezuyom`, *speech* in its abstract sense, no verb of its own. -->
+<!-- Agent summary: English *ask* = four jobs, each with its own shape; pick the row by the job. Put a question = act word `yel`. Ask for something = request `yom`. Report a question = a telling + `derl` + the blank (`zazozon vezuyol derl zar vowurol.`). Ask / tell someone to do something = a telling + to-clause stand-in `dorl`, the person told plain `/b/` (`zazozon vezuyol balazun dorl vehohel.`); *not to* = `durl`. *Ask* vs *tell* is politeness → on the act word, not the verb: `yom vezuyol balazun zawan dorl vehohel.` *Please ask Alazun to sit.* Two act words in a row: first = what you really do, second = how it sounds (rows for *could you…?*, quiz, rhetorical question, demanded question); `?` on the front of the fill-ask word (`?zar`) = the question tone, the written raised voice, no other change. Question with WANT or PLAN alone asks the listener's; with a holder, how the listener can tell. One question as a bid for time = `alazuxen.`; interview = call (`yalazun.`), then a run of `yel` questions; conversation = `zezuyom`, *speech* in its abstract sense, no verb of its own. -->
 
 **Needs:** [Ask](/questions#question) · [Reported questions](#reported-questions) · [Stand-in vowels](/stand-in-vowels#stand-in) · [Firm and soft](/firm-soft#firm-or-soft-act) · [Stacking two act words](/more-turn-words#stacked-acts) · [Rhetorical question](/more-turn-words#rhetorical) · [Quiz](/more-turn-words#quiz) · [Questions that sound like another act](/more-turn-words#stacked-questions) · [Conversation length](/conversation-length#conversation-length) · [Call someone](/speech-moves#vocative) · [Someone else's want](/want-and-decide#whose-intention)
 
@@ -431,9 +433,9 @@ English picks *ask* or *tell* by how polite the telling is. In Ageben the verb i
 | *could you…?* (a request phrased as a question) | `yom yel vowurol zawan.` | soft request that sounds like a question |
 | *would you maybe…?* (not really optional) | `yol yem vowurol zawan.` | command that sounds like a gentle ask |
 | *ask* (a question you know the answer to, as a test) | `yel yal zar vowurol.` | quiz |
-| *so who* (you know who; they say it) | `yel yal ? zar vowurol.` | quiz |
+| *so who* (you know who; they say it) | `yel yal ?zar vowurol.` | quiz |
 | *who even* (nobody does; no answer is owed) | `yal yel zar vowurol.` | rhetorical question |
-| *tell me* (who, where: an answer is required) | `yel yol ? zar vowurol.` | question demanded as an order |
+| *tell me* (who, where: an answer is required) | `yel yol ?zar vowurol.` | question demanded as an order |
 | *do you want to…?* / *do you plan to…?* (the listener's own wish or plan) | `yel zawan vowurol thalom.` | question: WANT or PLAN alone asks the listener's |
 | *can you tell whether Azozon wants to…?* | `yel zazozon vowurol theyomazozon thalom.` | question with a holder: how the listener can tell |
 | *ask* (report) | `zazozon vezuyol derl zar vowurol.` | telling + whether-clause |
@@ -448,12 +450,14 @@ The table runs in groups. First come the direct acts: a question, a request, and
 
 In a row with two act words, the first is what you really do, and the second is how it sounds ([stacking two act words](/more-turn-words#stacked-acts)). `yom yel` is a request that sounds like a question, and `yol yem` is a command that sounds like a gentle ask. `yel yal` is a quiz, a question whose answer you know, and `yal yel` is a rhetorical question, to which no answer is owed. `yel yol` demands the answer as an order.
 
+The `?` in two of these rows is the [question tone](/questions#question-tone), the written mark for a question's raised voice. It sits on the front of the fill-ask word and changes nothing else, so the *so who* row is the quiz of the row above it with the voice shown.
+
 The two rows with `thalom` (WANT) ask about a wish. Alone in a question, WANT or PLAN asks about the listener's own. With a holder such as `theyomazozon`, the question asks how the listener can tell what Azozon wants.
 
 The next four rows are the report and the tellings shown above. The last three are about talk as a whole. `alazuxen.` (*Alazun here. I only have time for one thing.*) is a bid for the time to ask one question. For an *interview*, call the person by name (`yalazun.`), then ask a run of `yel` questions. A conversation has no verb of its own: it is *speech*, `zezuyom`, with the abstract sense for the social practice.
 
 ### Offer, suggest, recommend, invite {#offer-words}
-<!-- Agent summary: *offer* / *suggest* / *propose* / *recommend* / *advise* = put something forward that the other person may take or leave; you choose how firmly. Soft act word (`-m`) leaves the choice open: `yem` + a giving (*would you like…?*), `yam` (*for what it's worth*), soft request with *we* = a joint act (`yom vowurol zayan.` *Let's walk.*). Check-back after a suggestion: `yom vowurol zayan. yel yael.` (*…, okay?*) asks them to take it up; `yel yuel.` (*…, or would you rather not?*) offers them the refusal. Prescription `the` on a sake = the act ought to serve it; ending `-l` = the person invited it (`thawethel`), `-m` = unasked (`thawethem`). *Advice* as a noun = the suggestion as a sentence, then point back. *Invite* = `vabodum` (*hospitality*); *welcome* (you may) = `hwuvam`, permission granted. -->
+<!-- Agent summary: *offer* / *suggest* / *propose* / *recommend* / *advise* = put something forward that the other person may take or leave; you choose how firmly. Soft act word (`-m`) leaves the choice open: `yem` + a giving (*would you like…?*: `yem zuwen vewal dedudal bawan.`), `yam` (*for what it's worth*), soft request with *we* = a joint act (`yom vowurol zayan.` *Let's walk.*). Check-back after a suggestion: `yom vowurol zayan. yel yael.` (*…, okay?*) asks them to take it up; `yel yuel.` (*…, or would you rather not?*) offers them the refusal. Prescription `the` on a sake = the act ought to serve it; ending `-l` = the person invited it (`thawethel`), `-m` = unasked (`thawethem`). *Advice* as a noun = the suggestion as a sentence, then point back. *Invite* = `vabodum` (*hospitality*); *welcome* (you may) = `hwuvam`, permission granted. -->
 
 **Needs:** [Firm and soft](/firm-soft#firm-or-soft-act) · [Check-backs](/polar-inventory#check-backs) · [Prescription](/ought-for-a-sake#sake-force) · [Permission](/permission-consent#permission) · [Which noun](/dependents#which-noun)
 
@@ -487,7 +491,13 @@ To *recommend* or *advise*, use a prescription. A prescription **`the`** on a sa
 >
 > "You should walk; it would help you feel connected." (unasked advice)
 
-When they asked for your advice, the same sentence takes `thawethel`.
+When they asked for your advice, the same sentence takes `thawethel`:
+
+> `zawan vowurol thawethel blawan.`
+>
+> z-listener | v-walk | [th-relatedness-ought-invited | bl-listener]
+>
+> "You should walk; it would help you feel connected." (you asked for my advice)
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -509,6 +519,14 @@ The first five rows are acts, soft ones and their check-backs. To offer a thing,
 > z-Azozon | d-Alazun | v-hospitality
 >
 > "Azozon invites Alazun."
+
+An offer of a thing is a soft question about a giving. For example, an offer of tea:
+
+> `yem zuwen vewal dedudal bawan.`
+>
+> y-soft-question | z-speaker | v-present | d-tea | b-listener
+>
+> "Shall I give you some tea, I wonder?" (*Would you like some tea?*)
 
 ### Hello, sir, yeah, quote, mention {#reply-words}
 <!-- Agent summary: everyday reply words → forms taught elsewhere; one English word can split across rows, so pick the row by what the word does. *hello* = `SELFn.`, your own name with a period (names you, not the person greeted); *sir* / *madam* = call them by name (`yalazun.`). Yes / no: `-l` firm, `-m` soft (`yaol.` / `yaom.`, `yuol.` / `yuom.`); to an offer, `yael.` (`yom vowurol zayan. yael.` *Sure.*). *Quote*: the exact words = cite (`zazozon d[zalazun vezuyol] vezuyol.`); roughly the words = approximate cite with `~` (`zazozon d~[zalazun vezuyol] vezuyol.`); in your own words = dependent clause with `darl`. *Mention*: a word = `glegol z[odoze]`; in passing = an aside; acknowledge someone = `vowuyal`. -->

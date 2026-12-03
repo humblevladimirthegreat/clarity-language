@@ -9,7 +9,7 @@ Recipes for English *walked* / *has walked* / *will walk* / *used to walk*, and 
 ## Tense and aspect {#tense}
 
 ### One English tense, several jobs {#tense-jobs}
-<!-- Agent summary: Verbs carry no tense; an English tense = when + how you know + whether it still counts now, each said with its own word. Table: English form + job → Ageben. Now: LIVE `thugem` (watching) or the bare verb. Past: a channel (MEMORY `thevum`; CLUES `theyom`, PATTERN `thubom`, REPORTED `thebam` + a `-` offset); a story puts channel and offset on its first sentence only. Still counts: RESIDUE `haram`, `havem` already, `hawum` still, `huvum` stopped, FORMER `helam`. Future: PLAN `thagom` or a channel + `blral`; `blrawul` / `blrawum` about to / soon; `blruwul` just. Past moment: as-of + the same stance. Offsets count from now, or from the as-of now. -->
+<!-- Agent summary: Verbs carry no tense; an English tense = when + how you know + whether it still counts now, each said with its own word. Table: English form + job → Ageben. Now: LIVE `thugem` (watching) or the bare verb. Past: a channel (MEMORY `thevum`; CLUES `theyom`, PATTERN `thubom`, REPORTED `thebam` + a `-` offset); a story puts channel and offset on its first sentence only. Still counts: RESIDUE `haram`, `havem` already, `hawum` still, `huvum` stopped, FORMER `helam`. Future: PLAN `thagom` or a channel + `blral`; `blrawul` / `blrawum` about to / soon; `blruwul` just. Past moment: as-of + the same word. Offsets count from now, or from the as-of now. Can't tell which row → say less: leave out the *still counts* word; undated past → `blrul` (*earlier*) after the channel (`zazozon thebam blrul vowurol.`); can't say how you know → no channel. -->
 
 **Needs:** [How you know](/evidentiality#evidentiality) · [Forecasts](/evidentiality#forecast) · [Dated channel](/dated-channel#counting-from-now) · [Just and soon](/special-values#just-short) · [RESIDUE and FORMER](/residue-and-former#residue) · [Already, still, not yet](/already-still-yet#stage-of-change) · [*as-of*](/as-of#as-of)
 
@@ -28,7 +28,7 @@ An English tense answers up to three questions at once: *when* the event happens
 | *has walked* | the outcome still counts | RESIDUE **`haram`** |
 | *has already walked* | the change has come | **`havem`** |
 | *has walked before* / *has never walked* | at least once / not once | **`havem`** + **`har`** / **`hal`** alone ([ever / never](/already-still-yet#ever-never)) |
-| *had walked* | as of a past moment | [*as-of*](/as-of#as-of) plus the same stance |
+| *had walked* | as of a past moment | [*as-of*](/as-of#as-of) plus the same word |
 | *is walking* | it is in view | LIVE **`thugem`** |
 | *is walking* | they are in the middle of it | the event root on `/ɡ/`: `zazozon gowurol` ([in progress](/predication#in-progress)) |
 | *is still walking* | the state goes on | **`hawum`** |
@@ -40,10 +40,13 @@ An English tense answers up to three questions at once: *when* the event happens
 | *just walked* | a hair before now | **`blruwul`** on a channel |
 | *was going to walk* | intention as of a past moment | PLAN + *as-of* |
 | *used to walk* | a pattern that is not today's | FORMER **`helam`** + **`hual`** |
+| *would walk* (a past habit: *would walk every day*) | a pattern that is not today's | FORMER **`helam`** + **`hual`**, the *used to* form ([used to](#used-to)) |
 | *would walk* (if …) | a long shot | **`thohem blarl`** + **`thrul`** |
 | *would have walked* (if …) | known false | bookmark *as-of* + **`theyur`** |
 
 You can learn most of the rows by those three questions. *How you know* is a channel, the word that says how you know: in this table LIVE, MEMORY, CLUES, PATTERN, REPORTED or, for fiction, NOTIONAL. *When* is an amount after the channel. A measured amount is an offset, with `-` for time before now, and `blral` (*later*), `blrawul`, `blrawum` and `blruwul` go in the same place when you don't measure. *Still counts* is one of five words: `haram` and `havem` for an outcome that still counts or a change that has come, `hawum` and `huvum` for a state that goes on or has ended, and `helam` for a pattern that is not today's.
+
+**When you can't tell which row you mean,** say less. A *still counts* word is optional: leave it out, and the sentence makes no claim about now. If the event is past and you can't say how long ago, put `blrul` (*earlier*) after the channel, where the amount would go: `zazozon thebam blrul vowurol.` is *I hear Azozon walked*. If you can't say how you know, leave the channel out, and the sentence then doesn't say how you know ([when unsure](/knowing#when-unsure)).
 
 Every offset counts from now, or from the *as-of* now when one is set. No row needs a tense letter on the verb. The sections below take the English tenses one at a time.
 
@@ -132,11 +135,11 @@ For the third idea, keep `havem` and add **`har`** (*sometimes*) after the verb.
 **Compare with:** RESIDUE does not say the leaving was earlier. `havem` compares now with the change and dates nothing.
 
 ### Past perfect: as of a past moment {#past-perfect}
-<!-- Agent summary: English *had left* = the same stance + as-of `henam` with the past moment in `/b/`: `zalazun haram henam bl_#22,7 vudurul.` vs `zalazun haram vudurul.` (as of now). *Was going to* = PLAN + stance as-of `thenam` + the moment, since a plan is a stance; no claim about the plan now: `zuwen thagom vowurol thenam bl_#22,7.` vs `zuwen thagom vowurol.` -->
+<!-- Agent summary: English *had left* = the same word + as-of `henam` with the past moment in `/b/`: `zalazun haram henam bl_#22,7 vudurul.` vs `zalazun haram vudurul.` (as of now). *Was going to* = PLAN + stance as-of `thenam` + the moment, since a plan is a stance; no claim about the plan now: `zuwen thagom vowurol thenam bl_#22,7.` vs `zuwen thagom vowurol.` -->
 
 **Needs:** [*As-of*](/as-of#as-of) · [RESIDUE](/residue-and-former#residue) · [Plan and forecast against a snapshot](say-reasons.md#as-of-intention)
 
-English *had left* means the leaving counted *as of* an earlier moment. Write the sentence with the same stance you would use for now, and add *as-of* **`henam`** with that moment after it in `/b/`. Here is the RESIDUE sentence `zalazun haram vudurul.` from the section above, as of 22 July:
+English *had left* means the leaving counted *as of* an earlier moment. Write the sentence with the same word you would use for now, and add *as-of* **`henam`** with that moment after it in `/b/`. Here is the RESIDUE sentence `zalazun haram vudurul.` from the section above, as of 22 July:
 
 > `zalazun haram henam bl_#22,7 vudurul.`
 >
@@ -261,7 +264,7 @@ A promise is a vow, **`hwuzal`**, after the verb: `zuwen vowurol hwuzal.`, said 
 **Compare with:** a forecast always names how you know, so *it will rain* has no bare form. For *I hope it will*, see [hoping](say-reasons.md#hope-forecast).
 
 ### Everyday time words {#time-words}
-<!-- Agent summary: English time words mostly reuse the tense forms. A channel + an offset: *today* / *now* (zero days), *yesterday* / *tomorrow* (one day back / ahead), *tonight* / *last night* (+ `herom blanurul`), *recently* `blruwum`, *just now* `blruwul`, *immediately* `blrawul`, *in the future* `blral`. A word from the tense recipes: *currently* → LIVE `thugem` or the bare verb; *previously* → FORMER `helam`; *continue* → `hawum`; *ever* → `havem` + `her` under `yel`. A time named with `herom` / `halam` / `habam` + `/b/`: *during*, *after*, *prior to*, *in March*; *whenever* → `herom blual`. A word or phrase of their own: `xrowal` *finally*, `hugulom` *first*, `h+1` *one time*, `bovuvam grawal` *forever*. -->
+<!-- Agent summary: English time words mostly reuse the tense forms. About a third of the rows = a channel + an amount. A measured offset: *today* / *now* (zero days), *yesterday* / *tomorrow* (one day back / ahead), *tonight* / *last night* (+ `herom blanurul`). An unmeasured word in the same place: *recently* `blruwum`, *just now* `blruwul`, *immediately* `blrawul`, *in the future* `blral`. A word from the tense recipes: *currently* → LIVE `thugem` or the bare verb; *previously* → FORMER `helam`; *continue* → `hawum`; *ever* → `havem` + `her` under `yel`. A time named with `herom` / `halam` / `habam` + `/b/`: *during*, *after*, *prior to*, *in March*; *whenever* → `herom blual`. A word or phrase of their own: `xrowal` *finally*, `hugulom` *first*, `h+1` *one time*, `bovuvam grawal` *forever*. -->
 
 **Needs:** [Dated channel](/dated-channel#counting-from-now) · [Just and soon](/special-values#just-short) · [Now and today](/dated-channel#now) · [RESIDUE and FORMER](/residue-and-former#residue) · [Already, still, not yet](/already-still-yet#stage-of-change) · [Forecasts](/evidentiality#forecast) · [Dependent clauses](/dependents#dependent-clauses)
 
@@ -291,7 +294,9 @@ English time words (*today*, *previously*, *continue*) mostly use the same chann
 | *prior to* | **`habam`** + `/b/`: `habam blalazun` |
 | *in March* / *in 1962* / *on the 12th* | **`herom`** + a month or year in `/b/` (`herom blamalom grogel`, `herom blovuvam g_1962`); a day alone is `h_#12` ([time](/digit-strings#time)) |
 
-The rows fall into four groups. Most are a channel with an offset: *today*, *yesterday*, *tonight*, *last night*, *recently*, *immediately* and *in the future*. Some reuse a word from the tense recipes above: `thugem` for *currently*, `helam` for *previously*, `hawum` for *continue*, `havem` for *ever* (*in the past* can be either of these first two kinds). Some name a time with **`herom`**, **`halam`** or **`habam`** and a `/b/` word: *during*, *after*, *prior to*, *in March*, *whenever*, and the *at night* in *tonight*. The rest have a word or phrase of their own: *forever*, *eventually*, *once* (*one time*) and *initially*.
+The rows fall into four groups. About a third of the rows are a channel with an amount after it. *Today*, *yesterday*, *tonight* and *last night* take a measured offset. *Recently*, *immediately* and *in the future* take a word that goes in the same place when you don't measure: `blruwum`, `blrawul` and `blral`.
+
+Some reuse a word from the tense recipes above: `thugem` for *currently*, `helam` for *previously*, `hawum` for *continue*, `havem` for *ever* (*in the past* can be either of these first two kinds). Some name a time with **`herom`**, **`halam`** or **`habam`** and a `/b/` word: *during*, *after*, *prior to*, *in March*, *whenever*, and the *at night* in *tonight*. The rest have a word or phrase of their own: *forever*, *eventually*, *once* (*one time*) and *initially*.
 
 *Today* is a channel with an offset of zero days:
 
@@ -324,7 +329,7 @@ The rows fall into four groups. Most are a channel with an offset: *today*, *yes
 > "Have you ever walked?"
 
 ### Used to and would (habit) {#used-to}
-<!-- Agent summary: English *used to walk* (and *would walk* for a past habit) = a habit from an earlier time: `hual` *always* + FORMER `helam` after the verb: `zazozon hual vezuyol helam.` vs `zazozon hual vezuyol.` (today's habit). FORMER makes no claim about now, so whether the habit stopped stays open. *Would* in a condition → remote and unreal conditions, on the reasons recipe page. -->
+<!-- Agent summary: English *used to walk* (and *would walk* for a past habit) = a habit from an earlier time: `hual` *always* + FORMER `helam` after the verb: `zazozon hual vezuyol helam.` vs `zazozon hual vezuyol.` (today's habit). FORMER makes no claim about now, so whether the habit stopped stays open; *doesn't … anymore* → `huvum` in a second sentence: `zazozon hual vezuyol helam. zazozor huvum vezuyol.` *Would* in a condition → remote and unreal conditions, on the reasons recipe page. -->
 
 **Needs:** [FORMER](/residue-and-former#former-climate) · [Always](/restrictors) · [If](/causation#if)
 
@@ -342,7 +347,13 @@ English *used to walk* is a habit from an earlier time, not today's report. The 
 >
 > "Azozon always used to talk." (no claim about now)
 
-English *used to* often suggests the habit has stopped. FORMER makes no claim about now, so `helam` leaves that open.
+English *used to* often suggests the habit has stopped. FORMER makes no claim about now, so `helam` leaves that open. To say that it has stopped, add a sentence with NO LONGER **`huvum`** ([already, still, not yet](/already-still-yet#stage-of-change)):
+
+> `zazozon hual vezuyol helam. zazozor huvum vezuyol.`
+>
+> z-Azozon | h-always | v-tell | h-FORMER . z-←Azozon | h-no-longer | v-tell
+>
+> "Azozon always used to talk. Azozon doesn't talk anymore."
 
 For *would* in a condition (*if Alazun swam, Azozon would walk*), see [remote and unreal conditions](say-reasons.md#remote-unreal).
 
@@ -459,11 +470,11 @@ To ask permission, start the turn with **`yem`**: `yem zuwen vehohel hwuvam.` is
 **Compare with:** ability says someone *can*; permission says whether they *may*; MAY says it *could be*.
 
 ### Ability, possibility and permission words {#ability-words}
-<!-- Agent summary: English adjectives and verbs built on *can* / *may* reuse the modal forms. Ability `xa` on the verb or quality: *capable*, *afford*; with no single verb, `hodaxal`. Ability of the undergoer: *visible* `zodozel gwudayebexal.`, *invisible* `zodozel gwudayebexul.`; *blind* = `xu` on the one who sees. *Possible* → MAY `thomam`; *acceptable* → permission `hwuval`; *have to* → `hwuvom`; *expect* → a channel + `blral`, or `hwuvor` when custom expects it; *shall* → PLAN `thagom`. Helper *do* → no word: the verb under `yel`. -->
+<!-- Agent summary: English adjectives and verbs built on *can* / *may* reuse the modal forms. Ability `xa` on the verb or quality: *capable*, *afford*; with no single verb, `hodaxal`. Ability of the undergoer: *visible* `zodozel gwudayebexal.`, *invisible* `zodozel gwudayebexul.`; *blind* = `xu` on the one who sees. *Possible* → MAY `thomam`; *acceptable* → permission `hwuval`; *allowed* → `hwuval` a rule / `hwuvam` a person / `hwuvar` no objection; *have to* → `hwuvom`; *expect* → a channel + `blral`, or `hwuvor` when custom expects it; *shall* → PLAN `thagom`. Helper *do* → no word: the verb under `yel`. -->
 
 **Needs:** [Ability](/can-and-cant#ability) · [Can be](/can-and-cant#role-ability) · [MAY](/knowing#may) · [Permission](/permission-consent#permission) · [Forecasts](/evidentiality#forecast) · [Requirement](/permission-consent#requirement)
 
-English adjectives and verbs built on *can* and *may* take the same forms as the modals, so you reuse the forms from the section above.
+English adjectives and verbs built on *can* and *may* take the same forms as the modals, so you reuse the forms from the section above. The last rows of the table are English words that sit near them: *expect*, *shall*, *have to* and the helper *do*.
 
 | English | Ageben |
 |---------|--------|
@@ -473,6 +484,7 @@ English adjectives and verbs built on *can* and *may* take the same forms as the
 | *blind* | `zazozon gayebexul` (*can never see*) |
 | *possible* / *potentially* | MAY **`thomam`** |
 | *acceptable* / *privilege* | permission **`hwuval`** |
+| *allowed* / *permitted* / *permission* | permission: **`hwuval`** when a rule allows it, **`hwuvam`** a person, **`hwuvar`** no objection |
 | *expect* / *anticipate* | a forecast: a channel + **`blral`**; when custom expects it, **`hwuvor`** |
 | *shall* | PLAN **`thagom`** |
 | *have to* | **`hwuvom`** |
@@ -494,7 +506,7 @@ The first four rows are ability: the `xa` ending, or `xu` for *never*. *Visible*
 
 *Blind* has the same `xu` on the one who sees: `zazozon gayebexul` (*can never see*).
 
-The other rows reuse a modal or a tense form: MAY for *possible*, permission `hwuval` for *acceptable*, the forecast `blral` for *expect*, PLAN for *shall*. *Have to* is **`hwuvom`**, a person's demand, and *expect* is **`hwuvor`** when custom expects it.
+The other rows reuse a modal or a tense form, and *do* takes no word. MAY is for *possible*, and permission is `hwuval` for *acceptable*. For *allowed*, the ending says who allows it: `hwuval` a rule, `hwuvam` a person, `hwuvar` no objection. The forecast `blral` is for *expect*, and PLAN is for *shall*. *Have to* is **`hwuvom`**, a person's demand, and *expect* is **`hwuvor`** when custom expects it.
 
 English helper *do* has no word in Ageben. A question is the verb under **`yel`**:
 
@@ -509,7 +521,7 @@ English helper *do* has no word in Ageben. A question is the verb under **`yel`*
 
 **Needs:** [Requirement](/permission-consent#requirement) · [Prescription](/ought-for-a-sake#sake-force) · [Motive](/for-a-sake#sake-preference) · [Permission](/permission-consent#permission) · [Speech act](/firm-soft#firm-or-soft-act) · [Stance as-of](/as-of#stance-as-of)
 
-English *must* and *should* differ in what stands behind the demand. In Ageben you name that source: a rule, a person, custom, your own command, or a sake the act serves. Pick the row by the source.
+English *must* and *should* differ in what stands behind the demand. In Ageben you name that source: a rule, a person, custom, your own command, or a sake the act serves. Pick the row by the source. Two rows are not demands: *should* as a forecast, and *don't have to*, which is permission.
 
 | English | You mean | Ageben |
 |---------|----------|--------|
