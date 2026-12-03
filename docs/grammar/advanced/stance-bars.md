@@ -105,7 +105,7 @@ A WANT bar is the level wanted. Its ending still says how long the wanting lasts
 > "The book is lighter than I wanted."
 
 ### Who sets the bar {#who-sets-the-bar}
-<!-- Agent summary: the bar's `/b/` works as on the clause. REPORTED → the source (`zanal thebam blalazun zuol gagebem.` = than Alazun said). A say word over the act (`hwuvom`, `hwuvam`) → the person who demands or grants (`zohahal hwuvom blalazun zoel gabobem.` = as strong as Alazun demands; `zedudal hwuvam blalazun zol gral.` = more tea than Alazun allows). WANT takes no `/b/`: someone else's wants → a holder on the clause. PATTERN → whose cases set the pattern, the population compared against (`zazozon thubom blwozeluyolx zol gozuyel.` = sings well for a learner); no `/b/` → the ranked item's own usual level, or the usual case in the situation (`zazozon thubom zol gozuyel.`). On a rank join an event root on `/ɡ/` = the scale, how well the act goes. An adjective after that `/b/` describes it and narrows the population (`zazozon thubom blwozeluyolx guzemel zol gozuyel.`). -->
+<!-- Agent summary: the bar's `/b/` works as on the clause. REPORTED → the source (`zanal thebam blalazun zuol gagebem.` = than Alazun said). A say word over the act (`hwuvom`, `hwuvam`) → the person who demands or grants (`zohahal hwuvom blalazun zoel gabobem.` = as strong as Alazun demands; `zedudal hwuvam blalazun zol gral.` = more tea than Alazun allows). WANT takes no `/b/`: someone else's wants → a holder on the clause, and the whole comparison is then theirs (`zanal thalom zuol garolem theyomalazun.` = I gather Alazun finds the book lighter than they wanted). PATTERN → whose cases set the pattern, the population compared against (`zazozon thubom blwozeluyolx zol gozuyel.` = sings well for a learner); no `/b/` → the ranked item's own usual level, or the usual case in the situation (`zazozon thubom zol gozuyel.`). On a rank join an event root on `/ɡ/` = the scale, how well the act goes. An adjective after that `/b/` describes it and narrows the population (`zazozon thubom blwozeluyolx guzemel zol gozuyel.`). -->
 
 Some bars are set by someone: a source, a person who demands or grants, the people whose cases make the pattern. You name them with a `/b/` word after the bar, and that `/b/` works as it does on the clause.
 
@@ -131,7 +131,13 @@ On a [say word](/permission-consent#say-words) over the act, the `/b/` is the pe
 >
 > "There is more tea than Alazun allows."
 
-WANT takes no `/b/`. A bare WANT is your own, and for someone else's wants you put a [holder](/holder#naming-a-holder) on the clause: their name joined onto a channel or MAY.
+WANT takes no `/b/`. A bare WANT is your own, and for someone else's wants you put a [holder](/holder#naming-a-holder) on the clause: their name joined onto a channel or MAY. With a holder on the clause, the whole comparison is that person's view, not only the bar ([what belongs to the holder](/holder#what-the-holder-covers)):
+
+> `zanal thalom zuol garolem theyomalazun.`
+>
+> [z-book | th-WANT-these-days | z-rank/less | g-heavy] | th-CLUES-Alazun
+>
+> "I gather Alazun finds the book lighter than they wanted." (the ranking and the want are both Alazun's)
 
 On PATTERN the `/b/` is whose cases set the pattern: the population you compare against. With no `/b/`, PATTERN is the ranked item's own usual level, or the usual case in the situation. Compare Azozon with Azozon's own usual singing, and then with learners:
 
@@ -158,7 +164,7 @@ An adjective after that `/b/` describes it, as after any [host](/longer-chains#c
 > "Azozon sings well for a sleepy learner."
 
 ### Ranking a whole kind {#ranking-a-kind}
-<!-- Agent summary: the ranked item can be a whole kind: universal fence first, then the bar; the whole closed fence counts as the one ranked item (as an inner list inside an outer one). Open `zuam` = people of that kind, as a rule. `zazozon thubom zol hral vabezum.` = Azozon makes mistakes more often than usual vs `zuam gwuzadamul thubom zol hral vabezum.` = tired people make mistakes more often than usual. One kind against another: one kind as the item, the other in the PATTERN bar's `/b/` (`zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal.` = rested people work more successfully than exhausted people). A CLUES or PATTERN bar can take `blarl`: the next sentence is the grounds the bar was worked out from. -->
+<!-- Agent summary: the ranked item can be a whole kind: universal fence first, then the bar; the whole closed fence counts as the one ranked item (as an inner list inside an outer one). Open `zuam` = people of that kind, as a rule. `zazozon thubom zol hral vabezum.` = Azozon makes mistakes more often than usual vs `zuam gwuzadamul thubom zol hral vabezum.` = tired people make mistakes more often than usual. One kind against another: one kind as the item, the other in the PATTERN bar's `/b/` (`zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal.` = rested people work more successfully than exhausted people). A CLUES or PATTERN bar can take `blarl`: the next sentence is the grounds the bar was worked out from; `blarl` goes right after the bar, and the grounds start after the scale word and run to the end (`zanal theyom blarl zol garolem zanal gamezem.` = the book is heavier than I worked out from its being small). -->
 
 So far the ranked item has been one person or thing. It can also be a whole kind. Write the [universal fence](/universals-domains#universals-domains-generics) first, then the bar: the whole closed fence counts as the one ranked item, the way an inner list sits inside an outer one ([fence nesting](/list-structure#fence-nesting)). Open `zuam` is *people of that kind, as a rule*.
 
@@ -184,10 +190,16 @@ To rank one kind against another, keep one kind as the item and put the other in
 >
 > "Rested people work more successfully than exhausted people."
 
-A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from.
+A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from. Write `blarl` right after the bar; the grounds sentence starts after the scale word and runs to the end, so use this when the comparison is the whole claim.
+
+> `zanal theyom blarl zol garolem zanal gamezem.`
+>
+> [z-book | [th-CLUES | bl-that-clause] | z-rank/more | g-heavy] | z-book | g-small
+>
+> "The book is heavier than I worked out from its being small."
 
 ### Ability, rules, and hopes as the bar {#limits-and-hopes}
-<!-- Agent summary: ABIL: `oda` as the bar = the limit of what can be done; a tie against `hodaxal` = *as … as possible* (`zalazun hodaxal zoel hadurom vowurol.`); the ability vowel = how fixed the limit is: `zol` against `hodaxol` = more than can be done for now, against `hodaxul` = more than could ever be done. Requirement as the bar = the demand, a tie meets it (`zohahal hwuvol zoel gabobem.`); permission = the limit, `zol` goes over it (`zedudal hwuval zol gral.`). The say word's ending says whose say, as on a sentence: `-l` a rule, `-m` a person said so, `-r` custom or what is tolerated (`zohahal hwuvor zoel gabobem.` = as strong as is customary; `hwuvar` = than tolerated). Consent `hwudam` = the agreed terms (`zedudal hwudam zol gral.` = more tea than agreed). Speaker attitude as the bar = the case hoped for or feared (`zanal theguyom zol gagebem.`, `zanal thewemum zuol gagebem.`). Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars; *more than decided* = the plan bar `thagom`. -->
+<!-- Agent summary: ABIL: `oda` as the bar = the limit of what can be done; a tie against `hodaxal` = *as … as possible* (`zalazun hodaxal zoel hadurom vowurol.`); the ability vowel = how fixed the limit is: `zubobal hodaxol zol gral.` = the job is more than can be done for now, `zubobal hodaxul zol gral.` = more than could ever be done. Requirement as the bar = the demand, a tie meets it (`zohahal hwuvol zoel gabobem.`); permission = the limit, `zol` goes over it (`zedudal hwuval zol gral.`). The say word's ending says whose say, as on a sentence: `-l` a rule, `-m` a person said so, `-r` custom or what is tolerated (`zohahal hwuvor zoel gabobem.` = as strong as is customary; `hwuvar` = than tolerated). Consent `hwudam` = the agreed terms (`zedudal hwudam zol gral.` = more tea than agreed). Speaker attitude as the bar = the case hoped for or feared (`zanal theguyom zol gagebem.`, `zanal thewemum zuol gagebem.`). Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars; *more than decided* = the plan bar `thagom`. -->
 
 **Ability.** The ability word [`oda`](/can-and-cant#ability-fallback) is the *can* for when there is no single verb to put it in. As the bar it is the limit of what can be done, so a tie against `hodaxal` is *as … as possible*:
 
@@ -197,7 +209,19 @@ A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): 
 >
 > "Alazun walks as hastily as possible."
 
-The ability vowel says how fixed that limit is. `xo` is *can't just for now*, so rank `zol` against `hodaxol` is *more than can be done for now*. `xu` is *can never*, and against `hodaxul` the same rank is *more than could ever be done*.
+The ability vowel says how fixed that limit is. `xo` is *can't just for now*, so rank `zol` against `hodaxol` is *more than can be done for now*. `xu` is *can never*, and against `hodaxul` the same rank is *more than could ever be done*. Watch the vowel after `x` in this pair:
+
+> `zubobal hodaxol zol gral.`
+>
+> [z-job | h-ABIL-unable-temporary | z-rank/more | g-amount]
+>
+> "The job is more than can be done for now."
+
+> `zubobal hodaxul zol gral.`
+>
+> [z-job | h-ABIL-unable-irreversible | z-rank/more | g-amount]
+>
+> "The job is more than could ever be done."
 
 **Rules and permission.** A requirement as the bar is the demand, and a tie meets it. A permission is the limit, and rank `zol` goes over it.
 

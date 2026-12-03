@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- vague-amounts.md
 # Many and few {#many-and-few}
 
 ### Vague amounts (*many* / *few*) {#vague-amounts}
-<!-- Agent summary: *many* / *few* / *often* / *late* = a comparison against a named bar: a `/th/` stance word right before the rank join, then the scale (`gral` amount, `hral` how often, `bral` when). Than usual → PATTERN `thubom`: `zogozelx thubom zol gral vuzuvem.` = there are many cats (more than usual), `zuol` = few (`zogozelx thubom zuol gral vuzuvem.`); `zazozon thubom zol hral vowurol.` = often, `zuol` = rarely; `zazozon thubom zol bral vavurol.` = late, `zuol` = early. `thubom` with no `/b/` = than usual for the same person or thing. Against a need or a limit → a met sake bar (`thudatham`): `zol` too much (`zedudal thudatham zol gral vuzuvem.`), `zoel` enough (`zedudal thudatham zoel gral vuzuvem.`), `zuol` not enough; with `bral`, `zol` too late, `zuol` too soon, too early (`zazozon thudatham zuol bral vavurol.`). The bar is never dropped: single-item `zogozelx zol gral` = the most cats (a superlative). `thubom` after the comparison = the channel of the whole claim (`zazozon zol hral vowurol thubom.` = Azozon walks the most often, going by the pattern). -->
+<!-- Agent summary: *many* / *few* / *often* / *late* = a comparison against a named bar: a `/th/` stance word right before the rank join, then the scale (`gral` amount, `hral` how often, `bral` when). Than usual → PATTERN `thubom`: `zogozelx thubom zol gral vuzuvem.` = there are many cats (more than usual), `zuol` = few (`zogozelx thubom zuol gral vuzuvem.`); `zazozon thubom zol hral vowurol.` = often, `zuol` = rarely; `zazozon thubom zol bral vavurol.` = late, `zuol` = early. `thubom` with no `/b/` = than usual for the same person or thing, or the usual case in the situation; `thubom` + a `/b/` word = than is usual for those people or things (`zazozon thubom bleyelx zol hral vowurol.` = more often than people usually do). Against a need or a limit → a met sake bar (`thudatham`): `zol` too much (`zedudal thudatham zol gral vuzuvem.`), `zoel` enough (`zedudal thudatham zoel gral vuzuvem.`), `zuol` not enough; with `bral`, `zol` too late, `zuol` too early (*too soon*) (`zazozon thudatham zuol bral vavurol.`). The bar is never dropped: single-item `zogozelx zol gral` = the most cats (a superlative). `thubom` after the comparison = the channel of the whole claim (`zazozon zol hral vowurol thubom.` = Azozon walks the most often, going by the pattern). -->
 
 English *many*, *few*, *often*, and *late* rank against an unstated baseline, and *too much* and *too late* against an unstated need or limit. Ageben always names what you measure against. That is the [bar](bars.md#bars), here a `/th/` stance word right before the rank join, where a second name would go. After the join comes the scale you already know: `gral` for [amount](comparative-arity.md#amount-scale), `hral` for the [frequency scale](comparative-arity.md#frequency-scale), or `bral` for the [time scale](comparative-arity.md#time-scale). The sentence then says what *many* or *late* is measured against.
 
@@ -61,7 +61,7 @@ When you measure against a need or a limit, the bar is a [met sake word](bars.md
 >
 > "There is enough tea."
 
-On the time scale, the same bar with `zol` is *too late*, and with `zuol` it is *too soon* or *too early*:
+On the time scale, the same bar with `zol` is *too late*, and with `zuol` it is *too early* (English also says *too soon*):
 
 > `zazozon thudatham zuol bral vavurol.`
 >
@@ -77,9 +77,9 @@ On the time scale, the same bar with `zol` is *too late*, and with `zuol` it is 
 | *late* / *early* | PATTERN `thubom`, `zol` / `zuol` with `bral` |
 | *than usual* (the same person or thing) | PATTERN `thubom` with no `/b/` |
 | *too much* / *enough* / *not enough* | a met sake bar (`thudatham`), `zol` / `zoel` / `zuol` |
-| *too late* / *too soon* | a met sake bar (`thudatham`), `zol` / `zuol` with `bral` |
+| *too late* / *too early* (*too soon*) | a met sake bar (`thudatham`), `zol` / `zuol` with `bral` |
 
-To choose the bar, ask what you measure against: `thubom` for more or less than usual, and a sake bar for more or less than is needed. In the *than usual* row, `thubom` has no `/b/` word on it, and the usual is then that of the same person or thing: in the *often* example, Azozon walks more often than Azozon usually does.
+To choose the bar, ask what you measure against: `thubom` for more or less than usual, and a sake bar for more or less than is needed. In the *than usual* row, `thubom` has no `/b/` word on it, and the usual is then the same person's or thing's own, or the usual case in the situation: in the *often* example, Azozon walks more often than Azozon usually does. A `/b/` word right after `thubom` names whose cases set the usual instead, the people or things you compare against: `zazozon thubom bleyelx zol hral vowurol.` is *Azozon walks more often than people usually do*.
 
 The bar is never dropped: a single-item `zogozelx zol gral` already means *the most cats* (a [superlative](/comparatives#superlatives)), so a sentence without the bar says something else. Where you put the bar matters too. Right before the rank join, `thubom` is the bar, and after the comparison it is the channel of the whole claim, the way you know it:
 

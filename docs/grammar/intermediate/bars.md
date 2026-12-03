@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- bars.md
 English *more than planned*, *sleepier than usual*, *enough*, and *too much* compare against what a plan, an expectation, or a need sets, not against another thing. Ageben writes the plan, expectation, or need as a stance word in the place of the second name. There it is the bar: the value you rank against. With a plan word the bar gives *than planned*, with a channel it gives *than usual*, and with a sake word it gives *enough* and *too*.
 
 ### Comparing against a stance (bars) {#bars}
-<!-- Agent summary: bar = a `/th/` stance word, or an intention adverb on `/h/`, in the second name's place right before a rank join: the value that stance sets, what you rank against; there it is not a stance on the whole sentence. `zazozon thagom zol bral vavurol.` = later than planned; `zuol` below the bar (`zazozon thagom zuol bral vavurol.` = earlier than planned); `zoel` at the bar (`zazozon dodelx thagom doel gral vozedal.` = as many strawberries as planned); the open `-m` joins work too (`doem` = about as many as planned); the bar keeps its own ending. Same word after the fence = a stance on the whole claim, and one ranked name = a superlative: `zazozon zol bral vavurol thagom.` = I plan for Azozon to arrive last. One item against one bar: no second name, no second bar. Object or recipient fence the same way (`zazozon dodelx thagom dol gral vozedal.`, `zazozon vezuyol balazun thagom bol hral.`). A hook and its `/b/` on the ranked item go right before the bar (`zanal em buwen thagom zol garolem.`). A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`). -->
+<!-- Agent summary: bar = a `/th/` stance word, or an intention adverb on `/h/` that sets a level (`zazozon dodelx hodaxal doel gral vozedal.` = as many strawberries as possible), in the second name's place right before a rank join: the value that stance sets, what you rank against; there it is not a stance on the whole sentence. `zazozon thagom zol bral vavurol.` = later than planned; `zuol` below the bar (`zazozon thagom zuol bral vavurol.` = earlier than planned); `zoel` at the bar (`zazozon dodelx thagom doel gral vozedal.` = as many strawberries as planned); the open `-m` joins work too (`doem` = about as many as planned); the bar keeps its own ending. Same word after the fence = a stance on the whole claim, and one ranked name = a superlative: `zazozon zol bral vavurol thagom.` = I plan for Azozon to arrive last. One item against one bar: no second name, no second bar. Object or recipient fence the same way (`zazozon dodelx thagom dol gral vozedal.`, `zazozon vezuyol balazun thagom bol hral.`). A hook and its `/b/` on the ranked item go right before the bar (`zanal em buwen thagom zol garolem.`). A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`). -->
 
 English *more than planned* and *later than planned* rank one thing against a value that a stance sets: the plan sets how much and when, and no second person is in the comparison. In Ageben you write the `/th/` stance word where the second name would go, right before the rank join (`zol` in *more than*). In that place the stance word is called the **bar**. A join closes everything before it, so the bar is inside the comparison and says what you rank against. There it doesn't give your stance on the whole sentence.
 
@@ -75,7 +75,13 @@ A [hook](/hooks) and its `/b/` on the ranked item go right before the bar, the w
 >
 > "This book is heavier than planned."
 
-An [intention adverb](/can-and-cant#intention-adverbs) can be the bar in the same place. That's an `/h/` word about the whole claim, as a stance is.
+An [intention adverb](/can-and-cant#intention-adverbs) that sets a level can be the bar in the same place. That's an `/h/` word about the whole claim, as a stance is. The ability word `hodaxal` (can) sets the most that can be done, so a tie against it is *as … as possible*:
+
+> `zazozon dodelx hodaxal doel gral vozedal.`
+>
+> z-Azozon | [d-strawberry-x | h-ABIL-able | d-equal-rank | g-amount] | v-eat
+>
+> "Azozon eats as many strawberries as possible."
 
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English |
