@@ -328,6 +328,21 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("zazozon dogozel wodaxam guzemel vayebel.", "z-Azozon | [d-cat | [w-ABIL-able.abstract | g-sleepy]] | v-see");
   });
 
+  it("a speech verb ends in -rn and reads the same in any place (stand-in-roles.md#speech-act-verbs)", () => {
+    expectLine("zazozon vaorn zalazun vehohel.", "z-Azozon | v-confirm | z-Alazun | v-sit");
+    expectLine("zazozon vuorn zalazun vehohel.", "z-Azozon | v-deny | z-Alazun | v-sit");
+    expectLine("zazozon vaern zazozon vehohel.", "z-Azozon | v-agree | z-Azozon | v-sit");
+    expectLine("zazozon vuern zazozon vehohel.", "z-Azozon | v-decline-to | z-Azozon | v-sit");
+    expectLine("zazozon vuarn zalazun vehohel.", "z-Azozon | v-reject-premise | z-Alazun | v-sit");
+    // As `varn` does: with a point-back, with `darl`, and at the end of a sentence.
+    expectLine("zazozon vaorn darth.", "z-Azozon | v-confirm | d-that-same-claim");
+    expectLine("zazozon vaorn darl zalazun vehohel.", "z-Azozon | v-confirm | d-that-clause | z-Alazun | v-sit");
+    expectLine("zazozon vaorn.", "z-Azozon | v-confirm");
+    // Two vowels on -n is the list verb, whatever follows it (list-verbs.md#list-verbs).
+    expectLine("durewem vaon zazozon.", "d-workaround | v-starts-with | z-Azozon");
+    expectLine("zazozon vaon darth.", "z-Azozon | v-starts-with | d-that-same-claim");
+  });
+
   it("a verbless clause's predicate stays a clause-level sister of its subject", () => {
     // glosses.md#phrase-brackets: roles at clause level stay flat, with or without a following /h/ word.
     expectLine("zazozon godozel hual.", "z-Azozon | g-dog | h-always");

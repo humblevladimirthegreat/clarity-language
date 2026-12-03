@@ -46,7 +46,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 **1.** *Alazun denies that the child is sleepy.*
 
 ::: details Show answer
-`zalazun vuon zohoyol guzemel.`
+`zalazun vuorn zohoyol guzemel.`
 
 z-Alazun | v-deny | z-child | g-sleepy
 

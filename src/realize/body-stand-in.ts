@@ -11,7 +11,7 @@ import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 const speechActGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
 
 /**
- * A speech-act verb's surface (`vaon`, stand-in-roles.md#speech-act-verbs) → its leaf gloss (`v-confirm`), from the
+ * A speech-act verb's surface (`vaorn`, stand-in-roles.md#speech-act-verbs) → its leaf gloss (`v-confirm`), from the
  * gloss index's closed forms, as act words' are (acts.ts).
  */
 function speechActGloss(surface: string, tables: ClassifyTables): string | undefined {
@@ -19,7 +19,7 @@ function speechActGloss(surface: string, tables: ClassifyTables): string | undef
   if (!map) {
     map = new Map();
     for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
-      for (const form of surfaces) if (/^v[aeiou]{1,2}r?n$/.test(form) && !map.has(form)) map.set(form, gloss);
+      for (const form of surfaces) if (/^v[aeiou]{1,2}rn$/.test(form) && !map.has(form)) map.set(form, gloss);
     }
     speechActGlosses.set(tables, map);
   }
@@ -43,7 +43,7 @@ export type StandInWords = {
    */
   role: (term: MeaningTerm, letter: string) => boolean;
   /**
-   * A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs: `vaon`, *confirm
+   * A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs: `vaorn`, *confirm
    * that*): its leaf, by its link's vowels and ending, with the clause kept for right after it; undefined for any
    * other verb.
    */

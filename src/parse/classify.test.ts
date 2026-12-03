@@ -126,6 +126,11 @@ describe("classify", () => {
     assert.equal(word.ending, "rl");
   });
 
+  it("a /v/ word on -rn is a speech verb with one vowel or two; two vowels on -n is the list verb (stand-in-roles.md#speech-act-verbs)", () => {
+    for (const verb of ["varn", "vern", "vorn", "vurn", "vaorn", "vuorn", "vaern", "vuern", "vuarn"]) expectReading(verb, "standInNamed");
+    for (const verb of ["vaon", "vuon", "vaen", "vuen", "vuan"]) expectReading(verb, "listVerb");
+  });
+
   it("restrictor on defined core hal", () => {
     expectReading("hal", "restrictor");
   });

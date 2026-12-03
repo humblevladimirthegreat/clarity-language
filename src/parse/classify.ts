@@ -182,7 +182,7 @@ const STAND_IN_SERIES = new Set(["a", "o", "e", "u"]);
 /**
  * Which stand-in a word is, if any: forward (`darl` / `barl` / …, the slot the next sentence fills),
  * back (`darth` / `durth` / …, that same content already said), or a lexicalized name
- * (one-vowel `-rn`, or stacked-vowel verb `-n`).
+ * (`-rn`: one vowel on any role letter, `varn` / `darn`, or two vowels on `/v/`, `vaorn`).
  */
 export function standInKind(word: MorphWord): StandInKind | undefined {
   if (word.family.kind !== "joinMarker") return undefined;
@@ -193,7 +193,8 @@ export function standInKind(word: MorphWord): StandInKind | undefined {
     if (word.ending === "rth") return "back";
   }
   if (!NAMED_STAND_IN_SERIES.has(series)) return undefined;
-  const named = (series.length === 1 && word.ending === "rn") || (word.pos === "v" && series.length > 1 && word.ending === "n");
+  // Two vowels take `-rn` on `/v/` only (`vaorn` confirm); `vaon` is always the list verb (list-verbs.md#list-verbs).
+  const named = word.ending === "rn" && (series.length === 1 || word.pos === "v");
   return named ? "named" : undefined;
 }
 

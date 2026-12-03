@@ -15,9 +15,9 @@ Inbound links: npm run page-refs -- stand-in-roles.md
 English verbs such as *confirm* and *deny* name a speech act. Ageben builds them from a stand-in with the ending `-rn` on `/v/`, and the following sentence is the content you confirm or deny. English *it is … that* puts a whole sentence in the subject role, and a `/z/` stand-in does the same.
 
 ### Verbs that name a speech act {#speech-act-verbs}
-<!-- Agent summary: speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn` (`-n` after two vowels) on `/v/`; the following sentence is its content, so you make that speech act or report it. One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit. Two vowels accept or reject: `vaon` confirm / `vuon` deny a statement, `vaen` agree to / `vuen` decline a proposed action, `vuan` dispute the premise behind a question or claim. One fixed form per content type, no locked / open pair. Another role letter → the following sentence fills that role: `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits). The following sentence has its own subject when the content type requires one, as after `darl` / `derl`. Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`); the fixed word = the act (confirming, denying) is the event. -->
+<!-- Agent summary: speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn` on `/v/`; the following sentence is its content, so you make that speech act or report it. One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit. Two vowels accept or reject: `vaorn` confirm / `vuorn` deny a statement, `vaern` agree to / `vuern` decline a proposed action, `vuarn` dispute the premise behind a question or claim. Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer. Content already said → `darth` after the verb (`zazozon vaorn darth.` = Azozon confirms it). One fixed form per content type, no locked / open pair. Another role letter → the following sentence fills that role: `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits). The following sentence has its own subject when the content type requires one, as after `darl` / `derl`. Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`); the fixed word = the act (confirming, denying) is the event. -->
 
-English has verbs that name a speech act as the event: *state*, *confirm*, *deny*, *agree*, as in *Azozon confirms it* or *I deny that …*. Ageben builds them from the [stand-ins](/stand-in-vowels#stand-in), the short words such as `darl` that stand for the following sentence. A stand-in's vowel says what kind of content follows, and its first letter says which role that content fills. Both still hold here. What's new is the ending: `-rn`, or `-n` after two vowels, as in `vaen`.
+English has verbs that name a speech act as the event: *state*, *confirm*, *deny*, *agree*, as in *Azozon confirms it* or *I deny that …*. Ageben builds them from the [stand-ins](/stand-in-vowels#stand-in), the short words such as `darl` that stand for the following sentence. A stand-in's vowel says what kind of content follows, and its first letter says which role that content fills. Both still hold here. What's new is the ending `-rn`.
 
 On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it. With one vowel, the verb says what kind of content the sentence is, with the same four vowels as on a stand-in: `a` a statement, `e` a question, `o` an instruction, `u` something to avoid. Watch the vowel in this pair:
 
@@ -44,35 +44,35 @@ A stand-in comes in two forms, locked `-rl` when the next sentence is the whole 
 | **`vern`** | question-like (`e`) | *question…* |
 | **`vorn`** | instruction-like (`o`) | *command…* |
 | **`vurn`** | avoidance-like (`u`) | *prohibit…* |
-| **`vaon`** | accepts a statement | *confirm that…* |
-| **`vuon`** | rejects a statement | *deny that…* |
-| **`vaen`** | accepts a proposed action | *agree to…* |
-| **`vuen`** | rejects a proposed action | *decline to…* |
-| **`vuan`** | rejects the premise behind a question or claim | *dispute the premise that…* |
+| **`vaorn`** | accepts a statement | *confirm that…* |
+| **`vuorn`** | rejects a statement | *deny that…* |
+| **`vaern`** | accepts a proposed action | *agree to…* |
+| **`vuern`** | rejects a proposed action | *decline to…* |
+| **`vuarn`** | rejects the premise behind a question or claim | *dispute the premise that…* |
 
-The five verbs with two vowels accept or reject something. Here is a pattern to learn them by: the first vowel is `a` when the verb accepts and `u` when it rejects, and the second vowel is `o` for a statement, `e` for a proposed action, and `a` for a premise. Watch the first vowel in this pair:
+The five verbs with two vowels accept or reject something. Here is a pattern to learn them by: the first vowel is `a` when the verb accepts and `u` when it rejects, and the second vowel is `o` for a statement, `e` for a proposed action, and `a` for a premise. These are the vowel pairs of the [polar words](/polar-inventory#the-six-polar-words), so each verb names the act of giving that answer: `vaorn` goes with `yaol` (*true*), `vuorn` with `yuol` (*false*), `vaern` with `yael` (*sure*), `vuern` with `yuel` (*not that*), and `vuarn` with `yual` (*the question doesn't apply*). Watch the first vowel in this pair:
 
-> `zazozon vaon zalazun vehohel.`
+> `zazozon vaorn zalazun vehohel.`
 >
 > z-Azozon | v-confirm | z-Alazun | v-sit
 >
 > "Azozon confirms that Alazun sits."
 
-> `zazozon vuon zalazun vehohel.`
+> `zazozon vuorn zalazun vehohel.`
 >
 > z-Azozon | v-deny | z-Alazun | v-sit
 >
 > "Azozon denies that Alazun sits."
 
-`vaen` and `vuen` do the same for a proposed action:
+`vaern` and `vuern` do the same for a proposed action:
 
-> `zazozon vaen zazozon vehohel.`
+> `zazozon vaern zazozon vehohel.`
 >
 > z-Azozon | v-agree | z-Azozon | v-sit
 >
 > "Azozon agrees to sit."
 
-> `zazozon vuen zazozon vehohel.`
+> `zazozon vuern zazozon vehohel.`
 >
 > z-Azozon | v-decline-to | z-Azozon | v-sit
 >
@@ -80,7 +80,15 @@ The five verbs with two vowels accept or reject something. Here is a pattern to 
 
 In both of these, `zazozon` appears twice where English says only *to sit*. The sentence after one of these verbs has its own subject when the chosen content type requires one, as it does after `darl` / `derl`.
 
-`vuan` rejects the premise behind a question or claim, the thing it takes for granted: `zazozon vuan zalazun vehohel.` is *Azozon disputes the premise that Alazun sits.*
+`vuarn` rejects the premise behind a question or claim, the thing it takes for granted: `zazozon vuarn zalazun vehohel.` is *Azozon disputes the premise that Alazun sits.*
+
+When the content has already been said, put [`darth`](/stand-in-vowels#stand-in-back) after the verb, where English says *it*:
+
+> `zazozon vaorn darth.`
+>
+> z-Azozon | v-confirm | d-that-same-claim
+>
+> "Azozon confirms it."
 
 Use the same vowels with another role letter when the following sentence fills that role: an object, a described property, or another role the clause allows. The stand-in then becomes a fixed word for that kind of content. As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*. Watch the ending of the `/d/` word in this pair:
 
@@ -185,7 +193,7 @@ z-Azozon | v-see | d-statement | z-Ahelan | v-sit
 **3.** *Alazun confirms that Azozon sees the ticket.*
 
 ::: details Show answer
-`zalazun vaon zazozon vayebel dodenol.`
+`zalazun vaorn zazozon vayebel dodenol.`
 
 z-Alazun | v-confirm | z-Azozon | v-see | d-ticket
 :::
@@ -193,7 +201,7 @@ z-Alazun | v-confirm | z-Azozon | v-see | d-ticket
 **4.** *Ahelan declines to pay.*
 
 ::: details Show answer
-`zahelan vuen zahelan varal.`
+`zahelan vuern zahelan varal.`
 
 z-Ahelan | v-decline-to | z-Ahelan | v-pay
 :::
@@ -216,7 +224,7 @@ z-Azozon | v-prohibit | z-Alazun | v-sit
 *Azozon prohibits Alazun from sitting.*
 :::
 
-**3.** `zahelan vuon zazozon varal.`
+**3.** `zahelan vuorn zazozon varal.`
 
 ::: details Show answer
 z-Ahelan | v-deny | z-Azozon | v-pay
@@ -246,7 +254,7 @@ z-Azozon | v-command | z-Alazun | v-sit
 
 #### What changes {#advanced-what-changes}
 
-**1.** `zalazun vaen zalazun varal.` / `zalazun vuen zalazun varal.`
+**1.** `zalazun vaern zalazun varal.` / `zalazun vuern zalazun varal.`
 
 ::: details Show answer
 z-Alazun | v-agree | z-Alazun | v-pay

@@ -41,7 +41,7 @@ describe("realizer residue", () => {
     assert.deepEqual(realized("zazozon vowurol dahelan vayebel val."), ["zazozon vowurol dahelan vayebel val."]);
   });
   it("writes a speech-act verb with its content right after it (stand-in-roles.md#speech-act-verbs)", () => {
-    assert.deepEqual(realized("zazozon vaon zalazun vehohel."), ["zazozon vaon zalazun vehohel."]);
+    assert.deepEqual(realized("zazozon vaorn zalazun vehohel."), ["zazozon vaorn zalazun vehohel."]);
     assert.deepEqual(realized("zazozon varn zalazun vehohel."), ["zazozon varn zalazun vehohel."]);
   });
   it("writes a plain greeting as the name alone (word-endings.md#greeting)", () => {
