@@ -6,16 +6,22 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #and-lists-a: 13 construction homes, 1 interpreter row, 1 interpreter class
-- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes
-- #choice-e: 1 construction home, 1 interpreter row, 1 interpreter class
-- #standalone-phrase: 4 construction homes, 1 interpreter row, 1 interpreter class
-- #negation-u: 4 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key
-- #everything-ua: 1 construction home, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 1 canonical choice
-- #rank-o: 1 construction home, 1 interpreter row, 1 interpreter class
+- #joins: 5 grammar row cites (src/grammar/)
+- #and-lists-a: 13 construction homes, 1 interpreter row, 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #right-close: 9 construction homes, 2 rejections, 3 interpreter rows, 3 interpreter classes, 14 grammar row cites (src/grammar/)
+- #choice-e: 1 construction home, 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
+- #standalone-phrase: 4 construction homes, 1 interpreter row, 1 interpreter class, 6 grammar row cites (src/grammar/)
+- #negation-u: 4 construction homes, 1 interpreter row, 1 interpreter class, 1 frame key, 8 grammar row cites (src/grammar/)
+- #everything-ua: 1 construction home, 2 interpreter rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 1 canonical choice, 7 grammar row cites (src/grammar/)
+- #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
+- #new-member-in-a-command: 1 grammar row cite (src/grammar/)
+- #rank-o: 1 construction home, 1 interpreter row, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #set-joins-and-rank-joins: 1 canonical choice
-- #unspecified-member-r-phrase: 1 construction home, 2 rejections, 1 canonical choice
-- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class, 2 boundary cells, 1 grammar row cite (src/grammar/)
+- #unspecified-member-r-phrase: 1 construction home, 2 rejections, 1 canonical choice, 7 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class, 2 boundary cells, 16 grammar row cites (src/grammar/)
+- #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
+- #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- joins.md
 -->
 

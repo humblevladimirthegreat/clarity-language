@@ -6,9 +6,16 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #universals-domains-generics: 1 rejection, 2 interpreter rows, 2 interpreter classes, 1 frame key
-- #kind-reference: 1 construction home, 1 interpreter row, 1 interpreter class, 1 canonical choice
-- #bound-tags: 1 construction home, 4 rejections, 5 boundary cells
+- #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
+- #universals-domains-generics: 1 rejection, 2 interpreter rows, 2 interpreter classes, 1 frame key, 9 grammar row cites (src/grammar/)
+- #not-every: 14 grammar row cites (src/grammar/)
+- #kind-reference: 1 construction home, 1 interpreter row, 1 interpreter class, 1 canonical choice, 6 grammar row cites (src/grammar/)
+- #generic-neighbors: 3 grammar row cites (src/grammar/)
+- #kind-domains: 2 grammar row cites (src/grammar/)
+- #bound-tags: 1 construction home, 4 rejections, 5 boundary cells, 15 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
+- #intermediate-ageben-to-english: 4 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- universals-domains.md
 -->
 

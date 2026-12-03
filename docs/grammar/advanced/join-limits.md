@@ -4,7 +4,11 @@ band: advanced
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #allowed-joins-by-pos: 1 rejection
+- #join-limits: 1 grammar row cite (src/grammar/)
+- #allowed-joins-by-pos: 1 rejection, 6 grammar row cites (src/grammar/)
+- #constraints: 7 grammar row cites (src/grammar/)
+- #advanced-fix-it: 1 grammar row cite (src/grammar/)
+- #rare-arities-and-edge-readings: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- join-limits.md
 -->
 
