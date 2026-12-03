@@ -16,6 +16,8 @@ https://discord.gg/CAMGw2Akhc
 -cheat sheet distinguish cue vs exact match
 -change llms.txt to download the reader instead of parser?
 -English to abegen cards
+-consider yael vs yaerl vs yaern
+-optimize verify
 
 grammar tables order (suggested 2026-12-03; why it goes there):
 1. grammar-tables-first-families: position field, positions survey, first one or two families. Changes no engine output. (executable-grammar-tables is the finished pilot, kept as its record)
