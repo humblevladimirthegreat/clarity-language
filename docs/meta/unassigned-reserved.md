@@ -214,7 +214,7 @@ Source: [pronouns.md](/pronouns#role-pointers)
 - **closed (D-24):** a role pointer on `/y/` / `/x/`.
 - **open:** a new-one pointer (**-l**) with pointer vowel `u`, or after a special, topic or generic pronoun (`zwuzul`). A new-one pointer copies a kind, and an unsaid filler or a conversation role has none. Parser: `pointerNewUnsaid`, `pointerNewSpecial`.
 - **open:** a share (**-m**) with pointer vowel `o` or with **-x** (`zwuzom`, `zwuzemx`). A share is a part of an event, so it names no group and cannot be the very event it describes. Parser: `pointerShareSelf`, `pointerSharePlural`.
-- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** a role pointer in a holder seam or as a viewpoint lateral's facing anchor (`theyemwuzer`, `howuhethwuzer`). Resume the person instead (`theyomazozor`, `hewuhothazozor`). Parser: `holderSeamW`, no word.
+- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** a role pointer in a holder seam or as a viewpoint lateral's facing anchor (`theyomwuzer`, `howuhethwuzer`). Resume the person instead (`theyomazozor`, `hewuhothazozor`). Parser: `holderSeamW`, no word.
 - **closed:** `dwugar`, `dwuwar`. No clause names a resulting state or an amount for *the other* to differ from. Parser: `pointerOtherState`, `pointerOtherExtent`.
 
 ## Tag pronouns
@@ -233,7 +233,7 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 - **closed (D-73):** a tag on the `zul` that denies a `zual` fence (`zual gogozel zul zwal`). The denial leaves no member to name; *some cat A does not …* is `zogozel zwal … vul`. Parser: `tagNegatedEvery`.
 - **closed (D-70):** a bare tag **-n** while a **-l** assignment holds that tag (`zodozel zwal vowurol. zwan vayebel.`), and a pair or **-x** on **-n** over such a tag (`zwaon`, `zwanx`), also when the pair's other tag is free. Parser: `tagNameHeld`.
 - **closed (D-74):** a pair on **-n** with one tag free and one held by a `zwan` (`zeyel zwan vowurol. zwaon veruvol.`). A pair's two tags are in the same state: both free (it brings two people in) or both held by a `zwan` (it recalls them); *A and a new person O* is `zwan zeyel zwon zam`. Parser: `tagPairMixed`.
-- **closed (D-56):** a tag in a holder seam (`theyemwar`). Parser: `holderSeamW`.
+- **closed (D-56):** a tag in a holder seam (`theyomwar`). Parser: `holderSeamW`.
 
 ## Role letter + `w` + vowel + consonant
 
