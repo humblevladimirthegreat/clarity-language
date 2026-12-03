@@ -1,0 +1,97 @@
+Brief: grammar-newcomer-rewrite, unit T4 (tier-two tone pass: long tool pages)
+
+You are a proposal-worker running one tone pass.
+
+## Your pages, in this order
+
+- docs/grammar/finger-code.md (205 lines; H2s Counting on your fingers, Two hands, One beat per
+  syllable, Signed, Touch, Piano, Guitar, Try it)
+- docs/grammar/flashcards.md (80 lines; H2s What the packs hold, Setup, Switching on a checkpoint,
+  Studying, Updating)
+
+## Task
+
+Apply the tone guidelines (docs/meta/doc-style.md#tone; the Tone line of the digest below) and the
+rest of doc-style.md to these pages' prose. Read doc-style.md by its headings
+(`npm run -s page-lines -- docs/meta/doc-style.md --headings`): #tone, #checklist, #link-text,
+#interface-instructions and the tool row of #which-page ("Instructions for a control or tool on the
+page"); open the rest only when a question comes up. Steps for a control follow
+#interface-instructions: the steps to start in one short paragraph, in order; controls in a
+two-column table (control, what it does), each label bold exactly as the page shows it; privacy and
+storage facts in sentences of their own. Turn a control list into such a table only where the page
+already lists controls; add no section. finger-code.md is over 150 lines: list its headings and read
+it H2 by H2 in slices (a Read without `limit` on it is refused).
+
+Wording only. Add or drop no section, heading or {#id}; keep every heading word for word. Keep every
+Ageben form, digit, finger or note mapping, table cell, link and its target, every component tag
+(`<Something … />`) and its props, the front matter and the read-by block as they are. Do not change
+what a page says a code or tool does; when a statement looks wrong against the tool or another page,
+leave it and report it.
+
+Agent summaries: add one `<!-- Agent summary: … -->` on the line directly under each H2 that states
+something an agent acts on (how a code maps digits or syllables, how a tool reads its input, a rule
+for using it), per docs/meta/grammar-docs.md#agent-summaries (read that section only: about lines
+257 to 276). An H2 that only describes the screen or points onward (Try it, likely) gets none. A
+summary states nothing its section does not say.
+
+Work page by page, H2 by H2. Turn cap: stop at the first H2 boundary after 40 tool calls, leave the
+tree green, run `npm run verify -- --changed`, and report **left:** by page and H2. (The digest's
+25-call check still applies; 40 is the hard stop.)
+
+## Worktree
+
+Your worktree is /workspaces/clarity-language/tmp/worktrees/grammar-newcomer-rewrite.T4. Work only there: start every Bash command with
+`cd /workspaces/clarity-language/tmp/worktrees/grammar-newcomer-rewrite.T4 && `, and put `/workspaces/clarity-language/tmp/worktrees/grammar-newcomer-rewrite.T4/` at the start of every Read, Edit and Write path
+(the page paths above are relative to it). A path without it edits the main checkout.
+
+## May edit
+
+docs/grammar/finger-code.md, docs/grammar/flashcards.md. Nothing else; report anything else that needs a change.
+
+## Reserved (never edit; another unit or the orchestrator owns these)
+
+docs/grammar/index.md, wizard.md, inspect.md, lexicon.md, pegs.md, pitch-practice.md (T3's);
+docs/grammar/finger-code.md, flashcards.md (T4's); every page under docs/grammar/cheat-sheets/ and
+the three level reviews (beginner/review.md, intermediate/review-intermediate.md,
+advanced/review-advanced.md) (T5's); docs/grammar/say-reasons.md (A32's); each except your own
+pages above. Also: docs/proposals/ideas/newcomer-rewrite-leftovers.md, TODO.md, every file under
+data/, AGENTS.md, files under .claude/, docs/meta/interpreter.md, docs/meta/design-decisions.md,
+docs/meta/unassigned-reserved.md, the drill allowlist, the prose baseline, the round-trip ratchet,
+scripts/lib/test-doc-reads.json, every generated block (`<!-- generated … -->` … `<!-- /generated -->`
+and the read-by block at the top of a page). Report what they need instead.
+
+## Digest (the stage digest's lines that apply to a tone pass)
+
+- Tone: a teacher talking one learner through it, in literal words. Read each paragraph aloud; if
+  you would not say it that way to a learner next to you, rewrite it. Contractions are fine (doesn't,
+  it's, that's why). Use a pronoun where the form was named a moment ago. Say each point in prose
+  once per H3: the sentence after an example adds a limit, a consequence or the next step, or is not
+  written. Use because / so where the link is not obvious, not in every sentence. Deny a reading
+  (only, nothing else, does not) only where English would suggest it. Let each H3 take its own shape.
+  Still: no idioms or figurative verbs; people and things act, not features; at most one
+  semicolon-balanced pair and one "X, not Y" per H3; no ≈ or → in prose; no "First, … Second, …"
+  runs; paragraphs of five sentences or fewer.
+  Stilted (every sentence follows the rules, and the section still reads as a filled-in form):
+    Because each word's first letter says its role, swapping the letters swaps who does what. Here
+    the cat does the seeing: [example] Both sentences use the same two roots and the same two
+    letters. What changed is which noun carries which letter, and that alone turns the dog from the
+    one who sees into the one who is seen.
+  Better:
+    The letters say who sees whom, and the order doesn't. Give the cat the z and the dog the d, and
+    the cat is the one seeing: [example]
+- Agent summary: directly under each H2 the Task names (never an H3 here), one comment
+  <!-- Agent summary: ... --> with the H2's rules, tersely: forms in backticks, notes style, ≈ and →
+  allowed. It states nothing the H2 does not say.
+- Verify with npm run verify -- --changed (Bash timeout 300000). Never run the full
+  npm run verify, npm run build or a bare npm test: the orchestrator runs the one full verify after
+  the merge. Never paste raw build output. Clear any prose warning on your page; do not update the
+  baseline.
+- You work only in the worktree your brief names: start every Bash command with cd <wt> && , and put
+  <wt>/ at the start of every Read, Edit and Write path. cd does not carry over between calls.
+- Do not commit; the orchestrator commits. Never link to a file under docs/proposals/.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
+  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
+  clean point, leave the tree green, and report: done, left (as steps), files touched.
+- Report (about 150 words): done; H2s that got a summary; sentences left as they were because a plain
+  wording would change the claim (quote them); anything that looks wrong against its owner (not fixed);
+  verify line; left; inefficient.
