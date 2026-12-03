@@ -231,7 +231,6 @@ comparative-arity.md d802392b5e zazozon zuol gamahum.
 comparative-arity.md df55adf7ef zazozon zalazun zuol gamahum.
 comparative-arity.md fe11bd79f3 zazozon hral vowurol xuol zalazun hral vezuvel.
 comparatives.md 3eeee40c7a zazozon zol gamahum.
-comparatives.md 410155ac43 zazozon zalazun wohevem zoem gamahum.
 comparatives.md 6045f1e943 zazozon zalazun zoem gobulel.
 comparatives.md 8ce73f4ed6 zazozon zalazun zoem gamahum.
 comparatives.md a08249e951 zalazun zahelan zoel guzemel.
@@ -734,7 +733,11 @@ intention.md 37b001ac5a zuwen thagor vowurol.
 intention.md 64a836a8b7 zuwen vowurol.
 intention.md 95d65da629 zuwen thagol vowurol.
 intention.md a9d5ef8b51 zuwen thagom vowurol.
+join-limits.md 019b749d08 zodozel gamahum zogozel zal
+join-limits.md 410155ac43 zazozon zalazun wohevem zoem gamahum.
 join-limits.md 587a056f7f zedudal zogudal zowulal zer
+join-limits.md a895ca7295 zazozon zalazun zal dogozel dodozel wubam dal vayebel.
+join-limits.md efcec51c7c zodozel zogozel zal gamahum
 join-relations.md 06578405e0 zalazun hen blazozon vuguyol.
 join-relations.md 1ea4b12310 zazozon hon blabezul vuruyel.
 join-relations.md 24f7891a6a zazozon huan blumudel vuguyol.
@@ -871,7 +874,6 @@ linking-clauses.md 8817d951fa thohem blarl
 linking-clauses.md d8d28e8aca thebem blarl
 linking-clauses.md f8bde24519 thewum blarl
 list-structure.md 005f46d2dc zedudal zogudal zowulal zel
-list-structure.md 019b749d08 zodozel gamahum zogozel zal
 list-structure.md 058a0e34a1 zodozel zogozel zal garolem.
 list-structure.md 2534724199 gerulol gamezem gul gelazem gal
 list-structure.md 37dfa855ba zazozon zalazun zal hahunom vowurol.
@@ -882,12 +884,10 @@ list-structure.md 723d58161a zedudal zogudal zal zowulal zel
 list-structure.md 73dd6424e9 zazozon zodozel om bazozor zal vowurol.
 list-structure.md 9c5248129d zodozel zogozel zol garolem.
 list-structure.md a807516916 zazozon zalazun zahelan zal dogozel dodozel debezel wubam d…
-list-structure.md a895ca7295 zazozon zalazun zal dogozel dodozel wubam dal vayebel.
 list-structure.md bfb1e1e0b9 zazozon zalazun zal gewem blagayul guzemel wubam gal.
 list-structure.md c22396739f zazozon zalazun zal vowurol veruvol wubam val.
 list-structure.md d849376795 zodozel zogozel zam gegunum blazozon.
 list-structure.md d9d171b530 zodozel zogozel om bahelan zal vowurol.
-list-structure.md efcec51c7c zodozel zogozel zal gamahum
 list-structure.md f046b84284 zedudal zogudal zel zowulal zal
 list-structure.md f8cbf78e6b zazozon zalazun wubam zal dogozel dodozel dal vayebel.
 list-verbs.md 4929e484af zazozon vehohel. xuon zazozor vowurol.
@@ -1022,9 +1022,11 @@ more-turn-words.md f543690fb6 yel ? zawan vudurul.
 more-turn-words.md f57408fdb7 yam yel ?zar vegemal.
 more-turn-words.md f6c44c9075 yel yal ? zazozon vowurol.
 more-turn-words.md ffcb1b4582 glolamam yalazun.
+named-phrases.md b7520db4d3 zobodel zubudal zal
 named-phrases.md f92f5a0ad7 zobodel zubudal zan
 nested-dependents.md 01a0fe033a zazozon guzemel thahum blarl zalazun vowurol thahum blarl z…
 nested-dependents.md 4ebad043dc zazozon guzemel thahum blarl zalazun vowurol thahum blarl z…
+nested-dependents.md decee18888 zazozon guzemel thahum blarl zalazun vowurol.
 no-subject.md 20c7bc2642 zalazun dazozon vayebel.
 no-subject.md 5aea33c0a1 zazozon vayebel.
 no-subject.md b47c412187 dazozon vayebel.
@@ -1811,7 +1813,10 @@ social-ties.md b60284eb44 zalazun gegobom blazozon.
 social-ties.md cb569a81f8 zazozon zalazun zal gamayam.
 social-ties.md fe86cda33b zazozon gegobom blalazun.
 social-ties.md ff1cdb8112 zazozon vowurol. zalazun dowuror vayebel.
+span-nesting.md 55e20d208b zazozon d[ zalazun d<README> varuyol ] vezuyol.
 span-nesting.md 694dec517c zazozon d[abezum#] vezuyol.
+span-nesting.md c67b20ae01 zazozon d[abezum] vezuyol.
+span-nesting.md e759efc590 zazozon d[abezum#|] vezuyol.
 spans-as-words.md 05c2f23363 glegol z<kimchi> gamezem.
 spans-as-words.md 0f96028828 d@[onuren alazun]
 spans-as-words.md 1097dc540d zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
@@ -1935,9 +1940,16 @@ stance-bars.md c0abed12a3 zohahal hwuvor zoel gabobem.
 stance-bars.md d8a1949ad6 zazozon zol gelazem thevum.
 stance-bars.md f5ccf643a6 zanal theguyom zol gagebem.
 stand-in-roles.md 0f7708399e gamahum zarl zazozon vowurol.
+stand-in-roles.md 394ca68f67 zazozon varn zalazun vehohel.
+stand-in-roles.md 40bb1d35c6 gagugom zarl zalazun vehohel.
+stand-in-roles.md 8db615936c gorovom zarl zazozon vowurol.
+stand-in-roles.md 9cec7ec2c0 zazozon vuon zalazun vehohel.
+stand-in-roles.md a37f97afcd zazozon vaen zazozon vehohel.
+stand-in-roles.md b983ae5346 zazozon vayebel darl zahelan vehohel.
 stand-in-roles.md d79199c232 zazozon vuen zazozon vehohel.
 stand-in-roles.md d817a66d82 zazozon vezuyol balazun darl zalazun vehohel.
 stand-in-roles.md dab5c209cf zazozon vaon zalazun vehohel.
+stand-in-roles.md f12f43c827 zazozon vorn zalazun vehohel.
 stand-in-vowels.md 06e78f19a7 zazozon vezuyol balazun dorl vehohel.
 stand-in-vowels.md 1ebc6d7556 zalazun vehohel. zazozon vezuyol darth.
 stand-in-vowels.md 397eaef7c7 zuwen vowurol thovam blurl zuwen vehohel.
@@ -1976,7 +1988,11 @@ tag-pronouns.md 9f6fe41e78 zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.
 tag-pronouns.md c0ca338934 zazozon zwal vowurol. zwarx veruvol.
 tag-pronouns.md f3d05e8c8e zwan vezuyol bwon. zwon dugedel vozedal.
 tag-pronouns.md f94243f80c zodozel zwal vowurol. zogozel zwal veruvol. zwar vehohel.
+tail-suffixes.md 6944b71854 zebahelohahal
+tail-suffixes.md 7f3117080f zohahayel
 tail-suffixes.md a06401dd6b zahuyayel
+tail-suffixes.md b2a6f39897 zebahehal
+tail-suffixes.md d16b266fd7 zohahazel
 talking.md 001b259644 yol yal
 talking.md 03c3aa8275 yemel. yemem.
 talking.md 07f03871e2 yel yael.
