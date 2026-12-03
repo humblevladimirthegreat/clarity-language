@@ -36,6 +36,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "holder|design-decisions.md#pointers-in-a-seam": "Role pointers",
   "holder|design-decisions.md#D-56": "Tag pronouns",
   "holder|design-decisions.md#D-68": "Pronouns and plurality",
+  "holder|(no cite)": "Holder seams",
   "numeric-prefixes|design-decisions.md#hooked-joins": "Hooked joins",
   "numeric-prefixes|*": "Numbers — numeric prefixes",
 };

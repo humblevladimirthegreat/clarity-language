@@ -292,6 +292,10 @@ Source: [proper-names.md](/proper-names#name-instance--ln)
 
 - **open:** **-ln** on `/ɡ/` / `/v/` / `/h/` / `/w/` / `/th/` (`gazozoln`, `vazozoln`). **-ln** names one thing that fills a role, and these slots take no participant. Parser: `nameInstanceSlot`.
 
+## Holder seams
+
+Source: [holder.md](/holder#naming-a-holder)
+
 ## Identity (`IDENTITY`)
 
 Source: [predication.md](/predication)
