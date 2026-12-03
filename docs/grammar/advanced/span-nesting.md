@@ -11,21 +11,21 @@ Inbound links: npm run page-refs -- span-nesting.md
 Two marks written just inside a span's closing bracket change how it closes: one keeps faulty wording as said, and one closes every open span at once. Spans can also sit inside one another, each closed by its own bracket.
 
 ### Editorial close and close-all {#close-forms-complete-editorial-close-all}
-<!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "bug…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
+<!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "flaw…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
 
-When you quote someone whose words were cut off or faulty, as in *Azozon said “bug…”*, you want to keep the words as said and show that they are flawed. A closing bracket normally ends one span, with its wording complete. The mark **`#`**, written just inside the closing bracket, keeps the wording as written but shows that it is cut off, trails off, or is faulty. Watch the closing bracket in this pair:
+When you quote someone whose words were cut off or faulty, as in *Azozon said “flaw…”*, you want to keep the words as said and show that they are flawed. A closing bracket normally ends one span, with its wording complete. The mark **`#`**, written just inside the closing bracket, keeps the wording as written but shows that it is cut off, trails off, or is faulty. Watch the closing bracket in this pair:
 
 > `zazozon d[abezum] vezuyol.`
 >
 > z-Azozon | d-CITE[flaw] | v-tell
 >
-> "Azozon said “bug.”"
+> "Azozon said “flaw.”"
 
 > `zazozon d[abezum#] vezuyol.`
 >
 > z-Azozon | d-CITE[flaw]# | v-tell
 >
-> "Azozon said “bug…”"
+> "Azozon said “flaw…”"
 
 A second mark goes in the same place. **`|`** closes every span still open around it at once, so you need not write one closing bracket for each. To use both marks, write `#` first, then `|`:
 
@@ -33,7 +33,7 @@ A second mark goes in the same place. **`|`** closes every span still open aroun
 >
 > z-Azozon | d-CITE[flaw]#| | v-tell
 >
-> "Azozon said “bug…”"
+> "Azozon said “flaw…”"
 
 The quote trails off as before. Only one span is open here, so that one is what `|` closes.
 

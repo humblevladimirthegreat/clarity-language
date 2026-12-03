@@ -107,7 +107,7 @@ Use the same vowels with another role letter when the following sentence fills t
 ### A whole sentence as the subject {#sentence-as-subject}
 <!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). `zarl` goes last in the main sentence, as any stand-in does, so the `/ɡ/` word comes before it; the following sentence names its own `/z/`. -->
 
-So far a stand-in has been an object (`darl`) or has followed a hinge (`blarl`). With the subject letter it is **`zarl`**, and the whole following sentence is the subject. Add a `/ɡ/` word that describes that sentence, and you have English *it is … that* or *it is … to*:
+You have used a stand-in as an object (`darl`) and after a hinge (`blarl`). With the subject letter it is **`zarl`**, and the whole following sentence is the subject. Add a `/ɡ/` word that describes that sentence, and you have English *it is … that* or *it is … to*:
 
 > `gamahum zarl zazozon vowurol.`
 >
