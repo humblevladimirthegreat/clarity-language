@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { expandFiles } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
-import { decisionLink, entryLine, RESERVED_END, reservedBlocks, reservedEntries, stripBlocks, takenBy, writeBlocks } from "./render-reserved.js";
+import { decisionLink, entryLine, familyOf, RESERVED_END, reservedBlocks, reservedEntries, stripBlocks, takenBy, writeBlocks } from "./render-reserved.js";
 import type { GrammarFile } from "./types.js";
 
 const file: GrammarFile = {
@@ -102,6 +102,37 @@ describe("render-reserved", () => {
     );
     assert.deepEqual(takenBy([file], "uor zazozon vowurol.").map((t) => t.parser), ["stackedHookResume"]);
     assert.deepEqual(takenBy([file], "zzz"), []);
+  });
+
+  it("names a file in a family folder by the folder, sits a row at its site, and shows advice after the note or the decision link", () => {
+    const folder: GrammarFile = {
+      file: "src/grammar/hooks/ranges.ts",
+      constructions: [
+        {
+          id: "reserved.advised",
+          shape: "word",
+          status: "open",
+          note: "No guess",
+          advice: "Write the plain hook",
+          site: "ranges.md#spans",
+          rejection: "hookDiscourseStack",
+          accept: [],
+          reject: ["aor zazozon vowurol."],
+        },
+        { id: "reserved.ruled", shape: "word", status: "closed", decision: "D-58", advice: "Write the root last.", noWord: true, accept: [], reject: ["zolamalrawal vayebel."] },
+      ],
+    };
+    const [advised, ruled] = reservedEntries([folder]);
+    assert.equal(familyOf(folder), "hooks");
+    assert.equal(familyOf(file), "fixture-family");
+    assert.equal(advised!.family, "hooks");
+    assert.equal(advised!.site, "ranges.md#spans");
+    assert.equal(
+      entryLine(advised!),
+      "- **open:** No guess. Write the plain hook. Spellings: `aor zazozon vowurol.`; parser: `hookDiscourseStack`. Row `reserved.advised`.",
+    );
+    assert.equal(entryLine(ruled!), "- **closed ([D-58](design-decisions.md)):** Write the root last. Spellings: `zolamalrawal vayebel.`; parser: no word. Row `reserved.ruled`.");
+    assert.deepEqual(reservedBlocks([folder], { "hooks|ranges.md#spans": "Ranges", "hooks|*": "Hooks" }).blocks.map((b) => `${b.heading}: ${b.family}`), ["Ranges: hooks", "Hooks: hooks"]);
   });
 
   it("places every reservation row of the grammar files", () => {

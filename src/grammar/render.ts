@@ -12,13 +12,15 @@
 //   rows: N (src/grammar/FILE.ts)                    the heading's row count from one file
 //   form FORM = ENGLISH | job JOB | set SET           one per inventory member a row's slot names
 //   row ID | SHAPE | STATUS[ | rejects REJECTION][ | each member of SET]   then its facts, indented two spaces:
-//     slot: …  partner: …  template: …  reach: …  reads: …  compare: …  prefer: …  same-as: …  predicate: …
-//     solve: …  note: …  decision: …  no spelling: …  also cites: …  accept: …  reject: …
+//     slot: …  partner: …  template: …  at: …  not at: …  count: …  reach: …  reads: …  compare: …  prefer: …
+//     same-as: …  predicate: …  solve: …  note: …  decision: …  advice: …  no spelling: …  also cites: …
+//     accept: …  reject: …
 //   family F | seat S | order O | forms KEY/REACH, …  then: covers, composes with, carries, short reply, asks,
 //                                                     boundary (with its cells: `member blocks, grounds passes (link)`)
 //   pair OVER over UNDER: RULES                       a pair exception; a side is `a|b` for an or list, `(seam)` after it
 //   -->
-// A slot: `LETTERS root R {SET} -ENDINGS !-NOT +SEAM`, `*` for any word. A template position: `name:slot` with
+// A slot: `LETTERS KIND root R vowels V {SET} -ENDINGS !-NOT +SEAM job J !bl`, `*` for any word. A partner or a
+// count ends `in SCOPE`. `at`: the positions, each with what holds there only (`afterJoin (run max 1)`). A template position: `name:slot` with
 // `?` `*` `+` `{min,max}`, parentheses round a slot of several parts, `…` for the rest of the clause. A combinator:
 // `(a | b)` a choice, `(a b)` a group, `(a)?` optional, `(a)+` or `(a){min,max}` repeated, `(a - slot)` an exclusion.
 // A compare list is `first then second`; a rule with a trace id ends `% trace ID`. A row with no cite sits under its
@@ -27,7 +29,9 @@ import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { citesOf, compareList, rowSite, sideString } from "./expand.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import type {
+  AtPosition,
   ConstructionRow,
+  Count,
   FamilyRow,
   GrammarFile,
   MemberEnglish,
@@ -66,11 +70,15 @@ export function blockSite(anchor: string): { page: string; id: string } {
 export function slotString(slot: Slot): string {
   const parts: string[] = [];
   if (slot.letters?.length) parts.push(slot.letters.join("|"));
+  if (slot.kind) parts.push(slot.kind);
   if (slot.root) parts.push(`root ${slot.root}`);
+  if (slot.vowels?.length) parts.push(`vowels ${slot.vowels.join("|")}`);
   if (slot.set) parts.push(`{${slot.set}}`);
   if (slot.endings?.length) parts.push(`-${slot.endings.join("|")}`);
   if (slot.notEndings?.length) parts.push(`!-${slot.notEndings.join("|")}`);
   if (slot.seam) parts.push(`+${slot.seam}`);
+  if (slot.job?.length) parts.push(`job ${slot.job.join("|")}`);
+  if (slot.notBl) parts.push("!bl");
   return parts.length ? parts.join(" ") : "*";
 }
 
@@ -105,7 +113,28 @@ export function partnerString(p: Partner): string {
   if (p.count !== undefined) notes.push(`max ${p.count}`);
   if (p.whenEnding?.length) notes.push(`when -${p.whenEnding.join("|")}`);
   if (p.unlessEnding?.length) notes.push(`unless -${p.unlessEnding.join("|")}`);
-  return `${p.side} ${slotString(p.slot)} [${notes.join(", ")}]`;
+  if (p.skip?.length) notes.push(`skipping ${p.skip.join("|")}`);
+  if (p.agree) notes.push(`sides agree in ${p.agree}`);
+  return `${p.side} ${slotString(p.slot)} [${notes.join(", ")}]${p.scope ? ` in ${p.scope}` : ""}`;
+}
+
+/** A count as one string: `0 to 1 of * perRole in unitList`. */
+export function countString(c: Count): string {
+  const range = c.max === undefined ? `${c.min ?? 0} or more` : `${c.min ?? 0} to ${c.max}`;
+  return `${range} of ${slotString(c.slot)}${c.key ? ` ${c.key}` : ""} in ${c.scope}`;
+}
+
+/** A row's positions as one string, each with what holds there only: `afterJoin (run max 1), afterLinker (when after b [forbidden, adjacent])`. */
+export function atString(at: readonly string[], only: Partial<Record<string, AtPosition>> = {}): string {
+  return at
+    .map((p) => {
+      const o = only[p];
+      const notes: string[] = [];
+      if (o?.run) notes.push(o.run.max === undefined ? "run" : `run max ${o.run.max}`);
+      if (o?.when) notes.push(`when ${partnerString(o.when)}`);
+      return notes.length ? `${p} (${notes.join("; ")})` : p;
+    })
+    .join(", ");
 }
 
 function readsString(r: Reads): string {
@@ -117,6 +146,12 @@ function readsString(r: Reads): string {
   if (r.classKey && r.classKey !== r.edge) parts.push(`key ${r.classKey}`);
   if (r.attaches) parts.push(`attaches to the ${r.attaches}`);
   if (r.to) parts.push(`to ${r.to}`);
+  if (r.toByMember)
+    parts.push(
+      `to by member ${Object.entries(r.toByMember)
+        .map(([member, to]) => `${member}:${to}`)
+        .join(", ")}`,
+    );
   return parts.join(" | ");
 }
 
@@ -197,6 +232,9 @@ function rowLines(row: ConstructionRow): string[] {
   fact("slot", row.slots?.map(slotString).join(" ; "));
   fact("partner", row.partner && partnerString(row.partner));
   fact("template", row.placement && templateString(row.placement));
+  fact("at", (row.at || row.atOnly) && atString(row.at ?? ["anywhere"], row.atOnly));
+  fact("not at", row.notAt?.join(", "));
+  fact("count", row.count && countString(row.count));
   fact("reach", row.reach);
   fact("reads", row.reads && readsString(row.reads));
   fact("compare", row.compare && `${compareList(row.compare).join(" then ")}${row.keepEnding ? " (keeps the ending)" : ""}`);
@@ -206,6 +244,7 @@ function rowLines(row: ConstructionRow): string[] {
   fact("solve", row.solve && solveString(row.solve));
   fact("note", row.note);
   fact("decision", row.decision);
+  fact("advice", row.advice);
   fact("no spelling", row.noSpelling ? "the rule rejects a shape, so the row has no witness" : undefined);
   fact("also cites", citesOf(row.cite).slice(1).map((c) => c.anchor).join(", "));
   fact("accept", row.accept[0]);

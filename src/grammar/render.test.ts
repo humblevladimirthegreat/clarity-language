@@ -157,6 +157,61 @@ describe("grammar block render", () => {
     ]);
   });
 
+  it("writes a row's positions, scope, count, word kind, job and advice, under its site", () => {
+    const positioned: GrammarFile = {
+      file: "src/grammar/fixture.ts",
+      constructions: [
+        {
+          id: "at.fixture",
+          shape: "partner",
+          rejection: "blNoHost",
+          slots: [{ kind: "hook", vowels: ["ae", "oe"], endings: ["n"], job: ["discourse"], notBl: true }],
+          partner: { side: "both", need: "forbidden", adjacent: false, scope: "clause", skip: ["w"], agree: "letter", slot: { kind: "act" } },
+          at: ["afterJoin", "afterLinker"],
+          atOnly: { afterJoin: { run: { max: 1 } }, afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } } } },
+          count: { slot: {}, max: 1, key: "perRole", scope: "unitList" },
+          reads: { class: "link", to: "sentenceBefore", toByMember: { al: "topic" } },
+          status: "open",
+          note: "no reading yet",
+          advice: "Write the plain hook.",
+          site: "fixture.md#ends",
+          accept: [],
+          reject: ["aon zazozon vowurol."],
+        },
+        {
+          id: "notAt.fixture",
+          shape: "partner",
+          rejection: "blNoHost",
+          notAt: ["afterJoin"],
+          count: { slot: { letters: ["h", "th"] }, min: 1, scope: "island" },
+          status: "open",
+          note: "no reading yet",
+          site: "fixture.md#ends",
+          accept: [],
+          reject: ["aon zazozon vowurol."],
+        },
+      ],
+    };
+    const blocks = renderBlocks(positioned, inventory);
+    assert.deepEqual(blocks.map((b) => [b.anchor, b.rows]), [["fixture.md#ends", 2]]);
+    assert.deepEqual(blocks[0]!.lines.slice(2, -1), [
+      "row at.fixture | partner | open | rejects blNoHost",
+      "  slot: hook vowels ae|oe -n job discourse !bl",
+      "  partner: both act [forbidden, not adjacent, skipping w, sides agree in letter] in clause",
+      "  at: afterJoin (run max 1), afterLinker (run; when after b [forbidden, adjacent])",
+      "  count: 0 to 1 of * perRole in unitList",
+      "  reads: link | to sentenceBefore | to by member al:topic",
+      "  note: no reading yet",
+      "  advice: Write the plain hook.",
+      "  reject: aon zazozon vowurol.",
+      "row notAt.fixture | partner | open | rejects blNoHost",
+      "  not at: afterJoin",
+      "  count: 1 or more of h|th in island",
+      "  note: no reading yet",
+      "  reject: aon zazozon vowurol.",
+    ]);
+  });
+
   it("groups every file's blocks by the page their anchor names", () => {
     const byPage = pageBlocks([file], inventory);
     assert.deepEqual([...byPage].map(([page, bs]) => [page, bs.map((b) => b.anchor)]), [

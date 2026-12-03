@@ -1,17 +1,21 @@
 // The generated entries of `docs/meta/unassigned-reserved.md` (`npm run unassigned-rows`): from the reservation rows
 // (a rejection row, word rule or rule exception with status `open` or `closed`), one block per family and page section,
-// each row one bullet in the page's own style: its status, the decision link (closed) or note (open), the rejected
-// spellings (its `reject` witnesses), what the parser does with them, and the row id.
+// each row one bullet in the page's own style: its status, the decision link (closed) or note (open), its advice,
+// the rejected spellings (its `reject` witnesses), what the parser does with them, and the row id.
 //
 // Pure: the files and the page come in as arguments (scripts/unassigned-rows.ts reads them). A family is a grammar
-// file by name (`src/grammar/holder.ts` → `holder`); rows are grouped by family and site (the cite's anchor, else
-// the decision's, else `(no cite)`), never by the file's page. PLACEMENT puts each group under a page heading.
+// file by name (`src/grammar/holder.ts` → `holder`), or its folder for a file in a family folder
+// (`src/grammar/hooks/ranges.ts` → `hooks`); rows are grouped by family and site (the cite's anchor, else the row's
+// `site`, else the decision's, else `(no cite)`), never by the file's page. PLACEMENT puts each group under a page
+// heading.
 //
 // Format (render-reserved.test.ts shows it):
 //   <!-- generated:unassigned-rows FAMILY -->
 //   - **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `numeric.rootFirst`.
 //   - **open:** NOTE Spellings: `aor zazozon vowurol.`, …; parser: `hookDiscourseStack`. Row `reserved.discourseStackedR`.
 //   - **open:** NOTE No spelling: the rule rejects a shape. Row `…`.        (a row with `noSpelling`)
+//   - **open:** NOTE ADVICE Spellings: …                                    (a row with `advice`: after the note,
+//                                                                            or after the decision link)
 //   <!-- /generated -->
 // A block sits right after its section's `Source:` line (else right after the heading); `--write` removes every
 // block and puts them back there, so writing twice gives the same page.
@@ -27,7 +31,8 @@ export const RESERVED_PAGE = "unassigned-reserved.md";
 
 /**
  * Where a group of rows goes: `family|site` → the page heading's text (without `## ` and `{#id}`). A site is the
- * row's first cite anchor, else its decision's anchor (`design-decisions.md#D-56` for a D-id), else `(no cite)`.
+ * row's first cite anchor, else its `site`, else its decision's anchor (`design-decisions.md#D-56` for a D-id), else
+ * `(no cite)`.
  * `family|*` places every group of the family no other key places.
  */
 export const PLACEMENT: Readonly<Record<string, string>> = {
@@ -50,6 +55,8 @@ export type ReservedEntry = {
   site: string;
   note?: string;
   decision?: string;
+  /** What to write instead, shown after the note or the decision link. */
+  advice?: string;
   spellings: string[];
   /** What the parser does with the spellings: a rejection id each, or `no word`. */
   parser: string[];
@@ -58,8 +65,11 @@ export type ReservedEntry = {
   slot?: string;
 };
 
-/** A grammar file's family: its file name without the folder and `.ts`. */
-export const familyOf = (file: GrammarFile): string => file.file.replace(/^.*\//, "").replace(/\.ts$/, "");
+/**
+ * A grammar file's family: the folder's name for a file in a family folder (`src/grammar/hooks/ranges.ts` → `hooks`),
+ * else its file name without the folder and `.ts` (`src/grammar/holder.ts` → `holder`).
+ */
+export const familyOf = (file: GrammarFile): string => /^src\/grammar\/([^/]+)\//.exec(file.file)?.[1] ?? file.file.replace(/^.*\//, "").replace(/\.ts$/, "");
 
 const textOf = (r: Reject): string => (typeof r === "string" ? r : r.text);
 
@@ -71,7 +81,7 @@ function parserOf(row: { rejection?: string; noWord?: true; reject?: Reject[] })
   return [...new Set(out)];
 }
 
-const siteOf = (row: { cite?: ConstructionRow["cite"]; decision?: string }): string => {
+const siteOf = (row: { cite?: ConstructionRow["cite"]; decision?: string; site?: string }): string => {
   const site = rowSite(row);
   if (!site) return NO_CITE;
   return site;
@@ -90,6 +100,7 @@ function entryOf(family: string, kind: ReservedEntry["kind"], row: ConstructionR
   };
   if (row.note) entry.note = row.note;
   if (row.decision) entry.decision = row.decision;
+  if (row.advice) entry.advice = row.advice;
   if (row.noSpelling) entry.noSpelling = true;
   return entry;
 }
@@ -145,7 +156,9 @@ export function decisionLink(decision: string): string {
 export function entryLine(e: ReservedEntry): string {
   const head = e.status === "closed" ? `**closed (${e.decision ? decisionLink(e.decision) : "no decision"}):**` : "**open:**";
   const parts = [`- ${head}`];
-  if (e.note) parts.push(/[.!?]$/.test(e.note) ? e.note : `${e.note}.`);
+  const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
+  if (e.note) parts.push(sentence(e.note));
+  if (e.advice) parts.push(sentence(e.advice));
   if (e.slot) parts.push(`Slot \`${e.slot}\`.`);
   if (e.noSpelling) parts.push("No spelling: the rule rejects a shape.");
   else if (e.spellings.length) parts.push(`Spellings: ${e.spellings.map((s) => `\`${s}\``).join(", ")}; parser: ${e.parser.join(", ")}.`);

@@ -5,7 +5,8 @@
  * section still holds the quoted sentence; every solver template uses only the placeholders in `PLACEHOLDERS`; a
  * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
  * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
- * engine's. A set row (`eachMember`) is checked as its member rows (expand.ts).
+ * engine's; a row's positions, scopes, count key and word kinds are in their closed lists, and its `site` is an anchor
+ * of its page. A set row (`eachMember`) is checked as its member rows (expand.ts).
  * Coverage (`--page`): every construction id, rejection id, classification row and pair row whose anchor is on the
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
  * file itself: the script reads the pages and the registries and passes them in.
@@ -20,9 +21,25 @@ import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
 import { DECISIONS_PAGE, citesOf, decisionAnchor, expandRows, sideRefs, sideString } from "./expand.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
-import { PLACEHOLDERS, type ConstructionRow, type FamilyRow, type GrammarFile, type PairException, type Reject, type RuleException, type SolverRule, type WordRule } from "./types.js";
+import {
+  COUNT_KEYS,
+  PLACEHOLDERS,
+  POSITIONS,
+  SCOPES,
+  WORD_KINDS,
+  type ConstructionRow,
+  type FamilyRow,
+  type GrammarFile,
+  type PairException,
+  type Partner,
+  type Reject,
+  type RuleException,
+  type Slot,
+  type SolverRule,
+  type WordRule,
+} from "./types.js";
 
-export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member";
+export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field";
 
 /** A pair exception's row name: `pair OVER/UNDER`. */
 const pairName = (r: PairException) => `pair ${sideString(r.over)}/${sideString(r.under)}`;
@@ -70,11 +87,14 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     for (const r of file.wordRules ?? []) {
       checkWitnesses(r, r.rejection, deps.tables, add);
       checkStatus(r, r.rejection, decisionProblem, add);
+      checkSite(r, sectionsOf, add);
       for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
     }
     for (const r of constructions) {
       checkWitnesses(r, constructionRejection(r), deps.tables, add);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
+      checkSite(r, sectionsOf, add);
+      checkFields(r, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
       if (r.solve && "rules" in r.solve) for (const rule of r.solve.rules) checkRule(r.id, rule, add);
@@ -115,7 +135,7 @@ function checkStatus(row: WordRule | ConstructionRow, rejection: string | undefi
   const status = row.status;
   if (status !== "open" && status !== "closed") {
     if (citesOf(row.cite).length === 0) add(row.id, "cite", `a row with status ${status ?? "(none)"} needs a cite`);
-    for (const field of ["note", "decision", "noSpelling"] as const) if (row[field] !== undefined) add(row.id, "status", `${field} goes on an open or closed row, not status ${status ?? "(none)"}`);
+    for (const field of ["note", "decision", "noSpelling", "advice", "site"] as const) if (row[field] !== undefined) add(row.id, "status", `${field} goes on an open or closed row, not status ${status ?? "(none)"}`);
     return;
   }
   if (!rejection && !row.noWord) add(row.id, "status", `status ${status} is for a rejection row, and this row has no rejection id or noWord`);
@@ -131,6 +151,57 @@ function checkStatus(row: WordRule | ConstructionRow, rejection: string | undefi
   if (row.noSpelling) {
     if (row.accept.length || row.reject.length) add(row.id, "status", "a row with noSpelling has no witness");
   } else if (row.reject.length === 0) add(row.id, "reject", `a rejection row with status ${status} needs a rejected witness, or noSpelling`);
+}
+
+/** A row's `site` is an anchor of the page it names (checked like a cite with no quote). */
+function checkSite(row: WordRule | ConstructionRow, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined, add: Add): void {
+  if (row.site === undefined) return;
+  const problem = citeProblem({ anchor: row.site }, sectionsOf);
+  if (problem) add(row.id, "field", `site ${problem}`);
+}
+
+/**
+ * A construction row's fields against their closed lists: each `at`, `notAt` and `atOnly` position is in `POSITIONS`,
+ * each scope in `SCOPES`, a count's key in `COUNT_KEYS`, a slot's kind in `WORD_KINDS`. `at` goes on a `placement` or
+ * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`.
+ */
+function checkFields(row: ConstructionRow, add: Add): void {
+  const field = (message: string) => add(row.id, "field", message);
+  const inList = (list: readonly string[], name: string, what: string, value: string) => {
+    if (!list.includes(value)) field(`${what} ${value} is not in ${name}`);
+  };
+  const positioned = row.at !== undefined || row.notAt !== undefined || row.atOnly !== undefined;
+  if (positioned && row.shape !== "placement" && row.shape !== "partner") field(`at, notAt and atOnly go on a placement or partner row, not shape ${row.shape}`);
+  if (row.at?.length === 0) field("at names no position; omit it for anywhere");
+  for (const p of row.at ?? []) inList(POSITIONS, "POSITIONS", "at", p);
+  for (const p of row.notAt ?? []) {
+    inList(POSITIONS, "POSITIONS", "notAt", p);
+    if (p === "anywhere") field("notAt names a position, not anywhere");
+  }
+  if (row.notAt && row.at && !row.at.includes("anywhere")) field("notAt goes on a row that runs anywhere (no at, or at with anywhere)");
+  for (const [p, only] of Object.entries(row.atOnly ?? {})) {
+    inList(POSITIONS, "POSITIONS", "atOnly", p);
+    if (!(row.at ?? ["anywhere"]).includes(p as (typeof POSITIONS)[number])) field(`atOnly ${p} is not one of the row's at`);
+    if (only?.when) checkPartner(only.when, `atOnly ${p} when`, inList);
+  }
+  if (row.partner) checkPartner(row.partner, "partner", inList);
+  if (row.count) {
+    inList(SCOPES, "SCOPES", "count scope", row.count.scope);
+    if (row.count.key !== undefined) inList(COUNT_KEYS, "COUNT_KEYS", "count key", row.count.key);
+    checkSlot(row.count.slot, "count slot", inList);
+  }
+  for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList);
+}
+
+type InList = (list: readonly string[], name: string, what: string, value: string) => void;
+
+function checkPartner(p: Partner, what: string, inList: InList): void {
+  if (p.scope !== undefined) inList(SCOPES, "SCOPES", `${what} scope`, p.scope);
+  checkSlot(p.slot, `${what} slot`, inList);
+}
+
+function checkSlot(slot: Slot, what: string, inList: InList): void {
+  if (slot.kind !== undefined) inList(WORD_KINDS, "WORD_KINDS", `${what} kind`, slot.kind);
 }
 
 function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {

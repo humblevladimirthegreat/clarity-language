@@ -196,6 +196,60 @@ describe("grammar row statuses", () => {
   });
 });
 
+describe("grammar row fields", () => {
+  const partner: ConstructionRow = {
+    ...base,
+    shape: "partner",
+    partner: { side: "after", need: "forbidden", adjacent: false, scope: "clause", slot: { kind: "hook", endings: ["n"] } },
+  };
+  const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "open", note: "no reading yet", accept: [], reject: ["zazozon vowurol?"] };
+  const fieldsOf = (row: ConstructionRow) => check(row).findings.filter((f) => f.kind === "field").map((f) => f.message);
+
+  it("passes positions, scopes, a count key and a word kind from the closed lists", () => {
+    const row: ConstructionRow = {
+      ...partner,
+      at: ["afterJoin", "afterLinker"],
+      atOnly: { afterJoin: { run: { max: 1 } }, afterLinker: { when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } } } },
+      count: { slot: {}, max: 1, key: "perRole", scope: "unitList" },
+    };
+    assert.deepEqual(check(row), { rows: 1, findings: [] });
+    assert.deepEqual(fieldsOf({ ...partner, notAt: ["afterJoin"] }), []);
+  });
+
+  it("reports a position, a scope, a count key or a word kind that is not in its list", () => {
+    const bad = {
+      ...partner,
+      at: ["afterJoin", "afterNoun"],
+      partner: { ...partner.partner!, scope: "paragraph", slot: { kind: "particle" } },
+      count: { slot: {}, key: "perWord", scope: "page" },
+    } as unknown as ConstructionRow;
+    assert.deepEqual(fieldsOf(bad), [
+      "at afterNoun is not in POSITIONS",
+      "partner scope paragraph is not in SCOPES",
+      "partner slot kind particle is not in WORD_KINDS",
+      "count scope page is not in SCOPES",
+      "count key perWord is not in COUNT_KEYS",
+    ]);
+  });
+
+  it("keeps at on a placement or partner row, notAt on a row that runs anywhere, and atOnly to the row's positions", () => {
+    assert.deepEqual(fieldsOf({ ...base, at: ["turn"] }), ["at, notAt and atOnly go on a placement or partner row, not shape word"]);
+    assert.deepEqual(fieldsOf({ ...partner, at: [] }), ["at names no position; omit it for anywhere"]);
+    assert.deepEqual(fieldsOf({ ...partner, at: ["turn"], notAt: ["afterJoin"] }), ["notAt goes on a row that runs anywhere (no at, or at with anywhere)"]);
+    assert.deepEqual(fieldsOf({ ...partner, notAt: ["anywhere"] }), ["notAt names a position, not anywhere"]);
+    assert.deepEqual(fieldsOf({ ...partner, at: ["turn"], atOnly: { afterJoin: { run: {} } } }), ["atOnly afterJoin is not one of the row's at"]);
+  });
+
+  it("holds a site to an anchor of its page, and keeps a site and advice for an open or closed row", () => {
+    assert.deepEqual(check({ ...open, site: "fixture.md#ends", advice: "Write a period." }).findings, []);
+    assert.deepEqual(fieldsOf({ ...open, site: "fixture.md#nowhere" }), ["site fixture.md#nowhere: no such anchor on fixture.md"]);
+    assert.deepEqual(
+      check({ ...base, site: "fixture.md#ends", advice: "Write a period." }).findings.map((f) => f.message),
+      ["advice goes on an open or closed row, not status allowed", "site goes on an open or closed row, not status allowed"],
+    );
+  });
+});
+
 describe("grammar row coverage", () => {
   const registries: CoverageRegistries = {
     construction: [

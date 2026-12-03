@@ -10,15 +10,27 @@ export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string
 
 /** What a set row's witness writes where the member's spelling goes (`g{member} zalazun vezuvel.`). */
 export const MEMBER = "{member}";
+/** What a set row's `same` or `differ` pair writes where a second member's spelling goes: each member after the row's own, in the set's order. */
+export const OTHER = "{other}";
 
 const membersOf = (set: SetName): readonly string[] => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? [];
 
 /** A member row's id: the set row's `memberId` with the member filled in, else `<id>.<member>`. */
 const memberRowId = (row: ConstructionRow, member: string): string => (row.memberId ? row.memberId.split(MEMBER).join(member) : `${row.id}.${member}`);
 
-/** One member's row of a set row: the id `<id>.<member>` (or its `memberId`), the member as the slot's root, its job, its witnesses. */
-function memberRow(row: ConstructionRow, at: number, member: string, job: string | undefined): ConstructionRow {
+/**
+ * One member's row of a set row: the id `<id>.<member>` (or its `memberId`), the member as the slot's root, its job, its
+ * `to` (`reads.toByMember`), its witnesses. A pair that names `{other}` is written once per member after this one in
+ * `members`, so the member rows together hold each two members once.
+ */
+function memberRow(row: ConstructionRow, at: number, member: string, job: string | undefined, members: readonly string[]): ConstructionRow {
   const fill = (text: string): string => text.split(MEMBER).join(member);
+  const others = members.slice(members.indexOf(member) + 1);
+  const pairs = (list: [string, string][]): [string, string][] =>
+    list.flatMap(([a, b]): [string, string][] => {
+      if (!a.includes(OTHER) && !b.includes(OTHER)) return [[fill(a), fill(b)]];
+      return others.map((other): [string, string] => [fill(a).split(OTHER).join(other), fill(b).split(OTHER).join(other)]);
+    });
   const out: ConstructionRow = {
     ...row,
     id: memberRowId(row, member),
@@ -29,8 +41,13 @@ function memberRow(row: ConstructionRow, at: number, member: string, job: string
   delete out.eachMember;
   delete out.memberId;
   if (row.reads?.job === "fromMember" && job) out.reads = { ...row.reads, job: job as JobId };
-  if (row.same) out.same = row.same.map(([a, b]): [string, string] => [fill(a), fill(b)]);
-  if (row.differ) out.differ = row.differ.map(([a, b]): [string, string] => [fill(a), fill(b)]);
+  if (row.reads?.toByMember) {
+    const { toByMember, ...reads } = out.reads!;
+    const to = toByMember?.[member] ?? reads.to;
+    out.reads = to === undefined ? reads : { ...reads, to };
+  }
+  if (row.same) out.same = pairs(row.same);
+  if (row.differ) out.differ = pairs(row.differ);
   return out;
 }
 
@@ -49,7 +66,7 @@ export function expandRows(rows: readonly ConstructionRow[], jobs: MemberJobs = 
     const set = at < 0 ? undefined : row.slots![at]!.set!;
     const members = set ? membersOf(set) : [];
     if (!set || members.length === 0) throw new Error(`grammar row ${row.id}: eachMember, but no slot names a set with members`);
-    return members.filter((member) => !written.has(memberRowId(row, member))).map((member) => memberRow(row, at, member, jobs[set]?.[member]));
+    return members.filter((member) => !written.has(memberRowId(row, member))).map((member) => memberRow(row, at, member, jobs[set]?.[member], members));
   });
 }
 
@@ -72,9 +89,9 @@ export function decisionAnchor(decision: string): string {
   return hash === 0 ? `${DECISIONS_PAGE}${decision}` : decision;
 }
 
-/** Where a row sits: its first cite's anchor, else its decision's; undefined for a row with only a note. */
-export function rowSite(row: { cite?: AnchorCites; decision?: string }): string | undefined {
-  return citesOf(row.cite)[0]?.anchor ?? (row.decision ? decisionAnchor(row.decision) : undefined);
+/** Where a row sits: its first cite's anchor, else its `site`, else its decision's; undefined for a row with only a note and no site. */
+export function rowSite(row: { cite?: AnchorCites; decision?: string; site?: string }): string | undefined {
+  return citesOf(row.cite)[0]?.anchor ?? row.site ?? (row.decision ? decisionAnchor(row.decision) : undefined);
 }
 
 /** The frame refs a pair exception's side names: one, or each of an *or* list. */

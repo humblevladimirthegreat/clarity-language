@@ -94,6 +94,40 @@ describe("set rows", () => {
   });
 });
 
+describe("set row fields", () => {
+  const members = expandRows([setRow]).map((row) => row.id.slice("hook.".length));
+
+  it("writes a pair that names {other} once for each member after the row's own, so each two members meet once", () => {
+    const differ: [string, string][] = [
+      ["{member} zalazun vowurol.", "{other} zalazun vowurol."],
+      ["{member} zalazun vowurol.", "zalazun vowurol."],
+    ];
+    const rows = expandRows([{ ...setRow, differ }]);
+    assert.deepEqual(rows[0]!.differ![0], [`${members[0]} zalazun vowurol.`, `${members[1]} zalazun vowurol.`]);
+    assert.equal(rows[0]!.differ!.length, members.length);
+    assert.deepEqual(rows.at(-1)!.differ, [[`${members.at(-1)} zalazun vowurol.`, "zalazun vowurol."]]);
+    assert.equal(rows.flatMap((row) => row.differ!).length, (members.length * (members.length - 1)) / 2 + members.length);
+    assert.equal(rows.some((row) => JSON.stringify(row).includes("{other}")), false);
+  });
+
+  it("gives a member row its own `to`, else the set row's, and drops the map", () => {
+    const first = members[0]!;
+    const rows = expandRows([{ ...setRow, reads: { ...setRow.reads!, to: "sentenceBefore", toByMember: { [first]: "topic" } } }]);
+    assert.equal(rows[0]!.reads!.to, "topic");
+    assert.equal(rows[1]!.reads!.to, "sentenceBefore");
+    assert.equal(rows.some((row) => "toByMember" in row.reads!), false);
+    const some = expandRows([{ ...setRow, reads: { ...setRow.reads!, toByMember: { [first]: "topic" } } }]);
+    assert.equal(some[0]!.reads!.to, "topic");
+    assert.equal("to" in some[1]!.reads!, false);
+  });
+
+  it("places a row with no cite at its site, before its decision", () => {
+    assert.equal(rowSite({ site: "fixture.md#other" }), "fixture.md#other");
+    assert.equal(rowSite({ site: "fixture.md#other", decision: "hook-prefixes" }), "fixture.md#other");
+    assert.equal(rowSite({ cite, site: "fixture.md#other" }), "fixture.md#ends");
+  });
+});
+
 describe("row shapes", () => {
   it("reads a cite or a list of cites as a list", () => {
     assert.deepEqual(citesOf(undefined), []);

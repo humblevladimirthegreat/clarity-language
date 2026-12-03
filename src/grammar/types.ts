@@ -5,10 +5,11 @@
 // by id (`predicate`, `fn`, `realize`), and the code stays with its engine.
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";
 import type { RejectionId } from "../parse/constructions.js";
+import type { HookJob } from "../parse/hook-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
 
-export type { FrameFamily, FrameMember, FrameReach, RejectionId };
+export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
 /** An inventory set's name, and a job id from an inventory row (`closed-words.csv` or `lexicon-overlays.csv`, column `job`): `npm run grammar-sets -- --write`. */
 export type { JobId, SetName } from "./sets.generated.js";
@@ -53,12 +54,70 @@ export type RejectionStatus = {
    * on a status row or a ruled one.
    */
   noWord?: true;
+  /** What to write in place of the rejected form, as one sentence; `unassigned-reserved.md` shows it after the note or the decision link. */
+  advice?: string;
+  /**
+   * Where the row sits when no cite places it (an open row with only a note): a page anchor, `page.md#id`. The row's
+   * block and its `unassigned-reserved.md` group take it in place of a first cite (`rowSite`, expand.ts).
+   */
+  site?: string;
 };
 
 // ---- word and construction rows (parser) ----
 
 /** How a parser rule is shaped (`m1-parser.md` § Shapes). */
 export type Shape = "word" | "partner" | "placement" | "reach" | "predicate";
+
+/**
+ * The positions a rule may run at (a closed list; each is a site of the parse tree, the same for the parser and the
+ * hook-job pass): `turn` the words before the body (calls, the act word, polar words); `sentenceStart` the linker's
+ * place; `leftEdge` a hook before or right after the act word; `afterJoin`, `afterLinker` the opening hook run of a
+ * joined clause, or of the clause after a linker; `afterTopic` the first unit after a linker that introduces or
+ * returns a topic; `clauseStart`, `clauseEnd` the first and the last unit of a clause; `beforeVerb` a unit with no
+ * verb before it and a verb after it; `afterVerb` the unit right after a verb; `beforeJoin` the last unit of a clause
+ * that a clause join follows; `listFirst` a list's first part, before any item; `listLast` right before a list's join
+ * word, and the list's last item; `afterListJoin` what follows a list's join word; `hosted` the `/b/` right after a
+ * host; `anywhere` (the default) any unit of a unit list, with its neighbours. A position says nothing of a hook's
+ * job: that is `job` on the {@link Slot}. `beforeVerb` and `afterVerb` are the same sites as in {@link PREFER_SLOTS},
+ * which stays a list of its own (where a form goes, not where a rule runs).
+ */
+export const POSITIONS = [
+  "turn",
+  "sentenceStart",
+  "leftEdge",
+  "afterJoin",
+  "afterLinker",
+  "afterTopic",
+  "clauseStart",
+  "beforeVerb",
+  "afterVerb",
+  "beforeJoin",
+  "clauseEnd",
+  "listFirst",
+  "listLast",
+  "afterListJoin",
+  "hosted",
+  "anywhere",
+] as const;
+export type Position = (typeof POSITIONS)[number];
+
+/**
+ * What a partner or a count reads (a closed list): `unitList` the units of one clause, island or verb-list item, top
+ * level only; `clause` the clause's own words, not a dependent sentence, an island, a bar or a hosted word, and each
+ * member of a clause join on its own; `mainClause` the body's clause only, never a member of a clause join;
+ * `listPart` the items of one part of a list; `island` an island's units, nested islands included; `sentence` the
+ * words between two periods; `talk` what is bound across periods.
+ */
+export const SCOPES = ["unitList", "clause", "mainClause", "listPart", "island", "sentence", "talk"] as const;
+export type Scope = (typeof SCOPES)[number];
+
+/**
+ * The kinds of word a slot may name where no letter or set says it (a closed list): `hook` any hook form (a vowel
+ * part and an ending `l`, `m`, `n` or `r`), with a job row or not; `act` the sentence's act word; `standIn` a stand-in
+ * (its series is the slot's `root`).
+ */
+export const WORD_KINDS = ["hook", "act", "standIn"] as const;
+export type WordKind = (typeof WORD_KINDS)[number];
 
 /** One word as a row picks it out. Every field given must hold. */
 export type Slot = {
@@ -73,6 +132,14 @@ export type Slot = {
   seam?: string;
   /** A number body inside the word (a numeric prefix's body before its `x`). */
   body?: NumberBody;
+  /** The kind of word, where no letter or set says it ({@link WORD_KINDS}): `{ kind: "hook", endings: ["n"] }` is the `-n` hooks. */
+  kind?: WordKind;
+  /** A hook's vowel part (`ae`, `oe`), apart from its ending: one of these. */
+  vowels?: string[];
+  /** The hook's job (the hook-job pass gives it): one of these. A position names a site only, so a rule on a job says it here. */
+  job?: HookJob[];
+  /** The word is never a hosted `bl-` word. */
+  notBl?: true;
 };
 
 /**
@@ -126,10 +193,44 @@ export type Partner = {
   whenEnding?: Ending[];
   /** The rule does not hold when the host has one of these endings (on `-r` there is no partner). */
   unlessEnding?: Ending[];
+  /** What the rule reads to find the partner, when it is not adjacent ({@link SCOPES}). */
+  scope?: Scope;
+  /** Words with these letters between the host and the partner are passed over (an `adjacent` partner is the next word that is none of them). */
+  skip?: Letter[];
+  /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
+  agree?: PartnerAgree;
 };
 
 /** What a rule depends on beyond the word and its neighbor. */
 export type Reach = "none" | "antecedent" | "clause" | "fence" | "priorSentence";
+
+/** What the two sides of a partner agree in (`Partner.agree`). */
+export type PartnerAgree = "letter" | "endpointKind";
+
+/** What a count is kept by: one count per part-of-speech letter, one per role, or the number of distinct roles. */
+export const COUNT_KEYS = ["perLetter", "perRole", "distinctRoles"] as const;
+export type CountKey = (typeof COUNT_KEYS)[number];
+
+/**
+ * How many of a kind a scope holds: `min` to `max` of the words or units `slot` picks out (`{}` for any), counted over
+ * the whole scope or by `key`. `{ slot: {}, max: 1, key: "perRole", scope: "unitList" }`: one phrase per role.
+ */
+export type Count = {
+  slot: Slot;
+  min?: number;
+  /** Omit for no upper bound. */
+  max?: number;
+  key?: CountKey;
+  scope: Scope;
+};
+
+/** What holds at one of a row's positions only (`ConstructionRow.atOnly`). */
+export type AtPosition = {
+  /** The row's word may stand here several times in a row: at most `max` (omit `max` for no bound). Without `run`, once. */
+  run?: { max?: number };
+  /** The row runs here only when this partner test holds (after a linker: no `/b/` noun right after the hook). */
+  when?: Partner;
+};
 
 /** Where a template is laid over the text. `word`: the parts of one word, in spelling order (body, seam, stem, ending). */
 export type TemplateScope = "sentence" | "clause" | "list" | "island" | "word";
@@ -191,6 +292,8 @@ export type Reads = {
    * template names that reading with the placeholders `T@to` (its claim term) and `@to` (its id).
    */
   to?: string;
+  /** On a set row (`eachMember`): `to` by member, for the members that have one or whose `to` is not the row's. The member row gets it as its `to`. */
+  toByMember?: Partial<Record<string, string>>;
   /** Values the reader sets on the word (`approx: "mx"`, `built: "numeric"`), by the reader's value name. */
   values?: Partial<Record<string, string>>;
   /** The label the realizer and the glosser give the word's body (a digitless body's `quasi`, `grain`). */
@@ -242,12 +345,22 @@ export type ConstructionRow = {
    * member row has the id `<id>.<member>`, the member as the slot's `root`, the member's job for `reads.job:
    * "fromMember"`, and each witness with `{member}` replaced by the member. A row written out under a member row's id
    * stands in place of the generated one. Without this field a set-naming row is one row about any member.
+   * In a `same` or `differ` pair, `{other}` names a second member: the member row gets the pair once for each member
+   * after its own in the set's order, so each two members are compared once.
    */
   eachMember?: true;
   /** A member row's id where it is not `<id>.<member>`: a template with `{member}` (`overlay.{member}.g`). */
   memberId?: string;
   partner?: Partner;
   placement?: SlotTemplate;
+  /** The positions the rule runs at ({@link POSITIONS}), on a row of shape `placement` or `partner`; omit for `anywhere`. */
+  at?: Position[];
+  /** On a row that runs `anywhere`: the positions it does not run at. */
+  notAt?: Position[];
+  /** What holds at one position of `at` only: a run's length, a condition. */
+  atOnly?: Partial<Record<Position, AtPosition>>;
+  /** A count over a scope, with or without a key. */
+  count?: Count;
   reach?: Reach;
   /** A named test that stays code (shape `predicate`, or a condition no field holds). */
   predicate?: FnName;
