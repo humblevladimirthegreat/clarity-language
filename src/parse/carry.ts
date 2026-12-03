@@ -25,6 +25,7 @@
  *   The end events and the per-speaker rule are the discourse slot table's `carriedFrame` row
  *   (interpreter.md#discourse-slots).
  */
+import { fillsStandIn } from "./classify.js";
 import { offsetSign } from "./enforce-structure.js";
 import { boundaryCell, todayOf, type BoundaryColumn, type NestedKind } from "./boundaries.js";
 import { endsAt, goodbyeEndsEveryone, perSpeaker } from "./discourse-slots.js";
@@ -117,7 +118,7 @@ function nestedClauses(clause: Clause, out: { clause: Clause; kind: NestedKind }
   }
   const dependent = clause.dependent;
   if (dependent) {
-    out.push({ clause: dependent.clause, kind: dependent.orodo.reading === "standIn" ? "standInDependent" : "slotDependent" });
+    out.push({ clause: dependent.clause, kind: fillsStandIn(dependent.orodo) ? "standInDependent" : "slotDependent" });
     nestedClauses(dependent.clause, out);
   }
   return out;

@@ -131,6 +131,15 @@ describe("classify", () => {
     for (const verb of ["vaon", "vuon", "vaen", "vuen", "vuan"]) expectReading(verb, "listVerb");
   });
 
+  it("a noun-letter word on -rn names its content with one vowel or two; two vowels on -n names a list (stand-in-roles.md#speech-act-verbs)", () => {
+    for (const noun of ["zarn", "darn", "barn", "dern", "dorn", "durn", "daorn", "duorn", "daern", "duern", "duarn", "zaorn", "baorn"]) {
+      expectReading(noun, "standInNamed");
+    }
+    for (const list of ["daon", "duon", "daen", "duen", "duan"]) expectReading(list, "join");
+    // A two-vowel series with no speech verb has no named word either.
+    expectReading("doern", "join");
+  });
+
   it("restrictor on defined core hal", () => {
     expectReading("hal", "restrictor");
   });

@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- stand-in-roles.md
 English verbs such as *confirm* and *deny* name a speech act. Ageben builds them from a stand-in with the ending `-rn` on `/v/`, and the following sentence is the content you confirm or deny. English *it is … that* puts a whole sentence in the subject role, and a `/z/` stand-in does the same.
 
 ### Verbs that name a speech act {#speech-act-verbs}
-<!-- Agent summary: speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn` on `/v/`; the following sentence is its content, so you make that speech act or report it. One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit. Two vowels accept or reject: `vaorn` confirm / `vuorn` deny a statement, `vaern` agree to / `vuern` decline a proposed action, `vuarn` dispute the premise behind a question or claim. Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer. Content already said → `darth` after the verb (`zazozon vaorn darth.` = Azozon confirms it). One fixed form per content type, no locked / open pair. Another role letter → the following sentence fills that role: `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits). The following sentence has its own subject when the content type requires one, as after `darl` / `derl`. Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`); the fixed word = the act (confirming, denying) is the event. -->
+<!-- Agent summary: speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn` on `/v/`; the following sentence is its content, so you make that speech act or report it. One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit. Two vowels accept or reject: `vaorn` confirm / `vuorn` deny a statement, `vaern` agree to / `vuern` decline a proposed action, `vuarn` dispute the premise behind a question or claim. Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer. Content already said → `darth` after the verb (`zazozon vaorn darth.` = Azozon confirms it). One fixed form per content type, no locked / open pair. Another role letter (`/z/` subject, `/d/` object, `/b/` recipient) → the following sentence fills that role: one vowel `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits); two vowels `daorn` a confirmation, `duorn` a denial, `daern` an agreement, `duern` a refusal, `duarn` a disputed premise (`zazozon vayebel daorn zahelan vehohel.` = Azozon sees the confirmation that Ahelan sits). The following sentence has its own subject when the content type requires one, as after `darl` / `derl`. Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`); the fixed word = the act (confirming, denying) is the event. -->
 
 English has verbs that name a speech act as the event: *state*, *confirm*, *deny*, *agree*, as in *Azozon confirms it* or *I deny that …*. Ageben builds them from the [stand-ins](/stand-in-vowels#stand-in), the short words such as `darl` that stand for the following sentence. A stand-in's vowel says what kind of content follows, and its first letter says which role that content fills. Both still hold here. What's new is the ending `-rn`.
 
@@ -84,7 +84,7 @@ In both of these, `zazozon` appears twice where English says only *to sit*. The 
 
 When the content has already been said, put [`darth`](/stand-in-vowels#stand-in-back) after the verb, where English says *it*: `zazozon vaorn darth.` is *Azozon confirms it.*
 
-Use the same vowels with another role letter when the following sentence fills that role: an object, a described property, or another role the clause allows. The stand-in then becomes a fixed word for that kind of content. As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*. Watch the ending of the `/d/` word in this pair:
+Use the same vowels with another role letter when the following sentence fills that role: a subject, an object or a recipient (`/z/`, `/d/` or `/b/`). The stand-in then becomes a fixed word for that kind of content. As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*. Watch the ending of the `/d/` word in this pair:
 
 > `zazozon vayebel darl zahelan vehohel.`
 >
@@ -98,6 +98,22 @@ Use the same vowels with another role letter when the following sentence fills t
 >
 > "Azozon sees the statement that Ahelan sits."
 
+The five two-vowel words move to a role letter in the same way. As objects:
+
+| Ageben | English |
+|--------|---------|
+| **`daorn`** | *a confirmation* |
+| **`duorn`** | *a denial* |
+| **`daern`** | *an agreement* |
+| **`duern`** | *a refusal* |
+| **`duarn`** | *a disputed premise* |
+
+> `zazozon vayebel daorn zahelan vehohel.`
+>
+> z-Azozon | v-see | d-confirmation | z-Ahelan | v-sit
+>
+> "Azozon sees the confirmation that Ahelan sits."
+
 **Compare with:** a speaking verb with [`darl`](/dependents#dependent-clauses) reports the act of speaking, and the content is its object, what was said. Pick it when the speaking is the event, as in *Azozon tells Alazun that …*. Pick the fixed word when the act (confirming, denying) is the event.
 
 > `zazozon vezuyol balazun darl zalazun vehohel.`
@@ -107,7 +123,7 @@ Use the same vowels with another role letter when the following sentence fills t
 > "Azozon tells Alazun that Alazun sits."
 
 ### A whole sentence as the subject {#sentence-as-subject}
-<!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). `zarl` goes last in the main sentence, as any stand-in does, so the `/ɡ/` word comes before it; the following sentence names its own `/z/`. -->
+<!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). `zarl` goes last in the main sentence, as any stand-in does, so the `/ɡ/` word comes before it; the following sentence names its own `/z/`. `zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important). -->
 
 English *it is … that* and *it is … to* say something about a whole sentence. You have used a stand-in as an object (`darl`) and after a hinge (`blarl`). With the subject letter it is **`zarl`**, and the whole following sentence is the subject. Add a `/ɡ/` word that describes that sentence, and you have the English pattern:
 
@@ -134,6 +150,14 @@ The same pattern is English *it is … that*:
 > g-importance | z-that-clause | z-Alazun | v-sit
 >
 > "It is important that Alazun sits."
+
+With **`zarn`** in place of `zarl`, the subject is the statement itself, and the following sentence is what it states:
+
+> `gagugom zarn zalazun vehohel.`
+>
+> g-importance | z-statement | z-Alazun | v-sit
+>
+> "The statement that Alazun sits is important."
 
 
 ### Practice {#advanced-practice}

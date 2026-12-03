@@ -308,6 +308,42 @@ describe("parse — joins.md", () => {
 });
 
 describe("parse — stand-in dependents", () => {
+  it("the sentence after a noun-letter -rn word is its content (stand-in-roles.md#speech-act-verbs)", () => {
+    for (const [text, word, units] of [
+      ["gamahum zarn zazozon vowurol.", "zarn", 2],
+      ["gagugom zarn zalazun vehohel.", "zarn", 2],
+      ["zazozon vayebel darn zahelan vehohel.", "darn", 2],
+      ["zazozon vezuyol barn zalazun vehohel.", "barn", 2],
+      ["zazozon vayebel daorn zahelan vehohel.", "daorn", 2],
+      ["gagugom zuorn zalazun vehohel.", "zuorn", 2],
+      ["zazozon vezuyol baern zalazun vehohel.", "baern", 2],
+      // An instruction needs no subject, as after `dorl`.
+      ["zazozon vayebel dorn vehohel.", "dorn", 1],
+      ["zazozon vayebel duern vehohel.", "duern", 1],
+    ] as const) {
+      const clause = parseText(text).utterances[0]!.bodies[0]!.clause;
+      assert.equal(clause.dependent?.orodo.raw, word, text);
+      assert.equal(clause.dependent!.orodo.reading, "standInNamed", text);
+      assert.equal(clause.dependent!.clause.units.length, units, text);
+    }
+  });
+
+  it("a noun-letter -rn word with no sentence after it is a plain noun", () => {
+    for (const text of [
+      "zazozon vayebel darn.",
+      "zarn gamahum.",
+      "zazozon darn vayebel.",
+      "zazozon vayebel darn thahum.",
+      // In a list, and as a hosted `/b/`.
+      "zarn zodozel zam vowurol.",
+      "zazozon vowurol thahum blarn.",
+    ]) {
+      assert.equal(parseText(text).utterances[0]!.bodies[0]!.clause.dependent, undefined, text);
+    }
+    // A statement needs its subject, so a verb alone is no content for `darn`.
+    assert.throws(() => parseText("zazozon vayebel darn vehohel."), /joins\.md#right-close/);
+  });
+
   it("parses theram barl dependent", () => {
     const result = parseText("zazozon guzemel thahum blarl zalazun vowurol.");
     const clause = result.utterances[0]!.bodies[0]!.clause;

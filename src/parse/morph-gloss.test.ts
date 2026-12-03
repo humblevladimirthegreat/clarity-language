@@ -343,6 +343,21 @@ describe("morphGlossLine — glosses.md single words", () => {
     expectLine("zazozon vaon darth.", "z-Azozon | v-starts-with | d-that-same-claim");
   });
 
+  it("a noun-letter word on -rn keeps its gloss with or without its content (stand-in-roles.md#speech-act-verbs)", () => {
+    expectLine("gagugom zarn zalazun vehohel.", "g-importance | z-statement | z-Alazun | v-sit");
+    expectLine("zazozon vayebel darn zahelan vehohel.", "z-Azozon | v-see | d-statement | z-Ahelan | v-sit");
+    expectLine("zazozon vezuyol barn zalazun vehohel.", "z-Azozon | v-tell | b-statement | z-Alazun | v-sit");
+    expectLine("zazozon vayebel dorn vehohel.", "z-Azozon | v-see | d-command | v-sit");
+    expectLine("zazozon vayebel daorn zahelan vehohel.", "z-Azozon | v-see | d-confirmation | z-Ahelan | v-sit");
+    expectLine("zazozon vayebel duorn zahelan vehohel.", "z-Azozon | v-see | d-denial | z-Ahelan | v-sit");
+    expectLine("zazozon vayebel daern zazozon vehohel.", "z-Azozon | v-see | d-agreement | z-Azozon | v-sit");
+    expectLine("zazozon vayebel duern vehohel.", "z-Azozon | v-see | d-decline | v-sit");
+    expectLine("zazozon vayebel duarn zahelan vehohel.", "z-Azozon | v-see | d-premise-rejection | z-Ahelan | v-sit");
+    expectLine("zazozon vayebel darn.", "z-Azozon | v-see | d-statement");
+    // Two vowels on -n is the name of a list there (join-limits.md#allowed-joins-by-pos).
+    expectLine("zazozon vayebel dodozel dalazun daon.", "z-Azozon | v-see | NAME[d-dog | d-Alazun | d-in-order]");
+  });
+
   it("a verbless clause's predicate stays a clause-level sister of its subject", () => {
     // glosses.md#phrase-brackets: roles at clause level stay flat, with or without a following /h/ word.
     expectLine("zazozon godozel hual.", "z-Azozon | g-dog | h-always");

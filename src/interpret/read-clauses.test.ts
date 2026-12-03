@@ -97,3 +97,28 @@ describe("sentence-linkers.md#continue-x: a sentence-initial `xan` or `xun` read
     assert.deepEqual([cover.missing, cover.doubled], [[], []]);
   });
 });
+
+describe("stand-in-roles.md#speech-act-verbs: a noun-letter -rn word and its content", () => {
+  it("the sentence after the word fills its role", () => {
+    for (const [text, role, word] of [
+      ["gagugom zarn zalazun vehohel.", "z", "zarn"],
+      ["zazozon vayebel darn zahelan vehohel.", "d", "darn"],
+      ["zazozon vezuyol barn zalazun vehohel.", "b", "barn"],
+      ["zazozon vayebel daorn zahelan vehohel.", "d", "daorn"],
+      ["zazozon vayebel dorn vehohel.", "d", "dorn"],
+    ] as const) {
+      const [reading] = readText(text, tables);
+      const term = reading!.claim.roles[role];
+      assert.equal(term?.kind, "clause", text);
+      const link = reading!.links.find((l) => l.kind === "standIn")!;
+      assert.equal(link.key, "lexReading:standInNamed", text);
+      assert.equal(link.words[0]!.raw, word, text);
+      assert.equal(link.to, `${reading!.id}/d`, text);
+      assert.deepEqual(reading!.unread, [], text);
+    }
+    // With no sentence after it, the word is a term of its own and its link points nowhere.
+    const [bare] = readText("zazozon vayebel darn.", tables);
+    assert.equal(bare!.claim.roles.d?.kind, "pronoun");
+    assert.equal(bare!.links.find((l) => l.kind === "standIn")!.to, undefined);
+  });
+});

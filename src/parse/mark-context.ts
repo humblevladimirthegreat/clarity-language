@@ -76,6 +76,7 @@ import {
 } from "./tokens.js";
 import { BAR_SERIES, isScaleStem, RANK_SERIES } from "./series.js";
 import type { LexWord, NumberMarker } from "./types.js";
+import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
 import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs, type NpSlot } from "./sentence-shapes.js";
 
 /** A label-reach verb that names a pair or a situation hosts the `/b/` right after it (label-seams.md#reach-relative). */
@@ -223,6 +224,8 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
   },
   { name: "bar", run: eachToken(barTypeAt) },
   { name: "itemHook", run: eachToken((tokens, i) => (isItemHookAt(tokens, i) ? ItemHook : undefined)) },
+  // Before `verbEnd`: a verb after a stand-in starts the next sentence, so it joins no verb list of the main clause.
+  { name: "namedStandIn", run: eachToken(namedStandInTypeAt) },
   { name: "verbEnd", run: eachToken(verbTypeAt) },
   { name: "hRun", run: eachToken(hListTypeAt) },
   { name: "gRun", run: eachToken(gListTypeAt) },
@@ -343,6 +346,27 @@ function odoTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   const head = tokens[skipW(tokens, next)];
   const list = tokens[next]?.tokenType === ItemHook || (!!head && tokenIs(head, NP_JOIN[level], Bar));
   return list ? NP_HEAD[level].standInList : undefined;
+}
+
+/**
+ * A named stand-in on a noun letter (`zarn`, `darn`, `baorn`) with a sentence right after its phrase: that sentence is
+ * its content, so the word takes its slot's stand-in type and ends the main clause as `darl` does
+ * (stand-in-roles.md#speech-act-verbs). The sentence starts at its subject, or at its verb when the content type needs
+ * no subject (`dorn vehohel`). In a list, as a hosted `/b/`, or with anything else after it, the word is a plain noun.
+ */
+function namedStandInTypeAt(tokens: IToken[], at: number): TokenType | undefined {
+  const token = tokens[at]!;
+  const word = token.payload as LexWord | undefined;
+  const level = NP_SLOTS.find((slot) => token.tokenType === NP_HEAD[slot].noun);
+  if (!level || !word?.family || word.bl || !isNamedNounStandIn(word)) return undefined;
+  const next = skipNpTail(tokens, at + 1, level);
+  const subject = skipNpPackage(tokens, next, "z") !== undefined;
+  if (!subject && !(tokens[next] && tokenIs(tokens[next]!, V) && allowsImpliedSubject(word))) return undefined;
+  let end = next;
+  for (let after = skipNpPackage(tokens, end, level); after !== undefined; after = skipNpPackage(tokens, end, level)) end = after;
+  const head = tokens[skipW(tokens, end)];
+  const list = tokens[end]?.tokenType === ItemHook || (!!head && tokenIs(head, NP_JOIN[level], Bar));
+  return list ? undefined : NP_HEAD[level].standIn;
 }
 
 /** The word a `gl-` adjective leans on, by token type ({@link GGlBefore}). */

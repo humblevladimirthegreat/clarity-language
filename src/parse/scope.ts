@@ -11,7 +11,7 @@
  * order the pair table gives: the earlier over the later by text order (the decided rule), a fixed order where a
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
-import { overlayKey, type ClassifyTables } from "./classify.js";
+import { fillsStandIn, overlayKey, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
@@ -541,7 +541,7 @@ function collectClause(
   }
   // A dependent is a nested reading with its own frames (reader rule 2).
   if (clause.dependent) {
-    const kind = clause.dependent.orodo.reading === "standIn" ? "standInDependent" : "slotDependent";
+    const kind = fillsStandIn(clause.dependent.orodo) ? "standInDependent" : "slotDependent";
     collectClause(clause.dependent.clause, utteranceIndex, copied(reaching, kind), tables, blanks, out, tones);
   }
   // A scope island and a verb-list item with words of its own are nested readings too (reader rule 2). A

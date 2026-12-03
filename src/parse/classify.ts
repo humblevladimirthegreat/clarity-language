@@ -182,7 +182,7 @@ const STAND_IN_SERIES = new Set(["a", "o", "e", "u"]);
 /**
  * Which stand-in a word is, if any: forward (`darl` / `barl` / …, the slot the next sentence fills),
  * back (`darth` / `durth` / …, that same content already said), or a lexicalized name
- * (`-rn`: one vowel on any role letter, `varn` / `darn`, or two vowels on `/v/`, `vaorn`).
+ * (`-rn`: one vowel on any role letter, `varn` / `darn`, or two vowels on `/v/` or a noun letter, `vaorn` / `daorn`).
  */
 export function standInKind(word: MorphWord): StandInKind | undefined {
   if (word.family.kind !== "joinMarker") return undefined;
@@ -193,14 +193,35 @@ export function standInKind(word: MorphWord): StandInKind | undefined {
     if (word.ending === "rth") return "back";
   }
   if (!NAMED_STAND_IN_SERIES.has(series)) return undefined;
-  // Two vowels take `-rn` on `/v/` only (`vaorn` confirm); `vaon` is always the list verb (list-verbs.md#list-verbs).
-  const named = word.ending === "rn" && (series.length === 1 || word.pos === "v");
+  // Two vowels take `-rn` on `/v/` (`vaorn` confirm) and on a noun letter (`daorn` a confirmation); with `-n` they are
+  // the list verb (`vaon`, list-verbs.md#list-verbs) or the name of a list (`daon`).
+  const named = word.ending === "rn" && (series.length === 1 || word.pos === "v" || isNounLetter(word.pos));
   return named ? "named" : undefined;
+}
+
+function isNounLetter(pos: string | undefined): boolean {
+  return pos === "z" || pos === "d" || pos === "b";
+}
+
+const IMPLIED_SUBJECT_SERIES = new Set(["o", "u", "ae", "ue", "ua"]);
+
+/** A named stand-in whose content sentence may leave its subject out, as after `dorl` (stand-in-roles.md#speech-act-verbs). */
+export function allowsImpliedSubject(word: MorphWord): boolean {
+  return word.family.kind === "joinMarker" && IMPLIED_SUBJECT_SERIES.has(word.family.series);
 }
 
 export const isStandIn = (word: MorphWord): boolean => standInKind(word) === "forward";
 export const isBackStandIn = (word: MorphWord): boolean => standInKind(word) === "back";
 export const isNamedStandIn = (word: MorphWord): boolean => standInKind(word) === "named";
+
+/**
+ * A named stand-in on a noun letter (`zarn`, `darn`, `baorn`): the sentence right after its phrase is its content, as
+ * after `darl` (stand-in-roles.md#speech-act-verbs). With no sentence after it, it is a plain noun.
+ */
+export const isNamedNounStandIn = (word: LexWord): boolean => word.reading === "standInNamed" && isNounLetter(word.pos);
+
+/** The word a dependent hangs on is a stand-in the dependent fills (`darl`, `varn`, `darn`), not a slot. */
+export const fillsStandIn = (word: LexWord): boolean => word.reading === "standIn" || isNamedNounStandIn(word);
 
 function isFenceJoin(word: MorphWord): boolean {
   if (word.family.kind !== "joinMarker") return false;

@@ -7,7 +7,7 @@ import {
   QMark,
   Hook,
 } from "./tokens.js";
-import { isNamedStandIn, isStandIn } from "./classify.js";
+import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn } from "./classify.js";
 import { scopeClause, scopeIsland } from "./verb-items.js";
 import { actWord, isScaleStem, RANK_SERIES } from "./series.js";
 import type {
@@ -78,8 +78,6 @@ function splitAtStandIn(units: Unit[], index: number, orodo: LexWord): Clause {
   return { units: units.slice(0, index + 1), dependent: rest.length > 0 ? { orodo, clause: splitResolved(rest) } : undefined };
 }
 
-const IMPLIED_SUBJECT_SERIES = new Set(["o", "u", "ae", "ue", "ua"]);
-
 function verbalDependentIn(unit: Unit): { word: LexWord; coord: VpCoord; stacked: boolean } | undefined {
   if (unit.kind !== "vp" || unit.coord.parts.length === 0) return undefined;
   const lastPart = unit.coord.parts.at(-1)!;
@@ -102,9 +100,21 @@ function hasSubjectStart(unit: Unit | undefined): boolean {
   return unit?.kind === "np" && unit.coord.level === "z";
 }
 
-function allowsImpliedSubject(word: LexWord): boolean {
-  if (word.family.kind !== "joinMarker") return false;
-  return IMPLIED_SUBJECT_SERIES.has(word.family.series);
+/** A sentence starts at `next`, the unit after a named stand-in `word`: at its subject, or at its verb when the content type needs none. */
+function startsContent(word: LexWord, next: Unit | undefined): boolean {
+  return hasSubjectStart(next) || (next?.kind === "vp" && allowsImpliedSubject(word));
+}
+
+/**
+ * The named stand-in a lone noun phrase holds (`zarn`, `darn`, `baorn`) when the sentence after it is its content
+ * (stand-in-roles.md#speech-act-verbs). In a list, or with no sentence after it, it is a plain noun.
+ */
+function namedStandInIn(unit: Unit, next: Unit | undefined): LexWord | undefined {
+  if (unit.kind !== "np" || unit.coord.parts.length !== 1) return undefined;
+  const part = unit.coord.parts[0]!;
+  const item = !part.join && part.items.length === 1 ? part.items[0]! : undefined;
+  if (item?.kind !== "package" || !isNamedNounStandIn(item.package.head)) return undefined;
+  return startsContent(item.package.head, next) ? item.package.head : undefined;
 }
 
 function disambiguateClause(units: Unit[]): Unit[] {
@@ -262,7 +272,7 @@ function splitUnits(resolved: Unit[]): Clause {
   for (let i = 0; i < resolved.length - 1; i++) {
     const host = verbalDependentIn(resolved[i]!);
     const next = resolved[i + 1];
-    if (!host || (!hasSubjectStart(next) && !(next?.kind === "vp" && allowsImpliedSubject(host.word)))) continue;
+    if (!host || !startsContent(host.word, next)) continue;
     const dependentWord = { ...host.word, reading: "standIn" as const };
     if (host.stacked) {
       const lastPart = host.coord.parts.at(-1)!;
@@ -275,12 +285,12 @@ function splitUnits(resolved: Unit[]): Clause {
     return splitAtStandIn(resolved, i, dependentWord);
   }
 
-  const orodoIdx = resolved.findIndex((unit) => standInIn(unit));
+  const orodoIdx = resolved.findIndex((unit, i) => standInIn(unit) || namedStandInIn(unit, resolved[i + 1]));
   if (orodoIdx < 0) return { units: resolved };
   const host = resolved[orodoIdx]!;
   // The stance join between a host and its `barl` stays in the main sentence.
   const splitAt = host.kind === "h" && host.unit.hosted?.afterJoin ? orodoIdx + 1 : orodoIdx;
-  return splitAtStandIn(resolved, splitAt, standInIn(host)!);
+  return splitAtStandIn(resolved, splitAt, standInIn(host) ?? namedStandInIn(host, resolved[orodoIdx + 1])!);
 }
 
 function childNodes(parent: CstNode, key: string): CstNode[] {

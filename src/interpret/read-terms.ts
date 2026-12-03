@@ -173,9 +173,12 @@ function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
       here.reading.links.push(link("standIn", "lexReading:standIn", [word], dependent ? { to: dependent.id } : {}));
       return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
     }
-    case "standInNamed":
-      here.reading.links.push(link("standIn", "lexReading:standInNamed", [word]));
-      return pronoun(word, here);
+    case "standInNamed": {
+      // On a noun letter the sentence after it is its content, as after `darl` (stand-in-roles.md#speech-act-verbs).
+      const dependent = clause.dependent?.orodo === word ? readDependent(clause, here) : undefined;
+      here.reading.links.push(link("standIn", "lexReading:standInNamed", [word], dependent ? { to: dependent.id } : {}));
+      return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
+    }
     case "standInBack":
       here.reading.links.push(link("standInBack", "lexReading:standInBack", [word], prevTo(here)));
       return pronoun(word, here);
