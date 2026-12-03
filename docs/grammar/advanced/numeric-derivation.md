@@ -26,7 +26,7 @@ To name a kind of thing by a number idea, put a [number](/numbers) body in front
 The first section gives the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A one-digit body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
 
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
-<!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. A digit body has one digit: `+N` / `-N` parts, `#N` rank; marker vowels `ra` / `ru` / `ro`. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
+<!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. A count or rank body has one digit (`+N` / `-N` parts, `#N` rank); a label body `_N` has the code's digits; marker vowels `ra` / `ru` / `ro` / `re`. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 8 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
@@ -79,7 +79,7 @@ PoS + NUM + {x|mx} + ROOT + {-l|-m|-n|-r}
 | Piece | Use | Cue |
 |-------|-----|-----|
 | **PoS** | The role letter of the whole word | |
-| **NUM** | Number body: the same marker vowel and digit or digitless exponent as a free [number](/numbers), without the role letter and the ending (`grawal` → **`rawa`**). Tables below use [shorthand](/number-markers#writing-preferred-shorthand) (`+e`, `_12`, `+1e`, …), but real words are always spelled out (`rawa`, `robado`, `rabawa`, …): [writing style](/number-markers#writing-style-numeric-vs-spelled) | it starts with `r`, like every spoken number |
+| **NUM** | Number body: the same marker vowel and digit or digitless exponent as a free [number](/numbers), without the role letter and the ending (`grawal` → **`rawa`**). Tables below use [shorthand](/number-markers#writing-preferred-shorthand) (`+e`, `_12`, `+1e`, …), but real words are always spelled out (`rawa`, `rebado`, `rabawa`, …): [writing style](/number-markers#writing-style-numeric-vs-spelled) | it starts with `r`, like every spoken number |
 | **seam** | The letters between number and root: `x` the number is exact; `mx` approximately that number | the same `m` as `gragem` *about three* |
 | **ROOT** | Any content root (`V(CV)+`), or an ordinary [`x` compound](/compound-families#ordinary-compound-order), whose last root is the kind | |
 | **Ending** | The root's sense, as on any `x` compound: `-l` its everyday sense, `-m` its abstract sense; or `-n` a name, `-r` a resume | `zrawaxolamam` is the essence of love in its abstract sense, *cherished* |
@@ -108,7 +108,7 @@ The letters between the number and the root are the seam. A plain `x` means the 
 >
 > "Azozon sees a roughly three-part dialogue."
 
-A body with digits has one digit only: `+N` / `-N` (how many parts) or `#N` (which rank). The marker gives the spoken vowel (`ra` / `ru` / `ro`).
+A count or rank body has one digit only: `+N` / `-N` (how many parts) or `#N` (which rank). A label body has as many digits as the code (`zrebadoxurahal` *room-12*). The marker gives the spoken vowel (`ra` / `ru` / `ro`, and `re` for a label).
 
 The finished word behaves as a content word. A numeric-prefix noun takes plural `-x` at the end as usual: `zragexezuyolx` ([plurality](/plurality)). Stress falls on its first syllable (*zra* in `zragexezuyol`), where on a free number it falls on the last digit. In a hosted `bl-` word the `l` is syllabic before `r`, as on a hosted number: `blragexezuyol`.
 
@@ -353,7 +353,7 @@ With an `m` before the `x`, the approximate seam, the wipe is only approximate: 
 <a id="zero-exponent-derivation"></a>
 <a id="total-null"></a>
 <a id="engineering-null-morph"></a>
-<!-- Agent summary: Zero × exponent body + `x` + ROOT = the kind wiped out, or left as a residue, not an amount. Marker `+0` wipe / `-0` residue, with scale `e` total, `e-` tiny end, `e-1` tenths band: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `+0e-1xROOT` engineering null (`zrawubayamoxobevam`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`), `-0e-1xROOT` engineering residue (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void, `+0xROOT` resettable null, `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0e-1xROOT` null at 10⁻¹. Free `grawamol` (`mo` after `wa`) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
+<!-- Agent summary: Zero × exponent body + `x` + ROOT = the kind wiped out, or left as a residue, not an amount. Marker `+0` wipe / `-0` residue, with scale `e` total, `e-` tiny end, `e-1` tenths band: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `+0e-1xROOT` engineering null (`zrawubayamoxobevam`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`), `-0e-1xROOT` engineering residue (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void, `+0xROOT` resettable null, `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0e-1xROOT` null at 10⁻¹. Spelling: digitless `wa` / `wu` closes the body after the zero (`ra` `mo` `wa`); an exponent with a digit is said first (`wu` `ba`, `ya`, then `mo`). Free `grawamol` (`mo` = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
@@ -380,6 +380,8 @@ With the marker `ru` in place of `ra`, the same body is a residue that will not 
 
 Read the six rows as two markers, each at three scales. The marker is `+0` for a wipe or `-0` for a residue. The scale is `e` for total or absolute, `e-` for the tiny end, where a seed or a grain would be, and `e-1` for the tenths band, 10⁻¹.
 
+The `e-1` rows are spelled in another order, because their exponent has a digit. A digitless `wa` or `wu` closes the body, after the zero: `ra` `mo` `wa`. An exponent with a digit is said first, as on [any exponent](/digitless-exponents#exponents): `wu` `ba`, then `ya`, then the zero. So `zrawubayamoxobevam` is `z` + `ra` + `wu` `ba` + `ya` + `mo` + `x` + `obevam`.
+
 The ending on the whole word works as on any numeric prefix: `-m` for the root's abstract sense, `-n` for a name, `-r` for a resume.
 
 **Emptiness chain (kinds):** the bodies that empty a kind, side by side.
@@ -392,7 +394,7 @@ The ending on the whole word works as on any numeric prefix: `-m` for the root's
 | `+0e-xROOT` | sterile grain |
 | `+0e-1xROOT` | engineering null at 10⁻¹ |
 
-Keep these bodies apart from the free number `grawamol`, where the `mo` comes after the `wa`. Bare `grawamol` / `Ne0` instead [asserts order of magnitude 0](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
+Keep the total wipe `ramowa` apart from the free number `grawamol`. In `ramowa` the zero comes first and a bare `wa` follows it. In `grawamol` the `mo` is the exponent's own digit, right after `wa`, and there is no mantissa. Bare `grawamol` / `Ne0` instead [asserts order of magnitude 0](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
 
 On a free number, `±0e-1` is an amount. Before a root, the same bodies wipe the kind, or leave a residue of it, at that scale.
 

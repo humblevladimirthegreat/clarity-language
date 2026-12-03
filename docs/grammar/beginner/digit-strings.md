@@ -181,7 +181,7 @@ With one verb, the two halves may also sit on either side of it, as two extra no
 
 For a decade (*the ’90s*), use a [plural label](#plural-labels), a label with `-x` on it (`bl_90x`).
 
-**Compare with:** a phone or room code uses the same `_` marker under `/d/` `/b/` `/ɡ/`, not bare `/h/`. The restrictor `har` is *sometimes*.
+**Compare with:** a phone or room code uses the same `_` marker under `/d/` `/b/` `/ɡ/`, not bare `/h/`. The restrictor `har` is *sometimes*, not a clock time: a clock time starts `hre`.
 
 **Not the same job as:** `hragel` (*three times*) and `hrogel` (*for the third time*). Those are a count and a rank under `/h/`, with `ra` and `ro` where a clock time has `re`. Here are a count and a clock time with the same digit:
 

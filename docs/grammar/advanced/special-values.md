@@ -27,7 +27,7 @@ English has words for amounts and places past ordinary counting: *infinitely man
 
 A word has only one such group, and that group takes no percent closer. All three kinds keep their meaning as a stance, where they say how sure you are.
 
-In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless means no power digits after that mark. The bare or asserting `e0` writes the power `0`, so it is not digitless ([bare OoM](/digitless-exponents#bare-oom)). The marker before the exponent still says amount or rank: `ra` for a positive amount, `ru` for a negative one, `ro` for a rank. A code has no magnitude, so it takes no exponent.
+In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless means no power digits after that mark. The bare or asserting `e0` writes the power `0`, so it is not digitless ([a bare order of magnitude](/digitless-exponents#bare-oom)). The marker before the exponent still says amount or rank: `ra` for a positive amount, `ru` for a negative one, `ro` for a rank. A code has no magnitude, so it takes no exponent.
 
 ### Special values {#special-values}
 <a id="extremum-digitless"></a>
@@ -99,9 +99,11 @@ English *first* covers two things here. `growul` is first with the stress on the
 
 Soft `growam` is *near last place*, and soft `growum` is *near first place*.
 
+**Compare with:** `gruobal` (`g#-1`, [from the end](stacked-markers.md#from-the-end)) names the same place as `growal`. Use `gruobal` when you are counting back from the end and start with the last one, and `growal` for the last place itself, the fixed end of the series.
+
 <a id="just-short"></a>
 
-`gruwul` is the last of the six: the negative marker `ru` plus the digitless negative exponent `wu`, with no mantissa. It mirrors `grawul`: `grawul` is a hair over zero, and `gruwul` is a hair under, the smallest shortfall. Against a target it reads *almost*. Soft `gruwum` is *nearly*, a small shortfall that you don't claim is tiny.
+`gruwul` is the last of the six: the negative marker `ru` plus the digitless negative exponent `wu`, with no mantissa. It is the matching word to `grawul` on the other side of zero: `grawul` is a hair over zero, and `gruwul` is a hair under, the smallest shortfall. Against a target it reads *almost*. Soft `gruwum` is *nearly*, a small shortfall that you don't claim is tiny.
 
 The same shortfall has a reading on other role letters:
 
@@ -116,7 +118,7 @@ The same shortfall has a reading on other role letters:
 
 *Almost* here is a measured shortfall. Pretending, *as if*, is a different thing with its own form: the mood `eyu` ([Notional](/notional#notional)), as in `theyum`.
 
-The mirror on `/y/` is **`yrawul`**, a hair over the line: the cheer *just made it!* for clearing a target by the smallest margin. Soft **`yrawum`** is *just about made it!*
+On `/y/`, the matching word on the other side of zero is **`yrawul`**, a hair over the line: the cheer *just made it!* for clearing a target by the smallest margin. Soft **`yrawum`** is *just about made it!*
 
 The endings on a special value with no mantissa:
 
@@ -156,7 +158,7 @@ For *soon*, put soft `-m` on that word: **`blrawum`** is *a short while after no
 >
 > "It looks like it will rain soon."
 
-The mirror, **`blruwum`**, is *a short while before now*: *recently*.
+The matching word on the other side of zero, **`blruwum`**, is *a short while before now*: *recently*.
 
 > `zazozon thevum blruwum vowurol.`
 >
@@ -179,9 +181,9 @@ On `/v/` and `/h/`, these special values (infinity, last, start, a tiny amount) 
 | **`v~-e-`** | *ease down a little* |
 | **`h+e`** | **unbounded multiplicity** (× without bound / unboundedly many times) |
 | **`h~+e`** | *many times but finite* |
-| **`h+e-`** | **barely**: the action clears one full time by a hair (`zazozon h+e- vehohel.` *Azozon barely sits*) |
+| **`h+e-`** | **barely**: the action clears one full time by a tiny amount (`zazozon h+e- vehohel.` *Azozon barely sits*) |
 | **`h~+e-`** | *scraped by*: it happened, but only with strain |
-| **`h-e-`** | **almost**: the action falls a hair short of one full time (`zazozon h-e- vehohel.` *Azozon almost sits*) |
+| **`h-e-`** | **almost**: the action falls a tiny amount short of one full time (`zazozon h-e- vehohel.` *Azozon almost sits*) |
 | **`h~-e-`** | *came close*: it fell short despite a real effort |
 
 On `/v/`, the amount is a change. `vrawal` and `vruwal` increase and decrease without bound, soft `vrawam` and `vruwam` change by a lot that is still finite, and `vrawul` and `vruwul` nudge up and down by a hair. Soft `vruwum` is *ease down a little*. As on any `ra` verb, the object is what changes, or the subject when there is no object:
@@ -208,7 +210,7 @@ On `/h/`, the amount is a number of times. With `wa` there is no bound on it:
 
 Soft `hrawam` is *many times, but finitely many*.
 
-With `wu`, the count is measured against one full time. `hrawul` clears it by a hair, which is *barely*, and `hruwul` falls a hair short, which is *almost*. Watch the marker vowel:
+With `wu`, the count is measured against one full time. `hrawul` clears it by a tiny amount, which is *barely*, and `hruwul` falls a tiny amount short, which is *almost*. Watch the marker vowel:
 
 > `zazozon hrawul vehohel.`
 >
@@ -222,7 +224,7 @@ With `wu`, the count is measured against one full time. `hrawul` clears it by a 
 >
 > "Azozon almost sits."
 
-The ending changes what these two report. With `-l`, `hrawul` and `hruwul` measure the margin, over or under by a hair. With `-m` (written `~`), they report the felt effort instead: `zazozon hrawum vehohel.` is *Azozon managed to sit, just*, and `zazozon hruwum vehohel.` is *Azozon tried hard to sit and didn't quite*. Division into parts keeps its counted form `h-N`.
+The ending changes what these two report. With `-l`, `hrawul` and `hruwul` measure the margin, a tiny amount over or a tiny amount under. With `-m` (written `~`), they report the felt effort instead: `zazozon hrawum vehohel.` is *Azozon managed to sit, just*, and `zazozon hruwum vehohel.` is *Azozon tried hard to sit and didn't quite*. Division into parts keeps its counted form `h-N`.
 
 The same pair sits on `/w/` before an adjective or adverb, to say *barely* or *almost* of a quality: **`wrawul`** is *barely* and **`wruwul`** is *almost*.
 
@@ -288,7 +290,7 @@ On `/y/`, the special values are cheers:
 | **`y~#e-`** | soft onset cheer |
 | **`y-e-`** | *So close!* / *Almost!* (near-miss cheer) |
 | **`y~-e-`** | soft *nearly!* |
-| **`y+e-`** | *Just made it!* (cleared it by a hair), the mirror of `y-e-` |
+| **`y+e-`** | *Just made it!* (cleared it by a hair), the matching word to `y-e-` on the other side of zero |
 | **`y~+e-`** | soft *just about made it!* |
 
 The cheers fall into three groups: infinity, the two ends of a series, and the two sides of a target. `yrawal` cheers toward infinity. `yrowal` is the cheer when the end comes, and `yrowul` the cheer when something starts. `yruwul` and `yrawul` are for a target missed by a hair and a target cleared by a hair. Each of the five has a soft form on `-m`.

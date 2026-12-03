@@ -19,7 +19,7 @@ To name a place counted from the last one, as in *second-to-last*, you give a ra
 <a id="from-the-end"></a>
 <a id="nth-from-the-end"></a>
 <a id="negative-ordinal"></a>
-<!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Counts back within the same generation (peers at one level) → no exponent. Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = same referent as last place, framed as counting from the end; the last place itself, as the fixed end of a series with no counting back = a rank number with a digitless exponent. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
+<!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Counts back within the same generation (peers at one level) → no exponent. Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
 
 English counts from the last place with words like *penultimate* and phrases like *starting with the last one*. In Ageben you give the rank number the marker **`uo`**, written `#-`. The [rank marker](/number-markers#marker-vowel-referential-identity) you know, `ro` (`#`), counts from the start, and this one counts back from the end. In the pair below, watch the marker after the role letter `g`: `ro` in the first sentence and `ruo` in the second.
 
@@ -52,7 +52,7 @@ The table shows other places from the end, then the [ending marks](/number-marke
 
 Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.
 
-`g#-1` names the same thing as last place, and you use it when you are counting from the end and start with the last one. When you aren't counting back and only mean the last place itself, as the fixed end of a series, you use a different rank number, one whose exponent has no digits ([digitless and exponents](/digitless-exponents)).
+`g#-1` is the last one. Use it when you are counting from the end and start there.
 
 A number takes another role when you change its first letter, and the marker and digits stay. The next table gives the forms on `/h/`, `/v/`, `/y/`, and `/x/`.
 
