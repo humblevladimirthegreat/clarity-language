@@ -84,7 +84,7 @@ Each unit word reuses an ordinary root whose everyday meaning suggests the unit.
 | gram | `ubere` *gram* | `buberem g+5` | `uberel` *pound* (banknote) | 💷: standard mass |
 | second | `azero` *second* | `bazerom g+3` | `azerol` *stopwatch* | ⏱️: short tick |
 | minute | `umuro` *minute* | `bumurom g+5` | `umurol` *three-o'clock* | 🕒: the hand steps one minute at a time |
-| liter | `ubuna` *liter* | `bubunam g+1` | `ubunal` *pool* | 🎱: liquid volume |
+| liter | `umuda` *liter* | `bumudam g+1` | `umudal` *milk* | 🥛: a carton of milk is a liter |
 | ampere | `ogava` *ampere* | `bogavam g+2` | `ogaval` *cable-car* | 🚠: current along a line |
 | kelvin | `uzule` *kelvin* | `buzulem g+300` | `uzulel` *ice* | 🧊: thermodynamic temperature |
 | mole | `omowe` *mole* | `bomowem g+1` | `omowel` *microscope* | 🔬: amount of substance |

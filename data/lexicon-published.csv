@@ -509,7 +509,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🍮,flan,oveda,food,holds,small,v,richness,flan is thick with cream and eggs,,custard,
 🍯,honey,ahuda,food,holds,none,h,endearment,honey is a sweet endearment,,,
 🍼,bottle,uboda,food,holds,medium,b,inhibition,a bottle holds liquid inside; inhibition is holding feeling in,,,measures-and-percent.md#intermediate-practice
-🥛,milk,umuda,food,holds,none,m,,,,,
+🥛,milk,umuda,food,holds,none,m,liter,a carton of milk is a liter; liter is the SI volume unit,,,
 ☕,coffee,oguda,food,holds,none,g,alertness,coffee fuels alertness,g:bitter,,
 🫖,teapot,edoda,food,holds,medium,d,ceremony,teapot pours with ceremony,,,hooks.md#beginner-practice
 🍵,tea,eduda,food,holds,none,d,,,,,resume-sense.md#intermediate-practice
@@ -732,7 +732,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🪀,yoyo,ayeve,doing,one,small,y,swing,a yoyo swings on its string; swing is back-and-forth motion,,,
 🪁,kite,ugove,doing,one,medium,g,aspiration,kite rises on the wind; aspiration is striving upward,,dream,
 🔫,gun,agevu,doing,takes-away,small,g,,,,,
-🎱,pool,ubuna,title,holds,none,b,liter,pool holds a volume of liquid; liter is the SI volume unit,,,
+🎱,pool,ubuna,title,holds,none,b,,,,,
 🔮,crystal-ball,egewe,tool,one,small,g,speculation,the ball is a show of seeing ahead; speculation is claiming what may come without a channel,,,
 🪄,wand,uwowo,tool,order,medium,w,shortcut,a wand skips the steps of the work; a shortcut is leaving steps out,,,
 🎮,game,eguva,doing,holds,none,g,,,,,

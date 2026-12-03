@@ -263,7 +263,7 @@ Put the amount on the unit's noun as `/ɡ/`. Each unit is the abstract `-m` of a
 | [gram](/measures-and-percent#stock-units) | `ubere` | `buberem g+5` | `uberel` *pound* (banknote) | I |
 | [second](/measures-and-percent#stock-units) | `azero` | `bazerom g+3` | `azerol` *stopwatch* | I |
 | [minute](/measures-and-percent#stock-units) | `umuro` | `bumurom g+5` | `umurol` *three-o'clock* | I |
-| [liter](/measures-and-percent#stock-units) | `ubuna` | `bubunam g+1` | `ubunal` *pool* | I |
+| [liter](/measures-and-percent#stock-units) | `umuda` | `bumudam g+1` | `umudal` *milk* | I |
 | [ampere](/measures-and-percent#stock-units) | `ogava` | `bogavam g+2` | `ogaval` *cable-car* | I |
 | [kelvin](/measures-and-percent#stock-units) | `uzule` | `buzulem g+300` | `uzulel` *ice* | I |
 | [mole](/measures-and-percent#stock-units) | `omowe` | `bomowem g+1` | `omowel` *microscope* | I |
