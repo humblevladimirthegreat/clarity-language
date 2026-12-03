@@ -7,7 +7,7 @@ export const grammar = {
     // The left-edge slot, as the parser takes it: calls and hooks (each hook with any `/w/` details before it) in any
     // order, then either one answer word among them and no act word, or up to two act words and more hooks after
     // them; then the body. An act word is a turn or stance word, or `yem` (in the polar set); a call is any other
-    // `/y/` word. `preferSlot: "hook"` is where the realizer puts the hook.
+    // `/y/` word (`kind: "act"` is the act words). `preferSlot: "hook"` is where the realizer puts the hook.
     {
       id: "sentence.leftEdge.Hook",
       shape: "placement",
@@ -22,7 +22,7 @@ export const grammar = {
                   {
                     repeat: {
                       choice: [
-                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ set: "closed.turn" }, { set: "closed.stance" }, { set: "closed.polar" }] },
+                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
                         { group: [{ name: "detail", slot: { letters: ["w"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
                       ],
                     },
@@ -32,7 +32,7 @@ export const grammar = {
                   {
                     repeat: {
                       choice: [
-                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ set: "closed.turn" }, { set: "closed.stance" }, { set: "closed.polar" }] },
+                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
                         { group: [{ name: "detail", slot: { letters: ["w"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
                       ],
                     },
@@ -45,7 +45,7 @@ export const grammar = {
                   {
                     repeat: {
                       choice: [
-                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ set: "closed.turn" }, { set: "closed.stance" }, { set: "closed.polar" }] },
+                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
                         { group: [{ name: "detail", slot: { letters: ["w"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
                       ],
                     },
@@ -53,11 +53,7 @@ export const grammar = {
                   },
                   {
                     repeat: {
-                      choice: [
-                        { name: "act", slot: { set: "closed.turn" }, min: 1, max: 1 },
-                        { name: "act", slot: { set: "closed.stance" }, min: 1, max: 1 },
-                        { name: "act", slot: { set: "closed.polar", root: "yem" }, min: 1, max: 1 },
-                      ],
+                      choice: [{ name: "act", slot: { kind: "act" }, min: 1, max: 1 }],
                     },
                     min: 0,
                     max: 2,
@@ -134,13 +130,6 @@ export const grammar = {
         ["yal zazozon al zalazun vowurol.", "yazozon al zalazun vowurol."],
         ["al xahom zalazun vezuvel.", "xahom al zalazun vezuvel."],
         ["aol zalazun vezuvel.", "aol bazozon zalazun vezuvel."],
-        // The hook's job comes from the member (`reads.job`).
-        ["am zazozon vowurol.", "al zazozon vowurol."],
-        ["om zazozon vowurol.", "ol zazozon vowurol."],
-        ["aol zalazun vezuvel.", "al zalazun vezuvel."],
-        ["aom zalazun vezuvel.", "aol zalazun vezuvel."],
-        ["ael zalazun vowurol.", "al zalazun vowurol."],
-        ["aem zalazun vowurol.", "ael zalazun vowurol."],
       ],
     },
     // The later-clause slot: `hookJob` gives a hook right after a clause join, or right after a linker (also an `/x/` word),
@@ -158,6 +147,11 @@ export const grammar = {
         ],
       },
       predicate: "hookJob",
+      at: ["afterJoin", "afterLinker"],
+      atOnly: {
+        afterJoin: { run: {} },
+        afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } } },
+      },
       reads: { class: "link", edge: "hookJob:discourse", job: "fromMember", classKey: "hookJob:discourse" },
       status: "allowed",
       cite: [
@@ -261,16 +255,30 @@ export const grammar = {
       ],
     },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): stacked `-r` at the front of a sentence. The parser
-    // catches `uor` earlier, as a range hook with no sides (`stackedHookResume`), not with the row's rejection.
+    // catches `oer`, `uar` and `uor` earlier, as a range hook with no sides (`stackedHookResume`), not with the row's
+    // rejection (decision 5: they keep the engine's id).
     {
       id: "reserved.discourseStackedR",
       shape: "placement",
       rejection: "hookDiscourseStack",
-      slots: [{ root: "ao", endings: ["r"] }, { root: "ae", endings: ["r"] }, { root: "uo", endings: ["r"] }],
+      slots: [
+        { root: "ao", endings: ["r"] },
+        { root: "ae", endings: ["r"] },
+        { root: "oe", endings: ["r"] },
+        { root: "ua", endings: ["r"] },
+        { root: "uo", endings: ["r"] },
+      ],
       status: "open",
+      site: "discourse-hooks.md#stacked-discourse",
       note: "Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*).",
       accept: [],
-      reject: ["aor zazozon vowurol.", "aer zazozon vowurol.", { text: "uor zazozon vowurol.", rejection: "stackedHookResume" }],
+      reject: [
+        "aor zazozon vowurol.",
+        "aer zazozon vowurol.",
+        { text: "oer zazozon vowurol.", rejection: "stackedHookResume" },
+        { text: "uar zazozon vowurol.", rejection: "stackedHookResume" },
+        { text: "uor zazozon vowurol.", rejection: "stackedHookResume" },
+      ],
     },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): `oel`, `ual`, `uel`, `uol` (and `-m`, `-n`) at the front.
     {
@@ -284,6 +292,7 @@ export const grammar = {
         { root: "uo", endings: ["l", "m", "n"] },
       ],
       status: "open",
+      site: "discourse-hooks.md#stacked-discourse",
       note: "*Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue.",
       accept: [],
       reject: [
@@ -322,15 +331,22 @@ export const grammar = {
       ],
     },
     // The sixteen hooks with a job, each as a discourse hook: one row per member of the set, with its job. The set row
-    // holds what eight members share (no `to`, the claim kept); the other eight are written out under their member
-    // row's id, since each points to the sentence before (`reads.to`) and keeps, withdraws or excepts it.
+    // holds what eleven members share (the claim kept); `ar`, `or` and `er` point to the sentence before
+    // (`reads.toByMember`). The five written out under their member row's id point there too and withdraw or except it.
+    // Each two members read differently (`{other}`): the job comes from the member.
     {
       id: "hook",
       shape: "word",
       slots: [{ set: "closed.discourseHook" }],
       eachMember: true,
       reach: "none",
-      reads: { class: "link", edge: "edge:hook", job: "fromMember", classKey: "edge:hook" },
+      reads: {
+        class: "link",
+        edge: "edge:hook",
+        job: "fromMember",
+        classKey: "edge:hook",
+        toByMember: { ar: "sentenceBefore", or: "sentenceBefore", er: "sentenceBefore" },
+      },
       solve: { takes: ["edge:hook"], rules: [], noRule: true },
       status: "allowed",
       cite: [
@@ -340,9 +356,13 @@ export const grammar = {
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "At the front of a sentence, with no `/b/` right after it, the two-vowel hook **`aol`** does this job." },
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe more*." },
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "Opening with **`ael …`** gives English *For example, …*: this sentence is one case of what you just said." },
+        { anchor: "discourse-hooks.md#discourse", quote: "`ar …` adds to an earlier point, where `al …` adds a separate point next to the last one." },
+        { anchor: "discourse-hooks.md#discourse", quote: "`or …` says an earlier point again." },
+        { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it" },
       ],
       accept: ["{member} zalazun vowurol.", "zazozon vowurol xam {member} zalazun vezuvel."],
       reject: [],
+      differ: [["{member} zalazun vowurol.", "{other} zalazun vowurol."]],
     },
     {
       id: "hook.el",
@@ -367,7 +387,6 @@ export const grammar = {
       cite: { anchor: "discourse-hooks.md#discourse", quote: "`om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others." },
       accept: ["em zazozon vowurol.", "zazozon vowurol xam em zalazun vezuvel."],
       reject: [],
-      differ: [["em zazozon vowurol.", "el zazozon vowurol."]],
     },
     {
       id: "hook.ul",
@@ -392,46 +411,6 @@ export const grammar = {
       cite: { anchor: "discourse-hooks.md#discourse", quote: "`om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others." },
       accept: ["um zazozon vowurol.", "zazozon vowurol xam um zalazun vezuvel."],
       reject: [],
-      differ: [["um zazozon vowurol.", "ul zazozon vowurol."]],
-    },
-    {
-      id: "hook.ar",
-      shape: "word",
-      slots: [{ set: "closed.discourseHook", root: "ar" }],
-      reach: "priorSentence",
-      reads: { class: "link", edge: "edge:hook", job: "addToEarlier", classKey: "edge:hook", to: "sentenceBefore" },
-      solve: { takes: ["edge:hook"], rules: [], noRule: true },
-      status: "allowed",
-      cite: { anchor: "discourse-hooks.md#discourse", quote: "`ar …` adds to an earlier point, where `al …` adds a separate point next to the last one." },
-      accept: ["ar zalazun vezuvel.", "zazozon vowurol xam ar zalazun vezuvel."],
-      reject: [],
-      differ: [["ar zalazun vezuvel.", "al zalazun vezuvel."]],
-    },
-    {
-      id: "hook.or",
-      shape: "word",
-      slots: [{ set: "closed.discourseHook", root: "or" }],
-      reach: "priorSentence",
-      reads: { class: "link", edge: "edge:hook", job: "restate", classKey: "edge:hook", to: "sentenceBefore" },
-      solve: { takes: ["edge:hook"], rules: [], noRule: true },
-      status: "allowed",
-      cite: { anchor: "discourse-hooks.md#discourse", quote: "`or …` says an earlier point again." },
-      accept: ["or zazozon vowurol.", "zazozon vowurol xam or zalazun vezuvel."],
-      reject: [],
-      differ: [["or zazozon vowurol.", "ol zazozon vowurol."]],
-    },
-    {
-      id: "hook.er",
-      shape: "word",
-      slots: [{ set: "closed.discourseHook", root: "er" }],
-      reach: "priorSentence",
-      reads: { class: "link", edge: "edge:hook", job: "backToMain", classKey: "edge:hook", to: "sentenceBefore" },
-      solve: { takes: ["edge:hook"], rules: [], noRule: true },
-      status: "allowed",
-      cite: { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it" },
-      accept: ["er zazozon vowurol.", "zazozon vowurol xam er zalazun vezuvel."],
-      reject: [],
-      differ: [["er zazozon vowurol.", "el zazozon vowurol."]],
     },
     {
       id: "hook.ur",
@@ -444,7 +423,6 @@ export const grammar = {
       cite: { anchor: "discourse-hooks.md#discourse", quote: "`ur …` drops the last point" },
       accept: ["ur zalazun vezuvel.", "zazozon vowurol xam ur zalazun vezuvel."],
       reject: [],
-      differ: [["ur zalazun vezuvel.", "ul zalazun vezuvel."]],
     },
     // Reserved: a hook on `-n` in a discourse slot (at the front, right after a clause join or a linker). `oen`, `uan`,
     // `uen`, `uon` are `hookDiscourseStack`'s, which the parser checks first.
@@ -456,6 +434,7 @@ export const grammar = {
       at: ["leftEdge", "afterJoin", "afterLinker"],
       status: "open",
       note: "A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue.",
+      cite: { anchor: "discourse-hooks.md#discourse", quote: "A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place." },
       accept: [],
       reject: ["an zalazun vezuvel.", "zazozon vowurol xam an zalazun vezuvel.", "xahom an zalazun vezuvel."],
     },
@@ -467,6 +446,7 @@ export const grammar = {
       at: ["leftEdge", "afterJoin", "afterLinker"],
       status: "open",
       note: "A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue.",
+      cite: { anchor: "discourse-hooks.md#discourse", quote: "A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place." },
       accept: [],
       reject: ["on zalazun vezuvel.", "zazozon vowurol xam on zalazun vezuvel.", "xahom on zalazun vezuvel."],
     },
@@ -478,6 +458,7 @@ export const grammar = {
       at: ["leftEdge", "afterJoin", "afterLinker"],
       status: "open",
       note: "A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue.",
+      cite: { anchor: "discourse-hooks.md#discourse", quote: "A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place." },
       accept: [],
       reject: ["en zalazun vezuvel.", "zazozon vowurol xam en zalazun vezuvel.", "xahom en zalazun vezuvel."],
     },
@@ -489,6 +470,7 @@ export const grammar = {
       at: ["leftEdge", "afterJoin", "afterLinker"],
       status: "open",
       note: "A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue.",
+      cite: { anchor: "discourse-hooks.md#discourse", quote: "A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place." },
       accept: [],
       reject: ["un zalazun vezuvel.", "zazozon vowurol xam un zalazun vezuvel.", "xahom un zalazun vezuvel."],
     },
@@ -500,6 +482,7 @@ export const grammar = {
       at: ["leftEdge", "afterJoin", "afterLinker"],
       status: "open",
       note: "*In fact* and *for example* take `-l` or `-m`; on `-n` they give no guessable sentence-to-sentence glue.",
+      cite: { anchor: "discourse-hooks.md#stacked-discourse", quote: "No other two-vowel hook opens a sentence" },
       accept: [],
       reject: ["aon zalazun vezuvel.", "zazozon vowurol xam aon zalazun vezuvel.", "xahom aon zalazun vezuvel."],
     },
@@ -511,8 +494,39 @@ export const grammar = {
       at: ["leftEdge", "afterJoin", "afterLinker"],
       status: "open",
       note: "*In fact* and *for example* take `-l` or `-m`; on `-n` they give no guessable sentence-to-sentence glue.",
+      cite: { anchor: "discourse-hooks.md#stacked-discourse", quote: "No other two-vowel hook opens a sentence" },
       accept: [],
       reject: ["aen zalazun vezuvel.", "zazozon vowurol xam aen zalazun vezuvel.", "xahom aen zalazun vezuvel."],
     },
   ],
+  prose: {
+    judged: ["discourse-hooks.md", "here-there.md"],
+    noise: [
+      { anchor: "discourse-hooks.md#intermediate-english-to-ageben", quote: "*Never mind that: Azozon finds the key.*", why: "an exercise's English sentence; *never* is its words, not a rule" },
+      { anchor: "discourse-hooks.md#intermediate-english-to-ageben", quote: "never.mind.that | z-Azozon | d-key | v-find", why: "an exercise answer's gloss; *never* is its words, not a rule" },
+      {
+        anchor: "here-there.md#place-indefinites",
+        quote: "For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](joins.md#standalone-phrase), a join with no items before it, as the `/b/` word after a place hook such as `el` *at*.",
+        why: "how to build the English words from rules other pages own (extra-noun hook, standalone join); no form is ruled out",
+      },
+      {
+        anchor: "here-there.md#deixis",
+        quote: "Those are the words for the person speaking (`uwen`), the person listening (`awan`), and the two together (`ayan`), so the landmark is always someone in the conversation.",
+        why: "what the special pronouns mean as a landmark; no form is ruled out",
+      },
+      {
+        anchor: "here-there.md#deixis",
+        quote: "Both are [loose `-m` hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m): with them, the landmark is only the general surroundings.",
+        why: "a reading claim about `em` and `um`, taught on extra-noun-hooks.md; no form is ruled out",
+      },
+      { anchor: "here-there.md#deixis", quote: "Use speaker and listener when the conversation role itself matters, or when you have no name to use.", why: "advice on word choice; both forms parse" },
+      { anchor: "here-there.md#deixis", quote: "Use `vowurol` (*walk*) or `veruvol` (*run*) only when the manner matters.", why: "advice on word choice; both forms parse" },
+      {
+        anchor: "here-there.md#deixis",
+        quote: "For that dog, use [resume `-r`](pronouns.md#resume-r), the ending for the most recent word with the same stem (`zodozer`), and no place phrase:",
+        why: "advice on saying *that dog* for a dog already mentioned; resume `-r` is taught on pronouns.md",
+      },
+    ],
+    pending: [],
+  },
 } satisfies GrammarFile;
