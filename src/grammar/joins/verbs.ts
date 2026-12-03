@@ -1,7 +1,457 @@
 // The rows of verb-and-stance-joins.md (JN5): what the engines do today.
+//
+// Five groups. The verb-list rows are the parser's item units (vp-rules.ts, verb-items.ts): an item ends at its verb,
+// and words after the join are shared. The two `reading.verb*` rows are trace marks (construction-trace.ts), set by a
+// tree test no field holds. The stance-list rows are the `/h/` list rules the `/th/` stance lists use (modifier-rules.ts).
+// The ten `joinSeries.<member>.standalone` class rows are the frame keys of a `/th/` join that closes no stance words
+// (scope.ts frame table): `u` is polarity, the other nine stance, so each member's key is a class row of its own. The
+// `polarity` family row states the text-order cites the scope stage's polarity profile reads (scope-profiles.ts); the
+// profile is not `fromRows`, so the row is not read yet. The two rejection rows are reservations (unassigned-reserved.md).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/joins/verbs.ts",
-  constructions: [],
+  constructions: [
+    // ---- verb lists: items end at their verb (vp-rules.ts, verb-items.ts) ----
+    // An item after the first verb: its `/d/`, `/b/`, `/h/` words or hook before its verb (`vpItemUnit.*`). The first
+    // item's words, between the subject and the first verb, are clause units the trace marks `reading.verbFirstItem`.
+    {
+      id: "sentence.vpCoordPart.vpItemUnit",
+      shape: "placement",
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "items", slot: { letters: ["d", "b", "h"] }, min: 1 },
+          { name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "structure", classKey: "unit:vp" },
+      status: "allowed",
+      cite: [
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "One rule places every word: a word before a verb belongs to that verb." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An `/h/`, `/d/`, or `/b/` word, or a hook with its `/b/`, between two joined verbs belongs to the verb after it." },
+      ],
+      accept: ["zazozon vowurol dahelan vayebel val.", "zazozon vowurol bahelan vezuyol val.", "zazozon vowurol hadurom veruvol val.", "zazozon vowurol al bahaham vezuvel val."],
+      reject: [],
+      differ: [["zazozon vugudol dabedal vozedal val.", "zazozon vugudol vozedal val dabedal."]],
+    },
+    {
+      id: "sentence.vpItemUnit.dCoord",
+      shape: "placement",
+      placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["d"] }, min: 1 }] },
+      reads: { class: "structure", classKey: "unit:vp" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "So an object or a `/b/` party between two verbs goes only with the second verb:" },
+      accept: ["zazozon vowurol dahelan vayebel val.", "dabedal vugudol daledel vozedal val."],
+      reject: [],
+    },
+    {
+      id: "sentence.vpItemUnit.bCoord",
+      shape: "placement",
+      placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["b"] }, min: 1 }] },
+      reads: { class: "structure", classKey: "unit:vp" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Each verb takes its own recipient the same way, so one clause can name two:" },
+      accept: ["zazozon vowurol bahelan vezuyol val.", "zalazun bahelan vezuyol bazozon varal val."],
+      reject: [],
+    },
+    {
+      id: "sentence.vpItemUnit.hCoord",
+      shape: "placement",
+      placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["h"] }, min: 1 }] },
+      reads: { class: "structure", classKey: "unit:vp" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An adverb follows the same rule, and here English word order can mislead you." },
+      accept: ["zazozon vowurol hadurom veruvol val."],
+      reject: [],
+    },
+    {
+      id: "sentence.vpItemUnit.hookUnit",
+      shape: "placement",
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "hook", slot: { kind: "hook" }, min: 1, max: 1 },
+          { name: "noun", slot: { letters: ["b"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "structure", classKey: "unit:vp" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A hook with its `/b/`, the pair Ageben uses where English has a preposition and its noun, is an item word too:" },
+      accept: ["zazozon vowurol al bahaham vezuvel val."],
+      reject: [],
+    },
+    // Shared words after the join (`vJoinClose.sharedAfterJoin`, vp-rules.ts): an `/h/` adverb is a unit of the join's
+    // close; a shared `/d/` or `/b/` is a clause unit the trace marks `reading.verbSharedNoun`.
+    {
+      id: "sentence.vJoinClose.sharedAfterJoin",
+      shape: "placement",
+      at: ["afterListJoin"],
+      placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["d", "b", "h"] }, min: 1 }] },
+      reads: { class: "structure", classKey: "unit:vp" },
+      status: "allowed",
+      cite: [
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Words that every verb shares go in one of two places: after the join, or before the subject." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it." },
+      ],
+      accept: ["zazozon vowurol veruvol val hahunom.", "zazozon vugudol vozedal val dabedal.", "zalazun vezuyol varal val bazozon hahunom."],
+      reject: [],
+    },
+    {
+      id: "sentence.sharedAfterJoin.hUnitRule",
+      shape: "placement",
+      at: ["afterListJoin"],
+      placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["h"] }, min: 1, max: 1 }] },
+      reads: { class: "detail:adverb", classKey: "unit:h" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An adverb after the join is shared the same way:" },
+      accept: ["zazozon vowurol veruvol val hahunom."],
+      reject: [],
+    },
+    // Trace marks (construction-trace.ts): the first part's item units include its first verb; a part has shared `np`
+    // or `h` units. No field holds a trace test; the slots say what each mark picks out.
+    {
+      id: "reading.verbFirstItem",
+      shape: "placement",
+      at: ["listFirst"],
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "items", slot: { letters: ["d", "b", "h"] }, min: 1 },
+          { name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "structure", classKey: "reading:verbFirstItem" },
+      status: "allowed",
+      cite: [
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "The first item starts at the subject: the words between the subject and the first verb belong to the first verb." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "With no subject in the clause, the first item reaches back to the start of the clause." },
+      ],
+      accept: ["zazozon dabedal vugudol vehohel val.", "zazozon hadurom vugudol veruvol val.", "dabedal vugudol daledel vozedal val."],
+      reject: [],
+    },
+    {
+      id: "reading.verbSharedNoun",
+      shape: "placement",
+      at: ["afterListJoin"],
+      placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["d", "b"] }, min: 1 }] },
+      reads: { class: "link", classKey: "reading:verbSharedNoun" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "With no subject, a statement with a shared object starts with its verbs (`vugudol vozedal val dabedal`), and that is also the default order for a command." },
+      accept: ["zazozon vugudol vozedal val dabedal.", "vugudol vozedal val dabedal.", "zalazun vezuyol varal val bazozon hahunom."],
+      reject: [],
+    },
+    // Reserved (unassigned-reserved.md, Joins): a joined verb with its own `/d/` (or `/b/`) and a shared one, before the
+    // subject or after the join (`doubledVerbSlot`, verb-items.ts; `enforceUnitList`, enforce-structure.ts). The count
+    // is per verb item, which no `count` scope names (`unitList` is the nearest).
+    {
+      id: "verbSharedOwn",
+      shape: "placement",
+      rejection: "verbSharedOwn",
+      count: { slot: { letters: ["d", "b"] }, max: 1, key: "perLetter", scope: "unitList" },
+      predicate: "doubledVerbSlot",
+      status: "closed",
+      decision: "D-47",
+      advice: "Put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`), or share it and drop the item's own.",
+      cite: [
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A verb that has its own object takes no shared object, and a verb that has its own recipient takes no shared recipient." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Before the subject, a word covers every verb." },
+      ],
+      accept: ["dabedal vugudol daledel vozedal val.", "dabedal zazozon vugudol vozedal val.", "zazozon vezuyol varal val bazozon."],
+      reject: [
+        "dabedal vugudol vozedal val daledel.",
+        "dabedal zazozon vugudol daledel vozedal val.",
+        "zazozon vugudol daledel vozedal val dabedal.",
+        "zalazun bahelan vezuyol varal val bazozon.",
+      ],
+    },
+    // Reserved (unassigned-reserved.md, Joins): `-r` on a two-vowel join on `z d b v x g h` (`parser.STACKED_JOIN_R_POS`,
+    // `enforceStackedJoinR`, enforce-word.ts), and on `/th/` outside a question (resolve.ts). No slot field says *not in
+    // a set* (the slots list the six two-vowel series) or *under a question* (the `/th/` fill-asks are accept witnesses).
+    {
+      id: "stackedJoinResume",
+      shape: "word",
+      rejection: "stackedJoinResume",
+      slots: [
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ao", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ua", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "uo", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ae", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "oe", endings: ["r"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ue", endings: ["r"] },
+      ],
+      status: "open",
+      note: "No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.",
+      advice: "For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).",
+      cite: [
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A two-vowel join takes no `-r` under `/v/` or `/x/`, which is why those cells say *none*." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Only a stance join has a two-vowel `-r`, and only as a question word." },
+        { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Outside a question, only the single-vowel `-r` cells are words." },
+        { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Every vowel takes `-r` there." },
+      ],
+      accept: ["yel thaer zazozon vowurol.", "yel thuor zazozon vowurol.", "yel thuar zazozon vowurol.", "zazozon vowurol veruvol var.", "zazozon vowurol har."],
+      reject: [
+        "zazozon vowurol thaer.",
+        "zazozon vowurol thuor.",
+        "thuar zazozon vowurol.",
+        "yel zazozon vowurol vaer.",
+        "yel zuar vowurol.",
+        "zazozon vowurol veruvol vaor.",
+        "zazozon vowurol xuar zalazun veruvol.",
+        "zuburol gaor buwedal.",
+        "zazozon vowurol haer.",
+        "zazozon vowurol huar.",
+      ],
+    },
+
+    // ---- stance lists: the `/h/` list rules, on `/th/` stance words (modifier-rules.ts) ----
+    {
+      id: "sentence.hCoord.hCoordPart",
+      shape: "placement",
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "items", slot: { letters: ["th"] }, min: 0 },
+          { name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "detail:adverb", classKey: "unit:h" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "The join works only on the stance words before it, so the claim itself still stands and only its grounds are denied or ranked." },
+      accept: ["zazozon vowurol thahum blerulal thul.", "zazozon vowurol thahum blerulal thohem blalazun thol.", "zazozon vowurol thahum blerulal thal."],
+      reject: [],
+      differ: [["zazozon vowurol thahum blerulal thul.", "zazozon vowurol vul thahum blerulal."]],
+    },
+    {
+      id: "sentence.hCoordPart.hJoinClose",
+      shape: "placement",
+      at: ["listLast"],
+      placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
+      reads: { class: "structure", classKey: "wordFamily:joinMarker" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A `/th/` join works only on the stance words right before it, with nothing between them and the join." },
+      accept: ["zazozon vowurol thahum blerulal thul.", "zazozon vowurol thomam thul."],
+      reject: [],
+      differ: [
+        ["zazozon vowurol thomam thul.", "thomam zazozon vowurol thul."],
+        ["zazozon vowurol thahum blerulal thohem blalazun thol.", "zazozon vowurol thahum blerulal thohem blalazun thuol."],
+      ],
+    },
+    {
+      id: "sentence.hJoinClose.JoinH",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES" }],
+      reads: { class: "structure", classKey: "wordFamily:joinMarker" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words" },
+      accept: ["zazozon vowurol thahum blerulal thul.", "zazozon vowurol thul."],
+      reject: [],
+    },
+    // A `/th/` join between a hinge and `blarl` (`LateOdo`, a token switch in mark-context.ts; `lateBound`,
+    // modifier-rules.ts). The limit to a hinge with no `/b/` yet is held by other pages' rules (clause.md#extra-nouns,
+    // dependents.md#dependent-clauses), so the reject witnesses carry no id of this page.
+    {
+      id: "sentence.hCoordPart.lateBound",
+      shape: "placement",
+      placement: {
+        scope: "list",
+        positions: [
+          { name: "hinge", slot: { letters: ["th"] }, min: 1, max: 1 },
+          { name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
+          { name: "standIn", slot: { kind: "standIn" }, min: 1, max: 1 },
+        ],
+      },
+      reads: { class: "detail:adverb", classKey: "unit:h" },
+      status: "allowed",
+      cite: [
+        { anchor: "verb-and-stance-joins.md#stance-join-before-barl", quote: "Put the join word between the hinge and `blarl` instead." },
+        { anchor: "verb-and-stance-joins.md#stance-join-before-barl", quote: "Only one join fits there, and only when the last stance word before it is a hinge with no `/b/` yet." },
+        { anchor: "verb-and-stance-joins.md#stance-join-before-barl", quote: "The same works for every join vowel and every hinge." },
+      ],
+      accept: ["zazozon vowurol thahum thul blarl zalazun veruvol.", "zazozon vowurol thahum thal blarl zalazun veruvol.", "zazozon vowurol thohem thul blarl zalazun veruvol."],
+      reject: [
+        "zazozon vowurol thahum blerulal thul blarl zalazun veruvol.",
+        "zazozon vowurol thahum thul thal blarl zalazun veruvol.",
+        "zazozon vowurol thomam thul blarl zalazun veruvol.",
+      ],
+    },
+
+    // ---- standalone stance joins: a `/th/` join that closes no stance words ----
+    {
+      id: "sentence.hCoordPart.standaloneJoin",
+      shape: "placement",
+      placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
+      reads: { class: "structure", classKey: "wordFamily:joinMarker" },
+      status: "allowed",
+      cite: [
+        { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "put a `/th/` join with no stance words before it" },
+        { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A standalone stance join is optional." },
+      ],
+      accept: ["zazozon vowurol thul.", "zazozon vowurol thal.", "zazozon vowurol thual.", "zazozon vowurol thum.", "thomam zazozon vowurol thul."],
+      reject: [],
+      differ: [["zazozon vowurol thul.", "zazozon vowurol thal."]],
+    },
+    // The frame key of a standalone `/th/` join, by series (scope.ts frame table; not given to a blank `-r` under a
+    // question). `u` is polarity; the other nine are stance. No field gives a set row's members a family each.
+    {
+      id: "joinSeries.u.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "u" }],
+      reads: { class: "frame:polarity", family: "polarity", reach: "clause", classKey: "joinSeries:u:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "`thul` says outright that you give none" },
+      accept: ["zazozon vowurol thul.", "zazozon vowurol thum.", "zazozon vowurol thur."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.a.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "a" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:a:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "It works like standalone `zal` *nothing*: the list of stance words is empty, and the join says what that empty stance means." },
+      accept: ["zazozon vowurol thal.", "zazozon vowurol tham.", "zazozon vowurol thar."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.o.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "o" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:o:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "As a statement `thor` says *for one main reason, not named*, and under `yel` it asks for that reason." },
+      accept: ["zazozon vowurol thol.", "zazozon vowurol thom.", "zazozon vowurol thor."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.ao.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "ao" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:ao:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
+      accept: ["zazozon vowurol thaol.", "zazozon vowurol thaom."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.ua.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "ua" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:ua:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
+      accept: ["zazozon vowurol thual.", "zazozon vowurol thuam."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.uo.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "uo" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:uo:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
+      accept: ["zazozon vowurol thuol.", "zazozon vowurol thuom."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.e.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "e" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:e:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
+      accept: ["zazozon vowurol thel.", "zazozon vowurol them.", "zazozon vowurol ther."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.ae.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "ae" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:ae:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
+      accept: ["zazozon vowurol thael.", "zazozon vowurol thaem."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.oe.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "oe" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:oe:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
+      accept: ["zazozon vowurol thoel.", "zazozon vowurol thoem."],
+      reject: [],
+    },
+    {
+      id: "joinSeries.ue.standalone",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "ue" }],
+      reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:ue:standalone" },
+      status: "allowed",
+      cite: { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "A different vowel says a different thing about how to take the same claim:" },
+      accept: ["zazozon vowurol thuel.", "zazozon vowurol thuem."],
+      reject: [],
+    },
+  ],
+  families: [
+    {
+      // The scope stage's polarity profile (scope-profiles.ts, not `fromRows` yet): text order, a standalone `u` with
+      // every family but the binder, a `u` list with the eight families a `/th/` join reaches. The solver notes a
+      // standalone frame and never asks `pairRule` about polarity (jn5.md, Fields).
+      family: "polarity",
+      anchor: "joins.md#negation-u",
+      seat: "body",
+      order: "text",
+      textCites: [
+        {
+          cites: [{ anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "The claim itself is untouched." }],
+          except: ["binder"],
+        },
+        {
+          cites: [{ anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A stance word with other words between it and the join is a stance of its own, and the join after it is standalone." }],
+          with: ["stance", "intention", "hinge", "sake", "attitude", "notional", "mirative", "contrary"],
+        },
+      ],
+      forms: [
+        { key: "joinSeries:u", reach: "list", anchor: "joins.md#negation-u" },
+        { key: "joinSeries:u:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins", inShortReply: "dropped" },
+        { key: "joinSeries:ue", reach: "list", anchor: "set-joins.md#and-or-and-denying-a-whole-list" },
+      ],
+      boundaryColumn: "outerFrames",
+      // A frame of a `/th/` word drops from a short reply (read-reply.ts `carries`): the standalone `thul`, and a `u`
+      // list on stance words; a `u` list on any other role carries.
+      inShortReply: "carried",
+    },
+  ],
+  prose: {
+    judged: ["verb-and-stance-joins.md"],
+    noise: [
+      { anchor: "verb-and-stance-joins.md#joins-on-verbs-and-stances", quote: "A stance join denies or weighs the grounds you give for a claim, or, with no grounds before it, says how to take the claim.", why: "It introduces the page; the rows of its H3s state the rules." },
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "You can read every word in the table below in three parts.", why: "It introduces the table; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "So `val` means the listed acts and no others, `vam` adds *and possibly more*, and `var` stands for an act you aren't naming (`zazozon var` *Azozon does something*).", why: "It gives the readings of the endings on `/v/`; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Standalone **`xaol`**, with no clause before it, says the steps can go in any order.", why: "It gives the reading of standalone `xaol`; the clause-join rows are joins.md's (clauses.ts)." },
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A clause join with no clause before it is standalone, like `zal` *nothing*: `xal` means *nothing happened*, and open `xam` adds *as far as I know*.", why: "It gives the readings of a standalone clause join; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#stance-joins", quote: "(cue: same vowels as every other join.)", why: "A memory cue; it states no rule." },
+      { anchor: "verb-and-stance-joins.md#stance-joins", quote: "`a`, `e` and `ae` say how many of the listed grounds hold: all of them and no others, one and not both, or at least one.", why: "It groups the vowels' readings; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#stance-joins", quote: "`ua` and `ue` are about the grounds you didn't list, every one of them or any one of them.", why: "It groups the vowels' readings; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Closed `thal` says the grounds you list are the only ones:", why: "It gives the reading of `thal`; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Change `thal` to `thel` and only one of the two grounds holds", why: "It gives the reading of `thel`; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#stance-joins", quote: "with one ground, closed `thal` says the ground you give is the only one", why: "It gives the one-ground reading of `thal`; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#stance-joins", quote: "English *only because* is the hinge pair `thebem thahum`, which says the walk needs the rain", why: "It points to another form for *only because*; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "When English would say how to take a claim without naming any grounds (*at face value*, *no judgment*, *all things considered*), put a `/th/` join with no stance words before it.", why: "It says when to use the form the `sentence.hCoordPart.standaloneJoin` row cites; the *no* is in the English." },
+      { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Each `-m` word is the open version of the `-l` word beside it, and most of them say so with *I think* or *that I know of*", why: "A way to learn the table's readings; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "As a memory aid for the rows, start from what the vowel does on any join", why: "A memory aid; it states no rule." },
+      { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "To learn a two-vowel question, pair it with the `-l` word of the same vowel where the two match", why: "A memory aid; it states no rule." },
+      { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "with no stance word, the sentence leaves your stance unsaid, and the listener may still guess one.", why: "It gives the reading of a clause with no stance word; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "`thul` *no judgment* gives no stance at all, while a *no chance* stance number is a stance that the claim is false.", why: "It contrasts two readings; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#intermediate-english-to-ageben", quote: "No judgment.*", why: "A practice prompt in English; it states no rule." },
+      { anchor: "verb-and-stance-joins.md#intermediate-what-changes", quote: "**`thul`** withholds any stance: no judgment.", why: "A summary of a reading; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#intermediate-what-changes", quote: "**`thol`** says there are no decisive grounds, or ranks an empty list.", why: "A summary of a reading; no form is ruled out." },
+    ],
+    pending: [
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Two kinds of word are never item words, wherever they sit", why: "The parser makes a stance `/th/` word between two joined verbs an item word: `zazozon vowurol thevemem veruvol val.` glosses `[v-walk | [th-doubt | v-run] | v-and]` (jn5.md, difference 1)." },
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out.", why: "The engine agrees (`yol vehohel xan yol vowurol.` is rejected by the turn rule of speech-moves.md#turn-y), but no row of this family states it." },
+    ],
+  },
 } satisfies GrammarFile;
