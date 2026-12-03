@@ -84,6 +84,14 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 Source: [numeric-derivation.md](/numeric-derivation).
 
+<!-- generated:unassigned-rows numeric-prefixes -->
+- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `numeric.rootFirst`.
+- **closed ([D-57](design-decisions.md)):** Spellings: `zragelxezuyel vayebel.`; parser: no word. Row `numeric.seamLx`.
+- **open:** A named or resumed number inside a kind has no job yet. Spellings: `zragenxezuyel vayebel.`, `zragerxezuyel vayebel.`; parser: no word. Row `numeric.seamNxRx`.
+- **open:** A stem is at least three letters, so this is no numeric prefix, and no other reading is guessable. Spellings: `zragexal vayebel.`, `zragemxal vayebel.`; parser: no word. Row `numeric.oneVowelStem`.
+- **open:** Not guessable which piece the number or the hook would cover; a separate word says it. Spellings: `zragexezuyethel vayebel.`, `zragexezuyexal vayebel.`, `guexragexezuyel zazozon vayebel.`, `zragexuexavuvul vayebel.`, `zwazragexezuyel vayebel.`; parser: no word. Row `numeric.nesting`.
+<!-- /generated -->
+
 - **closed (D-58):** a root, then **-l** / **-m**, then a number body (`zolamalrawal`): the root-first shape. The kind goes last, as in every **`x`** compound. Parser: no word.
 - **closed (D-57):** `lx` after a number body (`zragelxezuyel`). Plain **`x`** already spells an exact number. Parser: no word.
 - **open:** `nx` / `rx` after a number body (`zragenxezuyel`, `zragerxezuyel`). A named or resumed number inside a kind has no job yet. Parser: no word.
@@ -105,6 +113,10 @@ The cells below are all **open**.
 ## Restrictors (`/h/` / `/w/`)
 
 Source: [restrictors.md](/restrictors)
+
+<!-- generated:unassigned-rows join-relations -->
+- **open:** `/w/` is never a phrase-list item, so there is no package to name. Spellings: `zazozon wan vowurol.`, `zugedal wan.`; parser: no word. Row `reserved.wJoinRelation`.
+<!-- /generated -->
 
 - **open:** bare restrictors beyond `hal` / `hual` / `har` / `her` / `hur` / `hor`: **`hel` / `hem`**, **`hael` / `haem`**, **`hul` / `hum`**, **`huel` / `huem`**, **`hol` / `hom`**, **`haol` / `haom`**. With no occasions two readings compete: the restrictor's empty list (*never* / *always*) and the matching standalone join (`zel` *no options*, `zael` *nothing more needed*, `zuel` *anything goes*, `zol` *no favorite*, `zaol` *in no particular order*), so none is guessable.
 - **open:** further `/w/` bare forms beyond **`wal` / `wam` / `wual` / `wuam` / `war` / `wer` / `wur` / `wor`** and the non-bare Intermediate core: the same competing readings.
@@ -145,6 +157,11 @@ Source: [relations.md](/relations)
 
 Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 
+<!-- generated:unassigned-rows discourse-hooks -->
+- **open:** Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*). Spellings: `aor zazozon vowurol.`, `aer zazozon vowurol.`, `uor zazozon vowurol.`; parser: `hookDiscourseStack`, `stackedHookResume`. Row `reserved.discourseStackedR`.
+- **open:** *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue. Spellings: `oel zalazun vezuvel.`, `oem zalazun vezuvel.`, `oen zalazun vezuvel.`, `ual zalazun vezuvel.`, `uam zalazun vezuvel.`, `uan zalazun vezuvel.`, `uel zalazun vezuvel.`, `uem zalazun vezuvel.`, `uen zalazun vezuvel.`, `uol zalazun vezuvel.`, `uom zalazun vezuvel.`, `uon zalazun vezuvel.`; parser: `hookDiscourseStack`. Row `reserved.discourseZoneHooks`.
+<!-- /generated -->
+
 - **closed (D-84):** any extra-noun hook + `/b/` after a list item that is not the last (`zodozel om bahelan zogozel zal vowurol.`, `zodozel aol bohowel zogozel zal vowurol.`); put the item with the hook last ([list-structure.md](/list-structure#shared-after-the-join)). Parser: `listHookNotLast`.
 - **open:** same-role **`ael`** (and **`aem`** / **`aen`** / **`aer`**) between two words. The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`. The parser rejects it (`hookSameRoleStack`); extra-noun and discourse uses are unaffected.
 - **open:** a range of named landmarks (`al bX oel bY` as *in everything from X through Y*). A hook and a `/b/` right after a landmark are an extra noun on it, so `al bX oel bY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al burahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul bX oel bY`. A scope island cannot help: a hook is never a binder.
@@ -176,6 +193,10 @@ Source: [hooks.md](/hook-compounds#hook-prefixes)
 ## Hooked joins {#hooked-joins}
 
 Source: [hooks.md](/hooked-joins#hooked-joins)
+
+<!-- generated:unassigned-rows numeric-prefixes -->
+- **closed ([hooked joins](design-decisions.md#hooked-joins)):** Spellings: `zragexual vayebel.`; parser: no word. Row `numeric.joinAfterSeam`.
+<!-- /generated -->
 
 - **open:** join **-n** or hook **-n** on a hooked join (`zoxuan`, `zonxual`), and a stand-in coda after the join (`zoxarl`). A named bounded set, or a named hook inside a word, has no job yet. Parser: no word.
 - **closed (D-57):** `l` before the seam (`zolxual`). Plain **`x`** already spells the hook's **-l** reading. Parser: no word.
@@ -210,6 +231,11 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 
 Source: [pronouns.md](/pronouns#role-pointers)
 
+<!-- generated:unassigned-rows holder -->
+- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun theyomwuzer vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamPointer`.
+- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.holderSeamPointer.lateral`.
+<!-- /generated -->
+
 - **open:** a role pointer on `/v/` / `/ɡ/` / `/w/` / `/th/` (`vwuzer`, `thwuzer`). A pointer picks a participant, and these slots take none; *does so* and *such* are whole-stem **-r**. Parser: `pointerSlot`. On `/h/` the pointer shape is a [say word](/permission-consent#say-words) (`hwuzam`).
 - **closed (D-24):** a role pointer on `/y/` / `/x/`.
 - **open:** a new-one pointer (**-l**) with pointer vowel `u`, or after a special, topic or generic pronoun (`zwuzul`). A new-one pointer copies a kind, and an unsaid filler or a conversation role has none. Parser: `pointerNewUnsaid`, `pointerNewSpecial`.
@@ -220,6 +246,10 @@ Source: [pronouns.md](/pronouns#role-pointers)
 ## Tag pronouns
 
 Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
+
+<!-- generated:unassigned-rows holder -->
+- **closed ([D-56](design-decisions.md)):** Spellings: `zalazun theyomwar vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamTag`.
+<!-- /generated -->
 
 - **closed (D-24):** a tag on `/y/` / `/x/` (`ywar`, `xwar`).
 - **open:** a tag on `/v/` / `/ɡ/` / `/h/` / `/w/` / `/th/`, or with `gl-` (`vwar`). A tag names a participant, and these slots take none. Parser: `tagSlot`.
@@ -254,6 +284,10 @@ Source: [feelings.md](/permission-consent#say-words)
 ## Pronouns and plurality
 
 Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
+
+<!-- generated:unassigned-rows holder -->
+- **closed ([D-68](design-decisions.md)):** Spellings: `zalazun theyomuwen vudurul.`, `zalazun theyomuwenx vudurul.`; parser: `holderSeamSpeaker`. Row `reserved.holderSeamSpeaker`.
+<!-- /generated -->
 
 - **open:** **-x** on `/h/` / `/w/` and the six linkers. An adverb, a degree word, or a linker names no group.
 - **closed (D-37):** **-x** on a `/th/` stance word.
