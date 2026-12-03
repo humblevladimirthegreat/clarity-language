@@ -276,7 +276,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 |--------|---------|-----------|-------|
 | `thohem` | IF clause hinge (one-way conditional) | [If](/causation#if) | B |
 | `thomal` | may mood find-out follow-up (I'll / let's find out) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
-| `thomam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it) | [MAY](/knowing#may) | B |
+| `thomam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't go looking for it) | [MAY](/knowing#may) | B |
 | `thomar` | may mood who-knows follow-up (leave unsettled; may never know) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
 | `thoval` | SO-THAT clause hinge closed (B is the whole aim: only so that) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `thovam` | SO-THAT clause hinge (the speaker's aim; intended outcome; NP for-goal) | [Because, although (hinges)](/dependents#hinges) | B |
@@ -360,7 +360,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wodam` | hostless ability fallback (capacity) | [When there is no single verb (oda)](/can-and-cant#ability-fallback) | B |
 | `wohevem` | unpicked marker (the next word on -m leaves its ending choice unclaimed) | [When you're not sure](/knowing#when-unsure) | B |
 | `womal` | may mood find-out follow-up (I'll / let's find out) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `womam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
+| `womam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't go looking for it) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `womar` | may mood who-knows follow-up (leave unsettled; may never know) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wubam` | respective pairing (item N of one list goes with item N of the other) | [Respectively (wubam)](/list-structure#respectively) | I |
 | `wubol` | pattern evidential with strong evidence (well-established pattern) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |

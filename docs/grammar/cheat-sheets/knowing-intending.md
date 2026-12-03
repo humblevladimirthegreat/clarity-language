@@ -134,7 +134,7 @@ MAY, NOTIONAL, and MIRATIVE are `/th/` words; RESIDUE and FORMER are `/h/` words
 | `theyum` | notional mood default follow-up (imagining a scene without a further purpose) | [Imagining a scene (as if)](/notional#notional-as-if-framing) | I |
 | `theyur` | notional mood suppose follow-up (toying with a possibility or assumption for now) | [Follow-up endings (NOTIONAL)](/notional#follow-up-endings-notional) | I |
 | `thomal` | may mood find-out follow-up (I'll / let's find out) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
-| `thomam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't chase it) | [MAY](/knowing#may) | B |
+| `thomam` | may mood we'll-see follow-up (could be; take the answer if it comes but don't go looking for it) | [MAY](/knowing#may) | B |
 | `thomar` | may mood who-knows follow-up (leave unsettled; may never know) | [Follow-up endings (MAY)](/knowing#follow-up-endings-may) | B |
 <!-- /generated -->
 
