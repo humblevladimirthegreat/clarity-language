@@ -26,6 +26,35 @@ export const grammar = {
       reject: [],
       differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
     },
+    // The `ua` member of the join series: a binder frame that reaches to the end of its sentence (`FRAME_KEYS`, scope.ts).
+    {
+      id: "joinSeries.ua",
+      shape: "word",
+      slots: [{ set: "parser.JOIN_SERIES", root: "ua" }],
+      reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:ua", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." },
+      ],
+      accept: ["zual", "zazozon zual", "zual godozel dogozel vayebel."],
+      reject: [],
+      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
+    },
+    // ---- Rank (`o`) ----
+    // The `o` member of the join series: a rank join (`CLASSES`, classes.ts).
+    {
+      id: "joinSeries.o",
+      shape: "word",
+      slots: [{ set: "parser.JOIN_SERIES", root: "o" }],
+      reads: { class: "structure", classKey: "joinSeries:o" },
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#rank-o", quote: "When you rank items (a priority, a favorite, *A before B*), write them in that order, then a join with vowel `o`: the earlier item outranks the later one." },
+      ],
+      accept: ["zedudal zogudal zol", "zogudal zedudal zol"],
+      reject: [],
+      differ: [["zedudal zogudal zol", "zogudal zedudal zol"]],
+    },
     // ---- Unspecified member (`-r`) ----
     // `-x` after a join's `-r` on `/z/` `/d/` `/b/`: an unspecified group. No slot field holds the plural `-x`.
     {
@@ -176,6 +205,7 @@ export const grammar = {
   prose: {
     judged: ["joins.md", "clause-sequence.md"],
     noise: [
+      { anchor: "joins.md#joins", quote: "Sometimes you only care that the items belong together, with no ranking among them (*and*, *or*, *not*): that is a **set**.", why: "It names the set joins; no form is ruled out." },
       { anchor: "joins.md#everything-ua", quote: "A kind after it, on `/ɡ/`, gives you *every* member of that kind:", why: "It gives the reading of `ua` with a kind; no form is ruled out." },
       { anchor: "joins.md#everything-ua", quote: "When it comes after *every dog*, each dog can have its own cat, and when it comes first, it's one cat for all the dogs:", why: "It reads the pair of examples; it states no rule on forms." },
       { anchor: "joins.md#everything-ua", quote: "Who did what never changes: in both, the dogs see and the cat is seen.", why: "It reads the pair of examples; it states no rule on forms." },
