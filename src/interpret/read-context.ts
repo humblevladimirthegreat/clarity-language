@@ -419,9 +419,13 @@ export function link(kind: LinkKind, key: string, words: LexWord[], extra: Parti
  * and, for a word built from a vowel series and an ending (a hook, a polar word, a stand-in), `series` and `ending`.
  */
 function linkValues(word: LexWord, kind: LinkKind): Record<string, string> {
-  // A discourse hook with a row is its row's job alone (hooks.md#discourse-hooks); its word stays on the link.
-  const job = kind === "discourse" && word.family.kind === "hook" ? hookJob(word.family.form) : undefined;
-  if (job) return { job };
+  // A discourse hook is its row's job alone (hooks.md#discourse-hooks); its word stays on the link. Every discourse
+  // hook that parses has a row, so one without is a parser and table mismatch, not a word to gloss.
+  if (kind === "discourse" && word.family.kind === "hook") {
+    const job = hookJob(word.family.form);
+    if (!job) throw new Error(`discourse hook \`${word.family.form}\` has no row in the hook jobs table`);
+    return { job };
+  }
   const values = wordValues(word);
   const family = word.family;
   let gloss: string | undefined;

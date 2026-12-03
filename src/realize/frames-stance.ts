@@ -132,6 +132,9 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
   }
   const gloss = frame.values.gloss;
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
+  // Only the seven channels and MAY take a holder (holder.md#what-the-holder-covers); a holder on any other `/th/`
+  // overlay, NOTIONAL among them, is a rejected form, so it has no spelling to write.
+  if ((holder || frame.holderHost) && frame.family !== "stance") throw new Unrealized("noRule", `a holder on a ${frame.family} seam`);
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");
   const letter = STANCE_WORDS[frame.key]?.[1] ?? "th";
   const word = holder ? `${letter}-${gloss}-${holderLabel(holder, tables)}` : `${letter}-${gloss}`;
