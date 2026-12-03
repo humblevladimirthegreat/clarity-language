@@ -11,14 +11,33 @@ Inbound links: npm run page-refs -- tail-suffixes.md
 A root's [tail](/root-tails#root-tails), its last two letters, hints at what kind of thing the root names and what that thing does. A few dictionary words end in a bare tail instead of a second root, and you look them up like any other dictionary word.
 
 ### Tail suffixes {#tail-suffixes}
+<!-- Agent summary: tail suffix = a dictionary word that ends in a bare tail in place of a second root: role letter + five-letter left root + tail (kind consonant + job vowel) + ending, no join letter (`zahuyayel` = a friend: `ahuya` *hug* + `ye`, a person known by hugs). Tail consonant = kind, any but nature `l`, mind `m`, counting `r` (those words take a full second root); same left piece, two kinds: `zohahayel` = a resident, `zohahazel` = a pet. Tail vowel = same jobs as on a root, done to the left piece: `a` holds or gathers it (`zebahehal`, `zebezezal`), `o` follows it in order or along a path (`zorahohol` = corridor), `e` one thing marked by it (the `ye` words), `u` takes it away or works against it. Thing more specific than its tail → two full roots with a join letter (`zebahehal` = a bedroom vs `zebahelohahal` = a dormitory, ends in *house*; `zoheleboral` = a doorbell, ends in *bell*). Look these up; never add a tail to a root on the spot; to join two meanings yourself → `x` (`zodozexohahal` = a dog house). -->
 
-*Friend* is *hug* plus `ye`: `y` for a person, `e` for one thing marked by the left piece, so *a person known by hugs*. The two letters already say what kind of thing the word names, so it needs no second root such as *person*.
+Most [dictionary words](/compounds#dictionary-compounds) are two full roots listed as one entry, and the right root names the kind of thing: `zoheleboral` *a doorbell* ends in the root for *bell*. In a few entries a bare tail stands in the right root's place. *Friend* is *hug* plus `ye`: `y` for a person, `e` for one thing marked by the left piece, so *a person known by hugs*. The two letters already say what kind of thing the word names, so it needs no second root such as *person*.
 
 > `zahuyayel`
 >
 > z-friend
 >
 > "a friend"
+
+You spell the word as the left root, then the tail, then the ending: `zahuyayel` is the role letter `z`, the root `ahuya` *hug*, the tail `ye` and the ending `-l`. The left piece is always a five-letter root, and there is no join letter after it. A word of two full roots does have one, the left root's own ending. These two words both have `ebahe` *bed* as the left piece, so watch what comes after it: the tail `ha` in the first, and the join letter `l` with the full root `ohaha` *house* in the second.
+
+> `zebahehal`
+>
+> z-bedroom
+>
+> "a bedroom"
+
+> `zebahelohahal`
+>
+> z-dormitory
+>
+> "a dormitory"
+
+When the thing is a more specific kind than its tail, the dictionary word keeps two full roots: *dormitory* ends in *house*, and *doorbell* ends in *bell*, not in a bare tool tail.
+
+Six of these words show three of the tails:
 
 | Ageben | Pieces | English |
 |--------|--------|---------|
@@ -29,8 +48,24 @@ A root's [tail](/root-tails#root-tails), its last two letters, hints at what kin
 | `zahahayel` | *hut* + `ye` | neighbor |
 | `zugeweyel` | *camera* + `ye` | celebrity |
 
-The left piece is always a five-letter root, and there is no join letter: five letters, then the tail, then the ending. The tail vowel does the same jobs as on a root: with `a` the thing holds or gathers the left piece, with `o` it follows the left piece in order or along a path, with `e` it is one thing marked by the left piece, and with `u` it takes the left piece away or works against it. The tail consonant is any kind but nature `l`, mind `m` and counting `r`; those words take a full second root.
+Read the tail here as you read one on a root: the consonant gives the kind, and the vowel gives the job, which the thing does to the left piece. Four of the six words end in `ye`, and each names a person marked by the left piece: a friend by hugs, a citizen by a flag, a neighbor by a hut and a celebrity by a camera. In the other two the vowel is `a`. A bedroom is a place (`h`) that holds a bed, and a flock is a thing of the creature kind (`z`) that gathers birds.
 
-When the thing is a more specific kind than its tail, the dictionary word keeps two full roots: *doorbell* ends in *bell*, not in a bare tool tail.
+Change the tail consonant and you change the kind, even with the same left piece. After `ohaha` *house*, the word with `y` names a person and the word with `z` names a creature:
 
-Like every dictionary word, you look these up. You never add a tail to a root on the spot; to join two meanings yourself, use `x`.
+> `zohahayel`
+>
+> z-resident
+>
+> "a resident"
+
+> `zohahazel`
+>
+> z-pet
+>
+> "a pet"
+
+Both tails have `e`, so each word names one thing marked by the house. The tail consonant can be any kind except three: nature `l`, mind `m` and counting `r`. A word of one of those kinds takes a full second root.
+
+The tail vowel does the same jobs as on a root. With `a` the thing holds or gathers the left piece, as in *bedroom* and *flock*. With `o` it follows the left piece in order or along a path: `zorahohol` *corridor* is *road* plus `ho`. With `e` it is one thing marked by the left piece, as in the `ye` words. With `u` it takes the left piece away or works against it.
+
+Like every dictionary word, you look these up. You never add a tail to a root on the spot: *dog* plus `ha` isn't in the dictionary, so it isn't a word. To join two meanings yourself, put [`x`](/compounds#x-compounds) between two full roots, as in `zodozexohahal` *a dog house*.
