@@ -861,7 +861,7 @@ A [role pointer](/pronouns#themself) with the vowel `o` is a second way to say i
 A resume in `/d/` doesn't give that meaning. `zazozon zalazun zal dazozor vayebel.` is *Azozon and Alazun see Azozon*, because `dazozor` means Azozon again.
 
 ### Cross-role inventory {#cross-role-inventory}
-<!-- Agent summary: point back in another role = the antecedent's whole stem + `-r` under the new role letter (`zodozel vowurol. zowuror gelazem.` = that walk is big; same role: `zodozel vowurol. zodozer gelazem.` = the dog is big). A resume reaches a word of another kind only when no word of its own kind has the stem. Six tables by the antecedent's role, rows by the pronoun's role. Patterns: the antecedent's own kind = the same thing again (*he / she / it*, *do so*, *such*, *thus*); `/z/` `/d/` `/b/` after a verb, adjective, `/w/` word or adverb = it as a thing (*that action*, *that quality*, *that degree*, *that time* or *that manner*); `/y/` = a call after a noun, an exclamation about it after the other four; `/x/` = *going back to …* (after a noun it sets the topic again, after a verb it sets none). -->
+<!-- Agent summary: point back in another role = the antecedent's whole stem + `-r` under the new role letter (`zodozel vowurol. zowuror gelazem.` = that walk is big; same role: `zodozel vowurol. zodozer gelazem.` = the dog is big). A resume reaches a word of another kind only when no word of its own kind has the stem. Six tables by the antecedent's role, rows by the pronoun's role. Patterns: the antecedent's own kind = the same thing again (*he / she / it*, *do so*, *such*, *thus*); `/z/` `/d/` `/b/` after a verb, adjective, `/w/` word or adverb = it as a thing (*that action*, *that quality*, *that degree*, *that time* or *that manner*); `/y/` = a call after a noun, an exclamation about it after the other four; `/x/` = *going back to …*, a return that sets the topic in each of the first five tables (after a noun, that person or thing again; after a verb, adjective, `/w/` word or adverb, it as a thing). -->
 
 **Needs:** [Resume](/pronouns#resume-r) · [Resuming in a different role](/resume-sense#resuming-in-a-different-role)
 
@@ -881,7 +881,7 @@ Each table below starts from the antecedent's role, and its rows give the pronou
 
 - The row for the antecedent's own kind is the same thing again: *he* / *she* / *it* after a noun, *do so* after a verb, *such* after an adjective, *thus* after an adverb.
 - After a verb, an adjective, a `/w/` word or an adverb, the `/z/` `/d/` `/b/` row names it as a thing: *that action*, *that quality*, *that degree*, *that time* or *that manner*.
-- The `/y/` row calls the antecedent after a noun (*Hey, Azozon!*), and in those other four tables it's an exclamation about the antecedent (*Azozon did that?!*). The `/x/` row is *going back to …* in each of the first five tables.
+- The `/y/` row calls the antecedent after a noun (*Hey, Azozon!*), and in those other four tables it's an exclamation about the antecedent (*Azozon did that?!*). The `/x/` row is *going back to …* in each of the first five tables, and in each it sets the [topic](/topic#topic): the noun again, or the doing, quality, degree or manner as a thing.
 
 #### Antecedent was a noun (`/z/`, `/d/`, or `/b/`)
 <!-- Agent summary: noun antecedent + `-r`: `/z/` `/d/` `/b/` = *he / she / it / they* (`zazozon vemowul. zalazun dazozor vayebel.`); `/v/` = do the same to / with it (`zazozon duzewel vemowul. zalazun vuzewer.`); `/ɡ/` = of that kind, not possession (`zarowel gelazem. zuzewel garower.`); `/w/` = that degree or frame (`zarowel welazem gelazem. zuzewel warower gelazem.`); `/h/` = occasion framed by it (`zazozon varowem. zalazun hazozor vemowul.`); `/y/` = call it (`zazozon vemowul. yazozor.`); `/x/` = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`). -->
@@ -945,7 +945,7 @@ Examples:
 > "Azozon hits mute. Alazun throws a punch. Going back to Azozon, Azozon screams."
 
 #### Antecedent was a verb (`/v/`)
-<!-- Agent summary: verb antecedent + `-r`: `/z/` `/d/` `/b/` = the doing as a noun, *that action / event*, not the doer (`zazozon vemowul. zemowur gelazem.`; the doer = a role compound, `zwuzemowul`); `/v/` = do so (`zazozon vemowul. zalazun vemowur.`); `/ɡ/` = property of having done that (`zazozon duzewel vemowul. zarowel gemowur.`); `/w/` = frame on an adjective about that doing (`zazozon vemowul. zarowel wemowur gelazem.`); `/h/` = by doing so (`zazozon varowem. zalazun harower vemowul.`); `/y/` = *they did that?!* (`zazozon vemowul. yemowur.`); `/x/` = going back to that doing, sets no topic (`zazozon vemowul. zalazun vabuvul. xemowur zahelan vozumul.`). -->
+<!-- Agent summary: verb antecedent + `-r`: `/z/` `/d/` `/b/` = the doing as a noun, *that action / event*, not the doer (`zazozon vemowul. zemowur gelazem.`; the doer = a role compound, `zwuzemowul`); `/v/` = do so (`zazozon vemowul. zalazun vemowur.`); `/ɡ/` = property of having done that (`zazozon duzewel vemowul. zarowel gemowur.`); `/w/` = frame on an adjective about that doing (`zazozon vemowul. zarowel wemowur gelazem.`); `/h/` = by doing so (`zazozon varowem. zalazun harower vemowul.`); `/y/` = *they did that?!* (`zazozon vemowul. yemowur.`); `/x/` = return, sets the topic: that doing as a thing (`zazozon vemowul. zalazun vabuvul. xemowur zahelan vozumul.`). -->
 
 After a verb, the stem under `/v/` is *do so*, and under `/z/`, `/d/` or `/b/` it's the doing itself.
 
@@ -957,11 +957,11 @@ After a verb, the stem under `/v/` is *do so*, and under `/z/`, `/d/` or `/b/` i
 | `/w/` … `-r` | frame on an adjective about that doing | that frame |
 | `/h/` … `-r` | manner of acting | *by doing so* / *thereby* / *in that manner of acting* |
 | `/y/` … `-r` | vocative/interjection on that named act | *They did that?!* |
-| `/x/` … `-r` | discourse resume of the doing (points back; sets no topic) | *Going back to that (doing / event)* |
+| `/x/` … `-r` | return: sets the [topic](/topic#topic), that doing as a thing | *Going back to that (doing / event)* |
 
 `zemowur` in the first example below is the muting, not the person who mutes. To name the doer, use a [role compound](/roles#role-compounds), one word that names a participant from an event: `zwuzemowul` is *someone who mutes*.
 
-The `/x/` row differs from the noun table's. After a noun, `xazozor` sets Azozon as the topic again. After a verb, `xemowur` points back at the muting and sets no topic.
+The `/x/` row works as the noun table's does. After a noun, `xazozor` sets Azozon as the topic again. After a verb, `xemowur` sets the muting as the topic, as `zemowur` makes it a subject.
 
 Examples:
 
@@ -1008,7 +1008,7 @@ Examples:
 > "Azozon hits mute. Alazun throws a punch. Going back to the muting, Ahelan screams."
 
 #### Antecedent was an adjective (`/ɡ/`)
-<!-- Agent summary: adjective antecedent + `-r`: `/z/` `/d/` `/b/` = the property as a thing, *that quality*, not the one that has it (`zarowel gerulol. zalazun derulor vayebel.`; *the red one* = `zar` + the `/ɡ/` resume, `zarowel gerulol. zar gerulor vozumul.`); `/v/` = be / do that (`zahelan gerulol. zazozon verulor.`); `/ɡ/` = the same property again, *such* (`zarowel gerulol. zuzewel gerulor.`); `/w/` = that degree (`zarowel welazem gerulol. zuzewel werulor gerulol.`); `/h/` = in that way (`zarowel gerulol. zazozon herulor varowem.`); `/y/` = *it was that?!* (`zarowel gerulol. yerulor.`); `/x/` = going back to that property (`zarowel gerulol. zalazun vabuvul. xerulor zazozon vozumul.`). -->
+<!-- Agent summary: adjective antecedent + `-r`: `/z/` `/d/` `/b/` = the property as a thing, *that quality*, not the one that has it (`zarowel gerulol. zalazun derulor vayebel.`; *the red one* = `zar` + the `/ɡ/` resume, `zarowel gerulol. zar gerulor vozumul.`); `/v/` = be / do that (`zahelan gerulol. zazozon verulor.`); `/ɡ/` = the same property again, *such* (`zarowel gerulol. zuzewel gerulor.`); `/w/` = that degree (`zarowel welazem gerulol. zuzewel werulor gerulol.`); `/h/` = in that way (`zarowel gerulol. zazozon herulor varowem.`); `/y/` = *it was that?!* (`zarowel gerulol. yerulor.`); `/x/` = return, sets the topic: that quality as a thing (`zarowel gerulol. zalazun vabuvul. xerulor zazozon vozumul.`). -->
 
 After an adjective, the stem under `/ɡ/` is the same property again, and under another letter it's that property in the role the letter names.
 
@@ -1020,7 +1020,7 @@ After an adjective, the stem under `/ɡ/` is the same property again, and under 
 | `/w/` … `-r` | degree of the property | *that* degree |
 | `/h/` … `-r` | manner from the property | *in that way* / *so* |
 | `/y/` … `-r` | named category as a call | *It was that?!* |
-| `/x/` … `-r` | discourse resume of the property | *Going back to that (property / category)* |
+| `/x/` … `-r` | return: sets the [topic](/topic#topic), that quality as a thing | *Going back to that (property / category)* |
 
 The `/z/` `/d/` `/b/` row is the property itself, not the thing that has it. For *the red one*, write `zar` *something* and resume the adjective on `/ɡ/` ([the quiet one](/resume-sense#resuming-in-a-different-role)):
 
@@ -1075,7 +1075,7 @@ Examples:
 > "A radio is red. Alazun throws a punch. Going back to the redness, Azozon screams."
 
 #### Antecedent was an adjective extra (`/w/`)
-<!-- Agent summary: adjective extra = a `/w/` word, a detail such as a degree on the adjective right after it. `/w/` antecedent (here `welazem` *very*) + `-r`: `/z/` `/d/` `/b/` = that degree, scale or criterion as a thing (`zarowel welazem gerulol. zalazun delazer vayebel.`); `/ɡ/` = the host property under that frame again (`zarowel welazem gerulol. zuzewel gelazer.` = very red too, not *big*); `/w/` = the same degree word again, on any adjective (`zarowel welazem gerulol. zuzewel welazer gelazem.` = very big too); `/v/` `/h/` = act or clause framed by that degree (`zarowel welazem gerulol. zazozon helazer varowem.`); `/y/` = *that much?!* (`zarowel welazem gerulol. yelazer.`); `/x/` = going back to that degree (`zarowel welazem gerulol. zalazun vabuvul. xelazer zazozon vozumul.`). -->
+<!-- Agent summary: adjective extra = a `/w/` word, a detail such as a degree on the adjective right after it. `/w/` antecedent (here `welazem` *very*) + `-r`: `/z/` `/d/` `/b/` = that degree, scale or criterion as a thing (`zarowel welazem gerulol. zalazun delazer vayebel.`); `/ɡ/` = the host property under that frame again (`zarowel welazem gerulol. zuzewel gelazer.` = very red too, not *big*); `/w/` = the same degree word again, on any adjective (`zarowel welazem gerulol. zuzewel welazer gelazem.` = very big too); `/v/` `/h/` = act or clause framed by that degree (`zarowel welazem gerulol. zazozon helazer varowem.`); `/y/` = *that much?!* (`zarowel welazem gerulol. yelazer.`); `/x/` = return, sets the topic: that degree as a thing (`zarowel welazem gerulol. zalazun vabuvul. xelazer zazozon vozumul.`). -->
 
 An **adjective extra** is a `/w/` word: it adds a detail, such as a degree, to the adjective right after it ([extra detail on an adjective](/clause#adjective-detail-w)). The antecedent in these examples is `welazem` *very*. Its resume points back at that degree.
 
@@ -1086,7 +1086,7 @@ An **adjective extra** is a `/w/` word: it adds a detail, such as a degree, to t
 | `/w/` … `-r` | the same degree word again | the same degree |
 | `/v/` `/h/` … `-r` | act or clause framed by that degree/criterion | framed doing / occasion |
 | `/y/` … `-r` | vocative on that frame | *In that manner?!* |
-| `/x/` … `-r` | discourse resume of the scale | *Going back to that (scale / criterion)* |
+| `/x/` … `-r` | return: sets the [topic](/topic#topic), that degree as a thing | *Going back to that (scale / criterion)* |
 
 Compare the `/ɡ/` row with the `/w/` row in the second and third examples below. `gelazer` is *very red too*: under `/ɡ/` the resume is the property that `welazem` applied to, red, with the same degree. It doesn't mean *big*, though `gelazem` does. No `/ɡ/` word before it has the stem `elaze`, so it reaches `welazem`. `welazer` is the degree word alone, so a different adjective can follow it, and `welazer gelazem` is *very big too*.
 
@@ -1129,7 +1129,7 @@ Examples:
 > "A radio is very red. Alazun punches. Going back to that degree, Azozon screams."
 
 #### Antecedent was an adverb (`/h/`)
-<!-- Agent summary: adverb antecedent (here `hewem blazozon` *like Azozon*) + `-r` = the stem alone, no `bl-` word after it: `/z/` `/d/` `/b/` = that time, place, manner or reason as a noun (`zalazun hewem blazozon vemowul. zahelan dewer vayebel.`); `/v/` = act under that occasion (`zalazun hewem blazozon vemowul. zahelan vewer.`); `/ɡ/` = property as of that occasion (`zalazun hewem blazozon vemowul. zuzewel gewer.`); `/w/` = that frame on an adjective (`zalazun hewem blazozon vemowul. zarowel wewer gelazem.`); `/h/` = the same adverb again, *thus / so / then / that way* (`zalazun hewem blazozon vemowul. zahelan hewer varowem.`); `/y/` = *like that?!* (`zalazun hewem blazozon vemowul. yewer.`); `/x/` = going back to that framing (`zalazun hewem blazozon vemowul. zazozon vabuvul. xewer zahelan vozumul.`). -->
+<!-- Agent summary: adverb antecedent (here `hewem blazozon` *like Azozon*) + `-r` = the stem alone, no `bl-` word after it: `/z/` `/d/` `/b/` = that time, place, manner or reason as a noun (`zalazun hewem blazozon vemowul. zahelan dewer vayebel.`); `/v/` = act under that occasion (`zalazun hewem blazozon vemowul. zahelan vewer.`); `/ɡ/` = property as of that occasion (`zalazun hewem blazozon vemowul. zuzewel gewer.`); `/w/` = that frame on an adjective (`zalazun hewem blazozon vemowul. zarowel wewer gelazem.`); `/h/` = the same adverb again, *thus / so / then / that way* (`zalazun hewem blazozon vemowul. zahelan hewer varowem.`); `/y/` = *like that?!* (`zalazun hewem blazozon vemowul. yewer.`); `/x/` = return, sets the topic: that manner as a thing (`zalazun hewem blazozon vemowul. zazozon vabuvul. xewer zahelan vozumul.`). -->
 
 The adverb in these examples is `hewem blazozon` *like Azozon*. Its resume is the stem `ewe` with `-r`, and no `bl-` word follows it: `hewer` alone is *that way*.
 
@@ -1141,7 +1141,7 @@ The adverb in these examples is `hewem blazozon` *like Azozon*. Its resume is th
 | `/w/` … `-r` | adjective-level echo of that frame | that frame |
 | `/h/` … `-r` | same adverb again | *thus* / *so* / *then* / *that way* |
 | `/y/` … `-r` | vocative on that occasion | *On that occasion?!* |
-| `/x/` … `-r` | discourse resume of the framing | *Going back to that (occasion / framing)* |
+| `/x/` … `-r` | return: sets the [topic](/topic#topic), that manner as a thing | *Going back to that (occasion / framing)* |
 
 Examples:
 

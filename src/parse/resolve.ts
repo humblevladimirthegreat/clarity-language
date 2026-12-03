@@ -103,6 +103,8 @@ export type Ctx = {
   lastWord?: LexWord;
   /** The current topic: set only by an `/x/` topic word, cleared by *next*, *by the way*, and goodbye. */
   topic?: Topic;
+  /** Returns that resumed a sentence linker (`xahor` after `xahom`): each is that linker again and sets no topic. */
+  linkerReturns: Set<LexWord>;
   /** Names that have greeted; the same greeting again is goodbye. */
   greeted: Set<string>;
   /** After a goodbye: the next utterance that is not a goodbye starts a new conversation. */
@@ -313,12 +315,12 @@ function bindTopic(ctx: Ctx, pronoun: LexWord): void {
 }
 
 /**
- * Whether an earlier word is a noun a return can make the topic again: a `/z/` `/d/` `/b/` noun or an earlier topic
- * word. A verb, property, scale, or linker resumed on `/x/` only points back at it (say-people-places.md#cross-role-inventory).
+ * Whether a return's antecedent is a linker: a published one (`xahom`), or an earlier return to one (`xahor`). A return to
+ * it is only that linker again; a return to any other word makes that thing the topic (topic.md#topic).
  */
-function namesTopicReferent(word: LexWord): boolean {
-  if (word.pos === "x") return topicEffect(word) === "introduce" || topicEffect(word) === "return";
-  return isNounSlot(word);
+function isLinkerAgain(ctx: Ctx, word: LexWord): boolean {
+  if (word.pos !== "x") return false;
+  return ctx.linkerReturns.has(word) || !["introduce", "return"].includes(topicEffect(word));
 }
 
 /**
@@ -335,7 +337,8 @@ function considerLinker(ctx: Ctx, word: LexWord): void {
   if (effect === "return") {
     bindContent(ctx, word);
     const antecedent = ctx.anaphors.at(-1)?.antecedent;
-    if (antecedent && !namesTopicReferent(antecedent)) {
+    if (antecedent && isLinkerAgain(ctx, antecedent)) {
+      ctx.linkerReturns.add(word);
       harvest(ctx, word);
       return;
     }
@@ -798,7 +801,7 @@ function endReach(reach: BoundReach, tags: Map<TagVowel, TagBinding>, expired: S
  * words on their own, as it does a cite's, with it as `ParseOptions.aside`, and their resolve starts from a copy of it,
  * so nothing they bind reaches back out.
  */
-export type AsideContext = Pick<Ctx, "antecedents" | "landmarks" | "anchors" | "turns" | "referents" | "tags" | "expired" | "reach" | "topic">;
+export type AsideContext = Pick<Ctx, "antecedents" | "landmarks" | "anchors" | "turns" | "referents" | "tags" | "expired" | "reach" | "topic" | "linkerReturns">;
 
 function isAside(word: LexWord): boolean {
   return word.family.kind === "writingSpan" && word.family.bracket === "(";
@@ -819,6 +822,7 @@ function noteAside(ctx: Ctx, word: LexWord): void {
   const topic = (topicCell.today ?? topicCell.verdict) === "passes" ? ctx.topic : undefined;
   ctx.asides.set(word, {
     antecedents: [...ctx.antecedents],
+    linkerReturns: new Set(ctx.linkerReturns),
     landmarks: [...ctx.landmarks],
     anchors: copyAnchors(ctx.anchors),
     turns: [...ctx.turns],
@@ -1132,6 +1136,7 @@ function buildResolve(
     ...(seed?.reach ? { reach: copyReach(seed.reach) } : {}),
     expired: new Set(seed?.expired),
     ...(seed?.topic ? { topic: seed.topic } : {}),
+    linkerReturns: new Set(seed?.linkerReturns),
     greeted: new Set(),
     closing: false,
     goodbye: false,

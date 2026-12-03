@@ -17,7 +17,7 @@ Inbound links: npm run page-refs -- topic.md
 English *now, about Azozon…*, *speaking of dogs…*, and *so, back to Azozon…* say what the talk is about from here on, and a later *he* or *it* is taken to mean that person or thing. Ageben marks this with a word of its own, and what the talk is about is called the **topic**. This page shows how to set, return to, and clear a topic, the one pronoun that means it, what a change of topic resets, and how a topic works with groups, dependent clauses, and questions. Pointing back at someone already named, without setting what the talk is about, is in [pronouns](/pronouns).
 
 ### Topic {#topic}
-<!-- Agent summary: topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon). Conversation starts with none. Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`); noun keeps its ending; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om bazozon`); may stand alone (`xazozon.`). Return: `/x/` + whole stem of an earlier word + `-r` (`xazozor`, `xwuzeduyor`). Clear: `xevewom` / `xavedam` → no topic until the next introduce or return. Persists through clause joins, other linkers, agenda numbering; a goodbye clears. Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside. One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`. Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set. Topic word needs no voice of its own; speech move unchanged. -->
+<!-- Agent summary: topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon). Conversation starts with none. Introduce: `/x/` word on `-l` / `-m` / `-n` / `-ln`, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`); noun keeps its ending; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om bazozon`); may stand alone (`xazozon.`). Return: `/x/` + whole stem of an earlier word + `-r` (`xazozor`, `xwuzeduyor`); the earlier word need not be a noun: after a verb, adjective, `/w/` word or adverb the return makes that doing, quality, degree or manner the topic (`zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel vayebel.` = back to that walk). Clear: `xevewom` / `xavedam` → no topic until the next introduce or return. Persists through clause joins, other linkers, agenda numbering; a goodbye clears. Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside. One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`. Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set. Topic word needs no voice of its own; speech move unchanged. -->
 
 A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending. That's the only way to set one. Being named first, being the subject, and [*as for*](/clause#adverbs-h) do not set one, so a listener or a tool can tell at every point what the topic is. An `/x/` word can introduce a topic, return to one, or clear it:
 
@@ -65,6 +65,16 @@ The next run introduces Azozon, clears the topic with `xavedam`, and returns wit
 The middle sentence has no topic. Every return is explicit: only one topic is held at a time, so ending a side topic or a new frame doesn't bring the old one back. You name it again with `xazozor`.
 
 The noun in an introduce keeps its ordinary ending, so the topic need not be a person or a name: `xodozel` is *now, about a dog*, and on `-ln` the topic is one thing a name applies to (`xazozoln` *now, about an Azozon*, [one of a name](/proper-names#name-instance--ln)). Any [compound](/compounds) works the same way: a hyphenated name (`xazozoxalazun`), a noun pair (`xuwedaxubudal` *now, about peanut butter*), or a [role compound](/roles#role-compounds) (`xwuzeduyol` *now, about people who teach*; `xwuzeduyor` returns to it). A topic word takes the same adjectives and hooks as any noun (`xodozel om bazozon` *now, about Azozon's dog*).
+
+A return can go back to a word that is not a noun. After a verb, an adjective, a `/w/` word, or an adverb, the return makes that doing, quality, degree, or manner the topic, as a thing you can go on to talk about:
+
+> `zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel vayebel.`
+>
+> z-Azozon | v-walk . z-Alazun | v-run . x-←walk | z-Azozon | d-dog | v-see
+>
+> "Azozon walks. Alazun runs. Back to that walk: Azozon sees a dog."
+
+After `xowuror` the topic is Azozon's walk, not Azozon.
 
 A topic word may also stand alone as a whole sentence, to announce a topic before you say anything about it:
 

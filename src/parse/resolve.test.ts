@@ -471,6 +471,23 @@ describe("resolve — topic (topic.md#topic)", () => {
   it("lets a return to a linker stand as that linker again", () => {
     const text = "xazozon zalazun vowurol. xahom zahelan vowurol. xahor zwuzer vehohel.";
     assert.deepEqual(pointers(text), ["zwuzer→zahelan"]);
+    // It sets no topic, however many times it is resumed, and leaves an earlier topic as it was.
+    assert.throws(() => parseText("zazozon vowurol. xahom zahelan vowurol. xahor zalen vehohel."), /topic pronoun/);
+    assert.throws(() => parseText("zazozon vowurol. xahom zahelan vowurol. xahor zodozel vowurol. xahor zalen vehohel."), /topic pronoun/);
+    assert.throws(() => parseText("xevewom zazozon vowurol. xevewor zodozel vowurol. xevewor zalen vehohel."), /topic pronoun/);
+    assert.deepEqual(topics("xazozon zalazun vowurol. xahom zahelan vowurol. xahor zodozel vowurol. xahor zalen vehohel."), ["zalen→xazozon"]);
+  });
+
+  it("sets the topic on a return to a word of any kind", () => {
+    // A verb, an adjective, a `/w/` word and an adverb: each return makes that thing the topic, as a noun's does.
+    assert.deepEqual(topics("zazozon vemowul. xemowur zalen gelazem."), ["zalen→xemowur"]);
+    assert.deepEqual(topics("zarowel gerulol. xerulor zalen gelazem."), ["zalen→xerulor"]);
+    assert.deepEqual(topics("zarowel welazem gerulol. xelazer zalen gelazem."), ["zalen→xelazer"]);
+    assert.deepEqual(topics("zalazun hewem blazozon vemowul. xewer zalen gelazem."), ["zalen→xewer"]);
+    // It replaces an earlier topic and starts a new stretch, and a later return brings the earlier topic back.
+    assert.deepEqual(topics("xazozon zalen vemowul. zalazun vabuvul. xemowur zalen vozumul."), ["zalen→xazozon", "zalen→xemowur"]);
+    assert.throws(() => parseText("xazozon zalazun vemowul. xemowur zwuzer vozumul."), /role pointer/);
+    assert.deepEqual(topics("zazozon vemowul. xemowur zalen gelazem. xazozor zalen vozumul."), ["zalen→xemowur", "zalen→xazozor"]);
   });
 
   it("leaves a written quote's interior out of the topic and the tags", () => {
