@@ -4,7 +4,7 @@ Inbound links: npm run page-refs -- say-amounts.md
 
 # Amounts, sizes and time
 
-Recipes for English comparisons, percentages, units and dates. Every form here is taught on a grammar page; each recipe links what it needs.
+Recipes for English comparisons, percentages, degree, manner and frequency words, units and dates, and numbered alternatives for brainstorming. Every form here is taught on a grammar page; each recipe links what it needs.
 
 ## Comparing {#comparing}
 
@@ -84,7 +84,7 @@ English *as of 22 July, more challenging than* scores a comparison against a dat
 >
 > "As of 22 July, Azozon is more challenging than Alazun."
 
-That snapshot covers the adjective and does not retarget the verb. If the event also scores against that now, the clause still needs *as-of* on `/h/`: `zazozon henam bl_#22,7 vehohel al bohahal` is *As of 22 July, Azozon is sitting in a house*.
+That snapshot applies to the adjective only, not to the verb. If the event is also scored against that now, the clause still needs *as-of* on `/h/`: `zazozon henam bl_#22,7 vehohel al bohahal` is *As of 22 July, Azozon is sitting in a house*.
 
 ## Amounts and percents {#amounts}
 
@@ -125,7 +125,7 @@ For a count out of a group already named (*three of them*), [resume](/pronouns#r
 
 The percent word takes the same endings as other numbers: with `-m` it is *about 25% of …*.
 
-**Related form:** `25%` (`…yo`) and `0.25` (plain scalar) name the same magnitude, and `yo` gives it the percent-scale reading. `yu` likewise names a ÷100 magnitude, framed as *points*.
+**Related form:** `25%` (`…yo`) and `0.25` (plain scalar) name the same magnitude, and `yo` gives it the percent-scale reading. `yu` also divides the number by 100, and the result is read as *points*.
 
 ### *Most* {#most}
 <!-- Agent summary: *most of the Xs* = *more than half* = the band from 100% down to 50%, with 50% left out: `zogozelx g+100% uel g+50% vehohel.` `uel` leaves out the end said second. *Minority* (*fewer than half*) = the band from the other end, `zogozelx g+0% uel g+50%`. -->
@@ -164,7 +164,7 @@ The percent word takes the same endings as other numbers: with `-m` it is *about
 
 **Needs:** [Number as adverb](/number-roles#number-as-adverb-by-marker) · [Measure phrases](/measures-and-percent#measure-phrases) · [Factor](/comparative-arity#factor)
 
-*Three times an hour* is a count per unit. Write the count, then the divider **`hrubal`** (*÷1*), then the unit as a `bl-` word right after it. The divider hosts the unit, so the `bl-` word is structural, not a recipient.
+*Three times an hour* is a count per unit. Write the count, then the divider **`hrubal`** (*÷1*), then the unit as a `bl-` word right after it. The divider hosts the unit: the `bl-` word belongs to the divider's phrase, so it is not a recipient of the verb.
 
 | English | Ageben |
 |---------|--------|
@@ -189,7 +189,7 @@ English *two percentage points* moves a percent by points, not by a share of its
 
 Three more points cover where the whole comes from when it is not the noun the percent follows:
 
-- When the whole is not the modified head, use a complex `/ɡ/` or `/h/` [of relation](/of-relations#of-relations) (`gobom` *part of*) + `/b/` whole, with the percent elsewhere in the clause as needed. Numbers take no `/w/` and no open arguments.
+- When the whole is not the noun the percent follows, name it with an [of relation](/of-relations#of-relations): a `/ɡ/` or `/h/` relation word (`gobom` *part of*) with the whole in the `/b/` right after it. The percent then goes elsewhere in the clause as needed. Numbers take no `/w/` and no open arguments.
 - `…yu` point amounts, factor change (`/h/` `h+…`), *top / bottom N%* rank bands, and *N% done* take their “whole” from context or a separately named class.
 - A bare `/z/` (or other freestanding) `…yo` percent with no named whole is grammatical, but prefer an explicit whole (*percent of what*). Bare `…yu` point amounts are fine when the percent-scale quantity being moved is already clear.
 
@@ -212,9 +212,9 @@ English *some value from 3 to 5* names one value in a range without saying which
 
 Read the hook's vowels off the rows: `oe` takes in both ends, `ue` leaves out the end said second, and `ua` is outside the band.
 
-Under [question](/questions#fill-ask-r) force, these are fill-asks (*which value from 3 to 5?*). The same shape works under `/d/` `/b/` `/ɡ/` as the slot needs (`d+10 uer d+20` = object *some value from 10 up to 20*).
+Under [question](/questions#fill-ask-r) force, these are fill-asks (*which value from 3 to 5?*). The same shape works under `/d/` `/b/` `/ɡ/` as the slot needs: `d+10 uer d+20` is *some value from 10 up to 20* as an object.
 
-**Not the same job as:** a hook `-r` with nothing on the right, which points back (`uer` *through there*), and discrete *something among two listed values* (`zragel zrazal zar`).
+**Not the same job as:** a hook in `-r` with nothing on the right, which points back (`uer` *through there*), and *one of two listed values*, which is a join (`zragel zrazal zar`).
 
 ## Degree, manner and frequency words {#degree-manner}
 
@@ -245,7 +245,7 @@ The first five rows are `/w/` words, and each goes right before the word it grad
 >
 > "A fairly big dog walks."
 
-*Barely* and *almost* are a pair of special numbers, a hair to either side: `hrawul` is *barely*, and `hruwul` is *almost*. They take `/h/` on the verb and `/w/` before an adjective.
+*Barely* and *almost* are a pair of special numbers: `hrawul`, a hair over zero, is *barely*, and `hruwul`, a hair short, is *almost*. They take `/h/` on the verb and `/w/` before an adjective.
 
 > `zazozon hrawul vehohel.`
 >
@@ -298,7 +298,7 @@ Most rows are one `/h/` word built that way, so each of them is a root to learn.
 >
 > "Azozon walks carefully."
 
-A bar is what a comparison measures against, written in the second name's place, and PATTERN `thubom` as a bar is *than usual*. The easy / hard pair on a quality ranks effort against a bar ([vague amounts](/vague-amounts#vague-amounts)): `zanal thubom zuol guzubam` is *the book is easy* (less effort than usual), and `zol` in place of `zuol` is *hard*.
+A bar is what a comparison measures against, written in the second name's place. PATTERN `thubom`, the stance word for what you know from similar cases, is *than usual* as a bar. The easy / hard pair on a quality ranks effort against a bar ([vague amounts](/vague-amounts#vague-amounts)): `zanal thubom zuol guzubam` is *the book is easy* (less effort than usual), and `zol` in place of `zuol` is *hard*.
 
 *Hard to* + a verb puts the same effort scale on whoever would do it: they can, but only with more effort than usual. Write the doer as the ranked item, the bar, the rank word and **`huzubam`**, then the verb with [*can*](/can-and-cant#can) `xa`. With `zuol` in place of `zol` it is *easy to*, and *easily* is `thubom zuol huzubam` before the verb.
 
@@ -321,7 +321,7 @@ A bar is what a comparison measures against, written in the second name's place,
 
 **Needs:** [Always](/restrictors#always-hual) · [Sometimes](/restrictors#sometimes-anytime-some-other-time) · [Frequency scale](/comparative-arity#frequency-scale) · [Whose view](/holder#what-the-holder-covers)
 
-English *always*, *usually*, *often* and *sometimes* sit on a scale from every time to some time. Ageben uses the restrictor for the ends and the frequency scale for *often*. For *every day*, hang a unit on `herom` *while* with `bual` (*everything*).
+English *always*, *usually*, *often* and *sometimes* sit on a scale from every time to some time. Ageben uses a restrictor, an `/h/` word that limits when the claim holds, for the ends of that scale, and the frequency scale for *often*. For *every day*, put `bual` (*everything*) after `herom` (*while*), and the unit on `bual`.
 
 | English | Ageben |
 |---------|--------|
@@ -338,7 +338,7 @@ English *always*, *usually*, *often* and *sometimes* sit on a scale from every t
 | *monthly* | `herom blual gamalom` |
 | *annually* | `herom blual govuvam` |
 
-The one-word rows are restrictors, `/h/` words that limit when the claim holds, and their vowels and endings work as they do on joins. `hual` has the vowels of `zual` *everything*, and bare `hal` is *never*. The open ending `-m` adds *as far as I know* (`huam`, `ham`), and `-r` is some time you aren't naming (`har`). `har` says there is some occasion; it does not mean *often*.
+The one-word rows are the restrictors, and their vowels and endings work as they do on joins. `hual` has the vowels of `zual` *everything*, and bare `hal` is *never*. The open ending `-m` adds *as far as I know* (`huam`, `ham`), and `-r` is some time you aren't naming (`har`). `har` says there is some occasion; it does not mean *often*.
 
 *Often* is a comparison against the usual: the PATTERN bar `thubom`, the rank word `zol`, then the frequency scale `hral`.
 
@@ -486,7 +486,7 @@ The next three sentences all end in `zuol gabobem`. Watch the bar, which says wh
 
 **Needs:** [One item or none](/joins#standalone-phrase) · [Join vowels and endings](/joins#join-type-vowel-series) · [Stacked discourse hooks](/discourse-hooks#stacked-discourse) · [Dated channel](/dated-channel#now) · [Just and soon](/special-values#just-short)
 
-English *just*, *only*, *especially* and *also* point at one item and say how it stands among the others. Ageben does that with a [join](/joins) that has one item in front of it, and the join's vowel and ending say what the item is worth among the rest. **`zal`** is the and-join with the closed ending: the item is the whole list. **`zom`** is rank `o` with the open ending, *mainly* that item, and closed **`zol`** says it is the only one that matters. For *also*, there is no word to hang on the item: open the next sentence with the discourse hook **`al`**, which adds a separate point.
+English *just*, *only*, *especially* and *also* point at one item and say how it stands among the others. Ageben does that with a [join](/joins) that has one item in front of it, and the join's vowel and ending say how that item stands. **`zal`** is the and-join with the closed ending: the item is the whole list. **`zom`** is rank `o` with the open ending, *mainly* that item, and closed **`zol`** says it is the only one that matters. For *also*, there is no word to put on the item: open the next sentence with the discourse hook **`al`**, which adds a separate point.
 
 | English | Ageben |
 |---------|--------|
@@ -591,7 +591,7 @@ Some derived units have an optional root of their own, which goes in a measure p
 
 **Needs:** [Time hinges](/dependents#dependent-clauses) · [Signed count from now](/dated-channel#counting-from-now) · [Dated channel](/dated-channel#counting-from-now)
 
-English *until tomorrow* (also *till tomorrow*), *by tomorrow*, and *before next week* count from today. A claim with a channel word counts from now with an offset, a time measure in `/b/` right after that word ([counting from now](/dated-channel#counting-from-now)). A command or a plan has no channel to count from, so the time hinge takes the count itself: a signed measure in its `/b/` runs from now.
+English *until tomorrow* (also *till tomorrow*), *by tomorrow*, and *before next week* count from today. A claim with a channel word (the word that says how you know the claim) counts from now with an offset, a time measure in `/b/` right after that word ([counting from now](/dated-channel#counting-from-now)). A command or a plan has no channel to count from, so the time hinge, the word for *until*, *by*, *before* or *after*, takes the count itself: a signed measure in its `/b/` runs from now.
 
 > `yol vuhamum zawan harum blazurom grabal.`
 >
@@ -609,7 +609,7 @@ The hinge's clause must already be a command, a request, a prohibition or a plan
 
 **Needs:** [Time](/digit-strings#time) · [*as-of*](/as-of#as-of)
 
-An English date can do two jobs. It can say when the event happened, or it can set the “now” that a leftover, a climate, a plan or a forecast is scored against. For when the event sits, write a bare `h_#…` / `h_…`. The scoring “now” is [*as-of*](/as-of#as-of) (`henam` / `hunom` plus `/b/`): put the date on that hinge (`henam bl_#22,7`), and do not also write a spare `h_#22,7` for the same snapshot.
+An English date can do two jobs. It can say when the event happened, or it can set the “now” that a leftover, a climate, a plan or a forecast is scored against. To say when the event happened, write a bare `h_#…` / `h_…`. The scoring “now” is [*as-of*](/as-of#as-of) (`henam` / `hunom` plus `/b/`): put the date on that hinge (`henam bl_#22,7`), and do not also write a spare `h_#22,7` for the same snapshot.
 
 A clock time, *before* or *after* may sit beside *as-of*, since the two say different things: `zazozon henam bl_#22,7 habam bludurul vehohel al bohahal` is *As of 22 July, Azozon is sitting in a house before the departure*.
 
@@ -622,7 +622,7 @@ A clock time, *before* or *after* may sit beside *as-of*, since the two say diff
 
 **Needs:** [Ordinals](/numbers#ordinals)
 
-When you brainstorm, number the candidates (*problem 1*, *solution 2*, *goal 3*) so the first frame does not look unique. Use the ordinary nouns plus a free [ordinal](/numbers) (`g#N`). *Problem* and *solution* take the published `-m` senses; *goal* is already the `-l` literal. Prefer at least **`grobal`**, and often name a second candidate, so ranking itself marks that more than one frame is in play.
+When you brainstorm, number the candidates (*problem 1*, *solution 2*, *goal 3*) so the first frame (your first way of putting the problem, the solution or the goal) does not look like the only one. Use the ordinary nouns plus a free [ordinal](/numbers) (`g#N`). *Problem* and *solution* are the abstract `-m` senses the lexicon lists for their roots, and *goal* is the everyday `-l` sense of its root. Prefer at least **`grobal`**, and often name a second candidate, so the ranking itself shows that there is more than one frame.
 
 > `zazozon degewom grodol vezuyol.`
 > z-Azozon | [d-solution | g-2nd] | v-tell

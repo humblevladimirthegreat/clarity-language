@@ -136,7 +136,7 @@ To learn the table, sort its rows by what the English word is doing:
 - How you feel about it: `thudathum`, and `thudathul` when it is final.
 - The other six rows are not about evidence or feeling, and each uses a form with a job of its own: a topic for *personally* and *overall* (`hehugom bluwen`, `hehugom blual`), an aside `th( … )` for *by the way*, a manner adverb for *basically* (`hadelem`), CAUSE with the doer resumed as its own cause for *automatically* (`thewom blanar`), and `helam zol` (*more than it used to be*) for *increasingly*.
 
-*I think* needs no word: your bare claim is already your view. Add MAY when you are unsure.
+*I think* needs no word, because your bare claim is already your view.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -145,9 +145,9 @@ To learn the table, sort its rows by what the English word is doing:
 | *I doubt* / *doubt* | `thevemem` | doubt |
 | *I'm watching* / *watching* | `thugem` | LIVE, you are watching it now |
 
-The bare claim is the form to use for *I think*. Add a word only when it changes what you say: `thomam` when you're unsure, `thevemem` for doubt (`thevemem zodozel vowurol.` is *I doubt a dog is walking*), and `thugem` when you're watching it happen (`zazozon thugem vowurol.` is *Azozon is walking, I can see it*).
+Add a word only when it changes what you say: `thomam` when you're unsure, `thevemem` for doubt (`thevemem zodozel vowurol.` is *I doubt a dog is walking*), and `thugem` when you're watching it happen (`zazozon thugem vowurol.` is *Azozon is walking, I can see it*).
 
-Someone else's view is never a bare claim. Name them as the holder, the person whose view the sentence gives: their name is joined onto the channel or MAY that says how you know their view, so `theyom` + `azozon` is `theyomazozon`.
+Someone else's view is never a bare claim. Name them as the holder, the person whose view the sentence gives: their name is joined onto the channel or MAY that says how you know their view, so `theyom` with `azozon` joined on is `theyomazozon`.
 
 | English | Ageben | Teach |
 |---------|--------|-------|
@@ -312,7 +312,7 @@ From one English verb to the next, the verb root changes, and some rows add word
 
 Four rows don't follow the pattern. *Feed* a child and *create* by work have roots of their own (`vevuyal`, `vomodal`), so the maker is the ordinary subject and there is no `thewom`. *Arrived tired* is not causing: the state goes in a clause of its own.
 
-*Prevent* is the fourth, with a second row that gives your aim. With `thewom`, you say that Alazun does not leave and that Azozon made that so. With `thovam blurl`, you say what you walk for, as in the third example below.
+The fourth is the second *prevent* row, which gives your aim. With `thewom`, you say that Alazun does not leave and that Azozon made that so. With `thovam blurl`, you say what you walk for, as in the third example below.
 
 > `zalazun vuzobul thewom blazozon.`
 >
@@ -377,13 +377,13 @@ English *know* is four rows, so check which one you mean: a fact (*know that*, `
 >
 > "Azozon has forgotten Alazun."
 
-**Compare with:** *explain* with no reason is just tell (`vezuyol`). *Make something real* is [create](#cause-verbs).
+**Compare with:** *explain* with no reason is plain tell (`vezuyol`). *Make something real* is [create](#cause-verbs).
 
 ### Condition, factor, requirement, motivation, satisfaction, truth {#reason-nouns}
 
 **Needs:** [If](/causation#if) · [Only because](/because-and-iff#choosing-a-hinge) · [Fault](/fault#fault) · [Requirement](/permission-consent#requirement) · [Motive](/for-a-sake#sake-preference) · [Met](/sakes#time-horizon-endings-on-met) · [Thanks and sorry](/thanks-and-sorry#saying-thanks) · [Intention](/intention#plan-predict) · [Speech manner](/speech-manner#speech-manner) · [How you know](/evidentiality#evidentiality) · [Enough and too](/bars#sake-bars)
 
-English turns reasons and feelings into nouns (*condition*, *motivation*, *satisfaction*, *truth*). Ageben has no noun for most of them. You say the sentence the noun is about, and a word on that sentence does the noun's job: a hinge for a condition, a sake word for a motive or a satisfaction, a demand word for a requirement, and the speech-manner word `thavewom` for *to tell the truth*.
+English turns reasons and feelings into nouns (*condition*, *motivation*, *satisfaction*, *truth*). Ageben has no noun for most of them. You say the sentence the noun is about, and a word on that sentence takes the noun's place: a hinge for a condition, a sake word for a motive or a satisfaction, a demand word for a requirement, and the speech-manner word `thavewom` for *to tell the truth*.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -471,7 +471,9 @@ English *because* and *if* can hide whether you claim the *if* / *because* part 
 >
 > "Azozon walks if it rains." (whether it rains is left open)
 
-English *If he'd left, the door would still be locked* is not this hinge. Write it with the bookmark [*as-of*](/as-of#as-of) word `hunom`, plus [RESIDUE](/residue-and-former#residue) (`haram`: the outcome is still in effect) or a [forecast](/evidentiality#forecast) (a channel such as CLUES plus `blral`) as the sentence needs, and no `thohem`. Keep `thohem` for a condition judged as you speak (*if it rains*). A sentence can need both: *If it rains, the Friday tab still stands* has `thohem`, and a date in the `bl-` word of an *as-of* word.
+English *If he'd left, the door would still be locked* is not this hinge. Write it with `hunom`, the bookmark [*as-of*](/as-of#as-of) word, which marks a moment you don't claim as real. Add [RESIDUE](/residue-and-former#residue) (`haram`: the outcome is still in effect) or a [forecast](/evidentiality#forecast) (a channel such as CLUES plus `blral`) as the sentence needs, and no `thohem`. Keep `thohem` for a condition judged as you speak (*if it rains*).
+
+A sentence can need both: *If it rains, the 22 July tab still stands* has `thohem`, and a date in the `bl-` word of an *as-of* word.
 
 > `zohel galewul haram theyom blral hunom blarl zalazun vudurul.`
 >
@@ -485,13 +487,13 @@ English *If he'd left, the door would still be locked* is not this hinge. Write 
 >
 > "If it rains, the 22 July tab still stands."
 
-**Compare with:** [NOTIONAL](/notional#notional) is play (*as if*), not a bookmark now.
+**Compare with:** [NOTIONAL](/notional#notional) is play (*as if*), not a bookmark moment.
 
 ### Remote and unreal conditions {#remote-unreal}
 
 **Needs:** [If](/causation#if) · [Dependent clauses](/dependents#dependent-clauses) · [stance numbers](/number-roles#number-as-stance-by-marker) · [NOTIONAL](/notional#notional)
 
-English *If Alazun swam, Azozon would walk* (past-tense *if*) says the condition is a long shot. Keep the open hinge **`thohem blarl`** and put *unlikely* **`thrul`** inside the dependent clause. Without `thrul`, the same shape is a plain open *if*:
+English *If Alazun swam, Azozon would walk* (past-tense *if*) says the condition is unlikely. Keep the open hinge **`thohem blarl`** and put *unlikely* **`thrul`** inside the dependent clause. Without `thrul`, the same shape is a plain open *if*:
 
 > `zalazun vehohel thohem blarl zazozon vowurol.`
 >
@@ -499,7 +501,7 @@ English *If Alazun swam, Azozon would walk* (past-tense *if*) says the condition
 >
 > "Alazun sits if Azozon walks."
 
-With `thrul` in the dependent clause, the condition is a long shot:
+With `thrul` in the dependent clause, the condition is marked as unlikely:
 
 > `zazozon vowurol thohem blarl zalazun thrul vazuvol.`
 >
@@ -507,7 +509,7 @@ With `thrul` in the dependent clause, the condition is a long shot:
 >
 > "If Alazun swam, Azozon would walk." (Alazun swimming is unlikely)
 
-When the condition is known to be false (*If Alazun had left…*), keep the bookmark recipe from [whether the *if* or *because* part is a fact](#factivity), which is `hunom` with RESIDUE or a forecast and no `thohem`, and add *suppose* **`theyur`** inside the dependent. `theyur` marks the departure as imagined, not something that happened. The sentence below is the one from that section with `theyur` added:
+When the condition is known to be false (*If Alazun had left…*), keep the bookmark recipe from [whether the *if* or *because* part is a fact](#factivity), which is `hunom` with RESIDUE or a forecast and no `thohem`, and add *suppose* **`theyur`** inside the dependent clause. `theyur` marks the departure as imagined, not something that happened. The sentence below is the one from that section with `theyur` added:
 
 > `zohel galewul haram theyom blral hunom blarl zalazun theyur vudurul.`
 >
@@ -517,7 +519,7 @@ When the condition is known to be false (*If Alazun had left…*), keep the book
 
 #### *Because* for how you know {#epistemic-because}
 
-English often uses *because* for your grounds: in *it rained, because the street is wet*, the wet street is how you know it rained, not what made it rain. Put the inferring or pattern channel (CLUES `theyom`, PATTERN `thubom`) on the main sentence and hang the grounds on it with **`blarl`** ([evidence clause](/evidentiality#evidence-clause)). The channel's ending grades the grounds.
+English often uses *because* for your grounds: in *it rained, because the street is wet*, the wet street is how you know it rained, not what made it rain. Put the inferring or pattern channel (CLUES `theyom`, PATTERN `thubom`) on the main sentence and put the grounds after it with **`blarl`** ([evidence clause](/evidentiality#evidence-clause)). The channel's ending grades the grounds.
 
 > `verulal theyol blarl zugalal gagulel.`
 >
@@ -541,7 +543,7 @@ For a soft *could be* with no grounds stated, put [MAY](/knowing#may) (`thomam`,
 >
 > "Alazun may be leaving Ahelan."
 
-**For *could be*, use:** [MAY](/knowing#may) (`oma`). `thahum` gives the reason in the world, and `theyom` / `thubom` + `blarl` gives the grounds you go by.
+**For *could be*, use:** [MAY](/knowing#may) (`oma`). `thahum` gives the reason in the world, and `theyom` / `thubom` with `blarl` gives the grounds you go by.
 
 **Related form:** *P, since / given that Q* (Q already shared) uses `thahum blarl` when Q is the reason P holds in the world, and `theyom blarl` when Q is only your grounds.
 
@@ -598,7 +600,7 @@ To talk *about* an argument rather than make one, use the dictionary words. Each
 >
 > "The argument isn't sound."
 
-A word about the argument does not make it. *The argument is valid* names the link without stating it; to give the link itself, use `thanam thohem blarl` from the table above. *A premise* says nothing on whether you grant it; *an assumption* you only toy with is `theyur` ([reason nouns](#reason-nouns)). *Conclusion* in the sense of *the end* of a talk or story is `ogaham`, not `ebobemuvahul`.
+A word about the argument does not make it. *The argument is valid* names the link without stating it; to give the link itself, use `thanam thohem blarl` from the table above. *A premise* says nothing on whether you grant it. *An assumption* you only toy with is `theyur` ([reason nouns](#reason-nouns)). *Conclusion* in the sense of *the end* of a talk or story is `ogaham`, not `ebobemuvahul`.
 
 ### Adding how you know, how often, or how it works {#stacks-evidentiality-cause-restrictors}
 <a id="stacks"></a>
@@ -627,7 +629,7 @@ You can add more than one of these words to a sentence. Start with how often, th
 >
 > "From the few cases I have seen, Azozon always walks."
 
-**Compare with:** to say how you know a general claim, put a channel on it ([channels on a generalization](/usually-vs-must#general-claims)). CAUSE is `thewom`. English *habit* when a cue produces the act is [habit](#habit).
+**Compare with:** to say how you know a general claim, put a channel on it ([channels on a generalization](/usually-vs-must#general-claims)). English *habit* when a cue produces the act is [habit](#habit).
 
 ### Habit, triggered by {#habit}
 

@@ -33,7 +33,7 @@ And here it's on a name you heard and doubt:
 
 Without the mark, that sentence is the plain question `yel zazozon vowurol.` (*Did Azozon walk?*).
 
-A tone mark is only your voice, and it never changes what a sentence does. With `?!` and no `yel`, the sentence is still a statement, said in a surprised and doubtful voice, so an echo question needs both:
+A tone mark shows only your tone of voice, and it never changes what a sentence does. With `?!` and no `yel`, the sentence is still a statement, said in a surprised and doubtful voice, so an echo question needs both:
 
 > `?! zalazun dodozel vayebel.`
 >
@@ -64,7 +64,7 @@ With the tone mark `?!` (surprised and doubtful) on `yaol`, it shows disbelief:
 
 Who says it matters. When the speaker adds `yel yaol.` after their own claim, it's a [check-back](/polar-inventory#check-backs), *Azozon walks, right?*, and then you're the one being asked.
 
-**Compare with:** `yel.` (*Huh?*) asks the speaker to say it again. `yaor.` (*I see*) takes the news in for now without asking anything.
+**Compare with:** `yel.` (*Huh?*) asks the speaker to say it again. With `yaor.` (*I see*) you take the news in for now and ask nothing.
 
 ### Reported questions {#reported-questions}
 <!-- Agent summary: report a *who* / *what* question inside a claim = the same blank as in the direct question, inside `derl` (*whether*), with no `yel`: direct `yel zar vowurol.` → `zazozon vezuyol derl zar vowurol.` *Azozon asks who walks.* Quote the question as wording = keep `yel` inside a cite: `zazozon d[yel zalazun vowurol] vezuyol.` Ask the listener whether they know such an answer = `yel` at the front, blank still inside `derl`; the blank belongs to `derl`, so the outer question is yes/no: `yel zawan vanam derl zar vowurol.` *Do you know who walks?* -->
@@ -102,7 +102,7 @@ To ask someone else whether they know such an answer (*Do you know who walks?*),
 
 **Needs:** [Three endings](/polar-inventory#polar-endings) · [Polar particle](/questions#polar-particle) · [Ask](/questions#question)
 
-While someone tells you something, English keeps them going with *mm-hm* or *I see*, without agreeing or disagreeing. Reply **`yaor.`** after each point. It's `yaol` (*true*) with the ending `-r`, which on a [polar word](/polar-inventory#polar-endings) marks a stance you hold only for now. So `yaor` takes the point on board for now, without committing to it.
+While someone tells you something, English keeps them going with *mm-hm* or *I see*, without agreeing or disagreeing. Reply **`yaor.`** after each point. It's `yaol` (*true*) with the ending `-r`, which on a [polar word](/polar-inventory#polar-endings) marks a stance you hold only for now. So with `yaor` you take the point in for now, without committing to it.
 
 > `zazozon vowurol. yaor.`
 >
@@ -162,7 +162,7 @@ English *it sounds like you're anxious* and *I hear that you're upset* give the 
 >
 > "It sounds like you're anxious."
 
-English *I hear that* suggests the other channel, REPORTED (`thebam`). The holder page shows the two channels side by side, with Azozon as the holder:
+English *I hear that* suggests a different channel, that is, a different kind of evidence: REPORTED (`thebam`). The holder page shows the two channels side by side, with Azozon as the holder:
 
 > `zalazun theyomazozon vudurul.`
 >
@@ -178,7 +178,7 @@ English *I hear that* suggests the other channel, REPORTED (`thebam`). The holde
 
 REPORTED with the listener as holder (`thebamawan`) says they told you so in as many words. *I hear that* in a reflection is your reading of them, not hearsay, so it takes CLUES.
 
-To say the feeling *makes sense*, put your own stance in the main sentence and theirs in a dependent, with what the feeling is about:
+To say the feeling *makes sense*, put your own stance in the main sentence and theirs in a dependent clause, with what the feeling is about:
 
 > `wowetham goyom zarl zezuyol wawethumam goyom theyomawan.`
 >
@@ -267,7 +267,7 @@ Put the same aside at the end of the sentence, and it's the remark English write
 
 English checks and offers such as *How about X?* ask about a choice. Put a join word in a question of its own, after a single item or standing alone in place of the items. [Checking one guess](/polar-inventory#yes-no-with-single-item-standalone) teaches four of these questions: *Just X?*, *How about X?*, *Not X?* and *Nothing?*
 
-The tables below give the reading of each join. Most rows either confirm a reading or offer one, so you can choose between confirming and offering, and `-r` turns the join into a fill-ask.
+The tables below give the reading of each join, so you can choose between confirming a reading and offering one.
 
 The join's ending says what you ask. After a single item, `-l` asks the listener to confirm a reading, and `-m` offers one for them to take up. With `zal`, the reading to confirm is that this one item alone is meant, and `zam` offers the item. Watch the ending in this pair:
 
@@ -283,7 +283,7 @@ The join's ending says what you ask. After a single item, `-l` asks the listener
 >
 > "Who all walks?" "Just Ahelan?"
 
-The join's vowels say which kind of join it is, and the tables are split by kind into Rank and Set. `zal` and `zam` are Set joins. `zol` is a Rank join, and after one item it asks about priority:
+The join's vowels say which kind of join it is, Rank or Set. `zal` and `zam` are Set joins. `zol` is a Rank join, and after one item it asks about priority:
 
 > `yel zarx vowurol. yel zazozon zol.`
 >
@@ -301,7 +301,7 @@ A standalone join has no items before it, so there is no X to name:
 
 Each of the four tables below covers one kind of join, Rank or Set, either after a single item or standalone. A row writes the join as `…` plus its vowels and ending. The `…` is the join's role letter, so `…ol` in the first table is the `zol` above, and X is the item before it.
 
-To learn the rows, read a row's ending first. In the two single-item tables, each `-l` row asks the listener to confirm and each `-m` row is an offer. In all four tables `-r` turns the join into a fill-ask, a blank for the listener to fill, and the rows marked *stock* or *as usual* end in `-n`.
+To learn the rows, read a row's ending first. The two single-item tables follow the pair above: each `-l` row asks the listener to confirm, and each `-m` row is an offer. In all four tables `-r` turns the join into a fill-ask, a blank for the listener to fill, and the rows marked *stock* or *as usual* end in `-n`.
 
 Then group the rows by vowel, using the names the gloss lines give a join after an item. For Rank these are `o` *rank/more*, `ao` *in order*, `uo` *rank/less* and `oe` *equal rank*. For Set they are `a` *and*, `e` *or-exactly-one*, `ua` *everything but*, `ue` *anything but*, `ae` *and/or* and `u` *not*.
 
@@ -317,7 +317,7 @@ After a list of two or more, with no `-r`, the endings and vowels read as follow
 
 For example, the second question in `yel zarx vowurol. yel zazozon zalazun zol.` asks *Azozon ahead of Alazun?* about just those two, and with `zom` in place of `zol` the answer may add another name.
 
-**Not the same job as:** proper-name `-n` ([word ending](/proper-names#proper-name--n)).
+**Not the same job as:** the `-n` that ends a proper name ([word ending](/proper-names#proper-name--n)).
 
 **Related form:** fill-ask length uses [join `-r`](/fill-ask-roles#fill-ask-arity).
 
@@ -402,7 +402,7 @@ For example, the second question in `yel zarx vowurol. yel zazozon zalazun zol.`
 
 English *ask* covers four jobs: putting a question to someone, asking for something, asking someone to do something, and reporting that a question was asked. Each job has its own shape in Ageben, so pick the row by the job.
 
-A question is the act word **`yel`**, and a request is **`yom`** (*please*). A reported question hangs on the telling, with its blank inside `derl` ([reported questions](#reported-questions)). To *ask* or *tell someone to do* something, use a telling with the to-clause stand-in **`dorl`**, and make the person told plain `/b/`. For *not to*, use **`durl`**:
+A question is the act word **`yel`**, and a request is **`yom`** (*please*). A reported question is a telling, with the question's blank inside `derl` ([reported questions](#reported-questions)). To *ask* or *tell someone to do* something, use a telling with the to-clause stand-in **`dorl`**, and make the person told plain `/b/`. For *not to*, use **`durl`**:
 
 > `zazozon vezuyol balazun dorl vehohel.`
 >
@@ -479,7 +479,7 @@ A [check-back](/polar-inventory#check-backs) after a suggestion or a request ask
 >
 > "Please walk, or would you rather not?"
 
-To *recommend* or *advise*, use a prescription. A prescription **`the`** on a sake says the act ought to serve it, and its ending says whether the person invited it (`-l`) or you are offering it unasked (`-m`). Here the sake is relatedness, and the advice is unasked:
+To *recommend* or *advise*, use a prescription. A prescription **`the`** on a sake, a named thing that is good for a person, says the act ought to serve it, and its ending says whether the person invited it (`-l`) or you are offering it unasked (`-m`). Here the sake is relatedness, and the advice is unasked:
 
 > `zawan vowurol thawethem blawan.`
 >
