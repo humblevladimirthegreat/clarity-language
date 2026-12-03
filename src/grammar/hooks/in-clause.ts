@@ -210,7 +210,7 @@ export const grammar = {
       shape: "partner",
       rejection: "rangeEndpointKind",
       slots: [{ kind: "hook", job: ["span"] }],
-      partner: { side: "both", need: "required", adjacent: true, agree: "endpointKind", slot: {} },
+      partner: { side: "both", need: "required", adjacent: true, skip: ["w"], agree: "endpointKind", slot: {} },
       status: "closed",
       decision: "D-63",
       cite: [
