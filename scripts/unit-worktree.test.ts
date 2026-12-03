@@ -21,7 +21,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { unitOwner } from "./lib/heavy-lock.mjs";
-import { UnitWorktreeError, addUnits, baselineWarning, listUnits, mergeUnits, pendingCommits, removeUnits, worktreePath } from "./unit-worktree.ts";
+import { UnitWorktreeError, addUnits, baselineWarning, listUnits, mergeUnits, pendingCommits, removeUnits, unitPaths, worktreePath } from "./unit-worktree.ts";
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "unit-worktree.ts");
 const TSX = join(dirname(fileURLToPath(import.meta.url)), "..", "node_modules", ".bin", "tsx");
@@ -260,9 +260,33 @@ describe("unit-worktree list", () => {
   });
 });
 
+describe("unit-worktree path", () => {
+  it("in the main checkout, gives the path add will make, before add, and the same path after", () => {
+    const [p1, p2] = unitPaths(repo, ["U1", "U2"]);
+    assert.deepEqual([p1, p2], ["U1", "U2"].map((id) => join(repo, "tmp", "worktrees", id)));
+    assert.ok(!existsSync(p1!), "no worktree needed");
+    assert.deepEqual(add(repo, "U1"), [p1]);
+    assert.deepEqual(unitPaths(repo, ["U1"]), [p1]);
+    assert.throws(() => unitPaths(repo, ["../x"]), UnitWorktreeError);
+  });
+
+  it("in a run checkout and its units, gives the main checkout's path keyed by the run", () => {
+    const run = join(repo, "run");
+    git(repo, "worktree", "add", "--quiet", "-b", "run/x", run);
+    const [expected] = unitPaths(run, ["U1"]);
+    assert.equal(expected, join(repo, "tmp", "worktrees", "run.U1"));
+    const [u1] = add(run, "U1");
+    assert.equal(u1, expected);
+    assert.deepEqual(unitPaths(u1, ["U2"]), [join(repo, "tmp", "worktrees", "run.U2")]);
+  });
+});
+
 describe("unit-worktree CLI", () => {
   it("prints absolute paths and exits non-zero on a refusal", () => {
     const run = (...args: string[]) => spawnSync(TSX, [SCRIPT, ...args], { cwd: repo, encoding: "utf8" });
+    const path = run("path", "U1", "U2");
+    assert.equal(path.status, 0, path.stderr);
+    assert.equal(path.stdout, ["U1", "U2"].map((id) => join(repo, "tmp", "worktrees", id) + "\n").join(""));
     const add = run("add", "U1");
     assert.equal(add.status, 0, add.stderr);
     assert.equal(add.stdout.trim(), join(repo, "tmp", "worktrees", "U1"));

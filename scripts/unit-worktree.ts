@@ -20,6 +20,9 @@
  * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<key>`. Refuses while the branch
  *   has commits not on the current branch, unless `--force`.
  * - `list`: each unit worktree of this checkout's run with its branch, commits ahead, and changed-file count.
+ * - `path <ID>…`: the absolute worktree path each ID gets (or has) from this checkout, one per line,
+ *   whether or not the worktree exists yet; a brief, or a script that builds briefs, takes its path
+ *   from here rather than building one.
  *
  * Every command takes plain IDs and finds the key from the checkout it runs in. Works from the main
  * checkout or any worktree: the main checkout is the parent of the git common directory. Every path
@@ -36,7 +39,7 @@ import { holdHeavyLock, holdRecallLock, recordUnitOwner, unitOwner } from "./lib
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const LINKED = ["node_modules", ".venv"];
-const USAGE = "usage: npm run unit-worktree -- add <ID>… | merge <ID>… | remove [--force] <ID>… | list";
+const USAGE = "usage: npm run unit-worktree -- add <ID>… | merge <ID>… | remove [--force] <ID>… | list | path <ID>…";
 
 export class UnitWorktreeError extends Error {}
 
@@ -108,6 +111,13 @@ function checkIds(ids: string[]): void {
   }
   const dup = ids.find((id, i) => ids.indexOf(id) !== i);
   if (dup) throw new UnitWorktreeError(`unit ID ${dup} given twice`);
+}
+
+/** The absolute worktree path each unit ID gets (or has) from the checkout `cwd` is in; the worktree need not exist. */
+export function unitPaths(cwd: string, ids: string[]): string[] {
+  checkIds(ids);
+  const main = mainRoot(cwd);
+  return ids.map((id) => worktreePath(main, unitKey(cwd, id)));
 }
 
 function branchExists(cwd: string, branch: string): boolean {
@@ -359,6 +369,8 @@ async function main(argv: string[]): Promise<number> {
       const units = listUnits(cwd);
       if (!units.length) console.log("no unit worktrees");
       for (const unit of units) console.log(`${unit.id}\t${unit.branch}\t${unit.ahead} ahead\t${unit.changedFiles} files\t${unit.path}`);
+    } else if (command === "path") {
+      for (const path of unitPaths(cwd, ids)) console.log(path);
     } else {
       console.error(USAGE);
       return 2;
