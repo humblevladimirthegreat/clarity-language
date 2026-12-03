@@ -239,7 +239,7 @@ A hook at the front is glue only when the next word is not a `/b/` word. With a 
 **Compare with:** *however* and *therefore* aren't hooks. They use the [continue](speech-moves.md#continue-x) linkers, which add a sentence to the statement, question, or command you've already started. A hook at the front only adds, rephrases, replaces, or takes out.
 
 ### Extra noun (`/b/` after the hook) {#extra-noun}
-<!-- Agent summary: a hook right before a `/b/` word = an English preposition: the `/b/` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al bohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol balazun.`). These hooks take `-l`: the exact place, point, source or goal. *Where?* = `bar` after the hook (`el bar`, `ul bar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol balazun.` = pays money for Alazun). Test: `/b/` right after the hook, and no recipient `/b/` right before it; right after a recipient the hook is same-role *including* (`zazozon vezuyol buvayal al balazun.`). The landmark is a plain `/b/` word, never a `bl-` word. Where something is = the noun, no verb, then the hook and its `/b/`, in place of a `/ɡ/` word (`zodozel al bohahal.` = a dog is in a house). At the front of a sentence: next word `/b/` → extra-noun hook (`al bohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol.`). -->
+<!-- Agent summary: a hook right before a `/b/` word = an English preposition: the `/b/` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al bohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol balazun.`); with a thing, what it is meant to get (`zazozon vowurol ol banal.` = walks for a book). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l`: the exact place, point, source or goal. *Where?* = `bar` after the hook (`el bar`, `ul bar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol balazun.` = pays money for Alazun). Test: `/b/` right after the hook, and no recipient `/b/` right before it; right after a recipient the hook is same-role *including* (`zazozon vezuyol buvayal al balazun.`). The landmark is a plain `/b/` word, never a `bl-` word. Where something is = the noun, no verb, then the hook and its `/b/`, in place of a `/ɡ/` word (`zodozel al bohahal.` = a dog is in a house). At the front of a sentence: next word `/b/` → extra-noun hook (`al bohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol.`). -->
 
 English prepositions such as *in*, *at*, *from*, and *for* add a place, a source, or someone who benefits. Ageben says this with a hook right before a word on `/b/`, the letter of an [extra noun](clause.md#extra-nouns) such as the person who is told or paid. The `/b/` noun is the place, source, or goal, called the *landmark*, and the hook's vowel says how the act relates to it. The four one-vowel hooks name the everyday extras, and as a memory aid, each cue in the table explains the preposition by the hook's meaning between two phrases, such as *in* as *including* a place:
 
@@ -286,6 +286,16 @@ When `/b/` is a person or group, `ol` names who the act is meant to benefit, as 
 > z-Azozon | v-cook | [for | b-Alazun]
 >
 > "Azozon cooks for Alazun."
+
+When `/b/` is a thing, `ol` names what the act is meant for, as in *walks for a book*: the walking is meant to get the book.
+
+> `zazozon vowurol ol banal.`
+>
+> z-Azozon | v-walk | [for | b-book]
+>
+> "Azozon walks for a book."
+
+Here `ol` describes the act and names no one's aim. An aim is in a mind, and the word for it is [`thovam`](dependents.md#so-that).
 
 A recipient is different: it receives what the verb passes on, and it takes no hook (`zazozon vezuyol balazun` *tells Alazun*). Compare who is paid here:
 

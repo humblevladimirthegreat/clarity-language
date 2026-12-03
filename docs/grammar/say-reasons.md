@@ -1202,9 +1202,9 @@ The two feeling words are one letter apart: the urge is `e` in the first, for ha
 **Compare with:** one feeling word with `ue` says you cannot tell which way it pulls ([six more urges](/feelings#emotion-compose)).
 
 ### When the stimulus happens {#emotion-stimulus-time}
-<!-- Agent summary: A feeling word = how you feel now; the stimulus can sit anywhere in time. Channel + offset right after `goyom`: the offset dates the stimulus (`blral` coming, `blrul` over), the channel says how you know it. Cost or payoff not yet happened → `thomam` before the feeling word. `zezuyol thomam wuwathurur goyom thebal blral.` (a reliable source) vs `zezuyol thomam wuwathurur goyom thaber blral.` (a hunch); over, no `thomam`: `zezuyol wawethumel goyom thevum blrul.` Over, its outcome still in effect → the stimulus as a clause, RESIDUE `haram` before its verb, the feeling word on the clause (`zalazun haram vudurul thawethumam.`); recurring → `hual` last, after `goyom` (`zezuyol wuwathurur goyom hual.`); did not happen → NOTIONAL. No object: `thomam thuwathurur thaber blral.` = the stimulus is real but unnamed (when it is, not what it is). -->
+<!-- Agent summary: A feeling word = how you feel now; the stimulus can sit anywhere in time. Channel + offset right after `goyom`: the offset dates the stimulus (`blral` coming, `blrul` over), the channel says how you know it. Cost or payoff not yet happened → `thomam` before the feeling word. `zezuyol thomam wuwathurur goyom thebal blral.` (a reliable source) vs `zezuyol thomam wuwathurur goyom thaber blral.` (a hunch); over, no `thomam`: `zezuyol wawethumel goyom thevum blrul.` Over, its outcome still in effect → the stimulus as a clause, RESIDUE `haram` before its verb, the feeling word on the clause (`zalazun haram vudurul thawethumam.`); recurring → `hual` last, after `goyom` (`zezuyol wuwathurur goyom hual.`); did not happen → deny the event, feeling word on the clause: `zalazun vudurul vul thawethamam.`; only imagined → feeling word on `/w/` + `goyom`, then `zarl` + the sentence with NOTIONAL inside, which covers that sentence alone: `wawethumam goyom zarl zalazun theyum vudurul.` No object: `thomam thuwathurur thaber blral.` = the stimulus is real but unnamed (when it is, not what it is). -->
 
-**Needs:** [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [A feeling about what may happen](/how-you-feel#predicted-feeling) · [How long the feeling lasts](/feelings#feeling-duration) · [forecasts](/evidentiality#forecast) · [evidentiality](/evidentiality#evidentiality) · [evidence strength](/evidentiality#evidence-strength) · [RESIDUE](/residue-and-former#residue) · [NOTIONAL](/notional#notional) · [Feeling on a clause](/how-you-feel#feeling-no-object) · [Always](/restrictors)
+**Needs:** [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [A feeling about what may happen](/how-you-feel#predicted-feeling) · [How long the feeling lasts](/feelings#feeling-duration) · [forecasts](/evidentiality#forecast) · [evidentiality](/evidentiality#evidentiality) · [evidence strength](/evidentiality#evidence-strength) · [RESIDUE](/residue-and-former#residue) · [NOTIONAL](/notional#notional) · [Feeling on a clause](/how-you-feel#feeling-no-object) · [negation](/joins#negation-u) · [a whole sentence as the subject](/stand-in-roles#sentence-as-subject) · [Always](/restrictors)
 
 A feeling word says how you feel *now*, but the stimulus can sit anywhere in time. To place it, write a channel and an offset right after **`goyom`**, as for any [forecast](/evidentiality#forecast) or [dated claim](/dated-channel#counting-from-now): the offset dates the stimulus, and the channel says how you know it. When the cost or payoff hasn't happened yet, put MAY, `thomam`, before the feeling word, so the sake word says what the stimulus *may* cost.
 
@@ -1230,7 +1230,7 @@ When the stimulus is over, the offset is `blrul` (*earlier*). The cost has happe
 >
 > "I resent the dialogue, which is over, and the feeling has settled in; I was there."
 
-The table lists those two shapes and three more. For one that didn't happen, use NOTIONAL. The other two have an example each below the table.
+The table lists those two shapes and four more, and each of the four has an example below the table. For one that didn't happen, deny the event with `vul` and put the feeling word on that clause. For one you only imagine, say it as a sentence after `zarl` with NOTIONAL inside, and put the feeling word before `zarl`, on `/w/` before `goyom`.
 
 | Stimulus | Write | English |
 |----------|-------|---------|
@@ -1238,7 +1238,8 @@ The table lists those two shapes and three more. For one that didn't happen, use
 | over | channel + `blrul` | *regretting*, *relieved*, *grieving* |
 | over, its outcome still in effect | [RESIDUE](/residue-and-former#residue) `haram` before the verb of the stimulus clause | *still stung, though it's done* |
 | recurring | [always](/restrictors) `hual` after `goyom` | *dreading every dialogue* |
-| did not happen | [NOTIONAL](/notional#notional) | *relieved about what didn't happen* |
+| did not happen | the event [denied](/joins#negation-u) with `vul`, the feeling word on the clause | *relieved about what didn't happen* |
+| only imagined | feeling word + `goyom`, then [`zarl`](/stand-in-roles#sentence-as-subject) and the sentence with [NOTIONAL](/notional#notional) | *it hurts to think of it* |
 
 When the stimulus is over and its outcome is still in effect, say the stimulus as a clause. RESIDUE, `haram`, goes before its verb, and the feeling word goes on the clause, as for any [feeling about something that happens](/how-you-feel#feeling-no-object):
 
@@ -1255,6 +1256,22 @@ For a stimulus that recurs, put `hual` (*always*) last, after `goyom`, where the
 > z-speech | [w-competence-unmet-passing-AWAY-FLEETING | g-stimulus] | h-always
 >
 > "A dialogue costs me competence every time: a wave of wanting out." (dreading every dialogue)
+
+A stimulus that didn't happen is still a fact, so you claim it. Close the verb with `vul`, and the feeling word on the clause is about the event's not happening:
+
+> `zalazun vudurul vul thawethamam.`
+>
+> z-Alazun | [v-departure | v-not] | th-relatedness-met-for-a-while-STAYING-LINGERING
+>
+> "Alazun didn't leave: I feel connected, and I want to stay in it." (*relieved about what didn't happen*)
+
+A stimulus you only imagine goes in a sentence of its own after `zarl`, with NOTIONAL inside it. NOTIONAL then covers only that sentence, and the feeling word before `zarl` is your real feeling now:
+
+> `wawethumam goyom zarl zalazun theyum vudurul.`
+>
+> [w-relatedness-unmet-modifiable-STAYING-LINGERING | g-stimulus] | z-that-clause | z-Alazun | th-NOTIONAL | v-departure
+>
+> "The thought of Alazun leaving costs me connection, and I'm sitting with it." (the leaving is only imagined; the feeling is real)
 
 A [feeling with no object](/how-you-feel#feeling-no-object) can take a channel and offset too. Then the stimulus is real but unnamed: you know when it is, not what it is.
 
