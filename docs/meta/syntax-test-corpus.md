@@ -297,7 +297,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-65, 69, 72, 76, 77, 79, 80, 144, new words:** *fence* `bulolugohul`, *floor* `bohahalagulal`, *field* `bevahalx`, *wheat* `bogelal` (*grain*), *oak* `buneduledalolx`, *ground* `bagulal`, *face* `bovemel`, *summer* `bazedam`.
 - **STC-72, 79, 96, new rows:** *country* is `begaham` (*rural*), *caress* is *hug* (`bahuyal`), *leaves* is `golelel`.
 - **STC-98, a polite request:** English *Will you … for me?* is a request, so it takes soft request `yom`; *for me* is proxy `hanem`.
-- **STC-100, *first of the litter*:** eldest sibling `g#1e0`.
+- **STC-100, *first of the litter*:** eldest of the generation `g#1e0`.
 - **STC-101, 115, *these shoes* / *this tree*:** full-root resume only. `em buwen` before a rank join or a fill-ask list would make the next `/ɡ/` words describe the speaker (the landmark). *Too big for you* is the unspecified sake bar with the listener in its `/b/` as whose stake (`thudatham blawan`).
 - **STC-102, *how wide*:** `wrar` on *width* (`gagoram`, the *accordion* abstract).
 - **STC-103–108, commands:** *listen* is the *ear* abstract as a verb (`vebam`), not *hear* (`vebal`). *Keep this secret* is *keep confidential* (`vuhamum`, the *hush* abstract) with `darth` for *this*; *until tomorrow* is a signed day count in the hinge's `/b/` (`harum blazurom grabal`), counted from now. *Be careful* is `yol guyulom`, a command with only a `/ɡ/` body. *Come* / *bring … with you* is `vavobol` + `han` (company); with a place, `oel buwen`.

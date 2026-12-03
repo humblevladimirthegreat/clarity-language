@@ -473,7 +473,7 @@ On a family tree, put the anchor person in a `bl-` word right after the number.
 | [Parents](/generations#kin-generations) | `growubal` | the layer above the focus | A |
 | [Siblings](/generations#kin-generations) | `zalazun growamol blazozon vowurol.` | *Alazun, Azozon's sibling, walks.* | A |
 | [Siblings of each other](/generations#kin-generations) | `zazozon zalazun zal growamol.` | *Azozon and Alazun are siblings.* | A |
-| [Eldest sibling](/generations#kin-generations) | `zalazun g#1e0 blazozon vowurol.` | *Alazun, Azozon's eldest sibling, walks.* | A |
+| [Eldest in a generation](/generations#kin-generations) | `zalazun g#1e0 blazozon vowurol.` | *Alazun, the eldest in Azozon's generation, walks.* | A |
 | [Second child](/generations#kin-generations) | `zohoyol g#2e1 blazozon vowurol.` | *Azozon's second child walks.* | A |
 | [Children](/generations#kin-generations) | `growabal` | the focus's own children | A |
 | [Grandchildren](/generations#kin-generations) | `growadol` | the focus's grandchildren | A |

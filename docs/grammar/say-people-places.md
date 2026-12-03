@@ -354,7 +354,7 @@ English *brother*, *sister*, *aunt*, *grandmother* name one layer of the family 
 | *aunt* (a sister of a parent) | `zeyel guvugel growamol bleyel growubal blazozon` |
 | *grandmother* (a parent of a parent) | `zeyel guvugel growubal bleyel growubal blazozon` |
 | *sibling* / *siblings* | `zalazun growamol blazozon` (*Alazun, Azozon's sibling*) |
-| *eldest sibling* / *youngest sibling* | `g#1e0 blazozon` / `g#-1e0 blazozon` (birth order among the siblings) |
+| *eldest* / *youngest in a generation* | `g#1e0 blazozon` / `g#-1e0 blazozon` (birth order over the whole generation, the person counted too) |
 | *parents* | `zabayalx growubal blazozon` |
 | *2nd child* (birth order) | `zohoyol g#2e1 blazozon` |
 | *grandchildren* | `zohoyolx growadol blazozon` |
@@ -362,7 +362,7 @@ English *brother*, *sister*, *aunt*, *grandmother* name one layer of the family 
 
 The table uses four kin numbers as words: `growubal` for parents, `growamol` for siblings, `growabal` for children and `growadol` for grandchildren. *Aunt* and *grandmother* chain two ties. In the *aunt* row, the inner tie `growubal blazozon` makes `bleyel` a parent of Azozon, and the outer tie `growamol` starts from that parent. For *uncle* and *grandfather*, write `gemugel` where those rows have `guvugel`.
 
-*Sibling* names no sex, so that row has no sex adjective and puts the kin number right after the person. The rows with a digit give birth order: `g#1e0` is the eldest sibling, `g#-1e0` is the youngest, and `g#2e1` is the 2nd child.
+*Sibling* names no sex, so that row has no sex adjective and puts the kin number right after the person. The rows with a digit give birth order: `g#1e0` is the eldest of the generation, `g#-1e0` is the youngest, both counting the person too, and `g#2e1` is the 2nd child.
 
 ### Young, male and female animals {#young-animals}
 <!-- Agent summary: Young or sexed animal → the animal's root + adjective: `gohoyol` young, `geboyol` newborn, `guvugel` female, `gemugel` male (`zodozel gohoyol` puppy, `zohazol guvugel` mare). Adjectives stack (`zazozon duhozal gohoyol guvugel vayebel.` = sees a female lamb). Use the animal's own root where one exists: `zehezol` chick, `zurozol` rooster, `zubezolabezul` caterpillar. -->
