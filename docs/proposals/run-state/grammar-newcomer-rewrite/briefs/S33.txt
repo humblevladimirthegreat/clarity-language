@@ -1,0 +1,75 @@
+Brief: grammar-newcomer-rewrite, unit S33 (style unit, tail of P33: style for T3, T4 and T5)
+
+You are a fresh style-editor. You wrote none of these pages. You work in the main checkout of this
+run, /workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite (start every Bash
+command with `cd /workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite && ` and use
+absolute paths under it for Read, Edit and Write). No other unit is running.
+
+## Pages, in this order
+
+1. The tool pages (T3's tone pass): docs/grammar/index.md, wizard.md, inspect.md, lexicon.md,
+   pegs.md, pitch-practice.md.
+2. docs/grammar/finger-code.md and docs/grammar/flashcards.md (T4's tone pass).
+3. The cheat sheets' hand-written prose (T5): docs/grammar/cheat-sheets/*.md.
+
+The sections to review on pages 1 and 2 are those `npm run -s changed-sections -- 0331e7c0` lists
+for these pages only (0331e7c0 is P32's briefs commit: the pages before T3 to T5). The list also
+names say-reasons.md, purpose.md, introduction.md, terminology.md and stage pages: skip those, they
+are not yours. Read each section as a slice (`npm run -s outline -- FILE` for line numbers); a Read
+without `limit` on a page over 150 lines is refused. `git show 0331e7c0:FILE` gives the old version.
+
+On the cheat sheets, review only the hand-written prose lines:
+`sh docs/proposals/run-state/grammar-newcomer-rewrite/prose-lines.sh docs/grammar/cheat-sheets/*.md`
+prints them (`file:line: text`), skipping generated and read-by blocks, tables and component tags.
+Generated blocks and tables are not reviewed.
+
+## Task
+
+Wording only, against docs/meta/doc-style.md (including #tone and #checklist). Change no claim,
+rule, form, gloss, translation, heading, id or link target.
+
+- Tool pages, finger-code.md and flashcards.md: doc-style.md's interface instructions apply
+  (docs/meta/doc-style.md#interface-instructions; the page-kind table near its top says which rules
+  bind which page). Agent summaries: change one only when the prose under it changes in a way the
+  summary repeats.
+- Cheat sheets: only punctuation, link text, plain language and voice apply (doc-style.md's
+  cheat-sheet row in that table).
+- The T units left these for you to glance at (fix in wording where you can; otherwise report):
+  pitch-practice.md's unglossed *Stacks* and *Practice here whenever you like.*; lexicon.md's
+  *closed special-vocabulary overlays (`sense_form` + PoS)* (T3 could not plainen it without
+  guessing; leave its self-link alone, it is logged for the user); wizard.md's four bold outcome
+  names; the cheat sheets' house terms in prose (*fence*, *hang on*, *glue*, *moves*, *echoes*,
+  *box*, *bid*), which headings and tables also use (fix only in prose, never in a heading or
+  table, and only where a plain word keeps the line's meaning), and the *A quick look at …* opener
+  on 12 sheets; joins-hooks.md's `-l` line, now *B and nothing more* (was *B is the whole story*);
+  numbers.md's `hrawul` *over by a hair*; linking-clauses.md's `hunom` *only holds a place*.
+  flashcards.md has two idioms in table cells (*give the other away*, *feed you new cards*):
+  reword if it stays a short table cell.
+- LO4 (merged just before you) may have changed a link text or heading on these pages; leave
+  those as they are.
+- Do not touch terminology.md: `npm run verify -- --changed` on it alone reports false
+  `lint ageben` findings.
+
+## May edit
+
+The pages above, and the prose baseline when a count you lowered needs it
+(`npm run lint:prose -- --update-baseline <page>`; never let a count rise). Nothing else: TODO.md,
+data/, AGENTS.md, .claude/, docs/meta/, stage and recipe pages, level reviews, the round-trip
+ratchet and every generated block are the orchestrator's. Report what they need instead.
+
+## Checks and limits
+
+- Verify with `npm run verify -- --changed` (Bash timeout 600000), in its own Bash call. Never run
+  the full verify, `npm run build` or a bare `npm test`. Never paste raw build output. Do not commit.
+- Turn cap: stop at the first page boundary after 40 tool calls (on the cheat sheets, a sheet
+  boundary), leave the tree green, run `npm run verify -- --changed`, and report **left:** by page.
+  A second fresh style-editor takes the rest.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
+  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
+  clean point, leave the tree green, and report: done, left (as steps), files touched.
+- Never link to a file under docs/proposals/.
+
+## Report (about 150 words)
+
+Done (count of wording edits per page or group); summaries changed; points outside wording you
+could not fix (quote the line); verify line; left; inefficient.
