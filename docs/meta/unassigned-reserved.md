@@ -154,6 +154,12 @@ Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 <!-- generated:unassigned-rows discourse-hooks -->
 - **open:** Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*). Spellings: `aor zazozon vowurol.`, `aer zazozon vowurol.`, `uor zazozon vowurol.`; parser: `hookDiscourseStack`, `stackedHookResume`. Row `reserved.discourseStackedR`.
 - **open:** *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue. Spellings: `oel zalazun vezuvel.`, `oem zalazun vezuvel.`, `oen zalazun vezuvel.`, `ual zalazun vezuvel.`, `uam zalazun vezuvel.`, `uan zalazun vezuvel.`, `uel zalazun vezuvel.`, `uem zalazun vezuvel.`, `uen zalazun vezuvel.`, `uol zalazun vezuvel.`, `uom zalazun vezuvel.`, `uon zalazun vezuvel.`; parser: `hookDiscourseStack`. Row `reserved.discourseZoneHooks`.
+- **open:** A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue. Spellings: `an zalazun vezuvel.`, `zazozon vowurol xam an zalazun vezuvel.`, `xahom an zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.an`.
+- **open:** A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue. Spellings: `on zalazun vezuvel.`, `zazozon vowurol xam on zalazun vezuvel.`, `xahom on zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.on`.
+- **open:** A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue. Spellings: `en zalazun vezuvel.`, `zazozon vowurol xam en zalazun vezuvel.`, `xahom en zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.en`.
+- **open:** A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue. Spellings: `un zalazun vezuvel.`, `zazozon vowurol xam un zalazun vezuvel.`, `xahom un zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.un`.
+- **open:** *In fact* and *for example* take `-l` or `-m`; on `-n` they give no guessable sentence-to-sentence glue. Spellings: `aon zalazun vezuvel.`, `zazozon vowurol xam aon zalazun vezuvel.`, `xahom aon zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.aon`.
+- **open:** *In fact* and *for example* take `-l` or `-m`; on `-n` they give no guessable sentence-to-sentence glue. Spellings: `aen zalazun vezuvel.`, `zazozon vowurol xam aen zalazun vezuvel.`, `xahom aen zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.aen`.
 <!-- /generated -->
 
 - **closed (D-84):** any extra-noun hook + `/b/` after a list item that is not the last (`zodozel om bahelan zogozel zal vowurol.`, `zodozel aol bohowel zogozel zal vowurol.`); put the item with the hook last ([list-structure.md](/list-structure#shared-after-the-join)). Parser: `listHookNotLast`.
@@ -295,6 +301,10 @@ Source: [proper-names.md](/proper-names#name-instance--ln)
 ## Holder seams
 
 Source: [holder.md](/holder#naming-a-holder)
+
+<!-- generated:unassigned-rows holder -->
+- **open:** A holder on NOTIONAL (an imagined scene as someone else sees it) has no reading yet. Spellings: `zalazun theyumazozon vudurul.`; parser: `holderHost`. Row `reserved.holderHostNotional`.
+<!-- /generated -->
 
 ## Identity (`IDENTITY`)
 
