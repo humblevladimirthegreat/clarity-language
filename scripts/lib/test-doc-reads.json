@@ -77,7 +77,7 @@
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "784b6e473799",
+    "hash": "7b7be7f059d7",
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
@@ -1236,15 +1236,23 @@
     "reads": []
   },
   "src/grammar/check.test.ts": {
-    "hash": "02fcdc65660e",
+    "hash": "eb2d0d87977f",
     "reads": []
   },
   "src/grammar/every-program.test.ts": {
     "hash": "200bec7b0143",
     "reads": []
   },
+  "src/grammar/expand.test.ts": {
+    "hash": "37fa0caa5b1f",
+    "reads": []
+  },
+  "src/grammar/render-reserved.test.ts": {
+    "hash": "5f53792ffb65",
+    "reads": []
+  },
   "src/grammar/render.test.ts": {
-    "hash": "ff33e8a30e65",
+    "hash": "bd5df56abd68",
     "reads": []
   },
   "src/interpret/accounting.test.ts": {
@@ -1467,11 +1475,11 @@
     "reads": []
   },
   "src/lint/grammar-absolutes.test.ts": {
-    "hash": "ca5872c83a0e",
+    "hash": "c4cccf16adbc",
     "reads": []
   },
   "src/lint/grammar-literals.test.ts": {
-    "hash": "e874b074201d",
+    "hash": "4704508aaaa8",
     "reads": []
   },
   "src/lint/hints.test.ts": {
