@@ -150,6 +150,9 @@ describe("grammar row statuses", () => {
     assert.deepEqual(run(["zalazun zragelxezuyel vudurul."]), []);
     assert.match(run(["aor zazozon vowurol."])[0]!, /fails with hookDiscourseStack, not as no word/);
     assert.match(run(["zazozon dragemxezuyol vayebel."])[0]!, /parses; it should fail as no word/);
+    const ruled = { id: "ruled", feature: "f", noWord: true as const, cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period." }, accept: [], reject: ["aor zazozon vowurol."] };
+    const ruledRun = checkGrammarFiles([{ page: "fixture.md", file: "src/grammar/fixture.ts", wordRules: [ruled] }], { tables, readPage }).findings.map((f) => `${f.kind} ${f.message}`);
+    assert.deepEqual(ruledRun.map((m) => m.split(" ")[0]), ["reject"]);
   });
 
   it("lists each rejection id with the status a row gives it", () => {

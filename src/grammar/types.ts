@@ -49,7 +49,8 @@ export type RejectionStatus = {
   noSpelling?: true;
   /**
    * The rule rejects by giving no word: the parser raises no rejection id (the word grammar has no alternative for the
-   * spelling, `word.peggy`). It stands in place of `rejection`, and each plain reject witness must fail with no id.
+   * spelling, `word.peggy`). It stands in place of `rejection`, and each plain reject witness must fail with no id,
+   * on a status row or a ruled one.
    */
   noWord?: true;
 };
@@ -191,7 +192,7 @@ export type Reads = {
    */
   to?: string;
   /** Values the reader sets on the word (`approx: "mx"`, `built: "numeric"`), by the reader's value name. */
-  values?: Record<string, string>;
+  values?: Partial<Record<string, string>>;
   /** The label the realizer and the glosser give the word's body (a digitless body's `quasi`, `grain`). */
   label?: string;
 };

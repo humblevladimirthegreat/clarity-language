@@ -115,7 +115,7 @@ function checkStatus(row: WordRule | ConstructionRow, rejection: string | undefi
   const status = row.status;
   if (status !== "open" && status !== "closed") {
     if (citesOf(row.cite).length === 0) add(row.id, "cite", `a row with status ${status ?? "(none)"} needs a cite`);
-    for (const field of ["note", "decision", "noSpelling", "noWord"] as const) if (row[field] !== undefined) add(row.id, "status", `${field} goes on an open or closed row, not status ${status ?? "(none)"}`);
+    for (const field of ["note", "decision", "noSpelling"] as const) if (row[field] !== undefined) add(row.id, "status", `${field} goes on an open or closed row, not status ${status ?? "(none)"}`);
     return;
   }
   if (!rejection && !row.noWord) add(row.id, "status", `status ${status} is for a rejection row, and this row has no rejection id or noWord`);
