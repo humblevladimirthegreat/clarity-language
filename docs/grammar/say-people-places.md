@@ -12,7 +12,7 @@ Recipes for English *about* and *as for*, *whose*, *different from*, official ti
 
 **Needs:** [Adverbs](/clause#adverbs-h) · [Extra nouns](/clause#extra-nouns) · [Of relations](/of-relations#of-relations)
 
-English *about X*, *regarding X* and *as for X* name what a sentence concerns, even when X is not the subject or object. In Ageben, put **`hehugom`** *about* in `/h/` and X in a `bl-` word right after it. With a verb of saying, knowing or making, that is what the act is about: `hehugom blalazun` after *talk* is *about Alazun*. With any other verb it reads as *as for*, and the rest of the sentence keeps its free order. (cue: #️⃣ *hash*: a hashtag marks what the post is about.)
+English *about X*, *regarding X* and *as for X* say what a sentence concerns, even when X is not its subject or object. In Ageben, write **`hehugom`** *about* in `/h/` and put X in a `bl-` word right after it (cue: same root as `ehugol` *hash*: a hashtag marks what a post is about). How the pair reads depends on the verb. With a verb of saying, knowing or making, it is what the act is about, so after *talk* `hehugom blalazun` is *about Alazun*:
 
 > `zazozon vezuyol hehugom blalazun.`
 >
@@ -20,13 +20,15 @@ English *about X*, *regarding X* and *as for X* name what a sentence concerns, e
 >
 > "Azozon talks about Alazun."
 
+With any other verb, the same two words read as *as for*, and the rest of the sentence keeps its free order:
+
 > `hehugom blazozon zalazun dogozel vayebel.`
 >
 > [h-about | bl-Azozon] | z-Alazun | d-cat | v-see
 >
 > "As for Azozon, Alazun sees a cat."
 
-For a thing that is about X, such as *a book about Alazun*, put the same word on `/ɡ/` right after the noun: **`gehugom`** + a `bl-` word, one of the [of relations](/of-relations#of-relations).
+A thing can be about X too, as in *a book about Alazun*. For that, put the same root on `/ɡ/` right after the noun: **`gehugom`** + a `bl-` word, one of the [of relations](/of-relations#of-relations).
 
 > `zazozon danal gehugom blalazun vayebel.`
 >
@@ -41,7 +43,7 @@ For a thing that is about X, such as *a book about Alazun*, put the same word on
 
 **Needs:** [Which person or thing](/dependents#which-noun) · [Resume](/pronouns#resume-r) · [Role compounds](/roles#role-compounds) · [Asides](/spans#asides-th)
 
-English *who / that / which* picks out a noun with a clause inside the sentence. Ageben uses two sentences, as at Beginner: name the noun in the first, then point back at it with [resume `-r`](/pronouns#resume-r) in the second, so the second sentence says more about that same noun.
+English *who*, *that* and *which* pick out a noun with a clause inside the sentence. Ageben uses two sentences, as at Beginner. Name the noun in the first, then point back at it in the second with [resume `-r`](/pronouns#resume-r), so the second sentence says more about that same noun.
 
 > `zagayul vehohel. zazozon vezuyol bagayur.`
 >
@@ -55,7 +57,7 @@ English *who / that / which* picks out a noun with a clause inside the sentence.
 >
 > "Azozon sees a dog in a bank. The dog runs."
 
-A place, tool, or *of*-relation on the noun is still an extra-noun [hook](/hooks#extra-noun) or hosted `/ɡ/` + `/b/` (*the guard [in](/hooks#extra-noun) a bank*, *a book written [with a hammer](/hooks#extra-noun)*). A one-place role (*a guard who sits*, *a place where someone sleeps*) is a [role compound](/roles#role-compounds) on `/ɡ/` with a non-resume ending; use reach `o` for a practiced role (*a teacher*), the same pattern as *is a teacher*. Resume `-r` on that compound is *this instance* (*the one teaching*), not the occupation. A noun in the middle of an act (*a fighting guard*) is the plain event root on `/ɡ/` ([in progress](/predication#in-progress)).
+Some English clauses on a noun don't need the second sentence. A place, a tool or an *of* relation on the noun is still an extra-noun [hook](/hooks#extra-noun) or a hosted `/ɡ/` + `/b/` pair (*the guard [in](/hooks#extra-noun) a bank*, *a book written [with a hammer](/hooks#extra-noun)*). A one-place role (*a guard who sits*, *a place where someone sleeps*) is a [role compound](/roles#role-compounds) on `/ɡ/` with a non-resume ending:
 
 > `zazozon dagayul gwuzehohel vayebel.`
 >
@@ -63,7 +65,9 @@ A place, tool, or *of*-relation on the noun is still an extra-noun [hook](/hooks
 >
 > "Azozon sees a guard who sits."
 
-For English *whose*, resume the person after the [whose hook **`om`**](/social-ties#genitive) in the second sentence. Use **`gegunum`** instead when the point is that the guard legally owns it.
+The reach vowel in `gwuzehohel` is `u`, which makes no claim about how often the guard sits. Use reach `o` for a practiced role (*a teacher*), the same pattern as *is a teacher*: `gwozeduyol`. Resume `-r` on the compound is *this instance* (*the one teaching*), not the occupation. A noun in the middle of an act (*a fighting guard*) takes neither vowel: it is the plain event root on `/ɡ/` ([in progress](/predication#in-progress)), as `gowurol` is in *Azozon is walking*.
+
+For English *whose*, use the [whose hook **`om`**](/social-ties#genitive), which says a thing is in someone's use. Name the person in the first sentence, then resume that person after `om` in the second. Use **`gegunum`** instead when the point is that the guard legally owns it.
 
 > `zagayul vehohel. zodozel om bagayur veruvol.`
 >
@@ -87,7 +91,7 @@ English uses the same *who* clause for two jobs. When it picks out *which* one (
 
 **Needs:** [Whose (`om`)](/social-ties#genitive) · [Route `ao`](/rank-joins#route-ao)
 
-When English stacks possessives, keep one **`om`** and list every owner in its `/b/`, closed by the route join **`baol`**. Put the *nearest* owner first: the first `/b/` uses the host, and each later `/b/` keeps the one before it.
+When English stacks possessives, keep one **`om`** and list every owner in its `/b/`, then close the list with the route join **`baol`**. Put the *nearest* owner first. The first `/b/` uses the host, and each later `/b/` keeps the one before it, so here the dog uses the bone and Azozon keeps the dog:
 
 > `zobol om bodozel bazozon baol`
 >
@@ -101,7 +105,7 @@ When English stacks possessives, keep one **`om`** and list every owner in its `
 
 **Needs:** [Adverbs](/clause#adverbs-h) · [Resume](/pronouns#resume-r)
 
-English *the day when* / *the place where* is two sentences. Name the time or place first, then resume it with `-r` in `/h/` in the next sentence: *on that day*.
+English *the day when …* and *the place where …* take two sentences in Ageben. Name the time or place in the first. In the second, resume it with `-r` in `/h/`, so `hazuror` here is *on that day*:
 
 > `zalazun dazurom vayebel. zazozon vowurol hazuror.`
 >
@@ -113,7 +117,7 @@ English *the day when* / *the place where* is two sentences. Name the time or pl
 
 **Needs:** [Likeness](/relations#likeness) · [Negation `u`](/joins#negation-u)
 
-For *unlike* / *different from*, use [likeness](/relations#likeness) **`gewem`** with the model in `/b/`, then close it with a negating join **`gul`**. The match to the model is denied.
+English *unlike* and *different from* deny a likeness. Start with [likeness](/relations#likeness) **`gewem`** and the model in `/b/`: by itself, `gewem blalazun` is *similar to Alazun*. Then close it with a negating join **`gul`**, and the match to the model is denied:
 
 > `zazozon gewem blalazun gul.`
 >
@@ -125,7 +129,7 @@ For *unlike* / *different from*, use [likeness](/relations#likeness) **`gewem`**
 
 **Needs:** [The undergoer (`d`)](/roles#the-undergoer-d) · [This instance (`-r`)](/roles#this-instance-r)
 
-English *what* in *Alazun sees what Azozon writes* names the thing an event happened to, with no noun for it. State that event first, then point back at its undergoer with the `u` role compound in `-r`: *the thing written*.
+English *what* in *Alazun sees what Azozon writes* names the thing an event happened to, with no noun for it. State that event first. Then point back at its undergoer with a role compound: reach `u`, part `d`, the verb's stem and `-r`, so `dwudaruyor` is *the thing written*.
 
 > `zazozon varuyol. zalazun dwudaruyor vayebel.`
 >
@@ -141,7 +145,7 @@ Keep the two verbs different. `-r` points at the latest matching event, so `zala
 
 **Needs:** [Which person or thing](/dependents#which-noun) · [Resume](/pronouns#resume-r) · [Of relations](/of-relations#of-relations) · [Negation](/joins#negation-u)
 
-English *'s* on an act (*Azozon's walk*, *the monkey's tricks*) names who did it. `om` is for things in someone's use, and an act is not one. Say the act as its own sentence first, then resume its verb root with `-r` in the next sentence: *that walk*.
+English *'s* on an act (*Azozon's walk*, *the monkey's tricks*) names who did it. The whose hook `om` is for things in someone's use, and an act isn't one, so it doesn't fit here. Say the act as its own sentence first, then resume its verb root with `-r` in the next sentence, which reads as *that walk*:
 
 > `zazozon vowurol. zalazun dowuror vayebel.`
 >
@@ -169,13 +173,15 @@ When the thing only comes *from* B (*the sound of the drums*), use origin **`gah
 
 **Needs:** [Proper name `-n`](/proper-names#proper-name--n) · [Multipart names](/proper-names#multipart-names) · [Initials](/initials#initials)
 
-A long official title (bureau, act, titled group) may have a **handle**: one published root plus `-n`, used like any proper name, including on first mention. The long form is the same office spelled as a hyphenated name (`ROOT x ROOT` … + `-n`).
+A long official title (a bureau, an act, a titled group) may have a **handle**: one published root plus `-n`. Use the handle like any proper name, on first mention too:
 
 > `zanan vezuyol.`
 >
 > z-Anan | v-tell
 >
 > "Anan announces." (Anan is an office, named here for the first time)
+
+The same office has two more names. The long title is a hyphenated name (`ROOT x ROOT` … + `-n`), for the full legal or ceremonial name. The initials take each title root's first consonant as a letter code, so `zanaxalazun` gives `z@_nl`. Use the handle by default.
 
 | Ageben | Use | English |
 |--------|-----|---------|
@@ -197,7 +203,7 @@ Resume the handle like any name: its whole stem + `-r` (`zanar`).
 
 **Needs:** [Named `-n`](/word-endings#named-n-beginner) · [Countries](/proper-names#countries-traditions) · [Opaque](/spans#loans) · [Respell](lexicon.md#respell)
 
-English *Japan* as a place already has a published root: write `azabanan`. English *Sam* as a person is either a published root you pick as a name, a respelling that follows the English sound, or a span that keeps the original letters.
+A place like *Japan* already has a published root, so write `azabanan`. A person's name like *Sam* can go three ways: a published root you pick as a name, a respelling that follows the English sound, or a span that keeps the original letters.
 
 > `zalazun dazabanan vayebel.`
 >
@@ -219,13 +225,15 @@ To keep *Sam* as English spelling, write the span. To see the Ageben sound-spell
 
 **Needs:** [Role compounds (the doer)](/roles#role-compounds) · [One time or a practice](/roles#one-time-or-a-practice) · [Saying someone is a teacher](/roles#saying-someone-is-a-teacher) · [Acting as](/role-parts#acting-as)
 
-English names a person by what they usually do (*a singer*, *a manager*). Ageben builds that noun from the event root: person letter, `w`, the practiced-role reach `o`, the doer `z`, the root, then the ending ([one time or a practice](/roles#one-time-or-a-practice)). `zwozozuyel` is *a singer* from `ozuyel` *sing*, and on `/ɡ/` (`gwozozuyel`) it says someone is one. With reach `u`, `zwuzozuyel` is only *someone who sings*. Only roots whose everyday sense is the event work this way, so one stem often covers several English jobs.
+English names a person by what they usually do (*a singer*, *a manager*). Ageben builds that noun from the event root: person letter, `w`, the practiced-role reach `o`, the doer `z`, the root, then the ending ([one time or a practice](/roles#one-time-or-a-practice)). So `zwozozuyel` is *a singer*, from `ozuyel` *sing*, and on `/ɡ/` (`gwozozuyel`) it says someone is one. With reach `u`, one act is enough: `zwuzozuyel` is only *someone who sings*.
 
 > `zwozeluyol varuyol.`
 >
 > z-role-agent-learn | v-write
 >
 > "A student writes."
+
+Only roots whose everyday sense is the event work this way, so one stem often covers several English jobs.
 
 | Ageben | English | Same root as |
 |--------|---------|--------------|
@@ -284,7 +292,9 @@ English names a person by what they usually do (*a singer*, *a manager*). Ageben
 | `zwubehal` | *customer* / *purchaser* (the other party of a trade) | `ehal` *currency-exchange* |
 | `zwubabulom` | *host* (the other party of a hospitality tie) | `abulom` *hospitality* |
 
-Rows with reach `a` name a part in one event (*winner*, *witness*, *passenger*), so that vowel is enough. The one acted on uses part `d`: `zwudenemul` is *a victim* (the one harmed). A plural audience or staff takes plural `-x` (`zwuzebalx`).
+The three letters after the person letter sort the table. Most rows have `woz`, the practiced doer. A smaller group has `wuz`, the doer in one event: *participant*, *voter*, *witness*, *player*, *competitor*, *winner*, *immigrant*, *audience*, *tourist*, *owner* and *passenger*. Those name a part in one event, so reach `u` is enough.
+
+The other four rows name someone who isn't the doer. Part `b` is the extra `/b/` party: *employer*, *customer* and *host*. Part `d` is the one acted on: `zwudunal` is *a candidate* (the one voted for), and `zwudenemul` is *a victim* (the one harmed). A plural audience or staff takes plural `-x` (`zwuzebalx`).
 
 A noun that specifies the job goes in the stem: `zwozodozexowurol` is *a dog walker*. The noun's part in the job is as open as in English.
 
@@ -323,7 +333,9 @@ English *brother*, *sister*, *aunt*, *grandmother* name one layer of the family 
 | *grandchildren* | `zohoyolx growadol blazozon` |
 | *generation* | the kin number itself: `growubal` parents, `growamol` siblings, `growabal` children |
 
-For *uncle* and *grandfather*, use `gemugel` for `guvugel`.
+The table uses four kin numbers as words: `growubal` for parents, `growamol` for siblings, `growabal` for children and `growadol` for grandchildren. *Aunt* and *grandmother* chain two ties. In the *aunt* row, the inner tie `growubal blazozon` makes `bleyel` a parent of Azozon, and the outer tie `growamol` starts from that parent. For *uncle* and *grandfather*, write `gemugel` where those rows have `guvugel`.
+
+*Sibling* names no sex, so that row has no sex adjective and puts the kin number right after the person. The rows with a digit give birth order: `g#1e0` is the eldest sibling, `g#-1e0` is the youngest, and `g#2e1` is the 2nd child.
 
 ### Young, male and female animals {#young-animals}
 
@@ -379,13 +391,13 @@ English *buy* and *sell* are two views of one swap. Ageben has one trading verb,
 >
 > "Azozon sells a book."
 
-*Sale*, *purchase* and *trade* name the same swap as a noun; say it as the sentence, then [point back](/dependents#which-noun) to it.
+*Sale*, *purchase* and *trade* name the same swap as a noun. Say it as the sentence, then [point back](/dependents#which-noun) to it.
 
 ### Give, get, lend, earn, owe {#give-get}
 
 **Needs:** [The extra `/b/` party (`o`)](/roles#role-compounds) · [Extra noun (`ol`, `om`)](/hooks#extra-noun) · [Exchange](/relations#exchange) · [Coordinated lists](/list-structure#respectively) · [Fault](/fault#fault)
 
-English *give*, *get*, *receive*, *provide*, *lend* and *borrow* are several views of one handing-over. Ageben keeps the giving verb `vewal` (*present*) and moves the view by where you put people. The thing sits in `/d/`, and the one who gets it sits in plain `/b/` after the verb ([recipient](/clause#extra-nouns)).
+English *give*, *get*, *receive*, *provide*, *lend* and *borrow* are several views of one handing-over. Ageben has one giving verb, `vewal` (*present*), and the view comes from where you put the people. The thing sits in `/d/`, and the one who gets it sits in plain `/b/` after the verb ([recipient](/clause#extra-nouns)). That one sentence is both *give* and *get*.
 
 To name the parties from the verb itself, use the [role compounds](/roles#role-compounds): **`zwuzewal`** is the giver (*supplier*, *provider*) and **`zwubewal`** is the recipient (*receiver*). `-r` (`zwubewar`) is *this* recipient of the latest giving. *Lend* and *borrow* work the same way on `vogeral` (*credit*, with the *lend* sense): the borrower is the recipient.
 
@@ -403,6 +415,8 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 | *get* (go after something) | `zazozon vowurol ol banal.` | walk for the book |
 | *contribute money* | `zazozon daral vewal ol buvayal.` | give money for a family's sake |
 | *contribute to* (be part of the cause) | `…therar barl …` | one share among several causes |
+
+Three rows aren't a handing-over, and each takes its own recipe. *Earn* is an act done in exchange for money, with `heham`. *Owe* is the debt relation `garam` with the other person in `/b/`. *Get* as *go after something* is an act with the hook `ol` on the thing. *Contribute money* is the giving verb again, with `ol` on the one whose sake it is for.
 
 > `zazozon danal vewal balazun.`
 >
@@ -462,11 +476,15 @@ Many English verbs (*join*, *belong*, *consist*, *replace*, *represent*, *prefer
 | *agree with* | `zazozon dalazun venamol.` | nods to Alazun |
 | *disagree with* | `zazozon dalazun venamol vul.` | does not nod to Alazun |
 
+Three shapes cover most of the table. A relation word or a hook with the other thing in `/b/` does *join* as *come along* (`han`), *belong to* (`om`), *consist of* (`gulom`), *comprise* (`gobom`), *match* (`gewem`), *represent* (`hanem`), *involve* (`am`) and *apply* (`aol`). A [list verb](/list-verbs#list-verbs) does *join* as *admit* (`vaen`) and *prefer* (`von`), and a rank join over two verbs does *would rather* (`vol`). An ordinary verb, alone or with the other thing in `/d/`, does *lack*, *fill*, *recognize*, *distinguish*, *cope*, *assist*, *consult*, *shoot*, *agree* and *disagree* (with `vul`). That leaves *replace*, which is the [swap](#buy-sell) with `heham`, and *enable*, which adds `thewom` and the one who makes it happen.
+
 > `zazozon vowurol han blalazun.`
 >
 > z-Azozon | v-walk | [h-including | bl-Alazun]
 >
 > "Azozon walks with Alazun."
+
+*Prefer* with one thing ranks it first, and *would rather* lists two acts so that the first outranks the second:
 
 > `zazozon danal von.`
 >
@@ -520,6 +538,8 @@ English makes nouns for a part, a kind, a role, and a manner. Ageben has no sepa
 > z-Azozon | v-walk | h-haste
 >
 > "Azozon walks in a hasty way."
+
+Three rows name a lack by denying its opposite with `gul`: *absence* is *not present*, *poverty* is *not wealthy* and *weakness* is *not strong*.
 
 **Compare with:** *piece of* as a fragment of a text is the same part relation with the text in `/b/`. A story character is an ordinary person noun (`zeyel`), not this.
 
@@ -618,11 +638,17 @@ An English noun like *case* or *board* covers several jobs, and Ageben has a dif
 | *rough* (approximate) | `gram` | about five |
 | *rough* (texture) | `gabedel gul` | not smooth |
 
+Where an English word has several rows, they sit together, and the parenthesis says which job each row is for (*case*, *object*, *board*, *operation*, *holder*, *reduce*, *rough*). Most cells in the Ageben column are one of three things: a word to put in your own sentence (`zuhuyolobeval`, `gurom`), a whole sentence to copy with your own people and things (`zazozon danal vumewel.`), or a piece that goes on another word or clause, as the cell says (`huam` on the verb, `hwudal` on the clause).
+
+A *bid* or *offer* is the giving verb with the price in `/d/` and the thing it is for after `heham`:
+
 > `zazozon daral vewal heham blanal.`
 >
 > z-Azozon | d-money | v-present | [h-in-exchange-for | bl-book]
 >
 > "Azozon offers money for the book."
+
+*Reduce* depends on the sense. Lowering an amount is a number in the verb slot, as in `zazozon danal v-3.` (decreases the object by three). Cutting something down is the verb `vagowul`:
 
 > `zazozon danal vagowul.`
 >
@@ -634,7 +660,9 @@ An English noun like *case* or *board* covers several jobs, and Ageben has a dif
 
 **Needs:** [The event itself](/roles#the-event-itself) · [Role compounds](/roles#role-compounds) · [Someone's act](#someones-act) · [Fault](/fault#fault) · [Label reach](/label-seams#reach-vowels) · [Proxy](/relations#proxy) · [Exchange](/relations#exchange)
 
-English turns many acts into nouns (*contribution*, *acquisition*, *murder*, *comparison*). Ageben has no separate noun for them. Put the verb stem on a thing letter with no `w` and part to name the act itself, write `d` as the part to name the thing the act happens to, or say the act as a sentence and resume it with `-r`. A wrongness or a pattern is the hinge or label on the act, not a different noun.
+English turns many acts into nouns (*contribution*, *acquisition*, *murder*, *comparison*). Ageben has no separate noun for them, and what you write depends on what the noun names. For the act itself, put the verb stem on a thing letter with no `w` and no part consonant: `zewal` is *a giving*. For the thing the act happens to, write the role compound with part `d`: `zwudewal`. For an act that was already said as a sentence, resume it with `-r`: `dewar`.
+
+A wrongness (*murder*) or a pattern (*tendency*) is the hinge or the label on the act, not a different noun.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -663,6 +691,8 @@ English turns many acts into nouns (*contribution*, *acquisition*, *murder*, *co
 >
 > "Alazun gave Azozon a book. Azozon sees that gift." (the giving, not the book)
 
+With `dwudewar` in place of `dewar`, Azozon would see what the giving passed on, the book.
+
 > `zazozon derulal vegewom.`
 >
 > z-Azozon | d-rain | v-solution
@@ -687,7 +717,7 @@ English turns many acts into nouns (*contribution*, *acquisition*, *murder*, *co
 
 **Needs:** [Word endings](/word-endings#abstract-m) · [Join-relations](/join-relations#join-relations) · [Hooks](/hooks#extra-noun) · [Starting and stopping](say-reasons.md#phase-verbs)
 
-Some English words have a second or third sense that a published root already carries as a synonym. Look the sense up first; most of these need no new word, only the right ending (`-m` for the abstract sense) or the right host.
+Some English words have a second or third sense that a published root already carries as a synonym. Look the sense up first. Most of these need no new word, only the right ending (`-m` for the abstract sense) or the right host.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -716,6 +746,8 @@ Some English words have a second or third sense that a published root already ca
 >
 > "Azozon keeps the book."
 
+*Ride* depends on what you ride. On a horse or a bike, you travel using it, with `aol`:
+
 > `zazozon vahavam aol bohazol.`
 >
 > z-Azozon | v-voyage | [using | b-horse]
@@ -728,13 +760,15 @@ Some English words have a second or third sense that a published root already ca
 
 **Needs:** [Unspecified member](/joins#unspecified-member-r-phrase) · [Likeness](/relations#likeness) · [Exactly like](/exactly-like#exactly-like) · [Different from](#different)
 
-English *another dog* and *the other one* name something outside the ones already in play. Put **`zur`** (*something else*) after the kind: `zodozel zur` is *another dog*. Resemblance is likeness: `gewem` + `/b/` is *similar to*, and `hewem` is *similarly*. Denying it with **`gul`** (or **`hul`** on an adverb) gives *different* and *differently*. Plain *like* says only that they resemble, so it stays `hewem` / `gewem`; the `-l` forms `hewel` / `gewel` add that the match is exact, for *exactly like* and *just like*.
+English *another dog* and *the other one* name something outside the ones already in play. Put **`zur`** (*something else*) after the kind: `zodozel zur` is *another dog*. Both words carry the same role letter, so in `/d/` they are `dodozel dur`:
 
 > `zazozon dodozel dur vayebel.`
 >
 > z-Azozon | [d-dog | d-something-else] | v-see
 >
 > "Azozon sees another dog."
+
+Resemblance is likeness: `gewem` + `/b/` is *similar to*, and `hewem` is *similarly*. Deny it for *different* and *differently*, closing the `gewem` phrase with **`gul`** and the `hewem` phrase with **`hul`**. Plain *like* says only that they resemble, so it stays `hewem` / `gewem`. The `-l` forms `hewel` / `gewel` add that the match is exact, for *exactly like* and *just like*.
 
 | English | Ageben |
 |---------|--------|
