@@ -120,6 +120,7 @@ Short drills for Beginner. Try each item before opening **Show answer**. The new
 | *see* | `vayebel` |
 | *peek* | `vebemol` |
 | *find* | `vumewel` |
+| *haste* | `hadurom` |
 | *scream* | `vozumul` |
 | *tell* | `vezuyol` |
 | *open* | `vohel` |
@@ -151,14 +152,14 @@ z-Alazun | v-peek | d-snake
 **Also correct:** `zalazun dezozul vebemol.`
 :::
 
-**3.** *Azozon finds a spider in the shop.*
+**3.** *Azozon finds the shop hastily.*
 
 ::: details Show answer
-`zazozon vumewel dazezul hawahal.`
+`zazozon vumewel dawahal hadurom.`
 
-z-Azozon | v-find | d-spider | h-shop
+z-Azozon | v-find | d-shop | h-haste
 
-**Also correct:** `zazozon dazezul vumewel hawahal.`
+**Also correct:** `zazozon dawahal vumewel hadurom.`
 :::
 
 **4.** *The parrot screams because Alazun opens the jar.*
@@ -179,12 +180,12 @@ z-Azozon | v-tell | b-Ahelan | d-that-clause | z-parrot | v-scream
 *Azozon tells Ahelan that the parrot screams.*
 :::
 
-**2.** `devezal vumewel hawahal.`
+**2.** `devezal vumewel hadurom.`
 
 ::: details Show answer
-d-fish | v-find | h-shop
+d-fish | v-find | h-haste
 
-*A fish got found in the shop.*
+*A fish got found hastily.*
 :::
 
 **3.** `zezozul dalazun vayebel.`

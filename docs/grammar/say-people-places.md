@@ -113,7 +113,7 @@ When English stacks possessives, keep one **`om`** and list every owner in its `
 **Compare with:** a set join in the same slot (`bodozel bazozon bal`) says both use the bone directly. Only the route says *the dog's bone, and Azozon's dog*.
 
 ### *The day when …* {#day-when}
-<!-- Agent summary: *the day when* / *the place where* → two sentences: name the time or place, then point back at it. A time: resume `-r` in `/h/`, the role that names an occasion = *on that day* (`zalazun dazurom vayebel. zazozon vowurol hazuror.` = Alazun sees the day when Azozon walks). A place: resume `-r` in `/b/` after the hook that says where = *in that house* (`zalazun dohahal vayebel. zazozon vezuvel al bohahar.` = Alazun sees the house where Azozon sleeps). -->
+<!-- Agent summary: *the day when* / *the place where* → two sentences: name the time or place, then point back at it. A time: resume `-r` in `/h/`, the role that names an occasion = *on that day* (`zalazun dazurom vayebel. zazozon vowurol hazuror.` = Alazun sees the day when Azozon walks). A place: resume `-r` in `/b/` after the hook that says where = *in that house* (`zalazun dohahal vayebel. zazozon vezuvel al bohahar.` = Alazun sees the house where Azozon sleeps); a place never goes on `/h/`. -->
 
 **Needs:** [Adverbs](/clause#adverbs-h) · [Resume](/pronouns#resume-r) · [Extra noun](/hooks#extra-noun) · [When?](/fill-ask-jobs#when)
 
@@ -125,7 +125,7 @@ English *the day when …* and *the place where …* take two sentences in Agebe
 >
 > "Alazun sees the day when Azozon walks."
 
-For a place, point back at it in `/b/` after the hook that says where, so `al bohahar` is *in that house*:
+A place never goes on `/h/`. Point back at it in `/b/`, after the hook that says where, so `al bohahar` is *in that house*:
 
 > `zalazun dohahal vayebel. zazozon vezuvel al bohahar.`
 >
@@ -884,7 +884,7 @@ Each table below starts from the antecedent's role, and its rows give the pronou
 - The `/y/` row calls the antecedent after a noun (*Hey, Azozon!*), and in those other four tables it's an exclamation about the antecedent (*Azozon did that?!*). The `/x/` row is *going back to …* in each of the first five tables, and in each it sets the [topic](/topic#topic): the noun again, or the doing, quality, degree or manner as a thing.
 
 #### Antecedent was a noun (`/z/`, `/d/`, or `/b/`)
-<!-- Agent summary: noun antecedent + `-r`: `/z/` `/d/` `/b/` = *he / she / it / they* (`zazozon vemowul. zalazun dazozor vayebel.`); `/v/` = do the same to / with it (`zazozon duzewel vemowul. zalazun vuzewer.`); `/ɡ/` = of that kind, not possession (`zarowel gelazem. zuzewel garower.`); `/w/` = that degree or frame (`zarowel welazem gelazem. zuzewel warower gelazem.`); `/h/` = occasion framed by it (`zazozon varowem. zalazun hazozor vemowul.`); `/y/` = call it (`zazozon vemowul. yazozor.`); `/x/` = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`). -->
+<!-- Agent summary: noun antecedent + `-r`: `/z/` `/d/` `/b/` = *he / she / it / they* (`zazozon vemowul. zalazun dazozor vayebel.`); `/v/` = do the same to / with it (`zazozon duzewel vemowul. zalazun vuzewer.`); `/ɡ/` = of that kind, not possession (`zarowel gelazem. zuzewel garower.`); `/w/` = that degree or frame (`zarowel welazem gelazem. zuzewel warower gelazem.`); `/h/` = the occasion it names, *then / on that day* (`zanurul gugowul. zalazun hanurur vemowul.`); a place = hook + `/b/` resume; `/y/` = call it (`zazozon vemowul. yazozor.`); `/x/` = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`). -->
 
 After a noun, a resume under `/z/`, `/d/` or `/b/` is the ordinary *he*, *she*, *it* or *they*. Under any other letter the same stem still points at that person or thing, in the role the letter names.
 
@@ -894,7 +894,7 @@ After a noun, a resume under `/z/`, `/d/` or `/b/` is the ordinary *he*, *she*, 
 | `/v/` … `-r` | the same action again, now involving that entity | *do the same to / with it* |
 | `/ɡ/` … `-r` | of that entity’s kind (not possession) | *of that kind* |
 | `/w/` … `-r` | degree or frame on a property of that entity | *that* degree / frame |
-| `/h/` … `-r` | occasion framed by that entity | *then* / *that way* (framed by that entity) |
+| `/h/` … `-r` | the occasion that noun names, a time or a case | *then* / *on that day* (a place takes a hook and `/b/`: `al bohahar` *in that house*) |
 | `/y/` vocative … `-r` | address that entity | vocative |
 | `/x/` … `-r` | return: sets the [topic](/topic#topic) again | *Going back to subject X* |
 
@@ -926,11 +926,11 @@ Examples:
 >
 > "A radio is very big. A studio mic is that big too."
 
-> `zazozon varowem. zalazun hazozor vemowul.`
+> `zanurul gugowul. zalazun hanurur vemowul.`
 >
-> z-Azozon | v-broadcast . z-Alazun | h-←Azozon | v-mute
+> z-night | g-quiet . z-Alazun | h-←night | v-mute
 >
-> "Azozon broadcasts. Alazun hits mute on Azozon's account."
+> "A night is quiet. Alazun hits mute that night."
 
 > `zazozon vemowul. yazozor.`
 >
@@ -945,7 +945,7 @@ Examples:
 > "Azozon hits mute. Alazun throws a punch. Going back to Azozon, Azozon screams."
 
 #### Antecedent was a verb (`/v/`)
-<!-- Agent summary: verb antecedent + `-r`: `/z/` `/d/` `/b/` = the doing as a noun, *that action / event*, not the doer (`zazozon vemowul. zemowur gelazem.`; the doer = a role compound, `zwuzemowul`); `/v/` = do so (`zazozon vemowul. zalazun vemowur.`); `/ɡ/` = property of having done that (`zazozon duzewel vemowul. zarowel gemowur.`); `/w/` = frame on an adjective about that doing (`zazozon vemowul. zarowel wemowur gelazem.`); `/h/` = by doing so (`zazozon varowem. zalazun harower vemowul.`); `/y/` = *they did that?!* (`zazozon vemowul. yemowur.`); `/x/` = return, sets the topic: that doing as a thing (`zazozon vemowul. zalazun vabuvul. xemowur zahelan vozumul.`). -->
+<!-- Agent summary: verb antecedent + `-r`: `/z/` `/d/` `/b/` = the doing as a noun, *that action / event*, not the doer (`zazozon vemowul. zemowur gelazem.`; the doer = a role compound, `zwuzemowul`); `/v/` = do so (`zazozon vemowul. zalazun vemowur.`); `/ɡ/` = in the middle of that same doing, as the one doing it, *is doing so* (`zodozel vowurol. zazozon gowuror.`); `/w/` = frame on an adjective about that doing (`zazozon vemowul. zarowel wemowur gelazem.`); `/h/` = by doing so (`zazozon varowem. zalazun harower vemowul.`); `/y/` = *they did that?!* (`zazozon vemowul. yemowur.`); `/x/` = return, sets the topic: that doing as a thing (`zazozon vemowul. zalazun vabuvul. xemowur zahelan vozumul.`). -->
 
 After a verb, the stem under `/v/` is *do so*, and under `/z/`, `/d/` or `/b/` it's the doing itself.
 
@@ -953,7 +953,7 @@ After a verb, the stem under `/v/` is *do so*, and under `/z/`, `/d/` or `/b/` i
 |--------|-----|---------|
 | `/z/` `/d/` `/b/` … `-r` | the doing as a noun | *that action / event / doing* (not the agent/place/patient/recipient; use [role compounds](/roles#role-compounds)) |
 | `/v/` … `-r` | same action again | *do so* / *do that* |
-| `/ɡ/` … `-r` | property of having done that | *such* (done that way) |
+| `/ɡ/` … `-r` | in the middle of that same doing, as the one doing it | *is doing so* / *is doing that* |
 | `/w/` … `-r` | frame on an adjective about that doing | that frame |
 | `/h/` … `-r` | manner of acting | *by doing so* / *thereby* / *in that manner of acting* |
 | `/y/` … `-r` | vocative/interjection on that named act | *They did that?!* |
@@ -977,11 +977,11 @@ Examples:
 >
 > "Azozon hits mute. Alazun does so too."
 
-> `zazozon duzewel vemowul. zarowel gemowur.`
+> `zodozel vowurol. zazozon gowuror.`
 >
-> z-Azozon | d-studio-mic | v-mute . z-radio | g-←mute
+> z-dog | v-walk . z-Azozon | g-←walk
 >
-> "Azozon mutes a studio mic. A radio is muted too."
+> "A dog walks. Azozon is walking too."
 
 > `zazozon vemowul. zarowel wemowur gelazem.`
 >
