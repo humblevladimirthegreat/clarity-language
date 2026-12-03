@@ -1,36 +1,36 @@
 {
   "sets": {
     "doc": {
-      "sentences": 1528,
-      "selfContained": 71.5,
-      "wordInPrompt": 85.4,
-      "rootTop1Open": 84.7,
-      "closedRowFirst": 55,
-      "rootAnywhere": 92.1,
-      "constructionPage": 43.2,
-      "frameShown": 71.9,
-      "gapRate": 3.4,
-      "promptChars": 22318
+      "sentences": 2298,
+      "selfContained": 71.7,
+      "wordInPrompt": 85.6,
+      "rootTop1Open": 86.5,
+      "closedRowFirst": 56,
+      "rootAnywhere": 92.9,
+      "constructionPage": 44.1,
+      "frameShown": 73.2,
+      "gapRate": 3.2,
+      "promptChars": 22356
     },
     "checkpoint": {
-      "sentences": 518,
-      "selfContained": 72,
-      "wordInPrompt": 83.5,
+      "sentences": 535,
+      "selfContained": 72.1,
+      "wordInPrompt": 83,
       "rootTop1Open": 92.5,
-      "closedRowFirst": 56,
-      "rootAnywhere": 94.6,
-      "constructionPage": 48.2,
-      "frameShown": 75,
-      "gapRate": 2.5,
-      "promptChars": 22115,
-      "stagedSelfContained": 72,
-      "verifyPrecision": 91.7,
-      "verifyRecall": 99.3
+      "closedRowFirst": 59,
+      "rootAnywhere": 94.5,
+      "constructionPage": 48.1,
+      "frameShown": 74.6,
+      "gapRate": 2.4,
+      "promptChars": 22243,
+      "stagedSelfContained": 71.8,
+      "verifyPrecision": 91.5,
+      "verifyRecall": 99.6
     },
     "wild": {
       "sentences": 231,
       "gapRate": 4.8,
-      "promptChars": 22463
+      "promptChars": 22704
     }
   }
 }
