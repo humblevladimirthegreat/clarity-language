@@ -23,7 +23,7 @@ const tables = createClassifyTables(
 );
 
 /** The rows the parser reads (enforce-word.ts, enforce-structure.ts). */
-const PARSER_ROWS = ["holderSeamW", "hookDiscourseStack", "sameRoleSides"];
+const PARSER_ROWS = ["holderHost", "holderSeamW", "holderTwice", "hookDiscourseStack", "hook.an", "hook.on", "hook.en", "hook.un", "hook.aon", "hook.aen", "hookBeforeJoin", "sameRoleSides"];
 
 const rows = GRAMMAR_FILES.flatMap((file) => file.constructions ?? []);
 

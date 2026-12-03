@@ -101,7 +101,6 @@ Join the name to a channel, MAY, or NOTIONAL: keep the word's last letter and wr
 | [Holder on a channel](/holder#naming-a-holder) | `zalazun theyomazozon vudurul.` | *I gather Azozon thinks Alazun left.* | I |
 | [Holder on REPORTED](/holder#naming-a-holder) | `zalazun thebamazozon vudurul.` | *I hear Azozon thinks Alazun left.* | I |
 | [Holder on MAY](/holder#naming-a-holder) | `zalazun thomamazozon vudurul.` | *Maybe Azozon thinks Alazun left.* | I |
-| [Holder on NOTIONAL](/notional#notional) | `zalazun theyumazozon vudurul.` | *Imagine it as Azozon sees it.* | I |
 | [Strength before the name](/holder#naming-a-holder) | `zalazun theyolazozon vudurul.` | *Strong clues say Azozon thinks Alazun left.* | I |
 | [Shared history](/holder#what-the-holder-covers): MEMORY with the interlocutors | `zawan vebal hal thevumayan.` | *From what we both remember, you've never listened.* | I |
 

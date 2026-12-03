@@ -37,14 +37,6 @@ NOTIONAL [carries forward](evidentiality.md#carry-forward) like a channel, so a 
 
 A legend that people pass on as true is not NOTIONAL: it is REPORTED, often with a [hand count](evidentiality.md#hand-depth).
 
-NOTIONAL takes a [holder](holder.md#naming-a-holder) the same way a channel does: `theyum` plus `azozon` is `theyumazozon`.
-
-> `zalazun theyumazozon vudurul.`
->
-> z-Alazun | th-NOTIONAL-Azozon | v-departure
->
-> "Imagine it as Azozon sees it: Alazun left."
-
 **Compare with:** *walks like a duck* is a real walk; only its manner matches the model ([likeness](/relations#likeness) `hewem`). *As if they walk*, with NOTIONAL, makes no claim that the walk is real. *Tells on behalf of Alazun* is a real telling, and Azozon is still the teller ([proxy](/relations#proxy) `hanem`).
 
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}

@@ -705,8 +705,6 @@ describe("solve: NOTIONAL (R4d decision O-6, decision 4)", () => {
     const hinge = lk("zazozon theyur vowurol thohem blarl zalazun vehohel. zalazun vehohel.");
     assert.match(translate(hinge, { lexicon: tables }).program, /^holds\(view\(notional\("t:0\.0"\),owuro\(z\(azozo\)\)\)\) :- holds\(view\(notional\("t:0\.0"\),if\(/m);
     assert.equal(await said(hinge, "yel zazozon vowurol."), "unknown");
-    // A holder on NOTIONAL (`theyumazozon`) has no row.
-    assert.deepEqual(left(lk("zalazun theyumazozon vudurul.")), [["noRow", "frameCombination"]]);
   });
 
   it("decision 4: one holder per supposition; two separate suppositions never clash with each other", async () => {
