@@ -24,3 +24,9 @@ Rows in `src/grammar/hooks/in-clause.ts`. Differences between a page and an engi
 - **Per-job reading of `ar er or ur`**: their `hook.*` ids are HK1's discourse rows; the resume reading is stated by the class row `hookJob.resume` over `parser.POINT_BACK_HOOKS`, not per form. A `hook.*` row with `reads.classKey` changes the id's table key (`classes.ts` `HOOK_ROWS`), so `hook.aor` / `hook.aer` / `hook.uer` carry no `reads`.
 - **Job selection order** (`hookJob`, first match wins): which job wins where two match (`-r` + `/b/` after a join; a hook + `/b/` after a landmark is an extra noun, never a range, ranges.md line 169) has no field.
 - **No row kind for an open entry with no rejection**: the hand entry *a range of named landmarks* (`al bX oel bY`) is accepted with another reading; a status row needs a rejection id or `noWord`.
+- **Point-back reach** (prose pending on in-clause-hooks.md#hook-resume): a goodbye and a quote bound how far back a hook on `-r` looks; the reader holds it (`read.test.ts`, interpreter.md#discourse-slots) and no row field states a reach rule.
+- **Range member order** (prose pending on ranges.md#ranges): that `oel`, `uol` and `ual` read alike in either order needs a `same` pair, which the reader fails today (difference 2).
+
+## Prose verdicts (HK3b)
+
+All three pages judged: in-clause-hooks.md 4 backed, 2 noise, 3 pending; ranges.md 7 backed, 7 noise, 2 pending plus the "either order" sentence (pending, no absolute); abstract-landmarks.md 3 noise. No new difference: the four pending sentences that are not difference 2 match the engines and wait on a field (job selection order, point-back reach).

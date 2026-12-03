@@ -41,6 +41,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-w", quote: "put a `/w/` word right before the hook" },
         { anchor: "in-clause-hooks.md#hook-w", quote: "An `/h/` word in the clause still describes the verb." },
         { anchor: "in-clause-hooks.md#hook-w", quote: "There, `/w/` goes before the hook and `/b/` still comes right after it." },
+        { anchor: "in-clause-hooks.md#hook-w", quote: "A `/w/` word always describes the word *right after* it, and a hook takes one the same way a `/ɡ/` or `/h/` word does." },
       ],
       accept: ["zuvayal wuzugom ul zazozon vuguyol.", "zalazun wemem al zazozon vowurol.", "zodozel vezuvel wal al bohahal.", "wal al bohahal zodozel vezuvel."],
       reject: [],
@@ -56,9 +57,14 @@ export const grammar = {
       slots: [{ kind: "hook", job: ["clause"] }],
       reads: { class: "detail:hook", classKey: "hookJob:clause" },
       status: "allowed",
-      cite: { anchor: "in-clause-hooks.md#in-clause", quote: "The ending of the hook says whether B is complete: with closed `-l`, B is the whole of it, and with open `-m` there may be more than B." },
-      accept: ["zalazun al zazozon vowurol.", "zuvayal ul zazozon vuguyol."],
+      cite: [
+        { anchor: "in-clause-hooks.md#in-clause", quote: "The ending of the hook says whether B is complete: with closed `-l`, B is the whole of it, and with open `-m` there may be more than B." },
+        { anchor: "in-clause-hooks.md#in-clause", quote: "The hook `ul`, with no role letter, always takes a B out of A" },
+        { anchor: "ranges.md#number-ranges", quote: "`al` is the ordinary [*including* hook](/hooks#including), which adds B in A's role, and it names no range." },
+      ],
+      accept: ["zalazun al zazozon vowurol.", "zuvayal ul zazozon vuguyol.", "zuvayal ul zodozel vowurol.", "zragel al zrazal vezuvel."],
       reject: [],
+      differ: [["zragel al zrazal vezuvel.", "zragel oel zrazal vezuvel."]],
     },
     // The job `resume` (hook-jobs.ts): a hook on `-r` that is not right after a clause join and is not a range hook
     // between two words. It points back to the landmark in play; the solver copies that landmark's detail
@@ -153,6 +159,7 @@ export const grammar = {
       cite: [
         { anchor: "ranges.md#ranges", quote: "To say one, put a stacked hook, one with two vowels, between two words in the same role: `A HOOK B`." },
         { anchor: "ranges.md#number-ranges", quote: "That's the whole range: no join word closes it, and no extra word names the scale." },
+        { anchor: "ranges.md#number-ranges", quote: "Put the range hook and the second label after it to name every room from 3 through 5" },
       ],
       accept: [
         "zazozon oel zahelan vowurol.",
@@ -162,6 +169,7 @@ export const grammar = {
         "zazozon aol zahelan vowurol.",
         "zazozon oen zahelan vezuvel.",
         "zragel oel zrazal vezuvel.",
+        "zazozon al burahal g_3 oel g_5 vowurol.",
       ],
       reject: [],
       differ: [["zazozon uel zahelan vowurol.", "zahelan uel zazozon vowurol."]],
@@ -207,6 +215,7 @@ export const grammar = {
       decision: "D-63",
       cite: [
         { anchor: "ranges.md#number-ranges", quote: "Both ends are the same kind of number." },
+        { anchor: "ranges.md#number-ranges", quote: "Two ordinals are on one line, so `zrogel oel zrozal` is *3rd through 5th*, but an amount through an ordinal (*three through 2nd*) has no reading." },
         { anchor: "ranges.md#number-ranges", quote: "A name pairs with any number" },
       ],
       accept: ["zragel oel zrazal vezuvel.", "zrogel oel zrozal vezuvel.", "zazozon oel zrogel vezuvel."],
@@ -260,4 +269,29 @@ export const grammar = {
       reject: ["zamozal dobedol vozedal uom hwuvam.", "zazozon vowurol uom hwudam.", "zazozon vowurol uom hwuzal."],
     },
   ],
+  prose: {
+    judged: ["in-clause-hooks.md", "ranges.md", "abstract-landmarks.md"],
+    noise: [
+      { anchor: "in-clause-hooks.md#in-clause", quote: "English *no dog* and *not X* sound close to *except*, but they use a prefixed [join](/joins#join-series-ending-shared)", why: "a comparison with English and with a join taught on joins.md; no hook form is ruled out" },
+      { anchor: "in-clause-hooks.md#parallel-chains", quote: "In Ageben, C never applies to B alone", why: "a reading claim about which phrase `ul` takes C out of; no form is ruled out" },
+      { anchor: "ranges.md#ranges", quote: "`ual` keeps only what lies outside the stretch from A to B", why: "the reading of one range hook; no form is ruled out" },
+      { anchor: "ranges.md#ranges", quote: "On `oel` it asks only *which one*.", why: "the reading of a range hook under a question; no form is ruled out" },
+      { anchor: "ranges.md#ranges", quote: "`zazozon zahelan zal` is *Azozon and Ahelan*, the two ends only.", why: "a comparison with an *and*-join taught on joins.md; no form is ruled out" },
+      { anchor: "ranges.md#ranges", quote: "`zazozon zahelan zaol` is *Azozon, then Ahelan*, an order that names every member.", why: "a comparison with a series join taught on joins.md; no form is ruled out" },
+      { anchor: "ranges.md#number-ranges", quote: "`zragel zrazal zaol` is *3, then 5*, two values in order with no range between them.", why: "a comparison with a series join taught on joins.md; no form is ruled out" },
+      { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of people puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#ranges; no new rule" },
+      { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of numbers puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#number-ranges; no new rule" },
+      { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "Ageben does the same, so you need no new word for *in a crisis* or *out of debt*.", why: "says the existing hooks serve; no form is ruled out" },
+      { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "A zone hook ends in `-m`, and its landmark is only the general surroundings of the act", why: "names the zone hooks and their reading; no form is ruled out" },
+      { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "With `uom`, the policy is no longer what Azozon opposes.", why: "the reading of `uom` against `uol`; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "in-clause-hooks.md#hook-w", quote: "With a `/b/` word right after it, a hook at the front is still an extra-noun hook", why: "the engines agree (`wal al bohahal zodozel vezuvel.` on `sentence.hookUnit.W`), but the job selection order (`hookJob`, first match) has no field" },
+      { anchor: "in-clause-hooks.md#hook-resume", quote: "a hook with `-r` after one never points to a landmark named before it", why: "the reader agrees (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
+      { anchor: "in-clause-hooks.md#hook-resume", quote: "Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.", why: "the reader agrees (read.test.ts), but no field states how far back a point-back hook looks" },
+      { anchor: "ranges.md#ranges", quote: "With `oel`, `uol` and `ual` the two ends are treated alike, so either order names the same members.", why: "the reader reads `zazozon oel zahelan` and `zahelan oel zazozon` differently (hk3.md difference 2)" },
+      { anchor: "ranges.md#ranges", quote: "Only `uel` and `aol` depend on which end you say first.", why: "the reader reads the two orders of `oel` differently (hk3.md difference 2)" },
+      { anchor: "ranges.md#ranges", quote: "With a `/b/` word on the right and no `/b/` word on the left, they are [extra-noun hooks](/hooks#extra-noun)", why: "the engines agree (`zalazun varal bazozon oel bahelan.` is a range, `zazozon vowurol ul bohahal oel bohowel.` extra nouns), but the job selection order (`hookJob`, first match) has no field" },
+    ],
+  },
 } satisfies GrammarFile;
