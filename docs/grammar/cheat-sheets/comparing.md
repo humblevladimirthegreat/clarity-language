@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/comparing.md
 
 # Comparing cheat sheet {#comparing-cheat-sheet}
 
-A quick look at [comparatives](/comparatives), [comparative scales](/comparative-arity), [stance bars](/stance-bars), and [vague amounts](/vague-amounts). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [comparatives](/comparatives), [comparative scales](/comparative-arity), [stance bars](/stance-bars), and [vague amounts](/vague-amounts). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## More, as much, less {#comparing}
 
@@ -80,7 +80,7 @@ Keep the rank join; change what the shared word is.
 
 ## Than a stance {#bars}
 
-Put a `/th/` stance word where the second name would go, right before the rank join. It's the **bar**: the value that stance sets. After the fence it's an ordinary stance on the whole claim.
+Put a `/th/` stance word where the second name would go, right before the rank join. It's the **bar**: the value that stance sets. After the fence (the ranked items and the join that closes them) it's an ordinary stance on the whole claim.
 
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English | Stage |

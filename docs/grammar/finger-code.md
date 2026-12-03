@@ -45,7 +45,7 @@ The four consonants left over come next in [alphabet order](/letter-names#letter
 | `y` | index + middle + ring, hooked |
 | `x` | all four, hooked (claw) |
 
-The vowels go on the other hand, and that hand follows letter order: a run of 1 to 4 fingers starting at the **pinky**, first vowel to fourth. Pinky is **`a`**, and four fingers is **`u`**. The consonant hand doesn't follow letter order. It counts the digit letters from the index. On piano and on the guitar's bass strings, the vowel notes still rise with the count, because [vowel pitch](/phonology#vowel-pitch) follows the same order: the first vowel is the lowest and the fourth is the highest.
+The vowels go on the other hand, and that hand follows letter order: a run of 1 to 4 fingers starting at the pinky, first vowel to fourth. Pinky is `a`, and four fingers is `u`. The consonant hand doesn't follow letter order. It counts the digit letters from the index. On piano and on the guitar's bass strings, the vowel notes still rise with the count, because [vowel pitch](/phonology#vowel-pitch) follows the same order: the first vowel is the lowest and the fourth is the highest.
 
 | Vowel | Count | Shape |
 |-------|-------|-------|
@@ -77,7 +77,7 @@ Ageben syllables have a fixed shape, so the code times them the same way every t
 | A consonant and then a vowel | Both hands on the same beat |
 | A vowel with no consonant before it | The vowel hand alone |
 | Two consonants before a vowel | A grace shape: a quick shape for the first consonant, just before the beat |
-| A consonant after a word's last vowel (**-n**, **-l**, **-m**, **-r**, a plural **-x**) | The consonant hand alone, one beat per letter. The last one is held through its beat |
+| A consonant after a word's last vowel (`-n`, `-l`, `-m`, `-r`, a plural `-x`) | The consonant hand alone, one beat per letter. The last one is held through its beat |
 | The first syllable of a word | A stronger beat |
 | The gap between words | A one-beat rest |
 | The end of a sentence | A longer rest, both hands silent |
@@ -139,7 +139,7 @@ Pick **Touch** in [Try it](#try-it) to see a sentence pressed into a receiver's 
 ## Piano {#piano}
 <!-- Agent summary: Black keys only; right hand = consonants, left = vowels, for every player. Strike only the last finger of a run, plus the thumb when it is in the count; `m` presses both fingers. Right: thumb F♯5 `z`, 2 G♯5 `b`, 3 A♯5 `d`, 4 C♯6 `g`, 5 D♯6 `h`; `r` = thumb + 3, `l` = thumb + 4, `n` = thumb + 5, `m` = 2 + 5. Left: 5 D♯3 `a`, 4 F♯3 `o`, 3 G♯3 `e`, 2 A♯3 `u`, thumb C♯4 = hook mark: `th` = `b` + hook, `w` = `d` + hook, `y` = `g` + hook, `x` = `h` + hook, and `v` = `z` + hook. Detached, no pedal; held letter = keys down one beat; one-beat rest after a word, two more at sentence end. -->
 
-On a piano, every note is a black key. The black keys make one five-note scale, so any notes you play together sound pleasant. The left hand plays vowels and the right hand plays consonants for every player, left-handed or not, so the consonants sit on top.
+On a piano, every note is a black key. The black keys make one five-note scale, so any notes you play together sound pleasant. The left hand plays vowels and the right hand plays consonants for every player, left-handed or not, so the consonants are always the higher notes.
 
 If you pressed a whole run, its neighboring notes would blur together and be hard to hear apart. So on the keys you strike where the count ends: only the last finger of a run goes down, plus the thumb when the thumb is part of the count. A vowel run ends at its innermost finger, so the key climbs with the count, and each vowel's key is its [pitch](/phonology#vowel-pitch). The horns shape for `m` presses both of its fingers. Fingers are numbered 1 (thumb) to 5 (pinky).
 

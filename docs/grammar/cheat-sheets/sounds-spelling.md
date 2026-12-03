@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/sounds-spelling.md
 
 # Sounds and spelling cheat sheet {#sounds-spelling-cheat-sheet}
 
-A quick look at [phonology](/phonology). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [phonology](/phonology). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## Letters {#letters}
 

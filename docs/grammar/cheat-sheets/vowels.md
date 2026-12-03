@@ -119,7 +119,7 @@ The [middle vowel](/root-tails#root-tails) is a memory aid only: the grammar doe
 
 ## Join {#series}
 
-In [joins](/joins#join-type-vowel-series), the vowel says how much of the list is left: `a` grows it, `o` ranks it, `e` chooses one, and `u` takes away. [Same-role hooks](/hooks#including) hang on join: how much of A is still in the slot.
+In [joins](/joins#join-type-vowel-series), the vowel says how much of the list is left: `a` grows it, `o` ranks it, `e` chooses one, and `u` takes away. [Same-role hooks](/hooks#including) follow the join series: how much of A is still in the slot.
 
 | Job | `a` | `o` | `e` | `u` | Stage |
 |-----|-------|-------|-------|-------|-------|
@@ -151,7 +151,7 @@ A stack of two vowels keeps the job of each: `u` first inverts the other vowel, 
 
 ### Act words {#acts}
 
-Stand-ins and say-word answers use the same vowels as the [act words](/speech-moves#speech-act-beginner), which hang on the join series.
+Stand-ins and say-word answers use the same vowels as the [act words](/speech-moves#speech-act-beginner), which follow the join series.
 
 | Job | `a` | `o` | `e` | `u` | Stage |
 |-----|-------|-------|-------|-------|-------|
@@ -198,7 +198,7 @@ The full extra-noun grid is on [extra nouns](/extra-noun-hooks#extra-noun-interm
 
 ## Root job {#root-vowels}
 
-From [root tails](/root-tails#root-tails): a root's last vowel hangs on the join series. These are memory aids only: the grammar doesn't read them.
+From [root tails](/root-tails#root-tails): a root's last vowel follows the join series. These are memory aids only: the grammar doesn't read them.
 
 | Last vowel | Job | Examples | Stage |
 |------------|-----|----------|-------|

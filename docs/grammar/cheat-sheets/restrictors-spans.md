@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/restrictors-spans.md
 
 # Restrictors and spans cheat sheet {#restrictors-spans-cheat-sheet}
 
-A quick look at [restrictors](/restrictors) and [spans](/spans). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [restrictors](/restrictors) and [spans](/spans). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## When a claim counts {#restrictors}
 

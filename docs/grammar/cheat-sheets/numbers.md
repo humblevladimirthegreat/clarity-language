@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/numbers.md
 
 # Numbers cheat sheet {#numbers-cheat-sheet}
 
-A quick look at [numbers](/numbers), [digit-strings and time](/digit-strings), [digitless and exponents](/digitless-exponents), and [numbers in use](/measures-and-percent). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced. Written shorthand is used from two digits up; zero, one digit, or none stays spelled.
+This sheet summarizes [numbers](/numbers), [digit-strings and time](/digit-strings), [digitless and exponents](/digitless-exponents), and [numbers in use](/measures-and-percent). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced. Written shorthand is used from two digits up; zero, one digit, or none stays spelled.
 
 ## Building a number word {#build}
 
@@ -383,7 +383,7 @@ A digitless exponent (`e` speech `wa`, `e-` speech `wu`, no digits after it) mak
 | [Finally:](/special-values#special-number-as-discourse) | `xrowal` | *Finally:* | A |
 | [Starting with:](/special-values#special-number-as-discourse) | `xrowul` | *Starting with:* | A |
 
-The same form in each role: `gruwul` the amount, `xruwul` *just before that:*, `thruwul` *virtually*, `vruwul` *nudge down*, `hruwul` *almost*, `yruwul` *so close!* `-l` measures the margin (`hrawul` over by a hair, `hruwul` under); `-m` reports the felt effort (`hrawum` *managed it, just*; `hruwum` *tried hard and didn't quite*).
+The same form in each role: `gruwul` the amount, `xruwul` *just before that:*, `thruwul` *virtually*, `vruwul` *nudge down*, `hruwul` *almost*, `yruwul` *so close!* `-l` measures the margin (`hrawul` a tiny amount over, `hruwul` a tiny amount under); `-m` reports the felt effort (`hrawum` *managed it, just*; `hruwum` *tried hard and didn't quite*).
 
 <PageBreak />
 

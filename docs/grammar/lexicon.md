@@ -9,7 +9,7 @@ Inbound links: npm run page-refs -- lexicon.md
 
 # Lexicon
 
-This page lists the published roots. Search by concrete English, abstract sense, packed **role English** (`v:see` on 👁️), Ageben form, overlay, or mnemonic. You add the PoS letter and the reference ending when you use a root in a sentence ([clause](/clause#role-letters), [word ending](/word-endings)). The morph gloss uses the packed role English for that role: `v-see` on `/v/`, and still `z-eye` as a noun.
+This page lists the published roots. Search by concrete English, abstract sense, packed **role English** (`v:see` on 👁️), Ageben form, overlay, or mnemonic. You add the part-of-speech (PoS) letter and the reference ending when you use a root in a sentence ([clause](/clause#role-letters), [word ending](/word-endings)). The morph gloss uses the packed role English for that role: `v-see` on `/v/`, and still `z-eye` as a noun.
 
 The same search includes the closed special-vocabulary overlays (`sense_form` + PoS) ([Lexicon](./lexicon.md)).
 

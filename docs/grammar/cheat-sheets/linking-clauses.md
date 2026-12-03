@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/linking-clauses.md
 
 # Linking clauses cheat sheet {#linking-clauses-cheat-sheet}
 
-A quick look at [dependents](/dependents) and [relations](/relations). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [dependents](/dependents) and [relations](/relations). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## A sentence that fills a role {#dependents}
 
@@ -269,7 +269,7 @@ Put the tie root on `/ɡ/` with `-m`, then the other person in `/b/`.
 
 ### As of {#as-of}
 
-Whose-now is the moment of speaking unless you move it. `henam` claims the moment as real; `hunom` only holds a place. `/h/` covers the clause, `/ɡ/` one noun, `/w/` the adjective right after, `/th/` the stances. A clause takes one pair; to keep the same whose-now, repeat the word with `-r` and no `/b/`.
+Whose-now is the moment of speaking unless you move it. `henam` claims the moment as real; `hunom` names it as a placeholder that you are not claiming. `/h/` covers the clause, `/ɡ/` one noun, `/w/` the adjective right after, `/th/` the stances. A clause takes one pair; to keep the same whose-now, repeat the word with `-r` and no `/b/`.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Stage |

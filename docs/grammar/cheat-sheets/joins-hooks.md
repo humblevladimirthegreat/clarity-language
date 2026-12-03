@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/joins-hooks.md
 
 # Joins and hooks cheat sheet {#joins-hooks-cheat-sheet}
 
-A quick look at [joins](/joins), [joins on verbs and stances](/verb-and-stance-joins), [hooks](/hooks), and [discourse hooks](/discourse-hooks). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [joins](/joins), [joins on verbs and stances](/verb-and-stance-joins), [hooks](/hooks), and [discourse hooks](/discourse-hooks). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## One vowel map {#vowel-map}
 
@@ -105,7 +105,7 @@ A clause join (`/x/`) has no one-item reading. Alone, it stands for a clause: `x
 
 ## Joins across roles {#across-roles}
 
-The vowels keep their moves under `/v/`, `/ɡ/`, `/h/`, and `/x/`. With `-n`, they become [list verbs](/list-verbs#list-verbs), [join-relations](/join-relations#join-relations) (always followed by one `/b/`), and [clause sequence](/clause-sequence#clause-sequence) words. Sequence is Beginner; list verb and join-relations are Intermediate.
+The vowels keep their meanings under `/v/`, `/ɡ/`, `/h/`, and `/x/`. With `-n`, they become [list verbs](/list-verbs#list-verbs), [join-relations](/join-relations#join-relations) (always followed by one `/b/`), and [clause sequence](/clause-sequence#clause-sequence) words. Sequence is Beginner; list verb and join-relations are Intermediate.
 
 | Vowel | Verb (`/v/` + object) | Relation (`/ɡ/` / `/h/` + `/b/`) | Between clauses (`/x/`) |
 |-------|------------------------|----------------------------------|--------------------------|
@@ -147,7 +147,7 @@ A hook has no role letter: only a vowel (or two) and an ending. Tell the kinds a
 
 ### Same-role and front of sentence {#same-role-discourse}
 
-`-l`: B and nothing more. `-m`: *and maybe more* (in-clause) or *one of several* (at the front). `-n` names the whole phrase: `dedudal en dogudal` *Coffee-Instead-of-Tea* (a cafe).
+`-l` means B and nothing more. `-m` means *and maybe more* (in-clause) or *one of several* (at the front). `-n` names the whole phrase: `dedudal en dogudal` *Coffee-Instead-of-Tea* (a cafe).
 
 | Hook | `A HOOK B` | [At the front](/hooks#discourse-hooks) | `-m` at the front | Stage |
 |------|------------|--------------|---------------------|-------|

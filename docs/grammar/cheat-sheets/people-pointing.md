@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/people-pointing.md
 
 # People and pointing cheat sheet {#people-pointing-cheat-sheet}
 
-A quick look at [pronouns](/pronouns), [topic](/topic), and [plurality](/plurality). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [pronouns](/pronouns), [topic](/topic), and [plurality](/plurality). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## Pointing back {#pointing-back}
 

@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/word-reach.md
 
 # How far a word reaches cheat sheet {#word-reach-cheat-sheet}
 
-A quick look at [how far a word reaches](/word-reach). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [how far a word reaches](/word-reach). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## Which word covers which {#covers}
 

@@ -8,7 +8,7 @@ Inbound links: npm run page-refs -- pitch-practice.md
 
 # Pitch Practice
 
-Each vowel has its own [pitch](/phonology#vowel-pitch), counted up from your home note: `a` low, `o` mid-low, `e` mid-high, `u` high. Practice here whenever you like. Both drills share your home note, which stays saved on this device.
+Each vowel has its own [pitch](/phonology#vowel-pitch), counted up from your home note: `a` low, `o` mid-low, `e` mid-high, `u` high. This page has a drill for each level, and you can use either one at any time. Both drills share your home note, which stays saved on this device.
 
 ## Controls {#controls}
 
@@ -34,6 +34,6 @@ This level drills scales and pairs of vowels. **Check me** marks whether each vo
 ## Intermediate {#intermediate}
 <!-- Agent summary: Stacks, and the letter names in digit and alphabet order. Check me: each note itself, within ≈ a semitone. Strict: within ≈ half a semitone. -->
 
-This level drills stacks, and the [letter names](/letter-names#letter-names) sung through in digit order and in alphabet order. **Check me** matches each note itself, within about a semitone; switch on **Strict** to narrow that to about half a semitone.
+This level drills stacks (two vowels side by side, with no consonant between them), and the [letter names](/letter-names#letter-names) sung through in digit order and in alphabet order. **Check me** matches each note itself, within about a semitone; switch on **Strict** to narrow that to about half a semitone.
 
 <PitchDrill level="intermediate" />

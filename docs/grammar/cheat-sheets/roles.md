@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/roles.md
 
 # Roles cheat sheet {#roles-cheat-sheet}
 
-A quick look at [role compounds](/roles) and [viewpoint](/viewpoint). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [role compounds](/roles) and [viewpoint](/viewpoint). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## Naming a part of an event {#roles}
 

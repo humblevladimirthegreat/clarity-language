@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/word-shape-clause.md
 
 # Word shape and clause cheat sheet {#word-shape-clause-cheat-sheet}
 
-A quick look at [word endings](/word-endings), [the clause](/clause), [predication](/predication), and [mid-word `x`](/compounds). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [word endings](/word-endings), [the clause](/clause), [predication](/predication), and [mid-word `x`](/compounds). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## Word shape {#word-shape}
 
@@ -98,7 +98,7 @@ With more pieces, keep the English order in one word, with the kind as the last 
 
 ### Conversation length {#conversation-length}
 
-Name + `x` + one vowel + `-n`, on a greeting or a call. At arrival it says how long you expect to talk; at departure, how soon you leave. The lesser bid sets the shared limit.
+Name + `x` + one vowel + `-n`, on a greeting or a call. A name with this vowel is a bid, your offer of how much time you have. At arrival it says how long you expect to talk; at departure, how soon you leave. The lesser bid sets the shared limit.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Form | At arrival | At departure | Stage |
@@ -132,7 +132,7 @@ From the [role letters](/clause#role-letters) table.
 | `/h/` | adverb: how, when, where | B |
 | `/th/` | stance: how sure, how known, why, as if | B |
 
-Calls and sentence glue use [`/y/`](/speech-moves) and [`/x/`](/dependents).
+Calls and the words that connect a sentence to the one before it use [`/y/`](/speech-moves) and [`/x/`](/dependents).
 
 <PageBreak />
 

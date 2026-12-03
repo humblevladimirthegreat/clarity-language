@@ -16,7 +16,7 @@ Some words frame the whole clause, such as a stance or an intention. When the se
 | Control | What it does |
 |---------|--------------|
 | **IPA:** | Shows a transcription of the spoken forms below the input, using the phonology letter table, with syllable dots. Writing shorthand and span brackets expand to their spoken forms first. Foreign `<>` interiors and compact loan words are skipped, because they are not Ageben phonology. |
-| **Copy Translation Prompt** | Copies a prompt that asks an LLM to translate the input into English, one numbered line per input line. Use a model at least as capable as Claude Opus 5.5. |
+| **Copy Translation Prompt** | Copies a prompt that asks an LLM (an AI language model) to translate the input into English, one numbered line per input line. Use a model at least as capable as Claude Opus 5.5. |
 
 <GlossViewer />
 
@@ -27,7 +27,7 @@ Type English to see, clause by clause, which roots and grammar sections could ex
 
 Click a word in a suggestion to copy it. A dashed suggestion is not a dictionary match. It's a related WordNet word, a pattern the lessons teach, or a compound the helper built for this word. Words with no suggestion are listed at the end.
 
-When you have a draft, write it in the box at the bottom, or paste the model's draft there.
+Write your draft in the box at the bottom, or paste in a draft that an LLM wrote from the helper prompt.
 
 | Control | What it does |
 |---------|--------------|

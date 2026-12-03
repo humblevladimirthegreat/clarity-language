@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/talking.md
 
 # Talking cheat sheet {#talking-cheat-sheet}
 
-A quick look at [speech moves](/speech-moves), [questions](/questions), and [fill-ask roles](/fill-ask-roles). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [speech moves](/speech-moves), [questions](/questions), and [fill-ask roles](/fill-ask-roles). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## Starting a turn {#turns}
 

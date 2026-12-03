@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/knowing-intending.md
 
 # Knowing and intending cheat sheet {#knowing-intending-cheat-sheet}
 
-A quick look at [knowing](/knowing), [notional and standing](/residue-and-former), and [intention](/intention). Stage: **B** Beginner, **I** Intermediate, **A** Advanced. Endings: `-l` firm, `-m` middle, `-r` for now.
+This sheet summarizes [knowing](/knowing), [notional and standing](/residue-and-former), and [intention](/intention). Stage: **B** Beginner, **I** Intermediate, **A** Advanced. Endings: `-l` firm, `-m` middle, `-r` for now.
 
 ## How you know {#how-you-know}
 

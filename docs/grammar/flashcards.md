@@ -44,9 +44,9 @@ Then open the options of the **Ageben** deck and set these:
 | Setting | Value | Why |
 |---------|-------|-----|
 | **FSRS** | On, with **Desired retention** at 0.90 | Anki schedules each card so that you still remember it about nine times in ten |
-| **Bury new siblings** and **Bury review siblings** | On | The two cards of one word never show on the same day, so one does not give the other away |
+| **Bury new siblings** and **Bury review siblings** | On | The two cards of one word never show on the same day, so neither card shows you the other's answer |
 | **New card sort order** | **Order gathered** | New cards come in lesson order. The default, *Card type, then order gathered*, shows a day's word-to-meaning cards before its meaning-to-word cards and its set cards |
-| **New cards/day** on the "Ageben::Everything" deck | 0 | Everything is a dictionary, not a course, so it should never feed you new cards. Set this in an options preset of its own for that deck |
+| **New cards/day** on the "Ageben::Everything" deck | 0 | Everything is for looking words up, so Anki should never show you new cards from it. Set this in an options preset of its own for that deck |
 
 Study from the top **Ageben** deck. It gathers the new cards of every unit you have reached, in order.
 

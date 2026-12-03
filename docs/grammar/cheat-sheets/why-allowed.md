@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- cheat-sheets/why-allowed.md
 
 # Why and allowed cheat sheet {#why-allowed-cheat-sheet}
 
-A quick look at [causation](/causation), [sakes](/sakes), and [feelings and permission](/feelings). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
+This sheet summarizes [causation](/causation), [sakes](/sakes), and [feelings and permission](/feelings). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
 ## Because, if, only if {#hinges}
 
