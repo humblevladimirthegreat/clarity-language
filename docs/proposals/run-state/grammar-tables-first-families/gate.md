@@ -51,7 +51,7 @@ Agent spend per launch (`npm run token-report -- --agent ID`; `--agent HK3` also
 
 M7c (the joins survey, 35 calls, 0.5M, 4.3 min) belongs to the joins.
 
-### The joins, first wave (P6, 2026-12-03; P7 and P8 add to it)
+### The joins (P6 and P7, 2026-12-03; P8 adds the engines)
 
 | File | Written | Expanded |
 |---|---|---|
@@ -59,6 +59,8 @@ M7c (the joins survey, 35 calls, 0.5M, 4.3 min) belongs to the joins.
 | `joins/clauses.ts` (JN2, plus 2 class rows by the orchestrator) | 11 | 11 |
 | `joins/structure.ts` (JN3) | 17 | 17 |
 | `joins/universals.ts` (JN4) | 10 | 10 |
+| `joins/verbs.ts` (JN5; 26 construction rows and the `polarity` family row) | 27 | 27 |
+| `joins/list-verbs.ts` (JN6; a set row over `overlay.listVerb`) | 2 | 11 |
 
 | Launch | API calls | Weighted tokens | Wall time |
 |---|---|---|---|
@@ -66,6 +68,9 @@ M7c (the joins survey, 35 calls, 0.5M, 4.3 min) belongs to the joins.
 | JN2 | 50 | 0.7M | 7.9 min |
 | JN3 | 55 | 0.8M | 9.1 min |
 | JN4 | 49 | 0.7M | 8.4 min |
+| JN5 | 50 | 0.8M | 8.9 min |
+| JN6 | 31 | 0.3M | 7.4 min |
+| L2 (holder.md verdicts, holder.ts) | 25 | 0.2M | 4.5 min |
 
 ## 3. Differences per teaching H3
 
