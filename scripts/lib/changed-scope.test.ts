@@ -97,6 +97,10 @@ describe("porcelainPaths", () => {
 });
 
 describe("scopedJobs", () => {
+  it("runs the grammar rows job with the prose gate", () => {
+    assert.deepEqual(LINT_JOBS.find((j) => j.label === "grammar rows")!.args.slice(-3), ["--check", "--render", "--prose"]);
+  });
+
   it("runs only the lints when nothing is scoped", () => {
     assert.deepEqual(
       scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label),

@@ -1,9 +1,12 @@
 /** Tests for src/lint/grammar-literals.ts on fixture source strings. */
 
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 
-import { inGrammarLiteralScope, lintGrammarLiterals, lintGrammarSource } from "./grammar-literals.ts";
+import { grammarFilePath, grammarLiteralFiles, inGrammarLiteralScope, lintGrammarLiterals, lintGrammarSource } from "./grammar-literals.ts";
 
 const messages = (text: string): string[] =>
   lintGrammarSource("src/grammar/fixture.ts", text).map(({ line, message }) => `${line}: ${message}`);
@@ -56,6 +59,25 @@ describe("grammar-literals", () => {
     for (const name of ["types.ts", "index.ts", "check.ts", "render.ts", "sets.generated.ts", "bars.test.ts", "a.md"])
       assert.equal(inGrammarLiteralScope(`src/grammar/${name}`), false, name);
     assert.equal(inGrammarLiteralScope("src/grammar/bars.ts"), true);
+  });
+
+  it("lints every file of a family folder, the exempt names included", () => {
+    for (const name of ["discourse.ts", "index.ts", "check.ts"]) assert.equal(inGrammarLiteralScope(`src/grammar/hooks/${name}`), true, name);
+    assert.equal(inGrammarLiteralScope("src/grammar/hooks/sets.generated.ts"), false);
+    const dir = mkdtempSync(join(tmpdir(), "grammar-literals-"));
+    try {
+      mkdirSync(join(dir, "hooks"));
+      for (const file of ["holder.ts", "types.ts", "hooks/discourse.ts", "hooks/index.ts", "hooks/a.test.ts"]) writeFileSync(join(dir, file), "");
+      assert.deepEqual(grammarLiteralFiles(dir).map((f) => relative(dir, f).split("\\").join("/")), ["holder.ts", "hooks/discourse.ts", "hooks/index.ts"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("names a grammar file from the repo root, from src/grammar/, or one folder down", () => {
+    for (const name of ["hooks/discourse.ts", "src/grammar/hooks/discourse.ts", "./src/grammar/hooks/discourse.ts"])
+      assert.equal(grammarFilePath(name), "src/grammar/hooks/discourse.ts", name);
+    assert.equal(grammarFilePath("holder.ts"), "src/grammar/holder.ts");
   });
 
   it("finds nothing in the repo's grammar files", () => {

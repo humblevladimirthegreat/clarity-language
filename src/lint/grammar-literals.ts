@@ -5,29 +5,48 @@
 // with no `${`, or an array or object literal of literals. A name (`OTHER`, `OTHER.field`) may stand for another
 // constant, and a spread may spread one; a spread of anything else is a computed value. A function, a call (`new` and
 // tagged templates included), a template with `${`, a computed key and any other expression are findings.
-// Out of scope: types.ts, index.ts (the list of value imports), check.ts, expand.ts, render.ts, render-reserved.ts,
-// *.generated.ts and tests.
-import { readdirSync, readFileSync } from "node:fs";
-import { basename, isAbsolute, join, relative } from "node:path";
+// Out of scope: types.ts, index.ts (the list of value imports), check.ts, expand.ts, render.ts, render-reserved.ts
+// (each directly under src/grammar/), *.generated.ts and tests. A family folder (`src/grammar/hooks/`) is in scope,
+// every file in it.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { isAbsolute, join, posix, relative, sep } from "node:path";
 import ts from "typescript";
 
 import { REPO_ROOT } from "../repo-paths.js";
 
 export type GrammarLiteralFinding = { file: string; line: number; message: string };
 
-/** Files under src/grammar/ that may hold code. */
+/** Files directly under src/grammar/ that may hold code. */
 const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "expand.ts", "render.ts", "render-reserved.ts"]);
 
-const TABLES_DIR = join(REPO_ROOT, "src", "grammar");
+const TABLES = "src/grammar";
+const TABLES_DIR = join(REPO_ROOT, TABLES);
 
-/** Whether a file under src/grammar/ is in the lint's scope. */
-export function inGrammarLiteralScope(path: string): boolean {
-  const name = basename(path);
-  return name.endsWith(".ts") && !EXEMPT.has(name) && !name.endsWith(".generated.ts") && !name.endsWith(".test.ts");
+/** A path below src/grammar/ (`holder.ts`, `hooks/discourse.ts`), from one from the repo root, src/grammar/ or `/`. */
+function belowTables(path: string): string {
+  const rel = (isAbsolute(path) ? relative(REPO_ROOT, path) : path).split(sep).join("/");
+  const at = rel.lastIndexOf(`${TABLES}/`);
+  return posix.normalize(at >= 0 ? rel.slice(at + TABLES.length + 1) : rel);
 }
 
-/** Every in-scope `.ts` file under src/grammar/, as absolute paths, sorted. */
-function grammarFiles(dir = TABLES_DIR): string[] {
+/**
+ * A grammar file named as the row tool's FILE arguments name it, from the repo root (`src/grammar/hooks/discourse.ts`):
+ * a path from the repo root, absolute, or from src/grammar/ (`holder.ts`, `hooks/discourse.ts`; a family folder's file).
+ */
+export function grammarFilePath(name: string): string {
+  return `${TABLES}/${belowTables(name)}`;
+}
+
+/** Whether a file under src/grammar/ (or a family folder in it) is in the lint's scope. */
+export function inGrammarLiteralScope(path: string): boolean {
+  const rel = belowTables(path);
+  const name = rel.split("/").pop()!;
+  const exempt = !rel.includes("/") && EXEMPT.has(name);
+  return name.endsWith(".ts") && !exempt && !name.endsWith(".generated.ts") && !name.endsWith(".test.ts");
+}
+
+/** Every in-scope `.ts` file under a tables folder (src/grammar/) and its family folders, as absolute paths, sorted. */
+export function grammarLiteralFiles(dir = TABLES_DIR, below = ""): string[] {
   let entries;
   try {
     entries = readdirSync(dir, { withFileTypes: true });
@@ -37,8 +56,9 @@ function grammarFiles(dir = TABLES_DIR): string[] {
   const out: string[] = [];
   for (const entry of entries) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...grammarFiles(path));
-    else if (inGrammarLiteralScope(path)) out.push(path);
+    const rel = below ? `${below}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) out.push(...grammarLiteralFiles(path, rel));
+    else if (inGrammarLiteralScope(`${TABLES}/${rel}`)) out.push(path);
   }
   return out.sort();
 }
@@ -141,10 +161,12 @@ export function lintGrammarSource(file: string, text: string): GrammarLiteralFin
 }
 
 /**
- * Lints the given files (absolute or relative to the repo root), or by default every in-scope `.ts` under
- * src/grammar/. Findings name each file relative to the repo root.
+ * Lints the given files (absolute, from the repo root, or from src/grammar/: `hooks/discourse.ts`), or by default every
+ * in-scope `.ts` under src/grammar/ and its family folders. Findings name each file relative to the repo root.
  */
 export function lintGrammarLiterals(files?: string[]): GrammarLiteralFinding[] {
-  const paths = files ? files.map((file) => (isAbsolute(file) ? file : join(REPO_ROOT, file))) : grammarFiles();
+  const paths = files
+    ? files.map((file) => (isAbsolute(file) ? file : existsSync(join(REPO_ROOT, file)) ? join(REPO_ROOT, file) : join(REPO_ROOT, grammarFilePath(file))))
+    : grammarLiteralFiles();
   return paths.flatMap((path) => lintGrammarSource(relative(REPO_ROOT, path), readFileSync(path, "utf8")));
 }

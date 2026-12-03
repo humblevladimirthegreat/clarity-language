@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { ConstructionRow, GrammarFile } from "../grammar/types.ts";
-import { grammarAbsolutes, rowCites } from "./grammar-absolutes.ts";
+import { loadDefaultTables } from "../parse/index.ts";
+import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
 
 const PAGE = [
   "---",
@@ -44,13 +45,18 @@ const FILES: GrammarFile[] = [
 ];
 
 describe("grammar-absolutes", () => {
-  const found = grammarAbsolutes("fixture.md", PAGE, rowCites(FILES));
+  const all = grammarAbsolutes("fixture.md", PAGE, rowCites(FILES));
+  const found = all.filter((f) => f.cited);
 
   it("reads prose sentences only, in cited sections only", () => {
     assert.deepEqual(
       found.map((f) => f.sentence),
       ["A sentence always ends in a period.", "It never ends in `x. no` a comma.", "Every clause has a verb."],
     );
+  });
+
+  it("reads the sections no row cites too, marked uncited", () => {
+    assert.deepEqual(all.filter((f) => !f.cited).map((f) => [f.section, f.sentence]), [["uncited", "A word is never empty."]]);
   });
 
   it("finds absolutes outside inline code", () => {
@@ -66,5 +72,60 @@ describe("grammar-absolutes", () => {
   it("gives a rejection row and a closed row their backing", () => {
     const cites = rowCites([{ file: "f.ts", constructions: [row({ id: "no", rejection: "holderTwice", status: "closed", decision: "x", cite: { anchor: "fixture.md#ends" } } as Partial<ConstructionRow>)] }]);
     assert.deepEqual(cites[0]!.backing, ["rejection", "closed"]);
+  });
+
+  it("takes a noise or pending entry as a verdict, after a backing row", () => {
+    const files: GrammarFile[] = [
+      ...FILES,
+      {
+        file: "src/grammar/judge.ts",
+        prose: {
+          judged: ["fixture.md"],
+          noise: [{ anchor: "fixture.md#ends", quote: "Every clause has a verb.", why: "a gloss, no rule" }],
+          pending: [{ anchor: "fixture.md#uncited", quote: "never empty", why: "no field states it" }],
+        },
+      },
+    ];
+    const verdicts = proseVerdicts(files);
+    const got = grammarAbsolutes("fixture.md", PAGE, rowCites(files), { verdicts });
+    assert.deepEqual(got.map((f) => f.verdict), ["backed", "quotedOnly", "noise", "pending"]);
+    assert.deepEqual(got.filter((f) => !hasVerdict(f)).map((f) => f.line), [9]);
+    assert.deepEqual([...judgedPages(files)], [["fixture.md", ["src/grammar/judge.ts"]]]);
+  });
+
+  it("checks each entry's quote like a cite, and each judged page", () => {
+    const files: GrammarFile[] = [
+      {
+        file: "src/grammar/judge.ts",
+        prose: {
+          judged: ["fixture.md", "gone.md"],
+          noise: [
+            { anchor: "fixture.md#ends", quote: "always ends in a period", why: "x" },
+            { anchor: "fixture.md#ends", quote: "always ends in a comma", why: "x" },
+            { anchor: "fixture.md#nowhere", quote: "x", why: "x" },
+            { anchor: "ends", quote: "x", why: "x" },
+          ],
+          pending: [],
+        },
+      },
+    ];
+    const problems = verdictProblems(files, (page) => (page === "fixture.md" ? PAGE : undefined));
+    assert.deepEqual(problems.map((p) => `${p.entry}: ${p.message}`), [
+      "judged gone.md: no page gone.md",
+      'noise fixture.md#ends: fixture.md#ends: the section no longer holds "always ends in a comma"',
+      "noise fixture.md#nowhere: fixture.md#nowhere: no such anchor on fixture.md",
+      "noise ends: ends: names no page; write page.md#ends",
+    ]);
+  });
+
+  it("does not count a form that parses only as an unlisted compound as accepted", () => {
+    const accepted = acceptedWith(loadDefaultTables());
+    assert.equal(accepted("zalazun theguyomazozon vudurul."), false);
+    assert.equal(accepted("zalazun vudurul."), true);
+    const cites = rowCites([{ file: "f.ts", constructions: [row({ id: "ends", reject: ["zalazun theguyomazozon vudurul."], cite: { anchor: "fixture.md#ends", quote: "always ends in a period" } })] }]);
+    assert.equal(grammarAbsolutes("fixture.md", PAGE, cites, { accepted })[0]!.verdict, "backed");
+    const accepting = rowCites([{ file: "f.ts", constructions: [row({ id: "ends", reject: ["zalazun vudurul."], cite: { anchor: "fixture.md#ends", quote: "always ends in a period" } })] }]);
+    const [first] = grammarAbsolutes("fixture.md", PAGE, accepting, { accepted });
+    assert.deepEqual([first!.verdict, first!.rows], ["accepted", ["ends: `zalazun vudurul.` is accepted"]]);
   });
 });

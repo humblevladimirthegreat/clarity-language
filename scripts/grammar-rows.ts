@@ -1,25 +1,29 @@
 /**
- * The grammar tables' row tool (src/grammar/). The build runs `--check --render` (the `grammar rows` job).
+ * The grammar tables' row tool (src/grammar/). The build runs `--check --render --prose` (the `grammar rows` job).
  *
  * A row names its page through its cite: `page.md#id`, the first cite being where the row sits. A page name below
  * selects the files with a row that cites that page.
  *
  * Run:
  *   npm run grammar-rows -- --check [FILE…]   check every row of the files src/grammar/index.ts lists (or only those
- *                                             named, by file or by a page their rows cite): witnesses, same/differ
+ *                                             named, by file or by a page their rows cite; a file from the repo root
+ *                                             or from src/grammar/, `hooks/discourse.ts`): witnesses, same/differ
  *                                             pairs, cites, solver placeholders (src/grammar/check.ts)
  *   npm run grammar-rows -- --page PAGE        coverage: every construction id, rejection id, classification row and
  *                                             pair row whose anchor is on PAGE, and whether some row names it
  *
- *   npm run grammar-rows -- --lint             the grammar files hold literals only (src/lint/grammar-literals.ts)
+ *   npm run grammar-rows -- --lint [FILE…]     the grammar files (or those named) hold literals only (src/lint/grammar-literals.ts)
  *
  *   npm run grammar-rows -- --statuses         the rejection ids no row gives a status (`open` or `closed`): a count,
  *                                             never a failure; the list goes to tmp/logs/grammar-rows-statuses.txt
  *
- *   npm run grammar-rows -- --prose PAGE…     in each section a row cites, the prose sentences with an absolute
- *                                             (always, never, only, every, no) and whether a rejection row, a closed
- *                                             exception or a witness backs each by its cite (src/lint/grammar-absolutes.ts):
- *                                             counts, never a failure; the list goes to tmp/logs/grammar-rows-prose.txt
+ *   npm run grammar-rows -- --prose [PAGE…]   each prose sentence with an absolute (always, never, only, every, no)
+ *                                             and its verdict (src/lint/grammar-absolutes.ts): backed by a row's cite,
+ *                                             or a `prose.noise` or `prose.pending` entry; with no page, the pages a
+ *                                             file judges (`prose.judged`). Fails on a sentence with no verdict on a
+ *                                             judged page, and on a noise or pending quote the page no longer holds;
+ *                                             on a page no file judges, counts only (of the sentences in cited
+ *                                             sections). The list goes to tmp/logs/grammar-rows-prose.txt
  *
  *   npm run grammar-rows -- --render [PAGE…]  each heading's generated block (src/grammar/render.ts), beside its
  *                                             agent summary on every grammar page a row cites (or only the pages
@@ -34,8 +38,8 @@ import { basename, dirname, join, relative } from "node:path";
 import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitAnchor, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { BLOCK_START, blockSite, pageBlocks, placeBlocks, type Inventory } from "../src/grammar/render.js";
-import { lintGrammarLiterals } from "../src/lint/grammar-literals.js";
-import { grammarAbsolutes, rowCites, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
+import { grammarFilePath, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
+import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { expandFiles } from "../src/grammar/expand.js";
 import type { GrammarFile } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
@@ -55,30 +59,23 @@ const LOG = ["grammar-rows.txt"] as const;
 const STATUSES_LOG = ["grammar-rows-statuses.txt"] as const;
 const PROSE_LOG = ["grammar-rows-prose.txt"] as const;
 
-type Args = { check?: string[]; page?: string; lint?: true; render?: string[]; write?: true; statuses?: true; prose?: string[] };
+type Args = { check?: string[]; page?: string; lint?: string[]; render?: string[]; write?: true; statuses?: true; prose?: string[] };
 
 function parseArgs(argv: string[]): Args {
   const args: Args = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
-    if (a === "--prose") {
+    if (a === "--check" || a === "--render" || a === "--prose" || a === "--lint") {
       const names: string[] = [];
       while (i + 1 < argv.length && !argv[i + 1]!.startsWith("--")) names.push(argv[++i]!);
-      if (names.length === 0) throw new Error("--prose takes one or more pages (holder.md)");
-      args.prose = names;
-    } else if (a === "--check" || a === "--render") {
-      const names: string[] = [];
-      while (i + 1 < argv.length && !argv[i + 1]!.startsWith("--")) names.push(argv[++i]!);
-      if (a === "--check") args.check = names;
-      else args.render = names;
+      args[a.slice(2) as "check" | "render" | "prose" | "lint"] = names;
     } else if (a === "--page") {
       const value = argv[++i];
       if (!value) throw new Error(`${a} takes a page (join-relations.md)`);
       args.page = value;
-    } else if (a === "--lint") args.lint = true;
-    else if (a === "--write") args.write = true;
+    } else if (a === "--write") args.write = true;
     else if (a === "--statuses") args.statuses = true;
-    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint, --statuses, --prose PAGE…, --render [PAGE…] [--write]`);
+    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint [FILE…], --statuses, --prose [PAGE…], --render [PAGE…] [--write]`);
   }
   if (args.write && !args.render) throw new Error("--write goes with --render");
   if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose) args.check = [];
@@ -107,7 +104,7 @@ function citedPages(file: GrammarFile): Set<string> {
 /** The files named by file, or by a page one of their rows cites. */
 function selectFiles(names: string[]): GrammarFile[] {
   if (names.length === 0) return [...GRAMMAR_FILES];
-  const named = (f: GrammarFile, n: string) => f.file === n || citedPages(f).has(n.split("/").pop()!);
+  const named = (f: GrammarFile, n: string) => f.file === grammarFilePath(n) || citedPages(f).has(n.split("/").pop()!);
   const unknown = names.filter((n) => !GRAMMAR_FILES.some((f) => named(f, n)));
   if (unknown.length) throw new Error(`no file in src/grammar/index.ts is, or has a row citing, ${unknown.join(", ")}`);
   return GRAMMAR_FILES.filter((f) => names.some((n) => named(f, n)));
@@ -155,8 +152,8 @@ function runPage(page: string): boolean {
   return missing.length === 0;
 }
 
-function runLint(): boolean {
-  const findings = lintGrammarLiterals();
+function runLint(names: string[]): boolean {
+  const findings = lintGrammarLiterals(names.length ? names : undefined);
   console.log(`grammar-rows --lint: ${findings.length} finding(s)`);
   printList("not a literal:", findings.map((f) => `${f.file}:${f.line}: ${f.message}`));
   return findings.length === 0;
@@ -184,25 +181,44 @@ function runStatuses(): boolean {
   return true;
 }
 
-/** The absolutes in the cited sections of each page: counts by verdict, the list in the log. Never a failure. */
+/**
+ * Each page's sentences with an absolute and their verdicts (with no page, the judged pages): counts, the list in the
+ * log. Fails on a sentence with no verdict on a judged page, and on a noise or pending entry that fails its cite check.
+ */
 function runProse(pages: string[]): boolean {
-  const cites = rowCites(expandFiles(GRAMMAR_FILES));
-  const names = pages.map((p) => p.split("/").pop()!);
-  const unknown = names.filter((n) => !grammarPath(n));
+  const judged = judgedPages(GRAMMAR_FILES);
+  const names = pages.length ? pages.map((p) => p.split("/").pop()!) : [...judged.keys()];
+  const unknown = pages.length ? names.filter((n) => !grammarPath(n)) : [];
   if (unknown.length) throw new Error(`not a grammar page: ${unknown.join(", ")}`);
+  const verdicts = proseVerdicts(GRAMMAR_FILES);
+  const problems = verdictProblems(GRAMMAR_FILES, (page) => (grammarPath(page) ? readFileSync(grammarPath(page)!, "utf8") : undefined));
+  const cites = rowCites(expandFiles(GRAMMAR_FILES));
+  const options = { verdicts, accepted: acceptedWith(loadDefaultTables()) };
   const lines: string[] = [];
+  const missing: string[] = [];
+  const kind = (k: "noise" | "pending") => verdicts.filter((v) => v.kind === k).length;
+  if (!pages.length) console.log(`grammar-rows --prose: ${names.length} judged page(s); entries: ${kind("noise")} noise, ${kind("pending")} pending`);
   for (const page of names) {
-    const found = grammarAbsolutes(page, readFileSync(grammarPath(page)!, "utf8"), cites);
-    const count = (v: AbsoluteFinding["verdict"]) => found.filter((f) => f.verdict === v).length;
-    console.log(`grammar-rows --prose ${page}: ${found.length} sentence(s) with an absolute in cited sections; ${count("backed")} backed, ${count("quotedOnly")} quoted by a row that runs nothing, ${count("unquoted")} quoted by no row`);
+    const isJudged = judged.has(page);
+    const found = grammarAbsolutes(page, readFileSync(grammarPath(page)!, "utf8"), cites, options);
+    const scope = isJudged ? found : found.filter((f) => f.cited);
+    const count = (v: AbsoluteFinding["verdict"]) => scope.filter((f) => f.verdict === v).length;
+    const none = scope.filter((f) => !hasVerdict(f));
+    const outside = found.length - scope.length;
+    console.log(
+      `grammar-rows --prose ${page}${isJudged ? " (judged)" : ""}: ${scope.length} sentence(s) with an absolute${isJudged ? "" : " in cited sections"}; ${count("backed")} backed, ${count("noise")} noise, ${count("pending")} pending; ${none.length} with no verdict (${count("accepted")} backed only by a row whose reject witness the engine accepts, ${count("quotedOnly")} quoted by a row that runs nothing, ${count("unquoted")} quoted by nothing)${outside ? `; ${outside} more outside cited sections` : ""}`,
+    );
     for (const f of found)
-      lines.push(`${page}:${f.line} #${f.section} [${f.verdict}] (${f.words.join(", ")})${f.rows.length ? ` rows: ${f.rows.join("; ")}` : ""}\n    ${f.sentence.replace(/\s+/g, " ")}`);
+      lines.push(`${page}:${f.line} #${f.section}${f.cited ? "" : " (uncited)"} [${f.verdict}] (${f.words.join(", ")})${f.rows.length ? ` rows: ${f.rows.join("; ")}` : ""}\n    ${f.sentence.replace(/\s+/g, " ")}`);
+    if (isJudged) for (const f of none) missing.push(`${page}:${f.line} #${f.section} [${f.verdict}] ${f.sentence.replace(/\s+/g, " ")}`);
   }
   const path = tmpPath("logs", ...PROSE_LOG);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${lines.join("\n")}\n`);
-  console.log(`list in ${tmpRel("logs", ...PROSE_LOG)}`);
-  return true;
+  if (lines.length) console.log(`list in ${tmpRel("logs", ...PROSE_LOG)}`);
+  printList("no verdict on a judged page (back it by a row's cite, or add a prose.noise or prose.pending entry):", missing);
+  printList("noise and pending entries:", problems.map((p) => `${p.file} ${p.entry}: ${p.message}`));
+  return missing.length === 0 && problems.length === 0;
 }
 
 /** The inventory rows the renderer shows, by set name: `closed-words.csv` and `lexicon-overlays.csv` (as grammar-sets.ts). */
@@ -266,7 +282,7 @@ function main(): void {
   let ok = true;
   if (args.check) ok = runCheck(args.check) && ok;
   if (args.page) ok = runPage(args.page) && ok;
-  if (args.lint) ok = runLint() && ok;
+  if (args.lint) ok = runLint(args.lint) && ok;
   if (args.statuses) ok = runStatuses() && ok;
   if (args.prose) ok = runProse(args.prose) && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
