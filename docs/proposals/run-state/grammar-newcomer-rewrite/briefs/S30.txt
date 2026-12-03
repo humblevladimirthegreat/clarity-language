@@ -1,0 +1,57 @@
+Brief: grammar-newcomer-rewrite, unit S30 (style unit, tail of P30)
+
+You are a fresh style-editor. Wording only. You work in the main checkout
+(/workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite), after the wave has merged;
+there is no worktree. Start every Bash command with
+`cd /workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite && `.
+
+## Pages, in this order
+
+1. docs/grammar/say-amounts.md (whole page; rewritten by E2)
+2. docs/grammar/say-questions.md (whole page; rewritten by E5)
+3. docs/grammar/say-reasons.md, the H2 `## Reasons and conditions` only (rewritten by E6). The rest
+   of the page is not in scope.
+
+Your sections: `npm run -s changed-sections -- 187a1b5c 2>&1 | grep -E 'say-amounts|say-questions|say-reasons'`
+(187a1b5c is P29's briefs commit, before P29 rewrote them); for say-reasons.md keep only the sections
+inside `## Reasons and conditions`. The audit A30 has already merged its fixes; do not undo a fact
+fix. All three are long (6k+ words each): list headings first, read slices, and at the cap stop at
+an H3 boundary.
+
+Review them against docs/meta/doc-style.md (including #tone and the #checklist) and
+docs/meta/grammar-docs.md#newcomer (and #recipe-track, since both are recipe pages).
+
+## Notes
+
+- Recipe pages sit outside reading order, so a label is glossed at its first use on the page unless
+  its row links the owner.
+- Leave every table cell, form and link as it is (the English helper reads them; its recall check is
+  the phase's gate), and every block example copied from an owner, translation included.
+- E6's summaries for say-reasons.md are held in the run-state folder, not on the page: leave them.
+  Change an agent summary on say-amounts.md or say-questions.md only where your wording edit changes
+  what it restates.
+- Keep every heading and {#id} word for word; leave the generated read-by comments.
+- The wording-only check compares removed spans per H3, so a point stated in two H3s cannot be cut
+  from either: report it instead.
+- Watch for A29's pattern: a count of a table's rows that misses one, and an old sentence
+  kept beside a table that its rows contradict. And A28's: a "so far" or "until now" line that lists the uses already seen and misses
+  one an earlier page taught; and A27's: a grouping in the writer's own words over a table's rows that
+  fails on one row. Do not widen or narrow a claim; report one that looks wrong. Do not change a
+  translation another page also gives; report a mismatch instead.
+
+## May edit
+
+docs/grammar/say-amounts.md; docs/grammar/say-questions.md; docs/grammar/say-reasons.md (only
+`## Reasons and conditions`); and the prose baseline. Reserved (never edit): every other file, including the other say-*.md pages, the
+run-state folder, data/, cheat sheets, TODO.md, AGENTS.md, .claude/.
+
+## Check and cap
+
+Check with `npm run verify -- --changed --allow-generate` (its own Bash call, timeout 300000); never
+the full verify. Hard cap: 40 tool calls; stop at the first H3 boundary after 40, leave the tree
+green, run the scoped verify, and report **left:** by page and H3. Do not commit.
+
+## Report (about 150 words)
+
+Edits made (count per page); summaries changed; anything left for the user that is not a wording
+edit (with page and anchor); verify line; **left:**; **inefficient:**.
