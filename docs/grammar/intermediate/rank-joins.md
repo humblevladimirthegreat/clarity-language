@@ -78,7 +78,7 @@ You already know *everything but* (`ua`): a leading `u` inverts the add vowel `a
 >
 > "anything but tea and coffee"
 
-Which things *everything* or *anything* covers comes from context, or from a [SHARED](list-structure.md#shared-after-the-join) `/ɡ/` that names the kind. SHARED is a word right after the join word: *every cat* is `zual gogozel`.
+Which things *everything* or *anything* covers comes from context, or from a [SHARED](list-structure.md#a-word-for-the-whole-list) `/ɡ/` that names the kind. SHARED is a word right after the join word: *every cat* is `zual gogozel`.
 
 `uo` reverses the ranking of the same names. With plain `o` the first name ranks highest, and with `uo` it ranks last:
 

@@ -431,7 +431,7 @@ function isSameRolePairAt(tokens: IToken[], at: number): boolean {
 
 /**
  * A hook and its `/b/` right before a noun list's join word, or before its bar, after a noun of that slot and what
- * describes it: the hook belongs to that last item (list-structure.md#shared-after-the-join), not to the clause.
+ * describes it: the hook belongs to that last item (list-structure.md#a-word-for-the-whole-list), not to the clause.
  */
 function isItemHookAt(tokens: IToken[], at: number): boolean {
   if (!tokenIs(tokens[at]!, Hook) || tokens[at + 1]?.tokenType !== B) return false;
@@ -559,7 +559,7 @@ function skipWBack(tokens: IToken[], i: number): number {
   return i;
 }
 
-/** A rank, equative or route join of a noun list: the word after it may be its shared scale (list-structure.md#shared-after-the-join). */
+/** A rank, equative or route join of a noun list: the word after it may be its shared scale (list-structure.md#a-word-for-the-whole-list). */
 /** A `/z/`, `/d/` or `/b/` hooked join, which hosts its landmark (hooked-joins.md#hooked-joins). */
 function isHookedNounJoin(token: IToken): boolean {
   const family = (token.payload as LexWord | undefined)?.family;

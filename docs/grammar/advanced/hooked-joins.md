@@ -58,7 +58,7 @@ Here are the pieces of a hooked join, in the order you write them:
 
 `zexual` has no third piece. Later sections add it: `m` as in `zemxual`, and `r` as in `zerxual`.
 
-The landmark takes `bl-` because it completes the word before it, as a `bl-` word does after an `/h/` word. Any word that can be a `bl-` word works: a name (`blazozon`), a content word (`blohahal`), a [special pronoun](/pronouns#special-pronouns) (`bluwen` *me*), a resume on `-r` that points back to a house already mentioned (`blohahar`), or a standalone join. A [SHARED](/list-structure#shared-after-the-join) `/ɡ/` word, such as *cat* in *every cat*, comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*.
+The landmark takes `bl-` because it completes the word before it, as a `bl-` word does after an `/h/` word. Any word that can be a `bl-` word works: a name (`blazozon`), a content word (`blohahal`), a [special pronoun](/pronouns#special-pronouns) (`bluwen` *me*), a resume on `-r` that points back to a house already mentioned (`blohahar`), or a standalone join. A [SHARED](/list-structure#a-word-for-the-whole-list) `/ɡ/` word, such as *cat* in *every cat*, comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*.
 
 With a hooked join, a sweeping claim says how far it reaches. *Everyone's against me* names its bound (`zuoxual bluwen`), and the join's ending says whether exceptions are ruled out. On the closed ending `-l`, `zuoxual` is *every one of them*, and on the open ending `-m`, `zuoxuam` is *as far as I know*. A listener can then check the bound, or ask for the exception.
 
@@ -165,7 +165,7 @@ A hooked join goes wherever a join with its role letter goes. A plain `/b/` one 
 >
 > "The dog sleeps in something on the table."
 
-### Point back (hook **-r**) {#hooked-joins-point-back}
+### Point back (hook `-r`) {#hooked-joins-point-back}
 <!-- Agent summary: `r` before `x` and no `bl-` word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el bohahal. zerxual vezuvel.`). The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it. Landmark in play = a free hook's `/b/`, any hosted `bl-` word, or an earlier hooked join's landmark; the latest one counts (`zazozon vehohel el bohahal. zalazun vehohel el buzahal. zerxual vezuvel.` → there = the school). A hooked join with `r` needs a landmark already in play; every other hooked join needs its `bl-` word. -->
 
 Once a place has been named, English says *everyone there* and doesn't name it again. To do the same, write `r` before the seam and leave out the `bl-` word. The hook then points back to a landmark that has already been named, the way the free hook [`er`](/in-clause-hooks#hook-resume) *there* does on its own: `zerxual` is *everyone there*.

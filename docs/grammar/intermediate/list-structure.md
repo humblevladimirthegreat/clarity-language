@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #shared-after-the-join: 2 construction homes, 1 rejection, 4 interpreter rows, 4 interpreter classes, 1 canonical choice
+- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter rows, 4 interpreter classes, 1 canonical choice
 - #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter row, 1 interpreter class
 Inbound links: npm run page-refs -- list-structure.md
 -->
@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- list-structure.md
 
 A word right after a list, or inside it, can describe the whole list or one item, or pair two lists item by item (*respectively*). Where it sits decides what it reaches. A list inside another list closes each part with its own join word.
 
-### SHARED after the join {#shared-after-the-join}
+### A word for the whole list {#a-word-for-the-whole-list}
 <a id="scope-fence-p-join"></a>
 <!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-` (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om bahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om bahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence (its `/b/` would end the list), so an item with its own hook goes last; if it can't (a ranked list), close it with its own `zal` first (`zodozel om bahelan zal zogozel zol garolem.` = Ahelan's dog is heavier than the cat). A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`. SHARED `/ɡ/` by join: `a` = property of each item (*both ADJ*), with `-x` collective (`zodozel zogozel zal garolemx.`); `oe`, `o` / `uo`, `ao` = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua` / `ue` = a kind (`zual godozel`). What can be SHARED: after nouns a `/ɡ/`, and an `/h/` only as a scale after `o` / `uo`, `oe` or `ao`; after verbs a `/d/` object, a recipient `/b/` or an `/h/` adverb; after adjectives nothing (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
 
@@ -171,7 +171,7 @@ The lists can be of different roles. A list of adjectives or verbs pairs with th
 >
 > "Azozon and Alazun walk and run, respectively."
 
-Without `wubam`, an adjective right after a noun join is [SHARED](#shared-after-the-join): it describes every noun. When `wubam` and `gal` close the adjectives, they are a list of their own, so the first one is not shared. For that reason, with a list of adjectives `wubam` goes on the adjective list, not on the subject list.
+Without `wubam`, an adjective right after a noun join is [SHARED](#a-word-for-the-whole-list): it describes every noun. When `wubam` and `gal` close the adjectives, they are a list of their own, so the first one is not shared. For that reason, with a list of adjectives `wubam` goes on the adjective list, not on the subject list.
 
 Inside such a list, a plain `/ɡ/` after an item's hosted `/b/` is the next item, not a description of that `/b/`. You can tell from the closing join: with `gal` ending the row, every `/ɡ/` in it belongs to the list and so to the subjects.
 

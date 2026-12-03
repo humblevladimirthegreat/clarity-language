@@ -59,10 +59,10 @@ Ageben settles in the writing several things English leaves to context.
 | Feature | What English leaves open | Level |
 |---------|--------------------------|-------|
 | [Where a list ends](/list-structure#fence-nesting) | *Tea or coffee and water* leaves open which items go together. Every Ageben list ends with its own join word (the word for *and* or *or*), so a list inside a list is written out. | Intermediate |
-| [What a describing word covers](/list-structure#shared-after-the-join) | In *old men and women*, are the women old? Where an Ageben describing word sits says whether it covers the whole list or one item. | Intermediate |
+| [What a describing word covers](/list-structure#a-word-for-the-whole-list) | In *old men and women*, are the women old? Where an Ageben describing word sits says whether it covers the whole list or one item. | Intermediate |
 | [How much *possibly* covers](/scope-islands#scope-islands) | *You possibly saw a red dog* leaves open whether the seeing is in doubt or only what you saw. Ageben puts braces around exactly the part *possibly* covers. | Intermediate |
 | [Whether the ends count](/ranges) | *Between 3 and 5* leaves open whether 3 and 5 count. Ageben has a separate word for *through*, *up to but not including*, and *strictly between*. | Intermediate |
-| [Whose left](/viewpoint#viewpoint-laterals) | *On the left* leaves open whose left. Ageben says whether it is a fixed compass direction or one person's side, and whose. | Intermediate |
+| [Whose left](/viewpoint#a-side-of-a-facing-person) | *On the left* leaves open whose left. Ageben says whether it is a fixed compass direction or one person's side, and whose. | Intermediate |
 
 ### A few patterns do many jobs {#few-patterns}
 
@@ -80,7 +80,7 @@ Ageben word shapes are chosen to be easy to set to a melody.
 
 | Feature | What English leaves open | Level |
 |---------|--------------------------|-------|
-| [Word shapes for singing](/singability#singability-constraints) | English *strengths* ends in a cluster of consonants, and *record* changes meaning when the stress moves. Ageben words mostly alternate consonant and vowel, and stress always falls on the first syllable, which is meant to let a melody place any word freely. | Advanced |
+| [Word shapes for singing](/singability#word-shapes-that-are-easy-to-sing) | English *strengths* ends in a cluster of consonants, and *record* changes meaning when the stress moves. Ageben words mostly alternate consonant and vowel, and stress always falls on the first syllable, which is meant to let a melody place any word freely. | Advanced |
 
 ## How to learn from these docs
 <a id="how-to-learn"></a>

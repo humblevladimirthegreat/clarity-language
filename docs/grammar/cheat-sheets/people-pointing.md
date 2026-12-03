@@ -55,9 +55,9 @@ Endings: `-r` the same one, `-l` [a new one](/pronouns#a-new-one) (not with `u`)
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Same action again](/resume-sense#cross-role-recast): change only the role letter | `zalazun vazozor.` | *Alazun does the same with Azozon.* | I |
+| [Same action again](/resume-sense#resuming-in-a-different-role): change only the role letter | `zalazun vazozor.` | *Alazun does the same with Azozon.* | I |
 | [Each other](/collectives#reciprocal) | `zazozon zalazun zal vayebel hewum.` | *Azozon and Alazun see each other.* | I |
-| [A new one with a new property](/resume-sense#cross-role-recast) | `zalazun dar godozer gubulel vayebel.` | *Alazun sees a black one.* | I |
+| [A new one with a new property](/resume-sense#resuming-in-a-different-role) | `zalazun dar godozer gubulel vayebel.` | *Alazun sees a black one.* | I |
 
 ### Tags {#tags}
 

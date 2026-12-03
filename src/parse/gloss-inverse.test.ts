@@ -254,7 +254,7 @@ describe("glossToAgeben", () => {
       ["h-_#22,7 | z-Azozon | v-walk", "h_#22,7 zazozon vowurol"],
       ["h-_#9.spelled | z-Azozon | v-walk", "hroenal zazozon vowurol"],
       ["h-_9 | z-Azozon | v-walk", "h_9 zazozon vowurol"],
-      // Digitless `re` and `ruo` (digitless-exponents.md#digitless, stacked-markers.md).
+      // Digitless `re` and `ruo` (digitless-exponents.md#a-number-with-no-digits, stacked-markers.md).
       ["z-Azozon | [d-dog | g-some-label] | v-see", "zazozon dodozel g_ vayebel"],
       ["z-Azozon | [d-dog | g-some-label.spelled] | v-see", "zazozon dodozel grel vayebel"],
       ["[z-Azozon | g-some-rank-from-end] | v-see", "zazozon gruol vayebel"],

@@ -77,14 +77,14 @@ A role pointer drops the stem. The pointer vowel picks the event by position: `e
 <!-- cheat-sheet: roles -->
 | Ageben | Compass | On a face | Stage |
 |--------|---------|-----------|-------|
-| [`onuhol`](/viewpoint#arrow-rose-compass-vs-face) | *north* | *ahead* | I |
-| [`azuhol`](/viewpoint#arrow-rose-compass-vs-face) | *south* | *back* | I |
-| [`ahol`](/viewpoint#arrow-rose-compass-vs-face) | *east* | *right* | I |
-| [`ewuhol`](/viewpoint#arrow-rose-compass-vs-face) | *west* | *left* | I |
-| [`unuhol`](/viewpoint#arrow-rose-compass-vs-face) | *northeast* | *forward-right* | I |
-| [`anuhol`](/viewpoint#arrow-rose-compass-vs-face) | *northwest* | *forward-left* | I |
-| [`ozuhol`](/viewpoint#arrow-rose-compass-vs-face) | *southeast* | *back-right* | I |
-| [`uzuhol`](/viewpoint#arrow-rose-compass-vs-face) | *southwest* | *back-left* | I |
+| [`onuhol`](/viewpoint#the-eight-arrow-roots) | *north* | *ahead* | I |
+| [`azuhol`](/viewpoint#the-eight-arrow-roots) | *south* | *back* | I |
+| [`ahol`](/viewpoint#the-eight-arrow-roots) | *east* | *right* | I |
+| [`ewuhol`](/viewpoint#the-eight-arrow-roots) | *west* | *left* | I |
+| [`unuhol`](/viewpoint#the-eight-arrow-roots) | *northeast* | *forward-right* | I |
+| [`anuhol`](/viewpoint#the-eight-arrow-roots) | *northwest* | *forward-left* | I |
+| [`ozuhol`](/viewpoint#the-eight-arrow-roots) | *southeast* | *back-right* | I |
+| [`uzuhol`](/viewpoint#the-eight-arrow-roots) | *southwest* | *back-left* | I |
 
 <!-- cheat-sheet: roles -->
 | Ageben | Use | English | Stage |
@@ -128,10 +128,10 @@ The anchor can be `uwe` *speaker*, `awa` *listener*, a name, or a role pointer o
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Compass](/viewpoint#viewpoint-laterals) | `yol vowurol hewuhol.` | *Walk west.* | I |
-| [Azozon's left](/viewpoint#viewpoint-laterals) | `yol vowurol hewuhothazozon.` | *Walk left.* (Azozon's left) | I |
-| [Your left](/viewpoint#viewpoint-laterals) | `yol vowurol zawan hewuhothawan.` | *You, walk left.* (your left) | I |
-| [Their left](/viewpoint#viewpoint-laterals) | `zazozon vowurol. zalazun vehohel hewuhothazozor.` | *Azozon walks. Alazun sits on their left.* | I |
+| [Compass](/viewpoint#a-side-of-a-facing-person) | `yol vowurol hewuhol.` | *Walk west.* | I |
+| [Azozon's left](/viewpoint#a-side-of-a-facing-person) | `yol vowurol hewuhothazozon.` | *Walk left.* (Azozon's left) | I |
+| [Your left](/viewpoint#a-side-of-a-facing-person) | `yol vowurol zawan hewuhothawan.` | *You, walk left.* (your left) | I |
+| [Their left](/viewpoint#a-side-of-a-facing-person) | `zazozon vowurol. zalazun vehohel hewuhothazozor.` | *Azozon walks. Alazun sits on their left.* | I |
 | [Up](/viewpoint#gravity) | `yol vowurol habuhol.` | *Walk up.* | I |
 | [Under](/viewpoint#viewpoint-vs-landmark) | `zodozel vezuvel hoduhol bledalol.` | *The dog sleeps under the tree.* | I |
 | [Above](/viewpoint#viewpoint-vs-landmark) | `zebezel vehohel gabuhol blodozel.` | *A bird sits above the dog.* | I |

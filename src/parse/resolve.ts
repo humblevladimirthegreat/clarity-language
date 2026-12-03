@@ -208,7 +208,7 @@ function classifySharedRole(join: LexWord, shared: CoordShared): SharedRole {
   return "ordinary";
 }
 
-/** Digitless number **-r** (`g=+`): *some number*, or a fill-ask blank under question — not a resume (digitless-exponents.md#digitless). */
+/** Digitless number **-r** (`g=+`): *some number*, or a fill-ask blank under question — not a resume (digitless-exponents.md#a-number-with-no-digits). */
 export function isDigitlessNumberBlank(word: LexWord): boolean {
   const family = word.family;
   return family.kind === "number" && word.ending === "r" && isDigitless(family.stem);
@@ -273,7 +273,7 @@ function isPointer(word: LexWord): boolean {
 
 /**
  * The person a seam's own **-r** resumes: a holder's (`thevemazawar`, holder.md#naming-a-holder) or a viewpoint lateral's facing
- * anchor (`howuhethuzozer`, viewpoint.md#viewpoint-laterals).
+ * anchor (`howuhethuzozer`, viewpoint.md#a-side-of-a-facing-person).
  */
 export function holderRoots(word: LexWord): string[] {
   const family = word.family;

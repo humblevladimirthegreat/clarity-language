@@ -190,7 +190,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   if (detail.key === "hookJob:genitive" && pos === "g" && detail.values.role) return termHook(detail, tables);
   if (isRelationWord(detail, pos)) return relationWord(detail, pos, { degree: (d) => plainWord(d, "w", d.values.root, tables), landmark: (term) => landmarkOf(term, tables) });
   const ending = detail.values.ending;
-  // A resume on another letter recasts its root (resume-sense.md#cross-role-recast: `herulor`, *that way*), glossed as
+  // A resume on another letter recasts its root (resume-sense.md#resuming-in-a-different-role: `herulor`, *that way*), glossed as
   // `←` and the root's label (glosses.md#round-trip).
   const bare = !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length && !detail.values.built;
   // A `/h/` resume the resolver binds (`hazozor`, `h-←Azozon`) is its pronoun's resume of the thing it names, by the
@@ -245,7 +245,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
 }
 
 /**
- * A viewpoint lateral (viewpoint.md#viewpoint-laterals): its direction root's label, `th`, then its anchor, a name on
+ * A viewpoint lateral (viewpoint.md#a-side-of-a-facing-person): its direction root's label, `th`, then its anchor, a name on
  * the word's ending (`hewuhothazozon`, `h-west-th-Azozon`), or a landmark, `e` and the ending, with the landmark as the
  * `bl-` word right after it (`honuhothel blohel`, `[h-north-th-landmark | bl-door]`).
  */

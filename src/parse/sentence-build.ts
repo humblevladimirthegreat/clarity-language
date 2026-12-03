@@ -110,7 +110,7 @@ function allowsImpliedSubject(word: LexWord): boolean {
 function disambiguateClause(units: Unit[]): Unit[] {
   // Verbless `zazawan godogol gul` / `zazawan garedel gumuzem gal`: the joined list is the predicate. `/h/` words may
   // stand before or after it, as around a verb's `vul` (`zazozon godozel gul hual.` / `hual zazozon godozel gul.`,
-  // *never a dog*: label-reach.md#classification-packaging).
+  // *never a dog*: label-reach.md#how-firmly-a-kind-holds).
   const npAt = units.findIndex((unit) => unit.kind !== "h");
   const subject = units[npAt];
   if (subject?.kind === "np" && units.every((unit, i) => i === npAt || unit.kind === "h")) {
@@ -210,7 +210,7 @@ function splitResolved(resolved: Unit[]): Clause {
 
 /**
  * Every plain `/ɡ/` right after a lone unspecified member (`zar`, `dar`, `bar`) describes it, as after a plain noun:
- * `zalazun dar godozer gubulel vayebel.` is a black something of the dog kind (resume-sense.md#cross-role-recast).
+ * `zalazun dar godozer gubulel vayebel.` is a black something of the dog kind (resume-sense.md#resuming-in-a-different-role).
  * In a verbless clause the last one stays the predicate (`zar godozer gelazem.`), as the last after a noun does. A
  * run that holds a `/ɡ/` join is left as it is.
  */

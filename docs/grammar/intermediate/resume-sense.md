@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #resume-sense: 2 canonical choices
-- #cross-role-recast: 1 canonical choice
+- #resuming-in-a-different-role: 1 canonical choice
 Inbound links: npm run page-refs -- resume-sense.md
 -->
 
@@ -127,7 +127,7 @@ Pinning is optional. Write plain `-r` when only one sense has come up, or when t
 
 **Compare with:** a [stand-in](stand-in-vowels.md#stand-in) such as `darl` ends in the same letters, but it's a different word: it has a vowel and no root, and it holds a place for the sentence that follows it.
 
-### Cross-role recast
+### Resuming in a different role {#resuming-in-a-different-role}
 <!-- Agent summary: recast = the antecedent's whole stem + `-r` under a role letter of another kind; change only the first letter. Reaches another kind only when no word of the resume's own kind has the stem. Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too). Noun → `/ɡ/`: *of that kind*, not possession. Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds. Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`). Adjective → noun: always *that quality*, the property as a thing (`zazozon gugowul. zalazun dugowur vayebel.` = sees that quiet), never the one who has it; *the quiet one* = `dar` + the adjective resumed on `/ɡ/` (`zalazun dar gugowur vayebel.`). English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`; `xodozel zazozon dar godozer gubulel vayebel.` with the dog as a topic); every `/ɡ/` right after `dar` describes it, as after a plain noun. `dar` + `/ɡ/` resume works for any noun; where a pointer reaches it, `dwudel` is shorter. `/d/` resume + property = the same dog, now black. -->
 
 Sometimes you still mean the same person or thing, but in a different role: as the doing, the kind, or the manner. To recast it, change only the first letter to the new role letter, and keep the whole stem and `-r`. English uses a longer phrase for this (*do the same with him*, *of that kind*) instead of *he* / *him*. A resume reaches a word of another kind only when no word of its own kind has the stem.

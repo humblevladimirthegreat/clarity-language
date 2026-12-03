@@ -367,7 +367,7 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }
 /**
- * R3-1 row 8 and R3-3: an *or* list (joins.md#choice-e, set-joins.md#exclusivity-and-denying-a-whole-list). Each item
+ * R3-1 row 8 and R3-3: an *or* list (joins.md#choice-e, set-joins.md#and-or-and-denying-a-whole-list). Each item
  * is a choice; `el`, `ael` and `aem` need at least one (`clash(noneof(Id))`, and the last item when the rest are
  * denied: "even `-m` still needs at least one of the listed items"); `el` and `em` allow at most one (one held denies
  * the rest). Joined on `fits(i(Id, K), P)`.

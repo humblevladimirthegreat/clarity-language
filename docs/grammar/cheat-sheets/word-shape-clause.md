@@ -214,10 +214,10 @@ A noun plus a `/ɡ/` word is a [property](/predication#existence) whatever the n
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Not](/label-reach#classification-packaging) | `zazozon godozel gul.` | *Azozon is not a dog.* | I |
-| [Always](/label-reach#classification-packaging) | `zazozon godozel hual` | *Azozon is always a dog.* | I |
-| [Never](/label-reach#classification-packaging) | `zazozon godozel gul hual` | *Azozon is never a dog.* | I |
-| [Sort of](/label-reach#classification-packaging) | `zazozon waburom godozel.` | *Azozon is something of a dog.* | I |
+| [Not](/label-reach#how-firmly-a-kind-holds) | `zazozon godozel gul.` | *Azozon is not a dog.* | I |
+| [Always](/label-reach#how-firmly-a-kind-holds) | `zazozon godozel hual` | *Azozon is always a dog.* | I |
+| [Never](/label-reach#how-firmly-a-kind-holds) | `zazozon godozel gul hual` | *Azozon is never a dog.* | I |
+| [Sort of](/label-reach#how-firmly-a-kind-holds) | `zazozon waburom godozel.` | *Azozon is something of a dog.* | I |
 | [Be ADJ!](/more-turn-words#command-property) | `yol guyulom.` | *Be careful!* | I |
 | [Don't be ADJ](/more-turn-words#command-property) | `yul` + `/ɡ/` | | I |
 

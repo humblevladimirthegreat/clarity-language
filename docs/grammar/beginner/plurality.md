@@ -105,7 +105,7 @@ You put `-x` on the word whose group it is, whatever its role. So far that has b
 | `-nx` | a named one and associates | *Azozon and associates*; *Team Alpha and associates* |
 | `-rx` | resume someone already mentioned and associates, or a prior group | *they* (that one and associates) |
 
-### Person-role **-x** {#person-role-x}
+### Person-role `-x` {#person-role-x}
 <a id="clusivity"></a>
 <!-- Agent summary: `-x` on the speaker and listener roots still adds associates; each root's place in the conversation fixes who is in the group, so the word says whether the listener is in it (clusivity). `awanx` = address set: everyone you are talking to right now, speaker out (`zawan vowurol.` = you walk; `zawanx vowurol.` = you all walk). `uwenx` = the speaker + the speaker's people, listener out (`zuwenx vehohel.`). Listener in → `ayan`, you and I, no `-x` (`zayan vowurol.`); `ayanx` = both + their shared people beyond this conversation (`zayanx vowurol.`). Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`. English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`. *You and yours* (one listener + that person's people) → `-x` on the listener's name (`zalazunx vehohel.`); `awanx` = only the address set. -->
 

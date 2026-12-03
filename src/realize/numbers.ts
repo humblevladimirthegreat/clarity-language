@@ -112,7 +112,7 @@ const DIGITLESS_VALUE: Record<string, string> = {
 };
 
 /**
- * A digitless number on **-r** (digitless-exponents.md#digitless, #how-many), by its marker: in a question the blank,
+ * A digitless number on **-r** (digitless-exponents.md#a-number-with-no-digits, #how-many), by its marker: in a question the blank,
  * *how many?*, else an unnamed value, *some amount*; the glosser writes no ending suffix.
  */
 const ON_R: Record<string, { ask: string; some: string }> = {
@@ -168,7 +168,7 @@ const DIGITLESS: Record<string, string> = {
   "+": "more-than-one",
   "-": "negative-unspecified",
   "#": "some-rank",
-  // `re`, some code or label (digitless-exponents.md#digitless); `ruo`, some rank from the end (stacked-markers.md).
+  // `re`, some code or label (digitless-exponents.md#a-number-with-no-digits); `ruo`, some rank from the end (stacked-markers.md).
   _: "some-label",
   "#-": "some-rank-from-end",
   // A date with no fields keeps its marker (digit-strings.md#time).
@@ -270,7 +270,7 @@ export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, p
 export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: MeaningTerm) => string): string {
   if (detail.content || detail.details?.length || detail.frames?.length) throw noRule("a number with a detail or frame");
   // The count blank on a noun (digitless-exponents.md#how-many: `dogozelx grar`), which the reader marks by a hosted
-  // blank; with none, an unnamed amount (digitless-exponents.md#digitless: `g-some-amount`).
+  // blank; with none, an unnamed amount (digitless-exponents.md#a-number-with-no-digits: `g-some-amount`).
   if (detail.values.ending === "r") {
     if (detail.hosted && detail.hosted.kind !== "blank") throw noRule("a number on -r with a hosted word");
     if (detail.values.gloss) throw noRule("a number with a reading of its own");

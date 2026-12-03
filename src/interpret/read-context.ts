@@ -375,7 +375,7 @@ const BUILT_X: ReadonlySet<string> = new Set(["role", "hookPrefix", "numeric", "
  * hook before the seam, hook-compounds.md#hook-prefixes: its `hook`, and a `reach` after the stem's `th` seam),
  * `numeric` (a number before the seam, numeric-derivation.md: its `number` in shorthand, and `approx` for the `mx`
  * seam), `scope` (a label seam, label-seams.md: its `stanceVowel`), `lateral` (a viewpoint lateral `DIR th ANCHOR`,
- * viewpoint.md#viewpoint-laterals: its arrow root as the stem, its `anchor`, and `landmark` when it faces the hosted
+ * viewpoint.md#a-side-of-a-facing-person: its arrow root as the stem, its `anchor`, and `landmark` when it faces the hosted
  * landmark, viewpoint.md#landmark-facing, with that facing's `reach`), `compound` (two roots at a mid-word `x`,
  * compounds.md) or `hookCompound` (a hook fused after a cited word, hook-compounds.md#hook-compounds: its `hook`).
  * A word built none of these ways gives nothing.

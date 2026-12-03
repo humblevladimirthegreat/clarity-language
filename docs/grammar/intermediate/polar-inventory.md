@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #polar-particle-fuller-inventory: 1 construction home, 3 closed words
+- #the-six-polar-words: 1 construction home, 3 closed words
 - #polar-endings: 9 closed words
 - #check-backs: 1 rejection
 Inbound links: npm run page-refs -- polar-inventory.md
@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- polar-inventory.md
 
 This page completes the short answer words. Six polar words let you agree, deny, take up or turn down an option, reject a loaded question, or decline to answer, each firmly, softly, or for now, and they answer a command as well as a claim. Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer. A question that already contains *not* is answered about that negative claim. A yes/no question can also check one named item with a join.
 
-### Polar particle: fuller inventory
+### The six polar words {#the-six-polar-words}
 <!-- Agent summary: six polar words = `y` + two vowels + ending. First vowel = family: `u` not, `a` add, `o` pass; second = what you answer: `o` the claim or the order, `e` this option, `a` the question's own premise; the three `u` words fall, the others rise. New here: `yuel` reject this option (*not that*), partner of `yael`; `yual` reject the question's premise (*the question doesn't apply*; judges the question, is not a refusal to answer; `yuol` says only that the claim is false); `yoel` decline to answer (no denial, no judgment of the question). Endings on the settled-to-passing scale: `-l` firm, `-m` soft, `-r` for now (provisional, you expect to revisit it): `yuol` / `yuom` / `yuor`; `yaor` accepts a claim for now without committing (≠ agreement); `yuor` holds off on the claim, `yuar` on what the question took for granted; `yoem` *I'd rather not say*, `yoer` *pass, for now*. Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*; after a request the `e` words fit better (`yael`, `yaer`, `yuel`, `yuer`); `yual` *that can't be done*; `yoel` *I won't say*. Two stacked act words → answer the first, the real act: `yol yel vowurol zawan. yael.` Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`). Placement: alone (`yaol.`), before a body (`yaol zazozon vowurol.`), or as a check-back in the next turn; after polar word + body continue with `/x/`; a second polar word only in a new turn. Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle. *not* inside the clause = `zul` / `vul`. -->
 
 English answers a yes/no question with more than *yes* and *no*: *not that one*, *the question doesn't apply*, *I'd rather not say*. Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`). Three more polar words reject an option (`yuel`), reject the question itself (`yual`), and decline to answer (`yoel`), so you can turn down an option or a loaded question, or not answer, without saying *no*.

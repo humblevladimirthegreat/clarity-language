@@ -25,7 +25,7 @@ You've built words from two roots joined with `x`, and you've looked up dictiona
 | full roots on both sides, maybe more `x` + root | ordinary compound | `zuwedaxubudal`; `zaloxolowon` ([hyphenated names](proper-names.md#multipart-names)) | `x` ≈ plus |
 | sake root `th` `a` / `e` / `o` / `u` | [sakes](/sakes) | `guwathal` | `th` ≈ *think* (your view of the sake) |
 | other root `th` `a` / `e` / `o` / `u` (or a stack) | [label reach](/label-seams#reach-vowels) | *angry this time*; *an angry type* | `th` ≈ *think* (what kind of claim the label is) |
-| direction root `th` facing person | [viewpoint lateral](viewpoint.md#viewpoint-laterals) | `gewuhothazozon` *Azozon’s left* | `th` ≈ *think* (whose point of view) |
+| direction root `th` facing person | [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) | `gewuhothazozon` *Azozon’s left* | `th` ≈ *think* (whose point of view) |
 
 Learn the table as two groups of three. In the first three rows the middle letter is `x`, and you look at what follows it. When one vowel and the ending are all that follow, what the vowel means depends on the word it's on. On a name with `-n`, said as a greeting or a call, the vowel says how long you can talk: `yalazuxon.` is *Alazun, I have a few minutes*. On a verb, an adjective or the special word `oda`, it says whether someone can: `vozuyexol` is *can't sing right now*.
 
@@ -74,7 +74,7 @@ In a name (a person or a shop), the roots are labels in order, and none of them 
 
 [Hyphenated names](proper-names.md#multipart-names), one word for a name of several pieces, use the same order (*Mary-Kate*: first piece first). A family name is not part of this stack of roots joined with `x`. It's a separate `/ɡ/` word after the given name, so `zaloxolowon golowon` is *Aloxolowon Olowon*: a hyphenated given name, then the family name.
 
-A [viewpoint lateral](viewpoint.md#viewpoint-laterals) is not this stack either. It joins the direction and whose facing counts with `th` (`gewuhothazozon` *Azozon's left*), because the second root is a point of view, not a kind.
+A [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) is not this stack either. It joins the direction and whose facing counts with `th` (`gewuhothazozon` *Azozon's left*), because the second root is a point of view, not a kind.
 
 A [role compound](/roles#role-compounds) can take such a stack as its stem (`zwuzodozexowurol` *someone who walks dogs*), but is never one piece of a stack.
 
@@ -88,7 +88,7 @@ To find a word's family, check the table above in a fixed order. Look for `th` i
 
 After a [sake root](/sakes#sake-inventory), the word is a [sake](/sakes) word: the root, `th`, a vowel and the ending. It may also carry a [feeling tail](how-you-feel.md#feeling-word), the urge vowel and last ending that make a sake word a feeling word. After a sake root, letters that look like a root are always that tail. In `guwathamel`, the letters after `th` have the shape of a root with its ending, but `uwa` is a sake root, so the word is the sake word `guwatham` with a feeling tail, never a lateral.
 
-After any other root, look at what follows `th`. With a vowel or a stacked pair there, and then the ending, it's a [label reach](/label-seams#reach-vowels) word such as `gonumuthul`. With a root there, it's a [viewpoint lateral](viewpoint.md#viewpoint-laterals) such as `gewuhothazozon`, where the root is Azozon's name.
+After any other root, look at what follows `th`. With a vowel or a stacked pair there, and then the ending, it's a [label reach](/label-seams#reach-vowels) word such as `gonumuthul`. With a root there, it's a [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) such as `gewuhothazozon`, where the root is Azozon's name.
 
 For a word with no `th` in the middle, read both sides of its first `x`, and take the first of these that fits:
 

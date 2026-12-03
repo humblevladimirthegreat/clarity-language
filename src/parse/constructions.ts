@@ -203,8 +203,8 @@ export const SENTENCE_CONSTRUCTIONS: Record<string, ConstructionEntry> = {
   "npPackage.B": { anchor: "clause.md#extra-nouns", summary: "/b/ noun" },
   "npPackage.Odo": { anchor: "dependents.md#dependent-clauses", summary: "stand-in as a noun" },
   "npPackage.WritingSpan": { anchor: "spans.md#writing", summary: "written span as a noun" },
-  "npCoordPart.itemHook": { anchor: "list-structure.md#shared-after-the-join", summary: "hook on the last join item, before the join word" },
-  "npCoordPart.itemHookBound": { anchor: "list-structure.md#shared-after-the-join", summary: "/b/ of a hook on the last join item" },
+  "npCoordPart.itemHook": { anchor: "list-structure.md#a-word-for-the-whole-list", summary: "hook on the last join item, before the join word" },
+  "npCoordPart.itemHookBound": { anchor: "list-structure.md#a-word-for-the-whole-list", summary: "/b/ of a hook on the last join item" },
   "npCoordPart.groupTag": { anchor: "tag-pronouns.md#naming-with-a-tag", summary: "tag -l naming a closed list" },
   "npPackage.Citation": { anchor: "word-endings.md#greeting", summary: "word with no role letter, with what describes it" },
   "npPackage.tag": { anchor: "tag-pronouns.md#naming-with-a-tag", summary: "tag -l, or a pseudonym -n, naming the noun before it" },
@@ -293,7 +293,7 @@ export const WORD_XFAMILY_CONSTRUCTIONS: Record<XFamily, ConstructionEntry> = {
       "`HOOK-x-STEM` is a hook prefix, one word like English *anti-*, *pro-*, *in-*, *trans-*, *-ward*: something that stands in that hook's relation to the stem. On `g-` it is a property, on `z-` `d-` `b-` someone or something with it, on `h-` how the clause stands to the stem. `g-against-x-fight` = anti-fighting; `z-against-x-fight` = an opponent of fighting; `g-in-x-house` = indoor; `g-through-x-ocean` = transoceanic; `g-using-x-water` = water-powered; `h-toward-x-house` = toward the house. A zone hook (`amid`, `near`, `contrary-to`, `over`, …) makes the stem the setting: `g-amid-x-catastrophe` = crisis-era; `g-contrary-to-x-memo` = off-policy. An abstract stem keeps the hook's picture: `in` a state, `on` a plan, `out-of` a condition (`g-out-of-x-debt` = debt-free).",
   },
   lateral: {
-    anchor: "viewpoint.md#viewpoint-laterals",
+    anchor: "viewpoint.md#a-side-of-a-facing-person",
     summary: "viewpoint lateral",
     reader:
       "A direction joined by `-th-` to a person (or `←X`, one already named) is a side of that one's facing, not a compass point: north-th = ahead of them, south-th = behind, west-th = on their left, east-th = on their right (`h-west-th-X` = on X's left). `-th-landmark` with a `bl-` noun is that thing's own front: `[g-north-th-landmark | bl-car]` = in front of the car. A bare direction is the compass point.",
@@ -559,7 +559,7 @@ export const JOIN_SERIES_CONSTRUCTIONS: Record<JoinSeries, ConstructionEntry> = 
   },
   uo: { anchor: "rank-joins.md#invert-u-stacks", summary: "rank reversal" },
   e: { anchor: "joins.md#choice-e", summary: "choice" },
-  ae: { anchor: "set-joins.md#exclusivity-and-denying-a-whole-list", summary: "and/or" },
+  ae: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", summary: "and/or" },
   oe: { anchor: "comparatives.md#equatives-oe-shared-scale", summary: "equal rank" },
   ue: { anchor: "rank-joins.md#invert-u-stacks", summary: "anything but" },
 };
@@ -581,7 +581,7 @@ export const FORCE_CONSTRUCTIONS: Record<Vowel | "soft", ConstructionEntry> = {
 /** Polar particles, grouped by the section that teaches them (questions.md). */
 export const POLAR_CONSTRUCTIONS = {
   starter: { anchor: "questions.md#polar-particle", summary: "yaol yes / yuol no / yael sure" },
-  fuller: { anchor: "polar-inventory.md#polar-particle-fuller-inventory", summary: "yuel / yual / yoel" },
+  fuller: { anchor: "polar-inventory.md#the-six-polar-words", summary: "yuel / yual / yoel" },
 } satisfies Record<string, ConstructionEntry>;
 
 /** Polar series → {@link POLAR_CONSTRUCTIONS} key. */
@@ -843,7 +843,7 @@ export function constructionRegistry(overlays: Iterable<OverlayEntrySource>): Ma
 export const REJECTIONS = {
   verbSharedOwn: { anchor: "verb-and-stance-joins.md#vp-clause-forms", summary: "a joined verb with its own object or recipient takes no shared one: say it in that verb's item, or share it and drop the item's own" },
   genitiveHost: { anchor: "social-ties.md#genitive", summary: "`om` + `/b/` follows the noun B uses" },
-  listHookNotLast: { anchor: "list-structure.md#shared-after-the-join", summary: "a hook + `/b/` on a list item follows the last item, right before the join word: put the item with the hook last (`zogozel zodozel om bahelan zal`)" },
+  listHookNotLast: { anchor: "list-structure.md#a-word-for-the-whole-list", summary: "a hook + `/b/` on a list item follows the last item, right before the join word: put the item with the hook last (`zogozel zodozel om bahelan zal`)" },
   turnSeriesCall: { anchor: "speech-moves.md#vocative", summary: "an act or polar series word takes -l / -m / -r, never the call ending -n (`yan`, `yaen`)" },
   polarOrder: { anchor: "questions.md#polar-particle", summary: "a polar word is one answer or one check-back: not two in a row, and not before an act word (an answer and then a question are two turns)" },
   checkBackBody: { anchor: "polar-inventory.md#check-backs", summary: "a check-back (`yel` and a polar word) is a turn of its own: end it with a period (`zazozon vowurol. yol yael.`)" },

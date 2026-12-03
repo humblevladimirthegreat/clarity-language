@@ -313,7 +313,7 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
     if (stem.marker === "+") return "more-than-one";
     if (stem.marker === "-") return "negative-unspecified";
     if (stem.marker === "#") return "some-rank";
-    // `re` is some code or label, `ruo` some rank from the end (digitless-exponents.md#digitless); a date keeps `_#`.
+    // `re` is some code or label, `ruo` some rank from the end (digitless-exponents.md#a-number-with-no-digits); a date keeps `_#`.
     if ((stem.marker === "_" || stem.marker === "re") && !stem.calendarOrdinal) return "some-label";
     if (stem.marker === "#-" || stem.marker === "ruo") return "some-rank-from-end";
     if (!stem.calendarOrdinal) return String(stem.marker);
@@ -469,7 +469,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
 
   if (family.xFamily === "lateral") {
     const dir = rootSense(family.leftRoots[0]!, "l", tables, { named: false, pos: word.pos });
-    // **-r** resumes the facing anchor (`howuhethuzozer`, viewpoint.md#viewpoint-laterals).
+    // **-r** resumes the facing anchor (`howuhethuzozer`, viewpoint.md#a-side-of-a-facing-person).
     if (word.ending === "r" && !family.landmark) {
       const resumed: LexWord = { ...word, overlay: undefined, family: { kind: "content", roots: family.rightRoots ?? [] } };
       return [dir, ...sensePieces(resumed, tables, { antecedent })];

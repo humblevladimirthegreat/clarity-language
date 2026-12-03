@@ -221,7 +221,7 @@ export type Term =
       /** A hooked join's bound: which members count (hooked-joins.md#hooked-joins). Its hook is in `values.hook`, its landmark is `hosted`. */
       bound?: Detail;
       /**
-       * The words after a join that every member shares (list-structure.md#shared-after-the-join): one detail per shared
+       * The words after a join that every member shares (list-structure.md#a-word-for-the-whole-list): one detail per shared
        * word, read by its class (a frame-class word nests in `frames`, rule 2), with its own hosted words and modifiers.
        * `values.role` is the resolve stage's shared role where `shared` has a record for it; an equative's factor
        * (`npJoinClose.factor`) sits in its scale's `details`.

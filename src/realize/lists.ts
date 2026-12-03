@@ -1,6 +1,6 @@
 /**
  * Lists for the realizer (docs/meta/realizer.md#canonical-choices): a `list` term as its members, then one join word
- * that closes the fence (joins.md#right-close), then the words every member shares (list-structure.md#shared-after-the-join).
+ * that closes the fence (joins.md#right-close), then the words every member shares (list-structure.md#a-word-for-the-whole-list).
  * The join's word is written from the list's `values.series` and `values.ending`; a list with no members is the
  * standalone join (joins.md#standalone-phrase).
  */
@@ -196,7 +196,7 @@ function pointsBack(bound: MeaningDetail): boolean {
 }
 
 /**
- * A SHARED word after the join (list-structure.md#shared-after-the-join): the kind every member is (`zual godozel`), or
+ * A SHARED word after the join (list-structure.md#a-word-for-the-whole-list): the kind every member is (`zual godozel`), or
  * a word that describes each member (`distribute`: a `/ɡ/` after a noun join, an `/h/` after a verb join). A built
  * word has no plain root in the view: a `missingValue` gap.
  */

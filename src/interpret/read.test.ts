@@ -389,7 +389,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(alone?.hosted?.kind === "thing" && alone.hosted.root === "alazu");
   });
 
-  it("list-structure.md#shared-after-the-join: a hook right after the join word is SHARED, each item's", () => {
+  it("list-structure.md#a-word-for-the-whole-list: a hook right after the join word is SHARED, each item's", () => {
     const reading = readText("zodozel zogozel zal om bahelan vowurol.", tables)[0]!;
     const z = reading.claim.roles.z;
     assert.ok(z?.kind === "list");

@@ -231,7 +231,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
   if (!row) unread(here, "noRow", key, word);
   const detail = detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree");
   resumedRelation(word, here, detail.values);
-  // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#cross-role-recast):
+  // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#resuming-in-a-different-role):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term, as a `/h/` resume's is.
   if (word.pos === "w" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
   // A digitless `-r` degree number under a question is the blank *how big?* (digitless-exponents.md#how-big), hosted as
@@ -384,7 +384,7 @@ const DIGITLESS_SCALE: Record<string, string> = { h: "frequency", b: "time" };
  */
 const KIND_SCALE: Record<string, string> = { "+": "amount", "#": "rank", "#-": "rank-from-end", "-": "negative-amount", _: "code" };
 
-/** The shared words of one list part (list-structure.md#shared-after-the-join), each read by its class. */
+/** The shared words of one list part (list-structure.md#a-word-for-the-whole-list), each read by its class. */
 function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor?: LexWord, noKind = false): Detail[] {
   const out = shared.map((item) => {
     const detail = item.word.pos === "g" ? adjDetail(item as GPackage, here, clause) : hDetail(item as HUnit, here, clause);

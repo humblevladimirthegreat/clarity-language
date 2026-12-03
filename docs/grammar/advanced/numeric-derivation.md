@@ -197,7 +197,7 @@ With the rank marker `ro`, `wu` is the start-place and `wa` is the last place, s
 
 The last pair has no `wa` or `wu`. `ra` alone is *more than one* with the number unnamed, which gives `zraxehaham`, *multi-faith*. `ru` alone takes the structure away, which gives `vruxonom`, *to de-tale*. The minus pair with `wa` and `wu` is `zruwaxevemul`, *void of fear*, and `zruwuxahuyayel`, *quasi-friend*, and the next section takes up *quasi-* on its own.
 
-### Quasi-ROOT (`-e-` / `-e-1` / `-e-2`)
+### Quasi-: the shape of a kind
 <a id="quasi"></a>
 <a id="quasi-root"></a>
 <a id="quasi-n"></a>
@@ -239,7 +239,7 @@ Change only the role letter to use it as a noun, verb, adjective, and so on.
 
 **Compare with:** with no root, `gruwul` is the [just short](special-values.md#just-short) amount, and `vruwul` / `thruwul` / `yruwul` / `xruwul` are that number as a verb, stance, interjection, or discourse word. Before a root, `-e-xROOT` gives a *quasi-* version of that kind.
 
-#### Quasi-N (`-e-1` / `-e-2`)
+#### Quasi- with a number of parts
 
 For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts. Spoken, the body is `ru` + `wu` + the digit N: a bare order of magnitude, with no digit before the exponent. The word says the kind is as if it had that many parts, without claiming it really has them.
 
@@ -349,7 +349,7 @@ With an `m` before the `x`, the approximate seam, the wipe is only approximate: 
 
 **Related form:** a stronger wipe of the kind is total null `+0exROOT`. *Annihilate* with no root is the free number verb `vramowal`.
 
-### Zero × exponent (`+0e` / `±0e-1` / …)
+### A kind wiped out, or left as a residue
 <a id="zero-exponent-derivation"></a>
 <a id="total-null"></a>
 <a id="engineering-null-morph"></a>

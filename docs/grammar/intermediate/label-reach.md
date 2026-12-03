@@ -14,7 +14,7 @@ Inbound links: npm run page-refs -- label-reach.md
 
 This page adds two choices about how firmly a label fits. In the first section, one added word softens a kind, holds it at every time, or denies it, and the kind word doesn't change. In the second, you use the ending of the *is the same as* word to claim a match outright or leave it open.
 
-### Classification packaging {#classification-packaging}
+### How firmly a kind holds {#how-firmly-a-kind-holds}
 <!-- Agent summary: the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog); one more word says how firmly the kind holds. Softening `/w/` word right before the kind word = soft / hedged class (`zazozon waburom godozel.` = something of a dog / a dog, sort of); any `/w/` degree word grades how well the kind fits (`welazem godozel` = very much a dog). `hual` after the kind word = the kind holds at every time (`zazozon godozel hual.` = always a dog). `gul` after the kind word = the kind is denied (`zazozon godozel gul.` = not a dog). Order when combined: `/w/` word, kind word, `gul`, `hual` (`zazozon godozel gul hual.` = never a dog, a second way to say `hal`). English can put all three before *a dog*; here the `/w/` word goes before the kind word, `hual` and `gul` after it. -->
 
 You already say what kind something is by putting the kind on `/ɡ/` after the name. English can also say how firmly that kind holds: *sort of a dog*, *always a dog*, *not a dog*. In Ageben the kind word stays on `/ɡ/` unchanged, and one more word softens the label, holds it at every time, or denies it. Start from the plain sentence:

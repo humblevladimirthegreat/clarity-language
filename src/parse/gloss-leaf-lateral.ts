@@ -4,7 +4,7 @@ import { leafCandidates } from "./gloss-leaf.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /**
- * A viewpoint lateral (viewpoint.md#viewpoint-laterals): the direction root, `th`, then the anchor as its noun would be
+ * A viewpoint lateral (viewpoint.md#a-side-of-a-facing-person): the direction root, `th`, then the anchor as its noun would be
  * written without the role letter (`h-west-th-Ahelan` → `hewuho` + `th` + `ahelan`, `h-west-th-←Alazun` →
  * `hewuhothalazur`, `h-west-th-listener` → `hewuhothawan`); a landmark anchor is `e` and the word's ending
  * (`g-south-th-landmark` → `gazuhothel`).

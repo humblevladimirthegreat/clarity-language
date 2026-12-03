@@ -41,7 +41,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol om buwen.", rejection: "genitiveHost", valid: "zazozon vowurol bazozor om buwen." },
   { invalid: "zazozon vowurol thohem om buwen.", rejection: "genitiveHost", valid: "zodozel om buwen vowurol." },
   { invalid: "om buwen vowurol.", rejection: "genitiveHost", valid: "zazozon vowurol." },
-  // A hook on a list item follows the last item only (list-structure.md#shared-after-the-join).
+  // A hook on a list item follows the last item only (list-structure.md#a-word-for-the-whole-list).
   { invalid: "zodozel om bahelan zogozel zal vowurol.", rejection: "listHookNotLast", valid: "zogozel zodozel om bahelan zal vowurol." },
   { invalid: "zazozon vowurol?", rejection: "sentenceEndMark", valid: "zazozon vowurol." },
   { invalid: "yel vuyahal!", rejection: "sentenceEndMark", valid: "yol vuyahal." },

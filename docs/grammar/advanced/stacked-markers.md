@@ -48,7 +48,7 @@ The table shows other places from the end, then the [ending marks](/number-marke
 | **`g~#-2`** | *about 2nd from the end* |
 | **`g@#-2`** | named / titled *penultimate* (etc.) |
 | **`g=#-2`** | resume that prior end-relative place |
-| **`g#-`** | unspecified end-relative rank ([zero groups](/digitless-exponents#digitless)) |
+| **`g#-`** | unspecified end-relative rank ([zero groups](/digitless-exponents#a-number-with-no-digits)) |
 
 Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.
 

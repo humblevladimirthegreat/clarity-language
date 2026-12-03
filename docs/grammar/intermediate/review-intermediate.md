@@ -92,7 +92,7 @@ z-Ahelan | v-climb . x-it-follows | z-Ahelan | [v-swim | v-not]
 
 z-Ahelan | [g-police | g-not]
 
-**Rule:** [Classification packaging](label-reach.md#classification-packaging)
+**Rule:** [How firmly a kind holds](label-reach.md#how-firmly-a-kind-holds)
 :::
 
 **3.** *Ahelan sees a hammer made of wood.*
@@ -144,7 +144,7 @@ z-Alazun | v-cry | [th-because | bl-wind]
 
 z-Alazun | v-sit | h-west-th-Ahelan
 
-**Rule:** [Viewpoint laterals](viewpoint.md#viewpoint-laterals)
+**Rule:** [A side of a facing person](viewpoint.md#a-side-of-a-facing-person)
 :::
 
 **8.** *Azozon would rather cook than fight.*
@@ -266,7 +266,7 @@ z-Ahelan | d-tent | v-see . z-Ahelan | d-bucket | v-←see
 
 *Alazun and their duck swim.*
 
-**Rule:** [SHARED after the join](list-structure.md#shared-after-the-join)
+**Rule:** [A word for the whole list](list-structure.md#a-word-for-the-whole-list)
 :::
 
 **4.** `zalazun vazuvol voguvol val vul.`
@@ -276,7 +276,7 @@ z-Alazun | [[v-swim | v-climb | v-and] | v-not]
 
 *Alazun doesn't both swim and climb.* (one of them, or neither)
 
-**Rule:** [Exclusivity and denying a whole list](set-joins.md#exclusivity-and-denying-a-whole-list)
+**Rule:** [And/or, and denying a whole list](set-joins.md#and-or-and-denying-a-whole-list)
 :::
 
 **5.** `zahelan glegol d[azozon] varuyol.`

@@ -59,7 +59,7 @@ export const JoinVMore = wordToken("JoinVMore", [JoinV]);
 /** A `/ɡ/` word: a plain adjective describes what is before it; a `gl-` adjective leans on the noun or call after it (left-bound-adjectives.md#left-bound-adjectives). */
 export const G = wordToken("G");
 export const GPlain = wordToken("GPlain", [G]);
-/** A plain adjective a noun list's join may share (list-structure.md#shared-after-the-join): not one that starts a respectively list. */
+/** A plain adjective a noun list's join may share (list-structure.md#a-word-for-the-whole-list): not one that starts a respectively list. */
 export const GShareable = wordToken("GShareable");
 /**
  * A plain adjective by the run it sits in (set by `markContext`): one that a `/ɡ/` join closes (`GInList`), one that
@@ -240,7 +240,7 @@ export const HookPlain = wordToken("HookPlain", [Hook]);
 export const HookHosting = wordToken("HookHosting", [Hook]);
 /**
  * A hook and its `/b/` right before a noun list's join word (or its bar), after a noun of that list's slot: it belongs
- * to that last item (list-structure.md#shared-after-the-join), so no hook unit takes it. Set by `markContext`.
+ * to that last item (list-structure.md#a-word-for-the-whole-list), so no hook unit takes it. Set by `markContext`.
  */
 export const ItemHook = wordToken("ItemHook", [Hook]);
 /**

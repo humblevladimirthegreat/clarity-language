@@ -446,7 +446,7 @@ function hits(model: Model, p: Extract<Prepared, { ok: true }>): Hits {
   // Row 50 (clause-sequence.md#clause-sequence): a sequence question asks each member and each `xan` step's order.
   const sequence = sequenceOf(p.claim!);
   if (sequence) return sequenceHits(model, p, wrap, sequence);
-  // Row 4 and row 21 (set-joins.md#exclusivity-and-denying-a-whole-list): a question that denies a list asks about each item.
+  // Row 4 and row 21 (set-joins.md#and-or-and-denying-a-whole-list): a question that denies a list asks about each item.
   const listed = deniedList(p.claim!);
   if (listed) return flip(listHits(model, p, wrap, listed));
   const { yes, no, switches } = claimHits(model, p, p.claim!, wrap);
@@ -551,7 +551,7 @@ function sequenceHits(model: Model, p: Extract<Prepared, { ok: true }>, wrap: Wr
 }
 
 /**
- * Row 4 and row 21 (set-joins.md#exclusivity-and-denying-a-whole-list): the question's one `u` list over two or more
+ * Row 4 and row 21 (set-joins.md#and-or-and-denying-a-whole-list): the question's one `u` list over two or more
  * items, as its items, each the claim with the list replaced by it. `each`: every item is denied (*neither*: a plain
  * `u` list, or `vael vul` / `vaem vul` by R4b-24); otherwise the items cannot all hold (*not both*, `val vul`). Row 21's
  * `vel vul` and `vem vul`, and two `u` lists (R4c-4), are not read here.

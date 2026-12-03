@@ -158,7 +158,7 @@ function detailsSubset(query: readonly Detail[], target: readonly Detail[], stat
 }
 
 /**
- * D21: a list's SHARED words (list-structure.md#shared-after-the-join). Each query word fits a target word as a detail
+ * D21: a list's SHARED words (list-structure.md#a-word-for-the-whole-list). Each query word fits a target word as a detail
  * does, so a rank or tie on one scale never fits one on another; a number under it (a factor, comparative-arity.md#factor,
  * or a place, comparative-arity.md#place-on-a-scale) is compared both ways, so a plain rank or tie never fits a ratio or
  * a place, nor the other way round.
@@ -375,7 +375,7 @@ function inferred(query: Term, target: Term, state: State, at: string): boolean 
 /**
  * A genitive the reader puts on the clause (`zogozel om bahelan vowurol.`, social-ties.md#genitive) as a detail of the
  * `/z/` noun, so it fits a claim whose noun carries it, as a SHARED genitive on each member of a list does
- * (list-structure.md#shared-after-the-join). Only when `/z/` is a noun and the clause has no `/d/` or `/b/`: `om` sits
+ * (list-structure.md#a-word-for-the-whole-list). Only when `/z/` is a noun and the clause has no `/d/` or `/b/`: `om` sits
  * on the noun to its left, which with another role there may be that role's.
  */
 function genitiveOnZ(claim: Claim): Claim {
@@ -502,7 +502,7 @@ export function readingTree(readings: readonly Reading[]): Map<Reading, Parent |
  * What a stance list says of one frame it holds (verb-and-stance-joins.md#stance-joins; set-joins.md and rank-joins.md
  * for what each series means):
  * - `denied`: a `u` join (*not because of the rain*); with `whole`, the frame sits in an inner list the join denies as a
- *   whole (*not both*, set-joins.md#exclusivity-and-denying-a-whole-list).
+ *   whole (*not both*, set-joins.md#and-or-and-denying-a-whole-list).
  * - `excluded`: `ua` *every ground but these*, `ue` *any ground but these* (rank-joins.md#invert-u-stacks).
  * - `ranked`: `o`, first is the main one; `uo`, last first (rank-joins.md#invert-u-stacks). `rank` 1 is the main one.
  * - `inOrder`: `ao`, in the order the grounds arose; `rank` is that order (rank-joins.md#route-ao).

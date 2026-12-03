@@ -28,7 +28,7 @@ Joins and hooks share their vowels. Single vowels and the join `ua` are Beginner
 | `ao` | [in order](/rank-joins#route-ao): *A, then B* | | [*using* / *by*](/extra-noun-hooks#extra-noun-intermediate) |
 | `ua` | [*everything but*](/joins#everything-ua); alone *everything* | [range](/ranges#ranges): outside *A–B* | *out of* / *out from among* |
 | `uo` | [rank reversed](/rank-joins#invert-u-stacks): last first | [range](/ranges#ranges): strictly between | *against* / *contrary to* |
-| `ae` | [*and/or*](/set-joins#exclusivity-and-denying-a-whole-list) (at least one) | | *on* / *over* |
+| `ae` | [*and/or*](/set-joins#and-or-and-denying-a-whole-list) (at least one) | | *on* / *over* |
 | **oe** | [tie](/rank-joins#rank-joins): equal rank | [range](/ranges#ranges): *A through B* | *toward* / *in the direction of* |
 | `ue` | [*anything but*](/rank-joins#invert-u-stacks) | | *through* / *by way of* |
 
@@ -59,7 +59,7 @@ Joins and hooks share their vowels. Single vowels and the join `ua` are Beginner
 
 ### How many items {#arity}
 
-The same join reads differently with two or more items, [one item](/joins#standalone-phrase), or none. Shown under `/z/`; swap the first letter for any role. Full lists: [rank](/rank-joins#rank-single-standalone) and [set](/set-joins#full-single-item-and-standalone-inventories) joins with one item or none.
+The same join reads differently with two or more items, [one item](/joins#standalone-phrase), or none. Shown under `/z/`; swap the first letter for any role. Full lists: [rank](/rank-joins#rank-single-standalone) and [set](/set-joins#set-joins-with-one-item-or-none) joins with one item or none.
 
 | Join | 2+ items | 1 item (X) | No items | Stage |
 |------|----------|------------|----------|-------|
@@ -91,7 +91,7 @@ A clause join (`/x/`) has no one-item reading. Alone, it stands for a clause: `x
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [SHARED](/list-structure#shared-after-the-join): describe every item, right after the join | `zodozel zogozel zal gamahum` | *a challenging dog and a challenging cat* | I |
+| [SHARED](/list-structure#a-word-for-the-whole-list): describe every item, right after the join | `zodozel zogozel zal gamahum` | *a challenging dog and a challenging cat* | I |
 | [Every K](/universals-domains#universals-domains-generics) | `zual gogozel` | *every cat* | I |
 | [K in general](/universals-domains#universals-domains-generics) | `zuam gogozel` | *cats in general* | I |
 | [The kind itself](/universals-domains#kind-reference) | `zuan gogozel` | *the cat* (as a species) | I |
@@ -99,8 +99,8 @@ A clause join (`/x/`) has no one-item reading. Alone, it stands for a clause: `x
 | [Not every K](/universals-domains#not-every) | `zual gogozel zul` | *not every cat* | I |
 | [Every, by set](/universals-domains#kind-domains) | `zual gwedanam blayan` | *everyone we know* | I |
 | [Respectively](/list-structure#respectively) | `zazozon zalazun zal dogozel dodozel wubam dal vayebel` | *saw a cat and a dog, respectively* | I |
-| [Deny the whole list](/set-joins#exclusivity-and-denying-a-whole-list) | `vowurol veruvol val vul` | *not both walk and run* | I |
-| [Deny each item](/set-joins#exclusivity-and-denying-a-whole-list) | `vowurol veruvol vul` | *neither walk nor run* | B |
+| [Deny the whole list](/set-joins#and-or-and-denying-a-whole-list) | `vowurol veruvol val vul` | *not both walk and run* | I |
+| [Deny each item](/set-joins#and-or-and-denying-a-whole-list) | `vowurol veruvol vul` | *neither walk nor run* | B |
 | [Named list](/named-phrases#named-list) | `zobodel zubudal zan` | *bread and butter* (the set phrase) | A |
 
 ## Joins across roles {#across-roles}

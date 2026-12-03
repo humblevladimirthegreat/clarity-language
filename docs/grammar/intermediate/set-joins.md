@@ -4,8 +4,8 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #exclusivity-and-denying-a-whole-list: 1 construction home, 1 interpreter row, 1 interpreter class, 1 frame key
-- #full-single-item-and-standalone-inventories: 2 interpreter rows, 2 interpreter classes
+- #and-or-and-denying-a-whole-list: 1 construction home, 1 interpreter row, 1 interpreter class, 1 frame key
+- #set-joins-with-one-item-or-none: 2 interpreter rows, 2 interpreter classes
 Inbound links: npm run page-refs -- set-joins.md
 -->
 
@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- set-joins.md
 
 A set join says which listed items count: *and/or*, a denial of the whole list, and the set readings with one item or none.
 
-### Exclusivity and denying a whole list {#exclusivity-and-denying-a-whole-list}
+### And/or, and denying a whole list {#and-or-and-denying-a-whole-list}
 <!-- Agent summary: *and/or* (several listed items at once) = stack `a` then `e`: `ae` (`zazozon vowurol veruvol vael.`): at least one is true, without saying how many. `e` alone = at most one: closed `-l` = pick one (`zazozon vowurol veruvol vel.` = either walks or runs, not both); open `-m` = *(optional)* (`zedudal zogudal zem`: tea, coffee, or neither). On `ae`, open `-m` leaves the list open, as on an and-list: `zedudal zogudal zaem` = *tea and/or coffee (and possibly more)*; at least one of the listed items still holds. Deny a list as a whole (*not both*) = close the list with its own join, then a `u` join after it; the inner list is the one item before the `u` join, so this is single-item *not X* with the whole list as X: `vowurol veruvol val vul.` = not both; `vowurol veruvol vel vul.` = not exactly one (both, or neither). Deny each item (*neither A nor B*) = the items straight before the `u` join: `vowurol veruvol vul.` -->
 
 When English would allow several listed items at once (*and/or*), stack `a` then `e` (**`ae`**). It says that at least one of them is true, without saying how many.
@@ -64,7 +64,7 @@ When their own `val` or `vel` closes them first, `vul` denies what that inner li
 | `vowurol veruvol val vul` | *not both walk and run* |
 | `vowurol veruvol vel vul` | *not exactly one of walk and run* |
 
-### Full single-item and standalone inventories {#full-single-item-and-standalone-inventories}
+### Set joins with one item or none {#set-joins-with-one-item-or-none}
 <!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a` add, `e` menu, `ua` invert-add, `ue` invert-menu, `ae` inclusive, `u` deny; endings `-l` closed, `-m` open, `-r` unspecified, `-n` fixed phrase (named on `zan`); unsure between `-l` and `-m` → `-m`. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m` = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m` = *as far as I know*, except `zuem` *anything offered*; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`: `zan` *null* / *void* (with items, `-n` instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
 
 You already know single-item *just X* and standalone *nothing* / *everything*. The tables below are the rest of the set readings with one item or none. Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins)).

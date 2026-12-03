@@ -12,7 +12,7 @@ import type { Ending } from "./words.js";
 
 /**
  * A list's writers (lists.ts): its members by `member`; a SHARED word on its own letter, an `/h/` adverb or a `/ɡ/`
- * word (list-structure.md#shared-after-the-join); a hooked join's landmark as a `b` term on `bl-`, the letter of a
+ * word (list-structure.md#a-word-for-the-whole-list); a hooked join's landmark as a `b` term on `bl-`, the letter of a
  * word that completes the one before it (hooked-joins.md#hooked-joins).
  */
 export function listWriters(member: MemberWriter, tables: ClassifyTables, style: ListStyle): ListWriters {

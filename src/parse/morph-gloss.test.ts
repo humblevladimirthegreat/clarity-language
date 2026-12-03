@@ -435,7 +435,7 @@ describe("morphGlossLine — restrictor -r vs -l", () => {
 });
 
 describe("morphGlossLine — tags, xuen, hewel, pointer anchors", () => {
-  it("every polar particle keeps its reading (polar-inventory.md#polar-particle-fuller-inventory)", () => {
+  it("every polar particle keeps its reading (polar-inventory.md#the-six-polar-words)", () => {
     expectLine("yaol", "y-yes");
     expectLine("yael", "y-sure");
     expectLine("yuol", "y-no");
@@ -457,7 +457,7 @@ describe("morphGlossLine — tags, xuen, hewel, pointer anchors", () => {
     expectLine("zazozon hewel bladozal vowurol.", "z-Azozon | [h-exactly-like | bl-duck] | v-walk");
     expectLine("zohahal gewel blazozon.", "z-house | [g-exactly-like | bl-Azozon]");
   });
-  it("a viewpoint lateral's -r resumes its facing anchor (viewpoint.md#viewpoint-laterals)", () => {
+  it("a viewpoint lateral's -r resumes its facing anchor (viewpoint.md#a-side-of-a-facing-person)", () => {
     expectLine("zazozon vowurol. zalazun vehohel hewuhothazozor.", "z-Azozon | v-walk . z-Alazun | v-sit | h-west-th-←Azozon");
   });
 });

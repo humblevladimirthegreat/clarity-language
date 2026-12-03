@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (4): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #digitless: 2 canonical choices
+- #a-number-with-no-digits: 2 canonical choices
 - #how-many: 2 canonical choices
 - #how-big: 2 canonical choices
 - #exponents: 2 construction homes
@@ -21,7 +21,7 @@ English can leave an amount open (*some*, *a few*), ask for it (*how many?*, *ho
 
 Everyday *three cats* and *the second book* stay in [numbers](/numbers).
 
-### Digitless {#digitless}
+### A number with no digits {#a-number-with-no-digits}
 <a id="digitless-numbers"></a>
 <a id="bare-marker"></a>
 <!-- Agent summary: digitless number = role letter + marker + ending, no digit groups: says the kind of number, gives no value. `ra` unspecified positive amount, specialized to more than one (`gral`), beside `gramol` zero, `grabal` one, exact N; `ru` some negative amount (`zrul`); `ro` some rank (`grol`); `re` some code (`drel`); an exact value keeps its digits. Endings: `-l` / `-m` / `-n` leave the amount, rank, or label unspecified; `-r` = a blank, *some amount*, or *some number* of things you count, in a statement (`zazozon drar vayebel.`), *how many?* in a fill-ask (`yel drar zazozon vayebel.`), with no claim of more than one; `dral` still says more than one. `gram` = soft count, *a few* / *some* (`zogozelx gram vehohel.`) vs `gral` *more than one*. Mass noun + `gral` = *some*, an amount that is not zero (`zedudal gral vehohel.`). `-x` on the noun = a group, `gral` = an amount above one; both may sit on one noun (`zogozelx gral`); plain *some cats* → `-x` alone. *Many*, *few*, *enough*, *too much* = comparatives, not number words. Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed (`zazozon thevum blrul vowurol.` = I saw Azozon walk earlier); written `bl+`; its `l` is a beat of its own. Repeat a number already given → keep a digit (`drager`). -->
@@ -250,7 +250,7 @@ A bare OoM never gives a count. For an exact count inside a band, write a mantis
 >
 > "There are 4000 cats."
 
-### Ambient magnitude (casual) {#ambient-magnitude-casual}
+### An exponent the conversation sets (casual) {#exponent-the-conversation-sets}
 <a id="ambient-magnitude"></a>
 <!-- Agent summary: careful writing: an omitted exponent = ones place (`gragel` = 3); write the exponent when the magnitude matters. Casual measure-heavy talk: a stretch of conversation may set an ambient order of magnitude (often an engineering `e3` / `e6`); numbers written without an exponent are then heard at that magnitude until cancelled. Topic change → new stretch, bare numbers back to ones until an ambient is set again. Written `e0` = ones outright, cancels the ambient. Ambient OoM 3: `g+3` often 3×10³; `g+3e3` three at 10³; `g+3e0` = 3 (`zogozelx g+3e0 vuzuvem.`); `g+e0` = ones band (bare OoM), not ambient thousands. `Ne0` (nonzero mantissa N) insists on ones; formal prose with no ambient rarely needs `e0`: leave it out when ones are already clear. -->
 

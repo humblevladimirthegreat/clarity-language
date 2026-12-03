@@ -176,7 +176,7 @@ describe("sentence-parser synthetic", () => {
     assert.deepEqual(units.map((u) => u.kind), ["predicate"]);
   });
 
-  it("splits a kind word's joined predicate from its noun with /h/ words before or after (label-reach.md#classification-packaging)", () => {
+  it("splits a kind word's joined predicate from its noun with /h/ words before or after (label-reach.md#how-firmly-a-kind-holds)", () => {
     for (const [text, kinds] of [
       ["zazozon godozel gul hual.", ["np", "gCoord", "h"]],
       ["hual zazozon godozel gul.", ["h", "np", "gCoord"]],

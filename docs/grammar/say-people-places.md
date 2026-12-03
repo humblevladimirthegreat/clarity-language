@@ -845,7 +845,7 @@ A resume in `/d/` doesn't give that meaning. `zazozon zalazun zal dazozor vayebe
 ### Cross-role inventory {#cross-role-inventory}
 <!-- Agent summary: point back in another role = the antecedent's whole stem + `-r` under the new role letter (`zodozel vowurol. zowuror gelazem.` = that walk is big; same role: `zodozel vowurol. zodozer gelazem.` = the dog is big). A resume reaches a word of another kind only when no word of its own kind has the stem. Six tables by the antecedent's role, rows by the pronoun's role. Patterns: the antecedent's own kind = the same thing again (*he / she / it*, *do so*, *such*, *thus*); `/z/` `/d/` `/b/` after a verb, adjective, `/w/` word or adverb = it as a thing (*that action*, *that quality*, *that degree*, *that time* or *that manner*); `/y/` = a call after a noun, an exclamation about it after the other four; `/x/` = *going back to …* (after a noun it sets the topic again, after a verb it sets none). -->
 
-**Needs:** [Resume](/pronouns#resume-r) · [Cross-role recast](/resume-sense#cross-role-recast)
+**Needs:** [Resume](/pronouns#resume-r) · [Resuming in a different role](/resume-sense#resuming-in-a-different-role)
 
 English points back from one role at a word said in another: *A dog walks. That walk is big.* In Ageben the word pointed back to is the **antecedent**, and the word that points back is the **pronoun**. The pronoun is a resume, the antecedent's whole stem with `-r`. To point back in another role, keep the stem and `-r` and write the new role letter in front.
 
@@ -857,7 +857,7 @@ Compare *The dog is big* with *That walk is big* after the same first sentence. 
 >
 > "A dog walks. That walk is big."
 
-A resume takes a word of its own kind with that stem when there is one, and reaches a word of another kind only when there is none ([cross-role recast](/resume-sense#cross-role-recast)). No noun in the first sentence has the stem `owuro`, so `zowuror` reaches the verb.
+A resume takes a word of its own kind with that stem when there is one, and reaches a word of another kind only when there is none ([cross-role recast](/resume-sense#resuming-in-a-different-role)). No noun in the first sentence has the stem `owuro`, so `zowuror` reaches the verb.
 
 Each table below starts from the antecedent's role, and its rows give the pronoun's role. The mechanism is the same `-r` in every row. Learn the rows by three patterns that run through the tables:
 
@@ -1197,7 +1197,7 @@ Examples:
 ### Compass directions as moves in the talk {#arrow-roots-as-talk-moves}
 <!-- Agent summary: *east* / *west* / *southwest* as a move in the talk, not a map point = the published arrow root bare (no `th` + facing person); the table's forms are on `-m`: `ahom` progress (the talk moves on; linker `xahom` therefore: `zazozon vowurol. xahom zalazun veruvol.`), `ewuhom` return (the talk comes back), `uzuhom` retreat (the talk pulls back). The same root as a map heading: `yol vowurol hahol.` = walk east. `urol` = a heading in general, *compass / direction* (root `uro`). Ahead / back / left / right from a body still take `th` + the facing person (`yol vowurol honuhothawan.` = walk ahead). -->
 
-**Needs:** [Arrow rose](/viewpoint#arrow-rose-compass-vs-face) · [Linking sentences](/sentence-linkers#sentence-linkers)
+**Needs:** [The eight arrow roots](/viewpoint#the-eight-arrow-roots) · [Linking sentences](/sentence-linkers#sentence-linkers)
 
 English uses direction words for where a talk is going: it *moves on*, *comes back*, *pulls back*. Ageben does this with three of the arrow roots, the ones for *east*, *west* and *southwest*. When one of them names a move in the talk and not a point on a map, write the published root *bare*: no `th` after it, and no person whose facing counts.
 

@@ -125,7 +125,7 @@ zazozon vowurol hal.
 zazozon vowurol vul.
 = Azozon is not walking.
 
-# R4b-24: vaem vul denies each item, as vael vul (set-joins.md#exclusivity-and-denying-a-whole-list). my12 + my13 clash; my12 alone: follows Azozon runs gives no.
+# R4b-24: vaem vul denies each item, as vael vul (set-joins.md#and-or-and-denying-a-whole-list). my12 + my13 clash; my12 alone: follows Azozon runs gives no.
 @ my12
 zazozon vowurol veruvol vaem vul.
 = Azozon does not walk and/or run (neither).

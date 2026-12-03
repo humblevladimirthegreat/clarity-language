@@ -51,7 +51,7 @@ describe("resolve — content anaphors (pronouns.md#resume-r)", () => {
     assert.equal(noun?.antecedent?.raw, "dodozel");
   });
 
-  it("recasts a word of another kind only when none of its own kind has the stem (resume-sense.md#cross-role-recast)", () => {
+  it("recasts a word of another kind only when none of its own kind has the stem (resume-sense.md#resuming-in-a-different-role)", () => {
     const { anaphors } = resolveOf("zazozon vehohel. zalazun vazozor.");
     assert.equal(anaphors.find((a) => a.pronoun.raw === "vazozor")?.antecedent?.raw, "zazozon");
   });
@@ -157,7 +157,7 @@ describe("resolve — role pointers (pronouns.md#role-pointers)", () => {
     assert.deepEqual(pointers("zazozon vowurol. d[zalazun veruvol] vayebel. zwuzer vehohel."), ["zwuzer→zazozon"]);
   });
 
-  it("is no holder and no facing anchor: a seam resumes the person (viewpoint.md#viewpoint-laterals)", () => {
+  it("is no holder and no facing anchor: a seam resumes the person (viewpoint.md#a-side-of-a-facing-person)", () => {
     assert.throws(() => parseText("zazozon vowurol. zalazun theyemaxar vudurul."));
     assert.throws(() => parseText("zazozon vowurol. zalazun vehohel howuhethwuzer."));
     const lateral = resolveOf("zazozon vowurol. zalazun vehohel hewuhothazozor.").anaphors.find((a) => a.pronoun.raw === "hewuhothazozor");
@@ -252,7 +252,7 @@ describe("resolve — span and number anaphors", () => {
     assert.equal(num!.antecedent?.raw, "z+3");
   });
 
-  it("digitless z=+ is not a resume; under question it is a fill-ask (digitless-exponents.md#digitless)", () => {
+  it("digitless z=+ is not a resume; under question it is a fill-ask (digitless-exponents.md#a-number-with-no-digits)", () => {
     const statement = resolveOf("z+3 vuwalal. z=+ vayul.");
     assert.equal(statement.anaphors.some((a) => a.kind === "number"), false);
     const question = resolveOf("yel zogozelx g=+ vayul.");

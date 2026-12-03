@@ -645,7 +645,7 @@ You can add more than one of these words to a sentence. Start with how often, th
 ### Habit, triggered by {#habit}
 <!-- Agent summary: *habit / triggered by* → several jobs; say which. Cue produces the act → `thewom` right before the hinge, cue in the hinge's `bl-` word: `thahum` = the cue is a fact (`zazozon vowurol thewom thahum blerulal.`), `thohem` = cue not claimed (`zazozon vowurol thewom thohem blerulal.`). No `thewom` = the reason only, nothing on how it leads to the act (`zazozon vowurol thahum blerulal.`). Other jobs: how often `hual` / `huam`; only when = occasion + `hal`; kind of person = reach vowel on the label, not CAUSE; used to = `hual` + `helam`; no outside cue = CAUSE with the doer resumed; a chosen if-then = `thagom` + `thohem`. -->
 
-**Needs:** [CAUSE](/cause#mechanism) · [Because](/because-and-iff#choosing-a-hinge) · [If](/causation#if) · [Always](/restrictors) · [Only when](/restrictors) · [How a label holds](/label-reach#classification-packaging) · [Used to](say-tense.md#used-to) · [PLAN](/intention#plan-predict)
+**Needs:** [CAUSE](/cause#mechanism) · [Because](/because-and-iff#choosing-a-hinge) · [If](/causation#if) · [Always](/restrictors) · [Only when](/restrictors) · [How a label holds](/label-reach#how-firmly-a-kind-holds) · [Used to](say-tense.md#used-to) · [PLAN](/intention#plan-predict)
 
 English *habit*, *I have a habit of* and *triggered by* cover several things, among them how often the act repeats, what cues it, and whether that is who you are. Say the one you mean. When a cue is how the act is produced, put **`thewom`** (CAUSE) right before the hinge, and the cue in the hinge's `bl-` word. The hinge is `thahum` when the cue is a fact, and `thohem` when you don't claim it holds.
 

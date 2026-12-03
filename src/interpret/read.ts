@@ -159,7 +159,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   for (const w of unit.modifiers) modifier(w, here, detail);
   const hosted = hostedTerm(unit.hosted, here, clause, undefined, key);
   if (hosted) detail.hosted = hosted;
-  // A `/h/` resume (`hazozor`, *there, where Azozon is*) names the earlier thing it resumes (resume-sense.md#cross-role-recast):
+  // A `/h/` resume (`hazozor`, *there, where Azozon is*) names the earlier thing it resumes (resume-sense.md#resuming-in-a-different-role):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term.
   else if (key === "unit:h" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
   here.reading.claim.details.push(detail);
@@ -352,7 +352,7 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
 }
 
 /**
- * The noun list a hook right after its join word belongs to (list-structure.md#shared-after-the-join): "A hook right
+ * The noun list a hook right after its join word belongs to (list-structure.md#a-word-for-the-whole-list): "A hook right
  * after the join word is SHARED, like an adjective there: it belongs to every item." The parser keeps it a clause unit,
  * so the reader puts its detail with the list's SHARED details, each item's (`distribute`).
  */

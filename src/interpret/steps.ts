@@ -76,7 +76,7 @@ export function claimMemberLists(target: Claim, reading: Reading | undefined): M
   return out;
 }
 
-/** A list member as it stands in the claim: its own details and the SHARED ones after the join (list-structure.md#shared-after-the-join). */
+/** A list member as it stands in the claim: its own details and the SHARED ones after the join (list-structure.md#a-word-for-the-whole-list). */
 export function asMember(member: Term, list: ListTerm): Term {
   const shared = list.sharedDetails ?? [];
   if (!shared.length || !("details" in member)) return member;

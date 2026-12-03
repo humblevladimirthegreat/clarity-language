@@ -164,7 +164,7 @@ const BLANK_MARKER = new Map(
 );
 
 /**
- * A digitless number on **-r**, its marker alone (digitless-exponents.md#digitless): a fill-ask blank under a question,
+ * A digitless number on **-r**, its marker alone (digitless-exponents.md#a-number-with-no-digits): a fill-ask blank under a question,
  * else *some number* (`g-how-many` → `grar`, `d-some-amount` → `drar`, `b-which-place` → `bror`).
  */
 function blankCandidates(core: string): string[] {

@@ -319,7 +319,7 @@ For example, the second question in `yel zarx vowurol. yel zazozon zalazun zol.`
 
 **Not the same job as:** the `-n` that ends a proper name ([word ending](/proper-names#proper-name--n)).
 
-**Related form:** fill-ask length uses [join `-r`](/fill-ask-roles#fill-ask-arity).
+**Related form:** a join that ends in `-r` asks the listener to fill a blank, and the number of items you list before it changes what it asks ([join `-r`](/fill-ask-roles#fill-ask-arity)).
 
 #### Rank: single-item (under question)
 

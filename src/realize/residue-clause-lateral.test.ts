@@ -30,7 +30,7 @@ describe("realizer: spans among a noun's words (spans.md#pos)", () => {
 
 describe("realizer: predicates that host a party", () => {
   it("writes the identity overlay's degree word (longer-chains.md)", () => same("zagayul welazem gorel blazozon."));
-  it("writes a named lateral's hosted party (viewpoint.md#viewpoint-laterals)", () => same("zanal gewuhothazozon bledalol."));
+  it("writes a named lateral's hosted party (viewpoint.md#a-side-of-a-facing-person)", () => same("zanal gewuhothazozon bledalol."));
   it("writes a rank's party (generations.md)", () => same("zeyel guvugel growamol blazozon."));
 });
 

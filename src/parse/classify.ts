@@ -503,7 +503,7 @@ export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
   return word.reading === "ordinary" && family.kind === "content";
 }
 
-/** Arrow-rose roots (viewpoint.md#arrow-rose-compass-vs-face); `DIR th e` on these is a landmark lateral. */
+/** Arrow-rose roots (viewpoint.md#the-eight-arrow-roots); `DIR th e` on these is a landmark lateral. */
 export const arrowRoots = closedDerived(
   () =>
     new Set([
@@ -546,7 +546,7 @@ function labelReach(word: MorphWord, tables: ClassifyTables): MorphWord | undefi
 
 /**
  * `ROOT th V C V` + ending: the emotion tail on a sake root (how-you-feel.md#feeling-word);
- * on any other root the same letters are a viewpoint lateral `DIR th ANCHOR` (viewpoint.md#viewpoint-laterals).
+ * on any other root the same letters are a viewpoint lateral `DIR th ANCHOR` (viewpoint.md#a-side-of-a-facing-person).
  */
 function tailLateral(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;

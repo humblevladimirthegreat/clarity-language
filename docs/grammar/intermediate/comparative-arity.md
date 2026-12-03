@@ -83,7 +83,7 @@ Here is one sentence for each case:
 
 **Compare with:** a rank join with no shared adjective is an ordinary [rank join](rank-joins.md#rank-joins), which says which item matters more (*A matters more than B*). Add the shared `/ɡ/` when you mean *more ADJ than*.
 
-Two English phrasings are easy to mix up here. *Not as challenging as* says the first name is below the second, so it is `zuol`. *No more challenging than* says less: the first name is below the second or tied with them. For that one, write the whole `zol` comparison as usual, then put `zul` (*not*) after it, the way you [deny a whole list](set-joins.md#exclusivity-and-denying-a-whole-list).
+Two English phrasings are easy to mix up here. *Not as challenging as* says the first name is below the second, so it is `zuol`. *No more challenging than* says less: the first name is below the second or tied with them. For that one, write the whole `zol` comparison as usual, then put `zul` (*not*) after it, the way you [deny a whole list](set-joins.md#and-or-and-denying-a-whole-list).
 
 > `zalazun zazozon zuol gamahum.`
 >
@@ -164,7 +164,7 @@ After the verb, `hahunom` is an ordinary *how* they walk and ranks nothing.
 ### Amount scale (`gral`) {#amount-scale}
 <!-- Agent summary: rank how many or how much = names, rank join, digitless `gral` as the shared word (after a rank join = *by amount*), then the verb: `zogozelx zodozelx zol gral vuzuvem.` = there are more cats than dogs; `zuol` = fewer (`zogozelx zodozelx zuol gral vuzuvem.`); `zoel` = as many as (`zogozelx zodozelx zoel gral vuzuvem.`). The same `gral` for counted and measured nouns (`zedudal zogudal zol gral vuzuvem.` = there is more tea than coffee). `gral` = you counted or measured; open `gram` = a rough impression, *it looks like more* (`zogozelx zodozelx zol gram vuzuvem.`). How many more = the difference in a `bl-` word right after `gral`, no unit noun for a count (`zogozelx zodozelx zol gral blragel vuzuvem.` = three more cats than dogs). Another digitless number names the scale of its own kind: `grol` by placing (`zazozon zalazun zoel grol vavurol.` = tied for place), `grul` by a negative amount, `grel` by code. Near misses: after set join `a` the shared `gral` describes each item (`zogozelx zodozelx zal gral vuzuvem.` = several cats and several dogs); a named quantity (weight, time) takes its own word (`garolem`, `godurom`). -->
 
-English *more cats than dogs* ranks the cats and the dogs by how many there are. The rank join stays the same, and the shared word is **`gral`**, a [digitless number](digitless-exponents.md#digitless): a number word that gives no value. After a rank join it means *by amount*.
+English *more cats than dogs* ranks the cats and the dogs by how many there are. The rank join stays the same, and the shared word is **`gral`**, a [digitless number](digitless-exponents.md#a-number-with-no-digits): a number word that gives no value. After a rank join it means *by amount*.
 
 > `zogozelx zodozelx zol gral vuzuvem.`
 >

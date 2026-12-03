@@ -831,12 +831,12 @@ describe("solve: faithfulness (the 2026-11-19 triage, fixture solve-faithful)", 
     }
   });
 
-  it("aem needs at least one (set-joins.md#exclusivity-and-denying-a-whole-list, row 20)", async () => {
+  it("aem needs at least one (set-joins.md#and-or-and-denying-a-whole-list, row 20)", async () => {
     assert.equal((await follows(turns(["a", "f9"], ["a", "f10"]), q("zazozon veruvol."), base)).verdict, "yes");
     assert.deepEqual(await clashSets(turns(["a", "f9"], ["a", "f10"], ["a", "f11"])), [["t:0.0", "t:0.1", "t:0.2"]]);
   });
 
-  it("a question that denies a list asks about each item (set-joins.md#exclusivity-and-denying-a-whole-list, rows 4 and 21)", async () => {
+  it("a question that denies a list asks about each item (set-joins.md#and-or-and-denying-a-whole-list, rows 4 and 21)", async () => {
     const said = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
     const ask = async (texts: string[], asked: string) => {
       const a = await follows(said(...texts), q(asked), base);

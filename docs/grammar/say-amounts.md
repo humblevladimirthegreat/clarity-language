@@ -338,7 +338,7 @@ English *always*, *usually*, *often* and *sometimes* sit on a scale from every t
 | *monthly* | `herom blual gamalom` |
 | *annually* | `herom blual govuvam` |
 
-The one-word rows are the restrictors, and their vowels and endings work as they do on joins. `hual` has the vowels of `zual` *everything*, and bare `hal` is *never*. The open ending `-m` adds *as far as I know* (`huam`, `ham`), and `-r` is some time you aren't naming (`har`). `har` says there is some occasion; it does not mean *often*.
+The one-word rows are the restrictors, and their vowels and endings work as they do on joins. `hual` has the vowels of `zual` *everything*, and bare `hal` is *never*. The open ending `-m` adds *as far as I know*: `huam` is *always, as far as I know*, which English usually says as *usually* or *as a rule*, and `ham` is *never, as far as I know*. The ending `-r` is some time you aren't naming (`har`). `har` says there is some occasion; it does not mean *often*.
 
 *Often* is a comparison against the usual: the PATTERN bar `thubom`, the rank word `zol`, then the frequency scale `hral`.
 
@@ -603,13 +603,13 @@ Use **`harum`** for *until* / *till*, **`huvahum`** for *by*, **`habam`** for *b
 
 The hinge's clause must already be a command, a request, a prohibition or a plan, or carry a channel of its own. `zazozon thebam vowurol harum blazurom grabal` is *I hear Azozon walks until tomorrow*, and with `thebam` taken out it is not a sentence.
 
-### Date as books vs event-when
+### The two jobs of a date
 <a id="as-of-vs-clock"></a>
 <!-- Agent summary: an English date either says when the event happened or sets the “now” that a leftover, a climate, a plan or a forecast is scored against. Event-when = bare `h_#…` / `h_…`. Scoring “now” = *as-of* (`henam` / `hunom` plus `/b/`) with the date on that hinge (`henam bl_#22,7`); do not also write a spare `h_#22,7` for the same snapshot. A clock time, *before* or *after* may sit beside *as-of*: the two say different things (`zazozon henam bl_#22,7 habam bludurul vehohel al bohahal.`). -->
 
 **Needs:** [Time](/digit-strings#time) · [*as-of*](/as-of#as-of)
 
-An English date can do two jobs. It can say when the event happened, or it can set the “now” that a leftover, a climate, a plan or a forecast is scored against. To say when the event happened, write a bare `h_#…` / `h_…`. The scoring “now” is [*as-of*](/as-of#as-of) (`henam` / `hunom` plus `/b/`): put the date on that hinge (`henam bl_#22,7`), and do not also write a spare `h_#22,7` for the same snapshot.
+An English date can do two jobs. It can say when the event happened, or it can set the “now” that the sentence is measured from: what is still left over at that date, what pattern holds then, and what is planned or forecast from it. To say when the event happened, write a bare `h_#…` / `h_…`. That “now” is [*as-of*](/as-of#as-of) (`henam` / `hunom` plus `/b/`): put the date on that hinge (`henam bl_#22,7`), and do not also write a spare `h_#22,7` for the same snapshot.
 
 A clock time, *before* or *after* may sit beside *as-of*, since the two say different things: `zazozon henam bl_#22,7 habam bludurul vehohel al bohahal` is *As of 22 July, Azozon is sitting in a house before the departure*.
 
@@ -641,7 +641,7 @@ When you brainstorm, number the candidates (*problem 1*, *solution 2*, *goal 3*)
 
 Unnumbered `zobevam` is just *a problem* and names no candidate in a set, so write `g#N` when brainstorming. `-l` on the first two roots keeps the everyday sense (`zobeval` *a puzzle piece*; `zegewol` *a key*; `vegewol` *to unlock*). Reframing the *same* situation is different wording of one frame and takes no second digit.
 
-**Compare with:** discourse *point N:* uses free `x#N` ([number as discourse](/number-roles#number-as-discourse-marker-by-marker)), a continue. Numbered alternatives are problem / solution / goal nouns plus `g#N`. Clause *so that* is [`thovam`](/dependents#so-that), not `oval`.
+**Compare with:** discourse *point N:* uses free `x#N` ([number as discourse](/number-roles#number-as-discourse-marker-by-marker)), a label on the point that stands outside the sentence's own roles. Numbered alternatives are problem / solution / goal nouns plus `g#N`. Clause *so that* is [`thovam`](/dependents#so-that), not `oval`.
 
 ## Practice {#practice}
 

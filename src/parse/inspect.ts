@@ -376,7 +376,7 @@ export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
     return { line: "holder (whose view the clause reports)", href: "holder.html#naming-a-holder" };
   }
   if (family.kind === "x" && family.xFamily === "lateral") {
-    return { line: "viewpoint lateral", href: "viewpoint.html#viewpoint-laterals" };
+    return { line: "viewpoint lateral", href: "viewpoint.html#a-side-of-a-facing-person" };
   }
   if (family.kind === "x" && family.xFamily === "ability") {
     if (word.reading === "greeting") {

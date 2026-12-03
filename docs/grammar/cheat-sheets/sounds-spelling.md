@@ -76,7 +76,7 @@ Rows are in alphabetical order: the ten digit letters first (1 to 9, then 0), th
 | Optional `l` after `/ɡ/` | [adjective before the noun](/left-bound-adjectives#left-bound-adjectives) | B |
 | Optional `l` after `/b/` | [`bl-`](/clause#extra-nouns): completes the word right before it | B |
 | Root(s) | vowel-first; a [dictionary compound](/phonotactics#phonotactics) is one long root (`ebaheha` *bedroom*); a root after a root is joined by mid-word `x` ([compounds](/compounds)) | I |
-| Mid-word `th` | the stance seam: [reach](/label-seams#reach-vowels), [sakes](/sakes), [viewpoint](/viewpoint#viewpoint-laterals) | I |
+| Mid-word `th` | the stance seam: [reach](/label-seams#reach-vowels), [sakes](/sakes), [viewpoint](/viewpoint#a-side-of-a-facing-person) | I |
 | `-l` / `-m` / `-n` / `-r` | the [word ending](/word-endings) | B |
 | `-ln` | [one of a name](/proper-names#name-instance--ln) | I |
 | `-x` | [plural / associates](/plurality), after the ending | B |
@@ -115,8 +115,8 @@ Ten letters also start a [digit syllable](/numbers#counts); the table is under [
 
 | Feature | What it means | Stage |
 |---------|---------------|-------|
-| [One vowel per letter](/singability#singability-constraints) | stacked vowels are separate syllables | A |
-| [No stress in spelling](/singability#singability-constraints) | rhythm may stress a beat | A |
-| [Voiced preferred](/singability#singability-constraints) | unvoiced is style only | A |
+| [One vowel per letter](/singability#word-shapes-that-are-easy-to-sing) | stacked vowels are separate syllables | A |
+| [No stress in spelling](/singability#word-shapes-that-are-easy-to-sing) | rhythm may stress a beat | A |
+| [Voiced preferred](/singability#word-shapes-that-are-easy-to-sing) | unvoiced is style only | A |
 | [Vowel pitch in song](/singability#one-note) | dropped: the melody owns the pitch | A |
-| [Legal clusters](/singability#singability-constraints) | `gl-`; `bl-`, with a [syllabic `l`](/phonotactics#syllabic-l) before `r` / `w`; role letter + `r` (number) or + `w` (tag); `-lx` `-mx` `-nx` `-rx`; `-ln`; `-rl` `-rm` `-rth`; clusters in a [place-name root](/place-name-roots#place-name-roots) | A |
+| [Legal clusters](/singability#word-shapes-that-are-easy-to-sing) | `gl-`; `bl-`, with a [syllabic `l`](/phonotactics#syllabic-l) before `r` / `w`; role letter + `r` (number) or + `w` (tag); `-lx` `-mx` `-nx` `-rx`; `-ln`; `-rl` `-rm` `-rth`; clusters in a [place-name root](/place-name-roots#place-name-roots) | A |

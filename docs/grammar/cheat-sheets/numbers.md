@@ -108,10 +108,10 @@ Drop every digit and the word says what kind of number, not its value. With `-r`
 <!-- cheat-sheet: numbers -->
 | Marker | Writing | Unspecified | Stage |
 |--------|---------|-------------|-------|
-| [`ra`](/digitless-exponents#digitless) | `…+` | positive amount, specialized to *more than one* | I |
-| [`ru`](/digitless-exponents#digitless) | `…-` | a negative amount | I |
-| [`ro`](/digitless-exponents#digitless) | `…#` | a rank from the start | I |
-| [`re`](/digitless-exponents#digitless) | `…_` | a digit-string or label | I |
+| [`ra`](/digitless-exponents#a-number-with-no-digits) | `…+` | positive amount, specialized to *more than one* | I |
+| [`ru`](/digitless-exponents#a-number-with-no-digits) | `…-` | a negative amount | I |
+| [`ro`](/digitless-exponents#a-number-with-no-digits) | `…#` | a rank from the start | I |
+| [`re`](/digitless-exponents#a-number-with-no-digits) | `…_` | a digit-string or label | I |
 
 <!-- cheat-sheet: numbers -->
 | Ageben | Use | English | Stage |
@@ -122,10 +122,10 @@ Drop every digit and the word says what kind of number, not its value. With `-r`
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [A few](/digitless-exponents#digitless): open `gram` | `zogozelx gram vehohel.` | *A few cats sit.* | I |
-| [Some, on a mass noun](/digitless-exponents#digitless) | `zedudal gral vehohel.` | *Some tea sits there.* | I |
-| [Some amount](/digitless-exponents#digitless) | `zazozon drar vayebel.` | *Azozon sees some number of them.* | I |
-| [How many?](/digitless-exponents#digitless) | `yel drar zazozon vayebel.` | *How many does Azozon see?* | I |
+| [A few](/digitless-exponents#a-number-with-no-digits): open `gram` | `zogozelx gram vehohel.` | *A few cats sit.* | I |
+| [Some, on a mass noun](/digitless-exponents#a-number-with-no-digits) | `zedudal gral vehohel.` | *Some tea sits there.* | I |
+| [Some amount](/digitless-exponents#a-number-with-no-digits) | `zazozon drar vayebel.` | *Azozon sees some number of them.* | I |
+| [How many?](/digitless-exponents#a-number-with-no-digits) | `yel drar zazozon vayebel.` | *How many does Azozon see?* | I |
 | [How many cats?](/digitless-exponents#how-many) | `yel dogozelx grar zazozon vayebel.` | *How many cats does Azozon see?* | I |
 | [Which place?](/digitless-exponents#how-many) | `yel el bror zalazun vehohel.` | *Which place does Alazun sit in?* (first, second, and so on) | I |
 | [How big?](/digitless-exponents#how-big): blank on `/w/` | `yel wrar gelazem zodozel.` | *How big is the dog?* | I |
@@ -488,9 +488,9 @@ Only kin make generations: friends and bosses are [social relations](/social-tie
 | This | vs | That |
 |------|----|------|
 | `gragel` *three* ([a count](/numbers#counts)) | | `grogel` *the third* ([a rank](/numbers#ordinals)) |
-| `gral` *more than one* ([an amount](/numbers#more-than-one)) | | `zogozelx` *cats* ([a group, with `-x`](/digitless-exponents#digitless)) |
-| `gram` *a few* ([a soft count](/digitless-exponents#digitless)) | | `gral` *more than one* ([a firm one](/numbers#more-than-one)) |
-| `grar` *how many?* ([a blank](/digitless-exponents#how-many)) | | `drager` *those three again* ([a resume, needs a digit](/digitless-exponents#digitless)) |
+| `gral` *more than one* ([an amount](/numbers#more-than-one)) | | `zogozelx` *cats* ([a group, with `-x`](/digitless-exponents#a-number-with-no-digits)) |
+| `gram` *a few* ([a soft count](/digitless-exponents#a-number-with-no-digits)) | | `gral` *more than one* ([a firm one](/numbers#more-than-one)) |
+| `grar` *how many?* ([a blank](/digitless-exponents#how-many)) | | `drager` *those three again* ([a resume, needs a digit](/digitless-exponents#a-number-with-no-digits)) |
 | `hragel` *three times* ([a factor](/number-roles#number-as-adverb-by-marker)) | | `h_15,30` *at 15:30* ([a clock time](/digit-strings#time)) |
 | `hragel` *three times* ([a count of times](/number-roles#number-as-adverb-by-marker)) | | `hrogel` *for the third time* ([which time](/number-roles#number-as-adverb-by-marker)) |
 | `grodol` *the second* ([from the start](/numbers#ordinals)) | | `gruodol` *second from the end* ([from the end](/stacked-markers#from-the-end)) |

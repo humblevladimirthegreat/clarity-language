@@ -65,7 +65,7 @@ describe("steps: infer", () => {
     assert.equal(claimMemberLists(together.claim, together).size, 0);
   });
 
-  it("list-structure.md#shared-after-the-join: a member takes the SHARED details after the join", () => {
+  it("list-structure.md#a-word-for-the-whole-list: a member takes the SHARED details after the join", () => {
     const list = role("[z-cat | z-dog | z-and | g-small] | v-sleep", "z");
     assert.ok(memberList(list));
     const shared = list.sharedDetails ?? [];

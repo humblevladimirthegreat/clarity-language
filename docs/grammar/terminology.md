@@ -378,7 +378,7 @@ A full sentence that fills a [stand-in](#stand-in) slot (`darl` / `barl` / `derl
 
 Number word with marker and ending but no digit groups.
 
-[How many and how big](/digitless-exponents#digitless)
+[How many and how big](/digitless-exponents#a-number-with-no-digits)
 
 ### Digitless exponent
 
@@ -1100,7 +1100,7 @@ Join / restrictor `-r` (*something* / *sometimes*); fill-ask under question. Wit
 
 DIR × ANCHOR; the anchor sets the facing (person or oriented object, or a role pointer on `-r`); the ending refers to the anchor, not DIR.
 
-[Left, right, and facing](/viewpoint#viewpoint-laterals)
+[Left, right, and facing](/viewpoint#a-side-of-a-facing-person)
 
 ### Vocative
 

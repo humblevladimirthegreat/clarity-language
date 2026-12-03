@@ -1,4 +1,4 @@
-# Solver fixture: a whole-list denial, "not both" (set-joins.md#exclusivity-and-denying-a-whole-list).
+# Solver fixture: a whole-list denial, "not both" (set-joins.md#and-or-and-denying-a-whole-list).
 # Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
 # w1 denies the closed list as one item; w2 and w3 together clash with it, either alone does not.
 

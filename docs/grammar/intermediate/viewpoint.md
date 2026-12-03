@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (5): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #viewpoint-laterals: 1 construction home, 1 interpreter row, 1 interpreter class
+- #a-side-of-a-facing-person: 1 construction home, 1 interpreter row, 1 interpreter class
 - #landmark-facing: 2 rejections
 Inbound links: npm run page-refs -- viewpoint.md
 -->
@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- viewpoint.md
 
 Ageben's eight arrow roots name compass headings (*west*), and with `th` and a facing person they name a side of that person (*Azozon’s left*). Gravity *up* / *down* needs no facing person, since everyone shares it. Later sections add a landmark (*left of the tree*) and the landmark's own front (*behind the house*), and say which part of the compound takes the ending.
 
-### Viewpoint laterals (`DIR` × anchor) {#viewpoint-laterals}
+### A side of a facing person {#a-side-of-a-facing-person}
 <a id="spatial-laterals"></a>
 <a id="my-left-your-left"></a>
 <!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th` + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r` (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th` after one starts a sake word. -->
@@ -88,7 +88,7 @@ The table lists the parts of a viewpoint lateral in the order you write them. Po
 
 **Compare with:** naming a doer from an event puts `w`, a reach vowel, and a part consonant before the stem ([role compounds](/roles#role-compounds): `zwuzuvuvul`). A viewpoint lateral has a direction root before `th` and a facing person after it.
 
-### Arrow rose (compass vs face)
+### The eight arrow roots {#the-eight-arrow-roots}
 <!-- Agent summary: eight arrow roots; bare = compass heading, with `th` + a facing person = that direction from the person's body: `onuhol` north / ahead, `azuhol` south / back, `ahol` east / right, `ewuhol` west / left, `unuhol` northeast / forward-right, `anuhol` northwest / forward-left, `ozuhol` southeast / back-right, `uzuhol` southwest / back-left. `yol vowurol honuhol.` = walk north; `yol vowurol honuhothawan.` = walk ahead (the listener's facing). Memory aid: forward diagonals `unuho` / `anuho` share `n` with `onuho`, back diagonals `ozuho` / `uzuho` share `z` with `azuho`. Indoor headings may follow a local map (building north); for directions from a body, name the viewpoint (`hewuhothazozon`) or use the listener (`hewuhothawan`). -->
 
 The examples above used *west* / *left*. The other seven arrow roots work the same way: alone, each is a compass heading; with `th` and a facing person, it is that direction from the person’s body. North is the way the person faces, so the root for *north* is also the root for *ahead*:
@@ -264,7 +264,7 @@ The table sets the patterns side by side. Its third row, with `e` after `th`, is
 | DIR + **`th`** + **`e`** + `/b/` | that point on the landmark’s own rose | `gazuhothel blohahal` *behind the house* |
 | **complex `/ɡ/` + `/b/`** | region on a side of a landmark | `gewuhothazozon bledalol` *left of the tree, from Azozon’s view* |
 
-### The landmark's own front (DIR + `th` + `e`) {#landmark-facing}
+### The landmark's own front {#landmark-facing}
 <!-- Agent summary: landmark's own front = arrow root + `th` + `e` (in place of a facing person) + ending, landmark in a `bl-` word right after it: `zodozel vehohel gazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house. `e` = label reach `the` on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th` + `e` word always takes a `/b/` landmark. -->
 
 English *behind the house* means the house's own back, which is neither a compass heading nor the speaker's back. Here the landmark is also the one whose facing counts. Write the arrow root, then `th`, then **`e`** in place of a facing person, then the ending. Put the landmark in a `bl-` word right after it.

@@ -939,7 +939,7 @@ export class Translator {
    * the claim a question is matched against, and the list whose members each act; undefined for any other shape.
    * - R1-8: two names before `zol`, `more(S, A, B)`, the scale with its degree (comparative-arity.md#amount-scale).
    * - R4c decision 3: three or more before `zol`, `more(S, Xi, Xj)` for each i < j in text order; `zaol` sorts low to
-   *   high, so each later name ranks higher (list-structure.md#shared-after-the-join).
+   *   high, so each later name ranks higher (list-structure.md#a-word-for-the-whole-list).
    * - R4c-1: one name before `zol`, the superlative `most(S, A)` (comparatives.md#superlatives); a `/w/` degree goes to
    *   the notes.
    * - D22: an ordinal on `/w/` there is a place on the scale, `place(S, A, N)` (comparative-arity.md#place-on-a-scale);
@@ -1039,7 +1039,7 @@ export class Translator {
    * object stays its own (`verbs`, the claim with each verb as its own claim).
    * - R4d-9 (verb-and-stance-joins.md#vp-clause-forms): `holds(V_k(..)) :- on(Id).` per verb (`zazozon vowurol veruvol
    *   val.`); a member list in a role takes row 11 per verb.
-   * - R4c-5 (list-structure.md#shared-after-the-join): a SHARED `/h/` adverb, or a `/d/` or `/b/` after the join (the
+   * - R4c-5 (list-structure.md#a-word-for-the-whole-list): a SHARED `/h/` adverb, or a `/d/` or `/b/` after the join (the
    *   `verbShared` link), is in each verb's term.
    * - R4d-10 (list-structure.md#respectively): `wubam` on the verb list pairs it with a role's list by index, row 11
    *   paired: `holds(V_k(z(X), ..)) :- member(ls(Id, z), X, k), on(Id).` (`paired`), with no list-term claim.
@@ -1166,7 +1166,7 @@ export class Translator {
    * dt(..))`, as the word on one noun is. The details, when every member is a first-mention noun of an asserted claim.
    */
   sharedDetails(list: ListTerm, ctx: Ctx): Detail[] | undefined {
-    // R4c-5 (list-structure.md#shared-after-the-join): a hosting `/ɡ/` word, a SHARED hook, or a likeness with its model, too.
+    // R4c-5 (list-structure.md#a-word-for-the-whole-list): a hosting `/ɡ/` word, a SHARED hook, or a likeness with its model, too.
     const all = list.sharedDetails ?? [];
     const each = (d: Detail): boolean => d.values.role === "distribute" && (d.key === "slot:adj" || d.key === "hookJob:genitive" || (d.key === "overlay:likeness:g" && !!d.hosted));
     const shared = all.length && all.every(each) ? all : undefined;

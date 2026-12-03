@@ -109,7 +109,7 @@ const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
   "joinSeries:u:kind": { family: "binder", reach: "clause", anchor: "universals-domains.md#universals-domains-generics" },
   "slot:newMember": { family: "binder", reach: "clause", anchor: "joins.md#everything-ua" },
   "joinSeries:uo": { family: "binder", reach: "clause", anchor: "rank-joins.md#invert-u-stacks" },
-  "joinSeries:ue": { family: "polarity", reach: "list", anchor: "set-joins.md#exclusivity-and-denying-a-whole-list" },
+  "joinSeries:ue": { family: "polarity", reach: "list", anchor: "set-joins.md#and-or-and-denying-a-whole-list" },
   "ask:yesNo": { family: "force", reach: "clause", anchor: "questions.md#question" },
   "ask:fillAsk": { family: "force", reach: "clause", anchor: "questions.md#fill-ask" },
   "ask:rhetorical": { family: "force", reach: "clause", anchor: "more-turn-words.md#rhetorical" },

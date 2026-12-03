@@ -16,7 +16,7 @@ function resumeKind(pos: Pos | undefined): string | undefined {
 
 /**
  * A resume binds the most recent word with its stem and its own kind, else the most recent of any kind (a recast);
- * a `-rl` / `-rm` pin narrows both (resume-sense.md#resume-sense, resume-sense.md#cross-role-recast).
+ * a `-rl` / `-rm` pin narrows both (resume-sense.md#resume-sense, resume-sense.md#resuming-in-a-different-role).
  */
 export function bindContent(ctx: Ctx, pronoun: LexWord): void {
   const holder = holderRoots(pronoun);

@@ -49,7 +49,7 @@ Ageben already has grammar for each of these, and its parser gives one reading p
 
 Three properties do the work:
 
-- **One parse.** Fences close lists explicitly ([joins](/joins#join-type-vowel-series)). [SHARED](/list-structure#shared-after-the-join) says when an adjective covers every item. [Scope islands](/scope-islands#scope-islands) limit a binder. The parser reports any reading no rule picks between (`--check-ambiguity`).
+- **One parse.** Fences close lists explicitly ([joins](/joins#join-type-vowel-series)). [SHARED](/list-structure#a-word-for-the-whole-list) says when an adjective covers every item. [Scope islands](/scope-islands#scope-islands) limit a binder. The parser reports any reading no rule picks between (`--check-ambiguity`).
 - **Ending and vowel scales carry meaning a spec needs.** On a list, a restrictor, or a universal fence, closed **-l** vs open **-m** is exhaustive vs non-exhaustive. On a say word it is the source: **-l** a rule, **-m** a person, **-r** nobody, i.e. custom. On a stance it is how settled the thing is.
 - **The tools that read meaning already exist.** The interpreter gives one reading per clause (the bare claim and the frames around it) and a log with a matcher. The solver finds clashes over a log, including a universal ban against one stated instance. The realizer's meaning view strips the form from a reading, and its round trip shows whether a reading holds the sentence's whole meaning. [ageben.ts](../../../src/agent/ageben.ts) bundles the parser for an agent with no repo.
 
@@ -95,7 +95,7 @@ Every row uses forms the grammar teaches today, rechecked with `parse.mjs` on 20
 | Measured against a rule (*up to code*, *over the limit*) | a say word as the bar, before the rank word and the scale: `hwuvol zoel gabobem`, `hwuval zol gral` | [stance bars](/stance-bars#limits-and-hopes), [bars](/bars#bars) |
 | Quantities, ranges (*at most N*), percentages, times | numerals, ranges, measures | [number ranges](/ranges#number-ranges), [measures](/measures-and-percent#measure-phrases), [percent](/measures-and-percent#percent-and-percentage-points), [time](/digit-strings#time) |
 | Includes / excludes / prioritizes | list verbs | [list verbs](/list-verbs#list-verbs) |
-| Exclusive choice, whole-list denial | set joins | [set joins](/set-joins#exclusivity-and-denying-a-whole-list) |
+| Exclusive choice, whole-list denial | set joins | [set joins](/set-joins#and-or-and-denying-a-whole-list) |
 | Effective from a version or date | as-of | [as-of](/as-of#as-of) |
 | Legacy behaviour still in effect after a change / a former pattern no longer claimed | RESIDUE `haram` / FORMER `helam` | [residue and former](/residue-and-former#residue) |
 | Definitions and glossary | identity and classification | [identity](/predication#identity), [classification](/predication#classification) |

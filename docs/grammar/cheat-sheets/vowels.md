@@ -143,7 +143,7 @@ A stack of two vowels keeps the job of each: `u` first inverts the other vowel, 
 | `ao` | [*A, then B*](/rank-joins#route-ao) | I |
 | `ua` | [*everything but*](/joins#everything-ua) | B |
 | `uo` | [rank reversed](/rank-joins#invert-u-stacks) | I |
-| `ae` | [*and/or*](/set-joins#exclusivity-and-denying-a-whole-list) | I |
+| `ae` | [*and/or*](/set-joins#and-or-and-denying-a-whole-list) | I |
 | **oe** | [tie](/rank-joins#rank-joins) | I |
 | `ue` | [*anything but*](/rank-joins#invert-u-stacks) | I |
 

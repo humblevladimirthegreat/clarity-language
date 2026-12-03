@@ -150,7 +150,7 @@ function npCoordPartRule(p: GrammarParser, level: NpSlot, start: PartStart, end:
 }
 
 /**
- * A list's join word, and what the join shares (list-structure.md#shared-after-the-join): an adjective after any join, a
+ * A list's join word, and what the join shares (list-structure.md#a-word-for-the-whole-list): an adjective after any join, a
  * scale after a rank join ({@link HScale}, {@link BScale}), then the factor after an equative's scale. `Bare`: nothing
  * shared; `Open`: an adjective or scale whose hosted `/b/` the adjectives after it describe; `Shared`: any other
  * adjective; `Closed`: a scale, or a factor.
