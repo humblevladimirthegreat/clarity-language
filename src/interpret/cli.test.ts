@@ -5,12 +5,13 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { format } from "node:util";
 
 import { fullGlossIndex } from "../game/build.js";
 import { createClassifyTables } from "../parse/classify.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask } from "./ask.js";
-import { conversationLog, formatLog, formatMatch, formatReadings, parseConversation, readingsJson } from "./cli.js";
+import { conversationLog, formatLog, formatMatch, formatReadings, main, parseConversation, readingsJson } from "./cli.js";
 import { readText } from "./read.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -22,6 +23,42 @@ const tables = createClassifyTables(
 );
 const index = fullGlossIndex(tables);
 const read = (gloss: string) => readText(glossToAgeben(gloss, tables, index), tables);
+
+class Exit extends Error {
+  constructor(readonly code: number) {
+    super(`exit ${code}`);
+  }
+}
+
+/**
+ * The CLI run on ARGS in this process: what it printed and its exit status, in spawnSync's shape.
+ * A spawned `node scripts/reading.mjs` costs about two seconds a call; one smoke test below keeps that path covered.
+ */
+async function run(...args: string[]): Promise<{ status: number; stdout: string; stderr: string }> {
+  const saved = { log: console.log, error: console.error, exit: process.exit, exitCode: process.exitCode };
+  let stdout = "";
+  let stderr = "";
+  console.log = (...parts: unknown[]) => void (stdout += `${format(...parts)}\n`);
+  console.error = (...parts: unknown[]) => void (stderr += `${format(...parts)}\n`);
+  process.exit = ((code?: number) => {
+    throw new Exit(code ?? 0);
+  }) as typeof process.exit;
+  process.exitCode = undefined;
+  let status: number;
+  try {
+    await main(args);
+    status = Number(process.exitCode ?? 0);
+  } catch (error) {
+    if (!(error instanceof Exit)) throw error;
+    status = error.code;
+  } finally {
+    console.log = saved.log;
+    console.error = saved.error;
+    process.exit = saved.exit;
+    process.exitCode = saved.exitCode;
+  }
+  return { status, stdout, stderr };
+}
 
 describe("reading CLI formatting", () => {
   const readings = read("h-episode-event-ALLOW-said | [z-everything | g-dog] | v-walk | th-not");
@@ -46,10 +83,6 @@ describe("reading CLI: log and ask", () => {
   const fixtures = join(rootDir, "src", "interpret", "fixtures");
   const file = join(fixtures, "paid.txt");
   const query = readFileSync(join(fixtures, "paid-query.txt"), "utf8").trim();
-  const run = (...args: string[]) => {
-    const out = spawnSync("node", [join(rootDir, "scripts", "reading.mjs"), ...args], { encoding: "utf8", cwd: rootDir });
-    return out;
-  };
 
   it("parseConversation: Name: sets the speaker, which carries; comments and blanks are skipped", () => {
     const { turns } = parseConversation("# c\n\nA: x y\nz\nB: w\n");
@@ -82,16 +115,22 @@ describe("reading CLI: log and ask", () => {
     assert.match(text, /^ {2}sentence gloss z-Alazun \| b-Azozon \| v-pay$/m);
   });
 
-  it("the commands run from the command line", () => {
-    const logOut = run("log", file);
+  it("the commands run from the command line", async () => {
+    const logOut = await run("log", file);
     assert.equal(logOut.status, 0, logOut.stderr);
     assert.match(logOut.stdout, /^\[0\] Sam: /m);
-    const askOut = run("ask", file, query);
+    const askOut = await run("ask", file, query);
     assert.equal(askOut.status, 0, askOut.stderr);
     assert.match(askOut.stdout, /^match t:0\.0 \[0\] Sam$/m);
-    assert.equal(JSON.parse(run("ask", "--json", file, query).stdout).length, 2);
-    const none = run("ask", file, readFileSync(join(fixtures, "paid-query.txt"), "utf8").trim().replace("bazozon", "bahelan"));
+    assert.equal(JSON.parse((await run("ask", "--json", file, query)).stdout).length, 2);
+    const none = await run("ask", file, readFileSync(join(fixtures, "paid-query.txt"), "utf8").trim().replace("bazozon", "bahelan"));
     assert.equal(none.stdout.trim(), "no match");
+  });
+
+  it("scripts/reading.mjs runs the same CLI from its bundle", async () => {
+    const spawned = spawnSync("node", [join(rootDir, "scripts", "reading.mjs"), "log", file], { encoding: "utf8", cwd: rootDir });
+    assert.equal(spawned.status, 0, spawned.stderr);
+    assert.equal(spawned.stdout, (await run("log", file)).stdout);
   });
 });
 
@@ -107,59 +146,58 @@ describe("reading CLI: solve, clashes and stands", () => {
   };
   const worked = conversation("worked");
   const clash = conversation("clash");
-  const run = (...args: string[]) => spawnSync("node", [join(rootDir, "scripts", "reading.mjs"), ...args], { encoding: "utf8", cwd: rootDir });
 
-  it("solve: no with why, unknown without defaults, yes under them, and could-be", () => {
-    const no = run("solve", worked, "yel zazozon vewobol.");
+  it("solve: no with why, unknown without defaults, yes under them, and could-be", async () => {
+    const no = await run("solve", worked, "yel zazozon vewobol.");
     assert.equal(no.status, 0, no.stderr);
     assert.match(no.stdout, /^verdict no$/m);
     assert.match(no.stdout, /^reply No\. \S+$/m);
     assert.match(no.stdout, /^why Because of t:0\.1, t:0\.2\.$/m);
     assert.match(no.stdout, /^ {2}t:0\.2 \[2\] speaker: zazozon /m);
-    assert.match(run("solve", worked, "yel zahelan vewobol.").stdout, /^verdict unknown\nreply I can't say\. /m);
-    const yes = run("solve", "--defaults", worked, "yel zahelan vewobol.").stdout;
+    assert.match((await run("solve", worked, "yel zahelan vewobol.")).stdout, /^verdict unknown\nreply I can't say\. /m);
+    const yes = (await run("solve", "--defaults", worked, "yel zahelan vewobol.")).stdout;
     assert.match(yes, /^verdict yes$/m);
     assert.match(yes, /^switches defaults$/m);
-    const json = JSON.parse(run("solve", "--possible", "--json", worked, "yel zahelan vewobol.").stdout);
+    const json = JSON.parse((await run("solve", "--possible", "--json", worked, "yel zahelan vewobol.")).stdout);
     assert.equal(json.verdict, "yes");
     assert.equal(json.reply.shape, "yes");
   });
 
-  it("solve: a fill question goes to the fill job; each filler with its why; --possible brave, --closed nobody, --json the FillAnswer", () => {
+  it("solve: a fill question goes to the fill job; each filler with its why; --possible brave, --closed nobody, --json the FillAnswer", async () => {
     const fillLog = join(dir, "fill-log.txt");
     writeFileSync(fillLog, ["zazozon vowurol.", "zalazun vowurol.", "zahelan thomam vudurul."].join("\n"));
-    const out = run("solve", fillLog, "yel zar vowurol.");
+    const out = await run("solve", fillLog, "yel zar vowurol.");
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /^verdict filled\nreply \S.* \S+$/m);
     assert.match(out.stdout, /^filler zazozon — why: \[0\] speaker: zazozon vowurol\.\nfiller zalazun — why: \[1\] speaker: zalazun vowurol\.$/m);
-    assert.match(run("solve", fillLog, "yel zar vudurul.").stdout, /^verdict unknown$/m);
-    assert.match(run("solve", "--possible", fillLog, "yel zar vudurul.").stdout, /^filler zahelan — why: \[2\] /m);
-    assert.match(run("solve", "--closed", fillLog, "yel zar vezuvel.").stdout, /^verdict nobody\nswitches closedWorld$/m);
-    const json = JSON.parse(run("solve", "--json", fillLog, "yel zer vowurol.").stdout);
+    assert.match((await run("solve", fillLog, "yel zar vudurul.")).stdout, /^verdict unknown$/m);
+    assert.match((await run("solve", "--possible", fillLog, "yel zar vudurul.")).stdout, /^filler zahelan — why: \[2\] /m);
+    assert.match((await run("solve", "--closed", fillLog, "yel zar vezuvel.")).stdout, /^verdict nobody\nswitches closedWorld$/m);
+    const json = JSON.parse((await run("solve", "--json", fillLog, "yel zer vowurol.")).stdout);
     assert.deepEqual([json.verdict, json.fillers, json.because, json.reply.shape], ["yes", [], ["t:0.0", "t:0.1"], "yes"]);
   });
 
-  it("clashes: each smallest clash with its readings, and the set to give up", () => {
-    const out = run("clashes", "--give-up", clash);
+  it("clashes: each smallest clash with its readings, and the set to give up", async () => {
+    const out = await run("clashes", "--give-up", clash);
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /^clash These cannot all hold: t:0\.0, t:0\.1, t:0\.2\.$/m);
     assert.match(out.stdout, /^clash These cannot all hold: t:0\.0, t:0\.3, t:0\.4\.$/m);
     assert.match(out.stdout, /^give up Giving up t:0\.0 resolves every clash\.$/m);
-    assert.equal(run("clashes", worked).stdout.trim(), "no clash");
-    assert.deepEqual(JSON.parse(run("clashes", "--json", "--give-up", clash).stdout).giveUp.giveUp, ["t:0.0"]);
+    assert.equal((await run("clashes", worked)).stdout.trim(), "no clash");
+    assert.deepEqual(JSON.parse((await run("clashes", "--json", "--give-up", clash)).stdout).giveUp.giveUp, ["t:0.0"]);
   });
 
-  it("stands: each reading's label, the attacks, the extensions; --semantics", () => {
-    const out = run("stands", clash);
+  it("stands: each reading's label, the attacks, the extensions; --semantics", async () => {
+    const out = await run("stands", clash);
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /^semantics grounded$/m);
     assert.match(out.stdout, /^undec t:0\.0 \[0\] speaker: zual /m);
     assert.match(out.stdout, /^in t:0\.2 \[2\] /m);
     assert.match(out.stdout, /^attack t:0\.1 -> t:0\.0$/m);
-    const preferred = JSON.parse(run("stands", "--json", "--semantics", "preferred", clash).stdout);
+    const preferred = JSON.parse((await run("stands", "--json", "--semantics", "preferred", clash)).stdout);
     assert.equal(preferred.semantics, "preferred");
     assert.equal(preferred.extensions.length, 2);
-    assert.notEqual(run("stands", "--semantics", "nope", clash).status, 0);
+    assert.notEqual((await run("stands", "--semantics", "nope", clash)).status, 0);
   });
 
   describe("probe", () => {
@@ -184,8 +222,8 @@ describe("reading CLI: solve, clashes and stands", () => {
       ].join("\n"),
     );
 
-    it("each case is its own log: no clash split, a clash merged; ? and ?~ questions; a bad turn stops nothing", () => {
-      const out = run("probe", file);
+    it("each case is its own log: no clash split, a clash merged; ? and ?~ questions; a bad turn stops nothing", async () => {
+      const out = await run("probe", file);
       assert.equal(out.status, 0, out.stderr);
       const cases = out.stdout.split(/^(?====)/m);
       assert.equal(cases.length, 3);
@@ -195,26 +233,26 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.match(cases[1]!, /^\? yel zalazun vewobol\. -> no because t:0\.0$/m);
       assert.match(cases[2]!, /^clash t:0\.0 t:0\.1 t:0\.2 atom ewobo\(z\(alazu\)\)$/m);
       // --possible asks a plain `?` with couldBe.
-      assert.match(run("probe", "--possible", file).stdout, /^\?~ yel zalazun vewobol\. -> no because t:0\.0$/m);
+      assert.match((await run("probe", "--possible", file)).stdout, /^\?~ yel zalazun vewobol\. -> no because t:0\.0$/m);
     });
 
-    it("a fill question goes to the fill job: its fillers bracketed, ?~ brave", () => {
+    it("a fill question goes to the fill job: its fillers bracketed, ?~ brave", async () => {
       const fillFile = join(dir, "probe-fill.txt");
       writeFileSync(fillFile, ["zazozon dodozel vayebel.", "zalazun dogozel vayebel.", "zahelan thomam vudurul.", "? yel zar dar vayebel.", "? yel zar vudurul.", "?~ yel zar vudurul."].join("\n"));
-      const out = run("probe", fillFile).stdout;
+      const out = (await run("probe", fillFile)).stdout;
       assert.match(out, /^\? yel zar dar vayebel\. -> filled \[zazozon, dodozel\] \[zalazun, dogozel\] because t:0\.0 t:0\.1$/m);
       assert.match(out, /^\? yel zar vudurul\. -> unknown$/m);
       assert.match(out, /^\?~ yel zar vudurul\. -> filled \[zahelan\] because t:0\.2$/m);
     });
 
-    it("--program adds the case's own program lines; --program=full adds the generic rules too; --json prints one object per case", () => {
-      const own = run("probe", "--program", file).stdout;
+    it("--program adds the case's own program lines; --program=full adds the generic rules too; --json prints one object per case", async () => {
+      const own = (await run("probe", "--program", file)).stdout;
       assert.match(own, /^program:\n {2}% t:0\.0\n {2}on\("t:0\.0"\)\.$/m);
       assert.doesNotMatch(own, /Generic rules|^ {2}clash\(P\) :-/m);
-      const full = run("probe", "--program=full", file).stdout;
+      const full = (await run("probe", "--program=full", file)).stdout;
       assert.match(full, /^program:\n {2}% Generic rules/m);
       assert.ok(full.split("\n").length > own.split("\n").length + 100);
-      const lines = run("probe", "--json", file).stdout.trim().split("\n").map((l) => JSON.parse(l));
+      const lines = (await run("probe", "--json", file)).stdout.trim().split("\n").map((l) => JSON.parse(l));
       assert.equal(lines.length, 3);
       assert.equal(lines[1].label, "alone");
       assert.equal(lines[1].rejected[0].line, 8);
@@ -222,41 +260,41 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.deepEqual(lines[2].clashes.clashes[0].readings, ["t:0.0", "t:0.1", "t:0.2"]);
     });
 
-    it("--case N or --case LABEL runs one case, keeping its number; an unknown case exits 1", () => {
-      const second = run("probe", "--case", "2", file);
+    it("--case N or --case LABEL runs one case, keeping its number; an unknown case exits 1", async () => {
+      const second = await run("probe", "--case", "2", file);
       assert.equal(second.status, 0, second.stderr);
       assert.equal(second.stdout.match(/^===/gm)?.length, 1);
       assert.match(second.stdout, /^=== alone \(line 6\)$/m);
-      assert.equal(run("probe", "--case=alone", file).stdout, second.stdout);
-      assert.match(run("probe", "--case", "1", file).stdout, /^=== case 1 /m);
-      assert.equal(run("probe", "--case", "4", file).status, 1);
-      assert.equal(run("probe", "--case", "nope", file).status, 1);
-      assert.equal(run("probe", "--case", file).status, 1);
+      assert.equal((await run("probe", "--case=alone", file)).stdout, second.stdout);
+      assert.match((await run("probe", "--case", "1", file)).stdout, /^=== case 1 /m);
+      assert.equal((await run("probe", "--case", "4", file)).status, 1);
+      assert.equal((await run("probe", "--case", "nope", file)).status, 1);
+      assert.equal((await run("probe", "--case", file)).status, 1);
     });
 
-    it("--terms a,b prints only program lines naming one of those predicates, and implies --program", () => {
-      const out = run("probe", "--terms", "on,clash", "--case", "3", file).stdout;
+    it("--terms a,b prints only program lines naming one of those predicates, and implies --program", async () => {
+      const out = (await run("probe", "--terms", "on,clash", "--case", "3", file)).stdout;
       assert.match(out, /^program:\n(?: {2}.*\bon\(.*\n?)+$/m);
       const lines = out.split("\nprogram:\n")[1]!.split("\n").filter(Boolean);
       assert.ok(lines.length > 0 && lines.every((l) => /(?<!\w)(?:on|clash)\(/.test(l)));
       // generic lines are filtered out of the own program; --program=full lets a generic predicate through.
-      assert.doesNotMatch(run("probe", "--terms=clash", "--case", "3", file).stdout, /clash\(P\)/);
-      assert.match(run("probe", "--terms=clash", "--program=full", "--case", "3", file).stdout, /clash\(P\) :-/);
-      assert.equal(run("probe", "--terms", "", file).status, 1);
+      assert.doesNotMatch((await run("probe", "--terms=clash", "--case", "3", file)).stdout, /clash\(P\)/);
+      assert.match((await run("probe", "--terms=clash", "--program=full", "--case", "3", file)).stdout, /clash\(P\) :-/);
+      assert.equal((await run("probe", "--terms", "", file)).status, 1);
     });
 
-    it("a solve fixture is one case, its readings tagged with the fixture labels", () => {
-      const out = run("probe", join(fixtures, "solve-clash.txt"));
+    it("a solve fixture is one case, its readings tagged with the fixture labels", async () => {
+      const out = await run("probe", join(fixtures, "solve-clash.txt"));
       assert.equal(out.status, 0, out.stderr);
       assert.equal(out.stdout.match(/^===/gm)?.length, 1);
       assert.match(out.stdout, /^clash t:0\.0=s1 t:0\.1=s2 t:0\.2=s3 atom /m);
       assert.match(out.stdout, /^clash t:0\.0=s1 t:0\.3=s4 t:0\.4=s5 atom /m);
     });
 
-    it("exits 1 only on a usage error or an unreadable file", () => {
-      assert.equal(run("probe", join(dir, "missing.txt")).status, 1);
-      assert.equal(run("probe").status, 1);
-      assert.equal(run("probe", "--give-up", file).status, 1);
+    it("exits 1 only on a usage error or an unreadable file", async () => {
+      assert.equal((await run("probe", join(dir, "missing.txt"))).status, 1);
+      assert.equal((await run("probe")).status, 1);
+      assert.equal((await run("probe", "--give-up", file)).status, 1);
     });
   });
 });

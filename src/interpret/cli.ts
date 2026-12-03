@@ -541,8 +541,8 @@ async function probeCommand(flags: SolveFlags): Promise<void> {
   }
 }
 
-async function main(): Promise<void> {
-  const raw = process.argv.slice(2);
+/** The CLI on its arguments; the tests call it in-process with their own. */
+export async function main(raw: string[] = process.argv.slice(2)): Promise<void> {
   if (raw[0] === "log" || raw[0] === "ask") return conversation(raw[0], raw.slice(1));
   if (raw[0] === "solve" || raw[0] === "clashes" || raw[0] === "stands" || raw[0] === "probe") return solveCommand(raw[0], raw.slice(1));
   let json = false;

@@ -52,7 +52,9 @@ function commit(cwd: string, file: string, text: string, message = `edit ${file}
   git(cwd, "commit", "--quiet", "-m", message);
 }
 
-beforeEach(() => {
+// Registered inside each describe that needs the repo, never at the top level: `npm test` runs a shard's
+// files in one process (--test-isolation=none), where a top-level hook runs around every test of every file.
+function makeRepo(): void {
   repo = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-")));
   git(repo, "init", "--quiet", "-b", "main");
   git(repo, "config", "user.name", "test");
@@ -65,11 +67,16 @@ beforeEach(() => {
   write(join(repo, "tmp", "state", "verify-baseline.json"), "{}");
   write(join(repo, "tmp", "state", "full-runs.jsonl"), "");
   write(join(repo, "tmp", "state", "full-runs", "x.json"), "{}");
-});
+}
 
-afterEach(() => rmSync(repo, { recursive: true, force: true }));
+function dropRepo(): void {
+  rmSync(repo, { recursive: true, force: true });
+}
 
 describe("unit-worktree add", () => {
+  beforeEach(makeRepo);
+  afterEach(dropRepo);
+
   it("makes a worktree on unit/<ID> with linked packages and copied cache and state", () => {
     const [path] = add(repo, "U1");
     assert.equal(path, join(repo, "tmp", "worktrees", "U1"));
@@ -156,6 +163,9 @@ describe("unit-worktree add", () => {
 });
 
 describe("unit-worktree merge", () => {
+  beforeEach(makeRepo);
+  afterEach(dropRepo);
+
   it("cherry-picks pending commits in the order given, and none twice", () => {
     const [u1, u2] = add(repo, "U1", "U2");
     commit(u1, "b.txt", "b\n");
@@ -199,6 +209,9 @@ describe("unit-worktree merge", () => {
 });
 
 describe("unit-worktree remove", () => {
+  beforeEach(makeRepo);
+  afterEach(dropRepo);
+
   it("refuses a branch with unmerged commits unless forced; removes the worktree and branch", () => {
     const [u1] = add(repo, "U1");
     commit(u1, "b.txt", "b\n");
@@ -226,6 +239,9 @@ describe("unit-worktree remove", () => {
 });
 
 describe("unit-worktree list", () => {
+  beforeEach(makeRepo);
+  afterEach(dropRepo);
+
   it("shows each unit's branch, commits ahead, and changed files", () => {
     const [u1] = add(repo, "U1", "U2");
     commit(u1, "b.txt", "b\n");
@@ -261,6 +277,9 @@ describe("unit-worktree list", () => {
 });
 
 describe("unit-worktree path", () => {
+  beforeEach(makeRepo);
+  afterEach(dropRepo);
+
   it("in the main checkout, gives the path add will make, before add, and the same path after", () => {
     const [p1, p2] = unitPaths(repo, ["U1", "U2"]);
     assert.deepEqual([p1, p2], ["U1", "U2"].map((id) => join(repo, "tmp", "worktrees", id)));
@@ -282,6 +301,9 @@ describe("unit-worktree path", () => {
 });
 
 describe("unit-worktree CLI", () => {
+  beforeEach(makeRepo);
+  afterEach(dropRepo);
+
   it("prints absolute paths and exits non-zero on a refusal", () => {
     const run = (...args: string[]) => spawnSync(TSX, [SCRIPT, ...args], { cwd: repo, encoding: "utf8" });
     const path = run("path", "U1", "U2");

@@ -15,7 +15,9 @@ function write(path: string, text: string): void {
   writeFileSync(join(root, path), text);
 }
 
-beforeEach(() => {
+// Registered inside the describe, never at the top level: `npm test` runs a shard's files in one process
+// (--test-isolation=none), where a top-level hook runs around every test of every file.
+function makeRoot(): void {
   root = mkdtempSync(join(tmpdir(), "realizer-tables-"));
   write("src/realize/frames-b.ts", 'export const B_FRAMES = frameEntry(["b"], bFrame);\nexport const A_FRAMES = frameEntry(["a"], aFrame);\n');
   write("src/realize/frames-a.ts", 'export const Z_FRAMES = frameEntry(["z"], zFrame);\nexport const TIME = detailEntry(["time"], timeDetail);\n');
@@ -28,11 +30,12 @@ beforeEach(() => {
   write("src/realize/other.ts", 'const HIDDEN = frameEntry(["h"], hFrame);\nexport const PLAIN = { entry: "frame" };\n');
   write("src/parse/gloss-leaf-sake.ts", "export const SAKE_LEAVES = leafEntry(110, ofCore(sakeCandidates));\n");
   write("src/parse/gloss-numbers.ts", "export const NUMBER_LEAVES = leafEntry(40, ofCore(numberCandidates));\n");
-});
-
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+}
 
 describe("realizer-tables", () => {
+  beforeEach(makeRoot);
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
   it("finds entries by their helper call, sorted by file then name, skipping tests, generated files and other files", () => {
     assert.deepEqual(
       findEntries(root).map(({ file, name, table }) => `${file} ${name} ${table}`),
