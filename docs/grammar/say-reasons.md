@@ -62,7 +62,7 @@ Between two clauses of one sentence, plain *and* is **`xam`**, which claims no o
 
 The table is long, so learn it by the shape of the Ageben. Most rows are one of four shapes:
 
-- A hinge inside the sentence, followed by `blarl` and the second clause. The time hinges `herom` (*while*), `harum` (*until*), `habam` (*before*) and `halam` (*after*) start with `/h/`, and so does `hezem` (*whereas*). The others start with `/th/`: `thezem`, `thohem`, `thebem`, `thewum`, `thovam`, `thahum`, and the channels `theyom` and `thubom` for *judging by*.
+- A hinge inside the sentence, followed by `blarl` and the second clause. The time hinges `herom` (*while*), `harum` (*until*), `habam` (*before*) and `halam` (*after*) start with `/h/`, and so does `hezem` (*whereas*). The others start with `/th/`: `thezem`, `thohem`, `thebem`, `thewum`, `thovam` and `thahum`. The channels `theyom` and `thubom` for *judging by* take the same shape.
 - A continue word after a finished sentence: `xahom`, `xahol`, `xezem`, `xugorom`.
 - A clause join between two clauses: `xam`, `xan`, `xen`.
 - A hook: `uom` before the stance that something goes against, and the discourse hooks `aol`, `al` and `er`.
@@ -87,7 +87,7 @@ When the second part is one noun and not a whole sentence, the hinge takes a `bl
 
 **Needs:** [Evidence strength](/evidentiality#evidence-strength) · [Deduction](/evidentiality#deduction) · [MAY](/knowing#may) · [Follow-up endings (NOTIONAL)](/notional#follow-up-endings-notional) · [Hopefully and other attitudes](/feelings#speaker-attitude) · [Unmet](/sakes#sake-changeability) · [As for](say-people-places.md#as-for) · [Asides](/spans#asides) · [CAUSE](/cause#mechanism) · [Every bar](/stance-bars#which-bar)
 
-English adverbs like *obviously*, *apparently* and *presumably* say how you know a claim. Ageben has no word for each one. You put a channel on the clause, a `/th/` word that names how the claim reached you, and its ending grades the evidence: `-l` solid, `-m` ordinary, `-r` thin. Before you pick a row, ask what you're going by: the scene in your senses as you speak (LIVE), clues about this case (CLUES), similar cases (PATTERN), or what someone else said or wrote (REPORTED).
+English adverbs like *obviously*, *apparently* and *presumably* say how you know a claim. Ageben has no word for each one. You put a channel on the clause, a `/th/` word that names how the claim reached you, and its ending grades the evidence: `-l` solid, `-m` ordinary, `-r` thin. Before you pick a row, ask what you're going by: the scene in your senses as you speak (LIVE), clues about this case (CLUES), similar cases (PATTERN), what someone else said or wrote (REPORTED), what must hold if the premises hold (DEDUCED), or a gut sense (INTUITION).
 
 English *apparently* and *presumably* don't tell you which, so here is one claim on two channels:
 
@@ -103,7 +103,7 @@ English *apparently* and *presumably* don't tell you which, so here is one claim
 >
 > "Alazun is asleep, going by the pattern." (Alazun sleeps at this hour every day)
 
-A guess is usually no channel at all. With nothing behind it, a guess is a *could be* (MAY), and only a gut hunch is a channel, INTUITION. *Assume* is NOTIONAL: you toy with a premise for now. *Unfortunately* says how *you* feel about the claim, so it is an attitude word.
+A guess with nothing behind it is no channel at all: it is a *could be* (MAY). A gut hunch is a channel, INTUITION. *Assume* is NOTIONAL: you toy with a premise for now. *Unfortunately* says how *you* feel about the claim, so it is an attitude word.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -153,13 +153,13 @@ Someone else's view is never a bare claim. Name them as the holder, the person w
 |---------|--------|-------|
 | *thinks* / *believes* / *think* / *believe* (someone else's view) | the holder alone: `theyomazozon` (*I gather*), `thebamazozon` (*I hear*), `thomamazozon` (*maybe*) | [Whose view](/holder#naming-a-holder) |
 | *sure* / *confident* (someone else is) | holder + certainty: `theyomazozon thrawal` | [Whose view](/holder#naming-a-holder) |
-| *suspects* / *suspect* (someone else's hunch) | holder + MAY: `theyomazozon thomam` | [Whose view](/holder#naming-a-holder) |
+| *suspects* / *suspect* (someone else's guess) | holder + MAY: `theyomazozon thomam` | [Whose view](/holder#naming-a-holder) |
 | *doubts* / *doubt* (someone else's doubt) | holder + doubt: `theyomazozon thevemem` | [Whose view](/holder#naming-a-holder) |
 | *expects* / *expect* (someone else's forecast) | holder + forecast: `thebamazozon blral` | [Whose view](/holder#naming-a-holder) |
 | *watching* / *watches* (someone else is) | holder + LIVE: `theyomazozon thugem` | [Whose view](/holder#what-the-holder-covers) |
 | *motive* / *motivation* (someone else's) | motive + holder: `thawethom theyomazozon` | [Whose view](/holder#holder-plans-and-motives) |
 
-The first row is the holder alone, and the word it is joined to says how you know: `theyomazozon` from clues, `thebamazozon` from what you heard, `thomamazozon` as a *could be*. The next five rows add a word after the holder for the kind of view: `thrawal` for certainty, `thomam` for a hunch, `thevemem` for doubt, `blral` for a forecast, `thugem` for watching. In the last row the motive word comes first and the holder follows it.
+The first row is the holder alone, and the word it is joined to says how you know: `theyomazozon` from clues, `thebamazozon` from what you heard, `thomamazozon` as a *could be*. The next five rows add a word after the holder for the kind of view: `thrawal` for certainty, `thomam` for a guess, `thevemem` for doubt, `blral` for a forecast, `thugem` for watching. In the last row the motive word comes first and the holder follows it.
 
 Compare a claim of your own with the same claim as Azozon's view:
 
@@ -287,7 +287,7 @@ English has a separate verb for *make someone do X* in many common cases: *kill*
 >
 > "Alazun makes Azozon speak."
 
-From one English verb to the next, change only the verb root.
+From one English verb to the next, the verb root changes, and some rows add words to the clause, such as `vul` for *prevent* or a decision for *persuade*.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -404,7 +404,7 @@ English turns reasons and feelings into nouns (*condition*, *motivation*, *satis
 
 Some rows hold more than one form, so pick by the reading. The *requirement* words differ in who requires it: `hwuvol` a rule, `hwuvom` a person, `hwuvor` an expectation. *Mistake* is `gegugel gul` when the thing is not correct, and `thahul blarl` when someone is at fault for it. *Condition* is `thohem blarl` for *if* and `thebem blarl` for *only if*.
 
-Two rows are how you know, which English says as a noun: an *assumption* is NOTIONAL (`theyur`), and first-hand *experience* is MEMORY (`thevum`). *Premise* does have a noun, `ebobemahul`.
+Two rows are stance words, which English says as a noun: an *assumption* is NOTIONAL (`theyur`), and first-hand *experience* is MEMORY (`thevum`). *Premise* does have a noun, `ebobemahul`.
 
 > `zuwen vowurol thawethom.`
 >
@@ -471,7 +471,7 @@ English *because* and *if* can hide whether you claim the *if* / *because* part 
 >
 > "Azozon walks if it rains." (whether it rains is left open)
 
-English *If he'd left, the door would still be locked* is not this hinge. Write it with the bookmark [*as-of*](/as-of#as-of) word `hunom`, plus [RESIDUE](/residue-and-former#residue) (`haram`: the outcome is still in effect) or a [forecast](/evidentiality#forecast) (a channel such as CLUES plus `blral`) as the sentence needs, and no `thohem`. Keep `thohem` for a condition that is open as you speak (*if it rains*). A sentence can need both: *If it rains, the Friday tab still stands* has `thohem`, and a date in the `bl-` word of an *as-of* word.
+English *If he'd left, the door would still be locked* is not this hinge. Write it with the bookmark [*as-of*](/as-of#as-of) word `hunom`, plus [RESIDUE](/residue-and-former#residue) (`haram`: the outcome is still in effect) or a [forecast](/evidentiality#forecast) (a channel such as CLUES plus `blral`) as the sentence needs, and no `thohem`. Keep `thohem` for a condition judged as you speak (*if it rains*). A sentence can need both: *If it rains, the Friday tab still stands* has `thohem`, and a date in the `bl-` word of an *as-of* word.
 
 > `zohel galewul haram theyom blral hunom blarl zalazun vudurul.`
 >
@@ -605,7 +605,7 @@ A word about the argument does not make it. *The argument is valid* names the li
 
 **Needs:** [If](/causation#if) · [evidentiality](/evidentiality#evidentiality) · [restrictors](/restrictors) · [CAUSE](/cause#mechanism)
 
-One occasion and a standing pattern use the same hinges. What you add is a word for each extra thing you want to say: a channel (a `/th/` word) for *how you know* ([evidentiality](/evidentiality#evidentiality)), **`hual`** or **`huam`** (*always*) for how often ([restrictors](/restrictors)), and **`thewom`** (CAUSE) for how it comes about ([CAUSE](/cause#mechanism)).
+One occasion and a standing pattern use the same hinges. What you add is a word for each extra thing you want to say: a channel (a `/th/` word) for *how you know* ([evidentiality](/evidentiality#evidentiality)), **`hual`** (*always*) or **`huam`** (*usually*) for how often ([restrictors](/restrictors)), and **`thewom`** (CAUSE) for how it comes about ([CAUSE](/cause#mechanism)).
 
 > `hual zerulal gohem blugalal.`
 >
@@ -633,7 +633,7 @@ You can add more than one of these words to a sentence. Start with how often, th
 
 **Needs:** [CAUSE](/cause#mechanism) · [Because](/because-and-iff#choosing-a-hinge) · [If](/causation#if) · [Always](/restrictors) · [Only when](/restrictors) · [How a label holds](/label-reach#classification-packaging) · [Used to](say-tense.md#used-to) · [PLAN](/intention#plan-predict)
 
-English *habit*, *I have a habit of* and *triggered by* cover three things: how often the act repeats, what cues it, and whether that is who you are. Say the one you mean. When a cue is how the act is produced, put **`thewom`** (CAUSE) right before the hinge, and the cue in the hinge's `bl-` word. The hinge is `thahum` when the cue is a fact, and `thohem` when you don't claim it holds.
+English *habit*, *I have a habit of* and *triggered by* cover several things, among them how often the act repeats, what cues it, and whether that is who you are. Say the one you mean. When a cue is how the act is produced, put **`thewom`** (CAUSE) right before the hinge, and the cue in the hinge's `bl-` word. The hinge is `thahum` when the cue is a fact, and `thohem` when you don't claim it holds.
 
 | English | Ageben |
 |---------|---------|
