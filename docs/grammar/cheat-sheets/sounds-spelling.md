@@ -28,7 +28,7 @@ Each letter has one sound, and native text is lowercase. Two vowels in a row are
 | [`o`](/phonology#vowels) | /o̞/ | *Cambodia* (no glide) | mid-low | B |
 | [`e`](/phonology#vowels) | /e̞/ | *bet* | mid-high | B |
 
-Vowel pitch is optional and adds no meaning; when sound and pitch disagree, the sound wins. [Stress](/phonology#rhythm-and-stress) is loudness, never pitch. Exact pitches: `a` 0, `o` +3, `e` +5, `u` +7 semitones ([vowel pitch values](/singability#vowel-pitch-values), A).
+Vowel pitch is optional and adds no meaning; when sound and pitch disagree, go by the sound. [Stress](/phonology#rhythm-and-stress) is loudness, never pitch. Exact pitches: `a` 0, `o` +3, `e` +5, `u` +7 semitones ([vowel pitch values](/singability#vowel-pitch-values), A).
 
 ### Consonants and their names {#consonants}
 
@@ -96,7 +96,7 @@ Word-initial `x` is the [continue](/speech-moves#continue-x) prefix, not a compo
 
 ### Digit syllables and letter names {#digit-names}
 
-Ten letters also start a [digit syllable](/numbers#counts); the table is [here](/letter-names#letter-names). The letter's name uses the opposite vowel (`a`↔`u`, `o`↔`e`), so naming a letter is not counting.
+Ten letters also start a [digit syllable](/numbers#counts); the table is under [letter names](/letter-names#letter-names). The letter's name uses the opposite vowel (`a`↔`u`, `o`↔`e`), so naming a letter is not counting.
 
 | Letter | Digit | Name | Stage |
 |--------|-------|------|-------|

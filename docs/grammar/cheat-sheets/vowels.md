@@ -15,7 +15,7 @@ Inbound links: npm run page-refs -- cheat-sheets/vowels.md
 
 How the four vowels are reused. Sounds are on [Sounds and spelling](/cheat-sheets/sounds-spelling). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
-The letter order `a`, `o`, `e`, `u` gives two sibling **scales**: size is amount (biggest to smallest), and order is position (first to fourth). Each **series** borrows one scale's order for a new job, and its **fit cue** says why that order fits the job.
+The letter order `a`, `o`, `e`, `u` gives two sibling **scales**: size is amount (biggest to smallest), and order is position (first to fourth). Each **series** reuses one scale's order for a new job, and its **fit cue** says why that order fits the job.
 
 ## Scales and series {#scales}
 
@@ -97,7 +97,7 @@ A say word is reach then act (`hwuvom`: this-act `u`, require `o`). A role point
 
 ## Size {#size}
 
-The [middle vowel](/root-tails#root-tails) is a memory aid only: the grammar does not read it. Feelings have no size.
+The [middle vowel](/root-tails#root-tails) is a memory aid only: the grammar doesn't read it. Feelings have no size.
 
 | [Middle vowel](/root-tails#root-tails) | Size | Stage |
 |----------------------------------------|------|-------|
@@ -198,7 +198,7 @@ The full extra-noun grid is on [extra nouns](/extra-noun-hooks#extra-noun-interm
 
 ## Root job {#root-vowels}
 
-From [root tails](/root-tails#root-tails): a root's last vowel hangs on the join series. These are memory aids only: the grammar does not read them.
+From [root tails](/root-tails#root-tails): a root's last vowel hangs on the join series. These are memory aids only: the grammar doesn't read them.
 
 | Last vowel | Job | Examples | Stage |
 |------------|-----|----------|-------|

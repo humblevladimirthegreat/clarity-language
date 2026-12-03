@@ -79,7 +79,7 @@ A [tag](/tag-pronouns#naming-with-a-tag) is a label you choose (role letter, `w`
 
 ## The topic {#topic}
 
-Only an `/x/` word at the start of a sentence sets the [topic](/topic#topic). Being first, being the subject, and *as for* do not.
+Only an `/x/` word at the start of a sentence sets the [topic](/topic#topic). Being first, being the subject, and *as for* don't.
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|

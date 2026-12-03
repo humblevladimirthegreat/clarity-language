@@ -159,7 +159,7 @@ The same letter can do a different **letter job**: where it sits in the word pic
 
 ## Root-tail kinds {#root-kinds}
 
-A root's last consonant hints at the kind of thing. From [root tails](/root-tails#root-tails). The tail is a memory aid only: the grammar does not read it. Each kind **echoes** a letter job: it points at a job that letter already has.
+A root's last consonant suggests the kind of thing. From [root tails](/root-tails#root-tails). The tail is a memory aid only: the grammar doesn't read it. Each kind **echoes** a letter job: it points at a job that letter already has.
 
 | Letter | Kind | Example | Echo | Stage |
 |--------|------|---------|-----------------|-------|

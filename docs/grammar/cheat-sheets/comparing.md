@@ -80,7 +80,7 @@ Keep the rank join; change what the shared word is.
 
 ## Than a stance {#bars}
 
-Put a `/th/` stance word where the second name would go, right before the rank join. It is the **bar**: the value that stance sets. After the fence it is an ordinary stance on the whole claim.
+Put a `/th/` stance word where the second name would go, right before the rank join. It's the **bar**: the value that stance sets. After the fence it's an ordinary stance on the whole claim.
 
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English | Stage |
@@ -130,7 +130,7 @@ The bar's ending keeps its own job: on a channel it is evidence strength (`thubo
 
 ### Vague amounts {#vague}
 
-English *many* and *often* rank against an unstated baseline. Ageben names the bar.
+English *many* and *often* rank against an unstated baseline. In Ageben you name the bar.
 
 <!-- cheat-sheet: comparing -->
 | English | Bar and rank | Stage |

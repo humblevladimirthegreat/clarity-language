@@ -131,7 +131,7 @@ Drop every digit and the word says what kind of number, not its value. With `-r`
 | [How big?](/digitless-exponents#how-big): blank on `/w/` | `yel wrar gelazem zodozel.` | *How big is the dog?* | I |
 | [How fast?](/digitless-exponents#how-big) | `yel wrar hadurom zodozel veruvol.` | *How fast does the dog run?* | I |
 
-*Many*, *few*, *enough*, and *too much* are [comparatives](/vague-amounts#vague-amounts), not number words. Do not confuse the blank on `/h/` with `har` *sometimes*.
+*Many*, *few*, *enough*, and *too much* are [comparatives](/vague-amounts#vague-amounts), not number words. Don't confuse the blank on `/h/` with `har` *sometimes*.
 
 <PageBreak />
 

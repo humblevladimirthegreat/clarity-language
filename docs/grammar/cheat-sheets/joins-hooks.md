@@ -132,7 +132,7 @@ The vowels keep their moves under `/v/`, `/ɡ/`, `/h/`, and `/x/`. With `-n`, th
 
 ## Hooks {#hooks}
 
-A hook has no role letter: just a vowel (or two) and an ending. Tell the kinds apart by what sits around it.
+A hook has no role letter: only a vowel (or two) and an ending. Tell the kinds apart by what sits around it.
 
 | Around the hook | Kind | Example | English | Stage |
 |-----------------|------|---------|---------|-------|
@@ -147,7 +147,7 @@ A hook has no role letter: just a vowel (or two) and an ending. Tell the kinds a
 
 ### Same-role and front of sentence {#same-role-discourse}
 
-`-l`: B is the whole story. `-m`: *and maybe more* (in-clause) or *one of several* (at the front). `-n` names the whole phrase: `dedudal en dogudal` *Coffee-Instead-of-Tea* (a cafe).
+`-l`: B and nothing more. `-m`: *and maybe more* (in-clause) or *one of several* (at the front). `-n` names the whole phrase: `dedudal en dogudal` *Coffee-Instead-of-Tea* (a cafe).
 
 | Hook | `A HOOK B` | [At the front](/hooks#discourse-hooks) | `-m` at the front | Stage |
 |------|------------|--------------|---------------------|-------|

@@ -19,7 +19,7 @@ A quick look at [knowing](/knowing), [notional and standing](/residue-and-former
 
 ### Channels {#channels}
 
-Pick one channel. LIVE and MEMORY place the event in time; the others do not.
+Pick one channel. LIVE and MEMORY place the event in time; the others don't.
 
 <!-- cheat-sheet: knowing-intending -->
 | Channel | Kind | Ageben | English | Stage |
@@ -114,13 +114,13 @@ A channel you name carries forward: your later claims keep it. See [carrying a c
 | [a new topic, sentence linkers, asides](/evidentiality#carry-forward) | [`yal` written out](/evidentiality#carry-forward) |
 | [MAY](/evidentiality#carry-forward) · [MIRATIVE](/mirative#mirative) | [`xavedam` *by the way*, or a goodbye](/evidentiality#carry-forward) |
 
-A question, command, request, or prohibition does not take the carried channel, and does not end it.
+A question, command, request, or prohibition doesn't take the carried channel, and doesn't end it.
 
 <PageBreak />
 
 ## Could be, imagined, surprising, still in effect {#stance}
 
-MAY, NOTIONAL, and MIRATIVE are `/th/` words; RESIDUE and FORMER are `/h/` words that cover the whole clause. MAY is *could be* with nothing behind it; NOTIONAL is an imagined scene; MIRATIVE says the news ran against what you expected; RESIDUE says an outcome still counts; FORMER says a usual pattern is not claimed for now.
+MAY, NOTIONAL, and MIRATIVE are `/th/` words; RESIDUE and FORMER are `/h/` words that cover the whole clause. MAY is *could be* with nothing behind it; NOTIONAL is an imagined scene; MIRATIVE says the news is contrary to what you expected; RESIDUE says an outcome still counts; FORMER says a usual pattern is not claimed for now.
 
 <!-- generated: overlays pos=th|h kind=may|notional|mirative|residue|former_climate -->
 | Ageben | English | Taught in | Stage |
@@ -153,7 +153,7 @@ Neither MAY nor MIRATIVE can be a [comparison bar](/bars#channel-bars).
 
 ### Already, still, not yet, no longer {#phasal}
 
-Each compares what is true now with a change, and none is a tense. `-l` is settled, `-m` could change back, and `-r` holds only for now. *Not yet* is a `/th/` stance, since it waits on an expectation; its ending says how firmly you expect the change.
+Each compares what is true now with a change, and none is a tense. `-l` is settled, `-m` could change back, and `-r` holds only for now. *Not yet* is a `/th/` stance, since it depends on an expectation; its ending says how firmly you expect the change.
 
 <!-- cheat-sheet: knowing-intending -->
 | Meaning | `-l` | `-m` | `-r` | Stage |
@@ -209,7 +209,7 @@ A want, a plan, and a decision are three steps, and they stack in that order. Al
 | [Try, failing that](/try#fallback): `xen` | `zazozon howar vowurol xen zazozor vozuyel.` | *Azozon gives walking a try; failing that, Azozon sings.* | I |
 | [A plan with backups](/try#fallback) | `zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.` | *walk; failing that, sing; failing that, sleep* | I |
 
-The `bl-` word right after PLAN is only ever a time. WANT, PLAN, and DECISION take no `bl-` word for whose they are.
+The `bl-` word right after PLAN is always a time. WANT, PLAN, and DECISION take no `bl-` word for whose they are.
 
 <PageBreak />
 

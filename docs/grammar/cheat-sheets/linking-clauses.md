@@ -17,7 +17,7 @@ A quick look at [dependents](/dependents) and [relations](/relations). Nothing h
 
 ## A sentence that fills a role {#dependents}
 
-Ageben has no *who / that / which*. For a noun, write [two sentences](/dependents#which-noun). For a whole clause in a role, end the main sentence on a **stand-in** and write the clause right after it. Do not open that clause with `/y/`; it names its own `/z/`.
+Ageben has no *who / that / which*. For a noun, write [two sentences](/dependents#which-noun). For a whole clause in a role, end the main sentence on a **stand-in** and write the clause right after it. Don't open that clause with `/y/`; it names its own `/z/`.
 
 ### Stand-ins {#stand-ins}
 
@@ -139,7 +139,7 @@ A **hinge** names the link and takes the stand-in `blarl` as its `/b/`. Keep the
 
 ## Keep the same speech move going {#continue}
 
-A **linker** is an `/x/` word that opens the next sentence under the same speech act, with no act word of its own. Linkers use the abstract `-m`. Any other `/x/` word sets the [topic](/topic#topic). A linker and a topic word do not share a sentence.
+A **linker** is an `/x/` word that opens the next sentence under the same speech act, with no act word of its own. Linkers use the abstract `-m`. Any other `/x/` word sets the [topic](/topic#topic). A linker and a topic word don't share a sentence.
 
 <!-- cheat-sheet: linking-clauses -->
 | English | Ageben | Stage |
@@ -226,7 +226,7 @@ Plain *in*, *on*, *at*, *from*, *toward* are [hooks](/extra-noun-hooks#extra-nou
 
 ### Of {#of}
 
-English *of* names how one noun sits toward another. The `/b/` is what comes after *of*.
+English *of* names how one noun relates to another. The `/b/` is what comes after *of*.
 
 <!-- cheat-sheet: linking-clauses -->
 | Event / noun | Use | English | Stage |

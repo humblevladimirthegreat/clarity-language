@@ -81,7 +81,7 @@ Mid-word `th` is another family: a sake root and a vowel (`guwathal`), any other
 | [`x` in the middle](/compounds#compound-vs-separate) | one thing; both roots audible | `gagamaxolamal` *in love* (the crush kind); `zuwedaxubudal` *peanut butter*; `zazozoxalazun` (one person) | B |
 | [dictionary word](/compounds#compound-vs-separate) | one familiar kind, one entry | `zerulalogobal` *raincoat*; `zoheleboral` *doorbell* | B |
 
-A dictionary compound joins its two roots with the left root's ending (`-l` everyday, `-m` abstract), never `x`. If the pairing is not listed, glue with `x` or use two words.
+A dictionary compound joins its two roots with the left root's ending (`-l` everyday, `-m` abstract), never `x`. If the pairing is not listed, join them with `x` or use two words.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | English | Stage |
@@ -206,7 +206,7 @@ Ageben has no word for *is*. The kind of claim comes from the pattern.
 | [Not the same](/label-reach#identity-endings) | `gul` after the pair | `zalazun gorel blazozon gul` | *Alazun is not Azozon.* | I |
 | [The one who is Azozon](/label-reach#identity-endings) | inside a noun phrase | `zeyel gorel blazozon` | *the person who is Azozon* | I |
 
-A noun plus a `/ɡ/` word is a [property](/predication#existence) whatever the noun's ending: `zodozel gelazem.` is *A dog is big*, and `zodozer gelazem.` is *The dog is big*. A new noun still brings its thing in.
+A noun plus a `/ɡ/` word is a [property](/predication#existence) whatever the noun's ending: `zodozel gelazem.` is *A dog is big*, and `zodozer gelazem.` is *The dog is big*. A new noun still introduces its thing.
 
 <PageBreak />
 

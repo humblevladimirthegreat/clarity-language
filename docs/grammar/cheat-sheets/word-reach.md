@@ -17,7 +17,7 @@ A quick look at [how far a word reaches](/word-reach). Nothing here is new: each
 
 ## Which word covers which {#covers}
 
-When two words both reach the whole clause, the earlier one covers the later one ([earlier covers later](/word-reach#earlier-covers-later)). The first row lists the words that follow text order. The rows after it are rules of their own: check them first, and fall back on text order only when neither word has one.
+When two words both reach the whole clause, the earlier one covers the later one ([earlier covers later](/word-reach#earlier-covers-later)). The first row lists the words that follow text order. The rows after it are rules of their own: check them first, and use text order only when neither word has one.
 
 <!-- generated: scope-profiles take=8 -->
 | Word | Rule | Taught in | Stage |
