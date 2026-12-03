@@ -29,13 +29,15 @@ This page lists the English names the grammar pages use. Each entry gives a shor
 This is not a dictionary of roots. For word senses, use the [Lexicon](lexicon.md).
 
 ## Closed labels
-<!-- Agent summary: Closed sets, spelled as the lessons print them: SMALLCAPS mood labels (stance `/th/`, not adverb `/h/`; quasi `-e-xROOT` ≠ NOTIONAL), join-vowel names (`a` additive, `o` rank, `e` choice, `u` negation, + stacks), number marker identities (`+` / `-` scalar, `#` ordinal, `#-` end-relative ordinal, `_` digit-string). -->
+<!-- Agent summary: Closed sets, spelled as the lessons print them: SMALLCAPS mood labels, each on the letter its teaching page gives it (stance `/th/`: the channels, MAY, PLAN, WANT; adverb `/h/`: ability, the say words, ATTEMPT, FORMER, RESIDUE; feeling urges and durations: part of a feeling word on `/th/`, `/ɡ/` or `/w/`, and the HELD and SETTLED examples are `/w/` words; quasi `-e-xROOT` ≠ NOTIONAL), join-vowel names (`a` additive, `o` rank, `e` choice, `u` negation, + stacks), number marker identities (`+` / `-` scalar, `#` ordinal, `#-` end-relative ordinal, `_` digit-string). -->
 
 These tables list the labels in small capitals and the series names, spelled as the lessons print them.
 
 ### Mood labels
 
-The morph lines print these labels in small capitals. They cover psychological moods, evidentials, feeling urges and durations, and the span, island and name groups. Mood words are [stance](#stance) `/th/`, not ordinary [adverb](#adverb) `/h/`. Each example is a form from the teaching page.
+The morph lines print these labels in small capitals. They cover psychological moods, evidentials, feeling urges and durations, and the span, island and name groups. Each example is a form from the teaching page.
+
+A label goes on the letter its teaching page gives it. The channels (the evidentials), MAY, PLAN and WANT are [stance](#stance) words on `/th/`, as are DECISION, NOTIONAL, CAUSE and MIRATIVE. Ability, the say words (ALLOW, CHOICE, FORBID, REQUIRE), ATTEMPT, FORMER and RESIDUE are on `/h/`, the [adverb](#adverb) letter. A feeling urge or duration is part of a feeling word, which goes on `/th/` when it stands alone and on `/ɡ/` or `/w/` with a noun; the examples for HELD and SETTLED are `/w/` words.
 
 | Label | Gloss | Example | Teach |
 |-------|-------|---------|-------|
@@ -160,7 +162,7 @@ Ordinary manner `/h/`.
 
 [Clause](/clause#adverbs-h)
 
-**Compare with:** [mood labels](#mood-labels) are closed psychological [stance](#stance) `/th/`, not `/h/`.
+**Compare with:** some [mood labels](#mood-labels) are also `/h/` words (ability, the say words, ATTEMPT, FORMER and RESIDUE). The channels, MAY, PLAN and WANT are [stance](#stance) words on `/th/`.
 
 ### Already / still / not yet / no longer
 
@@ -354,12 +356,6 @@ An earlier word that reaches the whole clause covers a later one: it is about th
 
 [How far a word reaches](/word-reach#earlier-covers-later)
 
-### Cross-role recast
-
-Resume with a different PoS letter than the antecedent.
-
-[Pronouns](/pronouns)
-
 ### Default order
 
 The word order a body takes from its speech act: verb late in a statement or prohibition, verb second in a yes/no question, verb first in a command, blank first in a fill-ask. Any other order means the same.
@@ -534,7 +530,11 @@ Whose view a clause reports. The name is fused onto an evidential, **MAY**, or *
 
 ### Hook
 
-Prefix-less *including / rather / instead / except*, discourse hooks, extra-noun *in* / *on* / *at* / *toward* / *from* / *out of* / *through* / *for* / *using* / *against* (zone `-m` *amid* / *over* / *near* / *in the direction of* / *away from* / *out from among* / *by way of* / *used by* (whose) / *by* / *contrary to*; placement decides the job; `uom` before a `/th/` stance is *contrary to* that stance), and fused [Cite plus a hook](/hook-compounds#hook-compounds) (citation plus extra-noun hook). Optional `/w/` immediately before the free hook grades that hook (including restrictors); `/b/` goes immediately after the free hook. Parallel chains, detail on the hook, and `-r` pointing back to a landmark are [hooks inside the clause](/in-clause-hooks). `-m` and `-r` at the front of a sentence, stacked discourse, and extra placements are [discourse hooks](/discourse-hooks).
+A hook is a short word with no role letter: only a vowel or two and an ending. It attaches the piece on its right to something already said, in one of three places. Between two phrases in the same role, the four one-vowel hooks are *including* / *rather* / *instead* / *except*. At the front of a sentence, a hook is a discourse hook: it says how the sentence connects to what was said before. Right before a `/b/` word, it is an extra-noun hook, like an English preposition.
+
+With `-l` the extra-noun hooks are *in* / *on* / *at* / *toward* / *from* / *out of* / *through* / *for* / *using* / *against*. With `-m`, the zone, they are *amid* / *over* / *near* / *in the direction of* / *away from* / *out from among* / *by way of* / *used by* (whose) / *by* / *contrary to*. Placement decides which of the three jobs a hook has. `uom` before a `/th/` stance is *contrary to* that stance.
+
+An extra-noun hook can also fuse onto a citation ([Cite plus a hook](/hook-compounds#hook-compounds)). A hook that is not fused is a free hook. An optional `/w/` word immediately before a free hook grades that hook (a restrictor is graded the same way), and the `/b/` word goes immediately after the free hook. Parallel chains, detail on the hook, and `-r` pointing back to a landmark are [hooks inside the clause](/in-clause-hooks). `-m` and `-r` at the front of a sentence, stacked discourse, and extra placements are [discourse hooks](/discourse-hooks).
 
 [Hooks](/hooks)
 
@@ -832,9 +832,11 @@ A [range hook](#range-hook) between two number ends of one kind (`oel` / `uel`);
 
 ### Rank join / set join / SHARED
 
-Material after the join closer; **SHARED scale**.
+A set join has the vowel `a`, `e` or `u` (*and*, *or*, *not*). Its items share a role as a group, and their order does not matter. A rank join has the vowel `o`, and the earlier item outranks the later one (`zedudal zogudal zol` *tea before coffee*).
 
-[Joins](/joins), [comparatives](/comparatives)
+SHARED is a word right after a join word. It describes each member of the list and is written once (`zodozel zogozel zal gamahum` *a challenging dog and a challenging cat*). After a rank join, a SHARED adjective is the quality the items are ranked on ([SHARED scale](#shared-scale)).
+
+[Joins](/joins#rank-o), [rank joins](/rank-joins#rank-joins), [what a list word reaches](/list-structure#a-word-for-the-whole-list), [comparatives](/comparatives)
 
 ### Reach
 
@@ -878,6 +880,12 @@ Content / number `-r` pointing back. A content resume spells the earlier word’
 
 **Compare with:** join / restrictor `-r` is an [unspecified member](#unspecified-member). English *the dog that…* is two sentences, then this resume ([which person or thing](/dependents#which-noun)).
 
+### Resuming in a different role {#cross-role-recast}
+
+A [resume](#resume) under a role letter of another kind than its antecedent's: the antecedent's whole stem and `-r`, with only the first letter changed. A noun resumed on `/v/` is the same action again, now involving that person or thing (`zazozon vehohel. zalazun vazozor.` *Alazun does the same with Azozon*). A verb resumed as a noun is *that action* (`zalazun vowurol. zazozon dowuror vayebel.` *Azozon sees that walk*).
+
+[Resume, further](/resume-sense#resuming-in-a-different-role)
+
 ### Role compound / agent / patient / recipient
 
 Role letter + `w` + reach vowel + part consonant + stem (`zwuzeduyol`). The part consonant is the role letter the participant had in the event: `z` the doer (agent), `d` what it acts on or makes (patient), `b` the extra party (recipient, or the other party on a relation stem). On `/h/` a slot part is [acting as](#acting-as). A [content](#content-of-the-event) part names a quality of the event.
@@ -906,13 +914,15 @@ The last two letters of a root: a consonant for the kind of thing and a vowel fo
 
 ### Sake inventory
 
-Six closed psychological sakes under `/ɡ/` `/th/` `/w/`.
+Nine sake roots, a closed set (eight named sakes and one unspecified), under `/ɡ/` `/th/` `/w/`.
 
 [Sakes](/sakes#sake-inventory)
 
 ### Sakes
 
-Sake + stance. `/ɡ/` = speaker’s belonging; unowned noun = `goyom` + `/w/` need.
+A sake is a psychological payoff you can name, such as competence or pleasure. A sake word is a sake root, a mid-word `th`, a stance vowel and an ending. The stance vowel says whether the thing serves the sake (`a`, *met*) or detracts from it (`u`, *unmet*).
+
+On `/ɡ/` after a noun, the sake word describes something of yours, and it also says the noun is yours (`zanal guwatham`). On `/th/`, it says how the whole event stands toward the sake. When the noun is not yours, follow it with `goyom` (*as stimulus*) and put the sake word on `/w/` right before `goyom` (`zanal wuwatham goyom`).
 
 [Sakes](/sakes)
 

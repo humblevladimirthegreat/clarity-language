@@ -16,7 +16,7 @@ Some words frame the whole clause, such as a stance or an intention. When the se
 | Control | What it does |
 |---------|--------------|
 | **IPA:** | Shows a transcription of the spoken forms below the input, using the phonology letter table, with syllable dots. Writing shorthand and span brackets expand to their spoken forms first. Foreign `<>` interiors and compact loan words are skipped, because they are not Ageben phonology. |
-| **Copy Translation Prompt** | Copies a prompt that asks an LLM (an AI language model) to translate the input into English, one numbered line per input line. Use a model at least as capable as Claude Opus 5.5. |
+| **Copy Translation Prompt** | Copies a prompt that asks an LLM (an AI language model) to translate the input into English, one numbered line per input line. Use a capable model, such as a recent Claude model. |
 
 <GlossViewer />
 

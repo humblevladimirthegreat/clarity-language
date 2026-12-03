@@ -150,7 +150,7 @@ If you pressed a whole run, its neighboring notes would blur together and be har
 
 The other digit letters combine the thumb with a run's last finger: `r` is thumb + 3, `l` thumb + 4, `n` thumb + 5, and `m` is 2 + 5.
 
-A key cannot be hooked, so the left thumb is the hook mark: a hooked letter is its straight letter plus the left thumb. `th` is `b` + hook, `w` is `d` + hook, `y` is `g` + hook, and `x` is `h` + hook. Neighboring fingers would strike neighboring keys, which sound harsh together, so `v` (thumb + index) is the one letter you learn separately: on piano it is `z` + hook.
+A key cannot be hooked, so the left thumb is the hook mark: a hooked letter is its straight letter plus the left thumb. `th` is `b` + hook, `w` is `d` + hook, `y` is `g` + hook, and `x` is `h` + hook. Neighboring fingers would strike neighboring black keys, which sound less clear together than keys further apart, so `v` (thumb + index) is the one letter you learn separately: on piano it is `z` + hook.
 
 Play detached and without pedal, so each key comes up at the end of its beat. A held letter keeps its keys down for one beat. Leave a one-beat rest after each word and two more at the end of a sentence.
 
