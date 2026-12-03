@@ -73,7 +73,9 @@
   say-people-places.md `#give-get`, `#agent-nouns`); a lead that says what all of a table's rows do
   when some rows are another kind (A30: *either confirms a reading or offers one* over `-r`
   fill-asks); an owner's sentence about one word given to a whole class it fails on (A30: the `zal`
-  line over `…ual`, `…aol`, `…ael`); a gloss name that differs from the parser's (A30: `e` *or*).
+  line over `…ual`, `…aol`, `…ael`); a gloss name that differs from the parser's (A30: `e` *or*); a
+  lead that lists *the X in this table* and misses rows further down (A31: `#tense-jobs`' channels
+  left out NOTIONAL).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
