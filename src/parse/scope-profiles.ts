@@ -21,9 +21,6 @@ const ACT_EDGE = "speech-moves.md#speech-act-statement-question-command";
 const CALL = "speech-moves.md#vocative";
 const HINGES = "dependents.md#hinges";
 const STAND_IN_BACK = "stand-in-vowels.md#stand-in-back";
-const STANDALONE = "verb-and-stance-joins.md#standalone-stance-joins";
-/** A `/th/` word right before a `/th/` join is its item; with words between, it is a frame of its own. */
-const REACH = "verb-and-stance-joins.md#stance-join-reach";
 /** A channel follows text order: first, how you know the whole generalization; after a fence or restrictor, each case. */
 const GENERALIZATION = "usually-vs-must.md#general-claims";
 const CONTRARY = "contrary-to.md#contrary-to-stance";
@@ -111,9 +108,8 @@ export type FamilyProfile = {
   self?: true;
 };
 
-/** Families with a `/th/` whole-clause frame that MAY right before covers, or a `/th/` join right after takes as its item. */
+/** Families with a `/th/` whole-clause frame that MAY right before covers. */
 const MAY_FAMILIES: FrameFamily[] = ["stance", "intention", "phase", "notional", "mirative", "sake", "attitude", "hinge"];
-const REACH_FAMILIES: FrameFamily[] = ["stance", "intention", "hinge", "sake", "attitude", "notional", "mirative", "contrary"];
 
 /**
  * The profiles. Their order is the order a text-order row lists its extra anchors in, and the order of the remarks'
@@ -164,15 +160,7 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
     underForce: "causation.md#if",
     text: [{ anchors: [HINGES] }, { anchors: [STAND_IN_BACK], except: ["binder"] }],
   },
-  {
-    family: "polarity",
-    seat: "body",
-    order: "text",
-    text: [
-      { anchors: [STANDALONE], except: ["binder"] },
-      { anchors: [REACH], with: REACH_FAMILIES },
-    ],
-  },
+  { fromRows: "polarity" },
   { family: "mirative", seat: "body", order: "text", remark: "mirative.md#mirative" },
   {
     family: "attitude",

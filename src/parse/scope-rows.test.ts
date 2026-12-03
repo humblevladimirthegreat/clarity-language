@@ -39,4 +39,13 @@ describe("scope-rows", () => {
     assert.equal(PROFILES[PROFILES.findIndex((p) => p.family === "say") + 1], holder);
     assert.deepEqual(CLASSES["overlay:join_relation:h"], { cls: "detail:relation", anchor: "join-relations.md#join-relations" });
   });
+
+  it("the joins family's moved entries come from the rows, in the tables' order", () => {
+    assert.deepEqual(FRAME_KEYS["joinSeries:ue"], { family: "polarity", reach: "list", anchor: "set-joins.md#and-or-and-denying-a-whole-list" });
+    const polarity = PROFILES[PROFILES.findIndex((p) => p.family === "hinge") + 1];
+    assert.equal(polarity?.family, "polarity");
+    assert.deepEqual(polarity?.text?.[0], { anchors: ["verb-and-stance-joins.md#standalone-stance-joins"], except: ["binder"] });
+    assert.deepEqual(CLASSES["joinSeries:o"], { cls: "structure", anchor: "joins.md#rank-o" });
+    assert.deepEqual(CLASSES["overlay:list_verb:v"], { cls: "structure", anchor: "list-verbs.md#list-verbs" });
+  });
 });
