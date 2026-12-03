@@ -3,7 +3,8 @@
  * gloss brackets read it instead of re-deriving it from the flat word list
  * (proposals: parser-rule-consolidation A3).
  *
- * - `discourse`: glues the sentence to prior talk (left edge, or right after a clause join).
+ * - `discourse`: glues the sentence to prior talk (left edge, or right after a clause join or a linker, and a hook right
+ *   after such a hook).
  * - `clause`: an in-clause hook with no `/b/` of its own to describe, or one right after a recipient `/b/` (same-role).
  * - `extraNoun`: a hook + `/b/` that adds a landmark to the clause or to a hosted landmark.
  * - `genitive`: `om` + `/b/` that belongs to the noun on its left (used-by).
@@ -151,11 +152,15 @@ function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: b
   return afterJoin ? "discourse" : "clause";
 }
 
-/** Give every in-clause hook unit its job. A hook right after a clause join opens that conjunct (discourse glue). */
+/**
+ * Give every in-clause hook unit its job. A hook right after a clause join or a linker opens that clause (discourse
+ * glue), and so does a hook right after that one, as at the front (discourse-hooks.md#discourse-placements).
+ */
 export function assignHookJobs(result: ParseResult): void {
   const afterJoin = new WeakSet<object>();
+  const afterLinker = new WeakSet<object>();
   const afterTopic = new WeakSet<object>();
-  const assign = (units: Unit[], clauseAfterJoin: boolean, clauseAfterTopic: boolean): void => {
+  const assign = (units: Unit[], clauseAfterJoin: boolean, clauseAfterTopic: boolean, clauseAfterLinker = false): void => {
     units.forEach((unit, index) => {
       if (unit.kind !== "hook") return;
       if (closesFromTo(units, index)) {
@@ -163,7 +168,11 @@ export function assignHookJobs(result: ParseResult): void {
         unit.fromTo = true;
         return;
       }
-      unit.job = hookJob(units, index, index === 0 && clauseAfterJoin, index === 0 && clauseAfterTopic);
+      const prev = units[index - 1];
+      // After a linker, a hook + `/b/` keeps the job it has at the front of a sentence, where the same unit is no discourse hook.
+      const opensAfter = clauseAfterJoin || (clauseAfterLinker && !isBNoun(units[index + 1]));
+      const opens = opensAfter && (index === 0 || (prev?.kind === "hook" && prev.job === "discourse"));
+      unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic);
       // A genitive, or an extra-noun hook right after a landmark `/b/`, describes what is on its left.
       const prevPos = unitWords(units[index - 1]).filter((w) => w.pos !== "w").at(-1)?.pos;
       if (unit.job === "genitive" || (unit.job === "extraNoun" && prevPos === "b")) unit.onLeft = true;
@@ -174,12 +183,13 @@ export function assignHookJobs(result: ParseResult): void {
       if (node.kind === "body" && (node.body.linker && ["introduce", "return"].includes(topicEffect(node.body.linker)))) {
         afterTopic.add(node.body.clause);
       }
+      if (node.kind === "body" && node.body.linker) afterLinker.add(node.body.clause);
       if (node.kind === "clauseCoord") {
         node.coord.links.forEach((link, i) => {
           if (link.clause && (node.coord.first || i > 0)) afterJoin.add(link.clause);
         });
       }
-      if (node.kind === "clause") assign(node.clause.units, afterJoin.has(node.clause), afterTopic.has(node.clause));
+      if (node.kind === "clause") assign(node.clause.units, afterJoin.has(node.clause), afterTopic.has(node.clause), afterLinker.has(node.clause));
       if (node.kind === "island") assign(node.island.units, false, false);
       if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) assign(units, false, false);
     },

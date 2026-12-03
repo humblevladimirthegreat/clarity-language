@@ -36,12 +36,17 @@ function isHinge(word: LexWord): boolean {
   return word.overlay?.kind === "clause_hinge";
 }
 
-/** Hook vowels with no reading in a placement: same-role `ae` (hooks.md), and the discourse slot's from its row. */
+/** The rows of the hooks on `-n` with no reading in a discourse slot (discourse-hooks.md#discourse). */
+const DISCOURSE_CALL_ROWS = ["hook.an", "hook.on", "hook.en", "hook.un", "hook.aon", "hook.aen"];
+
+/** Hook vowels with no reading in a placement: same-role `ae` (hooks.md), and the discourse slot's from its rows. */
 function enforceHookSlot(word: LexWord, job: HookJob | undefined): void {
   if (word.family.kind !== "hook") return;
   const vowels = word.family.form.slice(0, -1);
   if (job === "clause" && vowels === "ae") throw new ConstructionError("hookSameRoleStack", word.raw);
-  if (job === "discourse") enforceSlotRow("hookDiscourseStack", word);
+  if (job !== "discourse") return;
+  enforceSlotRow("hookDiscourseStack", word);
+  for (const id of DISCOURSE_CALL_ROWS) enforceSlotRow(id, word);
 }
 
 function isRespectively(word: LexWord): boolean {
@@ -512,6 +517,12 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "clauseCoord": {
           const last = node.coord.links.at(-1);
           if (node.coord.first && last && !last.clause) throw new ConstructionError("clauseSingleItem", last.join.raw);
+          // A hook for the later clause goes after the join: an in-clause hook that ends a clause before one has nothing
+          // on its right (discourse-hooks.md#discourse-placements).
+          for (const clause of [node.coord.first, ...node.coord.links.slice(0, -1).map((link) => link.clause)]) {
+            const end = clause?.units.at(-1);
+            if (end?.kind === "hook" && end.job === "clause") enforceSlotRow("hookBeforeJoin", end.word);
+          }
           return;
         }
       }
