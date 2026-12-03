@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: H2 of `grammar-newcomer-rewrite.md`, resumed from its wave launch; complete. Next: H3.
-- Commits: 39b805a 15e108c 2977c17 88e3d2f 92b6cc1 e80ccf2 dad73eb 3f1bbf1 a6ee045 efc14cb (briefs 9cd897a were committed by the earlier executor)
-- Decided by agent: no review-later decisions. Autonomous, high: the relations.md Practice note now says "relation word's extra noun". I also scoped the verb-first claim on speech-moves.md to the default orders.
-- Blocking: whether a one-noun reply keeps its letter (a conflict between questions.md and fill-ask-jobs.md that predates the rewrite). Recommendation: option 1, low confidence. No later phase needs it. Listed under Open decisions and in TODO.md.
-- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (170s). `origin/main` had no new commits, so no rebase. No recall gate.
-- Units: 5 (B11b, B17, B18b, AH2, SH2)
-- Inefficient: the first H2 executor ran as a subagent with no Agent tool and could only write briefs, which cost a second baseline run.

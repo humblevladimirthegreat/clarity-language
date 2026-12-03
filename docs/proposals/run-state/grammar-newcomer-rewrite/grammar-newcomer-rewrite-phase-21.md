@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: P21, complete (I35, I36, I37, A21, S21); next is P22
-- Commits: 00c93ff e13c795 68ff344 7a7defa 0474292 991c7ae ca536bc 1ee32e0 460bbd5 cfceee9
-- Decided by agent: none
-- Blocking: none
-- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` (second run). The first run failed the reader sweep's coverage ratchet: the reader read `banaham` twice in I36's new block `zual ul banaham vowurol.`. I moved that example inline and lowered the ratchet again. The stage digest now warns about this. No recall gate: no recipe page in this phase.
-- Units: 5 (4 in the wave, plus the S21 tail)
-- Inefficient: I accepted the two round-trip rises as coverage before running the full verify, and then had to undo one of them after the inline move. Next time, run the full verify before accepting a rise that is tied to a new block.

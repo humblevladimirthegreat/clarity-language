@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: P6 of `grammar-newcomer-rewrite.md`, complete; Status says Next: P7. Held proposals (`verbless-sentences.md`, `open-cell-readings.md`) are still open, so H1 is not due.
-- Commits: 33bdcef 7ea05b1 1de6782 f6ba9ab b9267b2 213c2c1 54efc27 ecbc5de f10709c (no cheat-sheet commit: `--write` changed nothing)
-- Decided by agent: none review-later. One autonomous: ought-for-a-sake.md prose writes `blwuzor` (was `bwuzor`, which parses as `b-`), matching its examples.
-- Blocking: none. For the user: spans.md `#asides-th` says a one-word comment needs no aside, while its example and Practice E→A 6 use `th(hugowul)`. A6 and S6 left it as it was; it's logged in TODO gaps.
-- Gate: full verify PASS, 0 new (144s). No recall gate (no recipe page).
-- Units: 5 (B12, B13, B14, A6, tail S6)
-- Inefficient: B12 lost one scoped verify run to a forward link; A6 hit one blocked `cat`. Otherwise none.

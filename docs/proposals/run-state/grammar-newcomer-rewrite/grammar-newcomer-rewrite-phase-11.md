@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: P11, complete. I3, I6 and I8 rewrote longer-chains, label-reach, polar-inventory, fill-ask-roles and stand-in-vowels. A11 fixed 2 claims and S11 made 19 wording edits. Next: P12.
-- Commits: 2c8d53b 9aef14d 3ecfe3a bf3c2a6 d396216 a02ffeb 6de3f67 87c1390 b6ca61b 6e13776 40873b3 c2aaf6b
-- Decided by agent: none needing review. One autonomous writing decision (high confidence): polar-inventory.md drops the prose scene cue for `yuar`.
-- Blocking: no new ones. The two already under Open decisions (`gebem gahum`, one-noun reply) are untouched, and no later phase needs them. Pre-existing issues left for the user: more-turn-words.md's `?` stacking rule and its *missed `yul`* line.
-- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open` on the third run. The first failed the gloss round trip on an I8 resume example, which I moved inline. The second failed the ratchet ok count, 1296 → 1295, which I fixed by rerunning `--lower` from the pre-phase ratchet. No recall gate this phase.
-- Units: 5 (4 wave, 1 tail)
-- Inefficient: I ran `round-trip --lower` before the full verify, so the inline fix needed a second ratchet commit and a third full verify run.

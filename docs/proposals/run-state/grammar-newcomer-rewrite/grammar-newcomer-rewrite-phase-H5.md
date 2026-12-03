@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: H5, complete; the held block is finished (special-values.md, hooked-joins.md and word-reach.md are rewritten; the H4 pages are audited and styled). Next: P7.
-- Commits: 39416a7 21dba7a 7d501bf 9141961 f4bf643 c02f915 507a776 406beba 5133a93 0bbe5e0 307fc6e f59675c
-- Decided by agent: none review-later. Autonomous: the rank marker on special-values.md is `ro`, not `re` (high); hooked-joins.md's hook-vowel labels were corrected to match their rows (high); the short-reply cell on word-reach.md stays as it was (medium).
-- Blocking: none new. `gebem gahum` and the one-noun reply are still open; no later phase needs them.
-- Gate: verify PASS, 0 new (171s). origin/main had no new commits, so no rebase. No recall gate this phase.
-- Units: 6 (X5, X13, I44, AH5, AH5b after AH5 hit the 40-call cap, SH5)
-- Inefficient: AH5 took four pages, one too many for the 40-call cap, so a second worker (AH5b) was needed.

@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: P12 of `grammar-newcomer-rewrite.md`, done. I7, I9 and I10 rewrote more-hinges.md, topic.md and resume-sense.md, each now with agent summaries. A12 fixed 5 claims on the P11 pages. S12 made 26 wording edits. Next: P13.
-- Commits: b35eb4e 527ca6b e4f4e29 3bdd7c1 3bb61a0 6f73aad 76c284d 370d1f8 d04bff6 0e20e72
-- Decided by agent: none
-- Blocking: none new. The two existing ones (`gebem gahum`, one-noun reply) are unchanged, and no later phase needs them.
-- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open, 0 on generate rows (expected)`, first run. There was nothing to rebase, since `origin/main` had no new commits. No recall gate this phase.
-- Units: 5 (4 in the wave, plus the S12 tail)
-- Inefficient: the workers made several round-trip runs to find gap keys, because a worktree has no saved round-trip counts. A12 spent about 3 calls finding the reading-order file. Both are minor.

@@ -1,9 +1,0 @@
-- Outcome: STOPPED
-- Phase: H2 of `grammar-newcomer-rewrite.md`. Stopped at the wave launch: the baseline is saved (0 error keys) and the briefs for B11b, B17, B18b and AH2 are committed. No unit ran.
-- Commits: 9cd897a (briefs), 3b05e84 (Status line records the stop)
-- Decided by agent: none
-- Blocking: none
-- Stop: this executor ran as a subagent, and a subagent has no Agent tool, so it could not launch any worker. The plan needs fresh worker contexts (`fable` for rewrites, `opus` for the audit), so the executor can't write the units itself. The four worktrees were created empty and then removed. Options: (a) run H2 in a session that can launch workers, either the runner itself or a `claude -p` executor; the launcher would need to accept phase IDs like `H2`, or take it under a numeric alias such as 7, as H1 did. (b) Have the runner launch the four workers itself from the committed briefs. SH2's brief still has to be written after the merge.
-- Gate: none ran. The baseline passed.
-- Units: 0
-- Inefficient: the baseline (161 s) and the briefs were made before the launch failed. The briefs can be reused, but the baseline needs a fresh run.

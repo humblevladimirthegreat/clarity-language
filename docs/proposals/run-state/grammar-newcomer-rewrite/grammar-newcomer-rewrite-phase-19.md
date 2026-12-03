@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: P19, complete (in-clause-hooks.md, discourse-hooks.md and more-occasions.md rewritten; A19 audit and S19 style for digitless-exponents.md and holder.md). Next: P20.
-- Commits: 507c92c 110c318 5bf2dbf 34778a5 5e9ada1 e01ecdb 8be914c
-- Decided by agent: none (A19 took owner pages' wording, which is autonomous: sakes.md's translation for `zanal guwatham.`, tag-pronouns.md's wording for the tag)
-- Blocking: none
-- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (183s). No recall gate this phase. Ratchet ok 1846 → 1872, no key rose. No rebase needed (`main` had no new commits).
-- Units: 4 (I29, I30, A19, S19 tail)
-- Inefficient: none from the orchestrator. Workers reported small waste: one blocked whole-file `cat` (I29), one verify run spent on a cheat-sheet link (I30), separate greps for glossed labels (S19). Items left for the user are on the Status line (parser accepts `al el …`; the restrictors-spans sheet link; S19's notes).

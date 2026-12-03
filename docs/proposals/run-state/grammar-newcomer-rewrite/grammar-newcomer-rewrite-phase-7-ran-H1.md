@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: ran **H1**, not P7. Both held proposals (`verbless-sentences.md`, `open-cell-readings.md`) are finished and merged, so the plan's held-units rule puts H1 to H5 at this boundary, with P7's A7 and S7 in H1. H1 is complete. Status says Next: H2, then H3 to H5, then P7, so launch H2 next (not P8).
-- Commits: a603b70 6b0f279 2ecf305 cbe9f9c 481aea8 79cd1c4 24331a3 479d17c e3313d1 70ad220 fa7acb2
-- Decided by agent: none review-later. One autonomous: clause-sequence.md's old example now reads in the present tense.
-- Blocking: none.
-- Gate: full verify PASS, 0 new (165s), on the second run. The first failed `closed-words.test.ts` because B9 paraphrased the `yem` cue; I fixed it and added a warning to the digest. No recall gate (no recipe page). `main` had no new commits, so there was no rebase.
-- Units: 5 (B3b, B8b, B9, A7, tail S7)
-- Inefficient: one extra full verify (about 3 min) for the cue that the scoped check can't see.

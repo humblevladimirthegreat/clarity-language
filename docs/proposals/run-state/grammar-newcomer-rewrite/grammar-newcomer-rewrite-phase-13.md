@@ -1,9 +1,0 @@
-- Outcome: DONE
-- Phase: P13 complete; Status says Next: P14
-- Commits: f02f753 773c084 be98d04 fc4eca5 9592e2b 512e2bd adbc03c ee67fa0 57d6055 5ea963a
-- Decided by agent: none
-- Blocking: no new ones. `gebem gahum` and the one-noun reply are still open, and no later phase needs them
-- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (174s), on the first run; no rebase needed (main had no new commits); no recall gate this phase
-- Units: 5 (I11, I12, I13, A13, then the S13 tail)
-- Notes: A13 fixed 4 claims on the P12 pages. S13 made 30 wording edits. Some existing round-trip keys rose (`anaphor:tag`, `slot:tag`, `slot:newMember`); `ok` rose 1301 → 1316. For A14 to check: I13 says *an item with a hook of its own is the last item of its list*, but the parser groups such a hook with its own item. I11 dropped a sentence it could not explain.
-- Inefficient: I ran a redundant wait loop on the baseline. I12 and I13 each spent 2 to 3 extra calls on whole-corpus round-trip runs, because the script has no per-page filter and the worktree had no stored counts for `--diff`.

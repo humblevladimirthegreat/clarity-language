@@ -1,8 +1,0 @@
-- Outcome: DONE
-- Phase: P7 done (B15, B16, AH6, SH6). Next: P8.
-- Commits: bc8d86b 7233300 4812408 7fc119e 09cf34d 60a8f5e fa177c8 826bc9f 4122954 debed2e
-- Decided by agent: none review-later. One autonomous decision (writing): here-there.md's `zalazun vavobol oel bawan.` now reads in the present, to match its new pair.
-- Blocking: no new ones. The two still open, `gebem gahum` and one-noun reply, block no later phase.
-- Gate: verify PASS, 0 new (second run). The first run failed `gloss-inverse.test.ts`: B16's `h_#9` block example glosses the same as `h_9`. I moved it inline (4122954), and the digest now warns about this. No recall gate this phase.
-- Units: 4 (3 in the wave, plus the SH6 tail)
-- Inefficient: a full verify was lost to the `h_#9` gloss collision, which the scoped check doesn't catch. Workers lost runs to a `lint: error` marker outside Practice and to scripts that quoted old text where Edit calls would do. B15 ran an extra whole-corpus round trip.
