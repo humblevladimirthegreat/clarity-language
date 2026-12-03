@@ -4,7 +4,18 @@ Rows in `src/grammar/hooks/joined.ts` (23: 9 reservation word rules, 14 construc
 
 ## Differences (page against engine)
 
-None found while writing the rows. Every witness was checked with one `node scripts/parse.mjs --check-lexicon` call (2026-12-03); each gave what `m6b-hooks.md` quotes. The prose pass (`--prose`) is not done yet, so no sentence has been judged.
+Every witness was checked with one `node scripts/parse.mjs --check-lexicon` call (2026-12-03); each gave what `m6b-hooks.md` quotes. The prose pass (HK4b, `--prose hook-compounds.md hooked-joins.md`) judged 42 sentences: hook-compounds.md 10 backed, 4 noise; hooked-joins.md 9 backed, 18 noise, 1 pending. One difference, kept as `prose.pending` in `joined.ts`:
+
+### hooked-joins.md: Endings and items (`#hooked-joins-endings`)
+
+- Page: *The join inside a hooked join is still a join, so it takes every join ending with its usual reading, under any hook ending.* The join's `-n` (taught on `set-joins.md`: `zuan vezuvel.` parses as `NAME[z-everything]`) and the hook's `-n` are rejected inside a hooked join, with no rejection id (`reserved.hookedJoin.nEnding`, open).
+- Repro: `node scripts/parse.mjs --check-lexicon 'zuan vezuvel.' 'zoxuan blohahal vezuvel.' 'zonxual blohahal vezuvel.'` printed `NAME[z-everything] | v-sleep`, then `ERROR word "zoxuan": Expected [lmr] but "n" found.`, then `ERROR word "zonxual": Expected [aeou], … but "x" found.`
+
+### Checked, no difference
+
+- hook-compounds.md `#hook-prefixes`, *with no landmark to point back to* (noise, a reading claim): `zuoxoduvul vowurol. zazozon vezuvel ul boduvur.` parses (`b-←duel`), but so does `zazozon vezuvel ul boduvur.` with no antecedent at all, so the parser states nothing here; whether the reader binds `boduvur` to the prefix's stem was not checked (`reading.mjs probe` printed only *no clash*).
+- hooked-joins.md `#hooked-joins`, a SHARED `/ɡ/` word after the landmark (backed by `sentence.npJoinClose.joinLandmark`): `zexual blohahal gogozel vezuvel.` parses, `zexual gogozel blohahal vezuvel.` is `hookedJoinLandmark`.
+- *Every hook in the extra-noun grid* (both pages, backed): `zaemxual`, `zuomxual`, `zoemxual`, `zaoxual` + `blohahal vezuvel.` and `zazozon vowurolaem.`, `zazozon vowuroluom.` all parse.
 
 ## Fields
 
