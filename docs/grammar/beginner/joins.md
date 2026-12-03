@@ -15,7 +15,7 @@ Sections named by data:
 - #rank-o: 1 construction home, 1 interpreter row, 1 interpreter class
 - #set-joins-and-rank-joins: 1 canonical choice
 - #unspecified-member-r-phrase: 1 construction home, 2 rejections, 1 canonical choice
-- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class, 2 boundary cells
+- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class, 2 boundary cells, 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- joins.md
 -->
 

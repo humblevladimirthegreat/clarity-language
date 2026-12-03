@@ -10,7 +10,7 @@ Sections named by data:
 - #exact-approximate-proper: 2 construction homes, 1 discourse slot cell
 - #loans: 1 construction home, 1 interpreter row, 1 interpreter class
 - #y-spans: 1 rejection
-- #asides-th: 1 construction home, 1 interpreter row, 1 interpreter class, 7 boundary cells, 7 discourse slot cells
+- #asides-th: 1 construction home, 1 interpreter row, 1 interpreter class, 7 boundary cells, 7 discourse slot cells, 1 grammar row cite (src/grammar/)
 - #pos: 1 rejection, 2 slot rules, 5 canonical choices
 Inbound links: npm run page-refs -- spans.md
 -->

@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #quote-acts: 3 boundary cells
+- #quote-acts: 3 boundary cells, 1 grammar row cite (src/grammar/)
 - #topic-quotes: 1 boundary cell, 1 discourse slot cell
 Inbound links: npm run page-refs -- quote-contents.md
 -->

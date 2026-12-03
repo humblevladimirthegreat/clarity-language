@@ -5,7 +5,17 @@ band: advanced
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - (page): 1 interpreter row, 1 interpreter class
-- #numeric-derivation: 1 construction home
+- #numeric-derivation-page: 1 grammar row cite (src/grammar/)
+- #numeric-derivation: 1 construction home, 13 grammar row cites (src/grammar/)
+- #limit-polarity-stage: 9 grammar row cites (src/grammar/)
+- #quasi-n: 1 grammar row cite (src/grammar/)
+- #scalar-digit-morphs-n-n: 1 grammar row cite (src/grammar/)
+- #null-anti-null-by-pos-0-0: 2 grammar row cites (src/grammar/)
+- #zero-exponent-derivation: 1 grammar row cite (src/grammar/)
+- #rank-annihilated-morph-0e: 1 grammar row cite (src/grammar/)
+- #ordinal-digit-morphs-n: 1 grammar row cite (src/grammar/)
+- #label-code-sense: 1 grammar row cite (src/grammar/)
+- #hyperbole-sense: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- numeric-derivation.md
 -->
 
