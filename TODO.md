@@ -79,6 +79,7 @@ Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its ke
 -reader gaps found by newcomer-rewrite-leftovers P1:
   -a `/w/` degree word right before a `/th/` feeling word is dropped silently: `wamezem thawethumem.` gives only `frame sake lexReading:sake` with `unread` empty (before a `/w/` feeling word it gives `{degree slot:w wamezem}`)
   -a `/ɡ/` unit plus number (`zodozel gozerom gradol`) reads as two separate adjectives on the head noun, with no measure grouping
+-`npm run verify -- --changed` on terminology.md alone fails `lint ageben` with about 300 false findings (every link a *missing page*, every Teach cell *must link a grammar page*): the scoped run loads only the changed page, so `src/lint/terminology-docs.ts` sees no other page. The whole-corpus `lint:ageben` passes. (P31)
 -reader and doc gaps found by newcomer-rewrite-leftovers P2:
   -`ozowum` is in neither `overlay:of_relation` set, so the reader takes `gozowum` as a plain adjective
   -english.md's *goal reached* and `al` rows state a rule that locative-relations.md, the page they point to, does not
