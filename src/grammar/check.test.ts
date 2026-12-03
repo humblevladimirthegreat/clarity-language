@@ -9,7 +9,7 @@ import type { ConstructionRow, FamilyRow, GrammarFile } from "./types.js";
 const tables = loadDefaultTables();
 
 const PAGE = ["# Fixture", "", "## Ends {#ends}", "", "A sentence *ends* in a", "period.", "", "## Other", "", "Nothing here.", ""].join("\n");
-const DECISIONS = ["# Decisions", "", "## Ruled out {#ruled-out}", "", "No.", ""].join("\n");
+const DECISIONS = ["# Decisions", "", "## Ruled out {#ruled-out}", "", "No.", "", "| ID | Decision |", "|----|----------|", "| D-7 | No. |", ""].join("\n");
 const readPage = (page: string) => (page === "fixture.md" ? PAGE : page === "design-decisions.md" ? DECISIONS : undefined);
 
 const base: ConstructionRow = {
@@ -106,6 +106,8 @@ describe("grammar row statuses", () => {
     assert.deepEqual(statusOf(open), []);
     assert.deepEqual(statusOf({ ...open, status: "closed", note: undefined, decision: "ruled-out" }), []);
     assert.deepEqual(statusOf({ ...open, status: "closed", decision: "design-decisions.md#ruled-out" }), []);
+    assert.deepEqual(statusOf({ ...open, status: "closed", decision: "D-7" }), []);
+    assert.match(statusOf({ ...open, status: "closed", decision: "D-8" })[0]!, /^status: decision D-8: no such row in the design-decisions.md table/);
   });
 
   it("reports an open row with no note, a closed row with no decision, and a decision that is no anchor", () => {

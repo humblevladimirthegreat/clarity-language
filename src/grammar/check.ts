@@ -59,6 +59,11 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     ];
     rows += rowsOf.length;
     const decisionProblem = (decision: string) => {
+      // A D-id names a row of the decisions table, which has no heading anchor of its own.
+      if (/^D-\d+$/.test(decision)) {
+        const markdown = sectionsOf(DECISIONS_PAGE)?.markdown ?? "";
+        return new RegExp(`^\\| ${decision} \\|`, "m").test(markdown) ? undefined : `${decision}: no such row in the ${DECISIONS_PAGE} table`;
+      }
       const anchor = decisionAnchor(decision);
       return anchor.startsWith(`${DECISIONS_PAGE}#`) ? citeProblem({ anchor }, DECISIONS_PAGE, sectionsOf) : `${anchor}: not an anchor of ${DECISIONS_PAGE}`;
     };
