@@ -245,6 +245,14 @@ export const grammar = {
       cite: { anchor: "holder.md#what-the-holder-covers" },
     },
     {
+      // MAY as the seam word over a hinge: your guess at a holder's conditional has no row (a channel seam over a hinge
+      // composes, as the holder over a hinge does).
+      over: { anyOf: ["stance.may"], seam: true },
+      under: "hinge",
+      rules: "noRow",
+      cite: { anchor: "holder.md#what-the-holder-covers" },
+    },
+    {
       // NOTIONAL as the seam word over a frame the holder owns: holder over a NOTIONAL seam has no row.
       over: { anyOf: ["notional"], seam: true },
       under: {

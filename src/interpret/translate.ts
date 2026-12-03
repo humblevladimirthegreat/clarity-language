@@ -604,7 +604,9 @@ export class Translator {
     // R4b-21 to R4b-23: MAY with a universal or a restrictor, and nothing else.
     if (frames.may && (frames.universal || frames.restrictor) && (frames.hinge || frames.holder || frames.because || frames.zone)) return this.leave(reading, combination);
     if (frames.may && frames.holder && (frames.hinge || pair(frames.holder, frames.may).rule === "noRow")) return this.leave(reading, combination);
-    if (frames.mayHost && (frames.hinge || frames.universal || frames.restrictor || frames.likely)) return this.leave(reading, combination);
+    // MAY as the seam word with a hinge: the holder rows' seam MAY over `hinge` has no row.
+    const seamHinge = !!frames.mayHost && !!frames.hinge && pair(frames.mayHost, frames.hinge).rule === "noRow";
+    if (frames.mayHost && (seamHinge || frames.universal || frames.restrictor || frames.likely)) return this.leave(reading, combination);
     if (frames.likely && (frames.hinge || frames.universal || frames.restrictor || frames.holder || frames.say)) return this.leave(reading, combination);
     // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; a holder, MAY, a stance number or a
     // channel of its own beside it has no row.

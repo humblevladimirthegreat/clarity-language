@@ -78,9 +78,12 @@ export function pairException(o: PairFrame, u: PairFrame, within?: "condition" |
   return best;
 }
 
-/** What `o` over `u` does by the rows. */
+/**
+ * What `o` over `u` does by the rows. A frame under a hinge in the same reading sits in its outcome (the condition is a
+ * reading of its own), so a hinge over a frame is `in: "outcome"` unless `within` says otherwise.
+ */
 export function pairRule(o: PairFrame, u: PairFrame, within?: "condition" | "outcome"): PairRule {
-  const p = pairException(o, u, within);
+  const p = pairException(o, u, within ?? (o.ref.startsWith("hinge") ? "outcome" : undefined));
   if (p) return Array.isArray(p.rules) ? "rules" : p.rules;
   const lists = (a: PairFrame, b: PairFrame): boolean => !b.seam && composesWith(a).some((r) => refFit(r, b.ref) > 0);
   return lists(o, u) || lists(u, o) ? "composes" : "noRow";
@@ -91,4 +94,18 @@ export function readingPair(reading: Reading, frames: Frames, a: Frame, b: Frame
   if (over(reading, a, b)) return { over: a, rule: pairRule(pairFrame(frames, a), pairFrame(frames, b)) };
   if (over(reading, b, a)) return { over: b, rule: pairRule(pairFrame(frames, b), pairFrame(frames, a)) };
   return { over: a, rule: "noRow" };
+}
+
+/**
+ * What MAY inside a hinge's condition does under the hinge: only a pair exception `in: "condition"` gives it a row
+ * (an allow list; `composesWith` says nothing of a condition). `frames` are the hinge's reading's, `condFrames` the
+ * condition's own reading's.
+ */
+export function conditionRule(frames: Frames, hinge: Frame, condFrames: Frames, f: Frame): PairRule {
+  // Only MAY as the condition's reading names it (the `in: "condition"` rows are MAY's; a hinge inside the condition is
+  // not the Because 13 pair, which has no `in`).
+  const named = [condFrames.may, condFrames.mayHost];
+  if (!named.includes(f) || !REFS.some((r) => r.family === f.family)) return "noRow";
+  const p = pairException(pairFrame(frames, hinge), pairFrame(condFrames, f), "condition");
+  return p ? (Array.isArray(p.rules) ? "rules" : p.rules) : "noRow";
 }

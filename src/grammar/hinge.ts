@@ -44,6 +44,7 @@ export const grammar = {
       // R4a-9: no conditional term; the say term is the outcome, the condition stays your own claim.
       over: "hinge.if",
       under: "say",
+      in: "outcome",
       rules: [
         { head: "holds(say(W, P, R, A, E, Out))", body: ["fits(c(Id), C)", "holds(C)", "on(Id)"], kind: "holds" },
         { head: "holds(neg(Cond))", body: ["fits(S, o(Id))", "holds(neg(say(W, P, R, A, E, S)))", "on(Id)"], kind: "holds" },
@@ -54,6 +55,7 @@ export const grammar = {
       // *because* over a say word has no row (`hinge`, translate-conditions.ts: `sayOut && because`).
       over: "hinge.because",
       under: "say",
+      in: "outcome",
       rules: "noRow",
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
@@ -61,6 +63,7 @@ export const grammar = {
       // MAY 17: the outcome possible, a choice held plainly, with no backward rule.
       over: "hinge.if",
       under: "stance.may",
+      in: "outcome",
       rules: [
         { head: "holds(if(c(Id), may(o(Id))))", body: ["on(Id)"], kind: "holds" },
         { head: "{ holds(Out) }", body: ["holds(if(c(Id), may(o(Id))))", "fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "choice" },
@@ -71,6 +74,7 @@ export const grammar = {
       // R4a-9 for *only-if*: no conditional term; the say term is the outcome, the condition stays your own claim.
       over: "hinge.only-if",
       under: "say",
+      in: "outcome",
       rules: [
         { head: "holds(neg(say(W, P, R, A, E, Out)))", body: ["fits(C, c(Id))", "holds(neg(C))", "on(Id)"], kind: "holds" },
         { head: "holds(Cond)", body: ["fits(o(Id), S)", "holds(say(W, P, R, A, E, S))", "on(Id)"], kind: "holds" },
@@ -81,6 +85,7 @@ export const grammar = {
       // R4a-9 for *iff*: no conditional term; the say term is the outcome, the condition stays your own claim.
       over: "hinge.iff",
       under: "say",
+      in: "outcome",
       rules: [
         { head: "holds(say(W, P, R, A, E, Out))", body: ["fits(c(Id), C)", "holds(C)", "on(Id)"], kind: "holds" },
         { head: "holds(neg(Cond))", body: ["fits(S, o(Id))", "holds(neg(say(W, P, R, A, E, S)))", "on(Id)"], kind: "holds" },
@@ -93,6 +98,7 @@ export const grammar = {
       // MAY 17 for *only-if* (R4b-26, D19): the outcome possible when the condition holds, and row 6's forward rule plain.
       over: "hinge.only-if",
       under: "stance.may",
+      in: "outcome",
       rules: [
         { head: "holds(onlyif(c(Id), may(o(Id))))", body: ["on(Id)"], kind: "holds" },
         { head: "{ holds(Out) }", body: ["holds(onlyif(c(Id), may(o(Id))))", "fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "choice" },
@@ -104,6 +110,7 @@ export const grammar = {
       // MAY 17 for *iff* (R4b-26, D19): the outcome possible when the condition holds, and row 6's forward rule plain.
       over: "hinge.iff",
       under: "stance.may",
+      in: "outcome",
       rules: [
         { head: "holds(iff(c(Id), may(o(Id))))", body: ["on(Id)"], kind: "holds" },
         { head: "{ holds(Out) }", body: ["holds(iff(c(Id), may(o(Id))))", "fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "choice" },
@@ -122,6 +129,63 @@ export const grammar = {
         { head: "holds(onlyif(c(Id), o(Id)))", body: ["on(Id)"], kind: "holds" },
         { head: "holds(neg(Out))", body: ["holds(onlyif(c(Id), o(Id)))", "fits(P, c(Id))", "holds(neg(P))", "on(Id)"], kind: "holds" },
         { head: "holds(Cond)", body: ["holds(onlyif(c(Id), o(Id)))", "fits(o(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+      ],
+      cite: { anchor: "solver.md#because-fault-and-contrary-to" },
+    },
+    {
+      // R3-5: MAY inside the condition makes the condition a chance: the term takes `may(c(Id))`, the body reads `may(P)`,
+      // and *if*'s forward rule fires on `may(P)`, with no backward rule.
+      over: "hinge.if",
+      under: "stance.may",
+      in: "condition",
+      rules: [
+        { head: "holds(if(may(c(Id)), o(Id)))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(P))", body: ["fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+        { head: "holds(Out)", body: ["holds(if(may(c(Id)), o(Id)))", "fits(c(Id), P)", "holds(may(P))", "on(Id)"], kind: "holds" },
+      ],
+      cite: { anchor: "causation.md#if" },
+    },
+    {
+      // R4b-25 (D5): MAY inside an *only if* condition: row 6 on `may(P)`, and its back rule gives the condition as MAY on
+      // a claim (row 15).
+      over: "hinge.only-if",
+      under: "stance.may",
+      in: "condition",
+      rules: [
+        { head: "holds(onlyif(may(c(Id)), o(Id)))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(P))", body: ["fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+        { head: "holds(neg(Out))", body: ["holds(onlyif(may(c(Id)), o(Id)))", "fits(P, c(Id))", "holds(neg(may(P)))", "on(Id)"], kind: "holds" },
+        { head: "{ holds(Cond) }", body: ["holds(onlyif(may(c(Id)), o(Id)))", "fits(o(Id), P)", "holds(P)", "on(Id)"], kind: "choice" },
+        { head: "holds(may(Cond))", body: ["holds(onlyif(may(c(Id)), o(Id)))", "fits(o(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+      ],
+      cite: { anchor: "solver.md#may-and-or-worlds" },
+    },
+    {
+      // R3-5 and R4b-25 (D5): MAY inside an *iff* condition, the forward rule on `may(P)` and row 6 on it.
+      over: "hinge.iff",
+      under: "stance.may",
+      in: "condition",
+      rules: [
+        { head: "holds(iff(may(c(Id)), o(Id)))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(P))", body: ["fits(c(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+        { head: "holds(Out)", body: ["holds(iff(may(c(Id)), o(Id)))", "fits(c(Id), P)", "holds(may(P))", "on(Id)"], kind: "holds" },
+        { head: "holds(neg(Out))", body: ["holds(iff(may(c(Id)), o(Id)))", "fits(P, c(Id))", "holds(neg(may(P)))", "on(Id)"], kind: "holds" },
+        { head: "{ holds(Cond) }", body: ["holds(iff(may(c(Id)), o(Id)))", "fits(o(Id), P)", "holds(P)", "on(Id)"], kind: "choice" },
+        { head: "holds(may(Cond))", body: ["holds(iff(may(c(Id)), o(Id)))", "fits(o(Id), P)", "holds(P)", "on(Id)"], kind: "holds" },
+      ],
+      cite: { anchor: "solver.md#may-and-or-worlds" },
+    },
+    {
+      // R4b-4 (D2): MAY inside a *because* condition makes it that clause's own term: the condition a choice, `may(Cond)`
+      // the cause.
+      over: "hinge.because",
+      under: "stance.may",
+      in: "condition",
+      rules: [
+        { head: "{ holds(Cond) }", body: ["on(Id)"], kind: "choice" },
+        { head: "holds(Out)", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(Cond))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(cause(may(Cond), Out))", body: ["on(Id)"], kind: "holds" },
       ],
       cite: { anchor: "solver.md#because-fault-and-contrary-to" },
     },

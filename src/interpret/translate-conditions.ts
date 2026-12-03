@@ -4,6 +4,7 @@ import type { Claim, Frame, Reading, Term } from "./types.js";
 import { wrapText, type Conditional, type Ctx, type Frames, type Literal, type MayOver, type Why } from "./translate-types.js";
 import { CONDITIONAL, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
+import { conditionRule } from "./translate-pairs.js";
 import { wrapOf } from "./translate-say.js";
 import { readingParts, type Translator } from "./translate.js";
 
@@ -64,6 +65,8 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
     const cf = tr.readingFrames(cond!);
     const own = [cf.may, cf.holder, cf.say].filter(Boolean).length;
     if (own !== 1 || cf.other || cf.hinge || cf.because || cf.universal || cf.restrictor || cf.zone || cf.likely || cf.mayHost || cf.standalone.length) return bad;
+    // MAY in the condition: the `in: "condition"` row of *because* over MAY.
+    if (cf.may && conditionRule(frames, frame, cf, cf.may) !== "rules") return bad;
     condInner = tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false });
     if (cf.may) {
       condText = `may(${condInner})`;
@@ -176,8 +179,8 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   const cond = noun ? undefined : condition(tr, reading, frame);
   // R4e finding 1: a first mention in the condition is written as its kind (R1-3), so its frame is no bar.
   const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
-  // R3-5: MAY inside the condition makes the condition a chance (causation.md#if).
-  const mayCond = condFrames.length === 1 && condFrames[0]!.key === "overlay:may:th" && !condFrames[0]!.holderHost;
+  // R3-5: MAY inside the condition makes the condition a chance (causation.md#if): the hinge rows' `in: "condition"` pairs.
+  const mayCond = condFrames.length === 1 && conditionRule(tr.readingFrames(reading), frame, tr.readingFrames(cond!), condFrames[0]!) === "rules";
   if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
   if (claimTerms(heads[0]!.claim, false).some(isOrList)) return bad;
   const gloss = frame.values.gloss ?? "";
