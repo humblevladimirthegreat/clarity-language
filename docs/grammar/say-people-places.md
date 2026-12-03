@@ -843,7 +843,7 @@ A [role pointer](/pronouns#themself) with the vowel `o` is a second way to say i
 A resume in `/d/` doesn't give that meaning. `zazozon zalazun zal dazozor vayebel.` is *Azozon and Alazun see Azozon*, because `dazozor` means Azozon again.
 
 ### Cross-role inventory {#cross-role-inventory}
-<!-- Agent summary: point back in another role = the antecedent's whole stem + `-r` under the new role letter (`zodozel vowurol. zowuror gelazem.` = that walk is big; same role: `zodozel vowurol. zodozer gelazem.` = the dog is big). A resume reaches a word of another kind only when no word of its own kind has the stem. Six tables by the antecedent's role, rows by the pronoun's role. Patterns: the antecedent's own kind = the same thing again (*he / she / it*, *do so*, *such*, *thus*); `/z/` `/d/` `/b/` after a verb, adjective, `/w/` word or adverb = it as a thing (*that action*, *that quality*, *that degree*, *that manner*); `/y/` = a call after a name, an exclamation about it after the other four; `/x/` = *going back to …* (after a noun it sets the topic again, after a verb it sets none). -->
+<!-- Agent summary: point back in another role = the antecedent's whole stem + `-r` under the new role letter (`zodozel vowurol. zowuror gelazem.` = that walk is big; same role: `zodozel vowurol. zodozer gelazem.` = the dog is big). A resume reaches a word of another kind only when no word of its own kind has the stem. Six tables by the antecedent's role, rows by the pronoun's role. Patterns: the antecedent's own kind = the same thing again (*he / she / it*, *do so*, *such*, *thus*); `/z/` `/d/` `/b/` after a verb, adjective, `/w/` word or adverb = it as a thing (*that action*, *that quality*, *that degree*, *that time* or *that manner*); `/y/` = a call after a noun, an exclamation about it after the other four; `/x/` = *going back to …* (after a noun it sets the topic again, after a verb it sets none). -->
 
 **Needs:** [Resume](/pronouns#resume-r) · [Cross-role recast](/resume-sense#cross-role-recast)
 
@@ -862,8 +862,8 @@ A resume takes a word of its own kind with that stem when there is one, and reac
 Each table below starts from the antecedent's role, and its rows give the pronoun's role. The mechanism is the same `-r` in every row. Learn the rows by three patterns that run through the tables:
 
 - The row for the antecedent's own kind is the same thing again: *he* / *she* / *it* after a noun, *do so* after a verb, *such* after an adjective, *thus* after an adverb.
-- After a verb, an adjective, a `/w/` word or an adverb, the `/z/` `/d/` `/b/` row names it as a thing: *that action*, *that quality*, *that degree*, *that manner*.
-- The `/y/` row is a call after a name (*Hey, Azozon!*), and in those other four tables an exclamation about the antecedent (*Azozon did that?!*). The `/x/` row is *going back to …* in each of the first five tables.
+- After a verb, an adjective, a `/w/` word or an adverb, the `/z/` `/d/` `/b/` row names it as a thing: *that action*, *that quality*, *that degree*, *that time* or *that manner*.
+- The `/y/` row calls the antecedent after a noun (*Hey, Azozon!*), and in those other four tables an exclamation about the antecedent (*Azozon did that?!*). The `/x/` row is *going back to …* in each of the first five tables.
 
 #### Antecedent was a noun (`/z/`, `/d/`, or `/b/`)
 <!-- Agent summary: noun antecedent + `-r`: `/z/` `/d/` `/b/` = *he / she / it / they* (`zazozon vemowul. zalazun dazozor vayebel.`); `/v/` = do the same to / with it (`zazozon duzewel vemowul. zalazun vuzewer.`); `/ɡ/` = of that kind, not possession (`zarowel gelazem. zuzewel garower.`); `/w/` = that degree or frame (`zarowel welazem gelazem. zuzewel warower gelazem.`); `/h/` = occasion framed by it (`zazozon varowem. zalazun hazozor vemowul.`); `/y/` = call it (`zazozon vemowul. yazozor.`); `/x/` = return, sets the topic again (`zazozon vemowul. zalazun vabuvul. xazozor vozumul.`). -->

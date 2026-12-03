@@ -43,7 +43,7 @@ An English tense answers up to three questions at once: *when* the event happens
 | *would walk* (if …) | a long shot | **`thohem blarl`** + **`thrul`** |
 | *would have walked* (if …) | known false | bookmark *as-of* + **`theyur`** |
 
-You can learn most of the rows by those three questions. *How you know* is a channel, the word that says how you know: in this table LIVE, MEMORY, CLUES, PATTERN or REPORTED. *When* is an amount after the channel. A measured amount is an offset, with `-` for time before now, and `blral` (*later*), `blrawul`, `blrawum` and `blruwul` go in the same place when you don't measure. *Still counts* is one of five words: `haram` and `havem` for an outcome that still counts or a change that has come, `hawum` and `huvum` for a state that goes on or has ended, and `helam` for a pattern that is not today's.
+You can learn most of the rows by those three questions. *How you know* is a channel, the word that says how you know: in this table LIVE, MEMORY, CLUES, PATTERN, REPORTED or, for fiction, NOTIONAL. *When* is an amount after the channel. A measured amount is an offset, with `-` for time before now, and `blral` (*later*), `blrawul`, `blrawum` and `blruwul` go in the same place when you don't measure. *Still counts* is one of five words: `haram` and `havem` for an outcome that still counts or a change that has come, `hawum` and `huvum` for a state that goes on or has ended, and `helam` for a pattern that is not today's.
 
 Every offset counts from now, or from the *as-of* now when one is set. No row needs a tense letter on the verb. The sections below take the English tenses one at a time.
 
@@ -737,7 +737,7 @@ z-Azozon | th-MEMORY | v-walk
 ::: details Show answer
 `zazozon thebam blazurom grabal vowurol.`
 
-z-Azozon | [th-REPORTED | [b-day | g-one]] | v-walk
+z-Azozon | [th-REPORTED | [bl-day | g-one]] | v-walk
 :::
 
 **3.** *Alazun has already left.*
@@ -761,7 +761,7 @@ z-Azozon | h-still | v-walk
 ::: details Show answer
 `thubom blral verulal.`
 
-[th-PATTERN | b-later] | v-rain
+[th-PATTERN | bl-later] | v-rain
 :::
 
 **6.** *Azozon always used to talk.*
