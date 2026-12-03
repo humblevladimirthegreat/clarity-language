@@ -377,7 +377,7 @@ On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a dur
 *Could be* with nothing behind it is [MAY](/knowing#may), not a forecast.
 
 ### Evidence clause (`blarl`) {#evidence-clause}
-<!-- Agent summary: grounds = the fact that tells you a claim holds (*judging by*, *going by*, *given that*). The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`; the main sentence stops after `blarl` and the next sentence is the grounds: `zalazun vabuvul theyom blarl zazozon vozumul.` Grounds ≠ cause: `thahum blarl` = what made it happen (`zazozon vozumul thahum blarl zalazun vabuvul.`); condition = `thohem blarl` / `thebem blarl` / `thewum blarl`. Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED. Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now. Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`). A channel backs the whole claim and is never under an attitude, surprise, cause or condition; MAY is part of the claim and keeps text order. Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning. A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY. -->
+<!-- Agent summary: grounds = the fact that tells you a claim holds (*judging by*, *going by*, *given that*). The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`; the main sentence stops after `blarl` and the next sentence is the grounds: `zalazun vabuvul theyom blarl zazozon vozumul.` Grounds ≠ cause: `thahum blarl` = what made it happen (`zazozon vozumul thahum blarl zalazun vabuvul.`); condition = `thohem blarl` / `thebem blarl` / `thewum blarl`. Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED. Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now. Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`). A channel backs the whole claim and is never under an attitude, surprise, cause or condition; it covers the clause after a hinge's `blarl` too (`zalazun thebam vudurul thahum blarl zazozon vowurol.` = the leaving, the walking and the link are all hearsay); after *if* it backs the *if* as a whole; a channel inside that clause is about that part alone (`zalazun thebam vudurul thahum blarl zazozon thugem vowurol.`). MAY is part of the claim and keeps text order. Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning. A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY. -->
 
 English *judging by*, *going by*, and *given that* name the **grounds** for a claim: the fact that tells you it holds. The three reasoned channels take grounds: CLUES (`theyom`, from clues), PATTERN (`thubom`, from cases that repeat) and DEDUCED (`thanam`, from premises). Each one takes `blarl` as its `/b/`. The main sentence stops after `blarl`, and the next sentence is the grounds, as in any [dependent clause](/dependents#dependent-clauses). That way one sentence holds the claim, the strength of your grounds, and the grounds themselves.
 
@@ -429,6 +429,22 @@ You assert the grounds, the way you assert a cause. If you are not sure of them,
 > "Alazun punched, judging by the fact that Azozon is screaming, which I can hear."
 
 A channel is not part of what you claim, only what backs it. That's why it is never under your feeling, your surprise or a cause: with an [attitude](feelings.md#speaker-attitude), a word of surprise, or a cause or condition anywhere in the sentence, the channel still says how you know the whole claim. [MAY](/knowing#may) is different. It is part of the claim, so it keeps [text order](/clause#which-covers-which), where the earlier word covers the later.
+
+The channel covers everything the sentence claims, and the clause after a hinge's `blarl` is part of that:
+
+> `zalazun thebam vudurul thahum blarl zazozon vowurol.`
+>
+> z-Alazun | th-REPORTED | v-departure | [th-because | bl-that-clause] | z-Azozon | v-walk
+>
+> "I hear Alazun left because Azozon walked." (the leaving, the walking and the link between them are all what you heard)
+
+A condition after `thohem blarl` is not claimed on its own, so there the channel backs the *if* as a whole. A channel inside the clause after `blarl` is about that part alone, and the main channel still covers the rest:
+
+> `zalazun thebam vudurul thahum blarl zazozon thugem vowurol.`
+>
+> z-Alazun | th-REPORTED | v-departure | [th-because | bl-that-clause] | z-Azozon | th-LIVE | v-walk
+>
+> "I hear Alazun left because Azozon is walking, which I can see."
 
 To say both that you inferred it and that it was caused, use a channel and a cause or condition word in one sentence: `theyom thahum blarl`. A hinge with `blarth` may come first instead (`thahum blarth zalazun vabuvul theyom.` *so Alazun punched, judging by clues*). Both orders mean the same, and the channel first is the usual one.
 
@@ -489,7 +505,7 @@ A story moves from one person to the next, and the frame stays in force. It is n
 >
 > "Azozon walked, so they say. Now, about Alazun: Alazun sat." (the sitting is hearsay too)
 
-A channel starts or ends a frame only on the sentence's main clause. A channel inside a [dependent](/dependents#dependent-clauses) or on one member of a [clause join](/joins#clause-joins) is about that part alone. A frame that carries into a later statement covers everything that statement claims, like a channel on its main clause: every member of a clause join, and the inner sentences and [scope islands](scope-islands.md#scope-islands) inside it, as parts of that claim.
+A channel starts or ends a frame only on the sentence's main clause. A channel inside a [dependent](/dependents#dependent-clauses) or on one member of a [clause join](/joins#clause-joins) is about that part alone. A frame that carries into a later statement covers everything that statement claims: every member of a clause join and, like a channel on its main clause, the inner sentences and [scope islands](scope-islands.md#scope-islands) inside it, as parts of that claim.
 
 Four things end the frame:
 
