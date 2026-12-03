@@ -49,15 +49,15 @@ A *by* phrase can name who acts, a tool, a place, something you pass, a deadline
 > "Azozon walks past a house."
 
 ### *for*
-<!-- Agent summary: *for* → pick the job. Recipient / addressee = plain /b/. Swap = `heham` + /b/ (`zazozon danal heham blohowel veham.`). Intended get = hook `ol` + /b/. Intended outcome, your own aim = `thovam` + /b/. Sake as reason = sake `tho` on /th/; a noun's purpose = sake `tho` on /ɡ/; someone's sake = sake word + /b/; *my* belonging + sake = sake `tha` / `thu` on /ɡ/. Duration = measure phrase. What one sentence concerns (*as for*) = `hehugom` + /b/. -->
+<!-- Agent summary: *for* → pick the job. Recipient / addressee = plain /b/. Swap = `heham` + /b/ (`zazozon danal heham blohowel veham.`). Who or what the act is meant for (a person: who benefits) = hook `ol` + /b/. Intended outcome, your own aim = `thovam` + /b/. Sake as reason = sake `tho` on /th/; a noun's purpose = sake `tho` on /ɡ/; someone's sake = sake word + /b/; *my* belonging + sake = sake `tha` / `thu` on /ɡ/. Duration = measure phrase. What one sentence concerns (*as for*) = `hehugom` + /b/. -->
 
-*for* can mark who receives something, a swap, what someone means to get or bring about, a sake (something good for a person), a length of time, or what a sentence concerns.
+*for* can mark who receives something, a swap, who or what an act is meant for, an outcome you aim at, a sake (something good for a person), a length of time, or what a sentence concerns.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
 | recipient / addressee (*tells Alazun*) | plain `/b/` | [Extra nouns](/clause#extra-nouns) |
 | swap (*a book for a hammer*) | **`heham`** + `/b/` | [Exchange](/relations#exchange) |
-| intended get (*works for a money-bag*) | hook **`ol`** + `/b/` | [Hooks](/hooks#extra-noun) |
+| who or what the act is meant for (*cooks for Alazun*, *works for a money-bag*) | hook **`ol`** + `/b/` | [Hooks](/hooks#extra-noun) |
 | intended outcome, your own aim (*I practice for a race*) | **`thovam`** + `/b/` | [So that](/dependents#so-that) |
 | sake as reason (*I walk to feel connected*) | sake **`tho`** on `/th/` | [Motive](/for-a-sake#sake-preference) |
 | noun’s purpose (*my gift for relatedness*) | sake **`tho`** on `/ɡ/` | [Motive](/for-a-sake#sake-preference) |
@@ -74,7 +74,7 @@ Take *a book for a hammer* and *works for a money-bag*. The first is a swap, so 
 >
 > "Azozon trades a book for a hammer."
 
-The second names what the worker means to get, so it takes the hook `ol` with the money-bag in `/b/`.
+The second names what the work is meant for, so it takes the hook `ol` with the money-bag in `/b/`. With a person in `/b/`, `ol` names who the act is meant to benefit (*cooks for Alazun*).
 
 ### *to*
 <!-- Agent summary: *to* → pick the job. Recipient / addressee = plain /b/. Goal reached = hook `el` (*at*) + /b/; *from … to* = `ul` + the source first (`zazozon ul bohahal vowurol el bezahol.`). Heading for, not there yet = hook `oel` (*toward*) + /b/ (`zazozon vowurol oel bohahal.`). Stretch of time = `ul` + start, `oel` + end. Number range = `oel` between the two numbers (`uel` leaves the second out); range on a line = `oel` between two words in one role. Purpose, your own aim = `thovam blarl` + the sentence, naming who sits (someone else's aim adds a holder). Instruction or aim as content = stand-in `dorl` + the sentence; `durl` = *not to*; open `dorm` / `durm` = may not be the only one. -->
@@ -129,7 +129,7 @@ English *'s* and *of* join two nouns and cover many connections. In Ageben you n
 |--------------|------------|-------|
 | in B's use (*Azozon's dog*, *my house*, *my seat*), B's turn or occasion (*Azozon's birthday*) | hook **`om`** + `/b/` | [Whose](/social-ties#genitive) |
 | care of a person (*Azozon's patient*) | **`gabolem`** + `/b/` | [Social relations](/social-ties#social-relations) |
-| legal ownership (*the dog Azozon owns*) | **`gegunum`** + a `bl-` word | [Of relations](/of-relations#of-relations) |
+| legal ownership (*the dog Azozon owns*) | **`gegunum`** + a `bl-` word | [Whose](/social-ties#genitive) |
 | social tie (*Azozon's friend*) | tie root on `/ɡ/` `-m` + `/b/` | [Social relations](/social-ties#social-relations) |
 | part / contents / material (*a hand of Alazun*, *a teapot of tea*) | **`gobom`** / **`gadam`** / **`gulom`** + `/b/` | [Of relations](/of-relations#of-relations) |
 | origin (*Alazun of the city*, *the sound of the drums*) | **`gaham`** + `/b/` | [Of relations](/of-relations#of-relations) |
@@ -152,6 +152,14 @@ English *'s* and *of* join two nouns and cover many connections. In Ageben you n
 > z-Azozon | [d-hand | [g-part-of | bl-Alazun]] | v-see
 >
 > "Azozon sees one of Alazun's hands."
+
+When the point is who legally owns the dog, use `gegunum` with the owner in a `bl-` word:
+
+> `zodozel gegunum blazozon veruvol.`
+>
+> [z-dog | [g-ownership | bl-Azozon]] | v-run
+>
+> "The dog Azozon owns runs."
 
 ### *about*
 <!-- Agent summary: *about* → pick the job. What one sentence concerns (*talks about*, *as for*) = `hehugom` + /b/ (`zazozon vezuyol hehugom blalazun bahelan.`). A thing about X = `gehugom` + /b/ right after the noun (`zazozon danal gehugom blalazun vayebel.`). *Now, about X* = /x/ + the noun (`xazozon`). What was said = stand-in `darl`. Approximate amount = number `-m`; approximate clock = clock `-m`; roughly the words = approximate quote, span `~`. Place (*walks about the house*) = hook `am` (*amid*) or `uel` (*through*), not topic. -->
@@ -621,7 +629,7 @@ A number as its own word counts, ranks, or labels something in the sentence, and
 > "Azozon sees a three-part dialogue."
 
 ### *-ing*, *-er*, and *-ed* words (*walking*, *teacher*, *seen*) {#participles}
-<!-- Agent summary: pick the job. *-ing* = the event root on /ɡ/ (`zazozon dodozel gowurol vayebel.`); after a thing root, a role compound with reach `u` (`dagayul gwuzehohel`). *Someone who teaches* = role compound with reach `u` (`zwuzeduyol`); *a teacher* (a practiced role or job) = reach `o` (`zwozeduyol`); *the one teaching* (this event) = the role compound on `-r` (`zwuzeduyor`). *Seen* = the undergoer `d` (`zwudayebel`); *visible* = the undergoer with ability (`zodozel gwudayebexal`). On a plain root: `thu` this time, `tho` as a craft, `tha` a type, `the` + /b/ in dealings with; stacked reach for *becoming*, *as a tool*, *as myself*, *except this time*. Reach vowels: after `w` in a role compound, after `th` on a root; `u` = one time, `o` = a practice. *Often* / *usually* = a restrictor (`huam`, `war`). Past *walked* = no participle, pick how you know. *The guard who fought (that time)* = two sentences. -->
+<!-- Agent summary: pick the job. *-ing* = the event root on /ɡ/ (`zazozon dodozel gowurol vayebel.`); when the root names a thing, not an event (`ehohe` chair), a role compound with reach `u` (`dagayul gwuzehohel`). *Someone who teaches* = role compound with reach `u` (`zwuzeduyol`); *a teacher* (a practiced role or job) = reach `o` (`zwozeduyol`); *the one teaching* (this event) = the role compound on `-r` (`zwuzeduyor`). *Seen* = the undergoer `d` (`zwudayebel`); *visible* = the undergoer with ability (`zodozel gwudayebexal`). On a plain root: `thu` this time, `tho` as a craft, `tha` a type, `the` + /b/ in dealings with; stacked reach for *becoming*, *as a tool*, *as myself*, *except this time*. Reach vowels: after `w` in a role compound, after `th` on a root; `u` = one time, `o` = a practice. *Often* / *usually* = a restrictor (`huam`, `war`). Past *walked* = no participle, pick how you know. *The guard who fought (that time)* = two sentences. -->
 
 English makes several words from one verb: *walking*, *walker*, *walked*. In Ageben you pick the job instead: a person or thing in the middle of the act, someone who does it, someone whose role it is, or someone it happens to.
 
@@ -630,7 +638,7 @@ Many of the later rows vary the reach, which says how much of a person's scenes 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
 | *walking* (*a walking dog*, *Azozon is walking*) | the event root on `/ɡ/`: `dodozel gowurol` | [In progress](/predication#in-progress) |
-| *walking* after a thing root (*a sitting guard*) | a role compound with reach `u`: `dagayul gwuzehohel` (*a guard who sits*) | [Role compounds](/roles#role-compounds) |
+| *sitting* (*a sitting guard*), when the root names a thing and not an event (`ehohe` is *chair*) | a role compound with reach `u`: `dagayul gwuzehohel` (*a guard who sits*); the plain root stays a kind (`gehohel`, *is a chair*) | [In progress](/predication#in-progress), [role compounds](/roles#role-compounds) |
 | *someone who teaches*, *whoever teaches* | a role compound with reach `u`: `zwuzeduyol` | [Role compounds](/roles#role-compounds) |
 | *a teacher*, *a fighter*, *a dog walker* (a practiced role or job) | the role compound with reach `o`: `zwozeduyol` | [One time or a practice](/roles#one-time-or-a-practice) |
 | *the one teaching* (this event) | the role compound on `-r`: `zwuzeduyor` | [This instance](/roles#this-instance-r) |
