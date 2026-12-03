@@ -4,7 +4,7 @@
 // (enforce-structure.ts) hand over the word and name no row. A `word` row is still run by its id (`enforceWordRow`).
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
-import type { ConstructionRow, Position, Scope, Slot } from "../grammar/types.js";
+import type { ConstructionRow, Partner, Position, Scope, Slot } from "../grammar/types.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam } from "./classify.js";
 import type { RejectionId } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
@@ -25,7 +25,7 @@ const PREDICATES: Record<string, WordPredicate> = {
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "root", "seam", "job"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "root", "seam", "kind", "vowels", "job"]);
 
 /**
  * The positions the parser has a site for (enforce-structure.ts calls `enforceAt` there), and the scopes it has one
@@ -44,6 +44,7 @@ function checkSlot(id: string, slot: Slot): void {
   const extra = Object.keys(slot).filter((key) => !SLOT_FIELDS.has(key));
   if (extra.length) throw new Error(`grammar row ${id}: the parser cannot read slot field ${extra.join(", ")}`);
   if (slot.seam !== undefined && slot.seam !== "x") throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x")`);
+  if (slot.kind !== undefined && slot.kind !== "hook") throw new Error(`grammar row ${id}: the parser reads only the hook kind (kind "hook")`);
 }
 
 /** The row the parser runs under `id`, with its rejection id: a missing row or rejection is a build error, not a pass. */
@@ -64,14 +65,75 @@ function slotRoot(word: LexWord): string | undefined {
   return undefined;
 }
 
+/** The two positions a later clause's opening hooks stand at: its clause follows a clause join, or a linker. */
+export type OpeningPosition = Extract<Position, "afterJoin" | "afterLinker">;
+
+/** The row that places a later clause's opening hooks: its `at` names where, its `atOnly` how many and on what condition. */
+const OPENING_ROW = "sentence.hookUnit.Hook";
+
+/** How the opening hooks stand at one position: at most `max` in a row (none: no bound), and only where `when` holds. */
+export type Opening = { max?: number; when?: Partner };
+let openings: Map<OpeningPosition, Opening> | undefined;
+
+/**
+ * A partner read on the unit right after the word, by its letters only (a noun phrase's level): a required or forbidden
+ * adjacent partner after it. Any other field is a build error that names the row.
+ */
+function checkUnitPartner(id: string, partner: Partner): void {
+  const extra = Object.keys(partner).filter((key) => !["side", "need", "adjacent", "slot"].includes(key));
+  const slotExtra = Object.keys(partner.slot).filter((key) => key !== "letters");
+  if (extra.length || slotExtra.length || partner.side !== "after" || !partner.adjacent || partner.need === "optional") {
+    throw new Error(`grammar row ${id}: a partner on the next unit is read only as required or forbidden, adjacent, after the word, by its letters`);
+  }
+}
+
+/** Whether a partner checked by `checkUnitPartner` stands right after the word: `next` is the next unit's letter, or none. */
+export function unitPartnerFound(partner: Partner, next: string | undefined, hasNext: boolean): boolean {
+  return hasNext && (!partner.slot.letters || (partner.slot.letters as readonly string[]).includes(next ?? ""));
+}
+
+/**
+ * The opening hooks at `position`, as the row `sentence.hookUnit.Hook` states them (hook-jobs.ts gives these hooks the
+ * job `discourse`, and enforce-structure.ts runs the rows at that position on them), or none when its `at` does not
+ * name it. A field the parser cannot read there is a build error that names the row.
+ */
+export function openingAt(position: OpeningPosition): Opening | undefined {
+  if (!openings) {
+    const row = ROWS.get(OPENING_ROW);
+    const refuse = (what: string): never => {
+      throw new Error(`grammar row ${OPENING_ROW}: ${what}`);
+    };
+    if (!row || row.shape !== "placement" || !row.at) refuse("no placement row with an at");
+    if (row!.notAt || row!.count) refuse("the parser does not read notAt or count on the opening row");
+    const map = new Map<OpeningPosition, Opening>();
+    for (const at of row!.at!) {
+      if (at !== "afterJoin" && at !== "afterLinker") refuse(`a later clause opens only after a clause join or a linker, not at ${at}`);
+      const only = row!.atOnly?.[at] ?? {};
+      if (Object.keys(only).some((key) => key !== "run" && key !== "when") || Object.keys(only.run ?? {}).some((key) => key !== "max")) {
+        refuse(`the parser reads only run.max and when in atOnly.${at}`);
+      }
+      if (only.when) checkUnitPartner(OPENING_ROW, only.when);
+      // Without `run`, the hook stands there once.
+      map.set(at as OpeningPosition, { max: only.run ? only.run.max : 1, when: only.when });
+    }
+    for (const at of Object.keys(row!.atOnly ?? {})) if (!map.has(at as OpeningPosition)) refuse(`atOnly names ${at}, which its at does not`);
+    openings = map;
+  }
+  return openings.get(position);
+}
+
 /** Whether the word is one a slot picks out: every field given holds. `job` is the word's hook job, where the site knows it. */
 export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
   if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
   if (slot.notEndings?.includes(word.ending ?? "")) return false;
   if (slot.root !== undefined && slotRoot(word) !== slot.root) return false;
+  // A hook's vowel part, apart from its ending.
+  if (slot.vowels && !(word.family.kind === "hook" && slot.vowels.includes(word.family.form.slice(0, -1)))) return false;
   // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
   if (slot.seam === "x" && !(word.family.kind === "x" && word.family.xFamily === "holder")) return false;
+  // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
+  if (slot.kind === "hook" && word.family.kind !== "hook") return false;
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
   return true;
 }
@@ -94,6 +156,8 @@ export type Placed = {
   job?: HookJob;
   /** The clause word before it. An opening hook has none: it opens its clause. */
   before?: LexWord;
+  /** The unit right after it, where the site reads a unit list: whether there is one, and its letter (a noun phrase's level). */
+  next?: { letter?: string };
   /** A partner row's error text, when it is more than the word (the word and its run). */
   detail?: string;
 };
@@ -181,5 +245,30 @@ export function enforceScope(scope: Scope, words: readonly LexWord[], tables: Cl
       const others = words.filter((other) => other !== word && slotMatches(row.partner!.slot, other));
       if (others.length) throw new ConstructionError(row.rejection, [word, ...others].map((w) => w.raw).join(" "));
     }
+  }
+}
+
+/**
+ * The rows the parser runs on each hook of a unit list, by id: they name no `at` (no `anywhere` site exists yet), so
+ * this list stands in for one. A `placement` row rejects the hook its slots pick out; a `partner` row reads the unit
+ * right after it (`checkUnitPartner`).
+ */
+const UNIT_LIST_HOOK_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
+let unitListHookRows: RejectionRow[] | undefined;
+
+/** Runs the unit-list hook rows on a hook the site found; the site gives its job and the unit after it. */
+export function enforceUnitListHook(placed: Placed): void {
+  unitListHookRows ??= UNIT_LIST_HOOK_ROWS.map((id) => {
+    const row = rejectionRow(id, ROWS.get(id)?.shape ?? "placement");
+    if (row.shape !== "placement" && row.shape !== "partner") throw new Error(`grammar row ${id}: a unit-list hook row is a placement or partner row`);
+    if (row.predicate || row.at || row.notAt || row.atOnly || row.count) throw new Error(`grammar row ${id}: a unit-list hook row has no predicate, at, notAt, atOnly or count`);
+    if (row.shape === "partner") checkUnitPartner(id, row.partner!);
+    return row;
+  });
+  for (const row of unitListHookRows) {
+    if (!(row.slots ?? []).some((slot) => slotMatches(slot, placed.word, placed.job))) continue;
+    if (row.shape === "placement") throw new ConstructionError(row.rejection, placed.word.raw);
+    const found = unitPartnerFound(row.partner!, placed.next?.letter, placed.next !== undefined);
+    if (row.partner!.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.word.raw);
   }
 }

@@ -14,6 +14,7 @@
  * - `zone`: `uom` + a `/th/` stance it holds as the opposing zone (contrary-to.md#contrary-to-stance).
  */
 import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
+import { type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 
@@ -130,6 +131,30 @@ function closesFromTo(units: Unit[], index: number): boolean {
   return hookVowels(unit.word) === "oe" && plain(unit.word) && hookVowels(from.word) === "u" && plain(from.word) && from.job === "extraNoun" && !from.onLeft;
 }
 
+/** A unit's letter, as an opening's condition reads the unit right after a hook: a noun phrase's level. */
+function unitLetter(unit: Unit | undefined): string | undefined {
+  return unit?.kind === "np" ? unit.coord.level : undefined;
+}
+
+/**
+ * Whether the hook at `index` opens its clause at `position`, as the row `sentence.hookUnit.Hook` says (`openingAt`):
+ * its `at` names the position, its condition there holds of the unit after the hook (after a linker, a hook + `/b/`
+ * keeps the job it has at the front of a sentence), and the hook starts the list or follows an opening hook with the
+ * job `discourse`, within the run's bound.
+ */
+function opensAt(units: Unit[], index: number, position: OpeningPosition | undefined): boolean {
+  const opening = position && openingAt(position);
+  if (!opening) return false;
+  const { when, max } = opening;
+  if (when) {
+    const found = unitPartnerFound(when, unitLetter(units[index + 1]), units[index + 1] !== undefined);
+    if (when.need === "required" ? !found : found) return false;
+  }
+  if (max !== undefined && index >= max) return false;
+  const prev = units[index - 1];
+  return index === 0 || (prev?.kind === "hook" && prev.job === "discourse");
+}
+
 /** `afterTopic`: this clause opens right after a topic word, which is the noun a first hook describes (topic.md#topic). */
 function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean): HookJob {
   const unit = units[index];
@@ -172,10 +197,11 @@ export function assignHookJobs(result: ParseResult): void {
         unit.fromTo = true;
         return;
       }
-      const prev = units[index - 1];
-      // After a linker, a hook + `/b/` keeps the job it has at the front of a sentence, where the same unit is no discourse hook.
-      const opensAfter = clauseAfterJoin || (clauseAfterLinker && !isBNoun(units[index + 1]));
-      const opens = opensAfter && (index === 0 || (prev?.kind === "hook" && prev.job === "discourse"));
+      // A clause join wins over a linker.
+      const position = clauseAfterJoin ? "afterJoin" : clauseAfterLinker ? "afterLinker" : undefined;
+      const opens = opensAt(units, index, position);
+      if (opens) unit.opening = position;
+      else delete unit.opening;
       unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic);
       // A genitive, or an extra-noun hook right after a landmark `/b/`, describes what is on its left.
       const prevPos = unitWords(units[index - 1]).filter((w) => w.pos !== "w").at(-1)?.pos;

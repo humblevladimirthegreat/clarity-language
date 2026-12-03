@@ -4,7 +4,7 @@ import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, t
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAt, enforceScope } from "./enforce-rows.js";
+import { enforceAt, enforceScope, enforceUnitListHook } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { mixedSpanEnds, SPAN_VOWELS } from "./hook-jobs.js";
@@ -35,16 +35,6 @@ export function series(word: LexWord | undefined): string | undefined {
 function isHinge(word: LexWord): boolean {
   return word.overlay?.kind === "clause_hinge";
 }
-
-/** Hook vowels with no reading between two phrases: same-role `ae` (hooks.md). */
-function enforceHookSlot(word: LexWord, job: Extract<Unit, { kind: "hook" }>["job"]): void {
-  if (word.family.kind !== "hook") return;
-  const vowels = word.family.form.slice(0, -1);
-  if (job === "clause" && vowels === "ae") throw new ConstructionError("hookSameRoleStack", word.raw);
-}
-
-/** The two positions a clause's opening hooks stand at: its clause follows a clause join, or a linker. */
-type OpeningPosition = Extract<Position, "afterJoin" | "afterLinker">;
 
 /**
  * The clause's own stance words, which a rule with the scope `clause` reads: each `/h/` unit's word, not the words of a
@@ -414,18 +404,15 @@ function stackedPointBackBeforeVerb(units: Unit[], at: number): boolean {
   return !units.slice(0, at).some((u) => u.kind === "vp") && units.slice(at + 1).some((u) => u.kind === "vp");
 }
 
-/** `opening`: the position of the list's opening hooks, when it is the unit list of a clause after a clause join or a linker. */
-function enforceUnitList(units: Unit[], tables: ClassifyTables, opening?: OpeningPosition): void {
+function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
   enforceRespectively(units);
   let hAsOf = 0;
   let thAsOf = 0;
-  // The opening hooks: the run of hooks the list starts with (hook-jobs.ts gives the job `discourse` only inside it).
-  const run = units.findIndex((unit) => unit.kind !== "hook");
-  const openingEnd = run < 0 ? units.length : run;
   units.forEach((unit, i) => {
-    const position = opening && i < openingEnd ? opening : undefined;
+    // An opening hook of a later clause: hook-jobs.ts finds it from the row that places it (`openingAt`).
+    const position = unit.kind === "hook" ? unit.opening : undefined;
     const hosted = unit.kind === "h" ? unit.unit.hosted : undefined;
     if (unit.kind === "h" && hosted && (isStandIn(hosted.bound) || (hosted.grounds && isStandIn(hosted.grounds)))) {
       enforceHostedStandIn(units, i, unit.unit, tables);
@@ -446,12 +433,9 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables, opening?: Openin
     if (unit.kind === "hook" && unit.job === "span") enforceSpanEnds(unit.word, units[i - 1], units[i + 1]);
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
     if (unit.kind === "hook" && !unit.zone) enforceHookStandIn(unit.word, units[i + 1]);
-    if (unit.kind === "hook") enforceHookSlot(unit.word, unit.job);
+    const next = units[i + 1];
+    if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: next && { letter: next.kind === "np" ? next.coord.level : undefined } });
     if (unit.kind === "hook" && position) enforceAt(position, { word: unit.word, job: unit.job }, tables);
-    if (unit.kind === "hook" && unit.word.ending === "r" && unit.job === "resume") {
-      const next = units[i + 1];
-      if (next?.kind === "np") throw new ConstructionError("hookResumeNoun", unit.word.raw);
-    }
     if (unit.kind === "hook" && unit.job === "resume" && stackedPointBackBeforeVerb(units, i)) {
       throw new ConstructionError("stackedPointBackBeforeVerb", unit.word.raw);
     }
@@ -461,9 +445,6 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables, opening?: Openin
 
 /** The AST checks as one handler set over the walk ([ast-walk.ts](./ast-walk.ts)). */
 export function structureVisitor(tables: ClassifyTables, places: { seen: Set<LexWord>; shaped: Set<LexWord> }): Visitor {
-  // The clauses whose opening hooks stand after a clause join or a linker: the walk meets a clause after the body or
-  // the clause join that holds it. The same sites as `assignHookJobs` (hook-jobs.ts), where a clause join wins.
-  const opening = new WeakMap<Clause, OpeningPosition>();
   return {
     // *Respectively* (`wazem`) sits only right before a `/z/` `/d/` `/b/` join word (joins.md § Respectively).
     word(word, slot) {
@@ -493,11 +474,8 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
             if (hook) enforceAt("leftEdge", { word: hook, job: "discourse" }, tables);
           }
           return;
-        case "body":
-          if (node.body.linker) opening.set(node.body.clause, "afterLinker");
-          return;
         case "clause":
-          enforceUnitList(node.clause.units, tables, opening.get(node.clause));
+          enforceUnitList(node.clause.units, tables);
           enforceDependentContent(node.clause);
           enforceScope("clause", clauseScopeWords(node.clause), tables);
           return;
@@ -534,9 +512,6 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "clauseCoord": {
           const last = node.coord.links.at(-1);
           if (node.coord.first && last && !last.clause) throw new ConstructionError("clauseSingleItem", last.join.raw);
-          node.coord.links.forEach((link, i) => {
-            if (link.clause && (node.coord.first || i > 0)) opening.set(link.clause, "afterJoin");
-          });
           // Before a join: the last unit of each clause that a clause join follows, when it is a hook (the one kind of
           // word a row places there).
           for (const clause of [node.coord.first, ...node.coord.links.slice(0, -1).map((link) => link.clause)]) {

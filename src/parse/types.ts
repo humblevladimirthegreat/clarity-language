@@ -236,6 +236,7 @@ export type LexWord = MorphWord & {
 // ── Stage 3 sentence AST ────────────────────────────────────────────────────
 
 import type { HookJob } from "./hook-jobs.js";
+import type { OpeningPosition } from "./enforce-rows.js";
 
 export type ImpliedForce = "yal" | "yam";
 
@@ -409,6 +410,8 @@ export type Unit =
       word: LexWord;
       modifiers: LexWord[];
       job?: HookJob;
+      /** It opens a later clause, at this position (hook-jobs.ts, from the row `sentence.hookUnit.Hook`); enforce-structure.ts runs the rows there on it. */
+      opening?: OpeningPosition;
       /** Its `/b/` pair describes the noun or landmark on its left, not the clause. */
       onLeft?: true;
       /** `uom` + a `/th/` stance: the opposing zone the event goes contrary to (contrary-to.md#contrary-to-stance). */

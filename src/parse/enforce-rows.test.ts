@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAt, enforceScope, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAt, enforceScope, enforceUnitListHook, openingAt, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
 import { parse } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -24,6 +24,8 @@ const tables = createClassifyTables(
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
 const PARSER_ROWS = ["holderHost", "holderSeamW", "holderTwice", "hookDiscourseStack", "hook.an", "hook.on", "hook.en", "hook.un", "hook.aon", "hook.aen", "hookBeforeJoin", "sameRoleSides"];
+/** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
+const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 
 const rows = GRAMMAR_FILES.flatMap((file) => file.constructions ?? []);
 
@@ -37,7 +39,7 @@ function rejectionOf(text: string): string | undefined {
 }
 
 describe("enforce-rows: the rows' witnesses", () => {
-  for (const id of PARSER_ROWS) {
+  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS]) {
     const row = rows.find((r) => r.id === id);
     // The -n hook rows (`hook.an`, …) share one rejection id.
     const rejection = id.startsWith("hook.") ? "discourseHookCall" : id;
@@ -59,6 +61,16 @@ describe("enforce-rows: slotMatches", () => {
     assert.equal(slotMatches({ root: "ao", endings: ["l"] }, word), false);
     assert.equal(slotMatches({ root: "oe" }, word), false);
     assert.equal(slotMatches({}, word), true);
+  });
+
+  it("reads the hook kind: any hook form, with its ending", () => {
+    const hook = (form: string) => ({ raw: form, pos: undefined, ending: form.at(-1), family: { kind: "hook", form } }) as never;
+    const content = { raw: "ban", pos: "b", ending: "n", family: { kind: "content", roots: ["ba"] } } as never;
+    for (const form of ["an", "on", "en", "un", "aon", "aen"]) assert.equal(slotMatches({ kind: "hook", endings: ["n"] }, hook(form)), true, form);
+    assert.equal(slotMatches({ kind: "hook", endings: ["n"] }, hook("al")), false);
+    assert.equal(slotMatches({ kind: "hook", endings: ["n"] }, content), false);
+    assert.equal(slotMatches({ kind: "hook", endings: ["n"], job: ["discourse"] }, hook("on"), "discourse"), true);
+    assert.equal(slotMatches({ kind: "hook", endings: ["n"], job: ["discourse"] }, hook("on"), "clause"), false);
   });
 });
 
@@ -122,5 +134,32 @@ describe("enforce-rows: the dispatcher", () => {
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an"), "discourse"), true);
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an"), "clause"), false);
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an")), false);
+  });
+});
+
+describe("enforce-rows: the opening of a later clause", () => {
+  it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker no /b/ noun right after", () => {
+    assert.deepEqual(openingAt("afterJoin"), { max: undefined, when: undefined });
+    const linker = openingAt("afterLinker");
+    assert.equal(linker?.max, undefined);
+    assert.deepEqual(linker?.when, { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } });
+  });
+
+  it("gives the discourse job to a run of hooks after a clause join, and to a hook after a linker with no /b/ noun after it", () => {
+    assert.equal(rejectionOf("zazozon vowurol xam al el zalazun vezuvel."), undefined);
+    assert.equal(rejectionOf("xahom an zalazun vezuvel."), "discourseHookCall");
+    assert.equal(rejectionOf("zazozon vowurol xam al an zalazun vezuvel."), "discourseHookCall");
+  });
+});
+
+describe("enforce-rows: the unit-list hook rows", () => {
+  const hook = (form: string) => ({ raw: form, pos: undefined, ending: form.at(-1), family: { kind: "hook", form } }) as never;
+
+  it("rejects a clause-job ae hook, and a resume hook with a noun phrase right after it", () => {
+    assert.equal(raised(() => enforceUnitListHook({ word: hook("ael"), job: "clause" })), "hookSameRoleStack");
+    assert.equal(raised(() => enforceUnitListHook({ word: hook("ael"), job: "discourse" })), undefined);
+    assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume", next: { letter: "b" } })), "hookResumeNoun");
+    assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume", next: {} })), undefined);
+    assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume" })), undefined);
   });
 });
