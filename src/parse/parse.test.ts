@@ -806,8 +806,8 @@ describe("parse — comparatives.md bars", () => {
       assert.ok(!units.some((u) => u.kind === "h"), text);
     }
     // Only the `ua` fences rank as one item; `zul` + kind keeps the bar out.
-    const units = parseText("zul gogozel thubom zol guzemel").utterances[0]!.bodies[0]!.clause.units;
-    assert.ok(units.some((u) => u.kind === "h" && u.unit.word.raw === "thubom"));
+    // Its two `/z/` phrases then stay apart, with `thubom` between them, which is no sentence (joins.md#right-close).
+    assert.throws(() => parseText("zul gogozel thubom zol guzemel"), /zul … zol.*joins\.md#right-close/);
   });
 
   it("reads an adjective after a bar's hosted /b/ as describing that noun, inside the fence", () => {

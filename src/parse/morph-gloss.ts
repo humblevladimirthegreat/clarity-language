@@ -33,7 +33,7 @@ import { hookJobsByPosition, type HookJob } from "./hook-jobs.js";
 import { classifyAll, isAsOfOverlay, type ClassifyTables } from "./classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, bracketsByWord, type GlossNode, type WordBrackets } from "./gloss-structure.js";
-import { scanChunks, toneMarkLength } from "./span-scan.js";
+import { scanChunks, spanInside, toneMarkLength } from "./span-scan.js";
 import { parseWithTables } from "./parse-core.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
 import { restrictorOccasions } from "./scope.js";
@@ -247,11 +247,9 @@ function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext
   }
   const family = word.family;
   if (family.kind !== "writingSpan") return morphGlossFor(word, tables, ctx);
-  let payload = family.payload.trim();
-  // Written editorial `#]` / close-all `|]` / both `#|]` (spans.md § Close).
-  const closeMatch = payload.match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/);
-  const close = closeMatch?.[1] ?? "";
-  if (close) payload = payload.slice(0, -close.length).trim();
+  // Written editorial `#]` / close-all `|]` / both `#|]`; a close-all closes the spans still open inside before the
+  // inside is read (span-nesting.md#close-forms-complete-editorial-close-all).
+  const { text: payload, close } = spanInside(family.payload, family.bracket !== "<");
   const instance = family.marks.includes("^@");
   const named = instance || family.marks.includes("@") ? "NAME." : "";
   const about = family.marks.includes("~") ? ".about" : "";

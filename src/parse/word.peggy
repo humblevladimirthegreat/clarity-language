@@ -306,6 +306,10 @@ BracketedPayload
   = "[" payload:SquareInner "]" { return { bracket: "[", payload }; }
   / "(" payload:RoundInner ")" { return { bracket: "(", payload }; }
   / "<" payload:$((!">" .)*) ">" { return { bracket: "<", payload }; }
+  // A close-all `|` closes every span still open, so a span of the same bracket pair may stay open inside
+  // (`d[ azozon d[ abezum |]`, span-nesting.md#close-forms-complete-editorial-close-all).
+  / "[" payload:$((OpaqueIsland / !"|]" .)* "|") "]" { return { bracket: "[", payload }; }
+  / "(" payload:$((OpaqueIsland / !"|)" .)* "|") ")" { return { bracket: "(", payload }; }
 
 // Native interiors may nest; skip opaque `<>` so `d<]>` does not close `[…]`.
 SquareInner
@@ -750,7 +754,7 @@ ValueCompound
       };
     }
 
-// Viewpoint lateral: direction + `th` + whose facing counts (roles.md § Viewpoint laterals).
+// Viewpoint lateral: direction + `th` + whose facing counts (viewpoint.md#a-side-of-a-facing-person).
 // **-r** resumes the anchor (`hewezathuzozer` *on Uzozen's left*).
 LateralCompound
   = dir:ContentRoot "th" anchor:CompoundHost ending:Ending plural:PluralSuffix? WordEnd {

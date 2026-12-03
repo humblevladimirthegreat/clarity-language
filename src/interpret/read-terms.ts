@@ -1,6 +1,7 @@
 import { CLOSED } from "../closed-roots.js";
 import { predicateAdjs, isNoKindFence } from "../parse/ast-walk.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { spanInside } from "../parse/span-scan.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
@@ -63,9 +64,7 @@ function outerAntecedent(term: Term | undefined, at: LexWord): Term {
 
 /** A span's Ageben words, as the morph gloss strips them (spans.md#close). */
 function spanText(payload: string): string {
-  const trimmed = payload.trim();
-  const close = trimmed.match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/)?.[1] ?? "";
-  return close ? trimmed.slice(0, -close.length).trim() : trimmed;
+  return spanInside(payload).text;
 }
 
 /** A span's words read as their own text; `quiet` leaves a span that does not parse unlogged (a mention's spelling). */

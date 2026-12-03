@@ -66,9 +66,9 @@ import {
   WritingSpanZ,
   Z,
 } from "./tokens.js";
-import { visitResult } from "./ast-walk.js";
+import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
-import type { LexWord, ParseResult } from "./types.js";
+import type { LexWord, ParseResult, Unit } from "./types.js";
 import { enforceWord, enforceStackedHookR, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { DIRECTIVE_ACT, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
@@ -161,6 +161,41 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units);
   enforceBindings(result.resolve?.anaphors ?? [], tables, cite);
   enforceVerbless(result);
+  // Last, so a narrower rule names the sentence first.
+  visitResult(result, {
+    enter(node) {
+      if (node.kind === "clause") enforceOnePerRole(node.clause.units);
+      if (node.kind === "island") enforceOnePerRole(node.island.units);
+      if (node.kind === "vp") for (const part of node.coord.parts) for (const item of part.itemUnits ?? []) enforceOnePerRole(item.units);
+    },
+  });
+}
+
+/**
+ * A unit list (a clause's, a scope island's, a verb-list item's) fills each of the roles `/z/`, `/d/` and `/b/` once and
+ * holds one verb phrase (joins.md#right-close). The grammar already refuses a second one right beside the first; this
+ * refuses one with other words between the two: a list with no join, or a new clause with no period or `/x/` join. A
+ * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`).
+ */
+function enforceOnePerRole(units: Unit[]): void {
+  const filled = new Map<string, Unit>();
+  units.forEach((unit, i) => {
+    const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
+    if (!slot || units[i - 1]?.kind === "hook") return;
+    const first = filled.get(slot);
+    if (first) throw new ConstructionError("joinlessRun", `${firstWord(first)} … ${firstWord(unit)}`);
+    filled.set(slot, unit);
+  });
+}
+
+/** The first word of a unit, as written. */
+function firstWord(unit: Unit): string {
+  let first: LexWord | undefined;
+  const see = (word: LexWord): void => {
+    if (first === undefined || (word.at ?? Infinity) < (first.at ?? Infinity)) first = word;
+  };
+  visitUnit(unit, { word: see, join: see });
+  return (first as LexWord | undefined)?.raw ?? "";
 }
 
 /** The words that head a phrase of each slot, and the join that closes a list of them. */
@@ -183,7 +218,8 @@ const DESCRIBING = [G, W, HostedB];
  * `gl-` adjective with nothing to lean on (left-bound-adjectives.md#left-bound-adjectives), respectively `wazem` away from a join word,
  * or
  * a noun or verb right after a phrase of the same slot (joins.md#right-close): a join word before its conjuncts, or
- * two nouns of one role (or two verbs) with no join after them.
+ * two nouns of one role (or two verbs) with no join after them. `enforceOnePerRole` names the same rule on a
+ * sentence that parses, when other words stand between the two.
  */
 export function diagnoseParseError(input: IToken[], error: unknown): void {
   if (!(error instanceof SentenceParseError)) return;

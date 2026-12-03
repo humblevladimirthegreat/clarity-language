@@ -427,8 +427,8 @@ describe("morphGlossLine — glosses.md dialogue turns", () => {
 
   it("resume with in-text antecedent", () => {
     expectLine(
-      "yaloxezalan. xezem zaloxezalar thevum zerulal.",
-      "y-Alo-x-Ezalan . x-however | z-←Alo-x-Ezalan | th-MEMORY | z-rain",
+      "yaloxezalan. xezem zaloxezalar thevum verulal.",
+      "y-Alo-x-Ezalan . x-however | z-←Alo-x-Ezalan | th-MEMORY | v-rain",
     );
   });
 });
@@ -527,6 +527,12 @@ describe("compareMorphGloss", () => {
     expectLine("glegol z<kimchi> gamezem", '[gl-MENTION | z-OPAQUE["kimchi"]] | g-small');
     expectLine("glegon d[onuren] vegugum", "[gl-NAME.MENTION | d-CITE[Onuren]] | v-rejection");
     expectLine("zazozon d@[onuren alazun] vegugum", "z-Azozon | d-NAME.CITE[Onuren | Alazun] | v-rejection");
+    // A close-all `|` closes every span still open inside before the inside is read, for each bracket pair (span-nesting.md#nesting).
+    expectLine("zazozon d[ azozon th(hugowul |] vezuyol.", "z-Azozon | d-CITE[Azozon | th-ASIDE[h-quiet]]| | v-tell");
+    expectLine("zazozon th( hugowul d[ azozon |) vezuyol.", "z-Azozon | th-ASIDE[h-quiet | d-CITE[Azozon]]| | v-tell");
+    expectLine("zazozon d[ azozon d[ abezum |] vezuyol.", "z-Azozon | d-CITE[Azozon | d-CITE[flaw]]| | v-tell");
+    expectLine("zazozon th( hugowul th( hadurom |) vezuyol.", "z-Azozon | th-ASIDE[h-quiet | th-ASIDE[h-haste]]| | v-tell");
+    expectLine("zazozon d[ azozon th(hugowul d[abezum #|] vezuyol.", "z-Azozon | d-CITE[Azozon | th-ASIDE[h-quiet | d-CITE[flaw]]]#| | v-tell");
   });
 
   it("glosses -ln and ^@ as the name plus .instance (proper-names.md#name-instance--ln)", () => {

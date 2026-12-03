@@ -58,12 +58,41 @@ export function scanPairedEnd(text: string, openAt: number): number | undefined 
     if (c === close) {
       depth -= 1;
       i += 1;
-      if (depth === 0) return i;
+      // A close-all `|` just inside the bracket closes every span still open, so the span ends here at any depth
+      // (span-nesting.md#close-forms-complete-editorial-close-all).
+      if (depth === 0 || text[i - 2] === "|") return i;
       continue;
     }
     i += 1;
   }
   return undefined;
+}
+
+/** The marks written just inside a span's closing bracket: editorial `#`, close-all `|`, or both as `#|`. */
+const CLOSE_MARKS = /(?:^|\s|(?<=[a-z]))(#?\|?)$/;
+
+/**
+ * A span's inside as the text to read, and its close marks (span-nesting.md#close-forms-complete-editorial-close-all).
+ * A close-all `|` closes every span still open inside, so with `closeOpen` each of them gets its closing bracket before
+ * the inside is read (`d[ azozon th(hugowul |]` reads `azozon th(hugowul)`, span-nesting.md#nesting).
+ */
+export function spanInside(payload: string, closeOpen = true): { text: string; close: string } {
+  const trimmed = payload.trim();
+  const close = trimmed.match(CLOSE_MARKS)?.[1] ?? "";
+  const text = close ? trimmed.slice(0, -close.length).trim() : trimmed;
+  if (!closeOpen || !close.endsWith("|")) return { text, close };
+  const open: string[] = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i]!;
+    if (c === "<") {
+      // An opaque payload keeps its spelling, brackets and all (spans.md#loans).
+      const gt = text.indexOf(">", i + 1);
+      if (gt < 0) break;
+      i = gt;
+    } else if (c === "[" || c === "(") open.push(OPEN_CLOSE[c]!);
+    else if (c === open.at(-1)) open.pop();
+  }
+  return { text: text + open.reverse().join(""), close };
 }
 
 /**

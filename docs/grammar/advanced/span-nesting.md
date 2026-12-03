@@ -47,7 +47,7 @@ The quote trails off as before. Only one span is open here, so that one is what 
 An editorial span still counts as quoted: a [role pointer](/pronouns#role-pointers), which points back by naming a part played in an earlier event, can reach it as it reaches any cite.
 
 ### Nesting {#nesting}
-<!-- Agent summary: spans nest when one sits inside another (a quote that contains a parenthetical, a cite wrapping an opaque span); each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite). Cite around an opaque span: `zazozon d[ zalazun d<README> varuyol ] vezuyol.`; the same nest works under `~`. -->
+<!-- Agent summary: spans nest when one sits inside another (a quote that contains a parenthetical, a cite wrapping an opaque span); each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite). Cite around an opaque span: `zazozon d[ zalazun d<README> varuyol ] vezuyol.`; the same nest works under `~`. With `|` just inside the outer bracket, the inner bracket can be left out: `zazozon d[ azozon th(hugowul |] vezuyol.` (`|` closes the aside and the cite). -->
 
 One span can sit inside another: a quote that contains a parenthetical, or a cite wrapping an opaque span. The spans nest, and each one closes with its own bracket. Here an [aside](/spans#asides-th) sits inside a cite, so `)` closes the aside and `]` closes the cite:
 
@@ -66,6 +66,14 @@ A cite wraps an [opaque span](/spans#loans), the angle brackets around a spellin
 > "Azozon said, “Alazun writes README.”"
 
 The same nest works with the opaque span as the subject, <code>d[ z&lt;…&gt; ]</code>, or inside a cite of wording you recall only roughly, <code>d~[ d&lt;…&gt; ]</code>.
+
+With `|` you can leave out the inner bracket. Here the aside is still open when the cite ends, and `|` closes both:
+
+> `zazozon d[ azozon th(hugowul |] vezuyol.`
+>
+> z-Azozon | d-CITE[Azozon | th-ASIDE[h-quiet]]| | v-tell
+>
+> "Azozon said “Azozon (quietly).”"
 
 
 ### Practice {#advanced-practice}

@@ -404,6 +404,22 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol el barl zalazun vezuvel.", rejection: "hookStandIn", valid: "zazozon vowurol ul barl zalazun vezuvel." },
   // Two verbs in one clause take a join, even with other words between them (joins.md#right-close).
   { invalid: "zazozon vowurol hadurom veruvol.", rejection: "joinlessRun", valid: "zazozon vowurol hadurom veruvol val." },
+  // Each role is filled once in a clause, and it has one verb: a second one with other words between the two is a list
+  // with no join, or a new clause with no period or `x` join (joins.md#right-close).
+  { invalid: "zazozon vowurol zalazun vehohel.", rejection: "joinlessRun", valid: "zazozon vowurol xal zalazun vehohel." },
+  { invalid: "zazozon dodozel vayebel dogozel.", rejection: "joinlessRun", valid: "zazozon dodozel dogozel dal vayebel." },
+  { invalid: "zazozon balazun vezuyol bahelan.", rejection: "joinlessRun", valid: "zazozon vezuyol balazun bahelan bal." },
+  { invalid: "vowurol zazozon vehohel.", rejection: "joinlessRun", valid: "zazozon vowurol vehohel val." },
+  // The sentence after a speech verb or a stand-in is a clause of its own, and so is a hook's noun the hook's.
+  { invalid: "zazozon vowurol zalazun vehohel zahelan veruvol.", rejection: "joinlessRun", valid: "zazozon vaorn zalazun vehohel." },
+  { invalid: "zazozon vayebel dodozel zahelan vehohel.", rejection: "joinlessRun", valid: "zazozon vayebel darn zahelan vehohel." },
+  { invalid: "zazozon vezuyol balazun dodozel bahelan.", rejection: "joinlessRun", valid: "zazozon ol balazun vezuyol ol bahelan." },
+  // Inside a dependent clause and a clause-join member too.
+  { invalid: "zazozon vozuyel thahum blarl zalazun vowurol zahelan vehohel.", rejection: "joinlessRun", valid: "zazozon vozuyel thahum blarl zalazun vowurol." },
+  { invalid: "zazozon vowurol zalazun vehohel xal zahelan veruvol.", rejection: "joinlessRun", valid: "zazozon vowurol. zalazun vehohel." },
+  // A `/th/` join has no `-n` form (join-limits.md#allowed-joins-by-pos).
+  { invalid: "zazozon than vehohel.", rejection: "stanceJoinNamed", valid: "zazozon thevemem thal vehohel." },
+  { invalid: "zazozon thuan vehohel.", rejection: "stanceJoinNamed", valid: "zazozon thevemem thal vehohel." },
   // At the front too: `barl` right after the hook makes it an extra-noun hook, not glue (hooks.md#discourse-hooks).
   { invalid: "al barl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul barl zalazun vezuvel" },
   // The sentence after `barl` needs more than a stance word (dependents.md#hinges).

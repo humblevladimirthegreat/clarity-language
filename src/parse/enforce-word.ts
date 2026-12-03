@@ -254,6 +254,11 @@ function enforceSequenceSeries(word: LexWord): void {
   if (!SEQUENCE_SERIES.has(family.series)) throw new ConstructionError("sequenceSeries", word.raw);
 }
 
+/** A `/th/` join takes `-l`, `-m` or `-r`: `-n` on it has no reading (join-limits.md#allowed-joins-by-pos). */
+function enforceStanceJoinEnding(word: LexWord): void {
+  if (word.pos === "th" && word.family.kind === "joinMarker" && word.ending === "n") throw new ConstructionError("stanceJoinNamed", word.raw);
+}
+
 /** Stacked range hook **-r** (`oer` / `uar` / `uor`) is only a range member between same-role words (ranges.md#ranges). `aor` / `aer` / `uer` with nothing on the right point back (extra noun); between same-role words `aor` / `uer` are range members. */
 export function enforceStackedHookR(word: LexWord, tokens: IToken[], i: number): void {
   if (word.family.kind !== "hook" || word.ending !== "r" || word.family.form.length < 3) return;
@@ -358,6 +363,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceStandInRole(word);
   enforceClauseStandIn(word);
   enforceSequenceSeries(word);
+  enforceStanceJoinEnding(word);
   if (family.kind === "x" && family.xFamily === "sake") {
     if (word.pos && !slotAllows(slots, "sake word", word.pos)) throw new ConstructionError("sakeSlot", word.raw);
     if (family.stanceVowel && family.stanceVowel.length > 1) throw new ConstructionError("sakeStackedVowel", word.raw);

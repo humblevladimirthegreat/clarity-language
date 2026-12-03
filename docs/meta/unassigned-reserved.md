@@ -122,7 +122,7 @@ Source: [restrictors.md](/restrictors)
 
 Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#stance-joins)
 
-- **open:** **`/th/`…-n**. Join-relations frame a noun or an event, and a stance is neither, so no reading composes.
+- **open:** **`/th/`…-n**. Join-relations frame a noun or an event, and a stance is neither, so no reading composes. A `/th/` join takes `-l`, `-m` or `-r` ([join-limits.md](/join-limits#allowed-joins-by-pos)). Parser: `stanceJoinNamed`.
 - **open:** stacked **-r** outside a question on `/th/` (`thaer` … `thuor` are fill-asks only), and on `/z/` `/d/` `/b/` `/v/` `/x/` `/ɡ/` `/h/` joins (`zuar`, `vaer`, `xuar`, `gaer`, `haer`, `huar`), under a question too except on `/th/`. No statement wants a stacked blank, and no question has asked for one on these joins. Parser: `stackedJoinResume`.
 - **open:** clause sequence **-n** beyond `xan` `xen` `xun` `xaen` `xuon` (`xuan`, `xuen`, `xon`, `xaon`, `xoen`). No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name. Parser: `sequenceSeries`.
 - **closed (D-47):** a shared `/d/` or recipient `/b/` (before the subject or after the join) on a joined verb that has its own (`dabedal vugudol vozedal val daledel`).

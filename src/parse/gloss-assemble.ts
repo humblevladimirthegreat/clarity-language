@@ -60,7 +60,15 @@ function groupPieces(node: Extract<Node, { t: "group" }>, index: GlossIndex, tab
   } else if (node.kids.length > 0) {
     payload = resolve(assemble(node.kids, index, tables), tables, (kids) => kids).join(" ");
   }
-  return [{ alts: [`${pos}${mark}${lb}${payload}${close}${rb}`] }];
+  const spelled = (text: string, gap: string) => `${pos}${mark}${lb}${text}${gap}${close}${rb}`;
+  if (!close || !/[\])>]$/.test(payload)) return [{ alts: [spelled(payload, "")] }];
+  // A close mark is read after a word or a space, so a space goes between it and an inner span's closing bracket
+  // (`d[azozon th(hugowul) |]`). A close-all `|` closes every span still open, so the spelling that leaves the inner
+  // brackets to it comes first (`d[azozon th(hugowul |]`, span-nesting.md#nesting).
+  const alts = [spelled(payload, " ")];
+  const open = payload.replace(/[\])]+$/, "");
+  if (close.endsWith("|") && open !== payload && /[a-z]$/.test(open)) alts.unshift(spelled(open, " "));
+  return [{ alts }];
 }
 
 /** Words joined by spaces; sentence marks glue to the word before; `{` `}` edges are spaced tokens. */

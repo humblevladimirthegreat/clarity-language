@@ -114,7 +114,7 @@ function npCoordPartRule(p: GrammarParser, level: NpSlot, start: PartStart, end:
     const items = (k: number, first: () => void) => {
       first();
       p.many(k, () => p.subrule(k, pkg, { LABEL: "npConjunct" }));
-      // A hook + `/b/` right before the join word, or before a rank fence's bar, belongs to the last item (joins.md § SHARED after the join).
+      // A hook + `/b/` right before the join word, or before a rank fence's bar, belongs to the last item (list-structure.md#a-word-for-the-whole-list).
       p.option(k, () => {
         p.consume(k, ItemHook, { LABEL: "itemHook" });
         p.consume(k, B, { LABEL: "itemHookBound" });
