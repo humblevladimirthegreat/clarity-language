@@ -34,6 +34,9 @@ export const grammar = {
         { anchor: "holder.md#naming-a-holder", quote: "The name keeps its own `-n` at the end, and `-n` is never a seam." },
         // The generic pronoun's own rule (pronouns.md#generic-pronoun) holds in the seam.
         { anchor: "holder.md#naming-a-holder", quote: "The generic pronoun takes no `-x`." },
+        // `theguyomazozon` reads only as an unlisted compound, which the row check counts as rejected (second sitting); the
+        // parser raises no rejection, so the witness sits here, not on the parser's `holderHost` row.
+        { anchor: "holder.md#what-the-holder-covers", quote: "is the holder with WANT (someone else's want, on a later page), never with `theguyom`." },
       ],
       accept: [
         "zalazun theyomazozon vudurul.",
@@ -56,6 +59,7 @@ export const grammar = {
         "theyomeyenx zalazun vudurul.",
         "zalazun theyomeyenx vudurul.",
         "zalazun theyonazozon vudurul.",
+        "zalazun theguyomazozon vudurul.",
         { text: "zalazun theyomwar vudurul.", rejection: "holderSeamW" },
         { text: "zalazun theyomuwen vudurul.", rejection: "holderSeamSpeaker" },
       ],
@@ -111,12 +115,9 @@ export const grammar = {
           anchor: "holder.md#what-the-holder-covers",
           quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on",
         },
-        // `theguyomazozon` reads only as an unlisted compound, which the row check counts as rejected (second sitting).
-        { anchor: "holder.md#what-the-holder-covers", quote: "is the holder with WANT (someone else's want, on a later page), never with `theguyom`." },
       ],
       accept: ["zalazun theyomazozon vudurul.", "zalazun thomamazozon vudurul.", "zazozon thebamazozon thagom vowurol."],
       reject: [
-        "zalazun theguyomazozon vudurul.",
         { text: "zalazun thagomazozon vudurul.", rejection: "holderHost" },
         { text: "zalazun thememazozon vudurul.", rejection: "holderHost" },
       ],

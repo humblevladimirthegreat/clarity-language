@@ -22,7 +22,7 @@ describe("scope-rows", () => {
   it("fails on a place no row fills, and on rows that disagree", () => {
     assert.throws(() => fillFromRows({ a: FROM_ROWS }, new Map(), "t"), /no grammar row states it/);
     assert.throws(() => fillFromRows({ a: FROM_ROWS }, new Map([["a", [1, 2]]]), "t"), /the grammar rows disagree/);
-    assert.throws(() => fillProfiles([{ fromRows: "polarity" }]), /0 grammar family rows/);
+    assert.throws(() => fillProfiles([{ fromRows: "mirative" }]), /0 grammar family rows/);
   });
 
   it("keeps a cite's anchor, which names its page, and refuses one that names none", () => {
