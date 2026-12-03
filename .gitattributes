@@ -2,3 +2,6 @@
 # sides' lines; the next `npm run round-trip -- --lower` drops any line that no longer applies.
 src/round-trip/*-ratchet-ok.txt merge=union
 src/round-trip/*-ratchet-notes.tsv merge=union
+# Recorded test-file times (scripts/lib/test-shards.ts): rows are independent, and the reader takes the slower of two
+# rows for one file, so a merge keeps both sides' rows; `npm run test-times -- --write` tidies them.
+scripts/lib/test-times.tsv merge=union

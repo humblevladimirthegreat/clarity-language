@@ -16,6 +16,7 @@
     "lint:forward-links": "tsx scripts/lint-forward-links.ts",
     "lint:anchors": "tsx scripts/lint-anchors.ts",
     "lint:source-size": "tsx scripts/lint-source-size.ts",
+    "lint:test-hooks": "tsx scripts/lint-test-hooks.ts",
     "lint:prose": "tsx scripts/lint-prose-style.ts",
     "lint:agent-summaries": "tsx scripts/lint-agent-summaries.ts",
     "free-english-review": "tsx scripts/free-english-review.ts",
@@ -82,7 +83,8 @@
     "move-decl": "tsx scripts/move-decl.ts",
     "page-readers": "tsx scripts/page-readers.ts",
     "unit-worktree": "tsx scripts/unit-worktree.ts",
-    "test-doc-reads": "tsx scripts/test-doc-reads.ts"
+    "test-doc-reads": "tsx scripts/test-doc-reads.ts",
+    "test-times": "tsx scripts/test-times.ts"
   },
   "engines": {
     "node": ">=24"

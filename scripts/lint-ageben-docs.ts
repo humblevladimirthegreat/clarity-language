@@ -33,6 +33,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 
 import {
   emptySpanStats,
+  type AgebenSpanStats,
   lintAgebenMarkdown,
   lintAgebenSpans,
   lintBareRoots,
@@ -111,6 +112,9 @@ import { lineNumberAt } from "../src/retie/tokens.js";
 import { fillSelf } from "../src/learner-name.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { REPO_ROOT, readData } from "../src/repo-paths.js";
+import { tmpPath } from "../src/tmp-paths.js";
+import type { ClassifyTables } from "../src/parse/classify.js";
+import { PageCache, treeKey } from "./lib/page-cache.js";
 
 /**
  * Static registry plus one `overlay.*` entry per closed overlay row. The
@@ -125,10 +129,11 @@ const metaDir = join(REPO_ROOT, "docs", "meta");
 /** A record of past spellings (docs/meta/procedures/retie.md#skipped) keeps its old names. */
 const RETIE_SKIP_RE = /^<!--\s*retie:\s*skip\s*-->\s*$/m;
 
-function parseCli(argv: string[]): { paths: string[]; orderReport: boolean; deps: boolean } {
+function parseCli(argv: string[]): { paths: string[]; orderReport: boolean; deps: boolean; cache: boolean } {
   const paths: string[] = [];
   let orderReport = false;
   let deps = false;
+  let cache = true;
   for (const arg of argv) {
     if (arg === "--help" || arg === "-h") {
       console.error(`Usage: npm run lint:ageben -- [paths...] [--check-ambiguity]
@@ -143,7 +148,9 @@ must list every drill content root, and every row must be used.
 per pair: user page, home page, construction uses, links, construction IDs
 with counts, link lines. Rows point both ways in the current order; a row whose
 home comes later is also a learning-order finding.
-Families not practiced in their page band's translation drill fail.`);
+Families not practiced in their page band's translation drill fail.
+--no-cache lints every page afresh instead of reusing unchanged pages' results
+from tmp/cache/ (scripts/lib/page-cache.ts).`);
       process.exit(0);
     }
     if (arg === "--check-ambiguity") {
@@ -157,6 +164,10 @@ Families not practiced in their page band's translation drill fail.`);
       deps = true;
       continue;
     }
+    if (arg === "--no-cache") {
+      cache = false;
+      continue;
+    }
     if (arg.startsWith("-")) {
       console.error(`Unknown flag: ${arg}`);
       process.exit(2);
@@ -167,7 +178,7 @@ Families not practiced in their page band's translation drill fail.`);
     console.error("--deps reads the whole corpus; drop the paths.");
     process.exit(2);
   }
-  return { paths, orderReport, deps };
+  return { paths, orderReport, deps, cache };
 }
 
 function resolveTargets(paths: string[]): string[] {
@@ -367,143 +378,191 @@ function printDependencies(order: LearningOrder, uses: readonly ConstructionUse[
 
 const pageMarkdown = new Map<string, string>();
 
+/** The code and data lintPage's result depends on, besides the page: the page cache's code key hashes them. */
+const CACHE_CODE = ["src", "data", "docs/grammar/.vitepress/lib", "scripts/lint-ageben-docs.ts", "scripts/lib/page-cache.ts", "package-lock.json"];
+
+const zeroCounts = () => ({
+  count: 0,
+  morphCount: 0,
+  morphChecked: 0,
+  morphWithLoose: 0,
+  morphRedundantOmitted: 0,
+  bankCount: 0,
+  practiceCount: 0,
+  speechCount: 0,
+  spanCount: 0,
+  duplicateIdCount: 0,
+  retieFormatCount: 0,
+  freeEnglishCount: 0,
+  staleNameCount: 0,
+  wordOrderCount: 0,
+});
+
+/**
+ * What linting one page yields, as plain data so the page cache can store it: the lines to print in
+ * order, the counts, the span classes, and each construction use by its offset in the page.
+ */
+type PageResult = {
+  out: ["log" | "error", string][];
+  counts: ReturnType<typeof zeroCounts>;
+  spanStats: AgebenSpanStats;
+  uses: { id: string; index: number; line: number; text?: string }[];
+};
+
+const staleNameLines = (rel: string, text: string, tables: ClassifyTables): string[] =>
+  lintStaleNames(text, tables).map(
+    (issue) => `${rel}:${lineNumberAt(text, issue.index)}  \`${issue.name}\`  stale-name  (spelled like a name, but its root is not in the lexicon; write the current name)`,
+  );
+
+/**
+ * Every check that reads one page alone. Its result depends only on the page's path and text, the
+ * code and the data files, which is what lets main() take it from the page cache; a check that reads
+ * across pages belongs in main(), after the loop.
+ */
+function lintPage(file: string, source: string, tables: ClassifyTables): PageResult {
+  const out: PageResult["out"] = [];
+  const print = { log: (line: string) => void out.push(["log", line]), error: (line: string) => void out.push(["error", line]) };
+  const uses: PageResult["uses"] = [];
+  const spanStats = emptySpanStats();
+  let { count, morphCount, morphChecked, morphWithLoose, morphRedundantOmitted, bankCount, practiceCount, speechCount } = zeroCounts();
+  let { spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, staleNameCount, wordOrderCount } = zeroCounts();
+  // `SELF` slots are checked as the unset default (`zeman`, `z-speaker`); no newlines change.
+  const original = fillSelf(source);
+  const rel = relative(REPO_ROOT, file);
+  const issues = lintAgebenMarkdown(original, tables);
+  for (const issue of issues) {
+    count += 1;
+    const line = lineNumberAt(original, issue.index);
+    const label = issue.kind === "parse" ? "does not parse" : "unknown root";
+    print.error(`${rel}:${line}  \`${issue.token}\`  ${label}  (${issue.detail})`);
+  }
+
+  let used: ConstructionSink | undefined;
+  if (isSittingFile(file)) {
+    for (const id of duplicateIds(original)) {
+      duplicateIdCount += 1;
+      print.error(`${rel}  #${id}  id is used more than once on the page (headings and <a id> share one namespace)`);
+    }
+    for (const finding of lintRetieFormat(original, tables)) {
+      retieFormatCount += 1;
+      print.error(`${rel}:${lineNumberAt(original, finding.index)}  retie-format  (${finding.detail})`);
+    }
+    for (const finding of lintFreeEnglish(original, tables)) {
+      freeEnglishCount += 1;
+      print.error(`${rel}:${lineNumberAt(original, finding.index)}  free-english ${finding.kind}  (${finding.detail})`);
+    }
+    used = (id, index, text) => uses.push({ id, index, line: lineNumberAt(original, index), text });
+  }
+  if (isSittingFile(file) || dirname(file) === cheatSheetsDir) {
+    for (const finding of lintTableEnglish(original, tables)) {
+      freeEnglishCount += 1;
+      print.error(`${rel}:${lineNumberAt(original, finding.index)}  free-english ${finding.kind}  (${finding.detail})`);
+    }
+  }
+  for (const issue of lintBareRoots(original, tables)) {
+    spanCount += 1;
+    print.error(`${rel}:${lineNumberAt(original, issue.index)}  \`${issue.text}\`  bare-root  (root ${issue.root} is not in the lexicon; write the current root)`);
+  }
+  for (const line of staleNameLines(rel, source, tables)) {
+    staleNameCount += 1;
+    print.error(line);
+  }
+  for (const issue of lintNativeOpaque(original, tables)) {
+    spanCount += 1;
+    print.error(`${rel}:${lineNumberAt(original, issue.index)}  \`${issue.text}\`  native-opaque  (<${issue.payload}> reads as Ageben; an opaque span holds foreign text, so write a foreign word or put Ageben in a cite […])`);
+  }
+  const sentences: ParsedSentence[] = [];
+  const sentenceSink = (text: string, index: number, result: ParsedSentence["result"], moved?: boolean) =>
+    sentences.push({ text, index, result, moved });
+  for (const issue of lintAgebenSpans(original, tables, spanStats, used, sentenceSink)) {
+    spanCount += 1;
+    const line = lineNumberAt(original, issue.index);
+    print.error(`${rel}:${line}  \`${issue.text}\`  ${issue.kind}  (${issue.detail})`);
+  }
+  for (const stale of staleMovedMarkers(sentences)) {
+    spanCount += 1;
+    print.error(`${rel}:${lineNumberAt(original, stale.index)}  \`${stale.text}\`  bad-marker  (<!-- lint: moved --> on a sentence already in its act's default order; drop the marker)`);
+  }
+  for (const warning of wordOrderWarnings(withoutDrillWrongForms(original, sentences))) {
+    wordOrderCount += 1;
+    print.log(`warning: ${rel}:${lineNumberAt(original, warning.index)}  word-order  \`${warning.text}\`  ${warning.detail}`);
+  }
+
+  const morphResult = lintMorphGlossMarkdown(original, tables);
+  morphChecked += morphResult.checked;
+  morphWithLoose += morphResult.withLooseEnglish;
+  morphRedundantOmitted += morphResult.redundantOmitted;
+  const cov = morphResult.withLooseEnglish
+    ? `${morphResult.comparedWithLoose} checked, ${morphResult.redundantOmitted} redundant-omitted / ${morphResult.withLooseEnglish} with loose English; `
+    : "";
+  print.log(`${rel}: ${cov}${morphResult.checked} morph gloss(es) compared to parser`);
+  for (const finding of morphResult.findings) {
+    morphCount += 1;
+    print.log(formatMorphGlossFinding(rel, finding));
+  }
+
+  const review = isSittingFile(file) && isLevelReview(basename(file));
+  for (const finding of lintPracticeItems(original, tables, { review, page: basename(file) })) {
+    practiceCount += 1;
+    print.error(`${rel}:${lineNumberAt(original, finding.index)}  practice-item  (${finding.detail})`);
+  }
+
+  const bankFindings = lintWordBankMarkdown(source, tables);
+  for (const finding of bankFindings) {
+    bankCount += 1;
+    print.log(formatWordBankFinding(rel, finding));
+  }
+  for (const finding of lintWordBankUsage(source, tables)) {
+    bankCount += 1;
+    print.log(formatWordBankUsageFinding(rel, finding));
+  }
+  for (const finding of lintPracticeBank(source, tables)) {
+    bankCount += 1;
+    print.error(formatPracticeBankFinding(rel, finding));
+  }
+
+  if (isSittingFile(file) && NUMBER_SPEECH_FILES.includes(basename(file))) {
+    for (const finding of lintNumberSpeechMarkdown(original)) {
+      speechCount += 1;
+      print.log(formatNumberSpeechFinding(rel, finding));
+    }
+  }
+  const counts = { count, morphCount, morphChecked, morphWithLoose, morphRedundantOmitted, bankCount, practiceCount, speechCount, spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, staleNameCount, wordOrderCount };
+  return { out, counts, spanStats, uses };
+}
+
 function main(): void {
-  const { paths, orderReport, deps } = parseCli(process.argv.slice(2));
+  const { paths, orderReport, deps, cache } = parseCli(process.argv.slice(2));
   // `--deps` prints only its report: the lint findings are silenced while the corpus is read.
   const quiet = { log: console.log, error: console.error };
   if (deps) Object.assign(console, { log: () => {}, error: () => {} });
   const hostIssues = lintOverlayHosts();
   const files = resolveTargets(paths);
   const tables = loadDefaultTables();
-  let count = 0;
-  let morphCount = 0;
-  let morphChecked = 0;
-  let morphWithLoose = 0;
-  let morphRedundantOmitted = 0;
-  let bankCount = 0;
-  let practiceCount = 0;
-  let speechCount = 0;
-  let spanCount = 0;
-  let duplicateIdCount = 0;
-  let retieFormatCount = 0;
-  let freeEnglishCount = 0;
-  let staleNameCount = 0;
-  let wordOrderCount = 0;
-  const reportStaleNames = (rel: string, text: string) => {
-    for (const issue of lintStaleNames(text, tables)) {
-      staleNameCount += 1;
-      console.error(`${rel}:${lineNumberAt(text, issue.index)}  \`${issue.name}\`  stale-name  (spelled like a name, but its root is not in the lexicon; write the current name)`);
-    }
-  };
+  const totals = zeroCounts();
   const spanStats = emptySpanStats();
   const pages = new Map<string, PageSections>();
   const uses: ConstructionUse[] = [];
+  const pageCache = cache ? new PageCache<PageResult>(tmpPath("cache", "lint-ageben-pages.json"), REPO_ROOT, treeKey(REPO_ROOT, CACHE_CODE, [process.version]), CACHE_CODE) : undefined;
 
   for (const file of files) {
     const source = readFileSync(file, "utf8");
-    // `SELF` slots are checked as the unset default (`zeman`, `z-speaker`); no newlines change.
-    const original = fillSelf(source);
     const rel = relative(REPO_ROOT, file);
-    const issues = lintAgebenMarkdown(original, tables);
-    for (const issue of issues) {
-      count += 1;
-      const line = lineNumberAt(original, issue.index);
-      const label = issue.kind === "parse" ? "does not parse" : "unknown root";
-      console.error(`${rel}:${line}  \`${issue.token}\`  ${label}  (${issue.detail})`);
-    }
-
-    let used: ConstructionSink | undefined;
+    const result = pageCache ? pageCache.get(rel, source, () => lintPage(file, source, tables)) : lintPage(file, source, tables);
+    for (const [stream, line] of result.out) console[stream](line);
+    for (const key of Object.keys(totals) as (keyof typeof totals)[]) totals[key] += result.counts[key];
+    for (const key of Object.keys(spanStats) as (keyof AgebenSpanStats)[]) spanStats[key] += result.spanStats[key];
     if (isSittingFile(file)) {
-      for (const id of duplicateIds(original)) {
-        duplicateIdCount += 1;
-        console.error(`${rel}  #${id}  id is used more than once on the page (headings and <a id> share one namespace)`);
-      }
-      for (const finding of lintRetieFormat(original, tables)) {
-        retieFormatCount += 1;
-        console.error(`${rel}:${lineNumberAt(original, finding.index)}  retie-format  (${finding.detail})`);
-      }
-      for (const finding of lintFreeEnglish(original, tables)) {
-        freeEnglishCount += 1;
-        console.error(`${rel}:${lineNumberAt(original, finding.index)}  free-english ${finding.kind}  (${finding.detail})`);
-      }
+      const original = fillSelf(source);
       const ps = pageSections(basename(file), original);
       pages.set(ps.page, ps);
       pageMarkdown.set(ps.page, original);
-      used = (id, index, text) =>
-        uses.push({ id, section: sectionAt(ps.sections, index), line: lineNumberAt(original, index), text });
-    }
-    if (isSittingFile(file) || dirname(file) === cheatSheetsDir) {
-      for (const finding of lintTableEnglish(original, tables)) {
-        freeEnglishCount += 1;
-        console.error(`${rel}:${lineNumberAt(original, finding.index)}  free-english ${finding.kind}  (${finding.detail})`);
-      }
-    }
-    for (const issue of lintBareRoots(original, tables)) {
-      spanCount += 1;
-      console.error(`${rel}:${lineNumberAt(original, issue.index)}  \`${issue.text}\`  bare-root  (root ${issue.root} is not in the lexicon; write the current root)`);
-    }
-    reportStaleNames(rel, source);
-    for (const issue of lintNativeOpaque(original, tables)) {
-      spanCount += 1;
-      console.error(`${rel}:${lineNumberAt(original, issue.index)}  \`${issue.text}\`  native-opaque  (<${issue.payload}> reads as Ageben; an opaque span holds foreign text, so write a foreign word or put Ageben in a cite […])`);
-    }
-    const sentences: ParsedSentence[] = [];
-    const sentenceSink = (text: string, index: number, result: ParsedSentence["result"], moved?: boolean) =>
-      sentences.push({ text, index, result, moved });
-    for (const issue of lintAgebenSpans(original, tables, spanStats, used, sentenceSink)) {
-      spanCount += 1;
-      const line = lineNumberAt(original, issue.index);
-      console.error(`${rel}:${line}  \`${issue.text}\`  ${issue.kind}  (${issue.detail})`);
-    }
-    for (const stale of staleMovedMarkers(sentences)) {
-      spanCount += 1;
-      console.error(`${rel}:${lineNumberAt(original, stale.index)}  \`${stale.text}\`  bad-marker  (<!-- lint: moved --> on a sentence already in its act's default order; drop the marker)`);
-    }
-    for (const warning of wordOrderWarnings(withoutDrillWrongForms(original, sentences))) {
-      wordOrderCount += 1;
-      console.log(`warning: ${rel}:${lineNumberAt(original, warning.index)}  word-order  \`${warning.text}\`  ${warning.detail}`);
-    }
-
-    const morphResult = lintMorphGlossMarkdown(original, tables);
-    morphChecked += morphResult.checked;
-    morphWithLoose += morphResult.withLooseEnglish;
-    morphRedundantOmitted += morphResult.redundantOmitted;
-    const cov = morphResult.withLooseEnglish
-      ? `${morphResult.comparedWithLoose} checked, ${morphResult.redundantOmitted} redundant-omitted / ${morphResult.withLooseEnglish} with loose English; `
-      : "";
-    console.log(`${rel}: ${cov}${morphResult.checked} morph gloss(es) compared to parser`);
-    for (const finding of morphResult.findings) {
-      morphCount += 1;
-      console.log(formatMorphGlossFinding(rel, finding));
-    }
-
-    const review = isSittingFile(file) && isLevelReview(basename(file));
-    for (const finding of lintPracticeItems(original, tables, { review, page: basename(file) })) {
-      practiceCount += 1;
-      console.error(`${rel}:${lineNumberAt(original, finding.index)}  practice-item  (${finding.detail})`);
-    }
-
-    const bankFindings = lintWordBankMarkdown(source, tables);
-    for (const finding of bankFindings) {
-      bankCount += 1;
-      console.log(formatWordBankFinding(rel, finding));
-    }
-    for (const finding of lintWordBankUsage(source, tables)) {
-      bankCount += 1;
-      console.log(formatWordBankUsageFinding(rel, finding));
-    }
-    for (const finding of lintPracticeBank(source, tables)) {
-      bankCount += 1;
-      console.error(formatPracticeBankFinding(rel, finding));
-    }
-
-    if (isSittingFile(file) && NUMBER_SPEECH_FILES.includes(basename(file))) {
-      for (const finding of lintNumberSpeechMarkdown(original)) {
-        speechCount += 1;
-        console.log(formatNumberSpeechFinding(rel, finding));
-      }
+      for (const use of result.uses) uses.push({ id: use.id, section: sectionAt(ps.sections, use.index), line: use.line, text: use.text });
     }
   }
+  pageCache?.save();
+  const { count, morphCount, morphChecked, morphWithLoose, morphRedundantOmitted, bankCount, practiceCount, speechCount, spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, wordOrderCount } = totals;
+  let { staleNameCount } = totals;
 
   if (deps) {
     Object.assign(console, quiet);
@@ -529,7 +588,11 @@ function main(): void {
   if (paths.length === 0) {
     for (const file of listMarkdown(metaDir)) {
       const source = readFileSync(file, "utf8");
-      if (!RETIE_SKIP_RE.test(source)) reportStaleNames(relative(REPO_ROOT, file), source);
+      if (RETIE_SKIP_RE.test(source)) continue;
+      for (const line of staleNameLines(relative(REPO_ROOT, file), source, tables)) {
+        staleNameCount += 1;
+        console.error(line);
+      }
     }
   }
 

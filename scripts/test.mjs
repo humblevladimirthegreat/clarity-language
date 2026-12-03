@@ -2,6 +2,11 @@
 // Test runner: splits the test files across a few shards that run in parallel. Each
 // shard runs its files in one process (--test-isolation=none), so the sentence parser,
 // whose construction takes seconds, is built once per shard instead of once per file.
+// The files are packed by their recorded times (scripts/lib/test-times.tsv), so the shards
+// finish together; a full run leaves each file's seconds in tmp/logs/test-times-N.json for
+// `npm run test-times` (scripts/lib/test-shards.ts).
+// One process per shard also means a top-level beforeEach / afterEach in a test file runs
+// around every test of every file in its shard: register hooks inside a describe.
 // Each shard's output is buffered and saved to tmp/logs/test-last.log. stdout carries the shard lines
 // and, on failure, each failing test's file:line, name, assertion, and the command to rerun it.
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
@@ -10,13 +15,14 @@
 // Arguments pass through to the test runner; file arguments replace the default set.
 // A full run (no file arguments) takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs); `npm test -- FILE` never waits.
 import { spawn } from "node:child_process";
-import { globSync, mkdirSync, writeFileSync } from "node:fs";
+import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { packShards, parseTimes } from "./lib/test-shards.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
@@ -43,11 +49,29 @@ if (!named.length) await holdHeavyLock(root);
 sweepScratch();
 
 const files = named.length ? named : globSync(TEST_PATTERNS, { cwd: root }).sort();
-const shards = Math.max(1, Math.min(SHARDS, files.length));
+let times = new Map();
+try {
+  times = parseTimes(readFileSync(join(root, "scripts", "lib", "test-times.tsv"), "utf8"));
+} catch {
+  // No recorded times: every file weighs the same.
+}
+const packed = packShards(files, times, SHARDS);
+const shards = packed.length;
+// A full run with the default reporter also records each file's seconds.
+const record = !named.length && !flags.length;
+const TIMES_REPORTER = join(root, "scripts", "lib", "test-times-reporter.mjs");
+const timesLog = (index) => tmpPath("logs", `test-times-${index}.json`);
+if (record) {
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  for (const stale of globSync("test-times-*.json", { cwd: tmpPath("logs") })) rmSync(tmpPath("logs", stale), { force: true });
+}
 
 function runShard(index) {
   const start = Date.now();
-  const shardArgs = ["--test", "--test-isolation=none", `--test-shard=${index}/${shards}`, ...flags, ...files];
+  const reporters = record
+    ? ["--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${TIMES_REPORTER}`, `--test-reporter-destination=${timesLog(index)}`]
+    : [];
+  const shardArgs = ["--test", "--test-isolation=none", ...reporters, ...flags, ...packed[index - 1]];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {
       cwd: root,

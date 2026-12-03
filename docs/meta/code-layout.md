@@ -10,6 +10,14 @@ Editors only. How large hand-written source files stay small, and how to split o
 - **Past the ceiling**, split the file at the next clean point ([splitting a file](#splitting-a-file)). Never squeeze code (joined lines, dropped blanks or banners) and never put code in an unrelated file to stay under: new code goes where it belongs, and the warning stays until the split.
 - **Realizer families.** A new realizer or gloss-leaf family goes in a file of its own that exports an entry, so the files that dispatch to it do not grow. `npm run realizer-tables -- --write` lists the entry in a `*.generated.ts` table, a file only that tool writes ([the realizer's code](realizer.md#code)).
 
+## Test hooks
+
+`npm test` runs each shard's test files in one process (`--test-isolation=none`), so the sentence parser is built once per shard. In that mode a hook registered at a file's top level belongs to the whole process: a top-level `beforeEach` or `afterEach` runs around every test of every file in the shard. One such hook that made a git repository cost a full build about 100 seconds.
+
+- **Register `beforeEach` and `afterEach` inside a `describe`.** When several `describe` blocks share the setup, name the functions at the top level and register them in each block.
+- **The lint** (`scripts/lint-test-hooks.ts`, run by the build as `npm run lint:test-hooks`) fails on a top-level `beforeEach` or `afterEach` in a test file. A top-level `before` or `after` runs once and is allowed.
+- **Shard balance.** `npm test` packs the files into shards by the times in `scripts/lib/test-times.tsv`. After adding or speeding up a slow test file, run a full `npm test`, then `npm run test-times -- --write`. The file merges by union, and a stale row costs only balance.
+
 ## Browser entries
 
 The docs site bundles some `src/` files for the browser: each alias in `docs/grammar/.vitepress/config.ts` that points into `src/` (`@parse-browser` for `src/parse/browser.ts`, `@interpret-browser` for `src/interpret/browser.ts`, and the others). Nothing such an entry reaches may import a Node API: no `node:*` module, and not `src/repo-paths.ts` or a `load*()` helper that reads a file through it, such as `loadClosedWords()` or `loadDefaultTables()`.

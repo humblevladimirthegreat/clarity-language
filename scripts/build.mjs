@@ -122,7 +122,8 @@ await step("pad spoiler blanks", bin("tsx"), ["scripts/pad-exercise-spoiler-blan
 mkdirSync(tmpPath("cache"), { recursive: true });
 
 const jobs = [
-  // Four test shards (7.4-7.9 GB; about 190 s, where one shard takes about 600): the heavy lock keeps scoped checks out while the build runs.
+  // Four test shards, packed by recorded file times (7.4-7.9 GB; about 80 s, the whole build about 100, where three shards or six
+  // are no faster): the heavy lock keeps scoped checks out while the build runs.
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
   ...(process.env.BUILD_SKIP_TEST ? [] : [run("test", "npm", ["test", "--silent"], { TEST_REPORT: "raw", TEST_SHARDS: process.env.TEST_SHARDS ?? "4" })]),
   run("tsc vitepress", bin("tsc"), ["-p", "docs/grammar/.vitepress"]),
@@ -131,6 +132,7 @@ const jobs = [
   run("lint forward links", bin("tsx"), ["scripts/lint-forward-links.ts"]),
   run("lint anchors", bin("tsx"), ["scripts/lint-anchors.ts"]),
   run("lint source size", bin("tsx"), ["scripts/lint-source-size.ts"]),
+  run("lint test hooks", bin("tsx"), ["scripts/lint-test-hooks.ts"]),
   run("lint prose style", bin("tsx"), ["scripts/lint-prose-style.ts"]),
   run("lint agent summaries", bin("tsx"), ["scripts/lint-agent-summaries.ts"]),
   run("lint cheat sheets", bin("tsx"), ["scripts/lint-cheat-sheets.ts"]),
