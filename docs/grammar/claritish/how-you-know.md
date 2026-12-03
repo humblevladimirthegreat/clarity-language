@@ -70,7 +70,7 @@ Two claims can come through the same channel and still deserve different amounts
 - `-m` (fair evidence, the most common): you could describe what you saw, heard, or noticed, and they'd have to take your word for it. The evidence is good enough to go on, neither vivid nor faint.
 - `-r` (weak): you could only point vaguely in its direction, and a follow-up question would find little more.
 
-If you're not sure which ending fits, use `-m`.
+If you can't tell how strong your evidence is, use `-m`.
 
 What counts as strong depends on the channel. A strong memory is a vivid one, a strong pattern rests on many cases, and a strong report comes from a reliable source:
 

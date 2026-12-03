@@ -129,7 +129,7 @@ The anger is claimed, and how strong it is stays unstated.
 
 Some sets of endings have no middle. There, `-m` is the member the set's own page names as the everyday one. Each page that teaches a set of endings says which one to use when you're not sure.
 
-**An ending you won't vouch for: put `wohevem` before it.** A plain `-m` still claims its own reading: `thomam` says you'll take the answer if it comes and won't chase it. When you don't want to say even that, put **`wohevem`**, the unpicked marker, right before the `-m` word. It's `w` plus the joker root `oheve` plus `-m`, which gives the root's abstract *wildcard*. The `-m` word keeps its place, and its ending no longer says which member you mean. (cue: a joker stands in for any card)
+**An ending you won't vouch for: put `wohevem` before it.** A plain `-m` still claims its own reading: `thomam` says you'll take the answer if it comes and won't go looking for it. When you don't want to say even that, put **`wohevem`**, the unpicked marker, right before the `-m` word. It's `w` plus the joker root `oheve` plus `-m`, which gives the root's abstract *wildcard*. The `-m` word keeps its place, and its ending no longer says which member you mean. (cue: a joker stands in for any card)
 
 > `zahelan wohevem thomam vagamul.`
 >
@@ -137,7 +137,7 @@ Some sets of endings have no middle. There, `-m` is the member the set's own pag
 >
 > "Ahelan may be crying; I'm not saying what I'll do about it."
 
-The guess is still claimed: Ahelan may be crying. Only the follow-up is left open, so the listener can't take the `-m` as *we'll see*. Without the marker, `thomam` is still the best guess, and it's what to say when you simply aren't sure.
+The guess is still claimed: Ahelan may be crying. Only the follow-up is left open, so here the `-m` doesn't say *we'll see*. Without the marker, `thomam` is still the best guess, and it's what to say when you aren't sure which ending fits.
 
 The marker never goes before an act word such as `yel`, since how firmly you hold your own act is yours to set. It never goes before an ordinary noun or adjective such as `welazem`, whose ending picks a sense of the word, not a stance. It never goes before a word on another ending, such as `thomal`: if you mean *find out*, say `thomal` and leave the marker off.
 

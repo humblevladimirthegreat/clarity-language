@@ -89,7 +89,7 @@ With `thawetham`, the afternoon you spent together is what paid off. With `thewa
 ## How long it lasts {#endings}
 <!-- Agent summary: on thanks, ending = how long the payoff lasts: `-l` it will stay with me, `-m` for a while (the payoff covers a stretch: this week, this project), the most common, `-r` got me through right now. On sorry, = how lasting the harm is: `-l` fixed as far as you can tell (deeply sorry), `-m` (default) effort or circumstance may soften it, `-r` passing (my bad). Neither end is better. Unsure → `-m`. Same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). -->
 
-The last letter of a thanks or sorry word is its ending, and it says how long the effect lasts. You met these three endings in *How sure are you?*, where you could think of `-l` as *lasting* and `-r` as *right now*. They go in the same direction here, from lasting to right now, with `-m` in the middle as the most common. If you're not sure which ending fits, use `-m`.
+The last letter of a thanks or sorry word is its ending, and it says how long the effect lasts. You met these three endings in *How sure are you?*, where you could think of `-l` as *lasting* and `-r` as *right now*. They go in the same direction here, from lasting to right now, with `-m` in the middle as the most common. If you can't tell how long the effect will last, use `-m`.
 
 | Ending | Thanks (how long the payoff lasts) | Sorry (how lasting the harm is) |
 |--------|------------------------------------|---------------------------------|
