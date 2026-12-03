@@ -41,6 +41,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "joins|joins.md#clause-joins": "Joins",
   "joins|clause-sequence.md#clause-sequence": "Joins",
   "joins|join-limits.md#allowed-joins-by-pos": "Joins",
+  "joins|verb-and-stance-joins.md#vp-clause-forms": "Joins",
   "hooks|(no cite)": "Hooks — in-clause",
   "hooks|discourse-hooks.md#stacked-discourse": "Hooks — in-clause",
   "hooks|discourse-hooks.md#discourse": "Hooks — in-clause",
