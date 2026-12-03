@@ -122,6 +122,14 @@ Source: [restrictors.md](/restrictors)
 
 Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#stance-joins)
 
+<!-- generated:unassigned-rows joins -->
+- **open:** On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet. Spellings: `zalx vowurol.`, `zamx vowurol.`, `zanx vowurol.`; parser: `joinPlural`. Row `joinPlural`.
+- **closed ([D-69](design-decisions.md)):** For *someone*, use `zeyel zar`, or the tag `zwal` when you will return to them. Spellings: `zumen vowurol.`, `zazozon dumen vayebel.`, `xumen.`, `zumenx vowurol.`; parser: `retiredSomeone`. Row `retiredSomeone`.
+- **closed ([D-39](design-decisions.md)):** To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`). Spellings: `zazozon vowurol xul.`, `zazozon vowurol xal.`; parser: `clauseSingleItem`. Row `clauseSingleItem`.
+- **open:** No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name. For *and then*, use `xan`. Spellings: `zazozon vehohel xon zazozor vowurol.`, `zazozon vehohel xuan zazozor vowurol.`, `zazozon vehohel xuen zazozor vowurol.`, `zazozon vehohel xaon zazozor vowurol.`, `zazozon vehohel xoen zazozor vowurol.`; parser: `sequenceSeries`. Row `sequenceSeries`.
+- **open:** Join-relations frame a noun or an event, and a stance is neither, so no reading composes. Close a `/th/` join with `-l`, `-m` or `-r` (`thal`). Spellings: `zazozon vowurol thomam thelom than.`; parser: `stanceJoinNamed`. Row `stanceJoinNamed`.
+<!-- /generated -->
+
 - **open:** **`/th/`…-n**. Join-relations frame a noun or an event, and a stance is neither, so no reading composes. A `/th/` join takes `-l`, `-m` or `-r` ([join-limits.md](/join-limits#allowed-joins-by-pos)). Parser: `stanceJoinNamed`.
 - **open:** stacked **-r** outside a question on `/th/` (`thaer` … `thuor` are fill-asks only), and on `/z/` `/d/` `/b/` `/v/` `/x/` `/ɡ/` `/h/` joins (`zuar`, `vaer`, `xuar`, `gaer`, `haer`, `huar`), under a question too except on `/th/`. No statement wants a stacked blank, and no question has asked for one on these joins. Parser: `stackedJoinResume`.
 - **open:** clause sequence **-n** beyond `xan` `xen` `xun` `xaen` `xuon` (`xuan`, `xuen`, `xon`, `xaon`, `xoen`). No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name. Parser: `sequenceSeries`.
