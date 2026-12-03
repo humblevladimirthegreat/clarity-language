@@ -68,7 +68,7 @@ For counts, −∞ reads as *no lower limit*: `zogozelx gruwal oel grazal` is *u
 
 Ranks take the first and last place as ends. `growal` is the last place and `growul` the first, so `zrodol oel zrowal` is *2nd through last*.
 
-Both ends of a range are the same kind of number. ±∞ is an amount, and the first and last place are ranks, so a rank runs to the last place, not to infinity: *2nd through +∞* has no reading. A number with no digits is still an end, and it is of its marker's kind: `zral oel zrazal` is *from some amount, more than one, up to 5*, with the lower end an amount you don't state, and `zral` cannot pair with a rank. That is not a ray: `zruwal oel zrazal` has no lower end, and `zral oel zrazal` has one you leave unsaid.
+Both ends of a range are the same kind of number. ±∞ is an amount, and the first and last place are ranks, so a rank runs to the last place, not to infinity: *2nd through +∞* has no reading. A number with no digits is still an end, and it is still an amount or a rank. `zral` is an amount, so `zral oel zrazal` is *from some amount, more than one, up to 5*, and `zral` cannot pair with a rank. That is not a ray: `zruwal oel zrazal` has no lower end, and `zral oel zrazal` has one you leave unsaid.
 
 **Compare with:** a rank join on one number is not a ray: `zrazal zol` is *only 5 matters*, and `zrazal zaol` is *start with 5*.
 

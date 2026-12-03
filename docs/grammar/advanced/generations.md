@@ -69,7 +69,7 @@ The table shows every form in shorthand, which is easy to scan. In a sentence, a
 
 Leave the exponent off for the focus's own generation: `grogel` is the 3rd peer, and `gruogel` the 3rd peer from the end. Writing `e0` says *current generation* outright. On `g#3e0` (said `growamoyagel`) that's usually redundant, because leaving the exponent off already means the current generation.
 
-Two uses need the `e0`. With no mantissa the exponent is all there is: `growamol` is the current generation, and bare `grol` is only *some rank*. And in a kin term (the next section) the exponent is what names the relation (`e-1` a parent, `e0` a sibling, `e1` a child), so the sibling forms keep it: `g#1e0 blazozon` is *the eldest in Azozon's generation*, and plain `grobal blazozon` is not.
+Two uses need a written `e0`. With no mantissa, the exponent is the only thing the number states: `growamol` is the current generation, and bare `grol` is only *some rank*. In a kin term (the next section), the exponent names the relation (`e-1` a parent, `e0` a sibling, `e1` a child), so the sibling forms keep it: `g#1e0 blazozon` is *the eldest in Azozon's generation*, and plain `grobal blazozon` is not.
 
 Leave the mantissa off to name a whole cohort, with no member picked. `growamol` (`g#e0`) is the current generation, `growadol` (`g#e2`) the generation two steps down, and `growubal` (`g#e-1`) the layer one step up. With no mantissa there's no `ya` either.
 
@@ -118,7 +118,7 @@ With no `bl-` word after a joined subject, each member is a sibling of the other
 >
 > "Azozon and Alazun are siblings."
 
-Add a mantissa and you pick one member of the cohort by birth order. `g#1e0` is the eldest of that generation and `g#-1e0` (said `gruowamoyabal`) the youngest, and with `e1` you count the focus's children the same way. The mantissa counts everyone in that generation by birth order, the focus too. If Azozon is the firstborn, Azozon's siblings start at `g#2e0`.
+Add a mantissa and you pick one member of the cohort by birth order. `g#1e0` is the eldest of that generation and `g#-1e0` (said `gruowamoyabal`) the youngest, and with `e1` you count the focus's children the same way. The count takes in everyone in that generation, the focus too: if Azozon is the firstborn, Azozon's siblings start at `g#2e0`.
 
 > `zalazun g#1e0 blazozon vowurol.`
 >

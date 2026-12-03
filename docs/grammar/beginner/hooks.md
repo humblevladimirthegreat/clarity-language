@@ -295,7 +295,7 @@ When `/b/` is a thing, `ol` names what the act is meant for, as in *walks for a 
 >
 > "Azozon walks for a book."
 
-Here `ol` describes the act and names no one's aim. An aim is in a mind, and the word for it is [`thovam`](dependents.md#so-that).
+Here `ol` describes the act and names no one's aim. An aim is something a person has in mind, and the word for it is [`thovam`](dependents.md#so-that).
 
 A recipient is different: it receives what the verb passes on, and it takes no hook (`zazozon vezuyol balazun` *tells Alazun*). Compare who is paid here:
 

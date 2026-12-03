@@ -1230,7 +1230,7 @@ When the stimulus is over, the offset is `blrul` (*earlier*). The cost has happe
 >
 > "I resent the dialogue, which is over, and the feeling has settled in; I was there."
 
-The table lists those two shapes and four more, and each of the four has an example below the table. For one that didn't happen, deny the event with `vul` and put the feeling word on that clause. For one you only imagine, say it as a sentence after `zarl` with NOTIONAL inside, and put the feeling word before `zarl`, on `/w/` before `goyom`.
+The table lists those two shapes and four more, and each of the four has an example below the table.
 
 | Stimulus | Write | English |
 |----------|-------|---------|
@@ -1257,7 +1257,7 @@ For a stimulus that recurs, put `hual` (*always*) last, after `goyom`, where the
 >
 > "A dialogue costs me competence every time: a wave of wanting out." (dreading every dialogue)
 
-A stimulus that didn't happen is still a fact, so you claim it. Close the verb with `vul`, and the feeling word on the clause is about the event's not happening:
+That an event didn't happen is still a fact, so you claim it. Close the verb with `vul`, and the feeling word on the clause is about the event's not happening:
 
 > `zalazun vudurul vul thawethamam.`
 >
@@ -1265,7 +1265,7 @@ A stimulus that didn't happen is still a fact, so you claim it. Close the verb w
 >
 > "Alazun didn't leave: I feel connected, and I want to stay in it." (*relieved about what didn't happen*)
 
-A stimulus you only imagine goes in a sentence of its own after `zarl`, with NOTIONAL inside it. NOTIONAL then covers only that sentence, and the feeling word before `zarl` is your real feeling now:
+A stimulus you only imagine goes in a sentence of its own after `zarl`, with NOTIONAL inside it. The feeling word goes before `zarl`, on `/w/` before `goyom`. NOTIONAL then covers only the sentence after `zarl`, and the feeling word is your real feeling now:
 
 > `wawethumam goyom zarl zalazun theyum vudurul.`
 >
