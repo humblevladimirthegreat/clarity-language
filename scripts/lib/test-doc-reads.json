@@ -1577,7 +1577,7 @@
     "reads": []
   },
   "src/parse/classify.test.ts": {
-    "hash": "acef72eacd43",
+    "hash": "08d76c07d5ee",
     "reads": []
   },
   "src/parse/cli-args.test.ts": {
@@ -1649,7 +1649,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "29e7a027fab1",
+    "hash": "526bb7feaa75",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -1890,7 +1890,7 @@
     "reads": []
   },
   "src/realize/residue.test.ts": {
-    "hash": "a0a9aaaf52e5",
+    "hash": "81275c715311",
     "reads": []
   },
   "src/realize/terms-asked-degree.test.ts": {

@@ -287,7 +287,7 @@ Read **all** Beginner first, then Intermediate in the same file order, then Adva
 | 7 | `sentence-linkers.md` | Intermediate | **exists** | a departure board | `/x/` continue endings (linker, topic introduce / return, sequence); what carries past a period; `/x/` linkers (`xahom`, `xezem`, …) | Top up the existing checkpoint: result and noun time-hinge items moved off with `more-hinges.md`, so it is short of English → Ageben and decision items, and **New words** `vozuyul` has no item. Stand-in vowels and pointing back are Intermediate on `stand-in-vowels.md`. Recycle Beginner **`darl`/`barl`** |
 | 7 | `more-hinges.md` | Intermediate | **exists** | a nightclub | Result **`hahom blarl`** (vs **`thovam blarl`** *so that*); time hinges on a noun (`/ɡ/` **`gerom`** / **`gabam`** / **`galam`** / **`garum`** / **`guvahum`** + `/b/`) | Split off `sentence-linkers.md`: pick a new setting. Recycle `/x/` linkers from `sentence-linkers.md` and Beginner hinges from `dependents.md` |
 | 7 | `stand-in-vowels.md` | Intermediate | **exists** | a dance class | Stand-in vowels (`dorl` / `durl` / `derl`, **-rl** vs **-rm**); pointing back **-rth** | Linkers are Intermediate on `sentence-linkers.md`. Recycle Beginner **`darl`/`barl`** |
-| 7 | `stand-in-roles.md` | Advanced | **exists** | a complaint desk | Lexicalized stand-ins in other roles (`varn` / `vaen` / `vuon` / `darn` / …) | Recycle Beginner **`darl`/`barl`** and Intermediate stand-ins |
+| 7 | `stand-in-roles.md` | Advanced | **exists** | a complaint desk | Lexicalized stand-ins in other roles (`varn` / `vaern` / `vuorn` / `darn` / …) | Recycle Beginner **`darl`/`barl`** and Intermediate stand-ins |
 | 7 | `nested-dependents.md` | Advanced | **exists** | a laundromat | Nested **`blarl`**: a dependent clause that ends in its own stand-in, with the further sentence on the right | Recycle Beginner hinges and **`darl`/`barl`** |
 | 13 | `of-relations.md` | Intermediate | **exists** | a station café | of-relations (`gobom`, `gadam`, `gulom`, `gaham`, `guvam`, `gehugom` / `hehugom`, `gozowum`) | *Between* / across / around are Intermediate on `locative-relations.md`. Exactly like is Intermediate on `exactly-like.md`. Recycle extra-noun hooks. Social ties are Beginner on `social-ties.md` |
 | 13 | `exactly-like.md` | Intermediate | **exists** | a copy shop | exactly like **`hewel` / `gewel`** | Likeness **-m** is Beginner on `relations.md` |
@@ -384,7 +384,7 @@ First-taught checkpoint for **morphology** agents leak most often. If this check
 | Remaining `/x/` linkers | `sentence-linkers.md` Intermediate |
 | Result **`hahom blarl`**; time hinges on a noun | `more-hinges.md` Intermediate |
 | Stand-in vowels, pointing back **-rth** | `stand-in-vowels.md` Intermediate |
-| Lexicalized stand-ins (`varn` / `vaen`) | `stand-in-roles.md` Advanced |
+| Lexicalized stand-ins (`varn` / `vaern`) | `stand-in-roles.md` Advanced |
 | Nested **`blarl`** | `nested-dependents.md` Advanced |
 | **-l** / **-m** / **-n** as a *choice* on a citation | `word-endings.md` Beginner |
 | Whole-stem **-r** and role pointers; **`uwe`/`awa`/`aya`** | `pronouns.md` Beginner |

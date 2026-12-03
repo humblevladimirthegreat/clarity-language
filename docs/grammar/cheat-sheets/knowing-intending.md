@@ -120,7 +120,7 @@ A question, command, request, or prohibition doesn't take the carried channel, a
 
 ## Could be, imagined, surprising, still in effect {#stance}
 
-MAY, NOTIONAL, and MIRATIVE are `/th/` words; RESIDUE and FORMER are `/h/` words that cover the whole clause. MAY is *could be* with nothing behind it; NOTIONAL is an imagined scene; MIRATIVE says the news is contrary to what you expected; RESIDUE says an outcome still counts; FORMER says a usual pattern is not claimed for now.
+MAY, NOTIONAL, and MIRATIVE are `/th/` words; RESIDUE and FORMER are `/h/` words that cover the whole clause. MAY says it could be so and gives no reason; NOTIONAL is an imagined scene; MIRATIVE says the news is contrary to what you expected; RESIDUE says an outcome still counts; FORMER says a usual pattern is not claimed for now.
 
 <!-- generated: overlays pos=th|h kind=may|notional|mirative|residue|former_climate -->
 | Ageben | English | Taught in | Stage |
