@@ -4,7 +4,7 @@ Inbound links: npm run page-refs -- purpose.md
 
 # Why Ageben
 
-This page says what Ageben is for, shows what it looks like, tours the features that serve its aims, and says what the language doesn't claim.
+This page says what Ageben is for, shows what it looks like, describes the features that serve its aims, and says what the language doesn't claim.
 
 ## Purpose {#purpose}
 <!-- Agent summary: Ageben builds psychological concepts and self-improvement techniques into its vocabulary and grammar; intent = using it helps you form healthier habits of thought. Psychological goals = three outcomes: compassion, rationality, empowerment. Structural goals: one reading per sentence, sounds easy to sing, a few patterns for many jobs. Not therapy; effects = design intent, not a proven result; in beta. -->
@@ -55,7 +55,7 @@ Every word Claritish teaches is already real Ageben, so what you learn there sta
 ## Psychological features {#psychological-features}
 <!-- Agent summary: Tour of the three aims; under each, features grouped by the thinking trap they answer. Each entry = what English blurs, what Ageben marks, what that helps you do; the linked pages teach the forms. A group's name = the habit its features are meant to counter, not a bias shown to be cured. Compassion = accepting yourself and others, and seeing a judgment as a judgment (traps: a moment as identity, a feeling as a label, a cause as a fault). Rationality = seeing what a claim rests on (a guess as fact, a wish as a law, a few options as all of them). Empowerment = authentic choice, acting for reasons you can see (a choice as forced, effort as all or nothing, silence as a yes). Conceptual metaphors: many roots tie an abstract sense to a concrete scene that contains a warning against its trap. -->
 
-This section tours the vocabulary and grammar that serve the three aims. Under each aim, the features are grouped by the thinking trap they answer. Each entry says what English blurs, what Ageben marks instead, and what that helps you do, and the linked pages teach the forms. A group's name is the habit its features are meant to counter, not a bias they have been shown to cure ([limits](#limits)).
+This section goes through the vocabulary and grammar that serve the three aims. Under each aim, the features are grouped by the thinking trap they answer. Each entry says what English blurs, what Ageben marks instead, and what that helps you do, and the linked pages teach the forms. A group's name is the habit its features are meant to counter, not a bias they have been shown to cure ([limits](#limits)).
 
 ### Compassion {#compassion}
 
@@ -174,7 +174,7 @@ This helps you notice, in the middle of an argument, which part you saw and whic
 
 ##### Always, usually, and how many cases {#always-usually-how-many-cases}
 
-English *always* and *never* sound absolute even when you mean *usually*, and they do not say how many cases they rest on.
+English *always* and *never* sound absolute even when you mean *usually*, and they don't say how many cases they rest on.
 
 A [general claim](/usually-vs-must#general-claims) says in its ending whether it allows exceptions: a closed *always* allows none, and an open *always* leaves them open, like *usually* or *as a rule*. When the claim rests on a pattern, the word for how you know says how much pattern there is, from a well-established one to only a few cases.
 
@@ -248,7 +248,7 @@ Every attempt can feel like a full commitment that either succeeds or fails, eve
 
 English *try* doesn't say whether you're committing to keep going or only testing whether something works, so every attempt can sound like it will end in success or failure.
 
-[Try](/try#trying) says that an attempt happens and leaves the outcome open. Its ending says how far the attempt will go: a committed attempt keeps going until it works or is ruled out, and a trial run is a low-stakes probe where failing is useful to know.
+[Try](/try#trying) says that an attempt happens and leaves the outcome open. Its ending says how far the attempt will go: a committed attempt keeps going until it works or is ruled out, and a trial run is a low-stakes test, where finding out that it fails is useful.
 
 Calling an attempt a trial run helps you start without committing to it fully: if it fails, finding that out was what the attempt was for.
 
@@ -266,7 +266,7 @@ Naming the backup before you start helps you treat a setback as the signal for t
 
 English *enough* and *too much* often compare a result with an unstated ideal, so nothing ever counts as done.
 
-A [sake bar](/bars#sake-bars) measures an amount against what a sake needs: *enough*, *too much*, or *not enough* for that need. When you do not name which sake, the unspecified sake stands in.
+A [sake bar](/bars#sake-bars) measures an amount against what a sake needs: *enough*, *too much*, or *not enough* for that need. When you don't name which sake, the bar uses the unspecified sake.
 
 Measuring against the need instead of against an ideal helps you notice when a result is good enough to stop.
 
@@ -284,7 +284,7 @@ Marking an assumed yes as an assumption helps you check before acting, and marki
 
 ##### How long you can talk {#how-long-you-can-talk}
 
-English *hi* does not say whether you can stay a while, have only a few minutes, have one thing to ask, or are only passing by.
+English *hi* doesn't say whether you can stay a while, have only a few minutes, have one thing to ask, or are only passing by.
 
 A [greeting](/word-endings#greeting) is your own name said as a sentence. A [conversation-length bid](/conversation-length#conversation-length) adds one vowel to your name: open-ended, a few minutes, one thing to ask, or passing by. The other person can answer with their own bid, and the shorter bid sets the limit for both of you.
 

@@ -4,13 +4,13 @@ Inbound links: npm run page-refs -- introduction.md
 
 # Ageben Introduction
 
-**Ageben** (`agebe` + the name ending **-n**) translates to English *clarity*.
+**Ageben** (`agebe` + the name ending `-n`) translates to English *clarity*.
 
 Ageben has two kinds of goals: psychological goals, which say what the language is for, and structural goals, which shape how it's built. This page covers the structural goals and how to work through these docs.
 
 ## Purpose {#purpose}
 
-Ageben's psychological goals are compassion, rationality, and empowerment. [Why Ageben](purpose.md) explains those goals, tours the features that serve them, and says what the language does not claim.
+Ageben's psychological goals are compassion, rationality, and empowerment. [Why Ageben](purpose.md) explains those goals, describes the features that serve them, and says what the language doesn't claim.
 
 If you want to start before the grammar, [Claritish](claritish/index.md) teaches a few Ageben words you can use in English right away.
 
@@ -71,8 +71,8 @@ Ageben builds many meanings from a few patterns, so forms that an English speake
 | Feature | What English leaves open | Level |
 |---------|--------------------------|-------|
 | [One set of vowels for kinds of sentence](/stand-in-vowels#stand-in) | English uses unrelated words for *that …*, *whether …*, and *to …*. Ageben builds them from the same four vowels that mark a statement, a question, an instruction, and something to avoid. | Intermediate |
-| [Rough amounts](/digitless-exponents) | English learns *thousands*, *millions*, and *a few* as separate words. In Ageben they are ordinary number words with digits left out: keep only the power of ten and the word means *in the thousands*; leave out every digit and it means *more than one*, or *a few*. | Intermediate |
-| [Infinity, zero, and *a gazillion*](/special-values) | English learns *infinity*, *absolutely zero*, *last place*, and *a gazillion* as separate words. In Ageben each is a number word with its power of ten left empty, and what comes before the empty slot says which one. | Advanced |
+| [Rough amounts](/digitless-exponents) | In English, *thousands*, *millions*, and *a few* are separate words to learn. In Ageben they are ordinary number words with digits left out: keep only the power of ten and the word means *in the thousands*; leave out every digit and it means *more than one*, or *a few*. | Intermediate |
+| [Infinity, zero, and *a gazillion*](/special-values) | In English, *infinity*, *absolutely zero*, *last place*, and *a gazillion* are separate words to learn. In Ageben each is a number word with its power of ten left empty, and what comes before the empty slot says which one. | Advanced |
 
 ### Built to be sung {#built-to-be-sung}
 
@@ -111,7 +111,7 @@ Inventory tables on grammar pages use these columns:
 | **Ageben** | The word or letter you write. Normally this is the citation form (how the word is written on its own, outside a sentence). When **Same root as** is filled in, it is the spelling used inside a sentence, with its role letter. |
 | **Use** | What the form does: its job in the sentence, such as subject, question, or *because* joining two sentences. This is the rule. |
 | **English** | What you would say: the sense to produce or understand. In translation practice, a person's English is their name (*Azozon*), not the virtue word the name is built from. |
-| **Same root as** | The everyday kind of the same root, written as a citation (ending **-l**). It is filled in when the row's English is a different word from the root's own English: the *wall* root on a row whose English is *because*, or the *eye* root on a row for *see*. It is blank when the two match, and not every table has this column. |
+| **Same root as** | The everyday kind of the same root, written as a citation (ending `-l`). It is filled in when the row's English is a different word from the root's own English: the *wall* root on a row whose English is *because*, or the *eye* root on a row for *see*. It is blank when the two match, and not every table has this column. |
 | **Cue** | A memory aid for the letter, vowel, or picture behind the row. Optional. |
 
 In a cue, `≈` means "sounds like." When **Same root as** is filled in, **Cue** doesn't repeat the everyday English and says only why that picture fits.

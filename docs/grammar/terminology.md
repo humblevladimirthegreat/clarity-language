@@ -55,7 +55,7 @@ The morph lines print these labels in small capitals. They cover psychological m
 | **FORBID** | Say word answer: no, forbid | `hwuvul` | [Contrary to](/contrary-to#contrary-to-say) |
 | **FORMER** | Episode standing: not the climate claimed now | `helam` | [Residue and former](/residue-and-former#former-climate) |
 | **GIVING** | Feeling urge: do something for someone | `thewathumom` | [How you feel](/how-you-feel#urges) |
-| **HELD** | Feeling urge: unable to move, frozen or holding it in | `wawethumaem` | [Feelings](/feelings#emotion-compose) |
+| **HELD** | Feeling urge: held on the spot, frozen or holding it in | `wawethumaem` | [Feelings](/feelings#emotion-compose) |
 | **IDENTITY** | Identity copula | `gorel` | [Predication](/predication#identity) |
 | **INTUITION** | Evidential: a sense you can't fully explain | `thabem` | [How you know](/evidentiality#evidentiality) |
 | **LINGERING** | Feeling duration: it stays a while, then passes | `thudathumum` | [How you feel](/how-you-feel#feeling-word) |

@@ -786,7 +786,7 @@ A sake word on `/th/` with no noun beside it says an act met a sake of yours: `t
 
 For *upset for someone*, the feeling word ends in `-m`, and a `bl-` word after `goyom` names the person whose relatedness is unmet ([whose stake](/feelings#feeling-whose-stake)).
 
-**Compare with:** *too* and *enough* rank against a [sake bar](/bars#bars). Bare *good* and *nice* have no root; they go the same way, to a met sake.
+**Compare with:** *too* and *enough* rank against a [sake bar](/bars#bars). Bare *good* and *nice* have no root. For them, name the sake the thing meets, as the rows above do.
 
 ### Wrong, ugly {#wrong-ugly}
 <!-- Agent summary: *wrong* / *ugly* → say which claim. Incorrect: the positive word closed with `gul`, `gegugel gul` (`zezuyol gegugel gul.`). Morally wrong: fault `thahul blarl` + the act (`zazozon vudurul thahul blarl zalazun vezuyol.`). Bad for someone: unmet sake word + whose sake, `thawethum blalazun`. *Badly*: the doer, then `thubom zuol hegugel`. *Ugly*: not beautiful `gahelal gul`; below a bar `theguyom zuol gahelal` (`zahelan theguyom zuol gahelal.`); unpleasant to me `godethum`, an unmet pleasure word on `/ɡ/`. Bare *bad* / *terrible*: no root → an unmet sake, a rank against a bar, or a content root. -->
@@ -827,7 +827,7 @@ For *morally wrong*, use fault. `thahul` is the *because* hinge with `-l`, and i
 
 *Unpleasant to me* is `godethum`, an unmet pleasure word on `/ɡ/`: a thing of yours detracts from pleasure.
 
-**Compare with:** *bad*, *terrible* and the other bare evaluatives have no root; they route to an unmet sake, a rank against a bar, or a specific content root.
+**Compare with:** *bad*, *terrible* and the other bare words of judgment have no root. For them, use an unmet sake, a rank against a bar, or a specific content root.
 
 ### Deserve, earn, entitled {#deserve}
 <!-- Agent summary: *deserve* → name the ground. Fair: the giving sentence + `hulurom thudathem` (`zalazun demebol vewal bazozon hulurom thudathem.`); the one who deserves is the receiver on `/b/`, not the subject. By right to a thing: the same giving sentence + `hwuvol`, the rules require (`zalazun demebol vewal bazozon hwuvol.`). Entitled to an act: the person as subject + `hwuval`, the rules allow (`zazozon vowurol hwuval.`). Earned: the effort as the verb, then `heham` + `bl-` what it was exchanged for (`zazozon veruvol heham blemebol.`). *Deserving* with no ground: no word. *Fair* alone: `gulurom`. -->
@@ -861,7 +861,7 @@ Here `hulurom` (*fairly*) and `thudathem` say the giving ought to happen, in fai
 >
 > "Azozon earned the medal by running."
 
-**Compare with:** *deserving* with no ground has no word, like the bare evaluatives above. *Fair* on its own (*a fair judge*) is `gulurom` ([leftover senses](say-people-places.md#leftover-senses)).
+**Compare with:** *deserving* with no ground has no word, like bare *bad* and *terrible* above. *Fair* on its own (*a fair judge*) is `gulurom` ([leftover senses](say-people-places.md#leftover-senses)).
 
 ### Lie, ignore, mock, exploit, crime {#accusation-words}
 <!-- Agent summary: The bare word names only the checkable act. What the other person knew or meant → a holder (their name joined onto the word that says how you know). A verdict → on the act (fault `thahul blarl`, a say word after `uom`, an unmet sake) or on a person (label reach). Act + holder: *lie* `zalazun venumul. zalazun denumur vanam theyomalazun.` (first sentence alone = said something untrue; `thomamalazun` = guessing); *ignore* `zazozon dalazun vegewom vul. zazozon theyomazozon thagom dalazun vegewom vul.`; also *sincere*, *mock*, *scorn*, *scheme*, *flatter*. No aim claimed: `zalazun gunemum.` Against a rule: *neglect* and *crime* (which rule) end in `uom` + a rule word; to blame: `thahul blarl` + the act (*crime*, *abuse*). Cost to someone: *exploit* = the exchange + `thudathum blalazun` (`zalazun demebol vewal bazozon heham blodel thudathum blalazun.`); *greedy* = `zol` over a sake bar. As a type = a reach vowel: `zazozon vudayum.` breaks the law vs `zazozon vudayutham.` breaks the law, as a type; `venemutham`, `vuvuvuthal`, `guhuyetham`, `gavozutham`. *Liar*: the untruth verb with label reach. The table has every row. -->
@@ -928,14 +928,14 @@ A verdict on a person is a label with a reach vowel: the vowel after a mid-word 
 
 The remaining rows have no holder and no verdict. *Break the law* and *betray* are plain verbs. *Truthful* denies the untruth: `zezuyol genumul gul.` for what was said, and `zazozon venumul hal.` for a person who never says anything untrue.
 
-**Compare with:** *liar* is the same split on a person: the untruth verb with label reach ([act nouns](say-people-places.md#act-nouns)). A verdict with no rule named is [Wrong, ugly](#wrong-ugly).
+**Compare with:** *liar* is the same split on a person: the untruth verb with label reach ([act nouns](say-people-places.md#act-nouns)). For a verdict with no rule named, use the forms in [Wrong, ugly](#wrong-ugly).
 
 ### Clear, honest, false, general, proud {#trait-words}
 <!-- Agent summary: Plain opposites → the positive root closed with `gul`: `gagebem gul` unclear (`zanal gagebem gul.`), `gegugel gul` false, `zezuyol genumul gul` honest. How far it holds → the universal with the kind: `zuam` as a rule (`zuam gavulul gohamul.`), `zual` no exceptions (`zual gavulul gohamul.`), also *comprehensive* with the scope. *Responsible*: to blame = `thahul blarl` + the act; in charge = `gebayom`. *Sure* (the speaker's own certainty) = stance number `thrawal`; *confident* about someone else's claim needs a holder. *Proud* = a feeling word on the sake the pride serves: `wuwathamam goyom` after a thing that isn't yours (`zonal wuwathamam goyom.`), on `/ɡ/` for something of yours (`zobewom guwathamam.`). -->
 
 **Needs:** [Negation](/joins#negation-u) · [Talking about a whole kind](/universals-domains#universals-domains-generics) · [Fault](/fault#fault) · [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [Number as stance](/special-values#special-number-as-stance)
 
-Many English adjectives are the plain opposite of something that has a root (*unclear*, *honest*, *false*). In Ageben you say the positive root and close it with **`gul`** (*not*). Others claim how far something holds (*general*, *universal*, *absolute*). For those, use the word for *every* with the kind: `zual` when there are no exceptions, and `zuam` for *as a rule*. A few are a feeling (*proud*), built like any feeling word, so the sake and the stimulus are named.
+Many English adjectives are the plain opposite of something that has a root (*unclear*, *honest*, *false*). In Ageben you say the positive root and close it with **`gul`** (*not*). Others claim how far something holds (*general*, *universal*, *absolute*), and for those you use the word for *every* with the kind: `zual` when there are no exceptions, and `zuam` for *as a rule*. *Proud* is a feeling, built like any feeling word, so the sake and the stimulus are named. *Responsible* and *sure* each have their own forms, given after the examples.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -986,7 +986,7 @@ For something of yours, it goes on `/ɡ/`:
 >
 > "I'm proud of my draft, and I want to savor that."
 
-**Compare with:** *proud* rides on whichever sake the pride serves: competence for a skill, relatedness for a tie ([sakes](/sakes#sake-inventory)). *Confident* about someone else's claim needs a [holder](/holder#naming-a-holder). `th+e` is only the speaker's own certainty.
+**Compare with:** the sake in *proud* is whichever one the pride serves: competence for a skill, relatedness for a tie ([sakes](/sakes#sake-inventory)). *Confident* about someone else's claim needs a [holder](/holder#naming-a-holder). `th+e` is only the speaker's own certainty.
 
 ## Starting and stopping {#phase-verbs}
 <!-- Agent summary: *start* / *stop* / *finish* doing = ordinary verbs `vuyugom` / `vezohul` / `vuvahul`; the activity is an ordinary noun in `/d/` (`zazozon dowurol vuyugom.`, `zazozon dowurol vezohul.`, `zazozon dowurol vuvahul.`). *Stop* = the activity ends, finished or not; *finish* = it reached its end. *Still* / *no longer* / *not yet* → phasal words, not these verbs. -->
@@ -1116,7 +1116,7 @@ A DECISION with `thenam` is the choice as it stood then:
 
 **Needs:** [A feeling word](/how-you-feel#feeling-word) · [The four urges](/how-you-feel#urges) · [Who the urge points at](/how-you-feel#urge-landmark) · [A feeling about what may happen](/how-you-feel#predicted-feeling) · [Six more urges](/feelings#emotion-compose) · [How long the feeling lasts](/feelings#feeling-duration)
 
-English names a feeling with one word. In Ageben you build the word from the need, whether it is met, and the pull, and its last letter says how long the feeling lasts. Read `thawethumel` in that order: relatedness (`awe`), unmet (`u`), able to change (`m`), aimed at someone (`e`), settled in (`-l`).
+English names a feeling with one word. In Ageben you build the word from the need (a sake), whether it is met, and the pull (an urge), and its last letter says how long the feeling lasts. Read `thawethumel` in that order: relatedness (`awe`), unmet (`u`), able to change (`m`), aimed at someone (`e`), settled in (`-l`).
 
 Each row below is a *typical* build, not a definition: the same English word can take another sake or another urge, so pick the one that fits. The forms have no object, and they leave the duration at `-m` unless the duration is part of the point. A row marked `+ bl-` usually names someone in a `bl-` word after it.
 
@@ -1289,7 +1289,7 @@ After the hinge, put an *act*, as in `thahul blarl zalazun vezuyol`, not the per
 
 **Needs:** [Sake inventory](/sakes#sake-inventory) · [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [Six more urges](/feelings#emotion-compose) · [How long the feeling lasts](/feelings#feeling-duration) · [Feeling with no object](/how-you-feel#feeling-no-object) · [It turns out](/mirative#mirative)
 
-Most of these feelings are about the *understanding* sake: whether something makes sense. Surprise is different. It says the news ran against what you expected, so it is the [mirative](/mirative#mirative), and a sake word says how the news lands.
+Most of these feelings are about the *understanding* sake: whether something makes sense. Surprise is different. It says the news ran against what you expected, so it is the [mirative](/mirative#mirative), and a sake word says how the news affects you.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -1329,7 +1329,7 @@ The last three rows use the mirative, a `/th/` word on the clause. Its ending sa
 >
 > "Alazun left, and I never expected that."
 
-For *pleasantly surprised*, a met feeling word says how the news lands, and `themem` adds the surprise:
+For *pleasantly surprised*, a met feeling word says how the news affects you, and `themem` adds the surprise:
 
 > `zewal wodethamar goyom themem.`
 >
