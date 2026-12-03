@@ -109,7 +109,7 @@ The cells below are all **open**.
 
 Source: [restrictors.md](/restrictors)
 
-<!-- generated:unassigned-rows join-relations -->
+<!-- generated:unassigned-rows joins -->
 - **open:** `/w/` is never a phrase-list item, so there is no package to name. A join-relation goes on `/ɡ/` or `/h/` (`zugedal gan bluwedal.`, `zazozon han blalazun vowurol.`). Spellings: `zazozon wan vowurol.`, `zugedal wan.`; parser: no word. Row `reserved.wJoinRelation`.
 <!-- /generated -->
 
@@ -151,7 +151,7 @@ Source: [relations.md](/relations)
 
 Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 
-<!-- generated:unassigned-rows discourse-hooks -->
+<!-- generated:unassigned-rows hooks -->
 - **open:** Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*). Spellings: `aor zazozon vowurol.`, `aer zazozon vowurol.`, `uor zazozon vowurol.`; parser: `hookDiscourseStack`, `stackedHookResume`. Row `reserved.discourseStackedR`.
 - **open:** *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue. Spellings: `oel zalazun vezuvel.`, `oem zalazun vezuvel.`, `oen zalazun vezuvel.`, `ual zalazun vezuvel.`, `uam zalazun vezuvel.`, `uan zalazun vezuvel.`, `uel zalazun vezuvel.`, `uem zalazun vezuvel.`, `uen zalazun vezuvel.`, `uol zalazun vezuvel.`, `uom zalazun vezuvel.`, `uon zalazun vezuvel.`; parser: `hookDiscourseStack`. Row `reserved.discourseZoneHooks`.
 - **open:** A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue. Spellings: `an zalazun vezuvel.`, `zazozon vowurol xam an zalazun vezuvel.`, `xahom an zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.an`.
