@@ -1,9 +1,9 @@
 // The solver rules every program gets, which belong to no construction (cites on solver.md).
 //
 // `everyProgram` is the generic block in the order the solver writes it (`GENERIC` in src/interpret/translate.ts),
-// one row per rule; a rule's `fired` / `used` twins and the block's comment lines are not rows. A `.to` row is the
-// same rule with the seventh argument `X` (a pair reach's `to(X)`). The pilot's pair
-// exceptions sit in the owning family's file (holder.ts), not here.
+// one row per rule; the block's comment lines are not rows, nor a rule's `fired` / `used` twins, which follow
+// from the row's `trace` id, head and body. A `.to` row is the same rule with the seventh argument `X` (a pair
+// reach's `to(X)`). The pilot's pair exceptions sit in the owning family's file (holder.ts), not here.
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
@@ -22,7 +22,7 @@ export const grammar = {
     },
     {
       id: "widen",
-      rule: { head: "holds(isa(X, H))", body: ["holds(isa(X, C))", "head(C, H)", "switch(widen)"], kind: "holds" },
+      rule: { head: "holds(isa(X, H))", body: ["holds(isa(X, C))", "head(C, H)", "switch(widen)"], kind: "holds", trace: "widen" },
       cite: { anchor: "#encoding", quote: "holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen)." },
     },
     {
@@ -57,7 +57,7 @@ export const grammar = {
     },
     {
       id: "place",
-      rule: { head: "holds(neg(most(S, A)))", body: ["holds(place(S, A, N))", "N != rk(1)"], kind: "holds" },
+      rule: { head: "holds(neg(most(S, A)))", body: ["holds(place(S, A, N))", "N != rk(1)"], kind: "holds", trace: "place" },
       cite: { anchor: "#translation-table", quote: "holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1)." },
     },
     {
@@ -102,52 +102,52 @@ export const grammar = {
     },
     {
       id: "requires",
-      rule: { head: "holds(say(W, P, R, a, E, T))", body: ["holds(say(W, P, R, o, E, T))"], kind: "holds" },
+      rule: { head: "holds(say(W, P, R, a, E, T))", body: ["holds(say(W, P, R, o, E, T))"], kind: "holds", trace: "requires" },
       cite: { anchor: "#holders-and-say-words", quote: "holds(say(W, P, R, a, E, T)) :- holds(say(W, P, R, o, E, T))." },
     },
     {
       id: "requires.to",
-      rule: { head: "holds(say(W, P, R, a, E, T, X))", body: ["holds(say(W, P, R, o, E, T, X))"], kind: "holds" },
+      rule: { head: "holds(say(W, P, R, a, E, T, X))", body: ["holds(say(W, P, R, o, E, T, X))"], kind: "holds", trace: "requires" },
       cite: { anchor: "#holders-and-say-words", quote: "keeps its `bl-` word as a seventh argument, `to(X)`" },
     },
     {
       id: "bans",
-      rule: { head: "holds(neg(say(W, P, R, a, E, T)))", body: ["holds(say(W, P, R, u, E, T))"], kind: "holds" },
+      rule: { head: "holds(neg(say(W, P, R, a, E, T)))", body: ["holds(say(W, P, R, u, E, T))"], kind: "holds", trace: "bans" },
       cite: { anchor: "#holders-and-say-words", quote: "and the plain form, `fired` id `bans`" },
     },
     {
       id: "bans.fits",
-      rule: { head: "holds(neg(say(W, P, R, a, E, Q)))", body: ["holds(say(W, P, R, u, E, T))", "fits(T, Q)"], kind: "holds" },
+      rule: { head: "holds(neg(say(W, P, R, a, E, Q)))", body: ["holds(say(W, P, R, u, E, T))", "fits(T, Q)"], kind: "holds", trace: "bans" },
       cite: { anchor: "#holders-and-say-words", quote: "holds(neg(say(W, P, R, a, E, Q))) :- holds(say(W, P, R, u, E, T)), fits(T, Q)." },
     },
     {
       id: "bans.to",
-      rule: { head: "holds(neg(say(W, P, R, a, E, T, X)))", body: ["holds(say(W, P, R, u, E, T, X))"], kind: "holds" },
+      rule: { head: "holds(neg(say(W, P, R, a, E, T, X)))", body: ["holds(say(W, P, R, u, E, T, X))"], kind: "holds", trace: "bans" },
       cite: { anchor: "#holders-and-say-words", quote: "keeps its `bl-` word as a seventh argument, `to(X)`" },
     },
     {
       id: "bans.fits.to",
-      rule: { head: "holds(neg(say(W, P, R, a, E, Q, X)))", body: ["holds(say(W, P, R, u, E, T, X))", "fits(T, Q)"], kind: "holds" },
+      rule: { head: "holds(neg(say(W, P, R, a, E, Q, X)))", body: ["holds(say(W, P, R, u, E, T, X))", "fits(T, Q)"], kind: "holds", trace: "bans" },
       cite: { anchor: "#holders-and-say-words", quote: "keeps its `bl-` word as a seventh argument, `to(X)`" },
     },
     {
       id: "against",
-      rule: { head: "holds(against(T, say(W, P, R, u, E)))", body: ["holds(T)", "holds(say(W, P, R, u, E, T))"], kind: "holds" },
+      rule: { head: "holds(against(T, say(W, P, R, u, E)))", body: ["holds(T)", "holds(say(W, P, R, u, E, T))"], kind: "holds", trace: "against" },
       cite: { anchor: "#holders-and-say-words", quote: "holds(against(T, say(W, P, R, u, E))) :- holds(T), holds(say(W, P, R, u, E, T))." },
     },
     {
       id: "against.fits",
-      rule: { head: "holds(against(T, say(W, P, R, u, E)))", body: ["holds(T)", "holds(say(W, P, R, u, E, Q))", "fits(Q, T)"], kind: "holds" },
+      rule: { head: "holds(against(T, say(W, P, R, u, E)))", body: ["holds(T)", "holds(say(W, P, R, u, E, Q))", "fits(Q, T)"], kind: "holds", trace: "against" },
       cite: { anchor: "#holders-and-say-words" },
     },
     {
       id: "against.to",
-      rule: { head: "holds(against(T, say(W, P, R, u, E, X)))", body: ["holds(T)", "holds(say(W, P, R, u, E, T, X))"], kind: "holds" },
+      rule: { head: "holds(against(T, say(W, P, R, u, E, X)))", body: ["holds(T)", "holds(say(W, P, R, u, E, T, X))"], kind: "holds", trace: "against" },
       cite: { anchor: "#holders-and-say-words", quote: "keeps its `bl-` word as a seventh argument, `to(X)`" },
     },
     {
       id: "against.fits.to",
-      rule: { head: "holds(against(T, say(W, P, R, u, E, X)))", body: ["holds(T)", "holds(say(W, P, R, u, E, Q, X))", "fits(Q, T)"], kind: "holds" },
+      rule: { head: "holds(against(T, say(W, P, R, u, E, X)))", body: ["holds(T)", "holds(say(W, P, R, u, E, Q, X))", "fits(Q, T)"], kind: "holds", trace: "against" },
       cite: { anchor: "#holders-and-say-words", quote: "keeps its `bl-` word as a seventh argument, `to(X)`" },
     },
   ],

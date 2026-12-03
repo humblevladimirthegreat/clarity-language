@@ -26,12 +26,23 @@ describe("every-program rows", () => {
     });
   }
 
-  it("give each fired / used twin the body of a row", () => {
-    // The twins are not rows (no field names a rule's trace id); each must still repeat a row's body.
-    const bodies = new Set(grammar.everyProgram.map((r) => r.rule.body.join(", ")));
+  it("give each fired / used twin a row with its trace id, head and body", () => {
+    // The twins are not rows: each follows from a row's `trace`, head and body.
+    const rows: { id: string; rule: SolverRule }[] = grammar.everyProgram;
+    const fact = (r: SolverRule) => r.head.slice("holds(".length, -1);
+    const twinned = new Set<string>();
     for (const line of genericLines({}).filter(isTwin)) {
+      const head = line.slice(0, line.indexOf(" :- "));
       const body = line.slice(line.indexOf(" :- ") + 4, -1);
-      assert.ok(bodies.has(body), `no row has the body of ${line}`);
+      const id = head.slice(head.indexOf("(") + 1, head.indexOf(","));
+      const row = rows.find((r) => r.rule.trace === id && r.rule.body.join(", ") === body);
+      assert.ok(row, `no row has trace ${id} and the body of ${line}`);
+      const kind = head.startsWith("fired(") ? "fired" : "used";
+      const prefix = `${kind}(${id}, ${fact(row.rule)}`;
+      assert.ok(head === `${prefix})` || head.startsWith(`${prefix}, `), `${line} is not a twin of ${row.id}`);
+      if (kind === "fired") twinned.add(row.id);
     }
+    const traced = rows.filter((r) => r.rule.trace).map((r) => r.id);
+    assert.deepEqual([...twinned].sort(), traced.sort(), "each traced row has a fired twin, and no other row");
   });
 });

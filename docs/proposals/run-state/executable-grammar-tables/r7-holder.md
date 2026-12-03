@@ -34,10 +34,6 @@
   anchor` (2 status findings): `decisionAnchor` (expand.ts) turns a bare id into an anchor, and the D-rows of the
   decisions table have no anchor. The brief puts the D-id in `decision`; check.ts (reserved) needs to accept `D-\d+`
   when a table row of `design-decisions.md` starts with it.
-- **every-program.ts trace ids not done** (turn cap). Steps: add `trace` to the rules of `widen` (`widen`), `place`
-  (`place`), `requires` and `requires.to` (`requires`), the four `bans*` rows (`bans`), the four `against*` rows
-  (`against`); then in `every-program.test.ts` replace the twin test with: each `fired(ID, …)` / `used(ID, …)` line of
-  the generic block has a row with `trace === ID` and the same body.
 - Page vs engine: the page's D-56 spelling `theyemwar` (and `theyemwuzer`) uses `theyem`, no holder host; it fails as
   `resumeUnbound`. The rows use `theyom…` (as U1 found).
 
@@ -45,3 +41,12 @@
 
 - No rules value for *composes through the holder's own pair* (a MAY seam over polarity, occasion, binder): those three
   pairs are named only by the channel row's `data`.
+
+## Trace ids in every-program.ts (R7b)
+
+- `trace` on 12 `holds` rules, the same way as holder.ts (the id the `fired` / `used` twins carry): `widen` (`widen`),
+  `place` (`place`), `requires` and `requires.to` (`requires`), the four `bans*` rows (`bans`), the four `against*` rows
+  (`against`). The clash rows and `closed` have no twins and no trace.
+- `every-program.test.ts`: the twin test now maps each `fired(ID, …)` / `used(ID, …)` line of the generic block to a row
+  with `trace === ID`, the same body, and the row's head (less `holds(`) as the twin's second argument; and each traced
+  row has a `fired` twin, no untraced row has one.
