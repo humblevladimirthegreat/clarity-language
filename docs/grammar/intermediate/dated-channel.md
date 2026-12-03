@@ -120,7 +120,7 @@ A [date](/digit-strings#time) can also go right after the channel word, in the o
 A date with no digits, `blrel`, is *at some date or time*: the event has a set date, and the sentence does not say which.
 
 ### Now and today {#now}
-<!-- Agent summary: *now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it. The unit sets how wide *now* is: zero hours = right now (`zalazun theyom blagorum gramol vezuvel.`, `zazozon thebam blagorum gramol vozuyel.`), zero days = today (`zazozon thebam blazurom gramol vozuyel.`). Use zero on a channel that takes either sign (PATTERN, CLUES, REPORTED, INTUITION). LIVE `thugem` already = now in view → no offset (`zazozon thugem vowurol.`). MEMORY `-` only, PLAN `+` only → zero is not a sentence on them. -->
+<!-- Agent summary: *now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it. The unit sets how wide *now* is: zero hours = right now (`zalazun theyom blagorum gramol vezuvel.`, `zazozon thebam blagorum gramol vozuyel.`), zero days = today (`zazozon thebam blazurom gramol vozuyel.`). Use zero on a channel that takes either sign (PATTERN, CLUES, REPORTED, INTUITION). LIVE `thugem` already = now in view → no offset (`zazozon thugem vowurol.`). Zero has no sign → the one-way words MEMORY and PLAN take it too: MEMORY = the part of that hour or day already past (`zazozon thevum blazurom gramol vowurol.` = I saw Azozon walk today), PLAN = the part still to come (`zuwen thagom blazurom gramol vudurul.` = I plan to leave today). -->
 
 English *now* and *today* place the event at the moment you speak. Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event is no time away from that moment. The channel stays, so *now* still says how you know it.
 
@@ -144,7 +144,21 @@ The unit sets how wide *now* is. Zero hours is *right now*; zero [days](/measure
 >
 > "I hear Azozon sings today."
 
-Use zero on a channel that takes either sign: PATTERN, CLUES, REPORTED or INTUITION. LIVE `thugem` already means *now in view*, so it needs no offset, and `zazozon thugem vowurol.` is *Azozon is walking, I can see it* as it stands. MEMORY takes `-` only and PLAN takes `+` only, so zero is not a sentence on them.
+Use zero on a channel that takes either sign: PATTERN, CLUES, REPORTED or INTUITION. LIVE `thugem` already means *now in view*, so it needs no offset, and `zazozon thugem vowurol.` is *Azozon is walking, I can see it* as it stands.
+
+Zero has no sign, so the one-way words take it too. On MEMORY the event is in the part of that hour or day that has already passed, and on PLAN in the part still to come:
+
+> `zazozon thevum blazurom gramol vowurol.`
+>
+> z-Azozon | [th-MEMORY | [bl-day | g-zero]] | v-walk
+>
+> "I saw Azozon walk today."
+
+> `zuwen thagom blazurom gramol vudurul.`
+>
+> z-speaker | [th-plan-itinerary | [bl-day | g-zero]] | v-departure
+>
+> "I plan to leave today."
 
 ### Practice {#intermediate-practice}
 

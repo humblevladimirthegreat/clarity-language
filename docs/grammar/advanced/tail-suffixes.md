@@ -11,7 +11,7 @@ Inbound links: npm run page-refs -- tail-suffixes.md
 A root's [tail](/root-tails#root-tails), its last two letters, hints at what kind of thing the root names and what that thing does. A few dictionary words end in a bare tail instead of a second root, and you look them up like any other dictionary word.
 
 ### Tail suffixes {#tail-suffixes}
-<!-- Agent summary: tail suffix = a dictionary word that ends in a bare tail in place of a second root: role letter + five-letter left root + tail (kind consonant + job vowel) + ending, no join letter (`zahuyayel` = a friend: `ahuya` *hug* + `ye`, a person known by hugs). Tail consonant = kind, any but nature `l`, mind `m`, counting `r` (those words take a full second root); same left piece, two kinds: `zohahayel` = a resident, `zohahazel` = a pet. Tail vowel = same jobs as on a root, done to the left piece: `a` holds or gathers it (`zebahehal`, `zebezezal`), `o` follows it in order or along a path (`zorahohol` = corridor), `e` one thing marked by it (the `ye` words), `u` takes it away or works against it. Thing more specific than its tail → two full roots with a join letter (`zebahehal` = a bedroom vs `zebahelohahal` = a dormitory, ends in *house*; `zoheleboral` = a doorbell, ends in *bell*). Look these up; never add a tail to a root on the spot; to join two meanings yourself → `x` (`zodozexohahal` = a dog house). -->
+<!-- Agent summary: tail suffix = a dictionary word that ends in a bare tail in place of a second root: role letter + five-letter left root + tail (kind consonant + job vowel) + ending, no join letter (`zahuyayel` = a friend: `ahuya` *hug* + `ye`, a person known by hugs). Tail consonant = kind, any but nature `l`, mind `m`, counting `r` (those words take a full second root); same left piece, two kinds: `zohahayel` = a resident, `zohahazel` = a pet. Tail vowel = same jobs as on a root, the job of the thing named (the left piece marks it out): `a` holds or is a group (`zebahehal`, `zebezezal`, `zahavayal` crew), `o` follows an order or path (`zorahohol` = corridor), `e` one thing marked by the left piece (the `ye` words), `u` takes away or works against (`zohohuwul` drill, `zonumuyul` enemy). Thing more specific than its tail → two full roots with a join letter (`zebahehal` = a bedroom vs `zebahelohahal` = a dormitory, ends in *house*; `zoheleboral` = a doorbell, ends in *bell*). Look these up; never add a tail to a root on the spot; to join two meanings yourself → `x` (`zodozexohahal` = a dog house). -->
 
 Most [dictionary words](/compounds#dictionary-compounds) are two full roots listed as one entry, and the right root names the kind of thing: `zoheleboral` *a doorbell* ends in the root for *bell*. In a few entries a bare tail stands in the right root's place. *Friend* is *hug* plus `ye`: `y` for a person, `e` for one thing marked by the left piece, so *a person known by hugs*. The two letters already say what kind of thing the word names, so it needs no second root such as *person*.
 
@@ -48,7 +48,7 @@ Six of these words show three of the tails:
 | `zahahayel` | *hut* + `ye` | neighbor |
 | `zugeweyel` | *camera* + `ye` | celebrity |
 
-Read the tail here as you read one on a root: the consonant gives the kind, and the vowel gives the job, which the thing does to the left piece. Four of the six words end in `ye`, and each names a person marked by the left piece: a friend by hugs, a citizen by a flag, a neighbor by a hut and a celebrity by a camera. In the other two the vowel is `a`. A bedroom is a place (`h`) that holds a bed, and a flock is a thing of the creature kind (`z`) that gathers birds.
+Read the tail here as you read one on a root: the consonant gives the kind of thing the word names, and the vowel gives that thing's job. The left piece then tells you which one of that kind it is: what it holds, what brings it together, or what it's known by. Four of the six words end in `ye`, and each names a person marked by the left piece: a friend by hugs, a citizen by a flag, a neighbor by a hut and a celebrity by a camera. In the other two the vowel is `a`. A bedroom is a place (`h`) that holds a bed, and a flock is a group of the creature kind (`z`): birds together.
 
 Change the tail consonant and you change the kind, even with the same left piece. After `ohaha` *house*, the word with `y` names a person and the word with `z` names a creature:
 
@@ -68,11 +68,11 @@ Both tails have `e`, so each word names one thing marked by the house. The tail 
 
 The tail vowel has the same four jobs as on a root:
 
-| Tail vowel | What the thing does to the left piece | Seen in |
-|------------|----------------------------------------|---------|
-| `a` | holds or gathers it | *bedroom*, *flock* |
-| `o` | follows it in order or along a path | `zorahohol` *corridor*, which is *road* plus `ho` |
-| `e` | is one thing marked by it | the `ye` words |
-| `u` | takes it away or works against it | |
+| Tail vowel | The thing the word names | Seen in |
+|------------|--------------------------|---------|
+| `a` | holds something, or is a group | *bedroom* (holds a bed), *flock* (birds together), `zahavayal` *crew* (*ship* plus `ya`: the people a ship brings together) |
+| `o` | follows an order or a path | `zorahohol` *corridor*, which is *road* plus `ho` |
+| `e` | is one thing, marked by the left piece | the `ye` words |
+| `u` | takes away or works against | `zohohuwul` *drill* (*hole* plus `wu`: a tool that cuts holes), `zonumuyul` *enemy* (*angry* plus `yu`: a person who works against you) |
 
 You look these words up, as you do every dictionary word, and you never add a tail to a root on the spot: *dog* plus `ha` isn't in the dictionary, so it isn't a word. To join two meanings yourself, put [`x`](/compounds#x-compounds) between two full roots, as in `zodozexohahal` *a dog house*.

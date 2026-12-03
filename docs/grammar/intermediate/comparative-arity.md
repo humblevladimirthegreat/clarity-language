@@ -265,9 +265,9 @@ English *arrives earlier than* ranks when something happens. Write digitless **`
 > "Azozon arrives earlier than Alazun."
 
 ### *The more …, the more …*: two amounts rise together {#covarying}
-<!-- Agent summary: *the more …, the more …* = digitless `hral` (*multiple times*) or another amount word in each clause, the clauses joined with `xoel`: under the equal-rank join each amount is a scale, and the two move in step (`zazozon hral vowurol xoel zalazun hral vezuvel.` = the more Azozon walks, the more Alazun sleeps). *The more …, the less …* = `xuol`: when the first scale rises, the second falls (`zazozon hral vowurol xuol zalazun hral vezuvel.`). States only that the two go together, not which one causes the other; cause → a causation hinge. -->
+<!-- Agent summary: *the more …, the more …* = a digitless number word in each clause (`hral` how often, `gral` how many or how much, `bral` how late), the clauses joined with `xoel`: under the equal-rank join each amount is a scale, and the two move in step (`zazozon hral vowurol xoel zalazun hral vezuvel.` = the more Azozon walks, the more Alazun sleeps). *The more …, the less …* = `xuol`: when the first scale rises, the second falls (`zazozon hral vowurol xuol zalazun hral vezuvel.`). The two clauses need not use the same word; each word keeps its usual place (`gral` after its noun, `bral` in `/b/`); a number with digits = an ordinary amount, not a scale (`zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.` = the more cats there are, the more dogs there are). States only that the two go together, not which one causes the other; cause → a causation hinge. -->
 
-English *the more Azozon walks, the more Alazun sleeps* says two amounts rise together. Put digitless `hral` (*multiple times*) or another amount word in each clause, and join the clauses with **`xoel`**, the equal-rank join on the clause letter `x`. On the [frequency scale](#frequency-scale), `hral` after a rank join is the scale of how often. Here too, under the equal-rank join each amount is a scale, and the sentence says the two scales move in step.
+English *the more Azozon walks, the more Alazun sleeps* says two amounts rise together. Put a digitless number word in each clause (`hral` for how often, `gral` for how many or how much, `bral` for how late), and join the clauses with **`xoel`**, the equal-rank join on the clause letter `x`. On the [frequency scale](#frequency-scale), `hral` after a rank join is the scale of how often. Here too, under the equal-rank join each amount is a scale, and the sentence says the two scales move in step.
 
 > `zazozon hral vowurol xoel zalazun hral vezuvel.`
 >
@@ -282,6 +282,14 @@ For *the more …, the less …*, use **`xuol`**: when the first scale rises, th
 > [z-Azozon | h-more-than-one | v-walk | x-rank/less | z-Alazun | h-more-than-one | v-sleep]
 >
 > "The more Azozon walks, the less Alazun sleeps."
+
+The two clauses need not use the same word, and each word keeps its usual place: `gral` after its noun, `bral` in `/b/`. Only a digitless number is a scale here; a number with digits is an ordinary amount.
+
+> `zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.`
+>
+> [[z-cat-x | g-more-than-one] | v-exist | x-equal-rank | [z-dog-x | g-more-than-one] | v-exist]
+>
+> "The more cats there are, the more dogs there are."
 
 **Compare with:** `xoel` / `xuol` state only that the two go together, not which one causes the other. To say the first causes the second, use a [causation](/causation) hinge.
 
