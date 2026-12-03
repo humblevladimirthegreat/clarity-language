@@ -232,6 +232,7 @@ comparative-arity.md b37be5653b zogozelx zodozelx zol gral vuzuvem.
 comparative-arity.md b9dbdae2de zazozon zalazun zoel gelazem hradol.
 comparative-arity.md bb5acd574d zazozon zalazun zol hral vowurol.
 comparative-arity.md d094b06e20 zazozon zol wrodol gelazem.
+comparative-arity.md d18c3bd83f zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.
 comparative-arity.md d802392b5e zazozon zuol gamahum.
 comparative-arity.md df55adf7ef zazozon zalazun zuol gamahum.
 comparative-arity.md fe11bd79f3 zazozon hral vowurol xuol zalazun hral vezuvel.
@@ -279,6 +280,7 @@ conversation-length.md 8593f67e4d uwexon.
 conversation-length.md a20f9e83c3 uwexan.
 conversation-length.md c659f50ff0 uwexen.
 conversation-length.md ede0166a10 uwexun.
+dated-channel.md 0cb0d14a1e zazozon thevum blazurom gramol vowurol.
 dated-channel.md 14f75f45a8 zalazun thebam blagorum gragel vudurul.
 dated-channel.md 15521e8e4d zazozon thevum blagorum grugel vowurol.
 dated-channel.md 208c9772a0 zalazun thebam blagorum grugel vudurul.
@@ -290,6 +292,7 @@ dated-channel.md 8153f63579 zazozon thebam blazurom gramol vozuyel.
 dated-channel.md 9e1cbfa283 zalazun theyom blagorum gramol vezuvel.
 dated-channel.md ae1ef333b8 zazozon thebam blagorum gramol vozuyel.
 dated-channel.md b87a9e209f zuwen thagom blazurom grabal vudurul.
+dated-channel.md bf531554ef zuwen thagom blazurom gramol vudurul.
 dated-channel.md c1920d2890 zalazun thubom blagorum grugel vezuvel.
 dated-channel.md fe7a9627a0 zazozon thebam bl_#22,7 vowurol.
 dependents.md 0210212f8a zazozon vayebel derl zalazun vowurol.
@@ -387,6 +390,7 @@ english.md ab4744bfd4 zazozon dohahal gulom blulol vayebel.
 english.md ac2085590d zalon golowon vowurol.
 evidentiality.md 0894f09475 zalazun thebam vudurul. yal zalazun vezuvel.
 evidentiality.md 155328747c yol vowurol thebam.
+evidentiality.md 158e548a12 zalazun thebam vudurul thahum blarl zazozon vowurol.
 evidentiality.md 1b71baa1d6 thubom blral verulal.
 evidentiality.md 21d644a4fa zazozon thebam vowurol. xalazun zalen vehohel.
 evidentiality.md 244496a06c zalazun thugem blugewel vezuvel.
@@ -399,6 +403,7 @@ evidentiality.md 4ae8851f12 zazozon veduyol thanam thohem blarl zual gwozeduyol 
 evidentiality.md 4c046ae94d zalazun thabem vezuvel.
 evidentiality.md 587a553b73 zalazun thebam bleyel blar vudurul.
 evidentiality.md 5e9b0a2828 zalazun theyom vezuvel.
+evidentiality.md 6094d4b6f7 zalazun thebam vudurul thahum blarl zazozon thugem vowurol.
 evidentiality.md 67527b94b8 zalazun thabem throdol vudurul.
 evidentiality.md 6f2a479eda zalazun thebam throgel vudurul.
 evidentiality.md 709929ef0a zalazun thebal vudurul.
@@ -2107,6 +2112,7 @@ topic.md 688cf66e98 xazozon zalen dalazun vayebel.
 topic.md 6a76c95376 zazozon vezuyol. yel hehugom blar.
 topic.md 9da63537a6 zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.
 topic.md abdc977a02 xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol…
+topic.md ad601336a2 zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel v…
 topic.md bfa57c5aa4 xazozon zazozon vowurol.
 topic.md d62b2999f1 xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen…
 topic.md e5925bcc47 xazozon dalazun vayebel.
