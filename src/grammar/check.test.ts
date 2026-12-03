@@ -162,6 +162,12 @@ describe("grammar row statuses", () => {
     assert.deepEqual(ruledRun.map((m) => m.split(" ")[0]), ["reject"]);
   });
 
+  it("counts a reject witness that parses only as an unlisted compound as rejected", () => {
+    assert.deepEqual(check({ ...base, reject: [{ text: "zalazun theguyomazozon vudurul.", rejection: "holderHost" }] }).findings, []);
+    const noWord = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun theguyomazozon vudurul."] };
+    assert.deepEqual(checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [noWord] }], { tables, readPage }).findings, []);
+  });
+
   it("lists each rejection id with the status a row gives it", () => {
     const files = [fileWith(open, { ...base, id: "polar", rejection: "polarOrder", reject: [] })];
     assert.deepEqual(rejectionStatuses(files, ["sentenceEndMark", "polarOrder", "blNoHost"]), [

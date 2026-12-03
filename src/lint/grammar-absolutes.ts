@@ -18,9 +18,10 @@
 import { citesIn, normalizeQuote, splitAnchor } from "../grammar/check.js";
 import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { parseWithTables } from "../parse/parse-core.js";
-import { unknownWordsWith } from "../parse/unknown-words.js";
 import { pageSections } from "./learning-order.js";
+
+/** Whether the engine accepts a text; it lives with the row check, which counts reject witnesses the same way. */
+export { acceptedWith } from "../grammar/check.js";
 
 /** What a cite's row gives the check: a rejection, a closed exception, witnesses; `[]` for a row with none (a family, a pair exception, a solver rule). */
 export type Backing = "rejection" | "closed" | "witness";
@@ -139,26 +140,6 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
     if (!v.why.trim()) problem(`${v.anchor}: says no why`);
   }
   return out;
-}
-
-/**
- * Whether the engine accepts a text: it parses, and every word in it is in the lexicon. A text that parses only with a
- * word the lexicon lacks (an unlisted compound) is not accepted, as `parse.mjs --check-lexicon` reports it.
- */
-export function acceptedWith(tables: ClassifyTables): (text: string) => boolean {
-  const memo = new Map<string, boolean>();
-  return (text) => {
-    let ok = memo.get(text);
-    if (ok === undefined) {
-      try {
-        ok = unknownWordsWith(parseWithTables(text, tables), tables).length === 0;
-      } catch {
-        ok = false;
-      }
-      memo.set(text, ok);
-    }
-    return ok;
-  };
 }
 
 type Span = { start: number; end: number };

@@ -16,6 +16,7 @@ import { REJECTIONS } from "../parse/constructions.js";
 import { boundaryCell } from "../parse/boundaries.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
@@ -64,6 +65,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   };
   let rows = 0;
   const findings: Finding[] = [];
+  const accepted = acceptedWith(deps.tables);
   for (const file of files) {
     const add = (row: string, kind: FindingKind, message: string) => findings.push({ file: file.file, row, kind, message });
     const constructions = expandRows(file.constructions ?? [], MEMBER_JOBS);
@@ -85,13 +87,13 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       return anchor.startsWith(`${DECISIONS_PAGE}#`) ? citeProblem({ anchor }, sectionsOf) : `${anchor}: not an anchor of ${DECISIONS_PAGE}`;
     };
     for (const r of file.wordRules ?? []) {
-      checkWitnesses(r, r.rejection, deps.tables, add);
+      checkWitnesses(r, r.rejection, deps.tables, accepted, add);
       checkStatus(r, r.rejection, decisionProblem, add);
       checkSite(r, sectionsOf, add);
       for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
     }
     for (const r of constructions) {
-      checkWitnesses(r, constructionRejection(r), deps.tables, add);
+      checkWitnesses(r, constructionRejection(r), deps.tables, accepted, add);
       checkStatus(r, constructionRejection(r), decisionProblem, add);
       checkSite(r, sectionsOf, add);
       checkFields(r, add);
@@ -243,7 +245,34 @@ export function rejectionStatuses(files: readonly GrammarFile[], rejectionIds: r
   return rejectionIds.map((id) => ({ id, status: found.get(id) ?? "noRow" }));
 }
 
-function checkWitnesses(row: WordRule | ConstructionRow, rejection: string | undefined, tables: ClassifyTables, add: Add): void {
+/**
+ * Whether the engine accepts a text: it parses, and every word in it is in the lexicon. A text that parses only with a
+ * word the lexicon lacks (an unlisted compound) is not accepted, as `parse.mjs --check-lexicon` reports it; the row
+ * check counts such a reject witness as rejected, as the prose check does (src/lint/grammar-absolutes.ts).
+ */
+export function acceptedWith(tables: ClassifyTables): (text: string) => boolean {
+  const memo = new Map<string, boolean>();
+  return (text) => {
+    let ok = memo.get(text);
+    if (ok === undefined) {
+      try {
+        ok = unknownWordsWith(parseWithTables(text, tables), tables).length === 0;
+      } catch {
+        ok = false;
+      }
+      memo.set(text, ok);
+    }
+    return ok;
+  };
+}
+
+function checkWitnesses(
+  row: WordRule | ConstructionRow,
+  rejection: string | undefined,
+  tables: ClassifyTables,
+  accepted: (text: string) => boolean,
+  add: Add,
+): void {
   for (const text of row.accept) {
     const error = parseError(text, tables);
     if (error) add(row.id, "accept", `\`${text}\` does not parse: ${firstLine(error)}`);
@@ -251,7 +280,9 @@ function checkWitnesses(row: WordRule | ConstructionRow, rejection: string | und
   for (const reject of row.reject) {
     const { text, expected } = rejectOf(reject, rejection);
     const error = parseError(text, tables);
-    if (!error) add(row.id, "reject", `\`${text}\` parses; it should fail${expected ? ` with ${expected}` : row.noWord ? " as no word" : ""}`);
+    if (!error) {
+      if (accepted(text)) add(row.id, "reject", `\`${text}\` parses; it should fail${expected ? ` with ${expected}` : row.noWord ? " as no word" : ""}`);
+    }
     else if (!expected && row.noWord && error instanceof ConstructionError) add(row.id, "reject", `\`${text}\` fails with ${error.rejection}, not as no word`);
     else if (expected && !(error instanceof ConstructionError && error.rejection === expected)) {
       const got = error instanceof ConstructionError ? error.rejection : "no rejection id";
