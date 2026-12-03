@@ -843,7 +843,7 @@ English *deserve* says something is owed without saying why. In Ageben you say w
 | *is entitled to* (an act) | `zazozon vowurol hwuval.` | the rules allow Azozon to walk |
 | *earned* / *merited* (by effort) | `zazozon veruvol heham blemebol.` | ran in exchange for the medal ([earn](say-people-places.md#give-get)) |
 
-The first two rows are one giving sentence with two different endings. English makes the person who deserves the subject. In Ageben that person is the receiver, on `/b/`, and the sentence says that someone ought to give:
+The first two rows are one giving sentence with two different endings. English makes the person who deserves the subject. In Ageben that person is the receiver, on `/b/`, of a sentence about someone giving:
 
 > `zalazun demebol vewal bazozon hulurom thudathem.`
 >
@@ -1021,7 +1021,7 @@ With `vezohul` as the verb, `zazozon dowurol vezohul.` is *Azozon stops walking*
 
 ### Residue against a snapshot
 <a id="as-of-standing"></a>
-<!-- Agent summary: RESIDUE `haram` / FORMER `helam` alone are measured from speech-now (`zalazun haram vudurul.`). For a dated now add the as-of pair: `henam` (the moment claimed as real) + the snapshot in `/b/` right after it: `zalazun haram henam bl_#22,7 vudurul.`; FORMER: `zazozon hual vezuyol helam henam bl_#22,7.` LIVE + pair = seen at the snapshot (`zazozon thugem henam bl_#22,7 vowurol.`); MEMORY + pair = memory of a scene whose now is the snapshot. The pair covers its own clause; next `/x/` clause: `henar` with no `/b/`, and `thevum` again on a memory clause (`zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum henar vowurol.`). MAY stays at speech-now (`zalazun henam bl_#22,7 thomam vudurul.`). NOTIONAL may stack with the pair (`zalazun theyum henam bl_#22,7 vudurul.`); serious *if he had* → `hunom`, not NOTIONAL. -->
+<!-- Agent summary: RESIDUE `haram` / FORMER `helam` alone are measured from speech-now (`zalazun haram vudurul.`). For a dated now add the as-of pair: `henam` (the moment claimed as real) + the snapshot in `/b/` right after it: `zalazun haram henam bl_#22,7 vudurul.`; FORMER: `zazozon hual vezuyol helam henam bl_#22,7.` Channel words still = how you know at speech-now, apart from LIVE: LIVE + pair = seen at the snapshot (`zazozon thugem henam bl_#22,7 vowurol.`); MEMORY + pair = memory of a scene whose now is the snapshot. The pair covers its own clause; next `/x/` clause: `henar` with no `/b/`, and `thevum` again on a memory clause (`zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum henar vowurol.`). MAY stays at speech-now (`zalazun henam bl_#22,7 thomam vudurul.`). NOTIONAL may stack with the pair (`zalazun theyum henam bl_#22,7 vudurul.`); serious *if he had* → `hunom`, not NOTIONAL. -->
 
 **Needs:** [RESIDUE and FORMER](/residue-and-former#residue) · [evidentiality](/evidentiality#evidentiality) · [*as-of*](/as-of#as-of) · [NOTIONAL](/notional#notional)
 
@@ -1041,7 +1041,7 @@ English *as of 22 July* measures them from another moment. For that, add the [*a
 >
 > "As of 22 July, Alazun had left and was still gone."
 
-A channel in the same clause is measured from the snapshot too. With LIVE (`thugem`) and the pair, you are seeing the event at the snapshot:
+A channel word in the same clause still says how you know as you speak, apart from LIVE. With LIVE (`thugem`) and the pair, you are seeing the event at the snapshot:
 
 > `zazozon thugem henam bl_#22,7 vowurol.`
 >
@@ -1282,7 +1282,7 @@ An urge says where the feeling *pulls* you. It doesn't say who *caused* it, and 
 >
 > "Resentful at Alazun about the memo; maybe Alazun was wrong to speak."
 
-After the hinge, put an *act* (`thahul blarl zalazun vezuyol`), not the person. A feeling can be aimed at Alazun, and blame goes on what Alazun did.
+After the hinge, put an *act*, as in `thahul blarl zalazun vezuyol`, not the person. A feeling can be aimed at Alazun, and blame goes on what Alazun did.
 
 ### Curious, confused, bored, awed, surprised {#understanding-feelings}
 <!-- Agent summary: *curious*, *interested*, *fascinated*, *confused*, *bored*, *awe* → feeling words on the understanding sake `owe`: on `/w/` before `goyom` about a thing (`zagalal wowethalael goyom.`), on `/th/` with no object (`thowetharar.` it clicked, `thowethural.` bored). *Bored by* a thing has urge `u` (wanting away); *bored* with no object has `a` (no pull to move). Surprise = the mirative on the clause, not a sake: `themem` it turns out (ordinary expectation; the form when unsure), `themel` amazed (firm expectation): `zalazun themem vudurul.` / `zalazun themel vudurul.` *Pleasantly surprised* = a met feeling + `themem` (`zewal wodethamar goyom themem.`). Novelty for its own sake → the pleasure sake; *bored* = unmet pleasure (nothing new to enjoy) or unmet understanding (nothing new to learn). The table has every row. -->
