@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAt, enforceScope, enforceUnitListHook, openingAt, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, openingAt, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
 import { parse } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -23,9 +23,11 @@ const tables = createClassifyTables(
 );
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
-const PARSER_ROWS = ["holderHost", "holderSeamW", "holderTwice", "hookDiscourseStack", "hook.an", "hook.on", "hook.en", "hook.un", "hook.aon", "hook.aen", "hookBeforeJoin", "sameRoleSides"];
+const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "holderTwice", "hookDiscourseStack", "hook.an", "hook.on", "hook.en", "hook.un", "hook.aon", "hook.aen", "hookBeforeJoin", "sameRoleSides"];
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
 const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
+/** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
+const SIDES_ROWS = ["hookSameRole"];
 
 const rows = GRAMMAR_FILES.flatMap((file) => file.constructions ?? []);
 
@@ -39,7 +41,7 @@ function rejectionOf(text: string): string | undefined {
 }
 
 describe("enforce-rows: the rows' witnesses", () => {
-  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS]) {
+  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS]) {
     const row = rows.find((r) => r.id === id);
     // The -n hook rows (`hook.an`, …) share one rejection id.
     const rejection = id.startsWith("hook.") ? "discourseHookCall" : id;
@@ -71,6 +73,36 @@ describe("enforce-rows: slotMatches", () => {
     assert.equal(slotMatches({ kind: "hook", endings: ["n"] }, content), false);
     assert.equal(slotMatches({ kind: "hook", endings: ["n"], job: ["discourse"] }, hook("on"), "discourse"), true);
     assert.equal(slotMatches({ kind: "hook", endings: ["n"], job: ["discourse"] }, hook("on"), "clause"), false);
+  });
+
+  // A hooked join (`zerxual`): hook `er`, join series `u` with ending `l`.
+  const join = (raw: string, pos: string, hook: string | undefined, series: string, ending: string, bl = false) =>
+    ({ raw, pos, ending, bl, family: { kind: "joinMarker", hook, series } }) as never;
+
+  it("reads a hooked join's seam: rx and mx from its hook's ending, none on an -l hook", () => {
+    assert.equal(slotMatches({ seam: "rx" }, join("zerxual", "z", "er", "ua", "l")), true);
+    assert.equal(slotMatches({ seam: "mx" }, join("zerxual", "z", "er", "ua", "l")), false);
+    assert.equal(slotMatches({ seam: "mx" }, join("zemxual", "z", "em", "ua", "l")), true);
+    assert.equal(slotMatches({ seam: "rx" }, join("zexual", "z", "el", "ua", "l")), false);
+  });
+
+  it("reads notBl and a set by the word part its members spell", () => {
+    assert.equal(slotMatches({ notBl: true }, join("zexual", "z", "el", "ua", "l")), true);
+    assert.equal(slotMatches({ notBl: true }, join("blexual", "b", "el", "ua", "l", true)), false);
+    // TIME_HOOKS reads the hook part, TIME_JOINS the join part (series and ending): `hoxal` is hook `ol`, join `al`.
+    assert.equal(slotMatches({ set: "parser.TIME_HOOKS" }, join("hoxal", "h", "ol", "a", "l")), false);
+    assert.equal(slotMatches({ set: "parser.TIME_JOINS" }, join("hoxal", "h", "ol", "a", "l")), true);
+    assert.equal(slotMatches({ set: "parser.TIME_JOINS" }, join("huxoel", "h", "ul", "oe", "l")), false);
+    assert.equal(slotMatches({ set: "parser.POINT_BACK_HOOKS" }, join("zerxual", "z", "er", "ua", "l")), true);
+  });
+
+  it("reads the stand-in kind, with its series as the root", () => {
+    const blarl = { raw: "blarl", pos: "b", ending: "rl", bl: true, family: { kind: "joinMarker", series: "a" } } as never;
+    const zexual = join("zexual", "z", "el", "ua", "l");
+    assert.equal(slotMatches({ kind: "standIn" }, blarl), true);
+    assert.equal(slotMatches({ kind: "standIn", root: "a" }, blarl), true);
+    assert.equal(slotMatches({ kind: "standIn", root: "e" }, blarl), false);
+    assert.equal(slotMatches({ kind: "standIn" }, zexual), false);
   });
 });
 
@@ -149,6 +181,27 @@ describe("enforce-rows: the opening of a later clause", () => {
     assert.equal(rejectionOf("zazozon vowurol xam al el zalazun vezuvel."), undefined);
     assert.equal(rejectionOf("xahom an zalazun vezuvel."), "discourseHookCall");
     assert.equal(rejectionOf("zazozon vowurol xam al an zalazun vezuvel."), "discourseHookCall");
+  });
+});
+
+describe("enforce-rows: the both-sides rows", () => {
+  const word = (raw: string, pos: string | undefined) => ({ raw, pos, ending: "l", family: { kind: "content", roots: [raw] } }) as never;
+  const oer = { raw: "oer", pos: undefined, ending: "r", family: { kind: "hook", form: "oer" } } as never;
+
+  // `stackedHookResume` is not live (its row passes over `/w/` after the hook too; the code before it only), but the reader reads it.
+  it("passes over the skipped letters, needs a word on each side, and reads their letters", () => {
+    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: [word("zo", "z")] })), undefined);
+    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [] })), "stackedHookResume");
+    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [word("ve", "v")] })), "stackedHookResume");
+  });
+
+  it("checks an optional partner only when both sides are there, and runs no row its predicate turns off", () => {
+    const al = { raw: "al", pos: undefined, ending: "l", family: { kind: "hook", form: "al" } } as never;
+    const sides = { before: [word("za", "z")], after: [word("ga", "g")] };
+    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, sides)), "hookSameRole");
+    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, afterClauseJoin: true })), undefined);
+    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, before: [] })), undefined);
+    assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "discourse" }, sides)), undefined);
   });
 });
 

@@ -4,11 +4,12 @@
 // (enforce-structure.ts) hand over the word and name no row. A `word` row is still run by its id (`enforceWordRow`).
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
+import { GRAMMAR_SETS, type SetName } from "../grammar/sets.generated.js";
 import type { ConstructionRow, Partner, Position, Scope, Slot } from "../grammar/types.js";
-import { type ClassifyTables, isHolderSeamW, isNonHostSeam } from "./classify.js";
+import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn } from "./classify.js";
 import type { RejectionId } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
-import type { HookJob } from "./hook-jobs.js";
+import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { LexWord } from "./types.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
@@ -25,7 +26,33 @@ const PREDICATES: Record<string, WordPredicate> = {
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "root", "seam", "kind", "vowels", "job"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "vowels", "job", "notBl"]);
+
+/** A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook's form. */
+const hookForm = (word: LexWord): string | undefined =>
+  word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? word.family.form : undefined;
+
+/**
+ * The sets a slot's `set` may name, by the part of the word their members spell: a hook set's members are hook forms
+ * (a hooked join's hook part), a join set's are a join's series and ending (a hooked join's join part). No row field
+ * says which part, so the set does; a set not listed here is a build error that names the row.
+ */
+const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>> = {
+  "parser.POINT_BACK_HOOKS": hookForm,
+  "parser.TIME_HOOKS": hookForm,
+  "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
+};
+
+/** A set's members, from the generated tables. */
+const setMembers = (set: SetName): readonly string[] => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? [];
+
+/** The seam a hooked join carries: its hook's ending before the `x` (`rx` in `zerxual`, `mx` in `zemxual`); an `-l` hook leaves none. */
+function joinSeam(word: LexWord): string | undefined {
+  const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
+  if (!hook) return undefined;
+  const end = hook.slice(-1);
+  return end === "r" || end === "m" ? `${end}x` : undefined;
+}
 
 /**
  * The positions the parser has a site for (enforce-structure.ts calls `enforceAt` there), and the scopes it has one
@@ -43,8 +70,9 @@ const ROWS = new Map<string, ConstructionRow>(expandFiles(GRAMMAR_FILES).flatMap
 function checkSlot(id: string, slot: Slot): void {
   const extra = Object.keys(slot).filter((key) => !SLOT_FIELDS.has(key));
   if (extra.length) throw new Error(`grammar row ${id}: the parser cannot read slot field ${extra.join(", ")}`);
-  if (slot.seam !== undefined && slot.seam !== "x") throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x")`);
-  if (slot.kind !== undefined && slot.kind !== "hook") throw new Error(`grammar row ${id}: the parser reads only the hook kind (kind "hook")`);
+  if (slot.seam !== undefined && !["x", "rx", "mx"].includes(slot.seam)) throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x") and a hooked join's "rx" and "mx"`);
+  if (slot.kind === "act") throw new Error(`grammar row ${id}: the parser reads only the hook and stand-in kinds`);
+  if (slot.set !== undefined && !SET_PARTS[slot.set]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.set} in a slot (no word part for it in SET_PARTS)`);
 }
 
 /** The row the parser runs under `id`, with its rejection id: a missing row or rejection is a build error, not a pass. */
@@ -127,20 +155,37 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
   if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
   if (slot.notEndings?.includes(word.ending ?? "")) return false;
-  if (slot.root !== undefined && slotRoot(word) !== slot.root) return false;
-  // A hook's vowel part, apart from its ending.
-  if (slot.vowels && !(word.family.kind === "hook" && slot.vowels.includes(word.family.form.slice(0, -1)))) return false;
+  // A stand-in's root is its series (`blarl` is the `a` stand-in).
+  if (slot.kind === "standIn") {
+    if (!isStandIn(word)) return false;
+    if (slot.root !== undefined && !(word.family.kind === "joinMarker" && word.family.series === slot.root)) return false;
+  } else if (slot.root !== undefined && slotRoot(word) !== slot.root) return false;
+  if (slot.set !== undefined && !setMembers(slot.set).includes(SET_PARTS[slot.set]!(word) ?? "")) return false;
+  // A hook's vowel part, apart from its ending (a hooked join's hook part: `e` in `zerxual`).
+  if (slot.vowels && !slot.vowels.includes(hookForm(word)?.slice(0, -1) ?? "")) return false;
   // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
   if (slot.seam === "x" && !(word.family.kind === "x" && word.family.xFamily === "holder")) return false;
+  // The `rx` and `mx` seams: a hooked join on an `-r` or `-m` hook (hooked-joins.md#hooked-joins-hooks).
+  if ((slot.seam === "rx" || slot.seam === "mx") && joinSeam(word) !== slot.seam) return false;
+  if (slot.notBl && word.bl) return false;
   // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
   if (slot.kind === "hook" && word.family.kind !== "hook") return false;
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
   return true;
 }
 
-/** Shape `word`: the row's named predicate picks out the word, and the parser raises the row's rejection. */
+/**
+ * Shape `word`, on a word the site found: with a named predicate, the predicate picks out the word and the parser
+ * raises the row's rejection; with none, the row's slots say what the word may be, and the parser raises the
+ * rejection when no slot picks it out. The site decides which words the row is about (a hooked join, a hook prefix).
+ */
 export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables): void {
   const row = rejectionRow(id, "word");
+  if (!row.predicate) {
+    if (!row.slots?.length) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots`);
+    if (!row.slots.some((slot) => slotMatches(slot, word))) throw new ConstructionError(row.rejection, word.raw);
+    return;
+  }
   const predicate = row.predicate ? PREDICATES[row.predicate] : undefined;
   if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate ?? "(none)"}`);
   if (predicate(word, tables)) throw new ConstructionError(row.rejection, word.raw);
@@ -271,4 +316,69 @@ export function enforceUnitListHook(placed: Placed): void {
     const found = unitPartnerFound(row.partner!, placed.next?.letter, placed.next !== undefined);
     if (row.partner!.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.word.raw);
   }
+}
+
+/**
+ * The words on each side of a word, nearest first, as far as its site reads them (the unit before and the unit after,
+ * or the run of word tokens on each side). `afterClauseJoin`: the unit before is a clause join.
+ */
+export type Sides = { before: readonly LexWord[]; after: readonly LexWord[]; afterClauseJoin?: boolean };
+
+/** How the word before and the word after agree (`Partner.agree`). A word with no letter is no partner for `letter`. */
+const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boolean; same: (a: LexWord, b: LexWord) => boolean }> = {
+  letter: { has: (word) => !!word.pos, same: (a, b) => a.pos === b.pos },
+  // A non-number end pairs with any number (parser.SPAN_ENDPOINT_KIND).
+  endpointKind: { has: () => true, same: (a, b) => !mixedSpanEnds(a, b) },
+};
+
+/** A rule no partner field holds on a both-sides row, by the row's `predicate`: whether the row runs here. */
+const SIDE_PREDICATES: Record<string, (sides: Sides) => boolean> = {
+  // An in-clause hook after a stand-in clause (`xual ul …`) hooks the clause after it (joins.md#clause-joins).
+  enforceSameRole: (sides) => !sides.afterClauseJoin,
+};
+
+const sidesRows = new Map<string, RejectionRow>();
+
+/** A both-sides row as the parser reads it: an adjacent partner on each side that agree; any other field is a build error. */
+function sidesRow(id: string): RejectionRow {
+  const known = sidesRows.get(id);
+  if (known) return known;
+  const row = rejectionRow(id, "partner");
+  const partner = row.partner!;
+  const refuse = (what: string): never => {
+    throw new Error(`grammar row ${id}: ${what}`);
+  };
+  if (row.at || row.notAt || row.atOnly || row.count) refuse("a both-sides row has no at, notAt, atOnly or count");
+  if (row.predicate && !SIDE_PREDICATES[row.predicate]) refuse(`no registered predicate ${row.predicate}`);
+  for (const slot of row.slots ?? []) checkSlot(id, slot);
+  if (partner.side !== "both" || !partner.adjacent || !partner.agree || partner.need === "forbidden") refuse("the parser reads a both-sides partner only as adjacent, agreeing, required or optional");
+  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || (partner.scope !== undefined && partner.scope !== "unitList")) {
+    refuse("the parser reads a both-sides partner with no count or ending condition, in its unit list");
+  }
+  sidesRows.set(id, row);
+  return row;
+}
+
+/**
+ * Runs a both-sides partner row (by id) on a word its slots pick out: the nearest word on each side, passing over the
+ * partner's `skip` letters, must be there (`required`) and agree (`agree`); an `optional` partner is checked only when
+ * both are there.
+ */
+export function enforceSidesRow(id: string, placed: Placed, sides: Sides): void {
+  const row = sidesRow(id);
+  if (!(row.slots ?? []).some((slot) => slotMatches(slot, placed.word, placed.job))) return;
+  if (row.predicate && !SIDE_PREDICATES[row.predicate]!(sides)) return;
+  const partner = row.partner!;
+  const agree = AGREE[partner.agree!];
+  const nearest = (words: readonly LexWord[]) => {
+    const word = words.find((w) => !(partner.skip as readonly string[] | undefined)?.includes(w.pos ?? ""));
+    return word && agree.has(word) && slotMatches(partner.slot, word) ? word : undefined;
+  };
+  const before = nearest(sides.before);
+  const after = nearest(sides.after);
+  if (!before || !after) {
+    if (partner.need === "required") throw new ConstructionError(row.rejection, placed.word.raw);
+    return;
+  }
+  if (!agree.same(before, after)) throw new ConstructionError(row.rejection, `${before.raw} ${placed.word.raw} ${after.raw}`);
 }

@@ -4,7 +4,7 @@ import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, t
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAt, enforceScope, enforceUnitListHook } from "./enforce-rows.js";
+import { enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { mixedSpanEnds, SPAN_VOWELS } from "./hook-jobs.js";
@@ -297,21 +297,19 @@ function enforceZone(hook: LexWord, zone: HUnit, tables: ClassifyTables): void {
   if (stand && isStandIn(stand)) throw new ConstructionError("standInHost", `${zone.word.raw} ${stand.raw}`);
 }
 
+/** A unit's words, in order. */
+function unitWords(unit: Unit | undefined): LexWord[] {
+  const words: LexWord[] = [];
+  if (unit) visitUnit(unit, { word: (w) => words.push(w) });
+  return words;
+}
+
 /** The words on each side of a unit, skipping `/w/` detail. */
 function edgeWord(unit: Unit | undefined, edge: "first" | "last"): LexWord | undefined {
   const words: LexWord[] = [];
   if (unit) visitUnit(unit, { word: (w) => words.push(w) });
   const content = words.filter((w) => w.pos !== "w");
   return edge === "first" ? content[0] : content.at(-1);
-}
-
-/** An in-clause hook pairs two phrases in the same clause role: `A HOOK B` (hooks.md#including-am-al). */
-function enforceSameRole(hook: LexWord, prev: Unit | undefined, next: Unit | undefined): void {
-  // A stand-in clause `xual ul …` hooks the clause after it (joins.md#clause-joins).
-  if (!prev || !next || prev.kind === "clauseCoord") return;
-  const a = edgeWord(prev, "last")?.pos;
-  const b = edgeWord(next, "first")?.pos;
-  if (a && b && a !== b) throw new ConstructionError("hookSameRole", `${edgeWord(prev, "last")!.raw} ${hook.raw} ${edgeWord(next, "first")!.raw}`);
 }
 
 /** The role a clause unit fills: a noun phrase's slot, a verb phrase, or its first word's letter; none for a hook or a clause. */
@@ -429,7 +427,11 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook" && unit.job === "stray") throw new ConstructionError("genitiveHost", unit.word.raw);
     // A hook on a noun, or an extra-noun hook, ends its list: the same role after its landmark would be a list going on past the hook (list-structure.md#a-word-for-the-whole-list).
     if (unit.kind === "hook" && (unit.onLeft || unit.job === "extraNoun") && sameRoleNps(units[i - 1], units[i + 2])) throw new ConstructionError("listHookNotLast", unit.word.raw);
-    if (unit.kind === "hook" && unit.job === "clause") enforceSameRole(unit.word, units[i - 1], units[i + 1]);
+    // A clause hook between two phrases of one role (hooks.md#including-am-al).
+    if (unit.kind === "hook") {
+      const sides = { before: unitWords(units[i - 1]).reverse(), after: unitWords(units[i + 1]), afterClauseJoin: units[i - 1]?.kind === "clauseCoord" };
+      enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides);
+    }
     if (unit.kind === "hook" && unit.job === "span") enforceSpanEnds(unit.word, units[i - 1], units[i + 1]);
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
     if (unit.kind === "hook" && !unit.zone) enforceHookStandIn(unit.word, units[i + 1]);

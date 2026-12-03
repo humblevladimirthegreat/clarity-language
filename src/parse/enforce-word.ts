@@ -8,7 +8,7 @@ import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
-import { joinHook, POINT_BACK_HOOKS, STACKED_R_EXEMPT_VOWELS, TIME_JOINS, TIME_HOOKS } from "./series.js";
+import { joinHook, STACKED_R_EXEMPT_VOWELS } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { slotAllows, type WordSlots } from "./word-slots.js";
@@ -17,17 +17,17 @@ import { slotAllows, type WordSlots } from "./word-slots.js";
 const SLOT_PARTS = new Set(["z", "d", "b"]);
 
 /**
- * A hooked join goes on `/z/`, `/d/`, `/b/` or `/h/`, never hosted (hooked-joins.md#hooked-joins). Its point-back is a hook
- * that points back on its own. On `/h/` the join is a bare restrictor and the hook one with a time reading.
+ * A hooked join's word rows (hooked-joins.md): where it goes, its point-back hook (on an `-r` hook), and on `/h/` its
+ * join part and its hook part. Each row's slots say what the word may be.
  */
-function enforceHookedJoinWord(word: LexWord, slots: WordSlots): void {
+function enforceHookedJoinWord(word: LexWord, tables: ClassifyTables): void {
   const hook = joinHook(word);
   if (!hook) return;
-  if (!word.pos || !slotAllows(slots, "hooked join", word.pos) || word.bl) throw new ConstructionError("hookedJoinSlot", word.raw);
-  if (hook.endsWith("r") && !POINT_BACK_HOOKS.has(hook)) throw new ConstructionError("hookedJoinPointBack", word.raw);
+  enforceWordRow("hookedJoinSlot", word, tables);
+  if (hook.endsWith("r")) enforceWordRow("hookedJoinPointBack", word, tables);
   if (word.pos !== "h") return;
-  if (word.reading !== "restrictor" || !TIME_JOINS.has(series(word)! + word.ending)) throw new ConstructionError("hookedJoinRestrictor", word.raw);
-  if (!TIME_HOOKS.has(hook)) throw new ConstructionError("hookedJoinTime", word.raw);
+  enforceWordRow("hookedJoinRestrictor", word, tables);
+  enforceWordRow("hookedJoinTime", word, tables);
 }
 
 const TONE_MARKS: Record<string, string> = {
@@ -321,7 +321,7 @@ function enforceUnpickedStandIn(word: LexWord, standIn: LexWord | undefined): vo
 
 export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   const slots = tables.wordSlots;
-  enforceHookedJoinWord(word, slots);
+  enforceHookedJoinWord(word, tables);
   // A holder names people, so it takes -x like any noun (`thodumazawanx`, holder.md#naming-a-holder).
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";
   // A topic word is a noun, so it takes -x like one (`xazawanx`, topic.md#topic-groups); a published linker does not.
@@ -395,9 +395,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
       throw new ConstructionError("roleCompoundStem", word.raw);
     }
   }
-  if (family.kind === "x" && family.xFamily === "hookPrefix" && word.pos && !slotAllows(slots, "hook prefix", word.pos)) {
-    throw new ConstructionError("hookPrefixSlot", word.raw);
-  }
+  if (family.kind === "x" && family.xFamily === "hookPrefix" && word.pos) enforceWordRow("hookPrefixSlot", word, tables);
   if (family.kind === "x" && family.xFamily === "ability" && word.reading === "ability" && word.pos) {
     const hostless = tables.hostlessAbilityRoot !== null && family.leftRoots[0] === tables.hostlessAbilityRoot;
     if (!slotAllows(slots, "ability", word.pos) && !hostless) throw new ConstructionError("abilitySlot", word.raw);
