@@ -211,7 +211,7 @@ With `e`, the choice belongs to that party: the act is neither allowed, forbidde
 
 `e` doesn't mean the person hasn't answered yet. *No answer yet* needs no vowel: ask it (`yem zazozon vayebel dalazun hwudam.`).
 
-The ending says how binding the yes is. `-l` is a binding agreement: they signed on in advance, and withdrawing has terms. `-m` is a yes they can take back at any time. `-r` is a yes nobody said, taken as given; it is allowed, but choosing it makes *I assumed* part of the sentence instead of hiding it inside *they were fine with it*. Here's Alazun's yes on `-r`, to set beside the `hwudam` sentence:
+The ending says how binding the yes is. `-l` is a binding agreement: they signed on in advance, and withdrawing has terms. `-m` is a yes they can take back at any time. `-r` is a yes nobody said, taken as given. You can say that in Ageben, but choosing `-r` makes *I assumed* part of the sentence instead of hiding it inside *they were fine with it*. Here's Alazun's yes on `-r`, to set beside the `hwudam` sentence:
 
 > `zazozon dalazun vayebel hwudar.`
 >
@@ -298,7 +298,7 @@ The other letters and answers take `o` the same way: `hwovam` is standing permis
 
 Only `v` and pair reach `e` take a `bl-` word.
 
-`a` is a type across scenes. `hwadam` is *they're the type who's fine with it*, and `hwavom` *their kind has to*. These are the inferences consent and fairness warn against, and a say word with `a` states the inference openly instead of hiding it.
+`a` is a type across scenes. `hwadam` is *they're the type who's fine with it*, and `hwavom` *their kind has to*. Both sentences conclude from what kind of person someone is that they agree, or that they must. Be careful with that inference wherever consent or fairness matters. A say word with `a` states it openly instead of hiding it.
 
 Two reach vowels can combine in a pair, as on any label: `hwuovam` is *you may, but not in my official role*.
 

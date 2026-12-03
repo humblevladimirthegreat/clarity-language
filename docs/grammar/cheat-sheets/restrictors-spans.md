@@ -87,7 +87,7 @@ With several occasions before `huol`, the last listed is the first choice.
 | [Preferably](/more-occasions#ranked-with-listed-occasions) | `zazozon vowurol heyaham hanurul hol.` | *preferably on weekends, or else at night* | I |
 | [Last resort](/more-occasions#ranked-with-listed-occasions) | `zazozon vowurol herulal huol.` | *When it rains, Azozon walks only as a last resort.* | I |
 | [When's best?](/more-occasions#unspecified-member-r) | `yel hor zayan vowurol.` | *When's best for us to walk?* | I |
-| [On an adjective, one of two](/more-occasions#unspecified-member-r) | `zazozon werulal wanurul wel guzemel.` | *sleepy either when it rains or at night* (not both) | I |
+| [On an adjective, one of two](/more-occasions#more-occasions) | `zazozon werulal wanurul wel guzemel.` | *sleepy either when it rains or at night* (not both) | I |
 | [A whole clause as the occasion](/more-occasions#occasions-vs-a-dependent-when): `blarl` | `zahelan vozuyel thohem blarl zazozon vowurol.` | *Ahelan sings if Azozon walks.* | I |
 
 Use a restrictor when each occasion is a word; use `blarl` when the occasion is a full clause. To ask *when?*, see [When?](/fill-ask-jobs#when).

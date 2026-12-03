@@ -76,7 +76,7 @@ A topic word may also stand alone as a whole sentence, to announce a topic befor
 
 `/x/` takes the speaker, listener, interlocutors, or people in general like any noun: `xuwen` *now, about me*, `xawan` *now, about you*, `xayan` *now, about the two of us*, `xeyen` *now, about people in general*. The topic is fixed to that person (or the address set) at the moment it is set, so it is still the same person when the other speaker takes a turn.
 
-A topic word needs no voice of its own: the `/x/` word itself marks the change of topic. The speech move is unchanged, because a topic word after a period keeps the speech act of the sentence before it ([what carries past a period](sentence-linkers.md#past-a-period)).
+A topic word marks the change of topic by itself, and no other word is needed for that. The speech act stays the same, because a topic word after a period keeps the speech act of the sentence before it ([what carries past a period](sentence-linkers.md#past-a-period)).
 
 ### The topic pronoun {#topic-pronoun}
 <!-- Agent summary: topic pronoun = `ale` *star* + `-n` in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; a thing topic works the same. Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om balen vowurol.`. After `xawan`, both speakers say `zalen` for the same person. Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`). Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`. No topic set → `zalen` is not a sentence, except in a cite with no `/x/` word inside, where it is the quoted speaker's unshown topic, never yours (quote-contents.md#topic-quotes). `-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility. `zalenx` = the topic and associates. Another subject leaves the topic alone (`xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`); `xavedam` clears it → `xazozor` before the next `zalen`. -->
@@ -99,7 +99,7 @@ A thing works as a topic the same way, here with `dalen`:
 >
 > "Now, about a dog: Azozon sees it. It runs. Azozon sits."
 
-With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om balen vowurol.`: *the topic's* is the same in every role. A person topic takes the same pronoun. After `xawan` *now, about you*, both speakers say `zalen` for the same person, because the topic was fixed to that person when it was set.
+With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om balen vowurol.` For *the topic's*, the word after `om` is always `balen`, whatever role the owned thing has. A person topic takes the same pronoun. After `xawan` *now, about you*, both speakers say `zalen` for the same person, because the topic was fixed to that person when it was set.
 
 A sentence with a [dropped subject](/no-subject#no-subject) has no `/z/` word, and it says nothing about who acted. The missing subject is never read as the topic. Here's a sentence about Alazun being seen, without `zalen` and with it:
 

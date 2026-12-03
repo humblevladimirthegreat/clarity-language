@@ -75,7 +75,7 @@ The two differ in more than length. With `hahom` the result is part of one claim
 | *although* / *while* | `thezem blarl`, `herom blarl` | A dependent after `blarl` (see [dependent clauses](/dependents#dependent-clauses)) |
 | *despite Alazun* | `thezem blalazun` | The same hinge with a `bl-` noun |
 | *so that Alazun sits* | `thovam blarl` | Names only your aim |
-| *however* / *meanwhile* / *therefore* | `xezem` / `xugorom` / `xahom` | Discourse words that glue a finished sentence to the next one |
+| *however* / *meanwhile* / *therefore* | `xezem` / `xugorom` / `xahom` | Discourse words that connect a finished sentence to the next one |
 
 ### Time hinges on a noun {#time-hinge-on-noun}
 <!-- Agent summary: a time hinge with `g` in place of `h`, right after a noun, + `bl-` event or period = places that one thing in time (says which thing), not the main event: `gerom` during, `gabam` before, `galam` after, `garum` until (lasts up to the endpoint), `guvahum` by (done at the endpoint or sooner). `zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when). Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word; `zalazun dowurol govam bluvodal vayebel.` = sees the walk for fruit; the thing's own purpose, held by no one's mind, vs `thovam` = your aim); both describe the noun, and an obstacle to the main event stays `thezem`. `gabam` has the root of `abal` backpack; `zabal` still = a backpack. -->

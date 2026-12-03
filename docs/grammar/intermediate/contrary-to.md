@@ -16,7 +16,7 @@ English *contrary to the plan*, *against the rules*, and *contrary to what I was
 ### Contrary to a stance (`uom`) {#contrary-to-stance}
 <!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → that word says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance anywhere else still applies to the claim: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom berulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
 
-English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. That word then says what the event goes against, and it no longer applies to the claim. (cue: `uo` is contrary, and `-m` is the opposing zone, which the stance spells out)
+English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. That word then says what the event goes against, and it no longer applies to the claim. (cue: `uo` is contrary, and `-m` is the side the event goes against, which the stance word names)
 
 Watch what the plan word is about in these two sentences. Without `uom`, it's your stance on the claim:
 
@@ -148,7 +148,7 @@ The PATTERN row is how you say *unusually*: `zazozon vowurol uom thubom.` is *Az
 *Off schedule* goes against a plan: `uom thagom` ([contrary to a stance](#contrary-to-stance)). MAY does not follow `uom`: it is not something the event could go against.
 
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
-<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder covers only that pair; the event is still your claim. The hinge `thezem` *although* / *despite* overturns an expectation too, yours by default; a holder word right before `thezem` makes it someone else's: `zazozon vowurol theyomalazun thezem blerulal.` MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
+<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder covers only that pair; the event is still your claim. The hinge `thezem` *although* / *despite* goes against an expectation too, yours by default; a holder word right before `thezem` makes it someone else's: `zazozon vowurol theyomalazun thezem blerulal.` MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
 
 English *against their plan* names whose plan the event goes against. A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's. A holder word is a channel or MAY with the person's name joined onto its end, such as `theyomalazun`. For someone else's plan, after `uom`, write the holder word, then the plan:
 
@@ -168,7 +168,7 @@ A holder on a channel after `uom` names whose view the event goes against. The h
 >
 > "Azozon walks, contrary to what I hear Alazun thinks."
 
-The hinge `thezem` *although* / *despite* overturns an expectation too, and by default it is yours. To make it someone else's, put a holder word right before it:
+The hinge `thezem` *although* / *despite* goes against an expectation too, and by default it is yours. To make it someone else's, put a holder word right before it:
 
 > `zazozon vowurol theyomalazun thezem blerulal.`
 >

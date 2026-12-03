@@ -246,7 +246,7 @@ A linker and a topic word don't share a sentence. To change the topic and also u
 >
 > "Now, about Azozon. However, Alazun runs."
 
-Two of the linkers also clear the topic. `xevewom` opens a new frame, like English *so, …* at the start of a turn: the talk moves on and the topic is cleared.
+Two of the linkers also clear the topic: after one of them the talk has no topic until a topic word introduces one or returns to one. `xevewom` opens a new frame, that is, a new part of the talk, like English *so, …* at the start of a turn.
 
 > `zodozel vowurol. xevewom zazozon veruvol.`
 >

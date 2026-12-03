@@ -15,7 +15,7 @@ A word built from several pieces can be one of several kinds of compound, here c
 ### Left and right of `x` {#families-by-shape}
 <!-- Agent summary: family = what stands on each side of the first `x` after the role letter, or of a mid-word `th`; the family says how to read the word. `x` rows, by what follows `x`: one vowel + the ending → the vowel's meaning depends on the word: on a name with `-n`, as a greeting or a call = conversation length (`yalazuxon.`); on a verb, an adjective or the special word `oda` = ability (`vozuyexol`). A full root after `x` → ordinary compound or hyphenated name (`zuwedaxubudal`, `zaloxolowon`); a root is ≥ 3 letters, so one or two vowels left of `x` are never a root. Contrast: `yazozoxon.` (a bid on Azozon's name) vs `yazozoxalazun.` (calls one person, Azozon-Alazun). `th` rows, root before `th` first: sake root → sake word (`zanal guwathal.`); any other root + a vowel or a stacked pair → label reach (`gonumuthul`); a root on both sides, a direction then the person or thing whose facing counts → viewpoint lateral (`gewuhothazozon`). Not a family: a role compound or role pointer (opens with `w`, a reach vowel and a part consonant: `zwuzeduyol`, `zwuzer`); only a noun inside its stem takes `x`. -->
 
-You've built words from two roots joined with `x`, and you've looked up dictionary words that have no `x`. Other words you know have `x` or `th` in the middle too, and each kind is a family: the family tells you how to read the word. To find it, look at what stands on each side of the first `x` after the role letter, or on each side of the `th`.
+You've built words from two roots joined with `x`, and you've looked up dictionary words that have no `x`. Other words you know have `x` or `th` in the middle too, and each kind is a family: the family tells you how to read the word. To find it, look at what stands on each side of the first `x` after the role letter, or on each side of the `th`. On the left of `x`, a root is at least three letters, so one or two vowels there are never a root.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |
@@ -29,7 +29,7 @@ You've built words from two roots joined with `x`, and you've looked up dictiona
 
 Learn the table as two groups of three. In the first three rows the middle letter is `x`, and you look at what follows it. When one vowel and the ending are all that follow, what the vowel means depends on the word it's on. On a name with `-n`, said as a greeting or a call, the vowel says how long you can talk: `yalazuxon.` is *Alazun, I have a few minutes*. On a verb, an adjective or the special word `oda`, it says whether someone can: `vozuyexol` is *can't sing right now*.
 
-When a full root follows `x`, the word is an ordinary compound. Its roots together name one thing, as in `zuwedaxubudal` *peanut butter*, or they are one name, as in the hyphenated name `zaloxolowon`. On the left of `x`, a root is at least three letters, so one or two vowels there are never a root.
+When a full root follows `x`, the word is an ordinary compound. Its roots together name one thing, as in `zuwedaxubudal` *peanut butter*, or they are one name, as in the hyphenated name `zaloxolowon`.
 
 Watch what follows `x` in a call. One vowel follows it here:
 

@@ -138,8 +138,6 @@ An `/h/` word in the clause still describes the verb. Compare hesitation on the 
 >
 > "The family, except Azozon, cooks hesitantly."
 
-**Compare with:** in `zuvayal ul zazozon hadurom vuguyol`, the haste describes the *cooking*, not the except.
-
 Between two people, `al` adds the second one in the first one's role. A surprise word on that hook gives English *even*.
 
 > `zalazun al zazozon vowurol.`

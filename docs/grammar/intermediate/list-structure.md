@@ -73,18 +73,18 @@ A plain `/ɡ/` after that SHARED pair describes its `/b/`. This is the rule from
 >
 > "The dog and cat that sleepy Azozon owns." (and possibly more)
 
-**Compare with:** a [sakes](/sakes) need on `/ɡ/` already means the speaker’s belonging (`guwathal` *my … serves competence*).
+**Compare with:** a [sake word](/sakes) on `/ɡ/` already says the noun is yours, with no owner word: `guwathal` is *my … serves competence*.
 
 What a SHARED `/ɡ/` says depends on the join before it, and the rows below fall into three groups. After an `a` join it's a property, of each item or (with `-x`) of the list as one unit. After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on. After `ua` or `ue` it's a kind or domain.
 
 | Join family | Use of SHARED `/ɡ/` |
 |-------------|----------------------|
-| `a` | property of each item (*both ADJ*) or bundle description |
+| `a` | a property of each item (*both ADJ*), or a description of the whole list |
 | `a` + `/ɡ/`…`-x` | [collective](collectives.md#adjectives-g) (*ADJ together*) |
 | `oe` + SHARED scale | [equative](/comparatives#equatives) (`/ɡ/` or `/h/`) |
 | `o` / `uo` on a noun phrase | [comparison scale](/comparatives) (`/ɡ/` or `/h/`) |
 | `ao` on a noun phrase | sorted low to high (`/ɡ/` or `/h/`) |
-| `ua` / `ue` | kind / domain for universals |
+| `ua` / `ue` | the kind or domain that an *every* phrase covers |
 
 Keep the nouns and the adjective, and change the join. With `zal`, *heavy* is a property of each animal. With `zol`, the rank join from [comparatives](/comparatives), *heavy* is the scale, and the first noun ranks higher on it:
 
@@ -106,7 +106,7 @@ SHARED material has to be able to describe what the join lists:
 
 | After a join of | What is SHARED |
 |-----------------|----------------|
-| nouns | a `/ɡ/`, which describes every noun; an `/h/` only as a scale after rank `o` / `uo`, equative `oe`, or route `ao` |
+| nouns | a `/ɡ/`, which describes every noun; an `/h/` only as a scale, after a rank join (`o` / `uo`), the tie `oe`, or `ao` (sorted low to high) |
 | verbs | a `/d/` object, a recipient `/b/`, or an `/h/` adverb: every verb takes it |
 | adjectives | nothing describes a list of adjectives, so after a `/ɡ/` join the next `/ɡ/` is the next item |
 

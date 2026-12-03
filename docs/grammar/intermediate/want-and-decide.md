@@ -12,7 +12,7 @@ Inbound links: npm run page-refs -- want-and-decide.md
 
 # Want and decide {#want-and-decide}
 
-English *I want to*, *I've decided to*, and *Alazun wants to* say what someone wants or has decided, not whether the act happens. Ageben says each with a `/th/` stance word, and its ending says how long a want lasts or whether a decision can change. Someone else's want or decision takes a holder, which says how you know it.
+English *I want to*, *I've decided to*, and *Alazun wants to* say what someone wants or has decided, not whether the act happens. Ageben says each with a `/th/` stance word, and its ending says how long a want lasts or whether a decision can change. Someone else's want or decision is their view, so it takes a holder, the person whose view the sentence gives.
 
 ### Want {#want}
 <a id="desire"></a>
@@ -44,7 +44,7 @@ Like any `/th/` word with nothing else marked, the want is yours, the speaker's,
 
 The ending says how long the wanting lasts. The `-m` on `thalom` is *these days*.
 
-A want is in someone's mind, so someone else's want (*Azozon wants to walk*) is their view. WANT alone can't say that: you say whose it is and how you know it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives.
+A want is in someone's mind, so someone else's want (*Azozon wants to walk*) is their view. WANT alone can't say that: you give it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives, with their name joined onto a channel or MAY. A channel is a stance word that says how you know.
 
 In English you can also want a person or a thing (*want Azozon*). In Ageben, name the act that would get you the person or thing (*see*, *take*), and put the person or thing in `/d/` as usual.
 
