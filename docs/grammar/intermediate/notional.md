@@ -16,7 +16,7 @@ English *as if*, *imagine*, and *suppose* talk about a scene that is only imagin
 ### Imagining a scene (*as if*) {#notional-as-if-framing}
 <a id="notional"></a>
 <a id="notional-mood"></a>
-<!-- Agent summary: NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb: the sentence describes an imagined scene and makes no claim that it happens (*imagine*, *as if*, *for the sake of argument*): `zazozon theyum vowurol.` vs plain `zazozon vowurol.` (a claim). *Could be* → MAY, a guess (`zazozon thomam vowurol.`). Carries forward like a channel, so a made-up story or a supposition runs over several sentences (`zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`); *once upon a time* = NOTIONAL on the first sentence; it ends a channel carried from an earlier sentence. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends; a question inside a quote is the quoted speaker's. A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`). -->
+<!-- Agent summary: NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb: the sentence describes an imagined scene and makes no claim that it happens (*imagine*, *as if*, *for the sake of argument*): `zazozon theyum vowurol.` vs plain `zazozon vowurol.` (a claim). *Could be* → MAY, a guess (`zazozon thomam vowurol.`). Carries forward like a channel, so a made-up story or a supposition runs over several sentences (`zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`); *once upon a time* = NOTIONAL on the first sentence; it ends a channel carried from an earlier sentence. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends (`zazozon theyum vowurol. yel theyum vozuyel zazozon.` = imagine Azozon walking; in that scene, is Azozon singing?; without `theyum`, `yel vozuyel zazozon.` asks whether Azozon really sings); a question inside a quote is the quoted speaker's. A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`). -->
 
 English *imagine …*, *as if …*, and *for the sake of argument* introduce a scene that is only imagined. Say the sentence as you would for a real scene, with its ordinary verb, and add **`eyu`** plus an ending on `/th/`. This word is called **NOTIONAL**, and its default form is `theyum`. The sentence now describes an imagined scene and makes no claim that it happens, so a pretend walk still uses the ordinary verb *walk*. (cue: same root as `eyul` *theater*: a scene on a stage is acted, and nobody claims it happens)
 
@@ -38,7 +38,15 @@ NOTIONAL [carries forward](evidentiality.md#carry-forward) like a channel: your 
 >
 > "Imagine Azozon walking. Azozon sits down. Azozon sings."
 
-NOTIONAL also ends a channel carried from an earlier sentence: from there on, the imagined scene carries. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends. A question inside a [quote](/spans#writing) is the quoted speaker's, so it doesn't ask inside your supposition.
+NOTIONAL also ends a channel carried from an earlier sentence: from there on, the imagined scene carries. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends.
+
+> `zazozon theyum vowurol. yel theyum vozuyel zazozon.`
+>
+> z-Azozon | th-NOTIONAL | v-walk . y-question | th-NOTIONAL | v-sing | z-Azozon
+>
+> "Imagine Azozon walking. In that scene, is Azozon singing?"
+
+Without `theyum`, `yel vozuyel zazozon.` asks whether Azozon really sings. A question inside a [quote](/spans#writing) is the quoted speaker's, so it doesn't ask inside your supposition.
 
 A legend that people pass on as true is not NOTIONAL. It is REPORTED, the channel for what someone said or wrote, often with a [hand count](evidentiality.md#hand-depth), the number that says how far the report is from the event.
 

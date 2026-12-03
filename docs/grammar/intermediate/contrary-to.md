@@ -75,7 +75,7 @@ Sake words cannot follow `uom`: to say an act goes against someone's interest, p
 **Compare with:** *despite the rain* is `uom` or `thezem` with a [noun](/extra-noun-hooks#extra-noun-intermediate) in `/b/` (`zazozon vowurol uom berulal.`). *Although Alazun said no* goes against an event, so it is `thezem blarl` plus that sentence. `uom` goes against a stance, and the hinge `thezem` goes against an event: the sentence after `blarl` needs an event or a thing, so a stance word alone cannot fill it.
 
 ### Say words after `uom` {#contrary-to-say}
-<!-- Agent summary: `uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim: `zazozon vowurol hwuvul.` = the rules forbid Azozon to walk; `zazozon vowurol uom hwuvul.` = Azozon walks against the rules; `zazozon vezuyol balazun uom hwubum.` = Azozon tells Alazun, against Alazun's will (Alazun said no). No say word with answer `a` after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`. Answer `e` (their call) sets nothing to go against either. A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `hezem blarl`: `zuwen vezuvel hezem blarl zuwen vowurol hwuzal.` -->
+<!-- Agent summary: `uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim: `zazozon vowurol hwuvul.` = the rules forbid Azozon to walk; `zazozon vowurol uom hwuvul.` = Azozon walks against the rules; `zazozon vezuyol balazun uom hwubum.` = Azozon tells Alazun, against Alazun's will (Alazun said no). No say word with answer `a` after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`. Answer `e` (their call) sets nothing to go against either. A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk. -->
 
 English *against the rules* and *against their will* say the event breaks a rule or someone's refusal. A [say word](/permission-consent#say-words) is a single `/h/` word that says who has a say over an act and what they say. Put `uom` right before the say word for that rule or refusal.
 
@@ -103,7 +103,13 @@ The say can be a person's refusal too. Here `hwubum` is the recipient's no:
 
 A yes only lifts a restriction, so no say word with answer `a` follows `uom`: not permission (`hwuvam`), and not consent (`hwudam`, `hwuzal`). *Their call* (`e`) sets nothing to go against either.
 
-Two cases look as if they need a yes after `uom`, and neither does. A yes that was taken back is a no, so use the refusal: `zazozon vezuyol bahelan uom hwubum.` To say you broke a promise, give the promise its own sentence after `hezem blarl`: `zuwen vezuvel hezem blarl zuwen vowurol hwuzal.`
+Two cases look as if they need a yes after `uom`, and neither does. A yes that was taken back is a no, so use the refusal: `zazozon vezuyol bahelan uom hwubum.` To say you broke a promise, give the promise its own sentence after `thezem blarl` *although*:
+
+> `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.`
+>
+> z-speaker | v-sleep | [th-although | bl-that-clause] | z-speaker | v-walk | h-episode-agent-ALLOW-rule
+>
+> "I sleep, although I promised to walk."
 
 ### Channels after `uom` {#channel-zone}
 <!-- Agent summary: a channel after `uom` → the pair names what the event goes against (what that source led you to expect), and the channel then says nothing about how you know the claim: `zazozon vowurol thebam.` = Azozon walks, so they say; `zazozon vowurol uom thebam.` = Azozon walks, contrary to what I was told; `zazozon vowurol uom thabem.` = against my gut. After `uom`: LIVE `thugem` = contrary to appearances; MEMORY `thevum` = contrary to what I remember; PATTERN `thubom` = contrary to habit, unusually (`zazozon vowurol uom thubom.`); CLUES `theyom` = contrary to my calculations; REPORTED `thebam` = contrary to what I was told, contrary to legend; INTUITION `thabem` = against my gut. *Off schedule* goes against a plan: `uom thagom`. MAY does not follow `uom`: not something the event could go against. -->
