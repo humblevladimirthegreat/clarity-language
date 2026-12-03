@@ -3,12 +3,17 @@
 import { grammar as discourseHooks } from "../grammar/discourse-hooks.js";
 import { grammar as everyProgram } from "../grammar/every-program.js";
 import { grammar as holder } from "../grammar/holder.js";
-import type { ConstructionRow, FamilyRow, SolverRule, Wrap as WrapRow } from "../grammar/types.js";
+import { expandRows, sideString } from "../grammar/expand.js";
+import type { ConstructionRow, FamilyRow, PairException, SolverRule, Wrap as WrapRow } from "../grammar/types.js";
+import { MEMBER_JOBS } from "./read-rows.js";
 
 // ── Discourse hooks ─────────────────────────────────────────────────────────
 
 /** What a discourse hook does to the claim it points to, by its row's `solve` field. */
 export type HookAction = "kept" | "withdraw" | "except";
+
+/** The discourse-hook page's rows, a set row as its member rows with each member's job (expand.ts). */
+const HOOK_ROWS: ConstructionRow[] = expandRows(discourseHooks.constructions, MEMBER_JOBS);
 
 function hookAction(row: ConstructionRow): HookAction | undefined {
   const solve = row.solve;
@@ -23,8 +28,7 @@ function hookAction(row: ConstructionRow): HookAction | undefined {
  * rule), withdraw (a row with `withdraws`) and except (the kept function `excepted`).
  */
 export function hookJobs(action: HookAction): ReadonlySet<string> {
-  const rows: ConstructionRow[] = discourseHooks.constructions;
-  return new Set(rows.flatMap((r) => (r.reads?.job && r.reads.job !== "fromMember" && hookAction(r) === action ? [r.reads.job] : [])));
+  return new Set(HOOK_ROWS.flatMap((r) => (r.reads?.job && r.reads.job !== "fromMember" && hookAction(r) === action ? [r.reads.job] : [])));
 }
 
 // ── Templates ───────────────────────────────────────────────────────────────
@@ -50,7 +54,8 @@ function claimed(head: string): string {
 
 // ── The holder ──────────────────────────────────────────────────────────────
 
-const holderRow = holder.constructions.find((r) => r.id === "word.xFamily.holder") as ConstructionRow;
+const holderRow = expandRows(holder.constructions, MEMBER_JOBS).find((r) => r.id === "word.xFamily.holder") as ConstructionRow;
+const holderPairs: PairException[] = holder.pairExceptions;
 const holderFamily = holder.families.find((f) => f.family === "holder") as FamilyRow;
 
 function solveRules(rules: SolverRule[] | "noRow" | "data" | undefined, what: string): SolverRule[] {
@@ -62,7 +67,7 @@ function solveRules(rules: SolverRule[] | "noRow" | "data" | undefined, what: st
 const VIEW = claimed(solveRules(holderRow.solve && "rules" in holderRow.solve ? holderRow.solve.rules : undefined, holderRow.id)[0]!.head);
 
 /** MAY as its own word under a holder: a term inside the view, `view(H, may(T))` (the pair exception's one rule). */
-const VIEW_MAY = claimed(solveRules(holder.pairExceptions.find((p) => p.over === "holder" && p.under === "stance.may")?.rules, "holder over stance.may")[0]!.head);
+const VIEW_MAY = claimed(solveRules(holderPairs.find((p) => sideString(p.over) === "holder" && sideString(p.under) === "stance.may")?.rules, "holder over stance.may")[0]!.head);
 
 /** A claim term inside a holder's view, as the reading's rules write it; `may`: the holder's own MAY. */
 export function viewTerm(h: string, inner: string, may?: boolean): string {

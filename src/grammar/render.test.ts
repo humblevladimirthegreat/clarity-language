@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BLOCK_END, BLOCK_START, renderBlocks, slotString, templateString, type Inventory } from "./render.js";
+import { BLOCK_END, BLOCK_START, NO_CITE, renderBlocks, slotString, templateString, type Inventory } from "./render.js";
 import type { GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -90,5 +90,75 @@ describe("grammar block render", () => {
     assert.equal(slotString({}), "*");
     assert.equal(slotString({ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }), "th {parser.HOLDER_HOST_KINDS} -l|m|r +x");
     assert.equal(templateString({ scope: "clause", positions: [{ name: "act", slot: { letters: ["y"] }, min: 0, max: 2 }] }), "[clause] act:y{0,2}");
+  });
+
+  it("writes the template combinators densely", () => {
+    const hook = { name: "hook", slot: { set: "closed.discourseHook" as const }, min: 1, max: 1 };
+    const act = { name: "act", slot: { letters: ["y" as const] }, min: 1, max: 1 };
+    const positions = [
+      { choice: [hook, { group: [act, hook] }] },
+      { optional: act },
+      { repeat: hook },
+      { repeat: act, min: 0, max: 2 },
+      { item: hook, except: [{ endings: ["n"] }] },
+    ];
+    assert.equal(
+      templateString({ scope: "sentence", positions }),
+      "[sentence] (hook:{closed.discourseHook} | (act:y hook:{closed.discourseHook})) (act:y)? (hook:{closed.discourseHook})+ (act:y){0,2} (hook:{closed.discourseHook} - -n)",
+    );
+  });
+
+  it("writes a status row, a compare list, more than one cite, a trace id, a pair's or list and a parser set's English", () => {
+    const shapes: GrammarFile = {
+      page: "fixture.md",
+      file: "src/grammar/fixture.ts",
+      constructions: [
+        {
+          id: "set.fixture",
+          shape: "word",
+          slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS" }],
+          eachMember: true,
+          reads: { class: "detail:relation", attaches: "noun", to: "sentenceBefore" },
+          compare: ["byReferent", "byRoot"],
+          solve: { takes: ["x"], rules: [{ head: "holds(T)", body: ["on(Id)"], kind: "holds", trace: "widen" }] },
+          status: "unruled",
+          cite: [{ anchor: "#ends", quote: "q" }, { anchor: "other.md#elsewhere", quote: "q" }],
+          accept: [],
+          reject: [],
+        },
+        { id: "closed.fixture", shape: "word", rejection: "blNoHost", status: "closed", decision: "ruled-out", accept: [], reject: ["zugedal gal bluwedal."] },
+        { id: "open.fixture", shape: "word", rejection: "blNoHost", status: "open", note: "no reading yet", noSpelling: true, accept: [], reject: [] },
+      ],
+      pairExceptions: [{ over: { anyOf: ["stance.may", "stance.channel"], seam: true }, under: "holder", rules: "data", cite: [{ anchor: "#ends" }] }],
+      memberEnglish: [{ set: "parser.HOLDER_HOST_KINDS", member: "may", form: "thebam", english: "maybe" }],
+    };
+    const blocks = renderBlocks(shapes, inventory);
+    assert.deepEqual(blocks.map((b) => [b.anchor, b.onPage, b.rows]), [
+      ["fixture.md#ends", true, 2],
+      ["design-decisions.md#ruled-out", false, 1],
+      [NO_CITE, false, 1],
+    ]);
+    assert.deepEqual(blocks[0]!.lines, [
+      BLOCK_START,
+      "rows: 2 (src/grammar/fixture.ts)",
+      "form evidential = (no English: a parser set member) | no job | set parser.HOLDER_HOST_KINDS",
+      "form thebam = maybe | no job | set parser.HOLDER_HOST_KINDS",
+      "form notional = (no English: a parser set member) | no job | set parser.HOLDER_HOST_KINDS",
+      "row set.fixture | word | unruled | each member of parser.HOLDER_HOST_KINDS",
+      "  slot: th {parser.HOLDER_HOST_KINDS}",
+      "  reads: detail:relation | attaches to the noun | to sentenceBefore",
+      "  compare: byReferent then byRoot",
+      "  solve: takes x | holds(T) :- on(Id). % trace widen",
+      "  also cites: other.md#elsewhere",
+      "pair stance.may|stance.channel (seam) over holder: data-driven",
+      BLOCK_END,
+    ]);
+    assert.deepEqual(blocks[1]!.lines.slice(2, -1), ["rests on: design-decisions.md#ruled-out", "row closed.fixture | word | closed | rejects blNoHost", "  decision: ruled-out", "  reject: zugedal gal bluwedal."]);
+    assert.deepEqual(blocks[2]!.lines.slice(2, -1), [
+      `rests on: ${NO_CITE}`,
+      "row open.fixture | word | open | rejects blNoHost",
+      "  note: no reading yet",
+      "  no spelling: the rule rejects a shape, so the row has no witness",
+    ]);
   });
 });

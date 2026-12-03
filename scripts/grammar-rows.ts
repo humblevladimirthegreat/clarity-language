@@ -10,6 +10,9 @@
  *
  *   npm run grammar-rows -- --lint             the grammar files hold literals only (src/lint/grammar-literals.ts)
  *
+ *   npm run grammar-rows -- --statuses         the rejection ids no row gives a status (`open` or `closed`): a count,
+ *                                             never a failure; the list goes to tmp/logs/grammar-rows-statuses.txt
+ *
  *   npm run grammar-rows -- --render PAGE      the generated part of each heading's block from PAGE's rows
  *                                             (src/grammar/render.ts); writes them to tmp/logs/grammar-rows-render.md
  *
@@ -19,7 +22,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { checkGrammarFiles, coverage, pairId, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
+import { checkGrammarFiles, coverage, pairId, rejectionStatuses, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { renderBlocks, type Inventory } from "../src/grammar/render.js";
 import { lintGrammarLiterals } from "../src/lint/grammar-literals.js";
@@ -38,8 +41,9 @@ import { fullKey, parseClassTable } from "./lib/class-row.ts";
 const MAX_PRINTED = 30;
 const LOG = ["grammar-rows.txt"] as const;
 const RENDER_LOG = ["grammar-rows-render.md"] as const;
+const STATUSES_LOG = ["grammar-rows-statuses.txt"] as const;
 
-type Args = { check?: string[]; page?: string; lint?: true; render?: string };
+type Args = { check?: string[]; page?: string; lint?: true; render?: string; statuses?: true };
 
 function parseArgs(argv: string[]): Args {
   const args: Args = {};
@@ -54,9 +58,10 @@ function parseArgs(argv: string[]): Args {
       if (a === "--page") args.page = value;
       else args.render = value;
     } else if (a === "--lint") args.lint = true;
-    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint, --render PAGE`);
+    else if (a === "--statuses") args.statuses = true;
+    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint, --statuses, --render PAGE`);
   }
-  if (!args.check && !args.page && !args.lint && !args.render) args.check = [];
+  if (!args.check && !args.page && !args.lint && !args.render && !args.statuses) args.check = [];
   return args;
 }
 
@@ -130,6 +135,28 @@ function runLint(): boolean {
   return findings.length === 0;
 }
 
+/** The rejection ids with no status: a count, with the list in the log. Never a failure. */
+function runStatuses(): boolean {
+  const items = rejectionStatuses(GRAMMAR_FILES, Object.keys(REJECTIONS));
+  const count = (status: string) => items.filter((i) => i.status === status).length;
+  const without = items.filter((i) => i.status === "noStatus" || i.status === "noRow");
+  const path = tmpPath("logs", ...STATUSES_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  const section = (title: string, status: string) => [`${title} (${count(status)}):`, ...items.filter((i) => i.status === status).map((i) => `  ${i.id}`)];
+  const text = [
+    `rejection ids: ${items.length}; no status: ${without.length}`,
+    ...section("a row enforces it with no status", "noStatus"),
+    ...section("no row enforces it", "noRow"),
+    ...section("open", "open"),
+    ...section("closed", "closed"),
+  ];
+  writeFileSync(path, `${text.join("\n")}\n`);
+  console.log(
+    `grammar-rows --statuses: ${without.length} of ${items.length} rejection ids have no status (${count("noRow")} with no row, ${count("noStatus")} with a row that gives none); ${count("open")} open, ${count("closed")} closed; list in ${tmpRel("logs", ...STATUSES_LOG)}`,
+  );
+  return true;
+}
+
 /** The inventory rows the renderer shows, by set name: `closed-words.csv` and `lexicon-overlays.csv` (as grammar-sets.ts). */
 function loadInventory(): Inventory {
   const inventory: Inventory = {};
@@ -167,6 +194,7 @@ function main(): void {
   if (args.check) ok = runCheck(args.check) && ok;
   if (args.page) ok = runPage(args.page) && ok;
   if (args.lint) ok = runLint() && ok;
+  if (args.statuses) ok = runStatuses() && ok;
   if (args.render) ok = runRender(args.render) && ok;
   process.exitCode = ok ? 0 : 1;
 }

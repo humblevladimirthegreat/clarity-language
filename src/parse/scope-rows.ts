@@ -6,6 +6,7 @@
  * table keeps its keys and order; {@link fillFromRows} puts the row's entry there. A place with no row, or two rows that
  * give one key different entries, is an error at load. The row files are literals, so nothing here uses a Node API.
  */
+import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { AnchorCite, FamilyRow, GrammarFile, MemberRow } from "../grammar/types.js";
 import type { FamilyProfile, MemberProfile } from "./scope-profiles.js";
@@ -44,7 +45,8 @@ export function collect<V>(map: Map<string, V[]>, key: string, value: V): void {
   map.set(key, [...(map.get(key) ?? []), value]);
 }
 
-const FAMILY_ROWS: { row: FamilyRow; file: GrammarFile }[] = GRAMMAR_FILES.flatMap((file) => (file.families ?? []).map((row) => ({ row, file })));
+// The files as every loader reads them, a set row as its member rows (expand.ts); a family row names no set.
+const FAMILY_ROWS: { row: FamilyRow; file: GrammarFile }[] = expandFiles(GRAMMAR_FILES).flatMap((file) => (file.families ?? []).map((row) => ({ row, file })));
 
 /** The frame-key rows each family row's `forms` state, by key. */
 export function frameKeyRows(): Map<string, FrameKeyRow[]> {

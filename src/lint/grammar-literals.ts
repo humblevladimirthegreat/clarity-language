@@ -5,7 +5,7 @@
 // with no `${`, or an array or object literal of literals. A name (`OTHER`, `OTHER.field`) may stand for another
 // constant, and a spread may spread one; a spread of anything else is a computed value. A function, a call (`new` and
 // tagged templates included), a template with `${`, a computed key and any other expression are findings.
-// Out of scope: types.ts, index.ts (the list of value imports), check.ts, render.ts, *.generated.ts and tests.
+// Out of scope: types.ts, index.ts (the list of value imports), check.ts, expand.ts, render.ts, *.generated.ts and tests.
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, isAbsolute, join, relative } from "node:path";
 import ts from "typescript";
@@ -15,7 +15,7 @@ import { REPO_ROOT } from "../repo-paths.js";
 export type GrammarLiteralFinding = { file: string; line: number; message: string };
 
 /** Files under src/grammar/ that may hold code. */
-const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "render.ts"]);
+const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "expand.ts", "render.ts"]);
 
 const TABLES_DIR = join(REPO_ROOT, "src", "grammar");
 

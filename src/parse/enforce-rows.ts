@@ -1,6 +1,7 @@
 // The parser's rejections that it reads from the grammar rows (src/grammar/, executable-grammar-tables pilot): one
 // generic check per row shape. The row gives the words, the partner and the rejection id; the caller gives only where
 // in the parse the check runs (which slot), since no row field names a parse site yet.
+import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, Slot } from "../grammar/types.js";
 import { type ClassifyTables, isHolderSeamW } from "./classify.js";
@@ -20,7 +21,8 @@ const PREDICATES: Record<string, WordPredicate> = {
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
 const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "root"]);
 
-const ROWS = new Map<string, ConstructionRow>(GRAMMAR_FILES.flatMap((file) => (file.constructions ?? []).map((row) => [row.id, row] as const)));
+// A set row comes in as its member rows (expand.ts).
+const ROWS = new Map<string, ConstructionRow>(expandFiles(GRAMMAR_FILES).flatMap((file) => (file.constructions ?? []).map((row) => [row.id, row] as const)));
 
 /** The row the parser runs under `id`, with its rejection id: a missing row or rejection is a build error, not a pass. */
 function rejectionRow(id: string, shape: ConstructionRow["shape"]): ConstructionRow & { rejection: RejectionId } {

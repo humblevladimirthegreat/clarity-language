@@ -2,20 +2,30 @@
  * The row check of the grammar tables (`npm run grammar-rows -- --check`, scripts/grammar-rows.ts). For each row of a
  * grammar file: every `accept` text parses and every `reject` text fails with the row's rejection id; every `same` and
  * `differ` pair holds (`sameReadings`; `unsettled` is a finding either way); every cite's anchor resolves and its
- * section still holds the quoted sentence; every solver template uses only the placeholders in `PLACEHOLDERS`.
+ * section still holds the quoted sentence; every solver template uses only the placeholders in `PLACEHOLDERS`; a
+ * row's status fits its kind (an `open` row has a note, a `closed` row a decision whose anchor is on
+ * `design-decisions.md`, a rejection row with a spelling has a rejected witness); a family row's boundary cells are the
+ * engine's. A set row (`eachMember`) is checked as its member rows (expand.ts).
  * Coverage (`--page`): every construction id, rejection id, classification row and pair row whose anchor is on the
  * page is named by some row. The registries come in as plain lists ({@link CoverageRegistries}), so the check reads no
  * file itself: the script reads the pages and the registries and passes them in.
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { REJECTIONS } from "../parse/constructions.js";
+import { boundaryCell } from "../parse/boundaries.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { sameReadings } from "../interpret/equal.js";
+import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
-import { PLACEHOLDERS, type ConstructionRow, type GrammarFile, type Reject, type SolverRule, type WordRule } from "./types.js";
+import { DECISIONS_PAGE, citesOf, decisionAnchor, expandRows, sideRefs, sideString } from "./expand.js";
+import { GRAMMAR_SETS } from "./sets.generated.js";
+import { PLACEHOLDERS, type ConstructionRow, type FamilyRow, type GrammarFile, type PairException, type Reject, type RuleException, type SolverRule, type WordRule } from "./types.js";
 
-export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder";
+export type FindingKind = "accept" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member";
+
+/** A pair exception's row name: `pair OVER/UNDER`. */
+const pairName = (r: PairException) => `pair ${sideString(r.over)}/${sideString(r.under)}`;
 
 /** One thing a row claims that does not hold today. */
 export type Finding = { file: string; row: string; kind: FindingKind; message: string };
@@ -39,23 +49,38 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const findings: Finding[] = [];
   for (const file of files) {
     const add = (row: string, kind: FindingKind, message: string) => findings.push({ file: file.file, row, kind, message });
+    const constructions = expandRows(file.constructions ?? [], MEMBER_JOBS);
     const rowsOf: [string, unknown][] = [
       ...(file.wordRules ?? []).map((r): [string, unknown] => [r.id, r]),
-      ...(file.constructions ?? []).map((r): [string, unknown] => [r.id, r]),
+      ...constructions.map((r): [string, unknown] => [r.id, r]),
       ...(file.families ?? []).map((r): [string, unknown] => [`family ${r.family}`, r]),
       ...(file.everyProgram ?? []).map((r): [string, unknown] => [r.id, r]),
-      ...(file.pairExceptions ?? []).map((r): [string, unknown] => [`pair ${r.over}/${r.under}`, r]),
+      ...(file.pairExceptions ?? []).map((r): [string, unknown] => [pairName(r), r]),
     ];
     rows += rowsOf.length;
-    for (const r of file.wordRules ?? []) checkWitnesses(r, r.rejection, deps.tables, add);
-    for (const r of file.constructions ?? []) {
+    const decisionProblem = (decision: string) => {
+      const anchor = decisionAnchor(decision);
+      return anchor.startsWith(`${DECISIONS_PAGE}#`) ? citeProblem({ anchor }, DECISIONS_PAGE, sectionsOf) : `${anchor}: not an anchor of ${DECISIONS_PAGE}`;
+    };
+    for (const r of file.wordRules ?? []) {
+      checkWitnesses(r, r.rejection, deps.tables, add);
+      checkStatus(r, r.rejection, decisionProblem, add);
+      for (const e of r.exceptions ?? []) checkException(r.id, e, decisionProblem, add);
+    }
+    for (const r of constructions) {
       checkWitnesses(r, constructionRejection(r), deps.tables, add);
+      checkStatus(r, constructionRejection(r), decisionProblem, add);
       for (const [a, b] of r.same ?? []) checkPair(r.id, "same", a, b, deps.tables, add);
       for (const [a, b] of r.differ ?? []) checkPair(r.id, "differ", a, b, deps.tables, add);
       if (r.solve && "rules" in r.solve) for (const rule of r.solve.rules) checkRule(r.id, rule, add);
     }
     for (const r of file.everyProgram ?? []) checkRule(r.id, r.rule, add);
-    for (const r of file.pairExceptions ?? []) if (Array.isArray(r.rules)) for (const rule of r.rules) checkRule(`pair ${r.over}/${r.under}`, rule, add);
+    for (const r of file.pairExceptions ?? []) if (Array.isArray(r.rules)) for (const rule of r.rules) checkRule(pairName(r), rule, add);
+    for (const f of file.families ?? []) checkBoundaryCells(f, add);
+    for (const m of file.memberEnglish ?? []) {
+      const members = (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[m.set]?.members ?? [];
+      if (!members.includes(m.member)) add(`memberEnglish ${m.set}`, "member", `${m.member} is not a member of ${m.set}`);
+    }
     for (const [row, value] of rowsOf) {
       for (const cite of citesIn(value)) {
         const message = citeProblem(cite, file.page, sectionsOf);
@@ -75,6 +100,72 @@ function constructionRejection(row: ConstructionRow): string | undefined {
 }
 
 type Add = (row: string, kind: FindingKind, message: string) => void;
+
+/**
+ * A row's status against its kind. A rejection row (`rejection` given) may be `open` (with a `note`) or `closed`
+ * (with a `decision` whose anchor resolves); either needs a rejected witness unless it has `noSpelling`, and then it
+ * has no witness at all. A row that is not `open` or `closed` needs a cite and takes none of the three fields.
+ */
+function checkStatus(row: WordRule | ConstructionRow, rejection: string | undefined, decisionProblem: (decision: string) => string | undefined, add: Add): void {
+  const status = row.status;
+  if (status !== "open" && status !== "closed") {
+    if (citesOf(row.cite).length === 0) add(row.id, "cite", `a row with status ${status ?? "(none)"} needs a cite`);
+    for (const field of ["note", "decision", "noSpelling"] as const) if (row[field] !== undefined) add(row.id, "status", `${field} goes on an open or closed row, not status ${status ?? "(none)"}`);
+    return;
+  }
+  if (!rejection) add(row.id, "status", `status ${status} is for a rejection row, and this row has no rejection id`);
+  if (status === "open" && !row.note) add(row.id, "status", "an open row needs a note");
+  if (status === "closed") {
+    if (!row.decision) add(row.id, "status", "a closed row needs a decision");
+    else {
+      const problem = decisionProblem(row.decision);
+      if (problem) add(row.id, "status", `decision ${problem}`);
+    }
+  }
+  if (status === "open" && row.decision) add(row.id, "status", "an open row has no decision; a row with one is closed");
+  if (row.noSpelling) {
+    if (row.accept.length || row.reject.length) add(row.id, "status", "a row with noSpelling has no witness");
+  } else if (row.reject.length === 0) add(row.id, "reject", `a rejection row with status ${status} needs a rejected witness, or noSpelling`);
+}
+
+function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {
+  const row = `${rule} exception ${e.id}`;
+  if (e.status === "open" && !e.note) add(row, "status", "an open exception needs a note");
+  if (e.status === "closed") {
+    const problem = e.decision ? decisionProblem(e.decision) : "is missing";
+    if (problem) add(row, "status", `decision ${problem}`);
+  }
+}
+
+/** A family row's boundary cells against the engine's table (boundaries.ts): the verdict and the way through agree. */
+function checkBoundaryCells(f: FamilyRow, add: Add): void {
+  for (const cell of f.boundaryCells ?? []) {
+    const today = boundaryCell(cell.nested, f.boundaryColumn);
+    const stated = cell.verdict === "passes" ? `passes (${cell.via})` : "blocks";
+    const engine = today.verdict === "passes" ? `passes (${today.via})` : today.verdict;
+    if (stated !== engine) add(`family ${f.family}`, "boundary", `${f.boundaryColumn} into ${cell.nested}: the row says ${stated}, the boundary table ${engine}`);
+  }
+}
+
+export type StatusItem = { id: string; status: "open" | "closed" | "noStatus" | "noRow" };
+
+/**
+ * Each rejection id with the status some row gives it: `open` or `closed` from a word rule or a construction row
+ * that enforces it; `noStatus` when rows name it but none gives a status; `noRow` when no row enforces it.
+ */
+export function rejectionStatuses(files: readonly GrammarFile[], rejectionIds: readonly string[]): StatusItem[] {
+  const found = new Map<string, "open" | "closed" | "noStatus">();
+  const note = (id: string | undefined, status: string | undefined) => {
+    if (!id) return;
+    const given = status === "open" || status === "closed" ? status : "noStatus";
+    if (given !== "noStatus" || !found.has(id)) found.set(id, given);
+  };
+  for (const file of files) {
+    for (const r of file.wordRules ?? []) note(r.rejection, r.status);
+    for (const r of expandRows(file.constructions ?? [])) note(constructionRejection(r), r.status);
+  }
+  return rejectionIds.map((id) => ({ id, status: found.get(id) ?? "noRow" }));
+}
 
 function checkWitnesses(row: WordRule | ConstructionRow, rejection: string | undefined, tables: ClassifyTables, add: Add): void {
   for (const text of row.accept) {
@@ -226,7 +317,8 @@ export function namedIds(files: readonly GrammarFile[]): Record<CoverageKind, Se
       named.rejection.add(r.rejection);
       rejects(r.reject);
     }
-    for (const r of file.constructions ?? []) {
+    // A set row names its own id and each member row's.
+    for (const r of [...(file.constructions ?? []).filter((row) => row.eachMember), ...expandRows(file.constructions ?? [])]) {
       named.construction.add(r.id);
       named.rejection.add(r.id);
       if (r.rejection) named.rejection.add(r.rejection);
@@ -238,7 +330,7 @@ export function namedIds(files: readonly GrammarFile[]): Record<CoverageKind, Se
       for (const m of f.members ?? []) for (const c of m.cases ?? []) named.pair.add(pairId(f.family, c.with));
       for (const other of f.composesWith ?? []) named.pair.add(pairId(f.family, other));
     }
-    for (const p of file.pairExceptions ?? []) named.pair.add(pairId(familyOf(p.over), familyOf(p.under)));
+    for (const p of file.pairExceptions ?? []) for (const over of sideRefs(p.over)) for (const under of sideRefs(p.under)) named.pair.add(pairId(familyOf(over), familyOf(under)));
   }
   return named;
 }

@@ -2,13 +2,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
-import { badPlaceholders, checkGrammarFiles, coverage, normalizeQuote, type CoverageRegistries } from "./check.js";
-import type { ConstructionRow, GrammarFile } from "./types.js";
+import { badPlaceholders, checkGrammarFiles, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
+import { grammar as holder } from "./holder.js";
+import type { ConstructionRow, FamilyRow, GrammarFile } from "./types.js";
 
 const tables = loadDefaultTables();
 
 const PAGE = ["# Fixture", "", "## Ends {#ends}", "", "A sentence *ends* in a", "period.", "", "## Other", "", "Nothing here.", ""].join("\n");
-const readPage = (page: string) => (page === "fixture.md" ? PAGE : undefined);
+const DECISIONS = ["# Decisions", "", "## Ruled out {#ruled-out}", "", "No.", ""].join("\n");
+const readPage = (page: string) => (page === "fixture.md" ? PAGE : page === "design-decisions.md" ? DECISIONS : undefined);
 
 const base: ConstructionRow = {
   id: "sentenceEndMark",
@@ -78,6 +80,99 @@ describe("grammar row check", () => {
     assert.deepEqual(badPlaceholders("holds(P, Q) :- c(Id,X), i(Id,k), T[a][b], N, G, Cond, Say"), []);
     assert.deepEqual(badPlaceholders("x(c( Id ))"), []);
     assert.deepEqual(badPlaceholders("y(Id@to, …j)"), ["Id@to", "…j"]);
+    assert.deepEqual(badPlaceholders("on(@to), holds(T@to)"), []);
+  });
+
+  it("checks a list of cites cite by cite", () => {
+    const good = { anchor: "fixture.md#ends", quote: "A sentence ends in a period." };
+    assert.deepEqual(check({ ...base, cite: [good, { anchor: "fixture.md#ends", quote: "ends in a" }] }).findings, []);
+    const { findings } = check({ ...base, cite: [good, { anchor: "fixture.md#ends", quote: "A sentence ends in a comma." }] });
+    assert.deepEqual(findings.map((f) => f.kind), ["cite"]);
+  });
+
+  it("checks a set row as its member rows, each with its own witnesses", () => {
+    const row: ConstructionRow = { ...base, id: "turn", slots: [{ set: "closed.turn" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
+    assert.deepEqual(check(row), { rows: 4, findings: [] });
+    const bad = check({ ...row, accept: ["{member} zazozon vowurol?"] }).findings;
+    assert.deepEqual(bad.map((f) => f.row), ["turn.yal", "turn.yel", "turn.yol", "turn.yul"]);
+  });
+});
+
+describe("grammar row statuses", () => {
+  const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "open", note: "no reading yet", accept: [], reject: ["zazozon vowurol?"] };
+  const statusOf = (row: ConstructionRow) => check(row).findings.map((f) => `${f.kind}: ${f.message}`);
+
+  it("passes an open row with a note and a closed row whose decision is an anchor of design-decisions.md", () => {
+    assert.deepEqual(statusOf(open), []);
+    assert.deepEqual(statusOf({ ...open, status: "closed", note: undefined, decision: "ruled-out" }), []);
+    assert.deepEqual(statusOf({ ...open, status: "closed", decision: "design-decisions.md#ruled-out" }), []);
+  });
+
+  it("reports an open row with no note, a closed row with no decision, and a decision that is no anchor", () => {
+    assert.match(statusOf({ ...open, note: undefined })[0]!, /^status: an open row needs a note/);
+    assert.match(statusOf({ ...open, status: "closed" })[0]!, /^status: a closed row needs a decision/);
+    assert.match(statusOf({ ...open, status: "closed", decision: "gone" })[0]!, /^status: decision design-decisions.md#gone: no such anchor/);
+    assert.match(statusOf({ ...open, status: "closed", decision: "fixture.md#ends" })[0]!, /^status: decision fixture.md#ends: not an anchor of design-decisions.md/);
+  });
+
+  it("holds a rejection row to a rejected witness, unless it has no spelling", () => {
+    assert.match(statusOf({ ...open, reject: [] })[0]!, /^reject: a rejection row with status open needs a rejected witness, or noSpelling/);
+    assert.deepEqual(statusOf({ ...open, reject: [], noSpelling: true }), []);
+    assert.match(statusOf({ ...open, noSpelling: true })[0]!, /^status: a row with noSpelling has no witness/);
+    assert.match(statusOf({ ...open, reject: ["zazozon vowurol."] })[0]!, /^reject: `zazozon vowurol.` parses/);
+  });
+
+  it("keeps open and closed for rejection rows, and a cite on every other row", () => {
+    assert.match(statusOf({ ...open, id: "token.fixture" })[0]!, /^status: status open is for a rejection row/);
+    assert.match(statusOf({ ...base, cite: undefined })[0]!, /^cite: a row with status allowed needs a cite/);
+    assert.match(statusOf({ ...base, status: "unruled", note: "x" })[0]!, /^status: note goes on an open or closed row/);
+    assert.deepEqual(statusOf({ ...base, status: "unruled" }), []);
+  });
+
+  it("checks a word rule's status and its exceptions", () => {
+    const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, accept: [], reject: ["zazozon vowurol?"] };
+    const file = (wordRule: GrammarFile["wordRules"]): GrammarFile => ({ page: "fixture.md", file: "src/grammar/fixture.ts", wordRules: wordRule });
+    const run = (wordRule: GrammarFile["wordRules"]) => checkGrammarFiles([file(wordRule)], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}`);
+    assert.deepEqual(run([{ ...rule, status: "open", note: "no reading yet" }]), []);
+    assert.deepEqual(run([{ ...rule }]), ["rule cite"]);
+    const exceptions = [
+      { id: "plural", status: "closed" as const, slot: { endings: ["x"] }, decision: "gone" },
+      { id: "dual", status: "closed" as const, slot: { endings: ["x"] }, decision: "ruled-out" },
+    ];
+    assert.deepEqual(run([{ ...rule, status: "open", note: "n", exceptions }]), ["rule exception plural status"]);
+  });
+
+  it("lists each rejection id with the status a row gives it", () => {
+    const files = [fileWith(open, { ...base, id: "polar", rejection: "polarOrder", reject: [] })];
+    assert.deepEqual(rejectionStatuses(files, ["sentenceEndMark", "polarOrder", "blNoHost"]), [
+      { id: "sentenceEndMark", status: "open" },
+      { id: "polarOrder", status: "noStatus" },
+      { id: "blNoHost", status: "noRow" },
+    ]);
+  });
+
+  it("holds a family row's boundary cells to the boundary table", () => {
+    const family = holder.families.find((f) => f.family === "holder")!;
+    const cite = { anchor: "fixture.md#ends" };
+    const run = (boundaryCells: FamilyRow["boundaryCells"]) =>
+      checkGrammarFiles([{ page: "fixture.md", file: "src/grammar/fixture.ts", families: [{ ...family, boundaryCells }] }], { tables, readPage }).findings.filter((f) => f.kind === "boundary");
+    assert.deepEqual(run([{ nested: "member", verdict: "blocks", cite }, { nested: "grounds", verdict: "passes", via: "link", cite }]), []);
+    const wrong = run([{ nested: "member", verdict: "passes", via: "copy", cite }, { nested: "grounds", verdict: "passes", via: "nesting", cite }]);
+    assert.deepEqual(wrong.map((f) => f.message), [
+      "holder into member: the row says passes (copy), the boundary table blocks",
+      "holder into grounds: the row says passes (nesting), the boundary table passes (link)",
+    ]);
+  });
+
+  it("reports English for a member its set does not have", () => {
+    const file: GrammarFile = {
+      ...fileWith(base),
+      memberEnglish: [
+        { set: "parser.HOLDER_HOST_KINDS", member: "may", form: "thebam", english: "maybe" },
+        { set: "parser.HOLDER_HOST_KINDS", member: "gone", english: "x" },
+      ],
+    };
+    assert.deepEqual(checkGrammarFiles([file], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`), ["member: gone is not a member of parser.HOLDER_HOST_KINDS"]);
   });
 });
 
@@ -96,7 +191,7 @@ describe("grammar row coverage", () => {
   };
 
   it("lists every id anchored on the page, once, with whether a row names it", () => {
-    const file: GrammarFile = { ...fileWith(base), pairExceptions: [{ over: "say", under: "hinge", rules: "noRow", cite: { anchor: "fixture.md#other" } }] };
+    const file: GrammarFile = { ...fileWith(base), pairExceptions: [{ over: { anyOf: ["say", "sake"] }, under: "hinge", rules: "noRow", cite: [{ anchor: "fixture.md#other" }] }] };
     assert.deepEqual(coverage("fixture.md", [file], registries), [
       { kind: "construction", id: "join.a", named: false },
       { kind: "rejection", id: "sentenceEndMark", named: true },
