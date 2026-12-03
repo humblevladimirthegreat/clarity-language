@@ -51,6 +51,22 @@ Agent spend per launch (`npm run token-report -- --agent ID`; `--agent HK3` also
 
 M7c (the joins survey, 35 calls, 0.5M, 4.3 min) belongs to the joins.
 
+### The joins, first wave (P6, 2026-12-03; P7 and P8 add to it)
+
+| File | Written | Expanded |
+|---|---|---|
+| `joins/lists.ts` (JN1) | 35 | 44 |
+| `joins/clauses.ts` (JN2, plus 2 class rows by the orchestrator) | 11 | 11 |
+| `joins/structure.ts` (JN3) | 17 | 17 |
+| `joins/universals.ts` (JN4) | 10 | 10 |
+
+| Launch | API calls | Weighted tokens | Wall time |
+|---|---|---|---|
+| JN1 | 55 | 0.9M | 10.7 min |
+| JN2 | 50 | 0.7M | 7.9 min |
+| JN3 | 55 | 0.8M | 9.1 min |
+| JN4 | 49 | 0.7M | 8.4 min |
+
 ## 3. Differences per teaching H3
 
 After P8.
