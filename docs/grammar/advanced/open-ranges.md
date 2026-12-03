@@ -15,7 +15,7 @@ A range doesn't have to run between two plain numbers. A ray gives a range only 
 ### Rays {#rays}
 <a id="numeric-thresholds"></a>
 <a id="greater-less-than"></a>
-<!-- Agent summary: ray = a band with only one end, written as a range of numbers whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞). `oel` / `uel` as on any range: `oel` keeps both ends, `uel` leaves out the end said second. `zrazal oel zrawal` 5 or more; `zrawal uel zrazal` more than 5 (5 said second → left out); `zruwal oel zrazal` 5 or less / at most 5; `zruwal uel zrazal` less than 5; `zrazal oem zrawal` about 5 or more. On a count: `zazozon dogozelx grazal oel grawal vayebel.`; −∞ = no lower limit (`zogozelx gruwal oel grazal` up to five cats). Ranks: ends = last place `growal` / first place `growul` (`zrodol oel zrowal` 2nd through last). Both ends the same kind of number: ±∞ is an amount, first and last place are ranks → a rank runs to the last place, not to infinity; an end with no digits is still an end (`zral oel zrazal`). Not a ray: a rank join on one number (`zrazal zol` only 5 matters, `zrazal zaol` start with 5). -->
+<!-- Agent summary: ray = a band with only one end, written as a range of numbers whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞). `oel` / `uel` as on any range: `oel` keeps both ends, `uel` leaves out the end said second. `zrazal oel zrawal` 5 or more (under `oel` the order changes nothing: `zrawal oel zrazal` is the same ray); `zrawal uel zrazal` more than 5 (5 said second → left out); `zruwal oel zrazal` 5 or less / at most 5; `zruwal uel zrazal` less than 5; `zrazal oem zrawal` about 5 or more. On a count: `zazozon dogozelx grazal oel grawal vayebel.`; −∞ = no lower limit (`zogozelx gruwal oel grazal` up to five cats). Ranks: ends = last place `growal` / first place `growul` (`zrodol oel zrowal` 2nd through last). Both ends the same kind of number: ±∞ is an amount, first and last place are ranks → a rank runs to the last place, not to infinity; an end with no digits is still an end (`zral oel zrazal`). Not a ray: a rank join on one number (`zrazal zol` only 5 matters, `zrazal zaol` start with 5). -->
 
 English *5 or more* and *less than 5* each describe a **ray**: a band with only one end. Write it as a [range](/ranges#number-ranges) whose other end is infinity: `zrawal` (+∞) or `zruwal` (−∞), the [digitless exponents](special-values.md#special-values). The same `oel` / `uel` rules apply, so `uel` leaves out the end said second. That gives you *at least*, *more than*, *at most*, and *less than* as one range each.
 
@@ -45,6 +45,8 @@ English *5 or more* and *less than 5* each describe a **ray**: a band with only 
 | **`zrazal oem zrawal`** | soft | *about 5 or more* |
 
 To build any of the four exact rays, ask two things. Is the 5 in? If it is, use `oel`; if it isn't, use `uel` and say the 5 second. Which side is open? For *more*, the other end is `zrawal`, and for *less* it's `zruwal`.
+
+Under `oel` both ends are in, so the order changes nothing: `zrawal oel zrazal` is also *5 or more*. The table gives the lower end first, the usual order.
 
 *More than 5* leaves the 5 out, so the 5 comes second and the range runs from +∞ down to 5. On a counted noun, both ends follow the noun as they do in any range of a count. Compare *five or more* with *more than five*:
 
