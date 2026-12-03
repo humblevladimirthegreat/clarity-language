@@ -342,7 +342,7 @@ x-Alazun | z-TOPIC | th-REPORTED | v-swim . y-statement | z-TOPIC | v-climb
 
 z-Azozon | NAME[d-sandwich | instead | d-salad] | v-see
 
-**-n** on the hook names the whole phrase; **`el`** would be *a salad instead of a sandwich*.
+**`-n`** on the hook names the whole phrase; **`el`** would be *a salad instead of a sandwich*.
 
 **Rule:** [Titled phrases](proper-names.md#titled-phrases)
 :::
@@ -426,7 +426,7 @@ z-Ahelan | v-kneel | th-relatedness-motive-for-a-while
 
 z-Alazun | th-CLUES.strong | v-fight
 
-**-l** says you could show the clues; **`theyom`** only describes them.
+**`-l`** says you could show the clues; **`theyom`** only describes them.
 
 **Rule:** [Evidence strength](evidentiality.md#evidence-strength)
 :::
@@ -438,7 +438,7 @@ z-Alazun | th-CLUES.strong | v-fight
 
 z-Alazun | th-NOTIONAL | v-walk
 
-**-m** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking.
+**`-m`** pictures the walking with no further purpose; **`theyul`** would be a rehearsal, to prepare for walking.
 
 **Rule:** [Follow-up endings (NOTIONAL)](notional.md#follow-up-endings-notional)
 :::
@@ -462,7 +462,7 @@ anyway | z-Ahelan | v-walk
 
 y-question | [d-cookie-x | g-how-many] | z-Azozon | v-see
 
-**-r** on the count marker asks *how many?*; **`ro`** would ask *which place?*
+**`-r`** on the count marker asks *how many?*; **`ro`** would ask *which place?*
 
 **Rule:** [How many?](digitless-exponents.md#how-many)
 :::
@@ -474,7 +474,7 @@ y-question | [d-cookie-x | g-how-many] | z-Azozon | v-see
 
 z-Alazun | v-sit | h-episode-event-ALLOW-rule
 
-**-l** is permission from a rule; **-m** is a person granting it.
+**`-l`** is permission from a rule; **`-m`** is a person granting it.
 
 **Rule:** [Someone over the act](permission-consent.md#permission)
 :::
@@ -546,7 +546,7 @@ z-Azozon | th-hope | v-walk
 
 z-knife | g-competence-met-for-a-while-STAYING-SETTLED
 
-**-l** says the feeling has settled in; **-r** would be a flash that will pass.
+**`-l`** says the feeling has settled in; **`-r`** would be a flash that will pass.
 
 **Rule:** [How long the feeling lasts](feelings.md#feeling-duration)
 :::
@@ -558,7 +558,7 @@ z-knife | g-competence-met-for-a-while-STAYING-SETTLED
 
 z-Alazun | th-MIRATIVE | v-fight
 
-**-m** is the ordinary *it turns out*; **-l** overturns a firm expectation.
+**`-m`** is the ordinary *it turns out*; **`-l`** overturns a firm expectation.
 
 **Rule:** [It turns out](mirative.md#mirative)
 :::
@@ -582,7 +582,7 @@ The role the act is done in sits on `/h/`; `/ɡ/` on Alazun would say Alazun **i
 
 z-Azozon | th-WANT-lasting | v-walk
 
-**-l** keeps coming back; **-m** holds only through these days.
+**`-l`** keeps coming back; **`-m`** holds only through these days.
 
 **Rule:** [Want](want-and-decide.md#want)
 :::
@@ -606,7 +606,7 @@ Inside braces, **`hogugem`** reaches only that chunk.
 
 z-Alazun | [h-exactly-like | bl-duck] | v-walk
 
-**-l** locks an exact match; **-m** is resemblance.
+**`-l`** locks an exact match; **`-m`** is resemblance.
 
 **Rule:** [Exactly like](exactly-like.md#exactly-like)
 :::
@@ -654,17 +654,17 @@ z-Alazun | [h-including | bl-Ahelan] | v-walk
 
 z-Alazun | g-french
 
-Belonging takes **-m**; **-n** is the named country.
+Belonging takes **`-m`**; **`-n`** is the named country.
 
 **Rule:** [Place-name roots](place-name-roots.md#place-name-roots)
 :::
 
-**28.** *Who cooks?* (nobody does) `yal yel zar vuguyol.` or `yel yal ? zar vuguyol.`
+**28.** *Who cooks?* (nobody does) `yal yel ?zar vuguyol.` or `yel yal ?zar vuguyol.`
 
 ::: details Show answer
-`yal yel zar vuguyol.`
+`yal yel ?zar vuguyol.`
 
-y-statement | y-question | z-wh | v-cook
+y-statement | y-question | ?z-wh | v-cook
 
 The statement word first makes it rhetorical; **`yel yal`** is a quiz that wants the answer said.
 
@@ -702,7 +702,7 @@ z-Ahelan | v-tell | b-Alazun | d-lest-clause | v-climb
 
 in.other.words.open | z-Alazun | v-cry
 
-Open **-m** offers one of several ways to say it; **`ol`** is *in other words*, the one rewording.
+Open **`-m`** offers one of several ways to say it; **`ol`** is *in other words*, the one rewording.
 
 **Rule:** [Opening a sentence with a hook](discourse-hooks.md#discourse)
 :::
@@ -738,7 +738,7 @@ A rank on `/h/` (**`ro`**) counts which time the event happens; **`ra`** would b
 
 z-Alazun | v-walk | [out-of | b-catastrophe]
 
-The landmark's **-m** picks the abstract sense; **-l** would be a real bomb.
+The landmark's **`-m`** picks the abstract sense; **`-l`** would be a real bomb.
 
 **Rule:** [Abstract landmarks](abstract-landmarks.md#abstract-landmarks)
 :::

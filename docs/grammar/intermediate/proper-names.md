@@ -460,7 +460,7 @@ With **`aon`**, the verb and its landmark together are the title; with **`aol`**
 
 z-Alazun | d-Azozon.instance | v-see
 
-**-ln** is one thing the name applies to; **-n** is the brand itself.
+**`-ln`** is one thing the name applies to; **`-n`** is the brand itself.
 :::
 
 **2.** *Ahelan performs Emergency.* (the titled drill) `zahelan vemavan.` or `zahelan vemaval.`
@@ -470,7 +470,7 @@ z-Alazun | d-Azozon.instance | v-see
 
 z-Ahelan | v-Emavan
 
-**-n** on the verb names that titled event; **-l** is the root's everyday sense.
+**`-n`** on the verb names that titled event; **`-l`** is the root's everyday sense.
 :::
 
 #### Fix it {#intermediate-fix-it}
@@ -482,5 +482,5 @@ z-Ahelan | v-Emavan
 
 z-Uhaha-x-Ebahen | v-sit
 
-A hyphenated name is one word joined with **`x`**; two **-n** words in the same role are two named things.
+A hyphenated name is one word joined with **`x`**; two **`-n`** words in the same role are two named things.
 :::

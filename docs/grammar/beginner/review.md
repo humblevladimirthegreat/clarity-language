@@ -294,7 +294,7 @@ z-sandwich | [near | b-speaker]
 
 education
 
-*Education* is the abstract sense of the root, so it takes **-m**; `uzahal` is a *school*.
+*Education* is the abstract sense of the root, so it takes **`-m`**; `uzahal` is a *school*.
 
 **Rule:** [First mention, abstract](word-endings.md#abstract-m)
 :::
@@ -414,7 +414,7 @@ A wood basket is a kind of basket, so *basket* comes last; `zabowaxulol` would b
 
 y-Ahelan | y-soft-prohibition | v-run
 
-**-m** asks softly; **`yul`** is a firm *don't*.
+**`-m`** asks softly; **`yul`** is a firm *don't*.
 
 **Rule:** [Standing behind or offering softly](firm-soft.md#firm-or-soft-act)
 :::
@@ -462,7 +462,7 @@ z-Alazun | g-angry-th-episode
 
 z-Ahelan | v-cook | [th-physical-ought-tryout | bl-←episode-agent.self]
 
-**-r** is a tryout; **`thobathem`** would be unasked advice, not a try.
+**`-r`** is a tryout; **`thobathem`** would be unasked advice, not a try.
 
 **Rule:** [Ought for a sake](ought-for-a-sake.md#sake-force)
 :::
@@ -474,7 +474,7 @@ z-Ahelan | v-cook | [th-physical-ought-tryout | bl-←episode-agent.self]
 
 z-Azozon | h-still | v-walk
 
-**-m** says it goes on and could change; **`hawur`** would say it is about to end.
+**`-m`** says it goes on and could change; **`hawur`** would say it is about to end.
 
 **Rule:** [Already, still, not yet, no longer](already-still-yet.md#stage-of-change)
 :::
@@ -486,7 +486,7 @@ z-Azozon | h-still | v-walk
 
 z-Azozon | v-departure | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
 
-**-l** says the speaking broke a rule Alazun could have kept; **-m** is a plain cause, with no fault claimed.
+**`-l`** says the speaking broke a rule Alazun could have kept; **`-m`** is a plain cause, with no fault claimed.
 
 **Rule:** [Fault](fault.md#fault)
 :::

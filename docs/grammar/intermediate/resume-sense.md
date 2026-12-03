@@ -340,7 +340,7 @@ z-Alazun | [d-teapot | g-blue] | v-carry . z-Ahelan | [d-something | g-←teapot
 
 z-Alazun | d-ceremony | v-see . z-Azozon | d-teapot | v-carry . z-Ahelan | d-←ceremony.pinned | v-see
 
-The teapot came up last, so **-rm** reaches back past it to the ceremony; **-rl** would be the teapot.
+The teapot came up last, so **`-rm`** reaches back past it to the ceremony; **`-rl`** would be the teapot.
 :::
 
 **2.** *Alazun carries a blue teapot. Azozon carries a black one.* `zalazun dedodal gobulol velobal. zazozon dwudel gubulel velobal.` or `zalazun dedodal gobulol velobal. zazozon dwuder gubulel velobal.`

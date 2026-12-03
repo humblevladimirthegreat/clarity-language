@@ -296,6 +296,6 @@ z-Azozon | v-sit-unable-temporary
 
 z-Ahelan | v-write-able
 
-With one named verb, fold *can* into it with **`x`** and **`a`**; **`hodaxal`** is for a *can* with no single verb.
+With one named verb, say *can* inside it with **`x`** and **`a`**; **`hodaxal`** is for a *can* with no single verb.
 :::
 

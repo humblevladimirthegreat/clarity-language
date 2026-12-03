@@ -241,7 +241,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *police* | `ebayol` | 👮 |
 | *page* | `obonol` | 📄 |
-| *Japanese* | `azabanam` | 🇯🇵 from *Japan flag*: belonging takes **-m** |
+| *Japanese* | `azabanam` | 🇯🇵 from *Japan flag*: belonging takes **`-m`** |
 | *exist* | `vuzuvem` | 🧍 from *stand*: being there |
 | **IDENTITY** | `orel` | 🪙 from *coin*: two faces, one substance |
 
@@ -373,7 +373,7 @@ y-question | z-police | v-exist
 
 z-Alazun | g-japanese
 
-A quality that describes the noun is a `/ɡ/` word right after it, and belonging to a country takes **-m**; on `/v/` the root would be a verb, something Alazun does.
+A quality that describes the noun is a `/ɡ/` word right after it, and belonging to a country takes **`-m`**; on `/v/` the root would be a verb, something Alazun does.
 :::
 
 **2.** *The guard is angry.* (the guard already mentioned) `zagayul gonumul.` or `zagayur gonumul.`

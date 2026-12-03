@@ -699,7 +699,7 @@ The mango stands first, so it covers *every ant*: one mango serves for all of th
 
 [z-watermelon | z-tomato | z-or-exactly-one]
 
-Closed **-l** means pick one of these; **-m** leaves the pick open.
+Closed **`-l`** means pick one of these; **`-m`** leaves the pick open.
 :::
 
 #### Fix it {#beginner-fix-it}
