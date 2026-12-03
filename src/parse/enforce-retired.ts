@@ -8,7 +8,8 @@ import { ConstructionError } from "./enforce.js";
 import type { RejectionId } from "./constructions.js";
 import type { HUnit, LexWord } from "./types.js";
 
-type RetiredId = Extract<RejectionId, `retired${string}`>;
+// `retiredSomeone` (**-n** on the neutral root, D-69) is its grammar row's, through the predicate it names (enforce-rows.ts).
+type RetiredId = Exclude<Extract<RejectionId, `retired${string}`>, "retiredSomeone">;
 
 /** A retired shape: the decision that closed it, and the test on a word (with its one content root) or on an `/h/` unit. */
 type Retired = { decision: string } & (
@@ -17,8 +18,6 @@ type Retired = { decision: string } & (
 );
 
 export const RETIRED: Record<RetiredId, Retired> = {
-  // **-n** on the neutral root is unassigned: *someone* is `zeyel zar` or a tag (joins.md#unspecified-member-r-phrase).
-  retiredSomeone: { decision: "D-69", word: (word, stemRoot) => stemRoot === CLOSED.neutral && word.ending === "n" },
   // The record and scroll roots are no channel: a record is REPORTED, a tale NOTIONAL (evidentiality.md#evidentiality).
   retiredChannelRoot: {
     decision: "D-42",

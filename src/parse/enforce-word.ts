@@ -3,12 +3,12 @@ import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
 import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
 import { enforceRetiredWord } from "./enforce-retired.js";
-import { enforceWordRow } from "./enforce-rows.js";
+import { enforceWordRejects, enforceWordRow } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
-import { joinHook, SEQUENCE_SERIES, STACKED_JOIN_R_POS, STACKED_R_EXEMPT_VOWELS } from "./series.js";
+import { joinHook, STACKED_JOIN_R_POS, STACKED_R_EXEMPT_VOWELS } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { slotAllows, type WordSlots } from "./word-slots.js";
@@ -246,17 +246,6 @@ function enforceClauseStandIn(word: LexWord): void {
   if (word.ending === "rl" || word.ending === "rm") throw new ConstructionError("standInClause", word.raw);
 }
 
-function enforceSequenceSeries(word: LexWord): void {
-  const family = word.family;
-  if (word.pos !== "x" || family.kind !== "joinMarker" || family.hook || word.ending !== "n") return;
-  if (!SEQUENCE_SERIES.has(family.series)) throw new ConstructionError("sequenceSeries", word.raw);
-}
-
-/** A `/th/` join takes `-l`, `-m` or `-r`: `-n` on it has no reading (join-limits.md#allowed-joins-by-pos). */
-function enforceStanceJoinEnding(word: LexWord): void {
-  if (word.pos === "th" && word.family.kind === "joinMarker" && word.ending === "n") throw new ConstructionError("stanceJoinNamed", word.raw);
-}
-
 /** Stacked range hook **-r** (`oer` / `uar` / `uor`) is only a range member between same-role words (ranges.md#ranges). `aor` / `aer` / `uer` with nothing on the right point back (extra noun); between same-role words `aor` / `uer` are range members. */
 export function enforceStackedHookR(word: LexWord, tokens: IToken[], i: number): void {
   if (word.family.kind !== "hook" || word.ending !== "r" || word.family.form.length < 3) return;
@@ -337,7 +326,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("holderHost", word, tables);
   // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers).
   if (holder && word.family.kind === "x" && word.family.rightRoots?.[0] === CLOSED.microphone) throw new ConstructionError("holderSeamSpeaker", word.raw);
-  enforceJoinPlural(word);
+  enforceWordRow("joinPlural", word, tables);
+  enforceWordRow("retiredSomeone", word, tables);
   enforceRetiredWord(word, stemRoot);
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
@@ -360,8 +350,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceStackedJoinR(word);
   enforceStandInRole(word);
   enforceClauseStandIn(word);
-  enforceSequenceSeries(word);
-  enforceStanceJoinEnding(word);
+  enforceWordRejects("sequenceSeries", word);
+  enforceWordRejects("stanceJoinNamed", word);
   if (family.kind === "x" && family.xFamily === "sake") {
     if (word.pos && !slotAllows(slots, "sake word", word.pos)) throw new ConstructionError("sakeSlot", word.raw);
     if (family.stanceVowel && family.stanceVowel.length > 1) throw new ConstructionError("sakeStackedVowel", word.raw);
@@ -469,17 +459,6 @@ function enforceTag(word: LexWord, slots: WordSlots): void {
   if (word.ending !== "l" && word.ending !== "r" && word.ending !== "m" && word.ending !== "n") throw new ConstructionError("tagEnding", word.raw);
   if (word.ending === "l" && word.family.kind === "tag" && word.family.vowels.length > 1) throw new ConstructionError("tagPairAssign", word.raw);
   if (word.plural && word.ending !== "r" && word.ending !== "n") throw new ConstructionError("tagPlural", word.raw);
-}
-
-/**
- * **-x** on a join: after **-r** on a noun slot, an unspecified group (`zarx`, joins.md#unspecified-member-r-phrase);
- * on a `/v/` join, one shared act, as on any verb (`zayan varx`, collectives.md#verbs-v).
- */
-function enforceJoinPlural(word: LexWord): void {
-  if (!word.plural || word.family.kind !== "joinMarker") return;
-  if (word.reading === "join" && word.ending === "r" && (word.pos === "z" || word.pos === "d" || word.pos === "b")) return;
-  if (word.reading === "join" && word.pos === "v") return;
-  throw new ConstructionError("joinPlural", word.raw);
 }
 
 /** A digit-string label with digits takes **-x** for the group English pluralizes: `z_90x` *the ’90s* (digit-strings.md#plural-labels). */

@@ -23,7 +23,7 @@ const tables = createClassifyTables(
 );
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
-const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides"];
+const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides"];
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
 const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
@@ -164,6 +164,15 @@ describe("enforce-rows: the dispatcher", () => {
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an"), "discourse"), true);
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an"), "clause"), false);
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an")), false);
+  });
+});
+
+describe("enforce-rows: a join's series", () => {
+  it("reads a join's series as its root and as its member of parser.JOIN_SERIES", () => {
+    const xon = { raw: "xon", pos: "x", ending: "n", family: { kind: "joinMarker", series: "o" } } as never;
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["n"] }, xon), true);
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["n"] }, xon), false);
+    assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "n", family: { kind: "hook", form: "an" } } as never), false);
   });
 });
 

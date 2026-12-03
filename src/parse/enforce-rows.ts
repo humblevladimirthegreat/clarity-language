@@ -4,6 +4,7 @@
 // (enforce-structure.ts) hand over the word and name no row. A `word` row is still run by its id (`enforceWordRow`).
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
+import { CLOSED } from "../closed-roots.js";
 import { GRAMMAR_SETS, type SetName } from "../grammar/sets.generated.js";
 import type { ConstructionRow, Partner, Position, Scope, Slot } from "../grammar/types.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn } from "./classify.js";
@@ -23,6 +24,14 @@ const PREDICATES: Record<string, WordPredicate> = {
   isNonHostSeam,
   // A same-role word: the classifier reads the root that way only in a clause (same-role-words.md), and no slot field names a reading.
   isSameRoleWord: (word) => word.reading === "sameRole",
+  // `-x` on a join: after `-r` on a noun slot (`zarx`), or on a `/v/` join (`varx`); no slot field says *plural*, or an
+  // either-or by letter on the ending (joins.md#unspecified-member-r-phrase, collectives.md#verbs-v).
+  enforceJoinPlural: (word) =>
+    Boolean(word.plural) &&
+    word.family.kind === "joinMarker" &&
+    !(word.reading === "join" && ((word.ending === "r" && ["z", "d", "b"].includes(word.pos ?? "")) || word.pos === "v")),
+  // `-n` on the neutral root (D-69): no slot field names a closed root.
+  retiredSomeone: (word) => word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.neutral && word.ending === "n",
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
@@ -38,6 +47,7 @@ const hookForm = (word: LexWord): string | undefined =>
  * says which part, so the set does; a set not listed here is a build error that names the row.
  */
 const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>> = {
+  "parser.JOIN_SERIES": (word) => (word.family.kind === "joinMarker" ? word.family.series : undefined),
   "parser.POINT_BACK_HOOKS": hookForm,
   "parser.TIME_HOOKS": hookForm,
   "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
@@ -85,10 +95,11 @@ function rejectionRow(id: string, shape: ConstructionRow["shape"]): RejectionRow
   return row as RejectionRow;
 }
 
-/** A word's root as a `Slot` reads it: a hook's vowels, a one-root content word's root. */
+/** A word's root as a `Slot` reads it: a hook's vowels, a join's series (`o` in `xon`), a one-root content word's root. */
 function slotRoot(word: LexWord): string | undefined {
   const family = word.family;
   if (family.kind === "hook") return family.form.slice(0, -1);
+  if (family.kind === "joinMarker") return family.series;
   if (family.kind === "content" && family.roots.length === 1) return family.roots[0];
   return undefined;
 }
@@ -189,6 +200,18 @@ export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables
   const predicate = row.predicate ? PREDICATES[row.predicate] : undefined;
   if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate ?? "(none)"}`);
   if (predicate(word, tables)) throw new ConstructionError(row.rejection, word.raw);
+}
+
+/**
+ * Shape `word` whose slots name the words it rejects (the joins rows: `sequenceSeries` lists the five series that take
+ * no sequence `-n`), on any word: the parser raises the row's rejection when a slot picks the word out. `enforceWordRow`
+ * reads a row with no predicate the other way, its slots naming what the word may be (the hooks rows); no row field
+ * says which, so the site picks.
+ */
+export function enforceWordRejects(id: string, word: LexWord): void {
+  const row = rejectionRow(id, "word");
+  if (row.predicate || !row.slots?.length) throw new Error(`grammar row ${id}: a word row read by its rejected words names them in its slots and has no predicate`);
+  if (row.slots.some((slot) => slotMatches(slot, word))) throw new ConstructionError(row.rejection, word.raw);
 }
 
 /**
