@@ -39,7 +39,9 @@ function rejectionOf(text: string): string | undefined {
 describe("enforce-rows: the rows' witnesses", () => {
   for (const id of PARSER_ROWS) {
     const row = rows.find((r) => r.id === id);
-    it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, id));
+    // The -n hook rows (`hook.an`, …) share one rejection id.
+    const rejection = id.startsWith("hook.") ? "discourseHookCall" : id;
+    it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, rejection));
     if (!row) continue;
     for (const text of row.accept) it(`${id} accepts ${text}`, () => assert.equal(rejectionOf(text), undefined));
     for (const reject of row.reject) {

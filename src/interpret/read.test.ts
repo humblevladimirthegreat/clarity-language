@@ -1392,8 +1392,7 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual(valuesOf("zalazun veruvol. xahom zalazun vezuvel.", "unit:linker"), { ending: "m", gloss: "therefore" });
     assert.deepEqual(valuesOf("zalazun veruvol. el zalazun vezuvel.", "edge:hook"), { job: "replace" });
     assert.deepEqual(valuesOf("zalazun veruvol. aol zalazun vezuvel.", "edge:hook"), { job: "goFurther" });
-    // A hook with no row in closed-words.csv (`an` at the front) keeps its gloss, series and ending.
-    assert.deepEqual(valuesOf("zalazun veruvol. an zalazun vezuvel.", "edge:hook"), { ending: "n", series: "a", gloss: "additionally.named" });
+    // A discourse hook on -n (`an` at the front) is rejected (discourse-hooks.md#discourse), so every edge hook has a row.
     assert.deepEqual(valuesOf("zalazun veruvol xal ul zazozon vezuvel.", "hookJob:discourse"), { job: "except" });
     assert.deepEqual(valuesOf("zalazun veruvol. yaor.", "edge:polar"), { series: "ao", ending: "r", gloss: "yes-for-now" });
     assert.deepEqual(valuesOf("zalazun veruvol thahum blarl zazozon vehohel.", "lexReading:standIn", 0), { series: "a", ending: "rl", gloss: "that-clause" });

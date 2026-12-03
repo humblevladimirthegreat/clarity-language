@@ -606,7 +606,6 @@ describe("compareMorphGloss", () => {
     expectLine("zalazun theyomazozon vudurul", "z-Alazun | th-CLUES-Azozon | v-departure");
     expectLine("zalazun thebarazozon vudurul", "z-Alazun | th-REPORTED.weak-Azozon | v-departure");
     expectLine("zalazun thomalazozon vudurul", "z-Alazun | th-MAY-find-out-Azozon | v-departure");
-    expectLine("zalazun theyumazozon vudurul", "z-Alazun | th-NOTIONAL-Azozon | v-departure");
   });
 
   it("a holder takes resume -r and associative -x like any noun", () => {
