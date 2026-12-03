@@ -46,14 +46,14 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 
 ### Follow-up endings (MAY) {#follow-up-endings-may}
 <a id="settled-to-passing"></a>
-<!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't chase it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
+<!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 
 After a guess, English often adds what you mean to do about it: *I'll find out*, or *who knows*. In Ageben the ending on MAY says this, so the guess and your follow-up are one word. There are three follow-ups, on `-l`, `-m` and `-r`. With `-n`, the word is an ordinary name.
 
 | Ageben | Use | English | Same root as | Cue |
 |--------|-----|---------|--------------|-----|
 | **`thomal`** | could be, and you are committed to settling it | *may, I'll find out* / *let's find out* | `omal` *thought* | 💭: balloon plus a magnifying glass (`-l` the full run) |
-| **`thomam`** | could be, and you'll take the answer if it comes, but won't chase it | *may* / *could be* / *may, we'll see* | `omal` *thought* | 💭: balloon left to float until the answer comes (`-m` middle) |
+| **`thomam`** | could be, and you'll take the answer if it comes, but won't go looking for it | *may* / *could be* / *may, we'll see* | `omal` *thought* | 💭: balloon left to float until the answer comes (`-m` middle) |
 | **`thomar`** | could be, as a passing thought you are not pursuing right now | *may, who knows* | `omal` *thought* | 💭: balloon drifting off (`-r` ≈ right now) |
 
 Here's the same guess with each ending:
@@ -254,7 +254,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 
 z-Alazun | th-MAY | d-cookie | v-throw
 
-*We'll see* is **`thomam`**, the middle of the settled-to-passing scale: you'll take the answer if it comes, but won't chase it.
+*We'll see* is **`thomam`**, the middle of the settled-to-passing scale: you'll take the answer if it comes, but won't go looking for it.
 :::
 
 **2.** *Azozon may be fighting Alazun, I'll find out.*

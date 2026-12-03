@@ -107,7 +107,7 @@ For something B made, use a role compound, a word built on an event's root that 
 >
 > "Alazun builds. Azozon sees what Alazun built."
 
-`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words). After a verb or at the start of a sentence there is no thing for B to use, so in a sentence of its own, `om` + `/b/` is not a sentence there. In `zodozel om bazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence. For someone's act (*Azozon's walk*), say the act as its own sentence, then [point back to it](pronouns.md#resume-r) with the verb's own stem and `-r`, the way two sentences do the work of an English *who* clause:
+`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words). After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` can't go there: what you get is not a sentence at all. In `zodozel om bazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence. For someone's act (*Azozon's walk*), say the act as its own sentence, then [point back to it](pronouns.md#resume-r) with the verb's own stem and `-r`, the way two sentences do the work of an English *who* clause:
 
 > `zazozon vowurol. zalazun dowuror vayebel.`
 >

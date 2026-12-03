@@ -41,7 +41,7 @@ Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a p
 
 PLAN is about the whole sentence. Next to another word about the whole sentence, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which)).
 
-#### Endings: map resolution
+#### Endings: how much of the plan is worked out
 <a id="plan-map-resolution"></a>
 <a id="plan-endings"></a>
 
