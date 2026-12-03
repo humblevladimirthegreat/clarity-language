@@ -1323,6 +1323,13 @@
       "docs/grammar/"
     ]
   },
+  "src/interpret/read-carried.test.ts": {
+    "hash": "fb008c844d69",
+    "reads": [
+      "docs/grammar",
+      "docs/grammar/"
+    ]
+  },
   "src/interpret/read-clauses.test.ts": {
     "hash": "aaf9e43c853b",
     "reads": []
@@ -1336,7 +1343,7 @@
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "1996e4305768",
+    "hash": "61b5e182d229",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
