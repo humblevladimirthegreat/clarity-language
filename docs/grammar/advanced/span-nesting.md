@@ -3,6 +3,8 @@ band: advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #close-forms-complete-editorial-close-all: 1 rejection
 Inbound links: npm run page-refs -- span-nesting.md
 -->
 
