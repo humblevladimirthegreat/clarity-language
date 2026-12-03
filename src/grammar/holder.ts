@@ -25,10 +25,16 @@ export const grammar = {
         rules: [{ head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
       },
       status: "allowed",
-      cite: {
-        anchor: "holder.md#naming-a-holder",
-        quote: "Keep the channel's own last letter (`-l`, `-m`, or `-r`) and write the name straight after it: `theyom` plus `azozon` is `theyomazozon`.",
-      },
+      cite: [
+        {
+          anchor: "holder.md#naming-a-holder",
+          quote: "Keep the channel's own last letter (`-l`, `-m`, or `-r`) and write the name straight after it: `theyom` plus `azozon` is `theyomazozon`.",
+        },
+        // `theyonazozon` reads only as an unlisted compound, which the row check counts as rejected (second sitting).
+        { anchor: "holder.md#naming-a-holder", quote: "The name keeps its own `-n` at the end, and `-n` is never a seam." },
+        // The generic pronoun's own rule (pronouns.md#generic-pronoun) holds in the seam.
+        { anchor: "holder.md#naming-a-holder", quote: "The generic pronoun takes no `-x`." },
+      ],
       accept: [
         "zalazun theyomazozon vudurul.",
         "zalazun thebamazozon vudurul.",
@@ -48,6 +54,8 @@ export const grammar = {
       ],
       reject: [
         "theyomeyenx zalazun vudurul.",
+        "zalazun theyomeyenx vudurul.",
+        "zalazun theyonazozon vudurul.",
         { text: "zalazun theyomwar vudurul.", rejection: "holderSeamW" },
         { text: "zalazun theyomuwen vudurul.", rejection: "holderSeamSpeaker" },
       ],
@@ -97,12 +105,18 @@ export const grammar = {
       slots: [{ letters: ["th"], endings: ["l", "m", "r"] }],
       predicate: "isNonHostSeam",
       status: "allowed",
-      cite: {
-        anchor: "holder.md#what-the-holder-covers",
-        quote: "Only the seven channels and MAY take a holder",
-      },
+      cite: [
+        { anchor: "holder.md#what-the-holder-covers", quote: "Only the seven channels and MAY take a holder" },
+        {
+          anchor: "holder.md#what-the-holder-covers",
+          quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on",
+        },
+        // `theguyomazozon` reads only as an unlisted compound, which the row check counts as rejected (second sitting).
+        { anchor: "holder.md#what-the-holder-covers", quote: "is the holder with WANT (someone else's want, on a later page), never with `theguyom`." },
+      ],
       accept: ["zalazun theyomazozon vudurul.", "zalazun thomamazozon vudurul.", "zazozon thebamazozon thagom vowurol."],
       reject: [
+        "zalazun theguyomazozon vudurul.",
         { text: "zalazun thagomazozon vudurul.", rejection: "holderHost" },
         { text: "zalazun thememazozon vudurul.", rejection: "holderHost" },
       ],
@@ -316,4 +330,43 @@ export const grammar = {
     { family: "stance", member: "channel", ref: "stance.channel" },
     { family: "notional", ref: "notional" },
   ],
+  prose: {
+    judged: ["holder.md"],
+    noise: [
+      { anchor: "holder.md#whose-view", quote: "so you never report someone's mind without saying how you know it", why: "the page's summary of the holder seam; the form rule is `holderHost`'s" },
+      { anchor: "holder.md#naming-a-holder", quote: "A holder has no root of its own to remember", why: "a learning remark; no form is ruled out" },
+      { anchor: "holder.md#naming-a-holder", quote: "This is the only way to name a holder, so you can never report someone's view without saying how you know it.", why: "a design remark; the form rule is `holderHost`'s" },
+      { anchor: "holder.md#naming-a-holder", quote: "and `-r` when you could only gesture at it", why: "a reading of the grade, not a rule on forms" },
+      { anchor: "holder.md#naming-a-holder", quote: "which your later claims keep when they have no channel of their own", why: "describes carry forward, which the family's `carries` states" },
+      { anchor: "holder.md#naming-a-holder", quote: "Every holder so far was a name on `-n`.", why: "a remark on the examples so far" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "works the same way: the holder makes it someone else's feeling", why: "*no* names a feeling kind; a reading claim" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "A standalone stance join such as `thul` *no judgment* goes to the holder too", why: "*no* is the gloss of `thul`; a reading claim" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "Here *no judgment* is Azozon's, like any other stance word under the holder.", why: "*no* is the gloss of `thul`; a reading claim" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "To take no view yourself, say it in a sentence of its own, with no holder.", why: "advice on what to write" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "With no holder you assert that fact.", why: "a reading claim; no form is ruled out" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "so a sweeping *never* or *always* covers only the times you both remember", why: "the absolutes are quoted English; a reading claim" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "You can't know the listener's memory, only claim the view is shared", why: "a reading claim about MEMORY" },
+      { anchor: "holder.md#what-the-holder-covers", quote: "The first sake word has no holder, so it is yours.", why: "a reading claim about an example" },
+      { anchor: "holder.md#intermediate-ageben-to-english", quote: "Ahelan told, and Azozon takes no view on it", why: "an exercise answer" },
+      { anchor: "holder.md#intermediate-ageben-to-english", quote: "is Azozon's, not yours", why: "an exercise answer" },
+      { anchor: "holder.md#intermediate-pick-one", quote: "the plan stays yours", why: "an exercise answer" },
+    ],
+    pending: [
+      {
+        anchor: "holder.md#naming-a-holder",
+        quote: "A holder on MAY carries too, but the MAY itself covers only its own sentence.",
+        why: "no field states it: the family's `carries` has no field for a seam host whose own frame stops at its sentence while the holder it hosts carries",
+      },
+      {
+        anchor: "holder.md#what-the-holder-covers",
+        quote: "a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation",
+        why: "no field states it: no field names the part of a hinge member (the expectation) a holder right before it takes",
+      },
+      {
+        anchor: "holder.md#what-the-holder-covers",
+        quote: "a dependent with its own seam word switches holder for that sentence only",
+        why: "no field states it: the family's `carries` has no field for where a carried holder stops (a dependent's own seam word)",
+      },
+    ],
+  },
 } satisfies GrammarFile;
