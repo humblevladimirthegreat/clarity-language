@@ -40,7 +40,7 @@ The table has one row for each marker, with the marker's written symbol in paren
 
 **Compare with:** noun [`-x`](/plurality) names a group of things. Digitless `ra` names a count or amount above one without saying how many. Both may sit on the same noun (`zogozelx gral`). For plain English *some cats*, `-x` on the noun is enough (`zogozelx vuzuvem.`); add `gral` when the amount being more than one is what you mean.
 
-A digitless number can also be [hosted](/clause#extra-nouns): a `bl` word placed right after its host, the word it completes. Right after a channel, the word that says how you know, it is a time offset: **`blral`** is *later* and **`blrul`** is *earlier*, with no amount claimed. A hosted number keeps its `bl` in writing too (`bl+` for `blral`), and its `l` is a [beat of its own](phonotactics.md#syllabic-l).
+A digitless number can also be [hosted](/clause#extra-nouns): a `bl` word placed right after its host, the word it completes. The example below hosts one on a word that says how you know something, there *from memory*. In that place the number is a time offset with no amount claimed: the positive marker `ra` gives **`blral`** *later*, and the negative marker `ru` gives **`blrul`** *earlier*. A hosted number keeps its `bl` in writing too (`bl+` for `blral`), and its `l` is a [beat of its own](phonotactics.md#syllabic-l).
 
 > `zazozon thevum blrul vowurol.`
 >
@@ -91,7 +91,7 @@ Put `-l` back and the word still brings in an unnamed amount, but now it says th
 >
 > "Azozon sees more than one of them."
 
-In a [fill-ask](/questions#fill-ask-r), a question that leaves a blank for the listener to fill, the `-r` word is that blank: *how many?*.
+In a question, the same word asks *how many?*, which the next section teaches:
 
 > `yel drar zazozon vayebel.`
 > y-question | d-how-many | z-Azozon | v-see
@@ -101,7 +101,7 @@ In a [fill-ask](/questions#fill-ask-r), a question that leaves a blank for the l
 A digitless `-r` never repeats a number. To repeat a number already given, keep at least one digit (`drager`), as in [number endings](number-markers.md#number-endings), where `-r` with a digit is a resume: it points back to a number already stated.
 
 ### How many? {#how-many}
-<!-- Agent summary: ask for a number = number word with no digits and ending `-r` (written `=` after the role letter): the blank of a fill-ask, as `zar` is for *who?*. Marker = the kind of number asked for: `grar` (`g=+`) *how many?* / *how much?*; `gror` (`g=#`) *which place?* (floor, chapter); `grer` (`g=_`) *what number?* (phone, room). `yel dogozelx grar zazozon vayebel.`; `yel el bror zalazun vehohel.`; `yel drer zazozon vayebel.` Answer: the number as a citation (`yal ragel.`), with the counted noun (`yal ogozelx gragel.`), or a full sentence. Outside a question the same word = *some number* (`zazozon drar vayebel.`). Repeat a number already given → keep a digit (`drager`). Cue: `-r` names this member; marker vowel = count, place, or code. -->
+<!-- Agent summary: ask for a number = number word with no digits and ending `-r` (written `=` after the role letter): the blank of a fill-ask, as `zar` is for *who?*. Marker = the kind of number asked for: `grar` (`g=+`) *how many?* / *how much?*; `gror` (`g=#`) *which place?* (floor, chapter); `grer` (`g=_`) *what number?* (phone, room). `yel dogozelx grar zazozon vayebel.`; `yel el bror zalazun vehohel.`; `yel drer zazozon vayebel.` Answer: the number as a citation (`yal ragel.`), with the counted noun (`yal ogozelx gragel.`), or a full sentence. Outside a question the same word = *some number* (`zazozon drar vayebel.`). Cue: `-r` names this member; marker vowel = count, place, or code. -->
 
 To ask for a number, write a [number word](/numbers) with no digits and the `-r` ending (written `=` after the role letter). That empty number is the blank, the same way `zar` is the blank for *who?*: in a [fill-ask](/questions#fill-ask-r), a word in `-r` asks the listener to name the member it stands for. The marker says which kind of number you want. (cue: `-r` names this member; the marker vowel says count, place, or code)
 
@@ -134,7 +134,7 @@ With `re` you ask for a code or label, such as a phone number or a room number:
 
 Answer with the number as a [citation](/word-endings#citation-forms) (`yal ragel.` *Three.*), with the counted noun (`yal ogozelx gragel.` *Three cats.*), or with a full sentence.
 
-**Compare with:** outside a question, the same word is *some number* (`zazozon drar vayebel.` *Azozon sees some number of them*). To repeat a number already given, keep a digit: `drager` ([above](#digitless)).
+**Compare with:** outside a question, the same word is *some number* (`zazozon drar vayebel.` *Azozon sees some number of them*).
 
 ### How big? How fast? {#how-big}
 <!-- Agent summary: how much of a quality = the same blank on `/w/`, `wrar`, immediately before the adjective or adverb: `yel wrar gelazem zodozel.` *how big?*; `yel wrar hadurom zodozel veruvol.` *how fast?* Other role letters take the same blank (marker, no digits, `-r`): `hrar` *how many times?* (`yel hrar zodozel veruvol.`). `har` ≠ that blank: a restrictor, not a number, *sometimes*, or *when?* in a question (`yel har zodozel veruvol.`). -->

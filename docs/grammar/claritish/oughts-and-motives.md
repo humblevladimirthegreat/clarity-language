@@ -82,7 +82,7 @@ The last letter of the word is its ending, and here the endings have two differe
 
 | Ending | Prescription (why your advice is welcome) | Motive (when the payoff comes) |
 |--------|-------------------------------------------|--------------------------------|
-| `-l` | they invited this kind of move | serves the need over time |
+| `-l` | they invited this kind of advice | serves the need over time |
 | `-m` | your own offer, unasked | for a while, such as this week or this project (the most common) |
 | `-r` | worth a try, to see whether it helps | right away |
 
@@ -96,7 +96,7 @@ The prescription endings answer a question the listener might fairly ask: *why a
 
 With `thowethel`, they invited it. Maybe they asked what would help you follow the meetings, or they've told you before to say what you need, and an invitation like that still applies. With `thowethem`, nobody asked, and you're offering the idea because the agenda would help you understand what's coming. With `thowether`, you're proposing a tryout: send it once, and you'll both see whether it helps.
 
-The ending says why you're making the move, not whether it will work. A tryout, for example, makes no claim that the idea is right. It only proposes finding out.
+The ending says why you're giving the advice, not whether it will work. A tryout, for example, makes no claim that the idea is right. It only proposes finding out.
 
 If you can't tell whether they invited it, then it wasn't a clear invitation, so `-l` doesn't fit: use `-m` for your own offer, or `-r` if you're proposing a tryout. And if your *should* is none of the three, neither invited, nor an offer of your own, nor a tryout, leave the ought word off and say the rest in plain English.
 
@@ -116,7 +116,7 @@ Because the columns differ, the same letter can mean two different things on one
 > Let's have lunch on Fridays `thawethel`.  
 > We have lunch on Fridays `thawethol`.
 
-Both end in `-l`. In the first, a coworker invited this kind of move, perhaps by saying they'd like to see more of you, so the suggestion is welcome. In the second, the lunches are already happening, and the `-l` says they serve your sense of connection over time.
+Both end in `-l`. In the first, a coworker invited a suggestion like this one, perhaps by saying they'd like to see more of you, so it is welcome. In the second, the lunches are already happening, and the `-l` says they serve your sense of connection over time.
 
 > Let's have lunch on Friday `thawether`.  
 > We had lunch on Friday `thawethor`.

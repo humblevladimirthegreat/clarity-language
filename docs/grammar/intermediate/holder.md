@@ -61,7 +61,7 @@ To give Azozon's view instead, join the name onto the channel. Keep the channel'
 >
 > "I gather Azozon thinks Alazun left."
 
-The letter the name is joined after is the **seam**, and the joined word is the seam word. Now the leaving is what Azozon thinks, and CLUES says how you know that Azozon thinks so. (cue: the name hangs off the way you know it) This is the only way to name a holder, so you can never report someone's view without saying how you know it.
+The letter the name is joined after is the **seam**, and the joined word is the seam word. Now the leaving is what Azozon thinks, and CLUES says how you know that Azozon thinks so. A holder has no root of its own to remember: the name is attached to the word that says how you know. This is the only way to name a holder, so you can never report someone's view without saying how you know it.
 
 The name can go on any channel, the `/th/` words that say how you know, or on [MAY](/knowing#may), the word for a guess. With REPORTED you heard about their view, and with MAY you're guessing at it:
 

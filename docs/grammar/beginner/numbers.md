@@ -79,7 +79,7 @@ To change the count, change the digit syllable. With `ge` Azozon sees three book
 
 A number with more digits is still one word: one syllable per digit, left to right. *Twenty* is `g` + `ra` + `do` + `mo` + `l`: **`gradomol`**. In the same way *twelve* is `grabadol`, and *105* is `grabamozal`, with `mo` for the zero in the middle.
 
-Other words stress their first syllable ([rhythm and stress](/phonology#rhythm-and-stress)). A number word stresses its last digit instead, so `gradomol` takes its stress on *mo*.
+Other words stress their first syllable ([rhythm and stress](/phonology#rhythm-and-stress)). A number word stresses its last digit instead, so `gradomol` takes its stress on `mo`.
 
 On its own, outside a sentence (in a list, or as a reply), a number drops its role letter like any [citation](word-endings.md#citation-forms): **`ragel`** is *three*.
 
@@ -91,7 +91,7 @@ On its own, outside a sentence (in a list, or as a reply), a number drops its ro
 ### Ordinals {#ordinals}
 <!-- Agent summary: rank (which place in a series) = the count word with rank marker `ro` in place of `ra`, digits unchanged: `grobal` 1st, `grodol` 2nd, `grogel` 3rd. `danalx gragel` three books vs `danal grogel` the third book. `r` right after the role letter = a number word; no other word has a consonant there. Cues: `a` ≈ add (count), `o` ≈ rank. -->
 
-To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra` for the **rank marker** **`ro`**. The digits stay the same, so one changed vowel turns a count into a place. `grobal` is *the first*, **`grodol`** is *the second*, and `grogel` is *the third*.
+To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra` for the **rank marker** **`ro`**. The digits stay the same, so one changed vowel turns a count into a place. `grobal` is *the first*, `grodol` is *the second*, and `grogel` is *the third*.
 
 > `zanal grodol vuzuvem.`
 > [z-book | g-2nd] | v-exist

@@ -36,7 +36,7 @@ You have three kinds already. A [plan bar](/bars#bars) ranks against what a plan
 
 One way to learn the table is in four groups. The sake bars, the channel bars and PLAN are the ones you know. FORMER and NOTIONAL rank against how things were or how you imagine them, and WANT and the speaker-attitude words against what you want, hope or fear. The ability word and the say words (requirement, permission, consent) rank against what can be done or what someone has a say over. These have their own section at the end of the page, and hopes and fears are shown there with them.
 
-Start with a channel bar. MEMORY right before `zol` is what your memory led you to expect:
+Start with a channel bar. In this sentence MEMORY stands right before `zol`, and as the bar it is what your memory led you to expect:
 
 > `zazozon thevum zol gelazem.`
 >

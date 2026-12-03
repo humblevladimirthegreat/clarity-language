@@ -116,7 +116,7 @@ A clause may follow the shout: `yrobal zahelan vrobal.` is *First! Ahelan comes 
 
 The endings still apply. `-m` makes the amount approximate (`yragem` *about three more!*), `-n` is a named call, and `-r` with a digit resumes the value of an earlier shout.
 
-**Compare with:** statement / question / command words in the [speech-act section](/firm-soft#firm-or-soft-act).
+**Compare with:** the statement, question, and command words in the [speech-act section](/firm-soft#firm-or-soft-act) are `/y/` words too, but they say what kind of act the sentence is. A number shout says nothing about the act, so it can stand before one of them or be a whole turn alone.
 
 ### A number as a list label {#number-as-discourse-marker-by-marker}
 <!-- Agent summary: number on `/x/` = list label or cited label, outside the sentence's own roles. Marker = how the point stands toward the other points: `ro` (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra` (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru` (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re` (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`). Marker never says for or against: say that in ordinary words or with evidentiality on the claim. Endings: `-l` newly stated item, `-r` as in (N) above (needs a digit; digitless `xror` = blank), `-n` titled item name, `-m` around item N. -->

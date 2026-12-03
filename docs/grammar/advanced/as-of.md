@@ -72,7 +72,7 @@ A new pair with its own `/b/` replaces whose-now, whether it repeats the word or
 
 A clause (or a noun or adjective, below) takes at most one *as-of* pair.
 
-The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam` *the tab as of Friday*), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`). These are separate, so one clause may carry a clause snapshot and an adjective snapshot at once.
+The role letter says what the snapshot applies to: `/h/` the whole clause, `/ɡ/` one noun (`genam`, *as of* said of the noun before it), and `/w/` the `/ɡ/` adjective immediately after the pair (`wenam b_#22,7 gamahum`). These are separate, so one clause may carry a clause snapshot and an adjective snapshot at once.
 
 Compare a clause snapshot with a noun snapshot. In the first sentence the pair is on `/h/`, so the seeing happens at that now. In the second the pair is on `/ɡ/` after `dohahal`, and it applies to the house alone:
 
@@ -195,7 +195,7 @@ Once whose-now is set, these count from it:
 
 [MAY](/knowing#may), [CAUSE](/cause#mechanism), and every other stance still count from speech-now. Channel words, apart from LIVE at the snapshot, still say how *you* know at speech-now.
 
-An *as-of* pair inside a finished inner clause cannot be resumed later in the main clause. `henar` on its own parses, but write it only after a clause that set whose-now with `henam` and a `/b/`.
+An *as-of* pair inside a finished inner clause cannot be resumed later in the main clause. Write `henar` only after a clause that set whose-now with `henam` and a `/b/`, because it has no snapshot of its own and takes the one that clause set.
 
 **Compare with:** [*after*](/dependents#time-hinges) `halam` and extra-noun `el` *at* place the event in time or next to a landmark, and neither sets whose-now. [Causal *if*](/causation#if) `thohem` is a condition judged at speech-now, and English *if he had* is `hunom`. [NOTIONAL](/notional#notional) is pretend, not a placeholder now. [Scope islands](/scope-islands#scope-islands) limit how far a join reaches, and they don't carry an *as-of* forward. On the next clause, repeat the channel word, resume the *as-of*, or both.
 
