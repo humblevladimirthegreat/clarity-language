@@ -93,7 +93,7 @@ Here `dal` applies to the dog and the cat, and it doesn't reach `zazozon`, becau
 >
 > "Azozon tells Alazun and Ahelan."
 
-Two verbs in one clause need the join even with other words between them. Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them. The same goes for nouns: each role, whether the `/z/` subject, the `/d/` object or the `/b/` recipient, is filled once in a clause, so a second noun in a role that is already filled, with other words between the two, is not a sentence. A new subject with its own verb starts a new clause, after a period or an `x` join.
+Two verbs in one clause need the join even with other words between them. The same goes for nouns: each role, whether the `/z/` subject, the `/d/` object or the `/b/` recipient, is filled once in a clause, so a second noun in a role that is already filled, with other words between the two, is not a sentence. Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them. A new subject with its own verb starts a new clause, after a period or an `x` join.
 
 The rule also tells you, as you listen, where a list starts. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started. Adjectives, adverbs and stance words are different. A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list. A single word you deny is a list of one, and its join comes right after it.
 

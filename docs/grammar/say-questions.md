@@ -303,7 +303,7 @@ Each of the four tables below covers one kind of join, Rank or Set, either after
 
 To learn the rows, read a row's ending first. The two single-item tables follow the pair above: each `-l` row asks the listener to confirm, and each `-m` row is an offer. In all four tables `-r` turns the join into a fill-ask, a blank for the listener to fill, and the rows marked *stock* or *as usual* end in `-n`.
 
-In the two standalone tables the endings read as they do in a statement: `-l` gives the reading as a fact, and `-m` adds *as far as I know* to it ([how many items](/joins#standalone-phrase)), and the question asks the listener to confirm that. So `…al` is *Nothing?* and `…am` is *Got nothing?* The one standalone `-m` row that offers is `…uem`, *anything offered*.
+In the two standalone tables the endings read as they do in a statement: `-l` gives the reading as a fact, and `-m` adds *as far as I know* to it ([how many items](/joins#standalone-phrase)). The question asks the listener to confirm that reading. So `…al` is *Nothing?* and `…am` is *Got nothing?* The one standalone `-m` row that offers is `…uem`, *anything offered*.
 
 Then group the rows by vowel, using the names the gloss lines give a join after an item. For Rank these are `o` *rank/more*, `ao` *in order*, `uo` *rank/less* and `oe` *equal rank*. For Set they are `a` *and*, `e` *or-exactly-one*, `ua` *everything but*, `ue` *anything but*, `ae` *and/or* and `u` *not*.
 
@@ -450,7 +450,7 @@ The table runs in groups. First come the direct acts: a question, a request, and
 
 In a row with two act words, the first is what you really do, and the second is how it sounds ([stacking two act words](/more-turn-words#stacked-acts)). `yom yel` is a request that sounds like a question, and `yol yem` is a command that sounds like a gentle ask. `yel yal` is a quiz, a question whose answer you know, and `yal yel` is a rhetorical question, to which no answer is owed. `yel yol` demands the answer as an order.
 
-The `?` in two of these rows is the [question tone](/questions#question-tone), the written mark for a question's raised voice. It sits on the front of the fill-ask word and changes nothing else, so the *so who* row is the quiz of the row above it with the voice shown.
+The `?` in two of these rows is the [question tone](/questions#question-tone), the written mark for a question's raised voice. It sits on the front of the fill-ask word, the word that marks the blank you ask about, and changes nothing else, so the *so who* row is the quiz of the row above it with the voice shown.
 
 The two rows with `thalom` (WANT) ask about a wish. Alone in a question, WANT or PLAN asks about the listener's own. With a holder such as `theyomazozon`, the question asks how the listener can tell what Azozon wants.
 

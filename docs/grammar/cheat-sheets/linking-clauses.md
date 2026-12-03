@@ -66,7 +66,7 @@ Other role letters work the same: `blarth` after a hinge, `zarth` as the subject
 
 ### Verbs and subjects that take a sentence {#stand-in-roles}
 
-`-rn` is a fixed word for that kind of content. On `/v/` the next sentence is the content.
+A stand-in with `-rn` is a fixed word for the kind of content its vowel names. On `/v/` the next sentence is the content.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Takes | English | Stage |
@@ -269,7 +269,7 @@ Put the tie root on `/ɡ/` with `-m`, then the other person in `/b/`.
 
 ### As of {#as-of}
 
-Whose-now, the "now" a clause is measured from, is the moment of speaking unless you move it. `henam` claims the moment as real; `hunom` names it as a placeholder that you are not claiming. `/h/` covers the clause, `/ɡ/` one noun, `/w/` the adjective right after, `/th/` the stances. A clause takes one pair; to keep the same whose-now, repeat the word with `-r` and no `/b/`.
+Whose-now, the "now" a clause is measured from, is the moment of speaking unless you move it. `henam` claims the moment as real; `hunom` names it as a placeholder that you are not claiming. `/h/` covers the clause, `/ɡ/` one noun, `/w/` the adjective right after, `/th/` the stances. A clause takes one pair (the *as-of* word and the moment in the `/b/` after it); to keep the same whose-now, repeat the word with `-r` and no `/b/`.
 
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Stage |

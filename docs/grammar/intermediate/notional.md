@@ -38,7 +38,7 @@ NOTIONAL [carries forward](evidentiality.md#carry-forward) like a channel: your 
 >
 > "Imagine Azozon walking. Azozon sits down. Azozon sings."
 
-NOTIONAL also ends a channel carried from an earlier sentence: from there on, the imagined scene carries. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends.
+NOTIONAL also ends a channel carried from an earlier sentence: from there on, the imagined scene carries. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the supposition ends.
 
 > `zazozon theyum vowurol. yel theyum vozuyel zazozon.`
 >

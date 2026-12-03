@@ -51,7 +51,7 @@ Don't carry the `b` over from the two-word version. After a verb, a plain `/b/` 
 
 Both sentences fit the same walk, so choose by what the sentence is about. With the two words the verb is still *walk*, and the station is an extra: where the walking starts. Fuse when the place or thing is what the act is done to. It is then the object, the one word is the verb you look up (*leave*, not *walk from*), and that word can also be a noun or a describing word.
 
-When the dictionary lists a fused verb, it means what its entry says; the two words always mean only the verb plus the hook. A three-letter root leaves you no choice: it takes the free hook.
+When the dictionary lists a fused verb, it means what its entry says; the two words always mean only the verb plus the hook. A three-letter root leaves you no choice: it takes the free hook, the hook written as its own word.
 
 Fuse the hook with its own ending. `ul` is *from* and `um` is *away from*, so *walk* + `um` is a different verb:
 

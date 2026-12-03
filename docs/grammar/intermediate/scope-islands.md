@@ -23,7 +23,7 @@ Sometimes a word like *possibly*, or a join, should apply to only part of the se
 
 Here `hogugem` reaches only *a red dog*, not the seeing.
 
-Outside braces, the same word is an ordinary floating word that applies to the verb or the clause. Compare it in the two places:
+Outside braces, the same word applies to the verb or the clause, as it ordinarily does. Compare it in the two places:
 
 > `zazozon { hogugem dodozel } vayebel.`
 >
@@ -49,7 +49,7 @@ Every island needs a binder inside it. A binder is one of two kinds, a scope-tak
 | Placement | Reading |
 |-----------|---------|
 | `/h/` or `/th/` inside | applies to that chunk |
-| `/h/` or `/th/` outside | ordinary floating word: applies to the verb / clause |
+| `/h/` or `/th/` outside | as usual: applies to the verb / clause |
 | Join inside | joins only the listed items inside |
 | Join outside with island nearby | ordinary lookback: it joins the items before it, as it does with no island (edges do not filter an outside join) |
 
