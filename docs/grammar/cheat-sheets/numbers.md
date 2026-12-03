@@ -439,10 +439,10 @@ Two marker vowels in one word: speak `u` first.
 <!-- cheat-sheet: numbers -->
 | Stack | Spoken | Use | Stage |
 |-------|--------|-----|-------|
-| [`#_`](/stacked-markers#stacked-markers) | r-u-o | a label whose value is negative: a basement floor (`gruebal`) | A |
-| [`+-`](/stacked-markers#stacked-markers) | r-u-a | a symmetric error bound ±N (`gruagel`) | A |
-| [`#-`](/stacked-markers#stacked-markers) | r-u-e | count from the end | A |
-| [`_#`](/stacked-markers#stacked-markers) | r-o-e | a calendar date | A |
+| [`#_`](/stacked-markers#stacked-markers) | `rue` | a label whose value is negative: a basement floor (`gruebal`) | A |
+| [`+-`](/stacked-markers#stacked-markers) | `rua` | a symmetric error bound ±N (`gruagel`) | A |
+| [`#-`](/stacked-markers#stacked-markers) | `ruo` | count from the end | A |
+| [`_#`](/stacked-markers#stacked-markers) | `roe` | a calendar date | A |
 
 Those four are the whole set.
 

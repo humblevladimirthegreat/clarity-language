@@ -314,7 +314,7 @@ function bindTopic(ctx: Ctx, pronoun: LexWord): void {
 
 /**
  * Whether an earlier word is a noun a return can make the topic again: a `/z/` `/d/` `/b/` noun or an earlier topic
- * word. A verb, property, scale, or linker resumed on `/x/` only points back at it (say-people-places.md#resume-x).
+ * word. A verb, property, scale, or linker resumed on `/x/` only points back at it (say-people-places.md#cross-role-inventory).
  */
 function namesTopicReferent(word: LexWord): boolean {
   if (word.pos === "x") return topicEffect(word) === "introduce" || topicEffect(word) === "return";
