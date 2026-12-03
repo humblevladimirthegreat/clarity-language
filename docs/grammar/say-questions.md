@@ -9,10 +9,13 @@ Recipes for English question shapes beyond plain *yes/no* and *who / what*, and 
 ## Echo and reported questions {#echo-reported}
 
 ### Echo questions {#echo}
+<!-- Agent summary: echo question = the sentence repeated under `yel`, with tone mark `?!` (surprised and doubtful) on the word you are checking, or on a blank in its place: `yel ?!dar zawan vayebel.` *You saw WHAT?*, `yel ?!zazozon vowurol.` *AZOZON walked?* No mark → the plain question `yel zazozon vowurol.` A tone mark is voice only: `?!` with no `yel` is still a statement (`?! zalazun dodozel vayebel.` *Alazun saw a dog?!*), so an echo question needs both. -->
 
 **Needs:** [Ask](/questions#question) · [tone marks](/tone-marks#showing-your-tone)
 
-An echo question repeats what someone just said, because you doubt it or did not catch it (*You saw WHAT?*). Repeat the sentence under **`yel`**, and put the doubting [tone mark](/tone-marks#showing-your-tone) `?!` on the word you doubt, or on a blank in its place. The mark tells the speaker which word you are checking.
+An echo question repeats what someone just said, because you doubt it or didn't catch it (*You saw WHAT?*). Repeat the sentence under the question word **`yel`**, and put the [tone mark](/tone-marks#showing-your-tone) `?!` (surprised and doubtful) on the word you're checking, or on a blank in its place. The mark tells the speaker which word that is.
+
+Here the mark is on the blank `dar` (*what*), which stands where the thing seen would be:
 
 > `yel ?!dar zawan vayebel.`
 >
@@ -20,17 +23,38 @@ An echo question repeats what someone just said, because you doubt it or did not
 >
 > "You saw WHAT?"
 
+And here it's on a name you heard and doubt:
+
 > `yel ?!zazozon vowurol.`
 >
 > y-question | ?!z-Azozon | v-walk
 >
 > "AZOZON walked?"
 
+Without the mark, that sentence is the plain question `yel zazozon vowurol.` (*Did Azozon walk?*).
+
+A tone mark is only your voice, and it never changes what a sentence does. With `?!` and no `yel`, the sentence is still a statement, said in a surprised and doubtful voice, so an echo question needs both:
+
+> `?! zalazun dodozel vayebel.`
+>
+> ?! | z-Alazun | d-dog | v-see
+>
+> "Alazun saw a dog?!"
+
 ### *Really?*, *Is that so?* {#really}
+<!-- Agent summary: *Really?* as a reply = `yel yaol.` (*Is that so?*), your own short question asking the speaker to confirm what they just said. Plain = only asks; `yel ?!yaol.` = disbelief. The same words from the speaker after their own claim = a check-back (*…, right?*). Compare `yel.` *Huh?* (say it again), `yaor.` *I see* (takes the news in for now, asks nothing). -->
 
-**Needs:** [Polar particle](/questions#polar-particle) · [tone marks](/tone-marks#showing-your-tone)
+**Needs:** [Polar particle](/questions#polar-particle) · [tone marks](/tone-marks#showing-your-tone) · [Check-backs](/polar-inventory#check-backs)
 
-English *Really?* asks the speaker to confirm what they just said. Answer with your own short question that asks them to confirm: **`yel yaol.`** (*Is that so?*). Plain, it only asks; with the doubting mark `?!` on it, it shows disbelief.
+English *Really?* asks the speaker to confirm what they just said. Reply with a short question of your own, **`yel yaol.`** (*Is that so?*): `yel` asks, and `yaol` (*yes*, *true*) is the answer you're asking them for. Plain, it only asks:
+
+> `zazozon vowurol. yel yaol.`
+>
+> z-Azozon | v-walk . y-question | y-yes
+>
+> "Azozon walks." "Is that so?"
+
+With the tone mark `?!` (surprised and doubtful) on `yaol`, it shows disbelief:
 
 > `zazozon vowurol. yel ?!yaol.`
 >
@@ -38,13 +62,16 @@ English *Really?* asks the speaker to confirm what they just said. Answer with y
 >
 > "Azozon walks." "Really?!"
 
+Who says it matters. When the speaker adds `yel yaol.` after their own claim, it's a [check-back](/polar-inventory#check-backs), *Azozon walks, right?*, and then you're the one being asked.
+
 **Compare with:** `yel.` (*Huh?*) asks the speaker to say it again. `yaor.` (*I see*) takes the news in for now without asking anything.
 
 ### Reported questions {#reported-questions}
+<!-- Agent summary: report a *who* / *what* question inside a claim = the same blank as in the direct question, inside `derl` (*whether*), with no `yel`: direct `yel zar vowurol.` → `zazozon vezuyol derl zar vowurol.` *Azozon asks who walks.* Quote the question as wording = keep `yel` inside a cite: `zazozon d[yel zalazun vowurol] vezuyol.` Ask the listener whether they know such an answer = `yel` at the front, blank still inside `derl`; the blank belongs to `derl`, so the outer question is yes/no: `yel zawan vanam derl zar vowurol.` *Do you know who walks?* -->
 
 **Needs:** [Fill-ask](/questions#fill-ask-r) · [whether](/questions#embedded-whether)
 
-To report a *who* / *what* question inside a claim (*Azozon asks who walks*), put the same blank you would use in a direct question inside [**`derl`**](/questions#embedded-whether). To quote the question as wording, keep `yel` inside a [cite](/quote-contents#quote-acts). To ask someone else whether they know such an answer (*Do you know who walks?*), see [a blank inside a dependent](/fill-ask-roles#blank-in-dependent).
+A direct question such as `yel zar vowurol.` (*Who walks?*) has a blank, `zar`, for the listener to fill. To report that question inside a claim (*Azozon asks who walks*), put the same blank inside [**`derl`**](/questions#embedded-whether) (*whether*). The report is a claim about Azozon, so it has no `yel`:
 
 > `zazozon vezuyol derl zar vowurol.`
 >
@@ -52,13 +79,30 @@ To report a *who* / *what* question inside a claim (*Azozon asks who walks*), pu
 >
 > "Azozon asks who walks."
 
+To quote the question as wording instead, keep `yel` inside a [cite](/quote-contents#quote-acts):
+
+> `zazozon d[yel zalazun vowurol] vezuyol.`
+>
+> z-Azozon | d-CITE[y-question | z-Alazun | v-walk] | v-tell
+>
+> "Azozon said, “Does Alazun walk?”"
+
+To ask someone else whether they know such an answer (*Do you know who walks?*), put `yel` at the front of the whole sentence and leave the blank inside `derl`. [A blank inside a dependent](/fill-ask-roles#blank-in-dependent) explains why this is a *yes/no* question: the blank belongs to `derl`, so the outer `yel` asks only whether they know.
+
+> `yel zawan vanam derl zar vowurol.`
+>
+> y-question | z-listener | v-knowledge | d-whether-clause | z-wh | v-walk
+>
+> "Do you know who walks?"
+
 ## Listening and hedged replies {#listening}
 
 ### *Mm-hm* while someone talks {#continuer}
+<!-- Agent summary: continuer *mm-hm* / *I see* = `yaor.` after each point: `yaol` (*true*) with `-r` (*for now*); takes the point on board for now, without committing to it. Contrast after `zazozon vowurol.`: `yaor.` *Mm-hm* (neither agrees nor disagrees), `yaom.` *Yeah* (agrees with the claim), `yem.` *Hm?* (asks about what was just said, so the speaker stops to explain). -->
 
-**Needs:** [Three endings](/polar-inventory#polar-endings)
+**Needs:** [Three endings](/polar-inventory#polar-endings) · [Polar particle](/questions#polar-particle) · [Ask](/questions#question)
 
-While someone tells you something, English keeps them going with *mm-hm* or *I see*, without agreeing or disagreeing. Reply **`yaor.`** after each point: it takes the point on board for now, without committing to it.
+While someone tells you something, English keeps them going with *mm-hm* or *I see*, without agreeing or disagreeing. Reply **`yaor.`** after each point. It's `yaol` (*true*) with the ending `-r`, which on a [polar word](/polar-inventory#polar-endings) marks a stance you hold only for now. So `yaor` takes the point on board for now, without committing to it.
 
 > `zazozon vowurol. yaor.`
 >
@@ -66,13 +110,28 @@ While someone tells you something, English keeps them going with *mm-hm* or *I s
 >
 > "Azozon walked." "Mm-hm."
 
-**Compare with:** `yem.` (*Hm?*) asks about what was just said, so the speaker stops to explain. `yaom.` (*yeah*) agrees with the claim.
+Two other short replies look close and do different jobs. `yaom` (*I think so*, *yeah*) agrees with the claim:
+
+> `zazozon vowurol. yaom.`
+>
+> z-Azozon | v-walk . y-yes-soft
+>
+> "Azozon walked." "Yeah."
+
+`yem.` (*Hm?*) asks about what was just said, so the speaker stops to explain:
+
+> `zazozon vowurol. yem.`
+>
+> z-Azozon | v-walk . y-soft-question
+>
+> "Azozon walked." "Hm?"
 
 ### *Well…* before an unwelcome answer {#well}
+<!-- Agent summary: *well…* before an answer that is not the plain *yes* the question hoped for = start the reply with `yuam` (*it's more complicated than that*), then give the answer: `yel zazozon vowurol. yuam zazozon vehohel.` `yuam` = the question does not quite fit, and the sentence after it says what happened instead. `yuol` = only that the claim is false: `yel zazozon vowurol. yuol.` *No.* -->
 
-**Needs:** [Three endings](/polar-inventory#polar-endings)
+**Needs:** [Three endings](/polar-inventory#polar-endings) · [Polar particle](/questions#polar-particle)
 
-English *well…* warns that the answer is not the plain *yes* the question hoped for. Start the reply with **`yuam`** (*it's more complicated than that*), then give the answer.
+English *well…* warns that the answer isn't the plain *yes* the question hoped for. Start the reply with **`yuam`** (*it's more complicated than that*), then give the answer.
 
 > `yel zazozon vowurol. yuam zazozon vehohel.`
 >
@@ -80,19 +139,44 @@ English *well…* warns that the answer is not the plain *yes* the question hope
 >
 > "Did Azozon walk?" "Well… Azozon sat."
 
-**Compare with:** `yuol` says the claim is false. `yuam` says the question does not quite fit, and the sentence after it says what happened instead.
+Compare a plain *no*. `yuol` says only that the claim is false:
+
+> `yel zazozon vowurol. yuol.`
+>
+> y-question | z-Azozon | v-walk . y-no
+>
+> "Did Azozon walk?" "No."
+
+`yuam` says the question doesn't quite fit, and the sentence after it says what happened instead.
 
 ### *It sounds like…*, *I hear that you…* {#reflecting}
+<!-- Agent summary: *it sounds like you're…* / *I hear that you're…* = give the listener's feeling back with the listener as holder on CLUES, `theyomawan` (`theyom` + `awan`): you worked it out from what they said; someone else's feeling cannot be stated outright. `thomam thuwathumuem theyomawan.` *It sounds like you're anxious.* *Makes sense* = your own stance in the main sentence, theirs in a dependent with what the feeling is about: `wowetham goyom zarl zezuyol wawethumam goyom theyomawan.` REPORTED (`thebamawan`) = they told you so in as many words; a reflection is your reading of them, not hearsay → CLUES. -->
 
 **Needs:** [Whose view](/holder#what-the-holder-covers) · [How you know](/evidentiality#evidentiality) · [Feeling with no object](/how-you-feel#feeling-no-object) · [A feeling about what may happen](/how-you-feel#predicted-feeling)
 
-English *it sounds like you're anxious* and *I hear that you're upset* give the speaker's feeling back to them. You cannot state someone else's feeling outright, so name the listener as the holder on CLUES (**`theyom`**): you worked it out from what they said.
+English *it sounds like you're anxious* and *I hear that you're upset* give the speaker's feeling back to them. You can't state someone else's feeling outright, so name the listener as the [holder](/holder#what-the-holder-covers), the person whose view it is, on CLUES (**`theyom`**): you worked it out from what they said. The word is `theyomawan`, which is `theyom` with `awan` (the listener) joined on.
 
 > `thomam thuwathumuem theyomawan.`
 >
 > th-MAY | th-competence-unmet-modifiable-UNPLACED-LINGERING | th-CLUES-listener
 >
 > "It sounds like you're anxious."
+
+English *I hear that* suggests the other channel, REPORTED (`thebam`). The holder page shows the two channels side by side, with Azozon as the holder:
+
+> `zalazun theyomazozon vudurul.`
+>
+> z-Alazun | th-CLUES-Azozon | v-departure
+>
+> "I gather Azozon thinks Alazun left."
+
+> `zalazun thebamazozon vudurul.`
+>
+> z-Alazun | th-REPORTED-Azozon | v-departure
+>
+> "I hear Azozon thinks Alazun left."
+
+REPORTED with the listener as holder (`thebamawan`) says they told you so in as many words. *I hear that* in a reflection is your reading of them, not hearsay, so it takes CLUES.
 
 To say the feeling *makes sense*, put your own stance in the main sentence and theirs in a dependent, with what the feeling is about:
 
@@ -102,19 +186,22 @@ To say the feeling *makes sense*, put your own stance in the main sentence and t
 >
 > "It makes sense to me that the talk weighs on you."
 
-**Compare with:** REPORTED (`thebamawan`) says they told you so in as many words. *I hear that* in a reflection is your reading of them, not hearsay.
+Your own stance comes first. After `zarl` comes theirs, marked with `theyomawan` as before, and `zezuyol` (*the talk*) is what it's about.
 
 ### *Admittedly*, *granted* before a *but* {#admittedly}
+<!-- Agent summary: concede, then push back = `yaol` (*true*), then `xugohum` (*but*) at the start of the next sentence. `yaol` before a sentence concedes that sentence: `yaol zazozon vowurol. xugohum zalazun vehohel.` `yaol.` alone concedes what was just said: `zazozon vowurol. yaol. xugohum zalazun vehohel.` *Even so* after the concession = *despite that*, `thezem blarth`. `yaom` (*I think so*) agrees only softly. -->
 
 **Needs:** [Polar particle](/questions#polar-particle) · [Linking sentences](/sentence-linkers#sentence-linkers)
 
-English *admittedly*, *granted* and *that's true, but* concede a point before pushing back. Open with **`yaol`** (*true*): before a sentence it concedes that sentence, and alone it concedes what was just said. Then push back with **`xugohum`** (*but*).
+English *admittedly*, *granted* and *that's true, but* concede a point before pushing back. Open with **`yaol`** (*true*), then push back with **`xugohum`** (*but*) at the start of the next sentence. Where `yaol` stands says what you concede. Before a sentence, it concedes that sentence:
 
 > `yaol zazozon vowurol. xugohum zalazun vehohel.`
 >
 > y-yes | z-Azozon | v-walk . x-but | z-Alazun | v-sit
 >
 > "Admittedly, Azozon walks. But Alazun sits."
+
+Alone, with a period of its own, it concedes what was just said:
 
 > `zazozon vowurol. yaol. xugohum zalazun vehohel.`
 >
@@ -127,10 +214,11 @@ English *admittedly*, *granted* and *that's true, but* concede a point before pu
 ## Exclamations and side remarks {#reactions}
 
 ### *What a big dog!* {#exclamations}
+<!-- Agent summary: *What a big dog!* / *How big the dog is!* = two things, each with its own form: the degree = `welazem` (*very*), the feeling = tone mark `!` before the sentence, `!!` for more: `! zodozel welazem gelazem.` Without the mark = the plain claim `zodozel welazem gelazem.` *The dog is very big.* Bare *So big!* = the reaction as an interjection with `!` attached: `!yelazem.` -->
 
 **Needs:** [tone marks](/tone-marks#showing-your-tone) · [extra detail on an adjective](/clause#adjective-detail-w) · [interjections](/speech-moves#interjections-reactions)
 
-English *What a big dog!* and *How big the dog is!* say the dog is very big and that you feel strongly about it. Say the degree with *very* **`welazem`** and the feeling with the tone mark **`!`** before the sentence. Use `!!` for more.
+English *What a big dog!* and *How big the dog is!* say the dog is very big and that you feel strongly about it. Those are two things, and each has its own form. Say the degree with *very* **`welazem`**, and the feeling with the tone mark **`!`** before the sentence.
 
 > `! zodozel welazem gelazem.`
 >
@@ -138,7 +226,9 @@ English *What a big dog!* and *How big the dog is!* say the dog is very big and 
 >
 > "What a big dog!"
 
-For a bare *So big!*, give the reaction as an interjection with `!`:
+Without the mark, `zodozel welazem gelazem.` is the plain claim *The dog is very big.* Use `!!` for more feeling.
+
+For a bare *So big!*, give the reaction as an interjection with `!`. The interjection is `gelazem` (*big*) with `y` as its first letter, and the mark is attached to it:
 
 > `!yelazem.`
 >
@@ -147,10 +237,11 @@ For a bare *So big!*, give the reaction as an interjection with `!`:
 > "So big!"
 
 ### *By the way* {#by-the-way}
+<!-- Agent summary: *by the way* = an aside `th(` … `)` at the start of the sentence, holding the side remark; the closing `)` is the return to the main point (*anyway*): `th(zalazun vezuvel) zazozon vowurol.` The same aside at the end of the sentence = a remark in parentheses: `zazozon vowurol th(zalazun vezuvel).` *Azozon walks (Alazun is asleep).* -->
 
 **Needs:** [asides](/spans#asides)
 
-English *by the way* adds a side remark, then goes back to the main point. Put an aside **`th(`** … **`)`** at the start of the sentence. The closing fence is the return to the main point.
+English *by the way* adds a side remark, then goes back to the main point. Put an [aside](/spans#asides) **`th(`** … **`)`** at the start of the sentence, with the side remark inside it. The closing `)` is the return to the main point, which English says with *anyway*.
 
 > `th(zalazun vezuvel) zazozon vowurol.`
 >
@@ -158,16 +249,61 @@ English *by the way* adds a side remark, then goes back to the main point. Put a
 >
 > "By the way, Alazun is asleep. Anyway, Azozon walks."
 
+Put the same aside at the end of the sentence, and it's the remark English writes in parentheses:
+
+> `zazozon vowurol th(zalazun vezuvel).`
+>
+> z-Azozon | v-walk | th-ASIDE[z-Alazun | v-sleep]
+>
+> "Azozon walks (Alazun is asleep)."
+
 ## Offers and confirmations with joins {#join-questions}
 
 ### Confirming or offering a choice (*How about X?*) {#single-item-and-standalone-inventory}
 <a id="single-item-standalone-inventory"></a>
+<!-- Agent summary: a check or an offer about a choice = a join word in a question of its own, after a single item or standing alone in place of the items. Ending = what you ask: single-item `-l` confirm that this one item alone is meant, single-item `-m` offer the item (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?* vs `yel zarx vowurol. yel zahelan zal.` *Just Ahelan?*); `-r` → fill-ask; rows marked stock / as usual end in `-n`. Vowels = the join's kind, Rank or Set: `yel zarx vowurol. yel zazozon zol.` *Is Azozon the only priority?* Standalone: `yel dar zazozon vayebel. yel dal.` *Nothing?* In the tables `…` = the join's role letter; group rows by vowel, by the gloss names of a join after an item: Rank `o` rank/more, `ao` in order, `uo` rank/less, `oe` equal rank; Set `a` and, `e` or, `ua` everything but, `ue` anything but, `ae` and/or, `u` not. List of two or more, no `-r`: `-l` picks from that closed menu, `-m` allows another name (with `e`, also *or none*), `u` none of the listed, `ua` / `ue` everything except the listed, `uo` ranks the listed in reverse, `-n` the stock or usual answer. Not proper-name `-n`; fill-ask length uses join `-r`. The four tables give every reading. -->
 
-**Needs:** [Ask](/questions#question) · [Fill-ask](/questions#fill-ask-r) · [How many items](/joins#standalone-phrase)
+**Needs:** [Ask](/questions#question) · [Fill-ask](/questions#fill-ask-r) · [How many items](/joins#standalone-phrase) · [Checking one guess](/polar-inventory#yes-no-with-single-item-standalone)
 
-English checks and offers such as *How about X?* ask about a choice. Put a join word in a question, after a single item or standing alone in place of the items. Under a question, the single-item and standalone joins not taught elsewhere either confirm a reading or offer one, and `-r` turns the join into a fill-ask. The tables below give each reading, so you can choose between confirming and offering.
+English checks and offers such as *How about X?* ask about a choice. Put a join word in a question of its own, after a single item or standing alone in place of the items. [Checking one guess](/polar-inventory#yes-no-with-single-item-standalone) teaches four of these questions. The tables below give the reading of each join, which either confirms a reading or offers one, so you can choose between confirming and offering.
 
-On a list of two or more, with no `-r`, the endings and vowels read as follows. Join `-n` here is the stock or usual answer.
+The join's ending says what you ask. After a single item, `-l` asks the listener to confirm that this one item alone is meant, and `-m` offers the item for them to take up. Watch the ending in this pair:
+
+> `yel zarx vowurol. yel zahelan zam.`
+>
+> y-question | z-wh-x | v-walk . y-question | [z-Ahelan | z-and.open]
+>
+> "Who all walks?" "How about Ahelan?"
+
+> `yel zarx vowurol. yel zahelan zal.`
+>
+> y-question | z-wh-x | v-walk . y-question | [z-Ahelan | z-and]
+>
+> "Who all walks?" "Just Ahelan?"
+
+The join's vowels say which kind of join it is, and the tables are split by kind into Rank and Set. `zal` and `zam` are Set joins. `zol` is a Rank join, and after one item it asks about priority:
+
+> `yel zarx vowurol. yel zazozon zol.`
+>
+> y-question | z-wh-x | v-walk . y-question | [z-Azozon | z-rank/more]
+>
+> "Who all walks?" "Is Azozon the only priority?"
+
+A standalone join has no items before it, so there is no X to name:
+
+> `yel dar zazozon vayebel. yel dal.`
+>
+> y-question | d-wh | z-Azozon | v-see . y-question | d-none
+>
+> "What does Azozon see?" "Nothing?"
+
+Each of the four tables below covers one kind of join, Rank or Set, either after a single item or standalone. A row writes the join as `…` plus its vowels and ending. The `…` is the join's role letter, so `…ol` in the first table is the `zol` above, and X is the item before it.
+
+To learn the rows, read a row's ending first. In the two single-item tables, each `-l` row asks the listener to confirm and each `-m` row is an offer. In all four tables `-r` turns the join into a fill-ask, a blank for the listener to fill, and the rows marked *stock* or *as usual* end in `-n`.
+
+Then group the rows by vowel, using the names the gloss lines give a join after an item. For Rank these are `o` *rank/more*, `ao` *in order*, `uo` *rank/less* and `oe` *equal rank*. For Set they are `a` *and*, `e` *or*, `ua` *everything but*, `ue` *anything but*, `ae` *and/or* and `u` *not*.
+
+After a list of two or more, with no `-r`, the endings and vowels read as follows. Join `-n` here is the stock or usual answer.
 
 | Ending or vowel | Meaning |
 |-----------------|---------|
@@ -177,11 +313,7 @@ On a list of two or more, with no `-r`, the endings and vowels read as follows. 
 | `ua` / `ue` | everything except the listed |
 | `uo` | ranks the listed in reverse |
 
-> `yel zarx vowurol. yel zazozon zol.`
->
-> y-question | z-wh-x | v-walk . y-question | [z-Azozon | z-rank/more]
->
-> "Who all walks?" "Is Azozon the only priority?"
+For example, the second question in `yel zarx vowurol. yel zazozon zalazun zol.` asks *Azozon ahead of Alazun?* about just those two, and with `zom` in place of `zol` the answer may add another name.
 
 **Not the same job as:** proper-name `-n` ([word ending](/proper-names#proper-name--n)).
 
@@ -262,12 +394,33 @@ On a list of two or more, with no `-r`, the endings and vowels read as follows. 
 ## Speech acts in everyday talk {#speech-acts}
 
 ### Ask, interview, conversation {#ask-words}
+<!-- Agent summary: English *ask* = four jobs, each with its own shape; pick the row by the job. Put a question = act word `yel`. Ask for something = request `yom`. Report a question = a telling + `derl` + the blank (`zazozon vezuyol derl zar vowurol.`). Ask / tell someone to do something = a telling + to-clause stand-in `dorl`, the person told plain `/b/` (`zazozon vezuyol balazun dorl vehohel.`); *not to* = `durl`. *Ask* vs *tell* is politeness → on the act word, not the verb: `yom vezuyol balazun zawan dorl vehohel.` *Please ask Alazun to sit.* Two act words in a row: first = what you really do, second = how it sounds (rows for *could you…?*, quiz, rhetorical question, demanded question). Question with WANT or PLAN alone asks the listener's; with a holder, how the listener can tell. One question as a bid for time = `alazuxen.`; interview = call (`yalazun.`), then a run of `yel` questions; conversation = `zezuyom`, *speech* in its abstract sense, no verb of its own. -->
 
 **Needs:** [Ask](/questions#question) · [Reported questions](#reported-questions) · [Stand-in vowels](/stand-in-vowels#stand-in) · [Firm and soft](/firm-soft#firm-or-soft-act) · [Stacking two act words](/more-turn-words#stacked-acts) · [Rhetorical question](/more-turn-words#rhetorical) · [Quiz](/more-turn-words#quiz) · [Questions that sound like another act](/more-turn-words#stacked-questions) · [Conversation length](/conversation-length#conversation-length) · [Call someone](/speech-moves#vocative) · [Someone else's want](/want-and-decide#whose-intention)
 
-English *ask* covers four jobs: putting a question to someone, asking for something, asking someone to do something, and reporting that a question was asked. Ageben gives each job its own shape, so pick the row by the job. English picks *ask* or *tell* for politeness, which Ageben carries on the act word, not the verb.
+English *ask* covers four jobs: putting a question to someone, asking for something, asking someone to do something, and reporting that a question was asked. Each job has its own shape in Ageben, so pick the row by the job.
 
-A question is the act word **`yel`**, and a request is **`yom`**. A reported question hangs on the telling ([reported questions](#reported-questions)). To *ask* or *tell someone to do* something, use a telling with the to-clause stand-in **`dorl`**, and make the person told plain `/b/`; for *not to*, use **`durl`**. A conversation has no verb of its own: it is *speech*, with the abstract sense for the social practice.
+A question is the act word **`yel`**, and a request is **`yom`** (*please*). A reported question hangs on the telling, with its blank inside `derl` ([reported questions](#reported-questions)). To *ask* or *tell someone to do* something, use a telling with the to-clause stand-in **`dorl`**, and make the person told plain `/b/`. For *not to*, use **`durl`**:
+
+> `zazozon vezuyol balazun dorl vehohel.`
+>
+> z-Azozon | v-tell | b-Alazun | d-to-clause | v-sit
+>
+> "Azozon tells Alazun to sit."
+
+> `zazozon vezuyol balazun durl vehohel.`
+>
+> z-Azozon | v-tell | b-Alazun | d-lest-clause | v-sit
+>
+> "Azozon tells Alazun not to sit."
+
+English picks *ask* or *tell* by how polite the telling is. In Ageben the verb is the same for both, and the politeness is on the act word. A polite request that someone do the telling starts with `yom`:
+
+> `yom vezuyol balazun zawan dorl vehohel.`
+>
+> y-request | v-tell | b-Alazun | z-listener | d-to-clause | v-sit
+>
+> "Please ask Alazun to sit."
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -289,17 +442,50 @@ A question is the act word **`yel`**, and a request is **`yom`**. A reported que
 | *interview* | `yalazun.` then a run of `yel` questions | call, then ask |
 | *conversation* / *chat* / *dialog* | `zezuyom` | *discourse* |
 
-> `yom vezuyol balazun zawan dorl vehohel.`
->
-> y-request | v-tell | b-Alazun | z-listener | d-to-clause | v-sit
->
-> "Please ask Alazun to sit."
+The table runs in groups. First come the direct acts: a question, a request, and the rows with two act words.
+
+In a row with two act words, the first is what you really do, and the second is how it sounds ([stacking two act words](/more-turn-words#stacked-acts)). `yom yel` is a request that sounds like a question, and `yol yem` is a command that sounds like a gentle ask. `yel yal` is a quiz, a question whose answer you know, and `yal yel` is a rhetorical question, to which no answer is owed. `yel yol` demands the answer as an order.
+
+The two rows with `thalom` (WANT) ask about a wish. Alone in a question, WANT or PLAN asks about the listener's own. With a holder such as `theyomazozon`, the question asks how the listener can tell what Azozon wants.
+
+The next four rows are the report and the tellings shown above. The last three are about talk as a whole. `alazuxen.` (*Alazun here. I only have time for one thing.*) is a bid for the time to ask one question. For an *interview*, call the person by name (`yalazun.`), then ask a run of `yel` questions. A conversation has no verb of its own: it is *speech*, `zezuyom`, with the abstract sense for the social practice.
 
 ### Offer, suggest, recommend, invite {#offer-words}
+<!-- Agent summary: *offer* / *suggest* / *propose* / *recommend* / *advise* = put something forward that the other person may take or leave; you choose how firmly. Soft act word (`-m`) leaves the choice open: `yem` + a giving (*would you like…?*), `yam` (*for what it's worth*), soft request with *we* = a joint act (`yom vowurol zayan.` *Let's walk.*). Check-back after a suggestion: `yom vowurol zayan. yel yael.` (*…, okay?*) asks them to take it up; `yel yuel.` (*…, or would you rather not?*) offers them the refusal. Prescription `the` on a sake = the act ought to serve it; ending `-l` = the person invited it (`thawethel`), `-m` = unasked (`thawethem`). *Advice* as a noun = the suggestion as a sentence, then point back. *Invite* = `vabodum` (*hospitality*); *welcome* (you may) = `hwuvam`, permission granted. -->
 
 **Needs:** [Firm and soft](/firm-soft#firm-or-soft-act) · [Check-backs](/polar-inventory#check-backs) · [Prescription](/ought-for-a-sake#sake-force) · [Permission](/permission-consent#permission) · [Which noun](/dependents#which-noun)
 
-English *offer*, *suggest*, *propose*, *recommend* and *advise* all put something forward that the other person may take or leave. Ageben picks how firmly. A soft act word (`-m`) leaves the choice open. A soft request with *we* proposes a joint act, and a tag after it asks whether they take it up. A prescription **`the`** on a sake says the act ought to serve it, and its ending says whether the person invited it (`-l`) or you are offering it unasked (`-m`).
+English *offer*, *suggest*, *propose*, *recommend* and *advise* all put something forward that the other person may take or leave. In Ageben you choose how firmly you put it. A soft act word (`-m`) leaves the choice open, and a soft request with *we* proposes a joint act:
+
+> `yom vowurol zayan.`
+>
+> y-request | v-walk | z-interlocutors
+>
+> "Let's walk." (a suggestion)
+
+A [check-back](/polar-inventory#check-backs) after a suggestion or a request asks whether they take it up. `yel yael.` asks them to take it up, and `yel yuel.` offers them the refusal:
+
+> `yom vowurol zayan. yel yael.`
+>
+> y-request | v-walk | z-interlocutors . y-question | y-sure
+>
+> "Let's walk, okay?"
+
+> `yom vowurol zawan. yel yuel.`
+>
+> y-request | v-walk | z-listener . y-question | y-refuse-option
+>
+> "Please walk, or would you rather not?"
+
+To *recommend* or *advise*, use a prescription. A prescription **`the`** on a sake says the act ought to serve it, and its ending says whether the person invited it (`-l`) or you are offering it unasked (`-m`). Here the sake is relatedness, and the advice is unasked:
+
+> `zawan vowurol thawethem blawan.`
+>
+> z-listener | v-walk | [th-relatedness-ought-unasked | bl-listener]
+>
+> "You should walk; it would help you feel connected." (unasked advice)
+
+When they asked for your advice, the same sentence takes `thawethel`.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -314,17 +500,7 @@ English *offer*, *suggest*, *propose*, *recommend* and *advise* all put somethin
 | *invite* / *welcome* (someone) | `vabodum` | *hospitality* |
 | *welcome* (you may) | `hwuvam` | permission granted |
 
-> `yom vowurol zayan.`
->
-> y-request | v-walk | z-interlocutors
->
-> "Let's walk." (a suggestion)
-
-> `zawan vowurol thawethem blawan.`
->
-> z-listener | v-walk | [th-relatedness-ought-unasked | bl-listener]
->
-> "You should walk; it would help you feel connected." (unasked advice)
+The first five rows are acts, soft ones and their check-backs. To offer a thing, ask a soft question with `yem` about a giving, and to suggest a view, start the statement with `yam` (*for what it's worth*). The two *recommend* rows are the prescription above. For *advice* or *a suggestion* as a thing, say the suggestion as a sentence, then point back to it ([which noun](/dependents#which-noun)). *Welcome* in the sense *you may* is permission granted, `hwuvam`, and *invite* is the verb `vabodum` (*hospitality*):
 
 > `zazozon dalazun vabodum.`
 >
@@ -333,8 +509,9 @@ English *offer*, *suggest*, *propose*, *recommend* and *advise* all put somethin
 > "Azozon invites Alazun."
 
 ### Hello, sir, yeah, quote, mention {#reply-words}
+<!-- Agent summary: everyday reply words → forms taught elsewhere; one English word can split across rows, so pick the row by what the word does. *hello* = `SELFn.`, your own name with a period (names you, not the person greeted); *sir* / *madam* = call them by name (`yalazun.`). Yes / no: `-l` firm, `-m` soft (`yaol.` / `yaom.`, `yuol.` / `yuom.`); to an offer, `yael.` (`yom vowurol zayan. yael.` *Sure.*). *Quote*: the exact words = cite (`zazozon d[zalazun vezuyol] vezuyol.`); roughly the words = approximate cite with `~` (`zazozon d~[zalazun vezuyol] vezuyol.`); in your own words = dependent clause with `darl`. *Mention*: a word = `glegol z[odoze]`; in passing = an aside; acknowledge someone = `vowuyal`. -->
 
-**Needs:** [Greeting](/word-endings#greeting) · [Polar particle](/questions#polar-particle) · [Cite](/spans#writing) · [Dependent clauses](/dependents#dependent-clauses) · [Mention](/spans-as-words#mention) · [Asides](/spans#asides)
+**Needs:** [Greeting](/word-endings#greeting) · [Polar particle](/questions#polar-particle) · [Three endings](/polar-inventory#polar-endings) · [Cite](/spans#writing) · [Dependent clauses](/dependents#dependent-clauses) · [Mention](/spans-as-words#mention) · [Asides](/spans#asides)
 
 These everyday English words each map to a form taught elsewhere: a greeting, a call by name, a yes or no particle, a cite, a dependent clause, a mention, or an aside. One English word can split across rows, as *quote* and *mention* do, so pick the row by what the word does.
 
@@ -352,11 +529,35 @@ These everyday English words each map to a form taught elsewhere: a greeting, a 
 | *mention* (in passing) | `th(…)` | aside |
 | *mention* (acknowledge someone) | `vowuyal` | *acknowledgment* |
 
+*Hello* is your own name said with a period, so write your name where the table has `SELF`. It names you, not the person you greet. For *sir* or *madam*, call the person by name: `yalazun.`
+
+For *yes* and *no*, the ending says how firm you are: `-l` is firm and `-m` is soft. `yaol` and `yuol` answer a claim. To take up an offer or a suggestion, the word is `yael`:
+
+> `yom vowurol zayan. yael.`
+>
+> y-request | v-walk | z-interlocutors . y-sure
+>
+> "Let's walk." "Sure."
+
+*Quote* splits by how close you stay to the words. A cite gives the exact words:
+
 > `zazozon d[zalazun vezuyol] vezuyol.`
 >
 > z-Azozon | d-CITE[z-Alazun | v-tell] | v-tell
 >
 > "Azozon said, “Alazun talks.”"
+
+With `~` before the bracket, the cite gives roughly the words:
+
+> `zazozon d~[zalazun vezuyol] vezuyol.`
+>
+> z-Azozon | d-CITE.about[z-Alazun | v-tell] | v-tell
+>
+> "Azozon said something like “Alazun talks.”"
+
+To give what was said in your own words, use a dependent clause with `darl` in place of the cite.
+
+*Mention* splits three ways. To talk about a word itself, put `glegol` before a cite of it: `glegol z[odoze]` is *the word “odoze”*. To mention something in passing, use an aside `th(…)`, as in [by the way](#by-the-way). To acknowledge someone, use `vowuyal` (*acknowledgment*).
 
 ## Practice {#practice}
 
