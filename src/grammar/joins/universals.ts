@@ -1,7 +1,245 @@
 // The rows of universals-domains.md, join-limits.md and named-phrases.md (JN4): what the engines do today.
+// named-phrases.md has no row: a list on `-n` has no construction id and no name reading (`NAME[…]` is the gloss's
+// only, gloss-structure.ts), so it is judged here and its difference is logged in the run-state file.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/joins/universals.ts",
-  constructions: [],
+  constructions: [
+    // ---- every kind (universals-domains.md#universals-domains-generics) ----
+    // The word after a join in parser.KIND_SERIES (`ua`, `ue`) is the shared kind (`classifySharedRole`, resolve.ts):
+    // the reader links it `shared:kind` (read-terms.ts).
+    {
+      id: "shared.kind",
+      shape: "partner",
+      slots: [{ letters: ["g"] }],
+      at: ["afterListJoin"],
+      partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
+      reads: { class: "link", classKey: "shared:kind" },
+      status: "allowed",
+      cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." },
+      accept: ["zual gogozel vezuvel.", "zuam gogozel guzemel.", "zuel gogozel vezuvel."],
+      reject: [],
+    },
+    // The shared `/ɡ/` word after a join in parser.KIND_SERIES takes no plural `-x` (`enforceShared`,
+    // enforce-structure.ts). No slot field names plural `-x` (the parser reads `word.plural`), and the partner is the
+    // list's join word, so the predicate names the code. `afterListJoin` has no parser site yet: the row is not live.
+    {
+      id: "pluralKindAfterUniversal",
+      shape: "partner",
+      rejection: "pluralKindAfterUniversal",
+      slots: [{ letters: ["g"] }],
+      at: ["afterListJoin"],
+      predicate: "enforceShared",
+      partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
+      status: "allowed",
+      cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "The kind word after the `ua` join takes no `-x`, because *every cat* already covers every member." },
+      accept: ["zual gogozel vezuvel.", "zul gogozelx vezuvel.", "zuol gogozelx vezuvel."],
+      reject: ["zual gogozelx vezuvel.", "zuam gogozelx vezuvel.", "zuan gogozelx gedozem.", "zuel gogozelx vezuvel."],
+    },
+    // *No K*: closed `zul` with no items + a shared `/ɡ/` kind binds as *every K* does; its denial rides in the binder
+    // (`isNoKindFence`, ast-walk.ts; the frame `scope.ts`; the reader's `noKindBinder`, read-joins.ts).
+    {
+      id: "scope.joinSeries.u.kind",
+      shape: "partner",
+      slots: [{ root: "u", endings: ["l"] }],
+      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
+      reads: { class: "frame:binder", family: "binder", reach: "clause", classKey: "joinSeries:u:kind" },
+      status: "allowed",
+      cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "*No cat* has the same shape, with the denying join `zul` in the place of `zual`:" },
+      accept: ["zul gogozel vehohel.", "zul godozel vuzuvem.", "zul gogozel zwal vezuvel."],
+      reject: [],
+    },
+    // ---- the kind itself (universals-domains.md#kind-reference) ----
+    // Standalone `zuan` + the kind on shared `/ɡ/` (`isKindReference`, ast-walk.ts; traced `reading.kind`). The
+    // classification key `reading:kind` is emitted by no reader site today (run-state file, Difference 2).
+    {
+      id: "reading.kind",
+      shape: "partner",
+      slots: [{ root: "ua", endings: ["n"] }],
+      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
+      reads: { class: "structure", classKey: "reading:kind" },
+      status: "allowed",
+      cite: { anchor: "universals-domains.md#kind-reference", quote: "Write **`zuan`** and put the kind after it on `/ɡ/`, as you do after `zual`." },
+      accept: ["zuan gedozel gedozem.", "zar duan gamowol vebuyom.", "zuan guwozul guyazum."],
+      reject: [],
+    },
+    // ---- bound tags (universals-domains.md#bound-tags) ----
+    // A tag right after a quantifier fence (`ua` not on `-n`, or `u`) binds each member in turn (resolve.ts, traced
+    // `resolve.tag.each`). No set lists the fences (`isQuantifierFence`) and no word kind names a tag pronoun.
+    {
+      id: "resolve.tag.each",
+      shape: "reach",
+      reach: "fence",
+      reads: { class: "link", classKey: "anaphor:tag" },
+      status: "allowed",
+      cite: [
+        { anchor: "universals-domains.md#bound-tags", quote: "`zual gogozel zwal` is *every cat, each one A*, and a `zwar` after it is the cat named on that turn." },
+        { anchor: "universals-domains.md#bound-tags", quote: "Tags follow [scope by order](/joins#everything-ua), the rule that a phrase like *every dog* reaches from where it stands to the end of its sentence." },
+      ],
+      accept: ["zual gogozel zwal vezuvel thohem blarl zwar guzemel.", "zual gogozel zwal dual gogozel dwol vayebel.", "zuam gogozel zwal vezuvel."],
+      reject: [],
+    },
+    // A tag `-n` (a constant) right after a quantifier fence (`enforceFenceTag`, enforce-structure.ts). The fence set
+    // and the partner (the list's join word) have no field, so the predicate names the code; not live.
+    {
+      id: "tagConstantBound",
+      shape: "partner",
+      rejection: "tagConstantBound",
+      slots: [{ endings: ["n"] }],
+      at: ["afterListJoin"],
+      predicate: "enforceFenceTag",
+      partner: { side: "before", need: "forbidden", adjacent: true, slot: { root: "ua", notEndings: ["n"] } },
+      status: "allowed",
+      cite: { anchor: "universals-domains.md#bound-tags", quote: "A constant can't be bound: `zwan` after `zual gogozel` is not a sentence." },
+      accept: ["zual gogozel zwal vezuvel.", "zuan gogozel zwan gedozem."],
+      reject: ["zual gogozel zwan vezuvel.", "zuam gogozel zwan vezuvel.", "zul gogozel zwan vezuvel."],
+    },
+    // A tag on the `zul` that denies a `zual` fence (`enforceFenceTag`): it reads the previous list part's join and
+    // this part's empty items, which no partner holds; not live.
+    {
+      id: "tagNegatedEvery",
+      shape: "partner",
+      rejection: "tagNegatedEvery",
+      slots: [{}],
+      at: ["afterListJoin"],
+      predicate: "enforceFenceTag",
+      partner: { side: "before", need: "forbidden", adjacent: true, slot: { root: "u", endings: ["l"] } },
+      status: "allowed",
+      cite: [
+        { anchor: "universals-domains.md#bound-tags", quote: "A tag also can't go on the `zul` that denies a `zual` phrase." },
+        { anchor: "universals-domains.md#bound-tags", quote: "In `zual gogozel zul` (*not every cat*), the denial leaves no member for A to name." },
+      ],
+      accept: ["zogozel zwal vezuvel vul.", "zul gogozel zwal vezuvel."],
+      reject: ["zual gogozel zul zwal vezuvel."],
+    },
+    // A recall of a bound tag after its reach (`enforceBindings`, enforce-binding.ts, on the flag resolve sets): the
+    // reach is the scope `talk`, and *bound and still live* is resolve state, which no field holds.
+    {
+      id: "tagBoundExpired",
+      shape: "reach",
+      rejection: "tagBoundExpired",
+      reach: "fence",
+      predicate: "enforceBindings",
+      status: "allowed",
+      cite: [
+        { anchor: "universals-domains.md#bound-tags", quote: "At the end of that sentence it expires, and a recall after that is not a sentence." },
+        { anchor: "universals-domains.md#bound-tags", quote: "It also holds through every sentence that a [stand-in](/dependents#hinges) in that stretch points to: a `blarl` condition, a `darl` content, and so on, as deep as they nest." },
+        {
+          anchor: "universals-domains.md#bound-tags",
+          quote:
+            "After *Every farmer owns a donkey*, a second sentence *He is happy* fails, and so does a `zwar` in the sentence after `zual gogozel zwal vezuvel.` After *A farmer owns a donkey*, *He is happy* works, and so does `zogozel zwal vezuvel. zwar guzemel.`, where the tag is on a plain phrase.",
+        },
+        { anchor: "universals-domains.md#bound-tags", quote: "A tag assigned inside that reach expires with it, even one on a plain phrase: under *every dog*, *a cat O* is a different cat for each dog." },
+        { anchor: "universals-domains.md#bound-tags", quote: "When the bound A expires, A is its earlier holder again, and with no earlier holder, A is free." },
+        { anchor: "universals-domains.md#bound-tags", quote: "A tag assigned later is inside the reach of every bound tag before it." },
+        { anchor: "universals-domains.md#bound-tags", quote: "*If*, *only if*, and *iff* are [condition hinges](/causation): `thohem blarl` plus its condition sentence, which falls inside the reach." },
+      ],
+      accept: [
+        "zual gogozel zwal vezuvel thohem blarl zwar guzemel.",
+        "zogozel zwal vezuvel. zwar guzemel.",
+        "zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel.",
+      ],
+      reject: ["zual gogozel zwal vezuvel. zwar guzemel.", "zual godozel zwal dogozel dwol vayebel. dwor guzemel."],
+    },
+    // Assigning a bound tag again while it is live (`enforceBindings`, on resolve's flag); scope `talk`, not live.
+    {
+      id: "tagBoundRebind",
+      shape: "reach",
+      rejection: "tagBoundRebind",
+      reach: "fence",
+      predicate: "enforceBindings",
+      status: "allowed",
+      cite: { anchor: "universals-domains.md#bound-tags", quote: "Assigning A again while it's bound and live is not a sentence either, since that would end the variable early." },
+      accept: ["zual gogozel zwal dual gogozel dwol vayebel."],
+      reject: ["zual gogozel zwal dogozel dwal vayebel.", "zual godozel zwal dual gogozel dwal vayebel."],
+    },
+    // ---- join limits (join-limits.md#allowed-joins-by-pos) ----
+    // Reserved (unassigned-reserved.md, Joins): `-n` on a `/th/` join (`enforceStanceJoinEnding`, enforce-word.ts).
+    // A word rule with no position: the parser runs it on every word.
+    {
+      id: "stanceJoinNamed",
+      shape: "word",
+      rejection: "stanceJoinNamed",
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", endings: ["n"] }],
+      status: "open",
+      note: "Join-relations frame a noun or an event, and a stance is neither, so no reading composes.",
+      advice: "Close a `/th/` join with `-l`, `-m` or `-r` (`thal`).",
+      cite: { anchor: "join-limits.md#allowed-joins-by-pos", quote: "A `/th/` join takes no `-n`." },
+      accept: ["zazozon vowurol thomam thelom thal.", "zazozon vowurol thomam thelom thar."],
+      reject: ["zazozon vowurol thomam thelom than."],
+    },
+  ],
+  prose: {
+    judged: ["universals-domains.md", "join-limits.md", "named-phrases.md"],
+    noise: [
+      // universals-domains.md
+      { anchor: "universals-domains.md#talking-about-a-whole-kind", quote: "For *every cat* and *no cat*, you put the kind after the *everything* join or the *no* join.", why: "The page's overview; the rows cite the rule where it is taught." },
+      { anchor: "universals-domains.md#talking-about-a-whole-kind", quote: "Closing that *everything* phrase with a denial gives *not every cat*.", why: "The page's overview of a meaning; it states no rule on forms." },
+      { anchor: "universals-domains.md#universals-domains-generics", quote: '<a id="generics"></a> <a id="every-k"></a>', why: "Anchor markup, not a sentence." },
+      { anchor: "universals-domains.md#universals-domains-generics", quote: "The same `ua` join is in both *every cat* and *everything but the cat*, so watch which side of it the cat is on:", why: "It sets up the example pair; it states no rule on forms." },
+      { anchor: "universals-domains.md#universals-domains-generics", quote: "It says *every cat, as far as I know*, which English often puts as *cats in general*.", why: "It gives the meaning of `zuam`; it states no rule on forms." },
+      { anchor: "universals-domains.md#universals-domains-generics", quote: "*Every cat* covers the cats the situation is about.", why: "It gives the meaning of the phrase; it states no rule on forms." },
+      { anchor: "universals-domains.md#universals-domains-generics", quote: "English *every cat at the house* can mean only the cats that are there, and the Ageben sentence below doesn't.", why: "It compares a meaning with English; it states no rule on forms." },
+      { anchor: "universals-domains.md#universals-domains-generics", quote: "With `vuzuvem` *presence*, this shape says there is none of that kind (*there is no …*), because `vuzuvem` says that a thing [exists](/predication#existence):", why: "It gives the meaning of the example; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "English *not every cat* and *not all cats* deny *every cat* as a whole.", why: "It gives English meanings; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "The last two come to the same thing: if not every cat sleeps, some cat stays awake.", why: "It reads the table's meanings; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "*Not every* denies the general claim, and the last row names one case of the denial.", why: "It reads the table's meanings; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "After `zual` or `zuam` and its kind, one more `/ɡ/` word is a [property](/predication#classification-property) of every member: *every K is ADJ*.", why: "It gives the reading of a further `/ɡ/` word; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "The listener can already pick out *every fire*, so the clause doesn't say *there is …*.", why: "It gives a meaning; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "Open `zuam` makes the same claim and leaves the list of exceptions open, the way `-m` leaves any list open: *every cat, as far as I know*.", why: "It gives the meaning of `zuam`; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "You aren't saying that you know of exceptions, only that you don't rule them out.", why: "It gives the meaning of `zuam`; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "Use closed `zual` plus kind when the claim allows no exceptions, and open `zuam` plus kind when you leave the exceptions open.", why: "Advice on choosing between two forms that both parse; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "In the sentence after a `blarl` on a general claim, a resume of the kind means the same member, one at a time: `zual gogozel vezuvel thohem blarl zogozer guzemel.` is *every cat sleeps if it is sleepy*, each cat with its own sleepiness.", why: "It gives the reading of a resume; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "With `zul`, the property reading and the *there is* reading say the same thing: `zul godozel gubulel.` is both *no dog is black* and *there is no black dog*.", why: "It gives a meaning; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "When a joined subject shares one thing marked `gorel` with no `bl-` label, the members are compared with each other: they all have *the same one*.", why: "It gives the reading of `gorel` with no label; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "Two English forms close to *every* are said another way.", why: "It introduces English neighbours; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "Free-choice *any cat will do* uses `zer`, and for *always* you use `hual`, [the bare habitual](/restrictors).", why: "It points English meanings to other forms; it states no rule on forms." },
+      { anchor: "universals-domains.md#not-every", quote: "Plural `-x` ([plurality](/plurality)) isn't *every K* either: it names an anchor plus nearby associates.", why: "It gives the meaning of plural `-x`; it states no rule on forms." },
+      { anchor: "universals-domains.md#kind-reference", quote: "English *the dodo is extinct* and *someone invented the megaphone* are not about any one dodo or megaphone, or about every one.", why: "It gives English meanings; it states no rule on forms." },
+      { anchor: "universals-domains.md#kind-reference", quote: "How do you choose between `zuan` and the every-kind joins?", why: "A question that introduces advice; it states no rule on forms." },
+      { anchor: "universals-domains.md#kind-reference", quote: "If none could, the claim is about the kind: no single wolf is rare, extinct, or invented.", why: "Advice on choosing a meaning; it states no rule on forms." },
+      { anchor: "universals-domains.md#kind-reference", quote: "Its last two rows are the forms you met in the sections above: collective `-x` on the verb for one shared act, and `zul` closing the phrase for *not every*.", why: "It describes the table; it states no rule on forms." },
+      { anchor: "universals-domains.md#generic-neighbors", quote: "You can say that with the open every-kind phrase `zuam geyel`, and Ageben also has a pronoun for it.", why: "It names two forms for one meaning; it states no rule on forms." },
+      { anchor: "universals-domains.md#generic-neighbors", quote: "For *everyone, no exceptions*, use `zual geyel`.", why: "Advice on a meaning; it states no rule on forms." },
+      { anchor: "universals-domains.md#generic-neighbors", quote: "`eyen` and `zuam geyel` are about people as a rule, `zual geyel` is every person, and `zuan geyel` is humankind as one kind.", why: "It gives meanings; it states no rule on forms." },
+      { anchor: "universals-domains.md#kind-domains", quote: "The first row has plain `geyel` and no bounding word, so it covers the people in this situation.", why: "It reads the table's meaning; it states no rule on forms." },
+      { anchor: "universals-domains.md#kind-domains", quote: "Once the set is named, the listener can name someone in it, which an unbounded *everyone* never allows.", why: "It gives a meaning; it states no rule on forms." },
+      { anchor: "universals-domains.md#bound-tags", quote: "In English *Every cat sleeps if it's sleepy*, the word *it* stands for each cat in turn.", why: "It describes English; it states no rule on forms." },
+      { anchor: "universals-domains.md#bound-tags", quote: "You already know a shorter way to say some of this: [after `blarl` on a general claim](#not-every), a resume of the kind means the same member.", why: "It points back to a reading taught above; it states no rule on forms." },
+      { anchor: "universals-domains.md#intermediate-english-to-ageben", quote: "*Azozon sees every dress.*", why: "A practice prompt." },
+      { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "::: details Show answer [z-no | g-dress] | g-small", why: "A practice answer's gloss." },
+      { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "*No dress is small.* :::", why: "A practice answer." },
+      { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "*not every veil* :::", why: "A practice answer." },
+      { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "*Every person A sees a dress O.*", why: "A practice answer." },
+      { anchor: "universals-domains.md#intermediate-pick-one", quote: "*every ring* `zual gorebel` or `zorebel zual`", why: "A practice prompt." },
+      // join-limits.md
+      { anchor: "join-limits.md#join-limits", quote: "A join's role letter decides which endings it can take, and a short list of limits holds for every join, whatever its role.", why: "The page's overview; the rules are in its sections." },
+      { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`/w/` has no join of its own, and the two `/w/` words in its row each go right before another letter's join word.", why: "It restates `joinDetail` and `unpickedJoin`, whose rows sit with their anchor on list-structure.md; `/w/` has no join word to reject." },
+      { anchor: "join-limits.md#allowed-joins-by-pos", quote: "- `-r` goes on a one-vowel join only: `zur` *something else* is a word, and a two-vowel join such as `ua` takes no `-r`.", why: "It restates `stackedJoinResume`, whose row sits with its anchor on verb-and-stance-joins.md." },
+      { anchor: "join-limits.md#allowed-joins-by-pos", quote: "On `/ɡ/` and `/h/` it marks no name: `gan` and `han` are join-relations, each followed by one `/b/` word that names the extra thing.", why: "It restates the join-relation reading, whose rows cite join-relations.md." },
+      { anchor: "join-limits.md#allowed-joins-by-pos", quote: "On `/v/` it marks no name either, and the word is a list verb, as in `zazozon daledel van.` *Azozon adds an apple.*", why: "It restates the list-verb reading, whose rows cite list-verbs.md." },
+      { anchor: "join-limits.md#allowed-joins-by-pos", quote: "A `/ɡ/` or `/h/` join uses the vowels and endings you know from restrictors, as in `zazozon vowurol herulal hanurul hal.` *Azozon walks only when it rains and at night.*", why: "It restates the restrictor forms, whose rows cite the restrictor pages." },
+      { anchor: "join-limits.md#constraints", quote: "These limits apply to every join.", why: "It introduces the table; it states no rule of its own." },
+      { anchor: "join-limits.md#constraints", quote: "Two things in the same role go in one list: every item starts with the join's letter, and a flat list has one join, after its last item.", why: "It restates `joinlessRun` and `leftFence`, whose rows sit with their anchors on joins.md." },
+      { anchor: "join-limits.md#constraints", quote: "A word right after the join is SHARED, which means it describes every item, and a modifier for one item stays on that item:", why: "It restates the shared word, whose rows cite list-structure.md." },
+      { anchor: "join-limits.md#constraints", quote: "The two ending rows restate the [table above](#allowed-joins-by-pos): a phrase join takes `-r` on one vowel only, and `-x` goes after `-r` on a phrase join or after any ending on a `/v/` join.", why: "It restates `stackedJoinResume` and `joinPlural`, whose rows sit with their anchors elsewhere." },
+      { anchor: "join-limits.md#constraints", quote: "Several manner words under `/h/` or `/w/` take no join.", why: "Advice on which tool to use: under `/h/` a join-shaped word reads as a restrictor (`hal` *only when*), so no form breaks it." },
+      { anchor: "join-limits.md#constraints", quote: "**Compare with:** a word with no role letter (`al` / `am` / …) is a [hook](/hooks).", why: "It points to hooks; it states no rule on joins." },
+      { anchor: "join-limits.md#constraints", quote: "To keep a small list inside a bigger one of the same role, wrap it in a [scope island](/scope-islands#scope-islands): in `zodozel gerulol { gamezem gul } gal vowurol.`, *a dog that is red and not small walks*, inside the braces `gul` applies only to *small*.", why: "Advice that points to scope islands, whose rows cite that page." },
+      { anchor: "join-limits.md#advanced-fix-it", quote: "Every item shares the join's role letter: the box is an object, so `dubogal`, not `zubogal`. :::", why: "A practice answer restating `leftFence` (joins.md)." },
+      { anchor: "join-limits.md#rare-arities-and-edge-readings", quote: "The first two rows are the joins with no minimum.", why: "It describes the reference table; it states no rule on forms." },
+      { anchor: "join-limits.md#rare-arities-and-edge-readings", quote: "The next two rows are joins with no items at all.", why: "It describes the reference table; it states no rule on forms." },
+      // named-phrases.md
+      { anchor: "named-phrases.md#named-phrase-n", quote: "With no items before it, `zan` is *null* or *void*.", why: "It gives the meaning of standalone `zan`; it states no rule on forms." },
+      { anchor: "named-phrases.md#named-phrase-n", quote: "Under `/ɡ/` and `/h/`, `-n` marks no name: `gan` and `han` are join-relations ([With and without](/join-relations#join-relations)).", why: "It restates the join-relation reading, whose rows cite join-relations.md." },
+    ],
+    pending: [
+      {
+        anchor: "universals-domains.md#kind-reference",
+        quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`.",
+        why: "The parser accepts collective `-x` on the verb of a `zuan` clause (`zuan gogozel vezuvelx.`); the kind word's `-x` is `pluralKindAfterUniversal`.",
+      },
+    ],
+  },
 } satisfies GrammarFile;
