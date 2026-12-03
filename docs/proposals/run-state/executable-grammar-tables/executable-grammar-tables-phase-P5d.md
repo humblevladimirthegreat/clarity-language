@@ -1,0 +1,16 @@
+- Outcome: DONE
+- Phase: P5d (one language change). All of it is done; P5 is finished and the run stops for the user's sitting (`p5-gate.md` in the run-state folder).
+- Commits: a26aa0df a41a2050 325471bd 0d0a1e75 255871fe 531e6e18 5ea5d4ea 4ada8ec4 4ac60757 c9485889 0ab578a5 04b0e828 666d435e a086477d 44125964
+- Decided by agent: none at review-later level. Settled as autonomous, following the rulings: notional.md drops its holder paragraph and example; the matching cheat-sheet row, realizer.md and solver.md text and five tests drop it too; unassigned-reserved.md gains a *Holder seams* section.
+- Blocking: none. Logged in p5-gate.md for the sitting, not settled:
+  - `theguyomazozon` still parses, though holder.md says hope never takes a holder.
+  - The `holderHostForms` guard is now narrower.
+- Gate:
+  - `verify: PASS, 0 new, 0 resolved` (220s).
+  - grammar-rows: `--check` 0 findings, `--lint` 0.
+  - engine-diff shows only the records D1 and D2 listed.
+  - No recall gate in this phase.
+- Units: 3 (D1, D2, L1)
+- Inefficient:
+  - Two extra full verify runs. Five tests still used the old forms, and a scoped check inside a wave does not run them.
+  - One verify was started by mistake and killed.

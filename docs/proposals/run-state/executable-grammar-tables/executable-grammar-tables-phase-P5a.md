@@ -1,0 +1,8 @@
+- Outcome: DONE
+- Phase: P5a (fields and surveys). Wave F1, R9, M5, U1 merged and consolidated; next is P5b.
+- Commits: 5794f463 840aede6 34c4f0a5 77553441 8a4beed6 855eafdf 78b553bf c8705c0b 7bb3255d
+- Decided by agent: numeric prefix rejections become rejection rows marked *no word* (M5's option (a)); E4 then tests `word.peggy` against those rows instead of deleting a check. Medium confidence, not flagged, commit c8705c0b. Autonomous: the D-56 and pointers-in-a-seam examples in docs/meta now use the host `theyom`, since `theyem` gave `resumeUnbound` (78b553bf).
+- Blocking: none.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open`. engine-diff 0 differences, sweep no change, grammar-rows --check 106 rows with 0 findings, --lint 0, round-trip 2171 → 2171. No recall gate in this phase.
+- Units: 4 (opus ×3, fable ×1), plus no tail unit.
+- Inefficient: the engine-diff and sweep harness had not been saved, so the executor spent about 100 s saving it before the wave. P5b's setup should save it again. F1 used replace scripts that quote the old text where Edit calls were the rule. M5 ran several parse.mjs batches where one would do. U1 needed a tsx probe because `parse.mjs --json` prints no rejection ids.

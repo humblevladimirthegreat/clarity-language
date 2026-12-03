@@ -1,0 +1,9 @@
+- Outcome: DONE
+- Phase: P5c (engines and views), complete; next is P5d
+- Commits: a0d3642c 69060991 cbcabe59 c8362c03 5b83ca87 ea1fda12 1b10be9f dbe89503 9dd2adbb 12f2d6aa f66f44fc 9c005b39
+- Decided by agent: none (review later). Autonomous: a cite with no page is an error (66 rewritten); a block is one HTML comment; composesWith counts from either side; the numeric reservation rows drop their cites on unassigned-reserved.md (decision 5)
+- Blocking: none
+- Gate: verify: PASS, 0 new, 0 resolved, 0 baseline still open (238s); engine-diff 0 differences; sweep no change; grammar-rows --check 167 rows 0 findings, --lint 0; round-trip 2171 → 2171. No recall gate.
+- Units: 6 (C1 in three workers, C1b and C1c after the turn cap, plus E4, U2, B2)
+- Inefficient: C1 needed two more workers (the 23 seam-pair probe and the template check could have been their own unit). C1b ran the full sweep five times to isolate one shift. B2 spent one extra verify run.
+- Notes for the sitting: question 1: 5 pairs composed, 22 are exceptions or no row, 4 kept as code. The generated unassigned entries lose the shape in words and the advice. src/interpret/read.test.ts is at 1512 lines (it predates this phase).

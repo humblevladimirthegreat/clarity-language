@@ -1,0 +1,13 @@
+- Outcome: DONE
+- Phase: P5b (rows), done; the proposal is consolidated, and P5c is next.
+- Commits: 2fcf4b29 78a2bd8b 24632f0b 3199bff1 d4b55821 55726856 8707bbac 870eb30c fe92f823 040bab83 b30ac1d4 6426db13 e37368d8 77fb7c7a
+- Decided by agent: none at review-later. Two were autonomous:
+  - J1 (`/th/`…`-n`) gets no row: the parser accepts it, so it goes to the sitting as a difference (decision 5).
+  - `memberId` was added so set rows keep the parser's member-first ids.
+- Blocking: none.
+- Gate: `verify: PASS, 0 new, 0 resolved, 0 baseline still open`. Also clean: `grammar-rows --check` (157 rows, 0 findings), `--lint` 0, `engine-diff` 0 differences, `sweep` no change, round-trip 2171 → 2171. The recall gate does not apply to this phase.
+- Units: 4 in the wave (R5 to R8), plus 2 follow-up workers: R5b, the set-row refit after `memberId`, and R7b, the every-program trace ids R7 left at its turn cap.
+- Inefficient:
+  - The first full verify failed on a test that still expected 16 written-out hook rows. R6 could not edit that test, so I fixed it and reran the verify (about 6 min).
+  - R6 and R8 both stopped on gaps in the before-wave setup: the check did not read D-ids, and `Reads.values` was typed too strictly. Probing the check's D-id handling before the wave would have caught both.
+  - R7's 23 seam pairs are derived from the holder's own pairs, not probed. The plan now asks C1 to confirm them.
