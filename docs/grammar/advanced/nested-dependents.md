@@ -9,14 +9,25 @@ Inbound links: npm run page-refs -- nested-dependents.md
 # Nested dependents {#nested-dependents-sitting}
 
 ### Nested dependents {#nested-dependents}
+<!-- Agent summary: a clause has at most one stand-in, at its end; a dependent clause is a clause too → it may end in its own hinge + `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it = a reason for a reason (`zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.` = Ahelan's sleep is why Alazun walks). Every hinge in the chain needs its own `blarl`. A clause joined on after the last dependent belongs to that dependent too (`zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.` = both are why Azozon is sleepy). -->
 
-English can chain reasons: *Azozon is sleepy because Alazun walks because Ahelan sleeps*, where the last reason explains the middle clause, not the first. In Ageben a clause has at most one stand-in, at its end. But the dependent clause is a clause too, so it may end in its own `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it, so you can give a reason for a reason.
+English can chain reasons: *Azozon is sleepy because Alazun walks because Ahelan sleeps*, where the last reason explains the middle clause, not the first. Ageben builds the chain one reason at a time. A single reason is a [hinge](/dependents#hinges) and its stand-in `blarl` at the end of the main sentence, with the reason in the sentence that follows:
+
+> `zazozon guzemel thahum blarl zalazun vowurol.`
+>
+> z-Azozon | g-sleepy | [th-because | bl-that-clause] | z-Alazun | v-walk
+>
+> "Azozon is sleepy because Alazun walks."
+
+A clause has at most one stand-in, at its end. But the dependent clause is a clause too, so it may end in its own `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it, so you can give a reason for a reason:
 
 > `zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.`
 >
 > z-Azozon | g-sleepy | [th-because | bl-that-clause] | z-Alazun | v-walk | [th-because | bl-that-clause] | z-Ahelan | v-sleep
 >
 > "Azozon is sleepy because Alazun walks because Ahelan sleeps." (Ahelan's sleep is why Alazun walks)
+
+The second `thahum` needs its own `blarl`, just as the first one does, because `blarl` is the word that stands for the sentence after it. The second hinge doesn't have to be `thahum` again: Practice has chains that mix *if*, *only if* and *because*.
 
 A clause joined on after the last dependent belongs to that dependent too, the same way. Here *Azozon runs* joins *Ahelan sleeps*, so both are why Alazun walks.
 
@@ -25,6 +36,9 @@ A clause joined on after the last dependent belongs to that dependent too, the s
 > z-Azozon | g-sleepy | [th-because | bl-that-clause] | z-Alazun | v-walk | [th-because | bl-that-clause] | [z-Ahelan | v-sleep | x-and | z-Azozon | v-run]
 >
 > "Azozon is sleepy because Alazun walks because Ahelan sleeps and Azozon runs." (Ahelan's sleep and Azozon's run are why Alazun walks)
+
+That gives you the way to put two reasons on the first clause. Keep one dependent and join the second reason inside it: `zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.` is *Azozon is sleepy because Alazun walks and Ahelan sleeps.*
+
 
 ### Practice {#advanced-practice}
 

@@ -11,14 +11,31 @@ Inbound links: npm run page-refs -- span-nesting.md
 Two marks written just inside a span's closing bracket change how it closes: one keeps faulty wording as said, and one closes every open span at once. Spans can also sit inside one another, each closed by its own bracket.
 
 ### Editorial close and close-all {#close-forms-complete-editorial-close-all}
+<!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "bug…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
 
-When you quote someone whose words were cut off or faulty, as in *Azozon said “bug…”*, you want to keep the words as said and show that they are flawed. A closing bracket normally ends one span, with its wording complete. Two written marks, placed just inside the closing bracket, change that. **`#`** keeps the wording as written but shows that it is cut off, trails off, or is faulty. **`|`** closes every span still open around it at once, so you need not write one closing bracket for each.
+When you quote someone whose words were cut off or faulty, as in *Azozon said “bug…”*, you want to keep the words as said and show that they are flawed. A closing bracket normally ends one span, with its wording complete. The mark **`#`**, written just inside the closing bracket, keeps the wording as written but shows that it is cut off, trails off, or is faulty. Watch the closing bracket in this pair:
+
+> `zazozon d[abezum] vezuyol.`
+>
+> z-Azozon | d-CITE[flaw] | v-tell
+>
+> "Azozon said “bug.”"
 
 > `zazozon d[abezum#] vezuyol.`
 >
 > z-Azozon | d-CITE[flaw]# | v-tell
 >
 > "Azozon said “bug…”"
+
+A second mark goes in the same place. **`|`** closes every span still open around it at once, so you need not write one closing bracket for each. To use both marks, write `#` first, then `|`:
+
+> `zazozon d[abezum#|] vezuyol.`
+>
+> z-Azozon | d-CITE[flaw]#| | v-tell
+>
+> "Azozon said “bug…”"
+
+The quote trails off as before. Only one span is open here, so that one is what `|` closes.
 
 | Writing | Use | English | Cue |
 |---------|-----|---------|-----|
@@ -27,11 +44,12 @@ When you quote someone whose words were cut off or faulty, as in *Azozon said �
 | `d[…|]` | close all open spans | sweep everything | `\|` one bar through every bracket |
 | `d[…#|]` | editorial, then close all | | write `#` first, then `\|` |
 
-An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite.
+An editorial span still counts as quoted: a [role pointer](/pronouns#role-pointers), which points back by naming a part played in an earlier event, can reach it as it reaches any cite.
 
 ### Nesting {#nesting}
+<!-- Agent summary: spans nest when one sits inside another (a quote that contains a parenthetical, a cite wrapping an opaque span); each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite). Cite around an opaque span: `zazozon d[ zalazun d<README> varuyol ] vezuyol.`; the same nest works under `~`. -->
 
-When one span sits inside another (a quote that contains a parenthetical, or a cite wrapping an opaque span), the spans nest, and each one closes with its own bracket.
+One span can sit inside another: a quote that contains a parenthetical, or a cite wrapping an opaque span. The spans nest, and each one closes with its own bracket. Here an [aside](/spans#asides-th) sits inside a cite, so `)` closes the aside and `]` closes the cite:
 
 > `zazozon d[ th(hugowul) azozon ] vezuyol.`
 >
@@ -39,7 +57,16 @@ When one span sits inside another (a quote that contains a parenthetical, or a c
 >
 > "Azozon said “(quietly) Azozon.”" (hello)
 
+A cite wraps an [opaque span](/spans#loans), the angle brackets around a spelling that is not Ageben, in the same way. Here the quoted sentence has a file name as its object:
+
+> <code>zazozon d[ zalazun d&lt;README&gt; varuyol ] vezuyol.</code>
+>
+> z-Azozon | d-CITE[z-Alazun | d-OPAQUE["README"] | v-write] | v-tell
+>
+> "Azozon said, “Alazun writes README.”"
+
 The same nest works as <code>d[ z&lt;…&gt; ]</code> or <code>d~[ d&lt;…&gt; ]</code>.
+
 
 ### Practice {#advanced-practice}
 
