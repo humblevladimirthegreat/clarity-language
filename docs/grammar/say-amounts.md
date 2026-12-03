@@ -677,7 +677,7 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 ::: details Show answer
 `zalazun zazozon zol garolem bluberem gradol.`
 
-[z-Alazun | z-Azozon | z-rank/more | [g-heavy | b-gram]] | g-two
+[z-Alazun | z-Azozon | z-rank/more | [g-heavy | [bl-gram | g-two]]]
 :::
 
 **3.** *Azozon, Alazun, and Ahelan, from lightest to heaviest.*
@@ -703,7 +703,7 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 
 ::: details Show answer
 
-[z-Azozon | z-Alazun | z-rank/more | [g-heavy | b-gram]] | g-five
+[z-Azozon | z-Alazun | z-rank/more | [g-heavy | [bl-gram | g-five]]]
 
 *Azozon is five grams heavier than Alazun.*
 :::
@@ -730,7 +730,7 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 ::: details Show answer
 `zazozon zalazun zol wenam b_#22,7 gamahum.`
 
-[z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_22,7] | g-challenge]]
+[z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]]
 :::
 
 #### Ageben → English {#amounts-snapshot-ageben-to-english}
@@ -739,7 +739,7 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 
 ::: details Show answer
 
-[z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_22,7] | g-challenge]]
+[z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_#22,7] | g-challenge]]
 
 *As of 22 July, Azozon is more challenging than Alazun.*
 :::

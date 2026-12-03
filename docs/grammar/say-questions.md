@@ -261,13 +261,15 @@ Put the same aside at the end of the sentence, and it's the remark English write
 
 ### Confirming or offering a choice (*How about X?*) {#single-item-and-standalone-inventory}
 <a id="single-item-standalone-inventory"></a>
-<!-- Agent summary: a check or an offer about a choice = a join word in a question of its own, after a single item or standing alone in place of the items. Ending = what you ask: single-item `-l` confirm that this one item alone is meant, single-item `-m` offer the item (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?* vs `yel zarx vowurol. yel zahelan zal.` *Just Ahelan?*); `-r` → fill-ask; rows marked stock / as usual end in `-n`. Vowels = the join's kind, Rank or Set: `yel zarx vowurol. yel zazozon zol.` *Is Azozon the only priority?* Standalone: `yel dar zazozon vayebel. yel dal.` *Nothing?* In the tables `…` = the join's role letter; group rows by vowel, by the gloss names of a join after an item: Rank `o` rank/more, `ao` in order, `uo` rank/less, `oe` equal rank; Set `a` and, `e` or, `ua` everything but, `ue` anything but, `ae` and/or, `u` not. List of two or more, no `-r`: `-l` picks from that closed menu, `-m` allows another name (with `e`, also *or none*), `u` none of the listed, `ua` / `ue` everything except the listed, `uo` ranks the listed in reverse, `-n` the stock or usual answer. Not proper-name `-n`; fill-ask length uses join `-r`. The four tables give every reading. -->
+<!-- Agent summary: a check or an offer about a choice = a join word in a question of its own, after a single item or standing alone in place of the items. Ending = what you ask: single-item `-l` = confirm a reading (`zal`: this one item alone is meant), single-item `-m` = offer one (`zam`: the item) (`yel zarx vowurol. yel zahelan zam.` *How about Ahelan?* vs `yel zarx vowurol. yel zahelan zal.` *Just Ahelan?*); `-r` → fill-ask; rows marked stock / as usual end in `-n`. Vowels = the join's kind, Rank or Set: `yel zarx vowurol. yel zazozon zol.` *Is Azozon the only priority?* Standalone: `yel dar zazozon vayebel. yel dal.` *Nothing?* In the tables `…` = the join's role letter; group rows by vowel, by the gloss names of a join after an item: Rank `o` rank/more, `ao` in order, `uo` rank/less, `oe` equal rank; Set `a` and, `e` or-exactly-one, `ua` everything but, `ue` anything but, `ae` and/or, `u` not. List of two or more, no `-r`: `-l` picks from that closed menu, `-m` allows another name (with `e`, also *or none*), `u` none of the listed, `ua` / `ue` everything except the listed, `uo` ranks the listed in reverse, `-n` the stock or usual answer. Not proper-name `-n`; fill-ask length uses join `-r`. The four tables give every reading. -->
 
 **Needs:** [Ask](/questions#question) · [Fill-ask](/questions#fill-ask-r) · [How many items](/joins#standalone-phrase) · [Checking one guess](/polar-inventory#yes-no-with-single-item-standalone)
 
-English checks and offers such as *How about X?* ask about a choice. Put a join word in a question of its own, after a single item or standing alone in place of the items. [Checking one guess](/polar-inventory#yes-no-with-single-item-standalone) teaches four of these questions. The tables below give the reading of each join, which either confirms a reading or offers one, so you can choose between confirming and offering.
+English checks and offers such as *How about X?* ask about a choice. Put a join word in a question of its own, after a single item or standing alone in place of the items. [Checking one guess](/polar-inventory#yes-no-with-single-item-standalone) teaches four of these questions: *Just X?*, *How about X?*, *Not X?* and *Nothing?*
 
-The join's ending says what you ask. After a single item, `-l` asks the listener to confirm that this one item alone is meant, and `-m` offers the item for them to take up. Watch the ending in this pair:
+The tables below give the reading of each join. Most rows either confirm a reading or offer one, so you can choose between confirming and offering, and `-r` turns the join into a fill-ask.
+
+The join's ending says what you ask. After a single item, `-l` asks the listener to confirm a reading, and `-m` offers one for them to take up. With `zal`, the reading to confirm is that this one item alone is meant, and `zam` offers the item. Watch the ending in this pair:
 
 > `yel zarx vowurol. yel zahelan zam.`
 >
@@ -301,7 +303,7 @@ Each of the four tables below covers one kind of join, Rank or Set, either after
 
 To learn the rows, read a row's ending first. In the two single-item tables, each `-l` row asks the listener to confirm and each `-m` row is an offer. In all four tables `-r` turns the join into a fill-ask, a blank for the listener to fill, and the rows marked *stock* or *as usual* end in `-n`.
 
-Then group the rows by vowel, using the names the gloss lines give a join after an item. For Rank these are `o` *rank/more*, `ao` *in order*, `uo` *rank/less* and `oe` *equal rank*. For Set they are `a` *and*, `e` *or*, `ua` *everything but*, `ue` *anything but*, `ae` *and/or* and `u` *not*.
+Then group the rows by vowel, using the names the gloss lines give a join after an item. For Rank these are `o` *rank/more*, `ao` *in order*, `uo` *rank/less* and `oe` *equal rank*. For Set they are `a` *and*, `e` *or-exactly-one*, `ua` *everything but*, `ue` *anything but*, `ae` *and/or* and `u` *not*.
 
 After a list of two or more, with no `-r`, the endings and vowels read as follows. Join `-n` here is the stock or usual answer.
 
