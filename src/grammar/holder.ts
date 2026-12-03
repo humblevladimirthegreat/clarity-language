@@ -261,9 +261,12 @@ export const grammar = {
       cite: { anchor: "holder.md#what-the-holder-covers", quote: "Each clause has one holder" },
     },
   ],
-  // How the frames these pairs name are written: a stance frame by its member, any other by its family.
+  // How the frames these pairs name are written: a stance frame by its member, any other by its family (a hinge then by
+  // the member of the hinge row its gloss names, `hinge.if`).
   frameRefs: [
     { family: "holder", ref: "holder" },
+    { family: "say", ref: "say" },
+    { family: "hinge", ref: "hinge" },
     { family: "stance", ref: "stance" },
     { family: "stance", member: "may", ref: "stance.may" },
     { family: "stance", member: "channel", ref: "stance.channel" },

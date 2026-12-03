@@ -17,8 +17,9 @@ export const grammar = {
       inShortReply: "carried",
       // The head only: the say term wraps the head, and the premises (the kind, a hinge's condition) stay bare.
       wrap: [{ kind: "say", premises: "bare" }],
-      // The holder's view over a say word gives `view(H, say(.., T))` (the holder's row lists the pair too).
-      composesWith: ["holder"],
+      // The holder's view over a say word gives `view(H, say(.., T))` (the holder's row lists the pair too). MAY over a
+      // say word is row 15 on the say term (MAY 17, R4b-20); a say word over MAY is data (below).
+      composesWith: ["holder", "stance.may"],
     },
   ],
   pairExceptions: [

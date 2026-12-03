@@ -1,0 +1,94 @@
+// The solver's pair guards for the holder, MAY, the say words and the hinges, read from the rows (src/grammar/): a frame
+// is named by the frame → `FrameRef` mapping (`frameRefs`, a hinge by its member); a pair exception gives the pair its
+// own rules, data or no row; else the pair composes when either side's row lists the other in `composesWith`; any other
+// pair has no row (an allow list). Which order a pair is in is the reading's scope order.
+import { grammar as hinge } from "../grammar/hinge.js";
+import { grammar as holder } from "../grammar/holder.js";
+import { grammar as may } from "../grammar/may.js";
+import { grammar as say } from "../grammar/say.js";
+import type { FamilyRow, FrameRef, FrameRefRow, GrammarFile, PairException, PairSide } from "../grammar/types.js";
+import type { Frames } from "./translate-types.js";
+import { over } from "./translate-helpers.js";
+import type { Frame, Reading } from "./types.js";
+
+const FILES: GrammarFile[] = [holder, may, say, hinge];
+const PAIRS: PairException[] = FILES.flatMap((f) => f.pairExceptions ?? []);
+const FAMILIES: FamilyRow[] = FILES.flatMap((f) => f.families ?? []);
+const REFS: FrameRefRow[] = FILES.flatMap((f) => f.frameRefs ?? []);
+
+/** A frame as the pair rows name it: its ref, and whether it is the word that carries the holder seam. */
+export type PairFrame = { ref: FrameRef; seam: boolean };
+
+/** What a pair of frames does: composes by its wraps, its own rules (an exception), data only, or no row. */
+export type PairRule = "composes" | "rules" | "data" | "noRow";
+
+/** How specific a `frameRefs` line is: by member and seam over by family. */
+function refRowWeight(row: FrameRefRow): number {
+  return (row.member ? 2 : 0) + (row.seam ? 1 : 0);
+}
+
+/** The member of a family row a frame's gloss names: the member of that id, or whose id is the gloss's first part. */
+function memberOf(row: FamilyRow | undefined, gloss: string | undefined): string | undefined {
+  if (!gloss) return undefined;
+  return row?.members?.find((m) => m.id === gloss || gloss.startsWith(`${m.id}.`))?.id;
+}
+
+/** The ref of one of the reading's frames, by the `frameRefs` line that fits it best; a hinge then by its member. */
+export function pairFrame(frames: Frames, f: Frame): PairFrame {
+  const seam = f === frames.mayHost || f === frames.channel;
+  const member = f === frames.may || f === frames.mayHost ? "may" : f === frames.channel ? "channel" : undefined;
+  const fits = REFS.filter((r) => r.family === f.family && (!r.member || r.member === member) && (!r.seam || seam));
+  const row = fits.sort((a, b) => refRowWeight(b) - refRowWeight(a))[0];
+  if (!row) throw new Error(`translate-pairs: no frameRefs line for the ${f.family} frame ${f.key}`);
+  const sub = row.member ? undefined : memberOf(FAMILIES.find((r) => r.family === f.family), f.values.gloss);
+  return { ref: sub ? (`${row.ref}.${sub}` as FrameRef) : row.ref, seam };
+}
+
+/** How well a ref in a row names a frame's ref: 2 the same ref, 1 its family, 0 not at all. */
+function refFit(side: FrameRef, ref: FrameRef): number {
+  return side === ref ? 2 : ref.startsWith(`${side}.`) ? 1 : 0;
+}
+
+/** How well a pair side names a frame: a ref names only a frame off the seam; `seam: true` only the seam word. */
+function sideFit(side: PairSide, f: PairFrame): number {
+  const refs = typeof side === "string" ? [side] : side.anyOf;
+  const seam = typeof side === "string" ? false : !!side.seam;
+  if (seam !== f.seam) return 0;
+  return Math.max(...refs.map((r) => refFit(r, f.ref)));
+}
+
+/** The `composesWith` refs of a frame's family row and of its member row. */
+function composesWith(f: PairFrame): FrameRef[] {
+  const [family, member] = f.ref.split(".") as [string, string | undefined];
+  const row = FAMILIES.find((r) => r.family === family);
+  const own = member ? row?.members?.find((m) => m.id === member)?.composesWith : undefined;
+  return [...(row?.composesWith ?? []), ...(own ?? [])];
+}
+
+/** The pair exception that names `o` over `u` best (in `within` of `o`, where given), if any. */
+export function pairException(o: PairFrame, u: PairFrame, within?: "condition" | "outcome"): PairException | undefined {
+  let best: PairException | undefined;
+  let weight = 0;
+  for (const p of PAIRS) {
+    if (p.in && p.in !== within) continue;
+    const a = sideFit(p.over, o);
+    const b = sideFit(p.under, u);
+    if (a && b && a + b > weight) [best, weight] = [p, a + b];
+  }
+  return best;
+}
+
+/** What `o` over `u` does by the rows. */
+export function pairRule(o: PairFrame, u: PairFrame, within?: "condition" | "outcome"): PairRule {
+  const p = pairException(o, u, within);
+  if (p) return Array.isArray(p.rules) ? "rules" : p.rules;
+  const lists = (a: PairFrame, b: PairFrame): boolean => !b.seam && composesWith(a).some((r) => refFit(r, b.ref) > 0);
+  return lists(o, u) || lists(u, o) ? "composes" : "noRow";
+}
+
+/** Two of the reading's frames in scope order, with what the one over the other does; no row when neither covers the other. */
+export function readingPair(reading: Reading, frames: Frames, a: Frame, b: Frame): { over: Frame; rule: PairRule } {
+  if (over(reading, a, b)) return { over: a, rule: pairRule(pairFrame(frames, a), pairFrame(frames, b)) };
+  if (over(reading, b, a)) return { over: b, rule: pairRule(pairFrame(frames, b), pairFrame(frames, a)) };
+  return { over: a, rule: "noRow" };
+}

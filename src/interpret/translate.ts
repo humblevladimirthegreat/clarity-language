@@ -30,6 +30,7 @@ import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Fram
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
+import { readingPair } from "./translate-pairs.js";
 import { viewClashes, viewWrap } from "./translate-rows.js";
 import { sakeOf, sakeRow } from "./translate-sake.js";
 import {
@@ -563,17 +564,21 @@ export class Translator {
     if (frames.other) return this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
     // R4c-8: a bare sentence a channel carries to is row 1 too.
     const carriedChannel = reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative") && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
-    // R4a-12 (D1): a say word over a hinge, *because*, MAY or a contrary zone keeps the wrap as data.
+    // R4a-12 (D1): a say word over a hinge, *because*, MAY (the say rows' `data` pairs) or a contrary zone keeps the wrap
+    // as data.
     const sayOver = frames.say ? [frames.hinge, frames.because, frames.may, frames.zone].filter((f): f is Frame => !!f) : [];
-    if (frames.say && sayOver.length === 1 && over(reading, frames.say, sayOver[0]!)) return sayData(this, reading, frames, sayOver[0]!);
+    const pair = (a: Frame, b: Frame) => readingPair(reading, frames, a, b);
+    const sayData1 = sayOver.length === 1 && (sayOver[0] === frames.zone ? over(reading, frames.say!, frames.zone!) : pair(frames.say!, sayOver[0]!).rule === "data");
+    if (frames.say && sayData1) return sayData(this, reading, frames, sayOver[0]!);
     const kinds = [frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length;
     if (kinds > 1 && !(frames.hinge && frames.universal)) return this.leave(reading, { construction: "frameCombination", reason: "noRow" });
     // R2-1 row 8: a hinge beside *because* only as *only because*, `thebem` over `thahum`; contrary to only on a plain claim.
-    const onlyBecause = !frames.hinge || (frames.because && frames.hinge.values.gloss === "only-if" && over(reading, frames.hinge, frames.because) && !becauseDenied(reading));
+    const onlyBecause = !frames.hinge || (frames.because && pair(frames.hinge, frames.because).rule === "rules" && !becauseDenied(reading));
     // R4b-2: *because* inside a holder's view; R4b-5, R4b-6 (D3, D11): MAY right before or after it; R4b-7 (D12): under
     // `hual` / `huam`, the restrictor over the hinge.
     const becauseOk =
-      !(frames.mayHost || frames.likely || frames.say || frames.zone) &&
+      !(frames.likely || frames.zone) &&
+      [frames.mayHost, frames.say].every((f) => !f || !frames.because || pair(f, frames.because).rule === "composes") &&
       onlyBecause &&
       (!frames.may || !(frames.holder || frames.hinge || frames.restrictor)) &&
       (!frames.restrictor || (!frames.holder && !frames.hinge && !!frames.because && over(reading, frames.restrictor, frames.because)));
@@ -595,10 +600,10 @@ export class Translator {
     // R3-1 rows 4 to 6, R3-6: which MAY rows combine with the reading's other frames.
     if (frames.may && (frames.mayHost || frames.likely)) return this.leave(reading, combination);
     // R4b-20: MAY over a plain say word (`thomam … hwuvam`); the say word first stays R4a-12's data (`say(.., may(T))`).
-    if (frames.may && frames.say && !(over(reading, frames.may, frames.say) && !(frames.universal || frames.restrictor || frames.hinge || frames.holder || frames.because || frames.zone))) return this.leave(reading, combination);
+    if (frames.may && frames.say && !(pair(frames.may, frames.say).rule === "composes" && !(frames.universal || frames.restrictor || frames.hinge || frames.holder || frames.because || frames.zone))) return this.leave(reading, combination);
     // R4b-21 to R4b-23: MAY with a universal or a restrictor, and nothing else.
     if (frames.may && (frames.universal || frames.restrictor) && (frames.hinge || frames.holder || frames.because || frames.zone)) return this.leave(reading, combination);
-    if (frames.may && frames.holder && (frames.hinge || !over(reading, frames.holder, frames.may))) return this.leave(reading, combination);
+    if (frames.may && frames.holder && (frames.hinge || pair(frames.holder, frames.may).rule === "noRow")) return this.leave(reading, combination);
     if (frames.mayHost && (frames.hinge || frames.universal || frames.restrictor || frames.likely)) return this.leave(reading, combination);
     if (frames.likely && (frames.hinge || frames.universal || frames.restrictor || frames.holder || frames.say)) return this.leave(reading, combination);
     // R4d decision O-6: NOTIONAL, stated or carried, is a view with no holder; a holder, MAY, a stance number or a
@@ -606,15 +611,12 @@ export class Translator {
     const carriedNotional = frames.notional ? undefined : reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:notional");
     if ((frames.notional || carriedNotional) && (frames.holder || frames.may || frames.mayHost || frames.likely || own)) return this.leave(reading, combination);
     let mayOver: MayOver | undefined;
-    if (frames.may && frames.because) {
-      // R4b-5 (D3): MAY right before *because* hedges only the link; R4b-6 (D11): *because* over MAY makes the outcome possible.
-      if (over(reading, frames.may, frames.because)) mayOver = "link";
-      else if (over(reading, frames.because, frames.may)) mayOver = "outcome";
-      else return this.leave(reading, combination);
-    } else if (frames.may && frames.hinge) {
-      if (over(reading, frames.may, frames.hinge)) mayOver = "gate";
-      else if (over(reading, frames.hinge, frames.may)) mayOver = "outcome";
-      else return this.leave(reading, combination);
+    if (frames.may && (frames.because || frames.hinge)) {
+      // R4b-5 (D3): MAY right before *because* hedges only the link; R4b-6 (D11): *because* over MAY makes the outcome
+      // possible. R4e-6: MAY over a hinge gates the term; a hinge over MAY makes the outcome possible.
+      const p = pair(frames.may, (frames.because ?? frames.hinge)!);
+      if (p.rule === "noRow" || p.rule === "data") return this.leave(reading, combination);
+      mayOver = p.over !== frames.may ? "outcome" : frames.because ? "link" : "gate";
     } else if (frames.may && (frames.universal || frames.restrictor)) {
       // R4b-21: MAY first gates the whole generalization; the binder first is a choice per member (no `mayOver`).
       // R4b-22: MAY over `hual` / `hal` gates row 15; R4b-23 (D13): `hual` over MAY is `may(T)` on every occasion.
@@ -640,7 +642,7 @@ export class Translator {
       ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? "held" : false;
       // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor.
       // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order.
-      const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && over(reading, frames.hinge, frames.say) && !frames.universal;
+      const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && pair(frames.hinge, frames.say).rule === "rules" && !frames.universal;
       const sayUniversal = !!frames.universal && wrapped.kind === "say" && !frames.hinge;
       if ((frames.restrictor && wrapped.kind !== "view") || frames.likely || (frames.say && (frames.restrictor || (frames.hinge && !hingeOverSay) || (frames.universal && !sayUniversal)))) return this.leave(reading, combination);
     }
