@@ -16,11 +16,10 @@ import type { FrameFamily, FrameKeyRow } from "./scope.js";
 export const FROM_ROWS = "fromRows";
 export type FromRows = typeof FROM_ROWS;
 
-/** A cite's anchor as `page.md#id`: a bare `id` or `#id` is on the grammar file's own page. */
+/** A cite's anchor, which names its page (`page.md#id`); a bare `id` or `#id` is an error at load. */
 export function rowAnchor(anchor: string, file: GrammarFile): string {
-  const hash = anchor.indexOf("#");
-  if (hash < 0) return `${file.page}#${anchor}`;
-  return hash === 0 ? `${file.page}${anchor}` : anchor;
+  if (anchor.indexOf("#") > 0) return anchor;
+  throw new Error(`${file.file}: the cite ${anchor} names no page; write page.md#${anchor.replace(/^#/, "")}`);
 }
 
 /**

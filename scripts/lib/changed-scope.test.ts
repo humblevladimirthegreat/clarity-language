@@ -177,6 +177,29 @@ describe("regeneratedBlockKeys", () => {
   });
 });
 
+describe("regeneratedBlockKeys: grammar-rows blocks", () => {
+  const head = "grammar rows | Grammar row blocks (N)";
+  const foot = "grammar rows | Run `npm run grammar-rows -- --render --write` to refresh";
+  const summary = "grammar rows | grammar-rows --check";
+  const stale = (page: string) => `${head} | ${page}: grammar-rows blocks are stale`;
+  const holder = stale("docs/grammar/intermediate/holder.md");
+
+  it("explains a stale block when a row file changed and its page did not, with the header, footer and summary", () => {
+    const keys = [summary, head, holder, foot, "lint anchors | x"];
+    assert.deepEqual([...regeneratedBlockKeys(keys, ["src/grammar/holder.ts"])].sort(), [foot, head, holder, summary].sort());
+  });
+
+  it("does not explain a block on a page the change edited, nor one with no row or inventory change", () => {
+    assert.equal(regeneratedBlockKeys([head, holder, foot], ["src/grammar/holder.ts", "docs/grammar/intermediate/holder.md"]).size, 0);
+    assert.equal(regeneratedBlockKeys([head, holder, foot], ["src/parse/word.ts"]).size, 0);
+  });
+
+  it("keeps a check finding when the blocks are explained", () => {
+    const finding = "grammar rows | findings: | src/grammar/holder.ts x [cite] y";
+    assert.ok(!regeneratedBlockKeys([summary, finding, head, holder, foot], ["data/closed-words.csv"]).has(finding));
+  });
+});
+
 describe("changedScope: docs and code", () => {
   it("a Markdown-only change skips tsc and runs the tests that read the docs", () => {
     const notes = "docs/meta/interpreter.md";

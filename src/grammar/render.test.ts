@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BLOCK_END, BLOCK_START, NO_CITE, renderBlocks, slotString, templateString, type Inventory } from "./render.js";
+import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, placeBlocks, renderBlocks, slotString, stripBlocks, templateString, type Inventory } from "./render.js";
 import type { GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -13,7 +13,6 @@ const inventory: Inventory = {
 };
 
 const file: GrammarFile = {
-  page: "fixture.md",
   file: "src/grammar/fixture.ts",
   constructions: [
     {
@@ -47,17 +46,17 @@ const file: GrammarFile = {
       reject: [],
     },
   ],
-  pairExceptions: [{ over: "holder", under: "sake", rules: "noRow", cite: { anchor: "#ends" } }],
+  pairExceptions: [{ over: "holder", under: "sake", rules: "noRow", cite: { anchor: "fixture.md#ends" } }],
 };
 
 describe("grammar block render", () => {
-  it("writes one block per anchor, on-page anchors first, in the stable format", () => {
+  it("writes one block per anchor a row's first cite names, in first-row order, in the stable format", () => {
     const blocks = renderBlocks(file, inventory);
     assert.deepEqual(
-      blocks.map((b) => [b.anchor, b.onPage, b.rows]),
+      blocks.map((b) => [b.anchor, b.rows]),
       [
-        ["fixture.md#ends", true, 2],
-        ["other.md#elsewhere", false, 1],
+        ["fixture.md#ends", 2],
+        ["other.md#elsewhere", 1],
       ],
     );
     assert.deepEqual(blocks[0]!.lines, [
@@ -78,7 +77,6 @@ describe("grammar block render", () => {
     assert.deepEqual(blocks[1]!.lines, [
       BLOCK_START,
       "rows: 1 (src/grammar/fixture.ts)",
-      "rests on: other.md#elsewhere",
       "row placement.fixture | placement | allowed",
       "  template: [list] host:h|th members:b* join:(b {parser.JOIN_SERIES}) body:…*",
       "  accept: zazozon han blalazun bal vowurol.",
@@ -110,7 +108,6 @@ describe("grammar block render", () => {
 
   it("writes a status row, a compare list, more than one cite, a trace id, a pair's or list and a parser set's English", () => {
     const shapes: GrammarFile = {
-      page: "fixture.md",
       file: "src/grammar/fixture.ts",
       constructions: [
         {
@@ -122,21 +119,21 @@ describe("grammar block render", () => {
           compare: ["byReferent", "byRoot"],
           solve: { takes: ["x"], rules: [{ head: "holds(T)", body: ["on(Id)"], kind: "holds", trace: "widen" }] },
           status: "unruled",
-          cite: [{ anchor: "#ends", quote: "q" }, { anchor: "other.md#elsewhere", quote: "q" }],
+          cite: [{ anchor: "fixture.md#ends", quote: "q" }, { anchor: "other.md#elsewhere", quote: "q" }],
           accept: [],
           reject: [],
         },
         { id: "closed.fixture", shape: "word", rejection: "blNoHost", status: "closed", decision: "ruled-out", accept: [], reject: ["zugedal gal bluwedal."] },
         { id: "open.fixture", shape: "word", rejection: "blNoHost", status: "open", note: "no reading yet", noSpelling: true, accept: [], reject: [] },
       ],
-      pairExceptions: [{ over: { anyOf: ["stance.may", "stance.channel"], seam: true }, under: "holder", rules: "data", cite: [{ anchor: "#ends" }] }],
+      pairExceptions: [{ over: { anyOf: ["stance.may", "stance.channel"], seam: true }, under: "holder", rules: "data", cite: [{ anchor: "fixture.md#ends" }] }],
       memberEnglish: [{ set: "parser.HOLDER_HOST_KINDS", member: "may", form: "thebam", english: "maybe" }],
     };
     const blocks = renderBlocks(shapes, inventory);
-    assert.deepEqual(blocks.map((b) => [b.anchor, b.onPage, b.rows]), [
-      ["fixture.md#ends", true, 2],
-      ["design-decisions.md#ruled-out", false, 1],
-      [NO_CITE, false, 1],
+    assert.deepEqual(blocks.map((b) => [b.anchor, b.rows]), [
+      ["fixture.md#ends", 2],
+      ["design-decisions.md#ruled-out", 1],
+      [NO_CITE, 1],
     ]);
     assert.deepEqual(blocks[0]!.lines, [
       BLOCK_START,
@@ -153,12 +150,34 @@ describe("grammar block render", () => {
       "pair stance.may|stance.channel (seam) over holder: data-driven",
       BLOCK_END,
     ]);
-    assert.deepEqual(blocks[1]!.lines.slice(2, -1), ["rests on: design-decisions.md#ruled-out", "row closed.fixture | word | closed | rejects blNoHost", "  decision: ruled-out", "  reject: zugedal gal bluwedal."]);
+    assert.deepEqual(blocks[1]!.lines.slice(2, -1), ["row closed.fixture | word | closed | rejects blNoHost", "  decision: ruled-out", "  reject: zugedal gal bluwedal."]);
     assert.deepEqual(blocks[2]!.lines.slice(2, -1), [
-      `rests on: ${NO_CITE}`,
       "row open.fixture | word | open | rejects blNoHost",
       "  note: no reading yet",
       "  no spelling: the rule rejects a shape, so the row has no witness",
     ]);
+  });
+
+  it("groups every file's blocks by the page their anchor names", () => {
+    const byPage = pageBlocks([file], inventory);
+    assert.deepEqual([...byPage].map(([page, bs]) => [page, bs.map((b) => b.anchor)]), [
+      ["fixture.md", ["fixture.md#ends"]],
+      ["other.md", ["other.md#elsewhere"]],
+    ]);
+  });
+
+  it("puts a block after its heading's anchor line and summary, and replaces the old one", () => {
+    const page = ["# Page", "", "## Ends {#ends}", '<a id="end-mark"></a>', "<!-- Agent summary: a period ends it. -->", "", "Text.", "", "## Other", "", "More."].join("\n");
+    const blocks = renderBlocks(file, inventory);
+    const mark = { ...blocks[0]!, anchor: "fixture.md#end-mark" };
+    const lost = { ...blocks[1]!, anchor: "fixture.md#gone" };
+    const { markdown, unplaced } = placeBlocks(page, [blocks[0]!, mark, lost]);
+    const lines = markdown.split("\n");
+    assert.deepEqual(lines.slice(0, 6), ["# Page", "", "## Ends {#ends}", '<a id="end-mark"></a>', "<!-- Agent summary: a period ends it. -->", BLOCK_START]);
+    assert.equal(lines.filter((l) => l === BLOCK_START).length, 2, "an <a id> under the heading puts its block at the same place");
+    assert.deepEqual(unplaced, ["fixture.md#gone"]);
+    assert.equal(stripBlocks(markdown), page);
+    assert.equal(placeBlocks(markdown, [blocks[0]!, mark]).markdown, markdown, "placing again changes nothing");
+    assert.equal(placeBlocks(markdown, []).markdown, page, "no blocks: the old ones go");
   });
 });

@@ -21,7 +21,7 @@ const base: ConstructionRow = {
   reject: ["zazozon vowurol?"],
 };
 
-const fileWith = (...constructions: ConstructionRow[]): GrammarFile => ({ page: "fixture.md", file: "src/grammar/fixture.ts", constructions });
+const fileWith = (...constructions: ConstructionRow[]): GrammarFile => ({ file: "src/grammar/fixture.ts", constructions });
 const check = (...rows: ConstructionRow[]) => checkGrammarFiles([fileWith(...rows)], { tables, readPage });
 
 describe("grammar row check", () => {
@@ -57,6 +57,13 @@ describe("grammar row check", () => {
     assert.match(anchor[0]!.message, /no such anchor/);
     const sibling = check({ ...base, cite: { anchor: "fixture.md#other", quote: "A sentence ends in a period." } }).findings;
     assert.equal(sibling.length, 1, "the quote is looked for in the anchor's section only");
+  });
+
+  it("reports a cite that names no page, since a row's first cite is the page it sits on", () => {
+    for (const anchor of ["ends", "#ends"]) {
+      const { findings } = check({ ...base, cite: { anchor, quote: "A sentence ends in a period." } });
+      assert.deepEqual(findings.map((f) => f.message), [`${anchor}: names no page; write page.md#ends`]);
+    }
   });
 
   it("compares a quote with whitespace and emphasis removed", () => {
@@ -133,7 +140,7 @@ describe("grammar row statuses", () => {
 
   it("checks a word rule's status and its exceptions", () => {
     const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, accept: [], reject: ["zazozon vowurol?"] };
-    const file = (wordRule: GrammarFile["wordRules"]): GrammarFile => ({ page: "fixture.md", file: "src/grammar/fixture.ts", wordRules: wordRule });
+    const file = (wordRule: GrammarFile["wordRules"]): GrammarFile => ({ file: "src/grammar/fixture.ts", wordRules: wordRule });
     const run = (wordRule: GrammarFile["wordRules"]) => checkGrammarFiles([file(wordRule)], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}`);
     assert.deepEqual(run([{ ...rule, status: "open", note: "no reading yet" }]), []);
     assert.deepEqual(run([{ ...rule }]), ["rule cite"]);
@@ -146,12 +153,12 @@ describe("grammar row statuses", () => {
 
   it("holds a no-word row's witnesses to giving no word", () => {
     const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: ["zazozon dragemxezuyol vayebel."] };
-    const run = (reject: string[]) => checkGrammarFiles([{ page: "fixture.md", file: "src/grammar/fixture.ts", wordRules: [{ ...rule, reject }] }], { tables, readPage }).findings.map((f) => f.message);
+    const run = (reject: string[]) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, reject }] }], { tables, readPage }).findings.map((f) => f.message);
     assert.deepEqual(run(["zalazun zragelxezuyel vudurul."]), []);
     assert.match(run(["aor zazozon vowurol."])[0]!, /fails with hookDiscourseStack, not as no word/);
     assert.match(run(["zazozon dragemxezuyol vayebel."])[0]!, /parses; it should fail as no word/);
     const ruled = { id: "ruled", feature: "f", noWord: true as const, cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period." }, accept: [], reject: ["aor zazozon vowurol."] };
-    const ruledRun = checkGrammarFiles([{ page: "fixture.md", file: "src/grammar/fixture.ts", wordRules: [ruled] }], { tables, readPage }).findings.map((f) => `${f.kind} ${f.message}`);
+    const ruledRun = checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [ruled] }], { tables, readPage }).findings.map((f) => `${f.kind} ${f.message}`);
     assert.deepEqual(ruledRun.map((m) => m.split(" ")[0]), ["reject"]);
   });
 
@@ -168,7 +175,7 @@ describe("grammar row statuses", () => {
     const family = holder.families.find((f) => f.family === "holder")!;
     const cite = { anchor: "fixture.md#ends" };
     const run = (boundaryCells: FamilyRow["boundaryCells"]) =>
-      checkGrammarFiles([{ page: "fixture.md", file: "src/grammar/fixture.ts", families: [{ ...family, boundaryCells }] }], { tables, readPage }).findings.filter((f) => f.kind === "boundary");
+      checkGrammarFiles([{ file: "src/grammar/fixture.ts", families: [{ ...family, boundaryCells }] }], { tables, readPage }).findings.filter((f) => f.kind === "boundary");
     assert.deepEqual(run([{ nested: "member", verdict: "blocks", cite }, { nested: "grounds", verdict: "passes", via: "link", cite }]), []);
     const wrong = run([{ nested: "member", verdict: "passes", via: "copy", cite }, { nested: "grounds", verdict: "passes", via: "nesting", cite }]);
     assert.deepEqual(wrong.map((f) => f.message), [

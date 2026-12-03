@@ -420,10 +420,10 @@ export type FamilyRow = {
 
 // ---- one file ----
 
-/** What one grammar file exports, for one owning grammar page. */
+/** What one grammar file exports: a rule family's rows, each naming its page through its cite. */
 export type GrammarFile = {
-  /** The owning grammar page, by file name (`join-relations.md`). */
-  page: string;
+  /** Retired: no code reads it; each row's first cite (`page.md#id`) names the page it sits on. */
+  page?: string;
   /** This file, from the repo root (`src/grammar/join-relations.ts`). */
   file: string;
   wordRules?: WordRule[];

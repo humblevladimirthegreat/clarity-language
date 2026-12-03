@@ -141,6 +141,8 @@ const jobs = [
   run("lint game", bin("tsx"), ["scripts/lint-game.ts"]),
   run("cheat sheet blocks", bin("tsx"), ["scripts/cheat-sheet-blocks.ts"]),
   run("page readers", bin("tsx"), ["scripts/page-readers.ts"]),
+  // The grammar rows' witnesses and cites, and their generated blocks on the pages (check mode: fails when stale).
+  run("grammar rows", bin("tsx"), ["scripts/grammar-rows.ts", "--check", "--render"]),
   run("lint ageben", bin("tsx"), ["scripts/lint-ageben-docs.ts"]),
   run("eslint", bin("eslint"), ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components"]),
   run("docs:publish", "npm", ["run", "-s", "docs:publish"]),

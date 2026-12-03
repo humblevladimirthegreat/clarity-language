@@ -51,6 +51,7 @@ export const LINT_JOBS: readonly ScopedJob[] = [
     // Check mode: without `--write` it only reports stale blocks.
     ["cheat sheet blocks", "scripts/cheat-sheet-blocks.ts"],
     ["page readers", "scripts/page-readers.ts"],
+    ["grammar rows", "scripts/grammar-rows.ts", "--check", "--render"],
   ].map(([label, ...args]) => ({ label: label!, cmd: "node_modules/.bin/tsx", args })),
 ];
 
@@ -164,6 +165,12 @@ const SHEETS = "docs/grammar/cheat-sheets/";
  * the job's header and footer keys are too.
  */
 export function regeneratedBlockKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
+  const explained = regeneratedSheetKeys(keys, changedPaths);
+  for (const key of regeneratedRowBlockKeys(keys, changedPaths)) explained.add(key);
+  return explained;
+}
+
+function regeneratedSheetKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
   const changed = new Set(changedPaths);
   const pageChanged = changedPaths.some((p) => p.startsWith("docs/grammar/") && !p.startsWith(SHEETS) && !p.startsWith("docs/grammar/.vitepress/") && p.endsWith(".md"));
   const jobKeys = keys.filter((k) => k.startsWith(`${BLOCKS_JOB} | `));
@@ -176,5 +183,33 @@ export function regeneratedBlockKeys(keys: readonly string[], changedPaths: read
   // Block-level keys name a sheet; the header and the "Run … --write" footer do not.
   const blockKeys = jobKeys.filter((k) => /\| [\w.-]+\.md: /.test(k));
   if (explained.size > 0 && blockKeys.every((k) => explained.has(k))) for (const k of jobKeys) explained.add(k);
+  return explained;
+}
+
+const ROWS_JOB = "grammar rows";
+const ROWS_STALE_KEY = /^grammar rows \| .+ \| (docs\/grammar\/\S+\.md): grammar-rows blocks are stale$/;
+const ROWS_FRAME_KEY = /^grammar rows \| (?:Grammar row blocks \(N\)|Run `npm run grammar-rows -- --render --write` to refresh\.?|grammar-rows --check\b.*)$/;
+/** What a grammar-rows block shows besides the rows: the inventory's English and jobs. */
+const ROWS_INPUTS = ["data/closed-words.csv", "data/lexicon-overlays.csv"];
+
+/**
+ * Keys of stale grammar-rows blocks (`npm run grammar-rows -- --render`) that the change explains, which the
+ * orchestrator's `--render --write` after the merge refreshes: the change touches a file under `src/grammar/` or an
+ * inventory input, and leaves the block's page alone. When every block key is explained, so are the job's header and
+ * footer.
+ */
+function regeneratedRowBlockKeys(keys: readonly string[], changedPaths: readonly string[]): Set<string> {
+  const changed = new Set(changedPaths);
+  const inputChanged = changedPaths.some((p) => p.startsWith("src/grammar/") || ROWS_INPUTS.includes(p));
+  const jobKeys = keys.filter((k) => k.startsWith(`${ROWS_JOB} | `));
+  const explained = new Set<string>();
+  if (!inputChanged) return explained;
+  for (const key of jobKeys) {
+    const m = ROWS_STALE_KEY.exec(key);
+    if (m && !changed.has(m[1]!)) explained.add(key);
+  }
+  // The header, the footer, and the check's summary line (a finding of the check has keys of its own, which stay).
+  const blockKeys = jobKeys.filter((k) => / \| docs\/grammar\/\S+\.md: /.test(k));
+  if (explained.size > 0 && blockKeys.every((k) => explained.has(k))) for (const k of jobKeys) if (ROWS_FRAME_KEY.test(k)) explained.add(k);
   return explained;
 }

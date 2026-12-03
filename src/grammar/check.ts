@@ -65,7 +65,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
         return new RegExp(`^\\| ${decision} \\|`, "m").test(markdown) ? undefined : `${decision}: no such row in the ${DECISIONS_PAGE} table`;
       }
       const anchor = decisionAnchor(decision);
-      return anchor.startsWith(`${DECISIONS_PAGE}#`) ? citeProblem({ anchor }, DECISIONS_PAGE, sectionsOf) : `${anchor}: not an anchor of ${DECISIONS_PAGE}`;
+      return anchor.startsWith(`${DECISIONS_PAGE}#`) ? citeProblem({ anchor }, sectionsOf) : `${anchor}: not an anchor of ${DECISIONS_PAGE}`;
     };
     for (const r of file.wordRules ?? []) {
       checkWitnesses(r, r.rejection, deps.tables, add);
@@ -88,7 +88,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     }
     for (const [row, value] of rowsOf) {
       for (const cite of citesIn(value)) {
-        const message = citeProblem(cite, file.page, sectionsOf);
+        const message = citeProblem(cite, sectionsOf);
         if (message) add(row, "cite", message);
       }
     }
@@ -227,12 +227,13 @@ export function citesIn(value: unknown): Cite[] {
 }
 
 /**
- * Split an anchor into page and id. `page.md#id` names its page; a bare `id` is on the grammar file's own page.
+ * Split a cite's anchor into page and id. Every cite names its page (`page.md#id`): a row's first cite is the page it
+ * sits on, so a bare `id` or `#id` has no page (`page` is empty) and the check reports it.
  */
-export function splitAnchor(anchor: string, ownPage: string): { page: string; id: string } {
+export function splitAnchor(anchor: string): { page: string; id: string } {
   const hash = anchor.indexOf("#");
-  if (hash < 0) return { page: ownPage, id: anchor };
-  return { page: anchor.slice(0, hash) || ownPage, id: anchor.slice(hash + 1) };
+  if (hash < 0) return { page: "", id: anchor };
+  return { page: anchor.slice(0, hash), id: anchor.slice(hash + 1) };
 }
 
 /** A quote and a section compared with whitespace and Markdown emphasis (`*`, `_`) removed. */
@@ -240,8 +241,9 @@ export function normalizeQuote(text: string): string {
   return text.replace(/[\s*_]+/g, "");
 }
 
-function citeProblem(cite: Cite, ownPage: string, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
-  const { page, id } = splitAnchor(cite.anchor, ownPage);
+function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
+  const { page, id } = splitAnchor(cite.anchor);
+  if (!page) return `${cite.anchor}: names no page; write page.md#${id}`;
   const sections = sectionsOf(page);
   if (!sections) return `${cite.anchor}: no page ${page}`;
   const section = sections.anchors.get(id);

@@ -1,10 +1,13 @@
 /**
- * The grammar tables' row tool (src/grammar/). A report for now; it joins the build when the migration is planned.
+ * The grammar tables' row tool (src/grammar/). The build runs `--check --render` (the `grammar rows` job).
+ *
+ * A row names its page through its cite: `page.md#id`, the first cite being where the row sits. A page name below
+ * selects the files with a row that cites that page.
  *
  * Run:
  *   npm run grammar-rows -- --check [FILE…]   check every row of the files src/grammar/index.ts lists (or only those
- *                                             whose `file` or `page` is named): witnesses, same/differ pairs, cites,
- *                                             solver placeholders (src/grammar/check.ts)
+ *                                             named, by file or by a page their rows cite): witnesses, same/differ
+ *                                             pairs, cites, solver placeholders (src/grammar/check.ts)
  *   npm run grammar-rows -- --page PAGE        coverage: every construction id, rejection id, classification row and
  *                                             pair row whose anchor is on PAGE, and whether some row names it
  *
@@ -13,18 +16,19 @@
  *   npm run grammar-rows -- --statuses         the rejection ids no row gives a status (`open` or `closed`): a count,
  *                                             never a failure; the list goes to tmp/logs/grammar-rows-statuses.txt
  *
- *   npm run grammar-rows -- --render PAGE      the generated part of each heading's block from PAGE's rows
- *                                             (src/grammar/render.ts); writes them to tmp/logs/grammar-rows-render.md
+ *   npm run grammar-rows -- --render [PAGE…]  each heading's generated block (src/grammar/render.ts), beside its
+ *                                             agent summary on every grammar page a row cites (or only the pages
+ *                                             named): fails when a page's blocks are stale; with --write, writes them
  *
  * Prints a summary; a list past about 30 lines goes to tmp/logs/grammar-rows.txt. Exits 1 on a finding or an
  * unnamed coverage id.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 
-import { checkGrammarFiles, coverage, pairId, rejectionStatuses, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
+import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitAnchor, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
-import { renderBlocks, type Inventory } from "../src/grammar/render.js";
+import { BLOCK_START, blockSite, pageBlocks, placeBlocks, type Inventory } from "../src/grammar/render.js";
 import { lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import type { GrammarFile } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
@@ -33,34 +37,37 @@ import { constructionRegistry, REJECTIONS } from "../src/parse/constructions.js"
 import { loadDefaultTables } from "../src/parse/index.js";
 import { PAIR_ROWS } from "../src/parse/scope.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
-import { grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
+import { listMarkdown } from "../src/markdown-files.js";
+import { GRAMMAR_DIR, grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { camelKind } from "./grammar-sets.ts";
 import { fullKey, parseClassTable } from "./lib/class-row.ts";
 
 const MAX_PRINTED = 30;
 const LOG = ["grammar-rows.txt"] as const;
-const RENDER_LOG = ["grammar-rows-render.md"] as const;
 const STATUSES_LOG = ["grammar-rows-statuses.txt"] as const;
 
-type Args = { check?: string[]; page?: string; lint?: true; render?: string; statuses?: true };
+type Args = { check?: string[]; page?: string; lint?: true; render?: string[]; write?: true; statuses?: true };
 
 function parseArgs(argv: string[]): Args {
   const args: Args = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
-    if (a === "--check") {
-      args.check = [];
-      while (i + 1 < argv.length && !argv[i + 1]!.startsWith("--")) args.check.push(argv[++i]!);
-    } else if (a === "--page" || a === "--render") {
+    if (a === "--check" || a === "--render") {
+      const names: string[] = [];
+      while (i + 1 < argv.length && !argv[i + 1]!.startsWith("--")) names.push(argv[++i]!);
+      if (a === "--check") args.check = names;
+      else args.render = names;
+    } else if (a === "--page") {
       const value = argv[++i];
       if (!value) throw new Error(`${a} takes a page (join-relations.md)`);
-      if (a === "--page") args.page = value;
-      else args.render = value;
+      args.page = value;
     } else if (a === "--lint") args.lint = true;
+    else if (a === "--write") args.write = true;
     else if (a === "--statuses") args.statuses = true;
-    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint, --statuses, --render PAGE`);
+    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint, --statuses, --render [PAGE…] [--write]`);
   }
+  if (args.write && !args.render) throw new Error("--write goes with --render");
   if (!args.check && !args.page && !args.lint && !args.render && !args.statuses) args.check = [];
   return args;
 }
@@ -79,11 +86,18 @@ function printList(title: string, lines: string[]): void {
   console.log(`${title} ${lines.length} lines, in ${tmpRel("logs", ...LOG)}`);
 }
 
+/** The pages a file's cites name (`page.md` of each `page.md#id`). */
+function citedPages(file: GrammarFile): Set<string> {
+  return new Set(citesIn(file).map((c) => splitAnchor(c.anchor).page).filter(Boolean));
+}
+
+/** The files named by file, or by a page one of their rows cites. */
 function selectFiles(names: string[]): GrammarFile[] {
   if (names.length === 0) return [...GRAMMAR_FILES];
-  const unknown = names.filter((n) => !GRAMMAR_FILES.some((f) => f.file === n || f.page === n));
-  if (unknown.length) throw new Error(`not in src/grammar/index.ts: ${unknown.join(", ")}`);
-  return GRAMMAR_FILES.filter((f) => names.includes(f.file) || names.includes(f.page));
+  const named = (f: GrammarFile, n: string) => f.file === n || citedPages(f).has(n.split("/").pop()!);
+  const unknown = names.filter((n) => !GRAMMAR_FILES.some((f) => named(f, n)));
+  if (unknown.length) throw new Error(`no file in src/grammar/index.ts is, or has a row citing, ${unknown.join(", ")}`);
+  return GRAMMAR_FILES.filter((f) => names.some((n) => named(f, n)));
 }
 
 function runCheck(names: string[]): boolean {
@@ -168,24 +182,49 @@ function loadInventory(): Inventory {
   return inventory;
 }
 
-function runRender(page: string): boolean {
-  const name = page.split("/").pop()!;
-  const file = GRAMMAR_FILES.find((f) => f.page === name);
-  if (!file) throw new Error(`no grammar file in src/grammar/index.ts has page ${name}`);
-  // Blocks on the page in heading order, then those resting on other pages.
-  const markdown = readFileSync(grammarFile(name), "utf8");
-  const at = (anchor: string) => {
-    const i = anchor.startsWith(`${name}#`) ? markdown.indexOf(`{#${anchor.slice(name.length + 1)}}`) : -1;
-    return i < 0 ? Infinity : i;
-  };
-  const blocks = renderBlocks(file, loadInventory()).sort((a, b) => at(a.anchor) - at(b.anchor));
-  const text = blocks.map((b) => `## ${b.anchor}${b.onPage ? "" : " (not on this page)"}\n\n${b.lines.join("\n")}\n`).join("\n");
-  const path = tmpPath("logs", ...RENDER_LOG);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text);
-  console.log(`grammar-rows --render ${name}: ${blocks.length} blocks (${blocks.filter((b) => b.onPage).length} on the page), in ${tmpRel("logs", ...RENDER_LOG)}`);
-  for (const b of blocks) console.log(`  ${b.anchor}: ${b.rows} rows, ${b.lines.length - 2} lines`);
-  return true;
+/** A grammar page's path, or undefined for a page outside docs/grammar/ (solver.md, design-decisions.md). */
+function grammarPath(page: string): string | undefined {
+  const path = grammarFile(page);
+  return existsSync(path) ? path : undefined;
+}
+
+/**
+ * Each grammar page a block's anchor names gets its blocks beside its headings' summaries (src/grammar/render.ts).
+ * Without `--write`, a page whose blocks differ is stale; a block on no grammar page (a cite on a meta page, a bare
+ * cite, a row with only a note) is counted, never a failure: the check reports a bare cite.
+ */
+function runRender(pages: string[], write: boolean): boolean {
+  const byPage = pageBlocks(GRAMMAR_FILES, loadInventory());
+  const names = pages.map((p) => p.split("/").pop()!);
+  const unknown = names.filter((n) => !grammarPath(n));
+  if (unknown.length) throw new Error(`not a grammar page: ${unknown.join(", ")}`);
+  // A page no row cites any more still has its old blocks taken out.
+  const holding = listMarkdown(GRAMMAR_DIR).filter((f) => readFileSync(f, "utf8").includes(BLOCK_START)).map((f) => basename(f));
+  const targets = names.length ? names : [...new Set([...byPage.keys(), ...holding])].filter((p) => p && grammarPath(p)).sort();
+  const off = [...byPage].filter(([p]) => !names.length && !(p && grammarPath(p))).flatMap(([, bs]) => bs);
+  const stale: string[] = [];
+  const unplaced: string[] = [];
+  let blocks = 0;
+  for (const page of targets) {
+    const path = grammarPath(page)!;
+    const markdown = readFileSync(path, "utf8");
+    const placed = placeBlocks(markdown, byPage.get(page) ?? []);
+    blocks += (byPage.get(page)?.length ?? 0) - placed.unplaced.length;
+    unplaced.push(...placed.unplaced);
+    if (placed.markdown === markdown) continue;
+    stale.push(relative(REPO_ROOT, path));
+    if (write) writeFileSync(path, placed.markdown);
+  }
+  const offNote = off.length ? `; ${off.length} on no grammar page (${[...new Set(off.map((b) => blockSite(b.anchor).page || b.anchor))].join(", ")})` : "";
+  const unplacedNote = unplaced.length ? `; ${unplaced.length} under no heading (${unplaced.join(", ")})` : "";
+  if (write || stale.length === 0) {
+    console.log(`grammar-rows --render: ${blocks} block(s) on ${targets.length} page(s), ${write ? `${stale.length} page(s) written` : "up to date"}${offNote}${unplacedNote}`);
+    return true;
+  }
+  console.error(`Grammar row blocks (${stale.length}):`);
+  for (const p of stale) console.error(`  ${p}: grammar-rows blocks are stale`);
+  console.error("Run `npm run grammar-rows -- --render --write` to refresh.");
+  return false;
 }
 
 function main(): void {
@@ -195,7 +234,7 @@ function main(): void {
   if (args.page) ok = runPage(args.page) && ok;
   if (args.lint) ok = runLint() && ok;
   if (args.statuses) ok = runStatuses() && ok;
-  if (args.render) ok = runRender(args.render) && ok;
+  if (args.render) ok = runRender(args.render, args.write === true) && ok;
   process.exitCode = ok ? 0 : 1;
 }
 

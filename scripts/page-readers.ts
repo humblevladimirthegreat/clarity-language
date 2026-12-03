@@ -343,8 +343,9 @@ function registryRefs(): RegistryRef[] {
   // A grammar file's rows cite the sections they rest on (src/grammar/check.ts reads the same cites).
   for (const file of GRAMMAR_FILES) {
     for (const cite of citesIn(file)) {
-      const { page, id } = splitAnchor(cite.anchor, file.page);
-      refs.push(anchorRef("grammar-rows", `${page}#${id}`, file.file, "docs/meta"));
+      const { page, id } = splitAnchor(cite.anchor);
+      // A cite that names no page is the grammar-rows check's finding, not a reader of any page.
+      if (page) refs.push(anchorRef("grammar-rows", `${page}#${id}`, file.file, "docs/meta"));
     }
   }
   for (const row of parseCsv(readData("claritish-triggers.csv")).rows) {

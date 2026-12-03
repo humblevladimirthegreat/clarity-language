@@ -23,8 +23,8 @@ export const grammar = {
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
       status: "allowed",
       cite: [
-        { anchor: "join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
-        { anchor: "join-relations", quote: "After a join-relation you can leave the `/b/` word out. The extra thing is then left unstated" },
+        { anchor: "join-relations.md#join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
+        { anchor: "join-relations.md#join-relations", quote: "After a join-relation you can leave the `/b/` word out. The extra thing is then left unstated" },
       ],
       accept: [
         "zugedal gan bluwedal.",
@@ -84,9 +84,9 @@ export const grammar = {
       solve: { takes: ["lexReading:joinRelation"], rules: [], noRule: true },
       status: "allowed",
       cite: [
-        { anchor: "join-relations", quote: "The pair goes wherever an adverb goes, with the `bl-` word right after `han`" },
-        { anchor: "join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
-        { anchor: "join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is Azozon walks with someone or something left unstated" },
+        { anchor: "join-relations.md#join-relations", quote: "The pair goes wherever an adverb goes, with the `bl-` word right after `han`" },
+        { anchor: "join-relations.md#join-relations", quote: "`gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb" },
+        { anchor: "join-relations.md#join-relations", quote: "The adverbs work the same way: `zazozon han vowurol.` is Azozon walks with someone or something left unstated" },
       ],
       accept: [
         "zazozon han blalazun vowurol.",
@@ -146,7 +146,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: { anchor: "join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them" },
+      cite: { anchor: "join-relations.md#join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them" },
       accept: [
         "zazozon han blalazun blahelan bal vowurol.",
         "zazozon hewem blalazun blahelan bal vozuyel.",
@@ -171,7 +171,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: { anchor: "join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them" },
+      cite: { anchor: "join-relations.md#join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them" },
       accept: ["zugedal gan bluwedal blugedam bal.", "zodozel gewem blalazun blahelan bal."],
       reject: [
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
@@ -183,7 +183,7 @@ export const grammar = {
       shape: "placement",
       placement: { scope: "list", positions: [{ name: "members", slot: { letters: ["b"] }, min: 0 }] },
       status: "allowed",
-      cite: { anchor: "join-relations", quote: "the members, then one join word after the last of them" },
+      cite: { anchor: "join-relations.md#join-relations", quote: "the members, then one join word after the last of them" },
       accept: ["zugedal gan bluwedal blugedam bal.", "zugedal gan bluwedal blugedam blumudel bal."],
       reject: [{ text: "zazozon han blalazun bahelan bal vowurol.", rejection: "blListItem" }],
     },
@@ -192,7 +192,7 @@ export const grammar = {
       shape: "placement",
       placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       status: "allowed",
-      cite: { anchor: "join-relations", quote: "then one join word after the last of them" },
+      cite: { anchor: "join-relations.md#join-relations", quote: "then one join word after the last of them" },
       accept: ["zugedal gan bluwedal bal.", "zugedal gan bluwedal blugedam bam.", "zazozon han blalazun blahelan bar vowurol."],
       reject: [
         { text: "zugedal gan bluwedal blugedam.", rejection: "blNoHost" },
@@ -211,7 +211,7 @@ export const grammar = {
       memberId: "overlay.{member}.g",
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:g", attaches: "noun" },
       status: "allowed",
-      cite: { anchor: "join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
+      cite: { anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
       accept: ["zugedal g{member} bluwedal."],
       reject: [],
     },
@@ -223,7 +223,7 @@ export const grammar = {
       memberId: "overlay.{member}.h",
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:h", attaches: "clause" },
       status: "allowed",
-      cite: { anchor: "join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
+      cite: { anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" },
       accept: ["zazozon h{member} blalazun vowurol."],
       reject: [],
     },

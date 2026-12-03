@@ -25,11 +25,11 @@ describe("scope-rows", () => {
     assert.throws(() => fillProfiles([{ fromRows: "polarity" }]), /0 grammar family rows/);
   });
 
-  it("resolves a cite's anchor on the grammar file's own page", () => {
-    const file = { page: "join-relations.md", file: "src/grammar/join-relations.ts" };
-    assert.equal(rowAnchor("join-relations", file), "join-relations.md#join-relations");
-    assert.equal(rowAnchor("#discourse", file), "join-relations.md#discourse");
+  it("keeps a cite's anchor, which names its page, and refuses one that names none", () => {
+    const file = { file: "src/grammar/join-relations.ts" };
     assert.equal(rowAnchor("holder.md#naming-a-holder", file), "holder.md#naming-a-holder");
+    assert.throws(() => rowAnchor("join-relations", file), /names no page; write page\.md#join-relations/);
+    assert.throws(() => rowAnchor("#discourse", file), /names no page; write page\.md#discourse/);
   });
 
   it("the moved entries come from the rows", () => {

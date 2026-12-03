@@ -29,7 +29,7 @@ const plain: ConstructionRow = { id: "plain", shape: "word", slots: [{ set: "clo
 describe("set rows", () => {
   it("leaves a list with no set row as it is: a set-naming row without eachMember is one row", () => {
     assert.deepEqual(expandRows([plain]), [plain]);
-    const file: GrammarFile = { page: "fixture.md", file: "src/grammar/fixture.ts", constructions: [plain] };
+    const file: GrammarFile = { file: "src/grammar/fixture.ts", constructions: [plain] };
     assert.equal(expandFiles([file])[0], file);
   });
 
@@ -98,11 +98,11 @@ describe("row shapes", () => {
   it("reads a cite or a list of cites as a list", () => {
     assert.deepEqual(citesOf(undefined), []);
     assert.deepEqual(citesOf(cite), [cite]);
-    assert.deepEqual(citesOf([cite, { anchor: "#other" }]), [cite, { anchor: "#other" }]);
+    assert.deepEqual(citesOf([cite, { anchor: "fixture.md#other" }]), [cite, { anchor: "fixture.md#other" }]);
   });
 
   it("places a row at its first cite, else at its decision", () => {
-    assert.equal(rowSite({ cite: [cite, { anchor: "#other" }], decision: "hook-prefixes" }), "fixture.md#ends");
+    assert.equal(rowSite({ cite: [cite, { anchor: "fixture.md#other" }], decision: "hook-prefixes" }), "fixture.md#ends");
     assert.equal(rowSite({ decision: "hook-prefixes" }), "design-decisions.md#hook-prefixes");
     assert.equal(rowSite({}), undefined);
     assert.equal(decisionAnchor("#hook-prefixes"), "design-decisions.md#hook-prefixes");
