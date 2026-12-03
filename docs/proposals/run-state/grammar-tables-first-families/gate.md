@@ -21,6 +21,36 @@ The table of `p5-gate.md` § 4 (run-state of `executable-grammar-tables.md`) hol
 
 After P5 (hooks) and P8 (joins).
 
+### The hooks (after P5, 2026-12-03)
+
+Rows, from `npm run grammar-rows -- --check FILE` (written: `id:` entries in the file; expanded: after set rows become their members). P5 folded the six `-n` rows of `discourse.ts` into one.
+
+| File | Written | Expanded |
+|---|---|---|
+| `hooks/core.ts` | 15 | 15 |
+| `hooks/in-clause.ts` | 17 | 21 |
+| `hooks/joined.ts` | 23 | 23 |
+| `hooks/discourse.ts` | 15 | 25 |
+| **hooks** | **70** | **84** |
+
+Agent spend per launch (`npm run token-report -- --agent ID`; `--agent HK3` also matches HK3b, so the first launch is the difference). Wall time is from the launch's completion notice, where the orchestrator saw one.
+
+| Launch | API calls | Weighted tokens | Wall time |
+|---|---|---|---|
+| HK1 | 57 | 0.7M | |
+| HK2 | 48 | 0.8M | |
+| HK3 | 52 | 0.8M | |
+| HK3b | 25 | 0.2M | |
+| HK4 | 51 | 0.7M | |
+| HK4b | 29 | 0.3M | |
+| E6 | 30 | 0.3M | 8.6 min |
+| E6b | 43 | 0.6M | 12.0 min |
+| E7 | 12 | 0.1M | 3.1 min |
+| E8 | 0 | 0 | not launched: no hooks solver rule with a `solve` field was left to move |
+| **hooks, rows and engines** | **347** | **4.5M** | |
+
+M7c (the joins survey, 35 calls, 0.5M, 4.3 min) belongs to the joins.
+
 ## 3. Differences per teaching H3
 
 After P8.
