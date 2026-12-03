@@ -1,8 +1,8 @@
 // The rows of discourse-hooks.md: what the engines do today (filled in P3 of the pilot).
-import type { GrammarFile } from "./types.js";
+import type { GrammarFile } from "../types.js";
 
 export const grammar = {
-  file: "src/grammar/discourse-hooks.ts",
+  file: "src/grammar/hooks/discourse.ts",
   constructions: [
     // The left-edge slot, as the parser takes it: calls and hooks (each hook with any `/w/` details before it) in any
     // order, then either one answer word among them and no act word, or up to two act words and more hooks after

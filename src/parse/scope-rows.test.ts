@@ -26,7 +26,7 @@ describe("scope-rows", () => {
   });
 
   it("keeps a cite's anchor, which names its page, and refuses one that names none", () => {
-    const file = { file: "src/grammar/join-relations.ts" };
+    const file = { file: "src/grammar/joins/relations.ts" };
     assert.equal(rowAnchor("holder.md#naming-a-holder", file), "holder.md#naming-a-holder");
     assert.throws(() => rowAnchor("join-relations", file), /names no page; write page\.md#join-relations/);
     assert.throws(() => rowAnchor("#discourse", file), /names no page; write page\.md#discourse/);

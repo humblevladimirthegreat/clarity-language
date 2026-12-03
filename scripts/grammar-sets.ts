@@ -44,10 +44,12 @@ import {
   WORD_XFAMILY_CONSTRUCTIONS,
 } from "../src/parse/constructions.js";
 import { ENDINGS } from "../src/parse/gloss-inverse.js";
+import { EXTRA_NOUN_HOOKS } from "../src/parse/hook-compounds.js";
+import { HOOK_JOBS, SPAN_ENDPOINT_KIND, SPAN_VOWELS } from "../src/parse/hook-jobs.js";
 import { CLEARING_LINKERS, LINKER_ENGLISH } from "../src/parse/linkers.js";
-import { HOOK_EXTRA_NOUN } from "../src/parse/morph-gloss-tables.js";
+import { HOOK_EXTRA_NOUN, HOOK_IN_CLAUSE } from "../src/parse/morph-gloss-tables.js";
 import { GRADED_STANCE_KINDS, UNGRADED_STANCE_FORMS } from "../src/parse/overlay-grade.js";
-import { BAR_SERIES, JOIN_SERIES, KIND_SERIES, RANK_SERIES, SCALE_SERIES } from "../src/parse/series.js";
+import { BAR_SERIES, JOIN_SERIES, KIND_SERIES, POINT_BACK_HOOKS, RANK_SERIES, SCALE_SERIES, STACKED_R_EXEMPT_VOWELS, TIME_HOOKS, TIME_JOINS } from "../src/parse/series.js";
 import { readData } from "../src/repo-paths.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,22 +62,31 @@ const PARSER_INVENTORIES: Record<string, unknown> = {
   CLEARING_LINKERS,
   CLOSED_ENTRIES,
   ENDINGS,
+  EXTRA_NOUN_HOOKS,
   FORCE_CONSTRUCTIONS,
   GRADED_STANCE_KINDS,
   HOLDER_HOST_KINDS,
   HOOK_EXTRA_NOUN,
   HOOK_FORM_CONSTRUCTIONS,
+  HOOK_IN_CLAUSE,
+  HOOK_JOBS,
   JOIN_SERIES,
   JOIN_SERIES_CONSTRUCTIONS,
   KIND_SERIES,
   LINKER_ENGLISH,
   NESTED_KINDS,
+  POINT_BACK_HOOKS,
   POLAR_CONSTRUCTIONS,
   RANGE_MEMBER_CONSTRUCTIONS,
   RANK_SERIES,
   RESTRICTOR_CONSTRUCTIONS,
   SCALE_SERIES,
+  SPAN_ENDPOINT_KIND,
+  SPAN_VOWELS,
+  STACKED_R_EXEMPT_VOWELS,
   STAND_IN_CONSTRUCTIONS,
+  TIME_HOOKS,
+  TIME_JOINS,
   UNGRADED_STANCE_FORMS,
   WORD_ENDING_CONSTRUCTIONS,
   WORD_FAMILY_CONSTRUCTIONS,

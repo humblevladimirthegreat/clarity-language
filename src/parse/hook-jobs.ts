@@ -17,9 +17,12 @@ import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
 import { topicEffect } from "./linkers.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 
-export type HookJob = "discourse" | "clause" | "extraNoun" | "genitive" | "stray" | "span" | "resume" | "zone";
+/** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
+export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "span", "resume", "zone"] as const;
+export type HookJob = (typeof HOOK_JOBS)[number];
 
-const SPAN_ENDPOINT_KIND: Record<string, string> = {
+/** A range end's kind by its number marker (`spanEndpointKind`). */
+export const SPAN_ENDPOINT_KIND: Record<string, string> = {
   "+": "scalar",
   "-": "scalar",
   ra: "scalar",
@@ -44,7 +47,8 @@ export function spanEndpointKind(word: LexWord | undefined): string | undefined 
   return SPAN_ENDPOINT_KIND[word.family.stem.marker];
 }
 
-const SPAN_VOWELS = new Set(["oe", "ue", "ua", "uo", "ao"]);
+/** Range hook vowels (ranges.md#ranges): with `-r` these stand for one value (open-ranges.md#named-ranges). */
+export const SPAN_VOWELS = new Set(["oe", "ue", "ua", "uo", "ao"]);
 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
 export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {

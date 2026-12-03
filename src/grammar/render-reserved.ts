@@ -36,8 +36,8 @@ export const RESERVED_PAGE = "unassigned-reserved.md";
  * `family|*` places every group of the family no other key places.
  */
 export const PLACEMENT: Readonly<Record<string, string>> = {
-  "join-relations|(no cite)": "Restrictors (`/h/` / `/w/`)",
-  "discourse-hooks|(no cite)": "Hooks — in-clause",
+  "joins|(no cite)": "Restrictors (`/h/` / `/w/`)",
+  "hooks|(no cite)": "Hooks — in-clause",
   "holder|design-decisions.md#pointers-in-a-seam": "Role pointers",
   "holder|design-decisions.md#D-56": "Tag pronouns",
   "holder|design-decisions.md#D-68": "Pronouns and plurality",

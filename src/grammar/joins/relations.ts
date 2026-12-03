@@ -6,10 +6,10 @@
 // `/ɡ/`, `/h/` or `/th/` word uses the same rule, not only a join-relation). The two overlay set rows are the inventory:
 // one per letter, giving one row per sense form and letter (`overlay.an.g`, as the parser names them), each with its
 // member's job. The reservation rows hold the shapes the page reserves with no reading yet.
-import type { GrammarFile } from "./types.js";
+import type { GrammarFile } from "../types.js";
 
 export const grammar = {
-  file: "src/grammar/join-relations.ts",
+  file: "src/grammar/joins/relations.ts",
   constructions: [
     // ---- the join-relation word and its partner ----
     {

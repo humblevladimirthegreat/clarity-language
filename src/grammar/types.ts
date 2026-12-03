@@ -535,7 +535,7 @@ export type FamilyRow = {
 
 /** What one grammar file exports: a rule family's rows, each naming its page through its cite. */
 export type GrammarFile = {
-  /** This file, from the repo root (`src/grammar/join-relations.ts`). */
+  /** This file, from the repo root (`src/grammar/joins/relations.ts`). */
   file: string;
   wordRules?: WordRule[];
   constructions?: ConstructionRow[];

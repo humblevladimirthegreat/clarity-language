@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
-import { grammar as discourseHooks } from "./discourse-hooks.js";
+import { grammar as discourseHooks } from "./hooks/discourse.js";
 import { citesOf, compareList, decisionAnchor, expandFiles, expandRows, rowSite, sideRefs, sideSeam, sideString } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
@@ -58,7 +58,7 @@ describe("set rows", () => {
     assert.deepEqual(al.cite, cite);
   });
 
-  it("takes each member's job from the inventory: the jobs the sixteen hook rows of discourse-hooks.ts state", () => {
+  it("takes each member's job from the inventory: the jobs the sixteen hook rows of hooks/discourse.ts state", () => {
     const rows = expandRows([setRow], MEMBER_JOBS);
     const written: ConstructionRow[] = expandRows(discourseHooks.constructions, MEMBER_JOBS).filter((r: ConstructionRow) => r.slots?.[0]?.set === "closed.discourseHook" && r.slots[0].root);
     assert.equal(written.length, 16);

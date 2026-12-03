@@ -40,6 +40,9 @@ export const TIME_HOOKS = new Set(["al", "el", "ul", "oel", "uel", "em", "am", "
 /** The bare restrictors an `/h/` hooked join bounds (restrictors.md): *never*, *always*, and the **-r** occasions. */
 export const TIME_JOINS = new Set(["al", "am", "ual", "uam", "ar", "er", "ur", "or"]);
 
+/** Stacked hook vowels whose `-r` is not held to a range between same-role words (`enforceStackedHookR`, ranges.md#ranges). */
+export const STACKED_R_EXEMPT_VOWELS = new Set(["ao", "ae", "ue"]);
+
 /** Digitless number stem: no digit groups and no exponent shorthand (digitless-exponents.md § digitless). */
 export function isDigitless(stem: NumberStem): boolean {
   return stem.groups.length === 0 && !stem.digitlessExp;

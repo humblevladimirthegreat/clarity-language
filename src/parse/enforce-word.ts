@@ -8,7 +8,7 @@ import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
-import { joinHook, POINT_BACK_HOOKS, TIME_JOINS, TIME_HOOKS } from "./series.js";
+import { joinHook, POINT_BACK_HOOKS, STACKED_R_EXEMPT_VOWELS, TIME_JOINS, TIME_HOOKS } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { slotAllows, type WordSlots } from "./word-slots.js";
@@ -262,7 +262,7 @@ function enforceStanceJoinEnding(word: LexWord): void {
 /** Stacked range hook **-r** (`oer` / `uar` / `uor`) is only a range member between same-role words (ranges.md#ranges). `aor` / `aer` / `uer` with nothing on the right point back (extra noun); between same-role words `aor` / `uer` are range members. */
 export function enforceStackedHookR(word: LexWord, tokens: IToken[], i: number): void {
   if (word.family.kind !== "hook" || word.ending !== "r" || word.family.form.length < 3) return;
-  if (["ao", "ae", "ue"].includes(word.family.form.slice(0, -1))) return;
+  if (STACKED_R_EXEMPT_VOWELS.has(word.family.form.slice(0, -1))) return;
   let j = i - 1;
   while (tokenWord(tokens[j])?.pos === "w") j -= 1;
   const prev = tokenWord(tokens[j]);

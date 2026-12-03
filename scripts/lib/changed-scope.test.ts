@@ -223,10 +223,10 @@ describe("changedScope: docs and code", () => {
   });
 
   it("a source edit selects the tests that import it directly, besides its sibling", () => {
-    const src = "src/grammar/discourse-hooks.ts";
+    const src = "src/grammar/hooks/discourse.ts";
     const importers = (source: string) => (source === src ? ["src/grammar/expand.test.ts", "src/gone.test.ts"] : []);
-    const scope = changedScope([src], tree(src, "src/grammar/discourse-hooks.test.ts", "src/grammar/expand.test.ts"), undefined, undefined, importers);
-    assert.deepEqual(scope.tests, ["src/grammar/discourse-hooks.test.ts", "src/grammar/expand.test.ts"]);
+    const scope = changedScope([src], tree(src, "src/grammar/hooks/discourse.test.ts", "src/grammar/expand.test.ts"), undefined, undefined, importers);
+    assert.deepEqual(scope.tests, ["src/grammar/expand.test.ts", "src/grammar/hooks/discourse.test.ts"]);
   });
 
   it("a changed test file asks for no importers", () => {

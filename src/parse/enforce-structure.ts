@@ -7,7 +7,7 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAt, enforceScope } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
-import { mixedSpanEnds } from "./hook-jobs.js";
+import { mixedSpanEnds, SPAN_VOWELS } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
 import { joinHook, KIND_SERIES, RANK_SERIES, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
@@ -399,8 +399,6 @@ function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
   return prev?.kind === "np" && next?.kind === "np" && prev.coord.level === next.coord.level;
 }
 
-/** Range hook vowels (ranges.md#ranges): with `-r` these stand for one value (open-ranges.md#named-ranges). */
-const RANGE_HOOK_VOWELS = new Set(["oe", "ue", "uo", "ua", "ao"]);
 
 /**
  * A stacked hook with `-r` that is not a range hook, right after a phrase and before the verb: a point-back hook comes
@@ -410,7 +408,7 @@ function stackedPointBackBeforeVerb(units: Unit[], at: number): boolean {
   const unit = units[at];
   if (unit?.kind !== "hook" || unit.word.ending !== "r" || unit.word.family.kind !== "hook") return false;
   const vowels = unit.word.family.form.slice(0, -1);
-  if (vowels.length < 2 || RANGE_HOOK_VOWELS.has(vowels)) return false;
+  if (vowels.length < 2 || SPAN_VOWELS.has(vowels)) return false;
   const prev = units[at - 1];
   if (!prev || prev.kind === "hook" || prev.kind === "linker") return false;
   return !units.slice(0, at).some((u) => u.kind === "vp") && units.slice(at + 1).some((u) => u.kind === "vp");

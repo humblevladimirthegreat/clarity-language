@@ -1,6 +1,6 @@
 // The solver's side of the grammar rows (src/grammar/): the templates a row states, filled and wrapped here, so the
 // translator writes what the row says. What no field holds stays in the translator as named code.
-import { grammar as discourseHooks } from "../grammar/discourse-hooks.js";
+import { grammar as discourseHooks } from "../grammar/hooks/discourse.js";
 import { grammar as everyProgram } from "../grammar/every-program.js";
 import { grammar as holder } from "../grammar/holder.js";
 import { expandRows, sideString } from "../grammar/expand.js";
@@ -24,7 +24,7 @@ function hookAction(row: ConstructionRow): HookAction | undefined {
 }
 
 /**
- * The discourse hooks' jobs by what they do, from the `hook.*` rows of discourse-hooks.ts: kept (a row that writes no
+ * The discourse hooks' jobs by what they do, from the `hook.*` rows of hooks/discourse.ts: kept (a row that writes no
  * rule), withdraw (a row with `withdraws`) and except (the kept function `excepted`).
  */
 export function hookJobs(action: HookAction): ReadonlySet<string> {
