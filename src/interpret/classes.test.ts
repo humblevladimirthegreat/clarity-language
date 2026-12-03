@@ -56,6 +56,14 @@ describe("classification table (interpreter.md#classification-table)", () => {
     assert.deepEqual(differ, []);
   });
 
+  it("maps a hook id to its row's class key, where the rows and the old mapping differed (the rows win)", () => {
+    assert.equal(constructionKey("sentence.hookUnit.Hook", overlays), "hookJob:discourse");
+    assert.equal(constructionKey("sentence.hookUnit.W", overlays), "unit:hook");
+    assert.equal(constructionKey("hook.el", overlays), "edge:hook");
+    assert.equal(constructionKey("hook.al", overlays), "edge:hook");
+    assert.equal(constructionKey("hook.uem", overlays), "wordFamily:hook");
+  });
+
   it("reads the unpicked marker `wohevem` as a detail (knowing.md#when-unsure)", () => {
     assert.equal(CLASSES["overlay:unpicked:w"]?.cls, "detail:unpicked");
     assert.equal(constructionKey("overlay.ohevem.w", overlays), "overlay:unpicked:w");

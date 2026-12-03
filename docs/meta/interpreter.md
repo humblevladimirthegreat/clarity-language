@@ -1145,7 +1145,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `body:sentence` | `sentence.document.sentence`, `sentence.document.Period`, `sentence.document.EOF`, `sentence.sentence.leftEdge`, `sentence.sentence.edgeBody`, `sentence.sentence.bodyClause`, `sentence.bodyClause.clause`, `sentence.clause.clauseItem`, `sentence.unit.unit`, `sentence.clauseItem.unit` |
 | `body:topicMarker` | `sentence.bodyClause.topicMarker` |
 | `edge:force` | `sentence.leftEdge.ForceEcho`, `sentence.leftEdge.ForceAnswer`, `sentence.leftEdge.ForceQuiz`, `sentence.leftEdge.ForceStack`, `sentence.leftEdge.Force`, `token.force`, `force.a`, `force.o`, `force.e`, `force.u`, `force.soft` |
-| `edge:hook` | `sentence.leftEdge.W`, `sentence.leftEdge.Hook` |
+| `edge:hook` | `sentence.leftEdge.W`, `sentence.leftEdge.Hook`, `hook.ar`, `hook.er`, `hook.or`, `hook.ur`, `hook.al`, `hook.am`, `hook.el`, `hook.em`, `hook.ol`, `hook.om`, `hook.ul`, `hook.um`, `hook.aol`, `hook.aom`, `hook.ael`, `hook.aem` |
 | `edge:interjection` | `sentence.turnWord.Interjection`, `token.yInterjection` |
 | `edge:polar` | `sentence.leftEdge.Polar`, `token.polar`, `polar.starter`, `polar.fuller` |
 | `edge:tone` | `tone.mark.strong`, `tone.mark.strong2`, `tone.mark.unsure`, `tone.mark.unsure2`, `tone.mark.joking`, `tone.mark.joking2`, `tone.mark.contrast`, `tone.mark.contrast2`, `tone.mark.warm`, `tone.mark.warm2`, `tone.mark.stack`, `tone.scope.word`, `tone.scope.island`, `tone.scope.span`, `tone.scope.rest` |
@@ -1159,6 +1159,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `ending:rm` | `word.ending.rm` |
 | `ending:rn` | `word.ending.rn` |
 | `ending:rth` | `word.ending.rth` |
+| `hookJob:discourse` | `sentence.hookUnit.Hook` |
 | `hookJob:zone` | `sentence.hUnitRule.Held`, `sentence.hookUnit.zone` |
 | `joinSeries:a` | `join.a` |
 | `joinSeries:ae` | `join.ae` |
@@ -1269,7 +1270,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `unit:clauseCoord` | `sentence.clause.midJoin`, `sentence.clauseItem.standIn`, `sentence.bodyClause.crossJoin` |
 | `unit:gCoord` | `sentence.unit.gCoord`, `sentence.gCoord.gCoordPart`, `sentence.gCoordPart.gPackage` |
 | `unit:h` | `sentence.unit.hCoord`, `sentence.hCoord.hCoordPart`, `sentence.hCoordPart.hUnitRule`, `sentence.hCoordPart.lateBound`, `sentence.hUnitRule.H`, `sentence.sharedAfterJoin.hUnitRule` |
-| `unit:hook` | `sentence.unit.hookUnit`, `sentence.hookUnit.W`, `sentence.hookUnit.Hook`, `sentence.npCoordPart.itemHook`, `sentence.npCoordPart.itemHookBound` |
+| `unit:hook` | `sentence.unit.hookUnit`, `sentence.hookUnit.W`, `sentence.npCoordPart.itemHook`, `sentence.npCoordPart.itemHookBound` |
 | `unit:island` | `sentence.unit.islandUnit`, `sentence.islandUnit.IslandOpen`, `sentence.islandUnit.IslandClose`, `sentence.islandUnit.unit` |
 | `unit:linker` | `sentence.bodyClause.Linker`, `token.linker` |
 | `unit:np` | `sentence.unit.zCoord`, `sentence.unit.dCoord`, `sentence.unit.bCoord`, `sentence.zCoord.zCoordPart`, `sentence.dCoord.dCoordPart`, `sentence.bCoord.bCoordPart`, `sentence.zCoordPart.npConjunct`, `sentence.dCoordPart.npConjunct`, `sentence.bCoordPart.npConjunct`, `sentence.npPackage.Z`, `sentence.npPackage.D`, `sentence.npPackage.B` |
@@ -1279,7 +1280,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `word:rangeMember` | `rangeMember.oer`, `rangeMember.uer`, `rangeMember.uar`, `rangeMember.uor`, `rangeMember.aor` |
 | `wordFamily:content` | `word.family.content` |
 | `wordFamily:foreign` | `word.family.foreign` |
-| `wordFamily:hook` | `token.hook`, `word.family.hook`, `hook.ar`, `hook.er`, `hook.or`, `hook.ur`, `hook.aor`, `hook.aer`, `hook.uer`, `hook.al`, `hook.am`, `hook.el`, `hook.em`, `hook.ol`, `hook.om`, `hook.ul`, `hook.um`, `hook.aol`, `hook.aom`, `hook.ael`, `hook.aem`, `hook.oel`, `hook.oem`, `hook.ual`, `hook.uam`, `hook.uol`, `hook.uom`, `hook.uel`, `hook.uem` |
+| `wordFamily:hook` | `token.hook`, `word.family.hook`, `hook.aor`, `hook.aer`, `hook.uer`, `hook.oel`, `hook.oem`, `hook.ual`, `hook.uam`, `hook.uol`, `hook.uom`, `hook.uel`, `hook.uem` |
 | `wordFamily:hookCompound` | `word.family.hookCompound` |
 | `wordFamily:joinMarker` | `sentence.zCoordPart.npJoinClose`, `sentence.zCoordPart.standaloneJoin`, `sentence.dCoordPart.npJoinClose`, `sentence.dCoordPart.standaloneJoin`, `sentence.bCoordPart.npJoinClose`, `sentence.bCoordPart.standaloneJoin`, `sentence.npJoinClose.JoinZ`, `sentence.npJoinClose.JoinD`, `sentence.npJoinClose.JoinB`, `sentence.npJoinClose.W`, `sentence.vpCoordPart.vJoinClose`, `sentence.vpCoordPart.standaloneJoin`, `sentence.vJoinClose.W`, `sentence.vJoinClose.JoinV`, `sentence.gCoordPart.gJoinClose`, `sentence.gCoordPart.standaloneJoin`, `sentence.gJoinClose.W`, `sentence.gJoinClose.JoinG`, `sentence.hCoordPart.hJoinClose`, `sentence.hCoordPart.standaloneJoin`, `sentence.hJoinClose.JoinH`, `token.join`, `word.family.joinMarker`, `join.plural` |
 | `wordFamily:number` | `word.family.number`, `number.marker.scalarPos`, `number.marker.scalarNeg`, `number.marker.ordinalFwd`, `number.marker.ordinalEnd`, `number.marker.label`, `number.marker.negativeLabel`, `number.marker.errorBound`, `number.digitless`, `number.exponent`, `number.exp.landmark`, `number.exp.bareOom`, `number.exp.zero`, `number.exp.hyperbole`, `number.exp.shortfall`, `number.percent`, `number.decimal`, `number.groups`, `number.code`, `number.calendar`, `number.writingMark.~`, `number.writingMark.@`, `number.writingMark.=`, `number.pos.v`, `number.pos.h`, `number.pos.th`, `number.pos.y`, `number.pos.x` |

@@ -7,7 +7,9 @@
  */
 import { FRAME_KEYS, type FrameFamily, type FrameReach } from "../parse/scope.js";
 import { fillFromRows, FROM_ROWS, type FromRows } from "../parse/scope-rows.js";
-import { rowClasses, rowTokenKeys } from "./read-rows.js";
+import { expandFiles } from "../grammar/expand.js";
+import { GRAMMAR_FILES } from "../grammar/index.js";
+import { MEMBER_JOBS, rowClasses, rowTokenKeys } from "./read-rows.js";
 
 /** `frame:<family>`, `detail:<kind>`, `label`, `link`, or `structure`. */
 export type ClassName = `frame:${FrameFamily}` | `detail:${string}` | "label" | "link" | "structure";
@@ -215,7 +217,8 @@ const SENTENCE: [RegExp, string][] = [
   [/^hookUnit\.zone$/, "hookJob:zone"],
   [/^(hUnitRule|npPackage)\.Odo$/, "slot:dependent"],
   [/^(hUnitRule|npPackage|gPackage|sharedAfterJoin)\.gPackage$/, "slot:adj"],
-  [/^(unit\.hookUnit|hookUnit\.(W|Hook)|npCoordPart\.itemHook(Bound)?)$/, "unit:hook"],
+  [/^hookUnit\.Hook$/, "hookJob:discourse"],
+  [/^(unit\.hookUnit|hookUnit\.W|npCoordPart\.itemHook(Bound)?)$/, "unit:hook"],
   [/^(unit\.sameRolePair|sameRolePair\.)/, "lexReading:sameRole"],
   [/^npPackage\.WritingSpan$/, "wordFamily:writingSpan"],
   [/^npPackage\.Citation$/, "ending:n"],
@@ -249,6 +252,13 @@ const TOKEN_TABLE: Record<string, string | FromRows> = {
 };
 
 const TOKEN = fillFromRows(TOKEN_TABLE, rowTokenKeys(), "construction key token");
+
+/** `hook.<form>` ids → keys: the `reads.classKey` of the construction row with that id, where one states it (the rows win). */
+const HOOK_ROWS = new Map(
+  expandFiles(GRAMMAR_FILES, MEMBER_JOBS)
+    .flatMap((file) => file.constructions ?? [])
+    .flatMap((row) => (row.id.startsWith("hook.") && row.reads?.classKey ? [[row.id, row.reads.classKey] as const] : [])),
+);
 
 /**
  * The table key a construction id maps to (interpreter.md#construction-ids), or undefined when none does.
@@ -302,7 +312,7 @@ export function constructionKey(id: string, overlays: Iterable<OverlayRef>): str
     case "standInBack":
       return "lexReading:standInBack";
     case "hook":
-      return "wordFamily:hook";
+      return HOOK_ROWS.get(id) ?? "wordFamily:hook";
     case "rangeMember":
       return "word:rangeMember";
     case "span":
