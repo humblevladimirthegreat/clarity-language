@@ -2,7 +2,6 @@
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
-  page: "causation.md",
   file: "src/grammar/hinge.ts",
   families: [
     {

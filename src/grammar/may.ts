@@ -5,7 +5,6 @@
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
-  page: "knowing.md",
   file: "src/grammar/may.ts",
   pairExceptions: [
     {

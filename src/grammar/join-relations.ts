@@ -9,7 +9,6 @@
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
-  page: "join-relations.md",
   file: "src/grammar/join-relations.ts",
   constructions: [
     // ---- the join-relation word and its partner ----

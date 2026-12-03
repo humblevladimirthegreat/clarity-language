@@ -2,7 +2,6 @@
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
-  page: "discourse-hooks.md",
   file: "src/grammar/discourse-hooks.ts",
   constructions: [
     // The left-edge slot, as the parser takes it: calls and hooks (each hook with any `/w/` details before it) in any

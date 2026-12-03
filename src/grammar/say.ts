@@ -2,7 +2,6 @@
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
-  page: "permission-consent.md",
   file: "src/grammar/say.ts",
   families: [
     {

@@ -7,7 +7,6 @@ import { decisionLink, entryLine, RESERVED_END, reservedBlocks, reservedEntries,
 import type { GrammarFile } from "./types.js";
 
 const file: GrammarFile = {
-  page: "elsewhere.md",
   file: "src/grammar/fixture-family.ts",
   wordRules: [
     {

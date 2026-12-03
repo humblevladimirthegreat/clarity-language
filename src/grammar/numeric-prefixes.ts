@@ -7,7 +7,6 @@
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
-  page: "numeric-derivation.md",
   file: "src/grammar/numeric-prefixes.ts",
   wordRules: [
     {

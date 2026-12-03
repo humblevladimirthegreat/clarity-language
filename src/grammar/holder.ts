@@ -2,7 +2,6 @@
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
-  page: "holder.md",
   file: "src/grammar/holder.ts",
   constructions: [
     {
