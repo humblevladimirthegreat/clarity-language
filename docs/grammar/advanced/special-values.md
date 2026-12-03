@@ -494,7 +494,7 @@ Three neighbours of this word are not jokes. With no mantissa, `grawal` is infin
 
 The mantissa counts the gazillions, which is why `g+3e` is *three gazillion*. With `wu` the amount is comically tiny (`grabawul`, *one gazillionth*), and with `ru` it is a comic deficit (`grubawal`, *minus one gazillion*). Amounts work the same way on `/z/`, `/d/`, and `/b/`.
 
-#### The umpteenth place, late or early
+#### The umpteenth place, toward the end or the start
 
 For *the umpteenth* or *the gazillionth*, the mantissa counts how many joke-units late (`wa`) or early (`wu`) the place is. The place is still finite, because this is only exaggeration.
 
