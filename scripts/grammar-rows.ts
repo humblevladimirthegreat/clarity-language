@@ -16,6 +16,11 @@
  *   npm run grammar-rows -- --statuses         the rejection ids no row gives a status (`open` or `closed`): a count,
  *                                             never a failure; the list goes to tmp/logs/grammar-rows-statuses.txt
  *
+ *   npm run grammar-rows -- --prose PAGE…     in each section a row cites, the prose sentences with an absolute
+ *                                             (always, never, only, every, no) and whether a rejection row, a closed
+ *                                             exception or a witness backs each by its cite (src/lint/grammar-absolutes.ts):
+ *                                             counts, never a failure; the list goes to tmp/logs/grammar-rows-prose.txt
+ *
  *   npm run grammar-rows -- --render [PAGE…]  each heading's generated block (src/grammar/render.ts), beside its
  *                                             agent summary on every grammar page a row cites (or only the pages
  *                                             named): fails when a page's blocks are stale; with --write, writes them
@@ -30,6 +35,8 @@ import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitA
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { BLOCK_START, blockSite, pageBlocks, placeBlocks, type Inventory } from "../src/grammar/render.js";
 import { lintGrammarLiterals } from "../src/lint/grammar-literals.js";
+import { grammarAbsolutes, rowCites, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
+import { expandFiles } from "../src/grammar/expand.js";
 import type { GrammarFile } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
 import { CLASSES } from "../src/interpret/classes.js";
@@ -46,14 +53,20 @@ import { fullKey, parseClassTable } from "./lib/class-row.ts";
 const MAX_PRINTED = 30;
 const LOG = ["grammar-rows.txt"] as const;
 const STATUSES_LOG = ["grammar-rows-statuses.txt"] as const;
+const PROSE_LOG = ["grammar-rows-prose.txt"] as const;
 
-type Args = { check?: string[]; page?: string; lint?: true; render?: string[]; write?: true; statuses?: true };
+type Args = { check?: string[]; page?: string; lint?: true; render?: string[]; write?: true; statuses?: true; prose?: string[] };
 
 function parseArgs(argv: string[]): Args {
   const args: Args = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
-    if (a === "--check" || a === "--render") {
+    if (a === "--prose") {
+      const names: string[] = [];
+      while (i + 1 < argv.length && !argv[i + 1]!.startsWith("--")) names.push(argv[++i]!);
+      if (names.length === 0) throw new Error("--prose takes one or more pages (holder.md)");
+      args.prose = names;
+    } else if (a === "--check" || a === "--render") {
       const names: string[] = [];
       while (i + 1 < argv.length && !argv[i + 1]!.startsWith("--")) names.push(argv[++i]!);
       if (a === "--check") args.check = names;
@@ -65,10 +78,10 @@ function parseArgs(argv: string[]): Args {
     } else if (a === "--lint") args.lint = true;
     else if (a === "--write") args.write = true;
     else if (a === "--statuses") args.statuses = true;
-    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint, --statuses, --render [PAGE…] [--write]`);
+    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint, --statuses, --prose PAGE…, --render [PAGE…] [--write]`);
   }
   if (args.write && !args.render) throw new Error("--write goes with --render");
-  if (!args.check && !args.page && !args.lint && !args.render && !args.statuses) args.check = [];
+  if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose) args.check = [];
   return args;
 }
 
@@ -171,6 +184,27 @@ function runStatuses(): boolean {
   return true;
 }
 
+/** The absolutes in the cited sections of each page: counts by verdict, the list in the log. Never a failure. */
+function runProse(pages: string[]): boolean {
+  const cites = rowCites(expandFiles(GRAMMAR_FILES));
+  const names = pages.map((p) => p.split("/").pop()!);
+  const unknown = names.filter((n) => !grammarPath(n));
+  if (unknown.length) throw new Error(`not a grammar page: ${unknown.join(", ")}`);
+  const lines: string[] = [];
+  for (const page of names) {
+    const found = grammarAbsolutes(page, readFileSync(grammarPath(page)!, "utf8"), cites);
+    const count = (v: AbsoluteFinding["verdict"]) => found.filter((f) => f.verdict === v).length;
+    console.log(`grammar-rows --prose ${page}: ${found.length} sentence(s) with an absolute in cited sections; ${count("backed")} backed, ${count("quotedOnly")} quoted by a row that runs nothing, ${count("unquoted")} quoted by no row`);
+    for (const f of found)
+      lines.push(`${page}:${f.line} #${f.section} [${f.verdict}] (${f.words.join(", ")})${f.rows.length ? ` rows: ${f.rows.join("; ")}` : ""}\n    ${f.sentence.replace(/\s+/g, " ")}`);
+  }
+  const path = tmpPath("logs", ...PROSE_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${lines.join("\n")}\n`);
+  console.log(`list in ${tmpRel("logs", ...PROSE_LOG)}`);
+  return true;
+}
+
 /** The inventory rows the renderer shows, by set name: `closed-words.csv` and `lexicon-overlays.csv` (as grammar-sets.ts). */
 function loadInventory(): Inventory {
   const inventory: Inventory = {};
@@ -234,6 +268,7 @@ function main(): void {
   if (args.page) ok = runPage(args.page) && ok;
   if (args.lint) ok = runLint() && ok;
   if (args.statuses) ok = runStatuses() && ok;
+  if (args.prose) ok = runProse(args.prose) && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
   process.exitCode = ok ? 0 : 1;
 }
