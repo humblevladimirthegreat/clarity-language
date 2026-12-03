@@ -48,6 +48,11 @@ NOTIONAL takes a [holder](holder.md#naming-a-holder) the same way a channel does
 **Compare with:** *walks like a duck* is a real walk; only its manner matches the model ([likeness](/relations#likeness) `hewem`). *As if they walk*, with NOTIONAL, makes no claim that the walk is real. *Tells on behalf of Alazun* is a real telling, and Azozon is still the teller ([proxy](/relations#proxy) `hanem`).
 
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/holder.ts)
+pair holder over notional (seam): no solver row
+pair notional (seam) over hinge|polarity|mirative|sake|contrary|say|intention|ability|phase|residue|occasion|binder: no solver row
+-->
 
 English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it: with `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose (the default), and with `-r` you toy with a *what if* for the moment. The three run on the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY and [PLAN](/intention#plan-predict). With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 

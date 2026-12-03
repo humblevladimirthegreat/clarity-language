@@ -15,6 +15,14 @@ This page teaches one word on `/h/` for who has a say over an act, and what they
 
 ### Say words: permission, requirement, consent {#say-words}
 <!-- Agent summary: say word = one `/h/` word for who has a say over an act and what they say. Shape, in order: `h` + `w` (closed word, no root) + reach vowel (`u` this stretch of doing) + whose say (`v` someone over the act and outside it; `z` the doer; `d` the one it's done to; `b` the recipient) + answer (`a` yes, allow; `u` no, forbid; `o` require, ask for; `e` their call) + ending (`-l` a rule or a binding agreement; `-m` a person said so; `-r` nobody said: tolerated, assumed, customary). `zazozon vowurol hwuvam.` = Azozon may walk, I'm allowing it; `zazozon vowurol hwuvum.` = may not, I'm forbidding it. A say word states the say, not the act: `hwuvam` allows the walk and leaves open whether Azozon walks. Ending unknown → `-m`. Reach unknown → `u` (this act is the smallest reach, so it claims the least). Needs no channel; covers the whole clause, like an intention adverb. Beside an if / because / maybe / contrary to in the clause, the earlier of the two covers the later. Say word first → it allows or forbids the whole thought, and says nothing about a part of it alone (`hwuvam zazozon vowurol thohem blerulal.` = I allow this: Azozon walks if it rains). Say word after → the other word covers it (`zazozon vowurol thohem blerulal hwuvam.` = if it rains, Azozon may walk; `zazozon thomam vowurol hwuvam.` = maybe Azozon is allowed to walk). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/say.ts)
+family say | seat body | order text | forms wordFamily:say/clause
+  covers: say (premises bare)
+  composes with: holder, stance.may
+  in a short reply: carried
+  boundary: outerFrames
+-->
 
 English *may*, *must*, *may not*, and *they agreed* each say that someone has a say over an act. Ageben puts that in one **say word** on `/h/`, and the word says whose say it is as well as what they said. You can then say who allows or demands an act, not only that it is allowed.
 

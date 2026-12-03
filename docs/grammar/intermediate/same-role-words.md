@@ -49,6 +49,13 @@ A same-role word said on its own, as a one-word reply, is its root's citation: `
 
 ### Before and after (`abam` / `alam`) {#before-and-after}
 <!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`: B may not be the only one; `-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). Between two verbs = two acts of the same doer in order, A = the nearest verb before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/discourse-hooks.ts)
+row sameRoleSides | partner | allowed | rejects sameRoleSides
+  partner: before * [required, adjacent]
+  accept: zazozon abam zahelan vowurol.
+  reject: abam zahelan zazozon vowurol.
+-->
 
 English *before* and *ahead of* put A first; *after* and *behind* put A second. Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B. B fills the same role, so in a line of walkers both walk.
 

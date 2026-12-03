@@ -26,6 +26,40 @@ To name a kind of thing by a number idea, put a [number](/numbers) body in front
 The first section gives the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A one-digit body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
 
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 8 (src/grammar/numeric-prefixes.ts)
+row word.xFamily.numeric | word | allowed
+  slot: z|d|b|v|g|w|h|th|y|x
+  template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:* seam:* ((ROOT:* x:*))* ROOT:* ending:* plural:*?
+  reads: structure | key lexReading:number
+  accept: zrawaxolamal vayebel.
+  reject: zragexal vayebel.
+row numeric.approx | word | allowed
+  slot: +mx
+  reads: structure | key lexReading:number
+  also cites: numeric-derivation.md#numeric-derivation
+  accept: zazozon dragemxezuyol vayebel.
+  reject: zragelxezuyel vayebel.
+row numeric.ending.r | word | unruled
+  slot: -rl|rm|rn
+  accept: zragexezuyerl vayebel.
+row numeric.letterTh | word | unruled
+  slot: th
+  reads: structure | key lexReading:number:th
+  accept: zazozon thragexezuyol vayebel.
+row numeric.body.manyDigits | word | unruled
+  slot: *
+  accept: zragegexezuyol vayebel.
+row numeric.body.decimalPercentGroups | word | unruled
+  slot: *
+  accept: zrabayebaxezuyol vayebel.
+row numeric.body.stackedMarker | word | unruled
+  slot: *
+  accept: zroebaxezuyol vayebel.
+row numeric.body.otherExponent | word | unruled
+  slot: *
+  accept: zrawagexolamal vayebel.
+-->
 
 English often names a *kind of thing* with a number idea baked in (*essence of love*, *a three-part dialogue*, *a quasi-friend*, *specimen #1*). In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending. The number body has no role letter and no ending of its own; the role letter and one [word ending](/word-endings) belong to the whole word. You can then use that word in any role: the number describes the kind, not how many there are. (cue: the hyphen in *tri-dialogue*)
 
@@ -62,6 +96,43 @@ An `m` before the `x` makes the number approximate:
 A body with digits has one digit only: `+N` / `-N` (how many parts) or `#N` (which rank). The marker gives the spoken vowel (`ra` / `ru` / `ro`). A numeric-prefix noun takes plural `-x` at the end as usual: `zragexezuyolx` ([plurality](/plurality)). It is a content word, so it stresses its first syllable (*zra* in `zragexezuyol`), not the last digit as a free number does. In a hosted `bl-` word the `l` is syllabic before `r`, as on a hosted number: `blragexezuyol`.
 
 ### A kind at its limit: essence, grain, first or final form {#limit-polarity-stage}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 8 (src/grammar/numeric-prefixes.ts)
+row numeric.body.infinity | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  also cites: numeric-derivation.md#limit-polarity-stage
+  accept: zrawaxolamal vayebel.
+row numeric.body.grain | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zrawuxolamal vayebel.
+row numeric.body.void | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zruwaxevemul vayebel.
+row numeric.body.quasi | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zruwuxahuyayel vayebel.
+row numeric.body.origin | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zrowuxolamal vayebel.
+row numeric.body.telos | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zrowaxonom vayebel.
+  reject: zrowoxolamal vayebel.
+row numeric.body.poly | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zraxehaham vayebel.
+row numeric.body.de | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zazozon vruxonom.
+-->
 
 English names a kind at a limit: its essence, its smallest grain, its absence, its first or final form, many of it, or its undoing (*essence of love*, *multi-faith*). In Ageben the digitless number words (plus or minus infinity, first or last place, *more than one*) do this as prefixes. Before a root, they say what the kind is, not how many there are.
 
@@ -80,6 +151,13 @@ English names a kind at a limit: its essence, its smallest grain, its absence, i
 <a id="quasi"></a>
 <a id="quasi-root"></a>
 <a id="quasi-n"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.quasiN | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zruwudoxewum vayebel.
+-->
 
 English *quasi-* says something has the shape or role of a kind without counting as the real thing (*quasi-friend*, *quasi-official*). Spell that as `-e-xROOT`: the kind’s shape, not a full claim that it is that kind. Change only the role letter to use it as a noun, verb, adjective, and so on.
 
@@ -123,6 +201,14 @@ For a zero-shaped quasi, use `-0xROOT` (anti-null) or `-0e-xROOT` (micro-residue
 
 ### How many parts the kind has (`+N` / `-N`) {#scalar-digit-morphs-n-n}
 <a id="scalar-digit-morphs"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.parts | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0
+  accept: zragexezuyol vayebel.
+-->
 
 English *a pair of…*, *three-part…*, *primary…* can say how many parts the kind has, not how many things the sentence is about. Write a one-digit plus body before the `x`: spoken, the marker then the digit (`ra`+`ba` for `+1`, spelled as in `zrabaxadowem`). A minus body `-N` (including `-0`, spoken `ru`+digit) is the **privative**: the kind lacks or undoes the `+N` structure (*one-sided* instead of *mutual*). The tables write the bodies in shorthand (`+N` / `-N`).
 
@@ -175,6 +261,14 @@ With a final `-m`, the wipe is only approximate: nearly emptied.
 <a id="zero-exponent-derivation"></a>
 <a id="total-null"></a>
 <a id="engineering-null-morph"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.zeroExponent | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zazozon vramowaxodoram.
+  reject: zrumowadoxaram vayebel.
+-->
 
 English can say a kind is wiped out entirely (*annihilate the score*) or leaves only a trace (*sterile hope*). In Ageben the [zero × exponent](special-values.md#zero-exponent) bodies from free numbers do this before a root: they say the kind is wiped out, or leaves a residue, instead of naming an amount. Free `vramowal` is *annihilate* with no kind attached; `vramowaxodoram` is *annihilate the score*.
 
@@ -218,6 +312,13 @@ On a free number, `±0e-1` is an amount. Before a root, the same bodies wipe the
 
 #### A wiped rank: a disqualified kind (`#0e`) {#rank-annihilated-morph-0e}
 <a id="rank-annihilated-morph"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.rankWiped | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zromowaxamahum vayebel.
+-->
 
 A rank body can be wiped too, which makes a disqualified kind.
 
@@ -229,6 +330,13 @@ A rank body can be wiped too, which makes a disqualified kind.
 
 ### Which rank the kind holds (`#N`) {#ordinal-digit-morphs-n}
 <a id="ordinal-digit-morphs"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.rank | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zazozon drobaxobewom vayebel.
+-->
 
 English *first draft*, *secondary adventure*, *third-order problem* can name which rank the kind holds, not which item is Nth in a list. Write a one-digit rank body before the `x`: shorthand **`#NxROOT`**, spoken `ro` + digit, spelled as in `drobaxobewom`. A free `g#N` after a noun picks the Nth item in a series instead.
 
@@ -264,6 +372,13 @@ English *first draft*, *secondary adventure*, *third-order problem* can name whi
 **Related form:** `_N` is *which code*; free `g#N` is *which item in the current series*.
 
 ### Label / code sense (`_`) {#label-code-sense}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.code | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zrexubewal vayebel.
+-->
 
 When English makes a code part of what a thing is (*specimen #1*, *room 12* as a kind of room), the digits are a **catalog ID**, not a count or a rank. Put the digit-string marker `_` before the `x`; its digits are the code.
 
@@ -283,6 +398,13 @@ When the number is only an argument of an ordinary noun, prefer ordinary syntax:
 Digitless `+`/`-`/`#` on ROOT = *what the kind is*; digitless `_` = *how the catalog names it*.
 
 ### Hyperbole sense (`+1e` / `#1e`) {#hyperbole-sense}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.hyperbole | word | allowed
+  slot: *
+  reads: structure | key lexReading:number
+  accept: zrabawaxazulam vayebel.
+-->
 
 To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth attempt*), put a mantissa before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole). Use `1` as the mantissa unless the joke needs another digit.
 
