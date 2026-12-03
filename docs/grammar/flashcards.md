@@ -8,13 +8,13 @@ Inbound links: npm run page-refs -- flashcards.md
 
 # Flashcards {#flashcards}
 
-The Ageben flashcards put the words and grammar of the lessons into Anki, a flashcard app that shows each card again just before you would forget it. There is one pack for each level, and a fourth pack, Everything, that holds the whole dictionary for looking words up. Every card starts switched off, and you switch a lesson's cards on when you reach its practice section, so Anki never shows you a word before the lessons have taught it.
+The Ageben flashcards put the words and grammar of the lessons into Anki, a flashcard app that shows each card again just before you would forget it. There is one pack for each level, and a fourth pack, Everything, that holds the whole dictionary for looking words up. Every card starts switched off. You switch a lesson's cards on when you reach its practice section, so Anki never shows you a word before the lessons have taught it.
 
 <AgebenFlashcards part="packs" />
 
 ## What the packs hold {#contents}
 
-The Beginner, Intermediate and Advanced packs follow the lessons. Each has one deck per unit, named as the unit is in the sidebar, such as "Ageben::1 Beginner::04 Why and what for". A unit's deck holds the core words and grammar words that the unit's lessons first drill, in the order of their practice sections. The Everything pack holds every root, compound and grammar word, in one deck per kind, so that you can look a word up in Anki's **Browse** window. It is a dictionary, not a course.
+The Beginner, Intermediate and Advanced packs follow the lessons. Each has one deck per unit, named as the unit is in the sidebar, such as "Ageben::1 Beginner::04 Why and what for". A unit's deck holds the core words and grammar words that the unit's lessons first drill, in the order of their practice sections. The Everything pack holds every root, compound and grammar word, in one deck per kind, so that you can look a word up in Anki's **Browse** window. It's a dictionary, not a course.
 
 Anki stores each word as a note and makes one or more cards from it. You meet three kinds of card:
 
@@ -24,9 +24,10 @@ Anki stores each word as a note and makes one or more cards from it. You meet th
 | A word with one fixed grammar use, such as a word that names what you are acting for | An example sentence with the word highlighted; on its reverse card, the meaning and the sentence with the word blanked out | What the word does in that sentence |
 | A set of related words | The whole set with one member blanked out | The full set |
 
-The back also shows where the word's letters come from, one line per letter or piece, such as what kind of thing the root's last consonant names. A root's first vowel gets no line: it only keeps the root apart from similar roots. A letter that the usual rule would explain but that was changed to keep two roots apart also gets no line. Last comes the word's memory cue, where it has one. On a grammar-use card the cue leads from the root's everyday thing to the grammar meaning.
+The back also shows where the word's letters come from, one line per letter or piece, such as what kind of thing the root's last consonant names. A root's first vowel gets no line, because it only keeps the root apart from similar roots. A letter that the usual rule would explain but that was changed to keep two roots apart also gets no line. The word's memory cue comes last, when it has one. On a grammar-use card the cue leads from the root's everyday thing to the grammar meaning.
 
 ## Setup {#setup}
+<!-- Agent summary: Install Anki on each device, download the packs, import each. In the import window tick **Import any learning progress** (off by default as of Anki 26.9; without it every card resets to new and is switched on). Import level packs before Everything, so shared words keep lesson order. **Ageben** deck options: **FSRS** on, **Desired retention** 0.90; **Bury new siblings** and **Bury review siblings** on; **New card sort order** = **Order gathered**; **New cards/day** = 0 on the Everything deck, in its own preset. Study from the top **Ageben** deck. -->
 
 Install Anki on each device you study on, download the packs you want from the table above, and import each one.
 
@@ -50,6 +51,7 @@ Then open the options of the **Ageben** deck and set these:
 Study from the top **Ageben** deck. It gathers the new cards of every unit you have reached, in order.
 
 ## Switching on a checkpoint {#unlocking}
+<!-- Agent summary: Checkpoint = a lesson's practice section; each card belongs to the checkpoint that first drills its word and arrives suspended. At a checkpoint: **Browse** → paste the checkpoint's search from the level tables → select all → **Cards** > **Toggle Suspend**. Level reviews have no cards. -->
 
 The practice section at the end of a lesson is its checkpoint, and each card belongs to the checkpoint that first drills its word. Every card arrives suspended, which is Anki's word for a card it keeps but never shows. When you reach a checkpoint, switch its cards on:
 
@@ -62,12 +64,14 @@ The cards then join the new cards Anki shows you, and you meet them over the nex
 <AgebenFlashcards part="checkpoints" />
 
 ## Studying {#studying}
+<!-- Agent summary: Do the day's reviews before switching on a new checkpoint. On an English-to-Ageben card, say the answer aloud before **Show Answer**. Reading only: after each checkpoint, search for the switched-on Production cards in **Browse**, select all, **Toggle Suspend**. -->
 
-Do the day's reviews before you switch on a new checkpoint. Reviews keep the words you already have, and every new card adds to the reviews of the days that follow.
+Do the day's reviews before you switch on a new checkpoint. Reviews keep the words you already know, and every new card adds to the reviews of the days that follow.
 
-When a card shows English and asks for Ageben, say the answer aloud before you press **Show Answer**. Producing the word yourself is what lets you speak and write it later, rather than only recognize it. If you only want to read Ageben, you can skip those cards: after each checkpoint you switch on, search for `deck:Ageben* card:Production -is:suspended` in **Browse**, select everything, and choose **Toggle Suspend** again.
+When a card shows English and asks for Ageben, say the answer aloud before you press **Show Answer**. If you produce the word yourself now, you'll be able to speak and write it later, and not only recognize it. If you only want to read Ageben, you can skip those cards: after each checkpoint you switch on, search for `deck:Ageben* card:Production -is:suspended` in **Browse**, select everything, and choose **Toggle Suspend** again.
 
 ## Updating {#updating}
+<!-- Agent summary: When the lessons change: download the packs again and import the same way (level packs first, **Import any learning progress** ticked); progress is kept. New cards for a passed checkpoint arrive suspended: add `is:suspended` to that checkpoint's search, select, **Toggle Suspend**. Cards for words no longer taught stay: paste the cleanup search into **Browse**, select all, delete. -->
 
 When the lessons change, the packs change with them. Download them again and import them the same way, level packs first and with **Import any learning progress** ticked. Anki updates the cards you already have and keeps your progress on them. A new card for a checkpoint you have already passed arrives suspended: add `is:suspended` to the end of that checkpoint's search, select what it finds, and choose **Toggle Suspend**.
 
