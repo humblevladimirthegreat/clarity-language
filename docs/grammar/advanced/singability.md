@@ -22,7 +22,7 @@ Ageben words are shaped so you can sing them quickly and hold them on a note. Ea
 | Voiced preferred | Unvoiced `b`, `d`, `g` (*p*, *t*, *k*) stop the note; singers often voice them anyway | Voiced preferred; unvoiced allowed as style only |
 | No mid-word syllable-final consonant | Ending a syllable on a consonant breaks a held note | Roots run vowel, then consonant and vowel pairs (V(CV)+); a final consonant only at the word edge, the `m` before `x` on a hook prefix (its `-m` zone) or a numeric prefix (an approximate number), or the `m` or `r` before `x` on a hooked join (its hook's `-m` zone or `-r` point-back). The [syllabic `l`](/phonotactics#syllabic-l) of `blr` / `blw` is a held beat, not a final consonant |
 | No lexical stress | Music already places emphasis | Stress always falls on the same beat; spelling does not mark it, and music may move it. A word's first syllable sits best on a strong beat |
-| Vowel pitch | A melody owns the pitch | Song drops [vowel pitch](/phonology#vowel-pitch); each vowel's sound alone says which vowel it is |
+| Vowel pitch | A melody sets the pitch | Song drops [vowel pitch](/phonology#vowel-pitch); each vowel's sound alone says which vowel it is |
 | Spelling = pronunciation | You do not memorize special readings | One path from letters to sound |
 | Audible word edges | Song often removes speech pauses | Content words end in `-l` / `-m` / `-n` / `-ln` / `-r` / `-rl` / `-rm` (optional `-x`); stand-ins end in `-rl` / `-rm` / `-rth` |
 
@@ -183,7 +183,7 @@ Most of the rows add no silence. A word edge is the louder first syllable and th
 
 A list needs no voice of its own, even though the join word comes last: a second word with the same role letter already tells a listener that a list is under way before the join arrives. In `zedudal zogudal zul` *neither tea nor coffee*, that second word is `zogudal`.
 
-In song, a period takes a rest or a held note, and an island is phrased as its own short phrase.
+In song, a period takes a rest or a held note, and you sing an island as its own short phrase.
 
 ### Starting a sentence audibly {#audible-start}
 <!-- Agent summary: a listener may miss the rest at a period, especially in singing or with free word order. When that could happen, begin the next sentence with a word that can only start one: `yaol` *yes* / `yuol` *no*, the name of the person you address (`yalazun`), or the statement word `yal` (`zazozon vowurol. yal zalazun veruvol.` = the same two statements as `zazozon vowurol. zalazun veruvol.`). -->

@@ -25,7 +25,7 @@ CITE + HOOK
 owurol + ul → owurolul
 ```
 
-The left word is the citation, with no role letter, because the same stem can sit under `/z/` or `/ɡ/` as well as `/v/`. The dictionary lists the fused word the same way (`owurolul`, not `vowurolul`):
+The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`. The dictionary lists the fused word the same way (`owurolul`, not `vowurolul`):
 
 > `owurolul`
 >
@@ -94,7 +94,7 @@ A concrete object goes in the same `/d/` slot:
 
 Other roots fuse with a hook too: `vezuyoluol` *contradict* is *tell* fused with *against*.
 
-**Compare with:** same-role *including* / *rather* / *instead* / *except* never fuse. They are always separate hook words. A [dictionary compound](/compounds#dictionary-compounds) like *doorbell* glues two content roots with a join letter; this glues a citation to an extra-noun hook.
+**Compare with:** same-role *including* / *rather* / *instead* / *except* never fuse. They are always separate hook words. A [dictionary compound](/compounds#dictionary-compounds) like *doorbell* joins two content roots with a join letter; a hook compound joins a citation to an extra-noun hook.
 
 ### Hook prefixes (hook + `x` + stem) {#hook-prefixes}
 <!-- Agent summary: hook prefix = role letter + an extra-noun hook's vowels + `x` + stem + ending → one word for something that stands in that relation to the stem (the hook's landmark): `guoxuvuvul` = anti-fighting, `gaoxowulal` = water-powered. Plain `x` = the hook's `-l` reading; `m` right before `x` = its `-m` zone (`gexohahal` at the house vs `gemxohahal` near the house; `guomxawulol` = contrary to the wind). Stem ending = the stem's own sense: `-l` concrete, `-m` abstract (`gomxegayal` group-owned vs `gomxegayam` community-held). One word → describes a noun, fills any noun role, can be a dictionary word. Role letter as on any content word: `/ɡ/` a property, `/z/` `/d/` `/b/` someone or something in that relation (`zuoxuvuvul` = an opponent of fighting), `/h/` how the clause stands to the stem (`hoexohahal` = houseward). Stem may be an ordinary compound (`guoxohahaxowurol`) or a hook-compound citation (`guoxowurolul`). Label reach goes after the stem (`guoxuvuvuthul`); `-r` resumes the whole word (`zuoxuvuvul vowurol. zuoxuvuvur vezuvel.`). Dictionary citation has no role letter (`uoxuvuvul`). Speech: `x` starts the stem's first syllable (*guo-xu-vu-vul*); in `mx` the `m` closes the hook's syllable (*guem-xo-hol*). Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol boduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`). -->
@@ -129,7 +129,7 @@ Plain `x` spells the hook's `-l` reading. For the hook's `-m` zone, write an `m`
 >
 > "Azozon is near the house."
 
-`gexohahal` *at the house* is there, and `gemxohahal` *near the house* is only close to it. In the same way `guomxawulol` is *contrary to the wind*, headed into it:
+The same `m` makes `guomxawulol` *contrary to the wind*, headed into it:
 
 > `zazozon guomxawulol.`
 >
