@@ -17,6 +17,16 @@ https://discord.gg/CAMGw2Akhc
 -change llms.txt to download the reader instead of parser?
 -English to abegen cards
 
+grammar tables order (suggested 2026-12-03; why it goes there):
+1. grammar-tables-first-families: position field, positions survey, first one or two families. Changes no engine output. (executable-grammar-tables is the finished pilot, kept as its record)
+2. pilot-ruling-leftovers: after 1's position field, so the two hook rejections land as row diffs and test it
+3. numeric-prefix-bodies: independent of the tables; after 2 only so one language change moves the harness at a time. Could go first
+4. grammar-tables-later-batches: one proposal per batch, sized from what 1 cost; each batch's rulings follow it the way 2 follows 1
+5. word-grammar-from-rows: step 1 (rejection ids for words) once the number and compound families have rows; step 2 (generated word.peggy) only if step 1 leaves a need
+6. grammar-tables-realizer: after the last batch, since its order rules cross families
+7. agent-summaries: dump, published files and retie any time (retie before the next respelling); the "read the summary first" lines after 4
+any time, no dependency: page-checks
+
 proposal order (used later by):
 0. shared-interpretation
 1. ageben-spec: generic-ui, agent-tool-permissions, structural-search

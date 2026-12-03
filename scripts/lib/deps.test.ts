@@ -1,9 +1,35 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import ts from "typescript";
 
-import { bannerGroups, checkMove, findUses, groupEdges, languageService, parseGroups, splitReport, stronglyConnected } from "./deps.ts";
+import { bannerGroups, checkMove, directImporterIndex, findUses, groupEdges, languageService, parseGroups, splitReport, stronglyConnected } from "./deps.ts";
+
+describe("directImporterIndex", () => {
+  it("maps each imported file to the files that import it with a value import, by path under the root", () => {
+    const root = mkdtempSync(join(tmpdir(), "deps-index-"));
+    try {
+      mkdirSync(join(root, "src"));
+      const files: Record<string, string> = {
+        "src/a.ts": 'import { b } from "./b.ts";\nexport const a = b;\n',
+        "src/b.ts": "export const b = 1;\nexport type B = number;\n",
+        "src/a.test.ts": 'import { a } from "./a.ts";\nimport type { B } from "./b.ts";\nimport assert from "node:assert";\nassert.ok(a);\n',
+        "src/b.test.ts": 'export { b } from "./b.ts";\n',
+      };
+      for (const [path, text] of Object.entries(files)) writeFileSync(join(root, path), text);
+      const options: ts.CompilerOptions = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true };
+      const index = directImporterIndex(["src/a.test.ts", "src/b.test.ts"], options, root);
+      assert.deepEqual([...(index.get("src/a.ts") ?? [])], ["src/a.test.ts"]);
+      // The type-only import of b.ts does not count; the re-export does. a.ts's own import of b.ts is not scanned.
+      assert.deepEqual([...(index.get("src/b.ts") ?? [])], ["src/b.test.ts"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 const names = (edges: ReturnType<typeof groupEdges>, from: string, to: string): string[] =>
   [...(edges.find((e) => e.from === from && e.to === to)?.names.keys() ?? [])].sort();

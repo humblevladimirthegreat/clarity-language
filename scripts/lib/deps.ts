@@ -683,6 +683,26 @@ export function importersOf(target: string, files: string[], options: ts.Compile
   return out.sort((a, b) => a.file.localeCompare(b.file));
 }
 
+/**
+ * The files each of `files` imports directly, inverted: resolved path (relative to `root`) → the
+ * files that import it with at least one import that is not type-only. One scan, for many lookups.
+ */
+export function directImporterIndex(files: readonly string[], options: ts.CompilerOptions, root = process.cwd()): Map<string, Set<string>> {
+  const index = new Map<string, Set<string>>();
+  for (const file of files) {
+    const abs = resolve(root, file);
+    for (const imp of importsOf(abs, readFileSync(abs, "utf8"))) {
+      if (imp.typeOnly || (!imp.spec.startsWith(".") && !imp.spec.startsWith("/"))) continue;
+      const resolved = ts.resolveModuleName(imp.spec, abs, options, ts.sys).resolvedModule?.resolvedFileName;
+      if (!resolved) continue;
+      const target = relative(root, resolved);
+      if (!index.has(target)) index.set(target, new Set());
+      index.get(target)!.add(file);
+    }
+  }
+  return index;
+}
+
 // ── Size ────────────────────────────────────────────────────────────────────
 
 const SIZED_FILE = /\.(?:ts|mjs)$/;

@@ -48,8 +48,11 @@ function lastLines(lines: string[], n: number): string[] {
   return lines.filter((l) => l.trim()).slice(-n);
 }
 
-/** A failing test; `message` holds at most {@link ASSERTION_LIMIT} lines, each clipped, and `more` counts the lines left out. */
-export type TestFailure = { name: string; location: string; file: string; message: string[]; more: number };
+/**
+ * A failing test; `message` holds at most {@link ASSERTION_LIMIT} lines, each clipped, and `more` counts the lines left out.
+ * `file` holds the assertion's frame, which may be a helper; `testFile` is the test file that declares the test, the one to rerun.
+ */
+export type TestFailure = { name: string; location: string; file: string; testFile: string; message: string[]; more: number };
 
 /**
  * Failing tests from node:test spec-reporter output, read from each shard's `✖ failing tests:`
@@ -64,10 +67,12 @@ export function parseTestFailures(output: string, root = process.cwd()): TestFai
   const finish = () => {
     if (!current) return;
     const { name, location, file, message, more, testAt } = current;
+    const testFile = testAt.replace(/:\d+(?::\d+)?$/, "");
     failures.push({
       name,
       location: location || testAt,
-      file: file || testAt.replace(/:\d+(?::\d+)?$/, ""),
+      file: file || testFile,
+      testFile: testFile.startsWith(root) ? relative(root, testFile) : testFile,
       message,
       more,
     });
@@ -89,7 +94,7 @@ export function parseTestFailures(output: string, root = process.cwd()): TestFai
     const testAt = /^test at (.+)$/.exec(line);
     if (testAt) {
       finish();
-      current = { name: "", location: "", file: "", message: [], more: 0, testAt: testAt[1]!, done: false };
+      current = { name: "", location: "", file: "", testFile: "", message: [], more: 0, testAt: testAt[1]!, done: false };
       continue;
     }
     const name = /^✖ (.+?)(?: \(\d+(?:\.\d+)?m?s\))?$/.exec(line);
@@ -126,6 +131,19 @@ export function testAssertions(output: string, root = process.cwd()): Map<string
   return out;
 }
 
+/** The test file that declares each failing test, by test name (the first failure wins when a name repeats). */
+export function testFilesByName(output: string, root = process.cwd()): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const failure of parseTestFailures(output, root)) if (failure.testFile && !out.has(failure.name)) out.set(failure.name, failure.testFile);
+  return out;
+}
+
+/** The one-line rerun of the test files behind `keys`' `test | name` keys, deduplicated in key order; null when none is known. */
+export function rerunLine(keys: readonly string[], files: ReadonlyMap<string, string>): string | null {
+  const named = keys.flatMap((key) => (key.startsWith("test | ") ? [files.get(key.slice("test | ".length))] : [])).filter((f): f is string => !!f);
+  return named.length ? `rerun: npm test -- ${[...new Set(named)].join(" ")}` : null;
+}
+
 /** Error keys, each `test | name` key followed by its first assertion line (indented, already clipped) when the log has one. */
 export function keysWithAssertions(keys: readonly string[], assertions: ReadonlyMap<string, string>): string[] {
   return keys.flatMap((key) => {
@@ -143,7 +161,7 @@ export function testFailureLines(output: string, root = process.cwd()): string[]
     `  ${f.location}`,
     ...f.message.map((l) => `  ${l}`),
     ...(f.more ? [`  … ${f.more} more lines in the full output`] : []),
-    `  rerun: npm test -- ${f.file}`,
+    `  rerun: npm test -- ${f.testFile}`,
   ]);
 }
 

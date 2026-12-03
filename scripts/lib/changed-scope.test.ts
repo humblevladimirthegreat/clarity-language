@@ -218,6 +218,20 @@ describe("changedScope: docs and code", () => {
     assert.ok(scopedJobs(scope).some((j) => j.label === "tsc"));
   });
 
+  it("a source edit selects the tests that import it directly, besides its sibling", () => {
+    const src = "src/grammar/discourse-hooks.ts";
+    const importers = (source: string) => (source === src ? ["src/grammar/expand.test.ts", "src/gone.test.ts"] : []);
+    const scope = changedScope([src], tree(src, "src/grammar/discourse-hooks.test.ts", "src/grammar/expand.test.ts"), undefined, undefined, importers);
+    assert.deepEqual(scope.tests, ["src/grammar/discourse-hooks.test.ts", "src/grammar/expand.test.ts"]);
+  });
+
+  it("a changed test file asks for no importers", () => {
+    const asked: string[] = [];
+    const test = "src/a.test.ts";
+    changedScope([test], tree(test), undefined, undefined, (source) => (asked.push(source), []));
+    assert.deepEqual(asked, []);
+  });
+
   it("a deleted doc still selects its readers", () => {
     const scope = changedScope(["docs/meta/gone.md"], tree("src/r.test.ts"), undefined, () => ["src/r.test.ts"]);
     assert.deepEqual([scope.docs, scope.tests, scope.code], [["docs/meta/gone.md"], ["src/r.test.ts"], false]);

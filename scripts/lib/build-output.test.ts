@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, jobFooter, keysWithAssertions, parseTestFailures, testAssertions, testFailureLines } from "./build-output.ts";
+import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, jobFooter, keysWithAssertions, parseTestFailures, rerunLine, testAssertions, testFailureLines, testFilesByName } from "./build-output.ts";
 import { jobKeys, splitJobs } from "./verify.ts";
 
 const LOG = "tmp/logs/build-last.log";
@@ -123,6 +123,32 @@ describe("test failures", () => {
     assert.equal(lines[1], "  scripts/lib/demo.test.ts:4");
     assert.equal(lines.at(-1), "  rerun: npm test -- scripts/lib/demo.test.ts");
     assert.ok(!lines.some((l) => /\bat (Test|TestContext)\b/.test(l)));
+  });
+
+  it("reruns the file that declares the test, not a helper that asserted", () => {
+    const out = [
+      "✖ failing tests:",
+      "",
+      "test at src/render.test.ts:1:1",
+      "✖ renders (1ms)",
+      "  AssertionError [ERR_ASSERTION]: no",
+      "      at check (/repo/src/test-helpers.ts:9:3)",
+    ].join("\n");
+    const [failure] = parseTestFailures(out, ROOT);
+    assert.deepEqual([failure!.file, failure!.testFile], ["src/test-helpers.ts", "src/render.test.ts"]);
+    assert.equal(testFailureLines(out, ROOT).at(-1), "  rerun: npm test -- src/render.test.ts");
+  });
+
+  it("names every test file behind the new test keys on one rerun line, once each", () => {
+    const files = testFilesByName(TEST_OUT, ROOT);
+    assert.deepEqual([...files], [
+      ["fails deep", "scripts/lib/demo.test.ts"],
+      ["top-level fail", "scripts/lib/demo.test.ts"],
+    ]);
+    const more = new Map([...files, ["renders", "src/render.test.ts"]]);
+    const keys = ["test | fails deep", "lint anchors | x", "test | renders", "test | top-level fail", "test | unknown"];
+    assert.equal(rerunLine(keys, more), "rerun: npm test -- scripts/lib/demo.test.ts src/render.test.ts");
+    assert.equal(rerunLine(["lint anchors | x"], more), null);
   });
 
   it("clips a long line and counts the lines past the cap, so a matched program never prints whole", () => {

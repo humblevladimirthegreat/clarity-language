@@ -5,7 +5,8 @@
  * build.mjs's labels and commands so their keys compare against the phase baseline; `tsc` runs only
  * when something other than Markdown or plain text changed. `lint ageben` runs on the changed grammar
  * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
- * the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
+ * the test files that import a changed source directly (not only through another file, and not
+ * type-only), the browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
  * (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section, a deleted grammar page, the drill allowlist, or a `core` column)
  * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
@@ -101,14 +102,17 @@ export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
 /**
  * Changed grammar pages, the test files that cover the changed code and read the changed docs, and
  * whether the change touches checkpoint material; `exists` sees the working tree, `hasPractice` says
- * whether a page holds a Practice section, and `docTestsFor` gives the tests that read any of the
- * changed docs (a deleted doc counts: its readers must still pass without it).
+ * whether a page holds a Practice section, `docTestsFor` gives the tests that read any of the
+ * changed docs (a deleted doc counts: its readers must still pass without it), and `importerTests`
+ * gives the test files that import a changed source directly. Transitive importers are left to the
+ * phase's `npm test` before its full verify: for a row file they reach most of `src/parse`.
  */
 export function changedScope(
   paths: readonly string[],
   exists: (rel: string) => boolean,
   hasPractice: (rel: string) => boolean = () => false,
   docTestsFor: (docs: readonly string[]) => readonly string[] = () => [],
+  importerTests: (source: string) => readonly string[] = () => [],
 ): ChangedScope {
   const pages = new Set<string>();
   const tests = new Set<string>();
@@ -134,6 +138,7 @@ export function changedScope(
     else if (!path.endsWith(".d.ts")) {
       const sibling = path.replace(SOURCE, ".test.ts");
       if (exists(sibling)) tests.add(sibling);
+      for (const test of importerTests(path)) if (exists(test)) tests.add(test);
       if (path.startsWith("src/") && exists(BROWSER_ENTRIES_TEST)) tests.add(BROWSER_ENTRIES_TEST);
     }
   }

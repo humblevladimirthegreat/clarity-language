@@ -8,11 +8,15 @@
  *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
  *      npm run verify -- --changed           check only this checkout's uncommitted change (see below)
  *      npm run verify -- --since REV         --changed, plus what the branch has committed since REV
+ *      npm run verify -- --last              print the last run's new errors again, all of them, without building
  *
  * Steps: `cheat-sheet-blocks --write`, then `node scripts/build.mjs` (which runs `npm test` as one
  * of its jobs, so tests run once). Keys come from the build's full log, tmp/logs/build-last.log, not
  * its stdout. Output stays under about 30 lines; the full log is in tmp/logs/verify-last.log. Exit
- * code 0 means no new errors. A full run prints a start line at once and, while it runs, the log
+ * code 0 means no new errors. A failed run lists at most about 22 lines of new keys, then one
+ * `rerun: npm test -- …` line naming every test file behind its new test keys; the full list of new
+ * keys goes at the end of tmp/logs/verify-last.log, and `--last` prints it again without building.
+ * A full run prints a start line at once and, while it runs, the log
  * gains the cheat-sheet step's output and then the build's status lines, one per job as it
  * finishes, so a run in the background shows progress; at the end the log holds the full output.
  *
@@ -31,12 +35,13 @@
  * is checked against what it adds to REV; it implies --changed. It runs build.mjs's lint jobs one at
  * a time under the same labels (`tsc` only when something other than Markdown or plain text
  * changed), `lint ageben` on the changed grammar pages, and one-shard `npm test` on the changed test
- * files, each changed source's sibling test, the browser-entries test on any `src/` code change, and
- * the tests recorded as reading a changed doc
+ * files, each changed source's sibling test, the test files that import a changed source directly, the
+ * browser-entries test on any `src/` code change, and the tests recorded as reading a changed doc
  * (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; a test with no current record runs for
  * any doc change, and `npm run test-doc-reads -- --write FILE…` records it). While unit worktrees
- * of this run exist (scripts/lib/wave-active.ts) the tests run in one shard and the doc-reading tests are left
- * to the phase's full verify, so four checks fit beside it; otherwise they run in four shards;
+ * of this run exist (scripts/lib/wave-active.ts) the tests run in one shard, and the doc-reading tests and
+ * the importing tests of a hub source (more than HUB_IMPORTERS) are left to the phase's `npm test` and full
+ * verify, so four checks fit beside it; otherwise they run in four shards;
  * no site build, `lint game`, eslint, flashcards or full test suite, and no `cheat-sheet-blocks --write`.
  * A change to checkpoint material (a page with a Practice section, the drill allowlist, a `core`
  * column) runs `lint ageben` over the whole corpus, so a checkpoint unit sees its rows resolved.
@@ -54,8 +59,9 @@ import { allowlistRows } from "../src/lint/checkpoint-inventory.js";
 import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { keysWithAssertions, testAssertions } from "./lib/build-output.ts";
+import { keysWithAssertions, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
 import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
+import { directImporterIndex, readProject } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
@@ -75,17 +81,21 @@ const SHOW = 22;
 const FULL_RUN_TIME = "about 3 to 5 min; a cold cache or a busy machine can pass 10";
 /** Places listed under one new lint key; the rest are counted. */
 const LOCATIONS = 8;
+/** In a wave, a changed source with more direct importing tests than this leaves them to the phase's `npm test`. */
+const HUB_IMPORTERS = 10;
+/** The line that opens the full list of new keys at the end of the log, which `--last` prints. */
+const NEW_KEYS_MARK = "$ verify: new since the baseline";
 
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string };
 
 function parseArgs(argv: string[]) {
-  for (const name of ["fast", "baseline", "reuse", "allow_generate", "changed", "since"]) {
+  for (const name of ["fast", "baseline", "reuse", "allow_generate", "changed", "since", "last"]) {
     if (process.env[`npm_config_${name}`]) {
       const flag = `--${name.replace("_", "-")}`;
       throw new Error(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
     }
   }
-  const usage = "Usage: npm run verify -- [--baseline [--reuse]] [--allow-generate] [--fast | --changed | --since REV]";
+  const usage = "Usage: npm run verify -- [--baseline [--reuse]] [--allow-generate] [--fast | --changed | --since REV] | --last";
   let since: string | undefined;
   const at = argv.indexOf("--since");
   if (at >= 0) {
@@ -95,10 +105,11 @@ function parseArgs(argv: string[]) {
   }
   const flags = new Set(argv);
   for (const flag of flags) {
-    if (!["--baseline", "--reuse", "--allow-generate", "--fast", "--changed"].includes(flag)) {
+    if (!["--baseline", "--reuse", "--allow-generate", "--fast", "--changed", "--last"].includes(flag)) {
       throw new Error(`Unknown argument: ${flag}\n${usage}`);
     }
   }
+  if (flags.has("--last") && (flags.size > 1 || since !== undefined)) throw new Error(`--last takes no other flag: it only reprints the last run\n${usage}`);
   if (flags.has("--reuse") && !flags.has("--baseline")) throw new Error(`--reuse needs --baseline: it reuses the last full run as the baseline\n${usage}`);
   const changed = flags.has("--changed") || since !== undefined;
   const refused: [string, string][] = [
@@ -108,7 +119,7 @@ function parseArgs(argv: string[]) {
   for (const [flag, why] of refused) {
     if (changed && flags.has(flag)) throw new Error(`--changed cannot take ${flag}: ${why}`);
   }
-  return { baseline: flags.has("--baseline"), reuse: flags.has("--reuse"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
+  return { last: flags.has("--last"), baseline: flags.has("--baseline"), reuse: flags.has("--reuse"), allowGenerate: flags.has("--allow-generate"), fast: flags.has("--fast"), changed, since };
 }
 
 function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = []): { code: number; out: string } {
@@ -146,7 +157,16 @@ function generatePages(): Set<string> {
   );
 }
 
-type Run = { keys: ErrorKey[]; ran: Set<string>; failedJobs: string[]; sizeWarnings: string[]; jobs: JobResult[]; assertions: Map<string, string>; locations: Map<ErrorKey, string[]> };
+type Run = {
+  keys: ErrorKey[];
+  ran: Set<string>;
+  failedJobs: string[];
+  sizeWarnings: string[];
+  jobs: JobResult[];
+  assertions: Map<string, string>;
+  testFiles: Map<string, string>;
+  locations: Map<ErrorKey, string[]>;
+};
 
 function run(fast: boolean, baseline: boolean): Run {
   // A full run takes minutes and is often started in the background: say so at once, and keep the log current.
@@ -177,7 +197,7 @@ function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
   const keys = jobs.flatMap(jobKeys);
   // The source-size lint only warns; show its lines so a file past the ceiling is seen on a passing run.
   const sizeWarnings = jobs.filter((j) => j.label === "lint source size").flatMap((j) => j.lines.filter((l) => l.startsWith("warning: ")));
-  return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), sizeWarnings, jobs, assertions: testAssertions(log), locations: keyLocations(jobs) };
+  return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), sizeWarnings, jobs, assertions: testAssertions(log), testFiles: testFilesByName(log), locations: keyLocations(jobs) };
 }
 
 /** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
@@ -202,7 +222,22 @@ function docTestsFor(unrecorded: string[]): (docs: readonly string[]) => string[
   };
 }
 
-function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean } {
+/**
+ * The test files that import a source directly, from one scan of every test file on the first lookup.
+ * In a wave, a hub (more than {@link HUB_IMPORTERS} importing tests, such as src/parse/index.ts) gives
+ * none and is pushed to `hubs`: its importers wait for the phase's `npm test`, like the doc-reading tests.
+ */
+function importerTestsOf(wave: boolean, hubs: string[]): (source: string) => string[] {
+  let index: Map<string, Set<string>> | undefined;
+  return (source) => {
+    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT);
+    const tests = [...(index.get(source) ?? [])];
+    if (wave && tests.length > HUB_IMPORTERS) return (hubs.push(source), []);
+    return tests;
+  };
+}
+
+function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] } {
   const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const hasPractice = (rel: string) => readFileSync(join(REPO_ROOT, rel), "utf8").split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
@@ -210,7 +245,8 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   const unrecorded: string[] = [];
   // While this run's unit worktrees exist each check must stay small: one test shard, and the doc-reading tests wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
-  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice, wave ? undefined : docTestsFor(unrecorded));
+  const hubs: string[] = [];
+  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasPractice, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs));
   const log: string[] = [];
   for (const job of scopedJobs(scope, wave ? "1" : "4")) {
     const start = Date.now();
@@ -225,7 +261,7 @@ function runChanged(since?: string): Run & { scope: ChangedScope; paths: string[
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
   const partial = partialJobs(scope);
   const ran = new Set(jobs.map((j) => j.label).filter((label) => !partial.has(label)));
-  return { ...summarize(jobs, text, ran), scope, paths, unrecorded, wave };
+  return { ...summarize(jobs, text, ran), scope, paths, unrecorded, wave, hubs };
 }
 
 /** HEAD, and the tracked paths changed in the tree now. */
@@ -264,8 +300,46 @@ function reuseLastFull(): boolean {
   return true;
 }
 
+/** New keys grouped by job, each job in the order its first key came. */
+function byJobOrder(fresh: readonly ErrorKey[]): ErrorKey[] {
+  const byJob = new Map<string, ErrorKey[]>();
+  for (const key of fresh) byJob.set(jobOf(key), [...(byJob.get(jobOf(key)) ?? []), key]);
+  return [...byJob.values()].flat();
+}
+
+/**
+ * Lines for new keys until `cap` lines are used: each key (clipped), a test key's first assertion line,
+ * and where a lint key was printed. `shown` counts the keys that fit.
+ */
+function keyLines(keys: readonly ErrorKey[], assertions: Map<string, string>, locations: Map<ErrorKey, string[]>, cap: number): { lines: string[]; shown: number } {
+  const lines: string[] = [];
+  let shown = 0;
+  for (const key of keys) {
+    if (lines.length >= cap) break;
+    const [head, ...assertion] = keysWithAssertions([key], assertions);
+    lines.push(head!.length > 220 ? `${head!.slice(0, 217)}...` : head!, ...assertion);
+    // A lint key holds no line number; say where it was printed, every place it was.
+    const at = locations.get(key) ?? [];
+    if (at.length) lines.push(`  at ${at.slice(0, LOCATIONS).join(", ")}${at.length > LOCATIONS ? `, … ${at.length - LOCATIONS} more` : ""}`);
+    shown += 1;
+  }
+  return { lines, shown };
+}
+
+/** --last: the full list of new keys that closes the last run's log. */
+function printLast(): void {
+  const log = existsSync(LAST_LOG) ? readFileSync(LAST_LOG, "utf8") : "";
+  const at = log.lastIndexOf(`\n${NEW_KEYS_MARK}`);
+  if (at < 0) {
+    console.log(`verify --last: ${LAST_LOG_REL} holds no list of new keys (no run yet, a baseline, or a run that did not finish)`);
+    process.exit(1);
+  }
+  process.stdout.write(log.slice(at + 1));
+}
+
 function main(): void {
   const options = parseArgs(process.argv.slice(2));
+  if (options.last) return printLast();
   if (options.reuse && reuseLastFull()) return;
   const started = Date.now();
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
@@ -273,7 +347,7 @@ function main(): void {
   const startState = full || options.baseline ? gitState() : undefined;
   const changed = options.changed ? runChanged(options.since) : undefined;
   const whole = changed ?? run(options.fast, options.baseline);
-  const { ran, failedJobs, sizeWarnings, assertions, locations } = whole;
+  const { ran, failedJobs, sizeWarnings, assertions, testFiles, locations } = whole;
   // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
   const regenerated = changed ? regeneratedBlockKeys(whole.keys, changed.paths) : new Set<ErrorKey>();
   const keys = whole.keys.filter((k) => !regenerated.has(k));
@@ -319,36 +393,28 @@ function main(): void {
   const corpus = changed?.scope.corpus ? ", whole-corpus lint ageben" : "";
   const stale = changed?.unrecorded.length ? ` (${changed.unrecorded.length} with no current doc-reads record: npm run test-doc-reads)` : "";
   const waiting = changed?.wave && changed.scope.docs.length ? ", doc-reading tests left to the full verify (unit worktrees exist)" : "";
-  const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}`] : [];
+  const hubs = changed?.hubs.length ? `, importing tests of ${changed.hubs.join(" ")} left to the phase's npm test (more than ${HUB_IMPORTERS} each)` : "";
+  const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];
   console.log(`verify${changed ? (options.since ? ` --since ${options.since}` : " --changed") : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
   for (const line of sizeWarnings) console.log(`  ${line}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
-  const byJob = new Map<string, ErrorKey[]>();
-  for (const key of result.fresh) byJob.set(jobOf(key), [...(byJob.get(jobOf(key)) ?? []), key]);
-  let shown = 0;
-  let lines = 0;
-  for (const [, list] of byJob) {
-    for (const key of list) {
-      if (lines >= SHOW) break;
-      // A test key shows its first assertion line under it; that line counts toward SHOW.
-      const [head, ...assertion] = keysWithAssertions([key], assertions);
-      console.log(`  ${head!.length > 220 ? `${head!.slice(0, 217)}...` : head}`);
-      for (const line of assertion) console.log(`  ${line}`);
-      // A lint key holds no line number; say where it was printed, every place it was.
-      const at = locations.get(key) ?? [];
-      if (at.length) console.log(`    at ${at.slice(0, LOCATIONS).join(", ")}${at.length > LOCATIONS ? `, … ${at.length - LOCATIONS} more` : ""}`);
-      shown += 1;
-      lines += 1 + assertion.length + (at.length ? 1 : 0);
-    }
-  }
-  if (result.fresh.length > shown) console.log(`  ... ${result.fresh.length - shown} more new; see ${LAST_LOG_REL}`);
+  const ordered = byJobOrder(result.fresh);
+  const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
+  for (const line of lines) console.log(`  ${line}`);
+  if (result.fresh.length > shown) console.log(`  ... ${result.fresh.length - shown} more new; all of them: npm run verify -- --last`);
+  const rerun = rerunLine(ordered, testFiles);
+  if (rerun) console.log(`  ${rerun}`);
+  // The whole list, uncapped, closes the log; --last prints it again.
+  const all = keyLines(ordered, assertions, locations, Infinity).lines;
+  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...(rerun ? [rerun] : [])].map((l) => `  ${l}`).join("\n")}\n`);
   if (!pass) console.log(`  full log: ${LAST_LOG_REL}`);
   process.exit(pass ? 0 : 1);
 }
 
 try {
   const scoped = process.argv.includes("--changed") || process.argv.includes("--since");
-  const refusal = scoped ? null : fullRunRefusal(REPO_ROOT, "A full verify");
+  const last = process.argv.includes("--last");
+  const refusal = scoped || last ? null : fullRunRefusal(REPO_ROOT, "A full verify");
   if (refusal) throw new Error(refusal);
   if (scoped) await holdHeavyLock(REPO_ROOT, { shared: true });
   main();
