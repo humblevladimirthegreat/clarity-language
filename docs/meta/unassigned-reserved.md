@@ -130,12 +130,8 @@ Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#st
 - **open:** Join-relations frame a noun or an event, and a stance is neither, so no reading composes. Close a `/th/` join with `-l`, `-m` or `-r` (`thal`). Spellings: `zazozon vowurol thomam thelom than.`; parser: `stanceJoinNamed`. Row `stanceJoinNamed`.
 <!-- /generated -->
 
-- **open:** **`/th/`…-n**. Join-relations frame a noun or an event, and a stance is neither, so no reading composes. A `/th/` join takes `-l`, `-m` or `-r` ([join-limits.md](/join-limits#allowed-joins-by-pos)). Parser: `stanceJoinNamed`.
 - **open:** stacked **-r** outside a question on `/th/` (`thaer` … `thuor` are fill-asks only), and on `/z/` `/d/` `/b/` `/v/` `/x/` `/ɡ/` `/h/` joins (`zuar`, `vaer`, `xuar`, `gaer`, `haer`, `huar`), under a question too except on `/th/`. No statement wants a stacked blank, and no question has asked for one on these joins. Parser: `stackedJoinResume`.
-- **open:** clause sequence **-n** beyond `xan` `xen` `xun` `xaen` `xuon` (`xuan`, `xuen`, `xon`, `xaon`, `xoen`). No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name. Parser: `sequenceSeries`.
 - **closed (D-47):** a shared `/d/` or recipient `/b/` (before the subject or after the join) on a joined verb that has its own (`dabedal vugudol vozedal val daledel`).
-- **closed (D-39):** a single-item clause join (`A xul` *not the case that A*, `A xal` *only A happened*).
-- **open:** **-x** on a join **-l** / **-m** / **-n** off `/v/` (`zalx`, `zanx`). On an empty set it contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet. Parser: `joinPlural`.
 - **open:** a rank or route join (`e` / `ue` / `ae`) with a number as a threshold, and a SHARED continuum word. In a rank or route fence a number is one of the items, so a threshold reading is not guessable. Ranges use hooks and [rays](/open-ranges#rays).
 - **closed (D-83):** a `/w/` word between a tie (`zoel` / `zoem`) and its adjective (`zazozon zalazun zoel wohalal gamahum.`). A tie has no gap to size ([comparatives.md](/comparatives#equatives)). Parser: `tieDegree`.
 
@@ -301,7 +297,6 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 - **closed (D-37):** **-x** on a `/th/` stance word.
 - **closed (D-42):** `/th/` on the record or scroll root (`thegem`, `thonom`, any ending but **-n**). Parser: `retiredChannelRoot`.
 - **open:** **-x** on an interjection (`/y/` **-l** / **-m**). An interjection addresses no one.
-- **closed (D-69):** **-n** on the neutral root in any slot (`umen`, `zumen`, `zumenx`, `xumen`). *Someone* is `zeyel zar`, or `zwal` when you will return to them. Parser: `retiredSomeone`.
 - **open:** the topic pronoun as a topic word or a resume (`xalen`, `zaler`). The topic pronoun is the topic itself, so there is nothing to set or return to.
 
 ## Name instances (`-ln`)
