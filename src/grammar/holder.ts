@@ -17,13 +17,13 @@ export const grammar = {
       // The matcher fits a holder filter to a path frame by its party, as any term: through the antecedent, by the
       // host's referent when both sides resolve, else by root. The frame's ending is the party's and is left out
       // (`filterValues`, src/interpret/ask.ts); the host stance's other values still count.
-      compare: "byRoot",
+      compare: ["byReferent", "byRoot"],
       // The realizer writes the seam word after the roles and before the verb, the words in the order they cover each
       // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`).
       prefer: { preferSlot: "afterRoles", implied: "carried" },
       solve: {
         takes: ["xFamily:holder", "carry:holder"],
-        rules: [{ head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds" }],
+        rules: [{ head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
       },
       status: "allowed",
       cite: {
@@ -91,6 +91,49 @@ export const grammar = {
       accept: ["zalazun theyomazozonx vudurul.", "zalazun theyomawan vudurul."],
       reject: ["zalazun theyomuwen vudurul."],
     },
+    {
+      // Reserved: a role pointer in a holder seam. Its stem opens with `w`, as a tag's does (D-56).
+      id: "reserved.holderSeamPointer",
+      shape: "word",
+      rejection: "holderSeamW",
+      slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"] }],
+      status: "closed",
+      decision: "design-decisions.md#pointers-in-a-seam",
+      accept: [],
+      reject: ["zalazun theyomwuzer vudurul."],
+    },
+    {
+      // Reserved: a role pointer as a viewpoint lateral's facing anchor; the `thw` cluster gives no word.
+      id: "reserved.holderSeamPointer.lateral",
+      shape: "word",
+      noWord: true,
+      status: "closed",
+      decision: "design-decisions.md#pointers-in-a-seam",
+      accept: [],
+      reject: ["zalazun howuhethwuzer vudurul."],
+    },
+    {
+      // Reserved: a tag in a holder seam.
+      id: "reserved.holderSeamTag",
+      shape: "word",
+      rejection: "holderSeamW",
+      slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"] }],
+      status: "closed",
+      decision: "D-56",
+      accept: [],
+      reject: ["zalazun theyomwar vudurul."],
+    },
+    {
+      // Reserved: the speaker in a holder seam.
+      id: "reserved.holderSeamSpeaker",
+      shape: "word",
+      rejection: "holderSeamSpeaker",
+      slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }],
+      status: "closed",
+      decision: "D-68",
+      accept: [],
+      reject: ["zalazun theyomuwen vudurul.", "zalazun theyomuwenx vudurul."],
+    },
   ],
   families: [
     {
@@ -105,6 +148,15 @@ export const grammar = {
       underForce: { anchor: "holder.md#what-the-holder-covers", quote: "the sentence is still your turn" },
       forms: [{ key: "xFamily:holder", reach: "clause", anchor: "holder.md#naming-a-holder" }],
       boundaryColumn: "holder",
+      boundaryCells: [
+        { nested: "member", verdict: "blocks", cite: { anchor: "joins.md#clause-joins" } },
+        { nested: "standInDependent", verdict: "passes", via: "nesting", cite: { anchor: "holder.md#what-the-holder-covers" } },
+        { nested: "slotDependent", verdict: "passes", via: "nesting", cite: { anchor: "holder.md#what-the-holder-covers" } },
+        { nested: "grounds", verdict: "passes", via: "link", cite: { anchor: "holder.md#what-the-holder-covers" } },
+        { nested: "island", verdict: "passes", via: "nesting", cite: { anchor: "holder.md#what-the-holder-covers" } },
+        { nested: "quote", verdict: "blocks", cite: { anchor: "quote-contents.md#quote-acts" } },
+        { nested: "aside", verdict: "blocks", cite: { anchor: "spans.md#asides-th" } },
+      ],
       carries: {
         slot: "carriedFrame",
         cite: {
@@ -120,12 +172,13 @@ export const grammar = {
   ],
   pairExceptions: [
     {
-      // MAY as the seam word: your guess at the holder's view, a choice outside the view.
-      over: "stance.may",
-      under: "holder",
+      // MAY as the seam word: your guess at the holder's view, a choice outside the view. In scope order the holder
+      // covers the host its seam sits on (`orderPair`), though the term writes MAY outside the view.
+      over: "holder",
+      under: { anyOf: ["stance.may"], seam: true },
       rules: [
         { head: "{ holds(view(H, T)) }", body: ["on(Id)"], kind: "choice" },
-        { head: "holds(may(view(H, T)))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(view(H, T)))", body: ["on(Id)"], kind: "holds", trace: "Id" },
       ],
       cite: { anchor: "holder.md#what-the-holder-covers", quote: "Joined to the name it is your guess about Azozon's view" },
     },
@@ -133,13 +186,13 @@ export const grammar = {
       // MAY as its own word under a holder: the holder's guess, a term inside the view, with no choice.
       over: "holder",
       under: "stance.may",
-      rules: [{ head: "holds(view(H, may(T)))", body: ["on(Id)"], kind: "holds" }],
+      rules: [{ head: "holds(view(H, may(T)))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
       cite: { anchor: "holder.md#what-the-holder-covers", quote: "As a word of its own under a holder, it is Azozon's guess" },
     },
     {
       // A channel as the seam word: data beside the view (`via`), outside the term.
-      over: "stance.channel",
-      under: "holder",
+      over: "holder",
+      under: { anyOf: ["stance.channel"], seam: true },
       rules: "data",
       cite: { anchor: "holder.md#naming-a-holder", quote: "CLUES says how you know that Azozon thinks so" },
     },
@@ -175,7 +228,31 @@ export const grammar = {
     { over: "holder", under: "ability", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "phase", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "residue", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
-    { over: "holder", under: "notional", rules: "noRow", cite: { anchor: "notional.md#follow-up-endings-notional" } },
+    { over: "holder", under: { anyOf: ["notional"], seam: true }, rules: "noRow", cite: { anchor: "notional.md#follow-up-endings-notional" } },
+    {
+      // The seam word over a frame the holder owns (the scope stage's seam cases): a channel's `via` is data beside the
+      // view, which holds the frame under it as the holder's composesWith says.
+      over: { anyOf: ["stance.channel"], seam: true },
+      under: { anyOf: ["polarity", "occasion", "binder"] },
+      rules: "data",
+      cite: { anchor: "holder.md#naming-a-holder", quote: "CLUES says how you know that Azozon thinks so" },
+    },
+    {
+      // The seam word over a frame the holder has no row for: the holder's own pair leaves the reading.
+      over: { anyOf: ["stance.channel", "stance.may"], seam: true },
+      under: { anyOf: ["mirative", "sake", "intention", "ability", "phase", "residue", "notional", "stance.channel"] },
+      rules: "noRow",
+      cite: { anchor: "holder.md#what-the-holder-covers" },
+    },
+    {
+      // NOTIONAL as the seam word over a frame the holder owns: holder over a NOTIONAL seam has no row.
+      over: { anyOf: ["notional"], seam: true },
+      under: {
+        anyOf: ["hinge", "polarity", "mirative", "sake", "contrary", "say", "intention", "ability", "phase", "residue", "occasion", "binder"],
+      },
+      rules: "noRow",
+      cite: { anchor: "notional.md#follow-up-endings-notional" },
+    },
     {
       // Two seam words in one clause parse and nest in text order; the solver has no row for the pair.
       over: "holder",
@@ -183,5 +260,13 @@ export const grammar = {
       rules: "noRow",
       cite: { anchor: "holder.md#what-the-holder-covers", quote: "Each clause has one holder" },
     },
+  ],
+  // How the frames these pairs name are written: a stance frame by its member, any other by its family.
+  frameRefs: [
+    { family: "holder", ref: "holder" },
+    { family: "stance", ref: "stance" },
+    { family: "stance", member: "may", ref: "stance.may" },
+    { family: "stance", member: "channel", ref: "stance.channel" },
+    { family: "notional", ref: "notional" },
   ],
 } satisfies GrammarFile;
