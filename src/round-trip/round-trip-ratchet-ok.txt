@@ -1652,6 +1652,7 @@ say-people-places.md f2d1fc247a zazozon dalazun vevum vul. zevur gubedem.
 say-people-places.md f3bc331736 zazozon danal von.
 say-people-places.md faa4836c69 zazozon dodozel dur vayebel.
 say-people-places.md fad0d38eb2 zalazun hewem blazozon vemowul. zahelan dewer vayebel.
+say-people-places.md ff079b8565 yol vowurol hahol.
 say-people-places.md ff431ed0e5 zalazun dadowel gaham bladoralx vebal.
 say-questions.md 1fcbb6d84d zazozon d[zalazun vezuyol] vezuyol.
 say-questions.md 35df30712a yel ?!zazozon vowurol.
@@ -1741,15 +1742,25 @@ say-reasons.md fc9578fe1b zonal wawethumel goyom blalazun thomam thahul blarl za
 say-tense.md 04fca357cf zawan thenam blrul thudathem vezuyol. zawan vezuyol vul.
 say-tense.md 1e91c8d028 zazozon thevum blazurom grubal vowurol.
 say-tense.md 1ef8b2e798 zazozon thebam blazurom grubal vowurol.
+say-tense.md 2507aa084c zazozon thevum howam vowurol.
+say-tense.md 36e6b28d06 zazozon vowurol hwuvom.
+say-tense.md 3c4d4c0217 zuwen thogem vowurol.
 say-tense.md 4840cf18c8 zodozel gwudayebexal.
+say-tense.md 4d4e2366d1 zodozel gwudayebexul.
 say-tense.md 567cd3f809 yel zawan vowurol.
+say-tense.md 569c7b3d73 zazozon hual vezuyol.
 say-tense.md 64910b407f zazozon vowurol hwuvol.
 say-tense.md 67dbb77785 zazozon hwuvam vowurol vul.
 say-tense.md 86b3537c2a yel her zawan havem vowurol.
 say-tense.md 9453069197 zazozon hual vezuyol helam.
+say-tense.md 9aff583dd7 zazozon thubom blral vowurol.
+say-tense.md a0ce38ea69 zazozon huvum vowurol.
 say-tense.md a527e00bc0 zazozon thawethem blwuzor vezuyol vul.
+say-tense.md a7575bb6f3 zazozon vowuroxal.
 say-tense.md adc75434cb yom vowurol zawan.
+say-tense.md c6989e25b5 zazozon vozuyexal helam.
 say-tense.md e10ce9f156 zazozon thebam blazurom grabal vowurol.
+say-tense.md e28fad5497 zazozon vowurol hwuvor.
 say-tense.md eb19694bf0 zazozon theyom blazurom gramol vowurol.
 say-tense.md ec6242e168 zuwen thagom vowurol thenam bl_#22,7.
 say-tense.md f9ecc4c62e zalazun thebamalazun thalom vowurol.
