@@ -237,6 +237,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | reading | `kind` | structure | `universals-domains.md#kind-reference` | A `thing` term naming the kind itself |
 | reading | `amountScale` | detail:degree | `vague-amounts.md` | frame-or-detail unclear; see report |
 | reading | `frequencyScale` | detail:degree | `comparative-arity.md#frequency-scale` | The scale a rank join ranks by, *how often*: a shared detail on the list term, never a restrictor on the clause |
+| reading | `covarying` | link | `comparative-arity.md#covarying` | Two clauses joined on `xoel` or `xuol`, each with exactly one digitless `gral`, `hral` or `bral` of its own: each number is its clause's scale (its `values.scale`: `amount`, `frequency`, `time`), and the `covarying` link on the reading around the join says the two scales move together (`direction` `same`, on `oe`) or apart (`opposite`, on `uo`), with `scales` in clause order. No claim of cause. A number with digits is an ordinary amount; a clause with two digitless numbers, or a third clause, gets no covarying reading |
 | reading | `bareQuestion` | frame:force | `questions.md#question` | No body: asks about what was just said |
 | reading | `greeting` | frame:force | `word-endings.md#greeting` | The named citation alone, in a turn with nothing on its left edge; a one-name reply after a statement word (`yal`, `yam`, `yar`), or one that answers a `zar` or `dar` blank or a range blank on `/z/` or `/d/` ends, is an answer (`questions.md#fill-ask`, `ranges.md#ranges`). The frame keeps the name and hosts the role's term. A bid on the citation (`alahexon.`, no `/y/`; `conversation-length.md#conversation-length`) sits on the left edge and is this frame too, hosting the name it greets with (the microphone named as the speaker term, the headphones as the listener term), as a plain greeting hosts its role's term; under `/y/` it is a call. Never pairs: a greeting turn holds no other frame |
 | reading | `verbFirstItem` | structure | `verb-and-stance-joins.md#vp-clause-forms` |  |
@@ -1241,6 +1242,7 @@ Every id in `constructionRegistry()` maps to one key of the [classification tabl
 | `reading:amountScale` | `reading.amountScale` |
 | `reading:bareQuestion` | `reading.bareQuestion` |
 | `reading:blankAnswer` | `reading.blankAnswer` |
+| `reading:covarying` | `reading.covarying` |
 | `reading:existence` | `reading.existence` |
 | `reading:feelingLandmark` | `reading.feelingLandmark` |
 | `reading:feelingStake` | `reading.feelingStake` |

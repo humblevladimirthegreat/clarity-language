@@ -241,6 +241,8 @@ export type LinkKind =
   | "standInBack"
   | "shared"
   | "verbShared"
+  /** *The more …, the more …*: the two scales of a clause join on `oe` or `uo` move together or apart (`reading:covarying`). */
+  | "covarying"
   | "pairing"
   | "answer"
   | "polar"
@@ -267,6 +269,9 @@ export type Link = {
    * plus `series` and `ending` where the word is a vowel series and an ending (a hook, a polar word, a stand-in).
    * verbShared: `part`, the role letter of the noun the joined verbs share, or `h` for a shared `/h/` adverb after the
    * join (verb-and-stance-joins.md#vp-clause-forms).
+   * covarying: `direction`, `same` on `oe` (the two scales rise together) or `opposite` on `uo` (the second falls as the
+   * first rises), and `scales`, each clause's scale in clause order (`frequency,amount`); the number that names a scale
+   * carries it in its own `values.scale` (comparative-arity.md#covarying).
    */
   values?: Record<string, string>;
   /**

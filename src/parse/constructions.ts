@@ -418,6 +418,7 @@ export const READING_CONSTRUCTIONS = {
   kind: { anchor: "universals-domains.md#kind-reference", summary: "zuan + kind: the kind itself, not its members" },
   amountScale: { anchor: "comparative-arity.md#amount-scale", summary: "digitless gral after a rank join: how many" },
   frequencyScale: { anchor: "comparative-arity.md#frequency-scale", summary: "digitless hral after a rank join: how often" },
+  covarying: { anchor: "comparative-arity.md#covarying", summary: "digitless gral, hral or bral in each of two clauses joined with xoel or xuol: the two scales move together or apart" },
   bareQuestion: { anchor: "questions.md#question", summary: "yol. / yom. with no body: Huh? / Hm?" },
   greeting: { anchor: "word-endings.md#greeting", summary: "a named citation said alone: hello / goodbye" },
   verbFirstItem: { anchor: "verb-and-stance-joins.md#vp-clause-forms", summary: "words between the subject and the first joined verb: that verb's own" },

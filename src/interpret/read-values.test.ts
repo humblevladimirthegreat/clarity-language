@@ -134,6 +134,33 @@ describe("reader (U19): values the realizer reads", () => {
     assert.equal(lone!.frames.find((f) => f.key === "edge:force")?.values.endsCarry, undefined);
   });
 
+  it("comparative-arity.md#covarying: each clause's digitless number is its scale, and the covarying link says which way the two move", () => {
+    const covarying = (text: string): Record<string, string> | undefined => read(text)[0]!.links.find((l) => l.kind === "covarying")?.values;
+    const [same] = read("zazozon hral vowurol xoel zalazun hral vezuvel.");
+    assert.deepEqual(same!.links.find((l) => l.kind === "covarying")?.values, { direction: "same", scales: "frequency,frequency" });
+    const members = same!.claim.clauses?.kind === "list" ? same!.claim.clauses.members : [];
+    assert.deepEqual(members.map((m) => (m.kind === "clause" ? m.reading.claim.details.map((d) => d.values.scale) : [])), [["frequency"], ["frequency"]]);
+    assert.deepEqual(covarying("zazozon hral vowurol xuol zalazun hral vezuvel."), { direction: "opposite", scales: "frequency,frequency" });
+    assert.deepEqual(covarying("zogozelx gral vuzuvem xoel zodozelx gral vuzuvem."), { direction: "same", scales: "amount,amount" });
+    // A mixed pair: `gral` on its noun, `bral` in /b/.
+    const [mixed] = read("zazozon dodelx gral vozedal xuol zalazun bral vavurol.");
+    assert.deepEqual(mixed!.links.find((l) => l.kind === "covarying")?.values, { direction: "opposite", scales: "amount,time" });
+    const [first, second] = mixed!.claim.clauses?.kind === "list" ? mixed!.claim.clauses.members.map((m) => (m.kind === "clause" ? m.reading.claim : undefined)) : [];
+    const eaten = first?.roles.d;
+    assert.deepEqual(eaten?.kind === "thing" ? eaten.details.map((d) => d.values.scale) : undefined, ["amount"]);
+    assert.equal(second?.roles.b?.kind === "number" ? second.roles.b.values?.scale : undefined, "time");
+    // A number with digits is an ordinary amount; two digitless numbers in one clause, another series, or a clause with none: no covarying reading.
+    for (const text of [
+      "zazozon hragel vowurol xoel zalazun hral vezuvel.",
+      "zazozon dodelx gral hral vozedal xoel zalazun hral vezuvel.",
+      "zazozon hral vowurol xol zalazun hral vezuvel.",
+      "zazozon hral vowurol xoel zalazun vezuvel.",
+    ]) {
+      assert.equal(covarying(text), undefined, text);
+      assert.deepEqual(keyed(read(text), "lexReading:number").filter((d) => d.values.scale), [], text);
+    }
+  });
+
   it("verb-and-stance-joins.md#vp-clause-forms: the shared noun's role letter is on the verbShared link", () => {
     const [reading] = read("zazozon vugudol vozedal val dabedal.");
     assert.deepEqual(reading!.links.find((l) => l.kind === "verbShared")?.values, { part: "d" });

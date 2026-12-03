@@ -2,11 +2,11 @@ import type { CstElement, CstNode, IToken } from "chevrotain";
 
 import { classifyToTokenType, classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";
 import { POLAR_GROUP, RESTRICTOR_GROUP, type JoinSeries } from "./constructions.js";
-import { actWord, isDigitless, stackKind } from "./series.js";
-import { isGreeting, isKindReference, isScaleShared, visitResult, vpUnitLists } from "./ast-walk.js";
+import { actWord, isDigitless, isScaleStem, stackKind } from "./series.js";
+import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
 import { greetingHead } from "./scope.js";
 import { numberMarkerIdentity, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
-import type { BodyClause, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
+import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
 export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
@@ -393,6 +393,37 @@ function isLoneDenial(body: BodyClause): boolean {
   return !part?.items.length && join?.family.kind === "joinMarker" && join.family.series === "u" && !join.family.hook && join.ending === "l";
 }
 
+/** A clause's own digitless `gral`, `hral` and `bral` words: none inside a nested clause, an island, or a rank join's shared scale. */
+function ownScaleWords(clause: Clause): LexWord[] {
+  const out: LexWord[] = [];
+  visitClause(clause, {
+    enter(node) {
+      if (node.kind === "clause") return node.clause === clause ? undefined : SKIP;
+      if (node.kind === "island" || node.kind === "clauseCoord" || (node.kind === "shared" && isScaleShared(node.item))) return SKIP;
+      return undefined;
+    },
+    word(word) {
+      if (word.family.kind === "number" && isScaleStem(word.family.stem) && (word.pos === "g" || word.pos === "h" || word.pos === "b")) out.push(word);
+    },
+  });
+  return out;
+}
+
+/**
+ * *The more …, the more …* (comparative-arity.md#covarying): two clauses joined by `xoel` or `xuol` (series `oe` or `uo`, ending `-l`), each with
+ * exactly one digitless `gral`, `hral` or `bral` of its own, which is that clause's scale. Returns the two scale words
+ * in clause order, else undefined: a number with digits is an ordinary amount, and a clause with two digitless numbers,
+ * or a list of three clauses, has no covarying reading.
+ */
+export function covaryingScales(coord: ClauseCoord): [LexWord, LexWord] | undefined {
+  const link = coord.links[0];
+  if (!coord.first || coord.links.length !== 1 || !link?.clause || link.join.family.kind !== "joinMarker") return undefined;
+  if (link.join.family.series !== "oe" && link.join.family.series !== "uo") return undefined;
+  if (link.join.ending !== "l") return undefined; // the page teaches `xoel` / `xuol` only
+  const [first, second] = [ownScaleWords(coord.first), ownScaleWords(link.clause)];
+  return first.length === 1 && second.length === 1 ? [first[0]!, second[0]!] : undefined;
+}
+
 /** Collect `reading.*` IDs from utterance and clause shapes and shared scales, and `rangeMember.*` from range hooks on -r. */
 export function addReadingConstructions(result: ParseResult, out: Set<string>): void {
   const rangeMembers = new Set<string>();
@@ -444,6 +475,7 @@ export function addReadingConstructions(result: ParseResult, out: Set<string>): 
       }
       if (node.kind === "gPackage") addFeelingHost([node.pkg.word, ...node.pkg.modifiers], node.pkg.hosted, out);
       if (node.kind === "hUnit") addFeelingHost([node.unit.word], node.unit.hosted, out);
+      if (node.kind === "clauseCoord" && covaryingScales(node.coord)) out.add("reading.covarying");
       if (node.kind !== "shared" || !isScaleShared(node.item)) return;
       if (node.item.word.pos === "g") out.add("reading.amountScale");
       if (node.item.word.pos === "h") out.add("reading.frequencyScale");

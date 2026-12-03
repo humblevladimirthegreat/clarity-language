@@ -386,6 +386,40 @@ const DIGITLESS_SCALE: Record<string, string> = { h: "frequency", b: "time" };
  */
 const KIND_SCALE: Record<string, string> = { "+": "amount", "#": "rank", "#-": "rank-from-end", "-": "negative-amount", _: "code" };
 
+/**
+ * *The more …, the more …* (comparative-arity.md#covarying): each member clause's digitless number (`words`, in clause
+ * order) is that clause's scale, named in its `values.scale` as a rank join's shared scale is, and the `covarying` link
+ * on the reading around the join says which way the two scales move: `same` on `oe`, `opposite` on `uo`. It states
+ * only that they go together, never that one causes the other.
+ */
+export function readCovarying(members: Reading[], words: LexWord[], join: LexWord, here: Here): void {
+  const scales = words.map((word, i) => {
+    const scale = (word.pos === "g" ? KIND_SCALE["+"] : DIGITLESS_SCALE[word.pos ?? ""]) ?? "";
+    const detail = (d: Detail): void => {
+      if (d.words.includes(word)) d.values.scale = scale;
+      d.details?.forEach(detail);
+      term(d.hosted);
+    };
+    const term = (t: Term | undefined): void => {
+      if (!t) return;
+      if (t.kind === "number" && t.word === word) t.values = { ...t.values, scale };
+      if (t.kind === "list") {
+        t.members.forEach(term);
+        t.sharedDetails?.forEach(detail);
+      }
+      if ("details" in t) t.details?.forEach(detail);
+    };
+    const claim = members[i]?.claim;
+    if (claim) {
+      [claim.verb, ...Object.values(claim.roles), ...claim.predicate].forEach(term);
+      claim.details.forEach(detail);
+    }
+    return scale;
+  });
+  const direction = wordValues(join).series === "uo" ? "opposite" : "same";
+  here.reading.links.push(link("covarying", "reading:covarying", [], { values: { direction, scales: scales.join(",") } }));
+}
+
 /** The shared words of one list part (list-structure.md#a-word-for-the-whole-list), each read by its class. */
 function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor?: LexWord, noKind = false): Detail[] {
   const out = shared.map((item) => {

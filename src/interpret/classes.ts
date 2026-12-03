@@ -149,6 +149,7 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "reading:kind": { cls: "structure", anchor: "universals-domains.md#kind-reference" },
   "reading:amountScale": { cls: "detail:degree", anchor: "vague-amounts.md" },
   "reading:frequencyScale": { cls: "detail:degree", anchor: "comparative-arity.md#frequency-scale" },
+  "reading:covarying": { cls: "link", anchor: "comparative-arity.md#covarying" },
   "reading:verbFirstItem": { cls: "structure", anchor: "verb-and-stance-joins.md#vp-clause-forms" },
   "reading:verbSharedNoun": { cls: "link", anchor: "verb-and-stance-joins.md#vp-clause-forms" },
   "reading:fromTo": { cls: "detail:range", anchor: "ranges.md#ranges" },

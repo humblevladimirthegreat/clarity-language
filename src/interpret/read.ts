@@ -13,6 +13,7 @@ import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
 import { titledPhrases } from "../parse/scope.js";
 import { SKIP, visitUnit } from "../parse/ast-walk.js";
+import { covaryingScales } from "../parse/construction-trace.js";
 import { carriedFrames } from "../parse/carry.js";
 import { isGenericPronoun } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
@@ -38,7 +39,7 @@ import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
-import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm } from "./read-terms.js";
+import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying } from "./read-terms.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -512,6 +513,9 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
         return;
       }
       here.reading.claim.clauses = clauseGroups(terms[0]!, coord.links.map((l, i) => ({ join: l.join, member: l.clause ? terms[i + 1] : undefined })));
+      // *The more …, the more …*: each clause's digitless number is its scale (comparative-arity.md#covarying).
+      const scales = covaryingScales(coord);
+      if (scales && join) readCovarying(readings, scales, join, here);
       return;
     }
   }

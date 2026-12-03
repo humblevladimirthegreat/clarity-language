@@ -152,6 +152,30 @@ describe("construction registry", () => {
     assert.ok(has("zodozel vuzuvem.", "reading.existence"));
   });
 
+  it("comparative-arity.md#covarying: two clauses on xoel or xuol, each with one digitless gral, hral or bral", () => {
+    const has = (input: string): boolean => (parse(input, undefined, { constructions: true }).constructions ?? []).includes("reading.covarying");
+    const covarying = [
+      "zazozon hral vowurol xoel zalazun hral vezuvel.",
+      "zazozon hral vowurol xuol zalazun hral vezuvel.",
+      "zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.",
+      "zazozon bral vavurol xoel zalazun bral vudurul.",
+      "zazozon dodelx gral vozedal xoel zalazun hral vezuvel.",
+    ];
+    for (const input of covarying) assert.ok(has(input), input);
+    const plain = [
+      // A number with digits is an ordinary amount.
+      "zazozon hragel vowurol xoel zalazun hral vezuvel.",
+      // One clause with no digitless number, another join series, two digitless numbers in a clause, a third clause.
+      "zazozon hral vowurol xoel zalazun vezuvel.",
+      "zazozon hral vowurol xol zalazun hral vezuvel.",
+      "zazozon dodelx gral hral vozedal xoel zalazun hral vezuvel.",
+      "zazozon hral vowurol xoel zalazun hral vezuvel xoel zedudal hral vowurol.",
+      // A rank join's shared scale is not a clause's own scale.
+      "zazozon zalazun zol hral vowurol.",
+    ];
+    for (const input of plain) assert.ok(!has(input), input);
+  });
+
   it("reads taught verbless sentences with nothing before them as claims or kept, not short replies", () => {
     const kind = (input: string): string | undefined => {
       const result = parse(input);
