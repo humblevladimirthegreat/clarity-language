@@ -10,8 +10,15 @@ Inbound links: npm run page-refs -- named-phrases.md
 
 ### A set phrase as one name (`-n`) {#named-phrase-n}
 <a id="named-list"></a>
+<!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n` on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n` names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps `-l`. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Standalone `zan` (no items) = *null* / *void*. Under `/ɡ/` `/h/`, `-n` = join-relation (`gan`, `han`), no name. Near misses: a titled phrase = the same `-n` on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
 
-Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). The `-n` names the whole list as one title, the way it names a person, so the listener hears one familiar bundle, not an ordinary list of items. Members keep their usual endings unless a member is itself a name.
+Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). The `-n` names the whole list as one title, the way it names a person. Here are the same two items closed with `-l` and then with `-n`:
+
+> `zobodel zubudal zal`
+>
+> [z-bread | z-butter | z-and]
+>
+> "bread and butter" (two things, an ordinary list)
 
 > `zobodel zubudal zan`
 >
@@ -19,9 +26,11 @@ Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Ro
 >
 > "bread and butter" (the familiar bundle)
 
-Standalone `…an` (no items) is *null* / *void*. Under `/ɡ/` `/h/`, `-n` forms join-derived relations; see [With and without](/join-relations#join-relations).
+A list that is no set phrase keeps `-l`. Members keep their usual endings unless a member is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both members are names and end in `-n` already.
 
-**Compare with:** a [titled phrase](/proper-names#titled-phrases) puts the same `-n` on a hook, join, or span to make a proper name (a store, a title); a named phrase is a familiar set phrase. Clause `xan` is *and then*, not a named list.
+With no items before it, `zan` is *null* or *void*. Under `/ɡ/` and `/h/`, `-n` marks no name: `gan` and `han` are join-relations ([With and without](/join-relations#join-relations)).
+
+**Compare with:** a [titled phrase](/proper-names#titled-phrases) puts the same `-n` on a hook, join, or span to make a proper name (a store, a title), such as `dogudal dedudal dan` *Coffee-and-Tea*; a named phrase is a familiar set phrase. Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*
 
 ### Practice {#advanced-practice}
 
