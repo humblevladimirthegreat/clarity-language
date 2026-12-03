@@ -152,7 +152,7 @@ Source: [relations.md](/relations)
 Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 
 <!-- generated:unassigned-rows hooks -->
-- **open:** Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*). Spellings: `aor zazozon vowurol.`, `aer zazozon vowurol.`, `uor zazozon vowurol.`; parser: `hookDiscourseStack`, `stackedHookResume`. Row `reserved.discourseStackedR`.
+- **open:** Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*). Spellings: `aor zazozon vowurol.`, `aer zazozon vowurol.`, `oer zazozon vowurol.`, `uar zazozon vowurol.`, `uor zazozon vowurol.`; parser: `hookDiscourseStack`, `stackedHookResume`. Row `reserved.discourseStackedR`.
 - **open:** *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue. Spellings: `oel zalazun vezuvel.`, `oem zalazun vezuvel.`, `oen zalazun vezuvel.`, `ual zalazun vezuvel.`, `uam zalazun vezuvel.`, `uan zalazun vezuvel.`, `uel zalazun vezuvel.`, `uem zalazun vezuvel.`, `uen zalazun vezuvel.`, `uol zalazun vezuvel.`, `uom zalazun vezuvel.`, `uon zalazun vezuvel.`; parser: `hookDiscourseStack`. Row `reserved.discourseZoneHooks`.
 - **open:** A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue. Spellings: `an zalazun vezuvel.`, `zazozon vowurol xam an zalazun vezuvel.`, `xahom an zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.an`.
 - **open:** A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue. Spellings: `on zalazun vezuvel.`, `zazozon vowurol xam on zalazun vezuvel.`, `xahom on zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.on`.
@@ -160,6 +160,16 @@ Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 - **open:** A discourse hook takes `-l`, `-m` or `-r`; on `-n` it gives no guessable sentence-to-sentence glue. Spellings: `un zalazun vezuvel.`, `zazozon vowurol xam un zalazun vezuvel.`, `xahom un zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.un`.
 - **open:** *In fact* and *for example* take `-l` or `-m`; on `-n` they give no guessable sentence-to-sentence glue. Spellings: `aon zalazun vezuvel.`, `zazozon vowurol xam aon zalazun vezuvel.`, `xahom aon zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.aon`.
 - **open:** *In fact* and *for example* take `-l` or `-m`; on `-n` they give no guessable sentence-to-sentence glue. Spellings: `aen zalazun vezuvel.`, `zazozon vowurol xam aen zalazun vezuvel.`, `xahom aen zalazun vezuvel.`; parser: `discourseHookCall`. Row `hook.aen`.
+- **open:** A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role. Spellings: `zazozon al gadamul vowurol.`, `zazozon ol vowurol.`, `zazozon vowurol ael zalazun.`; parser: `hookSameRole`. Row `hookSameRole`.
+- **open:** The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`; extra-noun and discourse uses are unaffected. For *such as*, use `am`. Spellings: `zazozon ael zalazun vowurol.`, `zazozon aem zalazun vowurol.`, `zazozon aen zalazun vowurol.`; parser: `hookSameRoleStack`. Row `hookSameRoleStack`.
+- **open:** A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom barl`. For *contrary to* an event, use `thezem blarl`. Spellings: `zazozon vowurol al barl zalazun vezuvel.`, `zazozon vowurol el barl zalazun vezuvel.`, `zazozon vowurol uom barl zalazun vezuvel.`, `zazozon vowurol ul berl zalazun vezuvel.`, `al barl zalazun vezuvel.`; parser: `hookStandIn`. Row `hookStandIn`.
+- **open:** A hook with `-r` points back to a landmark already named; with a noun on its right it has no reading. Spellings: `ur bazozon zalazun vezuvel.`, `zazozon vowurol ar bohahal.`, `zazozon ur bazozon vowurol.`, `xahom ur bazozon zalazun vezuvel.`; parser: `hookResumeNoun`. Row `hookResumeNoun`.
+- **open:** A point-back hook comes after the verb with no phrase on its left, and only a range hook with `-r` stands for one value between two phrases; `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them. Say it after the verb (`zazozon grazal vayebel aer.`). Spellings: `zazozon aer grazal vayebel.`, `zazozon dodozel zalazun aer vayebel.`, `zazozon dogozelx gragel aer grazal vayebel.`; parser: `stackedPointBackBeforeVerb`. Row `stackedPointBackBeforeVerb`.
+- **open:** A range hook on `-r` stands for one member between two ends; with no word on a side it names no range, and `oe`, `ua` and `uo` on `-r` have no point-back reading. Spellings: `oer zalazun vezuvel.`, `zazozon oer vezuvel.`, `zazozon vowurol oer.`; parser: `stackedHookResume`. Row `stackedHookResume`.
+- **closed ([D-63](design-decisions.md)):** Spellings: `zragel oel zrogel vezuvel.`, `zragel oel zrodol vowurol.`, `zragel oel zrodol`, `zrodol oel zrawal`; parser: `rangeEndpointKind`. Row `rangeEndpointKind`.
+- **closed ([D-84](design-decisions.md)):** Put the item with the hook last. Spellings: `zodozel om bahelan zogozel zal vowurol.`, `zodozel aol bohowel zogozel zal vowurol.`; parser: `listHookNotLast`. Row `reserved.listHookNotLast`.
+- **open:** `uom` before a stance with no content an event can contradict: a say word's *their call* (`hwuvem`; it sets nothing), MIRATIVE (it already says *against expectation*), MAY, NOTIONAL, RESIDUE, FORMER, sake words, clause hinges, CAUSE, ATTEMPT, ability, and stance numbers. There is nothing for the event to go against. For NOTIONAL use INTUITION, for *unlike before* a PATTERN frame, and for *against Alazun's interest* `thudathum blalazun`. Spellings: `zazozon vowurol uom hwuvem.`; parser: `zoneKind`. Row `reserved.zoneKind`.
+- **closed ([D-49](design-decisions.md)):** Spellings: `zamozal dobedol vozedal uom hwuvam.`, `zazozon vowurol uom hwudam.`, `zazozon vowurol uom hwuzal.`; parser: `zoneKind`. Row `reserved.zoneKindSayYes`.
 <!-- /generated -->
 
 - **closed (D-84):** any extra-noun hook + `/b/` after a list item that is not the last (`zodozel om bahelan zogozel zal vowurol.`, `zodozel aol bohowel zogozel zal vowurol.`); put the item with the hook last ([list-structure.md](/list-structure#a-word-for-the-whole-list)). Parser: `listHookNotLast`.
@@ -175,11 +185,24 @@ Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 
 Source: [hooks.md](/hook-compounds#hook-compounds)
 
+<!-- generated:unassigned-rows hooks -->
+- **closed ([D-50](design-decisions.md)):** A three-letter root takes the free hook as its own word (`ul banal`). Spellings: `zazozon vanalul.`; parser: no word. Row `reserved.hookCompound.threeLetterRoot`.
+<!-- /generated -->
+
 - **closed (D-50):** a three-letter root + **-l** / **-m** + an extra-noun hook (*map* + *from*). It reads as a five-letter root + ending, or as nothing.
 
 ## Hook prefixes {#hook-prefixes}
 
 Source: [hooks.md](/hook-compounds#hook-prefixes)
+
+<!-- generated:unassigned-rows hooks -->
+- **open:** No hook to read. Spellings: `zazozon geaxavuvul.`, `zazozon gouxavuvul.`; parser: no word. Row `reserved.hookPrefix.noHookVowels`.
+- **open:** It would need a job of the hook's **-n** inside a word. Spellings: `zazozon guenxavuvul.`; parser: no word. Row `reserved.hookPrefix.n`.
+- **closed ([hooked joins](design-decisions.md#hooked-joins)):** Spellings: `zazozon gorxawahal.`; parser: no word. Row `reserved.hookPrefix.r`.
+- **closed ([D-57](design-decisions.md)):** Plain `x` already spells the hook's `-l` reading (`guoxuvuvul`). Spellings: `zazozon guelxavuvul.`; parser: no word. Row `reserved.hookPrefix.lx`.
+- **open:** Not guessable which piece the hook would cover. A separate `/ɡ/` word says it. Spellings: `zazozon gaxawahaxal.`; parser: no word. Row `reserved.hookPrefix.nested`.
+- **open:** No reading yet. A hook prefix names a stance toward its stem, and on `/v/` the verb would have to say which act carries that stance (opposing, campaigning, refusing), which the hook does not tell; the others have no guess yet (a degree of opposition? a stance word for *as an opponent*? a topic or call by stance?). Spellings: `zazozon vuoxuvuvul.`, `zazozon wuoxuvuvul.`, `zazozon thuoxuvuvul.`, `zazozon xuoxuvuvul.`, `yuoxuvuvul.`; parser: `hookPrefixSlot`. Row `hookPrefixSlot`.
+<!-- /generated -->
 
 - **open:** a vowel pair that is no hook (`ea`, `eo`, `eu`, `oa`, `ou`, `au`, …) before **`x`** or **`mx`** (`geaxavuvul`, `gouxavuvul`). No hook to read. Parser: no word.
 - **open:** **`n`** between hook vowels and the seam (`guenxavuvul`). It would need a job of the hook's **-n** inside a word. Parser: no word.
@@ -191,6 +214,17 @@ Source: [hooks.md](/hook-compounds#hook-prefixes)
 ## Hooked joins {#hooked-joins}
 
 Source: [hooks.md](/hooked-joins#hooked-joins)
+
+<!-- generated:unassigned-rows hooks -->
+- **open:** A named bounded set, or a named hook inside a word, has no job yet. Spellings: `zoxuan blohahal vezuvel.`, `zonxual blohahal vezuvel.`, `zoxarl blohahal vezuvel.`; parser: no word. Row `reserved.hookedJoin.nEnding`.
+- **closed ([D-57](design-decisions.md)):** Plain `x` already spells the hook's `-l` reading (`zoxual`). Spellings: `zolxual blohahal vezuvel.`; parser: no word. Row `reserved.hookedJoin.lx`.
+- **closed ([hooked joins](design-decisions.md#hooked-joins)):** A role compound after a join is a SHARED `/ɡ/` word (`zual gwuzeduyol`). Spellings: `zwazuduyexual zalazun vezuvel.`; parser: no word. Row `reserved.hookedJoin.roleCompoundStem`.
+- **open:** An adjective, act, stance, clause, or call has no set a landmark could bound. Spellings: `zazozon gexual vezuvel.`, `zazozon blexual vezuvel.`, `zazozon vexual.`; parser: `hookedJoinSlot`. Row `hookedJoinSlot`.
+- **open:** Those hooks' **-r** is a range. Spellings: `zoerxual vezuvel.`; parser: `hookedJoinPointBack`. Row `hookedJoinPointBack`.
+- **open:** Another join bounded by a time has no reading yet. Spellings: `zawan vebal huxoel blozulul.`, `zawan vebal huxel blozulul.`; parser: `hookedJoinRestrictor`. Row `hookedJoinRestrictor`.
+- **open:** *Away from*, *by way of*, or *over* a time has no reading a reader could guess. Spellings: `zawan vebal hoxal blozulul.`, `zawan vebal humxal blozulul.`, `zawan vebal huemxal blozulul.`; parser: `hookedJoinTime`. Row `hookedJoinTime`.
+- **open:** No reading for a set bounded by a clause yet. Spellings: `zexual blarl zazozon vowurol.`, `zoxual blarl zazozon vowurol.`; parser: `hookedJoinClause`. Row `hookedJoinClause`.
+<!-- /generated -->
 
 <!-- generated:unassigned-rows numeric-prefixes -->
 - **closed ([hooked joins](design-decisions.md#hooked-joins)):** Spellings: `zragexual vayebel.`; parser: no word. Row `numeric.joinAfterSeam`.
