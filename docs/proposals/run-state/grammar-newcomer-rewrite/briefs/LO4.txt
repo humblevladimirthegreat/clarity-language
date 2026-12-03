@@ -1,0 +1,195 @@
+Brief: grammar-newcomer-rewrite, unit LO4 (leftover unit: headings, plus S30's wording items)
+
+You are a proposal-worker running one leftover unit, alone in this phase's wave. Each heading
+listed below uses house vocabulary, an unglossed label, or a bold ending. Retitle it; then fix the
+wording items. No style unit follows yours: check your own sentences against the checklist in
+docs/meta/doc-style.md (#checklist).
+
+## Turn cap
+
+Stop at the first item boundary after 40 tool calls, leave the tree green, run
+`npm run verify -- --changed --allow-generate`, and report **left:** (the items not done). Do the
+heading items first, in the order listed, then the wording items.
+
+## Task, for each heading
+
+1. List the page's headings (`npm run -s outline -- FILE --summaries`) and read the page's
+   generated read-by block (docs/meta/grammar-docs.md#read-by-blocks: the `<!-- read-by` comment
+   near the top) and the section's own slice, never the whole page.
+2. Write a title in the words the section's prose uses: plain words a learner already has at that
+   point, no house term or unglossed label, no notation where words will do, and an ending in a
+   code span (`-x`), never bold. Change only the heading line (and its `{#id}` / `<a id>`).
+3. If the id (explicit `{#id}`, or the slug when there is none) is the old title's slug or carries
+   the old term, give the heading a new id that matches the new title, then rewrite every link to
+   the old id with the tool, never by hand:
+   `npm run retarget-id -- --page <page key> --id OLD --to NEW --list`, then the same with `--write`.
+   The page key is the filename for a stage page (`label-reach.md`, band folder dropped) and the
+   path for a recipe page (`say-amounts.md`). The tool refuses until the old id is gone from the
+   page, so edit the heading first. It also writes a hash-redirect row in
+   docs/grammar/.vitepress/lib/hash-redirect.ts; that is expected. Keep any other `<a id>` alias
+   lines under the heading as they are. Where the id is already neutral (not the old term), keep it.
+4. Fix by hand only a link text that quoted the old title. Edit no other prose for a heading item.
+5. Before renaming an id, `grep -rn 'OLD' src scripts data AGENTS.md docs/meta --include='*' -l`
+   for references the tool does not rewrite (a test, a data cell, an Owns line). Do not edit
+   AGENTS.md or anything under data/: report each such reference (AGENTS.md lines as exact old and
+   new text; each data/ file:line and cell). A test under src/ or scripts/ that hard-codes the old
+   id or title may be updated, and reported under *Edited beyond the brief*.
+
+## Heading items (each ends with the phase that found it; current lines given)
+
+- intermediate/label-reach.md:17 `### Classification packaging {#classification-packaging}`. (P12)
+- intermediate/polar-inventory.md:19 `### Polar particle: fuller inventory` (no explicit id), where
+  the prose says *polar word*. (P12)
+- intermediate/resume-sense.md:130 `### Cross-role recast`: house vocabulary, no explicit id. (P13)
+- intermediate/set-joins.md:16 `### Exclusivity and denying a whole list {#exclusivity-and-denying-a-whole-list}`
+  and :67 `### Full single-item and standalone inventories {#full-single-item-and-standalone-inventories}`. (P15)
+- intermediate/digitless-exponents.md:24 `### Digitless {#digitless}` and :253
+  `### Ambient magnitude (casual) {#ambient-magnitude-casual}` (each has an `<a id>` alias under it). (P19)
+- intermediate/viewpoint.md:18 `### Viewpoint laterals (\`DIR\` × anchor) {#viewpoint-laterals}`,
+  :91 `### Arrow rose (compass vs face)`, :267 `### The landmark's own front (DIR + \`th\` + \`e\`) {#landmark-facing}`. (P21)
+- intermediate/list-structure.md:16 `### SHARED after the join {#shared-after-the-join}`: SHARED is
+  an unglossed label. (P14)
+- advanced/numeric-derivation.md:352 `### Zero × exponent (\`+0e\` / \`±0e-1\` / …)` and :200
+  `### Quasi-ROOT (\`-e-\` / \`-e-1\` / \`-e-2\`)` (notation in the title, no explicit id; :200 has an
+  `<a id="quasi">` alias; the H4 at :242 `#### Quasi-N` may follow the same wording if it shares the
+  notation), and advanced/singability.md:13 `### Singability constraints {#singability-constraints}`
+  (a coined noun plus an abstract one). (P27)
+- say-amounts.md:606 `### Date as books vs event-when` (id `#as-of-vs-clock`): house vocabulary. (P30)
+- Bold endings in headings: beginner/plurality.md:108 `### Person-role **-x** {#person-role-x}`
+  (and two cheat-sheet rows that print the ending bold: find them with
+  `grep -n 'Person-role' docs/grammar/cheat-sheets/*.md`; fix a hand-written row, and report a row
+  inside a generated block instead, since the orchestrator regenerates those) (P5);
+  advanced/hooked-joins.md:168 `### Point back (hook **-r**) {#hooked-joins-point-back}` and
+  advanced/special-values.md:497 `#### Ordinal umpteenth / umpteenth-first (\`ro\` + **\`wa\`∅** / **\`wu\`∅**)` (P7).
+
+Line numbers are from the phase's start; recheck them, since an earlier edit can shift them.
+
+## Wording items (prose only, after the headings)
+
+Fix each in prose only, in the section named, and keep its agent summary unless the item names it:
+
+say-amounts.md `#as-of-vs-clock`'s lead *a leftover, a climate*, `#percent-points-factors-and-other-wholes`' *open arguments*, `#numbered-alternatives`' *a continue* for `x#N`, and say-questions.md `#single-item-and-standalone-inventory`'s *fill-ask length* in its **Related form:** line are unglossed; say-amounts.md `#frequency-words` says `-m` adds *as far as I know* on `huam`, while its row gives *usually / as a rule*: check against restrictors.md. Older summary wording with the same meaning (update only if the section is touched): say-amounts.md `#as-of-scale` *retarget*, say-questions.md `#continuer` / `#really` *takes the point on board*, oughts-and-motives.md `#endings` *move*, could-be.md `#forms` *How do you know?*, stacked-markers.md `#stacked-markers` *conventional order*, digitless-exponents.md `#digitless` *channel*.
+(P30). The *Older summary wording* items are optional: update each such summary only if your
+heading or wording fix already touches that section. For `#frequency-words`, read
+restrictors.md's section on `-m` (grep for it) and make the prose match the row and the owner;
+if they disagree with each other, skip the item and write it up.
+
+## Skips and decisions
+
+Where a title or fix would need a rule or form no page states, or a choice between readings,
+skip the item and write it up (problem, options, **Recommendation:** with confidence (high,
+medium or low)). A title you cannot make plain without a long phrase: pick the shortest plain
+one and name it in your report.
+
+## Worktree
+
+Your worktree is /workspaces/clarity-language/tmp/worktrees/grammar-newcomer-rewrite.LO4. Work only there: start every Bash command with
+`cd /workspaces/clarity-language/tmp/worktrees/grammar-newcomer-rewrite.LO4 && `, and put `/workspaces/clarity-language/tmp/worktrees/grammar-newcomer-rewrite.LO4/` at the start of every Read, Edit and Write path
+(the page paths above are relative to /workspaces/clarity-language/tmp/worktrees/grammar-newcomer-rewrite.LO4/docs/grammar/). A path without it edits the main
+checkout.
+
+## May edit
+
+Pages under docs/grammar/: the listed heading lines, the links and the hash-redirect row
+`retarget-id --write` writes (any file it touches), a link text that quoted an old title, the
+hand-written cheat-sheet rows named above, and the sections the wording items name.
+
+## Reserved (never edit; report what they need)
+
+AGENTS.md, anything under data/, generated cheat-sheet blocks (between the generator's markers),
+docs/meta/interpreter.md, docs/meta/design-decisions.md, docs/meta/unassigned-reserved.md, the
+drill allowlist, level reviews, the round-trip ratchet, scripts/lib/test-doc-reads.json, the prose
+baseline, files under .claude/, and docs/proposals/.
+
+## Verify
+
+`npm run verify -- --changed --allow-generate` (Bash timeout 600000), in its own Bash call. A
+stale generated cheat-sheet block counts as expected. Run `npm run -s lint:forward-links` after
+the link rewrites. Never run the full verify, npm run build or a bare npm test.
+
+## Report (about 150 words plus the tables)
+
+- headings: one line each: page, old title → new title, old id → new id (or *kept*)
+- AGENTS.md: each line naming an old title or id, as exact old and new text
+- data: each data/ file:line holding an old anchor or title, and the new value
+- outside docs/grammar: each file retarget-id or you touched there
+- Edited beyond the brief: each file and why
+- wording items: done / skipped (one line each only when skipped)
+- verify: the PASS/FAIL line
+- decisions: write-ups, if any
+- left: items not done
+- inefficient: anything wasteful in the run, or none
+
+## Digest (lines of the stage digest that bind any example or prose you write)
+
+- Examples: new ones parse (node scripts/parse.mjs --check-lexicon --at <page>#<id> '<a>' '<b>' …,
+  one batched call, <id> the H3 they go in), get a morph gloss line per glosses.md, use the house
+  cast, and use only constructions taught on this page or earlier in reading order (--at prints a
+  learning-order line for each one taught later). Keep every existing
+  example; the read-by block names the ones tools read.
+- A learning-order line from --at for a word or example you add is an error, and the scoped verify
+  fails on it too (each new key lists every file:line it was printed at). Remove the form or move it
+  to an H3 where --at is quiet (phonology.md lost four bare words this way). Lines for examples
+  already on the page are not yours.
+- The agent-summary lint parses every multi-word backtick span, so a span holding a role pointer must
+  include its antecedent sentence, and so must a reply with no body (`yel dodozel dar.` needs the
+  sentence it asks about); a single word passes alone.
+- Two more build rules bind your draft (doc-style.md#what-the-build-checks has the rest): each Beginner
+  H3 takes two to four sentences before its first example (beginner-lead); an example sentence keeps
+  its act's default word order, or carries <!-- lint: moved --> when it leaves it on purpose
+  (grammar-docs.md#word-order-warnings). Before the scoped verify, check prose warnings in seconds with
+  npm run -s lint:prose -- --report <page>. A one-sentence lead you mean on purpose: keep it and name
+  it in your report; the orchestrator decides whether to accept it.
+- Tone: a teacher talking one learner through it, in literal words. Read each paragraph aloud; if
+  you would not say it that way to a learner next to you, rewrite it. Contractions are fine (doesn't,
+  it's, that's why). Use a pronoun where the form was named a moment ago. Say each point in prose
+  once per H3: the sentence after an example adds a limit, a consequence or the next step, or is not
+  written. Use because / so where the link is not obvious, not in every sentence. Deny a reading
+  (only, nothing else, does not) only where English would suggest it. Let each H3 take its own shape.
+  Still: no idioms or figurative verbs; people and things act, not features; at most one
+  semicolon-balanced pair and one "X, not Y" per H3; no ≈ or → in prose; no "First, … Second, …"
+  runs; paragraphs of five sentences or fewer.
+  Stilted (every sentence follows the rules, and the section still reads as a filled-in form):
+    Because each word's first letter says its role, swapping the letters swaps who does what. Here
+    the cat does the seeing: [example] Both sentences use the same two roots and the same two
+    letters. What changed is which noun carries which letter, and that alone turns the dog from the
+    one who sees into the one who is seen.
+  Better:
+    The letters say who sees whom, and the order doesn't. Give the cat the z and the dog the d, and
+    the cat is the one seeing: [example]
+- Agent summary: directly under each teaching H3 (not Practice or See also), one comment
+  <!-- Agent summary: ... --> with the H3's rules, tersely: forms in backticks, notes style, ≈ and →
+  allowed. It states nothing the H3 does not teach.
+- Practice: leave it, except an item the new prose makes wrong; fix that item and report it.
+- Verify with npm run verify -- --changed --allow-generate (Bash timeout 300000). Never run the full
+  npm run verify, npm run build or a bare npm test: the orchestrator runs the one full verify after
+  the merge. Never paste raw build output. Clear any prose warning on your page; do not update the
+  baseline.
+- You work only in the worktree your brief names: start every Bash command with cd <wt> && , and put
+  <wt>/ at the start of every Read, Edit and Write path. cd does not carry over between calls.
+- Do not commit; the orchestrator commits. Never link to a file under docs/proposals/.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
+  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
+  clean point, leave the tree green, and report: done, left (as steps), files touched.
+- Report (about 150 words): done (items fixed, by page); items skipped with reasons; verify line; left; inefficient.
+
+## Reserved (never edit)
+
+- E4's page docs/grammar/say-people-places.md; E8's page docs/grammar/say-tense.md; A30's pages
+  docs/grammar/say-amounts.md, say-questions.md, say-reasons.md and the run-state e3/e6 summary files.
+
+The orchestrator's registry files: data/*.csv (lexicon, closed-words, word-slots, overlays),
+docs/meta/interpreter.md, docs/meta/design-decisions.md, docs/meta/unassigned-reserved.md, the drill
+allowlist, the level reviews, the cheat sheets, the round-trip ratchet, scripts/lib/test-doc-reads.json,
+the prose baseline, src/generated/, TODO.md, AGENTS.md, .claude/. Report a needed change to any of them instead.
+
+## Turn cap
+
+Hard cap: 40 tool calls. Stop at the first item boundary after 40 tool calls (an item boundary is one), leave the tree
+green, run `npm run verify -- --changed --allow-generate` (its own Bash call, timeout 300000), and
+report **left:** as steps. The 25-call line in the digest is the point to check what is left.
+
+## Report
+
+Use the digest's report fields, plus **Edited beyond the brief:** (file and why, or none) and
+**left:** (or none). About 150 words.
