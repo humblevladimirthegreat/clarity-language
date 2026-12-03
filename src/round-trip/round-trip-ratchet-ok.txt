@@ -1675,6 +1675,7 @@ say-questions.md 35df30712a yel ?!zazozon vowurol.
 say-questions.md 3f62558e13 zawan vowurol thawethem blawan.
 say-questions.md 4397314248 ! zodozel welazem gelazem.
 say-questions.md 48218ae2ab yel zazozon vowurol. yuam zazozon vehohel.
+say-questions.md 4b12a310f5 yem zuwen vewal dedudal bawan.
 say-questions.md 5c600dd548 th(zalazun vezuvel) zazozon vowurol.
 say-questions.md 64d7f95918 wowetham goyom zarl zezuyol wawethumam goyom theyomawan.
 say-questions.md 6509e41f63 zazozon vowurol. yaom.
@@ -1691,6 +1692,7 @@ say-questions.md e63011ebad zazozon vowurol. yem.
 say-questions.md f0a6a10dee zazozon d~[zalazun vezuyol] vezuyol.
 say-questions.md f178b0af7c yel zarx vowurol. yel zazozon zol.
 say-questions.md fe7e727cf7 !yelazem.
+say-questions.md ff059044bf zawan vowurol thawethel blawan.
 say-reasons.md 0ac31e1272 zalazun thevum henam bl_#22,7 haram vudurul. xazozon thevum…
 say-reasons.md 1058c5e83d zonal wurothal goyom.
 say-reasons.md 10ea87fcd8 zazozon thugem henam bl_#22,7 vowurol.
@@ -1759,6 +1761,7 @@ say-tense.md 04fca357cf zawan thenam blrul thudathem vezuyol. zawan vezuyol vul.
 say-tense.md 1e91c8d028 zazozon thevum blazurom grubal vowurol.
 say-tense.md 1ef8b2e798 zazozon thebam blazurom grubal vowurol.
 say-tense.md 2507aa084c zazozon thevum howam vowurol.
+say-tense.md 2e6e8f9dab zazozon hual vezuyol helam. zazozor huvum vezuyol.
 say-tense.md 36e6b28d06 zazozon vowurol hwuvom.
 say-tense.md 3c4d4c0217 zuwen thogem vowurol.
 say-tense.md 4840cf18c8 zodozel gwudayebexal.
