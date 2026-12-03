@@ -3,6 +3,7 @@ import { CLOSED } from "../closed-roots.js";
 import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
+import { enforceHolderClause } from "./enforce-holder.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforcePartnerRow, enforceSlotRow } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
@@ -476,6 +477,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "clause":
           enforceUnitList(node.clause.units, tables);
           enforceDependentContent(node.clause);
+          enforceHolderClause(node.clause, tables);
           return;
         case "island":
           enforceIsland(node.island, tables);
