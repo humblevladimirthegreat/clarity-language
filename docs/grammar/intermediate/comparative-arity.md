@@ -12,6 +12,7 @@ Sections named by data:
 - #amount-scale: 1 construction home, 2 canonical choices
 - #frequency-scale: 1 construction home, 1 interpreter row, 1 interpreter class
 - #time-scale: 1 construction home
+- #covarying: 1 construction home, 1 interpreter row, 1 interpreter class
 - #factor: 1 construction home
 Inbound links: npm run page-refs -- comparative-arity.md
 -->
