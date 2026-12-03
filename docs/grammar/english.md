@@ -19,6 +19,9 @@ These pages are recipes, not lessons. Each one shows how forms you already learn
 English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover several jobs. Pick the Ageben job, then open the section that teaches it.
 
 ### *by*
+<!-- Agent summary: *by* → pick the job. Doer (*seen by Azozon*) = subject /z/. Tool = hook `aol` (*using*) + /b/. Place = hook `em` (*near*) or `el` (*at*) + /b/ (`zazozon vehohel em bedohel.`). Passing = `hegalom` (*past*) + the landmark (`zazozon vowurol hegalom blohahal.`). Deadline = `huvahum` + /b/, or `huvahum blarl` + sentence; a day away = `huvahum` + a signed count in /b/. Manner = ordinary adverb /h/, no /b/. Origin = `haham` / `gaham` + /b/. -->
+
+A *by* phrase can name who acts, a tool, a place, something you pass, a deadline, a manner or an origin. Decide which one it names, then use that row.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -31,7 +34,24 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | manner (*by walking hastily*) | ordinary adverb `/h/`, no `/b/` | [Adverbs](/clause#adverbs-h) |
 | origin (*Alazun from the city*) | **`haham` / `gaham`** + `/b/` | [Of relations](/of-relations#of-relations) |
 
+*Sits by a table* and *walks by a house* are two of these jobs. The first is a place, so it takes `em` (*near*). The second is passing, so it takes `hegalom` (*past*):
+
+> `zazozon vehohel em bedohel.`
+>
+> z-Azozon | v-sit | [near | b-table]
+>
+> "Azozon sits near a table."
+
+> `zazozon vowurol hegalom blohahal.`
+>
+> z-Azozon | v-walk | [h-past | bl-house]
+>
+> "Azozon walks past a house."
+
 ### *for*
+<!-- Agent summary: *for* → pick the job. Recipient / addressee = plain /b/. Swap = `heham` + /b/ (`zazozon danal heham blohowel veham.`). Intended get = hook `ol` + /b/. Intended outcome, your own aim = `thovam` + /b/. Sake as reason = sake `tho` on /th/; a noun's purpose = sake `tho` on /ɡ/; someone's sake = sake word + /b/; *my* belonging + sake = sake `tha` / `thu` on /ɡ/. Duration = measure phrase. What one sentence concerns (*as for*) = `hehugom` + /b/. -->
+
+*for* can mark who receives something, a swap, what someone means to get or bring about, a sake, a length of time, or what a sentence concerns.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -46,7 +66,20 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | duration (*for three hours*) | measure phrase | [Measure phrases](/measures-and-percent#measure-phrases) |
 | what one sentence concerns: *about*, *regarding*, *as for* (*as for Azozon*) | **`hehugom`** + `/b/` | [About and as for](say-people-places.md#as-for), [of relations](/of-relations#of-relations) |
 
+Take *a book for a hammer* and *works for a money-bag*. The first is a swap, so it takes `heham`:
+
+> `zazozon danal heham blohowel veham.`
+>
+> z-Azozon | d-book | [h-in-exchange-for | bl-hammer] | v-convertibility
+>
+> "Azozon trades a book for a hammer."
+
+The second names what the worker means to get, so it takes the hook `ol` with the money-bag in `/b/`.
+
 ### *to*
+<!-- Agent summary: *to* → pick the job. Recipient / addressee = plain /b/. Goal reached = hook `el` (*at*) + /b/; *from … to* = `ul` + the source first (`zazozon ul bohahal vowurol el bezahol.`). Heading for, not there yet = hook `oel` (*toward*) + /b/ (`zazozon vowurol oel bohahal.`). Stretch of time = `ul` + start, `oel` + end. Number range = `oel` between the two numbers (`uel` leaves the second out); range on a line = `oel` between two words in one role. Purpose, your own aim = `thovam blarl` + the sentence, naming who sits (someone else's aim adds a holder). Instruction or aim as content = stand-in `dorl` + the sentence; `durl` = *not to*; open `dorm` / `durm` = may not be the only one. -->
+
+Before a noun, *to* marks who receives something, a place, or the end of a range or a stretch of time. Before a verb, it gives a purpose, or an instruction or aim as content.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -59,7 +92,38 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | purpose, your own aim (*I walk to sit*, *in order to sit*, *my aim is for Alazun to sit*) | **`thovam blarl`** + the sentence, naming who sits; someone else's aim adds a holder | [So that](/dependents#so-that), [Whose view](/holder#holder-plans-and-motives) |
 | an instruction or aim as content (*tells Alazun to sit*, *wishes to sit*) | stand-in **`dorl`** + the sentence; **`durl`** for *not to*; open **`dorm`** / **`durm`** when it may not be the only one (*and maybe more*) | [Stand-in vowels](/stand-in-vowels#stand-in) |
 
+With a place, ask whether the mover gets there. `el` is for a goal that is reached, and `oel` is for heading there and not being there yet:
+
+> `zazozon ul bohahal vowurol el bezahol.`
+>
+> z-Azozon | [from | b-house] | v-walk | [at | b-station]
+>
+> "Azozon walks from a house to a station."
+
+> `zazozon vowurol oel bohahal.`
+>
+> z-Azozon | v-walk | [toward | b-house]
+>
+> "Azozon walks toward a house."
+
+With a verb, ask whether the *to* part is the content of what someone tells or wishes, or the purpose of the first act. Content takes the stand-in `dorl`. A purpose that is your own aim takes `thovam blarl`:
+
+> `zazozon vezuyol balazun dorl vehohel.`
+>
+> z-Azozon | v-tell | b-Alazun | d-to-clause | v-sit
+>
+> "Azozon tells Alazun to sit."
+
+> `zuwen vowurol thovam blarl zalazun vehohel.`
+>
+> z-speaker | v-walk | [th-so-that | bl-that-clause] | z-Alazun | v-sit
+>
+> "I walk so that Alazun sits."
+
 ### *'s* / *of* {#of}
+<!-- Agent summary: *'s* / *of* → name the connection. In B's use, or B's turn or occasion = hook `om` + /b/ (`zodozel om bazozon veruvol.`); a family's = `om buvayal golowon`; *personal* / *private* = `om buwen`. Care of a person = `gabolem` + /b/. Legal ownership = `gegunum` + a `bl-` word. Social tie = tie root on /ɡ/ `-m` + /b/. Part / contents / material = `gobom` / `gadam` / `gulom` + /b/ (`zazozon dahebal gobom blalazun vayebel.`). Origin, or made from it = `gaham` + /b/. Someone's act = the act as a sentence, then its verb root in `-r`. *My* belonging + sake = sake `tha` / `thu` on /ɡ/. -->
+
+English *'s* and *of* join two nouns and cover many connections. In Ageben you name the connection: use, care, legal ownership, a social tie, a part, contents, material, origin, or an act.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -75,7 +139,24 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | *personal* / *private* (*a personal matter*) | hook **`om`** + the owner: `om buwen` | [Whose](/social-ties#genitive) |
 | *my* belonging + sake (*my tent serves the physical sake*) | sake **`tha` / `thu`** on `/ɡ/` | [Sakes](/sakes#personal-possession) |
 
+*Azozon's dog* and *Alazun's hand* look alike in English. The dog is in Azozon's use, so it takes `om`. The hand is a part of Alazun, so it takes `gobom`:
+
+> `zodozel om bazozon veruvol.`
+>
+> [z-dog | [used-by | b-Azozon]] | v-run
+>
+> "Azozon's dog runs." (the dog Azozon keeps)
+
+> `zazozon dahebal gobom blalazun vayebel.`
+>
+> z-Azozon | [d-hand | [g-part-of | bl-Alazun]] | v-see
+>
+> "Azozon sees one of Alazun's hands."
+
 ### *about*
+<!-- Agent summary: *about* → pick the job. What one sentence concerns (*talks about*, *as for*) = `hehugom` + /b/ (`zazozon vezuyol hehugom blalazun bahelan.`). A thing about X = `gehugom` + /b/ right after the noun (`zazozon danal gehugom blalazun vayebel.`). *Now, about X* = /x/ + the noun (`xazozon`). What was said = stand-in `darl`. Approximate amount = number `-m`; approximate clock = clock `-m`; roughly the words = approximate quote, span `~`. Place (*walks about the house*) = hook `am` (*amid*) or `uel` (*through*), not topic. -->
+
+The first four rows are about a subject: what a sentence concerns, what a thing is about, a new topic, or what was said. The next three mean *roughly*. The last one is a place.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -88,7 +169,24 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | roughly the words (*something like “…”*) | approximate quote: span **`~`** | [Exact, approximate, proper](/spans#when-required) |
 | place (*walks about the house*) | hook **`am`** (*amid*) or **`uel`** (*through*), not topic | [Hooks](/hooks#extra-noun) |
 
+`hehugom` and `gehugom` have the same root and different first letters. With `h`, the word says what the sentence concerns. With `g`, it comes right after a noun and says what that thing is about:
+
+> `zazozon vezuyol hehugom blalazun bahelan.`
+>
+> z-Azozon | v-tell | [h-about | bl-Alazun] | b-Ahelan
+>
+> "Azozon tells Ahelan about Alazun."
+
+> `zazozon danal gehugom blalazun vayebel.`
+>
+> z-Azozon | [d-book | [g-about | bl-Alazun]] | v-see
+>
+> "Azozon sees a book about Alazun."
+
 ### *as*
+<!-- Agent summary: *as* → pick the job. Kind / role = classification /ɡ/; same one = IDENTITY + /b/. Before a sentence: same time = `herom blarl` (`zazozon vozuyel herom blarl zalazun vowurol.`); reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuyol.`); grounds = `theyom blarl` / `thubom blarl`. Degree: equal = equative `oe`; falls short = reverse rank `ue`; *as … as possible* = ABIL bar `hodaxal` + tie `oe`. *As for* = `hehugom` + /b/. Role one acts in = role compound on /h/ (`hwozeduyol`); not in that role = `hwuozeduyol`. Resemblance = `hewem` + /b/; exact match = `hewel`; graded = /w/ before `hewem`; to an event = `hewem blarl` + the event. Pretense (*as if*) = NOTIONAL. *As of* = `henam` / `hunom` + /b/. -->
+
+The rows go in this order: what someone is (a kind, or the same one); *as* before a second sentence (same time, reason, grounds); degree; *as for*; a role; resemblance; and last *as if* and *as of*.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -109,7 +207,24 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | pretense (*as if they walk*) | **NOTIONAL** | [Notional](/notional#notional) |
 | dated books (*as of Friday*) | **`henam` / `hunom`** + `/b/` | [*As-of*](/as-of#as-of) |
 
+English *as Alazun walks* can give a time or a reason, and there is a hinge for each. `herom blarl` is for the same time, and `thahum blarl` is for the reason:
+
+> `zazozon vozuyel herom blarl zalazun vowurol.`
+>
+> z-Azozon | v-sing | [h-while | bl-that-clause] | z-Alazun | v-walk
+>
+> "Azozon sings while Alazun walks."
+
+> `zazozon vowurol thahum blarl zalazun vezuyol.`
+>
+> z-Azozon | v-walk | [th-because | bl-that-clause] | z-Alazun | v-tell
+>
+> "Azozon walks because Alazun speaks."
+
 ### *since*
+<!-- Agent summary: *since* = a starting point in time, or a reason. From a time on = hook `ul` (*from*) + the time in /b/; from an event on = `ul barl` + the sentence (`zazozon vowurol ul barl zalazun vezuvel.`). Reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuvel.`). *Never since …* / *not once since …* = `huxal` + the time (`huxal blozulul`), or `huxal blarl` + the sentence. -->
+
+*since* gives either a starting point in time or a reason.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -118,7 +233,24 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | reason (*since Alazun walks*) | **`thahum blarl`** | [Because](/because-and-iff#choosing-a-hinge) |
 | *never since …* / *not once since …* (over the stretch since then) | **`huxal`** + the time: `huxal blozulul`; **`huxal blarl`** + the sentence | [Bounding a time](/hooked-joins#hooked-joins-time), [bounded by a clause](/hooked-joins#hooked-joins-clause) |
 
+The same two sentences can be joined either way. With `ul barl`, Alazun's falling asleep is the starting point. With `thahum blarl`, Alazun's sleep is the reason:
+
+> `zazozon vowurol ul barl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [from | b-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon has been walking since Alazun fell asleep."
+
+> `zazozon vowurol thahum blarl zalazun vezuvel.`
+>
+> z-Azozon | v-walk | [th-because | bl-that-clause] | z-Alazun | v-sleep
+>
+> "Azozon walks because Alazun sleeps."
+
 ### *against*
+<!-- Agent summary: *against* → pick the job. Opponent = hook `uol` + /b/ (`zazozon uol bagayul vuvuvul.`). Who is against = hooked join (`zuoxual bluwen`, `zuoxar blonam`). A rule, a person's no, or a plan = hook `uom` + the /th/ stance it goes against; what you were told or expected = hook `uom` + a channel. A noun in the way (*against the rain*, *despite the rain*) = hook `uom` or `thezem` + /b/ (`zazozon vowurol uom berulal.`); an event in the way = `thezem blarl` + the sentence. Someone's interest = unmet sake word + /b/. -->
+
+*against* can name an opponent or the people who are against something, a rule, plan or expectation that something goes against, something in the way, or someone's interest.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -130,11 +262,28 @@ English *by*, *for*, *to*, *about*, *as*, *since*, and *against* each cover seve
 | an event in the way (*even though Alazun said no*, *contrary to what happened*) | **`thezem blarl`** + the sentence | [Hinges](/dependents#hinges) |
 | someone's interest (*against Alazun's interest*) | unmet sake word + `/b/` | [Sakes](/sakes#sake-changeability) |
 
+A guard you fight is an opponent, so *against a guard* takes `uol`. Rain is a noun in the way, so *against the rain* takes `uom`:
+
+> `zazozon uol bagayul vuvuvul.`
+>
+> z-Azozon | [against | b-guard] | v-fight
+>
+> "Azozon fights against a guard."
+
+> `zazozon vowurol uom berulal.`
+>
+> z-Azozon | v-walk | [contrary-to | b-rain]
+>
+> "Azozon walks despite the rain."
+
 ## Everyday words {#everyday-words}
 
 One English word, one row: the form that says it and the section that teaches it.
 
 ### Place and path {#place-path}
+<!-- Agent summary: place words. Hook + /b/: `al` in / into (leave out the /b/ when the place is clear), `ael` on / onto, `em` beside, `am` among, `aem` over (the landmark's face as the setting), `uel` via (`uem` for a setting), `ul` off / away from, `uol` versus; the verb says whether anything moves (`zalazun ual bohahal veruvol al bedavol.` runs into; `zagayul al babahal vehohel.` in a bank). Gravity + /b/: `habuhol` above, `hoduhol` under (on a noun, `gabuhol` / `goduhol`). Behind / in front / left / right = a direction with `th` + `o` + /b/ landmark. With = `han` + /b/; without = `huan` + /b/. Path and far side, + the landmark: `herahom` along, `hegalom` past, `havunam` opposite, `huzurum` beyond. Resume hooks: `aer` on it, `uer` through there, `aor` with it. Outside = `al bohahal bul`. Somewhere / nowhere / everywhere / elsewhere = `el bar` / `el bal` / `el bual` / `el bur`; anywhere = `el ber`. -->
+
+Three kinds of word appear many times in this table. A hook with the place in `/b/` says in, on, near, among, through or off (`al`, `ael`, `em`, `am`, `uel`, `ul`). A gravity or direction word says above, under, behind or in front. A word for a path or a far side, with its landmark, says along, past, opposite or beyond (`herahom`, `hegalom`, `havunam`, `huzurum`).
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -172,7 +321,22 @@ One English word, one row: the form that says it and the section that teaches it
 | *somewhere* / *nowhere* / *everywhere* / *elsewhere* | **`el bar`** / **`el bal`** / **`el bual`** / **`el bur`** | [Somewhere, nowhere, everywhere](/here-there#place-indefinites) |
 | *anywhere* (any place will do) / *not … anywhere* | **`el ber`** (*at any one*); with a denial, **`el bal`** (*nowhere*) | [Somewhere, nowhere, everywhere](/here-there#place-indefinites), [unspecified member](/joins#unspecified-member-r-phrase) |
 
+English chooses *in* or *into* by whether something moves. In Ageben both are `al`, and the verb says whether anything moves:
+
+> `zalazun ual bohahal veruvol al bedavol.`
+>
+> z-Alazun | [out-of | b-house] | v-run | [in | b-train]
+>
+> "Alazun runs out of a house into a train."
+
+> `zagayul al babahal vehohel.`
+>
+> z-guard | [in | b-bank] | v-sit
+>
+> "A guard in a bank sits."
+
 ### Including, except, instead {#same-slot}
+<!-- Agent summary: these hooks sit between two phrases in the same role, and the second phrase keeps the first one's role letter (`zuvayal ul zazozon`). Including = `al` (`am` = and maybe more): `zuvayal al zazozon vowurol.` *Even* = surprise `wemem` before `al`. Except = `ul` (`um` = and maybe others): `zuvayal ul zazozon vuguyol.` Instead of = `el`, with what you expected first (`dedudal el dogudal` = coffee instead of tea). Or rather = `ol` between the two wordings. -->
 
 These hooks sit between two phrases in the **same role**, so the second phrase keeps the first one's role letter: *the family, except Azozon* is `zuvayal ul zazozon`, not `bazozon`.
 
@@ -184,7 +348,24 @@ These hooks sit between two phrases in the **same role**, so the second phrase k
 | *instead of* / *rather than* (*coffee instead of tea*) | hook **`el`**, with what you expected first: `dedudal el dogudal` | [Instead](/hooks#instead) |
 | *or rather* (*tired, or rather, sleepy*) | hook **`ol`** between the two wordings | [Rather](/hooks#rather) |
 
+Here are `al` and `ul` in whole sentences. In both, Azozon keeps the family's `z`:
+
+> `zuvayal al zazozon vowurol.`
+>
+> z-family | including | z-Azozon | v-walk
+>
+> "The family, including Azozon, walks."
+
+> `zuvayal ul zazozon vuguyol.`
+>
+> z-family | except | z-Azozon | v-cook
+>
+> "The family except Azozon cooks."
+
+With `el` the order is the reverse of English: what you expected comes first, so *coffee instead of tea* is `dedudal el dogudal`.
+
 ### *before*, *after*, *while*, *like* in one role {#same-role}
+<!-- Agent summary: both phrases play the same role (both walk, or one doer does both acts) → a same-role word between them, and the event is said once: `abam` before / ahead of, `alam` after / behind, `erom` while (`erol` = only while; `zazozon vowurol erom vozuyel.`), `ewem` like, with B a separate member. B one example of A (*such as*) = hook `am`. Different doers and different verbs → the hinge + `blarl` + the second sentence (`zahelan vozuyel herom blarl zazozon vowurol.`); *whereas* as contrast = `hezem blarl`. -->
 
 When both phrases play the same role (both walk, or one doer does both acts), a same-role word goes between them and the event is said once. When the two events have different doers and different verbs, use a hinge and a second sentence.
 
@@ -198,9 +379,26 @@ When both phrases play the same role (both walk, or one doer does both acts), a 
 | *before* / *after* / *while* with a different doer and verb (*walks while Ahelan sings*) | the hinge + **`blarl`** + the second sentence: `zazozon vowurol herom blarl zahelan vozuyel` | [Hinges](/dependents#hinges) |
 | *while* / *whereas* as contrast, not time (*Azozon walks, whereas Alazun sleeps*) | **`hezem blarl`** + the second sentence: `zazozon vowurol hezem blarl zalazun vezuvel` | [Hinges](/dependents#hinges) |
 
-### *and maybe more* {#and-maybe-more}
+*While* shows the choice. In the first sentence Azozon does both acts, so `erom` goes between the two verbs. In the second, Ahelan sings and Azozon walks, so you use the hinge `herom` with `blarl` and a second sentence:
 
-English adds *and maybe more* after whatever might not be complete. Ageben says it with the open `-m` ending on the word that closes that piece.
+> `zazozon vowurol erom vozuyel.`
+>
+> z-Azozon | v-walk | while.open | v-sing
+>
+> "Azozon walks while singing."
+
+> `zahelan vozuyel herom blarl zazozon vowurol.`
+>
+> z-Ahelan | v-sing | [h-while | bl-that-clause] | z-Azozon | v-walk
+>
+> "Ahelan sings while Azozon walks."
+
+For *like*, ask whether B is a separate member (`ewem`) or one example of A (the hook `am`).
+
+### *and maybe more* {#and-maybe-more}
+<!-- Agent summary: *and maybe more* = the open `-m` ending on the word that closes the piece: a list's join (`zodozel zogozel zam`), an including or except hook (`am` / `um`), a stand-in on `-rm` (`dorm`, `darm`, `derm`, `durm`). Closed `-l` = these are the only items (`zodozel zogozel zal`). -->
+
+English adds *and maybe more* after whatever might not be complete. In Ageben you put the open `-m` ending on the word that closes that piece.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -208,7 +406,24 @@ English adds *and maybe more* after whatever might not be complete. Ageben says 
 | *and maybe more* / *and maybe others* after an including or except hook (*the family, including Azozon and maybe more*) | the hook on `-m`: **`am`** / **`um`** | [Closed and open endings](/hooks#closed-and-open-endings) |
 | *and maybe more* / *among other things* after a to-clause, that-clause or whether-clause (*tells Alazun to dance, and maybe more*) | the stand-in on `-rm`: **`dorm`**, **`darm`**, **`derm`**, **`durm`** | [Stand-in vowels](/stand-in-vowels#stand-in) |
 
+The pair below changes the ending of a list's join. Closed `-l` means these are the only items, and open `-m` means there may be others:
+
+> `zodozel zogozel zal`
+>
+> [z-dog | z-cat | z-and]
+>
+> "a dog and a cat"
+
+> `zodozel zogozel zam`
+>
+> [z-dog | z-cat | z-and.open]
+>
+> "a dog and a cat" (and possibly more)
+
 ### Coming, going and following {#motion}
+<!-- Agent summary: *come* = motion verb `vavobol` + hook `oel` + /b/ for the person it heads to (`zazozon vavobol oel buwen.`). *Bring* / *take* = `velobal` (*carry*) + object + `oel` (toward) or `ul` (away from). *Arrive* / *reach* = `havem` (*already*) + `vavobol` + `oel` + /b/; *approach* = the same with no `havem` (still on the way). *Follow* someone who moves too = same-role `alam` between the two walkers (`zazozon alam zahelan vowurol.`); the back of something that stays put = manner direction `hazuhothel` + /b/ for the landmark. -->
+
+*Come*, *arrive* and *approach* all use the motion verb `vavobol` with the hook `oel`. *Bring* and *take* use `velobal` (*carry*) with a hook for the direction.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -219,7 +434,30 @@ English adds *and maybe more* after whatever might not be complete. Ageben says 
 | *follow* someone who moves too (*walks behind Alazun*, who also walks) | same-role **`alam`** between the two walkers: `zazozon alam zalazun vowurol` | [Before and after](/same-role-words#before-and-after) |
 | *follow* the back of something that stays put (*walks behind the house*) | manner direction **`hazuhothel`** + `/b/` for the landmark | [Landmark's own front](/viewpoint#landmark-facing) |
 
+*Come* is `vavobol` with `oel` and the person it heads to:
+
+> `zazozon vavobol oel buwen.`
+>
+> z-Azozon | v-go | [toward | b-speaker]
+>
+> "Azozon comes over to me."
+
+*Arrive* adds `havem` (*already*). With no `havem` the mover is still on the way, which is *approach*.
+
+For *follow* and *behind*, ask whether the one in front moves too. When both walk, the same-role word `alam` goes between them:
+
+> `zazozon alam zahelan vowurol.`
+>
+> z-Azozon | after.open | z-Ahelan | v-walk
+>
+> "Azozon walks behind Ahelan." (Ahelan walks too)
+
+When the thing in front stays put, as a house does, use the direction word `hazuhothel` with the landmark in `/b/`.
+
 ### Matched lists and last resorts {#matched-lists}
+<!-- Agent summary: two *and*-lists in one clause do not say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = the subject list, the second list, then `wubam` before the second join: first item with first, second with second (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.`); the same shape works on adjectives and on verbs. *As a last resort* = the occasion + `huol` (`herulal huol`). -->
+
+Two *and*-lists in one clause do not say who goes with what. *Respectively* pairs them: the first item goes with the first, the second with the second.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -227,7 +465,20 @@ English adds *and maybe more* after whatever might not be complete. Ageben says 
 | *X and Y walk and run, respectively* | the same shape on verbs: `zazozon zalazun zal vowurol veruvol wubam val` | [Respectively](/list-structure#respectively) |
 | *as a last resort* / *only if nothing else works* | the occasion + **`huol`** (`herulal huol`) | [Ranked occasions](/more-occasions#more-occasions) |
 
+Without `wubam`, `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. With it, Azozon goes with the cat and Alazun with the dog:
+
+> `zazozon zalazun zal dogozel dodozel wubam dal vayebel.`
+>
+> [z-Azozon | z-Alazun | z-and] | [d-cat | d-dog | w-respectively | d-and] | v-see
+>
+> "Azozon and Alazun saw a cat and a dog, respectively."
+
+The last row is a separate job: *as a last resort* puts `huol` after the occasion.
+
 ### *some-* and *any-* words {#some-any}
+<!-- Agent summary: unnamed one = `zar` (*something* / *someone*; with a kind, `zeyel zar`); any one of the options = `zer` (`zeyel zer`); more than one, unnamed = `zarx`; *somehow* = `hewem bler`. *A certain someone* = `zar`, then `zuwen vanam derl zar.`; *I don't know who* = `zuwen vanam vul derl zar.` *You know the one* = `-r` with nothing earlier (`zeyer`). Everyone = `zual`, nobody = `zal`, narrowed by a kind (`zual geyel`), a hooked join (`zexual blohahal`, `zexar blovahal`; `zerxual` = everyone there), `gwedanam blayan` (we know), or an of-relation (`zual gobom bluvayal`). People in general = `zuam geyel`, or `eyen`. Never / always in the times we both know = `hal thevumayan` / `hual thevumayan`; over a stretch you name = `huxal` / `hoexual` / `hemxual` + the time. *Where was it again?* = MEMORY on the question; *where shall we …?* = PLAN on the question. -->
+
+Four short words recur in this table, each on the role letter its sentence needs: `zar` (*someone*, *something*), `zer` (*anyone*, *anything*), `zal` (*nobody*) and `zual` (*everyone*). Many rows add a kind, a place or a time to one of them to say which people or times count.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -251,11 +502,20 @@ English adds *and maybe more* after whatever might not be complete. Ageben says 
 | *where was it again?* (remind me) | MEMORY on the question: `yel el bar zayan thevum vozedal.` | [Live vs memory](/knowing#live-vs-memory) |
 | *where shall we …?* / *what shall we do?* (a choice) | PLAN on the question: `yel el bar zayan thagom vozedal.`, `yel var zayan thagom.` | [Plan](/intention#plan) |
 
+*Someone* and *anyone* are close in English. `zar` is *something* or *someone*: one member that you aren't naming. `zer` is *anything*: any one of the options. A kind word goes before either of them:
+
+> `zeyel zar`
+>
+> [z-person | z-something]
+>
+> "some person" (unknown who)
+
 ### Adjectives made from a noun (*golden*, *royal*, *solar*) {#noun-adjectives}
+<!-- Agent summary: noun → adjective = the noun's root on /ɡ/, no added ending: *of that kind* (`zazozon dohahal gugulol vayebel.` = sees a golden house). A root whose sense is an event reads as an act in progress instead. `-l` = the everyday thing (stuff you can touch), `-m` = the abstract quality or field. *Made of* = the of-relation `gulom` with the stuff in /b/ (`gulom blugulol`; `zazozon dohahal gulom blulol vayebel.` = a house made of wood). -->
 
-English often makes an adjective from a noun by adding an ending (*gold* → *golden*, *sun* → *solar*). Ageben needs no ending for that. Put the noun's root on `/ɡ/` ([adjectives](/clause#adjectives-ɡ)): the adjective means *of that kind*. A root whose sense is an event reads as an act [in progress](#participles) instead.
+English often makes an adjective from a noun by adding an ending (*golden* from *gold*, *solar* from *sun*). In Ageben no ending is needed for that. Put the noun's root on `/ɡ/` ([adjectives](/clause#adjectives-ɡ)): the adjective means *of that kind*. A root whose sense is an event reads as an act [in progress](#participles) instead.
 
-The ending picks the sense: `-l` is the everyday thing, `-m` is the abstract quality. Use `-l` for stuff you can touch (*gold*, *sun*) and `-m` for a quality or field (*royalty*, *life*, *institution*). For *made of*, the [of-relation](/of-relations#of-relations) with the stuff in `/b/` says it outright.
+With `-l` the root is the everyday thing, and with `-m` it is the abstract quality. Use `-l` for stuff you can touch (*gold*, *sun*) and `-m` for a quality or field (*royalty*, *life*, *institution*). For *made of*, the [of-relation](/of-relations#of-relations) with the stuff in `/b/` says it outright.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -283,9 +543,18 @@ The ending picks the sense: `-l` is the everyday thing, `-m` is the abstract qua
 >
 > "Azozon sees a golden house."
 
-### *anti-*, *pro-*, *trans-*, *-ward* words {#relation-prefixes}
+The adjective above says the house is of that kind. The of-relation `gulom` names the material, here with wood:
 
-English builds many words from a relation and a noun: *anti-war*, *indoor*, *transoceanic*, *homeward*, *water-powered*. Ageben builds them the same way, from an extra-noun hook's vowels, `x` (or `mx` for the hook's zone), and the noun's root: a [hook prefix](/hook-compounds#hook-prefixes). On `/ɡ/` it is the adjective, on `/z/` `/d/` `/b/` someone or something with that stance, and on `/h/` it says how the clause stands to the noun.
+> `zazozon dohahal gulom blulol vayebel.`
+>
+> z-Azozon | [d-house | [g-material | bl-wood]] | v-see
+>
+> "Azozon sees a house made of wood."
+
+### *anti-*, *pro-*, *trans-*, *-ward* words {#relation-prefixes}
+<!-- Agent summary: relation + noun in one word = hook prefix: an extra-noun hook's vowels, `x` (or `mx` for the hook's zone), and the noun's root. On /ɡ/ = the adjective (`zazozon guoxuvuvul.`); on /z/ /d/ /b/ = someone or something with that stance (`zuoxuvuvul vowurol.`); on /h/ = how the clause stands to the noun (`hoexohahal`). Rows: for or against the noun (`guoxonam`, `goxonam`, `guomxonam`); in, amid, near, across, toward it (`gaxohahal`, `gamxohalal`, `gemxobevam`, `guexohalal`, `goexohahal`); powered by or based on, free of, derived from (`gaoxowulal`, `guaxaram`, `guxuzobam`). -->
+
+English has many words made from a relation and a noun: *anti-war*, *indoor*, *transoceanic*, *homeward*, *water-powered*. In Ageben you make them the same way, from an extra-noun hook's vowels, `x` (or `mx` for the hook's zone), and the noun's root: a [hook prefix](/hook-compounds#hook-prefixes). The first four rows are for or against the noun. The next five place something in, amid, near, across or toward it. The last three say what something is powered by or based on, is free of, or is derived from.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -302,9 +571,24 @@ English builds many words from a relation and a noun: *anti-war*, *indoor*, *tra
 | *-free* / *out of* in one word (*debt-free*) | hook prefix **`…uax…`**: `guaxaram` | [Hook prefixes](/hook-compounds#hook-prefixes) |
 | *-derived* / *-sourced* (*heritage-derived*) | hook prefix **`…ux…`**: `guxuzobam` | [Hook prefixes](/hook-compounds#hook-prefixes) |
 
-### *quasi-*, *proto-*, *multi-*, *tri-* words {#number-prefixes}
+The role letter says what kind of word the result is. On `/ɡ/` it is the adjective, on `/z/` `/d/` `/b/` someone or something with that stance, and on `/h/` it says how the clause stands to the noun. Here the same prefix and root are on `/ɡ/` and then on `/z/`:
 
-English names many kinds with a number idea in front: *quasi-friend*, *proto-love*, *multi-faith*, *a three-part dialogue*, *a first draft*. Ageben builds them the same way, from a number body, `x` (or `mx` for *roughly* that number), and the noun's root: a [numeric prefix](/numeric-derivation#numeric-derivation). The word is a kind of the noun, never a count of things in the sentence.
+> `zazozon guoxuvuvul.`
+>
+> z-Azozon | g-against-x-fight
+>
+> "Azozon is anti-fighting."
+
+> `zuoxuvuvul vowurol.`
+>
+> z-against-x-fight | v-walk
+>
+> "An opponent of fighting walks."
+
+### *quasi-*, *proto-*, *multi-*, *tri-* words {#number-prefixes}
+<!-- Agent summary: number idea + noun in one word = numeric prefix: a number body, `x` (or `mx` for *roughly* that number), and the noun's root. The word is a kind of the noun, never a count of things in the sentence (`zazozon dragexezuyol vayebel.` = a three-part dialogue; `zazozon dezuyolx gragel vayebel.` = three dialogues). Quasi = `gruwuxezazem`. A kind at its limit: essence / grain / proto- = `zrawaxolamal` / `zrawuxolamal` / `zrowuxolamal`; multi- = `zraxehaham`; de- = `vruxonom`. Parts = `zrabaxadowem`, `gradoxabewom`, `zragexezuyol`; one-sided = `grudoxabewom`. Rank = `drobaxobewom`, `grodoxumunom`, `zrogexobevam`. Null = `vramoxodoram`. Label = `zrebaxubewal`, `zrebadoxurahal`. Hyperbole = `zrabawaxazulam`. Roughly three-part = `dragemxezuyol`. -->
+
+English names many kinds with a number idea in front: *quasi-friend*, *proto-love*, *multi-faith*, *a three-part dialogue*, *a first draft*. In Ageben you make them the same way, from a number body, `x` (or `mx` for *roughly* that number), and the noun's root: a [numeric prefix](/numeric-derivation#numeric-derivation). The word is a kind of the noun, never a count of things in the sentence. The Teach column groups the rows: a kind at its limit, how many parts it has, which rank it holds, and single senses such as *quasi-*, *null* and a label.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -318,13 +602,30 @@ English names many kinds with a number idea in front: *quasi-friend*, *proto-lov
 | *one-sided* / *non-mutual* | numeric prefix **`rudox…`**: `grudoxabewom` | [How many parts the kind has](/numeric-derivation#scalar-digit-morphs) |
 | *first-class* / *secondary* / *third-order* | numeric prefix **`robax…`** / **`rodox…`** / **`rogex…`**: `drobaxobewom`, `grodoxumunom`, `zrogexobevam` | [Which rank the kind holds](/numeric-derivation#ordinal-digit-morphs) |
 | *null* / *to zero out* a kind (*null the score*) | numeric prefix **`ramox…`**: `vramoxodoram` | [Wiped clean or left over](/numeric-derivation#null-anti-null) |
-| *specimen #1*, *room-12* as a kind | numeric prefix **`rebax…`** / **`rebadox…`**: `zrebaxubewal`, `zrebadoxohahal` | [Label / code sense](/numeric-derivation#label-code-sense) |
+| *specimen #1*, *room-12* as a kind | numeric prefix **`rebax…`** / **`rebadox…`**: `zrebaxubewal`, `zrebadoxurahal` | [Label / code sense](/numeric-derivation#label-code-sense) |
 | *mega-* / *a gazillion-* (*a gazillion-mess*) | numeric prefix **`rabawax…`**: `zrabawaxazulam` | [Hyperbole](/numeric-derivation#hyperbole-sense) |
 | *roughly three-part* | `mx` for the seam: `dragemxezuyol` | [Numeric prefixes](/numeric-derivation#numeric-derivation) |
 
-### *-ing*, *-er*, and *-ed* words (*walking*, *teacher*, *seen*) {#participles}
+A number as its own word counts, ranks, or labels something in the sentence, and a numeric prefix says what kind the thing is. In this pair the *three* is first its own word after the noun, and then a prefix inside the noun:
 
-English builds several words from one verb: *walking*, *walker*, *walked*. Ageben picks the job instead: a person or thing in the middle of the act, someone who does it, someone it is their role, or someone it happens to.
+> `zazozon dezuyolx gragel vayebel.`
+>
+> z-Azozon | [d-speech-x | g-three] | v-see
+>
+> "Azozon sees three dialogues."
+
+> `zazozon dragexezuyol vayebel.`
+>
+> z-Azozon | d-three-x-speech | v-see
+>
+> "Azozon sees a three-part dialogue."
+
+### *-ing*, *-er*, and *-ed* words (*walking*, *teacher*, *seen*) {#participles}
+<!-- Agent summary: pick the job. *-ing* = the event root on /ɡ/ (`zazozon dodozel gowurol vayebel.`); after a thing root, a role compound with reach `u` (`dagayul gwuzehohel`). *Someone who teaches* = role compound with reach `u` (`zwuzeduyol`); *a teacher* (a practiced role or job) = reach `o` (`zwozeduyol`); *the one teaching* (this event) = the role compound on `-r` (`zwuzeduyor`). *Seen* = the undergoer `d` (`zwudayebel`); *visible* = the undergoer with ability (`zodozel gwudayebexal`). On a plain root: `thu` this time, `tho` as a craft, `tha` a type, `the` + /b/ in dealings with; stacked reach for *becoming*, *as a tool*, *as myself*, *except this time*. Reach vowels: after `w` in a role compound, after `th` on a root; `u` = one time, `o` = a practice. *Often* / *usually* = a restrictor (`huam`, `war`). Past *walked* = no participle, pick how you know. *The guard who fought (that time)* = two sentences. -->
+
+English makes several words from one verb: *walking*, *walker*, *walked*. In Ageben you pick the job instead: a person or thing in the middle of the act, someone who does it, someone it is their role, or someone it happens to.
+
+Many of the later rows vary the reach. Its vowels come after `w` in a role compound (`zwuzeduyol`, `zwozeduyol`) and after `th` on a plain root (`thu`, `tho`, `tha`). In both places `u` is for one time and `o` is for a practice.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -356,7 +657,32 @@ English builds several words from one verb: *walking*, *walker*, *walked*. Agebe
 | *walked* (past) | no participle: pick how you know | [Tense](say-tense.md#tense-jobs) |
 | *the guard who fought (that time)* | two sentences | [Which noun](/dependents#which-noun) |
 
+Reach is the difference between *someone who teaches* and *a teacher*:
+
+> `zwuzeduyol veruvol.`
+>
+> z-episode-agent-teach | v-run
+>
+> "Someone who teaches runs."
+
+> `zwozeduyol veruvol.`
+>
+> z-role-agent-teach | v-run
+>
+> "A teacher runs."
+
+*Walking* as an adjective is the event root on `/ɡ/`:
+
+> `zazozon dodozel gowurol vayebel.`
+>
+> z-Azozon | [d-dog | g-walk] | v-see
+>
+> "Azozon sees a walking dog."
+
 ### Topic and talk {#topic-talk}
+<!-- Agent summary: set a topic = /x/ + the noun (`xazozon`); a mentioned word or a cited work = /x/ on the span (`glegol x[odoze]`, `x@[onuren alazun]`). Return to a topic = /x/ + whole stem + `-r` (`xazozor`); after a side topic, `er xazozor …` (`xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.`). Paraphrase = stand-in `darl` + the sentence; `derl` for what they asked. *What are we talking about?* = `zazozon vezuyol. yel hehugom blar.` Generic *one* / *you* / *people* = `eyen`. *The latter* / *the other one* = role pointers `zwuzer` / `zwuzar`; *call it A* = tag + `-l` after the phrase (`zodozel zwal`), then `zwar`. -->
+
+The first four rows set a topic with `/x/`, and the next two return to an earlier topic by adding `-r`. The remaining rows are separate jobs.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -372,7 +698,18 @@ English builds several words from one verb: *walking*, *walker*, *walked*. Agebe
 | *the latter* / *the former* (of two just named in the same role) | role pointer **`zwuzer`** (*the latter*) / **`zwuzar`** (*the other one*); to keep two apart for longer, tag them when you name them (`zodozel zwal`, then `zwar`) | [Role pointers](/pronouns#role-pointers), [tag pronouns](/tag-pronouns#naming-with-a-tag) |
 | *call it A*, *let A be a dog*, *suppose A tells O* | tag + `-l` after the phrase (**`zodozel zwal`**) or alone for a placeholder (**`zwal`**); then **`zwar`** | [Tag pronouns](/tag-pronouns#naming-with-a-tag) |
 
+This passage sets Azozon as the topic, leaves for a side topic, and returns:
+
+> `xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.`
+>
+> x-Azozon | z-Azozon | v-walk . x-by-the-way | z-dog | v-run . x-←Azozon | z-Azozon | v-sit
+>
+> "Now, about Azozon: Azozon walks. By the way, a dog runs. Back to Azozon: Azozon sits."
+
 ### Greetings {#greetings}
+<!-- Agent summary: *hi* / *hello* / *goodbye* = your own name said with a period (`SELFn.`). A country = its name (`azabanan`). A foreign name with its English spelling kept = an opaque span; its Ageben spelling = type the English name in the lexicon. Full name = given name, then the family name on /ɡ/ + `-n` (`zalon golowon vowurol.`); a hyphenated name is one `x` word. Business or product name = maker on /ɡ/ + `-n`, a compact `x` word, or a titled phrase / span when the name has grammar inside. -->
+
+A greeting is your own name said with a period. The other rows are about writing names: a country, a foreign name, a full name, a business or product.
 
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
@@ -382,3 +719,19 @@ English builds several words from one verb: *walking*, *walker*, *walked*. Agebe
 | *Sam* (Ageben spelling of the sound) | type the English name in the lexicon | [Respell an English name](lexicon.md#respell) |
 | full name (*Alon Olowon*), family-first name, *Mary-Kate* | given name, then the family name on `/ɡ/` + `-n` (`zalon golowon`); a hyphenated name is one `x` word | [Multipart names](/proper-names#multipart-names) |
 | business or product name (*Ford Mustang*, *Coffee-Tea*, *Coffee-Instead-of-Tea*) | maker on `/ɡ/` + `-n`, a compact `x` word, or a titled phrase / span when the name has grammar inside | [Multipart names](/proper-names#multipart-names) |
+
+Said by you, your name alone is *hello* or *goodbye*:
+
+> `SELFn.`
+>
+> SELF
+>
+> "Hello." / "Goodbye." (said by you)
+
+In a full name the given name comes first, and the family name follows on `/ɡ/` with `-n`:
+
+> `zalon golowon vowurol.`
+>
+> [z-Alon | g-Olowon] | v-walk
+>
+> "Alon Olowon walks."
