@@ -300,7 +300,7 @@ export type ParserGradedStanceKindsMember =
   | "want";
 
 // parser.HOLDER_HOST_KINDS
-export type ParserHolderHostKindsMember = "evidential" | "may" | "notional";
+export type ParserHolderHostKindsMember = "evidential" | "may";
 
 // parser.HOOK_EXTRA_NOUN
 export type ParserHookExtraNounMember =
@@ -715,7 +715,7 @@ export const GRAMMAR_SETS = {
     members: ["decision", "evidential", "may", "mirative", "notional", "phasal", "plan", "want"],
   },
   "parser.HOLDER_HOST_KINDS": {
-    members: ["evidential", "may", "notional"],
+    members: ["evidential", "may"],
   },
   "parser.HOOK_EXTRA_NOUN": {
     members: [
