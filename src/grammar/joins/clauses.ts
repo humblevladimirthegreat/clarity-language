@@ -1,7 +1,205 @@
 // The rows of joins.md, Everything to Clause joins, and clause-sequence.md (JN2): what the engines do today.
+// The `join.*` ids and their `joinSeries:*` keys are the one set row over `parser.JOIN_SERIES` (lists.ts).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/joins/clauses.ts",
-  constructions: [],
+  constructions: [
+    // ---- Everything (`ua`) ----
+    // A phrase that brings in a new member gets a binder frame that reaches to the end of its sentence (`newMemberHead`,
+    // scope.ts; frame key `slot:newMember`, family `binder`). Which phrases bring one in is a test on the phrase kind:
+    // no field holds it, so the predicate names the code. The `binder` family row (and its pair `binder×binder`, text
+    // order with itself) is not written: see jn2.md, Fields.
+    {
+      id: "slot.newMember",
+      shape: "predicate",
+      predicate: "newMemberHead",
+      reads: { class: "frame:binder", family: "binder", classKey: "slot:newMember", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#everything-ua", quote: "A phrase like *every dog*, and a phrase that brings in a new member (*a cat*, someone or something you haven't mentioned yet), reaches from where it stands to the end of its sentence, so whatever comes later is inside it." },
+        { anchor: "joins.md#everything-ua", quote: "Which phrases take part in this order? The ones that bring in a new member." },
+        { anchor: "joins.md#new-member-in-a-statement", quote: "In a statement, a noun you mention for the first time, such as *a cat*, says the claim holds of one such thing." },
+        { anchor: "joins.md#new-member-in-a-command", quote: "In a command, a noun you mention for the first time, such as *a door*, asks the listener to act on one such thing, whichever one they pick." },
+      ],
+      accept: ["zalazun dogozel vayebel.", "yol vohel dohel.", "zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."],
+      reject: [],
+      differ: [["zual godozel dogozel vayebel.", "dogozel zual godozel vayebel."]],
+    },
+    // ---- Unspecified member (`-r`) ----
+    // `-x` after a join's `-r` on `/z/` `/d/` `/b/`: an unspecified group. No slot field holds the plural `-x`.
+    {
+      id: "join.plural",
+      shape: "word",
+      slots: [{ set: "parser.JOIN_SERIES", letters: ["z", "d", "b"], endings: ["r"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "When English says *some of them* or *some people*, more than one, add [`-x`](plurality.md#associative), the ending that turns one into a group, after the `-r`." },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "The join then stands for a group of members you aren't naming." },
+      ],
+      accept: ["zarx vowurol.", "zazozon zalazun zahelan zarx vowurol.", "darx vayebel."],
+      reject: [],
+    },
+    // Reserved (unassigned-reserved.md, Joins): `-x` on a join takes `-r` on `/z/` `/d/` `/b/`, or any ending on `/v/`
+    // (`enforceJoinPlural`, enforce-word.ts). No slot field holds the plural `-x` or the either-or by letter, so the
+    // predicate names the code.
+    {
+      id: "joinPlural",
+      shape: "word",
+      rejection: "joinPlural",
+      slots: [{ set: "parser.JOIN_SERIES" }],
+      predicate: "enforceJoinPlural",
+      status: "open",
+      note: "On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.",
+      site: "joins.md#unspecified-member-r-phrase",
+      accept: ["zarx vowurol.", "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx."],
+      reject: ["zalx vowurol.", "zamx vowurol.", "zanx vowurol."],
+    },
+    // Retired (D-69): `-n` on the neutral root, in any slot (enforce-retired.ts, a `word:` test on the root). No slot
+    // field names a closed root, so the predicate names the code.
+    {
+      id: "retiredSomeone",
+      shape: "word",
+      rejection: "retiredSomeone",
+      slots: [{ endings: ["n"] }],
+      predicate: "retiredSomeone",
+      status: "closed",
+      decision: "D-69",
+      advice: "For *someone*, use `zeyel zar`, or the tag `zwal` when you will return to them.",
+      site: "joins.md#unspecified-member-r-phrase",
+      accept: ["zeyel zar"],
+      reject: ["zumen vowurol.", "zazozon dumen vayebel.", "xumen.", "zumenx vowurol."],
+    },
+    // ---- Clause joins (`/x/`) ----
+    // An `/x/` join between two clauses (`midJoin`, clause-rules.ts). A repeated join word keeps one flat list; a new
+    // one closes everything before it as one group on the left (`joinClauseItems`, sentence-build.ts). No position
+    // names *between two clauses* and no field holds the grouping: see jn2.md, Fields.
+    {
+      id: "sentence.clause.midJoin",
+      shape: "placement",
+      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      reads: { class: "structure", classKey: "unit:clauseCoord" },
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#clause-joins", quote: "To join two whole clauses (*Azozon walks and Alazun runs*), use a join that starts with `x`, and put it between them: first clause, join, second clause." },
+        { anchor: "joins.md#clause-joins", quote: "Repeating the same join word keeps the list flat, as in the three clauses above." },
+        { anchor: "joins.md#clause-joins", quote: "A different join word closes everything before it as one group." },
+        { anchor: "joins.md#clause-joins", quote: "As a pattern, `A xel B xal C` is *(A or B) and C*, so a group is always on the left." },
+      ],
+      accept: [
+        "zazozon vowurol xam zalazun veruvol.",
+        "zazozon vowurol xel zalazun veruvol xel zahelan vezuvel.",
+        "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.",
+      ],
+      reject: [],
+    },
+    // A join word with no clause before it is a clause of its own (the stand-in item, sentence-build.ts), alone or as one
+    // item of a clause list.
+    {
+      id: "sentence.clauseItem.standIn",
+      shape: "placement",
+      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#clause-joins", quote: "A join word with no clause before it stands for a clause of its own: `xal.` *nothing happened*, `xar` *something happened*, `xur` *something else happened*, `xual` *everything happened*." },
+        { anchor: "joins.md#clause-joins", quote: "That join word can also be one item of a clause list:" },
+      ],
+      accept: ["xal.", "xar.", "xur.", "xual.", "zazozon vowurol xam xar.", "zazozon vowurol xel xal.", "zazozon vowurol xol xur."],
+      reject: [],
+    },
+    // An `/x/` join at the start of a sentence takes the whole sentence and links the one before (`crossJoin`,
+    // clause-rules.ts). It parses with no sentence before it too (`xul zazozon vowurol.`): see `clauseSingleItem`.
+    {
+      id: "sentence.bodyClause.crossJoin",
+      shape: "placement",
+      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      at: ["sentenceStart"],
+      status: "allowed",
+      cite: [
+        { anchor: "joins.md#clause-joins", quote: "Then end the sentence and start the next one with the join." },
+        { anchor: "joins.md#clause-joins", quote: "The join takes the whole next sentence:" },
+      ],
+      accept: ["zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.", "xul zazozon vowurol."],
+      reject: [],
+    },
+    // A clause list whose last join has no clause after it (enforce-structure.ts, the `clauseCoord` case). A join at the
+    // start of a sentence is a `crossJoin`, so `xul zazozon vowurol.` parses (jn2.md, difference 1).
+    {
+      id: "clauseSingleItem",
+      shape: "partner",
+      rejection: "clauseSingleItem",
+      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      at: ["afterListJoin"],
+      partner: { side: "after", need: "required", adjacent: true, slot: {}, scope: "clause" },
+      status: "closed",
+      decision: "D-39",
+      advice: "To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`).",
+      cite: [
+        { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone." },
+        { anchor: "joins.md#clause-joins", quote: "To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*." },
+      ],
+      accept: ["zazozon vowurol xam zalazun veruvol.", "zazozon vowurol xam xar.", "xul zazozon vowurol."],
+      reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],
+    },
+    // ---- clause-sequence.md: Sequence (`-n`, clause only) ----
+    // Reserved (unassigned-reserved.md, Joins): `-n` on an `/x/` join only in the series of `parser.SEQUENCE_SERIES`
+    // (`enforceSequenceSeries`, enforce-word.ts). No slot field says *not in a set*, so the slots list the five other
+    // series.
+    {
+      id: "sequenceSeries",
+      shape: "word",
+      rejection: "sequenceSeries",
+      slots: [
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["n"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["n"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "ue", endings: ["n"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "ao", endings: ["n"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "oe", endings: ["n"] },
+      ],
+      status: "open",
+      note: "No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name.",
+      advice: "For *and then*, use `xan`.",
+      cite: [
+        { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins take the sequence `-n`, and two two-vowel ones come later." },
+        { anchor: "clause-sequence.md#clause-sequence", quote: "Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`." },
+      ],
+      accept: ["zazozon vehohel xan zazozor vowurol.", "zazozon vowurol xen zazozor veruvol.", "zazozon vehohel xun zazozor vowurol."],
+      reject: [
+        "zazozon vehohel xon zazozor vowurol.",
+        "zazozon vehohel xuan zazozor vowurol.",
+        "zazozon vehohel xuen zazozor vowurol.",
+        "zazozon vehohel xaon zazozor vowurol.",
+        "zazozon vehohel xoen zazozor vowurol.",
+      ],
+    },
+  ],
+  prose: {
+    judged: ["joins.md", "clause-sequence.md"],
+    noise: [
+      { anchor: "joins.md#everything-ua", quote: "A kind after it, on `/ɡ/`, gives you *every* member of that kind:", why: "It gives the reading of `ua` with a kind; no form is ruled out." },
+      { anchor: "joins.md#everything-ua", quote: "When it comes after *every dog*, each dog can have its own cat, and when it comes first, it's one cat for all the dogs:", why: "It reads the pair of examples; it states no rule on forms." },
+      { anchor: "joins.md#everything-ua", quote: "Who did what never changes: in both, the dogs see and the cat is seen.", why: "It reads the pair of examples; it states no rule on forms." },
+      { anchor: "joins.md#everything-ua", quote: "With only one such phrase in the sentence, the order changes nothing.", why: "A consequence of the reach rule for readings; no form is ruled out." },
+      { anchor: "joins.md#rank-o", quote: "With one item, closed `zol` means *only X matters*, and open `zom` means *X first* or *mainly X*:", why: "It gives the single-item readings of `o`; no form is ruled out." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "A row of adjectives needs no join, but it can still close with one.", why: "It says two forms are both allowed; no form is ruled out." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "This table collects the readings for a join with only one item before it, or none.", why: "It introduces the readings table; no form is ruled out." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "In the single-item rows for `a`, `e` and `o`, `-l` makes that one item the whole list", why: "It gives readings by ending; no form is ruled out." },
+      { anchor: "joins.md#clause-joins", quote: "Every other join closes its list on the right, so why not this one?", why: "A question that motivates the position; it states no rule of its own." },
+      { anchor: "joins.md#clause-joins", quote: "A clause is long, and if the join came only at the end, you'd hold two whole sentences in mind before you learned how they relate.", why: "The reason for the position; it states no rule on forms." },
+      { anchor: "joins.md#clause-joins", quote: "The act word at the start of the turn is about every clause in it, but a stance word sits in one clause and is about that clause alone.", why: "It gives what each joined clause's words cover, a reading; no form is ruled out." },
+      { anchor: "joins.md#clause-joins", quote: "In `thevemem zazozon vowurol xam zalazun veruvol.` the doubt is only about Azozon walking.", why: "It reads the example; it states no rule on forms." },
+      { anchor: "joins.md#beginner-english-to-ageben", quote: "*only Azozon matters*", why: "A practice prompt in English; it states no rule." },
+      { anchor: "joins.md#beginner-ageben-to-english", quote: "*There is a mango that every ant sees.*", why: "A practice answer in English; it states no rule." },
+      { anchor: "joins.md#beginner-ageben-to-english", quote: "The mango stands first, so it covers *every ant*: one mango serves for all of them.", why: "A practice answer restating joins.md#everything-ua; no new rule." },
+      { anchor: "joins.md#beginner-fix-it", quote: "With no verb and no join, only the last `/ɡ/` word is the claim", why: "A fix-it answer giving a reading; no form is ruled out." },
+      { anchor: "clause-sequence.md#clause-sequence", quote: "Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause.", why: "It restates joins.md#clause-joins (the `sentence.clause.midJoin` row); no new rule." },
+      { anchor: "clause-sequence.md#clause-sequence", quote: "The later clause applies only if the one before it fails, so exactly one of them holds, and the first is the one you prefer.", why: "It gives the reading of `xen`; no form is ruled out." },
+    ],
+    pending: [
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it.", why: "The engine agrees (`zuar vowurol.` is rejected), but the rule is `stackedJoinResume`, anchored on verb-and-stance-joins.md, whose row is JN5's (jn2.md, difference 3)." },
+      { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-x` goes after `-r` only.", why: "The parser accepts `-x` after `-l` on a `/v/` join: `zazozon vezuvel vowurol valx.` parses (jn2.md, difference 2)." },
+      { anchor: "joins.md#clause-joins", quote: "Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too.", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
+      { anchor: "clause-sequence.md#clause-sequence", quote: "An act word, the `/y/` word that names the act (a command, a question), goes before the first clause only, and the later clauses leave it out:", why: "The engine agrees (`yol vehohel xan yol vowurol.` is rejected by the turn rule of speech-moves.md#turn-y), but no row of this family states it." },
+    ],
+  },
 } satisfies GrammarFile;
