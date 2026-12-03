@@ -135,7 +135,7 @@ Each field is additive, so the pilot rows compile unchanged and no loader reads 
 **May edit:** `src/grammar/types.ts`, `check.ts`, `expand.ts`, `render.ts`, `render-reserved.ts`, their tests.
 
 **V1 The prose check gates.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 (1) `npm run grammar-rows -- --prose` runs the lexicon check, so a form that parses only as an unlisted compound does not count as accepted. Reproduction: `npm run grammar-rows -- --prose holder.md` lists holder.md:353 (*never with `theguyom`*) as a disagreement, while `node scripts/parse.mjs --check-lexicon 'zalazun theguyomazozon vudurul.'` → `not in the lexicon: theguyomazozon (unlisted compound? eguyo+m+azozo)`. (2) The verdicts of [verdicts](#verdicts): a sentence is *backed* by a row's cite, or has a `prose.noise` or `prose.pending` entry; each entry's quote is checked like a cite. (3) For each page in a file's `prose.judged`, every sentence with an absolute on the page needs a verdict, and one with none is a finding that fails. The build's `grammar rows` job runs it (`scripts/lib/changed-scope.ts:55`). No file lists a judged page yet, so nothing fails after this unit. (4) The row tool's `FILE` arguments and the literals lint find the files of a family folder under `src/grammar/`.
 **May edit:** `src/lint/grammar-absolutes.ts`, `src/lint/grammar-literals.ts`, their tests, `scripts/grammar-rows.ts`, `scripts/lib/changed-scope.ts` and its test (the `grammar rows` job only).
 
@@ -170,7 +170,7 @@ Agent `proposal-worker`, `model: opus`, effort `medium`.
 **May edit:** `src/interpret/classes.ts` and its test, the rows of these keys in `docs/meta/interpreter.md` § classification table, `docs/meta/solver.md` where it names a renamed key.
 
 **HK1 Discourse hook rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 For `discourse-hooks.md` and `here-there.md`, in `hooks/discourse.ts`. (1) Refit to F2's fields: the left-edge template names an act word and the `-n` hooks; the eight hook members written out fold into the set row where only `reads.to` differed; the two reservation rows that sit on no page (`reserved.discourseStackedR`, `reserved.discourseZoneHooks`) get a site; member-against-member pairs move to the set row; `advice` where the hand entry had it. (2) [Decision 5](#decided): `oer`, `uar` and `uor` at the front stay with the engine's id. Reproduction: `node scripts/parse.mjs --check-lexicon 'uor zalazun vezuvel.'` → `stackedHookResume` (`ranges.md#ranges`), while the page's rule is `hookDiscourseStack`. The reservation row's entry names `stackedHookResume` for those three. (3) [The family items](#family-items) for the two pages.
 **May edit:** `src/grammar/hooks/discourse.ts`, `docs/proposals/run-state/grammar-tables-first-families/hk1.md`.
 
@@ -185,32 +185,32 @@ For `discourse-hooks.md` and `here-there.md`, in `hooks/discourse.ts`. (1) Refit
 Check: `npm run grammar-rows -- --check FILE` and `--lint` at 0, and `--page PAGE` names every id. No engine changes.
 
 **HK2 Core hook rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 The family items for `hooks.md` (8 of its 21 ids have no row) and `extra-noun-hooks.md` (9 of 13), in `hooks/core.ts`. Rows in `hooks/discourse.ts` already cite `hooks.md#discourse-hooks`; a row that section still needs is reported for HK1's file.
 **May edit:** `src/grammar/hooks/core.ts`, `docs/proposals/run-state/grammar-tables-first-families/hk2.md`.
 
 **HK3 In-clause hook and range rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 The family items for `in-clause-hooks.md` (9 ids with no row), `ranges.md` (9) and `abstract-landmarks.md` (none), in `hooks/in-clause.ts`, with the entries of § *Hooks — in-clause*. `hookResumeNoun` states only the front, as the parser runs it today.
 **May edit:** `src/grammar/hooks/in-clause.ts`, `docs/proposals/run-state/grammar-tables-first-families/hk3.md`.
 
 **HK4 Hook compound and hooked join rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 The family items for `hook-compounds.md` (5 ids with no row) and `hooked-joins.md` (13, 8 of them rejections), in `hooks/joined.ts`, with the entries of § *Hook compounds*, § *Hook prefixes* and § *Hooked joins*. Among them the hand entry no row holds: `zwazuduyexual` (closed, [hooked joins](../../meta/design-decisions.md#hooked-joins)), a `noWord` row. Reproduction: `node scripts/parse.mjs --check-lexicon 'zwazuduyexual zalazun vezuvel.'` → `ERROR word "zwazuduyexual": Expected …`, with no rejection id.
 **May edit:** `src/grammar/hooks/joined.ts`, `docs/proposals/run-state/grammar-tables-first-families/hk4.md`.
 
 **E6 The parser reads the hooks rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 For each parser rule on M6's worklists that an HK unit gave a row: the parser enforces it from its row, through E5's dispatcher or the word and partner checks of `enforce-rows.ts`, and the hand-coded check is deleted. A named predicate keeps its code, registered under the row's id. A row that gives another result than the code stops that rule and is reported. Check: `npm run engine-diff -- --diff` at 0. Report, per shape: rules moved, lines deleted, predicates kept.
 **May edit:** `src/parse/enforce-rows.ts`, `src/parse/enforce-structure.ts`, `src/parse/enforce-word.ts`, `src/parse/enforce.ts`, `src/parse/hook-jobs.ts`, the other single files under `src/parse/` that M6's worklists name (the orchestrator lists them in the brief), their tests.
 
 **E7 The scope stage and the reader read the hooks rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 `{ fromRows }` markers in `PROFILES`, `FRAME_KEYS` and `CLASSES` for the hooks family's keys, filled by `scope-rows.ts` and `read-rows.ts` from the rows, keeping each table's keys and order. The loaders already fail at load when a marker has no row or two rows disagree. Check: `npm run engine-diff -- --diff` at 0, `npm run sweep -- --diff` no change. Report the class rows moved and those kept, with the reason.
 **May edit:** `src/parse/scope-rows.ts`, `src/parse/scope.ts`, `src/interpret/read-rows.ts`, `src/interpret/classes.ts`, their tests.
 
 **E8 The solver reads the hooks rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 For each solver rule on M6's worklists whose row has a `solve` field: `translate-rows.ts` reads it, and the code it replaces in the `translate*.ts` files is deleted. The template must match the solver's program dump for the row's witnesses. Check: `npm run engine-diff -- --diff` at 0, `npm run sweep -- --diff` no change. Report the rules moved and those kept as code, with the reason. If the worklists name no solver rule, report that and stop.
 **May edit:** the `src/interpret/translate*.ts` files and their tests.
 
@@ -220,32 +220,32 @@ As M6a, for `verb-and-stance-joins.md` (41 ids, 40 with no row, 13 of them pair 
 **May edit:** `docs/proposals/run-state/grammar-tables-first-families/m7c-joins.md`.
 
 **JN1 List join rows, first part of joins.md.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 [The family items](#family-items) for `joins.md`, the H3s *And-lists* to *Negation*, in `joins/lists.ts`, from the first part of M7a's worklist. Judge only the absolutes of these H3s; JN2 adds the page to `prose.judged`.
 **May edit:** `src/grammar/joins/lists.ts`, `docs/proposals/run-state/grammar-tables-first-families/jn1.md`.
 
 **JN2 Rank and clause join rows, second part of joins.md.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 The family items for `joins.md`, the H3s *Everything* to *Clause joins*, and for `clause-sequence.md`, in `joins/clauses.ts`. `joins.md` goes in this file's `prose.judged`; the orchestrator checks after the merge that JN1's verdicts cover the other H3s.
 **May edit:** `src/grammar/joins/clauses.ts`, `docs/proposals/run-state/grammar-tables-first-families/jn2.md`.
 
 **JN3 List structure rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 The family items for `list-structure.md` (14 ids), `rank-joins.md` (5) and `set-joins.md` (4), in `joins/structure.ts`.
 **May edit:** `src/grammar/joins/structure.ts`, `docs/proposals/run-state/grammar-tables-first-families/jn3.md`.
 
 **JN4 Universal and domain rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 The family items for `universals-domains.md` (10 ids, 5 of them rejections), `join-limits.md` and `named-phrases.md`, in `joins/universals.ts`.
 **May edit:** `src/grammar/joins/universals.ts`, `docs/proposals/run-state/grammar-tables-first-families/jn4.md`.
 
 **JN5 Verb and stance join rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 The family items for `verb-and-stance-joins.md` (40 ids with no row), in `joins/verbs.ts`. The 13 pair rows are pair exceptions or `composesWith`, as M7c found them.
 **May edit:** `src/grammar/joins/verbs.ts`, `docs/proposals/run-state/grammar-tables-first-families/jn5.md`.
 
 **JN6 List verb rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 The family items for `list-verbs.md` (13 ids), in `joins/list-verbs.ts`. In `joins/relations.ts`, only what F2's fields change and R12 left.
 **May edit:** `src/grammar/joins/list-verbs.ts`, `src/grammar/joins/relations.ts`, `docs/proposals/run-state/grammar-tables-first-families/jn6.md`.
 
@@ -255,22 +255,22 @@ Family item 4 for `holder.md`, in `holder.ts`, from the table in `l1-prose.md`, 
 **May edit:** `src/grammar/holder.ts`, `docs/proposals/run-state/grammar-tables-first-families/l2.md`.
 
 **E9 The parser reads the joins rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 As E6, for the parser rules on M7's worklists.
 **May edit:** as E6, with the single files M7's worklists name.
 
 **E10 The scope stage and the reader read the joins rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 As E7, for the joins family's keys, and `PAIR_ROWS` (`src/parse/scope.ts`) for the pair rows of `verb-and-stance-joins.md`.
 **May edit:** as E7.
 
 **E11 The solver reads the joins rows.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 As E8, for the solver rules on M7's worklists; a pair goes through `translate-pairs.ts`, as the pilot's C1 did.
 **May edit:** as E8.
 
 **T1 Stale docs.**
-Agent `proposal-worker`, `model: fable`, effort `high`.
+Agent `proposal-worker`, `model: opus`, effort `high`.
 Recheck each line before editing it; some were fixed in P5d. (1) Stale text, fixed to the engine: `solver.md:137` writes the back rule of *a hinge over a say word* with `a`, where the engine uses the say word's own answer, `A`; `solver.md` MAY rows 15 and 16 (the `neg` line goes), *Holders* row 4, rows 37, 41 and 42 (by `gloss`; now by job); `realizer.md` rows 73 and 141 (`unpairedSpan`) and line 170; `interpreter.md:280` and `:927` (new text in `p4-engines.md`). (2) A new editor note, `docs/meta/grammar-tables.md`: what the rows are, the families that have them, the statuses, cites and verdicts, and the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `engine-diff`), taken from the pilot's Design and its *What … built* sections. No meta page describes them today. (3) The docs the tables make stale (the pilot's decision 7). The *How to use* table of `unassigned-reserved.md`: for a family in the rows, an entry is a reservation row, and assigning, closing or reopening one is a row change followed by `npm run unassigned-rows -- --write`. The drill guard of `drill-generation.md` (rule 7 of its fail list, and the table row *do not drill*): the guard also names `npm run unassigned-rows -- --taken FORM`. (4) Report, as exact old and new text for the orchestrator: the `AGENTS.md` rule *parser changes ship with grammar changes* gains *for a family whose rules are rows under `src/grammar/`, the change is a row change with its regenerated views, and a rejected spelling's entry is its reservation row*; an *Editor notes* row for `grammar-tables.md`.
 **May edit:** `docs/meta/solver.md`, `docs/meta/realizer.md`, `docs/meta/interpreter.md`, `docs/meta/grammar-tables.md` (new), the hand-written part of `docs/meta/unassigned-reserved.md`, `docs/meta/procedures/drill-generation.md`.
 
