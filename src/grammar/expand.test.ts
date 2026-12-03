@@ -77,6 +77,13 @@ describe("set rows", () => {
     assert.equal(rows.length, 16);
   });
 
+  it("names member rows by the set row's memberId where it has one", () => {
+    const rows = expandRows([{ ...setRow, memberId: "overlay.{member}.g" }, { ...plain, id: "overlay.ul.g" }]);
+    assert.equal(rows.length, 16);
+    assert.ok(rows.some((r) => r.id === "overlay.al.g"));
+    assert.ok(rows.every((r) => r.memberId === undefined && !r.id.startsWith("hook")));
+  });
+
   it("fails on a set row with no set to expand", () => {
     assert.throws(() => expandRows([{ ...setRow, slots: [{ set: "closed.discourseHook", root: "al" }] }]), /no slot names a set/);
     assert.throws(() => expandRows([{ ...setRow, slots: undefined }]), /no slot names a set/);

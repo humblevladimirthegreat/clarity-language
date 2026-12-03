@@ -243,6 +243,8 @@ export type ConstructionRow = {
    * stands in place of the generated one. Without this field a set-naming row is one row about any member.
    */
   eachMember?: true;
+  /** A member row's id where it is not `<id>.<member>`: a template with `{member}` (`overlay.{member}.g`). */
+  memberId?: string;
   partner?: Partner;
   placement?: SlotTemplate;
   reach?: Reach;

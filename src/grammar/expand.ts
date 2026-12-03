@@ -13,17 +13,21 @@ export const MEMBER = "{member}";
 
 const membersOf = (set: SetName): readonly string[] => (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[set]?.members ?? [];
 
-/** One member's row of a set row: the id `<id>.<member>`, the member as the slot's root, its job, its witnesses. */
+/** A member row's id: the set row's `memberId` with the member filled in, else `<id>.<member>`. */
+const memberRowId = (row: ConstructionRow, member: string): string => (row.memberId ? row.memberId.split(MEMBER).join(member) : `${row.id}.${member}`);
+
+/** One member's row of a set row: the id `<id>.<member>` (or its `memberId`), the member as the slot's root, its job, its witnesses. */
 function memberRow(row: ConstructionRow, at: number, member: string, job: string | undefined): ConstructionRow {
   const fill = (text: string): string => text.split(MEMBER).join(member);
   const out: ConstructionRow = {
     ...row,
-    id: `${row.id}.${member}`,
+    id: memberRowId(row, member),
     slots: (row.slots ?? []).map((slot, i) => (i === at ? { ...slot, root: member } : slot)),
     accept: row.accept.map(fill),
     reject: row.reject.map((r) => (typeof r === "string" ? fill(r) : { ...r, text: fill(r.text) })),
   };
   delete out.eachMember;
+  delete out.memberId;
   if (row.reads?.job === "fromMember" && job) out.reads = { ...row.reads, job: job as JobId };
   if (row.same) out.same = row.same.map(([a, b]): [string, string] => [fill(a), fill(b)]);
   if (row.differ) out.differ = row.differ.map(([a, b]): [string, string] => [fill(a), fill(b)]);
@@ -45,7 +49,7 @@ export function expandRows(rows: readonly ConstructionRow[], jobs: MemberJobs = 
     const set = at < 0 ? undefined : row.slots![at]!.set!;
     const members = set ? membersOf(set) : [];
     if (!set || members.length === 0) throw new Error(`grammar row ${row.id}: eachMember, but no slot names a set with members`);
-    return members.filter((member) => !written.has(`${row.id}.${member}`)).map((member) => memberRow(row, at, member, jobs[set]?.[member]));
+    return members.filter((member) => !written.has(memberRowId(row, member))).map((member) => memberRow(row, at, member, jobs[set]?.[member]));
   });
 }
 
