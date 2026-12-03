@@ -66,6 +66,13 @@ Change the tail consonant and you change the kind, even with the same left piece
 
 Both tails have `e`, so each word names one thing marked by the house. The tail consonant can be any kind except three: nature `l`, mind `m` and counting `r`. A word of one of those kinds takes a full second root.
 
-The tail vowel does the same jobs as on a root. With `a` the thing holds or gathers the left piece, as in *bedroom* and *flock*. With `o` it follows the left piece in order or along a path: `zorahohol` *corridor* is *road* plus `ho`. With `e` it is one thing marked by the left piece, as in the `ye` words. With `u` it takes the left piece away or works against it.
+The tail vowel has the same four jobs as on a root:
 
-Like every dictionary word, you look these up. You never add a tail to a root on the spot: *dog* plus `ha` isn't in the dictionary, so it isn't a word. To join two meanings yourself, put [`x`](/compounds#x-compounds) between two full roots, as in `zodozexohahal` *a dog house*.
+| Tail vowel | What the thing does to the left piece | Seen in |
+|------------|----------------------------------------|---------|
+| `a` | holds or gathers it | *bedroom*, *flock* |
+| `o` | follows it in order or along a path | `zorahohol` *corridor*, which is *road* plus `ho` |
+| `e` | is one thing marked by it | the `ye` words |
+| `u` | takes it away or works against it | |
+
+You look these words up, as you do every dictionary word, and you never add a tail to a root on the spot: *dog* plus `ha` isn't in the dictionary, so it isn't a word. To join two meanings yourself, put [`x`](/compounds#x-compounds) between two full roots, as in `zodozexohahal` *a dog house*.

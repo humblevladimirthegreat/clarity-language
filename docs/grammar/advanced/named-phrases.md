@@ -26,7 +26,7 @@ Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Ro
 >
 > "bread and butter" (the familiar bundle)
 
-A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both members are names and end in `-n` already.
+A list that isn't a set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both members are names and end in `-n` already.
 
 With no items before it, `zan` is *null* or *void*. Under `/ɡ/` and `/h/`, `-n` marks no name: `gan` and `han` are join-relations ([With and without](/join-relations#join-relations)).
 

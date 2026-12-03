@@ -27,9 +27,9 @@ A clause has at most one stand-in, at its end. But the dependent clause is a cla
 >
 > "Azozon is sleepy because Alazun walks because Ahelan sleeps." (Ahelan's sleep is why Alazun walks)
 
-The second `thahum` needs its own `blarl`, just as the first one does, because `blarl` is the word that stands for the sentence after it. The second hinge doesn't have to be `thahum` again: Practice has chains that mix *if*, *only if* and *because*.
+The second `thahum` needs its own `blarl`, as the first one does, because `blarl` is the word that stands for the sentence after it. The second hinge doesn't have to be `thahum` again: Practice has chains that mix *if*, *only if* and *because*.
 
-A clause joined on after the last dependent belongs to that dependent too, the same way. Here *Azozon runs* joins *Ahelan sleeps*, so both are why Alazun walks.
+A clause joined on after the last dependent belongs to that dependent too. Here *Azozon runs* joins *Ahelan sleeps*, so both are why Alazun walks.
 
 > `zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel xal zazozon veruvol.`
 >

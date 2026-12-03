@@ -78,11 +78,11 @@ The five verbs with two vowels accept or reject something. Here is a pattern to 
 >
 > "Azozon declines to sit."
 
-In both of these, `zazozon` appears twice where English says only *to sit*. The sentence after one of these verbs has its own subject when the chosen content type requires one, just as it does after `darl` / `derl`.
+In both of these, `zazozon` appears twice where English says only *to sit*. The sentence after one of these verbs has its own subject when the chosen content type requires one, as it does after `darl` / `derl`.
 
 `vuan` rejects the premise behind a question or claim, the thing it takes for granted: `zazozon vuan zalazun vehohel.` is *Azozon disputes the premise that Alazun sits.*
 
-Use the same vowels with another role letter when the following sentence fills that role. The stand-in then becomes a fixed word for that kind of content, and changing the role letter lets that content serve as an object, a described property, or another role the clause allows. As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*. Watch the ending of the `/d/` word in this pair:
+Use the same vowels with another role letter when the following sentence fills that role: an object, a described property, or another role the clause allows. The stand-in then becomes a fixed word for that kind of content. As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*. Watch the ending of the `/d/` word in this pair:
 
 > `zazozon vayebel darl zahelan vehohel.`
 >
@@ -96,7 +96,7 @@ Use the same vowels with another role letter when the following sentence fills t
 >
 > "Azozon sees the statement that Ahelan sits."
 
-**Compare with:** a speaking verb + [`darl`](/dependents#dependent-clauses) reports the act of speaking, and the content is its object, what was said. Pick it when the speaking is the event, as in *Azozon tells Alazun that …*. Pick the fixed word when the act (confirming, denying) is the event.
+**Compare with:** a speaking verb with [`darl`](/dependents#dependent-clauses) reports the act of speaking, and the content is its object, what was said. Pick it when the speaking is the event, as in *Azozon tells Alazun that …*. Pick the fixed word when the act (confirming, denying) is the event.
 
 > `zazozon vezuyol balazun darl zalazun vehohel.`
 >
@@ -107,7 +107,7 @@ Use the same vowels with another role letter when the following sentence fills t
 ### A whole sentence as the subject {#sentence-as-subject}
 <!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). `zarl` goes last in the main sentence, as any stand-in does, so the `/ɡ/` word comes before it; the following sentence names its own `/z/`. -->
 
-You have used a stand-in as an object (`darl`) and after a hinge (`blarl`). With the subject letter it is **`zarl`**, and the whole following sentence is the subject. Add a `/ɡ/` word that describes that sentence, and you have English *it is … that* or *it is … to*:
+English *it is … that* and *it is … to* say something about a whole sentence. You have used a stand-in as an object (`darl`) and after a hinge (`blarl`). With the subject letter it is **`zarl`**, and the whole following sentence is the subject. Add a `/ɡ/` word that describes that sentence, and you have the English pattern:
 
 > `gamahum zarl zazozon vowurol.`
 >

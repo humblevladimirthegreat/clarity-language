@@ -49,7 +49,7 @@ For the other rows, check three endings.
 
 A `/ɡ/` or `/h/` join uses the vowels and endings you know from restrictors, as in `zazozon vowurol herulal hanurul hal.` *Azozon walks only when it rains and at night.*
 
-Word shape: [phonology](/phonotactics#phonotactics).
+For word shape, see [phonology](/phonotactics#phonotactics).
 
 ### Constraints
 <!-- Agent summary: limits on every join (table). Building a list: two things in one role = one list; every item starts with the join's letter; a flat list has one join, after its last item (`zedudal zogudal zowulal zel`); a list inside a list closes with its own join first (`zedudal zogudal zel zowulal zal` = either tea or coffee, and water); a `bl-` word stays with the `/ɡ/`, `/h/` or `/th/` word it completes. A word right after the join = SHARED, describes every item (`zodozel zogozel zal gamahum`); a modifier for one item stays on that item (`zodozel gamahum zogozel zal`). Endings: a phrase join takes `-r` on one vowel only; `-x` after `-r` on a phrase join, after any ending on a `/v/` join. Other tools: verbs with their own words → `/v/` join, item = a verb with its words (`zazozon vowurol dahelan vayebel val.`); whole clauses → `/x/`; changing one item (*including*, *rather*, *instead*, *except*) → a hook between two phrases (`zuvayal ul zazozon`); several manner words under `/h/` `/w/` → no join, one after the other (`hadurol halozul`). No role letter (`al`, `am`) = a hook. `/h/` `/w/` words + their restrictor = one unit, not an *and*-list. Small list inside a bigger one of the same role → scope island (`zodozel gerulol { gamezem gul } gal vowurol.`). *Because* / *if* = `/th/` + `blarl`. An `/h/` or `/th/` word between items of a noun, adjective or `/b/` list doesn't end the list; in a verb list an `/h/` word between two verbs goes with the verb after it (`zazozon vowurol hadurom veruvol val.`). Each item of a clause join = a full clause. -->
@@ -68,7 +68,7 @@ These limits apply to every join.
 | Revising one item | in-clause *including* / *rather* / *instead* / *except* are [hooks](/hooks) |
 | Several manners on `/h/` `/w/` | juxtaposition (`hadurol halozul`) |
 
-The first four rows are about building a list. Two things in the same role go in one list: every item starts with the join's letter, and a flat list has one join, after its last item. A `bl-` word is no item of its own, because it stays with the `/ɡ/`, `/h/` or `/th/` word it completes. To put one list inside another, close the inner list with its own join first. `zedudal zogudal zowulal zel` is one flat list of three, and `zedudal zogudal zel zowulal zal` is *either tea or coffee, and water*.
+The first four rows are about building a list. Two things in the same role go in one list: every item starts with the join's letter, and a flat list has one join, after its last item. A `bl-` word isn't an item of its own, because it stays with the `/ɡ/`, `/h/` or `/th/` word it completes. To put one list inside another, close the inner list with its own join first. `zedudal zogudal zowulal zel` is one flat list of three, and `zedudal zogudal zel zowulal zal` is *either tea or coffee, and water*.
 
 Watch where a modifier goes. A word right after the join is SHARED, which means it describes every item, and a modifier for one item stays on that item:
 
@@ -90,7 +90,7 @@ The last three rows name the tool to use where a phrase join is the wrong one. T
 
 To change one item where it stands, as English does with *including*, *rather*, *instead* or *except*, put a hook between two phrases: `zuvayal ul zazozon` is *the family except Azozon*. Several manner words under `/h/` or `/w/` take no join. Write them one after the other, as in `hadurol halozul`.
 
-**Compare with:** a word with no role letter (`al` / `am` / …) is a [hook](/hooks). Under `/h/` and `/w/`, the listed words and their [restrictor](/restrictors) are one unit, not an *and*-list of siblings. To keep a small list inside a bigger one of the same role, wrap it in a [scope island](/scope-islands#scope-islands): in `zodozel gerulol { gamezem gul } gal vowurol.`, *a dog that is red and not small walks*, inside the braces `gul` reaches only *small*.
+**Compare with:** a word with no role letter (`al` / `am` / …) is a [hook](/hooks). Under `/h/` and `/w/`, the listed words and their [restrictor](/restrictors) are one unit, not an *and*-list. To keep a small list inside a bigger one of the same role, wrap it in a [scope island](/scope-islands#scope-islands): in `zodozel gerulol { gamezem gul } gal vowurol.`, *a dog that is red and not small walks*, inside the braces `gul` applies only to *small*.
 
 *Because* and *if* use `/th/` plus `/b/` [`blarl`](/dependents#hinges). An `/h/` or `/th/` word between the items of a noun, adjective, or `/b/` list does not end the list. In a verb list, an `/h/` word between two verbs goes with the verb after it, so in `zazozon vowurol hadurom veruvol val.` *hastily* is on *run* ([Verb-phrase and clause forms](/verb-and-stance-joins#vp-clause-forms)). Each item of a clause join is a full clause.
 

@@ -27,7 +27,7 @@ When you quote someone whose words were cut off or faulty, as in *Azozon said �
 >
 > "Azozon said “flaw…”"
 
-A second mark goes in the same place. **`|`** closes every span still open around it at once, so you need not write one closing bracket for each. To use both marks, write `#` first, then `|`:
+A second mark goes in the same place. **`|`** closes every span still open around it at once, so you don't have to write one closing bracket for each. To use both marks, write `#` first, then `|`:
 
 > `zazozon d[abezum#|] vezuyol.`
 >
@@ -65,7 +65,7 @@ A cite wraps an [opaque span](/spans#loans), the angle brackets around a spellin
 >
 > "Azozon said, “Alazun writes README.”"
 
-The same nest works as <code>d[ z&lt;…&gt; ]</code> or <code>d~[ d&lt;…&gt; ]</code>.
+The same nest works with the opaque span as the subject, <code>d[ z&lt;…&gt; ]</code>, or inside a cite of wording you recall only roughly, <code>d~[ d&lt;…&gt; ]</code>.
 
 
 ### Practice {#advanced-practice}
