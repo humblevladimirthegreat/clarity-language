@@ -132,8 +132,6 @@ Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#st
 - **open:** No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only. For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`). Spellings: `zazozon vowurol thaer.`, `zazozon vowurol thuor.`, `thuar zazozon vowurol.`, `yel zazozon vowurol vaer.`, `yel zuar vowurol.`, `zazozon vowurol veruvol vaor.`, `zazozon vowurol xuar zalazun veruvol.`, `zuburol gaor buwedal.`, `zazozon vowurol haer.`, `zazozon vowurol huar.`; parser: `stackedJoinResume`. Row `stackedJoinResume`.
 <!-- /generated -->
 
-- **open:** stacked **-r** outside a question on `/th/` (`thaer` … `thuor` are fill-asks only), and on `/z/` `/d/` `/b/` `/v/` `/x/` `/ɡ/` `/h/` joins (`zuar`, `vaer`, `xuar`, `gaer`, `haer`, `huar`), under a question too except on `/th/`. No statement wants a stacked blank, and no question has asked for one on these joins. Parser: `stackedJoinResume`.
-- **closed (D-47):** a shared `/d/` or recipient `/b/` (before the subject or after the join) on a joined verb that has its own (`dabedal vugudol vozedal val daledel`).
 - **open:** a rank or route join (`e` / `ue` / `ae`) with a number as a threshold, and a SHARED continuum word. In a rank or route fence a number is one of the items, so a threshold reading is not guessable. Ranges use hooks and [rays](/open-ranges#rays).
 - **closed (D-83):** a `/w/` word between a tie (`zoel` / `zoem`) and its adjective (`zazozon zalazun zoel wohalal gamahum.`). A tie has no gap to size ([comparatives.md](/comparatives#equatives)). Parser: `tieDegree`.
 
