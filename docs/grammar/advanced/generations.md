@@ -46,7 +46,7 @@ Each piece of the number word has its own job:
 | Marker `#` / `#-` | Counts from the start / from the end within that generation’s cohort |
 | Exponent with digits, `eK` / `e-K` | Names generation +K (descendants / nested deeper) or −K (ancestors / enclosing layer) |
 | Mantissa | Says which member of that cohort (no mantissa: the generation as a whole) |
-| No exponent | Means the same generation as the focus (`g#3` = 3rd peer); formal default |
+| No exponent | Means the same generation as the focus (`g#3` = 3rd peer) |
 | `e0` written out | Names the current generation (generation 0) outright; usually redundant, because no exponent already means current |
 
 The next table puts the pieces together, with the focus's own generation in its first four rows and the other generations after them.

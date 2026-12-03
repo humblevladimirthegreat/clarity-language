@@ -9,7 +9,7 @@ Inbound links: npm run page-refs -- nested-dependents.md
 # Nested dependents {#nested-dependents-sitting}
 
 ### Nested dependents {#nested-dependents}
-<!-- Agent summary: a clause has at most one stand-in, at its end; a dependent clause is a clause too → it may end in its own hinge + `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it = a reason for a reason (`zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.` = Ahelan's sleep is why Alazun walks). Every hinge in the chain needs its own `blarl`. A clause joined on after the last dependent belongs to that dependent too (`zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.` = both are why Azozon is sleepy). -->
+<!-- Agent summary: a clause has at most one stand-in, at its end; a dependent clause is a clause too → it may end in its own hinge + `blarl`, and a further sentence follows it on the right. Each new dependent belongs to the clause just before it = a reason for a reason (`zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.` = Ahelan's sleep is why Alazun walks). Every hinge in the chain needs its own `blarl`. Any stand-in chains the same way (`… darl … darl …`). A clause joined on after the last dependent belongs to that dependent too (`zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.` = both are why Azozon is sleepy). -->
 
 English can chain reasons: *Azozon is sleepy because Alazun walks because Ahelan sleeps*, where the last reason explains the middle clause, not the first. Ageben builds the chain one reason at a time. A single reason is a [hinge](/dependents#hinges) and its stand-in `blarl` at the end of the main sentence, with the reason in the sentence that follows:
 
@@ -28,6 +28,14 @@ A clause has at most one stand-in, at its end. But the dependent clause is a cla
 > "Azozon is sleepy because Alazun walks because Ahelan sleeps." (Ahelan's sleep is why Alazun walks)
 
 The second `thahum` needs its own `blarl`, as the first one does, because `blarl` is the word that stands for the sentence after it. The second hinge doesn't have to be `thahum` again: Practice has chains that mix *if*, *only if* and *because*.
+
+The same holds for a stand-in with no hinge. A sentence that follows [`darl`](/dependents#dependent-clauses) may end in its own `darl`:
+
+> `zazozon vezuyol darl zalazun vayebel darl zahelan vehohel.`
+>
+> z-Azozon | v-tell | d-that-clause | z-Alazun | v-see | d-that-clause | z-Ahelan | v-sit
+>
+> "Azozon says that Alazun sees that Ahelan sits."
 
 A clause joined on after the last dependent belongs to that dependent too. Here *Azozon runs* joins *Ahelan sleeps*, so both are why Alazun walks.
 
