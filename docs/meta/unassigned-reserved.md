@@ -92,11 +92,6 @@ Source: [numeric-derivation.md](/numeric-derivation).
 - **open:** Not guessable which piece the number or the hook would cover; a separate word says it. Spellings: `zragexezuyethel vayebel.`, `zragexezuyexal vayebel.`, `guexragexezuyel zazozon vayebel.`, `zragexuexavuvul vayebel.`, `zwazragexezuyel vayebel.`; parser: no word. Row `numeric.nesting`.
 <!-- /generated -->
 
-- **closed (D-58):** a root, then **-l** / **-m**, then a number body (`zolamalrawal`): the root-first shape. The kind goes last, as in every **`x`** compound. Parser: no word.
-- **closed (D-57):** `lx` after a number body (`zragelxezuyel`). Plain **`x`** already spells an exact number. Parser: no word.
-- **open:** `nx` / `rx` after a number body (`zragenxezuyel`, `zragerxezuyel`). A named or resumed number inside a kind has no job yet. Parser: no word.
-- **open:** a number body, **`x`** or **`mx`**, then one vowel and an ending (`zragexal`, `zragemxal`). A stem is at least three letters, so this is no numeric prefix, and no other reading is guessable. Parser: no word.
-- **open:** a numeric prefix with label reach after its stem (`zragexezuyethel`) or ability after it (`zragexezuyexal`), a numeric prefix inside a hook prefix or the other way round (`guexragexezuyel`, `zragexuexavuvul`), or as a role-compound stem (`zwazragexezuyel`). Not guessable which piece the number or the hook would cover; a separate word says it. Parser: no word.
 
 The cells below are all **open**.
 
@@ -120,7 +115,6 @@ Source: [restrictors.md](/restrictors)
 
 - **open:** bare restrictors beyond `hal` / `hual` / `har` / `her` / `hur` / `hor`: **`hel` / `hem`**, **`hael` / `haem`**, **`hul` / `hum`**, **`huel` / `huem`**, **`hol` / `hom`**, **`haol` / `haom`**. With no occasions two readings compete: the restrictor's empty list (*never* / *always*) and the matching standalone join (`zel` *no options*, `zael` *nothing more needed*, `zuel` *anything goes*, `zol` *no favorite*, `zaol` *in no particular order*), so none is guessable.
 - **open:** further `/w/` bare forms beyond **`wal` / `wam` / `wual` / `wuam` / `war` / `wer` / `wur` / `wor`** and the non-bare Intermediate core: the same competing readings.
-- **open:** **-n** on `/w/` (`wan`, …). `/w/` is never a phrase-list item, so there is no package to name. (`/h/`…**-n** is [join-relations](/join-relations#join-relations).)
 - **open:** **`wubam`** before **-r** / **-n**. *Respectively something* has no reading.
 - **open:** other join spellings under `/h/` / `/w/` beyond the [defined restrictor core](/more-occasions#defined-core-full) and the join-relations, such as stacked **-r** (`haer`, `huar`; parser: `stackedJoinResume`): a stacked blank has no statement job. See also [phrase join inventory](/join-limits#phrase-reserved-forms).
 
@@ -166,9 +160,7 @@ Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 - **open:** same-role **`ael`** (and **`aem`** / **`aen`** / **`aer`**) between two words. The candidates (*throughout*, *next to*, *wrapping*, *midway*, *for example*, *namely*) have no guessable cue, and *somewhere between* is already `oer` / `uor`. The parser rejects it (`hookSameRoleStack`); extra-noun and discourse uses are unaffected.
 - **open:** a range of named landmarks (`al bX oel bY` as *in everything from X through Y*). A hook and a `/b/` right after a landmark are an extra noun on it, so `al bX oel bY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al burahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul bX oel bY`. A scope island cannot help: a hook is never a binder.
 - **closed (D-63):** a range between two numbers of different kinds (`zragel oel zrodol`, `zrodol oel zrawal`). Parser: `rangeEndpointKind`.
-- **open:** stacked **-r** at the front of a sentence (`aor …`, `aer …`, `uor …`). Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*). Parser: `hookDiscourseStack`.
 - **open:** a stacked hook with **-r** that is not a range hook (**`aer`**) right after a phrase and before the verb (`zazozon aer grazal vayebel.`, `zazozon dodozel zalazun aer vayebel.`, `zazozon dogozelx gragel aer grazal vayebel.`). A point-back hook comes after the verb with no phrase on its left ([in-clause-hooks.md](/in-clause-hooks#hook-resume)), and only a range hook (`oer`, `uer`, `uor`, `uar`, `aor`) with `-r` stands for one value between two phrases ([open-ranges.md](/open-ranges#named-ranges)); `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them. Say it after the verb (`zazozon grazal vayebel aer.`). Parser: `stackedPointBackBeforeVerb`.
-- **open:** discourse **`oel`** / **`ual`** / **`uel`** / **`uol`** (and **-m** / **-n**) at the front of a sentence. *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue (guesses range from *Alternatively* to *Apart from that*). The parser rejects them.
 - **open:** a hook + `barl` other than `ul` (`hookStandIn`). Most have no guess (*in that…*, *at that…*). *Contrary to* an event is `thezem blarl`, and no job has turned up for `uom barl`.
 - **open:** `uom` before a stance with no content an event can contradict (`zoneKind`): a say word's *their call* (`hwuvem`; it sets nothing), MIRATIVE (it already says *against expectation*), MAY, NOTIONAL (held by no one as true; use INTUITION), RESIDUE, FORMER (use a PATTERN frame for *unlike before*), sake words (*against Alazun's interest* is `thudathum blalazun`), clause hinges, CAUSE, ATTEMPT, ability, and stance numbers. There is nothing for the event to go against.
 - **closed (D-49):** `uom` before a say word's yes (`uom hwuvam`, `uom hwudam`, `uom hwuzal`) (`zoneKind`).
@@ -205,7 +197,7 @@ Source: [hooks.md](/hooked-joins#hooked-joins)
 - **open:** `blarl` after a `/z/` `/d/` `/b/` hooked join (`zoxual blarl`). No reading for a set bounded by a clause yet. Parser: `hookedJoinClause`.
 - **open:** on `/h/`, a hook with no time reading (`ua`, `ao`, `e`, `ae`, `ue`: `hoxal`), or hook **-m** other than `am`, `em`, `oem` (`humxal`, `huemxal`). *Away from*, *by way of*, or *over* a time has no reading a reader could guess. Parser: `hookedJoinTime`.
 - **open:** on `/h/`, a join other than a bare restrictor (`huxoel`, `huxel`). Parser: `hookedJoinRestrictor`.
-- **closed ([hooked joins](design-decisions.md#hooked-joins)):** a number body or a role-compound stem before **`x`** + a join (`zragexual`, `zwazuduyexual`). Parser: no word.
+- **closed ([hooked joins](design-decisions.md#hooked-joins)):** a role-compound stem before **`x`** + a join (`zwazuduyexual`). Parser: no word.
 
 ## Label reach
 
@@ -240,7 +232,6 @@ Source: [pronouns.md](/pronouns#role-pointers)
 - **closed (D-24):** a role pointer on `/y/` / `/x/`.
 - **open:** a new-one pointer (**-l**) with pointer vowel `u`, or after a special, topic or generic pronoun (`zwuzul`). A new-one pointer copies a kind, and an unsaid filler or a conversation role has none. Parser: `pointerNewUnsaid`, `pointerNewSpecial`.
 - **open:** a share (**-m**) with pointer vowel `o` or with **-x** (`zwuzom`, `zwuzemx`). A share is a part of an event, so it names no group and cannot be the very event it describes. Parser: `pointerShareSelf`, `pointerSharePlural`.
-- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** a role pointer in a holder seam or as a viewpoint lateral's facing anchor (`theyomwuzer`, `howuhethwuzer`). Resume the person instead (`theyomazozor`, `hewuhothazozor`). Parser: `holderSeamW`, no word.
 - **closed:** `dwugar`, `dwuwar`. No clause names a resulting state or an amount for *the other* to differ from. Parser: `pointerOtherState`, `pointerOtherExtent`.
 
 ## Tag pronouns
@@ -263,7 +254,6 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 - **closed (D-73):** a tag on the `zul` that denies a `zual` fence (`zual gogozel zul zwal`). The denial leaves no member to name; *some cat A does not …* is `zogozel zwal … vul`. Parser: `tagNegatedEvery`.
 - **closed (D-70):** a bare tag **-n** while a **-l** assignment holds that tag (`zodozel zwal vowurol. zwan vayebel.`), and a pair or **-x** on **-n** over such a tag (`zwaon`, `zwanx`), also when the pair's other tag is free. Parser: `tagNameHeld`.
 - **closed (D-74):** a pair on **-n** with one tag free and one held by a `zwan` (`zeyel zwan vowurol. zwaon veruvol.`). A pair's two tags are in the same state: both free (it brings two people in) or both held by a `zwan` (it recalls them); *A and a new person O* is `zwan zeyel zwon zam`. Parser: `tagPairMixed`.
-- **closed (D-56):** a tag in a holder seam (`theyomwar`). Parser: `holderSeamW`.
 
 ## Role letter + `w` + vowel + consonant
 
@@ -292,7 +282,6 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 - **open:** **-x** on `/h/` / `/w/` and the six linkers. An adverb, a degree word, or a linker names no group.
 - **closed (D-37):** **-x** on a `/th/` stance word.
 - **closed (D-42):** `/th/` on the record or scroll root (`thegem`, `thonom`, any ending but **-n**). Parser: `retiredChannelRoot`.
-- **closed (D-68):** the speaker in a holder seam (`theyomuwen`, `theyomuwenx`). Your own view needs no holder. Parser: `holderSeamSpeaker`.
 - **open:** **-x** on an interjection (`/y/` **-l** / **-m**). An interjection addresses no one.
 - **closed (D-69):** **-n** on the neutral root in any slot (`umen`, `zumen`, `zumenx`, `xumen`). *Someone* is `zeyel zar`, or `zwal` when you will return to them. Parser: `retiredSomeone`.
 - **open:** the topic pronoun as a topic word or a resume (`xalen`, `zaler`). The topic pronoun is the topic itself, so there is nothing to set or return to.
