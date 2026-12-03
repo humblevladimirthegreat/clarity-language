@@ -55,7 +55,7 @@ For *everywhere*, use `el bual`:
 >
 > "Azozon walks everywhere."
 
-For *anywhere*, any one place will do, use `el ber`, the place form of `der` *anything*:
+For *anywhere*, where any one place will do, use `el ber`, the place form of `der` *anything*:
 
 > `zazozon vehohel el ber.`
 >

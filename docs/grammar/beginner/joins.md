@@ -465,7 +465,7 @@ A row of adjectives needs no join, but it can still close with one. Closed `gal`
 >
 > "The angry and big dog walks."
 
-Without `gal`, `zodozel gonumul gelazem vowurol.` says the same, and `gam` in place of `gal` adds *(and possibly more)*. What `gal` adds is the fence. It marks where that list ends, so one list can sit inside another, and a later word that applies to the whole list knows where its items stop.
+Without `gal`, `zodozel gonumul gelazem vowurol.` says the same, and `gam` in place of `gal` adds *(and possibly more)*. What `gal` adds is the fence. It marks where that list ends, so one list can sit inside another, and it's clear which items a later word about the whole list applies to.
 
 With two or more items, each join reads as taught above. This table collects the readings for a join with only one item before it, or none. In the standalone rows, `-m` adds *as far as I know* to the `-l` reading. In the single-item rows for `a`, `e` and `o`, `-l` makes that one item the whole list (*just X*, *the only option is X*, *only X matters*), and each `-m` form is the open version of the `-l` form.
 

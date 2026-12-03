@@ -110,7 +110,7 @@ English *they* can point back to someone from a recent sentence without repeatin
 | **Pointer vowel** | Which earlier event: how far the pointing reaches (past the last person, this event, the last person, nobody) |
 | `-r` | The ending, as on a resume |
 
-So `zwuzer` is `z`, `wu`, `z`, `e`, `r`, and its two `z`s answer different questions. The first is the role letter: they're the subject of *sit*. The second is the part consonant: they were the doer of *walk*. `wu` is the same in every role pointer on this page. The part consonant is one of three role letters:
+So `zwuzer` is `z`, `wu`, `z`, `e`, `r`, and its two `z`s mean different things. The first is the role letter: they're the subject of *sit*. The second is the part consonant: they were the doer of *walk*. `wu` is the same in every role pointer on this page. The part consonant is one of three role letters:
 
 | Part consonant | Part in the earlier event | Where it sat |
 |----------------|---------------------------|--------------|

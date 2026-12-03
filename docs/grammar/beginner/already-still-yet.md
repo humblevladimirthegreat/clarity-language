@@ -185,8 +185,6 @@ Leave `havem` out of the first sentence, and `har` is plain *sometimes*:
 >
 > "Azozon swims sometimes."
 
-That sentence says there is some occasion when Azozon swims. With `havem`, it says such an occasion has already come.
-
 **Compare with:** [`huvul`](#stage-of-change) *never again*. `zazozon huvul vowurol.` says Azozon walked until a change and won't again; `zazozon vowurol hal.` (*never*) says there's no time Azozon walks, before or after.
 
 ### Practice {#beginner-practice}

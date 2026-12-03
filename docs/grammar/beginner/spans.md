@@ -253,7 +253,7 @@ An `h(…)` aside adds a side detail of the action (how, where, when), as an adv
 >
 > "Azozon walks (in a bank)."
 
-A one-word comment with nothing to package needs no aside. Write a plain word with that role letter: `zazozon vowurol hugowul.` You may still put one word in an aside. `zazozon vowurol h(hugowul).` (*Azozon walks (quietly)*) gives *quietly* as a side comment that you could drop, where the plain `hugowul` is part of what you claim.
+A one-word comment needs no aside. Write a plain word with that role letter: `zazozon vowurol hugowul.` You may still put one word in an aside. `zazozon vowurol h(hugowul).` (*Azozon walks (quietly)*) gives *quietly* as a side comment that you could drop, where the plain `hugowul` is part of what you claim.
 
 **For *because*, use:** a [hinge word and `blarl`](dependents.md#hinges), the pair that attaches a sentence as the reason.
 

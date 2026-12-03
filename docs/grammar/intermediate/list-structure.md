@@ -11,7 +11,7 @@ Inbound links: npm run page-refs -- list-structure.md
 
 # What a list word reaches {#what-a-list-word-reaches}
 
-A word right after a list, or inside it, can describe the whole list or one item, or pair two lists item by item (*respectively*). Where it sits decides what it reaches. A list inside another list closes each part with its own join word.
+A word right after a list, or inside it, can describe the whole list or one item, or pair two lists item by item (*respectively*). What it reaches depends on where it sits. A list inside another list closes each part with its own join word.
 
 ### A word for the whole list {#a-word-for-the-whole-list}
 <a id="scope-fence-p-join"></a>
@@ -55,7 +55,7 @@ Only the item just before the join word takes a hook this way. A hook right afte
 >
 > "Ahelan's dog and cat walk."
 
-A hook after an earlier item of the list is not a sentence. The hook's `/b/` noun would end the list there, and the items after it would have nothing to join them. So an item with a hook of its own is the last item of its list, as *his dog* and *Ahelan's cat* are above. When the item with the hook can't go last, as in a ranked list, close it with its own `zal` first and carry on: `zodozel om bahelan zal zogozel zol garolem.` is *Ahelan's dog is heavier than the cat*.
+A hook after an earlier item of the list is not a sentence. The hook's `/b/` noun would end the list there, and the items after it would have nothing to join them. So an item with a hook of its own is the last item of its list, as *his dog* and *Ahelan's cat* are above. When the item with the hook can't go last, as in a ranked list, close it with its own `zal` first and then continue: `zodozel om bahelan zal zogozel zol garolem.` is *Ahelan's dog is heavier than the cat*.
 
 Plain *Ahelan's dog and cat* is `om` after the join, as above; use `gegunum` (*ownership*) only when you mean [legal ownership](/social-ties#genitive). A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `gegunum` with its `bl-` word right after the join gives the whole list one legal owner:
 

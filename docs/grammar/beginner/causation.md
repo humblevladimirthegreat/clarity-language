@@ -33,7 +33,7 @@ English *if* says a condition is enough for an outcome: whenever the condition h
 >
 > "Azozon walks if it rains."
 
-*If* leaves other routes to the outcome open, so Azozon may walk on dry days too.
+*If* doesn't say the condition is the only case where the outcome holds, so Azozon may walk on dry days too.
 
 The hinge's role letter follows the outcome. Here the outcome is an event, so the hinge comes after the verb and takes `/th/`: **`thohem`**. When the outcome is a noun, as in a sentence with no verb, the hinge takes `/ɡ/`: **`gohem`**. A noun with a `/ɡ/` word after it is a claim about that noun, as with a [property](predication.md#classification-property) such as `zazozon gamahum.` (*Azozon is challenging*). In the next example the noun names rain and the hinge says when there is rain, so a noun outcome reads *there is X if there is Y*.
 

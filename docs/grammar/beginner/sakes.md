@@ -171,7 +171,7 @@ At the settled end, `-l`, the harm is fixed as far as you can tell:
 >
 > "My book does lasting harm to competence."
 
-One noun can carry both a `tha` word and a `thu` word. The pair can run either way: *good now, costly later* (an immediate `tha` word and a lasting `thu` word), or *costly now, good later*, as here with a passing `thu` word and a lasting `tha` word. A closing `gal` joins the two, so that both say what the book is:
+One noun can take both a `tha` word and a `thu` word. The pair can go either way: *good now, costly later* (an immediate `tha` word and a lasting `thu` word), or *costly now, good later*, as here with a passing `thu` word and a lasting `tha` word. A closing `gal` joins the two, so that both say what the book is:
 
 > `zanal godethur guwathal gal.`
 >

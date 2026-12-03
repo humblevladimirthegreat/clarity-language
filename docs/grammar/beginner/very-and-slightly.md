@@ -28,7 +28,7 @@ English says how much of a quality something has with words like *very*, *slight
 | `wohalal` | *extremely* / *overwhelmingly* | 🌊: an ocean of it |
 | `wahuram` | *completely* / *totally* / *entirely* / *fully* | 💯: a hundred is the whole |
 
-From weakest to strongest: `wamezem`, `wadowem`, `welazem`, `wohalal`; `wahuram` says the quality holds in full.
+Four of them run from weakest to strongest: `wamezem`, `wadowem`, `welazem`, `wohalal`. The fifth, `wahuram`, says the quality holds in full.
 
 With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English *angry* does. So when you are unsure how strong a quality is, leave the degree word out ([when unsure](knowing.md#when-unsure)).
 

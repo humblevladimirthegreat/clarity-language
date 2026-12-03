@@ -102,7 +102,7 @@ On `/h/`, a restrictor limits the whole sentence instead of the label:
 >
 > "Azozon says untrue things as their craft."
 
-**Compare with:** *usually* / *often* is a [restrictor](restrictors.md) (`huam`, `war`): it says on which occasions the claim holds. `tha` is the type-claim (*a type who says untrue things*), which is not a practiced role.
+**Compare with:** *usually* / *often* is a [restrictor](restrictors.md) (`huam`, `war`): it says on which occasions the claim holds.
 
 #### This pair (`the`) {#reach-relative}
 

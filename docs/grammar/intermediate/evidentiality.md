@@ -222,7 +222,17 @@ Alone, `th#N` says the claim was passed on to you, without saying in what form:
 >
 > "Alazun left, as it reached me second-hand."
 
-With a channel before it, you say the form too: REPORTED (a retelling, a secondary source, or lore passed down), PATTERN (cases you know only from reports), CLUES (clues you know only from reports), DEDUCED (premises you know only from reports), or INTUITION (a gut sense formed from impressions you know only from reports). The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES, and a deduction from premises you saw yourself is plain DEDUCED.
+With a channel before it, you say the form too:
+
+| Channel | With a number after it |
+|---------|------------------------|
+| REPORTED | a retelling, a secondary source, or lore passed down |
+| PATTERN | cases you know only from reports |
+| CLUES | clues you know only from reports |
+| DEDUCED | premises you know only from reports |
+| INTUITION | a gut sense formed from impressions you know only from reports |
+
+The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES, and a deduction from premises you saw yourself is plain DEDUCED.
 
 > `zalazun thanam throdol vudurul.`
 >
@@ -275,7 +285,7 @@ Because its host is the channel, the `bl-` word is the source, not someone who r
 >
 > "Alazun tells Ahelan, according to Azozon."
 
-What you put in that `/b/` decides what it does. A person or other noun is the source: a speaker or a document on REPORTED, a screen or a recording on LIVE and MEMORY.
+What that `/b/` does depends on what you put in it. A person or other noun is the source: a speaker or a document on REPORTED, a screen or a recording on LIVE and MEMORY.
 
 **Compare with:** the source is where the claim came to you from; the claim is still yours to pass on. A numbered footnote source is `th_N`, a [label number on `/th/`](number-roles.md#number-as-stance-by-marker):
 

@@ -74,7 +74,7 @@ Keep the adjective, too. On the Joins page, one name and `zol` with nothing afte
 <a id="degree"></a>
 <!-- Agent summary: size of the gap, without a number (*far more* / *much more*, *slightly more*) = a degree word (very-and-slightly.md#grading-a-quality) immediately before the shared adjective, after `zol`; after a comparative it sizes the gap: `zazozon zalazun zol wohalal gamahum.` = Azozon is far more challenging than Alazun (`wohalal` *extremely* → *far* / *much*); `zazozon zalazun zol wamezem gamahum.` = slightly more challenging. Without the degree word, the sentence says who ranks higher and not by how much. -->
 
-*Much more* and *slightly more* add how large the gap is, without giving a number. That detail is one of the [degree words](very-and-slightly.md#grading-a-quality), which go on `/w/` right before an adjective. In a comparison it goes between `zol` and the shared adjective, and it says how big the gap between the two is. `wohalal` *extremely* says the gap is large, *far more* or *much more*:
+*Much more* and *slightly more* add how large the gap is, without giving a number. Say that with one of the [degree words](very-and-slightly.md#grading-a-quality), which go on `/w/` right before an adjective. In a comparison, the degree word goes between `zol` and the shared adjective. `wohalal` *extremely* says the gap is large, *far more* or *much more*:
 
 > `zazozon zalazun zol wohalal gamahum.`
 >
@@ -142,7 +142,7 @@ The marker goes only before `zoem`. With `zoel` you have picked an exact match, 
 
 A tie says only that the two match. It doesn't say that either one has the quality: `zazozon zalazun zoel gamahum` can describe two people who are both hardly challenging.
 
-A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`. How close the match is is already the tie's ending.
+A tie also has no gap to size, so no `/w/` word goes between the tie and the adjective, as `wohalal` does after `zol`. The tie's ending already says how close the match is.
 
 Four English sentences are close to *as … as* and take a different form:
 

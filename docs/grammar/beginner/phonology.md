@@ -82,9 +82,11 @@ Many consonants come in two versions: a **voiced** one, with your vocal cords bu
 | `y` | /j/ <IpaPlay file="Palatal_approximant.mp3" label="y" /> | *yes* | |
 | `x` | /ʒ/ <IpaPlay file="Voiced_palato-alveolar_sibilant.mp3" label="x" /> | *vision* (the *si*) | /ʃ/ <IpaPlay file="Voiceless_palato-alveolar_sibilant.mp3" label="unvoiced x" />, *shy* |
 
-The table is in alphabet order: the ten letters that start a digit come first, then `th`, `w`, `y`, `x`; the letter names page, later, gives the whole alphabet.
+The table is in alphabet order: the ten letters that start a digit come first, then `th`, `w`, `y`, `x`. The letter names page, later, gives the whole alphabet.
 
-Learn the table as two groups. Eight letters have both sounds: `b`, `d`, `g`, `h`, `z`, `v`, `th` and `x`. Ageben has no letters *p*, *t*, *k*, *s* or *f*: English writes most of their unvoiced sounds with other letters, so think of *p*, *t*, *k*, *s* and *f* as other ways to say `b`, `d`, `g`, `z` and `v`: a word is the same word whether you say its `d` and `z` as in *do* and *zoo* or as in *toe* and *sea*. The other six letters, `r`, `l`, `n`, `m`, `w` and `y`, have one sound each.
+Learn the table as two groups. Eight letters have both sounds: `b`, `d`, `g`, `h`, `z`, `v`, `th` and `x`. The other six, `r`, `l`, `n`, `m`, `w` and `y`, have one sound each.
+
+Ageben has no letters *p*, *t*, *k*, *s* or *f*. English writes most of the eight letters' unvoiced sounds with letters like those, so think of *p*, *t*, *k*, *s* and *f* as other ways to say `b`, `d`, `g`, `z` and `v`. A word is the same word whether you say its `d` and `z` as in *do* and *zoo* or as in *toe* and *sea*.
 
 ::: tip Remember
 Two letters differ from English. `x` is the sound in the middle of *vision*, never the *ks* of *box*. `y` is always the consonant of *yes*, never a vowel as in *happy*. The rest sound the way their cue words show.

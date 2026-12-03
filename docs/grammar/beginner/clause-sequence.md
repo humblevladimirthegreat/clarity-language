@@ -59,7 +59,7 @@ Use `xen` where English says *failing that* or *otherwise*:
 >
 > "Azozon walks; failing that, they run."
 
-The later clause comes into play only if the one before it fails, so exactly one of them holds, and the first is the one you prefer.
+The later clause applies only if the one before it fails, so exactly one of them holds, and the first is the one you prefer.
 
 Use `xun` where English says *and then not*:
 
