@@ -3,14 +3,14 @@ import { CLOSED } from "../closed-roots.js";
 import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
-import { enforceHolderClause } from "./enforce-holder.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforcePartnerRow, enforceSlotRow } from "./enforce-rows.js";
+import { enforceAt, enforceScope } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
-import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
+import { mixedSpanEnds } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
 import { joinHook, KIND_SERIES, RANK_SERIES, actWord } from "./series.js";
+import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense } from "./scope.js";
@@ -36,17 +36,22 @@ function isHinge(word: LexWord): boolean {
   return word.overlay?.kind === "clause_hinge";
 }
 
-/** The rows of the hooks on `-n` with no reading in a discourse slot (discourse-hooks.md#discourse). */
-const DISCOURSE_CALL_ROWS = ["hook.an", "hook.on", "hook.en", "hook.un", "hook.aon", "hook.aen"];
-
-/** Hook vowels with no reading in a placement: same-role `ae` (hooks.md), and the discourse slot's from its rows. */
-function enforceHookSlot(word: LexWord, job: HookJob | undefined): void {
+/** Hook vowels with no reading between two phrases: same-role `ae` (hooks.md). */
+function enforceHookSlot(word: LexWord, job: Extract<Unit, { kind: "hook" }>["job"]): void {
   if (word.family.kind !== "hook") return;
   const vowels = word.family.form.slice(0, -1);
   if (job === "clause" && vowels === "ae") throw new ConstructionError("hookSameRoleStack", word.raw);
-  if (job !== "discourse") return;
-  enforceSlotRow("hookDiscourseStack", word);
-  for (const id of DISCOURSE_CALL_ROWS) enforceSlotRow(id, word);
+}
+
+/** The two positions a clause's opening hooks stand at: its clause follows a clause join, or a linker. */
+type OpeningPosition = Extract<Position, "afterJoin" | "afterLinker">;
+
+/**
+ * The clause's own stance words, which a rule with the scope `clause` reads: each `/h/` unit's word, not the words of a
+ * dependent sentence inside it, which has a holder of its own (holder.md#what-the-holder-covers).
+ */
+function clauseScopeWords(clause: Clause): LexWord[] {
+  return clause.units.flatMap((unit) => (unit.kind === "h" ? [unit.unit.word] : []));
 }
 
 function isRespectively(word: LexWord): boolean {
@@ -338,7 +343,7 @@ function isBlankUnit(unit: Unit | undefined): boolean {
  * `zazozon abam zahelan vowurol.` B keeps A's letter, and a `/b/` after the word is no extra noun. With no A before it, a
  * blank B (`yel abam zar zazozon vowurol.`) takes A from the nearest phrase of its role after the pair.
  */
-function enforceSameRoleWord(units: Unit[], at: number): void {
+function enforceSameRoleWord(units: Unit[], at: number, position: Position | undefined, tables: ClassifyTables): void {
   const unit = units[at] as Extract<Unit, { kind: "hook" }>;
   const next = units[at + 1];
   const role = unitRole(next);
@@ -346,8 +351,8 @@ function enforceSameRoleWord(units: Unit[], at: number): void {
   if (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "stray" || role === "b") {
     throw new ConstructionError("sameRoleExtraNoun", run);
   }
-  // The discourse slot opens its clause, so no clause word stands before it.
-  if (unit.job === "discourse") enforcePartnerRow("sameRoleSides", { before: undefined }, run);
+  // An opening hook opens its clause, so no clause word stands before it.
+  if (position) enforceAt(position, { word: unit.word, job: unit.job, detail: run }, tables);
   if (!role) throw new ConstructionError("sameRoleSides", run);
   const before = units.slice(0, at).reverse().find((u) => unitRole(u) === role);
   const after = isBlankUnit(next) ? units.slice(at + 2).find((u) => unitRole(u) === role) : undefined;
@@ -411,13 +416,18 @@ function stackedPointBackBeforeVerb(units: Unit[], at: number): boolean {
   return !units.slice(0, at).some((u) => u.kind === "vp") && units.slice(at + 1).some((u) => u.kind === "vp");
 }
 
-function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
+/** `opening`: the position of the list's opening hooks, when it is the unit list of a clause after a clause join or a linker. */
+function enforceUnitList(units: Unit[], tables: ClassifyTables, opening?: OpeningPosition): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
   enforceRespectively(units);
   let hAsOf = 0;
   let thAsOf = 0;
+  // The opening hooks: the run of hooks the list starts with (hook-jobs.ts gives the job `discourse` only inside it).
+  const run = units.findIndex((unit) => unit.kind !== "hook");
+  const openingEnd = run < 0 ? units.length : run;
   units.forEach((unit, i) => {
+    const position = opening && i < openingEnd ? opening : undefined;
     const hosted = unit.kind === "h" ? unit.unit.hosted : undefined;
     if (unit.kind === "h" && hosted && (isStandIn(hosted.bound) || (hosted.grounds && isStandIn(hosted.grounds)))) {
       enforceHostedStandIn(units, i, unit.unit, tables);
@@ -428,7 +438,7 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
       else hAsOf += 1;
     }
     if (unit.kind === "hook" && unit.word.reading === "sameRole") {
-      enforceSameRoleWord(units, i);
+      enforceSameRoleWord(units, i, position, tables);
       return;
     }
     if (unit.kind === "hook" && unit.job === "stray") throw new ConstructionError("genitiveHost", unit.word.raw);
@@ -439,6 +449,7 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
     if (unit.kind === "hook" && !unit.zone) enforceHookStandIn(unit.word, units[i + 1]);
     if (unit.kind === "hook") enforceHookSlot(unit.word, unit.job);
+    if (unit.kind === "hook" && position) enforceAt(position, { word: unit.word, job: unit.job }, tables);
     if (unit.kind === "hook" && unit.word.ending === "r" && unit.job === "resume") {
       const next = units[i + 1];
       if (next?.kind === "np") throw new ConstructionError("hookResumeNoun", unit.word.raw);
@@ -452,6 +463,9 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
 
 /** The AST checks as one handler set over the walk ([ast-walk.ts](./ast-walk.ts)). */
 export function structureVisitor(tables: ClassifyTables, places: { seen: Set<LexWord>; shaped: Set<LexWord> }): Visitor {
+  // The clauses whose opening hooks stand after a clause join or a linker: the walk meets a clause after the body or
+  // the clause join that holds it. The same sites as `assignHookJobs` (hook-jobs.ts), where a clause join wins.
+  const opening = new WeakMap<Clause, OpeningPosition>();
   return {
     // *Respectively* (`wazem`) sits only right before a `/z/` `/d/` `/b/` join word (joins.md § Respectively).
     word(word, slot) {
@@ -476,15 +490,18 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
     enter(node) {
       switch (node.kind) {
         case "utterance":
+          // A left-edge hook is discourse glue, with no clause word before it.
           for (const hook of [node.utterance.left.hook, ...(node.utterance.left.moreHooks ?? [])]) {
-            if (hook?.reading === "sameRole") enforcePartnerRow("sameRoleSides", { before: undefined }, hook.raw);
-            if (hook) enforceHookSlot(hook, "discourse");
+            if (hook) enforceAt("leftEdge", { word: hook, job: "discourse" }, tables);
           }
           return;
+        case "body":
+          if (node.body.linker) opening.set(node.body.clause, "afterLinker");
+          return;
         case "clause":
-          enforceUnitList(node.clause.units, tables);
+          enforceUnitList(node.clause.units, tables, opening.get(node.clause));
           enforceDependentContent(node.clause);
-          enforceHolderClause(node.clause, tables);
+          enforceScope("clause", clauseScopeWords(node.clause), tables);
           return;
         case "island":
           enforceIsland(node.island, tables);
@@ -519,11 +536,14 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "clauseCoord": {
           const last = node.coord.links.at(-1);
           if (node.coord.first && last && !last.clause) throw new ConstructionError("clauseSingleItem", last.join.raw);
-          // A hook for the later clause goes after the join: an in-clause hook that ends a clause before one has nothing
-          // on its right (discourse-hooks.md#discourse-placements).
+          node.coord.links.forEach((link, i) => {
+            if (link.clause && (node.coord.first || i > 0)) opening.set(link.clause, "afterJoin");
+          });
+          // Before a join: the last unit of each clause that a clause join follows, when it is a hook (the one kind of
+          // word a row places there).
           for (const clause of [node.coord.first, ...node.coord.links.slice(0, -1).map((link) => link.clause)]) {
             const end = clause?.units.at(-1);
-            if (end?.kind === "hook" && end.job === "clause") enforceSlotRow("hookBeforeJoin", end.word);
+            if (end?.kind === "hook") enforceAt("beforeJoin", { word: end.word, job: end.job }, tables);
           }
           return;
         }
