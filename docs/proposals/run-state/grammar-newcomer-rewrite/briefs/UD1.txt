@@ -1,0 +1,122 @@
+Brief: grammar-newcomer-rewrite, unit UD1 (phase P35: style review of the grammar prose unsure-defaults.md changed)
+
+You are a fresh style-editor. You wrote none of these pages. You work in the main checkout of this
+run, /workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite (start every Bash command with `cd /workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite && ` and use absolute paths under it for Read,
+Edit and Write). No other unit is running.
+
+## What to review
+
+unsure-defaults.md ran with no style gate. The list at the end names every H2/H3 section its own commits changed
+(9eb27194 to its close, 11e9211b; subject `^unsure-defaults`), located on today's pages, as `id start-end` (1-based, end
+exclusive; ids renamed since are already mapped). Practice sections are left out, and so are the
+sections this rewrite has since redone and styled. Its changes: the middle readings on every page that teaches them, knowing.md's `#when-unsure`, each ending set's when-unsure sentence, and the unpicked marker. The list is long (46 pages), so two or three editors take it in turn. Review the listed sections only, in list
+order, one page at a time. Read each page's listed ranges as slices (one Read with offset/limit per
+section, or one per page when the ranges are close); a Read without `limit` on a page over 150
+lines is refused. `git show 11e9211b:FILE` shows the page as unsure-defaults.md left it, if you need to see what it added.
+
+## Task
+
+Wording only, against docs/meta/doc-style.md (including #tone, #say-it-once and #checklist; the
+page-kind table near its top says which rules bind which page) and the newcomer tests in
+docs/meta/grammar-docs.md#newcomer. Change no claim, rule, form, gloss, translation, heading, id or
+link target. Generated blocks, read-by blocks and tables are not reviewed.
+
+- Stage pages (beginner/, intermediate/, advanced/) and Claritish lessons (claritish/): the full
+  doc-style rules. `### Practice` sections are left out of the list and are never edited: the
+  `wording-only` check rejects any change under them. Report a Practice wording problem instead.
+- Recipe pages (english.md, say-*.md): prose lines only. Keep every table cell, form and link
+  exactly as it is.
+- Agent summaries (`<!-- Agent summary: … -->`): change one only when the prose under it changes
+  in a way the summary repeats.
+- Cheat sheets (cheat-sheets/, claritish/cheat-sheet.md): only the hand-written prose lines, and
+  only punctuation, link text, plain language and voice apply.
+  `sh /workspaces/clarity-language/.claude/worktrees/grammar-newcomer-rewrite/docs/proposals/run-state/grammar-newcomer-rewrite/prose-lines.sh FILE`
+  prints those lines (`file:line: text`), skipping generated and read-by blocks, tables and
+  component tags.
+- terminology.md comes last. If `npm run verify -- --changed` then reports `lint ageben` findings
+  on terminology.md lines you did not edit, they are known false findings of the scoped check:
+  report them and leave them.
+- An example sentence you would change, or a claim you think wrong: do not change it; report it
+  (page:line and the problem).
+- New Ageben in prose (you should need none): check it first with
+  `node scripts/parse.mjs --check-lexicon --at PAGE#ID '<a>' '<b>' …`, one batched call.
+- Sections earlier editors already styled are fine as they are: change only what breaks a rule,
+  not what you would merely phrase differently.
+
+## May edit
+
+The pages listed below, and the prose baseline when a count you lowered needs it
+(`npm run lint:prose -- --update-baseline <page>`; never let a count rise). Nothing else:
+TODO.md, data/, AGENTS.md, .claude/, docs/meta/, docs/proposals/, level reviews, the drill
+allowlist, the round-trip ratchet and every generated block are the orchestrator's. Report what
+they need instead.
+
+## Checks and limits
+
+- Verify with `npm run verify -- --changed` (Bash timeout 600000), in its own Bash call. Never run
+  the full verify, `npm run build` or a bare `npm test`. Never paste raw build output. Do not commit.
+- Turn cap: stop at the first page boundary after 40 tool calls, leave the tree green, run
+  `npm run verify -- --changed`, and report **left:** as the list numbers not done. A fresh
+  style-editor takes the rest.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls.
+  If a significant amount is left (more than a few edits, or pages you have not read yet), stop at a
+  clean point, leave the tree green, and report: done, left (as steps), files touched.
+- Batch: several Edit calls in one response when they belong together; never read a whole page.
+- The ranges are as of the briefs commit. Once you edit a page, its later ranges may shift by a
+  few lines; find the section by its heading (`grep -n '^#' FILE`).
+- Never link to a file under docs/proposals/.
+
+## Report (about 150 words)
+
+Done (list numbers reviewed, and the count of wording edits); summaries changed; recipe pages
+edited (yes/no); points outside wording you could not fix (page:line, quoted); verify line; left
+(list numbers); inefficient.
+
+## Sections (list number. page under docs/grammar/: id start-end; …)
+
+1. beginner/clause-sequence.md: clause-sequence 15-83
+2. beginner/comparatives.md: (lead) 1-18; equatives-oe-shared-scale 95-163
+3. beginner/fault.md: fault 15-70
+4. beginner/firm-soft.md: firm-or-soft-act 18-114; act-for-now 115-171
+5. beginner/hooks.md: closed-and-open-endings 158-192
+6. beginner/how-you-feel.md: feeling-word 84-129; urges 130-177; urge-landmark 178-206; feeling-about-a-thing 207-235; feeling-no-object 236-272; predicted-feeling 273-291
+7. beginner/intention.md: plan 14-73
+8. beginner/knowing.md: (lead) 1-17; may 18-46; follow-up-endings-may 47-106; when-unsure 107-144
+9. beginner/left-bound-adjectives.md: left-bound-adjectives 13-67
+10. beginner/pronouns.md: role-pointers 92-166
+11. beginner/sakes.md: met 76-96; time-horizon-endings-on-met 97-139; unmet-thu-detracts-from-the-sake 140-181; word-shape 182-229; personal-possession 230-295
+12. beginner/spans.md: loans 107-133
+13. beginner/speech-moves.md: act-word-order 158-208
+14. beginner/thanks-and-sorry.md: saying-thanks 15-66
+15. beginner/very-and-slightly.md: grading-a-quality 17-86
+16. intermediate/because-and-iff.md: closed-hinges 151-244
+17. intermediate/evidentiality.md: (lead) 1-23; evidentiality 24-119; evidence-strength 120-189; evidence-clause 379-436
+18. intermediate/feelings.md: emotion-compose 18-97; feeling-duration 98-133; feeling-whose-stake 134-168; feeling-strength 169-205
+19. intermediate/fill-ask-roles.md: fill-ask-arity 15-88
+20. intermediate/for-a-sake.md: motive-tho-time-horizon 18-91; attachment-sites 123-171; whose-stake 172-218
+21. intermediate/holder.md: holder-plans-and-motives 159-215; what-the-holder-covers 216-393
+22. intermediate/list-structure.md: (lead) 1-15; a-word-for-the-whole-list 16-121; respectively 121-185
+23. intermediate/permission-consent.md: consent 138-269
+24. intermediate/stand-in-vowels.md: (lead) 1-17; stand-in 18-175
+25. intermediate/try.md: trying 15-98
+26. intermediate/word-reach.md: whose-it-is 167-215
+27. advanced/hooked-joins.md: hooked-joins-endings 105-167
+28. advanced/special-values.md: special-values 32-330
+29. claritish/cheat-sheet.md: settled 26-38; how-you-know 39-50; sakes 73-96; feelings 97-117
+30. claritish/could-be.md: forms 18-34; endings 35-51
+31. claritish/decisions-and-tries.md: forms 18-35; endings 36-40; on-a-try 51-62
+32. claritish/feelings.md: duration 66-85
+33. claritish/how-you-know.md: forms 18-40; strength 64-90
+34. claritish/oughts-and-motives.md: endings 78-88
+35. claritish/thanks-and-sorry.md: endings 89-113
+36. claritish/wants-and-plans.md: (lead) 1-13; forms 18-31; endings 32-36; on-a-want 37-45; telling-apart 70-74; want-or-plan 75-80
+37. claritish/what-a-feeling-wants.md: forms 17-33
+38. cheat-sheets/knowing-intending.md: (lead) 1-17; stance 121-153; intending 168-215
+39. cheat-sheets/to-english.md: g-words-2 91-128; h-words-2 160-190; th-words 210-240; th-words-2 241-271; th-words-3 272-292; w-words 312-342; w-words-2 343-373; w-words-3 374-387
+40. cheat-sheets/why-allowed.md: stance-vowels 92-125; thanks-sorry 126-146; duration 180-209
+41. say-amounts.md: bar-words 424-483
+42. say-people-places.md: other-different 778-803
+43. say-questions.md: reflecting 152-190
+44. say-reasons.md: english-cues 11-86; reason-purpose-guilty 208-274; reason-nouns 387-428; biased 429-461; sake-words 709-790; trait-words 933-990; emotion-lookup 1114-1172; mixed-feelings 1173-1189; emotion-blame 1258-1286; understanding-feelings 1287-1341
+45. say-tense.md: will-want 606-705
+46. terminology.md: mood-labels 36-87; time-horizon 1049-1054
