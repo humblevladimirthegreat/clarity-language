@@ -193,7 +193,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   // A resume on another letter recasts its root (resume-sense.md#resuming-in-a-different-role: `herulor`, *that way*), glossed as
   // `←` and the root's label (glosses.md#round-trip).
   const bare = !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length && !detail.values.built;
-  // A `/h/` resume the resolver binds (`hazozor`, `h-←Azozon`) is its pronoun's resume of the thing it names, by the
+  // A `/h/` resume the resolver binds (`hazuror`, `h-←sunrise`) is its pronoun's resume of the thing it names, by the
   // name when that thing is named (pronouns.md#resume-r).
   const own = !detail.content && !detail.frames?.length && !detail.details?.length && !detail.values.built;
   // A resume of a word the reader glosses (`hewer` after `hewem`, `h-←like`) is `←` and that word's label, not its

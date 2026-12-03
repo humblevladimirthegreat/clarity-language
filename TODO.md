@@ -62,6 +62,7 @@ Finger code (experimental, docs/grammar/finger-code.md; remove the warning once 
 
 Realizer and gloss gaps (left by grammar-newcomer-rewrite; each text with its key and the phase that found it):
 -`zazozon d[thevemem zalazun vowurol] vezuyol.`: the realizer moves the stance word after the subject inside a cite, so the round trip reads *different*. Possibly a realizer bug. (P17)
+-`zanal theyomalazun thalom zuol garolem.` on stance-bars.md, a block accepted as coverage (`joinSeries:uo`, `shared:scale`): the realizer does not remake a holder word folded into a PLAN or WANT bar (newcomer-rewrite-leftovers P6)
 -examples moved inline that can go back to blocks once their gap closes:
   -`y<Wow>.` on spans.md (`edge:interjection`; P5)
   -`zazozon d[?azozon] vezuyol.`: a tone mark inside a cite does not spell back (P10)
