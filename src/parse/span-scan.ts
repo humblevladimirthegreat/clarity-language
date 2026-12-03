@@ -41,6 +41,8 @@ export function scanPairedEnd(text: string, openAt: number): number | undefined 
   }
 
   let depth = 1;
+  // Spans of the other bracket pair still open inside.
+  let otherDepth = 0;
   let i = openAt + 1;
   while (i < text.length) {
     const c = text[i]!;
@@ -62,6 +64,13 @@ export function scanPairedEnd(text: string, openAt: number): number | undefined 
       // (span-nesting.md#close-forms-complete-editorial-close-all).
       if (depth === 0 || text[i - 2] === "|") return i;
       continue;
+    }
+    if (c === "[" || c === "(") otherDepth += 1;
+    else if ((c === "]" || c === ")") && otherDepth > 0) {
+      // The close-all closes this span too when it is written on an inner span of the other pair
+      // (`d[ azozon th(hugowul |)`).
+      if (text[i - 1] === "|") return i + 1;
+      otherDepth -= 1;
     }
     i += 1;
   }

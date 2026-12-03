@@ -17,6 +17,7 @@ import { REJECTIONS, type RejectionId } from "./constructions.js";
 import { isChoiceSequenceJoin, isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
+import { segmentUtterance } from "./tokenize.js";
 import {
   B,
   Bang,
@@ -83,6 +84,19 @@ export class ConstructionError extends SentenceParseError {
     this.name = "ConstructionError";
     this.rejection = rejection;
     this.anchor = entry.anchor;
+  }
+}
+
+/**
+ * A close-all `|` closes every span still open, so a closing bracket that stands alone after one has no span to
+ * close (span-nesting.md#close-forms-complete-editorial-close-all). Runs on the text, before its words are read.
+ */
+export function enforceSpanClosers(text: string): void {
+  let closedAll = false;
+  for (const segment of segmentUtterance(text)) {
+    if (segment.kind !== "word") continue;
+    if (closedAll && /^[\])]/.test(segment.text)) throw new ConstructionError("closedSpanBracket", `"${segment.text}"`);
+    if (/\|[\])]$/.test(segment.text)) closedAll = true;
   }
 }
 

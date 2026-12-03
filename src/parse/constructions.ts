@@ -921,6 +921,7 @@ export const REJECTIONS = {
   nameInstanceSlot: { anchor: "proper-names.md#name-instance--ln", summary: "-ln (span ^@) is one thing a name applies to: it fills /z/ /d/ /b/, sets the topic on /x/, calls on /y/, or stands as a citation, never on /ɡ/ /v/ /h/ /w/ /th/, and never on a pronoun root" },
   standInRole: { anchor: "stand-in-vowels.md#stand-in", summary: "stand-ins (-rl -rm -rth -rn) fill /z/ /d/ /b/ only; there is no stand-in on /ɡ/ /h/ /w/ /th/ (such is whole-stem -r, like that is `hewem blarth`)" },
   standInClause: { anchor: "stand-in-vowels.md#stand-in", summary: "a stand-in fills a role (/z/ /d/ /b/, or bl- after a hinge), and /x/ marks no role, so there is no /x/ stand-in (xarl xorl xerl xurl, -rm); clause and is the clause join `xal` / `xan`" },
+  closedSpanBracket: { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", summary: "a close-all `|` closes every span still open, whatever its brackets, so a closing bracket after it has no span left to close (`d[ azozon th(hugowul |]`)" },
   stanceJoinNamed: { anchor: "join-limits.md#allowed-joins-by-pos", summary: "a /th/ join takes -l, -m or -r; it has no -n form" },
   sequenceSeries: { anchor: "clause-sequence.md#clause-sequence", summary: "sequence -n is on `xan` `xen` `xun` `xaen` `xuon` only; the other clause joins (`xon`, `xuan`, `xuen`, `xaon`, `xoen`) have no -n reading" },
   standInHost: { anchor: "dependents.md#dependent-clauses", summary: "a hosted stand-in is `blarl` after a listed hinge, a clues / pattern channel, like (`hewem`), or an /h/ hooked join" },

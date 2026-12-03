@@ -310,6 +310,10 @@ BracketedPayload
   // (`d[ azozon d[ abezum |]`, span-nesting.md#close-forms-complete-editorial-close-all).
   / "[" payload:$((OpaqueIsland / !"|]" .)* "|") "]" { return { bracket: "[", payload }; }
   / "(" payload:$((OpaqueIsland / !"|)" .)* "|") ")" { return { bracket: "(", payload }; }
+  // The `|` closes them whatever their brackets, so the bracket after it may be an inner span's
+  // (`d[ azozon th(hugowul |)`).
+  / "[" payload:$((OpaqueIsland / !"|)" .)* "|") ")" { return { bracket: "[", payload }; }
+  / "(" payload:$((OpaqueIsland / !"|]" .)* "|") "]" { return { bracket: "(", payload }; }
 
 // Native interiors may nest; skip opaque `<>` so `d<]>` does not close `[…]`.
 SquareInner

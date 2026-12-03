@@ -420,6 +420,12 @@ const ROWS: Row[] = [
   // A `/th/` join has no `-n` form (join-limits.md#allowed-joins-by-pos).
   { invalid: "zazozon than vehohel.", rejection: "stanceJoinNamed", valid: "zazozon thevemem thal vehohel." },
   { invalid: "zazozon thuan vehohel.", rejection: "stanceJoinNamed", valid: "zazozon thevemem thal vehohel." },
+  // A close-all `|` closes every span still open, whatever its brackets, so a closing bracket after it closes nothing
+  // (span-nesting.md#close-forms-complete-editorial-close-all).
+  { invalid: "zazozon d[ azozon th(hugowul |) alazun ] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon th(hugowul) alazun ] vezuyol." },
+  { invalid: "zazozon th( azozon d[hugowul |] alazun ) vezuyol.", rejection: "closedSpanBracket", valid: "zazozon th( azozon d[hugowul] alazun ) vezuyol." },
+  { invalid: "zazozon d[ azozon d[hugowul |] alazun ] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon d[hugowul] alazun ] vezuyol." },
+  { invalid: "zazozon d[ azozon th(hugowul |)] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon th(hugowul |) vezuyol." },
   // At the front too: `barl` right after the hook makes it an extra-noun hook, not glue (hooks.md#discourse-hooks).
   { invalid: "al barl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul barl zalazun vezuvel" },
   // The sentence after `barl` needs more than a stance word (dependents.md#hinges).
