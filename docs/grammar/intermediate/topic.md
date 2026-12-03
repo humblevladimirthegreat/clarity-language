@@ -99,7 +99,7 @@ A thing works as a topic the same way, here with `dalen`:
 >
 > "Now, about a dog: Azozon sees it. It runs. Azozon sits."
 
-With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om balen vowurol.` For *the topic's*, the word after `om` is always `balen`, whatever role the owned thing has. A person topic takes the same pronoun. After `xawan` *now, about you*, both speakers say `zalen` for the same person, because the topic was fixed to that person when it was set.
+With Azozon as the topic, *Azozon sees themself* is `xazozon zalen dalen vayebel.` (`dwuzor` still works), and *Azozon's dog walks* is `xazozon zodozel om balen vowurol.` For *the topic's*, the word after `om` is always `balen`, whatever role the owned thing has. A topic that is a person, such as the listener or the speaker, takes the same pronoun. After `xawan` *now, about you*, both speakers say `zalen` for the same person, because the topic was fixed to that person when it was set.
 
 A sentence with a [dropped subject](/no-subject#no-subject) has no `/z/` word, and it says nothing about who acted. The missing subject is never read as the topic. Here's a sentence about Alazun being seen, without `zalen` and with it:
 

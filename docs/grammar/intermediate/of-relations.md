@@ -89,7 +89,7 @@ For *a piece of* a mass, put the substance first and `gozowum` right after it. W
 
 The hand in the first example took `gobom`, because `gobom` is a part that belongs to the thing's structure, as a bone belongs to the body. `gozowum` is a piece taken off the thing, such as a slice of bread.
 
-With `gadam`, the noun before it is the vessel and the `bl-` word is the filling. Turned around, `dedudal gadam bledodal` treats the tea as the vessel and the teapot as its filling. *Tea of the teapot*, tea that is in that pot, says where the tea is, so it takes the *in* hook `al` (`al bedodal`).
+With `gadam`, the noun before it is the vessel and the `bl-` word is the filling. Turned around, `dedudal gadam bledodal` says the tea is the vessel and the teapot is its filling. *Tea of the teapot*, tea that is in that pot, says where the tea is, so it takes the *in* hook `al` (`al bedodal`).
 
 `guvam` is for a work that reproduces how a thing looks, sounds or is shaped: a photo, a recording, a model, a map, a statue, an imitation. Everything else a work conveys is `gehugom`, however the work conveys it: *a description of the house* and a character based on Alazun are both *about*. So footage of a storm is `guvam`, and a documentary about the storm is `gehugom`. A transcript is neither of the two. It is made from the speech, so it is origin, as *the sound of the drums* is: `zazozon dobonol gaham blezuyol vayebel.` is *Azozon sees the transcript of the speech*.
 

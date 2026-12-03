@@ -211,7 +211,9 @@ With `e`, the choice belongs to that party: the act is neither allowed, forbidde
 
 `e` doesn't mean the person hasn't answered yet. *No answer yet* needs no vowel: ask it (`yem zazozon vayebel dalazun hwudam.`).
 
-The ending says how binding the yes is. `-l` is a binding agreement: they signed on in advance, and withdrawing has terms. `-m` is a yes they can take back at any time. `-r` is a yes nobody said, taken as given. You can say that in Ageben, but choosing `-r` makes *I assumed* part of the sentence instead of hiding it inside *they were fine with it*. Here's Alazun's yes on `-r`, to set beside the `hwudam` sentence:
+The ending says how binding the yes is. `-l` is a binding agreement: they signed on in advance, and withdrawing has terms. `-m` is a yes they can take back at any time. `-r` is a yes nobody said, taken as given. You can say that in Ageben, but choosing `-r` makes *I assumed* part of the sentence instead of hiding it inside *they were fine with it*.
+
+Here's Alazun's yes on `-r`, to set beside the `hwudam` sentence:
 
 > `zazozon dalazun vayebel hwudar.`
 >

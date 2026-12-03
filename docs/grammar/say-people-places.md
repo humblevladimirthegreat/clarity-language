@@ -37,7 +37,7 @@ A thing can be about X too, as in *a book about Alazun*. For that, put the same 
 >
 > "Azozon sees a book about Alazun."
 
-**Compare with:** `hehugom` covers this one sentence and leaves the talk's topic alone. English *now, about Azozon* sets the [topic](/topic#topic) from here on (`xazozon`).
+**Compare with:** `hehugom` covers this one sentence and doesn't change the topic of the talk. English *now, about Azozon* sets the [topic](/topic#topic) from here on (`xazozon`).
 
 ### Which noun, with resume and kinds
 <a id="which-noun-intermediate"></a>
