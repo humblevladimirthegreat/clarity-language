@@ -169,6 +169,11 @@
   handing-over*) that misses one, and an old sentence kept beside a table that the table's own rows
   and the owner contradict (*Only roots whose everyday sense is the event work this way*). Count
   against every row, and check each kept sentence against the rows under it.
+- P30's audit (A30) found these; avoid them: a lead that says what all of a table's rows do (*either
+  confirms a reading or offers one*) when some rows are another kind (`-r` fill-asks); an owner's
+  sentence about one word (`zal`) given to a whole class it fails on (`…ual`, `…aol`); a gloss name of
+  your own where the parser's differs (`e` *or* for *or-exactly-one*); a count (*three things*) that
+  the list after it contradicts. Check each against every row or item it covers.
 - P25's full verify failed on a test that reads the order of a page's code spans (initials-docs.test.ts
   pairs each title with the next `z@_` span, and the read-by block does not name it): before you add
   or move an example, run `grep -rl '<page>.md' src --include='*.test.ts'` for a test that reads the
