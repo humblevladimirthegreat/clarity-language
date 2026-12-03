@@ -159,6 +159,9 @@
   that the page's own pattern contradicts. Where the parser's gloss of a word disagrees with the
   page's English (P26: *product* for a word the lexicon glosses *factory*), report it; do not
   respell a registered form.
+- P27's audit (A27) found this; avoid it: a grouping in your own words over a table's rows (*the last
+  two are about telling words apart*; *`rx` after a number body*) that fails on one row. Check a
+  grouping against every row it covers, or name the rows.
 - P25's full verify failed on a test that reads the order of a page's code spans (initials-docs.test.ts
   pairs each title with the next `z@_` span, and the read-by block does not name it): before you add
   or move an example, run `grep -rl '<page>.md' src --include='*.test.ts'` for a test that reads the

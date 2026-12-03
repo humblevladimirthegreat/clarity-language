@@ -65,7 +65,8 @@
   a title or official label; `roe` as the date marker *under `/h/*`); a count of steps the page's
   own pattern contradicts (A26: a cousin *two steps* away); a stale label in a table that the
   lexicon itself carries (P26: hook-compounds.md's fused verbs, logged in TODO.md): report it, do not
-  respell a registered form.
+  respell a registered form; a grouping in the writer's own words over table rows (*the last two are
+  about …*, *after A or B*) that fails on one row (A27, singability.md).
 - Report also: any pattern of invention the next phase's digest should warn against.
 - Rules: docs/meta/grammar-docs.md#newcomer and #agent-summaries; docs/meta/doc-style.md (checklist,
   tone, explain before you slogan); docs/meta/glosses.md for any new example. Open other
