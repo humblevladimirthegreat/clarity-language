@@ -22,6 +22,28 @@ A generic pronoun says *one* or *people* as a rule. A word after the join can na
 <a id="generics"></a>
 <a id="every-k"></a>
 <!-- Agent summary: *every K* = `zual` + the kind right after it on `/ɡ/` (`zual gogozel` = every cat); an item before the join is the leftover, *everything but X* (`zogozel zual`); the same `ua` join does both. Standalone `zual` = *everything* / *everyone*. `zuam` + kind = open, *every K, as far as I know* ≈ *K in general*; `zuan` + kind = the kind itself. The kind word after the `ua` join takes no `-x`. Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x` on the verb (`zual gogozel vehohelx.`). The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el bohahal vehohel.`). *No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`). Near miss: `zodozel zul`, dog before the join = *not a dog*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/joins/universals.ts)
+form u = (no English) | no job | no inventory row
+row shared.kind | partner | allowed
+  slot: g
+  partner: before {parser.KIND_SERIES} [required, adjacent]
+  at: afterListJoin
+  reads: link | key shared:kind
+  accept: zual gogozel vezuvel.
+row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
+  slot: g
+  partner: before {parser.KIND_SERIES} [forbidden, adjacent]
+  at: afterListJoin
+  predicate: enforceShared (kept as code)
+  accept: zual gogozel vezuvel.
+  reject: zual gogozelx vezuvel.
+row scope.joinSeries.u.kind | partner | allowed
+  slot: root u -l
+  partner: after g [required, adjacent]
+  reads: frame:binder | family binder | reach clause | key joinSeries:u:kind
+  accept: zul gogozel vehohel.
+-->
 
 For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`. You know `zual` from [joins](/joins#everything-ua): on its own it's *everything* or *everyone*, and one item before it is the one thing left out. The same `ua` join is in both *every cat* and *everything but the cat*, so watch which side of it the cat is on:
 
@@ -160,6 +182,15 @@ Two English forms close to *every* are said another way. Free-choice *any cat wi
 
 ### The kind itself (`zuan`) {#kind-reference}
 <!-- Agent summary: the kind itself = `zuan` + the kind after it on `/ɡ/` (`zuan gedozel gedozem.` = the dodo is extinct; `zar duan gamowol vebuyom.`): neither one member nor every member, one individual (`-n` as on a person's name). Verb and adjectives stay singular; kind word takes no `-x`; a further `/ɡ/` = property claim, never *there is …*. Test: could one member have the property? No (rare, extinct, invented) → `zuan` (`zuan guwozul guyazum.`); yes (sleepy) → `zual` / `zuam` (`zuam guwozul guzemel.`). Table: `zual gogozel` every cat, no exceptions; `zuam gogozel` cats in general; `zuan gogozel` the cat as a species; `zual gogozel` + collective `-x` on the verb = all the cats together; `zual gogozel zul` = not every cat. A cause or condition on a `zuan` clause is about the kind, not each member. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/joins/universals.ts)
+form ua = (no English) | no job | no inventory row
+row reading.kind | partner | allowed
+  slot: root ua -n
+  partner: after g [required, adjacent]
+  reads: structure | key reading:kind
+  accept: zuan gedozel gedozem.
+-->
 
 English *the dodo is extinct* and *someone invented the megaphone* are not about any one dodo or megaphone, or about every one. They are about the **kind**: the one thing that lasts while its members come and go. Write **`zuan`** and put the kind after it on `/ɡ/`, as you do after `zual`. The `-n` names the kind the way it names a person: one individual, not a set of members.
 
@@ -271,6 +302,40 @@ Once the set is named, the listener can name someone in it, which an unbounded *
 
 ### Bound tags {#bound-tags}
 <!-- Agent summary: a tag right after a `zual`, `zuam` or `zul` phrase, with or without the kind, binds = names each member in turn, not the group: `zual gogozel zwal` = every cat, each one A; a `zwar` after it = whichever cat is up. After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`); *all together* stays collective `-x` on the verb. Table: `zogozel zwal` a cat A; `zual gogozel zwal`; `zul gogozel zwal` no cat A; `zual zwal` everything, each one A; `zuam gogozel zwal`; `zwan` or a name = one fixed one. A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`). Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase carries on (`zogozel zwal vezuvel. zwar guzemel.`). A tag assigned inside the reach expires with it. Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence. Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence. Connectives: *and* / *or* = set joins, *not* = `vul` / `zul`, *if* / *only if* / *iff* = condition hinges inside the reach, *x is y* = identity. Two variables of one kind → two tags (`zual gogozel zwal dual gogozel dwol vayebel.`). A pair (`zwaor`) recalls two bound tags inside their reach. Bound tag = explicit form of the resume-after-`blarl` rule. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/joins/universals.ts)
+row resolve.tag.each | reach | allowed
+  reach: fence
+  reads: link | key anaphor:tag
+  also cites: universals-domains.md#bound-tags
+  accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
+row tagConstantBound | partner | allowed | rejects tagConstantBound
+  slot: -n
+  partner: before root ua !-n [forbidden, adjacent]
+  at: afterListJoin
+  predicate: enforceFenceTag (kept as code)
+  accept: zual gogozel zwal vezuvel.
+  reject: zual gogozel zwan vezuvel.
+row tagNegatedEvery | partner | allowed | rejects tagNegatedEvery
+  slot: *
+  partner: before root u -l [forbidden, adjacent]
+  at: afterListJoin
+  predicate: enforceFenceTag (kept as code)
+  also cites: universals-domains.md#bound-tags
+  accept: zogozel zwal vezuvel vul.
+  reject: zual gogozel zul zwal vezuvel.
+row tagBoundExpired | reach | allowed | rejects tagBoundExpired
+  reach: fence
+  predicate: enforceBindings (kept as code)
+  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags
+  accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
+  reject: zual gogozel zwal vezuvel. zwar guzemel.
+row tagBoundRebind | reach | allowed | rejects tagBoundRebind
+  reach: fence
+  predicate: enforceBindings (kept as code)
+  accept: zual gogozel zwal dual gogozel dwol vayebel.
+  reject: zual gogozel zwal dogozel dwal vayebel.
+-->
 
 In English *Every cat sleeps if it's sleepy*, the word *it* stands for each cat in turn. In Ageben a [tag](/tag-pronouns#naming-with-a-tag) can do that job. A tag is a label you choose for a person or thing, such as A, so that you can recall it later.
 

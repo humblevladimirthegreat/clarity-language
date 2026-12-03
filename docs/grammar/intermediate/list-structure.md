@@ -16,6 +16,51 @@ A word right after a list, or inside it, can describe the whole list or one item
 ### A word for the whole list {#a-word-for-the-whole-list}
 <a id="scope-fence-p-join"></a>
 <!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-` (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om bahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om bahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence (its `/b/` would end the list), so an item with its own hook goes last; if it can't (a ranked list), close it with its own `zal` first (`zodozel om bahelan zal zogozel zol garolem.` = Ahelan's dog is heavier than the cat). A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`. SHARED `/ɡ/` by join: `a` = property of each item (*both ADJ*), with `-x` collective (`zodozel zogozel zal garolemx.`); `oe`, `o` / `uo`, `ao` = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua` / `ue` = a kind (`zual godozel`). What can be SHARED: after nouns a `/ɡ/`, and an `/h/` only as a scale after `o` / `uo`, `oe` or `ao`; after verbs a `/d/` object, a recipient `/b/` or an `/h/` adverb; after adjectives nothing (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 6 (src/grammar/joins/structure.ts)
+row sentence.npCoordPart.itemHook | placement | allowed
+  slot: hook
+  template: [list] items:z|d|b+ hook:hook landmark:b join:{parser.JOIN_SERIES}
+  at: listLast
+  also cites: list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list
+  accept: zodozel zogozel om bahelan zal vowurol.
+  reject: zodozel om bahelan zogozel zal vowurol. (listHookNotLast)
+row sentence.npCoordPart.itemHookBound | placement | allowed
+  slot: b
+  template: [list] hook:hook landmark:b
+  at: hosted
+  accept: zodozel zogozel om bahelan zal vowurol.
+  reject: zodozel om bahelan zogozel zal vowurol. (listHookNotLast)
+row shared.distribute | partner | allowed
+  slot: g
+  partner: before root a {parser.JOIN_SERIES} [required, adjacent]
+  at: afterListJoin
+  reads: link | key shared:distribute
+  predicate: classifySharedRole (kept as code)
+  also cites: list-structure.md#a-word-for-the-whole-list
+  accept: zodozel zogozel zal gamahum.
+row shared.scale | partner | allowed
+  slot: g|h
+  partner: before {parser.SCALE_SERIES} [required, adjacent]
+  at: afterListJoin
+  reads: link | key shared:scale
+  predicate: classifySharedRole (kept as code)
+  accept: zodozel zogozel zol garolem.
+row shared.equative | partner | allowed
+  slot: g|h
+  partner: before root oe {parser.JOIN_SERIES} [required, adjacent]
+  at: afterListJoin
+  reads: link | key shared:equative
+  predicate: classifySharedRole (kept as code)
+  accept: zodozel zogozel zoel garolem.
+row shared.ordinary | partner | allowed
+  slot: g
+  partner: before {parser.JOIN_SERIES} [required, adjacent]
+  at: afterListJoin
+  reads: link | key shared:ordinary
+  predicate: classifySharedRole (kept as code)
+  accept: zodozel zogozel zel garolem.
+-->
 
 When an adjective or extra noun is meant for the whole list (*both challenging*, *Azozon's dog and cat*), write it immediately after the join word. A word in that spot is called **SHARED**: it describes each member of the list, so you write it once for all of them. A modifier that belongs to one item stays on that item instead, after its noun. Compare where `gamahum` sits in these two:
 
@@ -120,6 +165,50 @@ Any other `/h/` after a join is an ordinary adverb on the verb, as `hahunom` is 
 
 ### Respectively (`wubam`) {#respectively}
 <!-- Agent summary: two `a` lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before the `a` join word (`-l` or `-m`) of either list: the lists pair by position (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.` = `zazozon zalazun wubam zal dogozel dodozel dal vayebel.` = Azozon saw the cat, Alazun the dog; swap the two objects and the pairs swap). `wubam` on both lists means the same (`zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`). With a list of adjectives, `wubam` goes on the adjective list. Partner = another `a` list in the same clause with the same number of items. `wubam` goes nowhere else, and no other `/w/` word goes before a join word. The lists can differ in role: adjectives (`zazozon zalazun zal gelazem gamezem wubam gal.`) or verbs (`zazozon zalazun zal vowurol veruvol wubam val.`) pair with the subject list. Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own. Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item (`zazozon zalazun zal gewem blagayul guzemel wubam gal.` = Azozon is like the guard, Alazun is sleepy); with no closing `gal` the row is not a list (`zazozon zalazun zal gewem blagayul guzemel.` = both are like the sleepy guard). Cue: same root as `ubal` *socks*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 6 (src/grammar/joins/structure.ts)
+form wubam = respectively | no job | set overlay.pairing
+form wohevem = UNPICKED | no job | set overlay.unpicked
+row overlay.ubam.w | word | allowed
+  slot: w root ubam {overlay.pairing}
+  reads: link | key overlay:pairing:w
+  also cites: list-structure.md#respectively, list-structure.md#respectively
+  accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
+row sentence.vJoinClose.W | placement | allowed
+  slot: w {overlay.pairing}
+  template: [list] items:v+ pairing:(w {overlay.pairing}) join:(v {parser.JOIN_SERIES})
+  at: listLast
+  accept: zazozon zalazun zal vowurol veruvol wubam val.
+row sentence.gJoinClose.W | placement | allowed
+  slot: w {overlay.pairing}
+  template: [list] items:g+ pairing:(w {overlay.pairing}) join:(g {parser.JOIN_SERIES})
+  at: listLast
+  also cites: list-structure.md#respectively
+  accept: zazozon zalazun zal gelazem gamezem wubam gal.
+row joinDetail | partner | allowed | rejects joinDetail
+  slot: w {overlay.pairing}
+  partner: after root a {parser.JOIN_SERIES} -l|m [required, adjacent]
+  at: listLast
+  predicate: enforceRespectively (kept as code)
+  also cites: list-structure.md#respectively, list-structure.md#respectively
+  accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
+  reject: zazozon zalazun zal dogozel dodozel wubam del vayebel.
+row unpickedJoin | partner | allowed | rejects unpickedJoin
+  slot: w {overlay.unpicked}
+  partner: after root oe {parser.JOIN_SERIES} -m [required, adjacent]
+  at: listLast
+  predicate: isUnpickedJoinHost (kept as code)
+  accept: zazozon zalazun wohevem zoem gamahum.
+  reject: zazozon zalazun wohevem zal vowurol.
+row respectivePartner | partner | allowed | rejects respectivePartner
+  slot: w {overlay.pairing}
+  at: listLast
+  count: 2 or more of root a {parser.JOIN_SERIES} in unitList
+  predicate: enforceRespectively (kept as code)
+  also cites: list-structure.md#respectively
+  accept: zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
+  reject: zazozon zalazun zahelan zal dogozel dodozel wubam dal vayebel.
+-->
 
 Two *and*-lists in one clause do not say who goes with what. `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of one of the two lists. (cue: same root as `ubal` *socks*: socks sort into matched pairs, and `wubam` matches each item to its partner)
 
