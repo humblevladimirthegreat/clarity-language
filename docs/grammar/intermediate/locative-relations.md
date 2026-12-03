@@ -17,6 +17,27 @@ Hooks already give you *in*, *from*, and *toward*; the other places on this page
 
 ### Between, across, around {#locative-relations}
 <!-- Agent summary: *in* / *on* / *at* / *from* / *toward* / *through* / *out of* = extra-noun hooks (hook + landmark in a plain `/b/` word). From and to = one hook per landmark, source before goal (`zazozon ul bezahol vowurol oel bedavol.`; with goal hook `el`, `zazozon ul bohahal vowurol el bezahol.` = to a station; with `al`, `zalazun ual bohahal veruvol al bedavol.` = into a train). The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading. Hook on a noun = *the guard in a bank*, no *who*-clause (`zagayul al babahal vehohel.`). *Between*, *across*, *around* = relation root + landmark in a `bl-` word right after it, the shape of `hewem` + `bl-`; `/h/` form on the verb, `/ɡ/` form on a noun. `hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-` (`zalazun vehohel hedam bledavol blezahol bal.`, `zazozon gedam bledavol blezahol bal vehohel.`). Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark; a join with no items before it takes `bl-` itself (`hewem blar`, `hewem blal`). `hohom` / `gohom` across: edge to far edge (street, river) vs hook `uel` through the inside (crowd, tunnel): `zazozon vowurol hohom blezahol.` vs `zazozon vowurol uel bezahol.`. `hevam` / `gevam` around: on all sides of one landmark (`zogozelx vehohel hevam bledavol.`) vs `em` near = only close (`zogozelx vehohel em bedavol.`). Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel. A `/b/` word with no relation word before it = the recipient. Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 4 (src/grammar/join-relations.ts)
+row sentence.hUnitRule.boundJoinTail | placement | allowed
+  slot: h|th
+  template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
+  accept: zazozon han blalazun blahelan bal vowurol.
+  reject: zazozon han blalazun blahelan vowurol. (blNoHost)
+row sentence.gPackage.boundJoinTail | placement | allowed
+  slot: g
+  template: [list] host:g first:b members:b* join:(b {parser.JOIN_SERIES})
+  accept: zugedal gan bluwedal blugedam bal.
+  reject: zugedal gan bluwedal blugedam. (blNoHost)
+row sentence.boundJoinTail.B | placement | allowed
+  template: [list] members:b*
+  accept: zugedal gan bluwedal blugedam bal.
+  reject: zazozon han blalazun bahelan bal vowurol. (blListItem)
+row sentence.boundJoinTail.JoinB | placement | allowed
+  template: [list] join:(b {parser.JOIN_SERIES})
+  accept: zugedal gan bluwedal bal.
+  reject: zugedal gan bluwedal blugedam. (blNoHost)
+-->
 
 English says where someone is or moves with small words such as *in*, *from*, *toward*, and *between*. The everyday ones, *in* / *on* / *at* / *from* / *toward* / *through* / *out of*, are [extra-noun hooks](/extra-noun-hooks#extra-noun-intermediate): a hook, then the landmark in a `/b/` word. *Between*, *across*, and *around* each need a root instead, with the landmark after it.
 

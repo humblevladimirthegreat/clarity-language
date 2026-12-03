@@ -119,7 +119,7 @@ rows: 8 (src/grammar/numeric-prefixes.ts)
 row numeric.body.infinity | word | allowed
   slot: *
   reads: structure | key lexReading:number
-  also cites: numeric-derivation.md#limit-polarity-stage
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense
   accept: zrawaxolamal vayebel.
 row numeric.body.grain | word | allowed
   slot: *
@@ -145,10 +145,12 @@ row numeric.body.telos | word | allowed
 row numeric.body.poly | word | allowed
   slot: *
   reads: structure | key lexReading:number
+  also cites: numeric-derivation.md#limit-polarity-stage
   accept: zraxehaham vayebel.
 row numeric.body.de | word | allowed
   slot: *
   reads: structure | key lexReading:number
+  also cites: numeric-derivation.md#limit-polarity-stage
   accept: zazozon vruxonom.
 -->
 
@@ -207,6 +209,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
   slot: *
   reads: structure | key lexReading:number
+  also cites: numeric-derivation.md#quasi-with-a-number-of-parts
   accept: zruwudoxewum vayebel.
 -->
 
@@ -504,6 +507,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
   slot: *
   reads: structure | key lexReading:number
+  also cites: numeric-derivation.md#label-code-sense
   accept: zrexubewal vayebel.
 -->
 

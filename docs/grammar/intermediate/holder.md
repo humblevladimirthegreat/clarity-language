@@ -230,7 +230,7 @@ row holderHost | word | allowed | rejects holderHost
   reject: zalazun thagomazozon vudurul. (holderHost)
 row holderTwice | partner | allowed | rejects holderTwice
   slot: th +x
-  partner: both th +x [forbidden, not adjacent]
+  partner: both th +x [forbidden, not adjacent] in clause
   reach: clause
   accept: zalazun theyomazozon vudurul.
   reject: zalazun theyomazozon thebamalazun vudurul. (holderTwice)

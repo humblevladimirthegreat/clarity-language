@@ -13,7 +13,7 @@ Inbound links: npm run page-refs -- join-relations.md
 ### Join-relations {#join-relations}
 <!-- Agent summary: join-relation = adjective `g` or adverb `h` + join vowel (same ten as the list verbs) + `-n`, then right away one `/b/` word (a `bl-` word) naming the extra thing; keep the pair together. `gan` + `/b/` describes a noun (`zugedal gan bluwedal.`); `han` + `/b/` = one adverb (`zazozon han blalazun vowurol.`), placed wherever an adverb goes, the `bl-` word right after `han` (`zazozon vowurol han blalazun.` = the same). Any join-relation can stand with no `/b/` word; the extra thing is then left unstated (`zugedal gan`; `zazozon han vowurol.`). The pair is optional: unsure which of the ten fits → leave it out. `-n` here marks no name; associative group → noun `-x` on the `/b/` word. Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol.`); unnamed member or none → a standalone `/b/` join (`zugedal gan blar.`, `zugedal guan blal.`). Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing. Close pairs: `zugedal gun blumudel.` / `zugedal guan blumudel.`; `zugedal guan bluwedal.` / `zugedal guen bluwedal.`; `zuhunam gen blazozon.` / `zuhunam gaen blazozon.`; `zobeval gon blurewem.` / `zobeval gaon blurewem.` Near misses: a tool = hook `aol` + `/b/` (`zazozon vuruyel aol bohowel.`), not `han`; *on behalf of* = proxy `hanem`, not `hen`; *against* a party = hook `uol`, not `hun`; adjective joins `gal` / `gam` / `gar` close a list and take no `/b/` word; *including* as an afterthought = hook `al` between same-role phrases (`zuhunam al zazozon vowurol.`); *like* = `gewem` / `hewem`, not `goen` / `hoen`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 8 (src/grammar/join-relations.ts)
+rows: 4 (src/grammar/join-relations.ts)
 form gan / han = including | job include | set overlay.joinRelation
 form gon / hon = prioritizing | job prioritize | set overlay.joinRelation
 form gaon / haon = starting-with | job startWith | set overlay.joinRelation
@@ -31,7 +31,7 @@ row token.joinRelationG | word | allowed
   reads: detail:relation | edge lexReading:joinRelation | job from the word's row | attaches to the noun
   compare: bySpelling
   solve: takes lexReading:joinRelation | no rule of its own
-  also cites: join-relations.md#join-relations
+  also cites: join-relations.md#join-relations, join-relations.md#join-relations
   accept: zugedal gan bluwedal.
   reject: zugedal gin bluwedal.
 row token.joinRelationH | word | allowed
@@ -44,24 +44,6 @@ row token.joinRelationH | word | allowed
   also cites: join-relations.md#join-relations, join-relations.md#join-relations
   accept: zazozon han blalazun vowurol.
   reject: zazozon han vowurol blalazun. (blNoHost)
-row sentence.hUnitRule.boundJoinTail | placement | allowed
-  slot: h|th
-  template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
-  accept: zazozon han blalazun blahelan bal vowurol.
-  reject: zazozon han blalazun blahelan vowurol. (blNoHost)
-row sentence.gPackage.boundJoinTail | placement | allowed
-  slot: g
-  template: [list] host:g first:b members:b* join:(b {parser.JOIN_SERIES})
-  accept: zugedal gan bluwedal blugedam bal.
-  reject: zugedal gan bluwedal blugedam. (blNoHost)
-row sentence.boundJoinTail.B | placement | allowed
-  template: [list] members:b*
-  accept: zugedal gan bluwedal blugedam bal.
-  reject: zazozon han blalazun bahelan bal vowurol. (blListItem)
-row sentence.boundJoinTail.JoinB | placement | allowed
-  template: [list] join:(b {parser.JOIN_SERIES})
-  accept: zugedal gan bluwedal bal.
-  reject: zugedal gan bluwedal blugedam. (blNoHost)
 row overlay.joinRelation.g | word | allowed | each member of overlay.joinRelation
   slot: g {overlay.joinRelation}
   reads: detail:relation | edge lexReading:joinRelation | job from the word's row | key overlay:join_relation:g | attaches to the noun

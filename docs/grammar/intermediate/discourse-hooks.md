@@ -177,7 +177,8 @@ form ue = (no English) | no job | no inventory row
 form ao = (no English) | no job | no inventory row
 form ae = (no English) | no job | no inventory row
 row hookDiscourseStack | placement | allowed | rejects hookDiscourseStack
-  slot: root oe ; root ua ; root uo ; root ue ; root ao -r ; root ae -r
+  slot: root oe job discourse ; root ua job discourse ; root uo job discourse ; root ue job discourse ; root ao -r job discourse ; root ae -r job discourse
+  at: leftEdge, afterJoin, afterLinker
   accept: aol zalazun vezuvel.
   reject: oel zalazun vezuvel.
 -->
@@ -253,8 +254,9 @@ row sentence.hookUnit.SecondHook | placement | allowed
   predicate: hookJob (kept as code)
   accept: zazozon vowurol xam al el zalazun vezuvel.
 row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
-  slot: !-r
+  slot: !-r job clause
   template: [clause] body:…+ hook:{closed.discourseHook} join:x
+  at: beforeJoin
   accept: zazozon vowurol xam al zalazun vezuvel.
   reject: zazozon vowurol al xam zalazun vezuvel.
 -->

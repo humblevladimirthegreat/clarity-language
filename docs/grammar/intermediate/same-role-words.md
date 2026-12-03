@@ -52,7 +52,10 @@ A same-role word said on its own, as a one-word reply, is its root's citation: `
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/discourse-hooks.ts)
 row sameRoleSides | partner | allowed | rejects sameRoleSides
+  slot: job discourse
   partner: before * [required, adjacent]
+  at: leftEdge, afterJoin, afterLinker
+  predicate: isSameRoleWord (kept as code)
   accept: zazozon abam zahelan vowurol.
   reject: abam zahelan zazozon vowurol.
 -->
