@@ -23,7 +23,7 @@ const tables = createClassifyTables(
 );
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
-const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "holderTwice", "hookDiscourseStack", "hook.an", "hook.on", "hook.en", "hook.un", "hook.aon", "hook.aen", "hookBeforeJoin", "sameRoleSides"];
+const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides"];
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
 const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
@@ -43,9 +43,7 @@ function rejectionOf(text: string): string | undefined {
 describe("enforce-rows: the rows' witnesses", () => {
   for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS]) {
     const row = rows.find((r) => r.id === id);
-    // The -n hook rows (`hook.an`, …) share one rejection id.
-    const rejection = id.startsWith("hook.") ? "discourseHookCall" : id;
-    it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, rejection));
+    it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, id));
     if (!row) continue;
     for (const text of row.accept) it(`${id} accepts ${text}`, () => assert.equal(rejectionOf(text), undefined));
     for (const reject of row.reject) {
