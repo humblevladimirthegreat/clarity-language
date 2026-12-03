@@ -1316,7 +1316,7 @@
     ]
   },
   "src/interpret/read-clauses.test.ts": {
-    "hash": "0e4503ad00f4",
+    "hash": "aaf9e43c853b",
     "reads": []
   },
   "src/interpret/read-reply.test.ts": {
@@ -1577,7 +1577,7 @@
     "reads": []
   },
   "src/parse/classify.test.ts": {
-    "hash": "08d76c07d5ee",
+    "hash": "ca894133832b",
     "reads": []
   },
   "src/parse/cli-args.test.ts": {
@@ -1649,7 +1649,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "526bb7feaa75",
+    "hash": "9f5240a6d056",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -1659,7 +1659,7 @@
     "reads": []
   },
   "src/parse/parse.test.ts": {
-    "hash": "672300b080d6",
+    "hash": "87ea59e8c069",
     "reads": []
   },
   "src/parse/resolve.test.ts": {
