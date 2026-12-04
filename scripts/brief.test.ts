@@ -1,0 +1,324 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import {
+  briefText,
+  DEFAULT_RESERVED,
+  jobsFor,
+  linkedSections,
+  procedureLines,
+  reservedLines,
+  stubFiles,
+  TURN_CAP,
+  unitWarnings,
+} from "./brief.ts";
+import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
+
+const PHASED = `# A plan
+
+## Design
+
+### The widget
+<a id="widget"></a>
+
+The widget does one thing.
+
+#### Its flag
+
+It takes \`--flag\`.
+
+### Other
+
+Not linked.
+
+## Implementation plan
+
+### Phases
+
+- **Phase 1, the widget.** Wave: A1, A2 (only when asked), A3. After the merge, O1 (*orchestrator*). Tail: S1, the style gate.
+- **P2, the rest.** Wave: B1.
+- **Phase 3, no workers.** No wave: O2 (*orchestrator*) does it.
+
+### Units
+
+**A1 The widget.**
+Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`. Procedure [proposals.md](../../meta/procedures/proposals.md#running-with-subagents) (*Running with subagents*, step 2) and [code-layout.md](../../meta/code-layout.md#browser-entries).
+Build [the widget](#the-widget), and see [its flag](#its-flag) and [the note](#note).
+(1) The parser.
+(2) The CLI.
+(3) The test.
+**May edit:** \`src/widget.ts\` (new), \`src/widget.test.ts\`, \`docs/proposals/x.md\`.
+
+**A2 Docs.**
+Agent \`proposal-worker\`, effort \`high\`.
+Write the page.
+**May edit:** \`docs/grammar/widget.md\`, \`src/widget.ts\` (that line only).
+
+**A3 Research.**
+Agent \`proposal-worker\`, \`model: opus\`.
+Look around.
+
+**O1 Merge** (*orchestrator*).
+**May edit:** \`AGENTS.md\`.
+
+**S1 Style gate.**
+Agent \`style-editor\`, \`model: fable\`, effort \`high\`. No procedure.
+**May edit:** the changed sections.
+
+**B1 Later.**
+Agent \`proposal-worker\`, \`model: sonnet\`, effort \`low\`.
+1. One thing.
+**May edit:** none.
+
+### Rule digest (pasted into every brief)
+
+> - Read \`AGENTS.md\` first.
+> - Reserved (the orchestrator's): \`AGENTS.md\`, this proposal, and every file on another wave unit's list.
+> - Report: **done**, **left**.
+
+<a id="note"></a>**A note.** It says one thing.
+
+More of the note.
+
+<a id="other-note"></a>**Another.**
+`;
+
+const NO_WAVE = `# Small plan
+
+## Implementation plan
+
+### Phases
+
+- **One session.** Everything at once.
+
+### Units
+
+**U1 First.**
+Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`.
+**May edit:** \`a.ts\`.
+
+**U2 Second.**
+Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`.
+**May edit:** \`b.ts\`.
+
+**O1 Close** (*orchestrator*).
+**May edit:** \`AGENTS.md\`.
+
+### Rule digest
+
+> - Do the work.
+`;
+
+const unit = (id: string, over: Partial<PlanUnit> = {}): PlanUnit => ({
+  id,
+  paragraph: `**${id} X.**`,
+  agentLine: "Agent `proposal-worker`, `model: opus`, effort `high`.",
+  items: [],
+  mayEdit: [],
+  orchestrator: false,
+  ...over,
+});
+
+describe("parsePlan", () => {
+  const plan = parsePlan(PHASED);
+
+  it("reads phases with their wave and tail, dropping parentheticals and non-IDs", () => {
+    assert.deepEqual(plan.phases, [
+      { id: "1", wave: ["A1", "A2", "A3"], tail: ["S1"] },
+      { id: "2", wave: ["B1"], tail: [] },
+      { id: "3", wave: [], tail: [] },
+    ]);
+    assert.equal(plan.hasWaveLine, true);
+    assert.equal(findPhase(plan, "P1")?.id, "1");
+    assert.equal(findPhase(plan, "2")?.id, "2");
+    assert.equal(findPhase(plan, "4"), undefined);
+  });
+
+  it("reads units: agent line, items, May edit list, orchestrator mark", () => {
+    const a1 = plan.units.find((u) => u.id === "A1")!;
+    assert.match(a1.agentLine, /^Agent `proposal-worker`/);
+    assert.equal(a1.items.length, 3);
+    assert.deepEqual(a1.mayEdit, ["src/widget.ts", "src/widget.test.ts", "docs/proposals/x.md"]);
+    assert.equal(plan.units.find((u) => u.id === "A3")!.mayEdit, null);
+    assert.deepEqual(plan.units.find((u) => u.id === "B1")!.mayEdit, []);
+    assert.deepEqual(plan.units.find((u) => u.id === "B1")!.items, ["1. One thing."]);
+    assert.equal(plan.units.find((u) => u.id === "O1")!.orchestrator, true);
+    assert.equal(a1.paragraph.split("\n")[0], "**A1 The widget.**");
+  });
+
+  it("reads the digest blockquote and its Reserved line", () => {
+    assert.match(plan.digest!.text, /^> - Read `AGENTS.md` first\.\n/);
+    assert.match(plan.digest!.text, /\*\*done\*\*, \*\*left\*\*\.$/);
+    assert.match(plan.digest!.reserved!, /^Reserved \(the orchestrator's\): `AGENTS.md`/);
+  });
+
+  it("gives a plan with no wave line one wave of every unit not marked orchestrator", () => {
+    const small = parsePlan(NO_WAVE);
+    assert.equal(small.hasWaveLine, false);
+    assert.deepEqual(small.phases, [{ id: "1", wave: ["U1", "U2"], tail: [] }]);
+    assert.deepEqual(
+      jobsFor(small, "P1", []).map((j) => [j.unit.id, j.tail]),
+      [
+        ["U1", false],
+        ["U2", false],
+      ],
+    );
+    assert.equal(small.digest!.reserved, null);
+  });
+});
+
+describe("linked sections", () => {
+  const plan = parsePlan(PHASED);
+  const a1 = plan.units.find((u) => u.id === "A1")!;
+  const { sections, missing } = linkedSections(PHASED, a1);
+
+  it("resolves a heading to the next heading of the same or a higher level, keeping subheadings below it", () => {
+    const widget = sections.find((s) => s.id === "the-widget")!;
+    assert.equal(widget.heading, "The widget");
+    assert.match(widget.text, /The widget does one thing\.\n\n#### Its flag\n\nIt takes `--flag`\.$/);
+    assert.doesNotMatch(widget.text, /Not linked/);
+  });
+
+  it("drops a section inside one already linked", () => {
+    assert.deepEqual(
+      sections.map((s) => s.id),
+      ["the-widget", "note"],
+    );
+    assert.deepEqual(missing, []);
+  });
+
+  it("resolves an <a id> that opens a paragraph, to the next <a id> or heading", () => {
+    const note = sections.find((s) => s.id === "note")!;
+    assert.equal(note.text, "**A note.** It says one thing.\n\nMore of the note.");
+  });
+
+  it("reports an id that names nothing", () => {
+    const lost = unit("Z1", { paragraph: "**Z1 Lost.** See [nowhere](#nowhere)." });
+    assert.deepEqual(linkedSections(PHASED, lost).missing, ["nowhere"]);
+  });
+});
+
+describe("warnings", () => {
+  const plan = parsePlan(PHASED);
+  const wave = jobsFor(plan, "1", [])
+    .filter((j) => !j.tail)
+    .map((j) => j.unit);
+  const get = (id: string): PlanUnit => plan.units.find((u) => u.id === id)!;
+
+  it("split: more than two items and more than one file outside docs/proposals/", () => {
+    assert.ok(unitWarnings(get("A1"), []).includes("split"));
+    const two = unit("X1", { items: ["(1) a", "(2) b", "(3) c"], mayEdit: ["a.ts", "docs/proposals/p.md"] });
+    assert.deepEqual(unitWarnings(two, []), []);
+  });
+
+  it("shared: a file on two wave units' lists", () => {
+    assert.deepEqual(
+      unitWarnings(get("A1"), wave).filter((w) => w.startsWith("shared")),
+      ["shared src/widget.ts (A2)"],
+    );
+    const dir = unit("D1", { mayEdit: ["src/"] });
+    assert.deepEqual(unitWarnings(dir, [dir, get("A1")]), [
+      "shared src/ (A1)",
+    ]);
+  });
+
+  it("shape: no May edit line, or an agent line without model or effort", () => {
+    assert.deepEqual(unitWarnings(get("A3"), []), ["shape: no May edit line", "shape: agent line without effort"]);
+    assert.deepEqual(unitWarnings(get("A2"), []), ["shape: agent line without model"]);
+    assert.deepEqual(unitWarnings(get("B1"), []), []);
+  });
+});
+
+describe("the brief's parts", () => {
+  const plan = parsePlan(PHASED);
+  const jobs = jobsFor(plan, "P1", []);
+  const a1 = jobs.find((j) => j.unit.id === "A1")!;
+
+  it("briefs the wave, then the tail", () => {
+    assert.deepEqual(
+      jobs.map((j) => [j.unit.id, j.tail]),
+      [
+        ["A1", false],
+        ["A2", false],
+        ["A3", false],
+        ["S1", true],
+      ],
+    );
+    assert.deepEqual(
+      jobsFor(plan, null, ["B1"]).map((j) => j.wave.map((u) => u.id)),
+      [["B1"]],
+    );
+  });
+
+  it("Reserved: the other wave units' files, the digest's line and the plan's path", () => {
+    const lines = reservedLines(plan, a1.unit, a1.wave, "docs/proposals/ready/a.md");
+    assert.deepEqual(lines.slice(2), [
+      "- the other wave units' files: `docs/grammar/widget.md`, `src/widget.ts`",
+      "- from the plan's digest: `AGENTS.md`, this proposal, and every file on another wave unit's list.",
+      "- this proposal is `docs/proposals/ready/a.md`",
+    ]);
+    const small = parsePlan(NO_WAVE);
+    const u1 = jobsFor(small, "1", [])[0]!;
+    assert.deepEqual(reservedLines(small, u1.unit, u1.wave, "p.md").slice(2), [
+      "- the other wave units' files: `b.ts`",
+      `- the registry files: ${DEFAULT_RESERVED}`,
+    ]);
+  });
+
+  it("procedure: each linked file with its headings, or the line's own words", () => {
+    const lines = procedureLines(a1.unit.agentLine, "docs/proposals/ready", "/wt");
+    assert.equal(lines.length, 2);
+    assert.match(lines[0]!, /^- `docs\/meta\/procedures\/proposals\.md`, \*Running with subagents\*, step 2: list its headings with `npm run -s outline -- <wt>\/docs\/meta\/procedures\/proposals\.md`/);
+    assert.match(lines[1]!, /^- `docs\/meta\/code-layout\.md`, `#browser-entries`: /);
+    assert.deepEqual(procedureLines(plan.units.find((u) => u.id === "S1")!.agentLine, "d", null), ["No procedure."]);
+  });
+
+  it("puts the nine parts in order, with no worktree for a tail unit", () => {
+    const text = briefText({
+      planName: "a",
+      unit: a1.unit,
+      worktree: "/wt/A1",
+      stubs: ["/wt/A1/src/widget.ts"],
+      linked: linkedSections(PHASED, a1.unit).sections,
+      procedure: ["- proc"],
+      reserved: ["You may not edit these files:"],
+      digest: plan.digest!.text,
+      notes: "Probe said yes.\n",
+    });
+    const order = [
+      "# Brief: A1, a",
+      "Read `/wt/A1/src/widget.ts` now, before anything else.",
+      "## Worktree",
+      "every Read, Edit and Write path starts `/wt/A1/`",
+      "## Your unit (from the proposal)",
+      "## Linked sections",
+      "### The widget",
+      "## Procedure",
+      "## Reserved",
+      `## Turn cap\n\n${TURN_CAP}`,
+      "\n## Rule digest\n",
+      "## Orchestrator notes\n\nProbe said yes.\n",
+    ].map((part) => text.indexOf(part));
+    assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)), String(order));
+    const tail = briefText({ planName: "a", unit: a1.unit, worktree: null, stubs: [], linked: [], procedure: [], reserved: [], digest: null, notes: null });
+    assert.doesNotMatch(tail, /## Worktree|## Linked sections|## Orchestrator notes|Read `/);
+  });
+});
+
+describe("stubs", () => {
+  it("lists the May edit files that exist with at most 20 lines", () => {
+    const root = mkdtempSync(join(tmpdir(), "brief-"));
+    try {
+      mkdirSync(join(root, "src"));
+      writeFileSync(join(root, "src/short.ts"), "a\nb\nc\n");
+      writeFileSync(join(root, "src/long.ts"), Array.from({ length: 30 }, (_, i) => `line ${i}`).join("\n") + "\n");
+      assert.deepEqual(stubFiles(["src/short.ts", "src/long.ts", "src/missing.ts", "src/"], root), [join(root, "src/short.ts")]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

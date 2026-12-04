@@ -1,0 +1,276 @@
+#!/usr/bin/env tsx
+/**
+ * Writes subagent briefs from a proposal's plan (docs/meta/procedures/proposals.md, *Running with subagents*, step 2).
+ *
+ *   npm run -s brief -- PLAN --phase ID --write DIR [--notes DIR]
+ *   npm run -s brief -- PLAN UNIT… --write DIR [--notes DIR]
+ *   npm run -s brief -- PLAN UNIT
+ *
+ * With `--phase` (`1` or `P1`) it writes `DIR/brief-<ID>.md` for each unit of the phase's wave and its tail;
+ * with unit IDs, for those units. It prints one line per brief: the path, its size in lines, and its
+ * warnings (`split`, `shared`, `shape`), which go on that line only, never into the brief. Without
+ * `--write` it prints one brief to stdout, for a person; an executor never prints a finished brief.
+ *
+ * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
+ * exists in the unit's worktree, or in the checkout before `unit-worktree add`); the worktree path, from
+ * the same function `npm run -s unit-worktree -- path <ID>…` calls, for the whole wave at once, and its
+ * path rules (a tail unit gets none); the unit's paragraph; each same-page section it links to; the
+ * procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
+ * digest; and `--notes DIR/<ID>.md` when it exists, under *Orchestrator notes*.
+ */
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  findPhase,
+  parsePlan,
+  resolveSection,
+  sameLinks,
+  type LinkedSection,
+  type Plan,
+  type PlanUnit,
+} from "./lib/brief-plan.ts";
+import { checkoutRoot, unitPaths, UnitWorktreeError } from "./unit-worktree.ts";
+
+/** A **May edit** file this short counts as a stub the worker must Read before its first Write. */
+export const STUB_MAX_LINES = 20;
+
+export const TURN_CAP =
+  "At 40 tool calls the call hook reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. When you stop, leave the tree green and report **left:** and **read:**.";
+
+/** The registry files step 2 of *Running with subagents* reserves when the digest names none. */
+export const DEFAULT_RESERVED =
+  "the lexicon CSVs, `word-slots.csv`, `docs/meta/interpreter.md`, `docs/meta/design-decisions.md`, `docs/meta/unassigned-reserved.md`, the drill allowlist, level reviews, the round-trip ratchet, `scripts/lib/test-doc-reads.json`, `AGENTS.md`";
+
+const USAGE = "usage: npm run -s brief -- PLAN (--phase ID | UNIT…) [--write DIR] [--notes DIR]";
+
+/** Lines in a file's text, not counting a final newline. */
+export function lineCount(text: string): number {
+  return text === "" ? 0 : text.replace(/\n$/, "").split("\n").length;
+}
+
+/** The **May edit** files that exist under `base` as files of at most STUB_MAX_LINES lines, as absolute paths. */
+export function stubFiles(files: readonly string[], base: string): string[] {
+  return files
+    .map((file) => join(base, file))
+    .filter((path) => existsSync(path) && statSync(path).isFile() && lineCount(readFileSync(path, "utf8")) <= STUB_MAX_LINES);
+}
+
+const outsideProposals = (file: string): boolean => !file.startsWith("docs/proposals/");
+
+const overlaps = (a: string, b: string): boolean =>
+  a === b || (a.endsWith("/") && b.startsWith(a)) || (b.endsWith("/") && a.startsWith(b));
+
+/** The summary-line warnings for `unit`; `wave` holds the other units of its wave (none for a tail unit). */
+export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[] {
+  const out: string[] = [];
+  const files = unit.mayEdit ?? [];
+  if (unit.items.length > 2 && files.filter(outsideProposals).length > 1) out.push("split");
+  for (const other of wave) {
+    if (other.id === unit.id) continue;
+    for (const file of files) if ((other.mayEdit ?? []).some((f) => overlaps(f, file))) out.push(`shared ${file} (${other.id})`);
+  }
+  if (unit.mayEdit === null) out.push("shape: no May edit line");
+  if (!unit.agentLine) out.push("shape: no agent line");
+  else {
+    if (!/\bmodel\b/.test(unit.agentLine)) out.push("shape: agent line without model");
+    if (!/\beffort\b/i.test(unit.agentLine)) out.push("shape: agent line without effort");
+  }
+  return out;
+}
+
+/**
+ * The procedure part from an agent line: each linked file (as a repo path, from `planDir`) with the
+ * headings written after its link, or the line's own text when it links none (*No procedure.*).
+ */
+export function procedureLines(agentLine: string, planDir: string, wt: string | null): string[] {
+  const effort = /\beffort\b[^.]*\.\s*/i.exec(agentLine);
+  const rest = (effort ? agentLine.slice(effort.index + effort[0].length) : agentLine.replace(/^[^.]*\.\s*/, "")).trim();
+  const links = [...rest.matchAll(/\[[^\]]*\]\(([^)#\s]+\.md)(#[^)\s]*)?\)/g)];
+  if (!links.length) {
+    if (rest) return [rest];
+    return ["The agent line names none: take the file from `AGENTS.md`'s *Procedures* table (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`)."];
+  }
+  const lines = links.map((link, i) => {
+    const file = posix.normalize(posix.join(planDir, link[1]!));
+    const end = i + 1 < links.length ? links[i + 1]!.index! : rest.length;
+    let what = rest
+      .slice(link.index! + link[0].length, end)
+      .trim()
+      .replace(/^[,;:]\s*/, "")
+      .replace(/(\s*(\band\b|\bor\b|[,;.]))+$/, "")
+      .trim();
+    what = what.replace(/^\(([^()]*)\)/, "$1").trim();
+    if (!what && link[2]) what = `\`${link[2]}\``;
+    const outline = `\`npm run -s outline -- ${wt ? "<wt>/" : ""}${file}\``;
+    return `- \`${file}\`${what ? `, ${what}` : ""}: list its headings with ${outline}, then read only the ranges you need, when the item that needs it starts.`;
+  });
+  return lines;
+}
+
+/** The **Reserved** part: the other wave units' files, then the digest's *Reserved* line or the defaults. */
+export function reservedLines(plan: Plan, unit: PlanUnit, wave: readonly PlanUnit[], planPath: string): string[] {
+  const others: string[] = [];
+  for (const other of wave)
+    if (other.id !== unit.id) for (const file of other.mayEdit ?? []) if (!others.includes(file)) others.push(file);
+  const lines = ["You may not edit these files:", ""];
+  if (others.length) lines.push(`- the other wave units' files: ${others.map((f) => `\`${f}\``).join(", ")}`);
+  const digestLine = plan.digest?.reserved;
+  if (digestLine) {
+    lines.push(`- from the plan's digest: ${digestLine.replace(/^(\*\*|\*)?Reserved(\*\*|\*)?\s*(\([^)]*\))?:?\s*/, "")}`);
+    if (/this proposal/.test(digestLine)) lines.push(`- this proposal is \`${planPath}\``);
+  } else lines.push(`- the registry files: ${DEFAULT_RESERVED}`);
+  return lines;
+}
+
+export type BriefInput = {
+  planName: string;
+  unit: PlanUnit;
+  /** The unit's worktree path; null for a tail unit. */
+  worktree: string | null;
+  stubs: readonly string[];
+  linked: readonly LinkedSection[];
+  procedure: readonly string[];
+  reserved: readonly string[];
+  digest: string | null;
+  notes: string | null;
+};
+
+/** The brief's text, its nine parts in order. */
+export function briefText(input: BriefInput): string {
+  const parts: string[] = [`# Brief: ${input.unit.id}, ${input.planName}`];
+  if (input.stubs.length) parts.push(input.stubs.map((path) => `Read \`${path}\` now, before anything else.`).join("\n"));
+  const wt = input.worktree;
+  if (wt)
+    parts.push(
+      `## Worktree\n\nYour worktree is \`${wt}\` (call it \`<wt>\`). Every Bash command starts \`cd ${wt} && \`; every Read, Edit and Write path starts \`${wt}/\`. Never \`cd\` anywhere else, and never edit the main checkout.`,
+    );
+  parts.push(`## Your unit (from the proposal)\n\n${input.unit.paragraph}`);
+  if (input.linked.length)
+    parts.push(`## Linked sections\n\n${input.linked.map((s) => `### ${s.heading}\n\n${s.text}`).join("\n\n")}`);
+  parts.push(`## Procedure\n\n${input.procedure.join("\n")}`);
+  parts.push(`## Reserved\n\n${input.reserved.join("\n")}`);
+  parts.push(`## Turn cap\n\n${TURN_CAP}`);
+  if (input.digest) parts.push(`## Rule digest\n\n${input.digest}`);
+  if (input.notes !== null) parts.push(`## Orchestrator notes\n\n${input.notes.trim()}`);
+  return parts.join("\n\n") + "\n";
+}
+
+/** The same-page sections a unit's paragraph links to, and the ids that resolve to none. */
+export function linkedSections(planText: string, unit: PlanUnit): { sections: LinkedSection[]; missing: string[] } {
+  const sections: LinkedSection[] = [];
+  const missing: string[] = [];
+  for (const id of sameLinks(unit.paragraph)) {
+    const section = resolveSection(planText, id);
+    if (section) sections.push(section);
+    else missing.push(id);
+  }
+  // A section inside another linked section (a subsection of a linked heading) is already in the brief.
+  const inside = (a: LinkedSection, b: LinkedSection): boolean => {
+    if (a === b || b.start > a.start || a.end > b.end) return false;
+    return a.start !== b.start || a.end !== b.end || sections.indexOf(a) > sections.indexOf(b);
+  };
+  return { sections: sections.filter((a) => !sections.some((b) => inside(a, b))), missing };
+}
+
+export type Job = { unit: PlanUnit; wave: PlanUnit[]; tail: boolean };
+
+/** The units to brief, each with its wave: a phase's wave and tail, or the named units. */
+export function jobsFor(plan: Plan, phaseArg: string | null, ids: readonly string[]): Job[] {
+  const byId = new Map(plan.units.map((u) => [u.id, u]));
+  const get = (id: string): PlanUnit => {
+    const unit = byId.get(id);
+    if (!unit) throw new BriefError(`no unit paragraph for ${id} under ### Units`);
+    return unit;
+  };
+  if (phaseArg !== null) {
+    const phase = findPhase(plan, phaseArg);
+    if (!phase) throw new BriefError(`no phase ${phaseArg} (phases: ${plan.phases.map((p) => p.id).join(", ") || "none"})`);
+    const wave = phase.wave.map(get);
+    return [...wave.map((unit) => ({ unit, wave, tail: false })), ...phase.tail.map((id) => ({ unit: get(id), wave: [], tail: true }))];
+  }
+  const named = ids.map(get);
+  return named.map((unit) => {
+    const phase = plan.phases.find((p) => p.wave.includes(unit.id));
+    if (phase) return { unit, wave: phase.wave.map(get), tail: false };
+    if (plan.phases.some((p) => p.tail.includes(unit.id))) return { unit, wave: [], tail: true };
+    return { unit, wave: named.filter((u) => !plan.phases.some((p) => p.tail.includes(u.id))), tail: false };
+  });
+}
+
+export class BriefError extends Error {}
+
+type Args = { plan: string; phase: string | null; units: string[]; write: string | null; notes: string | null };
+
+function parseArgs(argv: readonly string[]): Args {
+  const args: Args = { plan: "", phase: null, units: [], write: null, notes: null };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]!;
+    const value = (): string => {
+      const v = argv[++i];
+      if (v === undefined) throw new BriefError(`${arg} needs a value\n${USAGE}`);
+      return v;
+    };
+    if (arg === "--phase") args.phase = value();
+    else if (arg === "--write") args.write = value();
+    else if (arg === "--notes") args.notes = value();
+    else if (arg.startsWith("--")) throw new BriefError(`unknown flag ${arg}\n${USAGE}`);
+    else if (!args.plan) args.plan = arg;
+    else args.units.push(arg);
+  }
+  if (!args.plan || (args.phase === null) === (args.units.length === 0)) throw new BriefError(USAGE);
+  return args;
+}
+
+export function main(argv: readonly string[], cwd = process.cwd()): number {
+  try {
+    const args = parseArgs(argv);
+    const planFile = resolve(cwd, args.plan);
+    if (!existsSync(planFile)) throw new BriefError(`no plan at ${args.plan}`);
+    const root = checkoutRoot(cwd);
+    const planPath = relative(root, planFile).split("\\").join("/");
+    const planText = readFileSync(planFile, "utf8");
+    const plan = parsePlan(planText);
+    const jobs = jobsFor(plan, args.phase, args.units);
+    if (!args.write && jobs.length !== 1) throw new BriefError(`${jobs.length} briefs: name one unit, or pass --write DIR`);
+    const waveIds = jobs.filter((j) => !j.tail).map((j) => j.unit.id);
+    const paths = waveIds.length ? unitPaths(cwd, waveIds) : [];
+    const worktreeOf = new Map(waveIds.map((id, i) => [id, paths[i]!]));
+    for (const job of jobs) {
+      const wt = job.tail ? null : worktreeOf.get(job.unit.id)!;
+      const base = wt && existsSync(wt) ? wt : root;
+      const { sections, missing } = linkedSections(planText, job.unit);
+      const notesFile = args.notes ? resolve(cwd, args.notes, `${job.unit.id}.md`) : null;
+      const text = briefText({
+        planName: planPath.replace(/^.*\//, "").replace(/\.md$/, ""),
+        unit: job.unit,
+        worktree: wt,
+        stubs: stubFiles(job.unit.mayEdit ?? [], base),
+        linked: sections,
+        procedure: procedureLines(job.unit.agentLine, posix.dirname(planPath), wt),
+        reserved: reservedLines(plan, job.unit, job.wave, planPath),
+        digest: plan.digest?.text ?? null,
+        notes: notesFile && existsSync(notesFile) ? readFileSync(notesFile, "utf8") : null,
+      });
+      const warnings = [...unitWarnings(job.unit, job.wave), ...missing.map((id) => `link #${id} not found`)];
+      if (!args.write) {
+        process.stdout.write(text);
+        if (warnings.length) console.error(`warnings: ${warnings.join("; ")}`);
+        continue;
+      }
+      const out = join(args.write, `brief-${job.unit.id}.md`);
+      const outFile = isAbsolute(out) ? out : resolve(cwd, out);
+      mkdirSync(dirname(outFile), { recursive: true });
+      writeFileSync(outFile, text);
+      console.log(`${out} ${text.split("\n").length - 1} lines${warnings.length ? `  ${warnings.map((w) => `[${w}]`).join(" ")}` : ""}`);
+    }
+    return 0;
+  } catch (error) {
+    if (!(error instanceof BriefError) && !(error instanceof UnitWorktreeError)) throw error;
+    console.error(error.message);
+    return 2;
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
