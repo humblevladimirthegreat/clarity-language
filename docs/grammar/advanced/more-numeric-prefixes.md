@@ -20,7 +20,7 @@ English names many kinds with a number inside the name: *a twelve-part dialogue*
 
 The bodies you have used so far are short: a marker with one digit, or a marker with a digitless exponent. The slot before the `x` also holds the longer bodies of a free [number](/numbers), wherever such a body says something about the kind. Each one names a kind, where the free number after a noun counts, ranks or labels a thing in the sentence.
 
-The first three sections are about how many parts a kind has: a count with more digits, a count written with an exponent, and a size with no count, such as *thousands*. The first of them also gives the minus, hyperbole and label bodies their longer numbers. After those, a percent body gives a portion of a kind, a rank counted from the end gives the last of a kind, and a label below zero makes a negative code part of the kind.
+The first three sections are about how many parts a kind has: a count with more digits, a count written with an exponent, and a size with no count, such as *thousands*. The first of them also covers the minus, hyperbole and label bodies, which take a longer number too. After those, a percent body gives a portion of a kind, a rank counted from the end gives the last of a kind, and a label below zero makes a negative code part of the kind.
 
 ### A longer count of parts {#longer-part-count}
 <!-- Agent summary: A number body before `x` takes as many digits as a free number: still a kind (how many parts), not a count of things. Several digits: `+12xROOT` = `ra` + `ba` `do` (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye` after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the` where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. The other bodies take a longer number too. Minus = still the privative, with several digits, a decimal or groups: `-12xROOT` (`zazozon drubadoxezuyol vayebel.` a dialogue without a twelve-part structure); free `-12` after a noun is a fraction. Hyperbole: a mantissa of several digits or a decimal, on any of its markers; it counts the gazillions: `+12exROOT` (`zrabadowaxazulam` a twelve-gazillion mess). Label: fields with `the` as in a free code, of any length (`_12,3xROOT`, `zrebadothegexohahal` house 12-3), or a decimal point `ye` (`_101.9xROOT`, `zrebamobayenaxarowel` station 101.9). -->
@@ -82,7 +82,7 @@ A body of a thousand or more is said in groups, with `the` where English writes 
 >
 > "Alazun sees a 3,000-piece puzzle."
 
-The other bodies you know take a longer number too, and each keeps its job.
+The other bodies you know take a longer number too, and each keeps the sense it has with one digit.
 
 A minus body stays the [privative](numeric-derivation.md#scalar-digit-morphs-n-n) with a longer count: the kind lacks a structure of that many parts. Its count is written as a plus body's count is, with several digits, a decimal point or groups. So `-12` is `ru` `ba` `do`:
 

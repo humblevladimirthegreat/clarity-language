@@ -208,7 +208,7 @@ Learn the six as two sets. The two `w` syllables open an exponent, and their vow
 >
 > "5.2."
 
-A [code](/digit-strings#digit-strings) may hold the point too, when the code is a figure with a point in it, such as a radio frequency. The point is `ye` there as well, between the digits of the code. *The station on 101.9 FM* is the noun for the station with the code `_101.9vm` after it:
+A [code](/digit-strings#digit-strings) may hold a decimal point too, when it is a figure written with one, such as a radio frequency. The point is `ye` there as well, between the digits of the code. *The station on 101.9 FM* is the noun for the station with the code `_101.9vm` after it:
 
 > `zazozon darowel g_101.9vm vebal.`
 >
