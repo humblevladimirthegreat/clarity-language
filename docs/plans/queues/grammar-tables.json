@@ -14,11 +14,10 @@
     },
     "phasePrice": 1,
     "trial": {
-      "status": "pending",
-      "models": [
-        "opus",
-        "fable"
-      ]
+      "status": "done",
+      "winner": "opus",
+      "date": "2026-12-04",
+      "reason": "Plan B sets decision 4's field `slotsAre` on only nine word rows, yet its E1 makes check.ts require it on every word row with a rejection and no predicate, which leaves seven rows bare (`holderSeamSpeaker`, `reserved.holderHostNotional`, `reserved.holderSeamPointer`, `reserved.holderSeamTag`, `reserved.holderSeamSpeaker` in knowing/holder.ts, `reserved.sayPlural` in knowing/say.ts, `numeric.reserved.rankFromEndSpecial`) in files no unit may edit, while plan A sets the field on all 16 such rows and otherwise covers the part with no failing check."
     }
   },
   "tickets": [
@@ -26,7 +25,12 @@
       "id": "grammar-tables-first-leftovers",
       "proposal": "grammar-tables-later-batches.md",
       "part": "What the first families left (the proposal's list under Left by the first families): the three joins rows that give another result than the code, the hooks rules left in code, the keys whose row anchor differs from the hand entry's and the keys with no family row (the binder family row), the advice for the numeric reservations, and the field of decision 4 (which way a word row's slots read). No family pages are surveyed: keep the template's rules for every unit, checks and commits, not its survey phase.",
-      "status": "todo"
+      "status": "todo",
+      "sessions": [
+        "48bc38ae-3eba-4da2-a8ea-d12d86804348",
+        "3029118f-bdd5-417b-b07b-ec708586c6f8",
+        "58d05245-0aea-4189-816f-baa09a5c7f74"
+      ]
     },
     {
       "id": "grammar-tables-clause",
