@@ -777,6 +777,7 @@ join-relations.md 66bebd4bbb zazozon haen bluwedal vuguyol.
 join-relations.md 698da7515f zazozon huon blabezul vuruyel.
 join-relations.md 6ea4e6db63 zugedal gun blumudel
 join-relations.md 78bb62736a zazozon huen blumudel vuguyol.
+join-relations.md 8b32833e82 zugedal gan
 join-relations.md 91f33be322 zuhunam gaen blazozon
 join-relations.md 985e43128b zazozon vuruyel aol bohowel.
 join-relations.md d296e41a4c zuhunam gen blazozon
