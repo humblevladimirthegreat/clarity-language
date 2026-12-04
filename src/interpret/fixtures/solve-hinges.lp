@@ -20,18 +20,19 @@
 % t:0.19 = hg19
 % t:0.20 = hg20
 % t:0.21 = hg21
-% t:0.22 = hg16
-% t:0.23 = hg13
-% t:0.24 = hg14
-% t:0.25 = hg15
-% t:0.26 = bc32
-% t:0.27 = bc33
-% t:0.28 = bc34
-% t:0.29 = bc35
-% t:0.30 = bc37
-% t:0.31 = bc38
-% t:0.32 = bc39
-% t:0.33 = bc40
+% t:0.22 = hg22
+% t:0.23 = hg16
+% t:0.24 = hg13
+% t:0.25 = hg14
+% t:0.26 = hg15
+% t:0.27 = bc32
+% t:0.28 = bc33
+% t:0.29 = bc34
+% t:0.30 = bc35
+% t:0.31 = bc37
+% t:0.32 = bc38
+% t:0.33 = bc39
+% t:0.34 = bc40
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -294,130 +295,138 @@ holds(cause(isa(nm("t:0.21",bl),ugala),isa(nm("t:0.21",z),erula))) :- on("t:0.21
 fired("t:0.21",cause(isa(nm("t:0.21",bl),ugala),isa(nm("t:0.21",z),erula))) :- on("t:0.21").
 % t:0.22
 on("t:0.22").
-{ holds(if(c("t:0.22"),o("t:0.22"))) } :- on("t:0.22").
-fired("t:0.22",if(c("t:0.22"),o("t:0.22"))) :- holds(if(c("t:0.22"),o("t:0.22"))), on("t:0.22").
-holds(may(if(c("t:0.22"),o("t:0.22")))) :- on("t:0.22").
-fired("t:0.22",may(if(c("t:0.22"),o("t:0.22")))) :- on("t:0.22").
-holds(ehohe(z(alazu))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(c("t:0.22"),P), holds(P), on("t:0.22").
-fired("t:0.22",ehohe(z(alazu))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(c("t:0.22"),P), holds(P), on("t:0.22").
-used("t:0.22",ehohe(z(alazu)),if(c("t:0.22"),o("t:0.22"))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(c("t:0.22"),P), holds(P), on("t:0.22").
-used("t:0.22",ehohe(z(alazu)),P) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(c("t:0.22"),P), holds(P), on("t:0.22").
-holds(neg(owuro(z(azozo)))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(P,o("t:0.22")), holds(neg(P)), on("t:0.22").
-fired("t:0.22",neg(owuro(z(azozo)))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(P,o("t:0.22")), holds(neg(P)), on("t:0.22").
-used("t:0.22",neg(owuro(z(azozo))),if(c("t:0.22"),o("t:0.22"))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(P,o("t:0.22")), holds(neg(P)), on("t:0.22").
-used("t:0.22",neg(owuro(z(azozo))),neg(P)) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(P,o("t:0.22")), holds(neg(P)), on("t:0.22").
+holds(if(c("t:0.22"),o("t:0.22"))) :- on("t:0.22").
+fired("t:0.22",if(c("t:0.22"),o("t:0.22"))) :- on("t:0.22").
+holds(isa(nm("t:0.22",z),px(v(3),erula))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(c("t:0.22"),P), holds(P), on("t:0.22").
+fired("t:0.22",isa(nm("t:0.22",z),px(v(3),erula))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(c("t:0.22"),P), holds(P), on("t:0.22").
+used("t:0.22",isa(nm("t:0.22",z),px(v(3),erula)),if(c("t:0.22"),o("t:0.22"))) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(c("t:0.22"),P), holds(P), on("t:0.22").
+used("t:0.22",isa(nm("t:0.22",z),px(v(3),erula)),P) :- holds(if(c("t:0.22"),o("t:0.22"))), fits(c("t:0.22"),P), holds(P), on("t:0.22").
 % t:0.23
 on("t:0.23").
-via("t:0.23",clues) :- on("t:0.23").
-fired("t:0.23",via("t:0.23",clues)) :- on("t:0.23").
-holds(view(azozo,if(c("t:0.23"),o("t:0.23")))) :- on("t:0.23").
-fired("t:0.23",view(azozo,if(c("t:0.23"),o("t:0.23")))) :- on("t:0.23").
-holds(view(azozo,ehohe(z(alazu)))) :- holds(view(azozo,if(c("t:0.23"),o("t:0.23")))), fits(c("t:0.23"),P), holds(view(azozo,P)), on("t:0.23").
-fired("t:0.23",view(azozo,ehohe(z(alazu)))) :- holds(view(azozo,if(c("t:0.23"),o("t:0.23")))), fits(c("t:0.23"),P), holds(view(azozo,P)), on("t:0.23").
-used("t:0.23",view(azozo,ehohe(z(alazu))),view(azozo,if(c("t:0.23"),o("t:0.23")))) :- holds(view(azozo,if(c("t:0.23"),o("t:0.23")))), fits(c("t:0.23"),P), holds(view(azozo,P)), on("t:0.23").
-used("t:0.23",view(azozo,ehohe(z(alazu))),view(azozo,P)) :- holds(view(azozo,if(c("t:0.23"),o("t:0.23")))), fits(c("t:0.23"),P), holds(view(azozo,P)), on("t:0.23").
-holds(view(azozo,neg(owuro(z(azozo))))) :- holds(view(azozo,if(c("t:0.23"),o("t:0.23")))), fits(P,o("t:0.23")), holds(view(azozo,neg(P))), on("t:0.23").
-fired("t:0.23",view(azozo,neg(owuro(z(azozo))))) :- holds(view(azozo,if(c("t:0.23"),o("t:0.23")))), fits(P,o("t:0.23")), holds(view(azozo,neg(P))), on("t:0.23").
-used("t:0.23",view(azozo,neg(owuro(z(azozo)))),view(azozo,if(c("t:0.23"),o("t:0.23")))) :- holds(view(azozo,if(c("t:0.23"),o("t:0.23")))), fits(P,o("t:0.23")), holds(view(azozo,neg(P))), on("t:0.23").
-used("t:0.23",view(azozo,neg(owuro(z(azozo)))),view(azozo,neg(P))) :- holds(view(azozo,if(c("t:0.23"),o("t:0.23")))), fits(P,o("t:0.23")), holds(view(azozo,neg(P))), on("t:0.23").
+{ holds(if(c("t:0.23"),o("t:0.23"))) } :- on("t:0.23").
+fired("t:0.23",if(c("t:0.23"),o("t:0.23"))) :- holds(if(c("t:0.23"),o("t:0.23"))), on("t:0.23").
+holds(may(if(c("t:0.23"),o("t:0.23")))) :- on("t:0.23").
+fired("t:0.23",may(if(c("t:0.23"),o("t:0.23")))) :- on("t:0.23").
+holds(ehohe(z(alazu))) :- holds(if(c("t:0.23"),o("t:0.23"))), fits(c("t:0.23"),P), holds(P), on("t:0.23").
+fired("t:0.23",ehohe(z(alazu))) :- holds(if(c("t:0.23"),o("t:0.23"))), fits(c("t:0.23"),P), holds(P), on("t:0.23").
+used("t:0.23",ehohe(z(alazu)),if(c("t:0.23"),o("t:0.23"))) :- holds(if(c("t:0.23"),o("t:0.23"))), fits(c("t:0.23"),P), holds(P), on("t:0.23").
+used("t:0.23",ehohe(z(alazu)),P) :- holds(if(c("t:0.23"),o("t:0.23"))), fits(c("t:0.23"),P), holds(P), on("t:0.23").
+holds(neg(owuro(z(azozo)))) :- holds(if(c("t:0.23"),o("t:0.23"))), fits(P,o("t:0.23")), holds(neg(P)), on("t:0.23").
+fired("t:0.23",neg(owuro(z(azozo)))) :- holds(if(c("t:0.23"),o("t:0.23"))), fits(P,o("t:0.23")), holds(neg(P)), on("t:0.23").
+used("t:0.23",neg(owuro(z(azozo))),if(c("t:0.23"),o("t:0.23"))) :- holds(if(c("t:0.23"),o("t:0.23"))), fits(P,o("t:0.23")), holds(neg(P)), on("t:0.23").
+used("t:0.23",neg(owuro(z(azozo))),neg(P)) :- holds(if(c("t:0.23"),o("t:0.23"))), fits(P,o("t:0.23")), holds(neg(P)), on("t:0.23").
 % t:0.24
 on("t:0.24").
 via("t:0.24",clues) :- on("t:0.24").
 fired("t:0.24",via("t:0.24",clues)) :- on("t:0.24").
-holds(view(azozo,owuro(z(azozo)))) :- on("t:0.24").
-fired("t:0.24",view(azozo,owuro(z(azozo)))) :- on("t:0.24").
+holds(view(azozo,if(c("t:0.24"),o("t:0.24")))) :- on("t:0.24").
+fired("t:0.24",view(azozo,if(c("t:0.24"),o("t:0.24")))) :- on("t:0.24").
+holds(view(azozo,ehohe(z(alazu)))) :- holds(view(azozo,if(c("t:0.24"),o("t:0.24")))), fits(c("t:0.24"),P), holds(view(azozo,P)), on("t:0.24").
+fired("t:0.24",view(azozo,ehohe(z(alazu)))) :- holds(view(azozo,if(c("t:0.24"),o("t:0.24")))), fits(c("t:0.24"),P), holds(view(azozo,P)), on("t:0.24").
+used("t:0.24",view(azozo,ehohe(z(alazu))),view(azozo,if(c("t:0.24"),o("t:0.24")))) :- holds(view(azozo,if(c("t:0.24"),o("t:0.24")))), fits(c("t:0.24"),P), holds(view(azozo,P)), on("t:0.24").
+used("t:0.24",view(azozo,ehohe(z(alazu))),view(azozo,P)) :- holds(view(azozo,if(c("t:0.24"),o("t:0.24")))), fits(c("t:0.24"),P), holds(view(azozo,P)), on("t:0.24").
+holds(view(azozo,neg(owuro(z(azozo))))) :- holds(view(azozo,if(c("t:0.24"),o("t:0.24")))), fits(P,o("t:0.24")), holds(view(azozo,neg(P))), on("t:0.24").
+fired("t:0.24",view(azozo,neg(owuro(z(azozo))))) :- holds(view(azozo,if(c("t:0.24"),o("t:0.24")))), fits(P,o("t:0.24")), holds(view(azozo,neg(P))), on("t:0.24").
+used("t:0.24",view(azozo,neg(owuro(z(azozo)))),view(azozo,if(c("t:0.24"),o("t:0.24")))) :- holds(view(azozo,if(c("t:0.24"),o("t:0.24")))), fits(P,o("t:0.24")), holds(view(azozo,neg(P))), on("t:0.24").
+used("t:0.24",view(azozo,neg(owuro(z(azozo)))),view(azozo,neg(P))) :- holds(view(azozo,if(c("t:0.24"),o("t:0.24")))), fits(P,o("t:0.24")), holds(view(azozo,neg(P))), on("t:0.24").
 % t:0.25
 on("t:0.25").
 via("t:0.25",clues) :- on("t:0.25").
 fired("t:0.25",via("t:0.25",clues)) :- on("t:0.25").
-holds(view(azozo,neg(if(c("t:0.25"),o("t:0.25"))))) :- on("t:0.25").
-fired("t:0.25",view(azozo,neg(if(c("t:0.25"),o("t:0.25"))))) :- on("t:0.25").
+holds(view(azozo,owuro(z(azozo)))) :- on("t:0.25").
+fired("t:0.25",view(azozo,owuro(z(azozo)))) :- on("t:0.25").
 % t:0.26
 on("t:0.26").
 via("t:0.26",clues) :- on("t:0.26").
 fired("t:0.26",via("t:0.26",clues)) :- on("t:0.26").
-holds(view(azozo,if(c("t:0.26"),o("t:0.26")))) :- on("t:0.26").
-fired("t:0.26",view(azozo,if(c("t:0.26"),o("t:0.26")))) :- on("t:0.26").
-holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))) :- holds(view(azozo,if(c("t:0.26"),o("t:0.26")))), holds(view(azozo,isa(X,ogoze))), on("t:0.26").
-fired("t:0.26",view(azozo,if(c("t:0.26",X),o("t:0.26",X)))) :- holds(view(azozo,if(c("t:0.26"),o("t:0.26")))), holds(view(azozo,isa(X,ogoze))), on("t:0.26").
-used("t:0.26",view(azozo,if(c("t:0.26",X),o("t:0.26",X))),view(azozo,if(c("t:0.26"),o("t:0.26")))) :- holds(view(azozo,if(c("t:0.26"),o("t:0.26")))), holds(view(azozo,isa(X,ogoze))), on("t:0.26").
-used("t:0.26",view(azozo,if(c("t:0.26",X),o("t:0.26",X))),view(azozo,isa(X,ogoze))) :- holds(view(azozo,if(c("t:0.26"),o("t:0.26")))), holds(view(azozo,isa(X,ogoze))), on("t:0.26").
-holds(view(azozo,ezuve(z(X)))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.26",X),P), holds(view(azozo,P)), on("t:0.26").
-fired("t:0.26",view(azozo,ezuve(z(X)))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.26",X),P), holds(view(azozo,P)), on("t:0.26").
-used("t:0.26",view(azozo,ezuve(z(X))),view(azozo,if(c("t:0.26",X),o("t:0.26",X)))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.26",X),P), holds(view(azozo,P)), on("t:0.26").
-used("t:0.26",view(azozo,ezuve(z(X))),view(azozo,isa(X,ogoze))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.26",X),P), holds(view(azozo,P)), on("t:0.26").
-used("t:0.26",view(azozo,ezuve(z(X))),view(azozo,P)) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.26",X),P), holds(view(azozo,P)), on("t:0.26").
-holds(view(azozo,neg(isa(X,uzeme)))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.26",X)), holds(view(azozo,neg(P))), on("t:0.26").
-fired("t:0.26",view(azozo,neg(isa(X,uzeme)))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.26",X)), holds(view(azozo,neg(P))), on("t:0.26").
-used("t:0.26",view(azozo,neg(isa(X,uzeme))),view(azozo,if(c("t:0.26",X),o("t:0.26",X)))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.26",X)), holds(view(azozo,neg(P))), on("t:0.26").
-used("t:0.26",view(azozo,neg(isa(X,uzeme))),view(azozo,isa(X,ogoze))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.26",X)), holds(view(azozo,neg(P))), on("t:0.26").
-used("t:0.26",view(azozo,neg(isa(X,uzeme))),view(azozo,neg(P))) :- holds(view(azozo,if(c("t:0.26",X),o("t:0.26",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.26",X)), holds(view(azozo,neg(P))), on("t:0.26").
+holds(view(azozo,neg(if(c("t:0.26"),o("t:0.26"))))) :- on("t:0.26").
+fired("t:0.26",view(azozo,neg(if(c("t:0.26"),o("t:0.26"))))) :- on("t:0.26").
 % t:0.27
 on("t:0.27").
 via("t:0.27",clues) :- on("t:0.27").
 fired("t:0.27",via("t:0.27",clues)) :- on("t:0.27").
-holds(view(azozo,isa(azozo,ogoze))) :- on("t:0.27").
-fired("t:0.27",view(azozo,isa(azozo,ogoze))) :- on("t:0.27").
+holds(view(azozo,if(c("t:0.27"),o("t:0.27")))) :- on("t:0.27").
+fired("t:0.27",view(azozo,if(c("t:0.27"),o("t:0.27")))) :- on("t:0.27").
+holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))) :- holds(view(azozo,if(c("t:0.27"),o("t:0.27")))), holds(view(azozo,isa(X,ogoze))), on("t:0.27").
+fired("t:0.27",view(azozo,if(c("t:0.27",X),o("t:0.27",X)))) :- holds(view(azozo,if(c("t:0.27"),o("t:0.27")))), holds(view(azozo,isa(X,ogoze))), on("t:0.27").
+used("t:0.27",view(azozo,if(c("t:0.27",X),o("t:0.27",X))),view(azozo,if(c("t:0.27"),o("t:0.27")))) :- holds(view(azozo,if(c("t:0.27"),o("t:0.27")))), holds(view(azozo,isa(X,ogoze))), on("t:0.27").
+used("t:0.27",view(azozo,if(c("t:0.27",X),o("t:0.27",X))),view(azozo,isa(X,ogoze))) :- holds(view(azozo,if(c("t:0.27"),o("t:0.27")))), holds(view(azozo,isa(X,ogoze))), on("t:0.27").
+holds(view(azozo,ezuve(z(X)))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.27",X),P), holds(view(azozo,P)), on("t:0.27").
+fired("t:0.27",view(azozo,ezuve(z(X)))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.27",X),P), holds(view(azozo,P)), on("t:0.27").
+used("t:0.27",view(azozo,ezuve(z(X))),view(azozo,if(c("t:0.27",X),o("t:0.27",X)))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.27",X),P), holds(view(azozo,P)), on("t:0.27").
+used("t:0.27",view(azozo,ezuve(z(X))),view(azozo,isa(X,ogoze))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.27",X),P), holds(view(azozo,P)), on("t:0.27").
+used("t:0.27",view(azozo,ezuve(z(X))),view(azozo,P)) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(c("t:0.27",X),P), holds(view(azozo,P)), on("t:0.27").
+holds(view(azozo,neg(isa(X,uzeme)))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.27",X)), holds(view(azozo,neg(P))), on("t:0.27").
+fired("t:0.27",view(azozo,neg(isa(X,uzeme)))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.27",X)), holds(view(azozo,neg(P))), on("t:0.27").
+used("t:0.27",view(azozo,neg(isa(X,uzeme))),view(azozo,if(c("t:0.27",X),o("t:0.27",X)))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.27",X)), holds(view(azozo,neg(P))), on("t:0.27").
+used("t:0.27",view(azozo,neg(isa(X,uzeme))),view(azozo,isa(X,ogoze))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.27",X)), holds(view(azozo,neg(P))), on("t:0.27").
+used("t:0.27",view(azozo,neg(isa(X,uzeme))),view(azozo,neg(P))) :- holds(view(azozo,if(c("t:0.27",X),o("t:0.27",X)))), holds(view(azozo,isa(X,ogoze))), fits(P,o("t:0.27",X)), holds(view(azozo,neg(P))), on("t:0.27").
 % t:0.28
 on("t:0.28").
 via("t:0.28",clues) :- on("t:0.28").
 fired("t:0.28",via("t:0.28",clues)) :- on("t:0.28").
-holds(view(azozo,isa(azozo,uzeme))) :- on("t:0.28").
-fired("t:0.28",view(azozo,isa(azozo,uzeme))) :- on("t:0.28").
+holds(view(azozo,isa(azozo,ogoze))) :- on("t:0.28").
+fired("t:0.28",view(azozo,isa(azozo,ogoze))) :- on("t:0.28").
 % t:0.29
 on("t:0.29").
 via("t:0.29",clues) :- on("t:0.29").
 fired("t:0.29",via("t:0.29",clues)) :- on("t:0.29").
-holds(view(azozo,neg(ezuve(z(azozo))))) :- on("t:0.29").
-fired("t:0.29",view(azozo,neg(ezuve(z(azozo))))) :- on("t:0.29").
+holds(view(azozo,isa(azozo,uzeme))) :- on("t:0.29").
+fired("t:0.29",view(azozo,isa(azozo,uzeme))) :- on("t:0.29").
 % t:0.30
 on("t:0.30").
 via("t:0.30",clues) :- on("t:0.30").
 fired("t:0.30",via("t:0.30",clues)) :- on("t:0.30").
-holds(view(azozo,iff(c("t:0.30"),o("t:0.30")))) :- on("t:0.30").
-fired("t:0.30",view(azozo,iff(c("t:0.30"),o("t:0.30")))) :- on("t:0.30").
-holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))) :- holds(view(azozo,iff(c("t:0.30"),o("t:0.30")))), holds(view(azozo,isa(X,eye))), on("t:0.30").
-fired("t:0.30",view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))) :- holds(view(azozo,iff(c("t:0.30"),o("t:0.30")))), holds(view(azozo,isa(X,eye))), on("t:0.30").
-used("t:0.30",view(azozo,iff(c("t:0.30",X),o("t:0.30",X))),view(azozo,iff(c("t:0.30"),o("t:0.30")))) :- holds(view(azozo,iff(c("t:0.30"),o("t:0.30")))), holds(view(azozo,isa(X,eye))), on("t:0.30").
-used("t:0.30",view(azozo,iff(c("t:0.30",X),o("t:0.30",X))),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.30"),o("t:0.30")))), holds(view(azozo,isa(X,eye))), on("t:0.30").
-holds(view(azozo,isa(X,eduyo))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-fired("t:0.30",view(azozo,isa(X,eduyo))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-used("t:0.30",view(azozo,isa(X,eduyo)),view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-used("t:0.30",view(azozo,isa(X,eduyo)),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-used("t:0.30",view(azozo,isa(X,eduyo)),view(azozo,P)) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-holds(view(azozo,neg(eduyo(z(X))))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-fired("t:0.30",view(azozo,neg(eduyo(z(X))))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-used("t:0.30",view(azozo,neg(eduyo(z(X)))),view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-used("t:0.30",view(azozo,neg(eduyo(z(X)))),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-used("t:0.30",view(azozo,neg(eduyo(z(X)))),view(azozo,neg(P))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-holds(view(azozo,neg(isa(X,eduyo)))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-fired("t:0.30",view(azozo,neg(isa(X,eduyo)))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-used("t:0.30",view(azozo,neg(isa(X,eduyo))),view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-used("t:0.30",view(azozo,neg(isa(X,eduyo))),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-used("t:0.30",view(azozo,neg(isa(X,eduyo))),view(azozo,neg(P))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.30",X)), holds(view(azozo,neg(P))), on("t:0.30").
-holds(view(azozo,eduyo(z(X)))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-fired("t:0.30",view(azozo,eduyo(z(X)))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-used("t:0.30",view(azozo,eduyo(z(X))),view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-used("t:0.30",view(azozo,eduyo(z(X))),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
-used("t:0.30",view(azozo,eduyo(z(X))),view(azozo,P)) :- holds(view(azozo,iff(c("t:0.30",X),o("t:0.30",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.30",X),P), holds(view(azozo,P)), on("t:0.30").
+holds(view(azozo,neg(ezuve(z(azozo))))) :- on("t:0.30").
+fired("t:0.30",view(azozo,neg(ezuve(z(azozo))))) :- on("t:0.30").
 % t:0.31
 on("t:0.31").
 via("t:0.31",clues) :- on("t:0.31").
 fired("t:0.31",via("t:0.31",clues)) :- on("t:0.31").
-holds(view(azozo,isa(azozo,eye))) :- on("t:0.31").
-fired("t:0.31",view(azozo,isa(azozo,eye))) :- on("t:0.31").
+holds(view(azozo,iff(c("t:0.31"),o("t:0.31")))) :- on("t:0.31").
+fired("t:0.31",view(azozo,iff(c("t:0.31"),o("t:0.31")))) :- on("t:0.31").
+holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))) :- holds(view(azozo,iff(c("t:0.31"),o("t:0.31")))), holds(view(azozo,isa(X,eye))), on("t:0.31").
+fired("t:0.31",view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))) :- holds(view(azozo,iff(c("t:0.31"),o("t:0.31")))), holds(view(azozo,isa(X,eye))), on("t:0.31").
+used("t:0.31",view(azozo,iff(c("t:0.31",X),o("t:0.31",X))),view(azozo,iff(c("t:0.31"),o("t:0.31")))) :- holds(view(azozo,iff(c("t:0.31"),o("t:0.31")))), holds(view(azozo,isa(X,eye))), on("t:0.31").
+used("t:0.31",view(azozo,iff(c("t:0.31",X),o("t:0.31",X))),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.31"),o("t:0.31")))), holds(view(azozo,isa(X,eye))), on("t:0.31").
+holds(view(azozo,isa(X,eduyo))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+fired("t:0.31",view(azozo,isa(X,eduyo))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+used("t:0.31",view(azozo,isa(X,eduyo)),view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+used("t:0.31",view(azozo,isa(X,eduyo)),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+used("t:0.31",view(azozo,isa(X,eduyo)),view(azozo,P)) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(c("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+holds(view(azozo,neg(eduyo(z(X))))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+fired("t:0.31",view(azozo,neg(eduyo(z(X))))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+used("t:0.31",view(azozo,neg(eduyo(z(X)))),view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+used("t:0.31",view(azozo,neg(eduyo(z(X)))),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+used("t:0.31",view(azozo,neg(eduyo(z(X)))),view(azozo,neg(P))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,o("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+holds(view(azozo,neg(isa(X,eduyo)))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+fired("t:0.31",view(azozo,neg(isa(X,eduyo)))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+used("t:0.31",view(azozo,neg(isa(X,eduyo))),view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+used("t:0.31",view(azozo,neg(isa(X,eduyo))),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+used("t:0.31",view(azozo,neg(isa(X,eduyo))),view(azozo,neg(P))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(P,c("t:0.31",X)), holds(view(azozo,neg(P))), on("t:0.31").
+holds(view(azozo,eduyo(z(X)))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+fired("t:0.31",view(azozo,eduyo(z(X)))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+used("t:0.31",view(azozo,eduyo(z(X))),view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+used("t:0.31",view(azozo,eduyo(z(X))),view(azozo,isa(X,eye))) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
+used("t:0.31",view(azozo,eduyo(z(X))),view(azozo,P)) :- holds(view(azozo,iff(c("t:0.31",X),o("t:0.31",X)))), holds(view(azozo,isa(X,eye))), fits(o("t:0.31",X),P), holds(view(azozo,P)), on("t:0.31").
 % t:0.32
 on("t:0.32").
 via("t:0.32",clues) :- on("t:0.32").
 fired("t:0.32",via("t:0.32",clues)) :- on("t:0.32").
-holds(view(azozo,eduyo(z(azozo)))) :- on("t:0.32").
-fired("t:0.32",view(azozo,eduyo(z(azozo)))) :- on("t:0.32").
+holds(view(azozo,isa(azozo,eye))) :- on("t:0.32").
+fired("t:0.32",view(azozo,isa(azozo,eye))) :- on("t:0.32").
 % t:0.33
 on("t:0.33").
 via("t:0.33",clues) :- on("t:0.33").
 fired("t:0.33",via("t:0.33",clues)) :- on("t:0.33").
-holds(view(azozo,isa(azozo,eduyo))) :- on("t:0.33").
-fired("t:0.33",view(azozo,isa(azozo,eduyo))) :- on("t:0.33").
+holds(view(azozo,eduyo(z(azozo)))) :- on("t:0.33").
+fired("t:0.33",view(azozo,eduyo(z(azozo)))) :- on("t:0.33").
+% t:0.34
+on("t:0.34").
+via("t:0.34",clues) :- on("t:0.34").
+fired("t:0.34",via("t:0.34",clues)) :- on("t:0.34").
+holds(view(azozo,isa(azozo,eduyo))) :- on("t:0.34").
+fired("t:0.34",view(azozo,isa(azozo,eduyo))) :- on("t:0.34").
 
 % Fits, from match().
 fits(c("t:0.0"),owuro(z(azozo))).
@@ -486,6 +495,8 @@ fits(c("t:0.17"),isa(nm("t:0.19",bl),ugala)).
 fits(isa(nm("t:0.19",bl),ugala),c("t:0.17")).
 fits(c("t:0.17"),isa(nm("t:0.21",bl),ugala)).
 fits(isa(nm("t:0.21",bl),ugala),c("t:0.17")).
+fits(c("t:0.17"),isa(nm("t:0.22",bl),ugala)).
+fits(isa(nm("t:0.22",bl),ugala),c("t:0.17")).
 fits(o("t:0.17"),isa(nm("t:0.17",z),erula)).
 fits(isa(nm("t:0.17",z),erula),o("t:0.17")).
 fits(o("t:0.17"),isa(nm("t:0.19",z),erula)).
@@ -502,6 +513,8 @@ fits(c("t:0.19"),isa(nm("t:0.19",bl),ugala)).
 fits(isa(nm("t:0.19",bl),ugala),c("t:0.19")).
 fits(c("t:0.19"),isa(nm("t:0.21",bl),ugala)).
 fits(isa(nm("t:0.21",bl),ugala),c("t:0.19")).
+fits(c("t:0.19"),isa(nm("t:0.22",bl),ugala)).
+fits(isa(nm("t:0.22",bl),ugala),c("t:0.19")).
 fits(o("t:0.19"),isa(nm("t:0.17",z),erula)).
 fits(isa(nm("t:0.17",z),erula),o("t:0.19")).
 fits(o("t:0.19"),isa(nm("t:0.19",z),erula)).
@@ -510,34 +523,46 @@ fits(o("t:0.19"),isa(nm("t:0.20",z),erula)).
 fits(isa(nm("t:0.20",z),erula),o("t:0.19")).
 fits(o("t:0.19"),isa(nm("t:0.21",z),erula)).
 fits(isa(nm("t:0.21",z),erula),o("t:0.19")).
-fits(c("t:0.22"),owuro(z(azozo))).
-fits(owuro(z(azozo)),c("t:0.22")).
-fits(o("t:0.22"),ehohe(z(alazu))).
-fits(ehohe(z(alazu)),o("t:0.22")).
+fits(c("t:0.22"),isa(nm("t:0.17",bl),ugala)).
+fits(isa(nm("t:0.17",bl),ugala),c("t:0.22")).
+fits(c("t:0.22"),isa(nm("t:0.18",z),ugala)).
+fits(isa(nm("t:0.18",z),ugala),c("t:0.22")).
+fits(c("t:0.22"),isa(nm("t:0.19",bl),ugala)).
+fits(isa(nm("t:0.19",bl),ugala),c("t:0.22")).
+fits(c("t:0.22"),isa(nm("t:0.21",bl),ugala)).
+fits(isa(nm("t:0.21",bl),ugala),c("t:0.22")).
+fits(c("t:0.22"),isa(nm("t:0.22",bl),ugala)).
+fits(isa(nm("t:0.22",bl),ugala),c("t:0.22")).
+fits(o("t:0.22"),isa(nm("t:0.22",z),px(v(3),erula))).
+fits(isa(nm("t:0.22",z),px(v(3),erula)),o("t:0.22")).
 fits(c("t:0.23"),owuro(z(azozo))).
 fits(owuro(z(azozo)),c("t:0.23")).
 fits(o("t:0.23"),ehohe(z(alazu))).
 fits(ehohe(z(alazu)),o("t:0.23")).
-fits(c("t:0.25"),owuro(z(azozo))).
-fits(owuro(z(azozo)),c("t:0.25")).
-fits(o("t:0.25"),ehohe(z(alazu))).
-fits(ehohe(z(alazu)),o("t:0.25")).
-fits(c("t:0.26",azozo),isa(azozo,uzeme)).
-fits(isa(azozo,uzeme),c("t:0.26",azozo)).
-fits(o("t:0.26",azozo),ezuve(z(azozo))).
-fits(ezuve(z(azozo)),o("t:0.26",azozo)).
-fits(c("t:0.30",azozo),eduyo(z(azozo))).
-fits(eduyo(z(azozo)),c("t:0.30",azozo)).
-fits(o("t:0.30",azozo),isa(azozo,eduyo)).
-fits(isa(azozo,eduyo),o("t:0.30",azozo)).
+fits(c("t:0.24"),owuro(z(azozo))).
+fits(owuro(z(azozo)),c("t:0.24")).
+fits(o("t:0.24"),ehohe(z(alazu))).
+fits(ehohe(z(alazu)),o("t:0.24")).
+fits(c("t:0.26"),owuro(z(azozo))).
+fits(owuro(z(azozo)),c("t:0.26")).
+fits(o("t:0.26"),ehohe(z(alazu))).
+fits(ehohe(z(alazu)),o("t:0.26")).
+fits(c("t:0.27",azozo),isa(azozo,uzeme)).
+fits(isa(azozo,uzeme),c("t:0.27",azozo)).
+fits(o("t:0.27",azozo),ezuve(z(azozo))).
+fits(ezuve(z(azozo)),o("t:0.27",azozo)).
+fits(c("t:0.31",azozo),eduyo(z(azozo))).
+fits(eduyo(z(azozo)),c("t:0.31",azozo)).
+fits(o("t:0.31",azozo),isa(azozo,eduyo)).
+fits(isa(azozo,eduyo),o("t:0.31",azozo)).
 fits(if(c("t:0.0"),o("t:0.0")),iff(c("t:0.4"),o("t:0.4"))).
 fits(if(c("t:0.0"),o("t:0.0")),if(c("t:0.6"),o("t:0.6"))).
 fits(if(c("t:0.0"),o("t:0.0")),iff(c("t:0.9"),o("t:0.9"))).
 fits(if(c("t:0.0"),o("t:0.0")),if(c("t:0.13"),o("t:0.13"))).
 fits(if(c("t:0.0"),o("t:0.0")),iff(c("t:0.15"),o("t:0.15"))).
-fits(if(c("t:0.0"),o("t:0.0")),if(c("t:0.22"),o("t:0.22"))).
 fits(if(c("t:0.0"),o("t:0.0")),if(c("t:0.23"),o("t:0.23"))).
-fits(if(c("t:0.0"),o("t:0.0")),if(c("t:0.25"),o("t:0.25"))).
+fits(if(c("t:0.0"),o("t:0.0")),if(c("t:0.24"),o("t:0.24"))).
+fits(if(c("t:0.0"),o("t:0.0")),if(c("t:0.26"),o("t:0.26"))).
 fits(if(c("t:0.1"),o("t:0.1")),if(c("t:0.16"),o("t:0.16"))).
 fits(onlyif(c("t:0.3"),o("t:0.3")),iff(c("t:0.4"),o("t:0.4"))).
 fits(onlyif(c("t:0.3"),o("t:0.3")),iff(c("t:0.9"),o("t:0.9"))).
@@ -549,9 +574,9 @@ fits(if(c("t:0.6"),o("t:0.6")),iff(c("t:0.4"),o("t:0.4"))).
 fits(if(c("t:0.6"),o("t:0.6")),iff(c("t:0.9"),o("t:0.9"))).
 fits(if(c("t:0.6"),o("t:0.6")),if(c("t:0.13"),o("t:0.13"))).
 fits(if(c("t:0.6"),o("t:0.6")),iff(c("t:0.15"),o("t:0.15"))).
-fits(if(c("t:0.6"),o("t:0.6")),if(c("t:0.22"),o("t:0.22"))).
 fits(if(c("t:0.6"),o("t:0.6")),if(c("t:0.23"),o("t:0.23"))).
-fits(if(c("t:0.6"),o("t:0.6")),if(c("t:0.25"),o("t:0.25"))).
+fits(if(c("t:0.6"),o("t:0.6")),if(c("t:0.24"),o("t:0.24"))).
+fits(if(c("t:0.6"),o("t:0.6")),if(c("t:0.26"),o("t:0.26"))).
 fits(onlyif(c("t:0.8"),o("t:0.8")),onlyif(c("t:0.14"),o("t:0.14"))).
 fits(iff(c("t:0.9"),o("t:0.9")),iff(c("t:0.4"),o("t:0.4"))).
 fits(iff(c("t:0.9"),o("t:0.9")),iff(c("t:0.15"),o("t:0.15"))).
@@ -562,34 +587,37 @@ fits(if(c("t:0.13"),o("t:0.13")),iff(c("t:0.4"),o("t:0.4"))).
 fits(if(c("t:0.13"),o("t:0.13")),if(c("t:0.6"),o("t:0.6"))).
 fits(if(c("t:0.13"),o("t:0.13")),iff(c("t:0.9"),o("t:0.9"))).
 fits(if(c("t:0.13"),o("t:0.13")),iff(c("t:0.15"),o("t:0.15"))).
-fits(if(c("t:0.13"),o("t:0.13")),if(c("t:0.22"),o("t:0.22"))).
 fits(if(c("t:0.13"),o("t:0.13")),if(c("t:0.23"),o("t:0.23"))).
-fits(if(c("t:0.13"),o("t:0.13")),if(c("t:0.25"),o("t:0.25"))).
+fits(if(c("t:0.13"),o("t:0.13")),if(c("t:0.24"),o("t:0.24"))).
+fits(if(c("t:0.13"),o("t:0.13")),if(c("t:0.26"),o("t:0.26"))).
 fits(onlyif(c("t:0.14"),o("t:0.14")),onlyif(c("t:0.8"),o("t:0.8"))).
 fits(iff(c("t:0.15"),o("t:0.15")),iff(c("t:0.4"),o("t:0.4"))).
 fits(iff(c("t:0.15"),o("t:0.15")),iff(c("t:0.9"),o("t:0.9"))).
 fits(if(c("t:0.16"),o("t:0.16")),if(c("t:0.1"),o("t:0.1"))).
-fits(if(c("t:0.22"),o("t:0.22")),if(c("t:0.0"),o("t:0.0"))).
-fits(if(c("t:0.22"),o("t:0.22")),iff(c("t:0.4"),o("t:0.4"))).
-fits(if(c("t:0.22"),o("t:0.22")),if(c("t:0.6"),o("t:0.6"))).
-fits(if(c("t:0.22"),o("t:0.22")),iff(c("t:0.9"),o("t:0.9"))).
-fits(if(c("t:0.22"),o("t:0.22")),if(c("t:0.13"),o("t:0.13"))).
-fits(if(c("t:0.22"),o("t:0.22")),iff(c("t:0.15"),o("t:0.15"))).
-fits(if(c("t:0.22"),o("t:0.22")),if(c("t:0.23"),o("t:0.23"))).
-fits(if(c("t:0.22"),o("t:0.22")),if(c("t:0.25"),o("t:0.25"))).
 fits(if(c("t:0.23"),o("t:0.23")),if(c("t:0.0"),o("t:0.0"))).
 fits(if(c("t:0.23"),o("t:0.23")),iff(c("t:0.4"),o("t:0.4"))).
 fits(if(c("t:0.23"),o("t:0.23")),if(c("t:0.6"),o("t:0.6"))).
 fits(if(c("t:0.23"),o("t:0.23")),iff(c("t:0.9"),o("t:0.9"))).
 fits(if(c("t:0.23"),o("t:0.23")),if(c("t:0.13"),o("t:0.13"))).
 fits(if(c("t:0.23"),o("t:0.23")),iff(c("t:0.15"),o("t:0.15"))).
-fits(if(c("t:0.23"),o("t:0.23")),if(c("t:0.22"),o("t:0.22"))).
-fits(if(c("t:0.23"),o("t:0.23")),if(c("t:0.25"),o("t:0.25"))).
-fits(if(c("t:0.25"),o("t:0.25")),if(c("t:0.0"),o("t:0.0"))).
-fits(if(c("t:0.25"),o("t:0.25")),iff(c("t:0.4"),o("t:0.4"))).
-fits(if(c("t:0.25"),o("t:0.25")),if(c("t:0.6"),o("t:0.6"))).
-fits(if(c("t:0.25"),o("t:0.25")),iff(c("t:0.9"),o("t:0.9"))).
-fits(if(c("t:0.25"),o("t:0.25")),if(c("t:0.13"),o("t:0.13"))).
-fits(if(c("t:0.25"),o("t:0.25")),iff(c("t:0.15"),o("t:0.15"))).
-fits(if(c("t:0.25"),o("t:0.25")),if(c("t:0.22"),o("t:0.22"))).
-fits(if(c("t:0.25"),o("t:0.25")),if(c("t:0.23"),o("t:0.23"))).
+fits(if(c("t:0.23"),o("t:0.23")),if(c("t:0.24"),o("t:0.24"))).
+fits(if(c("t:0.23"),o("t:0.23")),if(c("t:0.26"),o("t:0.26"))).
+fits(if(c("t:0.24"),o("t:0.24")),if(c("t:0.0"),o("t:0.0"))).
+fits(if(c("t:0.24"),o("t:0.24")),iff(c("t:0.4"),o("t:0.4"))).
+fits(if(c("t:0.24"),o("t:0.24")),if(c("t:0.6"),o("t:0.6"))).
+fits(if(c("t:0.24"),o("t:0.24")),iff(c("t:0.9"),o("t:0.9"))).
+fits(if(c("t:0.24"),o("t:0.24")),if(c("t:0.13"),o("t:0.13"))).
+fits(if(c("t:0.24"),o("t:0.24")),iff(c("t:0.15"),o("t:0.15"))).
+fits(if(c("t:0.24"),o("t:0.24")),if(c("t:0.23"),o("t:0.23"))).
+fits(if(c("t:0.24"),o("t:0.24")),if(c("t:0.26"),o("t:0.26"))).
+fits(if(c("t:0.26"),o("t:0.26")),if(c("t:0.0"),o("t:0.0"))).
+fits(if(c("t:0.26"),o("t:0.26")),iff(c("t:0.4"),o("t:0.4"))).
+fits(if(c("t:0.26"),o("t:0.26")),if(c("t:0.6"),o("t:0.6"))).
+fits(if(c("t:0.26"),o("t:0.26")),iff(c("t:0.9"),o("t:0.9"))).
+fits(if(c("t:0.26"),o("t:0.26")),if(c("t:0.13"),o("t:0.13"))).
+fits(if(c("t:0.26"),o("t:0.26")),iff(c("t:0.15"),o("t:0.15"))).
+fits(if(c("t:0.26"),o("t:0.26")),if(c("t:0.23"),o("t:0.23"))).
+fits(if(c("t:0.26"),o("t:0.26")),if(c("t:0.24"),o("t:0.24"))).
+
+% Compound and prefix heads, from compoundHeads() and prefixHeads().
+head(px(v(3),erula),erula).
