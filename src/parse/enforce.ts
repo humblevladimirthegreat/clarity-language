@@ -189,13 +189,15 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
  * A unit list (a clause's, a scope island's, a verb-list item's) fills each of the roles `/z/`, `/d/` and `/b/` once and
  * holds one verb phrase (joins.md#right-close). The grammar already refuses a second one right beside the first; this
  * refuses one with other words between the two: a list with no join, or a new clause with no period or `/x/` join. A
- * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`).
+ * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`), unless
+ * the hook takes none: after a point-back `-r` or a discourse hook it is the clause's own (`zazozon vowurol er veruvol.`).
  */
 function enforceOnePerRole(units: Unit[]): void {
   const filled = new Map<string, Unit>();
   units.forEach((unit, i) => {
     const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
-    if (!slot || units[i - 1]?.kind === "hook") return;
+    const before = units[i - 1];
+    if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse")) return;
     const first = filled.get(slot);
     if (first) throw new ConstructionError("joinlessRun", `${firstWord(first)} … ${firstWord(unit)}`);
     filled.set(slot, unit);

@@ -78,7 +78,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A written turn marker such as `yal` may come before or after the hook" },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "A sentence opening can take a second discourse hook right after the first." },
+        { anchor: "discourse-hooks.md#discourse-placements", quote: "A sentence opening can take a run of discourse hooks, each right after the one before, as many as you need." },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "a discourse hook applies to the linker and the rest of the sentence together" },
       ],
       accept: [
@@ -98,6 +98,7 @@ export const grammar = {
         "er al zalazun vowurol.",
         "al el zalazun vowurol.",
         "er al el zalazun vowurol.",
+        "al el ol zalazun vowurol.",
         "er yal al zalazun vowurol.",
         "yal er al zalazun vowurol.",
         "al xahom zalazun vezuvel.",
@@ -167,12 +168,14 @@ export const grammar = {
         "zazozon vowurol xam al el zalazun vezuvel.",
         "xahom al zalazun vezuvel.",
         "xahom er zalazun vezuvel.",
+        "zazozon vowurol xam al el ol zalazun vezuvel.",
+        "xahom al el ol zalazun vezuvel.",
       ],
       reject: [],
       differ: [["al xahom zalazun vezuvel.", "xahom al zalazun vezuvel."]],
     },
-    // The later-clause slot's second hook: `hookJob` gives a hook right after the first one the discourse job too, as a
-    // second hook at the front of a sentence.
+    // The later-clause slot's run of hooks: `hookJob` gives a hook right after the first one the discourse job too, as a
+    // run at the front of a sentence.
     {
       id: "sentence.hookUnit.SecondHook",
       shape: "placement",
@@ -189,20 +192,20 @@ export const grammar = {
       predicate: "hookJob",
       reads: { class: "link", edge: "hookJob:discourse", job: "fromMember", classKey: "hookJob:discourse" },
       status: "allowed",
-      cite: { anchor: "discourse-hooks.md#discourse-placements", quote: "a later clause can take a second discourse hook right after the first" },
+      cite: { anchor: "discourse-hooks.md#discourse-placements", quote: "a later clause can take a run of discourse hooks right after the join, each keeping its meaning" },
       accept: ["zazozon vowurol xam al el zalazun vezuvel.", "zazozon vowurol xam el al zalazun vezuvel."],
       reject: [],
       same: [["zazozon vowurol xam al el zalazun vezuvel.", "zazozon vowurol xam el al zalazun vezuvel."]],
       differ: [["zazozon vowurol xam al el zalazun vezuvel.", "zazozon vowurol xam al zalazun vezuvel."]],
     },
-    // A hook that ends a clause right before a clause join has nothing on its right: a hook for the later clause goes
-    // after the join. A point-back `-r` there is `resume`'s, and a hook with a `/b/` after it is an extra noun.
+    // A hook with nothing on its right, at the end of its clause or right before a clause join: a hook for the later
+    // clause goes after the join. A point-back `-r` there is `resume`'s, and a hook with a `/b/` after it is an extra noun.
     {
       id: "hookBeforeJoin",
       shape: "placement",
       rejection: "hookBeforeJoin",
       slots: [{ notEndings: ["r"], job: ["clause"] }],
-      at: ["beforeJoin"],
+      at: ["beforeJoin", "clauseEnd"],
       placement: {
         scope: "clause",
         positions: [
@@ -212,9 +215,12 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: { anchor: "discourse-hooks.md#discourse-placements", quote: "not before it" },
-      accept: ["zazozon vowurol xam al zalazun vezuvel.", "zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al bazozon xam zalazun vezuvel.", "zazozon vowurol al."],
-      reject: ["zazozon vowurol al xam zalazun vezuvel.", "zazozon vowurol el xal zalazun vezuvel.", "zazozon vowurol xam zalazun vezuvel am xam zazozon vowurol."],
+      cite: [
+        { anchor: "discourse-hooks.md#discourse-placements", quote: "not before it" },
+        { anchor: "hooks.md#including", quote: "a hook that ends its clause, with no B on its right, is not a sentence" },
+      ],
+      accept: ["zazozon vowurol xam al zalazun vezuvel.", "zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al bazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."],
+      reject: ["zazozon vowurol al xam zalazun vezuvel.", "zazozon vowurol el xal zalazun vezuvel.", "zazozon vowurol xam zalazun vezuvel am xam zazozon vowurol.", "zazozon vowurol bazozon al.", "zazozon vowurol al."],
     },
     // The vowels with no reading in either discourse slot: `oe`, `ua`, `uo`, `ue` on any ending, and a two-vowel hook on `-r`.
     {

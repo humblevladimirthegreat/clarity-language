@@ -45,11 +45,12 @@ describe("discourse-hook rulings", () => {
     }
   });
 
-  it("rejects a hook that ends a clause before a clause join", () => {
-    assert.equal(rejectionOf("zazozon vowurol al xam zalazun vezuvel."), "hookBeforeJoin");
-    assert.equal(rejectionOf("zazozon vowurol el xal zalazun vezuvel."), "hookBeforeJoin");
-    // A point-back `-r` and an extra-noun hook there still parse, and so does a hook at the end of the sentence.
-    for (const text of ["zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al bazozon xam zalazun vezuvel.", "zazozon vowurol al."]) {
+  it("rejects a hook that ends a clause, before a clause join or at the end of the sentence", () => {
+    for (const text of ["zazozon vowurol al xam zalazun vezuvel.", "zazozon vowurol el xal zalazun vezuvel.", "zazozon vowurol al.", "zazozon vowurol bazozon al."]) {
+      assert.equal(rejectionOf(text), "hookBeforeJoin", text);
+    }
+    // A point-back `-r` and an extra-noun hook there still parse.
+    for (const text of ["zazozon vowurol aor xam zalazun vezuvel.", "zazozon vowurol al bazozon xam zalazun vezuvel.", "zazozon vowurol bazozon ar."]) {
       assert.equal(rejectionOf(text), undefined, text);
     }
   });

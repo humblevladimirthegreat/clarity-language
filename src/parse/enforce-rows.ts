@@ -68,7 +68,7 @@ function joinSeam(word: LexWord): string | undefined {
  * The positions the parser has a site for (enforce-structure.ts calls `enforceAt` there), and the scopes it has one
  * for (`enforceScope`). A row that names only another position or scope is not run by the parser yet.
  */
-export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin"];
+export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd"];
 export const SITED_SCOPES: readonly Scope[] = ["clause"];
 
 type RejectionRow = ConstructionRow & { rejection: RejectionId };

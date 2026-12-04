@@ -464,7 +464,8 @@ export const grammar = {
       ],
     },
     // Each of `/z/`, `/d/`, `/b/` and the verb phrase once per unit list (a clause's, an island's, a verb-list item's),
-    // a unit right after a hook not counted (`enforceOnePerRole`, enforce.ts). No field holds the hook exception.
+    // a unit right after a hook not counted unless the hook takes none (a point-back `-r`, a discourse hook) (`enforceOnePerRole`,
+    // enforce.ts). No field holds the hook exception.
     {
       id: "joinlessRun",
       shape: "placement",
@@ -476,6 +477,7 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone." },
         { anchor: "joins.md#right-close", quote: "A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started." },
         { anchor: "joins.md#right-close", quote: "a second noun in a role that is already filled, with other words between the two, is not a sentence" },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join" },
       ],
       accept: ["zazozon zalazun zal vowurol.", "zazozon vowurol veruvol val.", "zazozon ol balazun vezuyol ol bahelan."],
       reject: [
@@ -483,6 +485,7 @@ export const grammar = {
         { text: "zazozon vowurol veruvol.", rejection: "joinlessRun" },
         { text: "zazozon dodozel vayebel dogozel.", rejection: "joinlessRun" },
         { text: "zazozon vowurol zalazun.", rejection: "joinlessRun" },
+        { text: "zazozon vowurol er veruvol.", rejection: "joinlessRun" },
       ],
     },
   ],

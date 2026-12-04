@@ -31,7 +31,7 @@ The same spellings work in all three places. You tell them apart by what comes r
 
 ### Including (`am` / `al`)
 <a id="including"></a>
-<!-- Agent summary: a hook goes between two phrases in the same clause role (both subjects, both objects, both adjectives, …): A, hook, B. `al` = *including*: B is added in A's role, and A and B are not a two-item list (`zuvayal al zazozon` = the family, including Azozon). A list of two is a join, not a hook (`zuvayal zazozon zal vowurol.` = the family and Azozon walk; `zodozel zogozel zam`). Sound: a hook starts with a vowel, so the last consonant of the word before may start the hook's syllable; they are still two words. Cue: `a` ≈ add. -->
+<!-- Agent summary: a hook goes between two phrases in the same clause role (both subjects, both objects, both adjectives, …): A, hook, B. `al` = *including*: B is added in A's role, and A and B are not a two-item list (`zuvayal al zazozon` = the family, including Azozon). B comes after the hook: a hook that ends its clause, with no B on its right, is not a sentence. A list of two is a join, not a hook (`zuvayal zazozon zal vowurol.` = the family and Azozon walk; `zodozel zogozel zam`). Sound: a hook starts with a vowel, so the last consonant of the word before may start the hook's syllable; they are still two words. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/hooks/core.ts)
 row word.family.hook | word | allowed
@@ -58,7 +58,7 @@ row hookSameRole | partner | open | rejects hookSameRole
   reject: zazozon al gadamul vowurol.
 -->
 
-You've named something, A, and you want to add what English adds with *including B*. Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …). For everyday *including*, the hook is **`al`**, which adds B in A's role. (cue: think of `a` as *add*)
+You've named something, A, and you want to add what English adds with *including B*. Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …). For everyday *including*, the hook is **`al`**, which adds B in A's role. (cue: think of `a` as *add*) B comes after the hook, so a hook that ends its clause, with no B on its right, is not a sentence.
 
 ```text
 A HOOK B
@@ -86,7 +86,7 @@ That isn't the same as listing two things. For a list, English says *and*, and A
 
 With `zal`, the subject is a list of two items. With `al` there's no list: the family is the subject, and Azozon is added in that same role.
 
-A hook starts with a vowel, so when you speak or sing, the [last consonant](phonology.md#word-edges) of the word before it can be said as the start of the hook's syllable: `zuvayal al` can sound like *zu-va-ya-lal*. You may say it that way. They are still two words, and a listener can still tell where the hook starts.
+A hook starts with a vowel, so when you speak or sing, the [last consonant](phonology.md#word-edges) of the word before it can be said as the start of the hook's syllable: <!-- lint: fragment -->`zuvayal al` can sound like *zu-va-ya-lal*. You may say it that way. They are still two words, and a listener can still tell where the hook starts.
 
 ### Rather (`ol`)
 <a id="rather"></a>

@@ -133,13 +133,15 @@ describe("enforce-rows: the dispatcher", () => {
       assert.equal(raised(() => enforceAt(position, { word: hook("al"), job: "discourse" }, tables)), undefined, position);
     }
     assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("an"), job: "discourse" }, tables)), undefined);
-    assert.equal(raised(() => enforceAt("clauseEnd", { word: hook("al"), job: "clause" }, tables)), undefined);
+    assert.equal(raised(() => enforceAt("listLast", { word: hook("al"), job: "clause" }, tables)), undefined);
   });
 
   it("a position is a site only: the slot's job picks the hook", () => {
     // `an bazozon zalazun vezuvel.`: a hook with a noun after it is an extra noun, in an opening place too.
     assert.equal(raised(() => enforceAt("afterJoin", { word: hook("an"), job: "extraNoun" }, tables)), undefined);
     assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("al"), job: "clause" }, tables)), "hookBeforeJoin");
+    assert.equal(raised(() => enforceAt("clauseEnd", { word: hook("al"), job: "clause" }, tables)), "hookBeforeJoin");
+    assert.equal(raised(() => enforceAt("clauseEnd", { word: hook("ar"), job: "clause" }, tables)), undefined);
     // `zazozon vowurol xam al xam zalazun vezuvel.`: a member that is only a discourse hook.
     assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("al"), job: "discourse" }, tables)), undefined);
     assert.equal(raised(() => enforceAt("beforeJoin", { word: hook("aor"), job: "clause" }, tables)), undefined);

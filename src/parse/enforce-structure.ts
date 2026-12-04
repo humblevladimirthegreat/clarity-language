@@ -480,6 +480,11 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           enforceUnitList(node.clause.units, tables);
           enforceDependentContent(node.clause);
           enforceScope("clause", clauseScopeWords(node.clause), tables);
+          // At the end of a clause: its last unit, when it is a hook (a clause a join follows meets `beforeJoin` first).
+          {
+            const end = node.clause.units.at(-1);
+            if (end?.kind === "hook") enforceAt("clauseEnd", { word: end.word, job: end.job }, tables);
+          }
           return;
         case "island":
           enforceIsland(node.island, tables);
