@@ -1,0 +1,7 @@
+- Outcome: DONE
+- Phase: P1 (F1, R1, R2, E1); merged, rebased onto main, plan consolidated; next is P2
+- Commits: e4f3b5f8 98e32a1e 3f71ac47 189f7341 4994c6c0 b10a5075 e78de670 3f840a7a
+- Decided by agent: grammar-rows --rulings: 5 ruling(s), 5 unreviewed (0 load-bearing, 0 flagged, 0 tentative; 5 no-reading); 0 problem(s). None added this phase: Open decisions 1 (a) `slotsList`, 4 (a) and 9 (a) were autonomous. F1's unclear row `holderSeamSpeaker` is set to `rejected` like its twin; no site runs it, and the reason is in F1's run-state file.
+- Checks: verify: PASS, 0 new, 0 resolved, 2 baseline still open (baseline only: test, `optimization-ledger.test.ts`, drift from main); engine-diff 0 differences (record saved); sweep no change; round-trip 2340 → 2340; grammar-rows --check/--lint 0. No recall check (plan: none).
+- Units: 4
+- Inefficient: F1's `engine-diff --save --reuse` in its worktree recomputed the record (~2 min) instead of reusing the one saved on the fork commit.
