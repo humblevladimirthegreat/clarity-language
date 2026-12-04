@@ -1,6 +1,6 @@
 # Pilot ruling leftovers: hooks, joins, the holder, and unbuilt solver rows
 
-**Status:** IN PROGRESS, 2026-12-04: phase 1 started. Split from the pilot `executable-grammar-tables.md`, then filled from `grammar-tables-first-families.md` (finished 2026-12-04) and the idea `solver-gaps.md` (folded in). Everything here changes what a sentence parses as, reads as or answers. User decisions, none carried out: 2026-12-02 (the pilot's decision 3) the engine work, the matcher bugs and *engines follow the pages*; 2026-12-03 (its second sitting) the two hook rejections and the second-hook solver rule; 2026-12-04 the holder-host guard (respell, then widen), the 28 differences of the first families as recommended, and the three open questions of the idea. Planned 2026-12-04, with every reproduction rerun that day unless its line says otherwise. Decided 2026-12-04 (user, recommendations applied; recorded only): [decision 1](#od-rows), the user confirms each drafted solver row at the end of phase 1, before it is built (the gate at phase 1's end carries it out); [decision 2](#od-adjective), an adjective's `-x` after `zuan` is rejected under the same new id as the verb's (Z1 carries it out). No open decisions. When carried out, the grammar pages, the rows under `src/grammar/` and the meta notes own the result, and this file is deleted.
+**Status:** IN PROGRESS, 2026-12-04. Phase 1 done (D1, D2, D3, PR1; full verify PASS, 0 new). **Stopped at phase 1's end gate** (full run): the user confirms the drafted rows ([decision 1](#od-rows)) and rules on open decisions 3 to 9; the drafts found that S1, S3, S4 and S5 need rows, code and `interpreter.md` rows the plan did not assume, so phases 2 to 6 may need replanning before they run. Next: phase 2, once the user has answered. Split from the pilot `executable-grammar-tables.md`, then filled from `grammar-tables-first-families.md` (finished 2026-12-04) and the idea `solver-gaps.md` (folded in). Everything here changes what a sentence parses as, reads as or answers. User decisions, none carried out: 2026-12-02 (the pilot's decision 3) the engine work, the matcher bugs and *engines follow the pages*; 2026-12-03 (its second sitting) the two hook rejections and the second-hook solver rule; 2026-12-04 the holder-host guard (respell, then widen), the 28 differences of the first families as recommended, and the three open questions of the idea. Planned 2026-12-04, with every reproduction rerun that day unless its line says otherwise. Decided 2026-12-04 (user, recommendations applied; recorded only): [decision 1](#od-rows), the user confirms each drafted solver row at the end of phase 1, before it is built (the gate at phase 1's end carries it out); [decision 2](#od-adjective), an adjective's `-x` after `zuan` is rejected under the same new id as the verb's (Z1 carries it out). No open decisions. When carried out, the grammar pages, the rows under `src/grammar/` and the meta notes own the result, and this file is deleted.
 
 **Related:** [discourse-hooks.md](../../grammar/intermediate/discourse-hooks.md), [hooks.md](../../grammar/beginner/hooks.md), [in-clause-hooks.md](../../grammar/intermediate/in-clause-hooks.md), [ranges.md](../../grammar/intermediate/ranges.md), [hooked-joins.md](../../grammar/advanced/hooked-joins.md), [holder.md](../../grammar/intermediate/holder.md), [joins.md](../../grammar/beginner/joins.md), [clause-sequence.md](../../grammar/beginner/clause-sequence.md#clause-sequence), [list-verbs.md](../../grammar/intermediate/list-verbs.md), [list-structure.md](../../grammar/intermediate/list-structure.md), [rank-joins.md](../../grammar/intermediate/rank-joins.md), [set-joins.md](../../grammar/intermediate/set-joins.md), [universals-domains.md](../../grammar/intermediate/universals-domains.md), [verb-and-stance-joins.md](../../grammar/intermediate/verb-and-stance-joins.md), [join-relations.md](../../grammar/intermediate/join-relations.md), [speech-moves.md](../../grammar/beginner/speech-moves.md), [questions.md](../../grammar/beginner/questions.md); [grammar-tables.md](../../meta/grammar-tables.md) ([changing a family with rows](../../meta/grammar-tables.md#changing)), [solver.md](../../meta/solver.md) ([adding a row](../../meta/solver.md#adding-a-row), row 50 of the [translation table](../../meta/solver.md#translation-table)), [interpreter.md](../../meta/interpreter.md), [realizer.md](../../meta/realizer.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [design-decisions.md](../../meta/design-decisions.md), [lexicon.md](../../meta/procedures/lexicon.md#respelling-a-row), [retie.md](../../meta/procedures/retie.md); code `src/grammar/hooks/`, `src/grammar/joins/`, `src/grammar/holder.ts`, `src/parse/enforce-rows.ts`, `src/parse/hook-jobs.ts`, `src/parse/enforce-structure.ts`, `src/parse/enforce-word.ts`, `src/interpret/equal.ts`, `src/interpret/ask.ts`, `src/interpret/translate-links.ts`, `src/realize/`, `src/root-tails.ts`, `src/lexicon-place.ts`. Evidence: the pilot's surveys and reports under `docs/proposals/run-state/executable-grammar-tables/` (`p3-rows.md`, `p4-engines.md`, `p5-gate.md`, `m2-reader.md`, `m3-solver.md`, `m4-matcher-realizer.md`), and the first families' `hk1.md` … `hk4.md`, `jn1.md` … `jn6.md`, deleted with their plan: `git show ad9cde31:docs/proposals/run-state/grammar-tables-first-families/<file>`.
 
@@ -15,24 +15,6 @@
 - **Matcher:** a question is compared with a reading's holder (by root), with a held channel's ending, and with its discourse hooks, so `al zalazun vowurol.` no longer answers `yel zalazun vowurol.`.
 - **Solver:** the forms listed under [decision 1](#od-rows) get an answer where the solver leaves them today, each by a row whose text the user confirms at the end of phase 1.
 - **Lexicon:** 22 roots are respelled so that none starts with a `/th/` overlay form: agora agoro agoru ahuma ahura ebela ebemo ememu enamo ezeme ezemo ezemu odema ogela ogele ogemu ogera ohele ohemu ovamu owema unomu.
-
-## Problem
-
-The pilot of the grammar tables compared three pages with the engines, and the plan after it compared the hooks and joins pages; the user ruled on every difference. The rulings that changed no behavior landed with those plans. The rest are ruled and waiting: the engines still accept forms the pages reject, leave `noRow` where a page gives a meaning, compare readings as different where a page says they are the same, and some pages say less or more than the rulings allow.
-
-## Goals
-
-- Every ruling below is carried out: the page sentence, the row, the engine, and the generated views agree.
-- Each engine change is read as its `engine-diff`: the records it moves are the change, and nothing else moves.
-- The solver answers the forms the pages already give a meaning, with rows the user has confirmed.
-- No published root can collide with the `holderHost` rejection.
-
-## Non-goals
-
-- No new ruling. A difference a unit finds on the way is logged for the user, not settled.
-- The numeric prefix rulings (`numeric-prefix-bodies.md`) and the later table batches (`grammar-tables-later-batches.md`).
-- join-limits.md *Constraints* (several manner words under `/h/` or `/w/` take no join; `hadurom halozum hal` reads the last word as a restrictor) and named-phrases.md (a list on `-n` has no id and no reading beyond the gloss's `NAME[…]`): logged in `jn4.md`, not ruled. When this plan ends, the orchestrator moves this bullet to `grammar-tables-later-batches.md`.
-- Realizer rows as table fields; the realizer keeps its code.
 
 ## Findings
 
@@ -68,7 +50,7 @@ One engine, one unit per wave: the units that edit `src/parse/` are in different
 
 ### Phases
 
-- **Phase 1, drafts and page rulings.** Wave: D1, D2, D3, PR1. The three D units are read-only research: each edits nothing but its own report file, and at launch the orchestrator says so and names the file. PR1 edits two grammar pages, two row files and one entry of `unassigned-reserved.md`. No file is shared and none needs another's output. The phase ends here because the user confirms the row texts before any solver unit is briefed ([decision 1](#od-rows)).
+- **Phase 1, drafts and page rulings.** Done 2026-12-04. The drafts are `docs/proposals/run-state/pilot-ruling-leftovers/d1.md`, `d2.md` and `d3.md`; the S units are briefed from the rows the user confirms there.
 - **Phase 2, the hook that ends its clause, the act word, the carried holder, the realizer.** Wave: H1a, S2, EQ1, RL1. H1a edits `src/parse/`, two hook row files and two hooks pages; S2 edits the solver's `translate*.ts` and `log.ts`; EQ1 edits `equal.ts`, the reader and `holder.ts`; RL1 edits `src/realize/`. None needs another's output: S2's text comes from phase 1. The phase ends here because S1 cites the run sentence H1a writes.
 - **Phase 3, the resume hook, the hook rows, order-free lists, the holder in the matcher.** Wave: H1b, S1, EQ3, M1. H1b edits `src/parse/`, `hooks/in-clause.ts` and `hooks/core.ts`; S1 edits the solver and `hooks/discourse.ts`; EQ3 edits `equal.ts`, `read-joins.ts` and `joins/structure.ts`; M1 edits `ask.ts`, `match.ts` and `holder.ts`. The phase ends here because phase 4's units edit the row files these units leave.
 - **Phase 4, `zuan`, the first holder rows, hook order, anchors.** Wave: Z1, S3, EQ2, A1. Z1 edits `src/parse/`, `joins/universals.ts` and universals-domains.md; S3 edits the solver and `holder.ts`; EQ2 edits `equal.ts`, `hooks/discourse.ts` and `hooks/in-clause.ts`; A1 edits `classes.ts`, two class rows of `interpreter.md`, `joins/lists.ts` and `joins/structure.ts`.
@@ -77,39 +59,6 @@ One engine, one unit per wave: the units that edit `src/parse/` are in different
 - **Phase 7, the holder-host guard.** No wave: G1 (*orchestrator*) respells the 22 roots with the tools and widens the guard. It is a phase of its own because a retie rewrites pages across the corpus, so no unit may be editing beside it, and it comes after the style gate because it changes spellings and no wording. Then this proposal's deletion.
 
 ### Units
-
-**D1 read-only: draft the link rows.**
-Agent `proposal-worker`, `model: opus`, effort `high`. Procedure `read-ageben.md` (*Parsing*); [solver.md § Adding a row](../../meta/solver.md#adding-a-row).
-Edit nothing but the report file. For each row below, write into the report: the rule lines in the solver's encoding, the classification table row if the reading lacks what the row needs, the grammar anchor with the sentence it rests on, a fixture as a `reading.mjs probe` case with its verdict, the next free number in the [translation table](../../meta/solver.md#translation-table), and the files the build unit will edit (checked with `npm run -s deps -- --importers`). A meaning no page states is a decision to write up for the user, not a row. Probe in one file; never add `--program` to a batch.
-(1) **A run of discourse hooks and a later clause's hook** (for S1). `node scripts/reading.mjs probe FILE` with the case `zazozon vowurol xam al el zalazun vezuvel.` / `? zalazun vezuvel.` → `left t:0.0 noRow clauseJoin`, `unknown`; the same with `zazozon vowurol xam el zalazun vezuvel.`. `translate-links.ts` tests only `edge:hook`, so a later clause's hook never keeps, withdraws or excepts. At the front, `zazozon vowurol.` then `al el zalazun vezuvel.` → `note t:1.0 edge:hook` twice and `yes`: say whether each hook of a front run does its job (rows 37, 41 and 42, and the `solve` fields of the `hook.*` rows in `src/grammar/hooks/discourse.ts`) or only the first. The ruling: any number of hooks, each keeping its meaning, the first covering the rest.
-(2) **A written act word** (for S2). Case `yal zazozon vowurol.` / `? zazozon vowurol.` → `left t:0.0 noRow edge:force`, `unknown`; also `yel`, `yol`, `yam`, `yar` (`m2-reader.md` 213). [speech-moves.md](../../grammar/beginner/speech-moves.md) makes the written `yal` the same statement as the implied one.
-(3) **A sequence question with its act written out** (for S2): trace only, no new row. With a log file holding `zazozon vehohel xan zazozor vowurol.`, `node scripts/reading.mjs solve FILE '<question>'`: the bare `zazozon vehohel xan zazozor vowurol.` → `yes`; `yel zazozon vehohel xan zazozor vowurol.` → `beyond`, `left ?q:1.0 noRow clauseJoin`; the `?` form, `? zazozon vehohel xan zazozor vowurol.`, the same with `?q:0.1` (the idea's run of 2026-12-02; the `yel` form rerun 2026-12-04). The same with first mentions in the members (`zazozon dodozel vayebel xan zalazun dabedal vayebel.`). A one-clause question takes its act (`yel zazozon vehohel.` → `yes`). Find where the question's force reaches the sequence, and say whether row (2) settles it or row 50's question path must look past the force frame itself. If the force reaches the sequence by another path than one force frame on the outer reading, say where it goes from [questions.md](../../grammar/beginner/questions.md).
-(4) **`ae` hooks between same-role words** (a check, no row): one `parse.mjs --check-lexicon` batch of `ael`, `aem`, `aen`, `aer` between same-role words in each job (`zazozon ael zalazun vowurol.` → `hookSameRoleStack`; `zazozon aer zalazun vowurol.` → `hookResumeNoun`). List any form that parses with a reading; it goes to the user.
-**May edit:** `docs/proposals/run-state/pilot-ruling-leftovers/d1.md`.
-
-**D2 read-only: draft the holder rows, first part.**
-Agent `proposal-worker`, `model: opus`, effort `high`. Procedure `read-ageben.md` (*Parsing*); [solver.md § Adding a row](../../meta/solver.md#adding-a-row), [holders and say words](../../meta/solver.md#holders-and-say-words).
-As D1, for a holder over each of these; [holder.md](../../grammar/intermediate/holder.md) gives each a meaning and the solver leaves it. For each, say first whether the pair composes by the holder family row's wrap (`composesWith` and the pair exceptions in `src/grammar/holder.ts`, read by `src/interpret/translate-pairs.ts`), so the row is a table change with a fixture, or needs rules of its own.
-(1) **A second channel** (for S3): `zalazun theyomazozon thugem vudurul.` / `? zalazun vudurul.` → `left t:0.0 noRow overlay:evidential:th`.
-(2) **An attitude** (for S3): `zalazun theguyom theyomazozon vudurul.` → `left t:0.0 noRow slot:th`.
-(3) **PLAN** (for S4): `zazozon thebamazozon thagom vowurol.` / `? zazozon vowurol.` → `left t:0.0 noRow overlay:plan:th`.
-**May edit:** `docs/proposals/run-state/pilot-ruling-leftovers/d2.md`.
-
-**D3 read-only: draft the holder rows, second part.**
-Agent `proposal-worker`, `model: opus`, effort `high`. Procedure and report as D2.
-(1) **A sake** (for S4): `zazozon vezuyol thawethom theyomazozon.` / `? zazozon vezuyol.` → `left t:0.0 noRow lexReading:sake`.
-(2) ***Although*** (for S5): `zazozon vowurol theyomalazun thezem blerulal.` / `? zazozon vowurol.` → `left t:0.0 noRow overlay:clause_hinge:th`.
-(3) **The *or* rows inside a holder's view** (for S5): `zalazun theyomazozon dodozel dogozel del vayebel.` / `? zalazun dodozel vayebel.` → `left t:0.0 noRow joinSeries:e`; without the holder the list gets row 20. *Holders* row 4 of solver.md says the *or* rows run inside a view (`m3-solver.md` 216).
-**May edit:** `docs/proposals/run-state/pilot-ruling-leftovers/d3.md`.
-
-**PR1 Page rulings with no engine change.**
-Agent `proposal-worker`, `model: opus`, effort `high`. No procedure; [changing a family with rows](../../meta/grammar-tables.md#changing).
-Four rulings, each one sentence on its page with the row's verdict brought in line (a `prose.pending` entry becomes a cite, or the cite's quote follows the new sentence). The parser does not change, so `npm run engine-diff -- --diff` stays at 0. Self-check each sentence against the [checklist](../../meta/doc-style.md#checklist).
-(1) **No `-n` inside a hooked join.** [hooked-joins.md#hooked-joins-endings](../../grammar/advanced/hooked-joins.md#hooked-joins-endings) says the join inside *takes every join ending … under any hook ending*; `node scripts/parse.mjs --check-lexicon 'zoxuan blohahal vezuvel.' 'zonxual blohahal vezuvel.'` → `ERROR word "zoxuan": Expected [lmr] but "n" found.` and `ERROR word "zonxual": …`. The sentence excludes `-n`, the join's and the hook's; `reserved.hookedJoin.nEnding` stays `open` (`src/grammar/hooks/joined.ts`).
-(2) **A number after a rank or route join counts the list.** `zodozel zogozel zel gragel vowurol.` → `[z-dog | z-cat | z-or-exactly-one | g-three] | v-walk` (also `zuel`, `zael`), read as `shared ordinary adjective lexReading:number gragel`. Reword the hand entry of `unassigned-reserved.md` § Joins (*a rank or route join … with a number as a threshold*): the number after the join is that count, so a threshold reading has no form.
-(3) **The kind word after `ue` takes no `-x`.** `zuel gogozelx vezuvel.` → `ERROR … the kind word after a universal join … takes no -x` (`pluralKindAfterUniversal`, over `parser.KIND_SERIES`), and [universals-domains.md#universals-domains-generics](../../grammar/intermediate/universals-domains.md#universals-domains-generics) says it only for `ua`. `zuel gogozel vezuvel.` → `[z-anything-but | g-cat] | v-sleep`, read as `z list zuel() shared kind adjective slot:adj gogozel`. Find the page that gives `ue` with a kind word after it a reading (`node scripts/find.mjs`), and add the sentence there. If no page does, write no sentence and report it as an open decision with the reading above: teaching that reading is new learning.
-(4) **A tag after `zuan` names the kind itself.** `zuan gogozel zwan gedozem.` → `[[z-the-kind | g-cat] | z-tag.A.name] | g-obsolescence`, read with `frame binder joinSeries:ua "zuan"` and `link tag slot:tag "zwan"`. One sentence on [universals-domains.md#bound-tags](../../grammar/intermediate/universals-domains.md#bound-tags): the tag names the kind as one individual, since `zuan` is not a quantifier fence. If a later use of the tag reads as bound per member instead, write no sentence and report the reading.
-**May edit:** `docs/grammar/advanced/hooked-joins.md`, `docs/grammar/intermediate/universals-domains.md` (those two sections; never a Practice section), the page item (3) finds, `docs/meta/unassigned-reserved.md` (that hand entry), `src/grammar/hooks/joined.ts`, `src/grammar/joins/universals.ts`.
 
 **H1a A hook that ends its clause; a run of hooks.**
 Agent `proposal-worker`, `model: opus`, effort `high`. Procedure `read-ageben.md` (*Parsing*, *One tree per sentence*); [changing a family with rows](../../meta/grammar-tables.md#changing), [positions and scopes](../../meta/grammar-tables.md#positions).
@@ -299,10 +248,46 @@ One commit per unit after its gate, in its worktree; only the orchestrator commi
 
 ## Open decisions
 
-None. PR1 item (3) and D1 item (4) may each log one for the user.
+All blocking (for the user): each is part of a row text the user confirms ([decision 1](#od-rows)), a form that goes back to the user by this plan, or a new ruling (*Non-goals*). Full write-ups in the run-state files named.
+
+<a id="od-confirm"></a>**3. Confirm the drafted rows** (`d1.md`, `d2.md`, `d3.md`). D1: row 51 (a later clause's discourse hook: `el` / `em` / `ur` drop the clause before and its `then` step, `ul` / `um` apply row 42 to it; needs a target on the `hookJob:discourse` link, an `interpreter.md` row whose text `d1.md` gives; confirm that *the last claim* means the clause before), row 52 (a written `yal` reads as row 1). D2: a second channel, an attitude, PLAN under a holder, plus two base rows they need first (`zazozon theguyom vowurol.` and `zazozon thagom vowurol.` are left alone too). D3: A a motive (sake) row, B *although*, each a base row plus a holder case; C the *or* rows inside a view. D2 and D3 numbered from N+1 with N = 51, which clashes with D1's 51 and 52: renumber at confirmation. At the front, a run of hooks already works (rows 37, 41, 42); nothing missing there.
+
+<a id="od-xam"></a>**4. S1's fixture uses `xam`,** which has no row (row 50 covers `xan` / `xun`), so `zazozon vowurol xam al el zalazun vezuvel.` stops at `noRow clauseJoin` before the hooks. Options: (a) a `xam` row, whose claim needs a ruling (the page says only that `xam` gives no order); (b) build row 51 on `xan` only. **Recommendation:** (b) (medium).
+
+<a id="od-yam"></a>**5. `yam` / `yar` with row 52.** (a) row 1 with the act word in the notes, as row 16 keeps `thul`; (b) leave them. **Recommendation:** (a) (medium). `yel`, `yem`, `yol`, `yul` stay left.
+
+<a id="od-seq"></a>**6. The sequence question (S2's trace).** The reader copies the `yel` force frame onto each member; `prepare` strips it only from the outer reading, so `clauseSequence` refuses the members. Row 52 does not fix it; the fix is `prepare` stripping force frames from the members too (`src/interpret/solve.ts`) (high). The `?` form has no force frame: `?` sits on the first clause only as a tone frame with no row, which is neither row 50's nor 52's.
+
+<a id="od-holder"></a>**7. The holder rows' design** (`d2.md`, `d3.md`). None is a table change: `Translator.readingFrames` puts a non-seam channel, `overlay:plan:th` and `slot:th` in `frames.other`, left before any pair lookup, and `frameRefs` has no `attitude` or `intention` line, so each row needs a `readingFrames` slot and code (in row modules: `translate.ts` is 1418 lines). Choices, each with a recommendation in its file: `theguyom` keeps the claim, `holds(T)` with the attitude in the notes (medium); a holder's PLAN as `view(H, plan(T))` (medium); route only `overlay:plan:th` to a new slot, apart from want and decision (low); a second channel in a view writes notes only (medium); row A also covers `tha` / `thu` on `/th/` (medium); the marker name `although` or `despite`; how the classification marks a holder right before `thezem` (an `interpreter.md` row, text in `d3.md`). C: solver.md's *Holders* row 4 now says the *or* rows have no row inside a view, so C is a new ruling, not the page's.
+
+<a id="od-ae"></a>**8. Two `ae` forms parse** (D1 item 4): `zazozon vowurol aer veruvol.` parses with the second verb left unread (plain `er` too); `zazozon gelazem aer gamezem.` parses with a reading. Rule on each.
+
+<a id="od-ue"></a>**9. `ue` with a kind word** (PR1 item 3). No page gives `zuel gogozel vezuvel.` (`z list zuel() shared kind adjective slot:adj gogozel`) a reading, while `pluralKindAfterUniversal`'s message names `zuel` / `zuem`. Options: (a) teach it on set-joins.md (*anything of kind K*) with its no-`-x` sentence (new learning); (b) reserve the form and drop `zuel` / `zuem` from the message; (c) leave it. **Recommendation:** (a) if the reading is wanted, else (b) (low).
+
+Differences logged, not ruled: `zanal guwatham theyomazozon.` and `zazozon vowurol thomam thezem blerulal.` are left though holder.md and contrary-to.md give their meanings; the new `zuan gogozel zwan gedozem.` example on universals-domains.md adds one `noRow joinSeries:ua` to the sweep (RD1's kind reading).
 
 ### Decided
 
 <a id="od-rows"></a>**1. The solver row texts** (user, 2026-12-04). [Adding a row](../../meta/solver.md#adding-a-row) lets no agent write a row the user has not confirmed. The ruling of 2026-12-02 (*engine work, no ruling*) settles which rows are built, not their text. D1 to D3 draft ten rows and one trace: a run of discourse hooks, a later clause's hook, a written act word, the sequence question, and a holder over a second channel, an attitude, PLAN, a sake, *although*, and the *or* rows inside its view. **Decided:** the user confirms each draft at the end of phase 1. A row left unconfirmed is not built, and its unit runs with the other row or not at all. Not chosen: confirming each row after it is built and reverting the commit of one turned down.
 
 <a id="od-adjective"></a>**2. An adjective's `-x` after `zuan`** (user, 2026-12-04). [universals-domains.md#kind-reference](../../grammar/intermediate/universals-domains.md#kind-reference) says of the kind that *its verb and adjectives stay singular*, and `zuan gogozel gedozemx vezuvel.` parses. **Decided:** rejected under the same new id as the verb's `-x`, in Z1, with the same page sentence as its cite: the page gives one rule and one reason for both (the kind is one individual). Not chosen: leaving it accepted and taking *and adjectives* out of the sentence; leaving the sentence `pending` for its adjective half.
+
+## Background
+
+### Problem
+
+The pilot of the grammar tables compared three pages with the engines, and the plan after it compared the hooks and joins pages; the user ruled on every difference. The rulings that changed no behavior landed with those plans. The rest are ruled and waiting: the engines still accept forms the pages reject, leave `noRow` where a page gives a meaning, compare readings as different where a page says they are the same, and some pages say less or more than the rulings allow.
+
+### Goals
+
+- Every ruling below is carried out: the page sentence, the row, the engine, and the generated views agree.
+- Each engine change is read as its `engine-diff`: the records it moves are the change, and nothing else moves.
+- The solver answers the forms the pages already give a meaning, with rows the user has confirmed.
+- No published root can collide with the `holderHost` rejection.
+
+### Non-goals
+
+- No new ruling. A difference a unit finds on the way is logged for the user, not settled.
+- The numeric prefix rulings (`numeric-prefix-bodies.md`) and the later table batches (`grammar-tables-later-batches.md`).
+- join-limits.md *Constraints* (several manner words under `/h/` or `/w/` take no join; `hadurom halozum hal` reads the last word as a restrictor) and named-phrases.md (a list on `-n` has no id and no reading beyond the gloss's `NAME[…]`): logged in `jn4.md`, not ruled. When this plan ends, the orchestrator moves this bullet to `grammar-tables-later-batches.md`.
+- Realizer rows as table fields; the realizer keeps its code.
