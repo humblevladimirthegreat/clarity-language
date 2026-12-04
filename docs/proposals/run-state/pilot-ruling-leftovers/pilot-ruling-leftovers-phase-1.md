@@ -1,0 +1,9 @@
+- Outcome: STOPPED
+- Phase: 1 done (D1, D2, D3, PR1 merged, consolidated). Stopped at phase 1's end gate: the user must confirm the drafted rows (decision 1).
+- Commits: 1bbb22df fe4acd12 0e45263c 3e98b3f7 9c0cf5fc 6da826a9 250635fb 26c6d581 3402d012
+- Decided by agent: none
+- Blocking: open decisions 3 to 9 in the proposal. 3: confirm the drafted rows. 4: `xam` in S1's fixture. 5: `yam` / `yar`. 6: the `prepare` fix for the sequence question. 7: the holder rows' design. 8: two `ae` forms that parse. 9: `ue` with a kind word. 3 to 7 gate phases 2 to 6; 8 and 9 gate nothing.
+- Stop: no user can confirm the rows, and the drafts change the plan. S1 needs a `xam` row or a narrower fixture. S3–S5 need code in `readingFrames`, base rows, and `interpreter.md` rows, so they are not table changes. Options: confirm the rows as recommended and grow S3–S5; confirm some and defer the rest; replan the solver phases.
+- Gate: verify PASS, 0 new, 0 resolved, 0 baseline still open; no recall gate
+- Units: 4
+- Inefficient: the Agent prompts named the report path "in your worktree" while the brief lived under the run checkout, which confused two workers about which worktree. PR1 put non-parsing forms in prose, which cost one extra verify.
