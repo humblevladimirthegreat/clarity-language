@@ -25,7 +25,7 @@ Inbound links: npm run page-refs -- numeric-derivation.md
 
 # Numeric prefixes {#numeric-derivation-page}
 
-To name a kind of thing by a number idea, put a [number](/numbers) body in front of a content root, joined by `x`, the way English puts *quasi-*, *proto-*, *multi-*, or *tri-* in front of a noun. The number then says something about the kind itself (its essence, its parts, its rank, its catalog code) instead of counting anything in the sentence. The root comes last, as in every `x` compound, so the word is a kind of the root. (cue: number, then `x`, then the root)
+To name a kind of thing by a number idea, put a [number](/numbers) body in front of a content root, joined by `x`, the way English puts *quasi-*, *proto-*, *multi-*, or *tri-* in front of a noun. The body is the number word without its role letter and its ending. The number then says something about the kind itself (its essence, its parts, its rank, its catalog code) instead of counting anything in the sentence. The root comes last, as in every `x` compound, so the word is a kind of the root. (cue: number, then `x`, then the root)
 
 The first section gives the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A one-digit body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
 
@@ -103,7 +103,7 @@ A count body `+N` / `-N` says how many parts the kind has, and a rank body `#N` 
 
 The finished word behaves as a content word. A numeric-prefix noun takes plural `-x` at the end as usual: `zragexezuyolx` ([plurality](/plurality)). Stress falls on its first syllable (*zra* in `zragexezuyol`), where on a free number it falls on the last digit. In a hosted `bl-` word the `l` is syllabic before `r`, as on a hosted number: `blragexezuyol`.
 
-The role letter may be `/th/` too. `thragexezuyol` is a stance word, read as a stance word on a plain root is ([speech manner](/speech-manner#speech-manner)), with the three-part kind where that word has its root.
+The role letter may be `/th/` too. `thragexezuyol` is a stance word, a word that says how you stand toward the whole claim. Read it as you read a stance word built on a plain root ([speech manner](/speech-manner#speech-manner)), with the three-part kind in the place of that root.
 
 ### A kind at its limit: essence, grain, first or final form {#limit-polarity-stage}
 <!-- Agent summary: Digitless body + `x` + ROOT = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra` / `ru` / `ro` + `wa` or `wu`; marker alone: `ra` multi-, `ru` de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
@@ -245,8 +245,8 @@ With `do`, the digit two, after `ruwu`, the commitment is only as if mutual: `za
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`-e-1xROOT`** | quasi-unit / as-if singleton: unit-shaped without being a real one (twin **`+1xROOT`**) | `zruwubaxadowem`: *a quasi-single voice* / as-if primary voice | **-e-** outline + **1** = as-if one |
-| **`-e-2xROOT`** | quasi-dual / imaginary duality: pair/mutual *as if*, not real reciprocity (twin **`+2xROOT`**) | `gruwudoxabewom`: *quasi-mutual commitment*; `zruwudoxewum`: *quasi-pair / as-if partnership* | **-e-** outline + **2** = as-if a pair |
+| **`-e-1xROOT`** | quasi-unit / as-if singleton: unit-shaped without being a real one (twin **`+1xROOT`**) | `zruwubaxadowem`: *a quasi-single voice* / as-if primary voice | `-e-` outline + `1` = as-if one |
+| **`-e-2xROOT`** | quasi-dual / imaginary duality: pair/mutual *as if*, not real reciprocity (twin **`+2xROOT`**) | `gruwudoxabewom`: *quasi-mutual commitment*; `zruwudoxewum`: *quasi-pair / as-if partnership* | `-e-` outline + `2` = as-if a pair |
 
 Each of the two has a twin with a plus body, `+1xROOT` or `+2xROOT`, which says the kind really has that many parts. The next table sets `-e-2` beside that twin and beside the other bodies you could confuse it with.
 
@@ -256,7 +256,7 @@ Each of the two has a twin with a plus body, `+1xROOT` or `+2xROOT`, which says 
 | **`-2xROOT`** | privative: non-reciprocal / one-sided |
 | **`-e-2xROOT`** | quasi-dual: mutuality *as if* / imaginary duality |
 | **`-e-xROOT`** | general quasi (N unnamed) |
-| **`g-e-2`** | free real negative amount, OoM −2 band |
+| **`g-e-2`** | free real negative amount, in the order-of-magnitude band −2 |
 
 **Compare with:** with no root, `gruwubal` / `gruwudol` are real negative amounts in the order-of-magnitude bands −1 / −2. That is the last row of the table, in shorthand.
 
@@ -292,16 +292,16 @@ In this pair the marker vowel is the difference. `ra` gives the kind with two si
 
 | Ageben | Use | English | `-N` | Privative English | Cue |
 |--------|-----|---------|------|-------------------|-----|
-| **`+1xROOT`** | unit / primary / singleton | `zrabaxadowem`: *a single / primary voice*; SI measure nouns use published unit metaphors instead ([measure phrases](/measures-and-percent#measure-phrases)) | `zrubaxadowem` | *an indistinct / non-singular voice* | **1** = one piece |
-| **`+2xROOT`** | dual / mutual / reciprocal / pair | `gradoxabewom`: *mutual commitment* | `grudoxabewom` | *one-sided commitment* | **2** = two sides |
-| **`+3xROOT`** | triad / triplet / 3-part / ternary | `zragexezuyol`: *a three-part dialogue* | `zrugexogahom` | *non-tripartite institution* | **3** = three parts |
-| **`+4xROOT`** | quad / 4-part / square / frame | `zrahuxuhuyom`: *a four-part / framed judgment* | `zruhuxemunam` | *an unframed message* | **4** = four sides of a frame |
-| **`+5xROOT`** | hand / pentad / agency-set | `zrazaxuwal`: *a handy / five-fold toolkit* | `zruzaxagom` | *a plan without practical grasp* | **5** = fingers of a hand |
-| **`+6xROOT`** | hex / 6-part / honeycomb / pack | `zravoxuvahal`: *a hexagonal / six-part factory* | `zruvoxuhunam` | *an unpacked team* | **6** = honeycomb / six-pack |
-| **`+7xROOT`** | heptad / week-cycle / complete series | `zrarexorudam`: *a seven-fold / week-cycle ritual* | `zrurexorudam` | *a broken-cycle ritual* | **7** = days that close a week |
-| **`+8xROOT`** | octet / 8-part / doubled-quad | `zraluxugohum`: *an octet / eight-part blockage* | `zruluxugohum` | *a non-octet blockage* | **8** = two frames (4+4) |
-| **`+9xROOT`** | ennead / near-full / almost-ten | `zranaxonurel`: *a nine-part / near-full note* | `zrunaxonurel` | *a far-from-full note* | **9** = one short of ten |
-| **`+0xROOT`** | null / reset / emptied | `vramoxodoram`: *to zero-score / null the score* | `grumoxodoram` | *a score that won’t null* / *stubborn residual score* (**anti-null**) | **0** = empty count |
+| **`+1xROOT`** | unit / primary / singleton | `zrabaxadowem`: *a single / primary voice*; SI measure nouns use published unit metaphors instead ([measure phrases](/measures-and-percent#measure-phrases)) | `zrubaxadowem` | *an indistinct / non-singular voice* | `1` = one piece |
+| **`+2xROOT`** | dual / mutual / reciprocal / pair | `gradoxabewom`: *mutual commitment* | `grudoxabewom` | *one-sided commitment* | `2` = two sides |
+| **`+3xROOT`** | triad / triplet / 3-part / ternary | `zragexezuyol`: *a three-part dialogue* | `zrugexogahom` | *non-tripartite institution* | `3` = three parts |
+| **`+4xROOT`** | quad / 4-part / square / frame | `zrahuxuhuyom`: *a four-part / framed judgment* | `zruhuxemunam` | *an unframed message* | `4` = four sides of a frame |
+| **`+5xROOT`** | hand / pentad / agency-set | `zrazaxuwal`: *a handy / five-fold toolkit* | `zruzaxagom` | *a plan without practical grasp* | `5` = fingers of a hand |
+| **`+6xROOT`** | hex / 6-part / honeycomb / pack | `zravoxuvahal`: *a hexagonal / six-part factory* | `zruvoxuhunam` | *an unpacked team* | `6` = honeycomb / six-pack |
+| **`+7xROOT`** | heptad / week-cycle / complete series | `zrarexorudam`: *a seven-fold / week-cycle ritual* | `zrurexorudam` | *a broken-cycle ritual* | `7` = days that close a week |
+| **`+8xROOT`** | octet / 8-part / doubled-quad | `zraluxugohum`: *an octet / eight-part blockage* | `zruluxugohum` | *a non-octet blockage* | `8` = two frames (4+4) |
+| **`+9xROOT`** | ennead / near-full / almost-ten | `zranaxonurel`: *a nine-part / near-full note* | `zrunaxonurel` | *a far-from-full note* | `9` = one short of ten |
+| **`+0xROOT`** | null / reset / emptied | `vramoxodoram`: *to zero-score / null the score* | `grumoxodoram` | *a score that won’t null* / *stubborn residual score* (**anti-null**) | `0` = empty count |
 
 The Cue column gives each digit a picture to remember its sense by. For 1, 2 and 3 the picture is the count itself: one piece, two sides, three parts. From 4 to 8 it is a thing with that many parts: a frame, a hand, a honeycomb or six-pack, a week, and two frames. 9 is one short of ten, and 0 is the empty count. The privative words use the same pictures: `zrurexorudam` is a ritual with a broken cycle, and `zruhuxemunam` is a message with no frame.
 
@@ -369,12 +369,12 @@ With the marker `ru` in place of `ra`, the same body is a residue that will not 
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`+0exROOT`** | total null / absolute wipe of the kind | `vramowaxodoram`: *annihilate the score* (kind); `zramowaxaram`: *a totally wiped debt-kind* | **0** empty × **e** unbounded = wipe with no leftover scale |
-| **`+0e-xROOT`** | sterile / null grain of ROOT | `zramowuxeguyom`: *sterile hope*; `zramowuxarunul`: *registration with no seed* | **0e-** = empty at the tiny end: no seed |
-| **`+0e-1xROOT`** | engineering null at order of magnitude −1 of ROOT: kind wiped at scale 10⁻¹ | `zrawubayamoxobevam`: *deci-null problem*; `vrawubayamoxodoram`: *null the score at deci scale* | **0e-1** = empty at the tenths band |
-| **`-0exROOT`** | absolute residue of ROOT | `zrumowaxaram`: *debt as absolute residue*; `vrumowaxuzubam`: *leave effort as absolute residue* | **-0e** = the minus of total wipe: residue that will not go |
-| **`-0e-xROOT`** | micro-residue of ROOT | `zrumowuxevum`: *memory as micro-residue* | **-0e-** = residue at the tiny end |
-| **`-0e-1xROOT`** | engineering residue at order of magnitude −1 of ROOT | `zruwubayamoxaram`: *debt as deci-scale residue* | **-0e-1** = residue at the tenths band |
+| **`+0exROOT`** | total null / absolute wipe of the kind | `vramowaxodoram`: *annihilate the score* (kind); `zramowaxaram`: *a totally wiped debt-kind* | `0` empty × `e` unbounded = wipe with no leftover scale |
+| **`+0e-xROOT`** | sterile / null grain of ROOT | `zramowuxeguyom`: *sterile hope*; `zramowuxarunul`: *registration with no seed* | `0e-` = empty at the tiny end: no seed |
+| **`+0e-1xROOT`** | engineering null at order of magnitude −1 of ROOT: kind wiped at scale 10⁻¹ | `zrawubayamoxobevam`: *deci-null problem*; `vrawubayamoxodoram`: *null the score at deci scale* | `0e-1` = empty at the tenths band |
+| **`-0exROOT`** | absolute residue of ROOT | `zrumowaxaram`: *debt as absolute residue*; `vrumowaxuzubam`: *leave effort as absolute residue* | `-0e` = the minus of total wipe: residue that will not go |
+| **`-0e-xROOT`** | micro-residue of ROOT | `zrumowuxevum`: *memory as micro-residue* | `-0e-` = residue at the tiny end |
+| **`-0e-1xROOT`** | engineering residue at order of magnitude −1 of ROOT | `zruwubayamoxaram`: *debt as deci-scale residue* | `-0e-1` = residue at the tenths band |
 
 Read the six rows as two markers, each at three scales. The marker is `+0` for a wipe or `-0` for a residue. The scale is `e` for total or absolute, `e-` for the tiny end, where a seed or a grain would be, and `e-1` for the tenths band, 10⁻¹.
 
@@ -425,7 +425,7 @@ A rank body can be wiped too, which makes a disqualified kind.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`#0exROOT`** | rank-annihilated / disqualified form of ROOT: place wiped as a kind property | `zromowaxamahum`: *a disqualified challenge (as type)*; `vromowaxamahum`: *to disqualify that challenge-kind*. Free **`g#0e`** is *disqualified place in this series*. | **#** is place; **0e** wipes that place |
+| **`#0exROOT`** | rank-annihilated / disqualified form of ROOT: place wiped as a kind property | `zromowaxamahum`: *a disqualified challenge (as type)*; `vromowaxamahum`: *to disqualify that challenge-kind*. Free **`g#0e`** is *disqualified place in this series*. | `#` is place; `0e` wipes that place |
 
 Three bodies are close to this one. `#0`, without the `e`, is the zeroth-order rung, where `#0e` is an annihilated place. `+0e` is the total null of the kind, where `#0e` wipes its rank. Free `#e0`, with the `0` after the `e`, is the [current generation](generations.md#generation-counting).
 
@@ -474,11 +474,11 @@ The plus body `+1` is a third thing. `ra` with one says how many parts the kind 
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`#1xROOT`** | first-class / premiere / first-order | `drobaxobewom`: *a first-draft* (kind); `dobewom g#1` *the first draft (in this stack)* | **#1** = first place, not “one piece” |
-| **`#2xROOT`** | secondary / second-order / backup | `grodoxumunom`: *a secondary adventure* | **#2** = the next slot after first |
-| **`#3xROOT`** | tertiary / third-order | `zrogexobevam`: *a third-order problem* | **#3** = third rung |
-| **`#4xROOT`** … **`#9`** | Nth-order / Nth-place form | `zrozaxoharem`: *fifth-order harmony* (as a kind) | **#N** = Nth place on the kind |
-| **`#0xROOT`** | zeroth-order / pre-rank / unranked form | `zromoxaborom`: *a zeroth-order calculation* | **#0** = the rung before ranking starts |
+| **`#1xROOT`** | first-class / premiere / first-order | `drobaxobewom`: *a first-draft* (kind); `dobewom g#1` *the first draft (in this stack)* | `#1` = first place, not “one piece” |
+| **`#2xROOT`** | secondary / second-order / backup | `grodoxumunom`: *a secondary adventure* | `#2` = the next slot after first |
+| **`#3xROOT`** | tertiary / third-order | `zrogexobevam`: *a third-order problem* | `#3` = third rung |
+| **`#4xROOT`** … **`#9`** | Nth-order / Nth-place form | `zrozaxoharem`: *fifth-order harmony* (as a kind) | `#N` = Nth place on the kind |
+| **`#0xROOT`** | zeroth-order / pre-rank / unranked form | `zromoxaborom`: *a zeroth-order calculation* | `#0` = the rung before ranking starts |
 
 The first three ranks have English words of their own: *first-class*, *secondary*, *tertiary*. From `#4` to `#9` the sense is *Nth-order* with that digit, as in `zrozaxoharem`, *fifth-order harmony*. A rank past the ninth takes more digits, said one after another as in a free rank, and has the same *Nth-order* sense: `zrobadoxobewom`, with `#12`, is *a twelfth draft*. `#0` is the rung before ranking starts.
 
@@ -525,7 +525,7 @@ When English makes a code part of what a thing is (*sample #1*, *room 12* as a k
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | **`_xROOT`** | ROOT as something that **bears a code** (taggable unit; code unnamed) | `zrexubewal`: *a coded sample* / *a sample-as-ID* | **`_`** = catalog stamp, digits not yet filled |
-| **`_NxROOT`** | **sample / item #N**: the code is part of the kind | `zrebaxubewal`: *sample #1*; `zrebadoxurahal`: *room-12* as a coded kind; `brebadoxurahal`: *room-12* as `/b/` | the digits **are** the name, not a count |
+| **`_NxROOT`** | **sample / item #N**: the code is part of the kind | `zrebaxubewal`: *sample #1*; `zrebadoxurahal`: *room-12* as a coded kind; `brebadoxurahal`: *room-12* as `/b/` | the digits are the name, not a count |
 | **`_b12xROOT`** | a code with a letter in it | `zrebubadoxurahal`: *room-B12* as a coded kind | a letter is said as its letter name |
 
 Use `_NxROOT` when the code is part of the concept (specimen ID, SKU, protocol code). When the number is only an argument of an ordinary noun, prefer ordinary syntax, with the label as a free number after the noun. Here is room 12 both ways, first as a coded kind and then as a room with a number:
@@ -579,12 +579,12 @@ With `ba`, the digit one, before the `wa`, the body is the comic huge amount: `z
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`+1exROOT`** | *gazillion-ROOT* (comic huge) | `zrabawaxazulam`: *a gazillion-mess* | **1e** = one × unbounded: comic huge |
-| **`+1e-xROOT`** | *gazillionth-ROOT* (comic tiny) | `zrabawuxadevem`: *a gazillionth-of-a-chance* | **1e-** = one × unbounded tiny |
-| **`#1exROOT`** | *umpteenth-ROOT* (comic late rank) | `zrobawaxoguvol`: *an umpteenth climb* (as a kind) | **#1e** = unbounded place: “umpteenth” |
-| **`-1exROOT`** | *minus-gazillion-ROOT* (comic deficit) | `zrubawaxazulam`: *a minus-gazillion mess* | **-1e** = the comic huge amount, below zero |
-| **`-1e-xROOT`** | *minus-gazillionth-ROOT* (comic tiny deficit) | `zrubawuxazulam`: *a minus-gazillionth of a mess* | **-1e-** = the comic tiny amount, below zero |
-| **`#1e-xROOT`** | *umpteenth-first ROOT* (comic early rank) | `zrobawuxazulam`: *an umpteenth-first mess* | **#1e-** = a place comically near the start |
+| **`+1exROOT`** | *gazillion-ROOT* (comic huge) | `zrabawaxazulam`: *a gazillion-mess* | `1e` = one × unbounded: comic huge |
+| **`+1e-xROOT`** | *gazillionth-ROOT* (comic tiny) | `zrabawuxadevem`: *a gazillionth-of-a-chance* | `1e-` = one × unbounded tiny |
+| **`#1exROOT`** | *umpteenth-ROOT* (comic late rank) | `zrobawaxoguvol`: *an umpteenth climb* (as a kind) | `#1e` = unbounded place: “umpteenth” |
+| **`-1exROOT`** | *minus-gazillion-ROOT* (comic deficit) | `zrubawaxazulam`: *a minus-gazillion mess* | `-1e` = the comic huge amount, below zero |
+| **`-1e-xROOT`** | *minus-gazillionth-ROOT* (comic tiny deficit) | `zrubawuxazulam`: *a minus-gazillionth of a mess* | `-1e-` = the comic tiny amount, below zero |
+| **`#1e-xROOT`** | *umpteenth-first ROOT* (comic early rank) | `zrobawuxazulam`: *an umpteenth-first mess* | `#1e-` = a place comically near the start |
 
 The last three rows use the other signs, as free hyperbole does. A minus body is a comic deficit, huge with `wa` and tiny with `wu`. On a rank body, `wu` gives a comically early place where `wa` gives a late one.
 

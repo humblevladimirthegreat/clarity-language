@@ -156,7 +156,7 @@ z-Azozon | g-infinity-x-quiet
 ::: details Show answer
 z-Alazun | d-1st-from-end-x-station | v-see
 
-*Alazun sees the last station.*
+*Alazun sees a last station.*
 
 **Rule:** [Rank from the end](more-numeric-prefixes.md#rank-from-the-end)
 :::

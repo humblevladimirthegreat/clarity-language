@@ -16,7 +16,9 @@ Inbound links: npm run page-refs -- more-numeric-prefixes.md
 
 # More numeric prefixes {#more-numeric-prefixes-page}
 
-A [numeric prefix](numeric-derivation.md#numeric-derivation) takes any body a free number has, in front of a root, wherever that body says something about the kind. The bodies you have used so far are short: a marker with one digit, or a marker with a digitless exponent. The slot before the `x` also holds the longer bodies of a free [number](/numbers). Each one names a kind, where the free number after a noun counts, ranks or labels a thing in the sentence.
+English names many kinds with a number inside the name: *a twelve-part dialogue*, *a half-truth*, *a last draft*. A [numeric prefix](numeric-derivation.md#numeric-derivation) does that with a number body in front of an `x` and a root. The body is a free number, a number that is a word of its own, without its role letter and its ending.
+
+The bodies you have used so far are short: a marker with one digit, or a marker with a digitless exponent. The slot before the `x` also holds the longer bodies of a free [number](/numbers), wherever such a body says something about the kind. Each one names a kind, where the free number after a noun counts, ranks or labels a thing in the sentence.
 
 The first three sections are about how many parts a kind has: a count with more digits, a count written with an exponent, and a size with no count, such as *thousands*. After those, a percent body gives a portion of a kind, a rank counted from the end gives the last of a kind, and a label below zero makes a negative code part of the kind.
 
@@ -105,7 +107,7 @@ With `wu` the exponent is negative, so `+25e-1` is the count 2.5. `zrawubayadoza
 
 Pick the exponent for a count you would write that way as a free number, such as a very large one. For other counts, plain digits are shorter.
 
-**Compare with:** two bodies you know that also have a digit and an exponent. A digit before a bare `wa` or `wu`, with no exponent digits, is the comic body of [hyperbole](numeric-derivation.md#hyperbole-sense): `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, is the [engineering null](numeric-derivation.md#zero-exponent-derivation): `zrawubayamoxobevam` is *a deci-null problem*.
+**Compare with:** two bodies you know that also have a digit and an exponent. A digit before a bare `wa` or `wu`, with no exponent digits, is the comic body of [hyperbole](numeric-derivation.md#hyperbole-sense): `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, is the [engineering null](numeric-derivation.md#zero-exponent-derivation), which wipes the kind at the scale of tenths: `zrawubayamoxobevam` is *a deci-null problem*.
 
 ### Thousands of a kind (`+eN`) {#thousands-of-a-kind}
 <!-- Agent summary: Bare order of magnitude before `x` (exponent digits, no count digit) = the kind at that size, no count: `+eNxROOT`, spoken `ra` + `wa` + exponent digit, no `ya`. `+e1` tens (`zrawabaxadowem`), `+e2` hundreds (`zrawadoxadowem`), `+e3` thousands (`zrawagexadowem`), `+e6` millions (`zrawavoxadowem`). Pair: `zazozon dadowemx grawagel vebal.` thousands of voices (a count band) / `zazozon drawagexadowem vebal.` a voice of thousands (one thing, that kind). Exponent 1 or more: a kind has no ones band, `+e0` is not a word before a root. By what follows `wa`: nothing = essence (`zrawaxolamal`); a digit = that size band; a digit + `ya` + count digits = an exact count (`+3e3`). -->
@@ -121,7 +123,7 @@ row numeric.body.magnitude | word | allowed
 
 English *thousands of* gives a size and no count. A free number does that with a bare order of magnitude, an exponent with no other digits: `grawagel` is [*thousands*](/digitless-exponents#bare-oom). Before a root, a bare order of magnitude says the kind is that size: `+e3xROOT` is *thousands of* the kind, taken as one thing. In speech the body is `ra`, then `wa`, then the exponent digit, with no `ya`.
 
-As a free number after the noun, the thousands give a band for how many voices there are: `zazozon dadowemx grawagel vebal.` is *Azozon hears thousands of voices*. As a prefix they are part of the kind. Azozon then hears one thing, and its kind is voices by the thousand:
+As a free number after the noun, the thousands give a band, a range of sizes, for how many voices there are: `zazozon dadowemx grawagel vebal.` is *Azozon hears thousands of voices*. As a prefix they are part of the kind. Azozon then hears one thing, and its kind is voices by the thousand:
 
 > `zazozon drawagexadowem vebal.`
 >
@@ -140,7 +142,13 @@ The second word is built like `zrabaxadowem`, *a single voice*, with a size wher
 
 The exponent is 1 or more. A kind has no ones band, so `+e0` is not a word before a root.
 
-Three bodies start `ra` `wa`, and what follows the `wa` tells them apart. With nothing after it, `rawa` is the [essence](numeric-derivation.md#limit-polarity-stage), as in `zrawaxolamal`. With one exponent digit after it, the body is a size, as in `zrawagexadowem`. With `ya` and a count after the exponent digit, the body is an exact count, as `+3e3` is in the last section.
+Three bodies start `ra` `wa`, and what follows the `wa` tells them apart.
+
+| After `wa` | The body is | Example |
+|------------|-------------|---------|
+| nothing | the [essence](numeric-derivation.md#limit-polarity-stage) | `rawa` in `zrawaxolamal` |
+| one exponent digit | a size | `zrawagexadowem` |
+| an exponent digit, then `ya` and a count | an exact count | `+3e3`, in the last section |
 
 ### A portion of the kind (percent) {#portion-of-a-kind}
 <!-- Agent summary: A body closed by `yo` before `x` = a portion of the kind: the thing is that kind to that percent, not fully. `yo` is last in the body, right before `x`: `+50%xROOT` = `ra` `za` `mo` `yo` (`zrazamoyoxunugem` a half-truth), `+25%xROOT` (`zradozayoxunugem` a quarter-truth). Pair: `zemunam gunugem.` a fact / `zemunam grazamoyoxunugem.` a half-truth. Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx grazamoyol vayebel.` half of the facts. Quasi- (`ruwu`) = the kind's shape, no amount; a percent body = how much. -->
@@ -184,7 +192,7 @@ row numeric.body.rankFromEnd | word | allowed
   accept: zruobaxezuyol vayebel.
 -->
 
-English *the last draft* and *the second-to-last draft* rank a kind from the end. A rank body `#N` counts from the start: `drobaxobewom` is [*a first draft*](numeric-derivation.md#ordinal-digit-morphs-n). To count back from the end, write the stacked marker `ruo`, written `#-`, in place of `ro`, as on a free number [from the end](stacked-markers.md#from-the-end). The word then says which rank the kind holds, counted from the last one, so `#-1xROOT` is the last of its kind.
+English *the last draft* and *the second-to-last draft* rank a kind from the end. A rank body `#N` counts from the start: `drobaxobewom` is [*a first draft*](numeric-derivation.md#ordinal-digit-morphs-n). To count back from the end, write the stacked marker `ruo`, written `#-`, in place of `ro`, as on a free number [from the end](stacked-markers.md#from-the-end). A stacked marker is two marker symbols written together. The word then says which rank the kind holds, counted from the last one, so `#-1xROOT` is the last of its kind.
 
 > `zalazun druobaxobewom varuyol.`
 >
@@ -349,7 +357,7 @@ z-Ahelan | d-infinity-x-candle | v-see
 
 z-Ahelan | d-magnitude-three-x-candle | v-see
 
-With nothing after **`wa`**, the body is the essence: *the essence of candle*. With the digit `ge` after it, the body is a size: *a candle of thousands*.
+With nothing after `wa`, the body is the essence: *the essence of candle*. With the digit `ge` after it, the body is a size: *a candle of thousands*.
 :::
 
 ## See also
