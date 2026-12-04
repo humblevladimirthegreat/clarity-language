@@ -28,6 +28,10 @@
  * now; otherwise it saves as `--save` does. `--diff --save` writes the record from the same run after
  * a zero diff, and nothing on any difference.
  *
+ * Inside a unit worktree, where workers never commit, `--diff` refuses (exit 2) a record that names no
+ * `head` or one other than the fork commit (`tmp/state/unit-fork.json`, else HEAD): it is a stale copy.
+ * Outside, it runs, and its last line says how far the record's `head` is behind HEAD.
+ *
  * `--jobs N` splits `sub` and `solve` over N child processes (scripts/lib/engine-diff-shard.ts): the
  * parent parses, builds the substitution list, reads, and deals each kind's sentences round robin;
  * the values come back in serial order, so the record and the diff do not change. The default is 6,
@@ -58,6 +62,7 @@ import {
   fromSaved,
   parseJobs,
   parseOnly,
+  recordProvenance,
   reusable,
   sentenceKey,
   substitutions,
@@ -66,6 +71,7 @@ import {
   toSaved,
   type EngineRecords,
   type RecordKind,
+  type RecordOrigin,
   type SavedRecords,
   type TreeState,
 } from "./lib/engine-diff-record.js";
@@ -74,6 +80,7 @@ import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
 const SAVED = tmpPath("state", "engine-diff.json");
+const FORK = tmpPath("state", "unit-fork.json");
 const LOG = tmpPath("logs", "engine-diff.txt");
 
 /** Every Markdown file under docs/grammar/, sorted. */
@@ -259,6 +266,25 @@ function treeState(): TreeState {
   return { head: head.status === 0 ? head.stdout.trim() : "", clean: status.status === 0 && status.stdout.trim() === "" };
 }
 
+/** The commit this unit worktree forked from (`unit-fork.json`, which `unit-worktree add` writes); HEAD when it is missing. */
+function forkCommit(head: string): string {
+  if (!existsSync(FORK)) return head;
+  const fork = (JSON.parse(readFileSync(FORK, "utf8")) as { head?: unknown }).head;
+  return typeof fork === "string" && fork ? fork : head;
+}
+
+/** What `--diff` needs to judge its record: the fork inside a unit worktree; outside, HEAD and the commits since the record. */
+function recordOrigin(saved: SavedRecords, head: string): RecordOrigin {
+  const recordHead = saved.head || undefined;
+  if (inUnitWorktree(ROOT)) return { recordHead, base: forkCommit(head), inWorktree: true };
+  const origin: RecordOrigin = { recordHead, base: head, inWorktree: false };
+  if (!recordHead || recordHead === head) return origin;
+  const git = (args: string[]) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
+  if (git(["merge-base", "--is-ancestor", recordHead, "HEAD"]).status !== 0) return { ...origin, since: null };
+  const count = (paths: string[]): number => Number(git(["rev-list", "--count", `${recordHead}..HEAD`, ...paths]).stdout.trim());
+  return { ...origin, since: { behind: count([]), touching: count(["--", "docs/grammar", "src", "data"]) } };
+}
+
 /** The default job count: 6, and 2 during a wave or inside a unit worktree, where other runs share the machine. */
 function defaultJobs(): number {
   return waveActive(ROOT) || inUnitWorktree(ROOT) ? 2 : 6;
@@ -310,6 +336,11 @@ async function main(): Promise<void> {
       process.exit(2);
     }
   }
+  const provenance = diff ? recordProvenance(recordOrigin(saved!, tree.head)) : { line: null };
+  if ("refuse" in provenance) {
+    console.error(provenance.refuse);
+    process.exit(2);
+  }
   const start = performance.now();
   const run = await runEngines(kinds, docExamples(), jobs);
   const total = ((performance.now() - start) / 1000).toFixed(1);
@@ -325,12 +356,14 @@ async function main(): Promise<void> {
   console.log(`engine-diff: ${timingLine(run, jobs)}; ${total} s in all; full list in ${shown(LOG)}`);
   if (differences.length) {
     if (save) console.log("engine-diff: not saved: the run differs from the record");
+    if (provenance.line) console.log(provenance.line);
     process.exit(1);
   }
   if (save) {
     writeSaved(run, saved, tree);
     console.log(`engine-diff: saved ${shown(SAVED)}`);
   }
+  if (provenance.line) console.log(provenance.line);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();

@@ -12,7 +12,8 @@
  * `--write` it prints one brief to stdout, for a person; an executor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
- * exists in the unit's worktree, or in the checkout before `unit-worktree add`); the worktree path, from
+ * exists in the unit's worktree, or in the checkout before `unit-worktree add`); the plan's path, with the
+ * line its *Open decisions* heading starts on; the worktree path, from
  * the same function `npm run -s unit-worktree -- path <ID>…` calls, for the whole wave at once, and its
  * path rules (a tail unit gets none); the unit's paragraph; each same-page section it links to; the
  * procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
@@ -126,6 +127,10 @@ export function reservedLines(plan: Plan, unit: PlanUnit, wave: readonly PlanUni
 
 export type BriefInput = {
   planName: string;
+  /** The plan's repo path. */
+  planPath: string;
+  /** The 1-based line of the plan's *Open decisions* heading; null when it has none. */
+  openDecisionsLine: number | null;
   unit: PlanUnit;
   /** The unit's worktree path; null for a tail unit. */
   worktree: string | null;
@@ -137,10 +142,12 @@ export type BriefInput = {
   notes: string | null;
 };
 
-/** The brief's text, its nine parts in order. */
+/** The brief's text, its ten parts in order. */
 export function briefText(input: BriefInput): string {
   const parts: string[] = [`# Brief: ${input.unit.id}, ${input.planName}`];
   if (input.stubs.length) parts.push(input.stubs.map((path) => `Read \`${path}\` now, before anything else.`).join("\n"));
+  const open = input.openDecisionsLine;
+  parts.push(`The plan: \`${input.planPath}\`${open === null ? "." : `; its Open decisions start at line ${open}.`}`);
   const wt = input.worktree;
   if (wt)
     parts.push(
@@ -244,6 +251,8 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
       const notesFile = args.notes ? resolve(cwd, args.notes, `${job.unit.id}.md`) : null;
       const text = briefText({
         planName: planPath.replace(/^.*\//, "").replace(/\.md$/, ""),
+        planPath,
+        openDecisionsLine: plan.openDecisionsLine,
         unit: job.unit,
         worktree: wt,
         stubs: stubFiles(job.unit.mayEdit ?? [], base),

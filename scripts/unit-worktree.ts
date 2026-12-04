@@ -12,11 +12,18 @@
  *   `tmp/scratch/` for the unit's probes and scripts, and prints each worktree's absolute path.
  *   Before it makes any worktree it takes the heavy lock shared, so it waits for a running baseline
  *   (a full verify) but never for scoped checks. Then, when `tmp/state/verify-baseline.json` names
- *   no `head` or another commit than HEAD, it prints one warning line and goes on (baselineWarning).
- * - `merge <ID>…`: cherry-picks each unit branch's commits not yet on the current branch, in the order
- *   given. Stops at the first conflict, names the files, and leaves the cherry-pick to resolve or abort.
- *   First it takes the recall lock (shared), so it waits for a running `english-helper-recall --check`
- *   and never changes the files that check reads.
+ *   no `head` or another commit than HEAD, it prints one warning line and goes on (baselineWarning); so
+ *   it does when `tmp/state/engine-diff.json` exists and ran on another tree than HEAD (engineDiffWarning).
+ *   Each new worktree gets `tmp/state/unit-fork.json`, `{"head": "<sha>"}`: the commit it forked from,
+ *   which `engine-diff` reads (the executor commits in the worktree, so its HEAD is not the fork).
+ * - `merge <ID>… [--generate <plan> [--trailer TEXT]]`: cherry-picks each unit branch's commits not yet on
+ *   the current branch, in the order given. Stops at the first conflict, names the files, and leaves the
+ *   cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running
+ *   `english-helper-recall --check` and never changes the files that check reads. With `--generate`, after
+ *   a clean merge it runs POST_MERGE_GENERATORS in order and commits each one that wrote anything alone, as
+ *   `<plan>: npm run <script> [-- args] [skip-cd]` with the trailer after a blank line (runGenerators);
+ *   it prints `<script>: committed <sha>` or `<script>: nothing` for each, and stops at a failing one,
+ *   printing its output's tail and leaving its writes uncommitted.
  * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<key>`. Refuses while the branch
  *   has commits not on the current branch, unless `--force`.
  * - `list`: each unit worktree of this checkout's run with its branch, commits ahead, and changed-file count.
@@ -29,17 +36,21 @@
  * it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { tmpRel } from "../src/tmp-paths.ts";
+import { clip } from "./lib/build-output.ts";
 import { holdHeavyLock, holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const LINKED = ["node_modules", ".venv"];
-const USAGE = "usage: npm run unit-worktree -- add <ID>… | merge <ID>… | remove [--force] <ID>… | list | path <ID>…";
+const USAGE =
+  "usage: npm run unit-worktree -- add <ID>… | merge <ID>… [--generate <plan> [--trailer TEXT]] | remove [--force] <ID>… | list | path <ID>…";
+/** The file in a unit worktree's `tmp/state/` that names the commit it forked from, as `{"head": "<sha>"}`. */
+export const UNIT_FORK_FILE = "unit-fork.json";
 
 export class UnitWorktreeError extends Error {}
 
@@ -185,6 +196,8 @@ export function addUnits(cwd: string, ids: string[]): string[] {
     git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(key), path, head]);
     recordUnitOwner(path, checkout);
     seedWorktree(checkout, path);
+    mkdirSync(join(path, tmpRel("state")), { recursive: true });
+    writeFileSync(join(path, tmpRel("state", UNIT_FORK_FILE)), JSON.stringify({ head }) + "\n");
     return path;
   });
 }
@@ -196,10 +209,15 @@ export type MergeResult =
 /** A `*.generated.ts` file each pending commit touches, as `<sha> <file>`: a unit never commits a generator's output. */
 export function generatedFiles(checkout: string, commits: readonly string[]): string[] {
   return commits.flatMap((sha) =>
-    lines(git(checkout, ["diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", "--root", sha]))
+    touchedFiles(checkout, sha)
       .filter((file) => file.endsWith(".generated.ts"))
       .map((file) => `${sha.slice(0, 12)} ${file}`),
   );
+}
+
+/** The files commit `sha` adds, changes or deletes, relative to the checkout's top. */
+function touchedFiles(checkout: string, sha: string): string[] {
+  return lines(git(checkout, ["diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", "--root", sha]));
 }
 
 /**
@@ -235,6 +253,95 @@ export function mergeUnits(cwd: string, ids: string[]): MergeResult {
     picked.push({ id, commits: commits.length });
   }
   return { ok: true, picked };
+}
+
+/** A generator a merge runs (`npm run <script> -- <args>`); with `onlyIfTouched`, only when a picked commit touches that file. */
+export interface PostMergeGenerator {
+  script: string;
+  args: readonly string[];
+  onlyIfTouched?: string;
+}
+
+/** The generators `merge --generate` runs after a clean merge, in this order. */
+export const POST_MERGE_GENERATORS: readonly PostMergeGenerator[] = [
+  { script: "generate:word", args: [], onlyIfTouched: "src/parse/word.peggy" },
+  { script: "grammar-rows", args: ["--render", "--write"] },
+  { script: "unassigned-rows", args: ["--write"] },
+  { script: "page-readers", args: ["--write"] },
+  { script: "cheat-sheet-blocks", args: ["--write"] },
+  { script: "realizer-tables", args: ["--write"] },
+];
+
+/** The command line a generator runs as: `npm run <script>`, then `-- <args>` when it has any. */
+export function generatorCommand(generator: PostMergeGenerator): string {
+  return ["npm", "run", generator.script, ...(generator.args.length ? ["--", ...generator.args] : [])].join(" ");
+}
+
+/** Runs one generator in `checkout`; `output` is its stdout and stderr. */
+export type GeneratorRunner = (checkout: string, generator: PostMergeGenerator) => { status: number; output: string };
+
+const runNpmScript: GeneratorRunner = (checkout, generator) => {
+  const [command, ...args] = generatorCommand(generator).split(" ");
+  const run = spawnSync(command!, args, { cwd: checkout, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (run.error) return { status: 1, output: String(run.error) };
+  return { status: run.status ?? 1, output: `${run.stdout}${run.stderr}` };
+};
+
+export type GeneratorStep =
+  | { script: string; result: "committed"; sha: string }
+  | { script: string; result: "nothing" | "skipped" }
+  | { script: string; result: "failed"; status: number; output: string };
+
+/** Untracked files git does not ignore, outside `tmp/`. */
+function untrackedFiles(checkout: string): string[] {
+  return lines(git(checkout, ["ls-files", "--others", "--exclude-standard"])).filter((file) => !file.startsWith("tmp/"));
+}
+
+/**
+ * Run POST_MERGE_GENERATORS in `checkout` after a merge that picked `picked` (commit shas), and commit
+ * each one's writes alone as `<plan>: <command> [skip-cd]`, with `trailer` after a blank line. A commit
+ * holds the tracked changes and the new untracked files outside `tmp/` (an untracked file that was there
+ * before the generator ran stays out). Stops at the first generator that exits non-zero, leaving its
+ * writes uncommitted; the last step then says so.
+ */
+export function runGenerators(
+  checkout: string,
+  plan: string,
+  trailer: string | undefined,
+  picked: readonly string[],
+  run: GeneratorRunner = runNpmScript,
+): GeneratorStep[] {
+  const touched = new Set(picked.flatMap((sha) => touchedFiles(checkout, sha)));
+  const steps: GeneratorStep[] = [];
+  for (const generator of POST_MERGE_GENERATORS) {
+    const { script } = generator;
+    if (generator.onlyIfTouched && !touched.has(generator.onlyIfTouched)) {
+      steps.push({ script, result: "skipped" });
+      continue;
+    }
+    const before = new Set(untrackedFiles(checkout));
+    const { status, output } = run(checkout, generator);
+    if (status !== 0) {
+      steps.push({ script, result: "failed", status, output });
+      break;
+    }
+    git(checkout, ["add", "-u"]);
+    const created = untrackedFiles(checkout).filter((file) => !before.has(file));
+    if (created.length) git(checkout, ["add", "--", ...created]);
+    if (gitRaw(checkout, ["diff", "--cached", "--quiet"]).status === 0) {
+      steps.push({ script, result: "nothing" });
+      continue;
+    }
+    const message = `${plan}: ${generatorCommand(generator)} [skip-cd]${trailer ? `\n\n${trailer}` : ""}`;
+    git(checkout, ["commit", "--quiet", "-m", message]);
+    steps.push({ script, result: "committed", sha: git(checkout, ["rev-parse", "--short", "HEAD"]) });
+  }
+  return steps;
+}
+
+/** The last lines of a failed generator's output, each clipped. */
+function outputTail(output: string, count = 30): string {
+  return lines(output).slice(-count).map(clip).join("\n");
 }
 
 /** Remove each unit's worktree and branch. Refuses, before removing any, while a branch has pending commits, unless `force`. */
@@ -343,25 +450,94 @@ function warnBaseline(cwd: string): void {
   if (warning) console.error(`warning: ${warning}`);
 }
 
+/**
+ * The warning `add` prints when the engine-diff record is not from HEAD (workers would diff against
+ * it), or null. `text` is `engine-diff.json`'s content, or null when there is none (no warning); a
+ * record that is unparsable or has no string `head` ran on an unrecorded tree.
+ */
+export function engineDiffWarning(text: string | null, head: string): string | null {
+  if (text === null) return null;
+  let saved: unknown = null;
+  try {
+    saved = (JSON.parse(text) as { head?: unknown } | null)?.head;
+  } catch {
+    saved = null;
+  }
+  if (saved === head) return null;
+  const ran = typeof saved === "string" && saved ? saved.slice(0, 12) : "an unrecorded tree";
+  return `unit-worktree: the engine-diff record ran on ${ran}, not HEAD ${head.slice(0, 12)}; workers would diff against it. Run npm run engine-diff -- --save --reuse before add.`;
+}
+
+/** Prints engineDiffWarning for the checkout `cwd` is in, on stderr. */
+function warnEngineDiff(cwd: string): void {
+  const checkout = checkoutRoot(cwd);
+  const file = join(checkout, tmpRel("state", "engine-diff.json"));
+  const text = existsSync(file) ? readFileSync(file, "utf8") : null;
+  const warning = engineDiffWarning(text, git(checkout, ["rev-parse", "HEAD"]));
+  if (warning) console.error(warning);
+}
+
+interface CliArgs {
+  ids: string[];
+  force: boolean;
+  generate?: string;
+  trailer?: string;
+}
+
+/** Splits the flags out of a command's arguments; a usage error (a message) for a flag missing its value. */
+export function parseArgs(command: string | undefined, rest: readonly string[]): CliArgs | string {
+  const args: CliArgs = { ids: [], force: false };
+  for (let i = 0; i < rest.length; i++) {
+    const arg = rest[i]!;
+    if (arg === "--force") args.force = true;
+    else if (arg === "--generate" || arg === "--trailer") {
+      const value = rest[++i];
+      if (value === undefined || value.startsWith("--") || !value.trim()) return `${arg} needs a value`;
+      if (arg === "--generate") args.generate = value;
+      else args.trailer = value;
+    } else args.ids.push(arg);
+  }
+  if ((args.generate !== undefined || args.trailer !== undefined) && command !== "merge") return "--generate and --trailer go with merge";
+  if (args.trailer !== undefined && args.generate === undefined) return "--trailer goes with --generate <plan>";
+  return args;
+}
+
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
-  const force = rest.includes("--force");
-  const ids = rest.filter((arg) => arg !== "--force");
+  const parsed = parseArgs(command, rest);
+  if (typeof parsed === "string") {
+    console.error(`${parsed}\n${USAGE}`);
+    return 2;
+  }
+  const { ids, force, generate, trailer } = parsed;
   const cwd = process.cwd();
   try {
     if (command === "add") {
       await holdHeavyLock(checkoutRoot(cwd), { shared: true });
       warnBaseline(cwd);
+      warnEngineDiff(cwd);
       for (const path of addUnits(cwd, ids)) console.log(path);
     } else if (command === "merge") {
-      await holdRecallLock(checkoutRoot(cwd), { shared: true });
+      const checkout = checkoutRoot(cwd);
+      await holdRecallLock(checkout, { shared: true });
+      const before = git(checkout, ["rev-parse", "HEAD"]);
       const result = mergeUnits(cwd, ids);
       for (const { id, commits } of result.picked) console.log(`${id}: ${commits} commit(s) picked`);
       if (!result.ok) {
-        console.error(`${result.id}: cherry-pick stopped in ${checkoutRoot(cwd)}\n${result.message}`);
+        console.error(`${result.id}: cherry-pick stopped in ${checkout}\n${result.message}`);
         if (result.files.length) console.error(`conflicts:\n${result.files.join("\n")}`);
         console.error("resolve and `git cherry-pick --continue`, or `git cherry-pick --abort`; then rerun merge for the units not yet picked");
         return 1;
+      }
+      if (generate !== undefined) {
+        const picked = lines(git(checkout, ["rev-list", "--reverse", `${before}..HEAD`]));
+        for (const step of runGenerators(checkout, generate, trailer, picked)) {
+          if (step.result === "committed") console.log(`${step.script}: committed ${step.sha}`);
+          else if (step.result === "failed") {
+            console.error(`${step.script}: failed (exit ${step.status}); its writes are left uncommitted\n${outputTail(step.output)}`);
+            return 1;
+          } else console.log(`${step.script}: ${step.result}`);
+        }
       }
     } else if (command === "remove") {
       for (const path of removeUnits(cwd, ids, force)) console.log(`removed ${path}`);

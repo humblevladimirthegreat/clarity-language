@@ -132,6 +132,46 @@ export function reusable(saved: SavedRecords | undefined, tree: TreeState, kinds
   return kinds.every((kind) => saved.kinds[kind] !== undefined);
 }
 
+/** What `--diff` knows of where its record came from; the script gathers it from git. */
+export type RecordOrigin = {
+  /** The record's `head`; undefined when it names none. */
+  recordHead: string | undefined;
+  /** Inside a unit worktree, the commit it forked from (HEAD when `unit-fork.json` is missing); outside, HEAD. */
+  base: string;
+  inWorktree: boolean;
+  /**
+   * Outside a unit worktree, when the record names a commit other than `base`: the commits from it to
+   * HEAD and those of them touching the grammar pages, src or data; null when it is not an ancestor of HEAD.
+   */
+  since?: { behind: number; touching: number } | null;
+};
+
+const short = (sha: string): string => (sha ? sha.slice(0, 8) : "an unknown commit");
+
+/**
+ * The record check of `--diff`. Inside a unit worktree, where workers never commit, a record from any
+ * commit but the fork is a stale copy: `refuse` holds the message. Outside, a record from an older
+ * commit is normal, and `line` names where it came from; inside, a matching record gives no line.
+ */
+export function recordProvenance(origin: RecordOrigin): { refuse: string } | { line: string | null } {
+  const rec = origin.recordHead;
+  if (origin.inWorktree) {
+    if (rec && rec === origin.base) return { line: null };
+    return {
+      refuse:
+        `engine-diff: the record ran on ${rec ? short(rec) : "an unrecorded tree"}, but this worktree forked from ${short(origin.base)}; it is a stale copy.\n` +
+        "Run npm run engine-diff -- --save before your edit (or ask the orchestrator to save on the fork commit).",
+    };
+  }
+  if (!rec) return { line: "engine-diff: record names no commit" };
+  if (rec === origin.base) return { line: `engine-diff: record from ${short(rec)}, on HEAD` };
+  if (!origin.since) return { line: `engine-diff: record from ${short(rec)}, not an ancestor of HEAD` };
+  const { behind, touching } = origin.since;
+  return {
+    line: `engine-diff: record from ${short(rec)}, ${behind} commit${behind === 1 ? "" : "s"} behind HEAD, ${touching} touching the grammar pages, src or data`,
+  };
+}
+
 /** `items` dealt round robin into `n` shares: item `i` goes to share `i % n`. */
 export function dealShares<T>(items: readonly T[], n: number): T[][] {
   const shares: T[][] = Array.from({ length: n }, () => []);

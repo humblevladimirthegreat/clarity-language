@@ -11,6 +11,7 @@ import {
   parseJobs,
   parseOnly,
   parseValue,
+  recordProvenance,
   reusable,
   sentenceKey,
   substitutions,
@@ -112,6 +113,28 @@ describe("engine-diff records", () => {
     const same = toSaved({ ...records("parse", { a: "1" }), ...records("read", { a: "r" }) }, undefined, tree);
     assert.equal(toSaved(records("parse", { a: "2" }), same, tree).head, "abc");
     assert.equal(toSaved(records("parse", { a: "2" }), same, { head: "abc", clean: false }).head, undefined);
+  });
+
+  it("refuses a stale record inside a unit worktree, and names the record's provenance outside", () => {
+    const fork = "1234567890abcdef";
+    const stale = recordProvenance({ recordHead: "abcdef1234567890", base: fork, inWorktree: true });
+    assert.ok("refuse" in stale);
+    assert.equal(
+      stale.refuse,
+      "engine-diff: the record ran on abcdef12, but this worktree forked from 12345678; it is a stale copy.\n" +
+        "Run npm run engine-diff -- --save before your edit (or ask the orchestrator to save on the fork commit).",
+    );
+    const none = recordProvenance({ recordHead: undefined, base: fork, inWorktree: true });
+    assert.ok("refuse" in none && none.refuse.startsWith("engine-diff: the record ran on an unrecorded tree, but this worktree forked from 12345678;"));
+    assert.deepEqual(recordProvenance({ recordHead: fork, base: fork, inWorktree: true }), { line: null });
+    const outside = (recordHead: string | undefined, since?: { behind: number; touching: number } | null) =>
+      recordProvenance({ recordHead, base: fork, inWorktree: false, since });
+    assert.deepEqual(outside("abcdef1234567890", { behind: 5, touching: 2 }), {
+      line: "engine-diff: record from abcdef12, 5 commits behind HEAD, 2 touching the grammar pages, src or data",
+    });
+    assert.deepEqual(outside(fork), { line: "engine-diff: record from 12345678, on HEAD" });
+    assert.deepEqual(outside("abcdef1234567890", null), { line: "engine-diff: record from abcdef12, not an ancestor of HEAD" });
+    assert.deepEqual(outside(undefined), { line: "engine-diff: record names no commit" });
   });
 
   it("substitutes each group form at each open position, once per sentence", () => {

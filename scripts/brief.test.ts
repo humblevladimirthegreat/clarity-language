@@ -156,6 +156,34 @@ describe("parsePlan", () => {
     assert.match(plan.digest!.reserved!, /^Reserved \(the orchestrator's\): `AGENTS.md`/);
   });
 
+  it("keeps a wrapped Reserved entry whole, fenced or in a blockquote", () => {
+    const fenced = [
+      "### Rule digest",
+      "",
+      "```",
+      "- Read AGENTS.md first.",
+      "- Reserved (the orchestrator's): AGENTS.md, .claude/, data/,",
+      "  design-decisions.md, the round-trip",
+      "  ratchet, this proposal, and every file on another",
+      "  wave unit's list.",
+      "- **Report:** done.",
+      "```",
+      "",
+    ].join("\n");
+    const quoted = fenced.replace("```\n", "").replace(/\n```\n/, "\n").replace(/^(- |  )/gm, "> $1");
+    for (const text of [fenced, quoted]) {
+      const wrapped = parsePlan(text);
+      assert.equal(
+        wrapped.digest!.reserved,
+        "Reserved (the orchestrator's): AGENTS.md, .claude/, data/, design-decisions.md, the round-trip ratchet, this proposal, and every file on another wave unit's list.",
+      );
+      assert.deepEqual(reservedLines(wrapped, unit("W1"), [], "docs/proposals/ready/w.md").slice(2), [
+        "- from the plan's digest: AGENTS.md, .claude/, data/, design-decisions.md, the round-trip ratchet, this proposal, and every file on another wave unit's list.",
+        "- this proposal is `docs/proposals/ready/w.md`",
+      ]);
+    }
+  });
+
   it("gives a plan with no wave line one wave of every unit not marked orchestrator", () => {
     const small = parsePlan(NO_WAVE);
     assert.equal(small.hasWaveLine, false);
@@ -280,6 +308,8 @@ describe("the brief's parts", () => {
   it("puts the nine parts in order, with no worktree for a tail unit", () => {
     const text = briefText({
       planName: "a",
+      planPath: "docs/proposals/ready/a.md",
+      openDecisionsLine: 12,
       unit: a1.unit,
       worktree: "/wt/A1",
       stubs: ["/wt/A1/src/widget.ts"],
@@ -292,6 +322,7 @@ describe("the brief's parts", () => {
     const order = [
       "# Brief: A1, a",
       "Read `/wt/A1/src/widget.ts` now, before anything else.",
+      "\n\nThe plan: `docs/proposals/ready/a.md`; its Open decisions start at line 12.\n\n",
       "## Worktree",
       "every Read, Edit and Write path starts `/wt/A1/`",
       "## Your unit (from the proposal)",
@@ -304,8 +335,26 @@ describe("the brief's parts", () => {
       "## Orchestrator notes\n\nProbe said yes.\n",
     ].map((part) => text.indexOf(part));
     assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)), String(order));
-    const tail = briefText({ planName: "a", unit: a1.unit, worktree: null, stubs: [], linked: [], procedure: [], reserved: [], digest: null, notes: null });
+    const tail = briefText({
+      planName: "a",
+      planPath: "p.md",
+      openDecisionsLine: null,
+      unit: a1.unit,
+      worktree: null,
+      stubs: [],
+      linked: [],
+      procedure: [],
+      reserved: [],
+      digest: null,
+      notes: null,
+    });
     assert.doesNotMatch(tail, /## Worktree|## Linked sections|## Orchestrator notes|Read `/);
+    assert.match(tail, /^# Brief: A1, a\n\nThe plan: `p\.md`\.\n\n## Your unit/);
+  });
+
+  it("names the plan's Open decisions heading line", () => {
+    assert.equal(plan.openDecisionsLine, null);
+    assert.equal(parsePlan("# P\n\nIntro.\n\n## Open decisions\n\n1. One.\n").openDecisionsLine, 5);
   });
 });
 

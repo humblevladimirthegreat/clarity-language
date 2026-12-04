@@ -21,7 +21,23 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { unitOwner } from "./lib/heavy-lock.mjs";
-import { UnitWorktreeError, addUnits, baselineWarning, listUnits, mergeUnits, pendingCommits, removeUnits, unitPaths, worktreePath } from "./unit-worktree.ts";
+import {
+  POST_MERGE_GENERATORS,
+  UnitWorktreeError,
+  addUnits,
+  baselineWarning,
+  engineDiffWarning,
+  generatorCommand,
+  listUnits,
+  mergeUnits,
+  parseArgs,
+  pendingCommits,
+  removeUnits,
+  runGenerators,
+  unitPaths,
+  worktreePath,
+  type GeneratorRunner,
+} from "./unit-worktree.ts";
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "unit-worktree.ts");
 const TSX = join(dirname(fileURLToPath(import.meta.url)), "..", "node_modules", ".bin", "tsx");
@@ -160,6 +176,15 @@ describe("unit-worktree add", () => {
     assert.deepEqual(unitOwner(u2), record);
     assert.deepEqual(unitOwner(add(repo, "U3")[0]), { owner: repo, lock: join(repo, ".git", "heavy.lock") });
   });
+
+  it("writes the commit each worktree forked from to tmp/state/unit-fork.json, over the copied one", () => {
+    const [u1] = add(repo, "U1");
+    const fork = git(repo, "rev-parse", "HEAD");
+    assert.equal(readFileSync(join(u1, "tmp", "state", "unit-fork.json"), "utf8"), `{"head":"${fork}"}\n`);
+    commit(u1, "b.txt", "b\n");
+    const [u2] = add(u1, "U2");
+    assert.deepEqual(JSON.parse(readFileSync(join(u2, "tmp", "state", "unit-fork.json"), "utf8")), { head: git(u1, "rev-parse", "HEAD") });
+  });
 });
 
 describe("unit-worktree merge", () => {
@@ -205,6 +230,109 @@ describe("unit-worktree merge", () => {
       (error: Error) => error instanceof UnitWorktreeError && error.message.includes(`unit/U2 ${sha} src/tables.generated.ts`),
     );
     assert.equal(git(repo, "rev-parse", "HEAD"), head);
+  });
+});
+
+describe("unit-worktree merge --generate", () => {
+  beforeEach(makeRepo);
+  afterEach(dropRepo);
+
+  /** A runner that records the scripts it ran and lets `writes` change the checkout per script. */
+  function fakeRunner(writes: Record<string, (checkout: string) => void>, fail?: string): { run: GeneratorRunner; ran: string[] } {
+    const ran: string[] = [];
+    const run: GeneratorRunner = (checkout, generator) => {
+      ran.push(generator.script);
+      writes[generator.script]?.(checkout);
+      return generator.script === fail ? { status: 3, output: "boom\n" } : { status: 0, output: "" };
+    };
+    return { run, ran };
+  }
+
+  const message = (rev: string) => git(repo, "log", "-1", "--format=%B", rev);
+
+  it("commits only a generator that wrote, each alone with the plan, its command and the trailer; skips generate:word", () => {
+    const [u1] = add(repo, "U1");
+    commit(u1, "b.txt", "b\n");
+    const before = git(repo, "rev-parse", "HEAD");
+    mergeUnits(repo, ["U1"]);
+    const picked = git(repo, "rev-list", `${before}..HEAD`).split("\n");
+    write(join(repo, "stray.txt"), "was here before\n");
+    const { run, ran } = fakeRunner({
+      "grammar-rows": (checkout) => write(join(checkout, "a.txt"), "rendered\n"),
+      "page-readers": (checkout) => {
+        write(join(checkout, "docs", "new.md"), "new\n");
+        write(join(checkout, "tmp", "logs", "x.log"), "log\n");
+      },
+    });
+    const steps = runGenerators(repo, "plan-x", "Co-Authored-By: A <a@example.com>", picked, run);
+    assert.deepEqual(ran, ["grammar-rows", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
+    assert.deepEqual(
+      steps.map((step) => [step.script, step.result]),
+      [
+        ["generate:word", "skipped"],
+        ["grammar-rows", "committed"],
+        ["unassigned-rows", "nothing"],
+        ["page-readers", "committed"],
+        ["cheat-sheet-blocks", "nothing"],
+        ["realizer-tables", "nothing"],
+      ],
+    );
+    assert.equal(message("HEAD"), "plan-x: npm run page-readers -- --write [skip-cd]\n\nCo-Authored-By: A <a@example.com>");
+    assert.equal(message("HEAD~1"), "plan-x: npm run grammar-rows -- --render --write [skip-cd]\n\nCo-Authored-By: A <a@example.com>");
+    assert.equal(git(repo, "rev-parse", "HEAD~2"), picked[0]);
+    assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "docs/new.md");
+    assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD~1"), "a.txt");
+    assert.equal(git(repo, "status", "--porcelain"), "?? stray.txt", "an untracked file from before stays out");
+  });
+
+  it("runs generate:word when a picked commit touches word.peggy, and stops at a failing generator, leaving its writes", () => {
+    const [u1] = add(repo, "U1");
+    commit(u1, "src/parse/word.peggy", "start = 'x'\n");
+    const before = git(repo, "rev-parse", "HEAD");
+    mergeUnits(repo, ["U1"]);
+    const picked = git(repo, "rev-list", `${before}..HEAD`).split("\n");
+    const { run, ran } = fakeRunner(
+      {
+        "generate:word": (checkout) => write(join(checkout, "src", "generated", "word-parser.js"), "parser\n"),
+        "unassigned-rows": (checkout) => write(join(checkout, "a.txt"), "half\n"),
+      },
+      "unassigned-rows",
+    );
+    const steps = runGenerators(repo, "plan-y", undefined, picked, run);
+    assert.deepEqual(ran, ["generate:word", "grammar-rows", "unassigned-rows"]);
+    assert.deepEqual(steps.at(-1), { script: "unassigned-rows", result: "failed", status: 3, output: "boom\n" });
+    assert.equal(message("HEAD"), "plan-y: npm run generate:word [skip-cd]");
+    assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "src/generated/word-parser.js");
+    assert.equal(git(repo, "status", "--porcelain"), "M a.txt");
+  });
+
+  it("names each generator's command as run", () => {
+    assert.deepEqual(POST_MERGE_GENERATORS.map(generatorCommand), [
+      "npm run generate:word",
+      "npm run grammar-rows -- --render --write",
+      "npm run unassigned-rows -- --write",
+      "npm run page-readers -- --write",
+      "npm run cheat-sheet-blocks -- --write",
+      "npm run realizer-tables -- --write",
+    ]);
+  });
+});
+
+describe("unit-worktree parseArgs", () => {
+  it("takes --generate and --trailer values out of the IDs", () => {
+    assert.deepEqual(parseArgs("merge", ["U1", "--generate", "plan", "U2", "--trailer", "T: x"]), {
+      ids: ["U1", "U2"],
+      force: false,
+      generate: "plan",
+      trailer: "T: x",
+    });
+    assert.deepEqual(parseArgs("remove", ["--force", "U1"]), { ids: ["U1"], force: true });
+  });
+  it("is a usage error for a flag with no value, or one off merge", () => {
+    assert.equal(parseArgs("merge", ["U1", "--generate"]), "--generate needs a value");
+    assert.equal(parseArgs("merge", ["U1", "--generate", "--trailer", "x"]), "--generate needs a value");
+    assert.equal(parseArgs("merge", ["U1", "--trailer", "x"]), "--trailer goes with --generate <plan>");
+    assert.equal(parseArgs("add", ["U1", "--generate", "p"]), "--generate and --trailer go with merge");
   });
 });
 
@@ -321,6 +449,35 @@ describe("unit-worktree CLI", () => {
     assert.match(refused.stderr, /not on the current branch/);
     assert.equal(run("remove", "--force", "U1").status, 0);
     assert.equal(run("bogus").status, 2);
+    const noPlan = run("merge", "U1", "--generate");
+    assert.equal(noPlan.status, 2);
+    assert.match(noPlan.stderr, /--generate needs a value/);
+  });
+
+  it("warns at add when the engine-diff record is from another tree, and goes on", () => {
+    const run = (...args: string[]) => spawnSync(TSX, [SCRIPT, ...args], { cwd: repo, encoding: "utf8" });
+    write(join(repo, "tmp", "state", "engine-diff.json"), JSON.stringify({ head: "b".repeat(40) }));
+    const add = run("add", "U1");
+    assert.equal(add.status, 0, add.stderr);
+    assert.match(add.stderr, new RegExp(`^unit-worktree: the engine-diff record ran on ${"b".repeat(12)}, not HEAD `, "m"));
+  });
+});
+
+describe("engineDiffWarning", () => {
+  const head = "a".repeat(40);
+  const tail = `not HEAD ${"a".repeat(12)}; workers would diff against it. Run npm run engine-diff -- --save --reuse before add.`;
+  it("is quiet with no record, or a record from HEAD", () => {
+    assert.equal(engineDiffWarning(null, head), null);
+    assert.equal(engineDiffWarning(JSON.stringify({ head }), head), null);
+  });
+  it("names the record's commit when it is another one", () => {
+    assert.equal(engineDiffWarning(JSON.stringify({ head: "b".repeat(40) }), head), `unit-worktree: the engine-diff record ran on ${"b".repeat(12)}, ${tail}`);
+  });
+  it("says an unrecorded tree for a record with no head or unparsable JSON", () => {
+    const none = `unit-worktree: the engine-diff record ran on an unrecorded tree, ${tail}`;
+    assert.equal(engineDiffWarning(JSON.stringify({ rows: [] }), head), none);
+    assert.equal(engineDiffWarning("{not json", head), none);
+    assert.equal(engineDiffWarning("null", head), none);
   });
 });
 

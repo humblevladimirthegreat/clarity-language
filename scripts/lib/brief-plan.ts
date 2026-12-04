@@ -41,6 +41,8 @@ export type Plan = {
   hasWaveLine: boolean;
   units: PlanUnit[];
   digest: PlanDigest | null;
+  /** The 1-based line of the plan's *Open decisions* heading; null when it has none. */
+  openDecisionsLine: number | null;
 };
 
 /** A linked section, with the 0-based lines it spans on the page (`start` inclusive, `end` exclusive). */
@@ -172,14 +174,29 @@ function parseUnits(body: readonly string[] | null): PlanUnit[] {
   return units;
 }
 
+/**
+ * The digest's *Reserved* entry, joined into one line: its first line, then each line after it that is
+ * indented (after any `>` marks) and opens neither a new `-` / `*` entry nor a bold label.
+ */
+function reservedEntry(kept: readonly string[]): string | null {
+  const at = kept.findIndex((l) => /^[>\s]*(?:[-*]\s+)?(?:\*\*|\*)?Reserved\b/.test(l));
+  if (at < 0) return null;
+  const parts = [kept[at]!.replace(/^[>\s]*(?:[-*]\s+)?/, "").trim()];
+  for (const line of kept.slice(at + 1)) {
+    const rest = line.replace(/^(?:> ?)+/, "");
+    if (!/^\s+\S/.test(rest) || /^\s*(?:[-*]\s|\*\*|```|~~~)/.test(rest)) break;
+    parts.push(rest.trim());
+  }
+  return parts.join(" ");
+}
+
 function parseDigest(body: readonly string[] | null): PlanDigest | null {
   if (!body) return null;
   const quote = body.filter((line) => line.startsWith(">"));
   const kept = quote.length ? quote : body;
   const text = kept.join("\n").trim();
   if (!text) return null;
-  const line = kept.find((l) => /^[>\s]*(?:[-*]\s+)?(?:\*\*|\*)?Reserved\b/.test(l));
-  return { text, reserved: line ? line.replace(/^[>\s]*(?:[-*]\s+)?/, "").trim() : null };
+  return { text, reserved: reservedEntry(kept) };
 }
 
 export function parsePlan(text: string): Plan {
@@ -192,7 +209,8 @@ export function parsePlan(text: string): Plan {
     phases.length = 0;
     phases.push({ id: "1", wave: units.filter((u) => !u.orchestrator).map((u) => u.id), tail: [] });
   }
-  return { phases, hasWaveLine, units, digest };
+  const open = heads.find((h) => h.level >= 2 && /^Open decisions\b/i.test(headingText(h.raw)));
+  return { phases, hasWaveLine, units, digest, openDecisionsLine: open ? open.line + 1 : null };
 }
 
 /** The phase `arg` names: `1`, `P1` or `Phase 1`, in any case. */

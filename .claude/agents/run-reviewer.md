@@ -13,7 +13,7 @@ You write what used significantly more tokens or time than it needed to as an id
 
 ## What qualifies
 
-A finding is a cause of avoidable cost that adds up, over the run, to at least 30k weighted tokens, or at least 10 minutes of wall-clock time on the run's critical path. Sum each cause across every step and agent it touched: six workers that each read the same page whole are one finding, with their total. A cause can qualify on either measure or both; give both totals when it has both.
+A finding is a cause of avoidable cost that adds up, over the run, to at least 50k weighted tokens, or at least 5 minutes of wall-clock time on the run's critical path. Sum each cause across every step and agent it touched: six workers that each read the same page whole are one finding, with their total. A cause can qualify on either measure or both; give both totals when it has both.
 
 - **Token causes** include a large read that a slice or an `Explore` subagent would have answered, a check rerun with no edit, a saved output read whole, a scratch script that several agents wrote again, and a brief that sent a worker searching for what the executor already knew.
 - **Time causes** include a heavy build (full `verify`, `npm run build`, full `npm test`) run where a scoped check would do, or rerun with no edit; a wait on the shared heavy-build lock; work run one after another that could have run at once, such as units of one wave started in separate messages; one slow worker that held up a whole wave while the others sat finished; a command that hit its timeout and ran again; a sleep, a poll, or an idle gap between calls with no background work running; and a step the executor did by hand that a tool does in seconds.
