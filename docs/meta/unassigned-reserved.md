@@ -240,7 +240,7 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 
 Source: [pronouns.md](/pronouns#role-pointers)
 
-<!-- generated:unassigned-rows holder -->
+<!-- generated:unassigned-rows knowing -->
 - **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Resume the person instead (`theyomazozor`). Spellings: `zalazun theyomwuzer vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamPointer`.
 - **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Resume the person instead (`hewuhothazozor`). Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.holderSeamPointer.lateral`.
 <!-- /generated -->
@@ -255,7 +255,7 @@ Source: [pronouns.md](/pronouns#role-pointers)
 
 Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 
-<!-- generated:unassigned-rows holder -->
+<!-- generated:unassigned-rows knowing -->
 - **closed ([D-56](design-decisions.md)):** Spellings: `zalazun theyomwar vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamTag`.
 <!-- /generated -->
 
@@ -292,7 +292,7 @@ Source: [feelings.md](/permission-consent#say-words)
 
 Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 
-<!-- generated:unassigned-rows holder -->
+<!-- generated:unassigned-rows knowing -->
 - **closed ([D-68](design-decisions.md)):** Your own view needs no holder. Spellings: `zalazun theyomuwen vudurul.`, `zalazun theyomuwenx vudurul.`; parser: `holderSeamSpeaker`. Row `reserved.holderSeamSpeaker`.
 <!-- /generated -->
 
@@ -312,7 +312,7 @@ Source: [proper-names.md](/proper-names#name-instance--ln)
 
 Source: [holder.md](/holder#naming-a-holder)
 
-<!-- generated:unassigned-rows holder -->
+<!-- generated:unassigned-rows knowing -->
 - **open:** A holder on NOTIONAL (an imagined scene as someone else sees it) has no reading yet. Spellings: `zalazun theyumazozon vudurul.`; parser: `holderHost`. Row `reserved.holderHostNotional`.
 <!-- /generated -->
 
