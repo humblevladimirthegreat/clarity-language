@@ -32,6 +32,10 @@
 //   --agent / --session without --since search all dates. The Recurring shapes section counts, over every
 //   subagent in the window, the scratch scripts written or run and the greps repeated in 3 or more of them
 //   (under --agent / --session only the shapes the selected transcripts used).
+//   With --session, the Hook fires section follows it: from tmp/state/hook-fires.jsonl (one line per hook
+//   deny or nudge; HOOK_FIRE_LOG names another file), the lines of the selected sessions, counted per
+//   hook and kind, then the 20 agents with the most fires, each with its hook counts. It is left out
+//   when the file is missing or no line matches.
 //
 // Costs are weighted by relative price: input 1×, cache write 2× (1 h) or 1.25× (5 min), cache
 // read 0.1×, output 5×. Token sizes of carried items are estimated at 3.6 characters per token,
@@ -57,6 +61,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { PLANS_ROOT, PROPOSALS_ROOT } from "./lib/plan-paths.ts";
+import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -598,6 +603,48 @@ const recurring = recurringShapes(windowSubs, opts.agent || opts.session ? subs 
 console.log(`\n## Recurring shapes (in 3 or more of the window's ${windowSubs.length} subagents${opts.agent || opts.session ? ", used by the selected ones" : ""}): subagents, calls, shape, sample`);
 for (const [shape, e] of recurring) console.log(`  ${String(e.agents.size).padStart(4)} ${String(e.calls).padStart(5)}  ${shape.padEnd(34)} ${e.sample.slice(0, 50)}`);
 if (!recurring.length) console.log("  none");
+
+// ---------- hook fires ----------
+
+/** The selected sessions' hook fires (hook-fires.jsonl: { t, hook, kind, session, agent, agentType }); [] when the file is missing. */
+function hookFires(file, prefixes) {
+  if (!fs.existsSync(file)) return [];
+  const fires = [];
+  for (const l of fs.readFileSync(file, "utf8").split("\n")) {
+    if (!l.trim()) continue;
+    try {
+      const f = JSON.parse(l);
+      if (typeof f.session === "string" && prefixes.some((p) => f.session.startsWith(p))) fires.push(f);
+    } catch {}
+  }
+  return fires;
+}
+
+if (opts.session) {
+  const fires = hookFires(process.env.HOOK_FIRE_LOG || tmpPath("state", "hook-fires.jsonl"), opts.session.split(",").map((p) => p.trim()).filter(Boolean));
+  if (fires.length) {
+    const tally = (list, key) => [...list.reduce((m, f) => m.set(key(f), (m.get(key(f)) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    console.log(`\n## Hook fires (${fires.length} in the selected sessions): fires, hook, kind`);
+    for (const [key, n] of tally(fires, (f) => `${f.hook}\t${f.kind}`)) {
+      const [hook, kind] = key.split("\t");
+      console.log(`  ${String(n).padStart(5)}  ${hook.padEnd(28)} ${kind}`);
+    }
+    const byAgent = new Map();
+    for (const f of fires) {
+      const id = f.agent ?? `main ${f.session}`;
+      if (!byAgent.has(id)) byAgent.set(id, { f, list: [] });
+      byAgent.get(id).list.push(f);
+    }
+    const ranked = [...byAgent.entries()].sort((a, b) => b[1].list.length - a[1].list.length || (a[0] < b[0] ? -1 : 1));
+    console.log(`\n  agents with the most fires (${Math.min(20, ranked.length)} of ${ranked.length}): fires, agent, hooks`);
+    for (const [id, { f, list }] of ranked.slice(0, 20)) {
+      const known = inWindow.find((x) => (f.agent ? x.sub && x.id === f.agent : !x.sub && x.session === f.session));
+      const name = f.agent ? `${f.agent.slice(0, 8)} ${known?.desc || agentType(f.agentType ?? "") || "?"}` : `main ${f.session.slice(0, 8)}`;
+      const hooks = tally(list, (x) => x.hook).map(([h, n]) => `${h} ${n}`).join(", ");
+      console.log(`  ${String(list.length).padStart(5)}  ${name.slice(0, 40).padEnd(40)} ${hooks}`);
+    }
+  }
+}
 
 console.log("\n## Skills");
 const invoked = {};

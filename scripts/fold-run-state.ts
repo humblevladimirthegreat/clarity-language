@@ -5,9 +5,9 @@
  *   npm run fold-run-state -- .claude/worktrees/<name>
  *
  * Merges the run checkout's tmp/state/full-runs.jsonl (one line per executor session; the line
- * with the exit fields wins) and tmp/state/rate-limits.jsonl (exact duplicates dropped) into this
- * checkout's, each in time order, and copies its phase reports (tmp/state/full-runs/*.md) when
- * this checkout has none of that name or an older one. Prints one summary line.
+ * with the exit fields wins), tmp/state/rate-limits.jsonl and tmp/state/hook-fires.jsonl (each a
+ * union, exact duplicates dropped) into this checkout's, each in time order, and copies its phase
+ * reports (tmp/state/full-runs/*.md) when this checkout has none of that name or an older one. Prints one summary line.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -75,6 +75,7 @@ function main(): void {
   }
   const runs = foldFile(tmpPath("state", "full-runs.jsonl"), join(run, "full-runs.jsonl"), "start", sessionKey);
   const limits = foldFile(tmpPath("state", "rate-limits.jsonl"), join(run, "rate-limits.jsonl"), "captured_at", (l) => l);
+  const fires = foldFile(tmpPath("state", "hook-fires.jsonl"), join(run, "hook-fires.jsonl"), "t", (l) => l);
   let copied = 0;
   const reports = join(run, "full-runs");
   if (existsSync(reports)) {
@@ -87,7 +88,7 @@ function main(): void {
       copied++;
     }
   }
-  console.log(`fold-run-state: full-runs.jsonl ${runs}, rate-limits.jsonl ${limits}, ${copied} phase reports copied`);
+  console.log(`fold-run-state: full-runs.jsonl ${runs}, rate-limits.jsonl ${limits}, hook-fires.jsonl ${fires}, ${copied} phase reports copied`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

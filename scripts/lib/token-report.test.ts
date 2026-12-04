@@ -68,7 +68,9 @@ describe("token-report", () => {
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const run = (...args: string[]) => execFileSync("node", ["scripts/token-report.mjs", "--dir", dir, "--since", "2020-01-01", ...args], { cwd: REPO_ROOT, encoding: "utf8" });
+  const runWith = (fireLog: string, ...args: string[]) =>
+    execFileSync("node", ["scripts/token-report.mjs", "--dir", dir, "--since", "2020-01-01", ...args], { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: fireLog } });
+  const run = (...args: string[]) => runWith(join(dir, "no-hook-fires.jsonl"), ...args);
 
   it("reports the whole folder by default", () => {
     assert.match(run(), /1 sessions, 3 subagents/);
@@ -146,5 +148,36 @@ describe("token-report", () => {
     assert.match(shapes, /3\s+3\s+run scratch\/\*-sweep\.ts/);
     assert.match(shapes, /3\s+3\s+grep zorp quux/);
     assert.doesNotMatch(shapes, /probe|verify/);
+  });
+
+  it("with --session, counts the selected sessions' hook fires per hook and kind, then per agent", () => {
+    const log = join(dir, "hook-fires.jsonl");
+    const fire = (hook: string, kind: string, session: string, agent: string | null, agentType: string | null) =>
+      JSON.stringify({ t: "2026-01-01T10:00:00.000Z", hook, kind, session, agent, agentType });
+    writeFileSync(
+      log,
+      [
+        fire("read-guard", "deny", "aaaa1111", "b1b1b1", "general-purpose"),
+        fire("read-guard", "deny", "aaaa1111", "b1b1b1", "general-purpose"),
+        fire("call-counter", "nudge", "aaaa1111", "b1b1b1", "general-purpose"),
+        fire("call-counter", "nudge", "aaaa1111", null, null),
+        fire("read-guard", "deny", "zzzz9999", "c9c9c9", "worker"),
+        "not json",
+      ].join("\n") + "\n",
+    );
+    const out = runWith(log, "--session", "aaaa");
+    const section = out.slice(out.indexOf("## Hook fires"), out.indexOf("## Skills"));
+    assert.ok(out.indexOf("## Recurring shapes") < out.indexOf("## Hook fires"));
+    assert.match(section, /4 in the selected sessions/);
+    assert.match(section, /2\s+read-guard\s+deny/);
+    assert.match(section, /2\s+call-counter\s+nudge/);
+    assert.match(section, /3\s+b1b1b1 Unit B1\s+read-guard 2, call-counter 1/);
+    assert.match(section, /1\s+main aaaa1111\s+call-counter 1/);
+    assert.doesNotMatch(section, /c9c9c9/);
+    assert.doesNotMatch(runWith(log, "--session", "aaaa", "--agent", "nothing like it"), /## Hook fires/);
+    assert.doesNotMatch(runWith(log), /## Hook fires/);
+    assert.doesNotMatch(run("--session", "aaaa"), /## Hook fires/);
+    writeFileSync(log, fire("read-guard", "deny", "zzzz9999", null, null) + "\n");
+    assert.doesNotMatch(runWith(log, "--session", "aaaa"), /## Hook fires/);
   });
 });

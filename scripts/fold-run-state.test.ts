@@ -16,4 +16,13 @@ describe("fold-run-state", () => {
     const b = '{"captured_at":200,"label":"after x"}';
     assert.deepEqual(mergeJsonl([[b, a], [a]], "captured_at", (l) => l), [a, b]);
   });
+
+  it("unions hook fires by the whole line and sorts by their ISO t", () => {
+    const fire = (t: string, hook: string) =>
+      JSON.stringify({ t, hook, kind: "deny", session: "s1", agent: null, agentType: null });
+    const a = fire("2026-12-02T10:00:00Z", "read-guard");
+    const b = fire("2026-12-02T10:05:00Z", "call-counter");
+    const c = fire("2026-12-02T10:05:00Z", "read-guard");
+    assert.deepEqual(mergeJsonl([[a, c], [b, a]], "t", (l) => l), [a, c, b]);
+  });
 });
