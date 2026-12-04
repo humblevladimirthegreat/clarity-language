@@ -1408,6 +1408,14 @@
       "docs/grammar/"
     ]
   },
+  "src/interpret/translate-acts.test.ts": {
+    "hash": "f73b7592382c",
+    "reads": []
+  },
+  "src/interpret/translate-although.test.ts": {
+    "hash": "e98b15cc25b9",
+    "reads": []
+  },
   "src/interpret/translate-clauses.test.ts": {
     "hash": "f6cf5aefd030",
     "reads": []
