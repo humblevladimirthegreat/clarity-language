@@ -111,7 +111,7 @@ function numericBodyOk(stem) {
   const { marker } = stem;
   const rank = marker === "#" || marker === "#-";
   if (rank && (stem.groups.some((g) => g.exponentDigits !== undefined) || /e-?\d/.test(stem.digitlessExp ?? ""))) return false;
-  if (marker === "#" && !stem.digitlessExp && stem.groups.some((g) => g.decimal || g.percent)) return false;
+  if (rank && !stem.digitlessExp && stem.groups.some((g) => g.decimal || g.percent)) return false;
   if (marker === "-" && stem.groups.some((g) => g.percent)) return false;
   if (stem.groups.length === 0) {
     const exp = stem.digitlessExp ?? "";

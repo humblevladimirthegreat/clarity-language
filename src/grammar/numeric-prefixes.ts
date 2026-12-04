@@ -611,12 +611,12 @@ export const grammar = {
     {
       id: "numeric.reserved.rankDecimalPercent",
       shape: "word",
-      slots: [{ body: { markers: ["ro"], decimal: true, percent: true } }],
+      slots: [{ body: { markers: ["ro", "ruo"], decimal: true, percent: true } }],
       status: "open",
-      note: "No job: no page teaches a rank with a decimal or a percent (`#1.1`, `#1%`), free or before a kind",
+      note: "No job: no page teaches a rank with a decimal or a percent (`#1.1`, `#1%`, `#-1.1`), free or before a kind",
       noWord: true,
       accept: [],
-      reject: ["zrobayebaxezuyol vayebel.", "zrobayoxezuyol vayebel."],
+      reject: ["zrobayebaxezuyol vayebel.", "zrobayoxezuyol vayebel.", "zruobayebaxezuyol vayebel.", "zruobayoxezuyol vayebel."],
     },
   ],
   prose: {
