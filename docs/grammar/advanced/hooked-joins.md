@@ -25,7 +25,7 @@ English narrows a word like *everyone* or *someone* by adding a place or a relat
 ### Bounding who counts {#hooked-joins}
 <!-- Agent summary: hooked join = role letter (`/z/`, `/d/`, `/b/`, `/h/`) + extra-noun hook vowels (the hook's `-l` unwritten; optional `m` zone or `r` point back) + seam `x` + standalone join (vowels + ending), then the landmark right after as a `bl-` word: `zexual blohahal vezuvel.` = everyone at the house sleeps. The hook bounds the join's own set (the members in that relation to the landmark); the join keeps its meaning and ending. Near miss: a free hook after a join is an extra of the whole clause, `zual vezuvel el bohahal.` = everyone sleeps at the house; both in one clause: `zaxual bluzahal vezuvel el bohahal.` Landmark = any `bl-` word: name `blazozon`, content word `blohahal`, special pronoun `bluwen`, resume `blohahar`, standalone join; a SHARED `/ɡ/` comes after the landmark (`zexual blohahal gogozel` = every cat at the house). A sweeping claim names its bound: `zuoxual bluwen` closed = every one of them, `zuoxuam bluwen` open = as far as I know. Speech: `x` starts the join's syllable, `m` / `r` closes the hook's; one stressed beat in `zarxar` (someone in there) vs a fresh beat on `ar` in `zarx ar` (some people, in there). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 3 (src/grammar/hooks/joined.ts)
+rows: 4 (src/grammar/hooks/joined.ts)
 row word.hookedJoin | word | allowed
   template: [word] PoS:z|d|b|h HOOK:* hookEnd:*? seam:* JOIN:{parser.JOIN_SERIES} ending:* plural:*?
   also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause
@@ -41,6 +41,12 @@ row hookedJoinSlot | word | open | rejects hookedJoinSlot
   note: An adjective, act, stance, clause, or call has no set a landmark could bound.
   accept: zexual blohahal vezuvel.
   reject: zazozon gexual vezuvel.
+row resolve.landmark.bound | reach | allowed
+  slot: +rx
+  reach: antecedent
+  reads: link | key anaphor:landmark
+  also cites: hooked-joins.md#hooked-joins-point-back
+  accept: zazozon vehohel el bohahal. zerxual vezuvel.
 -->
 
 English narrows *everyone*, *someone*, and *nothing* with a preposition: *everyone at the house*, *something for me*, *everyone against me*. In Ageben, a free hook after a [standalone join](/joins#standalone-phrase) such as `zual` *everyone* doesn't narrow it, because a free hook is an extra of the whole clause ([every and none](/universals-domains#universals-domains-generics)). `zual vezuvel el bohahal.` says where the sleeping happens, not who counts.
@@ -191,7 +197,7 @@ A hooked join goes wherever a join with its role letter goes. A plain `/b/` one 
 ### Point back (hook `-r`) {#hooked-joins-point-back}
 <!-- Agent summary: `r` before `x` and no `bl-` word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el bohahal. zerxual vezuvel.`). The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it. Landmark in play = a free hook's `/b/`, any hosted `bl-` word, or an earlier hooked join's landmark; the latest one counts (`zazozon vehohel el bohahal. zalazun vehohel el buzahal. zerxual vezuvel.` → there = the school). A hooked join with `r` needs a landmark already in play; every other hooked join needs its `bl-` word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 5 (src/grammar/hooks/joined.ts)
+rows: 4 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +x ; z|d|b|h +mx
   partner: after * [required, adjacent]
@@ -212,11 +218,6 @@ row hookedJoinUnbound | reach | allowed | rejects hookedJoinUnbound
   reach: antecedent
   accept: zazozon vehohel el bohahal. zerxual vezuvel.
   reject: zerxual vezuvel.
-row resolve.landmark.bound | reach | allowed
-  slot: +rx
-  reach: antecedent
-  reads: link | key anaphor:landmark
-  accept: zazozon vehohel el bohahal. zerxual vezuvel.
 -->
 
 Once a place has been named, English says *everyone there* and doesn't name it again. To do the same, write `r` before the seam and leave out the `bl-` word. The hook then points back to a landmark that has already been named, the way the free hook [`er`](/in-clause-hooks#hook-resume) *there* does on its own: `zerxual` is *everyone there*.

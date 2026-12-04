@@ -477,6 +477,12 @@ row joinSeries.ua | word | allowed
   reads: frame:binder | family binder | reach clause | key joinSeries:ua
   accept: zual
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/joins/universals.ts)
+family binder | seat body | order text | forms joinSeries:ua/clause, joinSeries:u:kind/clause, slot:newMember/clause, joinSeries:uo/clause
+  in a short reply: carried
+  boundary: binder
+-->
 
 To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`. Both vowels sit in one word, so say them in order and then the ending. (cue: think of `u` as *undo*, then `a` as *add*)
 
@@ -649,7 +655,7 @@ form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
 row stackedJoinResume | word | open | rejects stackedJoinResume
-  slot: z|d|b|v|x|g|h|th root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ue {parser.JOIN_SERIES} -r
+  slot: z|d|b|v|x|g|h root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h root ue {parser.JOIN_SERIES} -r
   note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
   advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins
