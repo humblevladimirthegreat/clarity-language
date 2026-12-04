@@ -37,7 +37,7 @@ Writing the queue file is one sitting with the user: the order of the tickets, t
 
 ## Starting, stopping, resuming
 
-Start a queue from the main checkout, in a terminal, not from a session's background Bash call (which is killed after two hours):
+The user starts, resumes and stops a queue from the main checkout, in a terminal, never a session: a session's Bash call is killed after two hours. A hook (`scripts/hooks/deny-run-queue.mjs`) denies a session's call that starts, resumes or stops one; `--status` passes. A session that reaches this step gives the user the command instead:
 
 ```
 nohup npm run run-queue -- grammar-tables [--ceiling 90] [--plans 3] > tmp/logs/run-queue-grammar-tables.log 2>&1 &

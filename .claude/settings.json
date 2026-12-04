@@ -27,6 +27,11 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-prettier.mjs\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-run-queue.mjs\"",
+            "timeout": 10
           }
         ]
       },

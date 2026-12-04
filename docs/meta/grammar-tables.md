@@ -111,3 +111,67 @@ For a family in the table above, a change to what the parser accepts, rejects or
 3. Regenerate the views: `npm run grammar-rows -- --render --write` for the page blocks, and `npm run unassigned-rows -- --write` when a reservation row changed.
 
 A rejected spelling's entry on the unassigned page is its reservation row. Assigning a reading removes the row or makes it `allowed` with its cite; closing one gives it `closed` and a `decision`; reopening one gives it `open` and a `note`. Each is followed by `npm run unassigned-rows -- --write`.
+
+## A migration batch
+<a id="batch-template"></a>
+
+A **batch** moves one or two families onto rows, and its engines onto reading them, with no output changed. The planner of the `grammar-tables` run queue ([queues.md](procedures/queues.md)) writes each batch's plan from this section, the ticket's part, and the proposal `grammar-tables-later-batches.md`, which holds the decisions every batch keeps and the lists of what earlier batches left. The first batch in this shape, the knowing and residue frames (11 pages, 42 teaching H3s), ran in 5 phases and 18 units, about 13M weighted tokens and 96 minutes.
+
+### What a batch changes
+<a id="batch-scope"></a>
+
+- **Design authority *none*.** No form is newly accepted or rejected, no reading changes, and no sentence on a grammar page is edited. Every phase ends with `npm run engine-diff -- --diff` at 0 and `npm run sweep -- --diff` unchanged. Pages gain only generated row blocks, and `unassigned-reserved.md` gains generated entries in place of hand-written ones.
+- **Audited.** The plan's **Decisions:** line is *audited* ([audited runs](procedures/conducting.md#audited-runs)). The one ruling a batch makes is a status for a rejection id or an unassigned spelling with no hand entry: `open`, or `closed` only where a [design decision](design-decisions.md) already closes it, with its line in `src/grammar/agent-rulings.tsv`.
+- **Differences are logged, never settled.** Every difference between a page and an engine goes in a run-state file with its reproduction line. At the end, the batch writes them into an idea of their own, `<batch>-rulings.md`, which a later plan rules on, as `knowing-frames-rulings.md` does for the first batch.
+- **Out of a batch:** the word grammar (`word.peggy`, idea `word-grammar-from-rows.md`), the realizer's rows (idea `grammar-tables-realizer.md`), and any rule a batch's rows find wrong.
+
+### Phases
+<a id="batch-phases"></a>
+
+Plan at about 2.5 phases per five pages, and cut where [phases](procedures/planning.md#phases) says. Each unit writes what later phases need to `docs/plans/run-state/<plan>/<unit-id>.md`, and is briefed from its item text and the worklist it names, never from another unit's report or diff.
+
+1. **Survey** (the first phase). One read-only unit for every three to five pages writes a worklist: per page and H3, each id `npm run grammar-rows -- --page PAGE` names by no row (constructions, rejection ids, class rows, pairs); the entries of `unassigned-reserved.md` the pages place; the engine split, which parser, scope-stage, reader and solver functions hold each rule, by file; the fields no row can state yet; and 5 to 10 probe samples, with output, for each row unit to copy. The plan's Findings table gives the measured counts per page before the surveys run.
+2. **Rows** (one or two phases). One unit per family file or folder, carrying out the [family items](#batch-items). A new family folder, the parser sets the rows need in `sets.generated.ts` (from the inventories, with `npm run grammar-sets -- --write`) and the `PLACEMENT` keys are the conductor's, before the units launch.
+3. **Engines** (one or two phases, after the rows they read). Per family, up to three units: the parser reads the rows (`enforce-rows.ts` and its dispatcher; a named predicate keeps its code, registered under the row's id); the scope stage and the reader fill their tables from rows (`FROM_ROWS` in `PROFILES`, `FRAME_KEYS`, `CLASSES`, `PAIR_ROWS`); the solver reads each row's `solve` (`translate-rows.ts`, `translate-pairs.ts`). Each deletes the hand-written code its rows replace. A unit whose worklist names no rule for its engine is left out of the plan.
+4. **The end** (the last phase's conductor work). [Families with rows](#families) and the Status line of this note; the batch's numbers (rows written and expanded per family, differences per teaching H3, predicates kept, fields missing, each unit's tokens from `npm run token-report -- --agent <ID>`); the rulings idea; the costs and *Fields* lists into the proposal's lists of what batches left; `TODO.md`. A fresh `style-editor` is not needed, since no grammar prose changes.
+
+**Fields.** A row unit never adds a field to `src/grammar/types.ts`. A rule no field holds stays a named predicate or a `prose.pending` entry and is reported under *Fields*. The fields the proposal has already decided (which way a word row's slots read, the position *between two clauses*, the reader for `count`) are added by the first batch whose family needs them, in a unit of their own in the survey phase: the type, the check, the dispatcher that reads it, and its test, so the row units can use it.
+
+### Family items
+<a id="batch-items"></a>
+
+Every row unit carries these out for its pages, from its worklist:
+
+1. A row for each construction id, rejection id, class row and pair row the worklist lists, as the engines read it today, with its cite and witnesses. A slot rule states `at`.
+2. Each unassigned entry the worklist lists becomes a reservation row, with its status, its note or decision, its `advice`, and its example spellings as reject witnesses; the hand entry is deleted.
+3. Every rejection id anchored on the pages is named by a row that gives it a status (`npm run grammar-rows -- --statuses`). A status the conductor settled comes in the brief with its ledger line.
+4. Each absolute on the pages is judged once (`npm run grammar-rows -- --prose PAGE…`): *backed*, a row written for a *missing row*, or a `prose.noise` or `prose.pending` entry. Then the page goes in the file's `prose.judged`.
+5. Every difference between a page and an engine is logged in the unit's run-state file, under the H3 that teaches it, with a reproduction line and what printed.
+
+Check: `npm run grammar-rows -- --check FILE` and `--lint` at 0, and `--page PAGE` names every id.
+
+### Rules for every unit
+<a id="batch-digest"></a>
+
+The plan's rule digest carries these, beside what [running with subagents](procedures/conducting.md#running-with-subagents) gives every digest:
+
+- The rows state what the engines do today. Where a page and an engine differ, the row follows the engine and the unit logs the difference.
+- A row unit never edits an engine, and an engine unit never edits a row. A row that gives another result than the code stops that rule, and the unit reports it. Nobody changes or deletes a witness so that a check passes.
+- Grammar files hold literals only ([what a row holds](#rows)). Never pick a status the brief does not give; report the id.
+- Build and check one item before reading for the next. Each row unit's notes carry probe output for each engine site its rows must match, so the unit does not survey the engine code first.
+- Engine units: `npm run engine-diff -- --save --reuse` before the first engine item; after the work, `npm run verify -- --changed`, `npm run engine-diff -- --diff`, `npm run sweep -- --diff` and `npm run round-trip -- --check`, each in the foreground.
+- Units: agent `worker`, `model: opus`, effort `high`.
+- *Reserved:* `src/grammar/index.ts`, `src/grammar/types.ts` (but for a field unit), `src/grammar/render-reserved.ts`, every `*.generated.ts`, `src/parse/constructions.ts`, `package.json`, `data/`, `scripts/lib/test-doc-reads.json`, the round-trip ratchet, `AGENTS.md`, `.claude/`, `docs/meta/`, and every page under `docs/grammar/`.
+
+### Checks and commits
+<a id="batch-checks"></a>
+
+- **Unit:** `npm run verify -- --changed` in its worktree, plus the check its item names.
+- **Phase**, after the merge and the regenerations (`grammar-rows -- --render --write`, `unassigned-rows -- --write`, each alone in a commit): `npm run grammar-rows -- --check`, `--lint` and `--rulings` at 0, `npm run engine-diff -- --diff --save` at 0, `npm run sweep -- --diff` unchanged, then one `npm test` and one full `npm run verify` against the phase's baseline. The last phase's full verify is the final check.
+- **No style tail, recall check or checkpoint work**, since no unit edits prose under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/`.
+- **Commits:** one per unit after its scoped check; the conductor's files before the units in one; each tool's `--write` and each registry edit alone after the merge ([fence automated rewrites](procedures/conducting.md#fence-automated-rewrites)). Messages start `<plan> <unit-id>:` and end `[skip-cd]`.
+
+### Sizing
+<a id="batch-sizing"></a>
+
+From the first batch, per teaching H3: about 3.9 rows expanded and 0.7 differences. Per unit: a survey 42 to 58 API calls and 0.4M to 0.6M weighted tokens; a row unit 40 to 88 calls and 0.4M to 1.1M; an engine unit 5 to 47 calls and under 0.1M. A family the solver does not read yet finds most of its differences as solver gaps. The planner sizes the batch to its budget and hands what does not fit back as a carryover ticket, split at a family or a page boundary.

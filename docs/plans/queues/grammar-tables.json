@@ -1,0 +1,99 @@
+{
+  "settings": {
+    "standingRequest": {
+      "date": "2026-12-04",
+      "text": "Plan and run every ticket. Each plan is a migration batch of grammar-tables-later-batches.md, an audited run that follows the batch template in docs/meta/grammar-tables.md#batch-template: no output changes, and each batch logs its differences into a rulings idea of its own and settles none."
+    },
+    "planner": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "checker": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "phasePrice": 1,
+    "ceiling": 90,
+    "trial": {
+      "status": "pending",
+      "models": [
+        "opus",
+        "fable"
+      ]
+    }
+  },
+  "tickets": [
+    {
+      "id": "grammar-tables-first-leftovers",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "What the first families left (the proposal's list under Left by the first families): the three joins rows that give another result than the code, the hooks rules left in code, the keys whose row anchor differs from the hand entry's and the keys with no family row (the binder family row), the advice for the numeric reservations, and the field of decision 4 (which way a word row's slots read). No family pages are surveyed: keep the template's rules for every unit, checks and commits, not its survey phase.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-clause",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The word endings and clause families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: word-endings, proper-names, place-name-roots, clause, no-subject, left-bound-adjectives, very-and-slightly, longer-chains.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-speech-dependents",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The speech moves and dependents families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: speech-moves, firm-soft, more-turn-words, speech-manner, tone-marks, dependents, sentence-linkers, more-hinges, stand-in-vowels, stand-in-roles, nested-dependents.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-compounds-pronouns",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The compounds, pronouns and plurality families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: root-tails, compounds, compound-families, conversation-length, tail-suffixes, pronouns, resume-sense, tag-pronouns, plurality, collectives.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-predication-questions",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The predication, questions and fill-ask roles families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: predication, label-seams, label-reach, questions, polar-inventory, fill-ask-roles, fill-ask-jobs.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-spans-causation",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The spans and causation families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: spans, spans-as-words, quote-contents, scope-islands, span-nesting, causation, fault, because-and-iff, cause.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-sakes-restrictors",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The sakes and restrictors families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: sakes, ought-for-a-sake, for-a-sake, bars, restrictors, more-occasions.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-numbers",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The numbers family, per the batch template in docs/meta/grammar-tables.md#batch-template; the numeric prefixes already have rows. Pages: numbers, number-markers, number-roles, stacked-markers, digitless-exponents, special-values, measures-and-percent, digit-strings, initials, open-ranges, generations.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-comparatives-relations",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The comparatives and relations families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: comparatives, comparative-arity, vague-amounts, stance-bars, relations, social-ties, of-relations, exactly-like, locative-relations, as-of, same-role-words.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-roles-intention",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The roles and intention families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: roles, viewpoint, role-parts, intention, can-and-cant, try, want-and-decide.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-feelings-topic",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The feelings and topic families, per the batch template in docs/meta/grammar-tables.md#batch-template. Pages: feelings, how-you-feel, thanks-and-sorry, permission-consent, topic.",
+      "status": "todo"
+    },
+    {
+      "id": "grammar-tables-close",
+      "proposal": "grammar-tables-later-batches.md",
+      "part": "The close of the migration, the last batch in the proposal's Design: word-reach judged; word-slots.csv and constructions.ts gone; the classification and translation tables of interpreter.md and solver.md read from rows; every rejection id with a status or ruled; every stage page judged but the phonology pages; the refactor that moves the named functions that recur into the tables. Keep the template's rules for every unit, checks and commits.",
+      "status": "todo"
+    }
+  ]
+}
