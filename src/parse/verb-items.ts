@@ -7,8 +7,9 @@
  *   cover every verb, so with the subject after the list nothing before it moves.
  * - The `/d/`, `/b/` and `/h/` words right after the list's last join are SHARED: every verb's.
  *
- * A `/th/` stance word or intention adverb between the first item's words rides in its bracket, as it does in a later
- * item, and still covers the whole claim by its own rule; at the edge of the run it stays outside. Only a list of two or more verbs has items to tell apart.
+ * A `/th/` stance word or intention adverb is never an item word, wherever it sits: one among an item's words, first or
+ * later, leaves the item for the clause, just before the verb list, so it covers the whole claim. Only a list of two or
+ * more verbs has items to tell apart.
  */
 import { isClauseAdverb } from "./classify.js";
 import { markStanceJoins } from "./stance-joins.js";
@@ -66,11 +67,38 @@ function firstItem(units: Unit[], at: number): Unit[] {
   const vp = units[at] as Extract<Unit, { kind: "vp" }>;
   const first = vp.coord.parts[0]!;
   const verb = first.items[0] as LexWord;
-  const moved = units.slice(start, at);
+  // A claim word inside the run stays on the clause, before the list, like one at its edge.
+  const run = units.slice(start, at);
+  const moved = run.filter((unit) => !onClaim(unit));
+  const kept = run.filter(onClaim);
+  if (moved.length === 0) return units;
   const own = first.itemUnits?.find((e) => e.verb === verb);
   if (own) own.units.unshift(...moved);
   else first.itemUnits = [{ verb, units: moved }, ...(first.itemUnits ?? [])];
-  return [...units.slice(0, start), vp, ...units.slice(at + 1)];
+  return [...units.slice(0, start), ...kept, vp, ...units.slice(at + 1)];
+}
+
+/**
+ * The claim words the grammar read into a later item leave it (see the module comment): they stand on the clause, in
+ * text order, just before the verb list. An item left with no words is no item.
+ */
+function liftClaimWords(units: Unit[]): Unit[] {
+  const out: Unit[] = [];
+  for (const unit of units) {
+    if (unit.kind === "vp") {
+      for (const part of unit.coord.parts) {
+        if (!part.itemUnits) continue;
+        for (const item of part.itemUnits) {
+          out.push(...item.units.filter(onClaim));
+          item.units = item.units.filter((u) => !onClaim(u));
+        }
+        part.itemUnits = part.itemUnits.filter((item) => item.units.length > 0);
+        if (part.itemUnits.length === 0) delete part.itemUnits;
+      }
+    }
+    out.push(unit);
+  }
+  return out;
 }
 
 function sharedAfter(units: Unit[], at: number): Unit[] {
@@ -119,9 +147,11 @@ export function scopeVerbItems(units: Unit[]): Unit[] {
 
 /** {@link scopeVerbItems} over a clause and the sentence its stand-in opens. */
 export function scopeClause(clause: Clause): Clause {
-  // The stance join node is read off the flat list, before any word moves into a verb item.
-  markStanceJoins(clause.units);
-  const units = scopeVerbItems(clause.units);
+  // The stance join node is read off the flat list, once the claim words are out of the items and before any other
+  // word moves into one.
+  const flat = liftClaimWords(clause.units);
+  markStanceJoins(flat);
+  const units = scopeVerbItems(flat);
   if (clause.dependent) scopeClause(clause.dependent.clause);
   clause.units = units;
   return clause;
@@ -129,8 +159,9 @@ export function scopeClause(clause: Clause): Clause {
 
 /** {@link scopeVerbItems} over an island's units. */
 export function scopeIsland(island: IslandUnit): IslandUnit {
-  markStanceJoins(island.units);
-  island.units = scopeVerbItems(island.units);
+  const flat = liftClaimWords(island.units);
+  markStanceJoins(flat);
+  island.units = scopeVerbItems(flat);
   return island;
 }
 

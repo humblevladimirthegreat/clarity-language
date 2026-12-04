@@ -901,9 +901,13 @@ describe("morphGlossLine — verb-phrase join items", () => {
     expectLine("dabedal vugudol vozedal val zazozon.", "d-popcorn | [v-cooking | v-eat | v-and] | z-Azozon");
   });
 
-  it("keeps a /th/ word at the edge of the first item outside it, and one inside it in its bracket", () => {
+  it("keeps a /th/ word or intention adverb out of every item: before the list, between two items, or inside one", () => {
     expectLine("zazozon thevemem vowurol veruvol val.", "z-Azozon | th-doubt | [v-walk | v-run | v-and]");
-    expectLine("zazozon dabedal thevemem vugudol vozedal val.", "z-Azozon | [[d-popcorn | th-doubt | v-cooking] | v-eat | v-and]");
+    expectLine("zazozon vowurol thevemem veruvol val.", "z-Azozon | [v-walk | th-doubt | v-run | v-and]");
+    expectLine("zazozon vowurol hodaxol veruvol val.", "z-Azozon | [v-walk | h-ABIL-unable-temporary | v-run | v-and]");
+    expectLine("zazozon vowurol thevemem hadurom veruvol val.", "z-Azozon | [v-walk | th-doubt | [h-haste | v-run] | v-and]");
+    // Inside an item it splits the item's words, so no bracket holds them: the line stays flat.
+    expectLine("zazozon dabedal thevemem vugudol vozedal val.", "z-Azozon | d-popcorn | th-doubt | v-cooking | v-eat | v-and");
   });
 
   it("leaves a one-verb denial as it is", () => {

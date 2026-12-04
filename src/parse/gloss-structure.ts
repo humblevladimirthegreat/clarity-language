@@ -9,6 +9,7 @@
  */
 
 import { isKindReference, predicateAdjs } from "./ast-walk.js";
+import { isClauseAdverb } from "./classify.js";
 import type {
   Clause,
   CoordShared,
@@ -405,7 +406,39 @@ export function buildGlossTree(parsed: ParseResult, words: LexWord[]): GlossNode
     if (!cur.used[i]) nodes.push({ t: "leaf", i });
   });
   nodes.sort((a, b) => minIndex(a) - minIndex(b));
+  tuckClaimWords(nodes, words);
   return wellFormed(nodes) ? nodes : undefined;
+}
+
+/**
+ * A `/th/` stance word or intention adverb between two joined verbs is the clause's, not an item's
+ * (verb-and-stance-joins.md#vp-clause-forms), so it stands outside the verb list in the tree while its words sit
+ * inside the list's span. Put its node back into the list's bracket between the two items it sits between, never inside
+ * an item: `[v-walk | th-doubt | v-run | v-and]`.
+ */
+function tuckClaimWords(nodes: GlossNode[], words: LexWord[]): void {
+  const claim = (node: GlossNode): boolean => {
+    const idx = leaves(node);
+    return idx.length > 0 && idx.every((i) => words[i]!.pos === "th" || isClauseAdverb(words[i]!));
+  };
+  const span = (node: GlossNode): [number, number] => {
+    const idx = leaves(node);
+    return [Math.min(...idx), Math.max(...idx)];
+  };
+  for (const node of nodes) if (node.t === "group") tuckClaimWords(node.kids, words);
+  for (let k = nodes.length - 1; k >= 0; k--) {
+    const node = nodes[k]!;
+    if (node.t === "raw" || !claim(node)) continue;
+    const [lo, hi] = span(node);
+    const host = nodes.find((g) => g !== node && g.t === "group" && span(g)[0] < lo && span(g)[1] > hi);
+    if (host?.t !== "group") continue;
+    // Only between two of the list's kids: inside a kid's span it would read as that item's word.
+    const inside = host.kids.some((kid) => kid.t !== "raw" && leaves(kid).length > 0 && span(kid)[0] < lo && span(kid)[1] > hi);
+    if (inside) continue;
+    nodes.splice(k, 1);
+    const at = host.kids.findIndex((kid) => minIndex(kid) > hi);
+    host.kids.splice(at, 0, node);
+  }
 }
 
 /**
