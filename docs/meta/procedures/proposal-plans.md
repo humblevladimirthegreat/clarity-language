@@ -32,6 +32,8 @@ An idea moves from `ideas/` to `ready/` with `git mv` when the user wants it bui
 
 The agent writes the plan and the missing header lines; the user settles the blocking decisions. Set Status to `READY` with the date.
 
+A run queue's standing request is the user's word that each of its entries is to be built, so a plan its planner writes goes straight to `ready/` once the plan reviewer passes it ([run-queue.md](run-queue.md#the-queue-file)).
+
 ## One session or several subagents
 
 The **orchestrator** is the Claude Code session the user talks to. It reads the proposal, writes each subagent's brief, reads reports, runs gates, commits, and talks to the user. It is a role, not a model.

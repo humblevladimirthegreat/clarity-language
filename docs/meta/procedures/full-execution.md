@@ -150,4 +150,6 @@ The executor then lands each decision the way any user decision lands ([settling
 
 ## Keeping in step
 
+A [run queue](run-queue.md) does the runner's steps in `scripts/run-queue.ts` instead of a session: the usage gate, the checks [after each phase](#after-each-phase), [stopping early](#stopping-early) and step 5 of [running in a worktree](#running-in-a-worktree). When one of those changes here, change the script in the same commit.
+
 `.claude/agents/phase-executor.md` restates the [phase executor](#phase-executor) changes, [agent decisions](#agent-decisions), and the [phase report](#phase-report). When you change one of those here, make the same change there. It also counts as one of the agent files that [proposals.md](proposals.md#running-with-subagents) keeps in step.

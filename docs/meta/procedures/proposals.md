@@ -10,6 +10,7 @@ How the orchestrator (the session the user talks to) carries out a plan in **`do
 | `ready/` | plans that pass [ready to implement](proposal-plans.md#ready-to-implement) | `READY` |
 | `in-progress/` | plans with a phase under way or stopped partway | `IN PROGRESS` |
 | `rejected/` | ideas and plans turned down | `REJECTED` |
+| `queues/` | run queues, JSON files that plan and run proposals one after another ([run-queue.md](run-queue.md)) | none |
 
 A file's Status keyword matches its folder. Move a file between folders with `git mv`, never by copying. When the first phase starts, the orchestrator moves the file from `ready/` to `in-progress/` and sets `IN PROGRESS`.
 

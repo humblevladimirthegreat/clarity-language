@@ -1,0 +1,195 @@
+/**
+ * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan reviewer, run merger,
+ * run reviewer), the phase executors through `phase-exec`, usage readings, git, and the run checkout's setup
+ * (docs/meta/procedures/run-queue.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
+ * with fakes in their place.
+ */
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, statSync, symlinkSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+import { REPO_ROOT } from "../../src/repo-paths.js";
+import { recordEnd, recordStart } from "../phase-exec.ts";
+
+export type AgentRole = "planner" | "plan-reviewer" | "run-merger" | "run-reviewer";
+
+/** The agent file each role runs. */
+export const AGENT_FILE: Record<AgentRole, string> = {
+  planner: "proposal-planner",
+  "plan-reviewer": "plan-reviewer",
+  "run-merger": "run-merger",
+  "run-reviewer": "run-reviewer",
+};
+
+export type AgentRun = { session: string; exit: number; result: unknown | null; log: string };
+
+/**
+ * The child processes running now. Each starts in a process group of its own (`detached`), so a Ctrl-C in the
+ * queue's terminal reaches only the queue, which then lets the running phase or agent finish (a graceful stop).
+ */
+const active = new Set<ChildProcess>();
+
+function track(child: ChildProcess): ChildProcess {
+  active.add(child);
+  child.on("close", () => active.delete(child));
+  return child;
+}
+
+/** Ends every running child's process group: the hard stop, on a second interrupt. */
+export function killActive(signal: NodeJS.Signals = "SIGTERM"): void {
+  for (const child of active) {
+    try {
+      if (child.pid) process.kill(-child.pid, signal);
+    } catch {
+      /* the group has already gone */
+    }
+  }
+}
+
+export type AgentLaunch = {
+  role: AgentRole;
+  /** The entry's plan id; names the log, the result file and the launch-log line. */
+  id: string;
+  /** Distinguishes two launches of one role for one entry (a trial, a revision). */
+  tag?: string;
+  model: string;
+  effort: string;
+  prompt: string;
+  /** The checkout the process runs in; its tmp/ gets the log, the result file and the launch-log line. */
+  cwd: string;
+};
+
+/** Where an agent's result file goes in its checkout. */
+export function resultPath(cwd: string, launch: Pick<AgentLaunch, "id" | "role" | "tag">): string {
+  return join(cwd, "tmp", "state", "queues", `${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.json`);
+}
+
+/** The `claude` arguments for one queue agent. */
+export function agentArgs(launch: AgentLaunch, session: string): string[] {
+  return [
+    "-p",
+    launch.prompt,
+    "--agent",
+    AGENT_FILE[launch.role],
+    "--model",
+    launch.model,
+    "--effort",
+    launch.effort,
+    "--permission-mode",
+    "auto",
+    "--strict-mcp-config",
+    "--session-id",
+    session,
+  ];
+}
+
+/**
+ * Runs one queue agent as a `claude -p` process and waits for it. The planner, plan reviewer and run merger keep
+ * AGENTS.md (they work as the session the user talks to would), and `claude -p` waits for any worker one starts. Its result is
+ * the JSON file its prompt names, read only when written during this run.
+ */
+export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
+  const session = randomUUID();
+  const name = `queue-${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}`;
+  const log = join(launch.cwd, "tmp", "logs", `${name}.log`);
+  const result = resultPath(launch.cwd, launch);
+  const runs = join(launch.cwd, "tmp", "state", "full-runs.jsonl");
+  for (const file of [log, result, runs]) mkdirSync(dirname(file), { recursive: true });
+  const start = new Date();
+  recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString() });
+  const fd = openSync(log, "w");
+  // The run reviewer's agent file omits AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as phase-exec does.
+  const env = { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(launch.role === "run-reviewer" ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
+  const child = track(spawn("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", fd, fd], detached: true }));
+  const exit = await new Promise<number>((resolve) => {
+    child.on("error", () => resolve(127));
+    child.on("close", (code, signal) => resolve(code ?? (signal ? 128 : 1)));
+  });
+  closeSync(fd);
+  recordEnd(runs, session, { end: new Date().toISOString(), exit });
+  let parsed: unknown | null = null;
+  if (existsSync(result) && statSync(result).mtimeMs >= start.getTime()) {
+    try {
+      parsed = JSON.parse(readFileSync(result, "utf8"));
+    } catch {
+      parsed = null;
+    }
+  }
+  return { session, exit, result: parsed, log };
+}
+
+export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string };
+
+/** Runs `phase-exec` in the run checkout and waits for it; `report` is the report's text when it was written. */
+export async function runPhase(cwd: string, id: string, phase: string, rest: boolean, model = "opus", effort = "high"): Promise<PhaseRun> {
+  const args = ["--no-install", "tsx", "scripts/phase-exec.ts", id, phase, "--model", model, "--effort", effort, ...(rest ? ["--rest"] : [])];
+  const child = track(spawn("npx", args, { cwd, stdio: ["ignore", "pipe", "inherit"], detached: true }));
+  let out = "";
+  child.stdout?.on("data", (chunk) => (out += chunk));
+  const exit = await new Promise<number>((resolve) => {
+    child.on("error", () => resolve(127));
+    child.on("close", (code) => resolve(code ?? 1));
+  });
+  const line = out.split("\n").reverse().find((l) => l.startsWith("phase-exec:")) ?? `phase-exec: no result line, exit ${exit}`;
+  const session = /session ([0-9a-f-]{36})/.exec(line)?.[1] ?? null;
+  const ok = !line.includes("FAIL") && exit === 0;
+  const path = /^phase-exec: (?:FAIL report missing )?(\S+)/.exec(line)?.[1];
+  const report = ok && path && existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), "utf8") : null;
+  return { ok, exit, session, report, line };
+}
+
+export type Reading = { used: number; resetsAt: number };
+
+/** One usage reading of the 7-day window, labeled, taken in `cwd` so it lands in that checkout's history; null when it fails. */
+export function readUsage(cwd: string, label: string): Reading | null {
+  const r = spawnSync("npx", ["--no-install", "tsx", "scripts/usage-window.ts", "--label", label, "--json"], { cwd, encoding: "utf8" });
+  if (r.status !== 0) return null;
+  try {
+    const json = JSON.parse(r.stdout) as { rate_limits?: { seven_day?: { used_percentage: number; resets_at: number } } };
+    const w = json.rate_limits?.seven_day;
+    return w ? { used: w.used_percentage, resetsAt: w.resets_at } : null;
+  } catch {
+    return null;
+  }
+}
+
+export type Git = { ok: boolean; out: string };
+
+/** One git command in `cwd`. */
+export function git(cwd: string, ...args: string[]): Git {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}`.trim() };
+}
+
+/** The run checkout of a plan, under the main checkout. */
+export function checkoutPath(id: string, root = REPO_ROOT): string {
+  return join(root, ".claude", "worktrees", id);
+}
+
+/**
+ * Makes and seeds the run checkout of a plan from `main` (docs/meta/procedures/full-execution.md#running-in-a-worktree,
+ * steps 1 and 2): branch `run/<id>`, node_modules and .venv linked, tmp/cache and tmp/state copied.
+ */
+export function makeCheckout(id: string, root = REPO_ROOT): Git {
+  const path = checkoutPath(id, root);
+  if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
+  const added = git(root, "worktree", "add", "-b", `run/${id}`, path, "main");
+  if (!added.ok) return added;
+  for (const link of ["node_modules", ".venv"]) if (existsSync(join(root, link))) symlinkSync(join(root, link), join(path, link));
+  for (const dir of ["cache", "state"]) {
+    const from = join(root, "tmp", dir);
+    if (existsSync(from)) cpSync(from, join(path, "tmp", dir), { recursive: true });
+  }
+  return added;
+}
+
+/** Runs an npm script in `cwd` and waits for it, in a process group of its own; true when it exits 0. Its output goes to this process's. */
+export async function npmRun(cwd: string, script: string, ...args: string[]): Promise<boolean> {
+  const child = track(spawn("npm", ["run", "-s", script, ...(args.length ? ["--", ...args] : [])], { cwd, stdio: ["ignore", "inherit", "inherit"], detached: true }));
+  const exit = await new Promise<number>((resolve) => {
+    child.on("error", () => resolve(127));
+    child.on("close", (code) => resolve(code ?? 1));
+  });
+  return exit === 0;
+}

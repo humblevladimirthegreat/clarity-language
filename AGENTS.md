@@ -116,6 +116,7 @@ A **plan** is a ready proposal (one under `docs/proposals/ready/`): the two word
 | Turn an idea into a plan: what a proposal holds, when it is ready, phases and units, the plan section | `proposal-plans.md` |
 | Orchestrate a plan as the session the user talks to: which decisions an agent may settle, subagents, gates, commits, phases, resuming, consolidating. A subagent running one unit skips it; its brief is complete | `proposals.md` |
 | Run a whole proposal in one session, only when the user asks: runner, phase executors, usage gate, agent decisions | `full-execution.md` |
+| Plan and run a series of proposals unattended (a run queue): the queue file, starting, stopping and resuming `npm run run-queue`, the window target | `run-queue.md` |
 
 ## Tooling notes
 

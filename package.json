@@ -66,6 +66,7 @@
     "brief": "tsx scripts/brief.ts",
     "fold-run-state": "tsx scripts/fold-run-state.ts",
     "usage-window": "tsx scripts/usage-window.ts",
+    "run-queue": "tsx scripts/run-queue.ts",
     "page-lines": "tsx scripts/page-lines.ts",
     "changed-sections": "tsx scripts/changed-sections.ts",
     "wording-only": "tsx scripts/wording-only.ts",

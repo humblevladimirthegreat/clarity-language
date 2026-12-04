@@ -13,6 +13,7 @@ How to write and keep an **idea**: a loose spec in `docs/proposals/ideas/` for a
 | `ready/` | plans that can start now ([proposal-plans.md](proposal-plans.md#ready-to-implement)) |
 | `in-progress/` | plans with a phase under way |
 | `rejected/` | ideas and plans turned down, kept as they were |
+| `queues/` | run queues: JSON files `npm run run-queue` reads and writes ([run-queue.md](run-queue.md)) |
 
 Files move between these folders, so **never markdown-link to one**, from anywhere, including other ideas. Name it by filename in backticks (`diphone-tts.md`). An idea may link out to `docs/grammar/`, `docs/meta/`, `data/`, and code.
 
