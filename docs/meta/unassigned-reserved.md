@@ -104,7 +104,7 @@ Source: [numeric-derivation.md](/numeric-derivation).
 - **open:** Kind twin of a free generation (`g#e2`): a generation counts from a focus, and a kind has none. Spellings: `zrowagexolamal vayebel.`, `zrowubaxolamal vayebel.`, `zrowageyagexobeval vayebel.`, `zrowamoxolamal vayebel.`, `zruowagexolamal vayebel.`; parser: no word. Row `numeric.reserved.rankExponent`.
 - **open:** Kind twin of a free special value on `#-` (`gruowal`): `#-` gives no special value, and a kind takes none from it. Spellings: `zruowaxobewom vayebel.`, `zruobawaxobewom vayebel.`, `zruobadowaxazulam vayebel.`; parser: `specialValueMarker`. Row `numeric.reserved.rankFromEndSpecial`.
 - **open:** Kind twin of a free negative band or percent (`g-e3`, `g-1%`): the privative and a negative size or portion compete. Spellings: `zruwagexolamal vayebel.`, `zruwamoxolamal vayebel.`, `zrubayoxezuyol vayebel.`; parser: no word. Row `numeric.reserved.minusSize`.
-- **open:** No job: no page teaches a rank with a decimal or a percent (`#1.1`, `#1%`), free or before a kind. Spellings: `zrobayebaxezuyol vayebel.`, `zrobayoxezuyol vayebel.`; parser: no word. Row `numeric.reserved.rankDecimalPercent`.
+- **open:** No job: no page teaches a rank with a decimal or a percent (`#1.1`, `#1%`, `#-1.1`), free or before a kind. Spellings: `zrobayebaxezuyol vayebel.`, `zrobayoxezuyol vayebel.`, `zruobayebaxezuyol vayebel.`, `zruobayoxezuyol vayebel.`; parser: no word. Row `numeric.reserved.rankDecimalPercent`.
 <!-- /generated -->
 
 ## Restrictors (`/h/` / `/w/`)
