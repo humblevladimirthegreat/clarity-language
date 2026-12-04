@@ -307,7 +307,10 @@ export const grammar = {
       slots: [{ seam: "rx" }],
       reads: { class: "link", classKey: "anaphor:landmark" },
       status: "allowed",
-      cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "When more than one has been named, the latest one counts:" },
+      cite: [
+        { anchor: "hooked-joins.md#hooked-joins", quote: "the hook's `-m` zone, or its `-r` point back" },
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "When more than one has been named, the latest one counts:" },
+      ],
       accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
       reject: [],
     },
