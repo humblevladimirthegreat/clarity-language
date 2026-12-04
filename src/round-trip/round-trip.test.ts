@@ -19,8 +19,8 @@ const tables = loadDefaultTables();
 
 describe("round trip", () => {
   it("files a reading the realizer has no rule for as a noRule gap under its first key", () => {
-    // A join relation that is not one plain relation word, on a new member (join-relations.md:36), filed under its slot:newMember frame.
-    const [view] = project(readTurn("zugedal gan", tables), tables);
+    // A number on -r (digitless-exponents.md), which has no rule, filed under the reading's first frame, its act word.
+    const [view] = project(readTurn("yel hrar zodozel veruvol", tables), tables);
     assert.ok(view && view.frames.length > 0, "no frame");
     const out = realize(view, tables);
     assert.ok("gap" in out && out.gap.kind === "noRule" && out.gap.key === view.frames[0]!.key, JSON.stringify(out));
@@ -528,8 +528,8 @@ describe("round trip", () => {
   });
 
   it("files a part the bare clause has no rule for under the reading's first key", () => {
-    const out = project(readTurn("zugedal gan", tables), tables).map((view) => realize(view, tables));
-    assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "slot:newMember", JSON.stringify(out));
+    const out = project(readTurn("yel hrar zodozel veruvol", tables), tables).map((view) => realize(view, tables));
+    assert.ok("gap" in out[0]! && out[0].gap.kind === "noRule" && out[0].gap.key === "edge:force", JSON.stringify(out));
   });
 
   it("collects every gap of a reading in --all-gaps mode: each failed part, a knock-on as nested, a word that does not spell", () => {
@@ -554,12 +554,12 @@ describe("round trip", () => {
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
-    const text = "dazozon vayebel. zugedal gan";
+    const text = "dazozon vayebel. yel hrar zodozel veruvol";
     const readings = readTurn(text, tables);
     const trip = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
     assert.equal(trip.verdict, "gap:noRule");
-    assert.equal(trip.key, "slot:newMember", "the display key is the first gap's");
-    assert.deepEqual(ratchetOf([trip]).keys, { claim: 1, "slot:newMember": 1 });
+    assert.equal(trip.key, "edge:force", "the display key is the first gap's");
+    assert.deepEqual(ratchetOf([trip]).keys, { claim: 1, "edge:force": 1, "lexReading:number": 1, "slot:newMember": 1 });
   });
 
   it("finds the first differing path of two canonical forms", () => {
