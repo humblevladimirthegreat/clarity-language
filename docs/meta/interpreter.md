@@ -789,6 +789,7 @@ Each frame on the question is a filter or not by this table; a later change is a
 
 - **A denied or excluded frame passes.** A path frame that a stance list denies (`u`) or excludes (`ua`, `ue`) still passes an equal filter, with its standing on the path (`PathFrame.lists`; `negated()` tells it). Whether the claim holds is the verdict's.
 - **Holder filters** compare the holder (as the party) and its channel: on a holder seam the word's ending is the holder's own form ([holder](/holder#naming-a-holder)), so it is left out of the holder frame's values, and the stance it sits on compares its seam letter as its ending. A stance filter fits only a stance with the same holder (by referent, else by root), or none on both sides. A question with no stance still matches a held reading, with the holder on its path; that match is framed, so by [the default verdict](#the-default-verdict) it never answers the question: a question with no holder is not answered by a held reading.
+- **Discourse hooks** are links, not frames, so they are not filters; they compare as their own step (`sameHooks`): a reading fits only a question under the same hooks, by their words, in text order (the matched reading's and those of every reading that contains it), or none on both sides. So `al zalazun vowurol.` does not answer `yel zalazun vowurol.`, and `yel al zalazun vowurol.` does. A hooked reading gives no match at all, not a framed one: a hook is not on the frame path, so no verdict could set it apart.
 
 ### Switches
 
