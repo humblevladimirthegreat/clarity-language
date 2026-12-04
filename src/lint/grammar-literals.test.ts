@@ -56,7 +56,7 @@ describe("grammar-literals", () => {
   });
 
   it("scopes out the files that may hold code, generated files and tests", () => {
-    for (const name of ["types.ts", "index.ts", "check.ts", "render.ts", "sets.generated.ts", "bars.test.ts", "a.md"])
+    for (const name of ["types.ts", "index.ts", "check.ts", "render.ts", "rulings.ts", "sets.generated.ts", "bars.test.ts", "a.md"])
       assert.equal(inGrammarLiteralScope(`src/grammar/${name}`), false, name);
     assert.equal(inGrammarLiteralScope("src/grammar/bars.ts"), true);
   });
