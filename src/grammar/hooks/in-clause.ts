@@ -141,6 +141,7 @@ export const grammar = {
       rejection: "stackedPointBackBeforeVerb",
       slots: [{ kind: "hook", vowels: ["ae"], endings: ["r"], job: ["resume"] }],
       at: ["beforeVerb"],
+      atOnly: { beforeVerb: { when: { side: "before", need: "required", adjacent: true, slot: { notKind: ["hook", "linker"] } } } },
       status: "open",
       note: "A point-back hook comes after the verb with no phrase on its left, and only a range hook with `-r` stands for one value between two phrases; `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them.",
       advice: "Say it after the verb (`zazozon grazal vayebel aer.`).",
@@ -148,7 +149,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-resume", quote: "and no phrase on its left to pair with (it is not a same-role hook)" },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "In a sentence with no verb, the predicate stands for the verb" },
       ],
-      accept: ["zazozon grazal vayebel aer.", "zazozon vehohel ael behohel. zalazun vehohel aer."],
+      accept: ["zazozon grazal vayebel aer.", "zazozon vehohel ael behohel. zalazun vehohel aer.", "zazozon ul aer grazal vayebel."],
       reject: ["zazozon aer grazal vayebel.", "zazozon dodozel zalazun aer vayebel.", "zazozon dogozelx gragel aer grazal vayebel.", "zazozon gelazem aer gamezem.", "zazozon aer gamezem."],
     },
     // The job `span` (hook-jobs.ts `isSpanHook`): a hook with range vowels between two words with the same letter, not

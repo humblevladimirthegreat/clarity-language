@@ -225,7 +225,7 @@ export const grammar = {
       // a hosted `bl-` word (`notBl` is its negation only).
       id: "sentence.npJoinClose.joinLandmark",
       shape: "partner",
-      slots: [{ letters: ["z", "d", "b", "h"], seam: "x" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
+      slots: [{ letters: ["z", "d", "b", "h"], seam: "lx" }, { letters: ["z", "d", "b", "h"], seam: "mx" }],
       partner: { side: "after", need: "required", adjacent: true, slot: {} },
       reads: { class: "detail:bound", classKey: "word:hookedJoin" },
       status: "allowed",
