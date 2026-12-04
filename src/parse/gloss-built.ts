@@ -2,7 +2,7 @@
 import { type GlossIndex, ENDINGS } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, PART_BY_LABEL } from "./gloss-labels.js";
 import { abilityTail } from "./gloss-leaf-ability.js";
-import { spokenNumberStems } from "./gloss-leaf-number-label.js";
+import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, MARKER_VOWEL, DIGIT_SYLLABLE, chainStems } from "./gloss-numbers.js";
 import { HOOK_EXTRA_NOUN } from "./morph-gloss-tables.js";
 
@@ -24,10 +24,62 @@ const NUMERIC_KIND: Record<string, string> = {
   de: "u",
 };
 
-/** A numeric prefix's number as spoken before its seam: `two` → `rado`, `1st` → `roba`, `_1` → `reba`, `quasi` → `ruwu`. */
+/** A numeric prefix's zero × exponent label and its wiped rank → the shorthand body (numeric-derivation.md#zero-exponent-derivation). */
+const ZERO_EXPONENT_BODY: Record<string, string> = {
+  "total-null": "+0e",
+  "null-grain": "+0e-",
+  "deci-null": "+0e-1",
+  "absolute-residue": "-0e",
+  "micro-residue": "-0e-",
+  "deci-residue": "-0e-1",
+  disqualified: "#0e",
+};
+
+/** A count in a prefix label → its digits (`three` → `3`, `20` → `20`). */
+function digitsOf(count: string | undefined): string | undefined {
+  if (count === undefined) return "1";
+  const number = numberOfLabel(count);
+  return number?.marker === "+" ? number.digits : undefined;
+}
+
+/**
+ * A prefix label of a body with a digit or an exponent → its shorthand body, marker and rest apart (morph-gloss-labels.ts
+ * `numericBodyLabel`): `quasi-two` → `-e-2`, `gazillion` → `+1e`, `umpteenth-first` → `#1e-`, `magnitude-three` →
+ * `+e3`, `five-e-minus-one` → `+5e-1`, `three-percent` → `+3%`.
+ */
+function numericBodyOfLabel(label: string): { marker: string; body: string } | undefined {
+  const zero = ZERO_EXPONENT_BODY[label];
+  if (zero) return { marker: zero[0]!, body: zero.slice(1) };
+  const sign = (minus: string | undefined) => (minus ? "-" : "+");
+  const quasi = label.match(/^quasi-(.+)$/);
+  if (quasi) return withDigits("-", (d) => `e-${d}`, quasi[1]);
+  const band = label.match(/^(minus-)?magnitude-(minus-)?(.+)$/);
+  if (band) return withDigits(sign(band[1]), (d) => `e${band[2] ? "-" : ""}${d}`, band[3]);
+  const amount = label.match(/^(minus-)?(?:(.+)-)?gazillion(th)?$/);
+  if (amount) return withDigits(sign(amount[1]), (d) => `${d}e${amount[3] ? "-" : ""}`, amount[2]);
+  const rank = label.match(/^(?:(.+)-)?umpteenth(-first)?$/);
+  if (rank) return withDigits("#", (d) => `${d}e${rank[2] ? "-" : ""}`, rank[1]);
+  const power = label.match(/^(minus-)?(.+)-e-(minus-)?(.+)$/);
+  if (power) {
+    const exponent = digitsOf(power[4]);
+    return exponent === undefined ? undefined : withDigits(sign(power[1]), (d) => `${d}e${power[3] ? "-" : ""}${exponent}`, power[2]);
+  }
+  const percent = label.match(/^(minus-)?(.+)-percent$/);
+  return percent ? withDigits(sign(percent[1]), (d) => `${d}%`, percent[2]) : undefined;
+}
+
+/** A marker and the body its count's digits give, or nothing when the count is not one. */
+function withDigits(marker: string, body: (digits: string) => string, count: string | undefined): { marker: string; body: string } | undefined {
+  const digits = digitsOf(count);
+  return digits === undefined ? undefined : { marker, body: body(digits) };
+}
+
+/** A numeric prefix's number as spoken before its seam: `two` → `rado`, `1st` → `roba`, `_1` → `reba`, `quasi` → `ruwu`, `total-null` → `ramowa`. */
 function numericStem(label: string): string | undefined {
   const kind = NUMERIC_KIND[label];
   if (kind) return `r${kind}`;
+  const body = numericBodyOfLabel(label);
+  if (body) return spokenNumber(body);
   const source = label.match(/^_(\d+)$/);
   const number = source ? { marker: "_", digits: source[1]! } : numberOfLabel(label);
   const vowel = number && (number.marker === "_" ? "e" : MARKER_VOWEL[number.marker]);
@@ -73,7 +125,7 @@ export function builtStems(body: string, index: GlossIndex): string[] {
 
 /** A built word on **-l**, **-m** or **-n** (`z-episode-agent-teach` → `zwuzeduyol`). */
 export function builtCandidates(core: string, index: GlossIndex): string[] {
-  const leaf = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.#+-]*[a-z])$/);
+  const leaf = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])$/);
   if (!leaf) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   return builtStems(leaf[2]!, index).flatMap((stem) => ENDINGS.map((ending) => `${pos}${stem}${ending}`));

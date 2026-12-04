@@ -220,16 +220,66 @@ const NUMERIC_KIND: Record<string, string> = {
   "-": "de",
 };
 
+/** A numeric prefix's zero × exponent body (numeric-derivation.md#zero-exponent-derivation) and its wiped rank, by its shorthand body. */
+const ZERO_EXPONENT_KIND: Record<string, string> = {
+  "+0e": "total-null",
+  "+0e-": "null-grain",
+  "+0e-1": "deci-null",
+  "-0e": "absolute-residue",
+  "-0e-": "micro-residue",
+  "-0e-1": "deci-residue",
+  "#0e": "disqualified",
+};
+
+/** Digits as a prefix label counts them: a cardinal up to twelve, else the digits (`3` → `three`, `20` → `20`). */
+const countWord = (digits: string): string => (digits.length > 1 && digits.startsWith("0") ? digits : CARDINALS[Number(digits)] ?? digits);
+
 /**
- * A numeric prefix's number (numeric-derivation.md), from its shorthand body: a digitless kind by its label
- * (`quasi`), a digit string as `_` and its digits (`_1`), else the plain number's label (`two`, `1st`).
+ * A comic body (numeric-derivation.md#hyperbole-sense) by its marker, mantissa and tail: a gazillion or a gazillionth for
+ * an amount, the umpteenth (`-first` toward the start) for a rank; a mantissa other than `1` counts them.
+ */
+function comicLabel(marker: string, mantissa: string, tiny: boolean): string | undefined {
+  const count = mantissa === "1" ? "" : `${countWord(mantissa)}-`;
+  if (marker === "#") return `${count}umpteenth${tiny ? "-first" : ""}`;
+  if (marker !== "+" && marker !== "-") return undefined;
+  return `${marker === "-" ? "minus-" : ""}${count}gazillion${tiny ? "th" : ""}`;
+}
+
+/**
+ * A numeric prefix body with a digit or an exponent by its kind (numeric-derivation.md): quasi-N (`-e-2` →
+ * `quasi-two`), a wipe or residue (`+0e` → `total-null`), a comic body (`+1e` → `gazillion`), a bare order of
+ * magnitude (`+e3` → `magnitude-three`), a digit with an exponent (`+5e-1` → `five-e-minus-one`), a percent
+ * (`+3yo` → `three-percent`).
+ */
+function bodyKindLabel(body: string): string | undefined {
+  const zero = ZERO_EXPONENT_KIND[body];
+  if (zero) return zero;
+  const match = body.match(/^(#-|#_|\+-|_#|[+#_-])(.*)$/);
+  if (!match) return undefined;
+  const [, marker, rest] = match as unknown as [string, string, string];
+  const signed = marker === "+" || marker === "-";
+  const sign = marker === "-" ? "minus-" : "";
+  const quasi = marker === "-" ? rest.match(/^e-(\d+)$/) : null;
+  if (quasi) return `quasi-${countWord(quasi[1]!)}`;
+  const band = rest.match(/^e(-?)(\d+)$/);
+  if (band) return signed ? `${sign}magnitude-${band[1] ? "minus-" : ""}${countWord(band[2]!)}` : undefined;
+  const comic = rest.match(/^(\d+)e(-?)$/);
+  if (comic) return comicLabel(marker, comic[1]!, !!comic[2]);
+  if (!signed) return undefined;
+  const power = rest.match(/^(\d+)e(-?)(\d+)$/);
+  if (power) return `${sign}${countWord(power[1]!)}-e-${power[2] ? "minus-" : ""}${countWord(power[3]!)}`;
+  const percent = rest.match(/^(\d+)yo$/);
+  return percent ? `${sign}${countWord(percent[1]!)}-percent` : undefined;
+}
+
+/**
+ * A numeric prefix's number (numeric-derivation.md), from its shorthand body: a digitless limit body by its kind
+ * (`quasi`), a body with a digit or an exponent by its kind ({@link bodyKindLabel}), else the free number's label on
+ * no role letter (`two`, `1st`, `_1`, `1st-from-end`, `3,000`).
  */
 export function numericLabel(body: string | undefined): string {
   if (body === undefined) throw new Unrealized("missingValue", "a numeric prefix with no number in the view");
-  const kind = NUMERIC_KIND[body];
-  if (kind) return kind;
-  const digits = body.match(/^_(\d+)$/);
-  return digits ? `_${digits[1]}` : plainLabel(fromBody(body));
+  return NUMERIC_KIND[body] ?? bodyKindLabel(body) ?? label(numOfBody(body));
 }
 
 /**

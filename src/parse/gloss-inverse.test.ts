@@ -261,7 +261,23 @@ describe("glossToAgeben", () => {
       // Stance numbers, and a numeric prefix with a digitless exponent.
       ["z-Alazun | v-departure | th-80-percent-likely", "zalazun vudurul th+80"],
       ["z-Alazun | th-4th-hand | v-departure", "zalazun throhul vudurul"],
-      ["z-Alazun | v-+-1e-x-gold", "zalazun vrabawaxugulol"],
+      ["z-Alazun | v-gazillion-x-gold", "zalazun vrabawaxugulol"],
+      // Numeric prefixes with a digit or an exponent, each by its kind (numeric-derivation.md).
+      ["z-quasi-two-x-reciprocity", "zruwudoxewum"],
+      ["z-total-null-x-debt", "zramowaxaram"],
+      ["z-deci-residue-x-debt", "zruwubayamoxaram"],
+      ["z-disqualified-x-challenge", "zromowaxamahum"],
+      ["z-minus-gazillion-x-disorder", "zrubawaxazulam"],
+      ["z-umpteenth-first-x-disorder", "zrobawuxazulam"],
+      ["z-three-gazillion-x-disorder", "zragewaxazulam"],
+      ["z-magnitude-three-x-love", "zrawagexolamal"],
+      ["z-five-e-minus-one-x-debt", "zrawubayazaxaram"],
+      ["z-three-percent-x-speech", "zrageyoxezuyol"],
+      ["z-negative-label-1-x-speech", "zruebaxezuyol"],
+      ["z-3,000-x-speech", "zragethemomomoxezuyol"],
+      // A prefix on `/th/` or `/h/` keeps the label it has on any role letter.
+      ["th-three-x-speech", "thragexezuyol"],
+      ["h-minus-zero-x-effort", "hrumoxuzubam"],
       // A name with a greeting suffix, with and without a role letter.
       ["y-Azozon-presence", "yazozoxan"],
       ["Azozon-passing", "azozoxun"],

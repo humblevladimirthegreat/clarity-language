@@ -269,7 +269,17 @@ const DIGITLESS_MARKERS = ["ra", "ru", "ro"];
 const DIGITLESS_EXPONENTS = ["", "wa", "wu"];
 
 /**
- * A built word's front label read as a sense: a digitless number body's kind label (`z-infinity-x-love`,
+ * Numeric prefix bodies with a digit or an exponent that take a kind label (numeric-derivation.md): quasi-N, the wipes
+ * and residues, the wiped rank, the comic bodies, a band, a digit with an exponent, a percent.
+ */
+const LABELED_BODIES = [
+  "ruwuba", "ruwudo", "ramowa", "ramowu", "rawubayamo", "rumowa", "rumowu", "ruwubayamo", "romowa",
+  "rabawa", "rabawu", "rubawa", "rubawu", "robawa", "robawu", "ragewa", "rogewu",
+  "rawage", "rawuba", "ruwage", "rawubayaza", "rageyo",
+];
+
+/**
+ * A built word's front label read as a sense: a number body's kind label (`z-infinity-x-love`, `z-total-null-x-love`,
  * numeric-derivation.md) or a hook prefix's label (`z-by-x-love`) that is also a root's sense would name two words,
  * `LABEL-x-STEM`, so no root sense may equal one. Overlay senses (lexicon-overlays.csv) are grammar labels, not
  * root senses, and are left out.
@@ -280,6 +290,7 @@ function builtFrontClashes(tables: ClassifyTables, roots: ReadonlySet<string>): 
   const fronts = new Map<string, string>();
   const bodies = [
     ...DIGITLESS_MARKERS.flatMap((marker) => DIGITLESS_EXPONENTS.map((exp) => `${marker}${exp}`)),
+    ...LABELED_BODIES,
     ...HOOK_VOWELS.map((vowels) => `${vowels}m`),
   ];
   for (const body of bodies) {

@@ -636,7 +636,7 @@ z-Azozon | d-quasi-x-gold | v-pour
 ::: details Show answer
 `zalazun vramowaxugulol.`
 
-z-Alazun | v-+-0e-x-gold
+z-Alazun | v-total-null-x-gold
 :::
 
 #### Ageben → English {#advanced-ageben-to-english}

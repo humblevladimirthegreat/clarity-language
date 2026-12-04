@@ -712,6 +712,16 @@ describe("compareMorphGloss", () => {
     expectLine("zrawaxolamal", "z-infinity-x-love");
     expectLine("zazozon dragemxezuyol vayebel", "z-Azozon | d-three.about-x-speech | v-see");
   });
+
+  it("numeric prefix with a digit or an exponent glosses its kind, the same on every role letter", () => {
+    expectLine("zruwudoxewum", "z-quasi-two-x-reciprocity");
+    expectLine("zrumowuxevum", "z-micro-residue-x-memory");
+    expectLine("zrobawaxoguvol", "z-umpteenth-x-climb");
+    expectLine("zrawubaxolamal", "z-magnitude-minus-one-x-love");
+    expectLine("thragexezuyol", "th-three-x-speech");
+    expectLine("throgexezuyol", "th-3rd-x-speech");
+    expectLine("hrugexuzubam", "h-minus-three-x-effort");
+  });
 });
 
 describe("morphGlossLine — extra fixtures", () => {

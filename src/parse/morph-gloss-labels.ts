@@ -237,7 +237,73 @@ function restrictorLabel(
   return `${series}${open}`;
 }
 
-function numericKindLabel(stem: NumberStem, pos: Pos | undefined): string {
+/** A numeric prefix's speech marker as its shorthand symbol (number-markers.md#writing-preferred-shorthand). */
+const PREFIX_MARKER: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "_", ruo: "#-", rue: "#_", rua: "+-" };
+
+/** A numeric prefix's zero × exponent body (numeric-derivation.md#zero-exponent-derivation) and its wiped rank, by marker and exponent. */
+const ZERO_EXPONENT_KIND: Record<string, string> = {
+  "+0e": "total-null",
+  "+0e-": "null-grain",
+  "+0e-1": "deci-null",
+  "-0e": "absolute-residue",
+  "-0e-": "micro-residue",
+  "-0e-1": "deci-residue",
+  "#0e": "disqualified",
+};
+
+/** Digits as a prefix label counts them: a cardinal up to twelve, else the digits (`3` → `three`, `20` → `20`). */
+const countWord = (digits: string): string => (digits.length > 1 && digits.startsWith("0") ? digits : cardinalEnglish(Number(digits)));
+
+/**
+ * A comic body (numeric-derivation.md#hyperbole-sense): an amount is a gazillion (`wa`) or a gazillionth (`wu`), a rank
+ * the umpteenth toward the end (`wa`) or the start (`wu`, `-first`); a mantissa other than `1` counts them.
+ */
+function hyperboleLabel(marker: string, mantissa: string, tiny: boolean): string | undefined {
+  const count = mantissa === "1" ? "" : `${countWord(mantissa)}-`;
+  if (marker === "#") return `${count}umpteenth${tiny ? "-first" : ""}`;
+  if (marker !== "+" && marker !== "-") return undefined;
+  return `${marker === "-" ? "minus-" : ""}${count}gazillion${tiny ? "th" : ""}`;
+}
+
+/**
+ * A numeric prefix body with a digit or an exponent, by its kind (numeric-derivation.md): quasi-N (`quasi-two`), a
+ * wipe or residue (`total-null`), the wiped rank (`disqualified`), a comic body (`gazillion`), a bare order of
+ * magnitude (`magnitude-three`), a digit with an exponent (`five-e-minus-one`), a percent (`three-percent`).
+ */
+function numericBodyLabel(stem: NumberStem): string | undefined {
+  const marker = PREFIX_MARKER[stem.marker] ?? stem.marker;
+  const exp = stem.digitlessExp;
+  const sign = marker === "-" ? "minus-" : "";
+  const signed = marker === "+" || marker === "-";
+  if (stem.groups.length === 0) {
+    if (!exp) return undefined;
+    const zero = ZERO_EXPONENT_KIND[`${marker}${exp}`];
+    if (zero) return zero;
+    const quasi = marker === "-" ? exp.match(/^e-(\d+)$/) : null;
+    if (quasi) return `quasi-${countWord(quasi[1]!)}`;
+    const band = exp.match(/^e(-?)(\d+)$/);
+    if (band && signed) return `${sign}magnitude-${band[1] ? "minus-" : ""}${countWord(band[2]!)}`;
+    const comic = exp.match(/^(\d+)e(-?)$/);
+    return comic ? hyperboleLabel(marker, comic[1]!, !!comic[2]) : undefined;
+  }
+  const only = stem.groups[0]!;
+  if (stem.groups.length > 1 || only.code || only.decimal || only.mantissa === undefined) return undefined;
+  if ((exp === "e" || exp === "e-") && !only.exponentDigits && !only.percent) return hyperboleLabel(marker, only.mantissa, exp === "e-");
+  if (exp || !signed) return undefined;
+  const count = countWord(only.mantissa);
+  if (only.exponentDigits && !only.percent) {
+    return `${sign}${count}-e-${only.exponentSign === "wu" ? "minus-" : ""}${countWord(only.exponentDigits)}`;
+  }
+  if (only.percent === "yo" && !only.exponentDigits) return `${sign}${count}-percent`;
+  return undefined;
+}
+
+/**
+ * A numeric prefix's number (numeric-derivation.md): a digitless limit body by its kind (`infinity`), a body with a
+ * digit or an exponent by its kind ({@link numericBodyLabel}), else the free number's label on no role letter, so the
+ * prefix reads the same on every role letter (`three`, `1st`, `_1`).
+ */
+function numericKindLabel(stem: NumberStem): string {
   const exp = stem.digitlessExp;
   const noMantissa = stem.groups.every((g) => !g.mantissa && !g.exponentDigits);
   if (noMantissa) {
@@ -250,7 +316,7 @@ function numericKindLabel(stem: NumberStem, pos: Pos | undefined): string {
     if ((stem.marker === "+" || stem.marker === "ra") && !exp) return "poly";
     if ((stem.marker === "-" || stem.marker === "ru") && !exp) return "de";
   }
-  return numberLabel(stem, pos);
+  return numericBodyLabel(stem) ?? numberLabel(stem, undefined);
 }
 
 /** Stance `/th/` numbers (numbers.md § Number as stance): likelihood, virtually, source. */
@@ -445,7 +511,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
     const stem = (family.rightRoots ?? []).map((root) =>
       rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos }),
     );
-    const num = family.numberStem ? numericKindLabel(family.numberStem, word.pos) : "num";
+    const num = family.numberStem ? numericKindLabel(family.numberStem) : "num";
     return [`${num}${family.approx ? ".about" : ""}`, ...stem];
   }
 
