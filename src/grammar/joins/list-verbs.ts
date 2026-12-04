@@ -31,7 +31,10 @@ export const grammar = {
         "zazozon daledel van. zalazun daleder van.",
       ],
       reject: ["zazozon daledel vin."],
-      differ: [["zazozon daledel van. zalazun daleder van.", "zazozon daledel van. zalazun daleder var."]],
+      differ: [
+        ["zazozon daledel van. zalazun daleder van.", "zazozon daledel van. zalazun daleder var."],
+        ["zazozon daledel vanx.", "zazozon daledel van."],
+      ],
     },
 
     // ---- the inventory: one row per sense form (`lexicon-overlays.csv`, kind `list_verb`) ----

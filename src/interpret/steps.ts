@@ -48,9 +48,15 @@ export function memberList(term: Term): term is ListTerm {
   return term.kind === "list" && term.values.series === "a" && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
 }
 
-/** A collective verb (`-x`): the members act together (universals-domains.md#universals-domains-generics, collectives.md). */
+/**
+ * A collective verb (`-x`): the members act together (universals-domains.md#universals-domains-generics, collectives.md).
+ * A `/v/` join word is a verb too, so a verb list whose join carries the `-x` (`vezuvel vowurol valx`, the list's
+ * `values.plural`) is one shared act as well (collectives.md#verbs-v); a list verb (`vanx`) is a verb with its own `-x`.
+ */
 export function collective(claim: Claim): boolean {
-  return claim.verb?.kind === "thing" && claim.verb.head.plural === true;
+  const verb = claim.verb;
+  if (verb?.kind === "list") return verb.values.plural === "x";
+  return verb?.kind === "thing" && verb.head.plural === true;
 }
 
 /**

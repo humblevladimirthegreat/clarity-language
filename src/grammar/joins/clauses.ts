@@ -69,6 +69,24 @@ export const grammar = {
       accept: ["zarx vowurol.", "zazozon zalazun zahelan zarx vowurol.", "darx vayebel."],
       reject: [],
     },
+    // `-x` on a `/v/` join word, alone (`zayan varx.`) or closing a verb list (`vezuvel vowurol valx`): a collective verb,
+    // one shared act, as a verb's own `-x` is (`collective`, steps.ts: the list's `values.plural`). No slot field holds
+    // the plural `-x`.
+    {
+      id: "join.plural.v",
+      shape: "word",
+      slots: [{ set: "parser.JOIN_SERIES", letters: ["v"] }],
+      status: "allowed",
+      cite: [
+        { anchor: "collectives.md#verbs-v", quote: "A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*." },
+      ],
+      accept: ["zayan varx.", "zayan valx.", "zazozon zalazun zal vezuvel vowurol valx.", "zazozon zalazun zal vezuvel vowurol varx."],
+      reject: [],
+      differ: [
+        ["zayan varx.", "zayan var."],
+        ["zazozon zalazun zal vezuvel vowurol valx.", "zazozon zalazun zal vezuvel vowurol val."],
+      ],
+    },
     // Reserved (unassigned-reserved.md, Joins): `-x` on a join takes `-r` on `/z/` `/d/` `/b/`, or any ending on `/v/`,
     // as on a list verb (`enforceJoinPlural`, enforce-word.ts). No slot field holds the plural `-x` or the either-or by letter, so the
     // predicate names the code.

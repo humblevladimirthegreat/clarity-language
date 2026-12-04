@@ -52,6 +52,16 @@ describe("steps: infer", () => {
     assert.ok(!collective(read("[z-Azozon | z-Alazun | z-and] | v-walk").claim));
   });
 
+  it("collectives.md#verbs-v: a /v/ join word's -x is collective, on a verb list and on a list verb", () => {
+    assert.ok(collective(read("[z-Azozon | z-Alazun | z-and] | [v-sleep | v-walk | v-and-x]").claim));
+    assert.ok(collective(read("[z-Azozon | z-Alazun | z-and] | [v-sleep | v-walk | v-something-x]").claim));
+    assert.ok(!collective(read("[z-Azozon | z-Alazun | z-and] | [v-sleep | v-walk | v-and]").claim));
+    assert.ok(collective(read("z-Azozon | d-apple | v-includes-x").claim));
+    assert.ok(!collective(read("z-Azozon | d-apple | v-includes").claim));
+    const together = read("[z-Azozon | z-Alazun | z-and] | [v-sleep | v-walk | v-and-x]");
+    assert.equal(claimMemberLists(together.claim, together).size, 0);
+  });
+
   it("list-structure.md#respectively: one list, paired lists in one group, unpaired lists none, collective none", () => {
     const one = read("[z-Azozon | z-Alazun | z-and] | v-walk");
     assert.deepEqual([...claimMemberLists(one.claim, one).entries()], [[one.claim.roles.z, undefined]]);
