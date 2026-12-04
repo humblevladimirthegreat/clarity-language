@@ -1,10 +1,10 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { CLOSED } from "../closed-roots.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
-import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
+import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { mixedSpanEnds, SPAN_VOWELS } from "./hook-jobs.js";
@@ -305,9 +305,12 @@ function enforceIntentionHost(unit: HUnit): void {
   throw new ConstructionError("intentionHost", `${unit.word.raw} ${bound.raw}`);
 }
 
-/** `uom` + a stance: the stance must say something the event can go against, and holds no stand-in (contrary-to.md#contrary-to-stance). */
+/**
+ * `uom` + a stance: the stance must say something the event can go against (the predicate of the row
+ * `sentence.hookUnit.zone`), and holds no stand-in (contrary-to.md#contrary-to-stance).
+ */
 function enforceZone(hook: LexWord, zone: HUnit, tables: ClassifyTables): void {
-  if (!isZoneStance(zone.word, tables)) throw new ConstructionError("zoneKind", `${hook.raw} ${zone.word.raw}`);
+  if (!rowPredicate("sentence.hookUnit.zone")(zone.word, tables)) throw new ConstructionError("zoneKind", `${hook.raw} ${zone.word.raw}`);
   enforceChannelSign(zone.word, zone.hosted);
   const stand = zone.hosted && (zone.hosted.grounds ?? zone.hosted.bound);
   if (stand && isStandIn(stand)) throw new ConstructionError("standInHost", `${zone.word.raw} ${stand.raw}`);

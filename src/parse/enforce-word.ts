@@ -329,6 +329,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("joinPlural", word, tables);
   enforceWordRow("retiredSomeone", word, tables);
   enforceWordRow("retiredChannelRoot", word, tables);
+  enforceWordRejects("retiredNotYet", word);
   enforceRetiredWord(word, stemRoot);
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);

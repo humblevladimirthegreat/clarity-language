@@ -7,7 +7,7 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
 import { GRAMMAR_SETS, type SetName } from "../grammar/sets.generated.js";
 import type { ConstructionRow, Partner, Position, Scope, Slot } from "../grammar/types.js";
-import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn } from "./classify.js";
+import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn, isZoneStance } from "./classify.js";
 import type { RejectionId } from "./constructions.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
@@ -38,6 +38,9 @@ const PREDICATES: Record<string, WordPredicate> = {
     const root = word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
     return word.pos === "th" && (root === CLOSED.record || root === CLOSED.scroll) && word.ending !== "n";
   },
+  // What may follow `uom` (`sentence.hookUnit.zone`): an overlay's kind from the overlay table, a say word's answer, an
+  // ordinary content root (contrary-to.md#contrary-to-stance); no slot field names an overlay kind or a reading.
+  isZoneStance,
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
@@ -229,6 +232,18 @@ export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables
   const predicate = row.predicate ? PREDICATES[row.predicate] : undefined;
   if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate ?? "(none)"}`);
   if (predicate(word, tables)) throw new ConstructionError(row.rejection, word.raw);
+}
+
+/**
+ * The predicate a row with no rejection of its own names (the zone row `sentence.hookUnit.zone`, whose rejection
+ * `zoneKind` is on the reserved rows of in-clause.ts): the site raises the rejection when it does not pick the word.
+ * A missing row or predicate is a build error that names the row.
+ */
+export function rowPredicate(id: string): WordPredicate {
+  const row = ROWS.get(id);
+  const predicate = row?.predicate ? PREDICATES[row.predicate] : undefined;
+  if (!predicate) throw new Error(`grammar row ${id}: no row with a registered predicate`);
+  return predicate;
 }
 
 /**

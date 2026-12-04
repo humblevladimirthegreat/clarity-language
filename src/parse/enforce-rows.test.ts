@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, openingAt, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, openingAt, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
 import { parse } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -23,13 +23,15 @@ const tables = createClassifyTables(
 );
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
-const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides"];
+const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "retiredNotYet", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides"];
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
 const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
 const SIDES_ROWS = ["hookSameRole"];
 /** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */
 const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan"];
+/** The rows with no rejection of their own whose predicate a site reads by the row's id (`rowPredicate`). */
+const PREDICATE_ROWS = ["sentence.hookUnit.zone"];
 
 const rows = GRAMMAR_FILES.flatMap((file) => file.constructions ?? []);
 
@@ -53,6 +55,19 @@ describe("enforce-rows: the rows' witnesses", () => {
       const text = typeof reject === "string" ? reject : reject.text;
       const expected = typeof reject === "string" ? row.rejection : reject.rejection;
       it(`${id} rejects ${text}`, () => assert.equal(rejectionOf(text), expected));
+    }
+  }
+});
+
+describe("enforce-rows: the rows read through their predicate", () => {
+  for (const id of PREDICATE_ROWS) {
+    const row = rows.find((r) => r.id === id);
+    it(`${id}: the row exists, with a registered predicate`, () => assert.equal(typeof rowPredicate(id), "function"));
+    if (!row) continue;
+    for (const text of row.accept) it(`${id} accepts ${text}`, () => assert.equal(rejectionOf(text), undefined));
+    for (const reject of row.reject) {
+      if (typeof reject === "string") continue;
+      it(`${id} rejects ${reject.text}`, () => assert.equal(rejectionOf(reject.text), reject.rejection));
     }
   }
 });

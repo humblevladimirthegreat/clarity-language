@@ -9,8 +9,9 @@ import type { RejectionId } from "./constructions.js";
 import type { HUnit, LexWord } from "./types.js";
 
 // `retiredSomeone` (**-n** on the neutral root, D-69) and `retiredChannelRoot` (the record and scroll roots on `/th/`, D-42)
-// are their grammar rows', through the predicates they name (enforce-rows.ts).
-type RetiredId = Exclude<Extract<RejectionId, `retired${string}`>, "retiredSomeone" | "retiredChannelRoot">;
+// are their grammar rows', through the predicates they name; `retiredNotYet` (`/h/` on the seedling root, D-76) is its
+// row's, through the slot that names the word (enforce-rows.ts).
+type RetiredId = Exclude<Extract<RejectionId, `retired${string}`>, "retiredSomeone" | "retiredChannelRoot" | "retiredNotYet">;
 
 /** A retired shape: the decision that closed it, and the test on a word (with its one content root) or on an `/h/` unit. */
 type Retired = { decision: string } & (
@@ -32,8 +33,6 @@ export const RETIRED: Record<RetiredId, Retired> = {
   },
   // The purpose hinge is no `/h/` word: an aim is in a mind, a `/th/` stance (dependents.md#so-that).
   retiredPurposeHinge: { decision: "D-64", word: (word, stemRoot) => word.pos === "h" && stemRoot === CLOSED.goal && word.ending === "m" },
-  // NOT YET is no `/h/` word: it waits on an expectation, which is in a mind, a `/th/` stance (already-still-yet.md#stage-of-change).
-  retiredNotYet: { decision: "D-76", word: (word, stemRoot) => word.pos === "h" && stemRoot === CLOSED.seedling && word.ending !== "n" },
   // WHEREAS hosts no noun: *despite* weighs a thing against an expectation, and an expectation is in a mind, so it is
   // `thezem` + a `bl-` noun only (dependents.md#hinges). `hezem` takes a stand-in.
   retiredDespiteHinge: {
