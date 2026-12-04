@@ -130,7 +130,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     enforceUnpicked(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);
-  enforceLocks(markContext(tokens));
+  enforceLocks(markContext(tokens), tables);
 }
 
 /** Clause- and discourse-level checks on a parsed and resolved result. */

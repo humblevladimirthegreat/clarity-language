@@ -8,7 +8,7 @@ import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
-import { joinHook, STACKED_JOIN_R_POS, STACKED_R_EXEMPT_VOWELS } from "./series.js";
+import { joinHook, STACKED_R_EXEMPT_VOWELS } from "./series.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, B, JoinB, classifyTokenBranch } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { slotAllows, type WordSlots } from "./word-slots.js";
@@ -156,7 +156,7 @@ export function enforceSameRoleEndings(tokens: IToken[], tables: ClassifyTables)
  * plain `/b/` there is the recipient. In a hosted list every `/b/` item takes `bl-`, and the join word does not
  * (clause.md#extra-nouns). Only an `/h/` hooked join takes a clause (hooked-joins.md#hooked-joins-clause).
  */
-export function enforceLocks(tokens: IToken[]): void {
+export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
   let list = false;
   let prev: LexWord | undefined;
   for (const [i, token] of tokens.entries()) {
@@ -178,7 +178,7 @@ export function enforceLocks(tokens: IToken[]): void {
       continue;
     }
     if (list && !isAny(token, [W, GPlain])) list = false;
-    if (word.bl && joinHook(before) && isStandIn(word)) throw new ConstructionError("hookedJoinClause", `${before!.raw} ${word.raw}`);
+    if (word.bl && before) enforceAfterRow("hookedJoinClause", { word: before, after: word }, tables);
     if (word.bl) throw new ConstructionError("blNoHost", word.raw);
   }
 }
@@ -218,17 +218,6 @@ function enforceNameInstance(word: LexWord, slots: WordSlots): void {
   if (roots.some((root) => rolePronounRoots().has(root) || root === CLOSED.star || root === CLOSED.person)) {
     throw new ConstructionError("nameInstanceSlot", word.raw);
   }
-}
-
-/**
- * Stacked join **-r** (`zuar` / `vaor` / `xuar` / `gaor` / `haer`) has no reading (joins.md#unspecified-member-r-phrase).
- * A `/th/` one is the grounds fill-ask under a question (verb-and-stance-joins.md#standalone-stance-joins), so resolve
- * rejects it only outside one.
- */
-function enforceStackedJoinR(word: LexWord): void {
-  const family = word.family;
-  if (family.kind !== "joinMarker" || word.ending !== "r" || family.series.length < 2) return;
-  if (STACKED_JOIN_R_POS.has(word.pos ?? "")) throw new ConstructionError("stackedJoinResume", word.raw);
 }
 
 /** A stand-in fills a `/z/` `/d/` `/b/` slot; `/v/` has the verbal dependents (dependents.md § Stand-in vowels). */
@@ -353,7 +342,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   }
   enforceSpanSlot(word, slots);
   enforceNameInstance(word, slots);
-  enforceStackedJoinR(word);
+  // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).
+  enforceWordRow("stackedJoinResume", word, tables);
   enforceStandInRole(word);
   enforceClauseStandIn(word);
   enforceWordRow("sequenceSeries", word, tables);
