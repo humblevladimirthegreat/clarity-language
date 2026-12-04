@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
-import type { AgentLaunch, AgentRun, PhaseRun, Reading } from "./lib/run-queue-procs.ts";
+import type { AgentLaunch, AgentRun, Git, PhaseRun, Reading } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
   blockingDirtyPaths,
@@ -21,7 +21,7 @@ import {
   planBudgetCheck,
   type Queue,
 } from "./lib/run-queue-state.ts";
-import { parseArgs, QueueRun, type Deps } from "./run-queue.ts";
+import { INDEX_LOCK_PAUSE_MS, parseArgs, QueueRun, statusLines, type Deps } from "./run-queue.ts";
 
 function planWith(phases: number, prefix = "P"): string {
   const bullets = Array.from({ length: phases }, (_, i) => `- **${prefix}${i + 1}, part ${i + 1} (wave: U${i + 1}a, U${i + 1}b).** Text.`);
@@ -135,6 +135,13 @@ type World = {
   commits: string[];
   stopAfterPhase: number | null;
   outcomes: string[];
+  /** The processes started detached: `cwd log command args…`. */
+  detached: string[];
+  pauses: number[];
+  /** The retro's exit code. */
+  retroExit: number;
+  /** Answers a git call before the default success, or null to fall through. */
+  gitHook: ((cwd: string, args: string[]) => Git | null) | null;
   queue(): Queue;
 };
 
@@ -155,6 +162,10 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
     commits: [],
     stopAfterPhase: null,
     outcomes: [],
+    detached: [],
+    pauses: [],
+    retroExit: 0,
+    gitHook: null,
     queue: () => JSON.parse(readFileSync(file, "utf8")) as Queue,
     deps: undefined as unknown as Deps,
   };
@@ -184,7 +195,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
         result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null };
       }
       if (launch.role === "plan-checker") result = launch.prompt.includes("Compare two plans") ? { verdict: "pass", winner: "B", reason: "tighter" } : { verdict: "pass" };
-      return { session: `s-${w.agents.length}`, exit: 0, result, log: "log" };
+      return { session: `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
     phase: async (cwd, id, phase, rest): Promise<PhaseRun> => {
       w.phases.push(`${id}:${phase}${rest ? ":rest" : ""}`);
@@ -197,12 +208,19 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
       if (w.stopAfterPhase !== null && w.phases.length >= w.stopAfterPhase) stop = true;
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
-    git: (_cwd, ...args) => {
+    git: (cwd, ...args) => {
+      const hooked = w.gitHook?.(cwd, args);
+      if (hooked) return hooked;
       if (args[0] === "commit") w.commits.push(args[2]!);
       if (args[0] === "merge") w.commits.push(args.join(" "));
       return { ok: true, out: "" };
     },
     npm: async () => true,
+    spawnDetached: (cwd, log, command, args) => {
+      w.detached.push([cwd, log, command, ...args].join(" "));
+      return 4242;
+    },
+    pause: (ms) => w.pauses.push(ms),
     stopRequested: () => stop,
   };
   return w;
@@ -390,6 +408,48 @@ describe("run-queue loop", () => {
     const s = w.queue().settings;
     assert.equal(s.planner.model, "fable");
     assert.equal(s.trial?.status, "done");
+  });
+});
+
+describe("run-queue and the optimize launcher", () => {
+  it("starts npm run optimize detached after a retro that exits 0, and none after one that fails", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.detached, [`${w.root} ${join(w.root, "tmp", "logs", "optimize-alpha.log")} npm run -s optimize -- alpha`]);
+    const failed = world(queueOf(["alpha"]));
+    failed.usage = [10];
+    failed.retroExit = 1;
+    assert.equal(await new QueueRun(failed.deps, { resume: false }).run(), 0);
+    assert.deepEqual(failed.detached, []);
+  });
+
+  it("retries a main-checkout git write while another process holds index.lock", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10];
+    let locked = 1;
+    w.gitHook = (cwd, args) => {
+      if (cwd !== w.root || args[0] !== "merge" || locked === 0) return null;
+      locked--;
+      return { ok: false, out: `fatal: Unable to create '${w.root}/.git/index.lock': File exists.` };
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.pauses, [INDEX_LOCK_PAUSE_MS]);
+    assert.equal(w.queue().tickets[0]!.status, "done");
+  });
+
+  it("--status lists the ledger's open opportunities, or none", () => {
+    const dir = mkdtempSync(join(tmpdir(), "run-queue-ledger-"));
+    const ledger = join(dir, "optimization-ledger.md");
+    const opportunity = (key: string, status: string) =>
+      [`### ${key}`, "", `- **Cause:** ${key} cause`, "- **Estimate:** 2% per run", "- **Fix size:** small", "- **Source:** tips-from_alpha.md", "- **Notified:** none", `- **Status:** ${status}`, ""].join("\n");
+    writeFileSync(ledger, ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads", "open"), opportunity("old-cause", "done"), "## Entries", ""].join("\n"));
+    const lines = statusLines(queueOf(["alpha"]), ledger);
+    assert.deepEqual(lines.slice(0, 2), ["alpha: todo", "planner opus/high"]);
+    assert.equal(lines[2], "opportunities:");
+    assert.equal(lines.length, 4);
+    assert.match(lines[3]!, /^ {2}slow-reads: 2% per run; fix size: small; notified: none$/);
+    assert.deepEqual(statusLines(queueOf(["alpha"]), join(dir, "missing.md")).slice(2), ["opportunities: none"]);
   });
 });
 

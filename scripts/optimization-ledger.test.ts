@@ -1,0 +1,219 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { checkLedger, gitHasCommit, LEDGER_PATH, main, openLines, opportunityLines, parseLedger } from "./optimization-ledger.ts";
+
+const KNOWN = new Set(["abc1234", "def5678", "1234abc"]);
+const known = (sha: string) => KNOWN.has(sha);
+
+const entry = (heading: string, status: string, extra: Partial<Record<string, string>> = {}) => {
+  const fields: Record<string, string> = {
+    Tier: "unattended",
+    Applied: "2026-12-01, `abc1234`, `tips-from_alpha.md` #2",
+    Cause: "workers reread the outline",
+    Change: "`scripts/outline.ts`, `docs/meta/code-layout.md`",
+    Expected: "300k weighted tokens per run",
+    Watch: "outline calls per worker in the token report",
+    Harm: "workers miss a section",
+    Status: status,
+    Runs: "",
+    ...extra,
+  };
+  return [`### ${heading}`, "", ...Object.entries(fields).map(([k, v]) => `- **${k}:**${v ? ` ${v}` : ""}`)].join("\n");
+};
+
+const opportunity = (key: string, status: string, notified = "none") =>
+  [
+    `### ${key}`,
+    "",
+    "- **Cause:** the build runs twice",
+    "- **Estimate:** 600k per run, 2 retros, 1.2M in total",
+    "- **Fix size:** small, one script",
+    "- **Source:** `tips-from_alpha.md`, `tips-from_beta.md`",
+    `- **Notified:** ${notified}`,
+    `- **Status:** ${status}`,
+  ].join("\n");
+
+const page = (opportunities: string[], entries: string[]) =>
+  ["# Optimization ledger", "", "Intro.", "", "## Opportunities", "", "<!--", "### <cause key>", "-->", "", ...opportunities, "", "## Entries", "", ...entries, ""].join(
+    "\n",
+  );
+
+const FIXTURE = page(
+  [
+    opportunity("double-build", "open", "2026-12-02, 1.2M"),
+    opportunity("slow-sweep", "queued"),
+    opportunity("long-briefs", "dismissed"),
+    opportunity("stale-cache", "done"),
+  ],
+  [
+    entry("OPT-001 Trim outlines", "trial", {
+      Runs: "\n  - lexicon-review 2026-12-02: held, 40 fewer outline calls\n  - grammar-map 2026-12-03: unclear, too few workers",
+    }),
+    entry("OPT-002 Cache the sweep", "kept", { Tier: "user-applied", Applied: "2026-11-20, `def5678`, by hand" }),
+    entry("OPT-003 Batch probes", "deferred: until a plan runs more than 20 probes"),
+    entry("OPT-004 Shorter digests", "reverted `1234abc` 2026-12-03: workers broke the reserved list"),
+    entry("OPT-005 Skip round-trip", "`regressed`"),
+    entry("OPT-006 Old outline trim", "superseded by OPT-001"),
+  ],
+);
+
+describe("parseLedger", () => {
+  it("reads every field and status of the fixture", () => {
+    const ledger = parseLedger(FIXTURE);
+    assert.deepEqual(ledger.problems, []);
+    assert.deepEqual(checkLedger(ledger, known), []);
+    assert.deepEqual(
+      ledger.opportunities.map((o) => o.status),
+      ["open", "queued", "dismissed", "done"],
+    );
+    const [first] = ledger.opportunities;
+    assert.equal(first!.key, "double-build");
+    assert.equal(first!.cause, "the build runs twice");
+    assert.equal(first!.fixSize, "small, one script");
+    assert.deepEqual(first!.source, ["tips-from_alpha.md", "tips-from_beta.md"]);
+    assert.deepEqual(first!.notified, { date: "2026-12-02", total: "1.2M" });
+    assert.equal(ledger.opportunities[1]!.notified, null);
+
+    assert.deepEqual(
+      ledger.entries.map((e) => [e.id, e.status?.kind]),
+      [
+        ["OPT-001", "trial"],
+        ["OPT-002", "kept"],
+        ["OPT-003", "deferred"],
+        ["OPT-004", "reverted"],
+        ["OPT-005", "regressed"],
+        ["OPT-006", "superseded"],
+      ],
+    );
+    const [opt1, opt2, opt3, opt4, , opt6] = ledger.entries;
+    assert.equal(opt1!.title, "Trim outlines");
+    assert.equal(opt1!.tier, "unattended");
+    assert.deepEqual(opt1!.applied, { date: "2026-12-01", commit: "abc1234", source: "tips-from_alpha.md #2" });
+    assert.deepEqual(opt1!.change, ["scripts/outline.ts", "docs/meta/code-layout.md"]);
+    assert.equal(opt1!.expected, "300k weighted tokens per run");
+    assert.equal(opt1!.watch, "outline calls per worker in the token report");
+    assert.equal(opt1!.harm, "workers miss a section");
+    assert.deepEqual(
+      opt1!.runs.map(({ plan, date, verdict, evidence }) => ({ plan, date, verdict, evidence })),
+      [
+        { plan: "lexicon-review", date: "2026-12-02", verdict: "held", evidence: "40 fewer outline calls" },
+        { plan: "grammar-map", date: "2026-12-03", verdict: "unclear", evidence: "too few workers" },
+      ],
+    );
+    assert.equal(opt2!.tier, "user-applied");
+    assert.deepEqual(opt3!.status, { kind: "deferred", detail: "until a plan runs more than 20 probes", trigger: "until a plan runs more than 20 probes" });
+    assert.deepEqual(opt4!.status, {
+      kind: "reverted",
+      detail: "1234abc 2026-12-03: workers broke the reserved list",
+      commit: "1234abc",
+      date: "2026-12-03",
+      reason: "workers broke the reserved list",
+    });
+    assert.deepEqual(opt6!.status, { kind: "superseded", detail: "by OPT-001", by: "OPT-001" });
+  });
+
+  it("lists the open items", () => {
+    const ledger = parseLedger(FIXTURE);
+    assert.deepEqual(openLines(ledger), [
+      "OPT-001 trial: Trim outlines; watch: outline calls per worker in the token report",
+      "OPT-003 deferred (until a plan runs more than 20 probes): Batch probes; watch: outline calls per worker in the token report",
+      "OPT-005 regressed: Skip round-trip; watch: outline calls per worker in the token report",
+      "opportunity double-build: 600k per run, 2 retros, 1.2M in total; fix size: small, one script",
+    ]);
+    assert.deepEqual(opportunityLines(ledger), [
+      "double-build: 600k per run, 2 retros, 1.2M in total; fix size: small, one script; notified: 2026-12-02, 1.2M",
+    ]);
+  });
+
+  it("fails a duplicate id", () => {
+    const ledger = parseLedger(page([], [entry("OPT-001 One", "kept"), entry("OPT-001 Two", "kept")]));
+    assert.equal(ledger.problems.length, 1);
+    assert.match(ledger.problems[0]!, /duplicate id OPT-001/);
+  });
+
+  it("fails a missing field", () => {
+    const text = entry("OPT-001 One", "kept").replace(/\n- \*\*Watch:\*\*.*/, "");
+    const problems = parseLedger(page([], [text])).problems;
+    assert.equal(problems.length, 1);
+    assert.match(problems[0]!, /OPT-001 One: no \*\*Watch:\*\* field/);
+  });
+
+  it("fails an unknown status", () => {
+    const entryProblems = parseLedger(page([], [entry("OPT-001 One", "paused")])).problems;
+    assert.equal(entryProblems.length, 1);
+    assert.match(entryProblems[0]!, /unknown status `paused`/);
+    const oppProblems = parseLedger(page([opportunity("x", "pending")], [])).problems;
+    assert.equal(oppProblems.length, 1);
+    assert.match(oppProblems[0]!, /unknown status `pending`/);
+  });
+
+  it("fails a malformed status, run, heading or a dangling supersede", () => {
+    const problems = parseLedger(
+      page(
+        [],
+        [
+          entry("OPT-001 One", "deferred"),
+          entry("OPT-002 Two", "reverted yesterday"),
+          entry("OPT-003 Three", "superseded by OPT-009"),
+          entry("OPT-004 Four", "kept", { Runs: "\n  - lexicon-review: held" }),
+          entry("Five", "kept"),
+        ],
+      ),
+    ).problems;
+    assert.equal(problems.length, 5, problems.join("\n"));
+  });
+
+  it("fails a commit git does not know", () => {
+    const problems = checkLedger(parseLedger(FIXTURE), (sha) => sha !== "def5678");
+    assert.equal(problems.length, 1);
+    assert.match(problems[0]!, /OPT-002: Applied commit def5678 is not a commit git knows/);
+  });
+});
+
+describe("gitHasCommit", () => {
+  it("knows HEAD and not a made-up commit", () => {
+    const head = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
+    assert.equal(gitHasCommit(head), true);
+    assert.equal(gitHasCommit("0000000deadbeef"), false);
+  });
+});
+
+describe("main", () => {
+  const run = (argv: string[], file?: string) => {
+    const out: string[] = [];
+    const code = main(argv, { file, print: (line) => out.push(line), commitExists: known });
+    return { code, out };
+  };
+
+  it("passes --check on the live empty ledger", () => {
+    const { code, out } = run(["--check"], LEDGER_PATH);
+    assert.equal(code, 0, out.join("\n"));
+    assert.equal(parseLedger(readFileSync(LEDGER_PATH, "utf8")).entries.length, 0);
+  });
+
+  it("exits 1 with one line per problem", () => {
+    const dir = mkdtempSync(join(tmpdir(), "optimization-ledger-"));
+    try {
+      const file = join(dir, "ledger.md");
+      writeFileSync(file, page([opportunity("x", "pending")], [entry("OPT-001 One", "kept"), entry("OPT-001 Two", "paused")]));
+      const { code, out } = run(["--check"], file);
+      assert.equal(code, 1);
+      assert.equal(out.length, 3, out.join("\n"));
+      const ok = run(["--open", "--opportunities"], file);
+      assert.equal(ok.code, 0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects no flag or an unknown flag", () => {
+    assert.equal(run([]).code, 2);
+    assert.equal(run(["--all"]).code, 2);
+  });
+});

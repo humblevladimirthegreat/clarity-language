@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { refusal } from "./guard-long-read.mjs";
+
+// Hook runs here must not land in the real hook-fire log; the fire-log cases set their own.
+process.env.HOOK_FIRE_LOG = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "guard-long-read.mjs");
@@ -59,6 +62,26 @@ describe("guard-long-read", () => {
       const e = error as { status: number; stderr: Buffer };
       assert.equal(e.status, 2);
       assert.match(e.stderr.toString(), /npm run -s outline -- docs\/meta\/solver\.md/);
+    }
+  });
+});
+
+describe("guard-long-read: fire log", () => {
+  it("logs one line for a block and none for a pass-through", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
+    const log = join(dir, "fires.jsonl");
+    const run = (input: object) =>
+      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log } });
+    try {
+      run({ tool_input: { file_path: long }, cwd: root, session_id: "s1" });
+      assert.ok(!existsSync(log));
+      run({ tool_input: { file_path: long }, cwd: root, agent_type: "worker", session_id: "s1" });
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
+      assert.equal(lines.length, 1);
+      const line = JSON.parse(lines[0]!);
+      assert.deepEqual([line.hook, line.kind, line.session], ["guard-long-read", "deny", "s1"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

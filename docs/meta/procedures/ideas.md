@@ -9,7 +9,7 @@ Work passes through three documents. An **idea** holds a problem and a sketch. A
 | Folder | Holds | Status keyword |
 |--------|-------|----------------|
 | `docs/proposals/ideas/` | ideas: a problem, a sketch, open questions | `IDEA` |
-| `docs/proposals/ideas/optimization/` | token or time waste found at the end of a run ([runs.md](runs.md)) | `IDEA` |
+| `docs/proposals/ideas/optimization/` | token or time waste found at the end of a run ([runs.md](runs.md)); the `optimization-applier` trims these files as it applies them and deletes a file once nothing is left in it ([optimizations.md](optimizations.md)) | `IDEA` |
 | `docs/proposals/draft/` | proposals with a user decision still open ([ready to implement](planning.md#ready-to-implement)) | `DRAFT` |
 | `docs/proposals/accepted/` | proposals with no user decision open | `READY` |
 | `docs/proposals/rejected/` | ideas and proposals turned down, kept as they were | `REJECTED` |

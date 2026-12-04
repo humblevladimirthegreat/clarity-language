@@ -39,7 +39,7 @@ A run goes in a worktree of its own, the run worktree, so the main checkout stay
    3. In the main checkout, checks that `main` is still an ancestor of `run/<name>` (`git merge-base --is-ancestor main run/<name>`), and stops if `main` moved after the rebase; then runs `git merge --no-ff --no-edit -m "<name>: merge run/<name> [skip-cd]" run/<name>`. The merge commit groups the run on `main`: `git log --first-parent` shows one line per run and `git revert -m 1` undoes one. Unstaged changes in the main checkout do not block it: git moves the paths the merge changes and leaves every dirty path as it is. If git refuses because the merge would overwrite a dirty or untracked path, or because the index has staged changes, the runner stops and tells the user the paths; it never stashes, commits or discards another session's work to get past it.
    4. In the main checkout, runs `npm run fold-run-state -- .claude/worktrees/<name>`, so the token report and the [forecast](#phase-budget-check) keep the run's history: it merges the run worktree's launch log and usage readings into the main checkout's and copies its phase reports.
    5. Removes the worktree with `git worktree remove .claude/worktrees/<name>` and the branch with `git branch -d run/<name>`. Both refuse unmerged or uncommitted work; on a refusal the runner stops and tells the user, never forcing it.
-   6. Starts the [retro](#after-each-phase) in the main checkout, in the background, and doesn't wait for it: the retro commits its idea file alone, straight onto `main`.
+   6. Starts the [retro](#after-each-phase) in the main checkout, in the background, and doesn't wait for it: the retro commits its idea file alone, straight onto `main`. When the retro reports, the runner starts `npm run optimize -- <name>` in the background, in the main checkout, and relays its lines ([after each phase](#after-each-phase), step 5; [applying retro optimizations](optimizations.md)).
 
    Its [end-of-run message](#after-each-phase) gives the merged commit count and the new head of `main`, or, when it stopped, which step stopped it and the branch and worktree it left. Any worktree of a run branch that is fully merged into `main` and clean is removed the same way.
 
@@ -121,6 +121,8 @@ The runner:
    - what the run cost in both windows (`--deltas`)
    - the command for the per-phase token breakdown, `npm run token-report -- --session <ids>`, with the runner's session id and each conductor's from `tmp/state/full-runs.jsonl`, comma-separated; it nests each conductor's workers under it with a subtotal; it also lists each transcript's cache writes by kind (`w5m` / `w1h`) and its longest gap between calls, flagged over 5 minutes
    - that the retro is running, and later, when it reports, its findings, one line each, and the idea file it wrote
+
+   When the retro reports, the runner starts `npm run optimize -- <name>` in the background, in the main checkout, and doesn't wait for it: the launcher applies the retro's tips in a worktree of its own and lands them on `main` ([applying retro optimizations](optimizations.md)). When the launcher's lines arrive, the runner relays its summary line (`optimize: <tips file> applied N, …`) and each `optimize: opportunity` line. On `optimize: FAIL`, it tells the user the line, with the branch and the worktree the launcher kept.
 
 ## Stopping early
 <a id="stopping-early"></a>

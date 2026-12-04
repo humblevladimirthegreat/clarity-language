@@ -1,0 +1,215 @@
+# Applying retro optimizations (editors)
+
+How the fixes a retro proposes get applied without the user, and how [the optimization ledger](../optimization-ledger.md) records and watches them. A retro writes a tips file in `docs/proposals/ideas/optimization/` ([ideas.md](ideas.md)); `npm run optimize` runs the `optimization-applier` agent on it in a worktree of its own and lands what it applied on `main`. The applier reads this page in full before it starts. Read it before editing the ledger, a tips file's tier labels, or the launcher.
+
+## Flow
+<a id="flow"></a>
+
+1. **The retro** measures the run as [runs.md](runs.md#after-each-phase) says, and also:
+   - labels each sketch with a **Tier:** ([tiers](#tiers))
+   - reads the open ledger entries (`npm run -s optimization-ledger -- --open`) and the *Hook fires* section of the token report, and writes one line per open entry under a `## Ledger watch` section of the tips file: `OPT-NNN: <verdict>, <evidence>` ([watch verdicts](#watch-verdicts))
+
+   It writes only the tips file. It writes one when it has a finding, or a watch line other than `not exercised`.
+2. **The launcher**, `npm run optimize -- <name | tips path>`, makes a worktree from `main`, runs the applier there, lands the result on `main`, and prints its lines ([launcher](#launcher)).
+3. **The applier** applies each `unattended` sketch that passes its re-check, then acts on the watch lines and the opportunities ([applier](#applier)). Everything it does not apply stays in the tips file for the user.
+
+Where the launcher starts:
+
+- **In a run**, the runner starts it in the background, in the main checkout, once the retro reports, and relays its lines ([runs.md](runs.md#after-each-phase)).
+- **In a queue**, the queue starts it detached after a retro that exits 0, and goes on to the next ticket without waiting ([queues.md](queues.md)). Its fixes reach the run after next.
+
+Fixes never land in the middle of a run. A run worktree keeps the tooling it was cut with, so the next run is each fix's first trial.
+
+## Tiers
+<a id="tiers"></a>
+
+Each sketch in a tips file carries one **Tier:** line:
+
+| Label | Means |
+|-------|-------|
+| `unattended` | The applier applies it |
+| `needs-user: <reason>` | It stays in the tips file for the user |
+| `deferred: <trigger>` | It goes in the ledger with that trigger, and a `promote` watch line applies it |
+| `opportunity: <cause key>, <cost per run>` | It goes in the ledger's opportunities under its key ([opportunities](#opportunities)) |
+
+A cause key is stable and kebab-case: two retros that find the same cause use the same key.
+
+### Unattended
+<a id="unattended"></a>
+
+A sketch is `unattended` only when all of these hold:
+
+- **Its kind** is one of:
+  - an advisory nudge (`additionalContext`) that fires at most once per agent and never denies
+  - a wider pattern on an existing deny hook, whose test uses the exact command from the transcript
+  - a sentence or two added to the `worker`, `conductor` or `checkpoint-writer` agent file that names a failure
+  - an advisory warning in `scripts/brief.ts`
+  - a new flag or summary mode on an existing script, with no change to output that other code reads
+  - a threshold moved by no more than 50% of its current value
+  - procedure wording about how an agent reads, searches or waits
+  - registering a new nudge-only hook in `.claude/settings.json`
+- **Its size:** about 3 files and 80 changed lines at most, not counting tests.
+- **Its confidence:** the retro gave its recommendation **medium** confidence or higher.
+- **No conflicts:** it contradicts no rule the user set: in [design-decisions.md](../design-decisions.md), in an agent file, or in a *Not proposed* note of a tips file.
+- **Not reverted before:** it is not a ledger entry that was reverted once.
+
+### Needs-user
+<a id="needs-user"></a>
+
+Everything else is `needs-user`, including:
+
+- a new deny hook
+- anything that weakens or skips a check
+- the runner's machinery: `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/fold-run-state.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`
+- `.claude/agents/retro.md` and `.claude/agents/optimization-applier.md`
+- spending: models, efforts, how many workers a phase runs at once, the ceiling and the budget checks
+- decision classes, `AGENTS.md`, permissions
+- removing a rule or a step
+- anything under `src/`, `data/` or `docs/grammar/`
+
+### Deferred
+<a id="deferred"></a>
+
+A sketch whose retro said *only if a later retro finds it again* is `deferred`. Its trigger is that condition.
+
+## Watch verdicts
+<a id="watch-verdicts"></a>
+
+Each open entry gets one verdict per run. Judge it per unit or per worker, not per run, since runs differ in size.
+
+| Verdict | When |
+|---------|------|
+| `helped` | The cost it targets is lower, or the hook fired and the calls after it show the wanted behavior |
+| `no effect` | What it targets came up, or the hook fired, but the cost did not drop |
+| `harm` | The change caused a cost: a nudge that made a worker halt early and need a continuation, a deny that blocked a command it should have let through, or a check that let a failure through |
+| `not exercised` | What it targets did not come up in this run |
+| `promote` | A deferred entry's trigger was met |
+
+A run is **exercised** for an entry when its verdict is `helped`, `no effect` or `harm`.
+
+### Lifecycle
+<a id="lifecycle"></a>
+
+- Three exercised runs with no `harm`, at least one of them `helped`, make an entry `kept`.
+- One `harm` reverts an `unattended` entry. A `user-applied` entry becomes `regressed`, for the user.
+- Three exercised runs in a row with `no effect` revert an `unattended` entry as ineffective.
+- A refinement is a new entry whose **Cause:** names the entry it replaces; the old entry becomes `superseded by OPT-NNN`.
+- A reverted entry is never applied unattended again.
+
+## The ledger
+<a id="ledger"></a>
+
+[`optimization-ledger.md`](../optimization-ledger.md) has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it. The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order below.
+
+### Opportunities
+<a id="ledger-opportunities"></a>
+
+`## Opportunities` comes first. Each opportunity is `### <cause key>`:
+
+| Field | Holds |
+|-------|-------|
+| **Cause:** | What costs the tokens or the time |
+| **Estimate:** | `<cost per run> per run, <N> retros, <total> in total` |
+| **Fix size:** | Small, medium or large, and what the fix touches |
+| **Source:** | The tips files that found it, as backtick filenames |
+| **Notified:** | `none`, or `<YYYY-MM-DD>, <total at that notice>` |
+| **Status:** | `open`, `queued`, `dismissed` or `done`. Only the user sets `queued` or `dismissed` |
+
+### Entries
+<a id="ledger-entries"></a>
+
+Each entry is `### OPT-NNN <short title>`. Ids are three digits or more, never reused; a new entry takes the next number after the highest on the page.
+
+| Field | Holds |
+|-------|-------|
+| **Tier:** | `unattended` or `user-applied` |
+| **Applied:** | `<YYYY-MM-DD>, <commit>, <source>`; the source is the tips file and the finding's number (`` `tips-from_x.md` #2 ``) |
+| **Cause:** | What the change addresses |
+| **Change:** | The files it changed, in backticks |
+| **Expected:** | The saving, in weighted tokens or critical-path minutes per run |
+| **Watch:** | The check a retro runs |
+| **Harm:** | What would show harm |
+| **Status:** | One of the statuses below |
+| **Runs:** | Empty before the first run, then one sub-item per observed run: `<plan> <YYYY-MM-DD>: <verdict>, <evidence>` |
+
+| Status | Means |
+|--------|-------|
+| `trial` | Applied and watched |
+| `kept` | Passed the [lifecycle](#lifecycle); no longer watched |
+| `deferred: <trigger>` | Not applied; waits for a `promote` |
+| `reverted <commit> <YYYY-MM-DD>: <reason>` | Reverted by that commit |
+| `regressed` | Showed harm and was not reverted; for the user |
+| `superseded by OPT-NNN` | Replaced by that entry |
+
+A `deferred` entry's **Applied:** names the commit that added its tips file to `main`, until a `promote` applies it; then the fix's commit replaces it.
+
+The user may add `user-applied` entries for fixes they make by hand, so retros watch those too.
+
+### The ledger script
+<a id="ledger-script"></a>
+
+`npm run -s optimization-ledger -- <flag>` reads the page:
+
+- `--open` prints one clipped line per entry in `trial`, `deferred` or `regressed`, and per `open` opportunity. Retros watch these.
+- `--opportunities` prints one line per `open` opportunity.
+- `--check` checks the format: unique ids and keys, every field present, a known tier and status, and that each commit exists. It prints one line per problem and exits 1 when there is any. Run it after every edit to the ledger.
+
+## Opportunities
+<a id="opportunities"></a>
+
+An opportunity passes the bar when either holds:
+
+- **Per run:** the cause costs 500k weighted tokens or 10 critical-path minutes per run, and it recurs: it comes back in every run of that shape, or two retros have seen it.
+- **Summed:** its totals across retros reach 2M weighted tokens or 30 minutes.
+
+The applier marks an opportunity to notify when it first passes the bar. It marks it again only when the total has doubled since the total on its **Notified:** line, and never when it is `dismissed`, `queued` or `done`. A notice never blocks anything. It reaches the user through:
+
+- the launcher's `optimize: opportunity` lines, which the runner relays in its message
+- `npm run run-queue -- <queue> --status`, and the summary the queue prints when it exits
+- the ledger's `## Opportunities` section
+
+## The launcher
+<a id="launcher"></a>
+
+`npm run optimize -- <name | tips path>` (`scripts/optimize.ts`):
+
+1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout. A second launcher waits for it, and prints `optimize: waiting for the lock, held by pid <pid>` once. A lock whose process is gone is taken.
+2. **Tips file.** With a name, finds `tips-from_<name>.md` in `docs/proposals/ideas/optimization/` with the highest `-N` suffix (no suffix counts as 1); with a path, takes that file. With none, it prints `optimize: nothing to apply` and exits 0.
+3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`.
+4. **Applier.** Runs the `optimization-applier` agent there (`opus`, effort `high`, `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
+5. **Landing.** The main checkout must be on `main`. Up to five tries of:
+   - rebase onto `main`
+   - when `main` moved, `npm run verify -- --since <the old base>`
+   - `git merge --ff-only opt/<name>` in the main checkout
+6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
+7. **Output.** One line, `optimize: <tips file> applied N, reverted N, needs-user N, session <uuid>`, then one `optimize: opportunity <key> <estimate> <idea file>` line per opportunity marked to notify.
+
+It prints `optimize: FAIL <reason>`, naming the branch and the worktree, and exits 1 on a rebase conflict, a failed check, a refused merge or cleanup, a main checkout off `main`, a tips file not on `main`, or no result from the applier. It leaves the branch and the worktree for the user. A usage error exits 2.
+
+## The applier
+<a id="applier"></a>
+
+The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) works and commits only in the worktree its prompt names; the launcher lands its commits. It reads this page in full, then the tips file and `npm run -s optimization-ledger -- --open`. Then:
+
+1. **Unlabeled sketches.** It labels each sketch that has no **Tier:** by the [tiers](#tiers).
+2. **Unattended sketches.** For each one, it re-checks the [envelope](#unattended) against the code as it stands, and checks that the fix is not already in place. Then it:
+   - makes the edit and the test the sketch names
+   - runs `npm test -- <file>` and `npm run verify -- --changed`
+   - commits the fix alone: `optimization OPT-NNN: <title> [skip-cd]`
+   - adds the ledger entry, with status `trial` and that commit's hash, in a commit of its own
+
+   A sketch that fails its check and cannot be fixed within the envelope is reset with `git reset --hard` to the commit before it, and relabeled `needs-user: <the failure>`. A `deferred` sketch gets its ledger entry and is not applied.
+3. **Watch lines.** For each line under `## Ledger watch`, it adds the run to the entry's **Runs:**, then:
+   - applies the [lifecycle](#lifecycle)
+   - for a revert, runs `git revert --no-edit <commit>` and `npm run verify -- --changed`, and sets the status to `reverted <revert commit> <YYYY-MM-DD>: <reason>`. When the revert conflicts or fails its check, it aborts the revert and marks the entry `regressed`, for the user.
+   - for `promote`, applies the deferred entry as in step 2, and sets it to `trial`
+4. **Opportunities.** For each `opportunity` sketch, it adds or updates the opportunity by its key: it adds the retro to **Estimate:** and **Source:**, updates the total, and marks whether to [notify](#opportunities). When it notifies, it sets **Notified:** to the date and the total.
+5. **Tips file.** It removes from the tips file each sketch it applied, and the `## Ledger watch` section. It deletes the file once nothing is left in it, and commits.
+6. **Result.** It writes the result file its prompt names: `{ "applied": [OPT ids], "reverted": [OPT ids], "needsUser": <count>, "opportunities": [{ "key": "<cause key>", "line": "<estimate> <idea file>", "notify": <bool> }] }`. The idea file is the tips file that holds the opportunity's sketch.
+
+It never applies a `needs-user` sketch. It never edits `src/`, `data/`, `docs/grammar/`, `AGENTS.md`, the permissions in `.claude/settings.json`, `.claude/agents/retro.md` or its own agent file.
+
+## Keeping in step
+<a id="keeping-in-step"></a>
+
+`.claude/agents/optimization-applier.md` restates [the applier](#applier)'s steps, and `.claude/agents/retro.md` restates the retro's part of the [flow](#flow), the [tier](#tiers) labels and the [watch verdicts](#watch-verdicts). `scripts/optimize.ts` does [the launcher](#launcher)'s steps and prints its lines, and `scripts/optimization-ledger.ts` reads and checks [the ledger](#ledger)'s format. When one of those changes here, change the agent file or the script in the same commit.

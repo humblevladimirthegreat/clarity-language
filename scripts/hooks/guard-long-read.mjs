@@ -18,6 +18,7 @@ import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { logFire } from "./fire-log.mjs";
 import { checkoutOf, guarded, LIMIT, lineCount } from "./guard-long-output.mjs";
 
 /** Subagent types that may read a long page whole without `limit`. */
@@ -52,6 +53,7 @@ function main() {
   const root = process.env.CLAUDE_PROJECT_DIR || input?.cwd || process.cwd();
   const message = refusal(input?.tool_input, input?.agent_type, input?.cwd || root, root);
   if (!message) process.exit(0);
+  logFire("guard-long-read", "deny", input);
   process.stderr.write(message);
   process.exit(2);
 }

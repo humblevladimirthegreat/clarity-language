@@ -45,20 +45,32 @@
     "hash": "9de8c84c17ad",
     "reads": []
   },
+  "scripts/fold-run-state.test.ts": {
+    "hash": "c04da32c2f64",
+    "reads": []
+  },
   "scripts/grammar-sets.test.ts": {
     "hash": "6480f9f20c3f",
     "reads": []
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "7d4232f196f7",
+    "hash": "45e4e31494c2",
+    "reads": []
+  },
+  "scripts/hooks/deny-generic-agent.test.ts": {
+    "hash": "1f2d336c7b6d",
     "reads": []
   },
   "scripts/hooks/deny-prettier.test.ts": {
-    "hash": "52aa37b4a286",
+    "hash": "082c39bf4ced",
+    "reads": []
+  },
+  "scripts/hooks/fire-log.test.ts": {
+    "hash": "8c0b55ee8bde",
     "reads": []
   },
   "scripts/hooks/guard-long-output.test.ts": {
-    "hash": "62187402e0b3",
+    "hash": "c155cfabd045",
     "reads": [
       "docs/.git",
       "docs/meta/.git",
@@ -66,7 +78,7 @@
     ]
   },
   "scripts/hooks/guard-long-read.test.ts": {
-    "hash": "4fb4037b06da",
+    "hash": "9a9db83fbb44",
     "reads": [
       "docs/.git",
       "docs/meta/.git",
@@ -75,8 +87,12 @@
       "docs/meta/solver.md"
     ]
   },
+  "scripts/hooks/guard-wait-loop.test.ts": {
+    "hash": "1e7acb119e13",
+    "reads": []
+  },
   "scripts/hooks/guard-worktree-cd.test.ts": {
-    "hash": "ff6746f6f63b",
+    "hash": "d7e39e230208",
     "reads": []
   },
   "scripts/inventory-jobs.test.ts": {
@@ -569,7 +585,7 @@
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "b80fdd22a224",
+    "hash": "78b298ca0839",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {
@@ -723,12 +739,22 @@
     "hash": "19cc9afebbd6",
     "reads": []
   },
+  "scripts/optimization-ledger.test.ts": {
+    "hash": "653fb76e08b5",
+    "reads": [
+      "docs/meta/optimization-ledger.md"
+    ]
+  },
+  "scripts/optimize.test.ts": {
+    "hash": "4f4e10757597",
+    "reads": []
+  },
   "scripts/outline.test.ts": {
     "hash": "f30f4841b173",
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "3cd6c6751fd3",
+    "hash": "0193c0ff3a54",
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
