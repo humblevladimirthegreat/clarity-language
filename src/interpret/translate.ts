@@ -230,7 +230,9 @@ export class Translator {
         // written as a first mention of the name's kind, never as the named one's constant.
         if (t.named && t.values?.ending === "ln" && ctx.asserted === true) return this.firstMention(t, place, ctx);
         if (t.named) {
-          const text = name(t.root);
+          // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is one individual, `kind(R)`, kept
+          // apart from a name with the same root.
+          const text = t.values?.reading === "kind" ? `kind(${name(t.root)})` : name(t.root);
           this.individuals.set(text, t);
           this.namedAdjectives(t, text, ctx);
           return text;

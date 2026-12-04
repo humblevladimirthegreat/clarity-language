@@ -1,5 +1,5 @@
 import { CLOSED } from "../closed-roots.js";
-import { predicateAdjs, isNoKindFence } from "../parse/ast-walk.js";
+import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { spanInside } from "../parse/span-scan.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
@@ -544,7 +544,34 @@ function barTerm(unit: HUnit, here: Here, clause: Clause, holder?: HUnit): Term 
   return bar;
 }
 
+/**
+ * The kind itself (universals-domains.md#kind-reference): standalone `zuan` + the kind on shared `/ɡ/` names the kind
+ * as one individual, so it reads as a named thing on the kind word, not a list and binding nothing (interpreter.md
+ * `reading:kind`, kept in `values.reading`). Further shared words are the kind's own details; a tag after it names it.
+ */
+function kindReference(coord: NpCoord, here: Here, clause: Clause): Term | undefined {
+  const part = coord.parts.length === 1 ? coord.parts[0]! : undefined;
+  if (!part || !isKindReference(part) || part.joinModifiers?.length || part.landmark || part.factor) return undefined;
+  if (part.join?.family.kind !== "joinMarker" || part.join.family.hook) return undefined;
+  const details = sharedDetails(part.shared, here, clause);
+  const at = details.findIndex((d) => d.kind === "adjective" && d.words.length === 1 && d.words[0]!.pos === "g" && !d.hosted);
+  if (at < 0) return undefined;
+  const kind = details[at]!;
+  const word = kind.words[0]!;
+  const term: Term = {
+    ...(thing(word) as Extract<Term, { kind: "thing" }>),
+    named: true,
+    values: { ...termValues(word), reading: "kind" },
+    details: [...(kind.details ?? []), ...details.filter((d) => d !== kind)],
+    ...(kind.frames?.length ? { frames: kind.frames } : {}),
+  };
+  if (part.tag) tagLink(part.tag, here).tagged = term;
+  return term;
+}
+
 export function npTerm(coord: NpCoord, here: Here, clause: Clause): Term {
+  const kind = kindReference(coord, here, clause);
+  if (kind) return kind;
   let bound: Detail | undefined;
   const shared: Detail[] = [];
   const noKind = new Set(coord.parts.filter(isNoKindFence).map((part) => part.join!));

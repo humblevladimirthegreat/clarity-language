@@ -57,8 +57,9 @@ export const grammar = {
       reject: [],
     },
     // ---- the kind itself (universals-domains.md#kind-reference) ----
-    // Standalone `zuan` + the kind on shared `/ɡ/` (`isKindReference`, ast-walk.ts; traced `reading.kind`). The
-    // classification key `reading:kind` is emitted by no reader site today (run-state file, Difference 2).
+    // Standalone `zuan` + the kind on shared `/ɡ/` (`isKindReference`, ast-walk.ts; traced `reading.kind`). It binds
+    // nothing (scope.ts); the reader writes a named `thing` on the kind word with `values.reading: "kind"` for the key
+    // `reading:kind` (`kindReference`, read-terms.ts), and the solver writes it `kind(R)`.
     {
       id: "reading.kind",
       shape: "partner",

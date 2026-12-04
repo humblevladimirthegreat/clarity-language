@@ -195,6 +195,13 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.equal(one!.order[0]!.over.key, "slot:newMember");
   });
 
+  it("the kind itself (`zuan` + kind) binds nothing, as `zual` + kind does (universals-domains.md#kind-reference)", () => {
+    const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.map((f) => f.key));
+    assert.deepEqual(frames("zuan gedozel gedozem."), []);
+    assert.deepEqual(frames("zuan gogozel zwan gedozem."), []);
+    assert.deepEqual(frames("zual gogozel vezuvel."), ["joinSeries:ua"]);
+  });
+
   it("a named head brings in no new member; a plain `/b/` receiver and a hook's landmark do", () => {
     assert.deepEqual(scopeOf("z-Azozon | v-walk"), []);
     assert.deepEqual(scopeOf("[z-Azozon | z-dog | z-and] | v-walk"), []);

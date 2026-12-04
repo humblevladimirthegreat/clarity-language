@@ -268,6 +268,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       if (q || t) return q !== undefined && t !== undefined && sameNumberWord(q, t);
       // One of a name (`-ln`, proper-names.md#name-instance--ln) is not the named one: each fits only its own ending.
       const instance = (t: Term): boolean => t.kind === "thing" && t.values?.ending === "ln";
+      // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is not a name with its root.
+      const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.reading === "kind";
       // A numeric prefix is part of the kind (numeric-derivation.md#numeric-derivation): a prefixed term fits only one
       // with the same body and seam, and a bare term only a bare one; `widen` lets a body that keeps the kind answer for
       // its root (`widened`).
@@ -276,6 +278,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
         target.root === query.root &&
         target.named === query.named &&
         instance(target) === instance(query) &&
+        kindItself(target) === kindItself(query) &&
         samePrefix(query.values, target.values)
       );
     }
