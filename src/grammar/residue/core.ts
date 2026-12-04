@@ -1,6 +1,200 @@
 // The rows of residue-and-former.md and notional.md, with the residue and notional family rows: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
+// The solver has no row for RESIDUE or FORMER (`zalazun haram vudurul.` is left `noRow overlay:residue:h`), so their
+// rows carry no `solve`; NOTIONAL is a view with no holder (`view(notional(Id), T)`, translate-say.ts `wrapOf`).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/residue/core.ts",
+  constructions: [
+    // ---- RESIDUE (`haram`) ----
+    {
+      id: "overlay.aram.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.residue", root: "aram" }],
+      reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:h", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "residue-and-former.md#residue", quote: "RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now" },
+        { anchor: "residue-and-former.md#residue", quote: "LIVE is how you know, and `haram` is what is left over, so one sentence can hold both" },
+        { anchor: "residue-and-former.md#former-climate", quote: "Put RESIDUE and FORMER on `/h/`, anywhere in the sentence." },
+        // The `uom` zone takes no residue word: `zoneKind` (the contrary-to page's row) rejects it.
+        { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
+      ],
+      accept: ["zalazun haram vudurul.", "zalazun thevum haram vudurul.", "zalazun thugem haram vudurul.", "zalazun vudurul haram."],
+      reject: [{ text: "zazozon vowurol uom haram.", rejection: "zoneKind" }],
+      same: [["zalazun haram vudurul.", "zalazun vudurul haram."]],
+      differ: [
+        ["zalazun haram vudurul.", "zalazun vudurul."],
+        ["zalazun thevum haram vudurul.", "zalazun thevum vudurul."],
+      ],
+    },
+    // ---- FORMER (`helam`) ----
+    {
+      id: "overlay.elam.h",
+      shape: "word",
+      slots: [{ letters: ["h"], set: "overlay.formerClimate", root: "elam" }],
+      reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:h", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "residue-and-former.md#former-climate", quote: "FORMER is `helam`. It says a usual pattern held, and that you aren't claiming it holds now" },
+        { anchor: "residue-and-former.md#former-climate", quote: "`helam` works with LIVE and in a forecast too." },
+        { anchor: "residue-and-former.md#former-climate", quote: "`helam` right before the rank word ranks against how it used to be, *than it used to be*." },
+        { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
+      ],
+      accept: [
+        "zazozon hual vozuyel helam.",
+        "thevum zazozon hual vozuyel helam.",
+        "thubom blral zazozon hual vozuyel helam.",
+        "zazozon helam zol guzemel.",
+      ],
+      reject: [{ text: "zazozon vowurol uom helam.", rejection: "zoneKind" }],
+      differ: [["zazozon hual vozuyel helam.", "zazozon hual vozuyel."]],
+    },
+    // ---- NOTIONAL (`theyul`, `theyum`, `theyur`) ----
+    // One set row over `overlay.notional`: `overlay.eyul.th`, `overlay.eyum.th`, `overlay.eyur.th`.
+    {
+      id: "overlay.notional.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.notional" }],
+      eachMember: true,
+      memberId: "overlay.{member}.th",
+      reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "notional.md#follow-up-endings-notional", quote: "The ending on NOTIONAL says it." },
+        {
+          anchor: "notional.md#follow-up-endings-notional",
+          quote: "With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose, and with `-r` you try out a *what if* for the moment.",
+        },
+        { anchor: "notional.md#notional-as-if-framing", quote: "This word is called **NOTIONAL**, and its default form is `theyum`." },
+        // The `uom` zone takes no NOTIONAL: `zoneKind` (the contrary-to page's row) rejects it.
+        { anchor: "notional.md#follow-up-endings-notional", quote: "an imagined scene is not something the event could go against" },
+      ],
+      accept: ["zahelan th{member} vozuyel."],
+      reject: [{ text: "zazozon vowurol uom th{member}.", rejection: "zoneKind" }],
+      // each member against every other, and against the plain claim
+      differ: [
+        ["zahelan th{member} vozuyel.", "zahelan th{other} vozuyel."],
+        ["zahelan th{member} vozuyel.", "zahelan vozuyel."],
+      ],
+    },
+  ],
+  families: [
+    {
+      // RESIDUE and FORMER: one family, FORMER its member `former`. The scope stage reads each pair in text order, but
+      // FORMER covers an occasion (a restrictor such as `hual`) though it comes after it. No `orderCite`: the profile
+      // today has no order anchor (scope-profiles.ts), and the row states it as it is.
+      family: "residue",
+      anchor: "residue-and-former.md#residue",
+      seat: "body",
+      order: "text",
+      members: [
+        {
+          id: "former",
+          member: "former",
+          anchor: "residue-and-former.md#former-climate",
+          cases: [
+            {
+              with: "occasion",
+              order: "over",
+              cites: [
+                {
+                  anchor: "residue-and-former.md#former-climate",
+                  quote: "FORMER with a restrictor such as `hual` is the exception: it is about that pattern, so it covers the restrictor even though it comes after it",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      // The `/w/` forms are taught on universality.md (a mood on one adjective).
+      forms: [
+        { key: "overlay:residue:h", reach: "clause", anchor: "residue-and-former.md#residue" },
+        { key: "overlay:residue:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective" },
+        { key: "overlay:former_climate:h", reach: "clause", anchor: "residue-and-former.md#former-climate" },
+        { key: "overlay:former_climate:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective" },
+      ],
+      boundaryColumn: "outerFrames",
+      // An `/h/` word, so a short reply keeps it (read-reply.ts `carries`).
+      inShortReply: "carried",
+    },
+    {
+      // NOTIONAL: a view with no holder, one per supposition (`view(notional(Id), T)`). It hosts the holder seam in the
+      // scope stage (`seamHost`, `holderSeam`), though the parser takes no seam on it (`holderHost`). No `composesWith`
+      // and no `textCites`: with a holder, MAY, a stance number or a channel of its own the solver leaves the reading
+      // (translate.ts, R4d O-6), and holder.md's notional pairs stay `noRow`.
+      family: "notional",
+      anchor: "notional.md#notional-as-if-framing",
+      seat: "body",
+      order: "text",
+      holderSeam: { anchor: "notional.md#follow-up-endings-notional" },
+      seamHost: true,
+      forms: [
+        { key: "overlay:notional:th", reach: "clause", anchor: "notional.md#notional-as-if-framing" },
+        // A `/w/` word is no `/th/` word, so a short reply keeps it.
+        { key: "overlay:notional:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective", inShortReply: "carried" },
+      ],
+      boundaryColumn: "outerFrames",
+      // The supposition carries to later claims with no channel (carry.ts), and a NOTIONAL question asks inside it.
+      carries: {
+        slot: "supposition",
+        cite: { anchor: "notional.md#notional-as-if-framing", quote: "your later claims with no channel keep it" },
+      },
+      // A `/th/` word, so a short reply drops it (read-reply.ts `carries`).
+      inShortReply: "dropped",
+      asks: true,
+      wrap: [{ kind: "view", premises: "wrapped", term: "view(notional(Id), T)" }],
+    },
+  ],
+  prose: {
+    judged: ["residue-and-former.md", "notional.md"],
+    noise: [
+      { anchor: "residue-and-former.md#residue-and-former", quote: "so use them alongside a channel or a word that places the event in time, never as a past or present tense", why: "a reading claim (no tense); no form is ruled out" },
+      { anchor: "residue-and-former.md#residue", quote: "Without `haram`, you make no claim that anything is left over", why: "a reading claim about the sentence without the word" },
+      { anchor: "residue-and-former.md#residue", quote: "with no residue word", why: "advice on what to write for a result as a property" },
+      { anchor: "residue-and-former.md#residue", quote: "`haram` says only that the outcome is still in effect", why: "a reading claim; no form is ruled out" },
+      { anchor: "residue-and-former.md#former-climate", quote: "Azozon always sings as a past habit", why: "*always* is quoted English" },
+      { anchor: "residue-and-former.md#former-climate", quote: "`hual` describes the pattern as it stands now", why: "*always* is the gloss of `hual`; a reading claim" },
+      { anchor: "residue-and-former.md#former-climate", quote: "Put `hual` first (bare always) and FORMER after the verb", why: "advice on what to write; *always* is the gloss of `hual`" },
+      {
+        anchor: "residue-and-former.md#former-climate",
+        quote: "Use `/w/` only when the word applies to the one `/ɡ/` adjective right after it.",
+        why: "the `/w/` placement rule is clause.md#adjective-detail-w's: `zalazun waram vudurul.` fails with it",
+      },
+      {
+        anchor: "residue-and-former.md#former-climate",
+        quote: "RESIDUE is about the whole clause, so it's `haram` and never a `/w/` word before the verb",
+        why: "the `/w/` placement rule is clause.md#adjective-detail-w's: `zalazun waram vudurul.` fails with it",
+      },
+      { anchor: "residue-and-former.md#former-climate", quote: "Both words always end in `-m`.", why: "the other endings spell other roots' words (`haral` money, `helal` empty-nest); no form is ruled out" },
+      { anchor: "residue-and-former.md#intermediate-english-to-ageben", quote: "always used to", why: "an exercise prompt; *always* is quoted English" },
+      { anchor: "residue-and-former.md#intermediate-english-to-ageben", quote: "h-always | v-", why: "an exercise answer's gloss" },
+      { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "h-always | v-sing | h-FORMER", why: "an exercise answer's gloss" },
+      { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "Ahelan always used to sing.", why: "an exercise answer" },
+      { anchor: "residue-and-former.md#intermediate-ageben-to-english", quote: "(no claim about now)", why: "an exercise answer" },
+      { anchor: "residue-and-former.md#intermediate-fix-it", quote: "Azozon always used to sing.", why: "an exercise prompt; the rule its form breaks is pending on #former-climate" },
+      { anchor: "residue-and-former.md#intermediate-fix-it", quote: "h-always | v-sing | h-FORMER", why: "an exercise answer's gloss" },
+      {
+        anchor: "residue-and-former.md#intermediate-fix-it",
+        quote: "A `/w/` word applies only to the `/ɡ/` adjective right after it.",
+        why: "the `/w/` placement rule is clause.md#adjective-detail-w's: `zahelan waram vudurul.` fails with it",
+      },
+      { anchor: "notional.md#as-if", quote: "talk about a scene that is only imagined", why: "a reading claim about English" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "introduce a scene that is only imagined", why: "a reading claim about English" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "The sentence now describes an imagined scene and makes no claim that it happens", why: "a reading claim; no form is ruled out" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "is no guess: the walk is only imagined", why: "a reading claim about an example" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "your later claims with no channel keep it", why: "describes carry forward, which the family's `carries` states" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "is a real walk; only its manner matches the model", why: "a reading claim about likeness" },
+      { anchor: "notional.md#notional-as-if-framing", quote: "makes no claim that the walk is real", why: "a reading claim" },
+      { anchor: "notional.md#follow-up-endings-notional", quote: "The supposition carries, so every step after it stays supposed.", why: "describes carry forward, which the family's `carries` states" },
+      { anchor: "notional.md#intermediate-pick-one", quote: "only imagines the singing", why: "an exercise answer" },
+    ],
+    pending: [
+      {
+        anchor: "residue-and-former.md#former-climate",
+        quote: "Do not write `helam` right before `hual`: that spot holds the restrictor's list of occasions",
+        why: "the engine accepts what the sentence rules out: `zazozon helam hual vozuyel.` parses, `hual` read as the restrictor's occasion list (`h-always-except`)",
+      },
+    ],
+  },
 } satisfies GrammarFile;
