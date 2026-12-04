@@ -70,7 +70,7 @@ Exact rules fail the build:
 | `empty-warmth` | A fixed list of phrases: *don't worry*, *no worries*, *it's easy*, *great job*, *well done*, *congratulations* |
 | `exclamation` | An exclamation mark in a prose paragraph, outside italics and quotation marks |
 | `cue-first` | `(cue: …)` in the first sentence under a heading, on stage pages |
-| `editor-path` | A mention of `docs/meta/` or `docs/proposals/` |
+| `editor-path` | A mention of `docs/meta/`, `docs/proposals/` or `docs/plans/` |
 | `legacy-name` | The language's former name as a word. A real community URL on a legacy host is a link target, and link targets are not checked |
 | `voice` | Maintainer *we* (*we*, *us*, *our* and their forms) and author *I* (*I*, *me*, *my* and their forms) in the page's own words. Examples are skipped: italics, quotation marks, quoted lines, tables, numbered prompts, example lines in answers, and a gloss in parentheses after an example. Author *I* is allowed in the introduction's Acknowledgments and the purpose page's Criticisms ([voice and length](#voice-and-length)) |
 
@@ -109,7 +109,7 @@ Em dashes are banned in published and root Markdown, and the build fails on them
 
 - A hang tree may use an em dash in a node label (the fit cue after `├──`).
 - A table cell that holds only an em dash marks an unused slot.
-- Fenced code, `docs/meta/` and `docs/proposals/` are not checked.
+- Fenced code, `docs/meta/`, `docs/proposals/` and `docs/plans/` are not checked.
 
 ## Voice and length
 <a id="voice-and-length"></a>

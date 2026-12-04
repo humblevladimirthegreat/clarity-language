@@ -19,7 +19,7 @@
  * Allowed: piped into another command (`| grep -E '^# (pass|fail)'`) or
  * redirected to a file.
  *
- * Chained checks. In a subagent (the hook input's `agent_type`, except the `phase-executor`), a
+ * Chained checks. In a subagent (the hook input's `agent_type`, except the `conductor`), a
  * command that runs two or more long checks (`npm run verify`, `build`, `grammar-check`,
  * `round-trip`, `npm test`) in one call. A subagent's prompt cache lasts five minutes, and
  * chained checks can run past that, so the next call writes the whole context again. Run each
@@ -92,7 +92,7 @@ export function lineCount(file) {
 /** `npm run` scripts that take minutes; with `npm test`, two of them in one subagent call are blocked. */
 const LONG_SCRIPTS = new Set(["verify", "build", "grammar-check", "round-trip"]);
 /** Agent types whose prompt cache outlives a long check (a `claude -p` session caches for an hour). */
-const CHAIN_EXEMPT = new Set(["phase-executor"]);
+const CHAIN_EXEMPT = new Set(["conductor"]);
 
 /** The long checks a command runs, in order: `verify`, `build`, `grammar-check`, `round-trip`, `test`. */
 export function longChecks(command) {

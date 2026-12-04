@@ -7,16 +7,20 @@ import { join } from "node:path";
 
 import {
   briefText,
+  citedSections,
   DEFAULT_RESERVED,
   jobsFor,
   linkedSections,
+  planProposal,
   procedureLines,
+  proposalCites,
   reservedLines,
   stubFiles,
   TURN_CAP,
   unitWarnings,
 } from "./brief.ts";
 import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
+import { PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR } from "./lib/plan-paths.ts";
 
 const PHASED = `# A plan
 
@@ -46,7 +50,7 @@ Not linked.
 ### Units
 
 **A1 The widget.**
-Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`. Procedure [proposals.md](../../meta/procedures/proposals.md#running-with-subagents) (*Running with subagents*, step 2) and [code-layout.md](../../meta/code-layout.md#browser-entries).
+Agent \`worker\`, \`model: opus\`, effort \`high\`. Procedure [conducting.md](../../meta/procedures/conducting.md#running-with-subagents) (*Running with subagents*, step 2) and [code-layout.md](../../meta/code-layout.md#browser-entries).
 Build [the widget](#the-widget), and see [its flag](#its-flag) and [the note](#note).
 (1) The parser.
 (2) The CLI.
@@ -54,12 +58,12 @@ Build [the widget](#the-widget), and see [its flag](#its-flag) and [the note](#n
 **May edit:** \`src/widget.ts\` (new), \`src/widget.test.ts\`, \`docs/proposals/x.md\`.
 
 **A2 Docs.**
-Agent \`proposal-worker\`, effort \`high\`.
+Agent \`worker\`, effort \`high\`.
 Write the page.
 **May edit:** \`docs/grammar/widget.md\`, \`src/widget.ts\` (that line only).
 
 **A3 Research.**
-Agent \`proposal-worker\`, \`model: opus\`.
+Agent \`worker\`, \`model: opus\`.
 Look around.
 
 **O1 Merge** (*orchestrator*).
@@ -70,7 +74,7 @@ Agent \`style-editor\`, \`model: fable\`, effort \`high\`. No procedure.
 **May edit:** the changed sections.
 
 **B1 Later.**
-Agent \`proposal-worker\`, \`model: sonnet\`, effort \`low\`.
+Agent \`worker\`, \`model: sonnet\`, effort \`low\`.
 1. One thing.
 **May edit:** none.
 
@@ -98,11 +102,11 @@ const NO_WAVE = `# Small plan
 ### Units
 
 **U1 First.**
-Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`.
+Agent \`worker\`, \`model: opus\`, effort \`high\`.
 **May edit:** \`a.ts\`.
 
 **U2 Second.**
-Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`.
+Agent \`worker\`, \`model: opus\`, effort \`high\`.
 **May edit:** \`b.ts\`.
 
 **O1 Close** (*orchestrator*).
@@ -116,10 +120,10 @@ Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`.
 const unit = (id: string, over: Partial<PlanUnit> = {}): PlanUnit => ({
   id,
   paragraph: `**${id} X.**`,
-  agentLine: "Agent `proposal-worker`, `model: opus`, effort `high`.",
+  agentLine: "Agent `worker`, `model: opus`, effort `high`.",
   items: [],
   mayEdit: [],
-  orchestrator: false,
+  conductor: false,
   ...over,
 });
 
@@ -138,15 +142,15 @@ describe("parsePlan", () => {
     assert.equal(findPhase(plan, "4"), undefined);
   });
 
-  it("reads units: agent line, items, May edit list, orchestrator mark", () => {
+  it("reads units: agent line, items, May edit list, conductor mark", () => {
     const a1 = plan.units.find((u) => u.id === "A1")!;
-    assert.match(a1.agentLine, /^Agent `proposal-worker`/);
+    assert.match(a1.agentLine, /^Agent `worker`/);
     assert.equal(a1.items.length, 3);
     assert.deepEqual(a1.mayEdit, ["src/widget.ts", "src/widget.test.ts", "docs/proposals/x.md"]);
     assert.equal(plan.units.find((u) => u.id === "A3")!.mayEdit, null);
     assert.deepEqual(plan.units.find((u) => u.id === "B1")!.mayEdit, []);
     assert.deepEqual(plan.units.find((u) => u.id === "B1")!.items, ["1. One thing."]);
-    assert.equal(plan.units.find((u) => u.id === "O1")!.orchestrator, true);
+    assert.equal(plan.units.find((u) => u.id === "O1")!.conductor, true);
     assert.equal(a1.paragraph.split("\n")[0], "**A1 The widget.**");
   });
 
@@ -184,7 +188,36 @@ describe("parsePlan", () => {
     }
   });
 
-  it("gives a plan with no wave line one wave of every unit not marked orchestrator", () => {
+  it("reads the new words beside the old: Units:, Tail:, then the tail, no units, *conductor*", () => {
+    const text = [
+      "### Phases",
+      "",
+      "- **Phase 1, the widget.** Units: A1, A2. Tail: S1.",
+      "- **Phase 2, the rest.** units: B1, then the tail S2.",
+      "- **Phase 3, no workers.** No units: C1 (*conductor*) does it.",
+      "",
+      "### Units",
+      "",
+      "**C1 Close** (*conductor*).",
+      "Commit.",
+      "",
+      "**A1 One.**",
+      "Agent `worker`, `model: opus`, effort `high`.",
+      "",
+    ].join("\n");
+    const parsed = parsePlan(text);
+    assert.deepEqual(parsed.phases, [
+      { id: "1", wave: ["A1", "A2"], tail: ["S1"] },
+      { id: "2", wave: ["B1"], tail: ["S2"] },
+      { id: "3", wave: [], tail: [] },
+    ]);
+    assert.equal(parsed.units.find((u) => u.id === "C1")!.conductor, true);
+    assert.equal(parsed.units.find((u) => u.id === "A1")!.conductor, false);
+    const small = parsePlan(text.replace(/### Phases[^]*?### Units/, "### Units"));
+    assert.deepEqual(small.phases, [{ id: "1", wave: ["A1"], tail: [] }]);
+  });
+
+  it("gives a plan with no wave line one wave of every unit not marked conductor", () => {
     const small = parsePlan(NO_WAVE);
     assert.equal(small.hasWaveLine, false);
     assert.deepEqual(small.phases, [{ id: "1", wave: ["U1", "U2"], tail: [] }]);
@@ -237,10 +270,12 @@ describe("warnings", () => {
     .map((j) => j.unit);
   const get = (id: string): PlanUnit => plan.units.find((u) => u.id === id)!;
 
-  it("split: more than two items and more than one file outside docs/proposals/", () => {
+  it("split: more than two items and more than one file outside the editor notes", () => {
     assert.ok(unitWarnings(get("A1"), []).includes("split"));
     const two = unit("X1", { items: ["(1) a", "(2) b", "(3) c"], mayEdit: ["a.ts", "docs/proposals/p.md"] });
     assert.deepEqual(unitWarnings(two, []), []);
+    const notes = unit("X2", { items: ["(1) a", "(2) b", "(3) c"], mayEdit: ["a.ts", "docs/meta/m.md", "docs/plans/p.md"] });
+    assert.deepEqual(unitWarnings(notes, []), []);
   });
 
   it("split: two reproduction lines and more than five files outside docs/proposals/", () => {
@@ -317,7 +352,7 @@ describe("the brief's parts", () => {
   it("procedure: each linked file with its headings, or the line's own words", () => {
     const lines = procedureLines(a1.unit.agentLine, "docs/proposals/ready", "/wt");
     assert.equal(lines.length, 2);
-    assert.match(lines[0]!, /^- `docs\/meta\/procedures\/proposals\.md`, \*Running with subagents\*, step 2: list its headings with `npm run -s outline -- <wt>\/docs\/meta\/procedures\/proposals\.md`/);
+    assert.match(lines[0]!, /^- `docs\/meta\/procedures\/conducting\.md`, \*Running with subagents\*, step 2: list its headings with `npm run -s outline -- <wt>\/docs\/meta\/procedures\/conducting\.md`/);
     assert.match(lines[1]!, /^- `docs\/meta\/code-layout\.md`, `#browser-entries`: /);
     assert.deepEqual(procedureLines(plan.units.find((u) => u.id === "S1")!.agentLine, "d", null), ["No procedure."]);
   });
@@ -331,6 +366,7 @@ describe("the brief's parts", () => {
       worktree: "/wt/A1",
       stubs: ["/wt/A1/src/widget.ts"],
       linked: linkedSections(PHASED, a1.unit).sections,
+      proposal: [{ id: "cited", heading: "Cited", text: "From the proposal.", start: 0, end: 1 }],
       procedure: ["- proc"],
       reserved: ["You may not edit these files:"],
       digest: plan.digest!.text,
@@ -345,11 +381,12 @@ describe("the brief's parts", () => {
       "## Your unit (from the proposal)",
       "## Linked sections",
       "### The widget",
+      "## Proposal sections\n\n### Cited\n\nFrom the proposal.",
       "## Procedure",
       "## Reserved",
       `## Turn cap\n\n${TURN_CAP}`,
       "\n## Rule digest\n",
-      "## Orchestrator notes\n\nProbe said yes.\n",
+      "## Conductor notes\n\nProbe said yes.\n",
     ].map((part) => text.indexOf(part));
     assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)), String(order));
     const tail = briefText({
@@ -365,7 +402,7 @@ describe("the brief's parts", () => {
       digest: null,
       notes: null,
     });
-    assert.doesNotMatch(tail, /## Worktree|## Linked sections|## Orchestrator notes|Read `/);
+    assert.doesNotMatch(tail, /## Worktree|## Linked sections|## Proposal sections|## Conductor notes|Read `/);
     assert.match(tail, /^# Brief: A1, a\n\nThe plan: `p\.md`\.\n\n## Your unit/);
   });
 
@@ -387,4 +424,92 @@ describe("stubs", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+});
+
+describe("proposal cites", () => {
+  const PROPOSAL = `# The widget proposal
+
+**Status:** READY.
+
+## Design
+
+### The widget {#widget}
+
+It does one thing.
+
+#### Its flag
+
+It takes \`--flag\`.
+
+### Other
+
+Not cited.
+
+## Non-goals
+
+None.
+`;
+  const DRAFT = "# Draft\n\n## Open part\n\nStill open.\n";
+  const paragraph =
+    "**C1 Cites.**\nBuild `widget.md#widget` and `widget.md#its-flag`, after `drafty.md#open-part`.\nAlso `widget.md#nowhere`, `gone.md#x`, and `widget.md#widget` again.";
+  const cites = unit("C1", { paragraph });
+  const plan = (header: string): string => `# A plan\n\n**Status:** READY.\n${header}\n## Implementation plan\n`;
+  const withRoot = (body: (root: string) => void): void => {
+    const root = mkdtempSync(join(tmpdir(), "brief-cite-"));
+    try {
+      mkdirSync(join(root, PROPOSALS_READY_DIR), { recursive: true });
+      mkdirSync(join(root, PROPOSALS_DRAFT_DIR), { recursive: true });
+      writeFileSync(join(root, PROPOSALS_READY_DIR, "widget.md"), PROPOSAL);
+      writeFileSync(join(root, PROPOSALS_DRAFT_DIR, "drafty.md"), DRAFT);
+      body(root);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+
+  it("reads the plan's Proposal header line, and the cites in order of first use", () => {
+    assert.equal(planProposal(plan("**Proposal:** `widget.md`, the design part.\n")), "widget.md");
+    assert.equal(planProposal(plan("")), null);
+    assert.equal(planProposal("# P\n\n## Body\n\n**Proposal:** `late.md`\n"), null);
+    assert.deepEqual(
+      proposalCites(paragraph).map((c) => `${c.file}#${c.id}`),
+      ["widget.md#widget", "widget.md#its-flag", "drafty.md#open-part", "widget.md#nowhere", "gone.md#x"],
+    );
+  });
+
+  it("brings each cited section, from ready or draft, dropping one inside another", () =>
+    withRoot((root) => {
+      const { sections } = citedSections(plan("**Proposal:** `widget.md`.\n"), cites, root);
+      assert.deepEqual(
+        sections.map((s) => s.heading),
+        ["The widget", "Open part"],
+      );
+      assert.match(sections[0]!.text, /^It does one thing\.\n\n#### Its flag\n\nIt takes `--flag`\.$/);
+      assert.equal(sections[1]!.text, "Still open.");
+    }));
+
+  it("warns cite for a bad anchor, and leaves an anchor to a file that is no proposal alone", () =>
+    withRoot((root) => {
+      const { missing } = citedSections(plan("**Proposal:** `widget.md`.\n"), cites, root);
+      assert.deepEqual(missing, ["widget.md#nowhere: no such section"]);
+      const grammar = unit("C2", { paragraph: "**C2 Grammar.**\nTeach it as `causation.md#if` does." });
+      assert.deepEqual(citedSections(plan("**Proposal:** `widget.md`.\n"), grammar, root), { sections: [], missing: [] });
+    }));
+
+  it("warns cite when the Proposal line names a missing file", () =>
+    withRoot((root) => {
+      const { missing } = citedSections(plan("**Proposal:** `absent.md`.\n"), cites, root);
+      assert.equal(missing[0], "absent.md: no such proposal (the **Proposal:** line)");
+      const own = unit("C3", { paragraph: "**C3 Own.**\nBuild `absent.md#part`." });
+      assert.deepEqual(citedSections(plan("**Proposal:** `absent.md`.\n"), own, root).missing, [
+        "absent.md: no such proposal (the **Proposal:** line)",
+        "absent.md#part: no such proposal",
+      ]);
+    }));
+
+  it("briefs a plan with no Proposal line as before", () =>
+    withRoot((root) => {
+      assert.deepEqual(citedSections(plan(""), cites, root), { sections: [], missing: [] });
+      assert.deepEqual(citedSections(PHASED, parsePlan(PHASED).units[0]!, root), { sections: [], missing: [] });
+    }));
 });

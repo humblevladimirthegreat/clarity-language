@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PreToolUse hook on Bash: refuse a bare `cd` into `<project>/tmp/worktrees/`
- * in the orchestrator's session, where the `cd` persists and moves the whole
+ * in the conductor's session, where the `cd` persists and moves the whole
  * session into the worktree. Wired in .claude/settings.json. A statement that
  * starts with `cd` (not inside parentheses) whose target resolves under the
  * worktrees folder is refused unless the hook input's `agent_type` is one of
@@ -16,7 +16,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const WORKER_TYPES = new Set(["proposal-worker", "checkpoint-writer", "style-editor", "Explore"]);
+const WORKER_TYPES = new Set(["worker", "checkpoint-writer", "style-editor", "Explore"]);
 
 function target(word, dir) {
   const w = word.replace(/^~(?=\/|$)/, homedir());

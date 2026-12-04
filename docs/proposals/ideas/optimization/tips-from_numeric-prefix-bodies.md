@@ -1,7 +1,7 @@
 # Tips from the numeric-prefix-bodies run
 
 **Status:** IDEA, 2026-12-04. Written by the run reviewer after the second full run of `numeric-prefix-bodies.md` (phases 1 and 2, 2026-12-04 18:17 to 19:19).
-**Related:** [guard-wait-loop.mjs](../../../../scripts/hooks/guard-wait-loop.mjs), [full-execution.md](../../../meta/procedures/full-execution.md#after-each-phase), [proposal-worker.md](../../../../.claude/agents/proposal-worker.md)
+**Related:** [guard-wait-loop.mjs](../../../../scripts/hooks/guard-wait-loop.mjs), [runs.md](../../../meta/procedures/runs.md#after-each-phase), [proposal-worker.md](../../../../.claude/agents/proposal-worker.md)
 
 ## Problem
 
@@ -19,7 +19,7 @@ The run cost about 5.2M weighted tokens (runner 0.8M, executors and workers 4.4M
 ## Sketch
 
 1. **Hook: catch `for` loops.** In `scripts/hooks/guard-wait-loop.mjs`, widen `LOOP` to `(?:while|until|for)\s`. Add S2's command (`for i in $(seq 1 60); do pgrep -f "engine-diff" >/dev/null || break; sleep 5; done`) to the denied cases in `scripts/hooks/guard-wait-loop.test.ts`. The file's own allowed case `for f in a b; do echo $f; done` still passes, because it has no `pgrep -f`.
-2. **Runner: bring tooling fixes from `main` in between phases.** In `docs/meta/procedures/full-execution.md`, *After each phase*, step 4 (`DONE` / `SPLIT`): before the usage gate, run `git log --oneline run/<name>..main -- .claude/ scripts/hooks/`. When that lists any commits, rebase the run branch onto the local `main`, with the conflict rules of *Running in a worktree* step 5.1. Then start the next executor. This gives the next executor the hooks and agent files that landed during the run. The end-of-run rebase stays as it is.
+2. **Runner: bring tooling fixes from `main` in between phases.** In `docs/meta/procedures/runs.md`, *After each phase*, step 4 (`DONE` / `SPLIT`): before the usage gate, run `git log --oneline run/<name>..main -- .claude/ scripts/hooks/`. When that lists any commits, rebase the run branch onto the local `main`, with the conflict rules of *Running in a worktree* step 5.1. Then start the next executor. This gives the next executor the hooks and agent files that landed during the run. The end-of-run rebase stays as it is.
 
 ## Open questions
 

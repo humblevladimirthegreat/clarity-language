@@ -34,7 +34,11 @@
     "reads": []
   },
   "scripts/brief.test.ts": {
-    "hash": "567b3c662401",
+    "hash": "5ffd26f718b4",
+    "reads": []
+  },
+  "scripts/conduct.test.ts": {
+    "hash": "1596c55fa241",
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
@@ -46,7 +50,7 @@
     "reads": []
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "98b17d58756d",
+    "hash": "7d4232f196f7",
     "reads": []
   },
   "scripts/hooks/deny-prettier.test.ts": {
@@ -54,15 +58,25 @@
     "reads": []
   },
   "scripts/hooks/guard-long-output.test.ts": {
-    "hash": "f068cffcfca6",
+    "hash": "62187402e0b3",
     "reads": [
       "docs/.git",
       "docs/meta/.git",
       "docs/meta/solver.md"
     ]
   },
+  "scripts/hooks/guard-long-read.test.ts": {
+    "hash": "4fb4037b06da",
+    "reads": [
+      "docs/.git",
+      "docs/meta/.git",
+      "docs/meta/procedures/.git",
+      "docs/meta/procedures/ideas.md",
+      "docs/meta/solver.md"
+    ]
+  },
   "scripts/hooks/guard-worktree-cd.test.ts": {
-    "hash": "a7c3c3e6128a",
+    "hash": "ff6746f6f63b",
     "reads": []
   },
   "scripts/inventory-jobs.test.ts": {
@@ -713,12 +727,8 @@
     "hash": "f30f4841b173",
     "reads": []
   },
-  "scripts/phase-exec.test.ts": {
-    "hash": "3b4787d83db2",
-    "reads": []
-  },
   "scripts/run-queue.test.ts": {
-    "hash": "2aa6d3baf2a0",
+    "hash": "3cd6c6751fd3",
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {

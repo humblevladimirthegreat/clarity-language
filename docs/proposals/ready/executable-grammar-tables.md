@@ -1,28 +1,38 @@
 # Grammar as executable tables
 
-**Status:** IN PROGRESS, 2026-12-02. **Pilot finished 2026-12-03; kept as the pilot's record (user, 2026-12-03).** Nothing more is planned in this file and no session resumes it: the next step is the idea `grammar-tables-first-families.md`, and what else is left is in the ideas listed under [later, not planned](#later-not-planned). The Design and the decisions here stand for those ideas, which name this file and its run-state folder as their evidence, so neither is deleted while they need them. P1 (measure) done 2026-12-02: the four surveys are `m1-parser.md`, `m2-reader.md`, `m3-solver.md` and `m4-matcher-realizer.md` in the run-state folder. P2 (tools) done 2026-12-02 (`faf773bd` to `9e2f354e`): `src/grammar/types.ts` and `index.ts`, the job ids on the inventory rows, T1 to T3 and J1 ([what P2 built](#what-p2-built)). P3 (rows) done 2026-12-02 (`5a286123` to `522d2149`): the four grammar files hold 98 rows, and `p3-rows.md` in the run-state folder lists each unit's differences, missing fields and kept code ([what P3 built](#what-p3-built)); P4 (engines and blocks) done 2026-12-02 (`434202ee` to the consolidation): the parser, the scope stage, the reader and the solver take their pilot rules from the rows where a field holds them, with every output unchanged (`engine-diff` 0, `sweep` no change), and `grammar-rows --render` writes the blocks; `p4-engines.md` and `b1-blocks.md` in the run-state folder give the counts, fields, kept functions and differences ([what P4 built](#what-p4-built)). **The pilot is done.** Open decisions 2 to 4 settled by the user at the sitting, 2026-12-02 ([what the sitting decided](#what-the-sitting-decided)): the fields, the rulings on the differences, and that the rest is planned, gate first; recorded only. **P5, the extended pilot, planned 2026-12-02 at the user's request** ([P5](#p5-the-extended-pilot)): four phases, P5a to P5d, ending in a second sitting. P5a (fields and surveys) done 2026-12-03 (`5794f463` to the consolidation): the decision 2 fields, row statuses and set-ranging rows; family rows for say and the hinge; the surveys `m5-numeric-prefixes.md` and `u1-unassigned.md` ([what P5a built](#what-p5a-built)). P5b (rows) done 2026-12-03 (`2fcf4b29` to the consolidation): the join-relation members as two set rows, the left edge as one template, the holder's pairs in scope order with all 43 of its page's ids named, trace ids, and 40 numeric-prefix rows; 157 rows, `engine-diff` 0, `sweep` no change; `p5b-rows.md` answers question 2 ([what P5b built](#what-p5b-built)). P5c (engines and views) done 2026-12-03 (`a0d3642c` to the consolidation): the solver's pair guards read the rows (question 1: 5 pairs composed, 22 exception or no row, 4 kept as code), the parser's suite tests the word grammar against the numeric rows, `npm run unassigned-rows` writes the four families' entries of `unassigned-reserved.md`, `GrammarFile.page` is gone and the row blocks are live on 8 pages; `engine-diff` 0, `sweep` no change ([what P5c built](#what-p5c-built)). Settled by the orchestrator in P5c (autonomous): a cite with no page is an error (66 rewritten); a block is one HTML comment; `composesWith` counts from either side; the numeric reservation rows drop their cites on `unassigned-reserved.md`, as decision 5 lets a note or decision stand in. P5d (one language change) done 2026-12-03 (`a26aa0df` to the consolidation): the decision 3 rulings for discourse-hooks.md and holder.md landed through the rows (2 of 8 as a table diff alone), `npm run grammar-rows -- --prose` reports a page's absolutes, and the cite noise is measured ([what P5d built](#what-p5d-built)). **P5 is done; the run stops here for the user's sitting**: `p5-gate.md` in the run-state folder gives the four answers and the new differences. **Second sitting, 2026-12-03 (user), recorded only:** the prose check stays, with sticky verdicts, and the seven P5d differences are ruled ([what the second sitting decided](#what-the-second-sitting-decided)); so are the P5a and P5b differences the agent had a lean on (more digits and decimals allowed in a numeric prefix; its `-rl`-type endings, the seven open cells and `/th/`…`-n` on a join rejected) and four design points (a position field, the word grammar stays checked, no pointer field, an advice field). The rest of the numeric prefix differences and *if* over a say word were researched and decided by the user the same day, recorded only ([decided after the second sitting](#decided-after-the-second-sitting)): a numeric prefix takes `the`, `yo`, the stacks `ruo` and `rue`, every exponent body a free number has (the bare `+eN` too) and `/th/` as any content word; `yu` and the stacks `rua` and `roe` are rejected; `solver.md:137` is fixed to the engine. No decision is open. **Split 2026-12-03 (user):** the next step, `grammar-tables-first-families.md`, keeps only work that changes no engine output and covers the fields, the positions and the first one or two families; the language changes, the later batches, the realizer, the word grammar and the list carried from the rejected plan are seven more ideas ([later, not planned](#later-not-planned)). Settled by the orchestrator in P5d (autonomous, following the rulings): notional.md drops its holder paragraph and example, with the cheat-sheet row, `realizer.md` row 76, `solver.md` row 45 and five tests; `unassigned-reserved.md` gains a *Holder seams* section for the NOTIONAL reservation row. Decisions 5 to 7 settled by the user 2026-12-02, after the sitting ([decided after the sitting](#decided-after-the-sitting)), recorded only: `unassigned-reserved.md` migrates into the rows and becomes a generated page; the files divide by rule family, not by page, each row naming its own page; and the plan for the rest gains a word-internal family in the gate, rows that range over a set, and a unit for the stale docs. Open decision 1 settled by the user 2026-12-02 (option (d) for the join-relations, (a) for the discourse hooks) and landed in `faf773bd`: 16 `discourse-hook` rows in `closed-words.csv` (no row for `an`, which no page teaches at the front, so it keeps its gloss), and a `job` column on the overlay file's 20 `join_relation` rows. The hooks are in the flashcard deck, not on the closed-words cheat sheet: that sheet shows only the `pronoun` and `linker` kinds (`SHOWN_CLOSED_KINDS`, `cheat-sheet-blocks.ts`), and adding a kind to it is left to the user. **Decided by agent:** 2026-12-03, a numeric prefix the word grammar rejects is a rejection row marked *no word* (an optional field, as `noSpelling` is), not a new `REJECTIONS` id, and E4 tests the word grammar against those rows instead of deleting a check, since `word.peggy` raises no rejection id (M5, option (a)); medium, not flagged; commit `c8705c0b`. Settled by the orchestrator in P5b (autonomous): J1 of `u1-unassigned.md` (`/th/`…`-n`) gets no reservation row, since the parser accepts it (`zazozon than vowurol.` → `th-and.named`): a difference for the sitting, per decision 5. For the pilot (phases P1 to P4) and its extension (P5a to P5d). The rest of the migration is not planned: it is planned from what P5 finds, after the user's sitting that ends P5d. Replaces `checkable-section-rules.md`, rejected 2026-12-02 after its phase 1 (pilot and probes only; no page or code changed). Decided 2026-12-02 (user), each stated in the [Design](#design):
-- Agent summary blocks are generated, not written by hand.
-- The word rules, the rows and their witnesses are plain TypeScript objects, so the compiler checks their fields. The lexicon, closed-word and overlay inventories stay CSV.
-- The grammar files hold as little code as possible: literals only. A rule that fits no row is a named function whose code sits with its engine; the row lists it by name. At the end, a refactor moves the common ones into the tables.
-- Every decision about meaning lives in the grammar files. As much as possible moves into them from the parser, the reader and the solver, which keep only mechanism.
-- Each closed word's inventory row gains a job id, the parser's gloss tables move into those rows, and the reader emits the job, not the spelling.
-- A slot template is structured objects in the files, and the generated blocks render it as a dense string. The files sit under a new `src/grammar/`, one per owning grammar page in the pilot and one per rule family after it ([decision 6](#how-the-files-divide)). `word-slots.csv` and `constructions.ts` fold into the new rows.
-- First fill: a form is *allowed* where the parser accepts it today and the reader gives a real reading, and *open* where it accepts with a bare gloss, no reader job or an `unsettled` reading. The user rules on the *open* ones only, by pattern.
-- Learners get no grid. Pages explain the broad rules, people apply them, and tooling checks what a sentence means.
-- The solver's translations are data: a pattern and rule templates per row, and the every-program rules as one list. A frame's row states how it wraps what is under it; a pair that does not compose is a listed exception.
-- A row carries its anchor and the page sentence it rests on, and the build fails when the page no longer has that sentence.
-- Preference is fields where the alternatives are stated, not one field. The realizer keeps its code in the first plan and is checked against the fields.
-- A family row, one per frame family, holds what the reader and the matcher decide by family. A construction row gains `compare` and `readsAs`.
-- The rules move in batches: a pilot of join-relations, discourse-hooks and holder through all three engines settles the fields, then by engine.
-- The classification table and the translation table leave `interpreter.md` and `solver.md`; the rows are the readable copy.
+**Status:** READY, 2026-12-04, split from its plan `executable-grammar-tables.md`. **Pilot finished 2026-12-03; kept as the pilot's record (user, 2026-12-03).** The pilot (P1 to P4) landed 2026-12-02 and its extension (P5a to P5d) 2026-12-03, from the plan of the same name ([findings](#findings)); nothing more of it is planned. The Design and the decisions here stand for the ideas under [later, not planned](#later-not-planned), which name this file and the run-state folder `docs/plans/run-state/executable-grammar-tables/` as their evidence, so neither is deleted while they need them. The suggested order of those ideas, and which have landed, is in `TODO.md`. Replaces `checkable-section-rules.md`, rejected 2026-12-02 after its phase 1 (pilot and probes only; no page or code changed). User decisions, each in [decided](#decided): [the design](#design-decisions) (2026-12-02); [decision 1](#decision-1) (2026-12-02, landed in `faf773bd`); decisions 2 to 4 at [the sitting](#what-the-sitting-decided) (2026-12-02, carried out for the pilot pages by P5); decisions 5 to 7 [after the sitting](#decided-after-the-sitting) (2026-12-02); [the second sitting](#what-the-second-sitting-decided) (2026-12-03); the numeric prefix bodies and *if* over a say word, [after the second sitting](#decided-after-the-second-sitting) (2026-12-03); and the split of what is left into seven more ideas (2026-12-03, [later, not planned](#later-not-planned)). No decision is open.
 
-**Related:** [`data/word-slots.csv`](../../../data/word-slots.csv), [`data/closed-words.csv`](../../../data/closed-words.csv), [`data/lexicon-overlays.csv`](../../../data/lexicon-overlays.csv), [`src/parse/constructions.ts`](../../../src/parse/constructions.ts), [`src/parse/scope.ts`](../../../src/parse/scope.ts), the `enforce*.ts` files under [`src/parse/`](../../../src/parse/), [word slots](../../meta/parser-pipeline.md#word-slots), [`src/interpret/`](../../../src/interpret/), the interpreter's [classification table](../../meta/interpreter.md#classification-table), [scope statements](../../meta/interpreter.md#scope-statements), [reader rules](../../meta/interpreter.md#reader-rules) and [matching](../../meta/interpreter.md#matching), the solver's [translation table](../../meta/solver.md#translation-table), the realizer's [canonical choices](../../meta/realizer.md#canonical-choices), [`scripts/page-readers.ts`](../../../scripts/page-readers.ts), [agent summaries](../../meta/grammar-docs.md#agent-summaries), [design-decisions.md](../../meta/design-decisions.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md); the pilot pages [join-relations.md](../../grammar/intermediate/join-relations.md), [discourse-hooks.md](../../grammar/intermediate/discourse-hooks.md), [holder.md](../../grammar/intermediate/holder.md). Evidence kept from the rejected plan, under `docs/proposals/run-state/checkable-section-rules/`: `pilot-join-relations.md`, `pilot-discourse-hooks.md`, `pilot-holder.md`, `pairings-probe.md`, `sets-probe.md`.
-
-**Depends on:** none.
-
-**Order:** after `newcomer-rewrite-leftovers.md` and `realizer-gaps.md` ([Non-goals](#non-goals)), both merged into `main` on 2026-12-02.
+**Related:** [`data/word-slots.csv`](../../../data/word-slots.csv), [`data/closed-words.csv`](../../../data/closed-words.csv), [`data/lexicon-overlays.csv`](../../../data/lexicon-overlays.csv), [`src/parse/constructions.ts`](../../../src/parse/constructions.ts), [`src/parse/scope.ts`](../../../src/parse/scope.ts), the `enforce*.ts` files under [`src/parse/`](../../../src/parse/), [word slots](../../meta/parser-pipeline.md#word-slots), [`src/interpret/`](../../../src/interpret/), the interpreter's [classification table](../../meta/interpreter.md#classification-table), [scope statements](../../meta/interpreter.md#scope-statements), [reader rules](../../meta/interpreter.md#reader-rules) and [matching](../../meta/interpreter.md#matching), the solver's [translation table](../../meta/solver.md#translation-table), the realizer's [canonical choices](../../meta/realizer.md#canonical-choices), [`scripts/page-readers.ts`](../../../scripts/page-readers.ts), [agent summaries](../../meta/grammar-docs.md#agent-summaries), [design-decisions.md](../../meta/design-decisions.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md); the pilot pages [join-relations.md](../../grammar/intermediate/join-relations.md), [discourse-hooks.md](../../grammar/intermediate/discourse-hooks.md), [holder.md](../../grammar/intermediate/holder.md). Evidence kept from the rejected plan, under `docs/plans/run-state/checkable-section-rules/`: `pilot-join-relations.md`, `pilot-discourse-hooks.md`, `pilot-holder.md`, `pairings-probe.md`, `sets-probe.md`.
 
 **Design authority:** *None* now. P5d carried out the rulings of [decision 3](#what-the-sitting-decided) on discourse-hooks.md and holder.md; the rest of decision 3 waits for the plan for the rest.
+
+## Problem
+
+The grammar is stated twice, in page prose and in parser code, and the two disagree.
+
+- **Prose cannot be run.** A page says *always*, *never* or *only*, and nothing checks it. The pilot found 8 new disagreements on 6 teaching H3s, about 1.3 each, so about 450 across the stage pages.
+- **Meaning is spread over three engines.** What a form means is decided partly in the parser's gloss tables, partly in the reader's classification table and scope statements, and partly in the solver's translation table. No one place says what a construction means.
+- **Code cannot be reviewed as grammar.** A rule in `enforce-structure.ts` (800 lines) is not something the user reads to approve a language change. The parser also accepts what nobody decided: 85.7% of same-letter word swaps parse, and the accepted pairings are about 2.4 times what the doc examples show (`pairings-probe.md`).
+- **Neither side is safe as the authority.** Of the pilot's 11 disagreements, the recommendation changed the page in 5 and the parser or reader in 5. So *the parser wins* would bless accidents, and *the page wins* needs a ruling per case.
+- **Pages spell out obvious extensions.** Because prose is the authority, a page has to list every role, ending and host a rule reaches, which lengthens the lesson for a learner who needed the rule and two examples.
+- **Hand-written agent summaries drift.** Three kept wording their prose had dropped.
+
+## Goals
+
+- One place states each rule of form and of meaning, as data the user can read and the engines execute.
+- A language change is a diff of a few rows, each with the page sentence it rests on.
+- Nothing is accepted, and nothing means anything, that no row states.
+- An agent reads a section's rules from a block generated from the rows.
+- A page teaches the broad rule and stops listing what follows from it.
+
+Goals of the pilot: the row and family-row fields, settled on three page families; the share of each engine's rules that fits a row; and three rendered blocks the user can judge against the hand-written summaries.
+
+## Non-goals
+
+- **A grammar change.** The migration moves rules; it decides none. What it finds goes to the user.
+- **A grid for learners**, and any change to grammar prose in P1 to P4. P5 changes only the sentences D1 and D2 name, and adds generated blocks.
+- **The realizer's code.** It is checked against the preference fields and rewired to read them in a later plan that nobody has written; the idea `reading-realizer.md` holds it as an open question. `realizer-gaps.md` is a separate plan for the realizer's grammar gaps and edits files this one moves (`constructions.ts`, the gloss tables), so it runs first.
+- **Claritish and recipe pages.** They add no forms.
 
 ## Design
 
@@ -77,14 +87,15 @@ Worked example: `zugedal gan.` parses today, while join-relations.md said `gan` 
 
 ### Migration
 
-- **Pilot first** ([implementation plan](#implementation-plan)). join-relations, discourse-hooks and holder go through all three engines: a closed set with jobs, a placement rule, and a frame that covers others. With little code in the files, the fields are the design, and the pilot settles them.
+- **Pilot first** ([findings](#findings)). join-relations, discourse-hooks and holder go through all three engines: a closed set with jobs, a placement rule, and a frame that covers others. With little code in the files, the fields are the design, and the pilot settles them.
 - **Then by engine, in batches** by rule family (word rules, partners, placement, reach; then the reader's rows; then the solver's). Not planned yet.
 - **A harness makes a batch safe.** It saves what each engine gives for a fixed set of sentences before a change and compares after: for the parser, the doc examples (4094) and the substituted sentences of `pairings-probe.md` (243,493, in under a minute), by accept, reject, rejection id and gloss; for the reader and the solver, their readings, `npm run sweep -- --diff` and the round trip. A change that moves a record on purpose lands alone, its diff read as the change.
 - **First fill.** A form is *allowed* where the parser accepts it today and the reader gives a real reading, and *open* where it accepts with a bare gloss, no reader job or an `unsettled` reading. The user rules on the *open* ones, by pattern.
 
-## Implementation plan
+## Findings
+<a id="findings"></a>
 
-The pilot's four phases are done: P1 (surveys), P2 (tools), P3 (rows), P4 (engines and blocks). [P5, the extended pilot](#p5-the-extended-pilot), the gate of [decision 4](#whether-the-rest-is-planned) with decisions 5 to 7 folded in, is done too. The migration itself is still not planned: it is planned from what P5 found (`p5-gate.md`), at the user's sitting. The evidence is in the run-state folder, `docs/proposals/run-state/executable-grammar-tables/`: `m1-parser.md` to `m4-matcher-realizer.md` (P1, surveyed at `bb72fba1`), `p3-rows.md` (P3), `p4-engines.md` and `b1-blocks.md` (P4).
+What the pilot (P1 to P4) and the extended pilot (P5a to P5d) found and built, as the evidence for the ideas that carry the migration on. The files named here are in the run-state folder, `docs/plans/run-state/executable-grammar-tables/`: `m1-parser.md` to `m4-matcher-realizer.md` (P1, surveyed at `bb72fba1`), `p3-rows.md` (P3), `p4-engines.md` and `b1-blocks.md` (P4), and for P5 the files its sections name; `p5-gate.md` gives the four answers below and the differences for the second sitting.
 
 ### P5, the extended pilot
 <a id="p5-the-extended-pilot"></a>
@@ -96,13 +107,7 @@ Planned 2026-12-02 at the user's request. It answers four questions the full pla
 3. **Can the rows state rules inside the word?** The pilot's three families are all clause-level; numeric prefixes (`numeric-derivation.md`) are the test.
 4. **Is a language change a table diff, and how noisy is the cite check?** The decision 3 rulings for the two pilot pages land through the rows, with blocks live on the pages.
 
-Four phases, P5a to P5d, run with subagents, one wave per phase ([running with subagents](../../meta/procedures/proposals.md#running-with-subagents), step 9). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this proposal](../../meta/procedures/proposals.md#consolidate) before the session ends. Each unit writes what later phases need into the run-state folder, one file per unit. **The run stops after P5d for the user's sitting**; the orchestrator writes `p5-gate.md` there with the four answers.
-
 Not in P5, left for the full plan: the rest of decision 3 (engine work with no ruling, the matcher bugs, the stale meta text, the class keys, the housekeeping), the other 180 or so entries of `unassigned-reserved.md`, moving the pilot files into family files, the stale-docs unit of decision 7, and making the prose check fail the build.
-
-#### Phases
-
-P5a (fields and surveys), P5b (rows), P5c (engines and views) and P5d (one language change) are done; see the *What … built* sections below. The four answers are in `p5-gate.md` (run-state folder). Nothing in P5 is left; the next step is the user's sitting, then the plan for the rest.
 
 ### What P1 found
 
@@ -183,6 +188,36 @@ Counts per ruling, the cite-noise and prose-check figures, and the new differenc
 - **Prose check** (L1). `npm run grammar-rows -- --prose PAGE…` (`src/lint/grammar-absolutes.ts`), report-only, list in `tmp/logs/grammar-rows-prose.txt`; not in the build.
 - **Left for the plan for the rest:** making the prose check fail the build; the code the rulings left unreachable (the reader's no-row hook fallback, the realizer's holder-on-notional path); `holderHostForms` / `holderGrades` reading `HOLDER_HOST_KINDS` (`src/root-tails.ts`, `src/lexicon-place.ts`; D2 suggests every `/th/` overlay form); `src/interpret/read.test.ts` is 11 lines over the 1500-line ceiling and wants a split.
 
+## Decided
+<a id="decided"></a>
+
+The user's decisions, in the order they were made. Each section dated *recorded only* was carried out in part by P5 and in part by the ideas under [later, not planned](#later-not-planned).
+
+### The design
+<a id="design-decisions"></a>
+
+Decided 2026-12-02 (user), each stated in the [Design](#design):
+
+- Agent summary blocks are generated, not written by hand.
+- The word rules, the rows and their witnesses are plain TypeScript objects, so the compiler checks their fields. The lexicon, closed-word and overlay inventories stay CSV.
+- The grammar files hold as little code as possible: literals only. A rule that fits no row is a named function whose code sits with its engine; the row lists it by name. At the end, a refactor moves the common ones into the tables.
+- Every decision about meaning lives in the grammar files. As much as possible moves into them from the parser, the reader and the solver, which keep only mechanism.
+- Each closed word's inventory row gains a job id, the parser's gloss tables move into those rows, and the reader emits the job, not the spelling.
+- A slot template is structured objects in the files, and the generated blocks render it as a dense string. The files sit under a new `src/grammar/`, one per owning grammar page in the pilot and one per rule family after it ([decision 6](#how-the-files-divide)). `word-slots.csv` and `constructions.ts` fold into the new rows.
+- First fill: a form is *allowed* where the parser accepts it today and the reader gives a real reading, and *open* where it accepts with a bare gloss, no reader job or an `unsettled` reading. The user rules on the *open* ones only, by pattern.
+- Learners get no grid. Pages explain the broad rules, people apply them, and tooling checks what a sentence means.
+- The solver's translations are data: a pattern and rule templates per row, and the every-program rules as one list. A frame's row states how it wraps what is under it; a pair that does not compose is a listed exception.
+- A row carries its anchor and the page sentence it rests on, and the build fails when the page no longer has that sentence.
+- Preference is fields where the alternatives are stated, not one field. The realizer keeps its code in the first plan and is checked against the fields.
+- A family row, one per frame family, holds what the reader and the matcher decide by family. A construction row gains `compare` and `readsAs`.
+- The rules move in batches: a pilot of join-relations, discourse-hooks and holder through all three engines settles the fields, then by engine.
+- The classification table and the translation table leave `interpreter.md` and `solver.md`; the rows are the readable copy.
+
+### Decision 1, jobs for closed words
+<a id="decision-1"></a>
+
+Settled by the user 2026-12-02 (option (d) for the join-relations, (a) for the discourse hooks) and landed in `faf773bd`: 16 `discourse-hook` rows in `closed-words.csv` (no row for `an`, which no page teaches at the front, so it keeps its gloss), and a `job` column on the overlay file's 20 `join_relation` rows. The hooks are in the flashcard deck, not on the closed-words cheat sheet: that sheet shows only the `pronoun` and `linker` kinds (`SHOWN_CLOSED_KINDS`, `cheat-sheet-blocks.ts`), and adding a kind to it is left to the user.
+
 ### What the sitting decided
 <a id="what-the-sitting-decided"></a>
 
@@ -223,6 +258,36 @@ Decided by the user 2026-12-02, all three recorded only: nothing below is carrie
 
 Then the migration by engine and in batches ([Migration](#migration)). Blocks go beside the summaries, not in place of them (37 facts only in the blocks, 68 only in the summaries).
 
+### Decided after the sitting
+<a id="decided-after-the-sitting"></a>
+
+Decided by the user 2026-12-02, recorded only: nothing below is carried out yet. All of it bears on step 1 of [decision 4](#whether-the-rest-is-planned) (the refit) and its gate. [P5](#p5-the-extended-pilot) carries it out for the pilot families and numeric prefixes; the plan for the rest, written after P5's sitting, carries out the remainder.
+
+<a id="unassigned-forms-in-the-rows"></a>**Decision 5, unassigned forms in the rows.** `unassigned-reserved.md` migrates into this format, as option (a).
+
+- **(a) Rows in the schema, the page generated (chosen).** Each entry becomes a rejection row, or a `RuleException` on a word rule, in the file of its rule family. It carries `status: "open" | "closed"`, a `note` (why it stays open) or a `decision` (the `design-decisions.md` anchor, checked by the build), and the entry's example spellings as `reject` witnesses. `unassigned-reserved.md` keeps its path and becomes a generated view grouped by subsystem; the drill guard reads the rows. What this adds over today: every listed spelling is proved rejected on each build (nothing checks the page now), and every one of the 154 rejection ids must carry a status, so the inventory is complete by construction. Decision 3's *lands with its `unassigned-reserved.md` entry* becomes *the row is the entry*.
+- **(b) A page of its own in the format (not chosen):** one `src/grammar/unassigned.ts` holding all of them. Simpler to move, but an open cell then sits away from the rule that rejects it, and the two can drift again.
+
+With it:
+
+- **Two meanings of `open`.** First fill uses `open` for *accepted with no real reading*; the unassigned page uses it for *rejected, no reading yet*. The first-fill status is renamed (`unruled`) and must reach zero; `open` and `closed` keep the unassigned meaning.
+- **No page cite.** Grammar pages teach defined readings only, so a reservation row has no page sentence to quote: `note` or `decision` stands in place of `cite`.
+- **Entries with no spelling** (a new tone mark; forced possessives on a sake) take a row with no witness, marked so, or stay in a short hand-written tail of the generated page.
+- **Entries the parser accepts today**, if the migration finds any, are differences for the user, as in decision 3.
+
+<a id="how-the-files-divide"></a>**Decision 6, how the files divide.** By rule family, option (a): one file per owning grammar page follows the learner's sittings, not the grammar. This replaces *one per owning grammar page* in [the design](#design-decisions) and in [the files](#the-files).
+
+- **(a) One file per rule family; each row names its own page (chosen).** A file holds the rows that share an inventory set or a frame family (all hooks; all joins with the join-relations; the knowing frames with the holder), split only at the [file size limit](../../meta/code-layout.md). `GrammarFile.page` goes. A row's cite already names a page (`holder.ts` cites `notional.md` and `same-role-words.md`), so blocks and `--page` coverage group rows by cite anchor, and moving a sitting changes cites, never files. The pilot already strained the page rule: `discourse-hooks.md` anchors no id because its rules cite `hooks.md#discourse-hooks`; the four `boundJoinTail` ids sat in the wrong page's file; `every-program.ts` names `solver.md` as its page.
+- **(b) Keep one file per page (not chosen).** A restructure of sittings then moves rows between files, and a family row has to pick one of the pages that teach it.
+
+Refit under (a): `discourse-hooks.ts` joins a `hooks.ts`, `join-relations.ts` a joins file, `holder.ts` a knowing file, when those families migrate; nothing moves before.
+
+**Decision 7, three additions to the plan for the rest.**
+
+- **A word-internal family joins the gate.** The pilot's three families are all clause-level. Before any more pages move, one family of rules inside the word (numbers, numeric prefixes, compounds or role compounds) goes through the rows, so the fields are tested on tokenizer-level rules, where many unassigned entries live (*Parser: no word*).
+- **A row can range over a set.** In `join-relations.ts`, 20 of the 26 rows are one per member and letter, citing the same ten table lines. The refit lets one row cover a set and take each member's gloss and job from the inventory, as the design's *broad rules, not a cell per combination* asks.
+- **A unit for the docs the migration makes stale:** the `AGENTS.md` rule *parser changes ship with grammar changes*, the drill guard in `drill-generation.md`, and the *How to use* table of `unassigned-reserved.md`.
+
 ### What the second sitting decided
 <a id="what-the-second-sitting-decided"></a>
 
@@ -258,16 +323,12 @@ Decided by the user 2026-12-03, on the agent's recommendations, recorded only: n
 - **What a row does not point to** (a cheat-sheet row, `realizer.md`, `solver.md` and five tests in P5d): no field; the failing build finds them.
 - **Reservation rows gain an optional advice field,** so the generated `unassigned-reserved.md` entries keep what the hand entries said (*Resume the person instead*; `u2-unassigned.md`).
 
-## Open decisions
-
-None open.
-
 ### Decided after the second sitting
 <a id="decided-after-the-second-sitting"></a>
 
 Researched 2026-12-03 at the user's request (one research unit each) and decided by the user the same day, recorded only: nothing below is carried out yet. The user took each recommendation, and ruled on the bare `+eN` (allowed).
 
-### Numeric prefix bodies and role letters
+#### Numeric prefix bodies and role letters
 <a id="numeric-prefix-bodies-and-role-letters"></a>
 
 What is left of D2 to D4, D9 and D11 after the second sitting. Shared evidence: `numeric-derivation.md:73` defines the prefix's number as *the same marker vowel and digit or digitless exponent as a free number*, and `:64` says the word can be used *in any role*. The page's one restriction on purpose was one digit (`:96`, `design-decisions.md:207`), which the second sitting lifted. No decision covers percent, the group separator, stacked markers or `/th/` on a prefix; D-61 alone touches a prefix body (exponent and percent on `_` are closed *in free words and numeric prefixes*). Probes are from one research unit, 2026-12-03 (42 forms); recheck before acting.
@@ -300,7 +361,7 @@ Each part either teaches a form or rejects one a learner might reach for. The ch
 
 **Engine work, no ruling:** D7 (the reader's word key points at `xFamily:numeric`); D10 (a gloss label for each allowed body, with the two gloss bugs above). D8 (the solver drops the number and `mx`) needs a term shape chosen, a solver design choice for the plan, not a language ruling.
 
-### *if* over a say word
+#### *if* over a say word
 <a id="if-over-a-say-word"></a>
 
 For a condition hinge whose outcome is a say word, `solver.md:137` writes the back rule with the constant `a` (answer *allow*): `holds(neg(Cond)) :- fits(S, o(Id)), holds(neg(say(W, P, R, a, E, S))), on(Id).` Its forward rule has the variable `A`. The engine (`wneg`, `src/interpret/translate-conditions.ts:225`) denies the say word's own term, so its own answer, and the rows follow it (`src/grammar/hinge.ts:49`, and 79, 90, 92 for *only if* and *iff*).
@@ -318,44 +379,14 @@ Options:
 
 **Decided: (a).** The engine's rule equals the page's on the page's own example and is the only sound one for the other answers. This is stale text fixed to the engine, as in [decision 3](#what-the-sitting-decided), so it needs no ruling on the language.
 
-### Decided after the sitting
-<a id="decided-after-the-sitting"></a>
-
-Decided by the user 2026-12-02, recorded only: nothing below is carried out yet. All of it bears on step 1 of [decision 4](#whether-the-rest-is-planned) (the refit) and its gate. [P5](#p5-the-extended-pilot) carries it out for the pilot families and numeric prefixes; the plan for the rest, written after P5's sitting, carries out the remainder.
-
-<a id="unassigned-forms-in-the-rows"></a>**Decision 5, unassigned forms in the rows.** `unassigned-reserved.md` migrates into this format, as option (a).
-
-- **(a) Rows in the schema, the page generated (chosen).** Each entry becomes a rejection row, or a `RuleException` on a word rule, in the file of its rule family. It carries `status: "open" | "closed"`, a `note` (why it stays open) or a `decision` (the `design-decisions.md` anchor, checked by the build), and the entry's example spellings as `reject` witnesses. `unassigned-reserved.md` keeps its path and becomes a generated view grouped by subsystem; the drill guard reads the rows. What this adds over today: every listed spelling is proved rejected on each build (nothing checks the page now), and every one of the 154 rejection ids must carry a status, so the inventory is complete by construction. Decision 3's *lands with its `unassigned-reserved.md` entry* becomes *the row is the entry*.
-- **(b) A page of its own in the format (not chosen):** one `src/grammar/unassigned.ts` holding all of them. Simpler to move, but an open cell then sits away from the rule that rejects it, and the two can drift again.
-
-With it:
-
-- **Two meanings of `open`.** First fill uses `open` for *accepted with no real reading*; the unassigned page uses it for *rejected, no reading yet*. The first-fill status is renamed (`unruled`) and must reach zero; `open` and `closed` keep the unassigned meaning.
-- **No page cite.** Grammar pages teach defined readings only, so a reservation row has no page sentence to quote: `note` or `decision` stands in place of `cite`.
-- **Entries with no spelling** (a new tone mark; forced possessives on a sake) take a row with no witness, marked so, or stay in a short hand-written tail of the generated page.
-- **Entries the parser accepts today**, if the migration finds any, are differences for the user, as in decision 3.
-
-<a id="how-the-files-divide"></a>**Decision 6, how the files divide.** By rule family, option (a): one file per owning grammar page follows the learner's sittings, not the grammar. This replaces *one per owning grammar page* in the Status list and in [the files](#the-files).
-
-- **(a) One file per rule family; each row names its own page (chosen).** A file holds the rows that share an inventory set or a frame family (all hooks; all joins with the join-relations; the knowing frames with the holder), split only at the [file size limit](../../meta/code-layout.md). `GrammarFile.page` goes. A row's cite already names a page (`holder.ts` cites `notional.md` and `same-role-words.md`), so blocks and `--page` coverage group rows by cite anchor, and moving a sitting changes cites, never files. The pilot already strained the page rule: `discourse-hooks.md` anchors no id because its rules cite `hooks.md#discourse-hooks`; the four `boundJoinTail` ids sat in the wrong page's file; `every-program.ts` names `solver.md` as its page.
-- **(b) Keep one file per page (not chosen).** A restructure of sittings then moves rows between files, and a family row has to pick one of the pages that teach it.
-
-Refit under (a): `discourse-hooks.ts` joins a `hooks.ts`, `join-relations.ts` a joins file, `holder.ts` a knowing file, when those families migrate; nothing moves before.
-
-**Decision 7, three additions to the plan for the rest.**
-
-- **A word-internal family joins the gate.** The pilot's three families are all clause-level. Before any more pages move, one family of rules inside the word (numbers, numeric prefixes, compounds or role compounds) goes through the rows, so the fields are tested on tokenizer-level rules, where many unassigned entries live (*Parser: no word*).
-- **A row can range over a set.** In `join-relations.ts`, 20 of the 26 rows are one per member and letter, citing the same ten table lines. The refit lets one row cover a set and take each member's gloss and job from the inventory, as the design's *broad rules, not a cell per combination* asks.
-- **A unit for the docs the migration makes stale:** the `AGENTS.md` rule *parser changes ship with grammar changes*, the drill guard in `drill-generation.md`, and the *How to use* table of `unassigned-reserved.md`.
-
 ## Later, not planned
 
 Split off 2026-12-03 (user), each to an idea under `docs/proposals/ideas/`. This file plans none of it.
 
 | Idea | Holds |
 |---|---|
-| `grammar-tables-first-families.md` | **The next step.** Only work that leaves every engine's output unchanged: the survey of positions, the new fields ([second sitting](#what-the-second-sitting-decided)), the refit of the pilot rows, the first one or two rule families with their unassigned entries and prose verdicts, the stale docs and meta text, and the code the rulings left unreachable. It ends at a sitting |
-| `pilot-ruling-leftovers.md` | The rulings that change an output: the two hook rejections and J1, the solver rows the pages promise ([decision 3](#what-the-sitting-decided), *engine work*), the matcher bugs, *engines follow the pages* |
+| `grammar-tables-first-families.md` | **Landed 2026-12-04, deleted.** Only work that leaves every engine's output unchanged: the survey of positions, the new fields ([second sitting](#what-the-second-sitting-decided)), the refit of the pilot rows, the first one or two rule families with their unassigned entries and prose verdicts, the stale docs and meta text, and the code the rulings left unreachable. It ends at a sitting |
+| `pilot-ruling-leftovers.md` | **Landed 2026-12-04, deleted.** The rulings that change an output: the two hook rejections and J1, the solver rows the pages promise ([decision 3](#what-the-sitting-decided), *engine work*), the matcher bugs, *engines follow the pages* |
 | `numeric-prefix-bodies.md` | The numeric prefix rulings ([decided after the second sitting](#decided-after-the-second-sitting)), with D7, D8 and D10 |
 | `grammar-tables-later-batches.md` | The families after the first one or two, a proposal per batch, and the closing refactor |
 | `grammar-tables-realizer.md` | The realizer reading the rows |
@@ -363,34 +394,8 @@ Split off 2026-12-03 (user), each to an idea under `docs/proposals/ideas/`. This
 | `agent-summaries.md` | Carried from the rejected plan (A1 to A5): the dump, the published agent files, the English helper prompt, retie inside summaries and blocks, telling agents to read them |
 | `page-checks.md` | Carried from the rejected plan (C1 to C5): translation index, Fix it sentences, expected failures, page shape, term order |
 
-The suggested order is in `TODO.md`.
+The suggested order of the rest, and what has landed since, is in `TODO.md`.
 
-## Background
+## Open decisions
 
-### Problem
-
-The grammar is stated twice, in page prose and in parser code, and the two disagree.
-
-- **Prose cannot be run.** A page says *always*, *never* or *only*, and nothing checks it. The pilot found 8 new disagreements on 6 teaching H3s, about 1.3 each, so about 450 across the stage pages.
-- **Meaning is spread over three engines.** What a form means is decided partly in the parser's gloss tables, partly in the reader's classification table and scope statements, and partly in the solver's translation table. No one place says what a construction means.
-- **Code cannot be reviewed as grammar.** A rule in `enforce-structure.ts` (800 lines) is not something the user reads to approve a language change. The parser also accepts what nobody decided: 85.7% of same-letter word swaps parse, and the accepted pairings are about 2.4 times what the doc examples show (`pairings-probe.md`).
-- **Neither side is safe as the authority.** Of the pilot's 11 disagreements, the recommendation changed the page in 5 and the parser or reader in 5. So *the parser wins* would bless accidents, and *the page wins* needs a ruling per case.
-- **Pages spell out obvious extensions.** Because prose is the authority, a page has to list every role, ending and host a rule reaches, which lengthens the lesson for a learner who needed the rule and two examples.
-- **Hand-written agent summaries drift.** Three kept wording their prose had dropped.
-
-### Goals
-
-- One place states each rule of form and of meaning, as data the user can read and the engines execute.
-- A language change is a diff of a few rows, each with the page sentence it rests on.
-- Nothing is accepted, and nothing means anything, that no row states.
-- An agent reads a section's rules from a block generated from the rows.
-- A page teaches the broad rule and stops listing what follows from it.
-
-Goals of the pilot: the row and family-row fields, settled on three page families; the share of each engine's rules that fits a row; and three rendered blocks the user can judge against the hand-written summaries.
-
-### Non-goals
-
-- **A grammar change.** The migration moves rules; it decides none. What it finds goes to the user.
-- **A grid for learners**, and any change to grammar prose in P1 to P4. P5 changes only the sentences D1 and D2 name, and adds generated blocks.
-- **The realizer's code.** It is checked against the preference fields and rewired to read them in a later plan that nobody has written; the idea `reading-realizer.md` holds it as an open question. `realizer-gaps.md` is a separate plan for the realizer's grammar gaps and edits files this one moves (`constructions.ts`, the gloss tables), so it runs first.
-- **Claritish and recipe pages.** They add no forms.
+None.

@@ -3,8 +3,10 @@
  *
  * A full verify records `{ saved, head, keys }` in tmp/state/verify-last-full.json. The keys still
  * describe the tree when nothing the build reads has changed since: the commits since `head` and the
- * tracked changes in the tree touch only `docs/proposals/` and `tmp/`, which no build job reads.
+ * tracked changes in the tree touch only the proposal and plan folders (`PROPOSALS_ROOT`, `PLANS_ROOT` in
+ * plan-paths.ts) and `tmp/`, which no build job reads.
  */
+import { PLANS_ROOT, PROPOSALS_ROOT } from "./plan-paths.ts";
 import type { ErrorKey } from "./verify.ts";
 
 /** The record a full verify leaves: when it ran, the commit it checked, and its raw error keys. */
@@ -13,7 +15,7 @@ export type LastFull = { saved: string; head: string; keys: ErrorKey[] };
 export type ReuseDecision = { reuse: true } | { reuse: false; reason: string };
 
 /** Folders no build job reads: a change under them leaves a full run's keys valid. */
-export const REUSABLE_ROOTS = ["docs/proposals/", "tmp/"] as const;
+export const REUSABLE_ROOTS = [PROPOSALS_ROOT, PLANS_ROOT, "tmp/"] as const;
 
 export function outsideReusable(path: string): boolean {
   return !REUSABLE_ROOTS.some((root) => path.startsWith(root));

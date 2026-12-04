@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, PLANS_READY_DIR } from "./plan-paths.ts";
 import { reuseDecision, type LastFull } from "./verify-reuse.ts";
 
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
 
 describe("reuseDecision", () => {
-  it("reuses when only docs/proposals/ changed", () => {
-    assert.deepEqual(reuseDecision(record, ["docs/proposals/in-progress/plan.md", "docs/proposals/ideas/x.md"], []), { reuse: true });
+  it("reuses when only proposals and plans changed", () => {
+    assert.deepEqual(reuseDecision(record, [`${PLANS_ACTIVE_DIR}/plan.md`, `${IDEAS_DIR}/x.md`], [`${PLANS_READY_DIR}/y.md`]), { reuse: true });
+  });
+
+  it("reuses when only docs/plans/ changed", () => {
+    assert.deepEqual(reuseDecision(record, [`${PLANS_ROOT}active/plan.md`], [`${PLANS_ROOT}run-state/plan/notes.md`]), { reuse: true });
   });
 
   it("reuses when only tmp/ changed", () => {
@@ -15,7 +20,7 @@ describe("reuseDecision", () => {
   });
 
   it("refuses when a docs/meta/ path changed, naming it", () => {
-    const decision = reuseDecision(record, ["docs/proposals/in-progress/plan.md", "docs/meta/interpreter.md"], []);
+    const decision = reuseDecision(record, [`${PLANS_ACTIVE_DIR}/plan.md`, "docs/meta/interpreter.md"], []);
     assert.equal(decision.reuse, false);
     assert.match(!decision.reuse ? decision.reason : "", /docs\/meta\/interpreter\.md changed since 0123456789ab/);
   });

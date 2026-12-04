@@ -1,6 +1,6 @@
 /**
  * Folds a run checkout's run state into this checkout's, so the token report and the usage forecast
- * keep a full run's history after its worktree is removed (docs/meta/procedures/full-execution.md#running-in-a-worktree).
+ * keep a full run's history after its worktree is removed (docs/meta/procedures/runs.md#running-in-a-worktree).
  *
  *   npm run fold-run-state -- .claude/worktrees/<name>
  *

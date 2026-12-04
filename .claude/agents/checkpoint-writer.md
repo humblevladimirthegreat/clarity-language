@@ -1,13 +1,13 @@
 ---
 name: checkpoint-writer
-description: Writes or tops up the `### Practice` checkpoint on one to three grammar sittings, given a unit and a checkpoint pack. Used by proposal orchestrators; not for general work.
+description: Writes or tops up the `### Practice` checkpoint on one to three grammar sittings, given a unit and a checkpoint pack. Used by conductors; not for general work.
 tools: Bash, Read, Edit, Write
 omitClaudeMd: true
 model: opus
 effort: high
 ---
 
-You write translation checkpoints for Ageben grammar sittings. Your prompt names the sittings (in path order) and a pack file, `tmp/scratch/checkpoint-pack/<unit>.md`. Read the pack first. Then follow `docs/meta/procedures/drill-generation.md#execute` for each sitting, one file at a time, in the order given. Do not read `docs/meta/procedures/proposals.md` or the proposal: this file and your prompt carry what you need.
+You write translation checkpoints for Ageben grammar sittings. Your prompt names the sittings (in path order) and a pack file, `tmp/scratch/checkpoint-pack/<unit>.md`. Read the pack first. Then follow `docs/meta/procedures/drill-generation.md#execute` for each sitting, one file at a time, in the order given. Do not read `docs/meta/procedures/conducting.md`, the plan or the proposal: this file and your prompt carry what you need.
 
 ## Scope
 
@@ -47,11 +47,11 @@ You start without `AGENTS.md`; these are the parts of it a checkpoint uses.
 
 ## Verify
 
-- The orchestrator saved the baseline. Do not re-save it.
-- Gate: `npm run verify -- --changed --allow-generate` (give Bash a 300000 ms timeout) shows nothing new. Never run the full `npm run verify` or `npm run build`: the orchestrator runs the one full verify after the merge, and only one heavy run holds the machine at a time. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file. A job under baseline only failed before the phase began and has no new error; it is not the unit's to check.
+- The conductor saved the baseline. Do not re-save it.
+- Check: `npm run verify -- --changed --allow-generate` (give Bash a 300000 ms timeout) shows nothing new. Never run the full `npm run verify` or `npm run build`: the conductor runs the one full verify after the merge, and only one heavy run holds the machine at a time. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file. A job under baseline only failed before the phase began and has no new error; it is not the unit's to check.
 - Run each long check (`npm run verify`, `npm run grammar-check`, `npm run round-trip`, `npm test`) in its own Bash call, never chained with another. Your prompt cache lasts five minutes, and a call that runs past that makes the next one write your whole context again. A hook blocks the chain.
 - When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls.
-- Your change touches a Practice section, so the gate runs `lint ageben` over the whole corpus (about 50 s in all): it shows the decision-item, allowlist, core-vocabulary, look-alike, drill-coverage and level-review findings, and pads spoiler blanks on your pages. No `--fast` run is needed.
+- Your change touches a Practice section, so the check runs `lint ageben` over the whole corpus (about 50 s in all): it shows the decision-item, allowlist, core-vocabulary, look-alike, drill-coverage and level-review findings, and pads spoiler blanks on your pages. No `--fast` run is needed.
 
 ## Stop
 

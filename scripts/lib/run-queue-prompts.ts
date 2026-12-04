@@ -1,64 +1,74 @@
 /**
- * The one-message prompts `npm run run-queue` gives its agents (docs/meta/procedures/run-queue.md). Each names the
- * agent's checkout and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
+ * The one-message prompts `npm run run-queue` gives its agents (docs/meta/procedures/queues.md). Each names the
+ * agent's worktree and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
  */
-import type { QueueEntry, QueueSettings } from "./run-queue-state.ts";
+import { PLANS_READY_DIR, PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR } from "./plan-paths.ts";
+import { proposalName, type QueueSettings, type Ticket } from "./run-queue-state.ts";
 
 export type PlanAsk =
   | { mode: "plan"; maxPhases: number; fresh: boolean }
   | { mode: "revise"; maxPhases: number; fresh: boolean; issues: string[] }
-  | { mode: "split"; maxPhases: number; fresh: false; issues: string[] };
+  | { mode: "trim"; maxPhases: number; fresh: false; issues: string[] };
 
 export type PlannerPromptArgs = {
   queueFile: string;
-  entry: Pick<QueueEntry, "id" | "brief">;
-  /** The entry planned before this one, whose reports and costs the planner learns from. */
+  ticket: Pick<Ticket, "id" | "proposal" | "part">;
+  /** The ticket planned before this one, whose reports and costs the planner learns from. */
   previous: string | null;
-  settings: Pick<QueueSettings, "standingRequest" | "phaseCost"> & { target: number };
+  settings: Pick<QueueSettings, "standingRequest" | "phasePrice"> & { ceiling: number };
   ask: PlanAsk;
   cwd: string;
   result: string;
 };
 
+/** The ticket in one line: its proposal file and the part to plan. */
+function ticketLine(t: Pick<Ticket, "proposal" | "part">): string {
+  const file = `${PROPOSALS_READY_DIR}/${proposalName(t.proposal)}`;
+  return t.part ? `Proposal \`${file}\`, the part to plan: ${t.part}` : `Proposal \`${file}\`, the whole of it.`;
+}
+
 export function plannerPrompt(a: PlannerPromptArgs): string {
-  const plan = `docs/proposals/ready/${a.entry.id}.md`;
+  const plan = `${PLANS_READY_DIR}/${a.ticket.id}.md`;
+  const proposal = proposalName(a.ticket.proposal);
   const budget = a.ask.fresh
     ? `The window has less than one phase of room now, so plan for a fresh window: at most ${a.ask.maxPhases} phases. The queue will stop before running it.`
-    : `Budget: at most ${a.ask.maxPhases} phases (each forecast at ${a.settings.phaseCost} points of the 7-day window, filling it to ${a.settings.target}%).`;
+    : `Budget: at most ${a.ask.maxPhases} phases (each forecast at ${a.settings.phasePrice} points of the 7-day window, filling it to the ${a.settings.ceiling}% ceiling).`;
   const task =
     a.ask.mode === "plan"
-      ? `Plan queue entry \`${a.entry.id}\` as the queue's planner: write \`${plan}\` and commit it alone.`
+      ? `Plan ticket \`${a.ticket.id}\` as the queue's planner: read the proposal and the part below, write \`${plan}\` and commit it alone.`
       : a.ask.mode === "revise"
-        ? `Revise your plan \`${plan}\` for queue entry \`${a.entry.id}\`, as the plan reviewer asks, and commit the change alone. The reviewer's issues:\n${a.ask.issues.map((i) => `- ${i}`).join("\n")}`
-        : `Split your plan \`${plan}\` for queue entry \`${a.entry.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as the remainder. Commit the change alone. Why:\n${a.ask.issues.map((i) => `- ${i}`).join("\n")}`;
+        ? `Revise your plan \`${plan}\` for ticket \`${a.ticket.id}\`, as the plan checker asks, and commit the change alone. The checker's issues:\n${a.ask.issues.map((i) => `- ${i}`).join("\n")}`
+        : `Trim your plan \`${plan}\` for ticket \`${a.ticket.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as a carryover ticket. Commit the change alone. Why:\n${a.ask.issues.map((i) => `- ${i}`).join("\n")}`;
   return [
     task,
-    `Your checkout is \`${a.cwd}\` (branch \`run/${a.entry.id}\`); the queue file is \`${a.queueFile}\`.`,
-    `Entry brief: ${a.entry.brief}`,
+    `Your worktree is \`${a.cwd}\` (branch \`run/${a.ticket.id}\`); the queue file is \`${a.queueFile}\`.`,
+    `Ticket: ${ticketLine(a.ticket)}`,
     `Standing request (${a.settings.standingRequest.date}): ${a.settings.standingRequest.text}`,
     budget,
-    a.previous ? `The entry before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No entry ran before this one.",
-    `Write your result to \`${a.result}\` as your last act.`,
+    `What does not fit the budget comes back as a carryover ticket for the same proposal: \`"carryover": { "id": "<next plan file name>", "part": "<the part of \`${proposal}\` left to plan>" }\`, or \`null\` when the plan covers the whole ticket.`,
+    `A decision the user must settle: write it into the proposal's **Open decisions**, move the proposal to \`${PROPOSALS_DRAFT_DIR}/\` with \`git mv\`, commit that alone, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`.`,
+    a.previous ? `The ticket before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No ticket ran before this one.",
+    `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": … }\` or the \`blocked\` result above.`,
   ].join("\n\n");
 }
 
-export type ReviewPromptArgs = {
-  entry: Pick<QueueEntry, "id" | "brief">;
+export type CheckPromptArgs = {
+  ticket: Pick<Ticket, "id" | "proposal" | "part">;
   maxPhases: number;
   cwd: string;
   result: string;
-  /** Two plans to compare (a planner trial), or one to review. */
+  /** Two plans to compare (a planner trial), or one to check. */
   plans: [string] | [string, string];
 };
 
-export function reviewPrompt(a: ReviewPromptArgs): string {
+export function checkPrompt(a: CheckPromptArgs): string {
   const what =
     a.plans.length === 2
-      ? `Compare two plans for queue entry \`${a.entry.id}\`, written from the same commit by two planners: plan A is \`${a.plans[0]}\`, plan B is \`${a.plans[1]}\`. Pick the one to run, then review it.`
-      : `Review the plan \`${a.plans[0]}\` for queue entry \`${a.entry.id}\`.`;
+      ? `Compare two plans for ticket \`${a.ticket.id}\`, written from the same commit by two planners: plan A is \`${a.plans[0]}\`, plan B is \`${a.plans[1]}\`. Pick the one to run, then check it.`
+      : `Check the plan \`${a.plans[0]}\` for ticket \`${a.ticket.id}\`.`;
   return [
     what,
-    `Checkout: \`${a.cwd}\`. Entry brief: ${a.entry.brief}`,
+    `Worktree: \`${a.cwd}\`. Ticket: ${ticketLine(a.ticket)} What the plan leaves out must be in its carryover ticket.`,
     `The plan may have at most ${a.maxPhases} phases.`,
     `Write your result to \`${a.result}\` as your last act.`,
   ].join("\n\n");
@@ -66,15 +76,15 @@ export function reviewPrompt(a: ReviewPromptArgs): string {
 
 export function mergerPrompt(id: string, cwd: string, result: string): string {
   return [
-    `Rebase the branch \`run/${id}\` onto \`main\` in the run checkout \`${cwd}\`, which a plain \`git rebase main\` could not do without conflicts.`,
+    `Rebase the branch \`run/${id}\` onto \`main\` in the run worktree \`${cwd}\`, which a plain \`git rebase main\` could not do without conflicts.`,
     `Write your result to \`${result}\` as your last act.`,
   ].join("\n\n");
 }
 
-export function runReviewerPrompt(id: string, sessions: string[], inefficient: string[]): string {
+export function retroPrompt(id: string, sessions: string[], inefficient: string[]): string {
   return [
-    `Review the full run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session.`,
-    `Session ids (planners, plan reviewers, phase executors, merger): ${sessions.join(", ")}`,
+    `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session.`,
+    `Session ids (planners, plan checkers, conductors, merger): ${sessions.join(", ")}`,
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
   ].join("\n\n");
 }

@@ -1,21 +1,21 @@
-// Plans and runs the entries of a queue one after another, unattended (docs/meta/procedures/run-queue.md).
+// Plans and runs the tickets of a queue one after another, unattended (docs/meta/procedures/queues.md).
 //
-// Run: npm run run-queue -- <queue> [--resume] [--target PERCENT] [--plans N]   run the queue from its first entry not done
+// Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N]   run the queue from its first ticket not done
 //      npm run run-queue -- <queue> --stop        ask a running queue to stop gracefully
-//      npm run run-queue -- <queue> --status      print each entry's stage and any stop
-//   <queue>    a queue file under docs/proposals/queues/, by name (`grammar-tables`) or path
-//   --resume   clear the stop recorded on the current entry and carry on
-//   --target   the share of the 7-day window the queue may fill, for this run: the planner plans to it, and a plan
-//              whose forecast would pass it does not start. Overrides the queue file's `target`.
-//   A run needs --plans, --target, or the queue file's `target`; with only --plans the target is 98.
-//   --plans    merge at most N plans in this run, then exit 0 before planning the next entry; no stop is recorded.
-//              No cap when absent (needs --target or the queue file target). The window gates still stop the queue sooner when they would.
+//      npm run run-queue -- <queue> --status      print each ticket's status and any stop
+//   <queue>    a queue file in the queues folder (QUEUES_DIR of scripts/lib/plan-paths.ts), by name (`grammar-tables`) or path
+//   --resume   clear the stop recorded on the current ticket and carry on
+//   --ceiling  the share of the 7-day window the queue may fill, for this run: the planner plans to it, and a plan
+//              whose forecast would pass it does not start. Overrides the queue file's `ceiling`.
+//   A run needs --plans, --ceiling, or the queue file's `ceiling`; with only --plans the ceiling is 98.
+//   --plans    merge at most N plans in this run, then exit 0 before planning the next ticket; no stop is recorded.
+//              No cap when absent (needs --ceiling or the queue file ceiling). The budget checks still stop the queue sooner when they would.
 //
-// For each entry: make the run checkout, plan (the planner agent, with a planner trial while one is pending),
-// review the plan, gate the whole plan on the 7-day window, run each phase through `phase-exec` with the
-// runner's usage gate and checks, then rebase, merge into main, fold the run state, remove the checkout and
-// start the run reviewer. Any stop records its reason in the queue file, commits it, and exits 3; `--resume`
-// clears the stop and carries on from where the entry stood.
+// For each ticket: make the run worktree, plan the ticket's proposal or part (the planner agent, with a planner
+// trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
+// through `conduct` with the runner's phase budget check and checks, then rebase, merge into main, fold the
+// run state, remove the worktree and start the retro. Any stop records its reason in the queue file, commits it,
+// and exits 3; `--resume` clears the stop and carries on from where the ticket stood.
 //
 // Graceful stop: the first SIGINT or SIGTERM (or `--stop`, which sends SIGTERM to the pid in the lock file) lets
 // the running phase or agent finish, then stops before anything new starts. A second one ends every child
@@ -25,17 +25,18 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { mergerPrompt, plannerPrompt, reviewPrompt, runReviewerPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
+import { PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR, RUN_STATE_DIR, newPlanFile, planFile, proposalFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
+import { checkPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
 import {
-  checkoutPath,
   git,
   killActive,
-  makeCheckout,
+  makeWorktree,
   npmRun,
   readUsage,
   resultPath,
   runAgent,
   runPhase,
+  worktreePath,
   type AgentLaunch,
   type AgentRun,
   type Git,
@@ -43,24 +44,26 @@ import {
   type Reading,
 } from "./lib/run-queue-procs.ts";
 import {
-  DEFAULT_TARGET,
+  DEFAULT_CEILING,
   PHASE_LIMIT,
   blockingDirtyPaths,
   buildReads,
-  insertAfter,
+  insertCarryover,
   loadQueue,
-  nextEntry,
+  nextTicket,
   phaseForecast,
+  planBudgetCheck,
   planPhases,
   plannerBudget,
+  proposalName,
   reportInefficient,
   reportOutcome,
   reportUnits,
   saveQueue,
-  validTarget,
-  wholePlanGate,
+  validCeiling,
+  type Carryover,
   type Queue,
-  type QueueEntry,
+  type Ticket,
 } from "./lib/run-queue-state.ts";
 
 /** Everything the loop does outside its own state, so a test can put fakes in its place. */
@@ -71,8 +74,8 @@ export type Deps = {
   now(): Date;
   log(line: string): void;
   usage(cwd: string, label: string): Reading | null;
-  checkout(id: string): string;
-  makeCheckout(id: string): Git;
+  worktree(id: string): string;
+  makeWorktree(id: string): Git;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   phase(cwd: string, id: string, phase: string, rest: boolean): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): Git;
@@ -81,78 +84,73 @@ export type Deps = {
   stopRequested(): boolean;
 };
 
-type PlannerResult = { outcome: "planned" | "blocked"; remainder?: { id: string; brief: string } | null; blocking?: string };
-type ReviewResult = { verdict: "pass" | "revise"; issues?: string[]; winner?: "A" | "B"; reason?: string };
+type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; blocking?: string };
+type CheckResult = { verdict: "pass" | "revise"; issues?: string[]; winner?: "A" | "B"; reason?: string };
 type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
 class Stop extends Error {}
 
-const PLAN_DIRS = ["ready", "in-progress"];
-
-/** The plan's text in a checkout, from ready/ or in-progress/; null once it was deleted or turned back into an idea. */
+/** The plan's text in a worktree, ready or active; null once it was deleted. */
 function planText(cwd: string, id: string): string | null {
-  for (const dir of PLAN_DIRS) {
-    const file = join(cwd, "docs", "proposals", dir, `${id}.md`);
-    if (existsSync(file)) return readFileSync(file, "utf8");
-  }
-  return null;
+  const file = planFile(cwd, id);
+  return file === null ? null : readFileSync(file, "utf8");
 }
 
 export class QueueRun {
   private queue: Queue;
   private readonly name: string;
   private resume: boolean;
-  private readonly target: number;
+  private readonly ceiling: number;
   private readonly plans: number;
 
   /**
-   * `target` (the `--target` option) overrides the queue file's target for this run; neither given means 98%.
-   * `plans` (the `--plans` option) caps the entries merged in this run; absent means no cap.
+   * `ceiling` (the `--ceiling` option) overrides the queue file's ceiling for this run; neither given means 98%.
+   * `plans` (the `--plans` option) caps the tickets merged in this run; absent means no cap.
    */
   constructor(
     private readonly deps: Deps,
-    options: { resume: boolean; target?: number; plans?: number },
+    options: { resume: boolean; ceiling?: number; plans?: number },
   ) {
     this.queue = loadQueue(deps.queueFile);
     this.name = basename(deps.queueFile).replace(/\.json$/, "");
     this.resume = options.resume;
-    this.target = options.target ?? this.queue.settings.target ?? DEFAULT_TARGET;
+    this.ceiling = options.ceiling ?? this.queue.settings.ceiling ?? DEFAULT_CEILING;
     this.plans = options.plans ?? Infinity;
   }
 
-  /** The phase cost and the target the planner's budget and the whole-plan gate use. */
-  private get limits(): { phaseCost: number; target: number } {
-    return { phaseCost: this.queue.settings.phaseCost, target: this.target };
+  /** The phase price and the ceiling the planner's budget and the plan budget check use. */
+  private get limits(): { phasePrice: number; ceiling: number } {
+    return { phasePrice: this.queue.settings.phasePrice, ceiling: this.ceiling };
   }
 
-  /** Runs entries until the queue is done or `plans` entries have merged (0), or it stops (3). */
+  /** Runs tickets until the queue is done or `plans` tickets have merged (0), or it stops (3). */
   async run(): Promise<number> {
     let merged = 0;
     for (;;) {
-      const entry = nextEntry(this.queue);
-      if (!entry) {
-        this.deps.log(`run-queue: ${this.name} done, every entry merged`);
+      const ticket = nextTicket(this.queue);
+      if (!ticket) {
+        this.deps.log(`run-queue: ${this.name} done, every ticket merged`);
         return 0;
       }
-      // Checked before the next entry's stop too, so a stopped entry is left as it is.
+      // Checked before the next ticket's stop too, so a stopped ticket is left as it is.
       if (merged >= this.plans) {
-        this.deps.log(`run-queue: ${merged} plan(s) merged, the --plans limit; ${entry.id} is next`);
+        this.deps.log(`run-queue: ${merged} plan(s) merged, the --plans limit; ${ticket.id} is next`);
         return 0;
       }
       let resumed = false;
-      if (entry.stop) {
+      if (ticket.stop) {
         if (!this.resume) {
-          this.deps.log(`run-queue: ${entry.id} is stopped (${entry.stop.reason}); answer it, then run again with --resume`);
+          this.deps.log(`run-queue: ${ticket.id} is stopped (${ticket.stop.reason}); answer it, then run again with --resume`);
           return 3;
         }
-        this.deps.log(`run-queue: resuming ${entry.id} at stage ${entry.stage} (was: ${entry.stop.reason})`);
-        delete entry.stop;
+        this.deps.log(`run-queue: resuming ${ticket.id} at status ${ticket.status} (was: ${ticket.stop.reason})`);
+        delete ticket.stop;
         this.resume = false;
         resumed = true;
         this.save();
       }
       try {
-        await this.advance(entry, resumed);
+        await this.advance(ticket, resumed);
         merged++;
       } catch (e) {
         if (e instanceof Stop) return 3;
@@ -173,85 +171,85 @@ export class QueueRun {
   }
 
   /** Records a stop, moves a started run's state into git, commits the queue file and ends the loop. */
-  private stop(entry: QueueEntry, reason: string): never {
-    entry.stop = { reason, at: this.deps.now().toISOString() };
+  private stop(ticket: Ticket, reason: string): never {
+    ticket.stop = { reason, at: this.deps.now().toISOString() };
     // A merging run's proposal is already consolidated, so its run state would land on main: only a running one moves.
-    if (entry.stage === "running") this.moveRunState(entry);
+    if (ticket.status === "running") this.moveRunState(ticket);
     this.save();
-    this.commitQueue(`stopped at ${entry.id}: ${reason}`);
-    this.deps.log(`run-queue: STOPPED at ${entry.id} (${entry.stage}): ${reason}`);
+    this.commitQueue(`stopped at ${ticket.id}: ${reason}`);
+    this.deps.log(`run-queue: STOPPED at ${ticket.id} (${ticket.status}): ${reason}`);
     this.deps.log(`run-queue: resume with npm run run-queue -- ${this.name} --resume`);
     throw new Stop(reason);
   }
 
   /** The graceful stop: between steps, never inside one. */
-  private checkStop(entry: QueueEntry, next: string): void {
-    if (this.deps.stopRequested()) this.stop(entry, `stopped on request, before ${next}`);
+  private checkStop(ticket: Ticket, next: string): void {
+    if (this.deps.stopRequested()) this.stop(ticket, `stopped on request, before ${next}`);
   }
 
-  /** The stopping-early move (docs/meta/procedures/full-execution.md#stopping-early), on the run branch. */
-  private moveRunState(entry: QueueEntry): void {
-    const cwd = this.deps.checkout(entry.id);
+  /** The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch. */
+  private moveRunState(ticket: Ticket): void {
+    const cwd = this.deps.worktree(ticket.id);
     const reports = join(cwd, "tmp", "state", "full-runs");
     if (!existsSync(reports)) return;
-    const mine = readdirSync(reports).filter((f) => f.startsWith(`${entry.id}-phase-`) && f.endsWith(".md"));
+    const mine = readdirSync(reports).filter((f) => f.startsWith(`${ticket.id}-phase-`) && f.endsWith(".md"));
     if (!mine.length) return;
-    const dest = join(cwd, "docs", "proposals", "run-state", entry.id);
+    const dest = runStateDir(cwd, ticket.id);
     mkdirSync(dest, { recursive: true });
     const moved = mine.map((f) => {
       renameSync(join(reports, f), join(dest, f));
-      return join("docs", "proposals", "run-state", entry.id, f);
+      return relative(cwd, join(dest, f));
     });
     const log = join(cwd, "tmp", "state", "full-runs.jsonl");
     if (existsSync(log)) {
       const lines = readFileSync(log, "utf8")
         .split("\n")
-        .filter((l) => l.includes(`"proposal":"${entry.id}.md"`));
+        .filter((l) => l.includes(`"proposal":"${ticket.id}.md"`));
       appendFileSync(join(dest, "full-runs.jsonl"), lines.map((l) => `${l}\n`).join(""));
-      moved.push(join("docs", "proposals", "run-state", entry.id, "full-runs.jsonl"));
+      moved.push(relative(cwd, join(dest, "full-runs.jsonl")));
     }
     this.deps.git(cwd, "add", "--", ...moved);
-    this.deps.git(cwd, "commit", "-m", `run state of ${entry.id}.md, stopped by the queue [skip-cd]`, "--", ...moved);
+    this.deps.git(cwd, "commit", "-m", `run state of ${ticket.id}.md, stopped by the queue [skip-cd]`, "--", ...moved);
   }
 
-  private async advance(entry: QueueEntry, resumed: boolean): Promise<void> {
-    if (entry.stage === "todo") await this.plan(entry);
-    if (entry.stage === "planned") await this.gate(entry, resumed);
-    if (entry.stage === "running") await this.runPhases(entry);
-    if (entry.stage === "merging") await this.merge(entry);
+  private async advance(ticket: Ticket, resumed: boolean): Promise<void> {
+    if (ticket.status === "todo") await this.plan(ticket);
+    if (ticket.status === "planned") await this.checkPlanBudget(ticket, resumed);
+    if (ticket.status === "running") await this.runPhases(ticket);
+    if (ticket.status === "merging") await this.merge(ticket);
   }
 
-  private previousId(entry: QueueEntry): string | null {
-    const i = this.queue.entries.indexOf(entry);
-    return i > 0 ? this.queue.entries[i - 1]!.id : null;
+  private previousId(ticket: Ticket): string | null {
+    const i = this.queue.tickets.indexOf(ticket);
+    return i > 0 ? this.queue.tickets[i - 1]!.id : null;
   }
 
-  private planner(entry: QueueEntry, ask: PlanAsk, model: string, cwd: string, tag?: string): Promise<AgentRun> {
+  private planner(ticket: Ticket, ask: PlanAsk, model: string, cwd: string, tag?: string): Promise<AgentRun> {
     const s = this.queue.settings;
     const prompt = plannerPrompt({
       queueFile: this.deps.queueFile,
-      entry,
-      previous: this.previousId(entry),
+      ticket,
+      previous: this.previousId(ticket),
       settings: { ...s, ...this.limits },
       ask,
       cwd,
-      result: resultPath(cwd, { id: entry.id, role: "planner", tag }),
+      result: resultPath(cwd, { id: ticket.id, role: "planner", tag }),
     });
-    return this.deps.agent({ role: "planner", id: entry.id, tag, model, effort: s.planner.effort, prompt, cwd });
+    return this.deps.agent({ role: "planner", id: ticket.id, tag, model, effort: s.planner.effort, prompt, cwd });
   }
 
-  private async review(entry: QueueEntry, cwd: string, maxPhases: number, plans: [string] | [string, string], tag?: string): Promise<ReviewResult | null> {
+  private async checkPlan(ticket: Ticket, cwd: string, maxPhases: number, plans: [string] | [string, string], tag?: string): Promise<CheckResult | null> {
     const s = this.queue.settings;
-    const result = resultPath(cwd, { id: entry.id, role: "plan-reviewer", tag });
-    const run = await this.deps.agent({ role: "plan-reviewer", id: entry.id, tag, model: s.reviewer.model, effort: s.reviewer.effort, cwd, prompt: reviewPrompt({ entry, maxPhases, cwd, result, plans }) });
-    this.session(entry, run.session);
-    const r = run.result as ReviewResult | null;
+    const result = resultPath(cwd, { id: ticket.id, role: "plan-checker", tag });
+    const run = await this.deps.agent({ role: "plan-checker", id: ticket.id, tag, model: s.checker.model, effort: s.checker.effort, cwd, prompt: checkPrompt({ ticket, maxPhases, cwd, result, plans }) });
+    this.session(ticket, run.session);
+    const r = run.result as CheckResult | null;
     return r && (r.verdict === "pass" || r.verdict === "revise") ? r : null;
   }
 
-  private session(entry: QueueEntry, session: string | null): void {
+  private session(ticket: Ticket, session: string | null): void {
     if (!session) return;
-    (entry.sessions ??= []).push(session);
+    (ticket.sessions ??= []).push(session);
   }
 
   private planned(run: AgentRun, cwd: string, id: string): PlannerResult | null {
@@ -261,52 +259,64 @@ export class QueueRun {
     return r;
   }
 
-  /** Plans the entry: trial or single planner, then the review with one revision, then the remainder. */
-  private async plan(entry: QueueEntry): Promise<void> {
-    this.checkStop(entry, "planning");
-    const made = this.deps.makeCheckout(entry.id);
-    if (!made.ok) this.stop(entry, `could not make the run checkout: ${made.out}`);
-    const cwd = this.deps.checkout(entry.id);
-    const reading = this.deps.usage(cwd, `before ${entry.id}.md planning`);
-    if (!reading) this.stop(entry, "the usage reading failed before planning");
+  /** Plans the ticket: trial or single planner, then the plan check with one revision, then the carryover ticket. */
+  private async plan(ticket: Ticket): Promise<void> {
+    this.checkStop(ticket, "planning");
+    this.checkProposalReady(ticket);
+    const made = this.deps.makeWorktree(ticket.id);
+    if (!made.ok) this.stop(ticket, `could not make the run worktree: ${made.out}`);
+    const cwd = this.deps.worktree(ticket.id);
+    const reading = this.deps.usage(cwd, `before ${ticket.id}.md planning`);
+    if (!reading) this.stop(ticket, "the usage reading failed before planning");
     const budget = plannerBudget(reading.used, this.limits);
     const ask: PlanAsk = { mode: "plan", ...budget };
     const s = this.queue.settings;
     let result: PlannerResult;
-    if (s.trial?.status === "pending") result = await this.trial(entry, cwd, ask, s.trial.models);
+    if (s.trial?.status === "pending") result = await this.trial(ticket, cwd, ask, s.trial.models);
     else {
-      const run = await this.planner(entry, ask, s.planner.model, cwd);
-      this.session(entry, run.session);
-      const r = this.planned(run, cwd, entry.id);
-      if (!r) this.stop(entry, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
+      const run = await this.planner(ticket, ask, s.planner.model, cwd);
+      this.session(ticket, run.session);
+      const r = this.planned(run, cwd, ticket.id);
+      if (!r) this.stop(ticket, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
       result = r;
     }
-    if (result.outcome === "blocked") this.stop(entry, `blocking decision before the first phase: ${result.blocking ?? "see the planner's log"}`);
-    result = await this.reviewed(entry, cwd, ask, result);
-    this.accept(entry, cwd, result);
+    if (result.outcome === "blocked") {
+      const where = `${PROPOSALS_DRAFT_DIR}/${proposalName(ticket.proposal)}`;
+      this.stop(ticket, `blocking decision before the first phase, in the proposal's Open decisions (\`${where}\` on run/${ticket.id}): ${result.blocking ?? "see the planner's log"}`);
+    }
+    result = await this.checked(ticket, cwd, ask, result);
+    this.accept(ticket, cwd, result);
     // Pairs with the `before` reading, so `usage-window --deltas` shows what planning cost.
-    this.deps.usage(cwd, `after ${entry.id}.md planning`);
+    this.deps.usage(cwd, `after ${ticket.id}.md planning`);
   }
 
-  /** Two planners from one commit; the reviewer picks, and the queue keeps the winner's model. */
-  private async trial(entry: QueueEntry, cwd: string, ask: PlanAsk, models: [string, string]): Promise<PlannerResult> {
-    const trialId = `${entry.id}-trial`;
-    const made = this.deps.makeCheckout(trialId);
-    if (!made.ok) this.stop(entry, `could not make the trial checkout: ${made.out}`);
-    const trialCwd = this.deps.checkout(trialId);
-    const [a, b] = await Promise.all([this.planner(entry, ask, models[0], cwd, "a"), this.planner(entry, ask, models[1], trialCwd, "b")]);
-    this.session(entry, a.session);
-    this.session(entry, b.session);
-    const ra = this.planned(a, cwd, entry.id);
-    const rb = this.planned(b, trialCwd, entry.id);
+  /** A ticket names a ready proposal: stops when the main checkout has the ticket's proposal in no folder or only in draft. */
+  private checkProposalReady(ticket: Ticket): void {
+    const file = proposalFile(this.deps.root, ticket.proposal);
+    if (file !== null && dirname(file) === join(this.deps.root, PROPOSALS_READY_DIR)) return;
+    const where = file === null ? "no proposal folder has it" : `it is in ${relative(this.deps.root, dirname(file))}/`;
+    this.stop(ticket, `the proposal \`${proposalName(ticket.proposal)}\` is not in ${PROPOSALS_READY_DIR}/ (${where}): settle its open decisions and move it there, or fix the ticket's \`proposal\``);
+  }
+
+  /** Two planners from one commit; the plan checker picks, and the queue keeps the winner's model. */
+  private async trial(ticket: Ticket, cwd: string, ask: PlanAsk, models: [string, string]): Promise<PlannerResult> {
+    const trialId = `${ticket.id}-trial`;
+    const made = this.deps.makeWorktree(trialId);
+    if (!made.ok) this.stop(ticket, `could not make the trial worktree: ${made.out}`);
+    const trialCwd = this.deps.worktree(trialId);
+    const [a, b] = await Promise.all([this.planner(ticket, ask, models[0], cwd, "a"), this.planner(ticket, ask, models[1], trialCwd, "b")]);
+    this.session(ticket, a.session);
+    this.session(ticket, b.session);
+    const ra = this.planned(a, cwd, ticket.id);
+    const rb = this.planned(b, trialCwd, ticket.id);
     const okA = ra?.outcome === "planned";
     const okB = rb?.outcome === "planned";
     let winner: "A" | "B";
     let reason: string;
     if (okA && okB) {
-      const plans: [string, string] = [join(cwd, "docs", "proposals", "ready", `${entry.id}.md`), join(trialCwd, "docs", "proposals", "ready", `${entry.id}.md`)];
-      const verdict = await this.review(entry, cwd, ask.maxPhases, plans, "trial");
-      if (!verdict?.winner) this.stop(entry, "the planner trial's reviewer picked no plan");
+      const plans: [string, string] = [newPlanFile(cwd, ticket.id), newPlanFile(trialCwd, ticket.id)];
+      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, plans, "trial");
+      if (!verdict?.winner) this.stop(ticket, "the planner trial's plan checker picked no plan");
       winner = verdict.winner;
       reason = verdict.reason ?? "";
     } else if (okA || okB) {
@@ -315,7 +325,7 @@ export class QueueRun {
     } else {
       const blocked = ra?.outcome === "blocked" ? ra : rb;
       if (blocked?.outcome === "blocked") return blocked;
-      this.stop(entry, "neither trial planner wrote a plan");
+      this.stop(ticket, "neither trial planner wrote a plan");
     }
     if (winner === "B") this.deps.git(cwd, "reset", "--hard", `run/${trialId}`);
     this.deps.git(this.deps.root, "worktree", "remove", "--force", trialCwd);
@@ -324,199 +334,199 @@ export class QueueRun {
     this.queue.settings.trial = { status: "done", winner: model, date: this.deps.now().toISOString().slice(0, 10), reason };
     this.queue.settings.planner.model = model;
     this.save();
-    this.commitQueue(`planner trial on ${entry.id}: ${model} (${reason})`);
-    this.deps.log(`run-queue: planner trial on ${entry.id}: ${model} wins (${reason})`);
+    this.commitQueue(`planner trial on ${ticket.id}: ${model} (${reason})`);
+    this.deps.log(`run-queue: planner trial on ${ticket.id}: ${model} wins (${reason})`);
     return (winner === "A" ? ra : rb)!;
   }
 
-  /** The review, with one revision on `revise`; stops on a second `revise`. */
-  private async reviewed(entry: QueueEntry, cwd: string, ask: PlanAsk, first: PlannerResult): Promise<PlannerResult> {
+  /** The plan check, with one revision on `revise`; stops on a second `revise`. */
+  private async checked(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult): Promise<PlannerResult> {
     let result = first;
-    const plan = join(cwd, "docs", "proposals", "ready", `${entry.id}.md`);
+    const plan = planFile(cwd, ticket.id) ?? newPlanFile(cwd, ticket.id);
     for (let round = 0; ; round++) {
-      this.checkStop(entry, "the plan review");
-      const verdict = await this.review(entry, cwd, ask.maxPhases, [plan], round ? `r${round}` : undefined);
-      if (!verdict) this.stop(entry, "the plan reviewer wrote no verdict");
+      this.checkStop(ticket, "the plan check");
+      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, [plan], round ? `r${round}` : undefined);
+      if (!verdict) this.stop(ticket, "the plan checker wrote no verdict");
       if (verdict.verdict === "pass") return result;
-      if (round >= 1) this.stop(entry, `the plan still fails review after one revision: ${(verdict.issues ?? []).join("; ")}`);
-      const run = await this.planner(entry, { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: verdict.issues ?? [] }, this.queue.settings.planner.model, cwd, "revise");
-      this.session(entry, run.session);
-      const r = this.planned(run, cwd, entry.id);
-      if (!r || r.outcome !== "planned") this.stop(entry, `the planner's revision failed (log ${run.log})`);
-      result = { ...r, remainder: r.remainder === undefined ? result.remainder : r.remainder };
+      if (round >= 1) this.stop(ticket, `the plan still fails the plan check after one revision: ${(verdict.issues ?? []).join("; ")}`);
+      const run = await this.planner(ticket, { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: verdict.issues ?? [] }, this.queue.settings.planner.model, cwd, "revise");
+      this.session(ticket, run.session);
+      const r = this.planned(run, cwd, ticket.id);
+      if (!r || r.outcome !== "planned") this.stop(ticket, `the planner's revision failed (log ${run.log})`);
+      result = { ...r, carryover: r.carryover === undefined ? result.carryover : r.carryover };
     }
   }
 
-  /** Takes a reviewed plan: its phases, and its remainder as the next entry. */
-  private accept(entry: QueueEntry, cwd: string, result: PlannerResult): void {
-    const phases = planPhases(planText(cwd, entry.id) ?? "");
-    if (!phases.length) this.stop(entry, "the plan has no phase list `npm run brief` can read");
-    entry.phases = phases.map((p) => p.name);
-    entry.phase = entry.phases[0];
-    entry.rest = false;
-    entry.stage = "planned";
+  /** Takes a checked plan: its phases, and its carryover ticket as the next ticket. */
+  private accept(ticket: Ticket, cwd: string, result: PlannerResult): void {
+    const phases = planPhases(planText(cwd, ticket.id) ?? "");
+    if (!phases.length) this.stop(ticket, "the plan has no phase list `npm run brief` can read");
+    ticket.phases = phases.map((p) => p.name);
+    ticket.phase = ticket.phases[0];
+    ticket.rest = false;
+    ticket.status = "planned";
     let note = `${phases.length} phase(s)`;
-    if (result.remainder?.id && result.remainder.brief) {
-      const added = insertAfter(this.queue, entry.id, result.remainder);
-      note += `, remainder queued as ${added.id}`;
+    if (result.carryover?.id && result.carryover.part) {
+      const added = insertCarryover(this.queue, ticket.id, result.carryover);
+      note += `, carryover ticket queued as ${added.id}`;
     }
     this.save();
-    this.commitQueue(`planned ${entry.id}: ${note}`);
-    this.deps.log(`run-queue: planned ${entry.id}: ${note}`);
+    this.commitQueue(`planned ${ticket.id}: ${note}`);
+    this.deps.log(`run-queue: planned ${ticket.id}: ${note}`);
   }
 
-  /** The whole-plan gate; splits once when part of the plan would fit, and stops when not even one phase does. */
-  private async gate(entry: QueueEntry, resumed: boolean): Promise<void> {
-    const cwd = this.deps.checkout(entry.id);
-    if (resumed && !this.deps.git(this.deps.root, "merge-base", "--is-ancestor", "main", `run/${entry.id}`).ok) {
+  /** The plan budget check; trims the plan once when part of it would fit, and stops when not even one phase does. */
+  private async checkPlanBudget(ticket: Ticket, resumed: boolean): Promise<void> {
+    const cwd = this.deps.worktree(ticket.id);
+    if (resumed && !this.deps.git(this.deps.root, "merge-base", "--is-ancestor", "main", `run/${ticket.id}`).ok) {
       if (!this.deps.git(cwd, "rebase", "main").ok) {
         this.deps.git(cwd, "rebase", "--abort");
-        this.stop(entry, "main moved while the queue was stopped, and the plan does not rebase onto it cleanly");
+        this.stop(ticket, "main moved while the queue was stopped, and the plan does not rebase onto it cleanly");
       }
-      const budget = plannerBudget(this.deps.usage(cwd, `before ${entry.id}.md review`)?.used ?? 0, this.limits);
-      const r = await this.reviewed(entry, cwd, { mode: "plan", ...budget }, { outcome: "planned" });
-      this.accept(entry, cwd, r);
+      const budget = plannerBudget(this.deps.usage(cwd, `before ${ticket.id}.md plan check`)?.used ?? 0, this.limits);
+      const r = await this.checked(ticket, cwd, { mode: "plan", ...budget }, { outcome: "planned" });
+      this.accept(ticket, cwd, r);
     }
     for (;;) {
-      this.checkStop(entry, "the run");
-      const reading = this.deps.usage(cwd, `before ${entry.id}.md run`);
-      if (!reading) this.stop(entry, "the usage reading failed before the run");
-      const phases = entry.phases ?? [];
-      const g = wholePlanGate(reading.used, phases.length, this.limits);
+      this.checkStop(ticket, "the run");
+      const reading = this.deps.usage(cwd, `before ${ticket.id}.md run`);
+      if (!reading) this.stop(ticket, "the usage reading failed before the run");
+      const phases = ticket.phases ?? [];
+      const g = planBudgetCheck(reading.used, phases.length, this.limits);
       if (g.fits) break;
-      const why = `${phases.length} phase(s) forecast at ${g.forecast} points; the 7-day window is at ${reading.used}%, target ${this.limits.target}%`;
-      if (g.room < 1 || entry.resplit) this.stop(entry, `window: ${why}. The plan is kept; resume after the window frees up`);
-      entry.resplit = true;
+      const why = `${phases.length} phase(s) forecast at ${g.forecast} points; the 7-day window is at ${reading.used}%, ceiling ${this.limits.ceiling}%`;
+      if (g.room < 1 || ticket.trimmed) this.stop(ticket, `window: ${why}. The plan is kept; resume after the window frees up`);
+      ticket.trimmed = true;
       this.save();
-      const run = await this.planner(entry, { mode: "split", maxPhases: g.room, fresh: false, issues: [why] }, this.queue.settings.planner.model, cwd, "split");
-      this.session(entry, run.session);
-      const r = this.planned(run, cwd, entry.id);
-      if (!r || r.outcome !== "planned") this.stop(entry, `the planner could not split the plan (log ${run.log})`);
-      const reviewed = await this.reviewed(entry, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r);
-      this.accept(entry, cwd, reviewed);
+      const run = await this.planner(ticket, { mode: "trim", maxPhases: g.room, fresh: false, issues: [why] }, this.queue.settings.planner.model, cwd, "trim");
+      this.session(ticket, run.session);
+      const r = this.planned(run, cwd, ticket.id);
+      if (!r || r.outcome !== "planned") this.stop(ticket, `the planner could not trim the plan (log ${run.log})`);
+      const checked = await this.checked(ticket, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r);
+      this.accept(ticket, cwd, checked);
     }
-    entry.stage = "running";
+    ticket.status = "running";
     this.save();
   }
 
-  private earlierCosts(entry: QueueEntry) {
-    return this.queue.entries.filter((e) => e !== entry).flatMap((e) => e.costs ?? []);
+  private earlierCosts(ticket: Ticket) {
+    return this.queue.tickets.filter((e) => e !== ticket).flatMap((e) => e.costs ?? []);
   }
 
-  /** Each phase through `phase-exec`, as the runner does it (docs/meta/procedures/full-execution.md#after-each-phase). */
-  private async runPhases(entry: QueueEntry): Promise<void> {
-    const cwd = this.deps.checkout(entry.id);
-    let split = false;
+  /** Each phase through `conduct`, as the runner does it (docs/meta/procedures/runs.md#after-each-phase). */
+  private async runPhases(ticket: Ticket): Promise<void> {
+    const cwd = this.deps.worktree(ticket.id);
+    let partial = false;
     for (;;) {
-      const text = planText(cwd, entry.id);
+      const text = planText(cwd, ticket.id);
       if (text === null) {
-        entry.stage = "merging";
+        ticket.status = "merging";
         this.save();
         return;
       }
       const phases = planPhases(text);
-      const at = phases.findIndex((p) => p.name === entry.phase);
-      if (at < 0) this.stop(entry, `the plan has no phase ${entry.phase} any more`);
+      const at = phases.findIndex((p) => p.name === ticket.phase);
+      if (at < 0) this.stop(ticket, `the plan has no phase ${ticket.phase} any more`);
       const phase = phases[at]!;
-      // A graceful stop lets a split phase finish its rest: only a new phase waits.
-      if (!split) this.checkStop(entry, `phase ${phase.name}`);
-      split = false;
-      const before = this.deps.usage(cwd, `before ${entry.id}.md phase ${phase.name}`);
-      if (!before) this.stop(entry, `the usage reading failed before phase ${phase.name}`);
-      const forecast = phaseForecast(phase.units, entry.costs ?? [], this.earlierCosts(entry));
-      if (before.used + forecast >= PHASE_LIMIT) this.stop(entry, `usage gate: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points`);
-      this.deps.log(`run-queue: ${entry.id} phase ${phase.name}${entry.rest ? " (rest)" : ""} starts; 7d ${before.used}%`);
-      const run = await this.deps.phase(cwd, entry.id, phase.name, entry.rest ?? false);
-      this.session(entry, run.session);
-      entry.rest = true;
+      // A graceful stop lets a partial phase finish its rest: only a new phase waits.
+      if (!partial) this.checkStop(ticket, `phase ${phase.name}`);
+      partial = false;
+      const before = this.deps.usage(cwd, `before ${ticket.id}.md phase ${phase.name}`);
+      if (!before) this.stop(ticket, `the usage reading failed before phase ${phase.name}`);
+      const forecast = phaseForecast(phase.units, ticket.costs ?? [], this.earlierCosts(ticket));
+      if (before.used + forecast >= PHASE_LIMIT) this.stop(ticket, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points`);
+      this.deps.log(`run-queue: ${ticket.id} phase ${phase.name}${ticket.rest ? " (rest)" : ""} starts; 7d ${before.used}%`);
+      const run = await this.deps.phase(cwd, ticket.id, phase.name, ticket.rest ?? false);
+      this.session(ticket, run.session);
+      ticket.rest = true;
       this.save();
-      const after = this.deps.usage(cwd, `after ${entry.id}.md phase ${phase.name}`);
-      if (!run.ok || run.report === null) this.stop(entry, `phase ${phase.name} failed: ${run.line}`);
-      if (after && after.resetsAt === before.resetsAt) (entry.costs ??= []).push({ phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used });
-      const dirty = blockingDirtyPaths(this.deps.git(cwd, "status", "--short").out, entry.id, planText(cwd, entry.id) ?? text);
-      if (dirty.length) this.stop(entry, `the run checkout is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
+      const after = this.deps.usage(cwd, `after ${ticket.id}.md phase ${phase.name}`);
+      if (!run.ok || run.report === null) this.stop(ticket, `phase ${phase.name} failed: ${run.line}`);
+      if (after && after.resetsAt === before.resetsAt) (ticket.costs ??= []).push({ phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used });
+      const dirty = blockingDirtyPaths(this.deps.git(cwd, "status", "--short").out, ticket.id, planText(cwd, ticket.id) ?? text);
+      if (dirty.length) this.stop(ticket, `the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
       const outcome = reportOutcome(run.report);
-      if (outcome === null) this.stop(entry, `the report of phase ${phase.name} has no Outcome`);
-      if (outcome === "STOPPED") this.stop(entry, `phase ${phase.name} STOPPED; read its report in docs/proposals/run-state/${entry.id}/`);
-      this.deps.log(`run-queue: ${entry.id} phase ${phase.name} ${outcome}`);
-      if (outcome === "SPLIT") {
-        split = true;
+      if (outcome === null) this.stop(ticket, `the report of phase ${phase.name} has no Outcome`);
+      if (outcome === "BLOCKED") this.stop(ticket, `phase ${phase.name} BLOCKED; read its report in ${RUN_STATE_DIR}/${ticket.id}/`);
+      this.deps.log(`run-queue: ${ticket.id} phase ${phase.name} ${outcome}`);
+      if (outcome === "PARTIAL") {
+        partial = true;
         continue;
       }
-      entry.rest = false;
-      const now = planText(cwd, entry.id);
+      ticket.rest = false;
+      const now = planText(cwd, ticket.id);
       if (now === null) continue;
       const next = planPhases(now);
       const i = next.findIndex((p) => p.name === phase.name);
-      if (i < 0 || i + 1 >= next.length) this.stop(entry, `phase ${phase.name} was the last, but the plan was not consolidated away`);
-      entry.phase = next[i + 1]!.name;
+      if (i < 0 || i + 1 >= next.length) this.stop(ticket, `phase ${phase.name} was the last, but the plan was not consolidated away`);
+      ticket.phase = next[i + 1]!.name;
       this.save();
     }
   }
 
-  /** The end of a run in a worktree (docs/meta/procedures/full-execution.md#running-in-a-worktree, step 5). */
-  private async merge(entry: QueueEntry): Promise<void> {
+  /** The end of a run in a worktree (docs/meta/procedures/runs.md#running-in-a-worktree, step 5). */
+  private async merge(ticket: Ticket): Promise<void> {
     const { root } = this.deps;
-    const cwd = this.deps.checkout(entry.id);
-    const branch = `run/${entry.id}`;
+    const cwd = this.deps.worktree(ticket.id);
+    const branch = `run/${ticket.id}`;
     if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) {
-      this.checkStop(entry, "the rebase onto main");
+      this.checkStop(ticket, "the rebase onto main");
       const base = this.deps.git(cwd, "merge-base", "main", "HEAD").out;
       const changed = this.deps.git(root, "diff", "--name-only", base, "main").out.split("\n");
       if (!this.deps.git(cwd, "rebase", "main").ok) {
         this.deps.git(cwd, "rebase", "--abort");
-        const result = resultPath(cwd, { id: entry.id, role: "run-merger" });
+        const result = resultPath(cwd, { id: ticket.id, role: "run-merger" });
         const s = this.queue.settings;
-        const run = await this.deps.agent({ role: "run-merger", id: entry.id, model: s.reviewer.model, effort: s.reviewer.effort, cwd, prompt: mergerPrompt(entry.id, cwd, result) });
-        this.session(entry, run.session);
+        const run = await this.deps.agent({ role: "run-merger", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(ticket.id, cwd, result) });
+        this.session(ticket, run.session);
         const r = run.result as MergerResult | null;
-        if (r?.outcome !== "rebased") this.stop(entry, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
+        if (r?.outcome !== "rebased") this.stop(ticket, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
       }
       if (buildReads(changed)) {
-        this.checkStop(entry, "the verify after the rebase");
-        if (!(await this.deps.npm(cwd, "verify"))) this.stop(entry, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run checkout");
+        this.checkStop(ticket, "the verify after the rebase");
+        if (!(await this.deps.npm(cwd, "verify"))) this.stop(ticket, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
       }
     }
     // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); main must still be an
     // ancestor, so the commit adds nothing the verify did not see.
-    if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) this.stop(entry, `main moved past ${branch} after the rebase; resume to rebase again`);
-    const merge = this.deps.git(root, "merge", "--no-ff", "--no-edit", "-m", `${entry.id}: merge ${branch} [skip-cd]`, branch);
-    if (!merge.ok) this.stop(entry, `git merge --no-ff ${branch} refused: ${merge.out}`);
+    if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) this.stop(ticket, `main moved past ${branch} after the rebase; resume to rebase again`);
+    const merge = this.deps.git(root, "merge", "--no-ff", "--no-edit", "-m", `${ticket.id}: merge ${branch} [skip-cd]`, branch);
+    if (!merge.ok) this.stop(ticket, `git merge --no-ff ${branch} refused: ${merge.out}`);
     await this.deps.npm(root, "fold-run-state", relative(root, cwd));
     for (const args of [
       ["worktree", "remove", cwd],
       ["branch", "-d", branch],
     ]) {
       const r = this.deps.git(root, ...args);
-      if (!r.ok) this.stop(entry, `git ${args.join(" ")} refused: ${r.out}`);
+      if (!r.ok) this.stop(ticket, `git ${args.join(" ")} refused: ${r.out}`);
     }
-    entry.stage = "done";
-    delete entry.phase;
-    delete entry.rest;
+    ticket.status = "done";
+    delete ticket.phase;
+    delete ticket.rest;
     this.save();
-    this.commitQueue(`${entry.id} merged`);
-    this.deps.log(`run-queue: ${entry.id} merged into main`);
-    await this.reviewRun(entry);
+    this.commitQueue(`${ticket.id} merged`);
+    this.deps.log(`run-queue: ${ticket.id} merged into main`);
+    await this.retro(ticket);
   }
 
-  /** The run reviewer, in the main checkout, waited for so the next planner can read its idea. */
-  private async reviewRun(entry: QueueEntry): Promise<void> {
+  /** The retro, in the main checkout, waited for so the next planner can read its idea. */
+  private async retro(ticket: Ticket): Promise<void> {
     const reports = join(this.deps.root, "tmp", "state", "full-runs");
     const inefficient = existsSync(reports)
       ? readdirSync(reports)
-          .filter((f) => f.startsWith(`${entry.id}-phase-`) && f.endsWith(".md"))
+          .filter((f) => f.startsWith(`${ticket.id}-phase-`) && f.endsWith(".md"))
           .map((f) => `${f}: ${reportInefficient(readFileSync(join(reports, f), "utf8"))}`)
       : [];
     const s = this.queue.settings;
-    const run = await this.deps.agent({ role: "run-reviewer", id: entry.id, model: s.reviewer.model, effort: s.reviewer.effort, cwd: this.deps.root, prompt: runReviewerPrompt(entry.id, entry.sessions ?? [], inefficient) });
-    this.deps.log(`run-queue: run reviewer for ${entry.id} exit ${run.exit}, log ${run.log}`);
+    const run = await this.deps.agent({ role: "retro", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd: this.deps.root, prompt: retroPrompt(ticket.id, ticket.sessions ?? [], inefficient) });
+    this.deps.log(`run-queue: retro for ${ticket.id} exit ${run.exit}, log ${run.log}`);
   }
 }
 
 /** The queue file a name or path names. */
 export function queuePath(arg: string, root = REPO_ROOT): string {
   if (arg.includes("/")) return resolve(root, arg);
-  return join(root, "docs", "proposals", "queues", `${arg.replace(/\.json$/, "")}.json`);
+  return queueFile(root, arg);
 }
 
 function lockPath(name: string): string {
@@ -533,14 +543,14 @@ function alive(pid: number): boolean {
 }
 
 function status(queue: Queue): void {
-  for (const e of queue.entries) console.log(`${e.id}: ${e.stage}${e.phase ? ` at phase ${e.phase}${e.rest ? " (rest)" : ""}` : ""}${e.stop ? `, STOPPED: ${e.stop.reason}` : ""}`);
+  for (const e of queue.tickets) console.log(`${e.id}: ${e.status}${e.phase ? ` at phase ${e.phase}${e.rest ? " (rest)" : ""}` : ""}${e.stop ? `, stopped: ${e.stop.reason}` : ""}`);
   const t = queue.settings.trial;
   console.log(`planner ${queue.settings.planner.model}/${queue.settings.planner.effort}${t ? `, trial ${t.status === "done" ? `won by ${t.winner}` : "pending"}` : ""}`);
 }
 
-export type QueueArgs = { queue: string; mode: "run" | "stop" | "status"; resume: boolean; target?: number; plans?: number };
+export type QueueArgs = { queue: string; mode: "run" | "stop" | "status"; resume: boolean; ceiling?: number; plans?: number };
 
-const USAGE = "Usage: npm run run-queue -- <queue> [--resume] [--target PERCENT] [--plans N] | --stop | --status";
+const USAGE = "Usage: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N] | --stop | --status";
 
 /** Parses the command line; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): QueueArgs {
@@ -551,10 +561,10 @@ export function parseArgs(argv: string[]): QueueArgs {
     if (arg === "--resume") out.resume = true;
     else if (arg === "--stop") out.mode = "stop";
     else if (arg === "--status") out.mode = "status";
-    else if (arg === "--target") {
+    else if (arg === "--ceiling") {
       const n = Number(argv[++i]);
-      if (!validTarget(n)) throw new Error(`--target needs a percentage of the 7-day window, above 0 and at most 100\n${USAGE}`);
-      out.target = n;
+      if (!validCeiling(n)) throw new Error(`--ceiling needs a percentage of the 7-day window, above 0 and at most 100\n${USAGE}`);
+      out.ceiling = n;
     } else if (arg === "--plans") {
       const n = Number(argv[++i]);
       if (!Number.isInteger(n) || n < 1) throw new Error(`--plans needs a whole number of plans, at least 1\n${USAGE}`);
@@ -574,7 +584,7 @@ async function main(): Promise<void> {
     console.error(`run-queue: ${(e as Error).message}`);
     process.exit(2);
   }
-  const { target, plans } = args;
+  const { ceiling, plans } = args;
   const file = queuePath(args.queue);
   if (!existsSync(file)) {
     console.error(`run-queue: no queue file ${relative(REPO_ROOT, file)}`);
@@ -597,8 +607,8 @@ async function main(): Promise<void> {
     console.log(`run-queue: asked ${name} (pid ${holder}) to stop after its running step`);
     return;
   }
-  if (target === undefined && plans === undefined && loadQueue(file).settings.target === undefined) {
-    console.error(`run-queue: set a limit: --plans N, --target PERCENT, or a target in the queue file\n${USAGE}`);
+  if (ceiling === undefined && plans === undefined && loadQueue(file).settings.ceiling === undefined) {
+    console.error(`run-queue: set a limit: --plans N, --ceiling PERCENT, or a ceiling in the queue file\n${USAGE}`);
     process.exit(2);
   }
   if (holder && alive(holder)) {
@@ -626,8 +636,8 @@ async function main(): Promise<void> {
     now: () => new Date(),
     log: (line) => console.log(`${new Date().toISOString().slice(0, 16)} ${line}`),
     usage: readUsage,
-    checkout: (id) => checkoutPath(id),
-    makeCheckout: (id) => makeCheckout(id),
+    worktree: (id) => worktreePath(id),
+    makeWorktree: (id) => makeWorktree(id),
     agent: runAgent,
     phase: (cwd, id, phase, rest) => runPhase(cwd, id, phase, rest),
     git,
@@ -636,7 +646,7 @@ async function main(): Promise<void> {
   };
   let code = 1;
   try {
-    code = await new QueueRun(deps, { resume: args.resume, target, plans }).run();
+    code = await new QueueRun(deps, { resume: args.resume, ceiling, plans }).run();
   } finally {
     rmSync(lock, { force: true });
   }

@@ -1,7 +1,8 @@
 /**
  * The fix and the owning rule for each `lint:ageben` summary line. Each hint says the edit to
  * make and names the editor note that owns the rule as `docs/meta/<file>.md#<anchor>`.
- * `hints.test.ts` checks that every anchor exists and that none points into `docs/proposals/`.
+ * `hints.test.ts` checks that every anchor exists and that none points into `docs/proposals/` or
+ * `docs/plans/`.
  */
 export const LINT_HINTS = {
   practiceItem:
@@ -30,7 +31,7 @@ export type LintHint = keyof typeof LINT_HINTS;
 
 /** `docs/meta/<file>.md#<anchor>` references in a hint. */
 export function hintTargets(hint: string): { file: string; anchor: string }[] {
-  return [...hint.matchAll(/docs\/(meta|proposals)\/([\w./-]+\.md)#([\w-]+)/g)].map((m) => ({
+  return [...hint.matchAll(/docs\/(meta|proposals|plans)\/([\w./-]+\.md)#([\w-]+)/g)].map((m) => ({
     file: `docs/${m[1]}/${m[2]}`,
     anchor: m[3]!,
   }));

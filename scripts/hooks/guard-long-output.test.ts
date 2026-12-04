@@ -56,7 +56,7 @@ describe("guard-long-output: long Markdown", () => {
 
   it("lets style-editor print a long page whole, but not other agents", () => {
     assert.equal(check("cat docs/meta/solver.md", root, root, "style-editor").markdown.length, 0);
-    assert.ok(check("cat docs/meta/solver.md", root, root, "proposal-worker").markdown.length > 0);
+    assert.ok(check("cat docs/meta/solver.md", root, root, "worker").markdown.length > 0);
   });
 });
 
@@ -87,11 +87,11 @@ describe("guard-long-output: chained checks", () => {
     assert.deepEqual(longChecks("npm run outline -- x.md && npm run deps -- --over 1500"), []);
   });
 
-  it("blocks two in one subagent call, but not in the main session or a phase executor", () => {
+  it("blocks two in one subagent call, but not in the main session or a conductor", () => {
     const chained = "npm run verify -- --allow-generate && npm run grammar-check";
-    assert.ok(chainBlocked(chained, "proposal-worker"));
+    assert.ok(chainBlocked(chained, "worker"));
     assert.ok(!chainBlocked(chained, undefined));
-    assert.ok(!chainBlocked(chained, "phase-executor"));
-    assert.ok(!chainBlocked("npm run verify -- --changed", "proposal-worker"));
+    assert.ok(!chainBlocked(chained, "conductor"));
+    assert.ok(!chainBlocked("npm run verify -- --changed", "worker"));
   });
 });

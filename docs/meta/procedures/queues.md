@@ -1,0 +1,111 @@
+# Run queues (editors)
+
+How to plan and run a series of plans one after another without a session watching: `npm run run-queue` takes each ticket of a queue file, has the planner write a plan from the ticket's proposal, has the plan checker check it, runs it as a [run](runs.md), merges it into `main`, and goes on to the next. It stops only for what needs the user. Read this page before writing a queue file or starting, stopping or resuming a queue.
+
+## When to use one
+
+Use a queue for work that falls into many plans of the same kind, where each plan can only be written once the one before it has landed, because it builds on that plan's code. Plans written all at once would go stale; a queue plans each one from the code as it stands. One plan on its own needs no queue: run it as [runs.md](runs.md) says.
+
+## The queue file
+
+A queue is a JSON file under `docs/plans/queues/`, named for the work (`grammar-tables.json`). The script reads and writes it; edit it by hand only while the queue is not running (`--status` says).
+
+```json
+{
+  "settings": {
+    "standingRequest": { "date": "2026-12-04", "text": "Plan and run every ticket." },
+    "planner": { "model": "opus", "effort": "high" },
+    "checker": { "model": "opus", "effort": "high" },
+    "phasePrice": 1.5,
+    "ceiling": 98,
+    "trial": { "status": "pending", "models": ["opus", "fable"] }
+  },
+  "tickets": [
+    { "id": "grammar-tables-pronouns", "proposal": "grammar-tables-later-batches.md", "part": "the pronoun family, per the batch template in grammar-tables.md", "status": "todo" }
+  ]
+}
+```
+
+- **standingRequest** is the user's word that every ticket is to be planned and run, with its date. It stands in for the user's word that a proposal is to be built ([ready to implement](planning.md#ready-to-implement)), so the queue's planner writes each plan without the user asking for it. Its text also carries anything that holds for every ticket.
+- **planner** and **checker** are the model and effort of the planner and of the plan checker (also used for the run merger and the retro).
+- **phasePrice** is what one phase is forecast to cost, in points of the 7-day window, for the [plan budget check](#the-window). 1.5 unless the user sets another.
+- **ceiling** is the share of the 7-day window, in percent, that the queue may fill. `--ceiling` overrides it for one run. A run must have a limit: `--plans`, `--ceiling`, or this setting; with only `--plans`, the ceiling is 98.
+- **trial**, while `pending`, makes the next ticket a [planner trial](#planner-trial). The script records the result here.
+- Each **ticket** has an `id` (the plan's file name without `.md`, which also names the run branch `run/<id>` and the run worktree `.claude/worktrees/<id>`), a `proposal` (the file name of a proposal in `docs/proposals/ready/`, which the planner plans from), an optional `part` (the part of that proposal to plan, in words a planner with no other context can plan from; the whole proposal when absent), and a `status`: `todo` to start with. The script adds the rest: the statuses `planned`, `running`, `merging` or `done`, the phase list, the next phase and whether it is a rest, whether the plan was trimmed, each phase's cost, the session ids, and a `stop` with its reason.
+
+Writing the queue file is one sitting with the user: the order of the tickets, the proposal and part of each, the standing request, and the ceiling. Every proposal a ticket names is in `ready/`, with no user decision open, so that no plan stops for one later; the queue refuses a ticket whose proposal is not.
+
+## Starting, stopping, resuming
+
+Start a queue from the main checkout, in a terminal, not from a session's background Bash call (which is killed after two hours):
+
+```
+nohup npm run run-queue -- grammar-tables [--ceiling 90] [--plans 3] > tmp/logs/run-queue-grammar-tables.log 2>&1 &
+```
+
+- **`--plans N`** caps how many plans this run merges. Once N tickets have merged, the queue exits 0 before it plans the next one, and it records no stop, so a later run starts there without `--resume`. A resumed ticket counts once it merges, and so does a carryover ticket. With `--ceiling` or the queue file's `ceiling` and no `--plans`, there is no cap, and the queue runs until [the window](#the-window) stops it. A run with none of the three refuses to start. The window always wins: when the plan or phase budget check stops the queue first, it stops there even if fewer than N plans have merged.
+- `npm run run-queue -- <queue> --status` prints each ticket's status and any stop, and whether the queue is running.
+- **Graceful stop:** Ctrl-C in the queue's terminal, `kill -TERM <pid>`, or `npm run run-queue -- <queue> --stop` (which signals the pid in the lock file). The running phase, or the running planner or plan checker, finishes; a `PARTIAL` phase also finishes its rest; then the queue records the stop and exits before starting anything new. A second signal ends every child process at once. The queue's children run in process groups of their own, so a Ctrl-C reaches only the queue.
+- **Resume** with `npm run run-queue -- <queue> --resume`. It clears the current ticket's stop and carries on from its status. A stopped ticket is never resumed without the flag.
+
+## The loop
+
+For each ticket not done, in order:
+
+1. **Worktree.** Makes the run worktree from `main`, as [running in a worktree](runs.md#running-in-a-worktree) steps 1 and 2 say, so the planner reads the code as the last run left it.
+2. **Plan.** Takes a usage reading and starts the [planner](#the-planner) with its budget. With a trial pending, two planners run instead ([planner trial](#planner-trial)). A planner that meets a decision the user must settle stops the queue.
+3. **Check.** Starts the [plan checker](#the-plan-checker). On `revise`, the planner revises once and the checker looks again; a second `revise` stops the queue. A passed plan's carryover ticket, if any, goes into the queue right after this ticket, and the ticket is committed in the queue file as `planned`.
+4. **Plan budget check.** See [the window](#the-window).
+5. **Phases.** Runs each phase with `npm run conduct` in the run worktree, doing what [runs.md](runs.md) has the runner do around it: the [phase budget check](runs.md#phase-budget-check) before each phase, with its readings labeled `before` and `after`; the launcher's result line; the dirty-tree check of [after each phase](runs.md#after-each-phase) step 3; and the report's outcome: `DONE` goes on to the next phase, `PARTIAL` runs the rest of the same phase with `--rest`, `BLOCKED` stops the queue. Each conductor runs on `opus` at `high`.
+6. **Merge.** Once the plan has been deleted, does step 5 of [running in a worktree](runs.md#running-in-a-worktree): rebases onto `main` (on a conflict, the [run merger](#the-run-merger) settles it or stops), runs the full `npm run verify` when `main`'s new commits reach the build, merges with `--no-ff` into a `[skip-cd]` merge commit, folds the run state, and removes the worktree and the branch. Then it runs the `retro` agent in the main checkout and waits for it, so the next planner can read its idea.
+
+The script commits only the queue file, alone, in the main checkout, at each change of status and at each stop, and the stopping-early move on the run branch. Each agent and conductor commits its own work.
+
+## The window
+
+Two limits apply, both on the account-wide 7-day window:
+
+- **The ceiling** (98% unless the queue file or `--ceiling` says otherwise) caps whole plans. The planner's budget is the room under the ceiling, in phases: (ceiling − current use) ÷ phase price, rounded down. When the ticket's part does not fit, the planner plans the part that does and hands the rest back as a carryover ticket. Before the run, the plan budget check forecasts the plan as its phase count × the phase price; if current use plus that would pass the ceiling, the plan goes back to the planner once to be trimmed to the room left, the rest becoming a carryover ticket. When not even one phase fits, the planner still plans, for a fresh window (only a plan gives the forecast), and the queue then stops before the run, keeping the plan. Resume it once the window has room.
+- **The phase budget check** of [runs.md](runs.md#phase-budget-check) still runs before each phase: the phase's units × the median cost of a unit (this run's finished phases first, then the queue's earlier tickets'), plus a quarter, or 1 point with no history, must stay under 99%.
+
+## The planner
+
+The `planner` agent (`.claude/agents/planner.md`) writes `docs/plans/ready/<id>.md` in the run worktree and commits it alone. It reads [planning.md](planning.md) in full, the ticket's proposal and part as they stand now, and, when a ticket ran before this one, that ticket's phase reports, its `usage-window --deltas` lines and the retro's idea about it. It plans at most its budget's phases and hands back what does not fit as a carryover ticket: an id and a `part` naming what is left of the same proposal. A decision the user must settle it writes into the proposal's **Open decisions**; it then moves the proposal to `docs/proposals/draft/` with `git mv`, commits that alone, and reports `blocked`, and the queue stops for the user.
+
+## The plan checker
+
+The `plan-checker` agent (`.claude/agents/plan-checker.md`) did not write the plan. It checks it against [ready to implement](planning.md#ready-to-implement) and [the plan section](planning.md#the-plan-section), that every phase parses with `npm run brief` and its cites resolve with no `cite` warning, that every file, function and anchor it names exists in the worktree, that it stays within the budget, and that the ticket's part is either planned or in the carryover ticket. Its verdict is `pass` or `revise` with the issues.
+
+## Planner trial
+
+While `settings.trial` is `pending`, the next ticket is planned twice from the same commit, once by each of its two models, the second in a worktree of its own (`<id>-trial`). The plan checker compares the plans without being told which model wrote which, picks one, and checks it. The queue keeps the winner's branch, deletes the other's, sets `planner.model` to the winner's model and records the trial as `done` with its reason. When only one planner writes a plan, that one wins.
+
+## The run merger
+
+The `run-merger` agent (`.claude/agents/run-merger.md`) runs only when a plain `git rebase main` of a finished run conflicts. It settles the conflicts as [rebase before the final check](conducting.md#rebase-before-the-final-check) says, and stops on a hand-written conflict that forces a choice.
+
+## Stops
+
+The queue stops, records why in the ticket's `stop`, commits the queue file and exits 3, on any of these:
+
+| Stop | What the user does before `--resume` |
+|------|--------------------------------------|
+| A blocking decision (the planner's, or a phase's `BLOCKED`) | Answers it; the session the user talks to records the answer in the proposal and moves it back to `ready/`, as [resuming a stopped run](runs.md#resuming-a-stopped-run) steps 1 to 4 say. A planner's ticket is planned again; a phase reruns with `--rest`. |
+| A ticket whose proposal is not in `ready/` | Settles the proposal's open decisions and moves it to `ready/`, or fixes the ticket's `proposal`. |
+| The window (plan or phase budget check) | Waits for the window to have room. When `main` moved meanwhile, the kept plan is rebased and checked again before it runs. |
+| A failed launch, a conductor's nonzero exit, a missing report, a dirty run worktree | Looks at the log or the paths the stop names, as [after each phase](runs.md#after-each-phase) step 1 says. |
+| A plan that fails the plan checker twice, or cannot be trimmed to fit | Reads the checker's issues; fixes the plan by hand or rewrites the ticket's `part`. |
+| A rebase that needs a choice, a failed verify, a refused merge or cleanup | Settles it in the run worktree. |
+| A graceful stop | Nothing. |
+
+A stop during a phase does the [stopping-early](runs.md#stopping-early) move on the run branch, so the phase reports are in `docs/plans/run-state/<id>/`.
+
+The planner, or a conductor that returns `BLOCKED`, moves the proposal to `draft/` on the run branch `run/<id>`, and the stop message names that branch, so on `main` the proposal still sits in `ready/` until the user's answer is recorded. Whether the queue should bring that move onto `main` before it stops is an open decision.
+
+## Sessions and costs
+
+Each agent's and conductor's session id is in its ticket's `sessions` and in the run worktree's `tmp/state/full-runs.jsonl` (with a `role` for the queue's own agents), which the merge folds into the main checkout's. `npm run token-report -- --session <ids>` gives a run's cost, and `npm run usage-window -- --deltas` each phase's and each planning's.
+
+## Keeping in step
+
+`scripts/run-queue.ts` does the runner's steps of [runs.md](runs.md) in code: the phase budget check, the checks after each phase, stopping early, and the end of a run in a worktree. When one of those changes there, change the script in the same commit. The prompts are in `scripts/lib/run-queue-prompts.ts`, the budget checks and the queue file in `scripts/lib/run-queue-state.ts`.

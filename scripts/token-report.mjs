@@ -6,10 +6,12 @@
 //   --since / --until  window on each transcript's first timestamp (default: the last 7 days)
 //   --skip             leave out a session (for example the one running the report)
 //   --dir              transcript folder (default ~/.claude/projects/<slug of this repo's path>)
-//   --agent <id | text>  only the subagent transcripts whose id starts with it or whose description
-//                      holds it (case-insensitive; the Subagents table lists each description), with the
-//                      subagents they started; the table nests those under their parent with a subtotal,
-//                      so a phase executor's line plus its workers is that phase's cost
+//   --agent <id | text>  only the subagent transcripts whose id starts with it, whose description
+//                      holds it (case-insensitive; the Subagents table lists each description), or whose
+//                      agent type is it, with the subagents they started; the table nests those under
+//                      their parent with a subtotal, so a conductor's line plus its workers is that
+//                      phase's cost. An older agent type reads as its new name (AGENT_RENAMES), so
+//                      `--agent worker` takes in the proposal-worker runs too
 //   --session <ids>    only those sessions (a comma-separated list of id prefixes, such as a full run's
 //                      phase sessions from tmp/state/full-runs.jsonl) and their subagents; with --agent,
 //                      their matching subagents
@@ -38,7 +40,7 @@
 // tokens × (2 for the cache write + 0.1 × each later call). Shares are of the window's total.
 //
 // Baseline (2026-11-04 to 2026-11-06; 28 sessions, 21 subagents, 3,517 calls, ~73M weighted;
-// from docs/proposals/agent-token-spend.md, Problem):
+// from `agent-token-spend.md`, Problem):
 //   cache reads 66% of spend; context beyond the first 80k tokens of each call 32%
 //   main sessions start ~46k, peak median ~205k over a median 74 calls; subagents start ~38k
 //   exploration ~15% of main-session spend, ~25% of subagent spend; results over 2k tokens
@@ -53,6 +55,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { PLANS_ROOT, PROPOSALS_ROOT } from "./lib/plan-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -111,6 +115,16 @@ const opts = parseArgs(process.argv.slice(2));
 
 // ---------- reading transcripts ----------
 
+/** Older agent types, read as their new names, so a report over old and new runs groups them together. */
+const AGENT_RENAMES = {
+  "phase-executor": "conductor",
+  "proposal-worker": "worker",
+  "proposal-planner": "planner",
+  "plan-reviewer": "plan-checker",
+  "run-reviewer": "retro",
+};
+const agentType = (type) => AGENT_RENAMES[type] ?? type;
+
 function firstTimestamp(lines) {
   for (const l of lines) {
     try {
@@ -149,7 +163,7 @@ function transcripts() {
         /* no meta */
       }
       const subLines = fs.readFileSync(path.join(subDir, g), "utf8").split("\n").filter(Boolean);
-      out.push({ session, sub: true, id: g.replace(/^agent-|\.jsonl$/g, ""), lines: subLines, start: firstTimestamp(subLines), desc: meta.description ?? "", type: meta.agentType ?? "", parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 });
+      out.push({ session, sub: true, id: g.replace(/^agent-|\.jsonl$/g, ""), lines: subLines, start: firstTimestamp(subLines), desc: meta.description ?? "", type: agentType(meta.agentType ?? ""), parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 });
     }
   }
   return out;
@@ -178,13 +192,21 @@ const ONE_OFF = new RegExp(String.raw`\b(npx( --no-install)? )?tsx \S*${SCRATCH}
 const PROBE = /scripts\/reading\.mjs (probe|solve)\b/;
 // The carry table keeps the older, coarser kinds so earlier reports stay comparable.
 const coarse = (kind) => ({ "scripted edit": "edit", probe: "bash other", "one-off tool": "bash other" })[kind] ?? kind;
+// A read of a plan or a proposal: the folder prefix, escaped for a RegExp.
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+const NOTE_READS = [
+  [new RegExp(escapeRe(PLANS_ROOT)), "plan read"],
+  [new RegExp(escapeRe(PROPOSALS_ROOT)), "proposal read"],
+];
+const noteRead = (text, tail = "") => NOTE_READS.find(([re]) => new RegExp(re.source + tail).test(text))?.[1];
 const FAIL = /build FAILED|^✗ |✖ failing|^Failing tests|ℹ fail [1-9]|^Exit code [1-9]|verify: FAIL/m;
 
 function kindOf(name, input = {}) {
   if (name === "Read") {
     const p = input.file_path ?? "";
     if (/tool-results|\/tasks\/.*\.output$/.test(p)) return "exploration: saved output";
-    if (/docs\/proposals\//.test(p)) return "proposal read";
+    const note = noteRead(p);
+    if (note) return note;
     return "exploration";
   }
   if (name === "Grep" || name === "Glob") return "exploration";
@@ -199,7 +221,10 @@ function kindOf(name, input = {}) {
   if (ONE_OFF.test(c)) return "one-off tool";
   if (PROBE.test(c)) return "probe";
   if (/tool-results|\/tasks\/\S+\.output/.test(c)) return "exploration: saved output";
-  if (/docs\/proposals\/\S+\.md/.test(c) && /^\s*(cat|sed -n|head|tail|less)\b/.test(c)) return "proposal read";
+  if (/^\s*(cat|sed -n|head|tail|less)\b/.test(c)) {
+    const note = noteRead(c, "\\S+\\.md");
+    if (note) return note;
+  }
   if (/^\s*(cat|sed -n|head|tail|awk|grep|rg|find|ls|wc|diff)\b|git (diff|show|log|grep)|scripts\/(find|find-english|parse|pegs)\.mjs|page-lines/.test(c)) {
     return "exploration";
   }
@@ -380,9 +405,9 @@ const selected = (x) => {
   if (opts.session && !opts.session.split(",").some((p) => p && x.session.startsWith(p.trim()))) return false;
   if (!opts.agent) return !x.sub || !!opts.session;
   const want = opts.agent.toLowerCase();
-  return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want));
+  return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want) || x.type === agentType(want));
 };
-// A selected subagent brings the subagents it started (a phase executor's workers).
+// A selected subagent brings the subagents it started (a conductor's workers).
 const withDescendants = (picked) => {
   const ids = new Set(picked.filter((x) => x.sub).map((x) => x.id));
   for (let grew = true; grew; ) {
