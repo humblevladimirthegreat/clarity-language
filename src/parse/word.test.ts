@@ -511,6 +511,25 @@ describe("parseWord — x families, revisers, joins, foreign", () => {
     for (const raw of ["grageyul", "gruabal", "grawamol"]) assert.equal(parseOk(raw).family.kind, "number", raw);
   });
 
+  it("reads no numeric prefix on a rank exponent, a bare `+e-N`, `-eN`, `-N%`, `-Ne0`, `-e-10`, or a rank decimal or percent", () => {
+    const none = [
+      "zrowagexolamal", "zrowubaxolamal", "zrowageyagexobeval", "zrowamoxolamal", "zruowagexolamal", "zrawubaxolamal",
+      "zrawumoxolamal", "zruwagexolamal", "zruwamoxolamal", "zrubayoxezuyol", "zrobayebaxezuyol", "zrobayoxezuyol",
+      "zruwamoyagexolamal", "zruwubamoxolamal",
+    ];
+    for (const raw of none) assert.throws(() => parseWord(raw), WordParseError, raw);
+    const kept = [
+      "zrudodoxezuyol", "zrubayebaxezuyol", "zrubadothemomomoxezuyol", "zruwageyagexobeval", "zrabadowaxazulam",
+      "zrabayebawaxazulam", "zrubadowaxazulam", "zrobadowaxazulam", "zrobayebawaxazulam", "zrobathemomomoxobewom", "zrebayebaxurahal",
+      "zrobawaxoguvol", "zruwudoxewum", "zrawubayadozaxonom", "zrumowuxevum", "zromowaxamahum",
+    ];
+    for (const raw of kept) assert.equal(parseOk(raw).family.kind, "x", raw);
+    // A free number keeps them.
+    for (const raw of ["growagel", "grawubal", "gruwagel", "grobayol", "grubayol", "growamol"]) {
+      assert.equal(parseOk(raw).family.kind, "number", raw);
+    }
+  });
+
   it("parses zal as a join marker, not content (joins.md)", () => {
     const word = parseOk("zal");
     assert.equal(word.pos, "z");

@@ -475,31 +475,32 @@ export const grammar = {
       reject: [],
     },
     {
-      // Open question 1 of the idea `numeric-prefix-bodies.md` (blocking): +e-0, -e0, #e0, -3e0 and -e-10 parse and no ruling covers them.
-      // NumberBody has no digit value and no place for a digit after the tail, so the fields cannot tell them from the
-      // allowed exponent rows; the witnesses do.
-      id: "numeric.body.exponentUnruled",
+      // A rank in groups (`#1,000`): the long rank takes as many digits as a free rank, said in groups past 999 (D-91).
+      id: "numeric.body.rankGroups",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ru", "ro"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
-      status: "unruled",
-      cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "Number body: the same marker vowel and digit or digitless exponent as a free [number](/numbers), without the role letter and the ending (`grawal` → **`rawa`**)." },
-      accept: ["zrawumoxolamal vayebel.", "zruwamoxolamal vayebel.", "zrowamoxolamal vayebel.", "zruwamoyagexolamal vayebel.", "zruwubamoxolamal vayebel."],
+      slots: [{ body: { markers: ["ro"], groups: true } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: [
+        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "A rank past the ninth takes more digits, said one after another as in a free rank" },
+        { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "A body of a thousand or more is said in groups" },
+      ],
+      accept: ["zrobathemomomoxobewom vayebel."],
       reject: [],
     },
     {
-      // Bodies the parser accepts that no page teaches and no ruling names: the taught bodies with another marker
-      // (`-22`, `#-1.1`, `-e3`, `#1.1` …) and the bare `+e-1`. Open question 2 of the idea `numeric-prefix-bodies.md`; not ruled.
+      // Bodies the parser accepts that the ruling allows and no page teaches yet: the taught bodies with another
+      // marker (`-22`, `-1.1`, `-12,000`, `-3e3`), a mantissa before a digitless exponent (`+12e`, `+1.1e`, `-12e`,
+      // `#12e`) and the code fields (`_12,3`, `_1.1`). Unruled until the pages teach them.
       id: "numeric.body.markerVariantsUnruled",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ru", "ro", "ruo", "re"] } }],
+      slots: [{ body: { markers: ["ra", "ru", "ro", "re"] } }],
       status: "unruled",
       cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "Number body: the same marker vowel and digit or digitless exponent as a free [number](/numbers), without the role letter and the ending (`grawal` → **`rawa`**)." },
       accept: [
-        "zrudodoxezuyol vayebel.", "zrubayebaxezuyol vayebel.", "zrubadothemomomoxezuyol vayebel.", "zrubayoxezuyol vayebel.",
-        "zruwagexolamal vayebel.", "zruwageyagexobeval vayebel.", "zrabadowaxazulam vayebel.", "zrawubaxolamal vayebel.",
-        "zrowagexolamal vayebel.", "zrowubaxolamal vayebel.", "zrowageyagexobeval vayebel.", "zrobayebaxezuyol vayebel.",
-        "zrobayoxezuyol vayebel.", "zrobathemomomoxobewom vayebel.", "zruowaxobewom vayebel.", "zruobawaxobewom vayebel.",
-        "zrabayebawaxazulam vayebel.", "zrebayebaxurahal vayebel.",
+        "zrudodoxezuyol vayebel.", "zrubayebaxezuyol vayebel.", "zrubadothemomomoxezuyol vayebel.", "zruwageyagexobeval vayebel.",
+        "zrabadowaxazulam vayebel.", "zrabayebawaxazulam vayebel.", "zrubadowaxazulam vayebel.", "zrobadowaxazulam vayebel.",
+        "zrobayebawaxazulam vayebel.", "zrebadothegexohahal vayebel.", "zrebayebaxurahal vayebel.",
       ],
       reject: [],
     },
@@ -507,12 +508,12 @@ export const grammar = {
     {
       id: "numeric.reserved.onesBand",
       shape: "word",
-      slots: [{ body: { markers: ["ra"], tails: ["wa"] } }],
+      slots: [{ body: { markers: ["ra"], tails: ["wa", "wu"] } }],
       status: "open",
-      note: "Kind twin of free ones-band `g+e0`: a kind has no ones band",
+      note: "Kind twin of free bands `g+e0` and `g+e-1`: a kind has no band below tens",
       noWord: true,
       accept: [],
-      reject: ["zrawamoxolamal vayebel."],
+      reject: ["zrawamoxolamal vayebel.", "zrawubaxolamal vayebel.", "zrawumoxolamal vayebel."],
     },
     {
       id: "numeric.reserved.zeroAtMagnitude",
@@ -527,12 +528,12 @@ export const grammar = {
     {
       id: "numeric.reserved.scaleAssert",
       shape: "word",
-      slots: [{ body: { markers: ["ra"] } }],
+      slots: [{ body: { markers: ["ra", "ru"] } }],
       status: "open",
       note: "Kind twin of free scale-assert `Ne0`: a numeric prefix has no ambient magnitude to break out of",
       noWord: true,
       accept: [],
-      reject: ["zrawamoyagexolamal vayebel."],
+      reject: ["zrawamoyagexolamal vayebel.", "zruwamoyagexolamal vayebel."],
     },
     {
       id: "numeric.reserved.rankZeroMagnitude",
@@ -572,7 +573,50 @@ export const grammar = {
       note: "No job: *quasi-* with a part count past two (*as-if three-part*) has not come up",
       noWord: true,
       accept: [],
-      reject: ["zruwugexezuyol vayebel.", "zruwuzaxezuyol vayebel."],
+      reject: ["zruwugexezuyol vayebel.", "zruwuzaxezuyol vayebel.", "zruwubamoxolamal vayebel."],
+    },
+    {
+      id: "numeric.reserved.rankExponent",
+      shape: "word",
+      slots: [{ body: { markers: ["ro", "ruo"], tails: ["wa", "wu"] } }],
+      status: "open",
+      note: "Kind twin of a free generation (`g#e2`): a generation counts from a focus, and a kind has none",
+      noWord: true,
+      accept: ["zrobadowaxazulam vayebel.", "zrobawuxazulam vayebel."],
+      reject: [
+        "zrowagexolamal vayebel.", "zrowubaxolamal vayebel.", "zrowageyagexobeval vayebel.", "zrowamoxolamal vayebel.",
+        "zruowagexolamal vayebel.",
+      ],
+    },
+    {
+      id: "numeric.reserved.rankFromEndSpecial",
+      shape: "word",
+      rejection: "specialValueMarker",
+      slots: [{ body: { markers: ["ruo"], tails: ["wa", "wu"] } }],
+      status: "open",
+      note: "Kind twin of a free special value on `#-` (`gruowal`): `#-` gives no special value, and a kind takes none from it",
+      accept: ["zruobaxezuyol vayebel."],
+      reject: ["zruowaxobewom vayebel.", "zruobawaxobewom vayebel.", "zruobadowaxazulam vayebel."],
+    },
+    {
+      id: "numeric.reserved.minusSize",
+      shape: "word",
+      slots: [{ body: { markers: ["ru"], tails: ["wa"], percent: true } }],
+      status: "open",
+      note: "Kind twin of a free negative band or percent (`g-e3`, `g-1%`): the privative and a negative size or portion compete",
+      noWord: true,
+      accept: ["zrubayebaxezuyol vayebel.", "zruwageyagexobeval vayebel."],
+      reject: ["zruwagexolamal vayebel.", "zruwamoxolamal vayebel.", "zrubayoxezuyol vayebel."],
+    },
+    {
+      id: "numeric.reserved.rankDecimalPercent",
+      shape: "word",
+      slots: [{ body: { markers: ["ro"], decimal: true, percent: true } }],
+      status: "open",
+      note: "No job: no page teaches a rank with a decimal or a percent (`#1.1`, `#1%`), free or before a kind",
+      noWord: true,
+      accept: [],
+      reject: ["zrobayebaxezuyol vayebel.", "zrobayoxezuyol vayebel."],
     },
   ],
   prose: {

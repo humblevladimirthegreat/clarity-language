@@ -101,15 +101,23 @@ function foldDigitlessTail(stem, digitless) {
 }
 
 // A numeric prefix's body (numeric-derivation.md, unassigned-reserved.md#numeric-prefixes): no percentage points
-// (`yu`), and none of the open cells: `+e0`, `+0e0`, `+Ne0`, `#0e0`, `±0eN` but `±0e-1`, `-e-0`, `-e-3` … `-e-9`.
+// (`yu`), and none of the open cells: `+e0`, `+0e0`, `±Ne0`, `#0e0`, `±0eN` but `±0e-1`, `-e-0`, `-e-N` past two,
+// the bare `+e-N` (a kind has no band below tens), `-eN`, `-N%`, and a rank (`#`, `#-`) with exponent digits,
+// a decimal or a percent (a hyperbole keeps its decimal mantissa: `#1.1e`). A `#-` body with a digitless exponent
+// is `specialValueMarker` (enforce-word.ts).
 // The stacked markers `ua` / `oe` are left out by the grammar (PoslessNumberStem).
 function numericBodyOk(stem) {
   if (stem.groups.some((g) => g.percent === "yu")) return false;
   const { marker } = stem;
+  const rank = marker === "#" || marker === "#-";
+  if (rank && (stem.groups.some((g) => g.exponentDigits !== undefined) || /e-?\d/.test(stem.digitlessExp ?? ""))) return false;
+  if (marker === "#" && !stem.digitlessExp && stem.groups.some((g) => g.decimal || g.percent)) return false;
+  if (marker === "-" && stem.groups.some((g) => g.percent)) return false;
   if (stem.groups.length === 0) {
-    const exp = stem.digitlessExp;
-    if (marker === "+" && exp === "e0") return false;
-    if (marker === "-" && (exp === "e-0" || /^e-[3-9]$/.test(exp ?? ""))) return false;
+    const exp = stem.digitlessExp ?? "";
+    if (marker === "+" && (exp === "e0" || /^e-\d+$/.test(exp))) return false;
+    if (marker === "-" && /^e\d+$/.test(exp)) return false;
+    if (marker === "-" && /^e-\d+$/.test(exp) && (Number(exp.slice(2)) === 0 || Number(exp.slice(2)) >= 3)) return false;
     return true;
   }
   const only = stem.groups.length === 1 ? stem.groups[0] : null;
@@ -117,8 +125,7 @@ function numericBodyOk(stem) {
   const keys = Object.keys(only).filter((k) => k !== "hasJa");
   if (keys.length !== 3) return true;
   const expZero = only.exponentSign === "wa" && only.exponentDigits === "0";
-  if (marker === "+" && expZero) return false;
-  if (marker === "#" && expZero && only.mantissa === "0") return false;
+  if ((marker === "+" || marker === "-") && expZero) return false;
   if ((marker === "+" || marker === "-") && only.mantissa === "0") return false;
   return true;
 }

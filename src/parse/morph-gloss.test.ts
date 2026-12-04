@@ -717,7 +717,7 @@ describe("compareMorphGloss", () => {
     expectLine("zruwudoxewum", "z-quasi-two-x-reciprocity");
     expectLine("zrumowuxevum", "z-micro-residue-x-memory");
     expectLine("zrobawaxoguvol", "z-umpteenth-x-climb");
-    expectLine("zrawubaxolamal", "z-magnitude-minus-one-x-love");
+    expectLine("zrawagexolamal", "z-magnitude-three-x-love");
     expectLine("thragexezuyol", "th-three-x-speech");
     expectLine("throgexezuyol", "th-3rd-x-speech");
     expectLine("hrugexuzubam", "h-minus-three-x-effort");

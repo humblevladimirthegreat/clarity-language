@@ -332,7 +332,10 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
-  if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) enforceThousandsGroups(word, word.family.numberStem);
+  if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) {
+    enforceThousandsGroups(word, word.family.numberStem);
+    enforcePrefixSpecialValueMarker(word, word.family.numberStem);
+  }
   if (word.family.kind === "number") enforceSpecialValueMarker(word, word.family.stem);
   if (word.plural && isGenericPronoun(word)) throw new ConstructionError("genericPlural", word.raw);
   if (word.plural && word.family.kind === "number" && !isPluralLabel(word)) {
@@ -439,6 +442,11 @@ function enforceThousandsGroups(word: LexWord, stem: NumberStem): void {
 function enforceSpecialValueMarker(word: LexWord, stem: NumberStem): void {
   const special = stem.groups.length === 0 && !!stem.digitlessExp;
   if (special && (stem.marker === "#-" || stem.marker === "ruo")) throw new ConstructionError("specialValueMarker", word.raw);
+}
+
+/** A numeric prefix's `ruo` body takes no digitless exponent at all, with digits before it (`#-1e`, `#-12e`) or not. */
+function enforcePrefixSpecialValueMarker(word: LexWord, stem: NumberStem): void {
+  if (stem.digitlessExp && (stem.marker === "#-" || stem.marker === "ruo")) throw new ConstructionError("specialValueMarker", word.raw);
 }
 
 /** `/w/` + number: the *how much?* blank, *barely* / *almost*, or an ordinal place on a scale (checked in a rank frame). */
