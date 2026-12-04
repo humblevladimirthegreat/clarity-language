@@ -32,7 +32,7 @@ The first section gives the word shape. The digitless bodies come next: they say
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
 <!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. A count or rank body has one digit (`+N` / `-N` parts, `#N` rank); a label body `_N` has the code's digits; marker vowels `ra` / `ru` / `ro` / `re`. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 8 (src/grammar/numeric-prefixes.ts)
+rows: 7 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
   slot: z|d|b|v|g|w|h|th|y|x
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:* seam:* ((ROOT:* x:*))* ROOT:* ending:* plural:*?
@@ -45,9 +45,6 @@ row numeric.approx | word | allowed
   also cites: numeric-derivation.md#numeric-derivation
   accept: zazozon dragemxezuyol vayebel.
   reject: zragelxezuyel vayebel.
-row numeric.ending.r | word | unruled
-  slot: -rl|rm|rn
-  accept: zragexezuyerl vayebel.
 row numeric.letterTh | word | unruled
   slot: th
   reads: structure | key lexReading:number:th
@@ -58,9 +55,10 @@ row numeric.body.manyDigits | word | unruled
 row numeric.body.decimalPercentGroups | word | unruled
   slot: *
   accept: zrabayebaxezuyol vayebel.
+  reject: zragethegexezuyol vayebel. (thousandsGroup)
 row numeric.body.stackedMarker | word | unruled
   slot: *
-  accept: zroebaxezuyol vayebel.
+  accept: zruobaxezuyol vayebel.
 row numeric.body.otherExponent | word | unruled
   slot: *
   accept: zrawagexolamal vayebel.
