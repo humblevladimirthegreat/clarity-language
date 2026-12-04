@@ -6,7 +6,7 @@ band: advanced
 Sections named by data:
 - (page): 1 interpreter row, 1 interpreter class
 - #numeric-derivation-page: 1 grammar row cite (src/grammar/)
-- #numeric-derivation: 1 construction home, 9 grammar row cites (src/grammar/)
+- #numeric-derivation: 1 construction home, 8 grammar row cites (src/grammar/)
 - #limit-polarity-stage: 11 grammar row cites (src/grammar/)
 - #quasi-the-shape-of-a-kind: 2 grammar row cites (src/grammar/)
 - #quasi-n: 1 grammar row cite (src/grammar/)
@@ -17,7 +17,7 @@ Sections named by data:
 - #zero-exponent-derivation: 1 grammar row cite (src/grammar/)
 - #zero-exp-prefix-by-pos: 1 grammar row cite (src/grammar/)
 - #rank-annihilated-morph-0e: 1 grammar row cite (src/grammar/)
-- #ordinal-digit-morphs-n: 2 grammar row cites (src/grammar/)
+- #ordinal-digit-morphs-n: 3 grammar row cites (src/grammar/)
 - #label-code-sense: 4 grammar row cites (src/grammar/)
 - #hyperbole-sense: 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- numeric-derivation.md
