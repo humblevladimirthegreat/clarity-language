@@ -305,7 +305,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *tent* | `odahal` | ⛺ |
 | *wind* | `awulol` | 🌬️ |
-| *calendar* | `agorol` | 📅 |
+| *calendar* | `ogorol` | 📅 |
 | *storm* | `ozulul` | ⛈️ |
 | *night* | `anurul` | 🌃 |
 | *autonomy* | `unal` | 🗳️ from *ballot*: voting is choosing for yourself |
@@ -375,7 +375,7 @@ z-Azozon | v-cook | th-pleasure-met-immediate
 **6.** *My calendar detracts from autonomy.* (modifiable)
 
 ::: details Show answer
-`zagorol gunathum.`
+`zogorol gunathum.`
 
 z-calendar | g-autonomy-unmet-modifiable
 :::

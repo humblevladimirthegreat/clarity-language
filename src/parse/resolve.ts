@@ -1446,7 +1446,7 @@ function isLoneTopic(body: BodyClause): boolean {
   return word.family.kind === "content" || isTopicCompound(word) || isTopicSpan(word);
 }
 
-/** A reaction with its hook and `/b/`: what you react to (`yahumal ol bazozon.`, more-turn-words.md). */
+/** A reaction with its hook and `/b/`: what you react to (`yohumal ol bazozon.`, more-turn-words.md). */
 function isReactionTarget(utterance: Utterance): boolean {
   const [hook, target, ...rest] = utterance.bodies[0]!.clause.units;
   if (utterance.left.interjections.length === 0 || rest.length > 0 || utterance.bodies.length !== 1) return false;

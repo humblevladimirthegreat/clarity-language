@@ -261,7 +261,7 @@ describe("parse — describing a call or reaction (more-turn-words.md#describe-t
 });
 
 describe("parse — joins.md", () => {
-  it("parses zenahal zagorol zam.", () => {
+  it("parses zenahal zogorol zam.", () => {
     const result = parseText("zezedel zogozel zam");
     const unit = result.utterances[0]!.bodies[0]!.clause.units[0]!;
     assert.equal(unit.kind, "np");
@@ -544,7 +544,7 @@ describe("parse — /ɡ/ join fences", () => {
 });
 
 describe("parse — illegal fences", () => {
-  it("rejects left fence zam zenahal zagorol", () => {
+  it("rejects left fence zam zenahal zogorol", () => {
     assert.throws(() => parseText("zam zezedel zogozel."), SentenceParseError);
   });
 
@@ -572,10 +572,10 @@ describe("parse — illegal fences", () => {
   });
 
   it("attaches a number word after a hosted /b/ on /th/ as its amount (signed offset)", () => {
-    const result = parseText("zazozon thevum blagorum g-3 vowurol.");
+    const result = parseText("zazozon thevum blugorum g-3 vowurol.");
     const unit = result.utterances[0]!.bodies[0]!.clause.units[1]!;
     assert.ok(unit.kind === "h");
-    assert.equal(unit.unit.hosted?.bound.raw, "blagorum");
+    assert.equal(unit.unit.hosted?.bound.raw, "blugorum");
     assert.equal(unit.unit.hosted?.amount?.raw, "g-3");
   });
 });
@@ -1072,7 +1072,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
     const vp = list[1]!;
     assert.ok(vp.kind === "vp");
     assert.equal(vp.coord.parts[0]!.itemUnits?.[0]?.verb.raw, "vayebel");
-    assert.deepEqual(units("zazozon dalazun venamol vul.").map((u) => u.kind), ["np", "np", "vp"]);
+    assert.deepEqual(units("zazozon dalazun vanumol vul.").map((u) => u.kind), ["np", "np", "vp"]);
   });
 
   it("shares an /h/ after a verb join, but not a /th/ stance", () => {

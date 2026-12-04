@@ -336,7 +336,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:gCoord" },
       status: "allowed",
       cite: { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
-      accept: ["zazozon gamahum gul.", "zazozon gamahum gezemel gal."],
+      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal."],
       reject: [],
     },
     {
@@ -352,7 +352,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:gCoord" },
       status: "allowed",
       cite: { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
-      accept: ["zazozon gamahum gul.", "zazozon gamahum gezemel gal."],
+      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal."],
       reject: [],
     },
     {
@@ -362,7 +362,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:gCoord" },
       status: "allowed",
       cite: { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
-      accept: ["zazozon gamahum gul.", "zazozon gamahum gezemel gal."],
+      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal."],
       reject: [],
     },
     {
@@ -373,7 +373,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
-      accept: ["zazozon gamahum gezemel gal.", "zazozon gamahum gezemel vowurol."],
+      accept: ["zazozon gamahum gezamel gal.", "zazozon gamahum gezamel vowurol."],
       reject: [],
     },
     {
@@ -383,7 +383,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
-      accept: ["zazozon gamahum gul.", "zazozon gamahum gezemel gal."],
+      accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal."],
       reject: [],
     },
 

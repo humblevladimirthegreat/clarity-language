@@ -59,7 +59,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 30 | He will arrive soon. | `zazozon theyom blrawum vavurol.` | z-Azozon \| [th-CLUES \| b-+-e-.about] \| v-arrival | covered |
 | 31 | The baby's ball has rolled away. | `zobovel om beboyol haram vuwovolum.` | `[z-ball \| [used-by \| b-baby]] \| h-RESIDUE \| v-wheel-recede` | covered |
 | 32 | The two boys are working together. | `zoboyolx gradol thugem vuzubamx.` | [z-boy-x \| g-two] \| th-LIVE \| v-effort-x | covered |
-| 33 | This mist will probably clear away. | `zovulul em buwen thral theyom blral vememulum.` | `[z-fog \| [near \| b-speaker]] \| th-likely \| [th-CLUES \| bl-later] \| v-melt-recede` | covered |
+| 33 | This mist will probably clear away. | `zovulul em buwen thral theyom blral vemamulum.` | `[z-fog \| [near \| b-speaker]] \| th-likely \| [th-CLUES \| bl-later] \| v-melt-recede` | covered |
 | 34 | Lovely flowers are growing everywhere. | `zevelalx gahelam thugem velom el bual.` | [z-flower-x \| g-beauty] \| th-LIVE \| v-growth \| [at \| b-everything] | covered |
 | 35 | We should eat more slowly. | `zayan thubom zol huzezam vozedal thudathem.` | [z-interlocutors \| th-PATTERN \| z-rank/more \| h-slow] \| v-eat \| th-sake-ought-unasked | covered |
 | 36 | You have come too soon. | `zawan thudatham zuol bral vavobol oel buwen.` | [z-listener \| th-sake-met-for-a-while \| z-rank/less \| b-later] \| v-go \| [toward \| b-speaker] | covered |
@@ -102,7 +102,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 73 | When will your guests from the city arrive? | `yel har glaham blazahom zeyelx gabodum blawan theyom blral vavurol.` | `y-question \| h-when \| [[gl-origin \| bl-urban] \| z-person-x \| [g-hospitality \| bl-listener]] \| [th-CLUES \| bl-later] \| v-arrival` | covered |
 | 74 | Near the mouth of the river, its course turns sharply towards the East. | `om bamebal gobom blowulal zowular hanewum vazugom oel bahol.` | [near \| [b-mouth \| [g-part-of \| b-drinking-water]]] \| z-←drinking-water \| h-severity \| v-turn \| [toward \| b-east] | covered |
 | 75 | Between the two lofty mountains lay a fertile valley. | `hedam blamahulx gradol gadahom zoduhol gomelem.` | [h-between \| [b-mountain-x \| g-two \| g-height]] \| [z-down \| g-proliferation] | covered |
-| 76 | Among the wheat grew tall red poppies. | `am bogelal thevum velom zevelalx gadahom gerulol.` | [amid \| b-grain] \| th-MEMORY \| v-growth \| [z-flower-x \| g-height \| g-red] | covered |
+| 76 | Among the wheat grew tall red poppies. | `am begelal thevum velom zevelalx gadahom gerulol.` | [amid \| b-grain] \| th-MEMORY \| v-growth \| [z-flower-x \| g-height \| g-red] | covered |
 | 77 | The strong roots of the oak trees were torn from the ground. | `dedaloxevobolx gabobem gobom bluneduledalolx thevum habuvum vohugum ual bagulal.` | [d-tree-x-foot-x \| g-strength \| [g-part-of \| b-oak-x]] \| th-MEMORY \| h-force \| v-removal \| [out-of \| b-ground] | covered |
 | 78 | The sun looked down through the branches upon the children at play. | `zezalor thevum hoduhol uel bedaloxobolx vezebem el bohoyolx gwuzelaham.` | z-←sun \| th-MEMORY \| h-down \| [through \| b-tree-x-bone-x] \| v-look \| [at \| [b-child-x \| g-episode-agent-recreation]] | covered |
 | 79 | The west wind blew across my face like a friendly caress. | `zawulol gewuhol thevum vawulol hohom blovemel om buwen hewem blahuyal gazamam.` | `[z-wind \| g-west] \| th-MEMORY \| v-wind \| [h-across \| [bl-face \| [used-by \| b-speaker]]] \| [h-like \| [bl-hug \| g-goodwill]]` | covered |
@@ -128,7 +128,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 99 | Are you waiting for me? | `yel ? zawan duwen vabahom.` | y-question \| ? \| z-listener \| d-speaker \| v-wait | covered |
 | 100 | Is this the first kitten of the litter? | `yel ? zeboyoxogozer g#1e0 em buwen.` | `y-question \| [? \| z-baby-x-cat \| g-#-1e0 \| [near \| b-speaker]]` | covered |
 | 101 | Are these shoes too big for you? | `yel ? zuhobarx thudatham blawan zol gelazem.` | `y-question \| [? \| z-←shoe-x \| [th-sake-met-for-a-while \| bl-listener] \| z-rank/more \| g-big]` | covered |
-| 102 | How wide is the River? | `yel zowular wrar gagoram.` | `y-question \| z-←water \| [w-how-many \| g-width]` | covered |
+| 102 | How wide is the River? | `yel zowular wrar gogoram.` | `y-question \| z-←water \| [w-how-many \| g-width]` | covered |
 | 103 | Listen. | `yol vebam.` | `y-command \| v-hearsay` | covered |
 | 104 | Sit here by me. | `yol vehohel om buwen.` | y-command \| v-sit \| [near \| b-speaker] | covered |
 | 105 | Keep this secret until tomorrow. | `yol darth vuhamum harum blazurom grabal.` | `y-command \| d-that-same-claim \| v-confidentiality \| [h-until \| [bl-day \| g-one]]` | covered |
@@ -164,7 +164,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 135 | Oh, dear! the wind has blown my hat away! | `!yewemun. zawulor haram dazobul om buwen vawulolum.` | `!y-Ewemun . z-←wind \| h-RESIDUE \| [d-sun-hat \| [used-by \| b-speaker]] \| v-wind-recede` | covered |
 | 136 | Alas! that news is sad indeed! | `!yagamun. zunonar wawethumam goyom.` | !y-Agamun . z-←newspaper \| [w-relatedness-unmet-modifiable-STAYING-LINGERING \| g-stimulus] | covered |
 | 137 | Whew! that cold wind freezes my nose! | `!yuvumen. zawulor gogomul donebel gobom bluwen vuzulel.` | !y-Uvumen . [z-←wind \| g-cold] \| [d-nose \| [g-part-of \| b-speaker]] \| v-ice | covered |
-| 138 | Are you warm enough now? | `yel ? zawan thudatham zoel gohamul thabem blagorum gramol.` | `y-question \| [? \| z-listener \| th-sake-met-for-a-while \| z-equal-rank \| g-hot] \| [th-INTUITION \| [bl-hour \| g-zero]]` | covered |
+| 138 | Are you warm enough now? | `yel ? zawan thudatham zoel gohamul thabem blugorum gramol.` | `y-question \| [? \| z-listener \| th-sake-met-for-a-while \| z-equal-rank \| g-hot] \| [th-INTUITION \| [bl-hour \| g-zero]]` | covered |
 | 139 | They heard the warning too late. | `zeyelx thudatham zol bral thevum dewugul vebal.` | [z-person-x \| th-sake-met-for-a-while \| z-rank/more \| b-later] \| th-MEMORY \| d-warning \| v-hear | covered |
 | 140 | We are a brave people, and love our country. | `zuwenx galazum xal zuwenx dahal om buwenx volamal.` | `[z-speaker-x \| g-courage \| x-and \| z-speaker-x \| [d-country \| [used-by \| b-speaker-x]] \| v-love]` | covered |
 | 141 | All the children came except Mary. | `zual gohoyol ul zalazun thevum vavurol.` | [z-everything \| g-child] \| except \| z-Alazun \| th-MEMORY \| v-arrival | covered |
@@ -178,7 +178,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 149 | The little house had three rooms, a sitting room, a bedroom, and a tiny kitchen. | `zovahehal zebahehal zuguyohal welazem gamezem zal gobom blohahar gamezem thevum.` | [z-living-room \| z-bedroom \| [z-kitchen \| [w-very \| g-small]] \| z-and \| [g-part-of \| [bl-←house \| g-small]]] \| th-MEMORY | covered |
 | 150 | We visited my uncle's village, the largest village in the world. | `zuwenx thevum dahaham om beyel gemugel growamol bleyel growubal bluwen vowurolol. zahahar zol gelazem al bogugal.` | `z-speaker-x \| th-MEMORY \| [d-locality \| [used-by \| [b-person \| g-male \| [g-#-e0 \| [bl-person \| [g-#-e-1 \| bl-speaker]]]]]] \| v-attend . [z-←locality \| z-rank/more \| g-big] \| [in \| b-globe]` | covered |
 | 151 | We learn something new each day. | `zuwenx veluyol dar gunonam hrabal hrubal blazurom.` | z-speaker-x \| v-learn \| [d-something \| g-news] \| h-one \| [h-divided-by-one \| b-day] | covered |
-| 152 | The market begins five minutes earlier this week. | `zudaham thubom zuel bral bumurom g+5 vebugol herom blagoror om buwen.` | [z-market \| th-PATTERN \| z-rank/less \| b-later] \| [b-minute \| g-five.short] \| v-begin \| [h-while \| [b-←calendar \| [near \| b-speaker]]] | covered |
+| 152 | The market begins five minutes earlier this week. | `zudaham thubom zuel bral bumurom g+5 vebugol herom blogoror om buwen.` | [z-market \| th-PATTERN \| z-rank/less \| b-later] \| [b-minute \| g-five.short] \| v-begin \| [h-while \| [b-←calendar \| [near \| b-speaker]]] | covered |
 | 153 | Did you find the distance too great? | `yel ? zuravam thudatham blawan zol gelazem thevum.` | `y-question \| [? \| z-length \| [th-sake-met-for-a-while \| bl-listener] \| z-rank/more \| g-big] \| th-MEMORY` | covered |
 | 154 | Hurry, children. | `yohoyolx. yel vadurom.` | y-child-x . y-command \| v-haste | covered |
 | 155 | Madam, I will obey your command. | `yawan. zuwen thagom vuhozam dawan.` | y-listener . z-speaker \| th-plan-itinerary \| v-conformity \| d-listener | covered |
@@ -194,7 +194,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 165 | Be satisfied with nothing but your best. | `yol guremem el buzubam om bawan bal.` | y-command \| g-calm \| [at \| [[b-effort \| [used-by \| b-listener]] \| b-and]] | covered |
 | 166 | We consider them our faithful friends. | `zuwenx vevemel darl zeyerx godozem gamayam bluwenx.` | z-speaker-x \| v-think \| d-that-clause \| [z-←person-x \| g-loyalty \| [g-companionship \| b-speaker-x]] | covered |
 | 167 | We will make this place our home. | `zuwenx thagom dahaham em buwen vomuyal ol bohaham om buwenx.` | `z-speaker-x \| th-plan-itinerary \| [d-locality \| [near \| b-speaker]] \| v-manufacture \| [for \| [b-home \| [used-by \| b-speaker-x]]]` | covered |
-| 168 | The squirrels make their nests warm and snug with soft moss and leaves. | `zezezalx huam dunolalx wadowem gohamul gahuyam om bezezar aol bebelal bolelel bal vomuyal.` | `z-squirrel-x \| h-always.open \| [d-nest-x \| [w-quite \| g-hot] \| g-comfort \| [used-by \| b-←squirrel-x] \| [using \| [b-herb \| b-leaf \| b-and]]] \| v-manufacture` | covered |
+| 168 | The squirrels make their nests warm and snug with soft moss and leaves. | `zezezalx huam dunolalx wadowem gohamul gahuyam om bezezar aol beyelal bolelel bal vomuyal.` | `z-squirrel-x \| h-always.open \| [d-nest-x \| [w-quite \| g-hot] \| g-comfort \| [used-by \| b-←squirrel-x] \| [using \| [b-herb \| b-leaf \| b-and]]] \| v-manufacture` | covered |
 | 169 | The little girl made the doll's dress herself. | `zegoyol gamezem zal thevum dedobal om beneval vomuyal.` | `[[z-girl \| g-small] \| z-and] \| th-MEMORY \| [d-dress \| [used-by \| b-nesting-doll]] \| v-manufacture` | covered |
 | 170 | I hurt myself. | `zuwen duwer venemum.` | z-speaker \| d-←speaker \| v-harm | covered |
 | 171 | She was talking to herself. | `zalazun thevum blalazur vezuyol.` | z-Alazun \| [th-MEMORY \| b-←Alazun] \| v-tell | covered |
@@ -218,7 +218,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 | 189 | I shall stay at home if it rains. | `zuwen thagom vohaham thohem blarl verulal.` | z-speaker \| th-plan-itinerary \| v-home \| [th-if \| b-that-clause] \| v-rain | covered |
 | 190 | When he saw me, he stopped. | `zazozon thevum vezohul herom blarl zazozon thevum duwen vayebel.` | z-Azozon \| th-MEMORY \| v-stop \| [h-while \| b-that-clause] \| z-Azozon \| th-MEMORY \| d-speaker \| v-see | covered |
 | 191 | Do not laugh at me because I seem so absent minded. | `yul valamal el buwen thahum blarl zuwen theyomawan gezebem gul.` | `y-prohibition \| v-laugh \| [at \| b-speaker] \| [th-because \| bl-that-clause] \| z-speaker \| th-CLUES-listener \| [g-attention \| g-not]` | covered |
-| 192 | I shall lend you the books that you need. | `zawan thugem danalx vebem. zuwen thagom danarx dawan vogeral.` | z-listener \| th-LIVE \| d-book-x \| v-necessity . z-speaker \| th-plan-itinerary \| d-←book-x \| d-listener \| v-lend | covered |
+| 192 | I shall lend you the books that you need. | `zawan thugem danalx vebem. zuwen thagom danarx dawan vageral.` | z-listener \| th-LIVE \| d-book-x \| v-necessity . z-speaker \| th-plan-itinerary \| d-←book-x \| d-listener \| v-lend | covered |
 | 193 | Come early next Monday if you can. | `yol zawan thubom zuol bral vavobol oel buwen herom blolerom grobal thohem blarl zawan vavoboxal.` | `y-command \| [z-listener \| th-PATTERN \| z-rank/less \| b-later] \| v-go \| [toward \| b-speaker] \| [h-while \| [bl-weekday \| g-1st]] \| [th-if \| bl-that-clause] \| z-listener \| v-go-able` | covered |
 | 194 | If you come early, wait in the hall. | `yol vabahom al begayahal thohem blarl zawan thubom zuol bral vavobol.` | `y-command \| v-wait \| [in \| b-hall] \| [th-if \| bl-that-clause] \| [z-listener \| th-PATTERN \| z-rank/less \| b-later] \| v-go` | covered |
 | 195 | I had a younger brother whose name was Antonio. | `zahelan thevum glemugel growamol bluwen. zahelan zuwen zuel guburom.` | z-Ahelan \| th-MEMORY \| gl-male \| [g-#-e0 \| b-speaker] . [z-Ahelan \| z-speaker \| z-rank/less \| g-age] | covered |
@@ -256,7 +256,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-8:** with `v:shine` on *bright*, `hobulel vobulel` reads *shines brightly*, like the English.
 - **STC-11–13, *the people*:** `zual geyel` with no place hook is every person the situation is about. *Some of* / *many of* resume the known group (`zeyerx`) and give the amount, per the denominator recipe; *many* names the Typical bar.
 - **STC-15–20, *kitten*:** a live compound, *baby* `x` *cat* (`ebebexagada`); later mentions resume it in full.
-- **STC-17, 26, 31, 33, *away*:** hook compound with `um` (*recede*) on the motion verb: `vowurolum`, `vavobolum`, `vuwovolum`, `vememulum`.
+- **STC-17, 26, 31, 33, *away*:** hook compound with `um` (*recede*) on the motion verb: `vowurolum`, `vavobolum`, `vuwovolum`, `vemamulum`.
 - **STC-19, 21:** *came down* is *fall*; *has stopped* is *no longer* `huvum` (the rain no longer falls), so no *stop* verb is needed.
 - **STC-24, *once*:** FORMER `helam` (a past climate, not today's). *Here* is `em buwen`.
 - **STC-28, *should*:** prescription with the unnamed sake, `thudathem`. **STC-37, *must*:** `hwuvom`.
@@ -277,7 +277,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-61, *several miles*:** metric, not miles: `bozerom grawagem` (*thousands of meters*, about). *Down* the river is dropped.
 - **STC-62, *knows*:** the *book* abstract as a verb (`vanam`); *about* is `hehugom`. *Everybody* is open `zuam` (as far as I know). *Hunting* stays *predation* (`buwozum`); the verb *hunt* is `varunol`, role English on *archery*.
 - **STC-63, *solstice*:** compound *sun* `x` *stop* (`bezaloxezohul`). *Started for* is the hook compound *go* + *toward* (`vavoboloel`).
-- **STC-63, 71, 74, 76:** fronted place phrases (`ael bamahul …`, `am bogelal …`) now parse as extra-noun hooks (parser fix; see results).
+- **STC-63, 71, 74, 76:** fronted place phrases (`ael bamahul …`, `am begelal …`) now parse as extra-noun hooks (parser fix; see results).
 - **STC-64, *the monkey's tricks*:** two sentences, then an event resume (`badayur`), the recipe for an act as someone's (say-people-places.md § someone's act).
 - **STC-66, *was hidden by*:** object first, then the hider as subject. *Boughs* is *tree* `x` *bone* (`zedaloxobolx`).
 - **STC-67, *spring sun*:** the time hinge on the noun, `gerom blahelom` (*during spring*).
@@ -294,12 +294,12 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-86, 87, *tastes / feels*:** the sense is the channel: LIVE for a present touch, PATTERN for a general taste. *Sugar* is the *candy* abstract (`gagedam`).
 - **STC-89, *had once been*:** FORMER `helam`. The predicate *sailor* sits between the noun and the kin relation, so it describes the father, not the boy.
 - **STC-95, *Monday*:** *first weekday* (`zolerom grobal`, counting from Monday) under LIVE for *today*.
-- **STC-65, 69, 72, 76, 77, 79, 80, 144, new words:** *fence* `bulolugohul`, *floor* `bohahalagulal`, *field* `bevahalx`, *wheat* `bogelal` (*grain*), *oak* `buneduledalolx`, *ground* `bagulal`, *face* `bovemel`, *summer* `bazedam`.
+- **STC-65, 69, 72, 76, 77, 79, 80, 144, new words:** *fence* `bulolugohul`, *floor* `bohahalagulal`, *field* `bevahalx`, *wheat* `begelal` (*grain*), *oak* `buneduledalolx`, *ground* `bagulal`, *face* `bovemel`, *summer* `bazedam`.
 - **STC-72, 79, 96, new rows:** *country* is `begaham` (*rural*), *caress* is *hug* (`bahuyal`), *leaves* is `golelel`.
 - **STC-98, a polite request:** English *Will you … for me?* is a request, so it takes soft request `yom`; *for me* is proxy `hanem`.
 - **STC-100, *first of the litter*:** eldest of the generation `g#1e0`.
 - **STC-101, 115, *these shoes* / *this tree*:** full-root resume only. `em buwen` before a rank join or a fill-ask list would make the next `/ɡ/` words describe the speaker (the landmark). *Too big for you* is the unspecified sake bar with the listener in its `/b/` as whose stake (`thudatham blawan`).
-- **STC-102, *how wide*:** `wrar` on *width* (`gagoram`, the *accordion* abstract).
+- **STC-102, *how wide*:** `wrar` on *width* (`gogoram`, the *accordion* abstract).
 - **STC-103–108, commands:** *listen* is the *ear* abstract as a verb (`vebam`), not *hear* (`vebal`). *Keep this secret* is *keep confidential* (`vuhamum`, the *hush* abstract) with `darth` for *this*; *until tomorrow* is a signed day count in the hinge's `/b/` (`harum blazurom grabal`), counted from now. *Be careful* is `yol guyulom`, a command with only a `/ɡ/` body. *Come* / *bring … with you* is `vavobol` + `han` (company); with a place, `oel buwen`.
 - **STC-90, *blanket*:** the *yarn* abstract (`dayulam`). **STC-134, *too short*:** less *length* (`guravam`, the *railcar* abstract). **STC-142, *threw … lake*:** `vobovol` (role English on *boomerang*) and `begavom` (the *canoe* abstract).
 - **STC-109, *have some tea*:** an offer, so soft request `yom`; `gral` on a mass noun is *some*. The verb is `vududal` (*drink*).
@@ -330,7 +330,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-147, *on the wing*:** *flier* (agent compound on *wing*).
 - **STC-149, *rooms*:** the dictionary words *living room*, *bedroom*, and *kitchen*. *Had three rooms* is an existence list SHARED as *part of the little house*; the count is the list.
 - **STC-151, 182, *each day* / *every spring and fall*:** a counted unit is a count per unit (`hrabal hrubal blazurom`, once per day); named seasons are a universal kind in the time hinge (`herom blual gahelom`). *Something new* is `dar` (an unnamed new thing) plus *news* (`gunonam`).
-- **STC-152, *market*, *minutes*, *this week*:** *market* is the new abstract on 🏬 (`zudaham`, L-09). *Minute* is the new stock unit `bumurom` (L-10). *This week* is the full-root resume `bagoror` plus `em buwen`, which describes the week ([hook + `/b/` on a landmark](/hooks)). *Earlier* is the `bral` scale against the *Usual* bar.
+- **STC-152, *market*, *minutes*, *this week*:** *market* is the new abstract on 🏬 (`zudaham`, L-09). *Minute* is the new stock unit `bumurom` (L-10). *This week* is the full-root resume `bogoror` plus `em buwen`, which describes the week ([hook + `/b/` on a landmark](/hooks)). *Earlier* is the `bral` scale against the *Usual* bar.
 - **STC-153, *find … too great*:** *distance* is *length* (`zuravam`). MEMORY under `yel` asks for the listener's own warrant, as in STC-97.
 - **STC-154, 155, 164, address:** *children* is a kind vocative with **-x** (`yohoyolx`). *Madam* and *my son* are the listener (`yawan`); the title and the kin word are dropped.
 - **STC-155, *obey*:** `vuhozam` (the *conformity* abstract). *Command* is dropped; `vern` states a command as content, but here the act is the obeying.
@@ -345,7 +345,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-165, *nothing but*:** the single-item **-l** join is *just* ([joins](/joins)): `el buzubam om bawan bal` is *at only your effort*. *Best* is *effort*.
 - **STC-166, *consider … faithful friends*:** `darl` and a second sentence. *Faithful* is the *loyalty* abstract on *dog* (`godozem`).
 - **STC-167, *make this place our home*:** *make* (`vomuyal`) with `ol` (*for*) and *home* (`bohaham`, the *house* abstract), owned by us with `om`. *This place* is *locality* plus `em buwen`.
-- **STC-168, *warm and snug … soft moss*:** *warm* is *quite hot* (`wadowem gohamul`), *snug* is *comfort*, *moss* is *herb* (`bebelal`); *soft* is dropped. The noun join `bal` closes *herb and leaf*, both under `aol`.
+- **STC-168, *warm and snug … soft moss*:** *warm* is *quite hot* (`wadowem gohamul`), *snug* is *comfort*, *moss* is *herb* (`beyelal`); *soft* is dropped. The noun join `bal` closes *herb and leaf*, both under `aol`.
 - **STC-169, 174, 176, *-self* as *unaided*:** the single-item **-l** join is *just* ([joins](/joins)): `zegoyol gamezem zal` is *only the little girl*, so nobody else did it. It also gives *alone* (STC-176).
 - **STC-170, 171, 173, 175, reflexives:** a resume in the object or recipient slot points back at the subject ([pronouns](/pronouns#resume-r)). *Ashamed of myself* is unmet relatedness aimed at oneself (`thawethumem bluwer`). **STC-172:** *proved* is the *proof* abstract as a verb (`verenom`).
 - **STC-177, *embroidered*, *princess*:** no subject, with *sew* from *needle* (`venewul`). *Princess* is *small girl* with *leadership* (`gegobom`). *National flower of the Country* is a second sentence: `gobom blahal` (*country*, 🗾).
@@ -358,7 +358,7 @@ Every Ageben line below was checked with `node scripts/parse.mjs`.
 - **STC-184–187, relative clauses:** two sentences with a resume. *Brought* is *carry*; *ordered* is *consumption* (`vogowam`, from *cart*), so *bought*. **STC-187:** the fisherman's own event comes first (`vegunum`, *own*), then the doer resume `zwuzegunur` ([roles](/roles#this-instance-r)), and *demanded payment* is `vern` with *money given*.
 - **STC-188–190:** `herom blarl` is *when*, `thohem blarl` is *if*. *Stop* is `vezohul`; *called* is *summoned* (`voborom`).
 - **STC-191, *seem*:** the holder seam names the listener (`theyomawan`, *as you see it*), so the speaker never states the impression as plain fact. *Absent-minded* is *not attentive* (`gezebem gul`).
-- **STC-192, *lend*, *need*:** *lend* is role English on *credit-card* (`vogeral`); *need* is the *necessity* abstract as a verb (`vebem`). Two sentences with a book resume.
+- **STC-192, *lend*, *need*:** *lend* is role English on *credit-card* (`vageral`); *need* is the *necessity* abstract as a verb (`vebem`). Two sentences with a book resume.
 - **STC-193, 194, *early*, *Monday*:** *early* is the PATTERN bar, `thubom zuol bral` (G-03); the bar needs a ranked item, so the listener is named; *next Monday* is the weekday ordinal under `herom` (G-14). *Hall* is the dictionary word `begayahal`.
 - **STC-195, *name was Antonio*:** the name is a house-cast name (`zahelan`), not a foreign payload. *Younger* is the rank on *age*, said as its own sentence.
 - **STC-196, *gnomes*:** no gnome root; *little men* under `hoduhol blagulal` (*down* on the ground), with COMMON for the habitual claim. *Under* has no hosted relation of its own.

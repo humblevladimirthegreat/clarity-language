@@ -502,7 +502,7 @@ describe("round trip", () => {
       ["zazozon howam varuyol.", ["zazozon howam varuyol."]],
       ["hodaxol zazozon.", ["zazozon hodaxol."]],
       ["zazozon vozuyexal.", ["zazozon vozuyexal."]],
-      ["zazozon thebalazozon blagorol thagom vezuyol.", ["zazozon thebalazozon blagorol thagom vezuyol."]],
+      ["zazozon thebalazozon blogorol thagom vezuyol.", ["zazozon thebalazozon blogorol thagom vezuyol."]],
       ["zonal gamahum theyomazozon.", ["zonal theyomazozon gamahum."]],
     ];
     for (const [text, want] of cases) {

@@ -256,7 +256,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *guard* | `agayul` |
 | *angry* | `onumul` |
 | *very* | `welazem` |
-| *peek* | `vebemol` |
+| *peek* | `vebumol` |
 | *run* | `veruvol` |
 | *see* | `vayebel` |
 
@@ -307,7 +307,7 @@ z-guard | v-exist
 **6.** *Alazun is peeking.*
 
 ::: details Show answer
-`zalazun gebemol.`
+`zalazun gebumol.`
 
 z-Alazun | g-peek
 :::

@@ -333,7 +333,7 @@ export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: Meanin
 }
 
 /**
- * A signed count on a time noun that dates a channel (dated-channel.md#counting-from-now: `blagorum grugel`, *three
+ * A signed count on a time noun that dates a channel (dated-channel.md#counting-from-now: `blugorum grugel`, *three
  * hours ago*): the noun's `slot:hosted` amount, a `/ɡ/` number whose sign counts back or ahead from now.
  */
 export function measureLeaf(detail: MeaningDetail): string {

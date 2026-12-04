@@ -259,9 +259,9 @@ Because the letter never passes on, the yes of the one it's done to and the yes 
 >
 > "Alazun's dog is presumably fine with me walking it, and Alazun said yes."
 
-By the same rule, a parent's yes is never the child's. In *the doctor examined Alazun's son*, `hwudam` is the son's own yes, and Alazun's yes is `hwuvam blalazun`. When a verb puts the owner in the clause, say it that way and use their own letter: with `vogeral` (*lend*), the lender is the doer and the borrower the recipient.
+By the same rule, a parent's yes is never the child's. In *the doctor examined Alazun's son*, `hwudam` is the son's own yes, and Alazun's yes is `hwuvam blalazun`. When a verb puts the owner in the clause, say it that way and use their own letter: with `vageral` (*lend*), the lender is the doer and the borrower the recipient.
 
-> `zawan dugaval vogeral buwen hwuzem.`
+> `zawan dugaval vageral buwen hwuzem.`
 >
 > z-listener | d-car | v-lend | b-speaker | h-episode-agent-CHOICE-said
 >

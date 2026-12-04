@@ -38,7 +38,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *tomato* | `odedel` |
 | *smell* | `vonebel` |
 | *wind* | `awulol` |
-| *peek* | `vebemol` |
+| *peek* | `vebumol` |
 | *tell* | `vezuyol` |
 | *sandwich* | `edal` |
 | *cookie* | `ugedel` |
@@ -171,7 +171,7 @@ z-Ahelan | [g-companionship | bl-Alazun]
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `zahelan vayebel darl zalazun vebemol.`
+**1.** `zahelan vayebel darl zalazun vebumol.`
 
 ::: details Show answer
 z-Ahelan | v-see | d-that-clause | z-Alazun | v-peek

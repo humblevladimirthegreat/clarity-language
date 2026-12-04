@@ -19,7 +19,7 @@ export function adverbDetail(detail: MeaningDetail, out: PlacedDetails, context:
 }
 
 /**
- * A number adverb with a hosted noun (say-amounts.md#per-unit: `hrubal blagorum`, *per hour*): the number's `/h/` leaf
+ * A number adverb with a hosted noun (say-amounts.md#per-unit: `hrubal blugorum`, *per hour*): the number's `/h/` leaf
  * with the noun as the `bl-` word right after it, the two bracketed.
  */
 function perLeaf(detail: MeaningDetail, hosted: NonNullable<MeaningDetail["hosted"]>, context: DetailContext): string {

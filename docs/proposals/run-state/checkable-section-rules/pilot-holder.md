@@ -92,7 +92,7 @@ Witnesses:
 - accept | `zazozon thagom vowurol.` | – | default | yes | th-plan-itinerary
 - accept | `zazozon thebamazozon thagom vowurol.` | – | forms | yes | th-REPORTED-Azozon \| th-plan-itinerary
 - accept | `zazozon theyomalazun thagom vowurol.` | – | notes | yes | th-CLUES-Alazun \| th-plan-itinerary
-- accept | `zazozon thebalazozon blagorol thagom vezuyol.` | – | partner / near | yes | [th-REPORTED.strong-Azozon \| bl-calendar]
+- accept | `zazozon thebalazozon blogorol thagom vezuyol.` | – | partner / near | yes | [th-REPORTED.strong-Azozon \| bl-calendar]
 - accept | `zazozon vowurol thovam blarl zazozon vehohel.` | – | default | yes | [th-so-that \| bl-that-clause]
 - accept | `zazozon thebamazozon vowurol thovam blarl zazozon vehohel.` | – | reach | yes | th-REPORTED-Azozon … th-so-that
 - accept | `zazozon vezuyol thawethom.` | – | default | yes | th-relatedness-motive-for-a-while

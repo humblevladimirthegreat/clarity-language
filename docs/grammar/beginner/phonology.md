@@ -108,7 +108,7 @@ No other syllable ends in a consonant, so the closing consonant is the audible e
 ### Rhythm and stress {#rhythm-and-stress}
 <!-- Agent summary: every syllable about the same length, its vowel always full, never weakened to *uh* (many words differ by one vowel: `agorol` *calendar*, `ugorol` *clock*). Light stress on the first syllable of every word, not marked in spelling: `azozon` /ˈä.zo̞.zo̞n/. Stress = loudness only, with a crisp start; the vowel keeps its pitch and the syllable its one beat (a stressed `a` is loud and still low). Word boundaries: the closing consonant ends a word, the stressed first beat starts the next. Hold the final `-l`, `-m`, `-n` or `-r` for a moment; in singing, end the note on it. -->
 
-Give every syllable about the same length, and say its vowel in full however fast you talk. English weakens the vowel of an unstressed syllable to *uh*, as in the first and last *a* of *banana*. Don't weaken an Ageben vowel, because many words differ by one vowel (`agorol` *calendar*, `ugorol` *clock*), and with weak vowels they would sound alike.
+Give every syllable about the same length, and say its vowel in full however fast you talk. English weakens the vowel of an unstressed syllable to *uh*, as in the first and last *a* of *banana*. Don't weaken an Ageben vowel, because many words differ by one vowel (`ogorol` *calendar*, `ugorol` *clock*), and with weak vowels they would sound alike.
 
 Stress the first syllable of every word, lightly. Every word is stressed in the same place, so spelling doesn't mark it. A word's closing consonant already tells a listener where it stops; the stressed beat tells them where the next word starts, so fast speech still divides into words.
 

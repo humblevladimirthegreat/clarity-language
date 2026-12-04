@@ -137,8 +137,8 @@ describe("sameReadings: frames, islands and pronouns", () => {
   it("a carried channel compares as a written one, with its offset (evidentiality.md#carry-forward, dated-channel.md#counting-from-now)", () => {
     const same = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
     assert.equal(same("zalazun thebam vudurul. zalazun thebam veruvol.", "zalazun thebam vudurul. zalazun veruvol."), "same");
-    const dated = "zalazun thebam blagorum grugel vudurul.";
-    assert.equal(same(`${dated} zalazun thebam blagorum grugel veruvol.`, `${dated} zalazun veruvol.`), "same");
+    const dated = "zalazun thebam blugorum grugel vudurul.";
+    assert.equal(same(`${dated} zalazun thebam blugorum grugel veruvol.`, `${dated} zalazun veruvol.`), "same");
     assert.equal(same(`${dated} zalazun thebam veruvol.`, `${dated} zalazun veruvol.`), "different");
     assert.equal(same("zalazun thebam vudurul. yal zalazun veruvol.", "zalazun thebam vudurul. zalazun veruvol."), "different");
   });

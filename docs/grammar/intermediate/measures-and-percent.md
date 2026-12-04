@@ -89,9 +89,9 @@ Each unit word reuses an ordinary root whose everyday meaning suggests the unit.
 | kelvin | `uzule` *kelvin* | `buzulem g+300` | `uzulel` *ice* | 🧊: thermodynamic temperature |
 | mole | `omowe` *mole* | `bomowem g+1` | `omowel` *microscope* | 🔬: amount of substance |
 | candela | `owe` *candela* | `bowem g+100` | `owel` *lightbulb* | 💡: luminous intensity |
-| hour (civil duration) | `agoru` *hour* | `bagorum g+3` | `agorul` *hourglass* | ⏳: civil hour block |
+| hour (civil duration) | `ugoru` *hour* | `bugorum g+3` | `ugorul` *hourglass* | ⏳: civil hour block |
 | day | `azuro` *day* | `bazurom g+2` | `azurol` *sunrise* | 🌅: sunrise to sunrise |
-| week | `agoro` *week* | `bagorom g+1` | `agorol` *calendar* | 📅: one row of the calendar page |
+| week | `ogoro` *week* | `bogorom g+1` | `ogorol` *calendar* | 📅: one row of the calendar page |
 | month | `amalo` *month* | `bamalom g+6` | `amalol` *moon* | 🌙: one lunar cycle |
 | year | `ovuva` *year* | `bovuvam g+10` | `ovuval` *fireworks* | 🎆: fireworks greet each new year |
 | inch | `ebuvu` *inch* | `bebuvum g+3` | `ebuvul` *pinch* | 🤏: about a finger-pinch |
@@ -101,13 +101,13 @@ Each unit word reuses an ordinary root whose everyday meaning suggests the unit.
 | heat grade (not kelvin) | `overo` *temperature* | `boverom g+37` | `overol` *thermometer* | 🌡️: how hot or cold |
 | percentage point | `oduru` *percentage point* | `bodurum g+2` | `odurul` *divide* | ➗: a whole divided into a hundred steps |
 
-In every row the unit is the `-m` word and the everyday meaning is the `-l` word on the same root: `agorul` is an hourglass, and `agorum` is an hour. Learn the rows in groups, in the order of the table. The first nine rows run from the meter to the candela: the metric units, and the minute beside the second. Next are five lengths of clock and calendar time, from the hour to the year, and then four customary units: inch, foot, mile and pound. The last two rows are the heat grade, for how hot or cold something is when you don't mean kelvin, and the percentage point.
+In every row the unit is the `-m` word and the everyday meaning is the `-l` word on the same root: `ugorul` is an hourglass, and `ugorum` is an hour. Learn the rows in groups, in the order of the table. The first nine rows run from the meter to the candela: the metric units, and the minute beside the second. Next are five lengths of clock and calendar time, from the hour to the year, and then four customary units: inch, foot, mile and pound. The last two rows are the heat grade, for how hot or cold something is when you don't mean kelvin, and the percentage point.
 
-A few of these roots are one letter apart. Learn each pair together: `agorum` *hour* and `agorom` *week*, `azerom` *second* and `azurom` *day*, `ozerom` *meter* and `overom` *temperature*.
+A few of these roots are one letter apart. Learn each pair together: `ugorum` *hour* and `ogorom` *week*, `azerom` *second* and `azurom` *day*, `ozerom` *meter* and `overom` *temperature*.
 
 Words for a quantity itself (*heavy*, *flow*, *time* as a continuum, …) are ordinary roots (`arolem` *heavy*, `godurom` *duration*, …). They aren't units.
 
-The tables write each amount in shorthand. Spelled out, `bagorum g+3` is `bagorum gragel` *three hours*.
+The tables write each amount in shorthand. Spelled out, `bugorum g+3` is `bugorum gragel` *three hours*.
 
 ### Percent and percentage points {#percent-and-percentage-points}
 <!-- Agent summary: percent of a whole = count number (`ra` / `ru`) with `yo` after its digits, on the noun for the whole in the `/ɡ/` role of a count: `zogozelx g+25%` (spoken `zogozelx gradozayol`) = 25% of the cats. `yo` = a portion of the whole; no `yo` = a count (`zogozelx g+25 vehohel.` 25 cats sit / `zogozelx g+25% vehohel.` 25% of the cats sit). `yu` = percentage points, point-scale amount or delta (`gradoyul` two percentage points / `gradoyol` two percent); both = digits ÷ 100. Order in the word: integer digits, optional `ye` + fractional digits, `yo` or `yu`, ending (`g+2.5%` = `gradoyezayol`); say the digits you mean (`g+100%` = `grabamomoyol`). `ra` / `ru` only; at most one `yo` / `yu` group; no `wa` / `wu` in that word; endings `-l` exact, `-m` about (`gradozayom`), `-n` named label, `-r` resume. Writing: `%` = `yo`, `%*` = `yu`, sign `+` / `-`. Points changed in a clause → measure phrase on `oduru`: `zuderem bodurum gradol vabuhom.` = the cost rose two percentage points; `zuderem gradoyol` = two percent of the cost. Fractions: `g-N` right after a plain noun = one part in N, N ≥ 2 (`ru` divides, as in `hrugel`): `zogozelx grudol vehohel.` half of the cats sit / `zogozelx gradol vehohel.` two cats sit; `zedudal grugel vehohel.` a third of the tea. N parts of M = `g+N` then `g-M` (`zogozelx gradol grugel vehohel.` two thirds of the cats). After a unit a lone minus number = negative amount (`bozerom grudol` minus 2 meters) → put the count first (`zazozon vowurol bagorum grabal grugel.` a third of an hour); a count then a minus is never a negative amount. Half of a unit also `bozerom g+0.5`. -->
@@ -200,7 +200,7 @@ To say how many parts, put the count first and the fraction after it: `g+N` then
 
 `g-N` alone is a fraction only right after a plain noun. After a [measure](#measure-phrases) unit, a minus number is still a negative amount, so `bozerom grudol` is *minus 2 meters*. For a fraction of a unit, put a count first, even when the count is one. A count then a minus is never a negative amount, since a unit takes one amount, so the count makes the fraction plain wherever it stands:
 
-> `zazozon vowurol bagorum grabal grugel.`
+> `zazozon vowurol bugorum grabal grugel.`
 >
 > z-Azozon | v-walk | [b-hour | g-one | g-third-of]
 >
@@ -220,7 +220,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *bottle* | `ubodal` | 🍼 |
 | *meter* | `ozerom` | 📐 from *set square* |
-| *hour* | `agorum` | ⏳ from *hourglass* |
+| *hour* | `ugorum` | ⏳ from *hourglass* |
 | *cost* | `uderem` | 💵 from *dollar* |
 | *percentage point* | `odurum` | ➗ from *divide* |
 
@@ -276,7 +276,7 @@ A change in points is a measure phrase on `oduru`, like *two hours*. **`yo`** (`
 **5.** *Azozon pays a bottle for two hours.*
 
 ::: details Show answer
-`zazozon dubodal heham blagorum gradol varal.`
+`zazozon dubodal heham blugorum gradol varal.`
 
 z-Azozon | d-bottle | [h-in-exchange-for | [bl-hour | g-two]] | v-pay
 
@@ -307,7 +307,7 @@ z-bottle-x | g-50yo
 *Three quarters of the bottles.*
 :::
 
-**3.** `zazozon vowurol bagorum gradom.`
+**3.** `zazozon vowurol bugorum gradom.`
 
 ::: details Show answer
 z-Azozon | v-walk | [b-hour | g-two.about]
@@ -340,10 +340,10 @@ Marker **`ru`** divides: *a third of*; **`ra`** is three pills.
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *Azozon walks for half an hour.* <!-- lint: error -->`zazozon vowurol bagorum grudol.`
+**1.** *Azozon walks for half an hour.* <!-- lint: error -->`zazozon vowurol bugorum grudol.`
 
 ::: details Show answer
-`zazozon vowurol bagorum grabal grudol.`
+`zazozon vowurol bugorum grabal grudol.`
 
 z-Azozon | v-walk | [b-hour | g-one | g-half-of]
 

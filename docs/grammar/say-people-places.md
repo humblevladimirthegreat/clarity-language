@@ -429,7 +429,7 @@ English *buy* and *sell* are two views of one swap. Ageben has one trading verb,
 
 English *give*, *get*, *receive*, *provide*, *lend* and *borrow* are several views of one handing-over. Ageben has one giving verb, `vewal` (*present*), and the view comes from where you put the people. The thing goes in `/d/`, and the one who gets it goes in plain `/b/` after the verb ([recipient](/clause#extra-nouns)). That one sentence is both *give* and *get*.
 
-To name the parties from the verb itself, use the [role compounds](/roles#role-compounds): **`zwuzewal`** is the giver (*supplier*, *provider*) and **`zwubewal`** is the recipient (*receiver*). `-r` (`zwubewar`) is *this* recipient of the latest giving. *Lend* and *borrow* work the same way on `vogeral` (*credit*, with the *lend* sense): the borrower is the recipient.
+To name the parties from the verb itself, use the [role compounds](/roles#role-compounds): **`zwuzewal`** is the giver (*supplier*, *provider*) and **`zwubewal`** is the recipient (*receiver*). `-r` (`zwubewar`) is *this* recipient of the latest giving. *Lend* and *borrow* work the same way on `vageral` (*credit*, with the *lend* sense): the borrower is the recipient.
 
 | English | Ageben | Reading |
 |---------|--------|---------|
@@ -437,8 +437,8 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 | *get* / *receive* / *acquire* (a thing handed over) | the same sentence | the receiver is the `/b/` |
 | *giver* / *supplier* / *provider* | `zwuzewal` | doer of the giving |
 | *receiver* | `zwubewal` | the one given to |
-| *lend* / *borrow* | `zazozon danal vogeral balazun.` | the book is lent to Alazun |
-| *borrower* | `zwubogeral` | the one lent to |
+| *lend* / *borrow* | `zazozon danal vageral balazun.` | the book is lent to Alazun |
+| *borrower* | `zwubageral` | the one lent to |
 | *distribute* | `zazozon danal vewal balazun bahelan bal.` | the book goes to each of them |
 | *earn* | `zazozon varuyol heham blaral.` | write in exchange for money |
 | *owe* | `zazozon garam blalazun.` | in debt to Alazun |
@@ -496,7 +496,7 @@ Many English verbs (*join*, *belong*, *consist*, *replace*, *represent*, *prefer
 | *prefer* | `zazozon danal von.` | ranks the object first |
 | *would rather X than Y* / *prefer doing X to Y* | `zazozon vowurol veruvol vol.` | walking outranks running |
 | *lack* / *miss* (a need) | `zazozon vebem.` | needs |
-| *fill* / *complete* | `zazozon danal vahuram.` | makes complete |
+| *fill* / *complete* | `zazozon danal vuhuram.` | makes complete |
 | *recognize* / *acknowledge* | `zazozon dalazun vowuyam.` | acknowledges Alazun |
 | *distinguish* / *classify* | `zazozon dalazun valenem.` | sorts Alazun by kind |
 | *cope* / *survive* | `zazozon vagezum.` | is resilient |
@@ -506,8 +506,8 @@ Many English verbs (*join*, *belong*, *consist*, *replace*, *represent*, *prefer
 | *shoot* | `zazozon vagevul.` | uses the gun root |
 | *involve* / *include* (among others) | `zazozon vowurol am balazun.` | walks, Alazun among those involved |
 | *apply* / *use* (a tool) | `zazozon vowurol aol bohowel.` | walks using the hammer |
-| *agree with* | `zazozon dalazun venamol.` | nods to Alazun |
-| *disagree with* | `zazozon dalazun venamol vul.` | does not nod to Alazun |
+| *agree with* | `zazozon dalazun vanumol.` | nods to Alazun |
+| *disagree with* | `zazozon dalazun vanumol vul.` | does not nod to Alazun |
 
 Three shapes cover most of the table. A relation word or a hook with the other thing in `/b/` does *join* as *come along* (`han`), *belong to* (`om`), *consist of* (`gulom`), *comprise* (`gobom`), *match* (`gewem`), *represent* (`hanem`), *involve* (`am`) and *apply* (`aol`). A [list verb](/list-verbs#list-verbs) does *join* as *admit* (`vaen`) and *prefer* (`von`), and a rank join over two verbs does *would rather* (`vol`). An ordinary verb, alone or with the other thing in `/d/`, does *lack*, *fill*, *recognize*, *distinguish*, *cope*, *assist*, *consult*, *shoot*, *agree* and *disagree* (with `vul`). That leaves *replace*, which is the [swap](#buy-sell) with `heham`, and *enable*, which adds `thewom` and the one who makes it happen.
 
@@ -548,7 +548,7 @@ English makes nouns for a part, a kind, a role, and a manner. Ageben has no sepa
 | *the dodo* / *the wolf* (the species itself) | `zuan gedozel` | [the kind itself](/universals-domains#kind-reference) |
 | *gender* / *sex* (the category) | `zuvugem zemugem zam` | the open pair female, male |
 | *sex* (the act) | `zelemam` | sexuality |
-| *patient* (being treated) | `zwudohemul` | the one who undergoes healing |
+| *patient* (being treated) | `zwudahemul` | the one who undergoes healing |
 | *scene* (where it happens) | `zazozon vowurol el bohahal. zalazun vehohel er.` | the place already named: *there* |
 | *function* (purpose) | `zanal guwathom.` | the book's purpose is competence |
 | *size* (how big) | `zanal zohowel zoel gelazem.` | same size as the hammer |
@@ -618,7 +618,7 @@ An English noun like *case* or *board* covers several jobs, and Ageben has a dif
 | *emotional* | `gabelohalal` | of the heart's water |
 | *verb* | `zezuyolezobal` | the word for an action |
 | *noun* | `zezuyolanenel` | the word that names a thing |
-| *density* | `zuhazelagoral` | bulk packed into an extent |
+| *density* | `zuhazelogoral` | bulk packed into an extent |
 | *afternoon* | `zazurolunurul` | the late part of the day |
 | *popular* | `golamaluhazel` | loved by the many |
 | *user* | `zwuzahebal` | doer with the hand |
@@ -645,7 +645,7 @@ An English noun like *case* or *board* covers several jobs, and Ageben has a dif
 | *various* / *diverse* | `gurulom` | diversity |
 | *regular* | `gerugom` | repeating |
 | *suffer* | `zazozon vagamum.` | feels anguish |
-| *undergo* (treatment, a change) | `dazozon vohemul.` | Azozon is the one healed; the doer stays unnamed |
+| *undergo* (treatment, a change) | `dazozon vahemul.` | Azozon is the one healed; the doer stays unnamed |
 | *reality* / *fact* | `zunugem` | the fact |
 | *real* / *actual* | `gunugem` | factual |
 | *variation* / *distinction* | the [different-from](#different) sentence | says how they differ |

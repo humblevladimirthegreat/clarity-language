@@ -268,9 +268,9 @@ Put the amount on the unit's noun as `/ɡ/`. Each unit is the abstract `-m` of a
 | [kelvin](/measures-and-percent#stock-units) | `uzule` | `buzulem g+300` | `uzulel` *ice* | I |
 | [mole](/measures-and-percent#stock-units) | `omowe` | `bomowem g+1` | `omowel` *microscope* | I |
 | [candela](/measures-and-percent#stock-units) | `owe` | `bowem g+100` | `owel` *lightbulb* | I |
-| [hour](/measures-and-percent#stock-units) | `agoru` | `bagorum g+3` | `agorul` *hourglass* | I |
+| [hour](/measures-and-percent#stock-units) | `ugoru` | `bugorum g+3` | `ugorul` *hourglass* | I |
 | [day](/measures-and-percent#stock-units) | `azuro` | `bazurom g+2` | `azurol` *sunrise* | I |
-| [week](/measures-and-percent#stock-units) | `agoro` | `bagorom g+1` | `agorol` *calendar* | I |
+| [week](/measures-and-percent#stock-units) | `ogoro` | `bogorom g+1` | `ogorol` *calendar* | I |
 | [month](/measures-and-percent#stock-units) | `amalo` | `bamalom g+6` | `amalol` *moon* | I |
 | [year](/measures-and-percent#stock-units) | `ovuva` | `bovuvam g+10` | `ovuval` *fireworks* | I |
 | [inch](/measures-and-percent#stock-units) | `ebuvu` | `bebuvum g+3` | `ebuvul` *pinch* | I |
@@ -290,7 +290,7 @@ Put the amount on the unit's noun as `/ɡ/`. Each unit is the abstract `-m` of a
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
 | [Two meters](/measures-and-percent#measure-phrases) | `zazozon bozerom gradol vowurol.` | *Azozon walks two meters.* | I |
-| [A price](/measures-and-percent#measure-phrases): after `heham` | `bagorum g+3` | *for three hours* | I |
+| [A price](/measures-and-percent#measure-phrases): after `heham` | `bugorum g+3` | *for three hours* | I |
 
 Quantities themselves (*heavy*, *duration*) are ordinary roots, not units.
 
@@ -352,7 +352,7 @@ End a count with `yo` for a percent, `yu` for percentage points. A minus number 
 | [Half of](/measures-and-percent#fractions) | `zogozelx grudol vehohel.` | *Half of the cats sit.* | I |
 | [A third of](/measures-and-percent#fractions) | `zedudal grugel vehohel.` | *A third of the tea sits there.* | I |
 | [Two thirds](/measures-and-percent#fractions): the count, then the fraction | `zogozelx gradol grugel vehohel.` | *Two thirds of the cats sit.* | I |
-| [A third of an hour](/measures-and-percent#fractions) | `zazozon vowurol bagorum grabal grugel.` | *Azozon walks for a third of an hour.* | I |
+| [A third of an hour](/measures-and-percent#fractions) | `zazozon vowurol bugorum grabal grugel.` | *Azozon walks for a third of an hour.* | I |
 
 After a measure unit a lone minus number is a negative amount (`bozerom grudol` *minus 2 meters*).
 

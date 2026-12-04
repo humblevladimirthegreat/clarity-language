@@ -19,13 +19,13 @@ English *three hours ago* and *in three hours* count from now. In Ageben the amo
 
 Watch the number in this pair. `grugel` is minus three, with the minus marker `ru`, and `gragel` is plus three, with `ra`:
 
-> `zalazun thebam blagorum grugel vudurul.`
+> `zalazun thebam blugorum grugel vudurul.`
 >
 > z-Alazun | [th-REPORTED | [bl-hour | g-minus-three]] | v-departure
 >
 > "I hear Alazun left three hours ago."
 
-> `zalazun thebam blagorum gragel vudurul.`
+> `zalazun thebam blugorum gragel vudurul.`
 >
 > z-Alazun | [th-REPORTED | [bl-hour | g-three]] | v-departure
 >
@@ -35,7 +35,7 @@ The offset always dates the event, not the moment you learned about it. In the f
 
 There is no bare *ago* word, so a dated claim always says how you know it. With MEMORY `thevum`, the offset dates something you remember sensing yourself:
 
-> `zazozon thevum blagorum grugel vowurol.`
+> `zazozon thevum blugorum grugel vowurol.`
 >
 > z-Azozon | [th-MEMORY | [bl-hour | g-minus-three]] | v-walk
 >
@@ -65,7 +65,7 @@ The wrong sign on a one-way word (`thevum` with `+`, `thagom` with `-`) is not a
 
 With `thubom` PATTERN, a minus offset says it happened then, if the pattern held:
 
-> `zalazun thubom blagorum grugel vezuvel.`
+> `zalazun thubom blugorum grugel vezuvel.`
 >
 > z-Alazun | [th-PATTERN | [bl-hour | g-minus-three]] | v-sleep
 >
@@ -124,15 +124,15 @@ A date with no digits, `blrel`, is *at some date or time*: the event has a set d
 
 English *now* and *today* place the event at the moment you speak. Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event is no time away from that moment. The channel stays, so *now* still says how you know it.
 
-> `zalazun theyom blagorum gramol vezuvel.`
+> `zalazun theyom blugorum gramol vezuvel.`
 >
 > z-Alazun | [th-CLUES | [bl-hour | g-zero]] | v-sleep
 >
 > "Alazun must be asleep right now."
 
-The unit sets how wide *now* is. Zero hours is *right now*; zero [days](/measures-and-percent#stock-units) is *today*. Watch the unit noun in this pair, `agorum` *hour* and then `azurom` *day*:
+The unit sets how wide *now* is. Zero hours is *right now*; zero [days](/measures-and-percent#stock-units) is *today*. Watch the unit noun in this pair, `ugorum` *hour* and then `azurom` *day*:
 
-> `zazozon thebam blagorum gramol vozuyel.`
+> `zazozon thebam blugorum gramol vozuyel.`
 >
 > z-Azozon | [th-REPORTED | [bl-hour | g-zero]] | v-sing
 >
@@ -182,7 +182,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *PATTERN* | `thubom` |
 | *CLUES* | `theyom` |
 | *REPORTED* | `thebam` |
-| *hour* | `agorum` |
+| *hour* | `ugorum` |
 | *walk* | `vowurol` |
 | *write* | `varuyol` |
 | *sleep* | `vezuvel` |
@@ -196,7 +196,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **1.** *I saw Azozon write three hours ago.*
 
 ::: details Show answer
-`zazozon thevum blagorum grugel varuyol.`
+`zazozon thevum blugorum grugel varuyol.`
 
 z-Azozon | [th-MEMORY | [bl-hour | g-minus-three]] | v-write
 :::
@@ -204,7 +204,7 @@ z-Azozon | [th-MEMORY | [bl-hour | g-minus-three]] | v-write
 **2.** *Walk until an hour from now.* (command)
 
 ::: details Show answer
-`yol vowurol harum blagorum grabal.`
+`yol vowurol harum blugorum grabal.`
 
 y-command | v-walk | [h-until | [bl-hour | g-one]]
 :::
@@ -220,14 +220,14 @@ z-Alazun | [th-MEMORY | [bl-day | g-minus-one]] | d-camera | v-see
 **4.** *Going by the clues, Azozon is writing right now.*
 
 ::: details Show answer
-`zazozon theyom blagorum gramol varuyol.`
+`zazozon theyom blugorum gramol varuyol.`
 
 z-Azozon | [th-CLUES | [bl-hour | g-zero]] | v-write
 :::
 
 #### Ageben → English {#intermediate-ageben-to-english}
 
-**1.** `zalazun thubom blagorum grugel vezuvel.`
+**1.** `zalazun thubom blugorum grugel vezuvel.`
 
 ::: details Show answer
 z-Alazun | [th-PATTERN | [bl-hour | g-minus-three]] | v-sleep
@@ -235,7 +235,7 @@ z-Alazun | [th-PATTERN | [bl-hour | g-minus-three]] | v-sleep
 *Going by the pattern, Alazun slept three hours ago.*
 :::
 
-**2.** `zazozon thevum blagorum grudol varuyol.`
+**2.** `zazozon thevum blugorum grudol varuyol.`
 
 ::: details Show answer
 z-Azozon | [th-MEMORY | [bl-hour | g-minus-two]] | v-write
@@ -269,7 +269,7 @@ z-Alazun | [th-REPORTED | bl-_#22,7] | v-write
 
 #### What changes {#intermediate-what-changes}
 
-**1.** `zalazun thevum blagorum grugel vezuvel.` / `zalazun thevum blagorum grudol vezuvel.`
+**1.** `zalazun thevum blugorum grugel vezuvel.` / `zalazun thevum blugorum grudol vezuvel.`
 
 ::: details Show answer
 z-Alazun | [th-MEMORY | [bl-hour | g-minus-three]] | v-sleep
@@ -279,7 +279,7 @@ z-Alazun | [th-MEMORY | [bl-hour | g-minus-two]] | v-sleep
 The signed amount is **three** hours back, then **two**.
 :::
 
-**2.** `zazozon theyom blagorum gramol vezuvel.` / `zazozon theyom blazurom gramol vezuvel.`
+**2.** `zazozon theyom blugorum gramol vezuvel.` / `zazozon theyom blazurom gramol vezuvel.`
 
 ::: details Show answer
 z-Azozon | [th-CLUES | [bl-hour | g-zero]] | v-sleep
@@ -289,7 +289,7 @@ z-Azozon | [th-CLUES | [bl-day | g-zero]] | v-sleep
 Zero **hours** is *right now*: Azozon must be asleep right now. Zero **days** is *today*: it looks like Azozon sleeps sometime today.
 :::
 
-**3.** `zalazun thebam blagorum grugel varuyol.` / `zalazun thebam blagorum gragel varuyol.`
+**3.** `zalazun thebam blugorum grugel varuyol.` / `zalazun thebam blugorum gragel varuyol.`
 
 ::: details Show answer
 z-Alazun | [th-REPORTED | [bl-hour | g-minus-three]] | v-write

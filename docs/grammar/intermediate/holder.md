@@ -193,7 +193,7 @@ The holder and the one who walks can be different people:
 
 The seam word keeps its `/b/` source like any channel. A schedule is not a forecast: it is a plan you know from a record, so put the record in `/b/`:
 
-> `zazozon thebalazozon blagorol thagom vezuyol.`
+> `zazozon thebalazozon blogorol thagom vezuyol.`
 >
 > z-Azozon | [th-REPORTED.strong-Azozon | bl-calendar] | th-plan-itinerary | v-tell
 >

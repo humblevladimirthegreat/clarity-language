@@ -231,19 +231,19 @@ describe("audit: numbers and measures", () => {
   });
 
   it("A18 measures-and-percent.md#measure-phrases: *about two hours* matches about, not exactly two (measures-and-percent.md:222)", () => {
-    const walk = passage("zazozon vowurol bagorum gradom.");
-    assert.deepEqual(found(walk, "yel zazozon vowurol bagorum gradol."), []);
-    assert.deepEqual(found(walk, "yel zazozon vowurol bagorum gradom."), ["0:A [] {}"]);
+    const walk = passage("zazozon vowurol bugorum gradom.");
+    assert.deepEqual(found(walk, "yel zazozon vowurol bugorum gradol."), []);
+    assert.deepEqual(found(walk, "yel zazozon vowurol bugorum gradom."), ["0:A [] {}"]);
   });
 
   it("A24 digitless-exponents.md#how-many: *how many hours?* binds the amount of the measure phrase (measures-and-percent.md:222)", () => {
-    const walk = passage("zazozon vowurol bagorum gradom.");
-    const matches = asked(walk, "yel zazozon vowurol bagorum grar.");
+    const walk = passage("zazozon vowurol bugorum gradom.");
+    const matches = asked(walk, "yel zazozon vowurol bugorum grar.");
     assert.deepEqual(matches.map(summary), ["0:A [b/detail.0/number=number] {}"]);
     const bound = matches[0]!.binding.blanks[0]!.term;
     assert.equal(bound.kind === "number" ? bound.word.raw : bound.kind, "gradom");
     // A walk with no amount gives the blank nothing to bind.
-    assert.deepEqual(found(passage("zazozon vowurol."), "yel zazozon vowurol bagorum grar."), []);
+    assert.deepEqual(found(passage("zazozon vowurol."), "yel zazozon vowurol bugorum grar."), []);
   });
 });
 

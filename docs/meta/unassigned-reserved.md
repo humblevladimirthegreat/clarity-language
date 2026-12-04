@@ -145,7 +145,7 @@ Source: [bars.md](/bars#bars)
 
 Source: [relations.md](/relations)
 
-- **open:** a rank number in `/b/` right after a channel word or PLAN (`zazozon thebam blrol vowurol.`, `zazozon thebam blrogel vowurol.`, `zazozon thevum blruol vowurol.`, as a bar `zazozon thevum blrol zol guzemel.`). After a channel the number is the offset, a signed time measure ([dated-channel.md](/dated-channel#counting-from-now)); a rank counts no time from now. A label (`blrel`, `bl_#22,7`), a measure (`blagorum grugel`), and any number after an as-of word (`henam blrogel`) stay. Parser: `channelRankOffset`.
+- **open:** a rank number in `/b/` right after a channel word or PLAN (`zazozon thebam blrol vowurol.`, `zazozon thebam blrogel vowurol.`, `zazozon thevum blruol vowurol.`, as a bar `zazozon thevum blrol zol guzemel.`). After a channel the number is the offset, a signed time measure ([dated-channel.md](/dated-channel#counting-from-now)); a rank counts no time from now. A label (`blrel`, `bl_#22,7`), a measure (`blugorum grugel`), and any number after an as-of word (`henam blrogel`) stay. Parser: `channelRankOffset`.
 - **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
 - **open:** `gorem` with no `bl-` label after it (`zalazun gorem.`). A loose match needs the other side to match ([label-reach.md](/label-reach#identity-endings)); *the same as each other* would have to guess it. Parser: `looseIdentityNoLabel`.
@@ -367,7 +367,7 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.
 - **closed (D-77):** MAY on the clause of a command, request or prohibition (`thomam`, `thomal`, `thomar`). An order is not a claim. Parser: `directiveMay`.
 - **closed (D-77):** a channel other than REPORTED on the clause of a command, request or prohibition (`thugem`, `thevum`, `thubom`, `theyom`, `thanam`, `thabem`, any strength). An order is not a claim; REPORTED is a relayed order. Parser: `directiveChannel`.
-- **closed (D-43):** a `/b/` hosted by a call or reaction; `yahumal bazozon` is a reaction and then a body with a recipient.
+- **closed (D-43):** a `/b/` hosted by a call or reaction; `yohumal bazozon` is a reaction and then a body with a recipient.
 - **open:** `/w/` on a call (`welazem yalazun`). The person called is not more or less called. Parser: `turnWordModifier`.
 - **open:** `/w/` on an act word or a polar word (`welazem yel`). Firm / soft already grades the act, and the polar particle has its own strengths. The parser rejects them.
 - **open:** `gl-`, `/ɡ/`, or `/w/` on a number cheer or a `/y/` span (`yrawagel gelazem`, `y<…> gelazem`). A number cheer already carries its own size, and a span's inside is not graded. Parser: `turnWordModifier`.

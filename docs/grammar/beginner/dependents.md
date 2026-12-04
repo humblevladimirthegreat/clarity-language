@@ -292,7 +292,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *see* | `vayebel` | 👁️ from *eye* |
 | *tell* | `vezuyol` | 💬 from *speech* |
 | *scream* | `vozumul` | 😱 |
-| *peek* | `vebemol` | 🫣 |
+| *peek* | `vebumol` | 🫣 |
 | *that-clause* | `darl` | **a** ≈ add: the content that follows |
 | *whether-clause* | `derl` | **e** ≈ choice: pick yes or no |
 | *because* | `thahum` | 🧱 from *wall*: the cause is what the result sits on |
@@ -316,11 +316,11 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 **1.** *Azozon tells Alazun that Ahelan peeks.*
 
 ::: details Show answer
-`zazozon vezuyol balazun darl zahelan vebemol.`
+`zazozon vezuyol balazun darl zahelan vebumol.`
 
 z-Azozon | v-tell | b-Alazun | d-that-clause | z-Ahelan | v-peek
 
-**Also correct:** `zazozon balazun vezuyol darl zahelan vebemol.`
+**Also correct:** `zazozon balazun vezuyol darl zahelan vebumol.`
 :::
 
 **2.** *Alazun runs because a guard sees Ahelan.*
@@ -344,7 +344,7 @@ z-Azozon | v-sit | [th-although | bl-guard]
 **4.** *A guard sees whether Alazun peeks.*
 
 ::: details Show answer
-`zagayul vayebel derl zalazun vebemol.`
+`zagayul vayebel derl zalazun vebumol.`
 
 z-guard | v-see | d-whether-clause | z-Alazun | v-peek
 :::
@@ -383,7 +383,7 @@ z-Ahelan | v-see | d-whether-clause | z-guard | v-sit
 *Ahelan sees whether the guard sits.*
 :::
 
-**3.** `zalazun vebemol. zagayul dalazun vayebel.`
+**3.** `zalazun vebumol. zagayul dalazun vayebel.`
 
 ::: details Show answer
 z-Alazun | v-peek . z-guard | d-Alazun | v-see
@@ -421,10 +421,10 @@ z-Alazun | v-see | d-whether-clause | z-Azozon | v-run
 
 #### Fix it {#beginner-fix-it}
 
-**1.** *Alazun peeks despite a guard.* <!-- lint: error -->`zalazun vebemol thezem barl zagayul.`
+**1.** *Alazun peeks despite a guard.* <!-- lint: error -->`zalazun vebumol thezem barl zagayul.`
 
 ::: details Show answer
-`zalazun vebemol thezem blagayul.`
+`zalazun vebumol thezem blagayul.`
 
 z-Alazun | v-peek | [th-although | bl-guard]
 

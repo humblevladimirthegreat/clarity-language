@@ -170,7 +170,7 @@ The percent word takes the same endings as other numbers: with `-m` it is *about
 |---------|--------|
 | *per* (*per hour*, *three times an hour*) | the count, then `hrubal`, then the unit in `/b/` |
 
-> `zazozon vowurol hragel hrubal blagorum.`
+> `zazozon vowurol hragel hrubal blugorum.`
 >
 > z-Azozon | v-walk | h-three | [h-divided-by-one | bl-hour]
 >
@@ -230,14 +230,14 @@ English degree words (*really*, *quite*, *barely*) say how far a quality or an a
 | *very* / *really* / *highly* / *truly* | `welazem` before the adjective or adverb |
 | *extremely* / *greatly* / *dramatically* / *significantly* / *considerably* | `wohalal` |
 | *slightly* / *somewhat* | `wamezem` |
-| *completely* / *totally* / *entirely* / *fully* / *altogether* | `wahuram` |
+| *completely* / *totally* / *entirely* / *fully* / *altogether* | `wuhuram` |
 | *quite* / *fairly* / *pretty* / *reasonably* / *relatively* | `wadowem` |
 | *huge* | `wohalal gelazem` (*extremely big*) |
 | *barely* / *hardly* | `hrawul` on the verb, `wrawul` before an adjective |
 | *almost* | `hruwul` on the verb, `wruwul` before an adjective |
 | *definitely* / *absolutely* / *certainly* | stance number `thrawal` |
 
-The first five rows are `/w/` words, and each goes right before the word it grades. From weakest to strongest they are `wamezem`, `wadowem`, `welazem` and `wohalal`, and `wahuram` says the quality holds in full.
+The first five rows are `/w/` words, and each goes right before the word it grades. From weakest to strongest they are `wamezem`, `wadowem`, `welazem` and `wohalal`, and `wuhuram` says the quality holds in full.
 
 > `zodozel wadowem gelazem vowurol.`
 >
@@ -282,7 +282,7 @@ English *-ly* adverbs say how an action is done. Write `/h/`, the root, and the 
 | *successfully* | `hemebom` |
 | *strongly* | `habobem` |
 | *heavily* | `harolem` |
-| *perfectly* | `hahuram` |
+| *perfectly* | `huhuram` |
 | *significantly* (*matters a lot*) | `hagugom` |
 | *gradually* / *slowly* | `huzezam` |
 | *widely* / *broadly* | `horahom` |
@@ -334,7 +334,7 @@ English *always*, *usually*, *often* and *sometimes* sit on a scale from every t
 | *never* | `hal` |
 | *never, in all the times we both know* | `hal thevumayan` |
 | *daily* | `herom blual gazurom` |
-| *weekly* | `herom blual gagorom` |
+| *weekly* | `herom blual gogorom` |
 | *monthly* | `herom blual gamalom` |
 | *annually* | `herom blual govuvam` |
 
@@ -374,7 +374,7 @@ English has many words for an amount that is not a plain count: *many*, *enough*
 | *normal* / *typical* / *standard* / *ordinary* / *medium* / *average* (*normally big*) | the PATTERN bar with `zoel`: `zodozel thubom zoel gelazem` |
 | *single* (*just one*) | the plain number `g+1` |
 | *secondary* / *second* | the rank `g#2` |
-| *whole* / *entire* / *complete* / *total* (nothing lacking) | `gahuram` (*completeness*) |
+| *whole* / *entire* / *complete* / *total* (nothing lacking) | `guhuram` (*completeness*) |
 | *several* | approximate number: `zogozelx gram` (*about five cats*) |
 | *multiple* (*more than one*) | a ray: `zogozelx g+2 oel grawal` |
 | *minority* (*fewer than half*) | `zogozelx g+0% uel g+50%` |
@@ -383,7 +383,7 @@ English has many words for an amount that is not a plain count: *many*, *enough*
 | *a dozen* | `zudalx g+12` |
 | *a quarter of the cats* | `zogozelx g-4` (or `g+25%`) |
 | *two thirds of the cats*, *three quarters* | `zogozelx gradol grugel` (count, then [fraction](/measures-and-percent#fractions)) |
-| *a third of an hour* | `bagorum grabal grugel` |
+| *a third of an hour* | `bugorum grabal grugel` |
 | *the second biggest*, *the third tallest* | `zazozon zol wrodol gelazem` ([place on a scale](/comparative-arity#place-on-a-scale)) |
 | *twice* / *double* (two times) | `h+2` before the verb |
 | *ratio* (*three cats to one dog*) | `zogozelx zodozelx zoel gral hragel` ([factor](/comparative-arity#factor)) |
@@ -419,7 +419,7 @@ English has many words for an amount that is not a plain count: *many*, *enough*
 
 **A range** (*multiple*, *minority*, *at least*, *at most*, *2nd through last*): a band of values. *Minority* is the band from 0% up to 50%, with 50% left out. In the others one end is a special number: `grawal` or `zrawal` is plus infinity, `zruwal` is minus infinity, and `zrowal` is last place.
 
-**Elsewhere in the sentence**: *twice* is the `/h/` number `h+2` before the verb, an *estimate* is a stance number such as `th+40`, and *the second biggest* is an ordinal on `/w/` before the adjective of a superlative. A *ratio* is the factor from [*3 to 1*](#per-unit), and *quantity* is the amount scale `gral` itself. *Decade*, *century* and *unit* are measure phrases, a unit noun and its amount. *Whole* is an ordinary adjective, `gahuram`, and *literally* is an exact quote.
+**Elsewhere in the sentence**: *twice* is the `/h/` number `h+2` before the verb, an *estimate* is a stance number such as `th+40`, and *the second biggest* is an ordinal on `/w/` before the adjective of a superlative. A *ratio* is the factor from [*3 to 1*](#per-unit), and *quantity* is the amount scale `gral` itself. *Decade*, *century* and *unit* are measure phrases, a unit noun and its amount. *Whole* is an ordinary adjective, `guhuram`, and *literally* is an exact quote.
 
 ### Expensive, cheap, weak, remarkable {#bar-words}
 <!-- Agent summary: *expensive*, *cheap*, *weak* … = a comparison with a stated bar: PATTERN `thubom` (*than usual*), the rank word (`zol` more than, `zuol` less than), then the quality as an adjective, the root for what is measured in abstract `-m` (`zanal thubom zol guderem.` = expensive). `thubom` with no `/b/` = the item's own usual level or the usual case in the situation (`zazozon thubom zuol gabobem.` = weaker than usual); a trait compared with other people → name them in the bar's `/b/`: `thubom bleyelx` = than most people (`zazozon thubom bleyelx zuol gabobem.`). Against what you need = the sake bar `thudatham` (`zazozon thudatham zuol gabobem.` = not strong enough; `thudatham zol guderem` = too expensive); *more expensive than I expected* = INTUITION, `thabem zol guderem`. *Thick* = `gabedel gul` (not flat). Bare *good* / *bad* have no root. -->

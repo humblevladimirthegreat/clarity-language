@@ -1402,7 +1402,7 @@ Short drills for these recipes. Try each item before opening **Show answer**. **
 | *Alazun* | `alazun` | |
 | *Ahelan* | `ahelan` | |
 | *test-tube* | `owal` | |
-| *melt* | `ememul` | |
+| *melt* | `emamul` | |
 | *run* | `veruvol` | |
 | *fire* | `avulul` | |
 | *sit* | `vehohel` | `ehohel` *chair* |
@@ -1454,7 +1454,7 @@ z-Azozon | th-MAY | v-sit | [th-because | b-that-clause] | z-Alazun | v-pour
 **5.** *Melting always happens if there is fire.*
 
 ::: details Show answer
-`zememul gohem blavulul hual.`
+`zemamul gohem blavulul hual.`
 
 [z-melt | [g-if | b-fire]] | h-always
 :::
@@ -1462,7 +1462,7 @@ z-Azozon | th-MAY | v-sit | [th-because | b-that-clause] | z-Alazun | v-pour
 **6.** *If Alazun had poured, the test-tube would still be melting.*
 
 ::: details Show answer
-`zowal vememul haram theyom blral hunom blarl zalazun vobuvul.`
+`zowal vemamul haram theyom blral hunom blarl zalazun vobuvul.`
 
 z-test-tube | v-melt | h-RESIDUE | [th-CLUES | b-later] | [h-as-of.bookmark | b-that-clause] | z-Alazun | v-pour
 :::
@@ -1514,7 +1514,7 @@ z-Azozon | v-run | [th-if | b-fire] | h-always
 *Azozon always runs if there is fire.*
 :::
 
-**6.** `zowal vememul haram theyom blral hunom blarl zalazun vobuvul.`
+**6.** `zowal vemamul haram theyom blral hunom blarl zalazun vobuvul.`
 
 ::: details Show answer
 

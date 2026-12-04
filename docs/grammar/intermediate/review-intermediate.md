@@ -50,7 +50,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 | *sit* | `vehohel` |
 | *west* | `ewuhol` |
 | *pay* | `varal` |
-| *hour* | `agorum` |
+| *hour* | `ugorum` |
 | *sleep* | `vezuvel` |
 | *MEMORY* | `thevum` |
 | *CLUES* | `theyom` |
@@ -160,7 +160,7 @@ z-Azozon | [v-cook | v-fight | v-rank/more]
 **9.** *Ahelan sleeps about two hours.*
 
 ::: details Show answer
-`zahelan bagorum gradom vezuvel.`
+`zahelan bugorum gradom vezuvel.`
 
 z-Ahelan | [b-hour | g-two.about] | v-sleep
 
@@ -793,10 +793,10 @@ The ban belongs to the quoted words, so `yul` goes inside the cite; in front, it
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *I saw Ahelan sleep two hours ago.* <!-- lint: error -->`zahelan thevum bagorum gradol vezuvel.`
+**1.** *I saw Ahelan sleep two hours ago.* <!-- lint: error -->`zahelan thevum bugorum gradol vezuvel.`
 
 ::: details Show answer
-`zahelan thevum blagorum grudol vezuvel.`
+`zahelan thevum blugorum grudol vezuvel.`
 
 z-Ahelan | [th-MEMORY | [bl-hour | g-minus-two]] | v-sleep
 

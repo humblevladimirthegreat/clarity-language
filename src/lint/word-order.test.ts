@@ -74,7 +74,7 @@ describe("word order by speech act (speech-moves.md#act-word-order)", () => {
 
   it("lets a measure /b/ go anywhere, like an /h/ word", () => {
     assert.deepEqual(rules("zazozon bozerom gradol vowurol."), []);
-    assert.deepEqual(rules("zahelan bagorum gradom vezuvel."), []);
+    assert.deepEqual(rules("zahelan bugorum gradom vezuvel."), []);
     assert.deepEqual(rules("zalazun bazozon oel bahelan varal."), ["/b/ right after the verb"]);
   });
 

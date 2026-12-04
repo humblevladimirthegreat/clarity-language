@@ -144,7 +144,7 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 | *see* | `vayebel` |
 | *umbrella* | `omobul` |
 | *clipboard* | `ugowal` |
-| *calendar* | `agorol` |
+| *calendar* | `ogorol` |
 
 #### English → Ageben {#advanced-english-to-ageben}
 
@@ -192,7 +192,7 @@ Each list takes its own join, with the role letter of its items.
 *Alazun or Ahelan sees the umbrella* (one of them; which is not said)
 :::
 
-**3.** `zugowal zagorol zomobul zer`
+**3.** `zugowal zogorol zomobul zer`
 
 ::: details Show answer
 [z-clipboard | z-calendar | z-umbrella | z-anything]

@@ -233,7 +233,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *write* | `varuyol` |
 | *run* | `veruvol` |
 | *sit* | `vehohel` |
-| *peek* | `vebemol` |
+| *peek* | `vebumol` |
 | *window* | `uwohel` |
 | *jar* | `adal` |
 | *throw* | `vobovol` |
@@ -259,7 +259,7 @@ z-Alazun | d-page | [using | b-pencil] | v-write
 **3.** *Azozon peeks through the window.*
 
 ::: details Show answer
-`zazozon vebemol uel buwohel.`
+`zazozon vebumol uel buwohel.`
 
 z-Azozon | v-peek | [through | b-window]
 :::

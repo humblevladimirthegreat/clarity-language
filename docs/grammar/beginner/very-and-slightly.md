@@ -26,9 +26,9 @@ English says how much of a quality something has with words like *very*, *slight
 | `wadowem` | *quite* / *fairly* | 🔉: medium volume, not loud or soft |
 | `welazem` | *very* | 🐘: big, as a degree |
 | `wohalal` | *extremely* / *overwhelmingly* | 🌊: an ocean of it |
-| `wahuram` | *completely* / *totally* / *entirely* / *fully* | 💯: a hundred is the whole |
+| `wuhuram` | *completely* / *totally* / *entirely* / *fully* | 💯: a hundred is the whole |
 
-Four of them run from weakest to strongest: `wamezem`, `wadowem`, `welazem`, `wohalal`. The fifth, `wahuram`, says the quality holds in full.
+Four of them run from weakest to strongest: `wamezem`, `wadowem`, `welazem`, `wohalal`. The fifth, `wuhuram`, says the quality holds in full.
 
 With no degree word, the adjective says the quality holds and leaves how strongly unstated, as English *angry* does. So when you are unsure how strong a quality is, leave the degree word out ([when unsure](knowing.md#when-unsure)).
 
@@ -54,9 +54,9 @@ Change the degree word and you change how angry the dog is. The rest of the sent
 >
 > "An extremely angry dog walks."
 
-`wahuram` *completely* goes in the same place, here before another adjective:
+`wuhuram` *completely* goes in the same place, here before another adjective:
 
-> `zodozel wahuram gugowul vowurol.`
+> `zodozel wuhuram gugowul vowurol.`
 >
 > [z-dog | [w-completely | g-quiet]] | v-walk
 >
@@ -130,7 +130,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *small* | `amezem` | 🐁 from *mouse* |
 | *quite* | `wadowem` | 🔉 from *audio* |
-| *completely* | `wahuram` | 💯 from *hundred* |
+| *completely* | `wuhuram` | 💯 from *hundred* |
 | *kind of* | `haburom` | 📈 from *uptrend* |
 | *ocean* | `wohalal` | 🌊: an ocean of it, so *extremely* before a quality |
 
@@ -189,7 +189,7 @@ z-Azozon | d-wine | h-kind-of | v-drink
 
 #### Ageben → English {#beginner-ageben-to-english}
 
-**1.** `zahelan wahuram gugowul vehohel.`
+**1.** `zahelan wuhuram gugowul vehohel.`
 
 ::: details Show answer
 [z-Ahelan | [w-completely | g-quiet]] | v-sit

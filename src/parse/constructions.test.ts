@@ -187,7 +187,7 @@ describe("construction registry", () => {
       assert.equal(kind(input), "claim", input);
     }
     // A feeling or sake word with its stance words, a lone topic word, a prohibition, a reaction's hook and `/b/`.
-    const kept = ["thomam thobathumum.", "thudathumum thahum blerulal.", "thawethumam thahul blarl zuwen vezuyol.", "theyomazozon thawethumul blalazun.", "xazozon.", "xanal.", "yul gonumul.", "yahumal ol bazozon."];
+    const kept = ["thomam thobathumum.", "thudathumum thahum blerulal.", "thawethumam thahul blarl zuwen vezuyol.", "theyomazozon thawethumul blalazun.", "xazozon.", "xanal.", "yul gonumul.", "yohumal ol bazozon."];
     for (const input of kept) assert.equal(kind(input), "kept", input);
     // Any other verbless sentence with nothing before is a short reply with nothing to answer.
     for (const input of ["gelazem.", "hal.", "dodozel.", "gamahum gul.", "thahum blerulal.", "zodozel thewom blazozon.", "zevelal thohem blerulal.", "thahum blarl zazozon vehohel.", "herom blarl zazozon vowurol.", "ul barl zalazun vezuvel."]) {

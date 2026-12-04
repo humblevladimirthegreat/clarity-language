@@ -347,7 +347,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**. Use
 | *Azozon* | `azozon` |
 | *Alazun* | `alazun` |
 | *Ahelan* | `ahelan` |
-| *cereal-grain* | `ogelal` |
+| *cereal-grain* | `egelal` |
 | *cart* | `ogowal` |
 | *see* | `vayebel` |
 | *sit* | `vehohel` |
@@ -359,7 +359,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**. Use
 **1.** *A few grains sit.*
 
 ::: details Show answer
-`zogelalx gram vehohel.`
+`zegelalx gram vehohel.`
 
 [z-cereal-grain-x | g-more-than-one.about] | v-sit
 :::
@@ -375,7 +375,7 @@ y-question | [d-truck-x | g-how-many] | z-Azozon | v-see
 **3.** *Thousands of grains sit.* (somewhere from 1000 to 9999, no exact count)
 
 ::: details Show answer
-`zogelalx grawagel vehohel.`
+`zegelalx grawagel vehohel.`
 
 [z-cereal-grain-x | g-+-e3] | v-sit
 :::
@@ -400,17 +400,17 @@ y-question | [w-how-many | g-slow] | z-truck
 *How slow is the truck?*
 :::
 
-**2.** `zogelalx g+27e6 vuzuvem.`
+**2.** `zegelalx g+27e6 vuzuvem.`
 
 ::: details Show answer
-🔊 `zogelalx grawavoyadorel vuzuvem.`
+🔊 `zegelalx grawavoyadorel vuzuvem.`
 
 [z-cereal-grain-x | g-27e6] | v-exist
 
 *There are 27 million grains.*
 :::
 
-**3.** `zahelan dogelalx grar vayebel.`
+**3.** `zahelan degelalx grar vayebel.`
 
 ::: details Show answer
 z-Ahelan | [d-cereal-grain-x | g-some-amount] | v-see

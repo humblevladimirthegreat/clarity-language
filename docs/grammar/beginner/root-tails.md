@@ -118,7 +118,7 @@ Short drills for Beginner. Try each item before opening **Show answer**. The new
 | *Alazun* | `alazun` |
 | *Ahelan* | `ahelan` |
 | *see* | `vayebel` |
-| *peek* | `vebemol` |
+| *peek* | `vebumol` |
 | *find* | `vumewel` |
 | *haste* | `hadurom` |
 | *scream* | `vozumul` |
@@ -145,11 +145,11 @@ z-Ahelan | v-see | d-parrot
 **2.** *Alazun peeks at the snake.*
 
 ::: details Show answer
-`zalazun vebemol dezozul.`
+`zalazun vebumol dezozul.`
 
 z-Alazun | v-peek | d-snake
 
-**Also correct:** `zalazun dezozul vebemol.`
+**Also correct:** `zalazun dezozul vebumol.`
 :::
 
 **3.** *Azozon finds the shop hastily.*

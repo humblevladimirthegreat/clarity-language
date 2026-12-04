@@ -279,7 +279,7 @@ describe("reader (C19): values the realizer reads", () => {
     assert.equal(channel?.hosted?.kind, "number");
     const [some] = read("zazozon thebam blrel vowurol.");
     assert.deepEqual(date(some!)[0]?.values, { number: "_", marker: "_", ending: "l" });
-    const [offset] = read("zazozon thevum blagorum grugel vowurol.");
+    const [offset] = read("zazozon thevum blugorum grugel vowurol.");
     assert.deepEqual(date(offset!), []);
   });
 });

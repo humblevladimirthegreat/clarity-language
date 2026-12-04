@@ -199,7 +199,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 
 | English | Ageben | Cue |
 |---------|--------|-----|
-| *harvest* | `vogelam` | 🌾 from *grain*: bringing the crop in |
+| *harvest* | `vegelam` | 🌾 from *grain*: bringing the crop in |
 | *red* | `erulol` | 🔴 |
 
 **Review:**
@@ -220,7 +220,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **1.** *Ahelan (A) pours. Alazun (O) harvests. A sees O.*
 
 ::: details Show answer
-`zahelan zwal vobuvul. zalazun zwol vogelam. zwar dwor vayebel.`
+`zahelan zwal vobuvul. zalazun zwol vegelam. zwar dwor vayebel.`
 
 [z-Ahelan | z-tag.A] | v-pour . [z-Alazun | z-tag.O] | v-harvest . z-←tag.A | d-←tag.O | v-see
 :::
@@ -228,7 +228,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **2.** *Azozon (A) and Alazun (O) harvest. A and O scream.*
 
 ::: details Show answer
-`zazozon zwal zalazun zwol zam vogelam. zwaor vozumul.`
+`zazozon zwal zalazun zwol zam vegelam. zwaor vozumul.`
 
 [[z-Azozon | z-tag.A] | [z-Alazun | z-tag.O] | z-and.open] | v-harvest . z-←tag.A+O | v-scream
 :::
@@ -236,7 +236,7 @@ Short drills for Intermediate. Try each item before opening **Show answer**.
 **3.** *Azozon (A) harvests a red tomato. Ahelan sees what A did.*
 
 ::: details Show answer
-`zazozon zwal dodedel gerulol vogelam. zahelan dwam vayebel.`
+`zazozon zwal dodedel gerulol vegelam. zahelan dwam vayebel.`
 
 [z-Azozon | z-tag.A] | [d-tomato | g-red] | v-harvest . z-Ahelan | d-←tag.A.part | v-see
 :::
@@ -269,10 +269,10 @@ z-tag.A | v-scream . z-←tag.A | [d-tomato | g-red] | v-see
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *Azozon (A) pours. Alazun (O) harvests. O screams.* `zazozon zwal vobuvul. zalazun zwol vogelam. zwor vozumul.` or `zazozon zwal vobuvul. zalazun zwol vogelam. zwar vozumul.`
+**1.** *Azozon (A) pours. Alazun (O) harvests. O screams.* `zazozon zwal vobuvul. zalazun zwol vegelam. zwor vozumul.` or `zazozon zwal vobuvul. zalazun zwol vegelam. zwar vozumul.`
 
 ::: details Show answer
-`zazozon zwal vobuvul. zalazun zwol vogelam. zwor vozumul.`
+`zazozon zwal vobuvul. zalazun zwol vegelam. zwor vozumul.`
 
 [z-Azozon | z-tag.A] | v-pour . [z-Alazun | z-tag.O] | v-harvest . z-←tag.O | v-scream
 
@@ -281,10 +281,10 @@ The tag vowel picks the referent: **`o`** is Alazun.
 
 #### Fix it {#intermediate-fix-it}
 
-**1.** *Azozon (A) pours. Alazun harvests. A screams.* <!-- lint: error -->`zazozon zwal vobuvul. zalazun vogelam. zwuzer vozumul.`
+**1.** *Azozon (A) pours. Alazun harvests. A screams.* <!-- lint: error -->`zazozon zwal vobuvul. zalazun vegelam. zwuzer vozumul.`
 
 ::: details Show answer
-`zazozon zwal vobuvul. zalazun vogelam. zwar vozumul.`
+`zazozon zwal vobuvul. zalazun vegelam. zwar vozumul.`
 
 [z-Azozon | z-tag.A] | v-pour . z-Alazun | v-harvest . z-←tag.A | v-scream
 

@@ -79,7 +79,7 @@ Add a `-` amount after the channel to say how long ago. What someone told you, o
 
 Reports and reasoning need their own `-` amount, because those channels do not fix the time. For reasoning, the table above has CLUES **`theyom`** and PATTERN **`thubom`**:
 
-> `zalazun thubom blagorum grugel vezuvel.`
+> `zalazun thubom blugorum grugel vezuvel.`
 >
 > z-Alazun | [th-PATTERN | [bl-hour | g-minus-three]] | v-sleep
 >
@@ -272,7 +272,7 @@ English time words (*today*, *previously*, *continue*) mostly use the same chann
 
 | English | Ageben |
 |---------|--------|
-| *today* / *now* | a channel with an offset of zero: `theyom blazurom gramol` (zero days); with `bagorum` it is *right now* |
+| *today* / *now* | a channel with an offset of zero: `theyom blazurom gramol` (zero days); with `bugorum` it is *right now* |
 | *yesterday* / *tomorrow* | a channel with one day back or ahead: `bazurom grubal` / `bazurom grabal` |
 | *tonight* | today plus *at night*: `theyom blazurom gramol` and **`herom blanurul`** |
 | *last night* / *tomorrow night* | a channel with one day back or ahead, plus *at night*: `thevum blazurom grubal herom blanurul` |
