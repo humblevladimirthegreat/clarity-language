@@ -6,11 +6,13 @@
  *
  * Counts only the agent types in COUNTED, keyed by the hook input's `agent_id`, in one small file
  * per agent under tmp/cache/call-counts/. At CAP calls, and every STEP calls after, it returns
- * `additionalContext` telling the agent to stop at the next item boundary. Any other input (the
- * main session, another agent type, no `agent_id`) and any internal error let the call through
- * silently: the hook never blocks.
+ * `additionalContext`: with the worker's context (read from the tail of its transcript) under
+ * CONTEXT_LIMIT, to go on with items whose files it has read; at or past it, or unknown, to stop at
+ * the next item boundary. Any other input (the main session, another agent type, no `agent_id`) and
+ * any internal error (a missing or unreadable transcript included) let the call through silently,
+ * with today's text where a reminder is due: the hook never blocks.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -21,11 +23,95 @@ export const STEP = 10;
 /** Agent types that run one proposal unit from a brief with a call cap. */
 export const COUNTED = new Set(["proposal-worker", "checkpoint-writer"]);
 
-/** The reminder for the `n`th call, or null when `n` is not a reminder point. */
-export function reminder(n) {
+/** Context size, in tokens, at or past which the reminder says to stop at the next item boundary. */
+export const CONTEXT_LIMIT = 100_000;
+/** How much of the transcript's end the hook reads. */
+export const TAIL_BYTES = 256 * 1024;
+
+/**
+ * The worker's transcript file from the hook input: `agent_transcript_path` when given, else
+ * `<transcript_path without .jsonl>/subagents/agent-<agent_id>.jsonl` (this project's layout), else null.
+ */
+export function transcriptPath(input) {
+  const direct = input?.agent_transcript_path;
+  if (typeof direct === "string" && direct) return direct;
+  const session = input?.transcript_path;
+  const agentId = input?.agent_id;
+  if (typeof session !== "string" || !session || typeof agentId !== "string" || !agentId) return null;
+  return join(session.replace(/\.jsonl$/, ""), "subagents", `agent-${agentId}.jsonl`);
+}
+
+/** The last `TAIL_BYTES` of `file` as text, or null on any read error. */
+export function readTail(file) {
+  let fd;
+  try {
+    fd = openSync(file, "r");
+    const size = fstatSync(fd).size;
+    const length = Math.min(size, TAIL_BYTES);
+    const buf = Buffer.alloc(length);
+    readSync(fd, buf, 0, length, size - length);
+    return buf.toString("utf8");
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) {
+      try {
+        closeSync(fd);
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+/**
+ * The context size from a transcript's tail text: `input_tokens + cache_read_input_tokens +
+ * cache_creation_input_tokens` of the last assistant message's `usage`, or null when none has one.
+ * Lines that do not parse (the tail's first line may be cut) are skipped.
+ */
+export function contextTokens(tail) {
+  if (typeof tail !== "string") return null;
+  const lines = tail.split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (entry?.type !== "assistant") continue;
+    const usage = entry?.message?.usage;
+    if (!usage || typeof usage !== "object") continue;
+    const parts = [usage.input_tokens, usage.cache_read_input_tokens, usage.cache_creation_input_tokens];
+    if (!parts.some((p) => typeof p === "number")) continue;
+    return parts.reduce((sum, p) => sum + (typeof p === "number" ? p : 0), 0);
+  }
+  return null;
+}
+
+/**
+ * The reminder for the `n`th call, or null when `n` is not a reminder point. `context` is the
+ * worker's context in tokens, or null/undefined when unknown (then the text names no context).
+ */
+export function reminder(n, context) {
   if (n < CAP || (n - CAP) % STEP !== 0) return null;
+  const known = typeof context === "number" && Number.isFinite(context);
+  const k = known ? Math.round(context / 1000) : 0;
+  if (known && context < CONTEXT_LIMIT) {
+    return (
+      `You have made ${n} tool calls; your context is about ${k}k, under the 100k limit. ` +
+      "Go on with the items whose files you have already read. " +
+      "Stop at the first item boundary once your context passes 100k, or now if the next item needs files you have not read; " +
+      "then leave the tree green and report done, **left:** (as steps), **read:** (file ranges and what you found there) and files touched."
+    );
+  }
+  const head = known
+    ? `You have made ${n} tool calls; your context is about ${k}k; your brief's cap is about ${CAP}. `
+    : `You have made ${n} tool calls; your brief's cap is about ${CAP}. `;
   return (
-    `You have made ${n} tool calls; your brief's cap is about ${CAP}. ` +
+    head +
     "Stop at the next item boundary, leave the tree green, and report done, **left:** (as steps), and files touched. " +
     "Finish past the cap only when what is left is a few edits on pages you have already read."
   );
@@ -55,7 +141,17 @@ function main() {
   }
   const agentId = input?.agent_id;
   if (typeof agentId !== "string" || !agentId || !COUNTED.has(input?.agent_type ?? "")) process.exit(0);
-  const text = reminder(bump(tmpPath("cache", "call-counts"), agentId));
+  const n = bump(tmpPath("cache", "call-counts"), agentId);
+  let context = null;
+  if (reminder(n) !== null) {
+    try {
+      const file = transcriptPath(input);
+      context = file ? contextTokens(readTail(file)) : null;
+    } catch {
+      context = null;
+    }
+  }
+  const text = reminder(n, context);
   if (text) {
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
   }
