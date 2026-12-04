@@ -1,6 +1,7 @@
 // The rows of contrary-to.md and mirative.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
-// Neither family is read from these rows yet: the scope stage keeps its own profiles and frame keys for `contrary` and
-// `mirative` (scope-profiles.ts, scope.ts), and the solver's pair guards do not read this file (translate-pairs.ts).
+// The scope stage fills the `contrary` and `mirative` profiles and frame keys from these rows (scope-profiles.ts,
+// scope.ts), keeping the `contrary-stance` and `contrary-intention` exceptions by hand; the solver's pair guards read
+// this file (translate-pairs.ts), and its zone check stays code (translate.ts `zoneOk`).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
