@@ -31,6 +31,12 @@ export type TicketStatus = "todo" | "planned" | "running" | "merging" | "done";
 /** One finished phase's cost, for the per-phase forecast. */
 export type PhaseCost = { phase: string; units: number; delta: number };
 
+/**
+ * What one step of a ticket used of the 7-day window (planning, a plan check, a trim, a phase, a rebase, the retro),
+ * in points; null when a reading failed or the window reset between the two readings, so the step went unmeasured.
+ */
+export type StepCost = { step: string; points: number | null };
+
 export type Ticket = {
   /** The plan's file name without `.md`, the run branch `run/<id>` and the run worktree `.claude/worktrees/<id>`. */
   id: string;
@@ -47,6 +53,8 @@ export type Ticket = {
   /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
   trimmed?: boolean;
   costs?: PhaseCost[];
+  /** Every step's usage, in the order the steps ran, for the per-plan and per-queue totals. */
+  spent?: StepCost[];
   /** Every claude session the ticket started (planners, plan checkers, conductors, merger, retro), for the token report. */
   sessions?: string[];
   /** Why the queue stopped on this ticket; cleared by `--resume`. */
@@ -169,6 +177,41 @@ export function phaseForecast(units: number, runCosts: PhaseCost[], earlierCosts
   const perUnit = own.length ? own : usable(earlierCosts);
   if (!perUnit.length) return 1;
   return Math.max(units, 1) * median(perUnit) * 1.25;
+}
+
+/** A number of 7-day window points to one decimal place. */
+export function points(n: number): string {
+  return (Math.round(n * 10) / 10).toFixed(1);
+}
+
+/** The points a list of steps used in all, and how many of them went unmeasured. */
+export function spentTotal(steps: StepCost[]): { points: number; unmeasured: number } {
+  let sum = 0;
+  let unmeasured = 0;
+  for (const s of steps) {
+    if (s.points === null) unmeasured++;
+    else sum += s.points;
+  }
+  return { points: sum, unmeasured };
+}
+
+/** `N points` plus, when some steps went unmeasured, how many, since the total then falls short. */
+function totalText(steps: StepCost[]): string {
+  const t = spentTotal(steps);
+  return `${points(t.points)} points${t.unmeasured ? ` (${t.unmeasured} step(s) unmeasured, so at least that)` : ""}`;
+}
+
+/** One ticket's usage: its total, then each step's points, `?` for an unmeasured one. */
+export function ticketSpentLine(ticket: Ticket): string {
+  const steps = ticket.spent ?? [];
+  if (!steps.length) return `${ticket.id} has no usage measured`;
+  return `${ticket.id} used ${totalText(steps)}: ${steps.map((s) => `${s.step} ${s.points === null ? "?" : points(s.points)}`).join(", ")}`;
+}
+
+/** The queue's usage over every ticket that has steps recorded, and how many tickets those are. */
+export function queueSpentLine(queue: Queue): string {
+  const tickets = queue.tickets.filter((t) => t.spent?.length);
+  return `${totalText(tickets.flatMap((t) => t.spent!))} over ${tickets.length} ticket(s)`;
 }
 
 /** The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. */

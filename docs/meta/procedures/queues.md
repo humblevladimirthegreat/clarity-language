@@ -113,7 +113,9 @@ A conductor that returns `BLOCKED` moves the proposal to `draft/` on the run bra
 
 ## Sessions and costs
 
-Each agent's and conductor's session id is in its ticket's `sessions` and in the run worktree's `tmp/state/full-runs.jsonl` (with a `role` for the queue's own agents), which the merge folds into the main checkout's. The optimization applier's session, which the launcher starts, is in the launcher's worktree's `full-runs.jsonl` under the role `optimization-applier`, and the launcher folds it into the main checkout's when it lands. `npm run token-report -- --session <ids>` gives a run's cost, and `npm run usage-window -- --deltas` each phase's and each planning's.
+Each agent's and conductor's session id is in its ticket's `sessions` and in the run worktree's `tmp/state/full-runs.jsonl` (with a `role` for the queue's own agents), which the merge folds into the main checkout's. The optimization applier's session, which the launcher starts, is in the launcher's worktree's `full-runs.jsonl` under the role `optimization-applier`, and the launcher folds it into the main checkout's when it lands. `npm run token-report -- --session <ids>` gives a run's cost in tokens.
+
+The queue measures each step's share of the 7-day window with a reading before and after it: planning (with its plan check), a plan check on resume, a trim, each phase, a rebase onto `main` that was needed, and the retro. Each step's points go in its ticket's `spent` (null when a reading failed or the window reset during the step) and in the log. After the retro the queue logs the ticket's total and each step's share, and commits the queue file. When the queue ends, stops, or reaches `--plans`, it logs the total over every ticket in the queue file. The window is account-wide, so other work done meanwhile counts toward the step it overlaps. `npm run usage-window -- --deltas` lists the same readings in pairs.
 
 ## Keeping in step
 

@@ -62,17 +62,22 @@ import {
   planBudgetCheck,
   planPhases,
   plannerBudget,
+  points,
   proposalName,
+  queueSpentLine,
   reportInefficient,
   reportOutcome,
   reportUnits,
   saveQueue,
+  ticketSpentLine,
   validCeiling,
   type Carryover,
   type Queue,
   type Ticket,
 } from "./lib/run-queue-state.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "./optimization-ledger.ts";
+
+// ── Dependencies ──
 
 /** Everything the loop does outside its own state, so a test can put fakes in its place. */
 export type Deps = {
@@ -112,6 +117,8 @@ function planText(cwd: string, id: string): string | null {
   return file === null ? null : readFileSync(file, "utf8");
 }
 
+// ── The queue loop ──
+
 export class QueueRun {
   private queue: Queue;
   private readonly name: string;
@@ -119,6 +126,8 @@ export class QueueRun {
   private readonly ceiling: number;
   private readonly plans: number;
   private readonly deps: Deps;
+  /** The step being measured, from its `before` reading: closed by `spend`, or by a stop. */
+  private open: { ticket: Ticket; cwd: string; step: string; before: Reading | null } | null = null;
 
   /**
    * `ceiling` (the `--ceiling` option) overrides the queue file's ceiling for this run; neither given means 98%.
@@ -185,11 +194,13 @@ export class QueueRun {
       const ticket = nextTicket(this.queue);
       if (!ticket) {
         this.deps.log(`run-queue: ${this.name} done, every ticket merged`);
+        this.deps.log(`run-queue: ${this.name} used ${queueSpentLine(this.queue)} in all`);
         return 0;
       }
       // Checked before the next ticket's stop too, so a stopped ticket is left as it is.
       if (merged >= this.plans) {
         this.deps.log(`run-queue: ${merged} plan(s) merged, the --plans limit; ${ticket.id} is next`);
+        this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
         return 0;
       }
       let resumed = false;
@@ -208,7 +219,10 @@ export class QueueRun {
         await this.advance(ticket, resumed);
         merged++;
       } catch (e) {
-        if (e instanceof Stop) return 3;
+        if (e instanceof Stop) {
+          this.deps.log(`run-queue: ${this.name} has used ${queueSpentLine(this.queue)} so far`);
+          return 3;
+        }
         throw e;
       }
     }
@@ -216,6 +230,30 @@ export class QueueRun {
 
   private save(): void {
     saveQueue(this.deps.queueFile, this.queue);
+  }
+
+  /**
+   * Starts measuring a step's usage from `before`, a reading already taken, or else from a new one. The labels
+   * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
+   */
+  private begin(ticket: Ticket, cwd: string, step: string, before?: Reading | null): void {
+    this.open = { ticket, cwd, step, before: before === undefined ? this.deps.usage(cwd, `before ${ticket.id}.md ${step}`) : before };
+  }
+
+  /**
+   * Ends the step being measured: takes the `after` reading, records the step's points in `ticket.spent` (null when
+   * a reading failed or the window reset in between) and logs them. The caller's next save writes them.
+   */
+  private spend(): { after: Reading | null; points: number | null } {
+    const o = this.open;
+    if (!o) return { after: null, points: null };
+    this.open = null;
+    const after = this.deps.usage(o.cwd, `after ${o.ticket.id}.md ${o.step}`);
+    const used = o.before && after && after.resetsAt === o.before.resetsAt ? Math.round((after.used - o.before.used) * 10) / 10 : null;
+    (o.ticket.spent ??= []).push({ step: o.step, points: used });
+    if (used !== null) this.deps.log(`run-queue: ${o.ticket.id} ${o.step} used ${points(used)} points; 7d ${after!.used}%`);
+    else this.deps.log(`run-queue: ${o.ticket.id} ${o.step} usage not measured: ${o.before && after ? "the 7-day window reset during it" : "a usage reading failed"}`);
+    return { after, points: used };
   }
 
   /** Commits the queue file alone in the main checkout. */
@@ -239,6 +277,8 @@ export class QueueRun {
 
   /** Records a stop, moves a started run's state into git, commits the queue file and ends the loop. */
   private stop(ticket: Ticket, reason: string): never {
+    // The step the stop ends still used the window: record it, so the commit below carries it.
+    if (this.open?.ticket === ticket) this.spend();
     ticket.stop = { reason, at: this.deps.now().toISOString() };
     // A merging run's proposal is already consolidated, so its run state would land on main: only a running one moves.
     if (ticket.status === "running") this.moveRunState(ticket);
@@ -339,6 +379,7 @@ export class QueueRun {
     this.deps.git(cwd, "merge", "--ff-only", "main");
     const reading = this.deps.usage(cwd, `before ${ticket.id}.md planning`);
     if (!reading) this.stop(ticket, "the usage reading failed before planning");
+    this.begin(ticket, cwd, "planning", reading);
     const budget = plannerBudget(reading.used, this.limits);
     this.deps.log(`run-queue: ${ticket.id} planning: 7d ${reading.used}%, at most ${budget.maxPhases} phase(s)`);
     const ask: PlanAsk = { mode: "plan", ...budget };
@@ -357,9 +398,9 @@ export class QueueRun {
       this.stop(ticket, `blocking decision before the first phase, in the proposal's Open decisions (\`${where}\` on main): ${result.blocking ?? "see the planner's log"}`);
     }
     result = await this.checked(ticket, cwd, ask, result);
+    // Before `accept`, whose queue commit then carries what planning used.
+    this.spend();
     this.accept(ticket, cwd, result);
-    // Pairs with the `before` reading, so `usage-window --deltas` shows what planning cost.
-    this.deps.usage(cwd, `after ${ticket.id}.md planning`);
   }
 
   /**
@@ -479,8 +520,11 @@ export class QueueRun {
         this.deps.git(cwd, "rebase", "--abort");
         this.stop(ticket, "main moved while the queue was stopped, and the plan does not rebase onto it cleanly");
       }
-      const budget = plannerBudget(this.deps.usage(cwd, `before ${ticket.id}.md plan check`)?.used ?? 0, this.limits);
+      const before = this.deps.usage(cwd, `before ${ticket.id}.md plan check`);
+      this.begin(ticket, cwd, "plan check", before);
+      const budget = plannerBudget(before?.used ?? 0, this.limits);
       const r = await this.checked(ticket, cwd, { mode: "plan", ...budget }, { outcome: "planned" });
+      this.spend();
       this.accept(ticket, cwd, r);
     }
     for (;;) {
@@ -498,11 +542,13 @@ export class QueueRun {
       ticket.trimmed = true;
       this.save();
       this.deps.log(`run-queue: ${ticket.id} plan over budget (${why}); trimming to ${g.room} phase(s)`);
+      this.begin(ticket, cwd, "trim");
       const run = await this.planner(ticket, { mode: "trim", maxPhases: g.room, fresh: false, issues: [why] }, this.queue.settings.planner.model, cwd, "trim");
       this.session(ticket, run.session);
       const r = this.planned(run, cwd, ticket.id);
       if (!r || r.outcome !== "planned") this.stop(ticket, `the planner could not trim the plan (log ${run.log})`);
       const checked = await this.checked(ticket, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r);
+      this.spend();
       this.accept(ticket, cwd, checked);
     }
     ticket.status = "running";
@@ -536,15 +582,15 @@ export class QueueRun {
       const forecast = phaseForecast(phase.units, ticket.costs ?? [], this.earlierCosts(ticket));
       if (before.used + forecast >= PHASE_LIMIT) this.stop(ticket, `phase budget check: the 7-day window is at ${before.used}%, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points`);
       this.deps.log(`run-queue: ${ticket.id} phase ${phase.name}${ticket.rest ? " (rest)" : ""} starts: ${phase.units} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}% (limit ${PHASE_LIMIT}%)`);
+      this.begin(ticket, cwd, `phase ${phase.name}`, before);
       const run = await this.deps.phase(cwd, ticket.id, phase.name, ticket.rest ?? false);
       this.session(ticket, run.session);
       ticket.rest = true;
+      const { after } = this.spend();
       this.save();
-      const after = this.deps.usage(cwd, `after ${ticket.id}.md phase ${phase.name}`);
       if (!run.ok || run.report === null) this.stop(ticket, `phase ${phase.name} failed: ${run.line}`);
       if (after && after.resetsAt === before.resetsAt) {
         (ticket.costs ??= []).push({ phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used });
-        this.deps.log(`run-queue: ${ticket.id} phase ${phase.name} used ${(after.used - before.used).toFixed(1)} points; 7d ${after.used}%`);
       }
       const dirty = blockingDirtyPaths(this.deps.git(cwd, "status", "--short").out, ticket.id, planText(cwd, ticket.id) ?? text);
       if (dirty.length) this.stop(ticket, `the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
@@ -575,6 +621,7 @@ export class QueueRun {
     if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) {
       this.checkStop(ticket, "the rebase onto main");
       this.deps.log(`run-queue: ${ticket.id} rebasing ${branch} onto main`);
+      this.begin(ticket, cwd, "rebase");
       const base = this.deps.git(cwd, "merge-base", "main", "HEAD").out;
       const changed = this.deps.git(root, "diff", "--name-only", base, "main").out.split("\n");
       if (!this.deps.git(cwd, "rebase", "main").ok) {
@@ -591,6 +638,9 @@ export class QueueRun {
         this.checkStop(ticket, "the verify after the rebase");
         if (!(await this.deps.npm(cwd, "verify"))) this.stop(ticket, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
       }
+      // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
+      this.spend();
+      this.save();
     }
     // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); main must still be an
     // ancestor, so the commit adds nothing the verify did not see.
@@ -628,14 +678,22 @@ export class QueueRun {
           .map((f) => `${f}: ${reportInefficient(readFileSync(join(reports, f), "utf8"))}`)
       : [];
     const s = this.queue.settings;
+    this.begin(ticket, this.deps.root, "retro");
     const run = await this.deps.agent({ role: "retro", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd: this.deps.root, prompt: retroPrompt(ticket.id, ticket.sessions ?? [], inefficient) });
     this.deps.log(`run-queue: retro for ${ticket.id} exit ${run.exit}, log ${run.log}`);
+    this.spend();
+    this.save();
+    this.deps.log(`run-queue: ${ticketSpentLine(ticket)}`);
+    // Before the detached optimize, which lands on main too.
+    this.commitQueue(`${ticket.id} usage`);
     if (run.exit !== 0) return;
     const log = tmpRel("logs", `optimize-${ticket.id}.log`);
     const pid = this.deps.spawnDetached(this.deps.root, join(this.deps.root, log), "npm", ["run", "-s", "optimize", "--", ticket.id]);
     this.deps.log(pid === null ? `run-queue: optimize for ${ticket.id} did not start; run npm run optimize -- ${ticket.id}` : `run-queue: optimize for ${ticket.id} started, pid ${pid}, log ${log}`);
   }
 }
+
+// ── Command line ──
 
 /** The queue file a name or path names. */
 export function queuePath(arg: string, root = REPO_ROOT): string {

@@ -19,6 +19,8 @@ import {
   reportUnits,
   validateQueue,
   planBudgetCheck,
+  queueSpentLine,
+  ticketSpentLine,
   type Queue,
 } from "./lib/run-queue-state.ts";
 import { INDEX_LOCK_PAUSE_MS, parseArgs, QueueRun, statusLines, type Deps } from "./run-queue.ts";
@@ -66,6 +68,16 @@ describe("run-queue state", () => {
     assert.equal(phaseForecast(4, [], []), 1);
     assert.equal(phaseForecast(4, [], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
     assert.equal(phaseForecast(2, [{ phase: "P1", units: 4, delta: 4 }], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
+  });
+
+  it("sums a ticket's and a queue's usage, counting unmeasured steps apart", () => {
+    const q = queueOf(["alpha", "beta", "gamma"]);
+    q.tickets[0]!.spent = [{ step: "planning", points: 2 }, { step: "phase P1", points: 3.25 }];
+    q.tickets[1]!.spent = [{ step: "planning", points: 1 }, { step: "phase P1", points: null }];
+    assert.equal(ticketSpentLine(q.tickets[0]!), "alpha used 5.3 points: planning 2.0, phase P1 3.3");
+    assert.equal(ticketSpentLine(q.tickets[1]!), "beta used 1.0 points (1 step(s) unmeasured, so at least that): planning 1.0, phase P1 ?");
+    assert.equal(ticketSpentLine(q.tickets[2]!), "gamma has no usage measured");
+    assert.equal(queueSpentLine(q), "6.3 points (1 step(s) unmeasured, so at least that) over 2 ticket(s)");
   });
 
   it("names phases as conduct takes them", () => {
@@ -241,6 +253,44 @@ describe("run-queue loop", () => {
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha [skip-cd] run/alpha"));
   });
 
+  it("records each step's usage, logs the ticket's total after the retro and the queue's at the end", async () => {
+    const w = world(queueOf(["alpha"]));
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    // Readings: planning before/after, run, P1 before/after, P2 before/after, retro before/after.
+    w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const alpha = w.queue().tickets[0]!;
+    assert.deepEqual(alpha.spent, [
+      { step: "planning", points: 2 },
+      { step: "phase P1", points: 3 },
+      { step: "phase P2", points: 5 },
+      { step: "retro", points: 1 },
+    ]);
+    assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0"));
+    assert.equal(lines.at(-1), "run-queue: q used 11.0 points over 1 ticket(s) in all");
+    assert.ok(w.commits.includes("queue q: alpha usage [skip-cd]"));
+  });
+
+  it("records the step a stop ends, and logs the queue's usage so far", async () => {
+    const w = world(queueOf(["alpha"]));
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    // main moved, the rebase conflicts, and the merger (no result) hands it to the user: a stop inside the rebase step.
+    w.gitHook = (_cwd, args) => ((args[0] === "merge-base" && args[1] === "--is-ancestor") || args[0] === "rebase" ? { ok: false, out: "" } : null);
+    w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 22];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    const alpha = w.queue().tickets[0]!;
+    assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
+    assert.deepEqual(alpha.spent, [
+      { step: "planning", points: 2 },
+      { step: "phase P1", points: 3 },
+      { step: "phase P2", points: 5 },
+      { step: "rebase", points: 2 },
+    ]);
+    assert.equal(lines.at(-1), "run-queue: q has used 12.0 points over 1 ticket(s) so far");
+  });
+
   it("queues the planner's carryover ticket as the next ticket", async () => {
     const w = world(queueOf(["alpha"]), { carryover: true });
     w.usage = [10];
@@ -259,7 +309,8 @@ describe("run-queue loop", () => {
   it("trims a plan that does not fit once, then runs the part that does", async () => {
     const w = world(queueOf(["alpha"]), { planPhases: 3 });
     // Planning sees 10%; by the plan budget check other work has taken the window to 96%: room for 2 phases, not 3.
-    w.usage = [10, 96, 96, 96, 96, 97.5];
+    // Readings: planning before/after, run, trim before/after, run, phase before, then 97.5 after it.
+    w.usage = [10, 96, 96, 96, 96, 96, 96, 97.5];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const [alpha, rest] = w.queue().tickets;
     assert.equal(rest!.id, "alpha-rest");
