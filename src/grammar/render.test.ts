@@ -86,6 +86,7 @@ describe("grammar block render", () => {
 
   it("writes a slot and a template as one string each", () => {
     assert.equal(slotString({}), "*");
+    assert.equal(slotString({ notKind: ["hook", "linker"] }), "not hook|linker");
     assert.equal(slotString({ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }), "th {parser.HOLDER_HOST_KINDS} -l|m|r +x");
     assert.equal(templateString({ scope: "clause", positions: [{ name: "act", slot: { letters: ["y"] }, min: 0, max: 2 }] }), "[clause] act:y{0,2}");
   });

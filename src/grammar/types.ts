@@ -114,9 +114,9 @@ export type Scope = (typeof SCOPES)[number];
 /**
  * The kinds of word a slot may name where no letter or set says it (a closed list): `hook` any hook form (a vowel
  * part and an ending `l`, `m`, `n` or `r`), with a job row or not; `act` the sentence's act word; `standIn` a stand-in
- * (its series is the slot's `root`).
+ * (its series is the slot's `root`); `linker` an `/x/` linker (a content root, a topic compound, or a numbered point).
  */
-export const WORD_KINDS = ["hook", "act", "standIn"] as const;
+export const WORD_KINDS = ["hook", "act", "standIn", "linker"] as const;
 export type WordKind = (typeof WORD_KINDS)[number];
 
 /** One word as a row picks it out. Every field given must hold. */
@@ -137,6 +137,8 @@ export type Slot = {
   body?: NumberBody;
   /** The kind of word, where no letter or set says it ({@link WORD_KINDS}): `{ kind: "hook", endings: ["n"] }` is the `-n` hooks. */
   kind?: WordKind;
+  /** The word is of none of these kinds ({@link WORD_KINDS}): `{ notKind: ["hook", "linker"] }` is any word but a hook or a linker. */
+  notKind?: WordKind[];
   /** A hook's vowel part (`ae`, `oe`), apart from its ending: one of these. */
   vowels?: string[];
   /** The hook's job (the hook-job pass gives it): one of these. A position names a site only, so a rule on a job says it here. */

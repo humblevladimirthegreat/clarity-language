@@ -388,7 +388,7 @@ function isPolarWord(word: LexWord): boolean {
 }
 
 /** An `/x/` linker: a content root, a topic compound, or a numbered point (`xrodol` *point 2*, number-roles.md#number-as-discourse-marker-by-marker). */
-function isLinkerWord(word: LexWord): boolean {
+export function isLinkerWord(word: LexWord): boolean {
   return word.pos === "x" && (word.family.kind === "content" || word.family.kind === "number" || isTopicCompound(word));
 }
 

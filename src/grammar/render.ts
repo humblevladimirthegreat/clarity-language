@@ -71,6 +71,7 @@ export function slotString(slot: Slot): string {
   const parts: string[] = [];
   if (slot.letters?.length) parts.push(slot.letters.join("|"));
   if (slot.kind) parts.push(slot.kind);
+  if (slot.notKind?.length) parts.push(`not ${slot.notKind.join("|")}`);
   if (slot.root) parts.push(`root ${slot.root}`);
   if (slot.vowels?.length) parts.push(`vowels ${slot.vowels.join("|")}`);
   if (slot.set) parts.push(`{${slot.set}}`);

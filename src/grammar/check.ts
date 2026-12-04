@@ -165,8 +165,10 @@ function checkSite(row: WordRule | ConstructionRow, sectionsOf: (page: string) =
 
 /**
  * A construction row's fields against their closed lists: each `at`, `notAt` and `atOnly` position is in `POSITIONS`,
- * each scope in `SCOPES`, a count's key in `COUNT_KEYS`, a slot's kind in `WORD_KINDS`. `at` goes on a `placement` or
- * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`. `slotsList` is on
+ * each scope in `SCOPES`, a count's key in `COUNT_KEYS`, a slot's kind and notKind in `WORD_KINDS`. `at` goes on a `placement` or
+ * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`, and its `when` a test on
+ * the word or unit next to the row's word (adjacent), required or forbidden, since an optional one always holds (the
+ * parser reads it before the word at a sited position, and after an opening hook: enforce-rows.ts). `slotsList` is on
  * every `word` row with a rejection, slots and no predicate, and on no other row.
  */
 function checkFields(row: ConstructionRow, add: Add): void {
@@ -186,15 +188,18 @@ function checkFields(row: ConstructionRow, add: Add): void {
   for (const [p, only] of Object.entries(row.atOnly ?? {})) {
     inList(POSITIONS, "POSITIONS", "atOnly", p);
     if (!(row.at ?? ["anywhere"]).includes(p as (typeof POSITIONS)[number])) field(`atOnly ${p} is not one of the row's at`);
-    if (only?.when) checkPartner(only.when, `atOnly ${p} when`, inList, field);
+    if (only?.when) {
+      checkPartner(only.when, `atOnly ${p} when`, inList, field);
+      if (!only.when.adjacent || only.when.need === "optional") field(`atOnly ${p} when is an adjacent partner, required or forbidden`);
+    }
   }
   if (row.partner) checkPartner(row.partner, "partner", inList, field);
   if (row.count) {
     inList(SCOPES, "SCOPES", "count scope", row.count.scope);
     if (row.count.key !== undefined) inList(COUNT_KEYS, "COUNT_KEYS", "count key", row.count.key);
-    checkSlot(row.count.slot, "count slot", inList);
+    checkSlot(row.count.slot, "count slot", inList, field);
   }
-  for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList);
+  for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList, field);
   const listed = row.shape === "word" && row.rejection !== undefined && (row.slots?.length ?? 0) > 0 && row.predicate === undefined;
   if (listed && row.slotsList === undefined) field("a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected");
   if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
@@ -209,7 +214,7 @@ type InList = (list: readonly string[], name: string, what: string, value: strin
  */
 function checkPartner(p: Partner, what: string, inList: InList, field: (message: string) => void): void {
   if (p.scope !== undefined) inList(SCOPES, "SCOPES", `${what} scope`, p.scope);
-  checkSlot(p.slot, `${what} slot`, inList);
+  checkSlot(p.slot, `${what} slot`, inList, field);
   const own = what === "partner";
   if (p.skipSide !== undefined && (!own || p.side !== "both" || !p.skip?.length)) field(`${what} skipSide goes on a row's both-sides partner with skip`);
   if (p.except !== undefined) {
@@ -218,14 +223,17 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
     }
     if (p.except.length === 0) field(`${what} except names no pair; omit it`);
     for (const pair of p.except) {
-      checkSlot(pair.host, `${what} except host`, inList);
-      checkSlot(pair.partner, `${what} except partner`, inList);
+      checkSlot(pair.host, `${what} except host`, inList, field);
+      checkSlot(pair.partner, `${what} except partner`, inList, field);
     }
   }
 }
 
-function checkSlot(slot: Slot, what: string, inList: InList): void {
+function checkSlot(slot: Slot, what: string, inList: InList, field: (message: string) => void): void {
   if (slot.kind !== undefined) inList(WORD_KINDS, "WORD_KINDS", `${what} kind`, slot.kind);
+  for (const kind of slot.notKind ?? []) inList(WORD_KINDS, "WORD_KINDS", `${what} notKind`, kind);
+  if (slot.notKind?.length === 0) field(`${what} notKind names no kind; omit it`);
+  if (slot.kind !== undefined && slot.notKind?.includes(slot.kind)) field(`${what} kind ${slot.kind} is also in its notKind`);
 }
 
 function checkException(rule: string, e: RuleException, decisionProblem: (decision: string) => string | undefined, add: Add): void {

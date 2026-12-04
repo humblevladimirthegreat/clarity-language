@@ -241,12 +241,26 @@ describe("grammar row fields", () => {
     ]);
   });
 
+  it("reads a slot's notKind against WORD_KINDS, with a kind at least and not the slot's own kind", () => {
+    const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
+    assert.deepEqual(slotted({ notKind: ["hook", "linker"] }), []);
+    assert.deepEqual(slotted({ kind: "standIn", notKind: ["linker"] }), []);
+    assert.deepEqual(slotted({ notKind: ["particle"] }), ["partner slot notKind particle is not in WORD_KINDS"]);
+    assert.deepEqual(slotted({ notKind: [] }), ["partner slot notKind names no kind; omit it"]);
+    assert.deepEqual(slotted({ kind: "hook", notKind: ["hook"] }), ["partner slot kind hook is also in its notKind"]);
+  });
+
   it("keeps at on a placement or partner row, notAt on a row that runs anywhere, and atOnly to the row's positions", () => {
     assert.deepEqual(fieldsOf({ ...base, at: ["turn"] }), ["at, notAt and atOnly go on a placement or partner row, not shape word"]);
     assert.deepEqual(fieldsOf({ ...partner, at: [] }), ["at names no position; omit it for anywhere"]);
     assert.deepEqual(fieldsOf({ ...partner, at: ["turn"], notAt: ["afterJoin"] }), ["notAt goes on a row that runs anywhere (no at, or at with anywhere)"]);
     assert.deepEqual(fieldsOf({ ...partner, notAt: ["anywhere"] }), ["notAt names a position, not anywhere"]);
     assert.deepEqual(fieldsOf({ ...partner, at: ["turn"], atOnly: { afterJoin: { run: {} } } }), ["atOnly afterJoin is not one of the row's at"]);
+    const when = { side: "before", need: "forbidden", adjacent: true, slot: { kind: "hook" } } as const;
+    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when } } }), []);
+    const loose = "atOnly clauseEnd when is an adjacent partner, required or forbidden";
+    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when: { ...when, adjacent: false } } } }), [loose]);
+    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when: { ...when, need: "optional" } } } }), [loose]);
   });
 
   it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {

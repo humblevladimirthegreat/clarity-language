@@ -12,7 +12,7 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow } from "../grammar/types.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceWordRow, openingAt, readAfterRow, readSidesRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readSidesRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
 import { parse } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -171,6 +171,22 @@ describe("enforce-rows: slotMatches", () => {
     assert.equal(slotMatches({ kind: "standIn", root: "e" }, blarl), false);
     assert.equal(slotMatches({ kind: "standIn" }, zexual), false);
   });
+
+  it("reads the linker kind, and notKind: a word of none of the kinds it names", () => {
+    const linker = { raw: "xodol", pos: "x", ending: "l", family: { kind: "content", roots: ["odo"] } } as never;
+    const noun = { raw: "zalazun", pos: "z", ending: "n", family: { kind: "content", roots: ["alazu"] } } as never;
+    const blarl = { raw: "blarl", pos: "b", ending: "rl", bl: true, family: { kind: "joinMarker", series: "a" } } as never;
+    const al = { raw: "al", pos: undefined, ending: "l", family: { kind: "hook", form: "al" } } as never;
+    assert.equal(slotMatches({ kind: "linker" }, linker), true);
+    assert.equal(slotMatches({ kind: "linker" }, noun), false);
+    const neither = { notKind: ["hook" as const, "linker" as const] };
+    assert.equal(slotMatches(neither, noun), true);
+    assert.equal(slotMatches(neither, blarl), true);
+    assert.equal(slotMatches(neither, al), false);
+    assert.equal(slotMatches(neither, linker), false);
+    assert.equal(slotMatches({ notKind: ["standIn"] }, blarl), false);
+    assert.equal(slotMatches({ letters: ["z"], notKind: ["linker"] }, noun), true);
+  });
 });
 
 /** What a dispatcher call raises: the rejection id, or nothing. */
@@ -235,6 +251,38 @@ describe("enforce-rows: the dispatcher", () => {
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an"), "discourse"), true);
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an"), "clause"), false);
     assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an")), false);
+  });
+
+  it("runs a row at a sited position only where its atOnly when holds on the word before", () => {
+    const noun = { raw: "zazozon", pos: "z", ending: "n", family: { kind: "content", roots: ["azozo"] } } as never;
+    // A fixture row: an `-l` hook at a clause's end is rejected, unless a hook stands right before it.
+    const row = {
+      id: "hookBeforeJoin",
+      shape: "placement",
+      rejection: "hookBeforeJoin",
+      status: "allowed",
+      accept: [],
+      reject: [],
+      at: ["clauseEnd", "beforeJoin"],
+      slots: [{ kind: "hook", endings: ["l"] }],
+      atOnly: { clauseEnd: { when: { side: "before", need: "forbidden", adjacent: true, slot: { kind: "hook" } } } },
+    } as unknown as ConstructionRow;
+    assert.equal(raised(() => readPlacedRow(row, "clauseEnd", { word: hook("al"), before: noun }, tables)), "hookBeforeJoin");
+    assert.equal(raised(() => readPlacedRow(row, "clauseEnd", { word: hook("al") }, tables)), "hookBeforeJoin");
+    assert.equal(raised(() => readPlacedRow(row, "clauseEnd", { word: hook("al"), before: hook("ar") }, tables)), undefined);
+    // At a position with no atOnly, the row runs whatever stands before.
+    assert.equal(raised(() => readPlacedRow(row, "beforeJoin", { word: hook("al"), before: hook("ar") }, tables)), "hookBeforeJoin");
+    assert.equal(raised(() => readPlacedRow(row, "leftEdge", { word: hook("al"), before: noun }, tables)), undefined);
+    const when = row.atOnly!.clauseEnd!.when!;
+    const refused = (atOnly: object, at = row.at) => assert.throws(() => readPlacedRow({ ...row, at, atOnly } as ConstructionRow, "clauseEnd", { word: hook("al") }, tables), /grammar row hookBeforeJoin: /);
+    refused({ clauseEnd: { when, run: { max: 2 } } });
+    refused({ clauseEnd: {} });
+    refused({ afterJoin: { when } });
+    refused({ listLast: { when } }, ["clauseEnd", "listLast"]);
+    refused({ clauseEnd: { when: { ...when, side: "after" } } });
+    refused({ clauseEnd: { when: { ...when, need: "optional" } } });
+    refused({ clauseEnd: { when: { ...when, scope: "clause" } } });
+    assert.throws(() => readPlacedRow({ ...row, notAt: ["afterJoin"] } as ConstructionRow, "clauseEnd", { word: hook("al") }, tables), /notAt or count/);
   });
 });
 
