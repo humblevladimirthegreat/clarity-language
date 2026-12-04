@@ -229,7 +229,7 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   reject: zazozon aer grazal vayebel.
 -->
 
-English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r` and leave out the `/b/` word: after the verb, the hook points back to a landmark already named, the way [resume `-r`](/pronouns#resume-r) on a noun means the same one as before. A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). In a sentence with no verb, the predicate stands for the verb. So you can say *there* or *from there* without naming the landmark again. A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
+English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r` and leave out the `/b/` word: after the verb, the hook points back to a landmark already named, the way [resume `-r`](/pronouns#resume-r) on a noun means the same one as before. A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). So you can say *there* or *from there* without naming the landmark again.
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Points back to | English |
@@ -246,6 +246,8 @@ Each vowel keeps the meaning it has before a `/b/` word: `al` *in*, `el` *at*, `
 > z-Azozon | v-sit | [at | b-house] . z-Alazun | v-sit | there
 >
 > "Azozon sits at the house. Alazun sits there too."
+
+In a sentence with no verb, the predicate stands for the verb: the hook comes after the piece English would put after *is*. A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
 
 The landmark in play is the latest one named on an extra-noun hook, whichever hook named it and whoever said it. So the vowel of the hook with `-r` can differ from the vowel that named the landmark. Here the house is named with `al` and pointed back to with `ur`:
 

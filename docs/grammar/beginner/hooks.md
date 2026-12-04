@@ -59,7 +59,7 @@ row hookSameRole | partner | open | rejects hookSameRole
   reject: zazozon al gadamul vowurol.
 -->
 
-You've named something, A, and you want to add what English adds with *including B*. Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …). For everyday *including*, the hook is **`al`**, which adds B in A's role. (cue: think of `a` as *add*) B comes after the hook, so a hook that ends its clause, with no B on its right, is not a sentence.
+You've named something, A, and you want to add what English adds with *including B*. Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …). B comes after the hook, so a hook that ends its clause, with no B on its right, is not a sentence. For everyday *including*, the hook is **`al`**, which adds B in A's role. (cue: think of `a` as *add*)
 
 ```text
 A HOOK B
