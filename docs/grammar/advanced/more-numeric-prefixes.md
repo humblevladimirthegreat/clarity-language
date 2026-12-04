@@ -1,0 +1,175 @@
+---
+band: advanced
+---
+
+# More numeric prefixes {#more-numeric-prefixes-page}
+
+A [numeric prefix](numeric-derivation.md#numeric-derivation) takes any body a free number has, in front of a root, wherever that body says something about the kind. The bodies you have used so far are short: a marker with one digit, or a marker with a digitless exponent. The slot before the `x` also holds the longer bodies of a free [number](/numbers). Each one names a kind, where the free number after a noun counts, ranks or labels a thing in the sentence.
+
+The first three sections are about how many parts a kind has: a count with more digits, a count written with an exponent, and a size with no count, such as *thousands*. After those, a percent body gives a portion of a kind, a rank counted from the end gives the last of a kind, and a label below zero makes a negative code part of the kind.
+
+### A longer count of parts {#longer-part-count}
+<!-- Agent summary: A number body before `x` takes as many digits as a free number: still a kind (how many parts), not a count of things. Several digits: `+12xROOT` = `ra` + `ba` `do` (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye` after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the` where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. -->
+
+English can give a kind a part count of any size (*a twelve-part dialogue*, *a 3,000-piece puzzle*). The body `+N` you know says [how many parts the kind has](numeric-derivation.md#scalar-digit-morphs-n-n) with one digit, as in `zragexezuyol`, *a three-part dialogue*. A number body before the `x` takes as many digits as a free number does. The word still says what kind the thing is, and it counts nothing in the sentence.
+
+In this pair the *twelve* is first a free number after the noun, and then a prefix inside the noun:
+
+> `zazozon dezuyolx g+12 vayebel.`
+>
+> 🔊 `zazozon dezuyolx grabadol vayebel.`
+>
+> z-Azozon | [d-speech-x | g-twelve] | v-see
+>
+> "Azozon sees twelve dialogues."
+
+> `zazozon drabadoxezuyol vayebel.`
+>
+> z-Azozon | d-twelve-x-speech | v-see
+>
+> "Azozon sees a twelve-part dialogue."
+
+The prefix is spelled out, as every numeric prefix is: the marker `ra`, the digits `ba` `do`, then `x`.
+
+A decimal point in the body is `ye` after the digits to its left, as [in a free number](/digitless-exponents#exponents). So `+2.5` is `ra` `do` `ye` `za`:
+
+> `zalazun dradoyezaxonom varuyol.`
+>
+> z-Alazun | d-2.5-x-tale | v-write
+>
+> "Alazun writes a story in two and a half parts."
+
+A body of a thousand or more is said in groups, with `the` where English writes the comma, and each group after the first has three digits. This is the [group separator](/digitless-exponents#group-separator) of a free number. So `+3,000` is `ra` `ge`, then `the`, then `mo` `mo` `mo`:
+
+> `zalazun dragethemomomoxobeval vayebel.`
+>
+> z-Alazun | d-3,000-x-puzzle | v-see
+>
+> "Alazun sees a 3,000-piece puzzle."
+
+| Ageben | Use | English |
+|--------|-----|---------|
+| **`+12xROOT`** | a part count with several digits | `zrabadoxezuyol`: *a twelve-part dialogue* |
+| **`+2.5xROOT`** | a part count with a decimal point | `zradoyezaxonom`: *a story in two and a half parts* |
+| **`+3,000xROOT`** | a part count in groups of three digits | `zragethemomomoxobeval`: *a 3,000-piece puzzle* |
+
+### A part count with an exponent {#part-count-with-exponent}
+<!-- Agent summary: A digit with an exponent before `x` = the same part count, spelled with an exponent as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits. `+3e3xROOT` = `ra` `wa` `ge` `ya` `ge` = the kind `+3,000xROOT` names: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. `wu` = negative exponent: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. Near bodies: digit + bare `wa` / `wu` (no exponent digits) = hyperbole (`zrabawaxazulam`); `+0e-1` = the engineering null (`zrawubayamoxobevam`). -->
+
+A free number can carry an exponent, a power of ten, so that a large or small amount fits in a few syllables: `g+3e3` is 3000. A part count takes the same spelling. Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count. The word names the kind that the plain digits name.
+
+The body `+3e3` is `ra` `wa` `ge` `ya` `ge`. It gives the puzzle of the last section again:
+
+> `zalazun drawageyagexobeval vayebel.`
+>
+> z-Alazun | d-three-e-three-x-puzzle | v-see
+>
+> "Alazun sees a 3,000-piece puzzle."
+
+With `wu` the exponent is negative, so `+25e-1` is the count 2.5. `zrawubayadozaxonom` is the story in two and a half parts, the kind that `zradoyezaxonom` names.
+
+Pick the exponent for a count you would write that way as a free number, such as a very large one. For other counts, plain digits are shorter.
+
+**Compare with:** two bodies you know that also have a digit and an exponent. A digit before a bare `wa` or `wu`, with no exponent digits, is the comic body of [hyperbole](numeric-derivation.md#hyperbole-sense): `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, is the [engineering null](numeric-derivation.md#zero-exponent-derivation): `zrawubayamoxobevam` is *a deci-null problem*.
+
+### Thousands of a kind (`+eN`) {#thousands-of-a-kind}
+<!-- Agent summary: Bare order of magnitude before `x` (exponent digits, no count digit) = the kind at that size, no count: `+eNxROOT`, spoken `ra` + `wa` + exponent digit, no `ya`. `+e1` tens (`zrawabaxadowem`), `+e2` hundreds (`zrawadoxadowem`), `+e3` thousands (`zrawagexadowem`), `+e6` millions (`zrawavoxadowem`). Pair: `zazozon dadowemx grawagel vebal.` thousands of voices (a count band) / `zazozon drawagexadowem vebal.` a voice of thousands (one thing, that kind). Exponent 1 or more: a kind has no ones band, `+e0` is not a word before a root. By what follows `wa`: nothing = essence (`zrawaxolamal`); a digit = that size band; a digit + `ya` + count digits = an exact count (`+3e3`). -->
+
+English *thousands of* gives a size and no count. A free number does that with a bare order of magnitude, an exponent with no other digits: `grawagel` is [*thousands*](/digitless-exponents#bare-oom). Before a root, a bare order of magnitude says the kind is that size: `+e3xROOT` is *thousands of* the kind, taken as one thing. In speech the body is `ra`, then `wa`, then the exponent digit, with no `ya`.
+
+As a free number after the noun, the thousands give a band for how many voices there are: `zazozon dadowemx grawagel vebal.` is *Azozon hears thousands of voices*. As a prefix they are part of the kind. Azozon then hears one thing, and its kind is voices by the thousand:
+
+> `zazozon drawagexadowem vebal.`
+>
+> z-Azozon | d-magnitude-three-x-voice | v-hear
+>
+> "Azozon hears a voice of thousands."
+
+The second word is built like `zrabaxadowem`, *a single voice*, with a size where that word has the digit one.
+
+| Ageben | Use | English |
+|--------|-----|---------|
+| **`+e1xROOT`** | tens of the kind | `zrawabaxadowem`: *a voice of tens* |
+| **`+e2xROOT`** | hundreds of the kind | `zrawadoxadowem`: *a voice of hundreds* |
+| **`+e3xROOT`** | thousands of the kind | `zrawagexadowem`: *a voice of thousands* |
+| **`+e6xROOT`** | millions of the kind | `zrawavoxadowem`: *a voice of millions* |
+
+The exponent is 1 or more. A kind has no ones band, so `+e0` is not a word before a root.
+
+Three bodies start `ra` `wa`, and what follows the `wa` tells them apart. With nothing after it, `rawa` is the [essence](numeric-derivation.md#limit-polarity-stage), as in `zrawaxolamal`. With one exponent digit after it, the body is a size, as in `zrawagexadowem`. With `ya` and a count after the exponent digit, the body is an exact count, as `+3e3` is in the last section.
+
+### A portion of the kind (percent) {#portion-of-a-kind}
+<!-- Agent summary: A body closed by `yo` before `x` = a portion of the kind: the thing is that kind to that percent, not fully. `yo` is last in the body, right before `x`: `+50%xROOT` = `ra` `za` `mo` `yo` (`zrazamoyoxunugem` a half-truth), `+25%xROOT` (`zradozayoxunugem` a quarter-truth). Pair: `zemunam gunugem.` a fact / `zemunam grazamoyoxunugem.` a half-truth. Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx grazamoyol vayebel.` half of the facts. Quasi- (`ruwu`) = the kind's shape, no amount; a percent body = how much. -->
+
+English *half-truth* names something that is a kind only in part. A free percent, a count number closed by `yo`, gives [a portion of a whole](/measures-and-percent#percent-and-percentage-points): `zogozelx g+25%` is *25% of the cats*. Before a root, a body closed by `yo` gives a portion of the kind: the thing is that kind to that percent, and not fully. The `yo` comes last in the body, right before the `x`, so `+50%` is `ra` `za` `mo` `yo`.
+
+Compare a plain claim with the half one. The role letter, the root and the ending are the same:
+
+> `zemunam gunugem.`
+>
+> z-message | g-fact
+>
+> "The message is a fact."
+
+> `zemunam grazamoyoxunugem.`
+>
+> z-message | g-50-percent-x-fact
+>
+> "The message is a half-truth."
+
+Other digits work the same way: `zradozayoxunugem`, with `+25%`, is *a quarter-truth*.
+
+A free percent after a noun takes a share of the things instead. `zazozon dunugemx g+50% vayebel.` is *Azozon sees half of the facts*, and each fact in that half is a whole fact.
+
+**Compare with:** [quasi-](numeric-derivation.md#quasi) (`ruwu`), which gives the shape of a kind and no amount: `zruwuxahuyayel` is *a quasi-friend*. Use a percent body when you say how much of the kind is there.
+
+### Rank from the end (`#-N`) {#rank-from-the-end}
+<!-- Agent summary: Stacked marker `ruo` (`#-`) + digit before `x` = which rank the kind holds, counted back from the end: `#-1xROOT` the last of its kind (`druobaxobewom` a last draft), `#-2xROOT` second to last (`druodoxobewom`). `ro` counts from the start (`drobaxobewom` a first draft). Pair: `zalazun druobaxobewom varuyol.` a last draft (kind) / `zalazun dobewom gruobal varuyol.` the last draft in this stack (free `g#-1` after the noun). `#exROOT` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run. -->
+
+English *the last draft* and *the second-to-last draft* rank a kind from the end. A rank body `#N` counts from the start: `drobaxobewom` is [*a first draft*](numeric-derivation.md#ordinal-digit-morphs-n). To count back from the end, write the stacked marker `ruo`, written `#-`, in place of `ro`, as on a free number [from the end](stacked-markers.md#from-the-end). The word then says which rank the kind holds, counted from the last one, so `#-1xROOT` is the last of its kind.
+
+> `zalazun druobaxobewom varuyol.`
+>
+> z-Alazun | d-1st-from-end-x-draft | v-write
+>
+> "Alazun writes a last draft."
+
+A free `g#-1` after the noun picks an item instead. Here the rank is its own word, and the draft is the last one in this stack:
+
+> `zalazun dobewom gruobal varuyol.`
+>
+> z-Alazun | [d-draft | g-1st-from-end] | v-write
+>
+> "Alazun writes the last draft."
+
+A larger digit counts further back: `druodoxobewom`, with `#-2`, is *a second-to-last draft*.
+
+**Compare with:** the digitless `#e`, which names the kind's [final form](numeric-derivation.md#limit-polarity-stage), what it is when it is finished: `drowaxonom` is *a story in its final form*. `#-1` gives a place in a run, counted from the end.
+
+### A label below zero (`#_N`) {#label-below-zero}
+<!-- Agent summary: Stacked marker `rue` (`#_`) + digits before `x` = item −N: a code below zero is part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re` is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
+
+A label body `_N` makes a code [part of the kind](numeric-derivation.md#label-code-sense): `drebadoxurahal` is *room-12*. When the code is a number below zero (*item −1*, *room −1*), write the stacked marker `rue`, written `#_`, in place of `re`. It is the [label below zero](stacked-markers.md#stacked-markers) of a free number. The digits after it are the code, and the word names the kind by that negative code.
+
+> `zazozon druebaxurahal vayebel.`
+>
+> z-Azozon | d-negative-label-1-x-room | v-see
+>
+> "Azozon sees room −1."
+
+The free label after the noun gives a room and then its number:
+
+> `zazozon durahal gruebal vayebel.`
+>
+> z-Azozon | [d-room | g-negative-label-1] | v-see
+>
+> "Azozon sees the room numbered −1."
+
+Choose between the two as you do for a plain label. Use the prefix when the code is part of what the thing is, as in `zruebaxubewal`, *sample −1*. When the number is only an argument of an ordinary noun, prefer the free label after the noun.
+
+## See also
+
+- The short bodies, and the shape of the word: [Numeric prefixes](/numeric-derivation)
+- Exponents, sizes without a count, and the group separator: [How many and how big](/digitless-exponents)
+- Percent: [Measures and percent](/measures-and-percent#percent-and-percentage-points)
+- The stacked markers `ruo` and `rue`: [Stacked markers, from the end first](/stacked-markers)
