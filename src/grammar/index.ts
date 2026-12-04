@@ -2,7 +2,6 @@
 // Each entry is a file's `grammar` export (`import { grammar as joinRelations } from "./joins/relations.js";`).
 import { grammar as everyProgram } from "./every-program.js";
 import { grammar as hinge } from "./hinge.js";
-import { grammar as holder } from "./holder.js";
 import { grammar as coreHooks } from "./hooks/core.js";
 import { grammar as discourseHooks } from "./hooks/discourse.js";
 import { grammar as inClauseHooks } from "./hooks/in-clause.js";
@@ -14,9 +13,16 @@ import { grammar as joinRelations } from "./joins/relations.js";
 import { grammar as joinStructure } from "./joins/structure.js";
 import { grammar as joinUniversals } from "./joins/universals.js";
 import { grammar as joinVerbs } from "./joins/verbs.js";
-import { grammar as may } from "./may.js";
+import { grammar as knowingChannels } from "./knowing/channels.js";
+import { grammar as knowingCore } from "./knowing/core.js";
+import { grammar as holder } from "./knowing/holder.js";
+import { grammar as may } from "./knowing/may.js";
+import { grammar as knowingMoods } from "./knowing/moods.js";
+import { grammar as say } from "./knowing/say.js";
 import { grammar as numericPrefixes } from "./numeric-prefixes.js";
-import { grammar as say } from "./say.js";
+import { grammar as residueContrary } from "./residue/contrary.js";
+import { grammar as residueCore } from "./residue/core.js";
+import { grammar as residuePhase } from "./residue/phase.js";
 import type { GrammarFile } from "./types.js";
 
 export const GRAMMAR_FILES: readonly GrammarFile[] = [
@@ -35,6 +41,12 @@ export const GRAMMAR_FILES: readonly GrammarFile[] = [
   everyProgram,
   may,
   say,
+  knowingCore,
+  knowingChannels,
+  knowingMoods,
+  residueCore,
+  residueContrary,
+  residuePhase,
   hinge,
   numericPrefixes,
 ];

@@ -233,7 +233,8 @@ function orderPair(a: ScopeFrame, b: ScopeFrame, scope: ClauseScope): void {
 
 // ── Reading frames off the tree ─────────────────────────────────────────────
 
-const TIME_HINGES = new Set(["while", "until", "by", "before", "after", "as-of.ledger", "as-of.bookmark"]);
+/** The time hinges by gloss sense that frame no stance here, as-of included; the other files' lists leave as-of out. */
+export const SCOPE_TIME_HINGES: ReadonlySet<string> = new Set(["while", "until", "by", "before", "after", "as-of.ledger", "as-of.bookmark"]);
 
 /** A closed hinge's gloss read as the plain hinge it narrows (because-and-iff.md#closed-hinges): `iff.enough` and
  * `iff.needed` are `iff`, `while.only` is a `while` time hinge, `so-that.only` is `so-that`. Any other gloss is itself. */
@@ -249,7 +250,7 @@ function frame(key: string, word: LexWord, member?: FrameMember): ScopeFrame | u
 }
 
 function overlayFrame(word: LexWord, kind: string, pos: string): ScopeFrame | undefined {
-  if ((kind === "clause_hinge" || kind === "cause") && word.overlay && TIME_HINGES.has(hingeSense(word.overlay.gloss))) return undefined;
+  if ((kind === "clause_hinge" || kind === "cause") && word.overlay && SCOPE_TIME_HINGES.has(hingeSense(word.overlay.gloss))) return undefined;
   const member: FrameMember | undefined =
     kind === "may" ? "may" : kind === "evidential" ? "channel" : kind === "residue" ? "residue" : kind === "former_climate" ? "former" : undefined;
   return frame(`overlay:${kind}:${pos}`, word, member);

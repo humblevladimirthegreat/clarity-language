@@ -190,16 +190,16 @@ describe("regeneratedBlockKeys: grammar-rows blocks", () => {
 
   it("explains a stale block when a row file changed and its page did not, with the header, footer and summary", () => {
     const keys = [summary, head, holder, foot, "lint anchors | x"];
-    assert.deepEqual([...regeneratedBlockKeys(keys, ["src/grammar/holder.ts"])].sort(), [foot, head, holder, summary].sort());
+    assert.deepEqual([...regeneratedBlockKeys(keys, ["src/grammar/knowing/holder.ts"])].sort(), [foot, head, holder, summary].sort());
   });
 
   it("does not explain a block on a page the change edited, nor one with no row or inventory change", () => {
-    assert.equal(regeneratedBlockKeys([head, holder, foot], ["src/grammar/holder.ts", "docs/grammar/intermediate/holder.md"]).size, 0);
+    assert.equal(regeneratedBlockKeys([head, holder, foot], ["src/grammar/knowing/holder.ts", "docs/grammar/intermediate/holder.md"]).size, 0);
     assert.equal(regeneratedBlockKeys([head, holder, foot], ["src/parse/word.ts"]).size, 0);
   });
 
   it("keeps a check finding when the blocks are explained", () => {
-    const finding = "grammar rows | findings: | src/grammar/holder.ts x [cite] y";
+    const finding = "grammar rows | findings: | src/grammar/knowing/holder.ts x [cite] y";
     assert.ok(!regeneratedBlockKeys([summary, finding, head, holder, foot], ["data/closed-words.csv"]).has(finding));
   });
 });

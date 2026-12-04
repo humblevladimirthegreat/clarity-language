@@ -33,10 +33,9 @@ A family is a folder under `src/grammar/`, its files named by rule group, or one
 |---|---|---|
 | hooks | `hooks/discourse.ts`, `core.ts`, `in-clause.ts`, `joined.ts` | discourse-hooks, hooks, extra-noun-hooks, here-there, in-clause-hooks, abstract-landmarks, ranges, hook-compounds, hooked-joins |
 | joins | `joins/relations.ts`, `lists.ts`, `clauses.ts`, `structure.ts`, `universals.ts`, `verbs.ts`, `list-verbs.ts` | join-relations, joins, clause-sequence, list-structure, rank-joins, set-joins, universals-domains, join-limits, named-phrases, verb-and-stance-joins, list-verbs |
-| holder | `holder.ts` | holder |
-| say | `say.ts` | none (cited on the solver's translation table) |
+| knowing | `knowing/holder.ts`, `say.ts`, `may.ts`, `core.ts`, `channels.ts`, `moods.ts` | holder |
+| residue | `residue/core.ts`, `contrary.ts`, `phase.ts` | none |
 | hinge | `hinge.ts` | none |
-| may | `may.ts` | none |
 | numeric-prefixes | `numeric-prefixes.ts` | numeric-derivation, more-numeric-prefixes |
 | every-program | `every-program.ts` | none (cited on [what stands](solver.md#what-stands) and the solver's rules) |
 

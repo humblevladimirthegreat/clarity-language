@@ -4,7 +4,7 @@
 // the rejected spellings (its `reject` witnesses), what the parser does with them, and the row id.
 //
 // Pure: the files and the page come in as arguments (scripts/unassigned-rows.ts reads them). A family is a grammar
-// file by name (`src/grammar/holder.ts` → `holder`), or its folder for a file in a family folder
+// file by name (`src/grammar/hinge.ts` → `hinge`), or its folder for a file in a family folder
 // (`src/grammar/hooks/ranges.ts` → `hooks`); rows are grouped by family and site (the cite's anchor, else the row's
 // `site`, else the decision's, else `(no cite)`), never by the file's page. PLACEMENT puts each group under a page
 // heading.
@@ -60,10 +60,10 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "hooks|hooked-joins.md#hooked-joins-point-back": "Hooked joins",
   "hooks|hooked-joins.md#hooked-joins-time": "Hooked joins",
   "hooks|hooked-joins.md#hooked-joins-clause": "Hooked joins",
-  "holder|design-decisions.md#pointers-in-a-seam": "Role pointers",
-  "holder|design-decisions.md#D-56": "Tag pronouns",
-  "holder|design-decisions.md#D-68": "Pronouns and plurality",
-  "holder|(no cite)": "Holder seams",
+  "knowing|design-decisions.md#pointers-in-a-seam": "Role pointers",
+  "knowing|design-decisions.md#D-56": "Tag pronouns",
+  "knowing|design-decisions.md#D-68": "Pronouns and plurality",
+  "knowing|(no cite)": "Holder seams",
   "numeric-prefixes|design-decisions.md#hooked-joins": "Hooked joins",
   "numeric-prefixes|*": "Numbers — numeric prefixes",
 };
@@ -89,7 +89,7 @@ export type ReservedEntry = {
 
 /**
  * A grammar file's family: the folder's name for a file in a family folder (`src/grammar/hooks/ranges.ts` → `hooks`),
- * else its file name without the folder and `.ts` (`src/grammar/holder.ts` → `holder`).
+ * else its file name without the folder and `.ts` (`src/grammar/hinge.ts` → `hinge`).
  */
 export const familyOf = (file: GrammarFile): string => /^src\/grammar\/([^/]+)\//.exec(file.file)?.[1] ?? file.file.replace(/^.*\//, "").replace(/\.ts$/, "");
 

@@ -1,8 +1,8 @@
 // The rows of holder.md: what the engines do today (filled in P3 of the pilot).
-import type { GrammarFile } from "./types.js";
+import type { GrammarFile } from "../types.js";
 
 export const grammar = {
-  file: "src/grammar/holder.ts",
+  file: "src/grammar/knowing/holder.ts",
   constructions: [
     {
       // The seam word: a host (an evidential or MAY `/th/` overlay), its own `-l` / `-m` / `-r` as the seam,

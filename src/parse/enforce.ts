@@ -72,7 +72,7 @@ import { actWord } from "./series.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { enforceWord, enforceStackedHookR, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { DIRECTIVE_ACT, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
+import { DIRECTIVE_ACTS, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
 export class ConstructionError extends SentenceParseError {
   readonly rejection: RejectionId;
@@ -138,7 +138,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
 export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false): void {
   for (const { left, bodies } of result.utterances) {
     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
-    const directive = DIRECTIVE_ACT.test(actWord(left)?.raw ?? "");
+    const directive = DIRECTIVE_ACTS.has(actWord(left)?.raw ?? "");
     for (const body of bodies) {
       // A linker joins the sentence before it to the one it starts, so a clause follows it (sentence-linkers.md#sentence-linkers).
       if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker) === "none" || isSequenceLinker(body.linker))) {

@@ -153,10 +153,11 @@ export function offsetSign(bound: LexWord | undefined, amount?: LexWord): "+" | 
   return undefined;
 }
 
-const TIME_HINGES = new Set(["until", "by", "before", "after", "while"]);
+/** The `/h/` time hinges by gloss sense, for the offset warrant (dated-channel.md#counting-from-now); `scope.ts` and `resolve.ts` keep lists of their own. */
+export const ENFORCE_TIME_HINGES: ReadonlySet<string> = new Set(["until", "by", "before", "after", "while"]);
 
 function isTimeHinge(word: LexWord): boolean {
-  return word.pos === "h" && word.overlay?.kind === "clause_hinge" && TIME_HINGES.has(hingeSense(word.overlay.gloss));
+  return word.pos === "h" && word.overlay?.kind === "clause_hinge" && ENFORCE_TIME_HINGES.has(hingeSense(word.overlay.gloss));
 }
 
 /** A `/th/` channel or PLAN: what licenses an offset from now (design-decisions D-10). */
@@ -167,6 +168,11 @@ function isWarrant(word: LexWord): boolean {
 function isPlan(word: LexWord): boolean {
   return word.pos === "th" && word.overlay?.kind === "plan";
 }
+
+/** The `overlay.evidential` forms of each channel, as their glosses' base splits them; the checks below still read the gloss base. */
+export const MEMORY_CHANNELS: ReadonlySet<string> = new Set(["evum", "evul", "evur"]);
+export const LIVE_CHANNELS: ReadonlySet<string> = new Set(["ugem", "ugel", "uger"]);
+export const REPORTED_CHANNELS: ReadonlySet<string> = new Set(["ebam", "ebal", "ebar"]);
 
 /** MEMORY takes only an earlier offset, LIVE none, and PLAN only a later one (dated-channel.md#counting-from-now). */
 function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"]): void {
@@ -622,8 +628,8 @@ export function enforceTagHost(node: AstNode): void {
   }
 }
 
-/** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`), not an answer word such as `yuol`. */
-export const DIRECTIVE_ACT = /^y[ou][lmr]$/;
+/** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`, `yur`), not an answer word such as `yuol`. */
+export const DIRECTIVE_ACTS: ReadonlySet<string> = new Set(["yol", "yom", "yor", "yul", "yum", "yur"]);
 
 /**
  * A command, request or prohibition is not a claim or news, so on its own clause MIRATIVE (mirative.md#mirative), MAY
@@ -632,7 +638,7 @@ export const DIRECTIVE_ACT = /^y[ou][lmr]$/;
 export function enforceDirectiveRemarks(result: ParseResult): void {
   for (const scope of result.resolve?.scope ?? []) {
     const utterance = result.utterances[scope.utteranceIndex];
-    if (!utterance || !DIRECTIVE_ACT.test(actWord(utterance.left)?.raw ?? "")) continue;
+    if (!utterance || !DIRECTIVE_ACTS.has(actWord(utterance.left)?.raw ?? "")) continue;
     if (!utterance.bodies.some((body) => body.clause === scope.clause)) continue;
     // A holder's stance is someone else's word on the command (holder.md#what-the-holder-covers), not the speaker's remark.
     for (const { key, word, holderHost } of scope.frames) {

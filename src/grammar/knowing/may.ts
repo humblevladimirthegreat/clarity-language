@@ -2,10 +2,10 @@
 // MAY is a member of `stance`, and a family row takes a family, so MAY has no family row here: its wraps (`mayChoice`
 // over a claim, `mayGate` over a list or hinge, `mayTerm` inside a view) are per member, and the `stance` row is not
 // MAY's alone. Its pairs with the holder are in holder.ts; a say word or a hinge over MAY is in say.ts and hinge.ts.
-import type { GrammarFile } from "./types.js";
+import type { GrammarFile } from "../types.js";
 
 export const grammar = {
-  file: "src/grammar/may.ts",
+  file: "src/grammar/knowing/may.ts",
   pairExceptions: [
     {
       // R4b-5: MAY right before *because* hedges only the link and its marker; the outcome and the condition stay claimed.

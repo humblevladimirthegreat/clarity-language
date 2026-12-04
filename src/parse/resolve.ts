@@ -412,7 +412,8 @@ function hostedFiller(hosted: Hosted | undefined): Filler | undefined {
   return { words: [hosted.bound, ...(hosted.boundJoin?.members ?? [])], join: hosted.boundJoin?.join };
 }
 
-const TIME_HINGES = new Set(["until", "by", "before", "after", "while"]);
+/** The `/h/` time hinges by gloss sense, as the resolver reads them. */
+export const RESOLVE_TIME_HINGES: ReadonlySet<string> = new Set(["until", "by", "before", "after", "while"]);
 const STANCE_SKIP = new Set(["evidential", "may", "notional", "mirative"]);
 const SLOT_PARTS = new Set<RolePart>(["z", "d", "b"]);
 
@@ -423,7 +424,7 @@ function isMannerWord(word: LexWord): boolean {
   if (word.reading === "restrictor" || word.reading === "joinRelation") return false;
   if (word.family.kind === "number") return false;
   if (isClauseAdverb(word)) return false;
-  if (word.overlay?.kind === "clause_hinge" && TIME_HINGES.has(hingeSense(word.overlay.gloss))) return false;
+  if (word.overlay?.kind === "clause_hinge" && RESOLVE_TIME_HINGES.has(hingeSense(word.overlay.gloss))) return false;
   return word.family.kind === "content" || word.family.kind === "x";
 }
 
@@ -955,7 +956,7 @@ function harvest(ctx: Ctx, word: LexWord): void {
 function hostsTime(host: LexWord | undefined): boolean {
   if (!host || host.pos !== "h") return false;
   if (joinHook(host)) return true;
-  return host.overlay?.kind === "clause_hinge" && TIME_HINGES.has(hingeSense(host.overlay.gloss));
+  return host.overlay?.kind === "clause_hinge" && RESOLVE_TIME_HINGES.has(hingeSense(host.overlay.gloss));
 }
 
 /** The `/b/` heads right after extra-noun hooks in one unit list: those hooks' landmarks. */

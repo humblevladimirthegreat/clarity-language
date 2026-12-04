@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/index.js";
 import { badPlaceholders, checkGrammarFiles, coverage, normalizeQuote, rejectionStatuses, type CoverageRegistries } from "./check.js";
-import { grammar as holder } from "./holder.js";
+import { grammar as holder } from "./knowing/holder.js";
 import type { ConstructionRow, FamilyRow, GrammarFile } from "./types.js";
 
 const tables = loadDefaultTables();

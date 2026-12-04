@@ -285,8 +285,14 @@ export type ParserClosedEntriesMember =
   | "west"
   | "zebra";
 
+// parser.DIRECTIVE_ACTS
+export type ParserDirectiveActsMember = "yol" | "yom" | "yor" | "yul" | "yum" | "yur";
+
 // parser.ENDINGS
 export type ParserEndingsMember = "l" | "m" | "n";
+
+// parser.ENFORCE_TIME_HINGES
+export type ParserEnforceTimeHingesMember = "after" | "before" | "by" | "until" | "while";
 
 // parser.EXTRA_NOUN_HOOKS
 export type ParserExtraNounHooksMember =
@@ -465,6 +471,12 @@ export type ParserLinkerEnglishMember =
   | "ugohum"
   | "ugorom";
 
+// parser.LIVE_CHANNELS
+export type ParserLiveChannelsMember = "ugel" | "ugem" | "uger";
+
+// parser.MEMORY_CHANNELS
+export type ParserMemoryChannelsMember = "evul" | "evum" | "evur";
+
 // parser.NESTED_KINDS
 export type ParserNestedKindsMember =
   | "aside"
@@ -490,6 +502,20 @@ export type ParserRangeMemberConstructionsMember = "aor" | "oer" | "uar" | "uer"
 // parser.RANK_SERIES
 export type ParserRankSeriesMember = "ao" | "o" | "oe" | "uo";
 
+// parser.READ_TIME_HINGES
+export type ParserReadTimeHingesMember =
+  | "overlay:clause_hinge:*:after"
+  | "overlay:clause_hinge:*:before"
+  | "overlay:clause_hinge:*:by"
+  | "overlay:clause_hinge:*:until"
+  | "overlay:clause_hinge:*:while";
+
+// parser.REPORTED_CHANNELS
+export type ParserReportedChannelsMember = "ebal" | "ebam" | "ebar";
+
+// parser.RESOLVE_TIME_HINGES
+export type ParserResolveTimeHingesMember = "after" | "before" | "by" | "until" | "while";
+
 // parser.RESPECTIVELY_ENDINGS
 export type ParserRespectivelyEndingsMember = "l" | "m";
 
@@ -498,6 +524,16 @@ export type ParserRestrictorConstructionsMember = "always" | "onlyWhen" | "ranke
 
 // parser.SCALE_SERIES
 export type ParserScaleSeriesMember = "ao" | "o" | "uo";
+
+// parser.SCOPE_TIME_HINGES
+export type ParserScopeTimeHingesMember =
+  | "after"
+  | "as-of.bookmark"
+  | "as-of.ledger"
+  | "before"
+  | "by"
+  | "until"
+  | "while";
 
 // parser.SEQUENCE_SERIES
 export type ParserSequenceSeriesMember = "a" | "ae" | "e" | "u" | "uo";
@@ -624,7 +660,9 @@ export type SetName =
   | "parser.BINDER_SERIES"
   | "parser.CLEARING_LINKERS"
   | "parser.CLOSED_ENTRIES"
+  | "parser.DIRECTIVE_ACTS"
   | "parser.ENDINGS"
+  | "parser.ENFORCE_TIME_HINGES"
   | "parser.EXTRA_NOUN_HOOKS"
   | "parser.FORCE_CONSTRUCTIONS"
   | "parser.GRADED_STANCE_KINDS"
@@ -640,15 +678,21 @@ export type SetName =
   | "parser.JOIN_SERIES_CONSTRUCTIONS"
   | "parser.KIND_SERIES"
   | "parser.LINKER_ENGLISH"
+  | "parser.LIVE_CHANNELS"
+  | "parser.MEMORY_CHANNELS"
   | "parser.NESTED_KINDS"
   | "parser.PAIRING_JOINS"
   | "parser.POINT_BACK_HOOKS"
   | "parser.POLAR_CONSTRUCTIONS"
   | "parser.RANGE_MEMBER_CONSTRUCTIONS"
   | "parser.RANK_SERIES"
+  | "parser.READ_TIME_HINGES"
+  | "parser.REPORTED_CHANNELS"
+  | "parser.RESOLVE_TIME_HINGES"
   | "parser.RESPECTIVELY_ENDINGS"
   | "parser.RESTRICTOR_CONSTRUCTIONS"
   | "parser.SCALE_SERIES"
+  | "parser.SCOPE_TIME_HINGES"
   | "parser.SEQUENCE_SERIES"
   | "parser.SPAN_ENDPOINT_KIND"
   | "parser.SPAN_VOWELS"
@@ -829,8 +873,14 @@ export const GRAMMAR_SETS = {
       "zebra",
     ],
   },
+  "parser.DIRECTIVE_ACTS": {
+    members: ["yol", "yom", "yor", "yul", "yum", "yur"],
+  },
   "parser.ENDINGS": {
     members: ["l", "m", "n"],
+  },
+  "parser.ENFORCE_TIME_HINGES": {
+    members: ["after", "before", "by", "until", "while"],
   },
   "parser.EXTRA_NOUN_HOOKS": {
     members: [
@@ -891,6 +941,12 @@ export const GRAMMAR_SETS = {
   "parser.LINKER_ENGLISH": {
     members: ["ahol", "ahom", "avedam", "evewom", "ezel", "ezem", "ugohul", "ugohum", "ugorom"],
   },
+  "parser.LIVE_CHANNELS": {
+    members: ["ugel", "ugem", "uger"],
+  },
+  "parser.MEMORY_CHANNELS": {
+    members: ["evul", "evum", "evur"],
+  },
   "parser.NESTED_KINDS": {
     members: ["aside", "grounds", "island", "member", "quote", "slotDependent", "standInDependent"],
   },
@@ -909,6 +965,18 @@ export const GRAMMAR_SETS = {
   "parser.RANK_SERIES": {
     members: ["ao", "o", "oe", "uo"],
   },
+  "parser.READ_TIME_HINGES": {
+    members: [
+      "overlay:clause_hinge:*:after", "overlay:clause_hinge:*:before", "overlay:clause_hinge:*:by",
+      "overlay:clause_hinge:*:until", "overlay:clause_hinge:*:while",
+    ],
+  },
+  "parser.REPORTED_CHANNELS": {
+    members: ["ebal", "ebam", "ebar"],
+  },
+  "parser.RESOLVE_TIME_HINGES": {
+    members: ["after", "before", "by", "until", "while"],
+  },
   "parser.RESPECTIVELY_ENDINGS": {
     members: ["l", "m"],
   },
@@ -917,6 +985,9 @@ export const GRAMMAR_SETS = {
   },
   "parser.SCALE_SERIES": {
     members: ["ao", "o", "uo"],
+  },
+  "parser.SCOPE_TIME_HINGES": {
+    members: ["after", "as-of.bookmark", "as-of.ledger", "before", "by", "until", "while"],
   },
   "parser.SEQUENCE_SERIES": {
     members: ["a", "ae", "e", "u", "uo"],

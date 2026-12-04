@@ -248,7 +248,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
 }
 
 /** The `/h/` time hinges whose `blarl` before a period links to the next sentence, as a frame hinge's does (dependents.md#time-hinges). */
-const TIME_HINGES = new Set(["while", "until", "by", "before", "after"].map((g) => `overlay:clause_hinge:*:${g}`));
+export const READ_TIME_HINGES: ReadonlySet<string> = new Set(["while", "until", "by", "before", "after"].map((g) => `overlay:clause_hinge:*:${g}`));
 
 export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Clause, frame?: Frame, hinge?: string): Term | undefined {
   if (!hosted) return undefined;
@@ -263,7 +263,7 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     here.reading.links.push(link("grounds", "slot:grounds", [bound], { frame, ...(to ? { to } : {}) }));
   }
   // A time hinge's `blarl` (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
-  const next = !frame && hinge && TIME_HINGES.has(hinge) && bound.ending === "rl" && !clause.dependent ? nextSentence(here) : undefined;
+  const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && bound.ending === "rl" && !clause.dependent ? nextSentence(here) : undefined;
   if (next) here.reading.links.push(link("grounds", "slot:grounds", [bound], { to: next }));
   const term: Term = hosted.boundJoin
     ? {
