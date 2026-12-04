@@ -1710,7 +1710,7 @@
     "reads": []
   },
   "src/parse/scope.test.ts": {
-    "hash": "8e9175be3fe2",
+    "hash": "753bdda1a6df",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1957,7 +1957,7 @@
     "reads": []
   },
   "src/realize/terms-thing.test.ts": {
-    "hash": "f851e8fb05e6",
+    "hash": "b245a1b2e19d",
     "reads": []
   },
   "src/realize/unpicked.test.ts": {
