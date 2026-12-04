@@ -70,7 +70,8 @@ import {
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
-import { enforceWord, enforceStackedHookR, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
+import { enforceSidesRow, type Sides } from "./enforce-rows.js";
+import { enforceWord, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { DIRECTIVE_ACTS, enforceOffsets, enforceHandDepthChannel, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceGlLeans, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
@@ -125,12 +126,26 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     const payload = token.payload as TokenPayload | undefined;
     if (!payload || !isLexWordPayload(payload)) return;
     enforceWord(payload, tables);
-    enforceStackedHookR(payload, tokens, i);
+    enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i));
     enforceLooseIdentity(payload, tokens, i, tables);
     enforceUnpicked(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);
   enforceLocks(markContext(tokens), tables);
+}
+
+/** The words on each side of token `i`, `before` nearest first; a token that is no word (`.`, a comma) ends a side. */
+function tokenSides(tokens: IToken[], i: number): Sides {
+  const words = (from: number, step: number): LexWord[] => {
+    const out: LexWord[] = [];
+    for (let j = from; j >= 0 && j < tokens.length; j += step) {
+      const payload = tokens[j]!.payload as TokenPayload | undefined;
+      if (!payload || !isLexWordPayload(payload)) break;
+      out.push(payload);
+    }
+    return out;
+  };
+  return { before: words(i - 1, -1), after: words(i + 1, 1) };
 }
 
 /** Clause- and discourse-level checks on a parsed and resolved result. */
