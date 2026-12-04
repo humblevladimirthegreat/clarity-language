@@ -50,3 +50,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a survey or read-heavy worker that stops early on the nudge with nothing worth reporting and needs a continuation it would not have needed
 - **Status:** trial
 - **Runs:**
+
+### OPT-002 Worker reads for one item at a time, not a survey
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `5675204c`, `tips-from_grammar-tables-knowing-frames.md` #2
+- **Cause:** a worker surveyed the engine code for all 13 ids before writing any row, and stopped at its cap with nothing written (P2 KN1)
+- **Change:** `.claude/agents/worker.md`
+- **Expected:** about 350k weighted tokens per run that has a rows unit surveying before it writes, shared with OPT-001
+- **Watch:** in rows units, the calls before a worker's first write, and whether any worker reaches its cap with nothing written
+- **Harm:** workers that write an item before reading what it must match and redo it, costing more calls than the survey did
+- **Status:** trial
+- **Runs:**
