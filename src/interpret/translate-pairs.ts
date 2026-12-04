@@ -3,9 +3,9 @@
 // own rules, data or no row; else the pair composes when either side's row lists the other in `composesWith`; any other
 // pair has no row (an allow list). Which order a pair is in is the reading's scope order.
 import { grammar as hinge } from "../grammar/hinge.js";
-import { grammar as holder } from "../grammar/holder.js";
-import { grammar as may } from "../grammar/may.js";
-import { grammar as say } from "../grammar/say.js";
+import { grammar as holder } from "../grammar/knowing/holder.js";
+import { grammar as may } from "../grammar/knowing/may.js";
+import { grammar as say } from "../grammar/knowing/say.js";
 import type { FamilyRow, FrameRef, FrameRefRow, GrammarFile, PairException, PairSide } from "../grammar/types.js";
 import type { Frames } from "./translate-types.js";
 import { over } from "./translate-helpers.js";

@@ -2,7 +2,7 @@
 // translator writes what the row says. What no field holds stays in the translator as named code.
 import { grammar as discourseHooks } from "../grammar/hooks/discourse.js";
 import { grammar as everyProgram } from "../grammar/every-program.js";
-import { grammar as holder } from "../grammar/holder.js";
+import { grammar as holder } from "../grammar/knowing/holder.js";
 import { expandRows, sideString } from "../grammar/expand.js";
 import type { ConstructionRow, FamilyRow, PairException, SolverRule, Wrap as WrapRow } from "../grammar/types.js";
 import { MEMBER_JOBS } from "./read-rows.js";
