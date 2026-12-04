@@ -125,9 +125,9 @@ export const grammar = {
         ["yazozon al zalazun vowurol.", "al yazozon zalazun vowurol."],
         ["er yal al zalazun vowurol.", "yal er al zalazun vowurol."],
         ["al zalazun vowurol.", "al yal zalazun vowurol."],
-        ["er al zalazun vowurol.", "al er zalazun vowurol."],
       ],
       differ: [
+        ["er al zalazun vowurol.", "al er zalazun vowurol."],
         ["yal zazozon al zalazun vowurol.", "yazozon al zalazun vowurol."],
         ["al xahom zalazun vezuvel.", "xahom al zalazun vezuvel."],
         ["aol zalazun vezuvel.", "aol bazozon zalazun vezuvel."],

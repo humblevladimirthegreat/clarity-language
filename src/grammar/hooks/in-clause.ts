@@ -161,6 +161,8 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "ranges.md#ranges", quote: "To say one, put a stacked hook, one with two vowels, between two words in the same role: `A HOOK B`." },
+        { anchor: "ranges.md#ranges", quote: "With `oel`, `uol` and `ual` the two ends are treated alike, so either order names the same members." },
+        { anchor: "ranges.md#ranges", quote: "Only `uel` and `aol` depend on which end you say first." },
         { anchor: "ranges.md#number-ranges", quote: "That's the whole range: no join word closes it, and no extra word names the scale." },
         { anchor: "ranges.md#number-ranges", quote: "Put the range hook and the second label after it to name every room from 3 through 5" },
       ],
@@ -175,7 +177,17 @@ export const grammar = {
         "zazozon al burahal g_3 oel g_5 vowurol.",
       ],
       reject: [],
-      differ: [["zazozon uel zahelan vowurol.", "zahelan uel zazozon vowurol."]],
+      same: [
+        ["zazozon oel zahelan vowurol.", "zahelan oel zazozon vowurol."],
+        ["zazozon uol zahelan vowurol.", "zahelan uol zazozon vowurol."],
+        ["zazozon ual zahelan vowurol.", "zahelan ual zazozon vowurol."],
+        ["zragel oel zrazal vezuvel.", "zrazal oel zragel vezuvel."],
+        ["zazozon al burahal g_3 oel g_5 vowurol.", "zazozon al burahal g_5 oel g_3 vowurol."],
+      ],
+      differ: [
+        ["zazozon uel zahelan vowurol.", "zahelan uel zazozon vowurol."],
+        ["zazozon aol zahelan vowurol.", "zahelan aol zazozon vowurol."],
+      ],
     },
     // A range hook on `-r` stands for one member: a set row over the five (`rangeMember.<form>` in the parser's trace).
     {
@@ -292,8 +304,6 @@ export const grammar = {
       { anchor: "in-clause-hooks.md#hook-w", quote: "With a `/b/` word right after it, a hook at the front is still an extra-noun hook", why: "the engines agree (`wal al bohahal zodozel vezuvel.` on `sentence.hookUnit.W`), but the job selection order (`hookJob`, first match) has no field" },
       { anchor: "in-clause-hooks.md#hook-resume", quote: "a hook with `-r` after one never points to a landmark named before it", why: "the reader agrees (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
       { anchor: "in-clause-hooks.md#hook-resume", quote: "Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.", why: "the reader agrees (read.test.ts), but no field states how far back a point-back hook looks" },
-      { anchor: "ranges.md#ranges", quote: "With `oel`, `uol` and `ual` the two ends are treated alike, so either order names the same members.", why: "the reader reads `zazozon oel zahelan` and `zahelan oel zazozon` differently (hk3.md difference 2)" },
-      { anchor: "ranges.md#ranges", quote: "Only `uel` and `aol` depend on which end you say first.", why: "the reader reads the two orders of `oel` differently (hk3.md difference 2)" },
       { anchor: "ranges.md#ranges", quote: "With a `/b/` word on the right and no `/b/` word on the left, they are [extra-noun hooks](/hooks#extra-noun)", why: "the engines agree (`zalazun varal bazozon oel bahelan.` is a range, `zazozon vowurol ul bohahal oel bohowel.` extra nouns), but the job selection order (`hookJob`, first match) has no field" },
     ],
   },

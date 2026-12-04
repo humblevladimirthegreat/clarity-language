@@ -134,6 +134,21 @@ describe("sameReadings: frames, islands and pronouns", () => {
     assert.equal(same(`${held} yal zalazun vezuvel.`, `${held} zalazun vezuvel.`), "different");
   });
 
+  it("a carried channel compares as a written one, with its offset (evidentiality.md#carry-forward, dated-channel.md#counting-from-now)", () => {
+    const same = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+    assert.equal(same("zalazun thebam vudurul. zalazun thebam veruvol.", "zalazun thebam vudurul. zalazun veruvol."), "same");
+    const dated = "zalazun thebam blagorum grugel vudurul.";
+    assert.equal(same(`${dated} zalazun thebam blagorum grugel veruvol.`, `${dated} zalazun veruvol.`), "same");
+    assert.equal(same(`${dated} zalazun thebam veruvol.`, `${dated} zalazun veruvol.`), "different");
+    assert.equal(same("zalazun thebam vudurul. yal zalazun veruvol.", "zalazun thebam vudurul. zalazun veruvol."), "different");
+  });
+
+  it("a carried notional frame compares as a written one (evidentiality.md#carry-forward)", () => {
+    const same = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+    assert.equal(same("zazozon theyum vowurol. zazozon theyum vehohel.", "zazozon theyum vowurol. zazozon vehohel."), "same");
+    assert.equal(same("zazozon theyum vowurol. zazozon thebam vehohel.", "zazozon theyum vowurol. zazozon vehohel."), "different");
+  });
+
   it("the omitted act word brings the order `yal` would", () => {
     assert.equal(verdict("z-dog | v-walk | th-not", "y-statement | z-dog | v-walk | th-not"), "same");
     assert.equal(verdict("th-concern | z-dog | th-doubt | v-walk", "y-statement | th-concern | z-dog | th-doubt | v-walk"), "same");
@@ -255,5 +270,23 @@ describe("sameReadings: lists", () => {
   it("a tie's names compare in any order, a rank's in text order (rank-joins.md#rank-joins)", () => {
     assert.equal(verdict("zazozon zalazun zoel gamahum.", "zalazun zazozon zoel gamahum."), "same");
     assert.equal(verdict("zazozon zalazun zol gamahum.", "zalazun zazozon zol gamahum."), "different");
+  });
+});
+
+describe("sameReadings: hook order and range ends", () => {
+  const tables = loadDefaultTables();
+  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+
+  it("opening hooks compare in text order, a run after a join in any order (discourse-hooks.md#discourse-placements)", () => {
+    assert.equal(verdict("er al zalazun vowurol.", "al er zalazun vowurol."), "different");
+    assert.equal(verdict("zazozon vowurol xam al el zalazun vezuvel.", "zazozon vowurol xam el al zalazun vezuvel."), "same");
+  });
+
+  it("`oel`, `uol` and `ual` name the same members in either order, `uel` and `aol` do not (ranges.md#ranges)", () => {
+    for (const hook of ["oel", "uol", "ual"]) assert.equal(verdict(`zazozon ${hook} zahelan vowurol.`, `zahelan ${hook} zazozon vowurol.`), "same", hook);
+    for (const hook of ["uel", "aol"]) assert.equal(verdict(`zazozon ${hook} zahelan vowurol.`, `zahelan ${hook} zazozon vowurol.`), "different", hook);
+    assert.equal(verdict("zazozon al burahal g_3 oel g_5 vowurol.", "zazozon al burahal g_5 oel g_3 vowurol."), "same");
+    assert.equal(verdict("zazozon al burahal g_3 uel g_5 vowurol.", "zazozon al burahal g_5 uel g_3 vowurol."), "different");
+    assert.equal(verdict("zazozon oel zahelan vowurol.", "zazozon oel zalazun vowurol."), "different");
   });
 });

@@ -115,6 +115,12 @@ function unreadOf(reading: Reading): Json | undefined {
 /** A tag pair (`zwaor`, tag-pronouns.md#tag-pairs): its `tag` value stacks two tag vowels. */
 const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => (term.values?.tag?.length ?? 0) > 1;
 
+/** A sentence-opening discourse hook's link (`edge:hook`); a run after a join or linker (`hookJob:discourse`) is not one. */
+const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
+
+/** A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges). */
+const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values.series ?? "") && detail.hosted !== undefined;
+
 class Canon {
   /** Each view object's top-level sentence, so a referent names the sentence it was met in. */
   private readonly sentenceOf = new Map<object, number>();
@@ -163,8 +169,16 @@ class Canon {
       frames.push(act);
     }
     const claim = view.claim;
+    // "With `oel`, `uol` and `ual` the two ends are treated alike, so either order names the same members"
+    // (ranges.md#ranges): the role's word and the range's other end compare as a multiset, the range without its end.
+    const ends = new Map<string, MeaningDetail>();
+    for (const d of claim.details) if (isEvenRange(d) && d.values.part && claim.roles[d.values.part as keyof typeof claim.roles] && !ends.has(d.values.part)) ends.set(d.values.part, d);
     const roles: Obj = {};
-    for (const [letter, term] of Object.entries(claim.roles)) if (term) roles[letter] = this.term(term);
+    for (const [letter, term] of Object.entries(claim.roles)) {
+      const range = ends.get(letter);
+      if (term) roles[letter] = range ? { rangeEnds: multiset([this.term(term), this.term(range.hosted!)]) } : this.term(term);
+    }
+    const folded = new Set(ends.values());
     return {
       frames: multiset(frames),
       order: multiset(order),
@@ -174,10 +188,13 @@ class Canon {
         verb: claim.verb ? this.term(claim.verb) : undefined,
         roles,
         predicate: multiset(claim.predicate.map((t) => this.term(t))),
-        details: this.details(claim.details),
+        details: this.details(claim.details.map((d) => (folded.has(d) ? { ...d, hosted: undefined } : d))),
         clauses: claim.clauses ? this.term(claim.clauses) : undefined,
       },
-      links: multiset(this.links(view.links.filter((l) => l.kind !== "anaphor" && !carried.links.has(l)))),
+      links: multiset(this.links(view.links.filter((l) => l.kind !== "anaphor" && !carried.links.has(l) && !isOpeningHook(l)))),
+      // Each opening hook gives its own link in text order, the first covering the second and the rest (`er al …`,
+      // discourse-hooks.md#discourse-placements), so those links compare as a list.
+      hooks: view.links.some(isOpeningHook) ? view.links.filter(isOpeningHook).map((l) => this.link(l)) : undefined,
       unread: view.unread,
     };
   }
@@ -203,15 +220,15 @@ class Canon {
   }
 
   /**
-   * A carried holder compares as a written one (holder.md#naming-a-holder: "After a holder, your bare claims go on giving
-   * that person's view"). On a reading with a `carry:holder` link, each carried frame with no attitude of the reading's
-   * own over it (no `coveredBy`) joins its frames, after them, with the order and unordered pairs its source reading
+   * A carried frame compares as a written one: a holder (holder.md#naming-a-holder: "After a holder, your bare claims go
+   * on giving that person's view"), a channel with its offset (evidentiality.md#carry-forward: "your later claims with no
+   * channel keep it"; dated-channel.md#counting-from-now: "they keep its offset too") and a notional frame alike. Each
+   * carried frame with no attitude of the reading's own over it (no `coveredBy`) joins its frames, after them, with the order and unordered pairs its source reading
    * gives it against the other frames carried with it, and its link is left out. Indices are into the reading's frames
    * followed by the carried ones.
    */
   private carried(view: MeaningReading): { frames: MeaningFrame[]; order: MeaningReading["order"]; unordered: MeaningReading["unordered"]; links: Set<MeaningLink> } {
     const none = { frames: [], order: [], unordered: [], links: new Set<MeaningLink>() };
-    if (!view.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder")) return none;
     const links = view.links.filter((l) => l.kind === "carriedFrame" && l.frame && !l.coveredBy?.length);
     const frames = links.map((l) => l.frame!);
     const index = new Map(frames.map((frame, at) => [frame, view.frames.length + at]));
@@ -262,6 +279,14 @@ class Canon {
   }
 
   private detail(detail: MeaningDetail): Json {
+    // A number range on a describing number (`g_3 oel g_5`): its two ends treated alike compare as a multiset of their
+    // values, as a number compares by its values (ranges.md#ranges).
+    const range = detail.values.number !== undefined ? detail.details?.find((d) => isEvenRange(d) && !d.values.part && d.hosted?.kind === "number") : undefined;
+    if (range) {
+      const other = range.hosted as Extract<MeaningTerm, { kind: "number" }>;
+      const rest = detail.details!.map((d) => (d === range ? { ...d, hosted: undefined } : d));
+      return { ...(this.detail({ ...detail, values: {}, details: rest }) as Obj), rangeEnds: multiset([{ ...detail.values }, { ...(other.values ?? {}) }]) };
+    }
     return {
       kind: detail.kind,
       key: detail.key,
