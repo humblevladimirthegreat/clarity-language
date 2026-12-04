@@ -71,9 +71,11 @@ import {
   saveQueue,
   ticketSpentLine,
   validCeiling,
+  type AgentSetting,
   type Carryover,
   type Queue,
   type Ticket,
+  type Trial,
 } from "./lib/run-queue-state.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "./optimization-ledger.ts";
 
@@ -345,10 +347,9 @@ export class QueueRun {
     return this.deps.agent({ role: "planner", id: ticket.id, tag, model, effort: s.planner.effort, prompt, cwd });
   }
 
-  private async checkPlan(ticket: Ticket, cwd: string, maxPhases: number, plans: [string] | [string, string], tag?: string): Promise<CheckResult | null> {
-    const s = this.queue.settings;
+  private async checkPlan(ticket: Ticket, cwd: string, maxPhases: number, plans: [string] | [string, string], tag?: string, by: AgentSetting = this.queue.settings.checker): Promise<CheckResult | null> {
     const result = resultPath(cwd, { id: ticket.id, role: "plan-checker", tag });
-    const run = await this.deps.agent({ role: "plan-checker", id: ticket.id, tag, model: s.checker.model, effort: s.checker.effort, cwd, prompt: checkPrompt({ ticket, maxPhases, cwd, result, plans }) });
+    const run = await this.deps.agent({ role: "plan-checker", id: ticket.id, tag, model: by.model, effort: by.effort, cwd, prompt: checkPrompt({ ticket, maxPhases, cwd, result, plans }) });
     this.session(ticket, run.session);
     const r = run.result as CheckResult | null;
     return r && (r.verdict === "pass" || r.verdict === "revise") ? r : null;
@@ -385,7 +386,7 @@ export class QueueRun {
     const ask: PlanAsk = { mode: "plan", ...budget };
     const s = this.queue.settings;
     let result: PlannerResult;
-    if (s.trial?.status === "pending") result = await this.trial(ticket, cwd, ask, s.trial.models);
+    if (s.trial?.status === "pending") result = await this.trial(ticket, cwd, ask, s.trial);
     else {
       const run = await this.planner(ticket, ask, s.planner.model, cwd);
       this.session(ticket, run.session);
@@ -432,8 +433,14 @@ export class QueueRun {
     this.stop(ticket, `the proposal \`${proposalName(ticket.proposal)}\` is not in ${PROPOSALS_ACCEPTED_DIR}/ (${where}): settle its open decisions and move it there, or fix the ticket's \`proposal\``);
   }
 
-  /** Two planners from one commit; the plan checker picks, and the queue keeps the winner's model. */
-  private async trial(ticket: Ticket, cwd: string, ask: PlanAsk, models: [string, string]): Promise<PlannerResult> {
+  /**
+   * Two planners from one commit; the plan checker (or the trial's judge) picks, and the queue keeps the winner's
+   * model. With `every`, the trial stays pending, the models swap sides each trial, and the outcome joins `results`.
+   */
+  private async trial(ticket: Ticket, cwd: string, ask: PlanAsk, trial: Extract<Trial, { status: "pending" }>): Promise<PlannerResult> {
+    const swap = trial.every && (trial.results?.length ?? 0) % 2 === 1;
+    const models: [string, string] = swap ? [trial.models[1], trial.models[0]] : trial.models;
+    const judge = trial.judge ?? this.queue.settings.checker;
     const trialId = `${ticket.id}-trial`;
     const made = this.deps.makeWorktree(trialId);
     if (!made.ok) this.stop(ticket, `could not make the trial worktree: ${made.out}`);
@@ -450,7 +457,7 @@ export class QueueRun {
     let reason: string;
     if (okA && okB) {
       const plans: [string, string] = [newPlanFile(cwd, ticket.id), newPlanFile(trialCwd, ticket.id)];
-      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, plans, "trial");
+      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, plans, "trial", judge);
       if (!verdict?.winner) this.stop(ticket, "the planner trial's plan checker picked no plan");
       winner = verdict.winner;
       reason = verdict.reason ?? "";
@@ -466,7 +473,12 @@ export class QueueRun {
     this.deps.git(this.deps.root, "worktree", "remove", "--force", trialCwd);
     this.deps.git(this.deps.root, "branch", "-D", `run/${trialId}`);
     const model = winner === "A" ? models[0] : models[1];
-    this.queue.settings.trial = { status: "done", winner: model, date: this.deps.now().toISOString().slice(0, 10), reason };
+    const date = this.deps.now().toISOString().slice(0, 10);
+    if (trial.every) {
+      const judged = okA && okB ? judge.model : "none";
+      (trial.results ??= []).push({ ticket: ticket.id, a: models[0], b: models[1], winner: model, judge: judged, date, reason });
+    } else this.queue.settings.trial = { status: "done", winner: model, date, reason };
+    // The winner revises its own plan when the plan check asks for it.
     this.queue.settings.planner.model = model;
     this.save();
     this.commitQueue(`planner trial on ${ticket.id}: ${model} (${reason})`);
@@ -725,7 +737,8 @@ export function statusLines(queue: Queue, ledgerFile = LEDGER_PATH): string[] {
   const out: string[] = [];
   for (const e of queue.tickets) out.push(`${e.id}: ${e.status}${e.phase ? ` at phase ${e.phase}${e.rest ? " (rest)" : ""}` : ""}${e.stop ? `, stopped: ${e.stop.reason}` : ""}`);
   const t = queue.settings.trial;
-  out.push(`planner ${queue.settings.planner.model}/${queue.settings.planner.effort}${t ? `, trial ${t.status === "done" ? `won by ${t.winner}` : "pending"}` : ""}`);
+  const trialNote = !t ? "" : t.status === "done" ? `, trial won by ${t.winner}` : t.every ? `, trial on every ticket (${(t.results ?? []).map((r) => `${r.ticket}: ${r.winner}`).join(", ") || "none yet"})` : ", trial pending";
+  out.push(`planner ${queue.settings.planner.model}/${queue.settings.planner.effort}${trialNote}`);
   return [...out, ...opportunitySummary(ledgerFile)];
 }
 

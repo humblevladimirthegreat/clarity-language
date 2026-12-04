@@ -460,6 +460,29 @@ describe("run-queue loop", () => {
     assert.equal(s.planner.model, "fable");
     assert.equal(s.trial?.status, "done");
   });
+
+  it("a trial on every ticket stays pending, swaps sides, asks the judge, and keeps each result", async () => {
+    const judge = { model: "fable", effort: "high" };
+    const w = world(queueOf(["alpha", "beta"], { trial: { status: "pending", models: ["opus", "fable"], every: true, judge } }));
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const planners = w.agents.filter((a) => a.role === "planner" && (a.tag === "a" || a.tag === "b"));
+    assert.deepEqual(
+      planners.map((a) => `${a.id}:${a.tag}=${a.model}`),
+      ["alpha:a=opus", "alpha:b=fable", "beta:a=fable", "beta:b=opus"],
+    );
+    const trialChecks = w.agents.filter((a) => a.role === "plan-checker" && a.tag === "trial");
+    assert.deepEqual(
+      trialChecks.map((a) => a.model),
+      ["fable", "fable"],
+    );
+    const t = w.queue().settings.trial;
+    assert.equal(t?.status, "pending");
+    assert.deepEqual(
+      t?.status === "pending" ? t.results?.map((r) => `${r.ticket} ${r.a}/${r.b} ${r.winner} by ${r.judge}`) : null,
+      ["alpha opus/fable fable by fable", "beta fable/opus opus by fable"],
+    );
+  });
 });
 
 describe("run-queue and the optimize launcher", () => {

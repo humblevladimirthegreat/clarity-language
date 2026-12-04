@@ -29,7 +29,7 @@ A queue is a JSON file under `docs/plans/queues/`, named for the work (`grammar-
 - **planner** and **checker** are the model and effort of the planner and of the plan checker (also used for the run merger and the retro).
 - **phasePrice** is what one phase is forecast to cost, in points of the 7-day window, for the [plan budget check](#the-window). 1 unless the user sets another.
 - **No ceiling.** The share of the window a queue may fill belongs to each run, `--ceiling` when it starts ([starting, stopping, resuming](#starting-stopping-resuming)), never to the queue file or a plan; the queue refuses a file with a `ceiling`.
-- **trial**, while `pending`, makes the next ticket a [planner trial](#planner-trial). The script records the result here.
+- **trial**, while `pending`, makes the next ticket a [planner trial](#planner-trial). The script records the result here. With `"every": true` it makes every ticket one, and an optional `"judge": { "model", "effort" }` picks in place of the checker.
 - Each **ticket** has an `id` (the plan's file name without `.md`, which also names the run branch `run/<id>` and the run worktree `.claude/worktrees/<id>`), a `proposal` (the file name of a proposal in `docs/proposals/accepted/`, which the planner plans from), an optional `part` (the part of that proposal to plan, in words a planner with no other context can plan from; the whole proposal when absent), and a `status`: `todo` to start with. The script adds the rest: the statuses `planned`, `running`, `merging` or `done`, the phase list, the next phase and whether it is a rest, whether the plan was trimmed, each phase's cost, the session ids, and a `stop` with its reason.
 
 Writing the queue file is one sitting with the user: the order of the tickets, the proposal and part of each, and the standing request. Every proposal a ticket names is in `accepted/`, with no user decision open, so that no plan stops for one later; the queue refuses a ticket whose proposal is not.
@@ -84,6 +84,8 @@ The `plan-checker` agent (`.claude/agents/plan-checker.md`) did not write the pl
 ## Planner trial
 
 While `settings.trial` is `pending`, the next ticket is planned twice from the same commit, once by each of its two models, the second in a worktree of its own (`<id>-trial`). The plan checker compares the plans without being told which model wrote which, picks one, and checks it. The queue keeps the winner's branch, deletes the other's, sets `planner.model` to the winner's model and records the trial as `done` with its reason. When only one planner writes a plan, that one wins.
+
+With `every`, the trial stays `pending` and every ticket is planned this way. The two models swap sides A and B from one trial to the next, so neither is always plan A, and each outcome is added to `results` (the ticket, the model on each side, the winner, the judge, the date and the reason; the judge is `none` when only one planner wrote a plan). `judge`, when given, is the model and effort that compares the two plans; the plan check that follows still runs on `checker`. To stop trialling, delete `every`, `judge` and `results`, or set the trial to `done`.
 
 ## The run merger
 

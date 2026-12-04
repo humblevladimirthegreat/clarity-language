@@ -12,7 +12,16 @@ import { isEditorNote } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
-export type Trial = { status: "pending"; models: [string, string] } | { status: "done"; winner: string; date: string; reason: string };
+/** One planner trial's outcome, kept when trials repeat (`every`); `judge` is the model that picked, or `none`. */
+export type TrialResult = { ticket: string; a: string; b: string; winner: string; judge: string; date: string; reason: string };
+
+/**
+ * A pending trial with `every` stays pending: each ticket is a trial, the two models swap sides A and B from one
+ * trial to the next, and each outcome is added to `results`. `judge` picks instead of the checker's model.
+ */
+export type Trial =
+  | { status: "pending"; models: [string, string]; every?: boolean; judge?: AgentSetting; results?: TrialResult[] }
+  | { status: "done"; winner: string; date: string; reason: string };
 
 export type QueueSettings = {
   /** The user's standing request to plan and run every ticket: its date and wording. */
