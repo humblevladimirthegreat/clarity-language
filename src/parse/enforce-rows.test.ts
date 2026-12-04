@@ -28,7 +28,7 @@ const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinS
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
 const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
-const SIDES_ROWS = ["hookSameRole"];
+const SIDES_ROWS = ["hookSameRole", "stackedHookResume"];
 /** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */
 const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan"];
 /** The rows with no rejection of their own whose predicate a site reads by the row's id (`rowPredicate`). */
