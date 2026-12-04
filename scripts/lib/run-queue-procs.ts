@@ -1,6 +1,6 @@
 /**
- * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan reviewer, run merger,
- * run reviewer), the phase executors through `phase-exec`, usage readings, git, and the run worktree's setup
+ * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan checker, run merger,
+ * retro), the conductors through `conduct`, usage readings, git, and the run worktree's setup
  * (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
  */
@@ -10,16 +10,16 @@ import { closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, statS
 import { dirname, join } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
-import { recordEnd, recordStart } from "../phase-exec.ts";
+import { recordEnd, recordStart } from "../conduct.ts";
 
-export type AgentRole = "planner" | "plan-reviewer" | "run-merger" | "run-reviewer";
+export type AgentRole = "planner" | "plan-checker" | "run-merger" | "retro";
 
 /** The agent file each role runs. */
 export const AGENT_FILE: Record<AgentRole, string> = {
-  planner: "proposal-planner",
-  "plan-reviewer": "plan-reviewer",
+  planner: "planner",
+  "plan-checker": "plan-checker",
   "run-merger": "run-merger",
-  "run-reviewer": "run-reviewer",
+  retro: "retro",
 };
 
 export type AgentRun = { session: string; exit: number; result: unknown | null; log: string };
@@ -85,7 +85,7 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
 }
 
 /**
- * Runs one queue agent as a `claude -p` process and waits for it. The planner, plan reviewer and run merger keep
+ * Runs one queue agent as a `claude -p` process and waits for it. The planner, plan checker and run merger keep
  * AGENTS.md (they work as the session the user talks to would), and `claude -p` waits for any worker one starts. Its result is
  * the JSON file its prompt names, read only when written during this run.
  */
@@ -99,8 +99,8 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   const start = new Date();
   recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString() });
   const fd = openSync(log, "w");
-  // The run reviewer's agent file omits AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as phase-exec does.
-  const env = { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(launch.role === "run-reviewer" ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
+  // The retro's agent file omits AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as `conduct` does.
+  const env = { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(launch.role === "retro" ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
   const child = track(spawn("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", fd, fd], detached: true }));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", () => resolve(127));
@@ -121,9 +121,9 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
 
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string };
 
-/** Runs `phase-exec` in the run worktree and waits for it; `report` is the report's text when it was written. */
+/** Runs `conduct` in the run worktree and waits for it; `report` is the report's text when it was written. */
 export async function runPhase(cwd: string, id: string, phase: string, rest: boolean, model = "opus", effort = "high"): Promise<PhaseRun> {
-  const args = ["--no-install", "tsx", "scripts/phase-exec.ts", id, phase, "--model", model, "--effort", effort, ...(rest ? ["--rest"] : [])];
+  const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", model, "--effort", effort, ...(rest ? ["--rest"] : [])];
   const child = track(spawn("npx", args, { cwd, stdio: ["ignore", "pipe", "inherit"], detached: true }));
   let out = "";
   child.stdout?.on("data", (chunk) => (out += chunk));
@@ -131,10 +131,10 @@ export async function runPhase(cwd: string, id: string, phase: string, rest: boo
     child.on("error", () => resolve(127));
     child.on("close", (code) => resolve(code ?? 1));
   });
-  const line = out.split("\n").reverse().find((l) => l.startsWith("phase-exec:")) ?? `phase-exec: no result line, exit ${exit}`;
+  const line = out.split("\n").reverse().find((l) => l.startsWith("conduct:")) ?? `conduct: no result line, exit ${exit}`;
   const session = /session ([0-9a-f-]{36})/.exec(line)?.[1] ?? null;
   const ok = !line.includes("FAIL") && exit === 0;
-  const path = /^phase-exec: (?:FAIL report missing )?(\S+)/.exec(line)?.[1];
+  const path = /^conduct: (?:FAIL report missing )?(\S+)/.exec(line)?.[1];
   const report = ok && path && existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), "utf8") : null;
   return { ok, exit, session, report, line };
 }

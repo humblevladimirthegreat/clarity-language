@@ -1,22 +1,22 @@
-// Starts one phase executor of a full run as a top-level `claude -p` process, and waits for it.
+// Starts the conductor of one phase of a run as a top-level `claude -p` process, and waits for it.
 //
-// Run: npm run phase-exec -- <proposal> <phase> [--rest] [--model MODEL] [--effort LEVEL]
-//   <proposal>  the proposal's file name, with or without `.md`, or its path (it must be a plan in a `PLAN_DIRS` folder of scripts/lib/plan-paths.ts)
+// Run: npm run conduct -- <plan> <phase> [--rest] [--model MODEL] [--effort LEVEL]
+//   <plan>      the plan's file name, with or without `.md`, or its path (it must be in a `PLAN_DIRS` folder of scripts/lib/plan-paths.ts)
 //   <phase>     the phase's name as the plan gives it: a number (`3`) or a label (`P5a`)
-//   --rest      the prompt says *the rest of phase N* (the phase was started before and stopped part way)
-//   --model     the executor's model (default opus)
-//   --effort    the executor's effort: low, medium, high, xhigh or max (default high)
+//   --rest      the prompt says *the rest of phase N* (the phase was started before and ended `PARTIAL`)
+//   --model     the conductor's model (default opus)
+//   --effort    the conductor's effort: low, medium, high, xhigh or max (default high)
 //
-// The process runs `--agent phase-executor` with `--permission-mode auto`, `--strict-mcp-config` and a
+// The process runs `--agent conductor` with `--permission-mode auto`, `--strict-mcp-config` and a
 // session id picked here, with CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 in its environment so it starts without
 // AGENTS.md (`claude -p --agent` ignores the agent file's `omitClaudeMd`), and CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
-// so `claude -p` waits for a running worker instead of terminating after 600s. The executor writes its phase report to tmp/state/full-runs/<name>-phase-<N>.md;
-// the process's own output goes to tmp/logs/phase-exec-<name>-phase-<N>.log. When the process starts, one
-// line is appended to tmp/state/full-runs.jsonl (proposal, phase, rest, session, start); at exit that line is
+// so `claude -p` waits for a running worker instead of terminating after 600s. The conductor writes its phase report to tmp/state/full-runs/<name>-phase-<N>.md;
+// the process's own output goes to tmp/logs/conduct-<name>-phase-<N>.log. When the process starts, one
+// line is appended to tmp/state/full-runs.jsonl (the plan's file name under the key `proposal`, phase, rest, session, start); at exit that line is
 // rewritten in place with end and exit added (a launcher that died keeps the start fields only). One
 // result line is printed at exit:
-//   phase-exec: <report path> exit <code> session <uuid>
-//   phase-exec: FAIL report missing <report path> exit <code> session <uuid>
+//   conduct: <report path> exit <code> session <uuid>
+//   conduct: FAIL report missing <report path> exit <code> session <uuid>
 // Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE and exits 2 with a
 // message when it is older, since an older Agent tool takes no `effort`.
 // The launcher exits with the process's exit code, or 1 when the report is missing or was not written
@@ -46,12 +46,12 @@ export function versionAtLeast(text: string, min: string): boolean {
   return true;
 }
 
-export type PhaseExecArgs = { name: string; phase: string; rest: boolean; model: string; effort: string };
+export type ConductArgs = { name: string; phase: string; rest: boolean; model: string; effort: string };
 
-const USAGE = "Usage: npm run phase-exec -- <proposal> <phase> [--rest] [--model MODEL] [--effort LEVEL]";
+const USAGE = "Usage: npm run conduct -- <plan> <phase> [--rest] [--model MODEL] [--effort LEVEL]";
 
 /** Parses the launcher's arguments; throws an Error whose message names the problem and the usage. */
-export function parseArgs(argv: string[]): PhaseExecArgs {
+export function parseArgs(argv: string[]): ConductArgs {
   const positional: string[] = [];
   let rest = false;
   let model = "opus";
@@ -67,12 +67,12 @@ export function parseArgs(argv: string[]): PhaseExecArgs {
     } else if (arg.startsWith("--")) throw new Error(`unknown option ${arg}\n${USAGE}`);
     else positional.push(arg);
   }
-  if (positional.length !== 2) throw new Error(`expected a proposal and a phase, got ${positional.length} argument(s)\n${USAGE}`);
-  const [proposal, phaseText] = positional as [string, string];
+  if (positional.length !== 2) throw new Error(`expected a plan and a phase, got ${positional.length} argument(s)\n${USAGE}`);
+  const [plan, phaseText] = positional as [string, string];
   if (!/^(?:[1-9]|[A-Za-z])[A-Za-z0-9.-]*$/.test(phaseText)) throw new Error(`the phase must be the plan's name for it, a positive number or a label such as P5a, got ${phaseText}\n${USAGE}`);
   if (!(EFFORTS as readonly string[]).includes(effort)) throw new Error(`--effort must be one of ${EFFORTS.join(", ")}, got ${effort}`);
-  const name = basename(proposal).replace(/\.md$/, "");
-  if (!/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw new Error(`not a proposal file name: ${proposal}`);
+  const name = basename(plan).replace(/\.md$/, "");
+  if (!/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw new Error(`not a plan file name: ${plan}`);
   return { name, phase: phaseText, rest, model, effort };
 }
 
@@ -82,21 +82,21 @@ export function reportRel(name: string, phase: string): string {
 }
 
 /**
- * The one-line prompt the executor starts from. It names the start time, because the background Bash call that runs
- * this launcher is killed at 2 hours: the executor returns `SPLIT` at the first unit boundary after 90 minutes.
+ * The one-line prompt the conductor starts from. It names the start time, because the background Bash call that runs
+ * this launcher is killed at 2 hours: the conductor returns `PARTIAL` at the first unit boundary after 90 minutes.
  */
-export function buildPrompt(args: PhaseExecArgs, session: string, started: Date = new Date()): string {
+export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date()): string {
   const what = args.rest ? `the rest of phase ${args.phase}` : `phase ${args.phase}`;
-  return `Carry out ${what} of \`${args.name}.md\` as a full-run phase executor. Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`. You started at ${started.toISOString()}.`;
+  return `Carry out ${what} of \`${args.name}.md\` as a run's conductor. Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`. You started at ${started.toISOString()}.`;
 }
 
-/** The `claude` arguments for one executor process. */
-export function claudeArgs(args: PhaseExecArgs, session: string, started: Date = new Date()): string[] {
+/** The `claude` arguments for one conductor process. */
+export function claudeArgs(args: ConductArgs, session: string, started: Date = new Date()): string[] {
   return [
     "-p",
     buildPrompt(args, session, started),
     "--agent",
-    "phase-executor",
+    "conductor",
     "--model",
     args.model,
     "--effort",
@@ -110,7 +110,7 @@ export function claudeArgs(args: PhaseExecArgs, session: string, started: Date =
 }
 
 /**
- * The executor process's environment: this one's, with AGENTS.md and CLAUDE.md files turned off, and no ceiling
+ * The conductor process's environment: this one's, with AGENTS.md and CLAUDE.md files turned off, and no ceiling
  * on how long `claude -p` waits for background tasks (by default it terminates after 600s, killing a running worker).
  */
 export function claudeEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
@@ -144,30 +144,30 @@ export function recordEnd(file: string, session: string, fields: Record<string, 
 
 /** The result line printed when the process exits. */
 export function resultLine(report: string, ok: boolean, exit: number, session: string): string {
-  return `phase-exec: ${ok ? "" : "FAIL report missing "}${report} exit ${exit} session ${session}`;
+  return `conduct: ${ok ? "" : "FAIL report missing "}${report} exit ${exit} session ${session}`;
 }
 
 async function main(): Promise<void> {
-  let args: PhaseExecArgs;
+  let args: ConductArgs;
   try {
     args = parseArgs(process.argv.slice(2));
   } catch (e) {
-    console.error(`phase-exec: ${(e as Error).message}`);
+    console.error(`conduct: ${(e as Error).message}`);
     process.exit(2);
   }
   if (!planFile(REPO_ROOT, args.name)) {
-    console.error(`phase-exec: no plan ${args.name}.md in ${PLAN_DIRS.map((dir) => `${dir}/`).join(" or ")}`);
+    console.error(`conduct: no plan ${args.name}.md in ${PLAN_DIRS.map((dir) => `${dir}/`).join(" or ")}`);
     process.exit(2);
   }
   const version = spawnSync("claude", ["--version"], { encoding: "utf8" });
   if (version.error || !versionAtLeast(version.stdout ?? "", MIN_CLAUDE)) {
     const have = version.error ? `could not run claude (${version.error.message})` : `claude is ${(version.stdout ?? "").trim() || "of unknown version"}`;
-    console.error(`phase-exec: ${have}; a full run needs ${MIN_CLAUDE} or later, whose Agent tool takes \`effort\`. Upgrade the claude on PATH, then launch again.`);
+    console.error(`conduct: ${have}; a run needs ${MIN_CLAUDE} or later, whose Agent tool takes \`effort\`. Upgrade the claude on PATH, then launch again.`);
     process.exit(2);
   }
   const session = randomUUID();
   const report = tmpPath("state", "full-runs", `${args.name}-phase-${args.phase}.md`);
-  const log = tmpPath("logs", `phase-exec-${args.name}-phase-${args.phase}.log`);
+  const log = tmpPath("logs", `conduct-${args.name}-phase-${args.phase}.log`);
   mkdirSync(dirname(report), { recursive: true });
   mkdirSync(dirname(log), { recursive: true });
   const logFd = openSync(log, "w");
@@ -178,7 +178,7 @@ async function main(): Promise<void> {
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", (e) => {
-      appendFileSync(log, `\nphase-exec: could not start claude: ${e.message}\n`);
+      appendFileSync(log, `\nconduct: could not start claude: ${e.message}\n`);
       resolve(127);
     });
     child.on("close", (code, signal) => resolve(code ?? (signal ? 128 : 1)));

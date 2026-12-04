@@ -12,8 +12,8 @@
 //              No cap when absent (needs --ceiling or the queue file ceiling). The budget checks still stop the queue sooner when they would.
 //
 // For each ticket: make the run worktree, plan the ticket's proposal or part (the planner agent, with a planner
-// trial while one is pending), review the plan, run the plan budget check on the 7-day window, run each phase
-// through `phase-exec` with the runner's phase budget check and checks, then rebase, merge into main, fold the
+// trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
+// through `conduct` with the runner's phase budget check and checks, then rebase, merge into main, fold the
 // run state, remove the worktree and start the retro. Any stop records its reason in the queue file, commits it,
 // and exits 3; `--resume` clears the stop and carries on from where the ticket stood.
 //
@@ -25,8 +25,8 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { PROPOSALS_DRAFT_DIR, RUN_STATE_DIR, newPlanFile, planFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
-import { mergerPrompt, plannerPrompt, reviewPrompt, runReviewerPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
+import { PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR, RUN_STATE_DIR, newPlanFile, planFile, proposalFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
+import { checkPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
 import {
   git,
   killActive,
@@ -85,7 +85,7 @@ export type Deps = {
 };
 
 type PlannerResult = { outcome: "planned" | "blocked"; carryover?: Carryover | null; blocking?: string };
-type ReviewResult = { verdict: "pass" | "revise"; issues?: string[]; winner?: "A" | "B"; reason?: string };
+type CheckResult = { verdict: "pass" | "revise"; issues?: string[]; winner?: "A" | "B"; reason?: string };
 type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
 class Stop extends Error {}
@@ -238,12 +238,12 @@ export class QueueRun {
     return this.deps.agent({ role: "planner", id: ticket.id, tag, model, effort: s.planner.effort, prompt, cwd });
   }
 
-  private async review(ticket: Ticket, cwd: string, maxPhases: number, plans: [string] | [string, string], tag?: string): Promise<ReviewResult | null> {
+  private async checkPlan(ticket: Ticket, cwd: string, maxPhases: number, plans: [string] | [string, string], tag?: string): Promise<CheckResult | null> {
     const s = this.queue.settings;
-    const result = resultPath(cwd, { id: ticket.id, role: "plan-reviewer", tag });
-    const run = await this.deps.agent({ role: "plan-reviewer", id: ticket.id, tag, model: s.reviewer.model, effort: s.reviewer.effort, cwd, prompt: reviewPrompt({ ticket, maxPhases, cwd, result, plans }) });
+    const result = resultPath(cwd, { id: ticket.id, role: "plan-checker", tag });
+    const run = await this.deps.agent({ role: "plan-checker", id: ticket.id, tag, model: s.checker.model, effort: s.checker.effort, cwd, prompt: checkPrompt({ ticket, maxPhases, cwd, result, plans }) });
     this.session(ticket, run.session);
-    const r = run.result as ReviewResult | null;
+    const r = run.result as CheckResult | null;
     return r && (r.verdict === "pass" || r.verdict === "revise") ? r : null;
   }
 
@@ -259,9 +259,10 @@ export class QueueRun {
     return r;
   }
 
-  /** Plans the ticket: trial or single planner, then the review with one revision, then the carryover ticket. */
+  /** Plans the ticket: trial or single planner, then the plan check with one revision, then the carryover ticket. */
   private async plan(ticket: Ticket): Promise<void> {
     this.checkStop(ticket, "planning");
+    this.checkProposalReady(ticket);
     const made = this.deps.makeWorktree(ticket.id);
     if (!made.ok) this.stop(ticket, `could not make the run worktree: ${made.out}`);
     const cwd = this.deps.worktree(ticket.id);
@@ -283,13 +284,21 @@ export class QueueRun {
       const where = `${PROPOSALS_DRAFT_DIR}/${proposalName(ticket.proposal)}`;
       this.stop(ticket, `blocking decision before the first phase, in the proposal's Open decisions (\`${where}\` on run/${ticket.id}): ${result.blocking ?? "see the planner's log"}`);
     }
-    result = await this.reviewed(ticket, cwd, ask, result);
+    result = await this.checked(ticket, cwd, ask, result);
     this.accept(ticket, cwd, result);
     // Pairs with the `before` reading, so `usage-window --deltas` shows what planning cost.
     this.deps.usage(cwd, `after ${ticket.id}.md planning`);
   }
 
-  /** Two planners from one commit; the reviewer picks, and the queue keeps the winner's model. */
+  /** A ticket names a ready proposal: stops when the main checkout has the ticket's proposal in no folder or only in draft. */
+  private checkProposalReady(ticket: Ticket): void {
+    const file = proposalFile(this.deps.root, ticket.proposal);
+    if (file !== null && dirname(file) === join(this.deps.root, PROPOSALS_READY_DIR)) return;
+    const where = file === null ? "no proposal folder has it" : `it is in ${relative(this.deps.root, dirname(file))}/`;
+    this.stop(ticket, `the proposal \`${proposalName(ticket.proposal)}\` is not in ${PROPOSALS_READY_DIR}/ (${where}): settle its open decisions and move it there, or fix the ticket's \`proposal\``);
+  }
+
+  /** Two planners from one commit; the plan checker picks, and the queue keeps the winner's model. */
   private async trial(ticket: Ticket, cwd: string, ask: PlanAsk, models: [string, string]): Promise<PlannerResult> {
     const trialId = `${ticket.id}-trial`;
     const made = this.deps.makeWorktree(trialId);
@@ -306,8 +315,8 @@ export class QueueRun {
     let reason: string;
     if (okA && okB) {
       const plans: [string, string] = [newPlanFile(cwd, ticket.id), newPlanFile(trialCwd, ticket.id)];
-      const verdict = await this.review(ticket, cwd, ask.maxPhases, plans, "trial");
-      if (!verdict?.winner) this.stop(ticket, "the planner trial's reviewer picked no plan");
+      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, plans, "trial");
+      if (!verdict?.winner) this.stop(ticket, "the planner trial's plan checker picked no plan");
       winner = verdict.winner;
       reason = verdict.reason ?? "";
     } else if (okA || okB) {
@@ -330,16 +339,16 @@ export class QueueRun {
     return (winner === "A" ? ra : rb)!;
   }
 
-  /** The review, with one revision on `revise`; stops on a second `revise`. */
-  private async reviewed(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult): Promise<PlannerResult> {
+  /** The plan check, with one revision on `revise`; stops on a second `revise`. */
+  private async checked(ticket: Ticket, cwd: string, ask: PlanAsk, first: PlannerResult): Promise<PlannerResult> {
     let result = first;
     const plan = planFile(cwd, ticket.id) ?? newPlanFile(cwd, ticket.id);
     for (let round = 0; ; round++) {
-      this.checkStop(ticket, "the plan review");
-      const verdict = await this.review(ticket, cwd, ask.maxPhases, [plan], round ? `r${round}` : undefined);
-      if (!verdict) this.stop(ticket, "the plan reviewer wrote no verdict");
+      this.checkStop(ticket, "the plan check");
+      const verdict = await this.checkPlan(ticket, cwd, ask.maxPhases, [plan], round ? `r${round}` : undefined);
+      if (!verdict) this.stop(ticket, "the plan checker wrote no verdict");
       if (verdict.verdict === "pass") return result;
-      if (round >= 1) this.stop(ticket, `the plan still fails review after one revision: ${(verdict.issues ?? []).join("; ")}`);
+      if (round >= 1) this.stop(ticket, `the plan still fails the plan check after one revision: ${(verdict.issues ?? []).join("; ")}`);
       const run = await this.planner(ticket, { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: verdict.issues ?? [] }, this.queue.settings.planner.model, cwd, "revise");
       this.session(ticket, run.session);
       const r = this.planned(run, cwd, ticket.id);
@@ -348,7 +357,7 @@ export class QueueRun {
     }
   }
 
-  /** Takes a reviewed plan: its phases, and its carryover ticket as the next ticket. */
+  /** Takes a checked plan: its phases, and its carryover ticket as the next ticket. */
   private accept(ticket: Ticket, cwd: string, result: PlannerResult): void {
     const phases = planPhases(planText(cwd, ticket.id) ?? "");
     if (!phases.length) this.stop(ticket, "the plan has no phase list `npm run brief` can read");
@@ -374,8 +383,8 @@ export class QueueRun {
         this.deps.git(cwd, "rebase", "--abort");
         this.stop(ticket, "main moved while the queue was stopped, and the plan does not rebase onto it cleanly");
       }
-      const budget = plannerBudget(this.deps.usage(cwd, `before ${ticket.id}.md review`)?.used ?? 0, this.limits);
-      const r = await this.reviewed(ticket, cwd, { mode: "plan", ...budget }, { outcome: "planned" });
+      const budget = plannerBudget(this.deps.usage(cwd, `before ${ticket.id}.md plan check`)?.used ?? 0, this.limits);
+      const r = await this.checked(ticket, cwd, { mode: "plan", ...budget }, { outcome: "planned" });
       this.accept(ticket, cwd, r);
     }
     for (;;) {
@@ -393,8 +402,8 @@ export class QueueRun {
       this.session(ticket, run.session);
       const r = this.planned(run, cwd, ticket.id);
       if (!r || r.outcome !== "planned") this.stop(ticket, `the planner could not trim the plan (log ${run.log})`);
-      const reviewed = await this.reviewed(ticket, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r);
-      this.accept(ticket, cwd, reviewed);
+      const checked = await this.checked(ticket, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r);
+      this.accept(ticket, cwd, checked);
     }
     ticket.status = "running";
     this.save();
@@ -404,7 +413,7 @@ export class QueueRun {
     return this.queue.tickets.filter((e) => e !== ticket).flatMap((e) => e.costs ?? []);
   }
 
-  /** Each phase through `phase-exec`, as the runner does it (docs/meta/procedures/runs.md#after-each-phase). */
+  /** Each phase through `conduct`, as the runner does it (docs/meta/procedures/runs.md#after-each-phase). */
   private async runPhases(ticket: Ticket): Promise<void> {
     const cwd = this.deps.worktree(ticket.id);
     let partial = false;
@@ -468,7 +477,7 @@ export class QueueRun {
         this.deps.git(cwd, "rebase", "--abort");
         const result = resultPath(cwd, { id: ticket.id, role: "run-merger" });
         const s = this.queue.settings;
-        const run = await this.deps.agent({ role: "run-merger", id: ticket.id, model: s.reviewer.model, effort: s.reviewer.effort, cwd, prompt: mergerPrompt(ticket.id, cwd, result) });
+        const run = await this.deps.agent({ role: "run-merger", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: mergerPrompt(ticket.id, cwd, result) });
         this.session(ticket, run.session);
         const r = run.result as MergerResult | null;
         if (r?.outcome !== "rebased") this.stop(ticket, `the rebase onto main needs the user: ${r?.note ?? `see ${run.log}`}`);
@@ -497,11 +506,11 @@ export class QueueRun {
     this.save();
     this.commitQueue(`${ticket.id} merged`);
     this.deps.log(`run-queue: ${ticket.id} merged into main`);
-    await this.reviewRun(ticket);
+    await this.retro(ticket);
   }
 
-  /** The run reviewer, in the main checkout, waited for so the next planner can read its idea. */
-  private async reviewRun(ticket: Ticket): Promise<void> {
+  /** The retro, in the main checkout, waited for so the next planner can read its idea. */
+  private async retro(ticket: Ticket): Promise<void> {
     const reports = join(this.deps.root, "tmp", "state", "full-runs");
     const inefficient = existsSync(reports)
       ? readdirSync(reports)
@@ -509,8 +518,8 @@ export class QueueRun {
           .map((f) => `${f}: ${reportInefficient(readFileSync(join(reports, f), "utf8"))}`)
       : [];
     const s = this.queue.settings;
-    const run = await this.deps.agent({ role: "run-reviewer", id: ticket.id, model: s.reviewer.model, effort: s.reviewer.effort, cwd: this.deps.root, prompt: runReviewerPrompt(ticket.id, ticket.sessions ?? [], inefficient) });
-    this.deps.log(`run-queue: run reviewer for ${ticket.id} exit ${run.exit}, log ${run.log}`);
+    const run = await this.deps.agent({ role: "retro", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd: this.deps.root, prompt: retroPrompt(ticket.id, ticket.sessions ?? [], inefficient) });
+    this.deps.log(`run-queue: retro for ${ticket.id} exit ${run.exit}, log ${run.log}`);
   }
 }
 

@@ -18,12 +18,13 @@ export type QueueSettings = {
   /** The user's standing request to plan and run every ticket: its date and wording. */
   standingRequest: { date: string; text: string };
   planner: AgentSetting;
-  reviewer: AgentSetting;
+  /** The plan checker's model and effort, also used for the run merger and the retro. */
+  checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost, for the plan budget check. */
   phasePrice: number;
   /** The share of the 7-day window, in percent, that queued plans may fill; `--ceiling` overrides it; a run needs it or `--plans`, and 98 applies with only `--plans`. */
   ceiling?: number;
-  /** A planner trial: the first ticket planned while it is pending is planned by both models, and the reviewer picks. */
+  /** A planner trial: the first ticket planned while it is pending is planned by both models, and the plan checker picks. */
   trial?: Trial;
 };
 
@@ -40,7 +41,7 @@ export type Ticket = {
   /** The part of the proposal to plan; the whole proposal when absent. */
   part?: string;
   status: TicketStatus;
-  /** Phase names as the plan gives them, set when the plan passes review. */
+  /** Phase names as the plan gives them, set when the plan passes the plan check. */
   phases?: string[];
   /** The next phase to run, and whether it was started before (`--rest`). */
   phase?: string;
@@ -48,7 +49,7 @@ export type Ticket = {
   /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
   trimmed?: boolean;
   costs?: PhaseCost[];
-  /** Every claude session the ticket started (planners, reviewers, executors, merger), for the token report. */
+  /** Every claude session the ticket started (planners, plan checkers, conductors, merger, retro), for the token report. */
   sessions?: string[];
   /** Why the queue stopped on this ticket; cleared by `--resume`. */
   stop?: { reason: string; at: string };
@@ -85,7 +86,7 @@ export function validateQueue(value: unknown): Queue {
   if (!q || typeof q !== "object" || !q.settings || !Array.isArray(q.tickets)) fail("needs `settings` and `tickets`");
   const s = q.settings;
   if (!s.standingRequest?.date || !s.standingRequest?.text) fail("settings.standingRequest needs `date` and `text`");
-  for (const key of ["planner", "reviewer"] as const) if (!s[key]?.model || !s[key]?.effort) fail(`settings.${key} needs \`model\` and \`effort\``);
+  for (const key of ["planner", "checker"] as const) if (!s[key]?.model || !s[key]?.effort) fail(`settings.${key} needs \`model\` and \`effort\``);
   if (!(s.phasePrice > 0)) fail("settings.phasePrice must be a positive number");
   if (s.ceiling !== undefined && !validCeiling(s.ceiling)) fail("settings.ceiling must be a percentage");
   const ids = new Set<string>();
@@ -171,7 +172,7 @@ export function phaseForecast(units: number, runCosts: PhaseCost[], earlierCosts
   return Math.max(units, 1) * median(perUnit) * 1.25;
 }
 
-/** The phases of a plan, by the names `phase-exec` takes: `P1` when the plan writes `**P1`, else `1`. */
+/** The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. */
 export function planPhases(text: string): { name: string; units: number }[] {
   const plan = parsePlan(text);
   return plan.phases.map((p) => {
@@ -182,15 +183,12 @@ export function planPhases(text: string): { name: string; units: number }[] {
 
 export type Outcome = "DONE" | "PARTIAL" | "BLOCKED";
 
-/** The former spellings a report may still use: `SPLIT` is `PARTIAL`, `STOPPED` is `BLOCKED`. */
-const FORMER_OUTCOME: Record<string, Outcome> = { SPLIT: "PARTIAL", STOPPED: "BLOCKED" };
-
-/** A phase report's outcome: its **Outcome:** field, with a former spelling read as the current one. */
+/** A phase report's outcome: its **Outcome:** field, `DONE`, `PARTIAL` or `BLOCKED`; null for any other word. */
 export function reportOutcome(report: string): Outcome | null {
-  const words = "DONE|PARTIAL|BLOCKED|SPLIT|STOPPED";
+  const words = "DONE|PARTIAL|BLOCKED";
   const m = new RegExp(`\\*\\*Outcome:?\\*\\*:?\\s*\`?(${words})\\b`).exec(report) ?? new RegExp(`^[-*]?\\s*Outcome:\\s*\`?(${words})\\b`, "m").exec(report);
   if (!m) return null;
-  return FORMER_OUTCOME[m[1]!] ?? (m[1] as Outcome);
+  return m[1] as Outcome;
 }
 
 /** A phase report's unit count (its **Units:** field), 0 when it has none. */

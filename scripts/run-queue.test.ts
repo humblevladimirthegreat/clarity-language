@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
+import { PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
 import type { AgentLaunch, AgentRun, PhaseRun, Reading } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
@@ -31,7 +31,7 @@ function planWith(phases: number, prefix = "P"): string {
 
 function queueOf(ids: string[], extra: Partial<Queue["settings"]> = {}): Queue {
   return {
-    settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, planner: { model: "opus", effort: "high" }, reviewer: { model: "opus", effort: "high" }, phasePrice: 1.5, ...extra },
+    settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1.5, ...extra },
     tickets: ids.map((id) => ({ id, proposal: `${id}-proposal.md`, status: "todo" as const })),
   };
 }
@@ -68,7 +68,7 @@ describe("run-queue state", () => {
     assert.equal(phaseForecast(2, [{ phase: "P1", units: 4, delta: 4 }], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
   });
 
-  it("names phases as phase-exec takes them", () => {
+  it("names phases as conduct takes them", () => {
     assert.deepEqual(planPhases(planWith(2)), [
       { name: "P1", units: 2 },
       { name: "P2", units: 2 },
@@ -87,9 +87,9 @@ describe("run-queue state", () => {
     assert.equal(reportUnits("- Units: 4 (A, B)"), 4);
   });
 
-  it("reads the former outcome spellings as the current ones", () => {
-    assert.equal(reportOutcome("- **Outcome:** `SPLIT` after U2"), "PARTIAL");
-    assert.equal(reportOutcome("- Outcome: STOPPED"), "BLOCKED");
+  it("reads no outcome but DONE, PARTIAL and BLOCKED", () => {
+    assert.equal(reportOutcome("- **Outcome:** `SPLIT` after U2"), null);
+    assert.equal(reportOutcome("- Outcome: STOPPED"), null);
   });
 
   it("keeps going past another session's notes only", () => {
@@ -144,6 +144,9 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
   const file = queueFile(root, "q");
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(queue));
+  // Every ticket's proposal is ready, as the queue requires before planning.
+  mkdirSync(join(root, PROPOSALS_READY_DIR), { recursive: true });
+  for (const t of queue.tickets) writeFileSync(join(root, PROPOSALS_READY_DIR, t.proposal), "# Proposal\n");
   const w: World = {
     root,
     usage: [],
@@ -180,7 +183,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
         const carry = launch.id === "alpha" && (launch.prompt.includes("Trim your plan") || opts.carryover);
         result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null };
       }
-      if (launch.role === "plan-reviewer") result = launch.prompt.includes("Compare two plans") ? { verdict: "pass", winner: "B", reason: "tighter" } : { verdict: "pass" };
+      if (launch.role === "plan-checker") result = launch.prompt.includes("Compare two plans") ? { verdict: "pass", winner: "B", reason: "tighter" } : { verdict: "pass" };
       return { session: `s-${w.agents.length}`, exit: 0, result, log: "log" };
     },
     phase: async (cwd, id, phase, rest): Promise<PhaseRun> => {
@@ -192,7 +195,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
       writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n- Inefficient: none\n`);
       if (w.stopAfterPhase !== null && w.phases.length >= w.stopAfterPhase) stop = true;
-      return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "phase-exec: ok" };
+      return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
     git: (_cwd, ...args) => {
       if (args[0] === "commit") w.commits.push(args[2]!);
@@ -206,7 +209,7 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
 }
 
 describe("run-queue loop", () => {
-  it("plans, checks the plan budget, runs each phase and merges, then reviews the run", async () => {
+  it("plans, checks the plan budget, runs each phase and merges, then starts the retro", async () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
@@ -214,7 +217,7 @@ describe("run-queue loop", () => {
     assert.equal(w.queue().tickets[0]!.status, "done");
     assert.deepEqual(
       w.agents.map((a) => a.role),
-      ["planner", "plan-reviewer", "run-reviewer"],
+      ["planner", "plan-checker", "retro"],
     );
     assert.match(w.agents[0]!.prompt, /at most 58 phases/);
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha [skip-cd] run/alpha"));
@@ -316,17 +319,31 @@ describe("run-queue loop", () => {
     assert.equal(w.queue().tickets[0]!.phase, "P2");
   });
 
-  for (const spelling of ["BLOCKED", "STOPPED"]) {
-    it(`a ${spelling} phase stops the queue, and --resume runs the rest of it`, async () => {
-      const w = world(queueOf(["alpha"]));
-      w.usage = [10];
-      w.outcomes = [spelling];
-      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-      assert.match(w.queue().tickets[0]!.stop!.reason, /phase P1 BLOCKED/);
-      assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
-      assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
-    });
-  }
+  it("a BLOCKED phase stops the queue, and --resume runs the rest of it", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10];
+    w.outcomes = ["BLOCKED"];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /phase P1 BLOCKED/);
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
+  });
+
+  it("refuses a ticket whose proposal is not ready, before planning, and plans it once it is", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [10];
+    mkdirSync(join(w.root, PROPOSALS_DRAFT_DIR), { recursive: true });
+    renameSync(join(w.root, PROPOSALS_READY_DIR, "alpha-proposal.md"), join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"));
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /the proposal `alpha-proposal\.md` is not in docs\/proposals\/ready\/ \(it is in docs\/proposals\/draft\/\)/);
+    rmSync(join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"));
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /alpha-proposal\.md` is not in .*no proposal folder has it/);
+    assert.deepEqual(w.agents, []);
+    writeFileSync(join(w.root, PROPOSALS_READY_DIR, "alpha-proposal.md"), "# Proposal\n");
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.equal(w.queue().tickets[0]!.status, "done");
+  });
 
   it("--ceiling and the ceiling in the queue file both apply", async () => {
     const w = world(queueOf(["alpha"], { ceiling: 40 }));
@@ -335,7 +352,7 @@ describe("run-queue loop", () => {
     assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 40%/);
   });
 
-  it("a planner that meets a user decision stops the queue before review", async () => {
+  it("a planner that meets a user decision stops the queue before the plan check", async () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [10];
     const agent = w.deps.agent;
@@ -348,7 +365,7 @@ describe("run-queue loop", () => {
     );
   });
 
-  it("a pending planner trial plans twice, keeps the reviewer's pick, and records the winning model", async () => {
+  it("a pending planner trial plans twice, keeps the plan checker's pick, and records the winning model", async () => {
     const w = world(queueOf(["alpha"], { trial: { status: "pending", models: ["opus", "fable"] } }));
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);

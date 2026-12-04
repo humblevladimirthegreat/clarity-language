@@ -15,7 +15,7 @@ A queue is a JSON file under `docs/plans/queues/`, named for the work (`grammar-
   "settings": {
     "standingRequest": { "date": "2026-12-04", "text": "Plan and run every ticket." },
     "planner": { "model": "opus", "effort": "high" },
-    "reviewer": { "model": "opus", "effort": "high" },
+    "checker": { "model": "opus", "effort": "high" },
     "phasePrice": 1.5,
     "ceiling": 98,
     "trial": { "status": "pending", "models": ["opus", "fable"] }
@@ -27,7 +27,7 @@ A queue is a JSON file under `docs/plans/queues/`, named for the work (`grammar-
 ```
 
 - **standingRequest** is the user's word that every ticket is to be planned and run, with its date. It stands in for the user's word that a proposal is to be built ([ready to implement](planning.md#ready-to-implement)), so the queue's planner writes each plan without the user asking for it. Its text also carries anything that holds for every ticket.
-- **planner** and **reviewer** are the model and effort of the planner and of the plan checker (also used for the run merger and the retro).
+- **planner** and **checker** are the model and effort of the planner and of the plan checker (also used for the run merger and the retro).
 - **phasePrice** is what one phase is forecast to cost, in points of the 7-day window, for the [plan budget check](#the-window). 1.5 unless the user sets another.
 - **ceiling** is the share of the 7-day window, in percent, that the queue may fill. `--ceiling` overrides it for one run. A run must have a limit: `--plans`, `--ceiling`, or this setting; with only `--plans`, the ceiling is 98.
 - **trial**, while `pending`, makes the next ticket a [planner trial](#planner-trial). The script records the result here.

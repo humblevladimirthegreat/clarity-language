@@ -37,7 +37,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     a.ask.mode === "plan"
       ? `Plan ticket \`${a.ticket.id}\` as the queue's planner: read the proposal and the part below, write \`${plan}\` and commit it alone.`
       : a.ask.mode === "revise"
-        ? `Revise your plan \`${plan}\` for ticket \`${a.ticket.id}\`, as the plan reviewer asks, and commit the change alone. The reviewer's issues:\n${a.ask.issues.map((i) => `- ${i}`).join("\n")}`
+        ? `Revise your plan \`${plan}\` for ticket \`${a.ticket.id}\`, as the plan checker asks, and commit the change alone. The checker's issues:\n${a.ask.issues.map((i) => `- ${i}`).join("\n")}`
         : `Trim your plan \`${plan}\` for ticket \`${a.ticket.id}\` so that it fits the window: keep the first part in the plan and hand back the rest as a carryover ticket. Commit the change alone. Why:\n${a.ask.issues.map((i) => `- ${i}`).join("\n")}`;
   return [
     task,
@@ -52,20 +52,20 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
   ].join("\n\n");
 }
 
-export type ReviewPromptArgs = {
+export type CheckPromptArgs = {
   ticket: Pick<Ticket, "id" | "proposal" | "part">;
   maxPhases: number;
   cwd: string;
   result: string;
-  /** Two plans to compare (a planner trial), or one to review. */
+  /** Two plans to compare (a planner trial), or one to check. */
   plans: [string] | [string, string];
 };
 
-export function reviewPrompt(a: ReviewPromptArgs): string {
+export function checkPrompt(a: CheckPromptArgs): string {
   const what =
     a.plans.length === 2
-      ? `Compare two plans for ticket \`${a.ticket.id}\`, written from the same commit by two planners: plan A is \`${a.plans[0]}\`, plan B is \`${a.plans[1]}\`. Pick the one to run, then review it.`
-      : `Review the plan \`${a.plans[0]}\` for ticket \`${a.ticket.id}\`.`;
+      ? `Compare two plans for ticket \`${a.ticket.id}\`, written from the same commit by two planners: plan A is \`${a.plans[0]}\`, plan B is \`${a.plans[1]}\`. Pick the one to run, then check it.`
+      : `Check the plan \`${a.plans[0]}\` for ticket \`${a.ticket.id}\`.`;
   return [
     what,
     `Worktree: \`${a.cwd}\`. Ticket: ${ticketLine(a.ticket)} What the plan leaves out must be in its carryover ticket.`,
@@ -81,10 +81,10 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
   ].join("\n\n");
 }
 
-export function runReviewerPrompt(id: string, sessions: string[], inefficient: string[]): string {
+export function retroPrompt(id: string, sessions: string[], inefficient: string[]): string {
   return [
-    `Review the run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session.`,
-    `Session ids (planners, plan reviewers, phase executors, merger): ${sessions.join(", ")}`,
+    `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session.`,
+    `Session ids (planners, plan checkers, conductors, merger): ${sessions.join(", ")}`,
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
   ].join("\n\n");
 }

@@ -62,7 +62,7 @@
     "retarget-id": "tsx scripts/retarget-id.ts",
     "verify": "tsx scripts/verify.ts",
     "token-report": "node scripts/token-report.mjs",
-    "phase-exec": "tsx scripts/phase-exec.ts",
+    "conduct": "tsx scripts/conduct.ts",
     "brief": "tsx scripts/brief.ts",
     "fold-run-state": "tsx scripts/fold-run-state.ts",
     "usage-window": "tsx scripts/usage-window.ts",
