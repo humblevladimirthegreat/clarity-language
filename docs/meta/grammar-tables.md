@@ -1,6 +1,6 @@
 # Grammar tables
 
-**Status:** rows for the hooks and joins families and for six files of the pilot (holder, say words, hinges, MAY, numeric prefixes, every-program rules). The parser runs rows at four positions and one scope; the scope stage, the reader and the solver read some rows; the rest are checked and rendered, not run.  
+**Status:** rows for the hooks, joins, knowing and residue families and for three files of the pilot (hinges, numeric prefixes, every-program rules). The parser runs rows at five positions and one scope; the scope stage, the reader and the solver read some rows; the rest are checked and rendered, not run.  
 **Design authority:** the grammar pages under `docs/grammar/`. A row records what the engines do today, and where a page and an engine differ, the row follows the engine until the difference is ruled on.
 
 The grammar tables are typed rows under `src/grammar/` that state, for one family of forms, what the parser accepts and rejects, how words combine, and what a combination means. Each row cites the page sentence it rests on and carries example sentences the build runs, so a page cannot reword a rule away and an engine cannot drift from its rows without a failure. This note owns what a row holds, the families that have rows, statuses, cites and verdicts, positions and scopes, the tools, and how a change to a family with rows is made. How each engine works stays in its own note: [interpreter](interpreter.md), [solver](solver.md), [realizer](realizer.md).
@@ -33,7 +33,7 @@ A family is a folder under `src/grammar/`, its files named by rule group, or one
 |---|---|---|
 | hooks | `hooks/discourse.ts`, `core.ts`, `in-clause.ts`, `joined.ts` | discourse-hooks, hooks, extra-noun-hooks, here-there, in-clause-hooks, abstract-landmarks, ranges, hook-compounds, hooked-joins |
 | joins | `joins/relations.ts`, `lists.ts`, `clauses.ts`, `structure.ts`, `universals.ts`, `verbs.ts`, `list-verbs.ts` | join-relations, joins, clause-sequence, list-structure, rank-joins, set-joins, universals-domains, join-limits, named-phrases, verb-and-stance-joins, list-verbs |
-| knowing | `knowing/holder.ts`, `say.ts`, `may.ts`, `core.ts`, `channels.ts`, `moods.ts` | holder, knowing, dated-channel |
+| knowing | `knowing/holder.ts`, `say.ts`, `may.ts`, `core.ts`, `channels.ts`, `moods.ts` | knowing, evidentiality, holder, dated-channel, universality, usually-vs-must |
 | residue | `residue/core.ts`, `contrary.ts`, `phase.ts` | residue-and-former, notional, contrary-to, mirative, already-still-yet |
 | hinge | `hinge.ts` | none |
 | numeric-prefixes | `numeric-prefixes.ts` | numeric-derivation, more-numeric-prefixes |
