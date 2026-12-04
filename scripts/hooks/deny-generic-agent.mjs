@@ -5,7 +5,7 @@
  *
  * Denied: `general-purpose`, `claude`, or no `subagent_type` (which starts
  * general-purpose). These carry every tool the session has and pay for them
- * on every turn; `proposal-worker` or a more specific agent usually fits
+ * on every turn; `worker` or a more specific agent usually fits
  * (docs/meta/procedures/conducting.md, step 6 of running with subagents).
  * Every other type, `fork` included, runs without a prompt.
  *
@@ -23,7 +23,7 @@ try {
   if (GENERIC.has(type)) {
     const reason =
       `Subagent type "${type}" is denied: it carries every tool and pays for them on every turn. ` +
-      `Use a prebuilt agent instead: proposal-worker (units of work), Explore (read-only search), ` +
+      `Use a prebuilt agent instead: worker (units of work), Explore (read-only search), ` +
       `Plan, style-editor, checkpoint-writer, or fork. In the rare case where none fits, stop and ask the ` +
       `user. Summarize why you think a new agent type is warranted (what the prebuilt agents lack), what the new ` +
       `agent would do, and which tools it would have access to. Create the definition in .claude/agents/ and ` +

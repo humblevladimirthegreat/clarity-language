@@ -21,7 +21,7 @@ import { tmpPath } from "../../src/tmp-paths.ts";
 export const CAP = 40;
 export const STEP = 10;
 /** Agent types that run one proposal unit from a brief with a call cap. */
-export const COUNTED = new Set(["proposal-worker", "checkpoint-writer"]);
+export const COUNTED = new Set(["worker", "checkpoint-writer"]);
 
 /** Context size, in tokens, at or past which the reminder says to stop at the next item boundary. */
 export const CONTEXT_LIMIT = 100_000;

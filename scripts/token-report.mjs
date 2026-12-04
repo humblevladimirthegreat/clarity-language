@@ -6,10 +6,12 @@
 //   --since / --until  window on each transcript's first timestamp (default: the last 7 days)
 //   --skip             leave out a session (for example the one running the report)
 //   --dir              transcript folder (default ~/.claude/projects/<slug of this repo's path>)
-//   --agent <id | text>  only the subagent transcripts whose id starts with it or whose description
-//                      holds it (case-insensitive; the Subagents table lists each description), with the
-//                      subagents they started; the table nests those under their parent with a subtotal,
-//                      so a phase executor's line plus its workers is that phase's cost
+//   --agent <id | text>  only the subagent transcripts whose id starts with it, whose description
+//                      holds it (case-insensitive; the Subagents table lists each description), or whose
+//                      agent type is it, with the subagents they started; the table nests those under
+//                      their parent with a subtotal, so a conductor's line plus its workers is that
+//                      phase's cost. An older agent type reads as its new name (AGENT_RENAMES), so
+//                      `--agent worker` takes in the proposal-worker runs too
 //   --session <ids>    only those sessions (a comma-separated list of id prefixes, such as a full run's
 //                      phase sessions from tmp/state/full-runs.jsonl) and their subagents; with --agent,
 //                      their matching subagents
@@ -113,6 +115,16 @@ const opts = parseArgs(process.argv.slice(2));
 
 // ---------- reading transcripts ----------
 
+/** Older agent types, read as their new names, so a report over old and new runs groups them together. */
+const AGENT_RENAMES = {
+  "phase-executor": "conductor",
+  "proposal-worker": "worker",
+  "proposal-planner": "planner",
+  "plan-reviewer": "plan-checker",
+  "run-reviewer": "retro",
+};
+const agentType = (type) => AGENT_RENAMES[type] ?? type;
+
 function firstTimestamp(lines) {
   for (const l of lines) {
     try {
@@ -151,7 +163,7 @@ function transcripts() {
         /* no meta */
       }
       const subLines = fs.readFileSync(path.join(subDir, g), "utf8").split("\n").filter(Boolean);
-      out.push({ session, sub: true, id: g.replace(/^agent-|\.jsonl$/g, ""), lines: subLines, start: firstTimestamp(subLines), desc: meta.description ?? "", type: meta.agentType ?? "", parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 });
+      out.push({ session, sub: true, id: g.replace(/^agent-|\.jsonl$/g, ""), lines: subLines, start: firstTimestamp(subLines), desc: meta.description ?? "", type: agentType(meta.agentType ?? ""), parent: meta.parentAgentId ?? null, depth: meta.spawnDepth ?? 1 });
     }
   }
   return out;
@@ -393,9 +405,9 @@ const selected = (x) => {
   if (opts.session && !opts.session.split(",").some((p) => p && x.session.startsWith(p.trim()))) return false;
   if (!opts.agent) return !x.sub || !!opts.session;
   const want = opts.agent.toLowerCase();
-  return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want));
+  return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want) || x.type === agentType(want));
 };
-// A selected subagent brings the subagents it started (a phase executor's workers).
+// A selected subagent brings the subagents it started (a conductor's workers).
 const withDescendants = (picked) => {
   const ids = new Set(picked.filter((x) => x.sub).map((x) => x.id));
   for (let grew = true; grew; ) {

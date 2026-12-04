@@ -9,7 +9,7 @@
  * With `--phase` (`1` or `P1`) it writes `DIR/brief-<ID>.md` for each unit of the phase's wave and its tail;
  * with unit IDs, for those units. It prints one line per brief: the path, its size in lines, and its
  * warnings (`split`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
- * `--write` it prints one brief to stdout, for a person; an executor never prints a finished brief.
+ * `--write` it prints one brief to stdout, for a person; a conductor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
  * exists in the unit's worktree, or in the checkout before `unit-worktree add`); the plan's path, with the
@@ -17,9 +17,10 @@
  * the same function `npm run -s unit-worktree -- path <ID>…` calls, for the whole wave at once, and its
  * path rules (a tail unit gets none); the unit's paragraph; each same-page section it links to; under
  * *Proposal sections*, each section of the proposal it cites as `` `name.md#id` `` (only when the plan has a
- * **Proposal:** header line; the file is found with `proposalFile`, ready then draft, and a cite that names
- * no such file or section gets the warning `cite`); the procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
- * digest; and `--notes DIR/<ID>.md` when it exists, under *Orchestrator notes*.
+ * **Proposal:** header line; the file is found with `proposalFile`, ready then draft; a backtick anchor whose file
+ * it does not find, other than the **Proposal:** line's, is not a cite and is left alone; a cite to a missing section,
+ * or to a missing **Proposal:** file, gets the warning `cite`); the procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
+ * digest; and `--notes DIR/<ID>.md` when it exists, under *Conductor notes*.
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
@@ -176,7 +177,7 @@ export function briefText(input: BriefInput): string {
   parts.push(`## Reserved\n\n${input.reserved.join("\n")}`);
   parts.push(`## Turn cap\n\n${TURN_CAP}`);
   if (input.digest) parts.push(`## Rule digest\n\n${input.digest}`);
-  if (input.notes !== null) parts.push(`## Orchestrator notes\n\n${input.notes.trim()}`);
+  if (input.notes !== null) parts.push(`## Conductor notes\n\n${input.notes.trim()}`);
   return parts.join("\n\n") + "\n";
 }
 
@@ -222,7 +223,9 @@ export function proposalCites(text: string): { file: string; id: string }[] {
 /**
  * The proposal sections a unit's paragraph cites, found under the checkout at `root`, and the cites that
  * resolve to no file or no section (`name.md#id: no such proposal` / `section`), led by the **Proposal:** line's own file
- * when it resolves to none. A plan with no **Proposal:** line has none of either.
+ * when it resolves to none. A plan with no **Proposal:** line has none of either. A backtick anchor whose file
+ * `proposalFile` does not find and the **Proposal:** line does not name (a grammar page's `` `causation.md#if` ``)
+ * is not a cite and is left alone.
  */
 export function citedSections(planText: string, unit: PlanUnit, root: string): { sections: LinkedSection[]; missing: string[] } {
   const header = planProposal(planText);
@@ -236,6 +239,7 @@ export function citedSections(planText: string, unit: PlanUnit, root: string): {
       texts.set(file, path ? readFileSync(path, "utf8") : null);
     }
     const text = texts.get(file);
+    if (text == null && file !== header) continue;
     const section = text == null ? null : resolveSection(text, id);
     if (section) found.push({ ...section, file });
     else missing.push(`${file}#${id}: no such ${text == null ? "proposal" : "section"}`);

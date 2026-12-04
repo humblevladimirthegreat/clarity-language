@@ -24,8 +24,8 @@ export type PlanUnit = {
   items: string[];
   /** Files on the **May edit** line (backticked paths, parentheticals dropped); null when the unit has no such line. */
   mayEdit: string[] | null;
-  /** Marked *orchestrator* on its first line. */
-  orchestrator: boolean;
+  /** Marked *conductor* (or the older *orchestrator*) on its first line: the conductor does it itself. */
+  conductor: boolean;
 };
 
 export type PlanDigest = {
@@ -37,7 +37,7 @@ export type PlanDigest = {
 
 export type Plan = {
   phases: PlanPhase[];
-  /** False when no phase bullet has a wave list: then the plan has one wave of every non-orchestrator unit. */
+  /** False when no phase bullet has a units list: then the plan has one phase of every unit not marked *conductor*. */
   hasWaveLine: boolean;
   units: PlanUnit[];
   digest: PlanDigest | null;
@@ -133,9 +133,10 @@ function bullets(body: readonly string[]): string[] {
 function parsePhases(body: readonly string[] | null): { phases: PlanPhase[]; hasWaveLine: boolean } {
   const all = bullets(body ?? []).map((text) => {
     const label = /^\*\*(?:Phase\s+|P)(\d+[a-z]?)\b/.exec(text);
-    const noWave = /\bno wave\b/i.test(text);
-    const wave = noWave ? [] : listAfter(text, [/\bWave:\s*/, /\bwave:?\s+/i]);
-    const tail = listAfter(text, [/\btail:\s*/i]) ?? [];
+    // `Units: A, B.` / `Tail: S.`, or the older `Wave: A, B.`; `then the tail S` reads as `Tail: S`.
+    const noWave = /\bno (?:wave|units)\b/i.test(text);
+    const wave = noWave ? [] : listAfter(text, [/\bWave:\s*/, /\bunits:\s*/i, /\bwave:?\s+/i]);
+    const tail = listAfter(text, [/\btail:\s*/i, /\bthe tail\s+/i]) ?? [];
     return { label: label?.[1] ?? null, wave, tail, noWave };
   });
   const hasWaveLine = all.some((b) => b.wave !== null || b.noWave);
@@ -168,7 +169,7 @@ function parseUnits(body: readonly string[] | null): PlanUnit[] {
       agentLine: para.find((line) => /^Agent\b/.test(line) || /`model\b/.test(line)) ?? "",
       items: para.filter((line) => /^\s*(\(\d+\)|\d+\.)\s/.test(line)),
       mayEdit: mayLine === undefined ? null : mayEditFiles(mayLine),
-      orchestrator: /\*orchestrator\*/.test(para[0]!),
+      conductor: /\*(?:conductor|orchestrator)\*/.test(para[0]!),
     });
   }
   return units;
@@ -207,7 +208,7 @@ export function parsePlan(text: string): Plan {
   const digest = parseDigest(sectionBody(lines, heads, /^Rule digest\b/));
   if (!hasWaveLine) {
     phases.length = 0;
-    phases.push({ id: "1", wave: units.filter((u) => !u.orchestrator).map((u) => u.id), tail: [] });
+    phases.push({ id: "1", wave: units.filter((u) => !u.conductor).map((u) => u.id), tail: [] });
   }
   const open = heads.find((h) => h.level >= 2 && /^Open decisions\b/i.test(headingText(h.raw)));
   return { phases, hasWaveLine, units, digest, openDecisionsLine: open ? open.line + 1 : null };
