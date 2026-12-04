@@ -3,11 +3,15 @@ import assert from "node:assert/strict";
 import { runEngines } from "./engine-diff.js";
 import {
   compact,
+  dealShares,
   diffRecords,
   differenceClass,
   fromSaved,
+  mergeShares,
+  parseJobs,
   parseOnly,
   parseValue,
+  reusable,
   sentenceKey,
   substitutions,
   summarize,
@@ -70,6 +74,44 @@ describe("engine-diff records", () => {
     assert.deepEqual(parseOnly(undefined), ["parse", "sub", "read", "solve"]);
     assert.deepEqual(parseOnly("parse,solve"), ["parse", "solve"]);
     assert.throws(() => parseOnly("parse,gloss"), /unknown kind "gloss"/);
+  });
+
+  it("deals items round robin and merges the shares back into serial order", () => {
+    const items = ["a", "b", "c", "d", "e", "f", "g"];
+    assert.deepEqual(dealShares(items, 3), [["a", "d", "g"], ["b", "e"], ["c", "f"]]);
+    for (const n of [1, 2, 3, 6, 10]) assert.deepEqual(mergeShares(dealShares(items, n)), items);
+    assert.deepEqual(mergeShares(dealShares([], 4)), []);
+  });
+
+  it("reads --jobs and refuses anything but a positive whole number", () => {
+    assert.equal(parseJobs(undefined, 6), 6);
+    assert.equal(parseJobs("1", 6), 1);
+    assert.throws(() => parseJobs("0", 6), /positive whole number/);
+    assert.throws(() => parseJobs("two", 6), /positive whole number/);
+  });
+
+  it("reuses a record only when it ran clean on HEAD, the tree is clean now, and it holds the kinds", () => {
+    const kinds = { parse: { a: "1" }, sub: {}, read: {}, solve: {} };
+    const record = { version: 1 as const, head: "abc", clean: true, kinds };
+    const here = { head: "abc", clean: true };
+    assert.equal(reusable(record, here, ["parse", "sub", "read", "solve"]), true);
+    assert.equal(reusable(record, { head: "def", clean: true }, ["parse"]), false);
+    assert.equal(reusable(record, { head: "abc", clean: false }, ["parse"]), false);
+    assert.equal(reusable({ ...record, clean: false }, here, ["parse"]), false);
+    assert.equal(reusable({ version: 1, kinds }, here, ["parse"]), false);
+    assert.equal(reusable({ ...record, kinds: { parse: {} } }, here, ["parse", "sub"]), false);
+    assert.equal(reusable(undefined, here, ["parse"]), false);
+  });
+
+  it("names the tree in a saved record only when every kind it holds ran on it", () => {
+    const tree = { head: "abc", clean: true };
+    const whole = toSaved(records("parse", { a: "1" }), undefined, tree);
+    assert.deepEqual([whole.head, whole.clean], ["abc", true]);
+    const old = toSaved({ ...records("parse", { a: "1" }), ...records("read", { a: "r" }) });
+    assert.equal(toSaved(records("parse", { a: "2" }), old, tree).head, undefined);
+    const same = toSaved({ ...records("parse", { a: "1" }), ...records("read", { a: "r" }) }, undefined, tree);
+    assert.equal(toSaved(records("parse", { a: "2" }), same, tree).head, "abc");
+    assert.equal(toSaved(records("parse", { a: "2" }), same, { head: "abc", clean: false }).head, undefined);
   });
 
   it("substitutes each group form at each open position, once per sentence", () => {

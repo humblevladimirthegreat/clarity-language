@@ -12,8 +12,14 @@ export type RecordKind = (typeof RECORD_KINDS)[number];
 /** One run: per kind, a map from the sentence's key (a short hash of its text) to its value. */
 export type EngineRecords = Partial<Record<RecordKind, Map<string, string>>>;
 
-/** The saved file's shape: per kind, key to value. */
-export type SavedRecords = { version: 1; kinds: Partial<Record<RecordKind, Record<string, string>>> };
+/**
+ * The saved file's shape: per kind, key to value; `head` is the HEAD the run ran on and `clean` whether
+ * the tree had no tracked change then (a record from before they existed has neither).
+ */
+export type SavedRecords = { version: 1; head?: string; clean?: boolean; kinds: Partial<Record<RecordKind, Record<string, string>>> };
+
+/** The tree a run ran on: HEAD's sha, and whether it had no tracked change. */
+export type TreeState = { head: string; clean: boolean };
 
 /** Values longer than this are hashed, so the saved file stays small. */
 const LONG = 40;
@@ -98,14 +104,55 @@ export function summarize(differences: Difference[], examples = 5): string[] {
   return out;
 }
 
-/** The saved shape of a run; `base` keeps the kinds this run did not make (a `--only` save). */
-export function toSaved(records: EngineRecords, base?: SavedRecords): SavedRecords {
+/**
+ * The saved shape of a run on `tree`; `base` keeps the kinds this run did not make (a `--only` save).
+ * The record names `tree` only when every kind it holds ran on it: a run of every kind, or a run of
+ * some kinds over a base from the same clean HEAD with the tree clean now. Otherwise it names no
+ * `head`, and is never reused.
+ */
+export function toSaved(records: EngineRecords, base?: SavedRecords, tree?: TreeState): SavedRecords {
   const kinds: SavedRecords["kinds"] = { ...(base?.kinds ?? {}) };
+  let whole = true;
   for (const kind of RECORD_KINDS) {
     const map = records[kind];
     if (map) kinds[kind] = Object.fromEntries([...map.entries()].sort((a, b) => a[0].localeCompare(b[0])));
+    else if (kinds[kind]) whole = false;
   }
-  return { version: 1, kinds };
+  const sameTree = whole || (tree !== undefined && base?.head === tree.head && base.clean === true && tree.clean);
+  return tree && sameTree ? { version: 1, head: tree.head, clean: tree.clean, kinds } : { version: 1, kinds };
+}
+
+/**
+ * Whether `--save --reuse` keeps `saved` instead of running: it ran on `tree`'s HEAD, its tree was clean,
+ * the tree is clean now, and it holds every kind in `kinds`. A record with no `head` is never reused.
+ */
+export function reusable(saved: SavedRecords | undefined, tree: TreeState, kinds: readonly RecordKind[]): boolean {
+  if (!saved?.head || saved.head !== tree.head) return false;
+  if (saved.clean !== true || !tree.clean) return false;
+  return kinds.every((kind) => saved.kinds[kind] !== undefined);
+}
+
+/** `items` dealt round robin into `n` shares: item `i` goes to share `i % n`. */
+export function dealShares<T>(items: readonly T[], n: number): T[][] {
+  const shares: T[][] = Array.from({ length: n }, () => []);
+  items.forEach((item, i) => shares[i % n]!.push(item));
+  return shares;
+}
+
+/** The shares' values put back in serial order: the inverse of `dealShares`. */
+export function mergeShares<T>(shares: readonly (readonly T[])[]): T[] {
+  const out: T[] = [];
+  const total = shares.reduce((sum, share) => sum + share.length, 0);
+  for (let i = 0; i < total; i++) out.push(shares[i % shares.length]![Math.floor(i / shares.length)]!);
+  return out;
+}
+
+/** The `--jobs` value: a positive whole number, or `fallback` when the flag is absent; throws on anything else. */
+export function parseJobs(value: string | undefined, fallback: number): number {
+  if (value === undefined) return fallback;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`--jobs: expected a positive whole number, got "${value}"`);
+  return n;
 }
 
 /** A saved run as records. */

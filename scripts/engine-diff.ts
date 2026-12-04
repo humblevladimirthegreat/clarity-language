@@ -2,8 +2,8 @@
  * The engines' safety net: records what the parser, the reader and the solver give for a fixed set of
  * sentences, and compares a later run with the record.
  *
- *   npm run engine-diff -- --save [--only parse,sub,read,solve]
- *   npm run engine-diff -- --diff [--only parse,sub,read,solve]
+ *   npm run engine-diff -- --save [--reuse] [--only parse,sub,read,solve] [--jobs N]
+ *   npm run engine-diff -- --diff [--save] [--only parse,sub,read,solve] [--jobs N]
  *
  * The sentences: every doc example (`exampleBlocks` over the Markdown under docs/grammar/, `SELF` filled,
  * deduplicated by text), and every same-letter substitution by the method of `pairings-probe.md`
@@ -22,32 +22,43 @@
  * runs the same, prints a count per kind of difference with five examples each, and writes the full
  * list to tmp/logs/engine-diff.txt. On an unchanged tree `--diff` shows zero differences; it exits 1
  * on any difference.
+ *
+ * The record names the HEAD it ran on (`head`) and whether the tree had no tracked change (`clean`).
+ * `--save --reuse` keeps the record without running when it ran on HEAD, clean, and the tree is clean
+ * now; otherwise it saves as `--save` does. `--diff --save` writes the record from the same run after
+ * a zero diff, and nothing on any difference.
+ *
+ * `--jobs N` splits `sub` and `solve` over N child processes (scripts/lib/engine-diff-shard.ts): the
+ * parent parses, builds the substitution list, reads, and deals each kind's sentences round robin;
+ * the values come back in serial order, so the record and the diff do not change. The default is 6,
+ * and 2 during a wave or inside a unit worktree; `--jobs 1` runs in one process.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { spawnSync } from "node:child_process";
+
 import { loadClosedWords } from "../src/closed-words.js";
 import { collectExamples } from "../src/find/examples.js";
 import { flattenWords } from "../src/find/query.js";
 import { formatReadings } from "../src/interpret/cli.js";
-import { formatProbe, runProbeCase, type ProbeCase } from "../src/interpret/probe.js";
+import type { ProbeCase } from "../src/interpret/probe.js";
 import { readText } from "../src/interpret/read.js";
 import type { Reading } from "../src/interpret/types.js";
 import { fillSelf } from "../src/learner-name.js";
 import { exampleBlocks } from "../src/lint/free-english.js";
-import { ConstructionError } from "../src/parse/enforce.js";
-import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
+import { loadDefaultTables } from "../src/parse/index.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
-import { morphGlossLine } from "../src/parse/morph-gloss.js";
 import { parseWord } from "../src/parse/word.js";
 import { TMP_ROOT, tmpPath } from "../src/tmp-paths.js";
 import {
   diffRecords,
   differenceLine,
   fromSaved,
+  parseJobs,
   parseOnly,
-  parseValue,
+  reusable,
   sentenceKey,
   substitutions,
   summarize,
@@ -56,7 +67,10 @@ import {
   type EngineRecords,
   type RecordKind,
   type SavedRecords,
+  type TreeState,
 } from "./lib/engine-diff-record.js";
+import { parseOne, solveValue, startShards, type Parsed, type Shards } from "./lib/engine-diff-shard.js";
+import { inUnitWorktree, waveActive } from "./lib/wave-active.js";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
 const SAVED = tmpPath("state", "engine-diff.json");
@@ -95,30 +109,6 @@ export function stageSpans(tables: ClassifyTables, pages = grammarPages()): stri
     }
   }
   return [...out];
-}
-
-/** A throw's rejection id, or its class when it carries none. */
-function rejectionOf(error: unknown): string {
-  if (error instanceof ConstructionError) return error.rejection;
-  return error instanceof Error ? error.name || "Error" : "error";
-}
-
-type Parsed = { value: string; result?: unknown };
-
-function parseOne(text: string, tables: ClassifyTables): Parsed {
-  let result: unknown;
-  try {
-    result = parseWithTables(text, tables);
-  } catch (error) {
-    return { value: parseValue({ rejection: rejectionOf(error) }) };
-  }
-  let gloss: string;
-  try {
-    gloss = morphGlossLine(text, tables, { strict: true });
-  } catch (error) {
-    gloss = `gloss error ${rejectionOf(error)}`;
-  }
-  return { value: parseValue({ gloss }), result };
 }
 
 /** Substitute groups: the letter `parseWord` gives each closed word and overlay spelling (`-` for none). */
@@ -164,8 +154,17 @@ type Run = { records: EngineRecords; texts: Map<string, string>; seconds: Partia
 const isQuestion = (readings: Reading[]): boolean =>
   readings.length > 0 && readings.every((r) => r.frames.some((f) => f.family === "force" && f.values.ask !== undefined));
 
-/** Runs the engines over the sentences for `kinds`. */
-export async function runEngines(kinds: readonly RecordKind[], examples = docExamples()): Promise<Run> {
+/** Runs the engines over the sentences for `kinds`; with `jobs` over 1, `sub` and `solve` run in that many child processes. */
+export async function runEngines(kinds: readonly RecordKind[], examples = docExamples(), jobs = 1): Promise<Run> {
+  const shards: Shards | undefined = jobs > 1 && (kinds.includes("sub") || kinds.includes("solve")) ? startShards(jobs) : undefined;
+  try {
+    return await runWith(kinds, examples, shards);
+  } finally {
+    shards?.close();
+  }
+}
+
+async function runWith(kinds: readonly RecordKind[], examples: string[], shards: Shards | undefined): Promise<Run> {
   const tables = loadDefaultTables();
   const texts = new Map<string, string>();
   const records: EngineRecords = {};
@@ -192,11 +191,12 @@ export async function runEngines(kinds: readonly RecordKind[], examples = docExa
       put("parse", text, p.value);
     }
   });
-  await timed("sub", () => {
+  await timed("sub", async () => {
     const groups = substituteGroups(tables);
     const closed = new Set(loadClosedWords().map((r) => r.form));
     const seen = new Set(examples);
     const bases = [...new Set([...examples, ...stageSpans(tables)])];
+    const list: string[] = [];
     for (const text of bases) {
       const base = parsed.get(text) ?? parseOne(text, tables);
       if (!base.result) continue;
@@ -204,9 +204,11 @@ export async function runEngines(kinds: readonly RecordKind[], examples = docExa
       for (const sentence of substitutions(chunks, substitutionPositions(base.result, chunks, closed), groups)) {
         if (seen.has(sentence)) continue;
         seen.add(sentence);
-        put("sub", sentence, parseOne(sentence, tables).value);
+        list.push(sentence);
       }
     }
+    const values = shards ? await shards.sub(list) : list.map((sentence) => parseOne(sentence, tables).value);
+    list.forEach((sentence, i) => put("sub", sentence, values[i]!));
   });
   const readings = new Map<string, Reading[]>();
   const read = (text: string): Reading[] | Error => {
@@ -225,15 +227,20 @@ export async function runEngines(kinds: readonly RecordKind[], examples = docExa
     }
   });
   await timed("solve", async () => {
+    const asked: { text: string; probe: ProbeCase }[] = [];
     for (const text of examples) {
       const r = read(text);
       if (r instanceof Error) continue;
       const probe: ProbeCase = isQuestion(r)
         ? { label: "", line: 1, turns: [], questions: [{ text, job: "follows", line: 1 }] }
         : { label: "", line: 1, turns: [{ speaker: "speaker", at: 0, text, line: 1 }], questions: [] };
-      const result = await runProbeCase(probe, tables, {});
-      put("solve", text, textValue({ text: formatProbe(result, 0).slice(1).join("\n") }));
+      asked.push({ text, probe });
     }
+    const probes = asked.map((a) => a.probe);
+    const values: string[] = [];
+    if (shards) values.push(...(await shards.solve(probes)));
+    else for (const probe of probes) values.push(await solveValue(probe, tables));
+    asked.forEach((a, i) => put("solve", a.text, values[i]!));
   });
   return { records, texts, seconds, counts };
 }
@@ -242,46 +249,88 @@ function readSaved(): SavedRecords | undefined {
   return existsSync(SAVED) ? (JSON.parse(readFileSync(SAVED, "utf8")) as SavedRecords) : undefined;
 }
 
-function timingLine(run: Run): string {
-  return (Object.keys(run.seconds) as RecordKind[]).map((k) => `${k} ${run.counts[k]} in ${run.seconds[k]!.toFixed(1)} s`).join(", ");
+const ROOT = dirname(TMP_ROOT);
+const shown = (path: string): string => relative(ROOT, path);
+
+/** HEAD's sha and whether the tree has no tracked change; an empty head outside git. */
+function treeState(): TreeState {
+  const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" });
+  const status = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], { cwd: ROOT, encoding: "utf8" });
+  return { head: head.status === 0 ? head.stdout.trim() : "", clean: status.status === 0 && status.stdout.trim() === "" };
+}
+
+/** The default job count: 6, and 2 during a wave or inside a unit worktree, where other runs share the machine. */
+function defaultJobs(): number {
+  return waveActive(ROOT) || inUnitWorktree(ROOT) ? 2 : 6;
+}
+
+function timingLine(run: Run, jobs: number): string {
+  const kinds = (Object.keys(run.seconds) as RecordKind[]).map((k) => `${k} ${run.counts[k]} in ${run.seconds[k]!.toFixed(1)} s`).join(", ");
+  return `${jobs} job${jobs === 1 ? "" : "s"}; ${kinds}`;
+}
+
+function writeSaved(run: Run, base: SavedRecords | undefined, tree: TreeState): void {
+  mkdirSync(dirname(SAVED), { recursive: true });
+  writeFileSync(SAVED, JSON.stringify(toSaved(run.records, base, tree.head ? tree : undefined)) + "\n");
+}
+
+const USAGE = "Usage: npm run engine-diff -- --save [--reuse] | --diff [--save] [--only parse,sub,read,solve] [--jobs N]";
+
+/** A flag's value, as `--flag value` or `--flag=value`. */
+function flagValue(args: string[], flag: string): string | undefined {
+  const at = args.findIndex((a) => a === flag || a.startsWith(`${flag}=`));
+  return at < 0 ? undefined : args[at]!.includes("=") ? args[at]!.split("=")[1] : args[at + 1];
 }
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const save = args.includes("--save");
   const diff = args.includes("--diff");
-  const onlyAt = args.findIndex((a) => a === "--only" || a.startsWith("--only="));
-  const only = onlyAt < 0 ? undefined : args[onlyAt]!.includes("=") ? args[onlyAt]!.split("=")[1] : args[onlyAt + 1];
-  if (save === diff) {
-    console.error("Usage: npm run engine-diff -- --save | --diff [--only parse,sub,read,solve]");
+  const reuse = args.includes("--reuse");
+  if ((!save && !diff) || (reuse && (!save || diff))) {
+    console.error(USAGE);
     process.exit(2);
   }
-  const kinds = parseOnly(only);
-  const start = performance.now();
-  const run = await runEngines(kinds);
-  const total = ((performance.now() - start) / 1000).toFixed(1);
-  if (save) {
-    mkdirSync(dirname(SAVED), { recursive: true });
-    writeFileSync(SAVED, JSON.stringify(toSaved(run.records, readSaved())) + "\n");
-    console.log(`engine-diff: saved ${relative(dirname(TMP_ROOT), SAVED)} (${timingLine(run)}; ${total} s in all)`);
+  const kinds = parseOnly(flagValue(args, "--only"));
+  const jobs = parseJobs(flagValue(args, "--jobs"), defaultJobs());
+  const tree = treeState();
+  const saved = readSaved();
+  if (reuse && reusable(saved, tree, kinds)) {
+    console.log(`engine-diff: record reused (${tree.head})`);
     return;
   }
-  const saved = readSaved();
-  if (!saved) {
-    console.error(`engine-diff: no saved run at ${relative(dirname(TMP_ROOT), SAVED)}; run --save first`);
-    process.exit(2);
+  if (diff) {
+    if (!saved) {
+      console.error(`engine-diff: no saved run at ${shown(SAVED)}; run --save first`);
+      process.exit(2);
+    }
+    const missing = kinds.filter((k) => !saved.kinds[k]);
+    if (missing.length) {
+      console.error(`engine-diff: the saved run has no ${missing.join(", ")}; run --save --only ${missing.join(",")} first`);
+      process.exit(2);
+    }
   }
-  const missing = kinds.filter((k) => !saved.kinds[k]);
-  if (missing.length) {
-    console.error(`engine-diff: the saved run has no ${missing.join(", ")}; run --save --only ${missing.join(",")} first`);
-    process.exit(2);
+  const start = performance.now();
+  const run = await runEngines(kinds, docExamples(), jobs);
+  const total = ((performance.now() - start) / 1000).toFixed(1);
+  if (!diff) {
+    writeSaved(run, saved, tree);
+    console.log(`engine-diff: saved ${shown(SAVED)} (${timingLine(run, jobs)}; ${total} s in all)`);
+    return;
   }
-  const differences = diffRecords(fromSaved(saved), run.records, run.texts);
+  const differences = diffRecords(fromSaved(saved!), run.records, run.texts);
   mkdirSync(dirname(LOG), { recursive: true });
   writeFileSync(LOG, differences.map(differenceLine).join("\n") + (differences.length ? "\n" : ""));
   for (const line of summarize(differences)) console.log(line);
-  console.log(`engine-diff: ${timingLine(run)}; ${total} s in all; full list in ${relative(dirname(TMP_ROOT), LOG)}`);
-  if (differences.length) process.exit(1);
+  console.log(`engine-diff: ${timingLine(run, jobs)}; ${total} s in all; full list in ${shown(LOG)}`);
+  if (differences.length) {
+    if (save) console.log("engine-diff: not saved: the run differs from the record");
+    process.exit(1);
+  }
+  if (save) {
+    writeSaved(run, saved, tree);
+    console.log(`engine-diff: saved ${shown(SAVED)}`);
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();
