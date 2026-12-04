@@ -5,7 +5,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 😅,phew,uvume,mind,one,,v,,,,,
 😂,laugh,alama,mind,holds,,l,amusement,laugh signals amusement,,laughter; humor,more-turn-words.md#intermediate-practice
 🙃,upside-down,abame,mind,one,,b,irony,upside-down face marks irony,,,
-🫠,melt,ememu,mind,takes-away,,m,,,,fade; disappear,
+🫠,melt,emamu,mind,takes-away,,m,,,,fade; disappear,
 😉,wink,ewema,mind,holds,,w,courtship,a wink is a flirt; courtship is the unobservable bid,,,
 😊,smile,azama,mind,holds,,z,goodwill,a smile signals goodwill; goodwill is the unobservable friendly intent,,,
 😇,halo,ehuge,sign,one,none,h,,,,,
@@ -13,14 +13,14 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 😍,crush,agama,mind,holds,,g,obsession,crush means infatuation; obsession is the unobservable capture of attention,,,
 🤩,starstruck,uzamo,mind,order,,z,awe,starry eyes gaze up at something dazzling,,fascinate; impress,
 😘,air-kiss,erema,mind,holds,,r,,,,,
-🥲,tear-smile,odema,mind,holds,,d,,,,,
+🥲,tear-smile,oduma,mind,holds,,d,,,,,
 😋,yummy,uyama,mind,holds,,y,tempting,yummy looks tempting,,,
 😛,tongue-out,adomu,mind,takes-away,,d,ridicule,a stuck-out tongue teases; ridicule is the teasing others see or hear,,,
 😜,tease,edema,mind,holds,,d,banter,a playful tease; banter is friendly mockery,,,
-🤪,zany,ezeme,mind,one,,z,zaniness,"zany antics are unreasoned play; zaniness is that play, not a kind of person",,silly,
+🤪,zany,ezame,mind,one,,z,zaniness,"zany antics are unreasoned play; zaniness is that play, not a kind of person",,silly,
 🤑,money-hunger,amuma,mind,holds,,m,wealth,the money-eyed face wants money; wealth is what it hungers for,,asset; wealthy; rich,
 🤭,gasp,agame,mind,one,,g,shock,gasp at a shock,,,
-🫣,peek,ebemo,mind,order,,b,surveillance,peek to spy; surveillance is watching without being the seen act,,monitor; glance,dependents.md#beginner-practice
+🫣,peek,ebumo,mind,order,,b,surveillance,peek to spy; surveillance is watching without being the seen act,,monitor; glance,dependents.md#beginner-practice
 🤫,hush,uhamu,mind,takes-away,,h,confidentiality,a hushed whisper keeps the matter private,,,
 🤔,think,eveme,mind,one,,v,doubt,think shows doubt,,understand; consider; consideration; reckon,clause.md#beginner-practice
 🫡,salute,ozemo,mind,order,,z,respect,a salute honors someone; respect is honoring their worth,,civil; admire; honor,
@@ -30,21 +30,21 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 😑,deadpan,edeme,mind,one,,d,apathy,a deadpan face shows apathy,,,
 😶,speechless,ozeme,mind,one,,z,silence,a speechless mouth makes no sound,,silent,
 🫥,invisible,unemu,mind,takes-away,,n,going-unnoticed,the faded face goes unseen; going-unnoticed is being left unseen and unanswered,,,
-😏,smirk,ezemo,mind,order,,z,smugness,smirk shows smugness,,,
-😒,unimpressed,unomu,mind,takes-away,,n,disdain,unimpressed shows disdain,,,
+😏,smirk,ezomo,mind,order,,z,smugness,smirk shows smugness,,,
+😒,unimpressed,unumu,mind,takes-away,,n,disdain,unimpressed shows disdain,,,
 🙄,eye-roll,ayomu,mind,takes-away,,,dismiss,eyeroll dismisses an idea,,,
 😬,grimace,egemu,mind,takes-away,,g,awkwardness,grimace shows awkwardness,,,
 😮‍💨,sigh,azame,mind,one,,z,,,,,
 🤥,untruth,enumu,mind,takes-away,,n,misinformation,"an untruth says what isn't so; misinformation is untruth passed on, whatever the speaker believed",v:misstate,,questions.md#beginner-practice
 🙂‍↔️,head-shake,ehemu,mind,takes-away,,h,refusal,a headshake says no to the request,,reject,
-🙂‍↕️,nod,enamo,mind,order,,n,agreement,a nod says yes to what was said,,,
+🙂‍↕️,nod,anumo,mind,order,,n,agreement,a nod says yes to what was said,,,
 😌,relief,ureme,mind,one,,r,calm,relief brings calm,,,
 😔,pensive,ubemu,mind,takes-away,,b,melancholy,pensive face shows melancholy,,depression; depress,
 😪,sleepy,uzeme,mind,one,,z,torpor,sleepy eye shows drowsiness; torpor is the unobservable low arousal,,,left-bound-adjectives.md#beginner-practice
 🤤,drool,uduma,mind,holds,,d,craving,drool shows craving,,hunger,
 🫩,bleary,obeme,mind,one,,b,fatigue,bleary eyes show fatigue,,,
 😷,mask,umebu,body,takes-away,small,m,illness,a medical mask marks the sick; illness is being unwell,,,role-parts.md#intermediate-practice
-🤒,sick,ezemu,mind,takes-away,,z,pathology,sick means illness; pathology is the unobservable condition-kind,,disease; ill; symptom,
+🤒,sick,ezamu,mind,takes-away,,z,pathology,sick means illness; pathology is the unobservable condition-kind,,disease; ill; symptom,
 🤕,injured,enemu,mind,takes-away,,n,harm,injured means hurt; harm is the unobservable detriment,,damage; hurt; injury; wound; pain,
 🤢,nauseated,onomu,mind,takes-away,,n,contamination,nauseated shows disgust; contamination is the unobservable reading that something is tainted,,pollution; dirty,
 🤮,vomit,avamu,mind,takes-away,,v,revulsion,vomit shows revulsion,,,
@@ -58,10 +58,10 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🥸,disguise,edobu,body,takes-away,medium,d,anonymity,disguise hides identity,,,
 😎,cool,ugume,mind,one,,g,chill,cool shades stay unruffled,,,
 🤓,nerd,anaye,person,one,big,n,geekiness,nerd shows geekiness,,,
-😕,confused,ogemu,mind,takes-away,,g,perplexity,confused shows perplexity,,,
+😕,confused,ogamu,mind,takes-away,,g,perplexity,confused shows perplexity,,,
 🫤,meh,omume,mind,one,,m,ambivalence,a crooked mouth can't decide; ambivalence is feeling both ways at once,,,
 😟,worried,ewemu,mind,takes-away,,w,concern,worried shows concern,,,word-reach.md#intermediate-practice
-☹️,frown,ovamu,mind,takes-away,,v,disfavor,a frown shows disfavor; disfavor is the unobservable judgment against,,,
+☹️,frown,uvamu,mind,takes-away,,v,disfavor,a frown shows disfavor; disfavor is the unobservable judgment against,,,
 😮,surprise,eme,mind,one,,,amazement,surprise shows amazement,,sudden; amaze,speech-moves.md#beginner-practice
 😳,blush,ubamo,mind,order,,b,embarrassment,blush shows embarrassment,,embarrass; ashamed,
 🥺,plead,obemo,mind,order,,b,appeal,pleading eyes appeal,,charm; request,
@@ -99,11 +99,11 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 💞,lovebirds,uleza,creature,holds,small,l,mutuality,lovebirds circle each other; mutuality is feeling flowing both ways,,,
 💔,heartbreak,ehamu,mind,takes-away,,h,bereavement,heartbreak is the image; bereavement is the unobservable fact of losing someone or something dear,,,
 ❤️‍🔥,passion,ebuma,mind,holds,,b,fervor,heart fire shows fervor,,excitement,
-❤️‍🩹,healing,ohemu,mind,takes-away,,h,restitution,mending heart marks recovery; restitution is the unobservable making-whole,,compensation; restore,
+❤️‍🩹,healing,ahemu,mind,takes-away,,h,restitution,mending heart marks recovery; restitution is the unobservable making-whole,,compensation; restore,
 ❤️,heart,abe,body,one,,,compassion,the heart feels for others; compassion is caring about their suffering,,center; middle; central,
 🩷,pink,ebule,nature,one,none,b,,the pink heart is pink,,,
 💋,lips,elebe,body,one,small,l,,,,,
-💯,hundred,ahura,counting,holds,none,h,completeness,a hundred out of a hundred is the whole mark,m.w:completely,totally; entirely; fully; altogether,very-and-slightly.md#beginner-practice
+💯,hundred,uhura,counting,holds,none,h,completeness,a hundred out of a hundred is the whole mark,m.w:completely,totally; entirely; fully; altogether,very-and-slightly.md#beginner-practice
 💢,anger,anemu,mind,takes-away,,n,offense,anger symbol shows rage; offense is the offended person's sense of being wronged,,,
 🫯,fight,uvuvu,doing,takes-away,none,v,struggle,fighting stance pushes through opposition; struggle is pushing through what holds you back,,battle; tackle,knowing.md#beginner-practice
 💥,boom,ubuvu,doing,takes-away,none,b,consequence,collision bursts; consequence is the unobservable follow-on,,outcome; result; effect,
@@ -134,7 +134,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ✊,fist,ovebe,body,one,small,v,resistance,a raised fist shows resistance,,,
 👊,punch,abuvu,doing,takes-away,none,b,force,punch delivers force,,hit; strike,pronouns.md#beginner-practice
 👏,clap,aguya,person,holds,none,g,acclaim,clap is audible; acclaim is the unobservable verdict,,applause,more-turn-words.md#intermediate-practice
-🙌,hooray,ahuma,mind,holds,,h,,,,,
+🙌,hooray,ohuma,mind,holds,,h,,,,,
 🫶,care,egema,mind,holds,,g,kindness,heart hands offer care; kindness is warmth shown to others,,tender,
 👐,open-hands,owoba,body,holds,medium,b,openness,open hands hide nothing; openness is having nothing to hide,,,
 🤲,cupped-hands,agoba,body,holds,medium,g,receptiveness,cupped hands wait to receive; receptiveness is being ready to take in,,,
@@ -399,9 +399,9 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🌳,tree,edalo,nature,order,big,d,stability,tree roots give stability,,steady,
 🌴,palm,abalo,nature,order,big,b,escape,a palm means vacation escape,,,
 🌵,cactus,egolu,nature,takes-away,medium,g,,,,,
-🌾,cereal-grain,ogela,nature,holds,small,g,harvest,a sheaf of grain marks harvest,,crop; grain,tag-pronouns.md#intermediate-practice
-🌿,herb,ebela,nature,holds,small,b,,,,,
-🍀,clover,ogele,nature,one,small,g,,,,,
+🌾,cereal-grain,egela,nature,holds,small,g,harvest,a sheaf of grain marks harvest,,crop; grain,tag-pronouns.md#intermediate-practice
+🌿,herb,eyela,nature,holds,small,b,,,,,
+🍀,clover,agele,nature,one,small,g,,,,,
 🍁,maple,emalo,nature,order,big,m,change,maple leaves mark seasonal change,,switch; variable; alter; modify; shift; convert,
 🍃,leaf,olele,nature,one,small,l,,,,,
 🍂,fallen-leaf,avelu,nature,takes-away,small,v,autumn,leaves fall in autumn; autumn is the season of falling leaves,,,
@@ -641,7 +641,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🛎️,bellhop,obaya,person,holds,big,b,,,,,
 🧳,luggage,eloba,body,holds,medium,l,encumbrance,luggage is what you carry; encumbrance is the unobservable drag,v:carry,suitcase,here-there.md#beginner-practice
 ⌛,sand,ala,nature,holds,,,recency,the sand has just run through; recency is nearness in time,,newly,
-⏳,hourglass,agoru,counting,takes-away,medium,g,hour,hourglass sand marks civil duration; hour is the everyday duration unit,,,measures-and-percent.md#intermediate-practice
+⏳,hourglass,ugoru,counting,takes-away,medium,g,hour,hourglass sand marks civil duration; hour is the everyday duration unit,,,measures-and-percent.md#intermediate-practice
 ⌚,watch,awero,counting,order,small,w,punctuality,watch tracks the exact moment; punctuality is being on time,,,
 ⏰,alarm-clock,olero,counting,order,small,l,weekday,alarm clock starts each morning of the week; a weekday is a day of the week,,,
 ⏱️,stopwatch,azero,counting,order,small,z,second,stopwatch ticks off short intervals; second is the SI time unit,,moment,
@@ -693,7 +693,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🧧,red-envelope,urena,title,holds,small,r,blessing,red envelope carries good wishes; blessing is wished well-being,,,
 🎀,ribbon,erebo,body,order,small,r,embellishment,ribbon adorns; embellishment is the unobservable extra,,,
 🎁,present,ewa,tool,holds,,,generosity,a present is given to another; generosity is giving freely,,gift; charity,
-🎗️,awareness,owema,mind,holds,,w,solidarity,the ribbon is worn for a cause; solidarity is standing with others,,aware,
+🎗️,awareness,owuma,mind,holds,,w,solidarity,the ribbon is worn for a cause; solidarity is standing with others,,aware,
 🎟️,admission-tickets,edena,title,holds,small,d,admission,ticket grants entry inside; admission is being let in,,entry,
 🎫,ticket,odeno,title,order,small,d,,,,,longer-chains.md#intermediate-practice
 🏆,trophy,odora,counting,holds,medium,d,score,trophy marks the final tally; score is the counted result,,grade; prize; champion; rating,list-verbs.md#intermediate-practice
@@ -798,7 +798,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 📿,rosary,orebo,body,order,small,r,prayer,beads count prayers; prayer is speaking to the sacred,,,
 💄,lipstick,olebo,body,order,small,l,appearance,lipstick colors the lips; appearance is how you present,,appear,
 💍,ring,orebe,body,one,small,r,promise,a ring seals a vow; a promise binds your future self,,surround; guarantee; assure,rank-joins.md#intermediate-practice
-💎,gemstone,ohele,nature,one,small,h,preciousness,a gem is rare and held dear; preciousness is that quality of the stone,,jewel; gem,
+💎,gemstone,uhele,nature,one,small,h,preciousness,a gem is rare and held dear; preciousness is that quality of the stone,,jewel; gem,
 🔇,mute,emowu,tool,takes-away,medium,m,suppression,mute silences all sound; suppression is holding back expression,,,
 🔈,quiet,ugowu,tool,takes-away,medium,g,volume,quiet is sound turned low; volume is level of sound,,,spans.md#beginner-practice
 🔉,audio,adowe,tool,one,medium,d,voice,audio carries a speaking voice; voice is audible expression,m.w:quite,representative,very-and-slightly.md#beginner-practice
@@ -819,7 +819,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🎷,saxophone,azoro,counting,order,medium,z,,,,,
 🎺,trumpet,adoro,counting,order,medium,d,,,,,speech-manner.md#intermediate-practice
 🪊,trombone,edoro,counting,order,medium,d,fanfare,trombones blare to herald a grand arrival,,,
-🪗,accordion,agora,counting,holds,medium,g,width,an accordion stretches out sideways; width is how far across,,,
+🪗,accordion,ogora,counting,holds,medium,g,width,an accordion stretches out sideways; width is how far across,,,
 🎸,guitar,egore,counting,one,medium,g,rebellion,guitar drives raw loud sound; rebellion is breaking from norms,,revolution,spans.md#beginner-practice
 🎹,piano,ubaro,counting,order,big,b,,,,,
 🎻,violin,evore,counting,one,medium,v,,,,,
@@ -875,7 +875,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 💶,euro,uyere,counting,one,small,y,,,,,
 💷,pound,ubere,counting,one,small,b,gram,banknote stands for a standard mass chunk; gram is the SI mass unit,,,
 💸,spend,ezuru,counting,takes-away,none,z,waste,money flies away with wings; waste is losing what you had,,expenditure,
-💳,credit-card,ogera,counting,holds,small,g,credit,card borrows now and pays later; credit is trust to pay later,v:lend,loan,
+💳,credit-card,agera,counting,holds,small,g,credit,card borrows now and pays later; credit is trust to pay later,v:lend,loan,
 🧾,receipt,ereno,title,order,small,r,proof,receipt proves the transaction; proof is evidence of fact,,bill,
 ✉️,envelope,enona,title,holds,medium,n,,,,,join-limits.md#advanced-practice
 📧,email,emuna,title,holds,none,m,message,email sends words instantly; message is communicated content,,,
@@ -894,7 +894,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 💼,briefcase,uboba,body,holds,medium,b,business,briefcase carries work affairs; business is commercial affairs,z:job,task; affair; enterprise; profession; company,
 📁,folder,ovona,title,holds,medium,v,,,,,
 🗂️,divider,udono,title,order,medium,d,,,,,
-📅,calendar,agoro,counting,order,medium,g,week,a calendar page reads a week across each row; week is the seven-day unit,,date; schedule,sakes.md#beginner-practice
+📅,calendar,ogoro,counting,order,medium,g,week,a calendar page reads a week across each row; week is the seven-day unit,,date; schedule,sakes.md#beginner-practice
 🗒️,notepad,unena,title,holds,small,n,,,,,
 📇,index-card,eneno,title,order,small,n,lookup,card index sorts; lookup is the unobservable find-operation,,search; index,
 📈,uptrend,aburo,counting,order,none,b,degree,an uptrend marks more on the scale; degree is vague how-much,m.h:kind-of,level; step,very-and-slightly.md#beginner-practice

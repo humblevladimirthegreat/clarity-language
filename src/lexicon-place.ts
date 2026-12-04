@@ -12,7 +12,6 @@ import { buildPronunciationCache } from "./echo-pronunciation.ts";
 import { ENGLISH_IN_CODE } from "./english-in-code.ts";
 import { potentialCompoundSplits, type CompoundRow } from "./lexicon-compounds.ts";
 import { isJoinOverlayKind, type OverlayRow } from "./lexicon-search.ts";
-import { HOLDER_HOST_KINDS } from "./parse/classify.ts";
 import { isExtraNounHook } from "./parse/hook-compounds.ts";
 import { placeRoot } from "./place-root.ts";
 import { holderHostForms, PLACE_KIND, sizeFieldError, tailFieldsError, tailOf, type Kind, type Shape, type Size } from "./root-tails.ts";
@@ -191,12 +190,12 @@ export type ShortRootGuards = {
   conflicts: CompoundConflict[];
 };
 
-/** A `/th/` holder host spells its row's root + a grade letter; the row's overlays give each grade it takes. */
+/** A `/th/` overlay form spells its row's root + a grade letter; the row's overlays give each grade it takes (every `/th/` kind, {@link holderHostForms}). */
 function holderGrades(row: PlaceRow, overlays: readonly OverlayRow[]): string[] {
   const base = row.root || row.emoji;
   if (!base) return [];
   return overlays
-    .filter((o) => o.emoji === row.emoji && o.pos === "th" && HOLDER_HOST_KINDS.has(o.kind) && o.senseForm.startsWith(base))
+    .filter((o) => o.emoji === row.emoji && o.pos === "th" && o.senseForm.startsWith(base))
     .map((o) => o.senseForm.slice(base.length));
 }
 

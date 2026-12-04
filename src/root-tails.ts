@@ -10,7 +10,6 @@ import { ENGLISH_IN_CODE } from "./english-in-code.ts";
 import { isFlagLabel } from "./flag-label.ts";
 import { isPlaceRootShape } from "./root-shape.ts";
 import type { OverlayRow, PublishedRow } from "./lexicon-search.ts";
-import { HOLDER_HOST_KINDS } from "./parse/classify.ts";
 
 /** Kind → second consonant. */
 export const KIND_LETTERS = {
@@ -186,13 +185,14 @@ export function sizeFieldError(kind: Kind, size: string): string | null {
 }
 
 /**
- * `/th/` sense forms that take a holder after their grade letter (`ugur`, `odor`: host root + **-l / -m / -r**,
- * holder.md#naming-a-holder). The classifier reads any `/th/` stem that starts with one and is not a published root
- * as a holder seam ([`holderSeam`](parse/classify.ts)).
+ * Every `/th/` overlay sense form (`ugur`, `odor`: host root + **-l / -m / -r**, holder.md#naming-a-holder). The
+ * classifier reads a `/th/` stem that starts with one and is not a published root as a seam after it: a holder seam on
+ * an evidential or MAY form ([`holderSeam`](parse/classify.ts)), and an error on any other (`isNonHostSeam`), so no
+ * root may start with any of them.
  */
 export function holderHostForms(overlays: Iterable<OverlayRow>): Set<string> {
   const forms = new Set<string>();
-  for (const row of overlays) if (row.pos === "th" && HOLDER_HOST_KINDS.has(row.kind)) forms.add(row.senseForm);
+  for (const row of overlays) if (row.pos === "th") forms.add(row.senseForm);
   return forms;
 }
 
