@@ -4,8 +4,13 @@ band: advanced
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #general-claims: 2 pair-table rules, 1 grammar row cite (src/grammar/)
-- #how-things-work: 2 pair-table rules, 1 grammar row cite (src/grammar/)
+- #usually-vs-must: 2 grammar row cites (src/grammar/)
+- #general-claims: 2 pair-table rules, 13 grammar row cites (src/grammar/)
+- #how-things-work: 2 pair-table rules, 10 grammar row cites (src/grammar/)
+- #advanced-english-to-ageben: 3 grammar row cites (src/grammar/)
+- #advanced-ageben-to-english: 2 grammar row cites (src/grammar/)
+- #advanced-pick-one: 3 grammar row cites (src/grammar/)
+- #advanced-what-changes: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- usually-vs-must.md
 -->
 

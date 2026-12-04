@@ -6,14 +6,17 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #evidentiality: 1 rejection, 5 overlay rows
-- #evidence-strength: 14 overlay rows
-- #hand-depth: 2 rejections
+- #evidentiality: 1 rejection, 5 overlay rows, 6 grammar row cites (src/grammar/)
+- #evidence-strength: 14 overlay rows, 3 grammar row cites (src/grammar/)
+- #hand-depth: 2 rejections, 5 grammar row cites (src/grammar/)
 - #source: 1 canonical choice
-- #forecast: 1 canonical choice
-- #evidence-clause: 1 interpreter row, 1 interpreter class, 3 pair-table rules, 1 canonical choice, 4 grammar row cites (src/grammar/)
-- #carry-forward: 1 rejection, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 2 canonical choices
+- #forecast: 1 canonical choice, 6 grammar row cites (src/grammar/)
+- #evidence-clause: 1 interpreter row, 1 interpreter class, 3 pair-table rules, 1 canonical choice, 10 grammar row cites (src/grammar/)
+- #carry-forward: 1 rejection, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 2 canonical choices, 14 grammar row cites (src/grammar/)
+- #deduction: 7 grammar row cites (src/grammar/)
 - #deduced: 1 canonical choice
+- #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
+- #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- evidentiality.md
 -->
 
