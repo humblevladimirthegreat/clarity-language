@@ -1,9 +1,9 @@
-// The rows of numeric prefixes (numeric-derivation.md): what the engines do today (filled in P5b of the extended pilot).
+// The rows of numeric prefixes (numeric-derivation.md, more-numeric-prefixes.md): what the engines do today (filled in
+// P5b of the extended pilot).
 //
 // The word grammar (`NumericPrefix`, word.peggy) raises no rejection id: a spelling outside the shape is no word. A
 // rule that rejects is a row marked `noWord`. Where the page and the parser differ, the row follows the parser: the
-// `unruled` rows below are bodies, endings and letters the parser accepts and the page gives no reading
-// (`r8-numeric-prefixes.md`, in the run-state folder, lists each difference).
+// `unruled` row below holds bodies the parser accepts and no page gives a reading.
 import type { GrammarFile } from "./types.js";
 
 export const grammar = {
@@ -13,7 +13,10 @@ export const grammar = {
       id: "numeric.spelledBody",
       feature: "the number body is spelled out (r + marker vowel + digit syllables), never shorthand",
       noWord: true,
-      cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "The tables on this page write the number body in shorthand (`+exROOT`), but a real word is always spelled out (`zrawaxolamal`): shorthand is for free numbers only." },
+      cite: [
+        { anchor: "numeric-derivation.md#numeric-derivation", quote: "The tables on this page write the number body in shorthand (`+exROOT`), but a real word is always spelled out (`zrawaxolamal`): shorthand is for free numbers only." },
+        { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "The prefix is spelled out, as every numeric prefix is: the marker `ra`, the digits `ba` `do`, then `x`." },
+      ],
       accept: ["zragexezuyol vayebel."],
       reject: ["z+3xezuyol vayebel."],
     },
@@ -314,37 +317,84 @@ export const grammar = {
       slots: [{ body: { markers: ["ra", "ro"], digits: { min: 1, max: 1 }, tails: ["wa", "wu"] } }],
       reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
-      cite: { anchor: "numeric-derivation.md#hyperbole-sense", quote: "To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digit in front) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole)." },
-      accept: ["zrabawaxazulam vayebel.", "zrabawuxadevem vayebel.", "zrobawaxoguvol vayebel."],
+      cite: [
+        { anchor: "numeric-derivation.md#hyperbole-sense", quote: "To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digit in front) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole)." },
+        { anchor: "numeric-derivation.md#hyperbole-sense", quote: "On a rank body, `wu` gives a comically early place where `wa` gives a late one." },
+        { anchor: "more-numeric-prefixes.md#part-count-with-exponent", quote: "A digit before a bare `wa` or `wu`, with no exponent digits, is the comic body of [hyperbole](numeric-derivation.md#hyperbole-sense): `zrabawaxazulam` is *a gazillion-mess*." },
+      ],
+      accept: ["zrabawaxazulam vayebel.", "zrabawuxadevem vayebel.", "zrobawaxoguvol vayebel.", "zrobawuxazulam vayebel."],
       reject: [],
     },
-    // ---- bodies the parser accepts and the page gives no reading ----
+    // ---- longer bodies (more-numeric-prefixes.md), and the bodies numeric-derivation.md adds to its own sections ----
     {
-      id: "numeric.body.manyDigits",
+      id: "numeric.body.partsLong",
       shape: "word",
-      slots: [{ body: { digits: { min: 2 } } }],
-      status: "unruled",
-      cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "A count or rank body has one digit only: `+N` / `-N` (how many parts) or `#N` (which rank)." },
-      accept: ["zragegexezuyol vayebel.", "zrobadoxobewom vayebel."],
+      slots: [{ body: { markers: ["ra"], digits: { min: 2 }, tails: [] } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "A number body before the `x` takes as many digits as a free number does." },
+      accept: ["zragegexezuyol vayebel.", "zazozon drabadoxezuyol vayebel."],
       reject: [],
     },
     {
-      id: "numeric.body.decimalPercentGroups",
+      id: "numeric.body.rankLong",
       shape: "word",
-      slots: [{ body: { decimal: true, percent: true, groups: true } }],
-      status: "unruled",
-      cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "A count or rank body has one digit only: `+N` / `-N` (how many parts) or `#N` (which rank)." },
+      slots: [{ body: { markers: ["ro"], digits: { min: 2 }, tails: [] } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "A rank past the ninth takes more digits, said one after another as in a free rank, and has the same *Nth-order* sense: `zrobadoxobewom`, with `#12`, is *a twelfth draft*." },
+      accept: ["zrobadoxobewom vayebel."],
+      reject: [],
+    },
+    {
+      id: "numeric.body.decimal",
+      shape: "word",
+      slots: [{ body: { markers: ["ra"], decimal: true } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "A decimal point in the body is `ye` after the digits to its left, as [in a free number](/digitless-exponents#exponents)." },
+      accept: ["zrabayebaxezuyol vayebel.", "zalazun dradoyezaxonom varuyol."],
+      reject: [],
+    },
+    {
       // A count's groups after the first have three digits (digitless-exponents.md#group-separator); a code's fields do not.
-      accept: ["zrabayebaxezuyol vayebel.", "zrageyoxezuyol vayebel.", "zragethemomomoxezuyol vayebel.", "zrebadothegexohahal vayebel."],
+      id: "numeric.body.groups",
+      shape: "word",
+      slots: [{ body: { groups: true } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "A body of a thousand or more is said in groups, with `the` where English writes the comma, and each group after the first has three digits." },
+      accept: ["zragethemomomoxezuyol vayebel.", "zalazun dragethemomomoxobeval vayebel.", "zrebadothegexohahal vayebel."],
       reject: [{ text: "zragethegexezuyol vayebel.", rejection: "thousandsGroup" }],
     },
     {
-      id: "numeric.body.stackedMarker",
+      id: "numeric.body.percent",
       shape: "word",
-      slots: [{ body: { markers: ["rue", "ruo"] } }],
-      status: "unruled",
-      cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "The marker gives the spoken vowel (`ra` / `ru` / `ro`, and `re` for a label)." },
-      accept: ["zruobaxezuyol vayebel.", "zruebaxezuyol vayebel."],
+      slots: [{ body: { markers: ["ra"], percent: true } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "more-numeric-prefixes.md#portion-of-a-kind", quote: "Before a root, a body closed by `yo` gives a portion of the kind: the thing is that kind to that percent, and not fully." },
+      accept: ["zrageyoxezuyol vayebel.", "zemunam grazamoyoxunugem."],
+      reject: [],
+    },
+    {
+      id: "numeric.body.rankFromEnd",
+      shape: "word",
+      slots: [{ body: { markers: ["ruo"], digits: { min: 1 }, tails: [] } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "more-numeric-prefixes.md#rank-from-the-end", quote: "To count back from the end, write the stacked marker `ruo`, written `#-`, in place of `ro`, as on a free number [from the end](stacked-markers.md#from-the-end)." },
+      accept: ["zruobaxezuyol vayebel.", "zalazun druobaxobewom varuyol."],
+      reject: [],
+    },
+    {
+      id: "numeric.body.codeBelowZero",
+      shape: "word",
+      slots: [{ body: { markers: ["rue"], digits: { min: 1 }, tails: [] } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "more-numeric-prefixes.md#label-below-zero", quote: "When the code is a number below zero (*item −1*, *room −1*), write the stacked marker `rue`, written `#_`, in place of `re`." },
+      accept: ["zruebaxezuyol vayebel.", "zazozon druebaxurahal vayebel."],
       reject: [],
     },
     {
@@ -378,13 +428,79 @@ export const grammar = {
       reject: ["zroebaxezuyol vayebel."],
     },
     {
-      // +eN, NeM, -1e, _1 + tail: exponent bodies no section lists (`zrebawaxazulam` reads as code 1 + letter w).
-      id: "numeric.body.otherExponent",
+      // +eN: `ra` + `wa` + the exponent's digits (a lone exponent group); NumberBody cannot put the digits after the tail.
+      id: "numeric.body.magnitude",
       shape: "word",
-      slots: [{ body: { tails: ["wa", "wu"] } }],
+      slots: [{ body: { markers: ["ra"], digits: { min: 1 }, tails: ["wa"] } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: [
+        { anchor: "more-numeric-prefixes.md#thousands-of-a-kind", quote: "Before a root, a bare order of magnitude says the kind is that size: `+e3xROOT` is *thousands of* the kind, taken as one thing." },
+        { anchor: "more-numeric-prefixes.md#thousands-of-a-kind", quote: "In speech the body is `ra`, then `wa`, then the exponent digit, with no `ya`." },
+        { anchor: "more-numeric-prefixes.md#thousands-of-a-kind", quote: "A kind has no ones band, so `+e0` is not a word before a root." },
+      ],
+      accept: ["zrawagexolamal vayebel.", "zazozon drawagexadowem vebal."],
+      reject: ["zrawamoxolamal vayebel."],
+    },
+    {
+      // +NeM: `ra` + `wa` / `wu` + the exponent's digits + `ya` + the count's digits; NumberBody has no field for `ya`.
+      id: "numeric.body.partsExponent",
+      shape: "word",
+      slots: [{ body: { markers: ["ra"], digits: { min: 2 }, tails: ["wa", "wu"] } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "more-numeric-prefixes.md#part-count-with-exponent", quote: "Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count." },
+      accept: ["zrawubayazaxaram vayebel.", "zalazun drawageyagexobeval vayebel."],
+      reject: [],
+    },
+    {
+      id: "numeric.body.hyperboleMinus",
+      shape: "word",
+      slots: [{ body: { markers: ["ru"], digits: { min: 1, max: 1 }, tails: ["wa", "wu"] } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "numeric-derivation.md#hyperbole-sense", quote: "A minus body is a comic deficit, huge with `wa` and tiny with `wu`." },
+      accept: ["zrubawaxazulam vayebel.", "zrubawuxazulam vayebel."],
+      reject: [],
+    },
+    {
+      // A letter is its letter name (number-markers.md#letter-codes): `_1w` is `re` `ba` `wa`. NumberBody has no field for a letter.
+      id: "numeric.body.codeLetters",
+      shape: "word",
+      slots: [{ body: { markers: ["re"] } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: { anchor: "numeric-derivation.md#label-code-sense", quote: "The code may hold letters as well as digits, spelled as in a free [letter code](/number-markers#letter-codes): each letter is said as its letter name." },
+      accept: ["zrebawaxazulam vayebel.", "zrebubadoxurahal vayebel."],
+      reject: [],
+    },
+    {
+      // Decision 3 of `numeric-prefix-bodies.md` (open): +e-0, -e0, #e0, -3e0 and -e-10 parse and no ruling covers them.
+      // NumberBody has no digit value and no place for a digit after the tail, so the fields cannot tell them from the
+      // allowed exponent rows; the witnesses do.
+      id: "numeric.body.exponentUnruled",
+      shape: "word",
+      slots: [{ body: { markers: ["ra", "ru", "ro"], digits: { min: 1 }, tails: ["wa", "wu"] } }],
       status: "unruled",
       cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "Number body: the same marker vowel and digit or digitless exponent as a free [number](/numbers), without the role letter and the ending (`grawal` → **`rawa`**)." },
-      accept: ["zrawagexolamal vayebel.", "zrawubayazaxaram vayebel.", "zrubawaxazulam vayebel.", "zrebawaxazulam vayebel."],
+      accept: ["zrawumoxolamal vayebel.", "zruwamoxolamal vayebel.", "zrowamoxolamal vayebel.", "zruwamoyagexolamal vayebel.", "zruwubamoxolamal vayebel."],
+      reject: [],
+    },
+    {
+      // Bodies the parser accepts that no page teaches and no ruling names: the taught bodies with another marker
+      // (`-22`, `#-1.1`, `-e3`, `#1.1` …) and the bare `+e-1`. Logged with decision 3 of `numeric-prefix-bodies.md`; not ruled.
+      id: "numeric.body.markerVariantsUnruled",
+      shape: "word",
+      slots: [{ body: { markers: ["ra", "ru", "ro", "ruo", "re"] } }],
+      status: "unruled",
+      cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "Number body: the same marker vowel and digit or digitless exponent as a free [number](/numbers), without the role letter and the ending (`grawal` → **`rawa`**)." },
+      accept: [
+        "zrudodoxezuyol vayebel.", "zrubayebaxezuyol vayebel.", "zrubadothemomomoxezuyol vayebel.", "zrubayoxezuyol vayebel.",
+        "zruwagexolamal vayebel.", "zruwageyagexobeval vayebel.", "zrabadowaxazulam vayebel.", "zrawubaxolamal vayebel.",
+        "zrowagexolamal vayebel.", "zrowubaxolamal vayebel.", "zrowageyagexobeval vayebel.", "zrobayebaxezuyol vayebel.",
+        "zrobayoxezuyol vayebel.", "zrobathemomomoxobewom vayebel.", "zruowaxobewom vayebel.", "zruobawaxobewom vayebel.",
+        "zrabayebawaxazulam vayebel.", "zrebayebaxurahal vayebel.",
+      ],
       reject: [],
     },
     // The open cells of unassigned-reserved.md § Numeric prefixes: the word grammar gives no word (numericBodyOk, word.peggy).
@@ -460,7 +576,7 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: ["numeric-derivation.md"],
+    judged: ["numeric-derivation.md", "more-numeric-prefixes.md"],
     noise: [
       { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", quote: "Change only the role letter to use it as a noun, verb, adjective, and so on.", why: "advice: the role letter is free, as numeric.ending holds" },
       { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", quote: "with no root, `gruwul` is the", why: "*no root* names a free number, another page's form" },
@@ -475,6 +591,12 @@ export const grammar = {
       { anchor: "numeric-derivation.md#zero-exp-prefix-by-pos", quote: "With no root, the same bodies are free numbers", why: "*no root* names a free number, another page's form" },
       { anchor: "numeric-derivation.md#label-code-sense", quote: "When the number is only an argument of an ordinary noun, prefer ordinary syntax", why: "advice: a choice between two accepted forms" },
       { anchor: "numeric-derivation.md#hyperbole-sense", quote: "With no root, the same bodies are free numbers: `hrobawal` is the clause adverb", why: "*no root* names a free number, another page's form" },
+      { anchor: "more-numeric-prefixes.md#more-numeric-prefixes-page", quote: "a size with no count, such as *thousands*", why: "the page's outline; *no count* names the bare order of magnitude, which numeric.body.magnitude holds" },
+      { anchor: "more-numeric-prefixes.md#thousands-of-a-kind", quote: "English *thousands of* gives a size and no count.", why: "describes English, not a form" },
+      { anchor: "more-numeric-prefixes.md#thousands-of-a-kind", quote: "A free number does that with a bare order of magnitude, an exponent with no other digits", why: "*no other digits* names a free number, another page's form" },
+      { anchor: "more-numeric-prefixes.md#portion-of-a-kind", quote: "English *half-truth* names something that is a kind only in part.", why: "describes English, not a form" },
+      { anchor: "more-numeric-prefixes.md#portion-of-a-kind", quote: "which gives the shape of a kind and no amount", why: "a reading claim; no form is ruled out" },
+      { anchor: "more-numeric-prefixes.md#label-below-zero", quote: "When the number is only an argument of an ordinary noun, prefer the free label after the noun.", why: "advice: a choice between two accepted forms" },
     ],
     pending: [],
   },

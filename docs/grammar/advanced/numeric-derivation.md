@@ -30,7 +30,7 @@ To name a kind of thing by a number idea, put a [number](/numbers) body in front
 The first section gives the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A one-digit body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
 
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
-<!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. A count or rank body has one digit (`+N` / `-N` parts, `#N` rank); a label body `_N` has the code's digits; marker vowels `ra` / `ru` / `ro` / `re`. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
+<!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Count body `+N` / `-N` = how many parts, rank body `#N` = which rank; the count bodies on this page have one digit; a label body `_N` has the code's digits; marker `ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for a label. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
@@ -106,9 +106,11 @@ The letters between the number and the root are the seam. A plain `x` means the 
 >
 > "Azozon sees a roughly three-part dialogue."
 
-A count or rank body has one digit only: `+N` / `-N` (how many parts) or `#N` (which rank). A label body has as many digits as the code (`zrebadoxurahal` *room-12*). The marker gives the spoken vowel (`ra` / `ru` / `ro`, and `re` for a label).
+A count body `+N` / `-N` says how many parts the kind has, and a rank body `#N` says which rank it holds. The count bodies on this page have one digit. A label body has as many digits as the code (`zrebadoxurahal` *room-12*). The marker gives the spoken vowel, as on a free number: `ra` for `+`, `ru` for `-`, `ro` for `#`, and `re` for a label.
 
 The finished word behaves as a content word. A numeric-prefix noun takes plural `-x` at the end as usual: `zragexezuyolx` ([plurality](/plurality)). Stress falls on its first syllable (*zra* in `zragexezuyol`), where on a free number it falls on the last digit. In a hosted `bl-` word the `l` is syllabic before `r`, as on a hosted number: `blragexezuyol`.
+
+The role letter may be `/th/` too. `thragexezuyol` is a stance word, read as a stance word on a plain root is ([speech manner](/speech-manner#speech-manner)), with the three-part kind where that word has its root.
 
 ### A kind at its limit: essence, grain, first or final form {#limit-polarity-stage}
 <!-- Agent summary: Digitless body + `x` + ROOT = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra` / `ru` / `ro` + `wa` or `wu`; marker alone: `ra` multi-, `ru` de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
@@ -201,7 +203,7 @@ The last pair has no `wa` or `wu`. `ra` alone is *more than one* with the number
 <a id="quasi"></a>
 <a id="quasi-root"></a>
 <a id="quasi-n"></a>
-<!-- Agent summary: `-e-xROOT` (spelled `ruwu` + `x`) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection. No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
+<!-- Agent summary: `-e-xROOT` (spelled `ruwu` + `x`) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend). No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
@@ -234,9 +236,11 @@ Change only the role letter to use it as a noun, verb, adjective, and so on.
 | **`/z/` `/d/` `/b/`** (noun) | a quasi-entity | `zruwuxahuyayel`: *a quasi-friend*; `druwuxubemum`: *a quasi-melancholy* |
 | **`/v/`** (verb) | to treat as quasi- / as-if that kind | `vruwuxahuyayel`: *to quasi-befriend* / treat as friend-shaped |
 | **`/ɡ/`** (adjective) | *quasi-* (ascribed) | `gruwuxezazem`: *quasi-official* |
+| **`gl-`** (adjective before its noun) | *quasi-* (ascribed to the next noun) | `glruwuxezazem zahuyayel`: *a quasi-official friend* |
 | **`/h/`** (adverb) | under quasi- framing | `hruwuxezazem`: *quasi-officially* |
 | **`/w/`** (extra detail) | host graded as quasi- | `wruwuxubemum gubemum`: *quasi-melancholy* |
 | **`/y/`** (interjection) | *Quasi-!* / *As if that kind!* | `yruwuxahuyayel` |
+| **`/x/`** (topic) | the quasi kind as the topic | `xruwuxahuyayel`: *now, about a quasi-friend* |
 
 **Compare with:** with no root, `gruwul` is the [just short](special-values.md#just-short) amount, and `vruwul` / `thruwul` / `yruwul` / `xruwul` are that number as a verb, stance, interjection, or discourse word. Before a root, `-e-xROOT` gives a *quasi-* version of that kind.
 
@@ -436,7 +440,7 @@ The role letters work as on the other rank prefixes: `/z/` is a disqualified kin
 
 ### Which rank the kind holds (`#N`) {#ordinal-digit-morphs-n}
 <a id="ordinal-digit-morphs"></a>
-<!-- Agent summary: `#NxROOT` (spoken `ro` + digit) = which rank the kind holds, not which item is Nth. `zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts). `#1` first-class, `#2` secondary, `#3` tertiary, `#4` to `#9` Nth-order, `#0` zeroth-order. A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated. Lacks N parts → `-N`. A code with several digits → free `g#12` or the label marker `_`. Any role letter: `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`. `_N` = which code. -->
+<!-- Agent summary: `#NxROOT` (spoken `ro` + digit) = which rank the kind holds, not which item is Nth. `zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts). `#1` first-class, `#2` secondary, `#3` tertiary, `#4` to `#9` Nth-order, `#0` zeroth-order. A rank past the ninth takes more digits, same Nth-order sense: `#12xROOT` = `ro` + `ba` `do` (`zrobadoxobewom` a twelfth draft). A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated. Lacks N parts → `-N`. Digits that are a code, not a rank → the label marker `_`. Any role letter: `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`. `_N` = which code. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
@@ -469,7 +473,7 @@ The plus body `+1` is a third thing. `ra` with one says how many parts the kind 
 >
 > "Alazun writes a single draft."
 
-`#N` names a stage between the digitless ends `#e-` (first form) and `#e` (final form); `#0e` is [rank annihilated](#rank-annihilated-morph), the wiped rank of a disqualified kind. For *lacks N parts*, use the minus body `-N`. For a code with several digits, use free `g#12` or the label marker `_`.
+`#N` names a stage between the digitless ends `#e-` (first form) and `#e` (final form); `#0e` is [rank annihilated](#rank-annihilated-morph), the wiped rank of a disqualified kind. For *lacks N parts*, use the minus body `-N`. When the digits are a code and not a rank, use the label marker `_`.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -479,7 +483,7 @@ The plus body `+1` is a third thing. `ra` with one says how many parts the kind 
 | **`#4xROOT`** … **`#9`** | Nth-order / Nth-place form | `zrozaxoharem`: *fifth-order harmony* (as a kind) | **#N** = Nth place on the kind |
 | **`#0xROOT`** | zeroth-order / pre-rank / unranked form | `zromoxaborom`: *a zeroth-order calculation* | **#0** = the rung before ranking starts |
 
-The first three ranks have English words of their own: *first-class*, *secondary*, *tertiary*. From `#4` to `#9` the sense is *Nth-order* with that digit, as in `zrozaxoharem`, *fifth-order harmony*. `#0` is the rung before ranking starts.
+The first three ranks have English words of their own: *first-class*, *secondary*, *tertiary*. From `#4` to `#9` the sense is *Nth-order* with that digit, as in `zrozaxoharem`, *fifth-order harmony*. A rank past the ninth takes more digits, said one after another as in a free rank, and has the same *Nth-order* sense: `zrobadoxobewom`, with `#12`, is *a twelfth draft*. `#0` is the rung before ranking starts.
 
 **Not the same job as:** `+1` / `+2` (singleton / dual). `#1` is premiere-place, and `#2` is secondary. `#0` is a zeroth rung, and `#0e` is rank annihilated / disqualified.
 
@@ -499,7 +503,7 @@ The role letter works as on the other prefixes. Two rows also give the free numb
 **Related form:** `_N` says which code, and free `g#N` says which item in the current series.
 
 ### Label / code sense (`_`) {#label-code-sense}
-<!-- Agent summary: `_NxROOT` = item #N: the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
+<!-- Agent summary: `_NxROOT` = item #N: the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). A code may hold letters, each said as its letter name, as in a free letter code: `_b12xROOT` = `re` `bu` `ba` `do` (`zrebubadoxurahal` room-B12). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
@@ -521,6 +525,7 @@ When English makes a code part of what a thing is (*sample #1*, *room 12* as a k
 |--------|-----|---------|-----|
 | **`_xROOT`** | ROOT as something that **bears a code** (taggable unit; code unnamed) | `zrexubewal`: *a coded sample* / *a sample-as-ID* | **`_`** = catalog stamp, digits not yet filled |
 | **`_NxROOT`** | **sample / item #N**: the code is part of the kind | `zrebaxubewal`: *sample #1*; `zrebadoxurahal`: *room-12* as a coded kind; `brebadoxurahal`: *room-12* as `/b/` | the digits **are** the name, not a count |
+| **`_b12xROOT`** | a code with a letter in it | `zrebubadoxurahal`: *room-B12* as a coded kind | a letter is said as its letter name |
 
 Use `_NxROOT` when the code is part of the concept (specimen ID, SKU, protocol code). When the number is only an argument of an ordinary noun, prefer ordinary syntax, with the label as a free number after the noun. Here is room 12 both ways, first as a coded kind and then as a room with a number:
 
@@ -540,10 +545,12 @@ Use `_NxROOT` when the code is part of the concept (specimen ID, SKU, protocol c
 
 With no digits after the marker, `_xROOT` is a thing that bears a code, with the code unnamed: `zrexubewal` is *a coded sample*. To cite a numbered point in the conversation, use free `x_…`. To dial or enter a code, use free `v_…`.
 
+The code may hold letters as well as digits, spelled as in a free [letter code](/number-markers#letter-codes): each letter is said as its letter name. So `_b12` is `re` `bu` `ba` `do`, and `zrebubadoxurahal` is *room-B12*.
+
 Digitless `+` / `-` / `#` on ROOT say *what the kind is*, and digitless `_` says *how the catalog names it*.
 
 ### Hyperbole sense (`+1e` / `#1e`) {#hyperbole-sense}
-<!-- Agent summary: Mantissa + digitless exponent before `x` + ROOT = comic exaggeration of the kind; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
+<!-- Agent summary: Mantissa + digitless exponent before `x` + ROOT = comic exaggeration of the kind; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Other signs as in free hyperbole: `-1exROOT` minus-gazillion-, a comic deficit (`zrubawaxazulam`), `-1e-xROOT` minus-gazillionth- (`zrubawuxazulam`), `#1e-xROOT` umpteenth-first, a comic early rank (`zrobawuxazulam`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
@@ -569,8 +576,13 @@ With `ba`, the digit one, before the `wa`, the body is the comic huge amount: `z
 | **`+1exROOT`** | *gazillion-ROOT* (comic huge) | `zrabawaxazulam`: *a gazillion-mess* | **1e** = one × unbounded: comic huge |
 | **`+1e-xROOT`** | *gazillionth-ROOT* (comic tiny) | `zrabawuxadevem`: *a gazillionth-of-a-chance* | **1e-** = one × unbounded tiny |
 | **`#1exROOT`** | *umpteenth-ROOT* (comic late rank) | `zrobawaxoguvol`: *an umpteenth climb* (as a kind) | **#1e** = unbounded place: “umpteenth” |
+| **`-1exROOT`** | *minus-gazillion-ROOT* (comic deficit) | `zrubawaxazulam`: *a minus-gazillion mess* | **-1e** = the comic huge amount, below zero |
+| **`-1e-xROOT`** | *minus-gazillionth-ROOT* (comic tiny deficit) | `zrubawuxazulam`: *a minus-gazillionth of a mess* | **-1e-** = the comic tiny amount, below zero |
+| **`#1e-xROOT`** | *umpteenth-first ROOT* (comic early rank) | `zrobawuxazulam`: *an umpteenth-first mess* | **#1e-** = a place comically near the start |
 
-A way to remember the three rows: each is a limit body with the mantissa added. `+1e` sits beside `+e`, `+1e-` beside `+e-`, and `#1e` beside `#e`.
+The last three rows use the other signs, as free hyperbole does. A minus body is a comic deficit, huge with `wa` and tiny with `wu`. On a rank body, `wu` gives a comically early place where `wa` gives a late one.
+
+A way to remember the rows: each is a limit body with the mantissa added. `+1e` sits beside `+e`, `+1e-` beside `+e-`, and `#1e` beside `#e`.
 
 With no root, the same bodies are free numbers: `hrobawal` is the clause adverb *for the gazillionth time*. As a prefix, `zrobawaxayam` is a noun kind, *an umpteenth co-participation*.
 
