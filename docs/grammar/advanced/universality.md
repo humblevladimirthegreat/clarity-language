@@ -13,6 +13,61 @@ Inbound links: npm run page-refs -- universality.md
 ### Mood on one adjective
 <a id="mood-on-adjective"></a>
 <!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 5 (src/grammar/knowing/moods.ts)
+form wevum = MEMORY | no job | set overlay.evidential
+form wevul = MEMORY.strong | no job | set overlay.evidential
+form wevur = MEMORY.weak | no job | set overlay.evidential
+form wugem = LIVE | no job | set overlay.evidential
+form wugel = LIVE.strong | no job | set overlay.evidential
+form wuger = LIVE.weak | no job | set overlay.evidential
+form wubom = PATTERN | no job | set overlay.evidential
+form wubol = PATTERN.strong | no job | set overlay.evidential
+form wubor = PATTERN.weak | no job | set overlay.evidential
+form weyom = CLUES | no job | set overlay.evidential
+form weyol = CLUES.strong | no job | set overlay.evidential
+form weyor = CLUES.weak | no job | set overlay.evidential
+form wanam = DEDUCED | no job | set overlay.evidential
+form wanal = DEDUCED.strong | no job | set overlay.evidential
+form wanar = DEDUCED.weak | no job | set overlay.evidential
+form webam = REPORTED | no job | set overlay.evidential
+form webal = REPORTED.strong | no job | set overlay.evidential
+form webar = REPORTED.weak | no job | set overlay.evidential
+form wabem = INTUITION | no job | set overlay.evidential
+form wabel = INTUITION.strong | no job | set overlay.evidential
+form waber = INTUITION.weak | no job | set overlay.evidential
+form waram = RESIDUE | no job | set overlay.residue
+form welam = FORMER | no job | set overlay.formerClimate
+form womam = MAY | no job | set overlay.may
+form womal = MAY-find-out | no job | set overlay.may
+form womar = MAY-who-knows | no job | set overlay.may
+form weyum = NOTIONAL | no job | set overlay.notional
+form weyur = NOTIONAL-suppose | no job | set overlay.notional
+form weyul = NOTIONAL-rehearse | no job | set overlay.notional
+row overlay.evidential.w | word | allowed | each member of overlay.evidential
+  slot: w {overlay.evidential}
+  reads: frame:stance | family stance | reach adjective | key overlay:evidential:w
+  also cites: universality.md#mood-on-one-adjective
+  accept: zazozon dahobal w{member} gerulol vayebel.
+row overlay.aram.w | word | allowed
+  slot: w root aram {overlay.residue}
+  reads: frame:residue | family residue | reach adjective | key overlay:residue:w
+  accept: zazozon waram gadamul vowurol.
+row overlay.elam.w | word | allowed
+  slot: w root elam {overlay.formerClimate}
+  reads: frame:residue | family residue | reach adjective | key overlay:former_climate:w
+  accept: zazozon dahobal welam gerulol vayebel.
+row overlay.may.w | word | allowed | each member of overlay.may
+  slot: w {overlay.may}
+  reads: frame:stance | family stance | reach adjective | key overlay:may:w
+  also cites: universality.md#mood-on-one-adjective
+  accept: zazozon dahobal w{member} gerulol vayebel.
+  reject: zazozon dahobal wohevem womal gerulol vayebel. (unpickedEnding)
+row overlay.notional.w | word | allowed | each member of overlay.notional
+  slot: w {overlay.notional}
+  reads: frame:notional | family notional | reach adjective | key overlay:notional:w
+  accept: zazozon dahobal w{member} gerulol vayebel.
+-->
 
 English can hedge or source one description inside a sentence: *a hat that I remember as red*, *still tired*. In Ageben the mood words, which say how you know something or how it stands, cover the whole sentence: the `/th/` words MAY and the channels, [NOTIONAL](/notional#notional), and the `/h/` words [RESIDUE and FORMER](/residue-and-former#residue). When one applies only to a single `/ɡ/` adjective, put the same word on `/w/` right before that adjective instead, and it covers that adjective, not the rest of the sentence. The word is spelled as before apart from its first letter: `thevum` becomes `wevum`, and `haram` becomes `waram`.
 

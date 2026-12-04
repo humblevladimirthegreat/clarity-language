@@ -16,12 +16,23 @@ This page teaches one word on `/h/` for who has a say over an act, and what they
 ### Say words: permission, requirement, consent {#say-words}
 <!-- Agent summary: say word = one `/h/` word for who has a say over an act and what they say. Shape, in order: `h` + `w` (closed word, no root) + reach vowel (`u` this stretch of doing) + whose say (`v` someone over the act and outside it; `z` the doer; `d` the one it's done to; `b` the recipient) + answer (`a` yes, allow; `u` no, forbid; `o` require, ask for; `e` their call) + ending (`-l` a rule or a binding agreement; `-m` a person said so; `-r` nobody said: tolerated, assumed, customary). `zazozon vowurol hwuvam.` = Azozon may walk, I'm allowing it; `zazozon vowurol hwuvum.` = may not, I'm forbidding it. A say word states the say, not the act: `hwuvam` allows the walk and leaves open whether Azozon walks. Ending unknown → `-m`. Reach unknown → `u` (this act is the smallest reach, so it claims the least). Needs no channel; covers the whole clause, like an intention adverb. Beside an if / because / maybe / contrary to in the clause, the earlier of the two covers the later. Say word first → it allows or forbids the whole thought, and says nothing about a part of it alone (`hwuvam zazozon vowurol thohem blerulal.` = I allow this: Azozon walks if it rains). Say word after → the other word covers it (`zazozon vowurol thohem blerulal hwuvam.` = if it rains, Azozon may walk; `zazozon thomam vowurol hwuvam.` = maybe Azozon is allowed to walk). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 1 (src/grammar/knowing/say.ts)
+rows: 3 (src/grammar/knowing/say.ts)
 family say | seat body | order text | forms wordFamily:say/clause
   covers: say (premises bare)
   composes with: holder, stance.may
   in a short reply: carried
   boundary: outerFrames
+row retiredDeonticRoot | predicate | closed | rejects retiredDeonticRoot
+  slot: th !-n
+  predicate: enforceRetiredWord (kept as code)
+  decision: D-46
+  advice: Permission, a ban and a requirement are say words on `/h/` (`hwuvam`, `hwuvul`, `hwuvom`).
+  accept: zazozon vowurol hwuvam.
+  reject: zazozon tholom vowurol.
+row reserved.sayN | word | open
+  slot: h -n
+  note: `-n` on a say word has no reading yet, as on other closed families.
+  reject: zazozon vowurol hwuvan.
 -->
 
 English *may*, *must*, *may not*, and *they agreed* each say that someone has a say over an act. Ageben puts that in one **say word** on `/h/`, and the word says whose say it is as well as what they said. You can then say who allows or demands an act, not only that it is allowed.
@@ -61,6 +72,16 @@ When the clause also has an *if*, a *because*, a *maybe* or a *contrary to*, the
 ### Someone over the act (`v`) {#permission}
 <a id="requirement"></a>
 <!-- Agent summary: `v` = the say of someone outside the act: a rule (`-l`), a person with the standing to decide (`-m`), custom (`-r`). On `-m` that person is the speaker, unless a `bl-` word right after names someone else: `zazozon vowurol hwuvam blalazun.` = Alazun lets Azozon walk. Answers × endings: `hwuval` / `hwuvam` / `hwuvar` allow; `hwuvul` / `hwuvum` / `hwuvur` forbid; `hwuvol` / `hwuvom` / `hwuvor` require (`hwuvor` = is supposed to); `hwuvel` / `hwuvem` / `hwuver` optional, up to you. A requirement gives permission (`hwuvol` → `hwuval`; same for `hwuvom`, `hwuvor`); a ban takes it away (`hwuvul` → not `hwuval`). Speaker in the clause: the speaker's own say is their part, not `v`, so a bare `v` on `-m` has no reading; name whose demand: `zuwen vowurol hwuvol.` (rules), `zuwen vowurol hwuvom blalazun.` (a person), `zuwen vowurol hwuvor.` (custom), `zuwen vowurol hwuzom.` (yourself). Ask permission under ask, where the speaker may be in the clause: `yem zuwen vehohel hwuvam.`; grant with `yael.` Not prescription `the` (ought, for a named sake), not a command `yol` (the speaker telling the listener now), not ability; *Can I sit?* asking leave = say word under ask. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/knowing/say.ts)
+row saySpeaker | predicate | closed | rejects saySpeaker
+  slot: h -m
+  predicate: enforceSaySpeaker (kept as code)
+  decision: D-46
+  advice: The speaker's own say is their part (`hwuzom`); else name whose say it is: the rules (`hwuvol`), a person (`hwuvom` with a `bl-` word), or custom (`hwuvor`).
+  accept: zazozon vowurol hwuvam.
+  reject: zuwen vowurol hwuvam.
+-->
 
 English *may* and *must* often report the say of someone outside the act: a rule, a person with the standing to decide, or custom. Ageben marks that say with `v`, and the ending says which of the three it is. On `-m` that person is the speaker, as in `zazozon vowurol hwuvam.` (*Azozon may walk; I'm allowing it*), unless a `bl-` word right after names someone else.
 
@@ -137,6 +158,21 @@ To ask for permission, put the clause under [ask](/questions#question), with `ye
 
 ### Someone in the act: consent (`z` / `d` / `b`) {#consent}
 <!-- Agent summary: consent = the say of someone in the act; write their role letter in the clause: `d` the one it's done to, `b` the recipient, `z` the doer; no `bl-` word. `zazozon dalazun vayebel hwudam.` = Alazun agreed to Azozon looking at them; `zazozon dalazun vayebel hwuvam.` = the speaker allows it, from outside. The say word states the say, not the act; to state the act as well, say the plain sentence first: `zazozon dalazun vayebel. zazozon dalazun vayebel hwudam.` Answers: `hwudam` agreed, `hwudum` refused, `hwudom` at their request, `hwudem` their call; `z`: `hwuzam` lets themself (suggests a reluctance overcome), `hwuzum` won't let themself, `hwuzom` makes themself, `hwuzem` own free choice; `b` likewise (`hwubam`). `e` = up to them, neither allowed, forbidden nor required; no answer yet → no vowel, ask: `yem zazozon vayebel dalazun hwudam.` Ending = how binding: `-l` binding agreement, signed on in advance, withdrawing has terms (`hwudal`, `hwudol` owed it, `hwudel`); `-m` a yes they can take back at any time; `-r` a yes nobody said, assumed (`hwudar`, `hwudor` they'd want it, `hwuzer`). `hwuzor` = unspoken should; `hwuzol` = self-set rule, a policy toward yourself, not a promise; `hwuzal` = vow, said to someone a promise: `zuwen vowurol hwuzal.`; `hwuzam` = I'll do it, can back out; `hwuzar` no promise. Check in: `yem zuwen vezuyol bawan hwubam.` The letter names whoever holds that role in this clause; the say never passes on: an owner or the person a work is about, inside a phrase (`om bawan`), has no role → `v` + pair reach `e` + `bl-` word: `hwevam blawan` (`hweval` signed on, `hwevar` assumed); both yeses can be said: `zuwen dodozel om balazun vowurol hwudar hwevam blalazun.` A parent's yes ≠ the child's: `hwudam` the son's, `hwuvam blalazun` the parent's. Verb that puts the owner in the clause (`vageral`) → their own letter. No `-x`: a group's say comes from a group in the clause. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/knowing/say.ts)
+row sayHost | predicate | closed | rejects sayHost
+  slot: h
+  predicate: enforceSayHost (kept as code)
+  decision: D-78
+  advice: The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`).
+  also cites: permission-consent.md#say-reach
+  accept: zazozon vowurol hwevam blalazun.
+  reject: zazozon vowurol hwudam blalazun.
+row reserved.sayPlural | word | open | rejects pluralOnPos
+  slot: h
+  note: A group's say comes from a group in the clause, and no other reading is guessable.
+  reject: zazozon vowurol hwuvamx.
+-->
 
 English *they agreed* reports **consent**: the say of someone *in* the act, the one it is done to, told or given to, or done by. In Ageben, write the role letter that person has in the clause: `d` the one it's done to, `b` the recipient, `z` the doer. They are already in the clause, so the say word needs no `bl-` word. You can then report the yes of someone in the act apart from any outside permission.
 

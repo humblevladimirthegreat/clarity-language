@@ -101,6 +101,10 @@ Sake words cannot follow `uom`: to say an act goes against someone's interest, p
 
 ### Say words after `uom` {#contrary-to-say}
 <!-- Agent summary: `uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim: `zazozon vowurol hwuvul.` = the rules forbid Azozon to walk; `zazozon vowurol uom hwuvul.` = Azozon walks against the rules; `zazozon vezuyol balazun uom hwubum.` = Azozon tells Alazun, against Alazun's will (Alazun said no). No say word with answer `a` after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`. Answer `e` (their call) sets nothing to go against either. A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/knowing/say.ts)
+pair say over contrary: data-driven
+-->
 
 English *against the rules* and *against their will* say the event breaks a rule or someone's refusal. A [say word](/permission-consent#say-words) is a single `/h/` word that says who has a say over an act and what they say. Put `uom` right before the say word for that rule or refusal.
 
