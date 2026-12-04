@@ -21,7 +21,7 @@ You start without `AGENTS.md`, as a process or as a subagent; these are the part
 - Never link to a page under `docs/proposals/`; name it by filename in backticks. Move a tracked file with `git mv`.
 - Files under `tmp/` go in a tier folder; scratch scripts go in `tmp/scratch/`. When a result says *Output too large … saved to*, grep or slice that file. List a long file's headings with `npm run -s outline -- <file>` and read ranges.
 - A parser change ships with its grammar edit: a unit that changes what the parser accepts, rejects, or how it reads a form also edits the owning grammar page (plus `unassigned-reserved.md` for a newly rejected spelling), and classifies any new construction in the classification table of `docs/meta/interpreter.md`, in the same change.
-- Before briefing a unit whose kind is in `AGENTS.md`'s *Procedures* table (grep it), name that procedure file in the brief for the worker to read first.
+- Name in each brief the procedure file and headings on the unit's agent line, for the worker to read first. When the plan's agent lines name none, print `AGENTS.md`'s *Procedures* table with `sed -n '/^### Procedures/,/^## /p' AGENTS.md` (one call; don't grep for it) and take the file the unit's task names.
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s); if it still fails, stop and report it.
 

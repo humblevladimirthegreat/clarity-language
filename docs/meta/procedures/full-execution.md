@@ -46,21 +46,16 @@ A run goes in a checkout of its own, so the main checkout stays free for other w
 ## Usage gate
 <a id="usage-gate"></a>
 
-The 5-hour and 7-day usage windows are account-wide: every session, subagent, and claude.ai chat counts toward them. Before each phase the runner reads them with `npm run usage-window -- --label "before name.md phase N"`, with the phase's name from the plan. That makes one minimal haiku call, under $0.001, and saves the reading to `tmp/state/rate-limits.jsonl`. After each phase it runs the same command with `after` in place of `before`. `npm run usage-window -- --deltas` then lists what each phase cost in both windows.
+The 7-day usage window is account-wide: every session, subagent, and claude.ai chat counts toward it. Before each phase the runner reads it with `npm run usage-window -- --label "before name.md phase N"`, with the phase's name from the plan. That makes one minimal haiku call, under $0.001, and saves the reading to `tmp/state/rate-limits.jsonl`. After each phase it runs the same command with `after` in place of `before`. `npm run usage-window -- --deltas` then lists what each phase cost in the window.
 
-**Forecast.** The next phase's cost is its unit count times the cost of a unit, plus a quarter for margin. The cost of a unit is the median of (phase delta ÷ the phase's units) over this run's finished phases, or over earlier full runs in `--deltas` when this run has none. A delta marked *window reset* doesn't count. With no history at all, assume a phase costs 5 points of the 5-hour window and 1 of the 7-day window.
+**Forecast.** The next phase's cost is its unit count times the cost of a unit, plus a quarter for margin. The cost of a unit is the median of (phase delta ÷ the phase's units) over this run's finished phases, or over earlier full runs in `--deltas` when this run has none. A delta marked *window reset* doesn't count. With no history at all, assume a phase costs 1 point of the 7-day window.
 
-**Limits.** Start the phase only when both hold:
+**Limit.** Start the phase only when current use plus the forecast stays under **99%** of the 7-day window.
 
-- 5-hour window: current use plus the forecast stays under **95%**
-- 7-day window: current use plus the forecast stays under **99%**
-
-When a limit would be crossed:
+When the limit would be crossed:
 
 | Case | Runner |
 |------|--------|
-| 5-hour limit, and this is the last phase (a split phase's remainder counts) | Waits until the window's `resets_at`, then reads again and starts. While waiting it wakes every 45 minutes (a background `sleep 2700`) so the prompt cache stays warm. |
-| 5-hour limit, more than one phase left | Stops the run for human review, so costs can't run away. |
 | 7-day limit | Stops the run for human review. |
 | The reading fails or has no windows | Stops the run before the phase. A guess near the limit is the overrun the gate exists to prevent. |
 
