@@ -22,6 +22,10 @@ const LOSES: readonly (readonly [string, RegExp])[] = [
   ["de- / un-", /^-$/],
   ["wiped, and every zero × exponent wipe", /^\+0(?:e-?\d*)?$/],
   ["the wiped rank", /^#0e$/],
+  // Neither list names these two parsed bodies; decided by agent (review later, medium): no `head` fact, so a
+  // magnitude below one (`+e-N`) or a minus magnitude (`-eN`) never answers for its root.
+  ["a magnitude below one", /^\+e-\d+$/],
+  ["a minus magnitude", /^-e\d+$/],
 ];
 
 /** Bodies that keep the kind. A body on neither list keeps nothing. */
