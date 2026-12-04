@@ -32,23 +32,19 @@ The first section gives the word shape. The digitless bodies come next: they say
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
 <!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. A count or rank body has one digit (`+N` / `-N` parts, `#N` rank); a label body `_N` has the code's digits; marker vowels `ra` / `ru` / `ro` / `re`. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 7 (src/grammar/numeric-prefixes.ts)
+rows: 6 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
   slot: z|d|b|v|g|w|h|th|y|x
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:* seam:* ((ROOT:* x:*))* ROOT:* ending:* plural:*?
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zrawaxolamal vayebel.
   reject: zragexal vayebel.
 row numeric.approx | word | allowed
   slot: +mx
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#numeric-derivation
   accept: zazozon dragemxezuyol vayebel.
   reject: zragelxezuyel vayebel.
-row numeric.letterTh | word | unruled
-  slot: th
-  reads: structure | key lexReading:number:th
-  accept: zazozon thragexezuyol vayebel.
 row numeric.body.manyDigits | word | unruled
   slot: *
   accept: zragegexezuyol vayebel.
@@ -120,38 +116,38 @@ The finished word behaves as a content word. A numeric-prefix noun takes plural 
 rows: 8 (src/grammar/numeric-prefixes.ts)
 row numeric.body.infinity | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense
   accept: zrawaxolamal vayebel.
 row numeric.body.grain | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zrawuxolamal vayebel.
 row numeric.body.void | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zruwaxevemul vayebel.
 row numeric.body.quasi | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zruwuxahuyayel vayebel.
 row numeric.body.origin | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zrowuxolamal vayebel.
 row numeric.body.telos | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zrowaxonom vayebel.
   reject: zrowoxolamal vayebel.
 row numeric.body.poly | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage
   accept: zraxehaham vayebel.
 row numeric.body.de | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#limit-polarity-stage
   accept: zazozon vruxonom.
 -->
@@ -210,7 +206,7 @@ The last pair has no `wa` or `wu`. `ra` alone is *more than one* with the number
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#quasi-with-a-number-of-parts
   accept: zruwudoxewum vayebel.
 -->
@@ -276,7 +272,7 @@ For a zero-shaped quasi, use `-0xROOT` (anti-null, a kind that will not zero) or
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.parts | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0
   accept: zragexezuyol vayebel.
 -->
@@ -363,7 +359,7 @@ With an `m` before the `x`, the approximate seam, the wipe is only approximate: 
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zazozon vramowaxodoram.
   reject: zrumowadoxaram vayebel.
 -->
@@ -424,7 +420,7 @@ The role letter says what the total wipe applies to, as it does for `+0`.
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankWiped | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zromowaxamahum vayebel.
 -->
 
@@ -445,7 +441,7 @@ The role letters work as on the other rank prefixes: `/z/` is a disqualified kin
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zazozon drobaxobewom vayebel.
 -->
 
@@ -508,7 +504,7 @@ The role letter works as on the other prefixes. Two rows also give the free numb
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#label-code-sense
   accept: zrexubewal vayebel.
 -->
@@ -552,7 +548,7 @@ Digitless `+` / `-` / `#` on ROOT say *what the kind is*, and digitless `_` says
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
   slot: *
-  reads: structure | key lexReading:number
+  reads: label | key xFamily:numeric
   accept: zrabawaxazulam vayebel.
 -->
 
