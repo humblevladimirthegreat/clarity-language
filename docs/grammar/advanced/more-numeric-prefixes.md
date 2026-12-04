@@ -3,6 +3,14 @@ band: advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Sections named by data:
+- #more-numeric-prefixes-page: 1 grammar row cite (src/grammar/)
+- #longer-part-count: 4 grammar row cites (src/grammar/)
+- #part-count-with-exponent: 2 grammar row cites (src/grammar/)
+- #thousands-of-a-kind: 5 grammar row cites (src/grammar/)
+- #portion-of-a-kind: 3 grammar row cites (src/grammar/)
+- #rank-from-the-end: 1 grammar row cite (src/grammar/)
+- #label-below-zero: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-numeric-prefixes.md
 -->
 
