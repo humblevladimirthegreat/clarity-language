@@ -93,9 +93,9 @@ Source: [numeric-derivation.md](/numeric-derivation).
 <!-- generated:unassigned-rows numeric-prefixes -->
 - **closed ([D-58](design-decisions.md)):** Write the number body first and the kind last, joined by `x` (`zragexezuyel`). Spellings: `zolamalrawal vayebel.`; parser: no word. Row `numeric.rootFirst`.
 - **closed ([D-57](design-decisions.md)):** Plain `x` already spells an exact number (`zragexezuyel`). Spellings: `zragelxezuyel vayebel.`; parser: no word. Row `numeric.seamLx`.
-- **open:** A named or resumed number inside a kind has no job yet. Spellings: `zragenxezuyel vayebel.`, `zragerxezuyel vayebel.`; parser: no word. Row `numeric.seamNxRx`.
-- **open:** A stem is at least three letters, so this is no numeric prefix, and no other reading is guessable. Spellings: `zragexal vayebel.`, `zragemxal vayebel.`; parser: no word. Row `numeric.oneVowelStem`.
-- **open:** Not guessable which piece the number or the hook would cover; a separate word says it. Spellings: `zragexezuyethel vayebel.`, `zragexezuyexal vayebel.`, `guexragexezuyel zazozon vayebel.`, `zragexuexavuvul vayebel.`, `zwazragexezuyel vayebel.`; parser: no word. Row `numeric.nesting`.
+- **open:** A named or resumed number inside a kind has no job yet. Join the number body with plain `x` for an exact number (`zragexezuyol`), or with `mx` for an approximate one (`zragemxezuyol`). Spellings: `zragenxezuyel vayebel.`, `zragerxezuyel vayebel.`; parser: no word. Row `numeric.seamNxRx`.
+- **open:** A stem is at least three letters, so this is no numeric prefix, and no other reading is guessable. Put a whole content root, `V(CV)+`, after the seam (`zragexezuyol`). Spellings: `zragexal vayebel.`, `zragemxal vayebel.`; parser: no word. Row `numeric.oneVowelStem`.
+- **open:** Not guessable which piece the number or the hook would cover; a separate word says it. Keep the numeric prefix a word of its own (`zragexezuyol`), and say the reach, the ability, the hook or the role in a separate word. Spellings: `zragexezuyethel vayebel.`, `zragexezuyexal vayebel.`, `guexragexezuyel zazozon vayebel.`, `zragexuexavuvul vayebel.`, `zwazragexezuyel vayebel.`; parser: no word. Row `numeric.nesting`.
 - **open:** Percentage points (`yu`) before a kind have no job yet. Spellings: `zrageyuxezuyol vayebel.`; parser: no word. Row `numeric.body.percentPoints`.
 - **open:** A plus-or-minus body (`rua`) before a kind has no job yet. Spellings: `zruabaxezuyol vayebel.`; parser: no word. Row `numeric.body.plusMinusMarker`.
 - **open:** A calendar-ordinal body (`roe`) before a kind has no job yet. Spellings: `zroebaxezuyol vayebel.`; parser: no word. Row `numeric.body.calendarMarker`.
@@ -226,7 +226,7 @@ Source: [hooks.md](/hooked-joins#hooked-joins)
 <!-- /generated -->
 
 <!-- generated:unassigned-rows numeric-prefixes -->
-- **closed ([hooked joins](design-decisions.md#hooked-joins)):** Spellings: `zragexual vayebel.`; parser: no word. Row `numeric.joinAfterSeam`.
+- **closed ([hooked joins](design-decisions.md#hooked-joins)):** Only a hook fuses with a join (`zexual blohahal`); after a number body's `x` put a content root (`zragexezuyol`). Spellings: `zragexual vayebel.`; parser: no word. Row `numeric.joinAfterSeam`.
 <!-- /generated -->
 
 ## Label reach
