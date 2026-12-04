@@ -196,8 +196,8 @@ export const grammar = {
   ],
   families: [
     {
-      // The stance family: the channels and MAY. The scope stage takes its profile from scope-profiles.ts, not from this
-      // row, and the solver reads no `stance` family row (translate-pairs.ts), so the row states today's profile.
+      // The stance family: the channels and MAY. The scope stage takes its profile from this row (`{ fromRows: "stance" }`
+      // in scope-profiles.ts); the solver reads no `stance` family row (translate-pairs.ts).
       family: "stance",
       anchor: "knowing.md#knowing",
       seat: "body",

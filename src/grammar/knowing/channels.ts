@@ -27,7 +27,7 @@ export const grammar = {
       differ: [["zazozon th{member} vowurol.", "zazozon th{other} vowurol."]],
     },
     {
-      // `/th/` on the record or scroll root, any ending but `-n` (enforce-retired.ts, a `word:` test on the root). No
+      // `/th/` on the record or scroll root, any ending but `-n` (a test on the root, registered in enforce-rows.ts). No
       // slot field names a closed root, so the predicate names the code, as `retiredSomeone` does.
       id: "retiredChannelRoot",
       shape: "word",
