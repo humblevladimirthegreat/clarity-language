@@ -199,7 +199,7 @@ A hooked join goes wherever a join with its role letter goes. A plain `/b/` one 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
-  slot: z|d|b|h +x ; z|d|b|h +mx
+  slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
   accept: zexual blohahal vezuvel.
   reject: zexual vezuvel.
@@ -362,7 +362,7 @@ With `r` before the seam, `ar`, `er`, and `ur` can also point back to a time. Th
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/hooks/joined.ts)
 row hookedJoinClause | partner | open | rejects hookedJoinClause
-  slot: z|d|b +x ; z|d|b +mx
+  slot: z|d|b +lx ; z|d|b +mx
   partner: after standIn [forbidden, adjacent]
   note: No reading for a set bounded by a clause yet.
   accept: zawan vebal huxal blarl zayan vavobol al bohahal.

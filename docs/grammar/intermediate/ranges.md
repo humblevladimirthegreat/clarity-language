@@ -36,7 +36,7 @@ row rangeMember | word | allowed | each member of parser.RANGE_MEMBER_CONSTRUCTI
   accept: zazozon {member} zahelan vezuvel.
 row stackedHookResume | partner | open | rejects stackedHookResume
   slot: hook vowels oe|ua|uo -r
-  partner: both * [required, adjacent, skipping w, sides agree in letter]
+  partner: both * [required, adjacent, skipping w before only, sides agree in letter]
   note: A range hook on `-r` stands for one member between two ends; with no word on a side it names no range, and `oe`, `ua` and `uo` on `-r` have no point-back reading.
   also cites: ranges.md#ranges
   accept: zazozon oer zahelan vezuvel.

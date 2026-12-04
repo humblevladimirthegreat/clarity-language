@@ -311,6 +311,14 @@ row hook.ur | word | allowed
   also cites: discourse-hooks.md#discourse
   accept: ur zalazun vezuvel.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/hooks/core.ts)
+row token.hookHosting | partner | allowed
+  slot: hook
+  partner: after b [required, adjacent]
+  also cites: hooks.md#extra-noun
+  accept: zodozel vezuvel al bohahal.
+-->
 
 English can open a sentence with *Additionally*, *In other words*, *Instead*, or *Except* to say how it connects to what was said before. Ageben puts a hook at the front of the sentence, and a hook in that place is called *glue*. What was already said plays A's role and the whole new sentence is B, so the vowels keep their meanings: add, say another way, replace, take out.
 
@@ -458,8 +466,7 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
-  partner: after standIn [forbidden, adjacent] in unitList
-  predicate: enforceHookStandIn (kept as code)
+  partner: after standIn [forbidden, adjacent, except hook vowels u -l + standIn root a]
   note: A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom barl`.
   advice: For *contrary to* an event, use `thezem blarl`.
   also cites: hooks.md#since
