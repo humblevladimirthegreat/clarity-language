@@ -177,9 +177,29 @@ class Canon {
         details: this.details(claim.details),
         clauses: claim.clauses ? this.term(claim.clauses) : undefined,
       },
-      links: multiset(view.links.filter((l) => l.kind !== "anaphor" && !carried.links.has(l)).map((l) => this.link(l))),
+      links: multiset(this.links(view.links.filter((l) => l.kind !== "anaphor" && !carried.links.has(l)))),
       unread: view.unread,
     };
+  }
+
+  /**
+   * A reading's links, a *respectively* pairing once for each set of lists it pairs: "`wubam` can go on either list, and
+   * on both lists means the same" (list-structure.md#respectively), so the pairing on either list and the two pairings
+   * on both compare as one.
+   */
+  private links(links: MeaningLink[]): Json[] {
+    const out: Json[] = [];
+    const pairings = new Set<string>();
+    for (const l of links) {
+      const value = this.link(l);
+      if (l.kind === "pairing") {
+        const key = stringify(value);
+        if (pairings.has(key)) continue;
+        pairings.add(key);
+      }
+      out.push(value);
+    }
+    return out;
   }
 
   /**
@@ -264,6 +284,11 @@ class Canon {
   }
 
   private link(link: MeaningLink): Json {
+    // A pairing compares by the lists it pairs, the one its `wubam` is on among them (list-structure.md#respectively).
+    if (link.kind === "pairing") {
+      const lists = [...(link.list ? [link.list] : []), ...(link.partners ?? [])];
+      return { kind: link.kind, key: link.key, values: link.values ? { ...link.values } : undefined, lists: multiset(lists.map((t) => this.term(t))) };
+    }
     return {
       kind: link.kind,
       key: link.key,
@@ -323,9 +348,10 @@ class Canon {
           kind: "list",
           values,
           // A join word compares by the values the list reads it with (`xun` between clauses as `xan`), and the denial
-          // `xun` puts on its next clause by its values alone: the view keeps no join word.
+          // `xun` puts on its next clause by its values alone: the view keeps no join word. A tie's members (`oe`) compare
+          // as a multiset: "In a tie, the order of the names doesn't matter" (rank-joins.md#rank-joins).
           parts: term.parts.map((part) => ({
-            members: part.members.map((m) => this.term(m)),
+            members: part.values?.series === "oe" ? multiset(part.members.map((m) => this.term(m))) : part.members.map((m) => this.term(m)),
             values: part.values ? { ...part.values } : undefined,
             shared: part.shared?.length ? this.details(part.shared) : undefined,
             details: part.details?.length ? this.details(part.details) : undefined,

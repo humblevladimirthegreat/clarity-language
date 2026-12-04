@@ -30,6 +30,10 @@ export const grammar = {
         "zazozon zalazun zam dogozel dodozel wubam dam vayebel.",
       ],
       reject: [],
+      same: [
+        ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "zazozon zalazun wubam zal dogozel dodozel dal vayebel."],
+        ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel."],
+      ],
       differ: [
         ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "zazozon zalazun zal dodozel dogozel wubam dal vayebel."],
         ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "zazozon zalazun zal dogozel dodozel dal vayebel."],
@@ -311,6 +315,7 @@ export const grammar = {
       ],
       accept: ["zazozon zalazun zoel gamahum.", "zazozon zalazun zoem gamahum.", "zoel", "zazozon zoen"],
       reject: [],
+      same: [["zazozon zalazun zoel gamahum.", "zalazun zazozon zoel gamahum."]],
     },
   ],
   prose: {

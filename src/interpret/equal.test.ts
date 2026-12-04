@@ -239,3 +239,21 @@ describe("sameReadings: on the meaning view", () => {
     assert.equal(verdict(`${tagged} zwaor veruvol.`, `${tagged} zwaor veruvol.`), "same");
   });
 });
+
+describe("sameReadings: lists", () => {
+  const tables = loadDefaultTables();
+  const verdict = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+
+  it("wubam on either list or both pairs the same lists (list-structure.md#respectively)", () => {
+    const second = "zazozon zalazun zal dogozel dodozel wubam dal vayebel.";
+    assert.equal(verdict(second, "zazozon zalazun wubam zal dogozel dodozel dal vayebel."), "same");
+    assert.equal(verdict(second, "zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel."), "same");
+    assert.equal(verdict(second, "zazozon zalazun zal dodozel dogozel wubam dal vayebel."), "different");
+    assert.equal(verdict(second, "zazozon zalazun zal dogozel dodozel dal vayebel."), "different");
+  });
+
+  it("a tie's names compare in any order, a rank's in text order (rank-joins.md#rank-joins)", () => {
+    assert.equal(verdict("zazozon zalazun zoel gamahum.", "zalazun zazozon zoel gamahum."), "same");
+    assert.equal(verdict("zazozon zalazun zol gamahum.", "zalazun zazozon zol gamahum."), "different");
+  });
+});
