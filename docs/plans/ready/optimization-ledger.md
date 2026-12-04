@@ -1,6 +1,6 @@
 # Applied optimizations and their ledger: plan
 
-**Status:** READY, 2026-12-04.
+**Status:** IN PROGRESS. P1 done 2026-12-04 (H1, R1, L1, A1 merged; full verify PASS; `optimization-ledger --check` OK). Next: P2.
 
 **Proposal:** `optimization-ledger.md`, the whole of it.
 
@@ -10,23 +10,12 @@
 
 ## Implementation plan
 
-Two phases, P1 and P2, run with workers (`conducting.md`, *Running with subagents*). **At the end of each phase, and if the user says to halt partway, the conductor consolidates this plan (`conducting.md`, *Consolidate*) before the session ends.** Workers never edit `AGENTS.md` or files under `.claude/`. A unit that changes one writes the new text into `docs/plans/run-state/optimization-ledger/<ID>.md`, and the conductor applies it after the merge (`planning.md`, *One session or several subagents*).
+Two phases, P1 (done) and P2, run with workers (`conducting.md`, *Running with subagents*). **At the end of each phase, and if the user says to halt partway, the conductor consolidates this plan (`conducting.md`, *Consolidate*) before the session ends.** Workers never edit `AGENTS.md` or files under `.claude/`. A unit that changes one writes the new text into `docs/plans/run-state/optimization-ledger/<ID>.md`, and the conductor applies it after the merge (`planning.md`, *One session or several subagents*).
 
 ### Phases
 
-- **P1, the tools (wave: H1, R1, L1, A1).**
-  - *Before the units*, in one commit, the conductor adds two scripts to `package.json`:
-    - `"optimize": "tsx scripts/optimize.ts"`
-    - `"optimization-ledger": "tsx scripts/optimization-ledger.ts"`
-  - The units:
-    - H1 writes the hook-fire log.
-    - R1 reads it (in the token report) and folds it (in `fold-run-state`).
-    - L1 writes the ledger file and its script.
-    - A1 writes the launcher and the applier's role in the queue's agent runner.
-  - Why they can run at once: no file is on two lists. R1 needs only the log's line shape, which [H1](#units) fixes here, not H1's code.
-  - Why cut here: P2's queue code imports L1's parser, and P2's agent file and procedure page describe P1's commands.
-- **P2, the agents, the queue and the procedure (wave: Q1, D1, D2).**
-  - The units:
+- **P2, the agents, the queue and the procedure.** Units: Q1, D1, D2.
+  - What each does:
     - Q1 wires the launcher and the opportunities into the queue, and changes the matching steps of `runs.md` and `queues.md` in the same commit, as `queues.md`'s *Keeping in step* requires.
     - D1 writes the procedure page and the line in `ideas.md`.
     - D2 drafts the two agent files into its run-state file.
@@ -43,39 +32,29 @@ Two phases, P1 and P2, run with workers (`conducting.md`, *Running with subagent
 ### Units
 <a id="units"></a>
 
-**H1 Hook-fire log.**
-Agent `worker`, `model: opus`, effort `medium`. No procedure.
-(1) New `scripts/hooks/fire-log.mjs` exports `logFire(hook, kind, input)`. It appends one JSON line `{ "t": ISO time, "hook": name, "kind": "deny" | "nudge", "session": input.session_id, "agent": input.agent_id ?? null, "agentType": input.agent_type ?? null }` to `tmpPath("state", "hook-fires.jsonl")`, or to the path in `HOOK_FIRE_LOG` when that is set (for tests). It never throws and never prints. (2) Each hook under `scripts/hooks/` calls it where it denies or returns `additionalContext`, and nowhere else. (3) New `scripts/hooks/fire-log.test.ts` covers the line shape and a write that fails silently. Each existing hook test gains one case, with `HOOK_FIRE_LOG` set, that a deny or nudge writes one line and a pass-through writes none.
-**May edit:** `scripts/hooks/*.mjs`, `scripts/hooks/*.test.ts`.
+#### Built in P1
+<a id="built-in-p1"></a>
 
-**R1 Hook fires in the token report, and folded.**
-Agent `worker`, `model: opus`, effort `medium`. No procedure; `runs.md`, *Running in a worktree*, step 5, for what the fold does.
-(1) With `--session`, `scripts/token-report.mjs` prints a *Hook fires* section after *Recurring shapes*. It reads `tmp/state/hook-fires.jsonl` (the line shape in H1), keeps the lines whose `session` starts with one of the selected ids, and prints a count per hook and kind, then the 20 agents with the most fires, each with its hook counts. It prints nothing when the file is missing or no line matches. (2) `scripts/fold-run-state.ts` merges the run worktree's `hook-fires.jsonl` into the main checkout's by union, with `mergeJsonl` on `t`. (3) Tests for both: `scripts/lib/token-report.test.ts` with a fixture log, and `scripts/fold-run-state.test.ts`.
-**May edit:** `scripts/token-report.mjs`, `scripts/lib/token-report.test.ts`, `scripts/fold-run-state.ts`, `scripts/fold-run-state.test.ts`.
+What P2 builds on:
 
-**L1 The ledger and its script.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; the proposal's `optimization-ledger.md#ledger` and `optimization-ledger.md#opportunities`.
-(1) New `docs/meta/optimization-ledger.md`. A two-sentence intro names the page `docs/meta/procedures/optimizations.md` (link it; D1 writes it in P2, and a dead link in `docs/meta/` waits for the next build) and says only the applier and the user edit this file. Then empty `## Opportunities` and `## Entries` sections, each with an HTML comment that shows the format of one item. (2) New `scripts/optimization-ledger.ts` exports `parseLedger(text)`, which returns `{ entries, opportunities }` with every field of the ledger, and `openLines(ledger)` and `opportunityLines(ledger)`. Its CLI takes `--open`, `--opportunities` and `--check`. `--check` exits 1 with one line per problem, and treats a commit that git does not know as a problem. Lines are clipped with `clip()` from `scripts/lib/build-output.ts`. (3) New `scripts/optimization-ledger.test.ts`: a fixture with every status, the empty live file passing `--check`, and a duplicate id, a missing field and an unknown status each failing.
-**May edit:** `docs/meta/optimization-ledger.md`, `scripts/optimization-ledger.ts`, `scripts/optimization-ledger.test.ts`.
-
-**A1 The launcher.**
-Agent `worker`, `model: opus`, effort `high`. No procedure; the proposal's `optimization-ledger.md#launcher`, and `runs.md`, *Running in a worktree*, step 5, which the landing mirrors.
-(1) `scripts/lib/run-queue-procs.ts`: the agent roles gain `optimization-applier` (agent file `optimization-applier`). AGENTS.md is turned off for it, as for `retro`. The run-worktree helpers take an optional branch name, and their default branch stays as it is. (2) New `scripts/optimize.ts` does steps 1 to 7 of the launcher. Its dependencies (git, the agent runner, npm runs) are injected, as `scripts/run-queue.ts` injects them. Every path under `docs/` comes from `scripts/lib/plan-paths.ts` where it names one. The prompt names the tips file, the worktree, the ledger and the result path. The header comment gives usage. (3) New `scripts/optimize.test.ts` uses stub dependencies to cover: no tips file; a clean landing; `main` moving between the rebase and the merge (a retry that passes); a rebase conflict (FAIL, worktree kept); the lock held by a live pid (waits) and by a dead one (taken); and the output lines from a fixture result, notices included.
-**May edit:** `scripts/optimize.ts`, `scripts/optimize.test.ts`, `scripts/lib/run-queue-procs.ts`.
+- `package.json` has `optimize` (`tsx scripts/optimize.ts`) and `optimization-ledger` (`tsx scripts/optimization-ledger.ts`).
+- Hook-fire log: `scripts/hooks/fire-log.mjs` `logFire(hook, kind, input)` appends `{t, hook, kind, session, agent, agentType}` to `tmp/state/hook-fires.jsonl`, or to `HOOK_FIRE_LOG` when set; every hook test sets `HOOK_FIRE_LOG=/dev/null` so it never writes the real log. `token-report.mjs --session` prints a *Hook fires* section after *Recurring shapes* (counts per hook and kind, then the top 20 agents); `fold-run-state` folds `hook-fires.jsonl` by union.
+- Ledger: `docs/meta/optimization-ledger.md`, empty, its HTML comments show one item of each section. Fields are `- **Field:** value` bullets under an H3; **Applied:** `<date>, <commit>, <source>`; **Notified:** `none` or `<date>, <total>`; statuses `trial`, `kept`, `deferred: <trigger>`, `reverted <commit> <date>: <reason>`, `regressed`, `superseded by OPT-NNN`; **Runs:** one sub-bullet per run, `<plan> <date>: <verdict>, <evidence>`. `scripts/optimization-ledger.ts` exports `parseLedger(text)` → `{ entries, opportunities, problems }`, `openLines`, `opportunityLines`, `checkLedger`, `main`; CLI `--open`, `--opportunities`, `--check`.
+- Launcher: `scripts/optimize.ts` (usage in its header comment). It passes the applier a prompt naming the tips file, the worktree, the ledger and a result path, and reads back JSON `{ "applied": [OPT ids], "reverted": [OPT ids], "needsUser": <count>, "opportunities": [{ "key", "line": "<estimate> <idea file>", "notify": bool }] }` (`ApplierResult`). Output: `optimize: <tips file> applied N, reverted N, needs-user N, session <uuid>`, then `optimize: opportunity <key> <estimate> <idea file>` per opportunity to notify; `optimize: FAIL …` (exit 1, branch and worktree kept) also on no result, the main checkout off `main`, or the tips file not on `main`. Lock `tmp/state/optimize.lock` and the merge are in the main checkout (via `git rev-parse --git-common-dir`). `run-queue-procs.ts` has the role `optimization-applier` (AGENTS.md off) and `makeWorktree(id, root, branch = run/<id>)`.
 
 **Q1 The queue and its steps on the procedure pages.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; `queues.md`, *The loop* and *Keeping in step*, and the proposal's `optimization-ledger.md#flow`.
-(1) `scripts/run-queue.ts`, where it starts the retro: after the retro exits 0, start `npm run optimize -- <ticket id>` detached, through a new injected `spawnDetached` dependency in `run-queue-procs.ts`. Its output goes to `tmp/logs/optimize-<id>.log`, and the queue doesn't wait for it; log one line. (2) Main-checkout git calls that write (the queue file's commits, `merge --ff-only`) retry up to three times, two seconds apart, when the output names `index.lock`, since the launcher may be landing at the same moment. (3) `--status`, and the summary the queue prints when it exits, list `opportunityLines(parseLedger(…))` under an `opportunities:` line, or `opportunities: none`. (4) `runs.md`, *After each phase* step 5 and *Running in a worktree* step 5: when the retro reports, the runner starts `npm run optimize -- <name>` in the background, in the main checkout. When the launcher's lines arrive, the runner relays its summary line and each `optimize: opportunity` line, and on `optimize: FAIL` it tells the user the branch and the worktree. Link the procedure page. (5) `queues.md`, *The loop* and *Sessions and costs*, say the same for the queue, with the applier's session in `full-runs.jsonl` under its role. (6) Tests in `scripts/run-queue.test.ts`: the detached start after a retro that exits 0 and none after one that fails; one `index.lock` retry; and `--status` with a fixture ledger.
+(1) `scripts/run-queue.ts`, where it starts the retro: after the retro exits 0, start `npm run optimize -- <ticket id>` detached, through a new injected `spawnDetached` dependency in `run-queue-procs.ts`. Its output goes to `tmp/logs/optimize-<id>.log`, and the queue doesn't wait for it; log one line. (2) Main-checkout git calls that write (the queue file's commits, `merge --ff-only`) retry up to three times, two seconds apart, when the output names `index.lock`, since the launcher may be landing at the same moment. (3) `--status`, and the summary the queue prints when it exits, list `opportunityLines(parseLedger(…))` under an `opportunities:` line, or `opportunities: none`. (4) `runs.md`, *After each phase* step 5 and *Running in a worktree* step 5: when the retro reports, the runner starts `npm run optimize -- <name>` in the background, in the main checkout. When the launcher's lines arrive, the runner relays its summary line and each `optimize: opportunity` line, and on `optimize: FAIL` it tells the user the branch and the worktree. Link the procedure page. (5) `queues.md`, *The loop* and *Sessions and costs*, say the same for the queue, with the applier's session in `full-runs.jsonl` under its role. Use ([built in P1](#built-in-p1)) `parseLedger` and `opportunityLines` from `scripts/optimization-ledger.ts`, and add `spawnDetached` beside the existing injected dependencies in `run-queue-procs.ts`. (6) Tests in `scripts/run-queue.test.ts`: the detached start after a retro that exits 0 and none after one that fails; one `index.lock` retry; and `--status` with a fixture ledger.
 **May edit:** `scripts/run-queue.ts`, `scripts/run-queue.test.ts`, `scripts/lib/run-queue-procs.ts`, `docs/meta/procedures/runs.md`, `docs/meta/procedures/queues.md`.
 
 **D1 The procedure page.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; the proposal's `optimization-ledger.md#design`, and [ideas.md](../../meta/procedures/ideas.md) for the tips files' folder.
-(1) New `docs/meta/procedures/optimizations.md`, *Applying retro optimizations (editors)*. It is the authority for the flow, the tiers and envelope, the watch verdicts and lifecycle, the ledger format, the opportunities bar and notices, and the launcher and applier steps. Write them as rules in the repo's editor-note voice (`docs/meta/doc-style.md`), without the proposal's reasons. Its *Keeping in step* section names the two agent files and `scripts/optimize.ts`. (2) `ideas.md`: the `ideas/optimization/` row says the applier trims these files and deletes a file once nothing is left in it. (3) The run-state file `docs/plans/run-state/optimization-ledger/D1.md` gives the exact `AGENTS.md` rows: in the *Procedures* table, *Apply a retro's optimizations, or read or edit the optimization ledger* → `optimizations.md`; in the *Editor notes* table, `optimization-ledger.md` → *Every optimization applied from a retro, its watch and status, and the open opportunities*.
+(1) New `docs/meta/procedures/optimizations.md`, *Applying retro optimizations (editors)*. It is the authority for the flow, the tiers and envelope, the watch verdicts and lifecycle, the ledger format, the opportunities bar and notices, and the launcher and applier steps. The ledger format is the one `docs/meta/optimization-ledger.md`'s comments and `scripts/optimization-ledger.ts` already use, and the launcher's steps and output lines are the ones `scripts/optimize.ts`'s header comment gives ([built in P1](#built-in-p1)); state them, don't redesign them. Write them as rules in the repo's editor-note voice (`docs/meta/doc-style.md`), without the proposal's reasons. Its *Keeping in step* section names the two agent files and `scripts/optimize.ts`. (2) `ideas.md`: the `ideas/optimization/` row says the applier trims these files and deletes a file once nothing is left in it. (3) The run-state file `docs/plans/run-state/optimization-ledger/D1.md` gives the exact `AGENTS.md` rows: in the *Procedures* table, *Apply a retro's optimizations, or read or edit the optimization ledger* → `optimizations.md`; in the *Editor notes* table, `optimization-ledger.md` → *Every optimization applied from a retro, its watch and status, and the open opportunities*.
 **May edit:** `docs/meta/procedures/optimizations.md`, `docs/meta/procedures/ideas.md`, `docs/plans/run-state/optimization-ledger/D1.md`.
 
 **D2 The two agent files.**
 Agent `worker`, `model: opus`, effort `high`. No procedure; `.claude/agents/retro.md` and `.claude/agents/conductor.md` for the house shape of an agent file, and the proposal's `optimization-ledger.md#applier` and `optimization-ledger.md#flow`.
-Write both into `docs/plans/run-state/optimization-ledger/D2.md`: the new file whole, and each edit to the existing one as exact old and new text. (1) The new `optimization-applier.md`: frontmatter (`tools: Bash, Read, Edit, Write`, `omitClaudeMd: true`, `model: opus`, `effort: high`), then the applier's steps. Add a *Repo rules* section like the retro's, plus: `npm test -- FILE`, never a bare `tsx --test`; no prettier; commit with `-- <paths>` and `[skip-cd]`, with the attribution lines the session gives; never a full `verify`; and the classifier-retry rule. (2) `retro.md`: in *Measure*, add a step that reads `npm run -s optimization-ledger -- --open` and the token report's *Hook fires* section. In *Write*, add: the **Tier:** label on each sketch, by `optimizations.md`'s tiers; the opportunity's cause key and estimate per run; the `## Ledger watch` section, one line per open entry (`OPT-NNN: <verdict>, <evidence>`); and the new rule for when to write a file. In *Report*, add one line counting watch verdicts. Keep its *edit no other file* rule.
+Write both into `docs/plans/run-state/optimization-ledger/D2.md`: the new file whole, and each edit to the existing one as exact old and new text. (1) The new `optimization-applier.md`: frontmatter (`tools: Bash, Read, Edit, Write`, `omitClaudeMd: true`, `model: opus`, `effort: high`), then the applier's steps, ending with writing the result JSON ([built in P1](#built-in-p1), Launcher) to the path its prompt names. Add a *Repo rules* section like the retro's, plus: `npm test -- FILE`, never a bare `tsx --test`; no prettier; commit with `-- <paths>` and `[skip-cd]`, with the attribution lines the session gives; never a full `verify`; and the classifier-retry rule. (2) `retro.md`: in *Measure*, add a step that reads `npm run -s optimization-ledger -- --open` and the token report's *Hook fires* section. In *Write*, add: the **Tier:** label on each sketch, by `optimizations.md`'s tiers; the opportunity's cause key and estimate per run; the `## Ledger watch` section, one line per open entry (`OPT-NNN: <verdict>, <evidence>`); and the new rule for when to write a file. In *Report*, add one line counting watch verdicts. Keep its *edit no other file* rule.
 **May edit:** `docs/plans/run-state/optimization-ledger/D2.md`.
 
 ### Rule digest (pasted into every brief)
@@ -98,13 +77,12 @@ Write both into `docs/plans/run-state/optimization-ledger/D2.md`: the new file w
 <a id="checks"></a>
 
 - **Unit:** `npm run verify -- --changed` in its worktree, plus `npm test -- FILE` for each test file it names. D1 and D2 are Markdown only: `npm run verify -- --changed` alone.
-- **P1:** after the merge, one `npm test`, then one full `npm run verify` against the phase's baseline, and `npm run -s optimization-ledger -- --check`.
 - **P2:** after the conductor's commits, one `npm test`, then one full `npm run verify`, which must pass against an empty baseline (the final check), and `npm run -s optimization-ledger -- --check`.
 - **No style tail, recall check or checkpoint work:** nothing under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/` changes.
 
 ### Commits
 
-One commit per unit after its scoped check, made in its worktree. The conductor's `package.json` commit before P1's units. After P2's merge, the `.claude/agents/` edits, the `AGENTS.md` rows, and the `test-doc-reads` write, each alone. Then the consolidated plan. Expected: P1 about 6, P2 about 7. Messages start `optimization-ledger <ID>:` and end `[skip-cd]`.
+One commit per unit after its scoped check, made in its worktree. After P2's merge, the `.claude/agents/` edits, the `AGENTS.md` rows, and the `test-doc-reads` write, each alone. Then the consolidated plan. Expected: P2 about 7. Messages start `optimization-ledger <ID>:` and end `[skip-cd]`.
 
 ## Open decisions
 
