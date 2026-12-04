@@ -1412,6 +1412,10 @@
     "hash": "f6cf5aefd030",
     "reads": []
   },
+  "src/interpret/translate-holder.test.ts": {
+    "hash": "c1937d2b0793",
+    "reads": []
+  },
   "src/interpret/translate-numeric.test.ts": {
     "hash": "e2f7eafe0a45",
     "reads": []
