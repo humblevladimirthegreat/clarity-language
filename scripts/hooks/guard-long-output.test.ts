@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { chainBlocked, check, longChecks, rawTestRun } from "./guard-long-output.mjs";
+
+// Hook runs here must not land in the real hook-fire log; the fire-log cases set their own.
+process.env.HOOK_FIRE_LOG = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "guard-long-output.mjs");
@@ -93,5 +96,25 @@ describe("guard-long-output: chained checks", () => {
     assert.ok(!chainBlocked(chained, undefined));
     assert.ok(!chainBlocked(chained, "conductor"));
     assert.ok(!chainBlocked("npm run verify -- --changed", "worker"));
+  });
+});
+
+describe("guard-long-output: fire log", () => {
+  it("logs one line for a block and none for a pass-through", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
+    const log = join(dir, "fires.jsonl");
+    const run = (input: object) =>
+      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log } });
+    try {
+      run({ tool_input: { command: "npm test -- src/a.test.ts" }, cwd: root, session_id: "s1" });
+      assert.ok(!existsSync(log));
+      run({ tool_input: { command: "npx --no-install tsx --test src/a.test.ts" }, cwd: root, session_id: "s1" });
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
+      assert.equal(lines.length, 1);
+      const line = JSON.parse(lines[0]!);
+      assert.deepEqual([line.hook, line.kind, line.session], ["guard-long-output", "deny", "s1"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

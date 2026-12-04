@@ -14,6 +14,8 @@
  */
 import { readFileSync } from "node:fs";
 
+import { logFire } from "./fire-log.mjs";
+
 const GENERIC = new Set(["general-purpose", "claude"]);
 
 try {
@@ -21,6 +23,7 @@ try {
   const raw = input?.tool_input?.subagent_type;
   const type = typeof raw === "string" && raw.trim() !== "" ? raw.trim() : "general-purpose";
   if (GENERIC.has(type)) {
+    logFire("deny-generic-agent", "deny", input);
     const reason =
       `Subagent type "${type}" is denied: it carries every tool and pays for them on every turn. ` +
       `Use a prebuilt agent instead: worker (units of work), Explore (read-only search), ` +

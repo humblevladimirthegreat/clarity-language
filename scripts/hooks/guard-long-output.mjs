@@ -32,6 +32,8 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { logFire } from "./fire-log.mjs";
+
 export const LIMIT = 150;
 const PRINTERS = new Set(["cat", "less", "more", "bat", "nl"]);
 /** Subagent types the long-Markdown rule does not apply to. */
@@ -171,6 +173,7 @@ function main() {
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   const { markdown: offenders, rawTest } = check(command, input.cwd || root, root, input.agent_type);
   if (chainBlocked(command, input.agent_type)) {
+    logFire("guard-long-output", "deny", input);
     process.stderr.write(
       `Blocked: this call chains ${longChecks(command).join(", ")}. Your prompt cache lasts five minutes, and chained checks ` +
         "can run past that, so the next call would write your whole context again. Run each check in its own Bash call.\n",
@@ -178,6 +181,7 @@ function main() {
     process.exit(2);
   }
   if (rawTest) {
+    logFire("guard-long-output", "deny", input);
     process.stderr.write(
       "Blocked: a direct tsx --test / node --test run prints each failure's whole input (a failed assert.match prints the full program). " +
         "Run npm test -- FILE (add --test-name-pattern=NAME for one test; env vars such as UPDATE_GOLDEN=1 pass through): " +
@@ -187,6 +191,7 @@ function main() {
     process.exit(2);
   }
   if (offenders.length === 0) process.exit(0);
+  logFire("guard-long-output", "deny", input);
   const list = offenders.map(([f, n]) => `${f} (${n} lines)`).join(", ");
   const first = offenders[0][0];
   process.stderr.write(

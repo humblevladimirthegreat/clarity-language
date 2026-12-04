@@ -15,6 +15,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { logFire } from "./fire-log.mjs";
+
 /** `pgrep` in command position with a short-flag cluster holding `f`, before its pattern. */
 const PGREP_F = /(?:^|[\s;&|(`$'"])pgrep(?:\s+-[a-zA-Z]+)*?\s+-[a-zA-Z]*f[a-zA-Z]*\b/;
 /** A loop keyword in command position, or a shell given its script with `-c`. */
@@ -38,6 +40,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const command = input?.tool_input?.command;
     if (typeof command === "string" && isSelfMatchingWait(command)) {
+      logFire("guard-wait-loop", "deny", input);
       process.stdout.write(
         JSON.stringify({
           hookSpecificOutput: {

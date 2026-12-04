@@ -16,6 +16,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { logFire } from "./fire-log.mjs";
+
 const RUNNERS = new Set(["npx", "bunx", "pnpx"]);
 const RUNNER_SUBCOMMANDS = new Set(["exec", "dlx", "x"]);
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
@@ -71,6 +73,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const command = input?.tool_input?.command;
     if (typeof command === "string" && runsPrettier(command)) {
+      logFire("deny-prettier", "deny", input);
       process.stdout.write(
         JSON.stringify({
           hookSpecificOutput: {

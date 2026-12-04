@@ -16,6 +16,8 @@ import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { logFire } from "./fire-log.mjs";
+
 const WORKER_TYPES = new Set(["worker", "checkpoint-writer", "style-editor", "Explore"]);
 
 function target(word, dir) {
@@ -57,6 +59,7 @@ function main() {
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   const wt = check(command, input.cwd || root, root, input.agent_type);
   if (wt === null) process.exit(0);
+  logFire("guard-worktree-cd", "deny", input);
   process.stderr.write(
     `Blocked: a bare cd into ${wt} would move this session into the worktree and the change persists. ` +
       `Use git -C ${wt} … for git, or a subshell: ( cd ${wt} && … ).\n`,

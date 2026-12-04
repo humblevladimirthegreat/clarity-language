@@ -1,11 +1,17 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { bump, CAP, contextTokens, COUNTED, readTail, reminder, STEP, transcriptPath } from "./count-calls.mjs";
+
+const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
 describe("count-calls", () => {
   it("reminds at the cap and every STEP calls after, never before", () => {
@@ -88,5 +94,31 @@ describe("count-calls", () => {
     assert.ok(over.endsWith(today.slice(today.indexOf("Stop at the next item boundary"))));
     assert.match(reminder(CAP, 100_000), /about 100k; your brief's cap/);
     assert.equal(reminder(CAP + 1, 5_000), null);
+  });
+});
+
+describe("count-calls: fire log", () => {
+  it("logs one line for a nudge and none for a pass-through", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
+    const log = join(dir, "fires.jsonl");
+    const agent = `fire-log-test-${process.pid}`;
+    const counts = tmpPath("cache", "call-counts");
+    const run = (input: object) =>
+      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log } });
+    try {
+      mkdirSync(counts, { recursive: true });
+      writeFileSync(join(counts, agent), String(CAP - 1));
+      run({ session_id: "s1", agent_id: agent, agent_type: "Explore" });
+      assert.ok(!existsSync(log));
+      run({ session_id: "s1", agent_id: agent, agent_type: "worker" });
+      run({ session_id: "s1", agent_id: agent, agent_type: "worker" });
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n");
+      assert.equal(lines.length, 1);
+      const line = JSON.parse(lines[0]!);
+      assert.deepEqual([line.hook, line.kind, line.session, line.agent, line.agentType], ["count-calls", "nudge", "s1", agent, "worker"]);
+    } finally {
+      rmSync(join(counts, agent), { force: true });
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

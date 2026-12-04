@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
+import { logFire } from "./fire-log.mjs";
 
 export const CAP = 40;
 export const STEP = 10;
@@ -153,6 +154,7 @@ function main() {
   }
   const text = reminder(n, context);
   if (text) {
+    logFire("count-calls", "nudge", input);
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
   }
   process.exit(0);
