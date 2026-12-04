@@ -45,4 +45,10 @@ describe("realizer: clause hinges", () => {
       assert.deepEqual(realized(text), [text], text);
     }
   });
+
+  it("keeps a holder that takes only the although hinge's expectation right before thezem; one without the mark stays after the roles (holder.md#what-the-holder-covers)", () => {
+    for (const text of ["zazozon vowurol theyomalazun thezem blerulal.", "zazozon theyomalazun vowurol thezem blerulal."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
 });

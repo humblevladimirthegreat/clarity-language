@@ -302,7 +302,12 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
       const grounds = offsetGroundsOf(view, view.frames[index]!);
       const word = stanceWordGloss(view.frames[index]!, tables, view.frames[holders.get(index) ?? -1], clause, grounds);
       const place = stancePlace(view, index, framedNouns);
-      if (hostsClause(view.frames[index]!) || grounds) {
+      // A holder that takes only the *although* hinge's expectation sits right before `thezem`
+      // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there.
+      if (view.frames[holders.get(index) ?? -1]?.values.reach === "expectation") {
+        if (view.frames[index]!.hosted || grounds) throw new Unrealized("noRule", "a holder before the although hinge on a word with a source");
+        slots.beforeAlthough.push(word);
+      } else if (hostsClause(view.frames[index]!) || grounds) {
         if (place === "early") throw new Unrealized("noRule", "an evidence clause on a stance word that covers a framed noun");
         slots.grounds.push(word);
       } else if (place === "early") slots.early.push({ index, pieces: [word] });
