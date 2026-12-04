@@ -17,7 +17,9 @@ The run cost about 3.0M weighted tokens: runner 0.3M, the two conductors 0.93M, 
 ## Sketch
 
 - **`scripts/brief.ts`**, `jobsFor`: when `--phase` finds the phase but its wave and tail are both empty, throw `BriefError("phase <id>: no units in its wave line; name the units, or write the bullet as (wave: A1, B1)")`. `main` already turns a `BriefError` into exit 1 and a one-line message. Add a test beside the current `jobsFor` tests in `scripts/brief.test.ts`, using a plan whose phase bullet has no wave.
+  - **Tier:** needs-user: a thrown error (exit 2, not the exit 1 the sketch says) is not an advisory warning in `brief.ts`, so it is not an unattended kind; it would also fail phases that say *no wave* on purpose, which `parsePhases` allows
 - **`scripts/lib/brief-plan.ts`**, the phase parser (line 138): try an explicit `(wave: …)` or `Wave:` before `units:`, and keep `units:` as a fallback only when it gives at least one unit ID. Add a test with a phase bullet that holds both a nested *The units:* sentence and a `(wave: …)` list.
+  - **Tier:** needs-user: changing how the plan parser reads phases is not an unattended kind, and the retro itself warns that other plans may rely on `units:` winning
 
 ## Open questions
 
