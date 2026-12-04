@@ -12,8 +12,8 @@
  * (e.g. *a* + "/" + *b* with no spaces), which historically produced the
  * same class of error.
  *
- * Tertiary: markdown links whose target is under `docs/proposals/`
- * (house rule — filenames in backticks only). Dead URLs on the published
+ * Tertiary: markdown links whose target is under `docs/proposals/` or
+ * `docs/plans/` (house rule — filenames in backticks only). Dead URLs on the published
  * grammar site are VitePress `ignoreDeadLinks` during `build`.
  *
  * Quaternary (VitePress pages only, `docs/grammar/*.md` excluding
@@ -23,7 +23,8 @@
  * code (markdown-it HTML-escapes those). Write loan fences as
  * `<code>d&lt;sushi&gt;l</code>`.
  *
- * Quinary (all scanned Markdown outside `docs/meta/` and `docs/proposals/`):
+ * Quinary (all scanned Markdown outside the editor notes: `docs/meta/`,
+ * `docs/proposals/`, `docs/plans/`):
  * the em dash (U+2014) is banned in prose; use commas, colons, parentheses,
  * or separate sentences ([doc-style](docs/meta/doc-style.md)). Fenced code,
  * hang-tree lines, and a table cell that is only an em dash (an unused slot)
@@ -43,6 +44,7 @@ import { Window } from "happy-dom";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
+import { isEditorNote, isNoLinkPath } from "./lib/plan-paths.ts";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
@@ -311,7 +313,7 @@ function parseLinkTarget(raw) {
 }
 
 /**
- * House rule: never markdown-link into `docs/proposals/`.
+ * House rule: never markdown-link into `docs/proposals/` or `docs/plans/`.
  * @returns {{ line: number, col: number, url: string, reason: string }[]}
  */
 function findProposalLinks(file, text) {
@@ -338,15 +340,13 @@ function findProposalLinks(file, text) {
         ROOT,
         resolve(dirname(file), pathPart),
       ).replaceAll("\\", "/");
-      if (
-        targetRel === "docs/proposals" ||
-        targetRel.startsWith("docs/proposals/")
-      ) {
+      if (isNoLinkPath(targetRel)) {
         hits.push({
           line: i + 1,
           col: (m.index ?? 0) + 1,
           url,
-          reason: "do not link to proposal pages (see docs/meta/procedures/proposals.md)",
+          reason:
+            "do not link into docs/proposals/ or docs/plans/: name the file in backticks (see docs/meta/procedures/proposals.md)",
         });
       }
     }
@@ -357,10 +357,10 @@ function findProposalLinks(file, text) {
 /** Box-drawing hang tree: `├──`, `└──`, `│` continuations. */
 const HANG_TREE_LINE_RE = /^[\s│]*[├└│]/;
 
-/** Em dash ban applies to published and root Markdown, not editor notes or proposals. */
+/** Em dash ban applies to published and root Markdown, not editor notes, proposals or plans. */
 function findEmDashes(file, text) {
   const rel = relative(ROOT, file).split(sep).join("/");
-  if (rel.startsWith("docs/meta/") || rel.startsWith("docs/proposals/")) return [];
+  if (isEditorNote(rel)) return [];
   /** @type {{ line: number, col: number }[]} */
   const hits = [];
   let inFence = false;

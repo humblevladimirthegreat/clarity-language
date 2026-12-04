@@ -1,7 +1,7 @@
 /**
  * Fails on a Markdown link `](page#id)` whose target page publishes no such id.
  *
- * Scans docs/ (proposals left out), AGENTS.md, TODO.md and README.md, outside fenced code and
+ * Scans docs/ (proposals and plans left out), AGENTS.md, TODO.md and README.md, outside fenced code and
  * inline code spans. Grammar links resolve the way the site does (`resolveLinkPage`); other `.md`
  * targets resolve by path. A page's ids are its headings plus `<a id>` tags (grammar-anchors.ts);
  * a retired grammar id with a `hash-redirect.ts` row passes. Pages outside docs/grammar render on
@@ -19,6 +19,7 @@ import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.ts";
 import { anchorTags, grammarHeadings } from "../src/lint/grammar-anchors.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
+import { isNoLinkPath } from "./lib/plan-paths.ts";
 
 const ROOT_FILES = ["AGENTS.md", "TODO.md", "README.md"];
 const SKIP_DIRS = new Set(["node_modules", "proposals", "public", "dist", "cache", ".vitepress"]);
@@ -166,7 +167,8 @@ function markdownFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) {
-      if (!SKIP_DIRS.has(name) && !name.startsWith(".")) markdownFiles(full, out);
+      const skip = SKIP_DIRS.has(name) || name.startsWith(".") || isNoLinkPath(relative(REPO_ROOT, full));
+      if (!skip) markdownFiles(full, out);
     } else if (name.endsWith(".md")) out.push(full);
   }
   return out;
