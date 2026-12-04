@@ -104,6 +104,12 @@ zerulal vuzuvem.
 zerulal gahum blugalal.
 = There is rain because there are clouds.
 
+# hg22, a prefixed outcome, keeps its prefix: isa(nm(Id, z), px(v(3), erula)) and its head fact. hg22 + hg18:
+# ? zerulal vuzuvem. → unknown; with widen, yes.
+@ hg22
+zragexerulal gohem blugalal.
+= There is a three-part rain if there are clouds.
+
 # R4e-6: MAY over a hinge is row 15 on the conditional term, { holds(if(c, o)) } and may(if(c, o)) (knowing.md#may,
 # causation.md#if; solver.md MAY row 17). hg16 + hg2: ? zalazun vehohel. → unknown, ?~ → yes. hg16 + hg8: no clash, the
 # world without the conditional is clash-free.

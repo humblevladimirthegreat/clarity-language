@@ -82,6 +82,12 @@ zahelan develal vayebel thebem blezalol.
 zazozon vowurol thahum blerulal.
 = Azozon walks because of the rain.
 
+# bc20, a prefixed noun condition, keeps its prefix: cause(px(v(3), erula), ..) and its head fact. ? zazozon
+# vowurol. → yes.
+@ bc20
+zazozon vowurol thahum blragexerulal.
+= Azozon walks because of the three-part rain.
+
 # R4b-3: the /ɡ/ stack, one hinge predicate, only because on a noun (row 13 on the kinds). bc7: the outcome, the
 # condition, the link and onlyif(c, o); with "no clouds" (zul gugalal vuzuvem.; a bare zul gugalal. is a short reply
 # that keeps the hinge predicate) it clashes; ? zerulal vuzuvem. -> yes.
@@ -144,6 +150,11 @@ zazozon vowurol thahum blerulal blugalal bel.
 @ bc19
 zalazun genemum huam thahul blarl zazozon vezuyol.
 = Alazun is often hurt, Azozon's fault for talking.
+
+# bc21, a prefixed or-list member, keeps its prefix: { holds(px(v(3), erula)) }. ? zazozon vowurol. -> yes.
+@ bc21
+zazozon vowurol thahum blragexerulal blugalal bel.
+= Azozon walks because of the three-part rain or the clouds.
 
 # R4b-9: contrary to, with MAY. bc22, ? zazozon vowurol. -> unknown; ?~ -> yes.
 @ bc22

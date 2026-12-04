@@ -87,12 +87,21 @@ describe("solve: the conditional as a claim term (R4e-1 to R4e-4, R4e-7, R4b-1)"
     assert.equal((await follows(h(["hg17", "hg18"]), q("zerulal vuzuvem."), base)).verdict, "yes");
     assert.equal((await follows(h(["hg19", "hg20"]), q("zugalal vuzuvem."), base)).verdict, "yes");
     for (const text of ["zerulal vuzuvem.", "zugalal vuzuvem."]) assert.equal((await follows(h(["hg21"]), q(text), base)).verdict, "yes", text);
+    const program = translate(h(["hg22"]), { lexicon: tables }).program;
+    assert.match(program, /^fits\(o\("t:0.0"\),isa\(nm\("t:0.0",z\),px\(v\(3\),erula\)\)\)\.$/m);
+    assert.match(program, /^head\(px\(v\(3\),erula\),erula\)\.$/m);
+    assert.equal((await follows(h(["hg22", "hg18"]), q("zerulal vuzuvem."), base)).verdict, "unknown");
+    assert.equal((await follows(h(["hg22", "hg18"]), q("zerulal vuzuvem."), { ...base, widen: true })).verdict, "yes");
   });
 
   it("R4b-1: a bl- noun condition reads as its kind", async () => {
     const b = (labels: string[]) => log("because", labels);
     assert.equal((await follows(b(["bc3"]), q("zahelan vayebel."), base)).verdict, "unknown");
     assert.equal((await follows(b(["bc4"]), q("zazozon vowurol."), base)).verdict, "yes");
+    const program = translate(b(["bc20"]), { lexicon: tables }).program;
+    assert.match(program, /^holds\(cause\(px\(v\(3\),erula\),owuro\(z\(azozo\)\)\)\) :- on\("t:0.0"\)\.$/m);
+    assert.match(program, /^head\(px\(v\(3\),erula\),erula\)\.$/m);
+    assert.equal((await follows(b(["bc20"]), q("zazozon vowurol."), base)).verdict, "yes");
   });
 });
 
@@ -150,6 +159,10 @@ describe("solve: because with a holder, MAY, a restrictor or or; the /ɡ/ stack 
     assert.equal(await verdict(["bc18"], "zazozon vowurol."), "yes");
     assert.match(translate(b(["bc18"]), { lexicon: tables }).program, /^holds\(cause\(ugala,owuro\(z\(azozo\)\)\)\) :- holds\(ugala\), on\("t:0.0"\)\.$/m);
     assert.deepEqual(translate(b(["bc19"]), { lexicon: tables }).left, []);
+    assert.equal(await verdict(["bc21"], "zazozon vowurol."), "yes");
+    const program = translate(b(["bc21"]), { lexicon: tables }).program;
+    assert.match(program, /^\{ holds\(px\(v\(3\),erula\)\) \} :- on\("t:0.0"\)\.$/m);
+    assert.match(program, /^head\(px\(v\(3\),erula\),erula\)\.$/m);
   });
 });
 

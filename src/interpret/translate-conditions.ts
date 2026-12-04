@@ -4,6 +4,7 @@ import type { Claim, Frame, Reading, Term } from "./types.js";
 import { wrapText, type Conditional, type Ctx, type Frames, type Literal, type MayOver, type Why } from "./translate-types.js";
 import { CONDITIONAL, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
+import { thingKind } from "./translate-numeric.js";
 import { conditionRule } from "./translate-pairs.js";
 import { wrapOf } from "./translate-say.js";
 import { readingParts, type Translator } from "./translate.js";
@@ -94,10 +95,10 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
     const items = orCond
       ? orCond.members.map((m, i) => {
           if (m.kind !== "thing" || m.named || m.details.length) return undefined;
-          const text = name(m.root);
+          const text = thingKind(tr, m);
           const slot = `i(${ctx.id},${i + 1})`;
           const mClaim: Claim = { roles: { z: m }, predicate: [], details: [] };
-          tr.kinds.set(text, m);
+          tr.kinds.set(name(m.root), m);
           tr.slots.set(slot, { reading: reading.id, claim: mClaim });
           pool(tr, reading, text, mClaim, 1);
           return { text, slot };
@@ -310,7 +311,7 @@ export function nounCondition(tr: Translator, frame: Frame): { text: string; cla
   const t = frame.hosted;
   if (t?.kind !== "thing" || t.named || t.details.length) return undefined;
   tr.kinds.set(name(t.root), t);
-  return { text: name(t.root), claim: { roles: { z: t }, predicate: [], details: [] } };
+  return { text: thingKind(tr, t), claim: { roles: { z: t }, predicate: [], details: [] } };
 }
 
 /**
@@ -326,10 +327,10 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
   const id = str(reading.id);
   const out: string[] = [];
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
-  const k = name(g.outcome.root);
-  const k2 = name(g.cond.root);
-  tr.kinds.set(k, g.outcome);
-  tr.kinds.set(k2, g.cond);
+  const k = thingKind(tr, g.outcome);
+  const k2 = thingKind(tr, g.cond);
+  tr.kinds.set(name(g.outcome.root), g.outcome);
+  tr.kinds.set(name(g.cond.root), g.cond);
   const o = `isa(nm(${id},z),${k})`;
   const c = `isa(nm(${id},bl),${k2})`;
   const oClaim: Claim = { roles: { z: g.outcome }, predicate: [], details: [] };

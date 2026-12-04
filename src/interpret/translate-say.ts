@@ -5,6 +5,7 @@ import type { Frame, Reading, Term } from "./types.js";
 import { wrapText, type Ctx, type Frames, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, ZONE_INTENTIONS, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, str, termFrames } from "./translate-helpers.js";
 import { condition, nounCondition } from "./translate-conditions.js";
+import { thingKind } from "./translate-numeric.js";
 import { readingParts, type Translator } from "./translate.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
@@ -238,7 +239,7 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
     if (!through.named) {
       text = `nm(${holderId(ctx)},h)`;
       tr.kinds.set(name(through.root), through);
-      tr.witness(ctx, `isa(${text},${name(through.root)})`);
+      tr.witness(ctx, `isa(${text},${thingKind(tr, through)})`);
       tr.holders.set(text, through.head.plural ? "some people's" : "someone's");
       return text;
     }
