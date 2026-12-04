@@ -129,13 +129,16 @@ function spokenGroup(group: string): string | undefined {
   return text + (percent === "%*" ? "yu" : percent ? "yo" : "");
 }
 
-/** One code field spoken: digits, letter names, and `'` before a vowel (number-markers.md#letter-codes). */
+/** One code field spoken: digits, the point `ye`, letter names, and `'` before a vowel (number-markers.md#letter-codes). */
 function spokenCode(field: string): string | undefined {
   let text = "";
   for (let i = 0; i < field.length; i++) {
     const ch = field.startsWith("th", i) ? "th" : field[i]!;
     i += ch.length - 1;
-    const syllable = /\d/.test(ch) ? DIGIT_SYLLABLE[Number(ch)] : (LETTER_NAME[ch] ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : undefined));
+    const syllable =
+      ch === "." ? "ye"
+      : /\d/.test(ch) ? DIGIT_SYLLABLE[Number(ch)]
+      : (LETTER_NAME[ch] ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : undefined));
     if (syllable === undefined) return undefined;
     text += syllable;
   }
@@ -168,7 +171,7 @@ export function numberLabelCandidates(core: string): string[] {
   const pos = (leaf[1] ?? "").replace(/-$/, "");
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const digits = (written: Written): boolean =>
-    written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
+    written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
   return writtenNumbers(leaf[3]!, pos).filter(digits).flatMap((written) => {
     const spoken = spokenNumber(written);
     return [...(spoken ? [`${pos}${spoken}${ending}`] : []), `${pos}${mark}${written.marker}${written.body}`];

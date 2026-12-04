@@ -29,8 +29,9 @@ const CODE_LETTER_NAMES: Record<string, string> = {
 };
 
 /**
- * Speech for one code field (`b12` → `bubado`): digit syllables, letter names, and a break `'` before each vowel
- * ([letter codes](../../docs/grammar/number-markers.md#letter-codes)). Offsets are each character's vowel.
+ * Speech for one code field (`b12` → `bubado`, `101.9vm` → `bamobayenaveme`): digit syllables, the point `ye`, letter
+ * names, and a break `'` before each vowel ([letter codes](../../docs/grammar/number-markers.md#letter-codes)). Offsets
+ * are each character's vowel.
  */
 export function codeToSyllables(code: string, table = NUMBER_SYLLABLES): { text: string; vowels: number[] } {
   let text = "";
@@ -38,7 +39,8 @@ export function codeToSyllables(code: string, table = NUMBER_SYLLABLES): { text:
   for (let i = 0; i < code.length; i++) {
     const ch = code.startsWith("th", i) ? "th" : code[i]!;
     i += ch.length - 1;
-    const syllable = table.digits[ch] ?? CODE_LETTER_NAMES[ch] ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : "");
+    const syllable =
+      ch === "." ? "ye" : (table.digits[ch] ?? CODE_LETTER_NAMES[ch] ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : ""));
     text += syllable;
     vowels.push(text.length - 1);
   }

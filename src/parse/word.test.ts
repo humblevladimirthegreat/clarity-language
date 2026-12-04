@@ -290,6 +290,19 @@ describe("parseWord — x families, revisers, joins, foreign", () => {
     assert.equal(code.family.kind === "number" && !!code.family.stem.calendarOrdinal, false);
   });
 
+  it("lets a code hold letters after its point, written and spoken; a count or rank keeps digits after its point", () => {
+    for (const raw of ["g_101.9vm", "grebamobayenavemel"]) {
+      const word = parseOk(raw);
+      assert.equal(word.family.kind === "number" && word.family.stem.marker, "_", raw);
+      assert.deepEqual(word.family.kind === "number" && word.family.stem.groups, [{ code: "101.9vm" }], raw);
+    }
+    const prefix = parseOk("zrebayebabuxurahal");
+    assert.deepEqual(prefix.family.kind === "x" && prefix.family.numberStem, { marker: "_", groups: [{ code: "1.1b" }] });
+    for (const raw of ["g#1.9vm", "g+1.9vm", "grabayenavemel", "grobayenavemel"]) {
+      assert.throws(() => parseWord(raw), WordParseError, raw);
+    }
+  });
+
   it("rejects exponents, percent, and x in a code", () => {
     for (const raw of ["z_5%", "zrezayol", "zrewugel", "z_1xb"]) assert.throws(() => parseWord(raw), raw);
   });

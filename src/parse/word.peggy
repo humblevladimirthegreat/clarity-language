@@ -424,6 +424,8 @@ WritingCodeBody
 
 WritingCodeField
   = m:WritingMantissa !CodeLetter { return compactGroup({ mantissa: m.digits, decimal: m.decimal }); }
+  // After the point a code holds letters, as a field after a comma does (`_101.9vm`); a count keeps digits.
+  / chars:$(Digit* "." (CodeLetter / Digit)+) { return { code: chars }; }
   / chars:$((CodeLetter / Digit)+) { return { code: chars }; }
 
 CodeLetter
@@ -526,6 +528,10 @@ SpeechCodeBody
 
 SpeechCodeField
   = m:SpeechMantissa !SpeechCodeLetter { return compactGroup({ mantissa: m.digits, decimal: m.decimal }); }
+  // After `ye` a code holds letters (`grebamobayenavemel`), as the written field after its point does.
+  / int:SpeechDigitSeq? "ye" frac:(SpeechCodeLetter / s:SpeechDigitSyllable { return SPEECH_DIGITS[s]; })+ {
+      return { code: (int ? parseSpeechDigits(int) : "") + "." + frac.join("") };
+    }
   / chars:(SpeechCodeLetter / s:SpeechDigitSyllable { return SPEECH_DIGITS[s]; })+ { return { code: chars.join("") }; }
 
 SpeechCodeLetter

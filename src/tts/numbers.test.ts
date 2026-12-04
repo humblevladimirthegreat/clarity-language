@@ -115,6 +115,7 @@ describe("numberStemToSpeech", () => {
     assert.equal(numberWordToSpeech(parseWord("z_thw")), "zrethowal");
     assert.equal(numberWordToSpeech(parseWord("z_e1")), "zre'ebal");
     assert.equal(numberWordToSpeech(parseWord("z_2,1")), "zredothebal");
+    assert.equal(numberWordToSpeech(parseWord("g_101.9vm")), "grebamobayenavemel");
   });
 
   it("round-trips speech-shaped gragel", () => {

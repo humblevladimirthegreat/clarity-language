@@ -250,6 +250,8 @@ describe("glossToAgeben", () => {
       ["z-Alazun | d-_123,45 | v-see", "zalazun d_123,45 vayebel"],
       ["z-Alazun | d-_gz.named | v-see", "zalazun d@_gz vayebel"],
       ["z-Alazun | d-_gz.named.spelled | v-see", "zalazun dregozun vayebel"],
+      ["z-Azozon | [d-radio | g-_101.9vm] | v-hear", "zazozon darowel g_101.9vm vebal"],
+      ["z-Azozon | [d-radio | g-_101.9vm.spelled] | v-hear", "zazozon darowel grebamobayenavemel vebal"],
       // A calendar date keeps its `_#` (digit-strings.md#time), apart from a clock time.
       ["h-_#22,7 | z-Azozon | v-walk", "h_#22,7 zazozon vowurol"],
       ["h-_#9.spelled | z-Azozon | v-walk", "hroenal zazozon vowurol"],
