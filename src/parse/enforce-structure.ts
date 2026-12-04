@@ -15,17 +15,13 @@ import type { LexWord, Unit, CoordShared, HUnit, NpCoord, ParseResult, Clause, L
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense } from "./scope.js";
 
-/** A hooked join's landmark: the `bl-` word after hook **-l** or **-m**, and none after point-back **-r** (hooked-joins.md#hooked-joins). */
+/**
+ * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
+ * Code, not `hookedJoinLandmark`'s row: no slot field marks the hosted `bl-` word its partner is.
+ */
 function enforceHookedJoinLandmark(join: LexWord, landmark: LexWord | undefined): void {
   const hook = joinHook(join);
-  if (!hook) return;
-  if (hook.endsWith("r")) {
-    if (landmark) throw new ConstructionError("hookedJoinPointBackLandmark", `${join.raw} ${landmark.raw}`);
-    return;
-  }
-  if (!landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
-  // Only an `/h/` hooked join takes a clause (hooked-joins.md#hooked-joins-clause).
-  if (join.pos !== "h" && isStandIn(landmark)) throw new ConstructionError("hookedJoinClause", `${join.raw} ${landmark.raw}`);
+  if (hook && !hook.endsWith("r") && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
 }
 
 export function series(word: LexWord | undefined): string | undefined {
@@ -366,14 +362,11 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   if (!before && !after) throw new ConstructionError("sameRoleSides", run);
 }
 
-/** A hook + stand-in `/b/`: only `ul barl`, *since* + the next sentence (hooks.md#since). */
-function enforceHookStandIn(hook: LexWord, next: Unit | undefined): void {
-  if (next?.kind !== "np" || next.coord.level !== "b") return;
+/** The head of the `/b/` phrase after a hook, the word `hookStandIn` reads (hooks.md#since). */
+function bPhraseHead(next: Unit | undefined): LexWord | undefined {
+  if (next?.kind !== "np" || next.coord.level !== "b") return undefined;
   const first = next.coord.parts[0]?.items[0];
-  const head = first?.kind === "package" ? first.package.head : undefined;
-  if (!head || !isStandIn(head)) return;
-  const since = hook.family.kind === "hook" && hook.family.form === "ul" && series(head) === "a";
-  if (!since) throw new ConstructionError("hookStandIn", `${hook.raw} ${head.raw}`);
+  return first?.kind === "package" ? first.package.head : undefined;
 }
 
 /**
@@ -449,7 +442,7 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
       if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides);
     }
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
-    if (unit.kind === "hook" && !unit.zone) enforceHookStandIn(unit.word, units[i + 1]);
+    if (unit.kind === "hook" && !unit.zone) enforceAfterRow("hookStandIn", { word: unit.word, job: unit.job, after: bPhraseHead(units[i + 1]) }, tables);
     const next = units[i + 1];
     if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: next && { letter: next.kind === "np" ? next.coord.level : undefined } });
     if (unit.kind === "hook" && position) enforceAt(position, { word: unit.word, job: unit.job }, tables);
@@ -471,7 +464,12 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
       if (isRankPlace(word)) places.seen.add(word);
     },
     join(join, site) {
-      if (site.kind === "np") enforceHookedJoinLandmark(join, site.coord.parts[site.index]!.landmark);
+      if (site.kind === "np") {
+        const after = site.coord.parts[site.index]!.landmark;
+        enforceAfterRow("hookedJoinPointBackLandmark", { word: join, after }, tables);
+        enforceHookedJoinLandmark(join, after);
+        enforceAfterRow("hookedJoinClause", { word: join, after }, tables);
+      }
       if (site.kind === "np") enforceShared(join, site.coord.parts[site.index]!.shared);
       if (site.kind === "vp") enforceShared(join, site.coord.parts[site.index]!.shared);
       if (site.kind === "np") {
@@ -527,7 +525,9 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           if (node.pkg.likeness) enforceLikenessPair(node.pkg.likeness.word, node.pkg.likeness.bound);
           return;
         case "hUnit":
+          enforceAfterRow("hookedJoinPointBackLandmark", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceHookedJoinLandmark(node.unit.word, node.unit.hosted?.bound);
+          enforceAfterRow("hookedJoinClause", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceAsOfWord(node.unit.word, node.unit.hosted?.bound);
           enforceIntentionHost(node.unit);
           enforceRetiredHUnit(node.unit);
