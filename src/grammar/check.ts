@@ -14,6 +14,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { REJECTIONS } from "../parse/constructions.js";
 import { boundaryCell } from "../parse/boundaries.js";
+import { PROFILES } from "../parse/scope-profiles.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
@@ -225,22 +226,29 @@ function checkBoundaryCells(f: FamilyRow, add: Add): void {
   }
 }
 
-export type StatusItem = { id: string; status: "open" | "closed" | "noStatus" | "noRow" };
+export type StatusItem = { id: string; status: "open" | "closed" | "ruled" | "noStatus" | "noRow" };
 
 /**
  * Each rejection id with the status some row gives it: `open` or `closed` from a word rule or a construction row
- * that enforces it; `noStatus` when rows name it but none gives a status; `noRow` when no row enforces it.
+ * that enforces it; `ruled` when a cited row states it as a taught rule (a construction row with status `allowed`,
+ * a word rule with no status), so it is no spelling waiting for a reading; `noStatus` when rows name it but none
+ * gives a status; `noRow` when no row enforces it. A status outranks `ruled`, and `ruled` outranks `noStatus`.
  */
 export function rejectionStatuses(files: readonly GrammarFile[], rejectionIds: readonly string[]): StatusItem[] {
-  const found = new Map<string, "open" | "closed" | "noStatus">();
-  const note = (id: string | undefined, status: string | undefined) => {
+  const rank = { noStatus: 0, ruled: 1, open: 2, closed: 2 } as const;
+  const found = new Map<string, keyof typeof rank>();
+  const note = (id: string | undefined, given: keyof typeof rank) => {
     if (!id) return;
-    const given = status === "open" || status === "closed" ? status : "noStatus";
-    if (given !== "noStatus" || !found.has(id)) found.set(id, given);
+    const had = found.get(id);
+    if (had === undefined || rank[given] > rank[had] || rank[given] === 2) found.set(id, given);
+  };
+  const statusOf = (row: WordRule | ConstructionRow, ruledStatus: string | undefined): keyof typeof rank => {
+    if (row.status === "open" || row.status === "closed") return row.status;
+    return row.status === ruledStatus && citesOf(row.cite).length > 0 ? "ruled" : "noStatus";
   };
   for (const file of files) {
-    for (const r of file.wordRules ?? []) note(r.rejection, r.status);
-    for (const r of expandRows(file.constructions ?? [])) note(constructionRejection(r), r.status);
+    for (const r of file.wordRules ?? []) note(r.rejection, statusOf(r, undefined));
+    for (const r of expandRows(file.constructions ?? [])) note(constructionRejection(r), statusOf(r, "allowed"));
   }
   return rejectionIds.map((id) => ({ id, status: found.get(id) ?? "noRow" }));
 }
@@ -414,7 +422,9 @@ export const pairId = (a: string, b: string) => [a, b].sort().join("×");
 /**
  * The ids rows name. Construction: a word rule's or construction row's `id`. Rejection: a row's `rejection`, a
  * construction row's `id`, a reject's own `rejection`. Class: a row's `reads.classKey`, a family row's form keys.
- * Pair (families sorted): a pair exception's two families, a member case's family and `with`, a family's `composesWith`.
+ * Pair (families sorted): a pair exception's two families, a member case's family and `with`, a family's `composesWith`,
+ * and a family's `textCites`: each `with` family, or with no `with` every family outside `except` (itself included),
+ * since text order is the rule the scope stage applies to those pairs.
  */
 export function namedIds(files: readonly GrammarFile[]): Record<CoverageKind, Set<string>> {
   const named: Record<CoverageKind, Set<string>> = { construction: new Set(), rejection: new Set(), class: new Set(), pair: new Set() };
@@ -439,6 +449,10 @@ export function namedIds(files: readonly GrammarFile[]): Record<CoverageKind, Se
       for (const form of f.forms) named.class.add(form.key);
       for (const m of f.members ?? []) for (const c of m.cases ?? []) named.pair.add(pairId(f.family, c.with));
       for (const other of f.composesWith ?? []) named.pair.add(pairId(f.family, familyOf(other)));
+      for (const t of f.textCites ?? []) {
+        const others = t.with ?? PROFILES.map((p) => p.family).filter((family) => !t.except?.includes(family));
+        for (const other of others) named.pair.add(pairId(f.family, other));
+      }
     }
     for (const p of file.pairExceptions ?? []) for (const over of sideRefs(p.over)) for (const under of sideRefs(p.under)) named.pair.add(pairId(familyOf(over), familyOf(under)));
   }

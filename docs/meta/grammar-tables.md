@@ -54,6 +54,8 @@ Every construction row, word rule and exception has a `status`:
 | `open` | A rejection with no reading yet | A `note` saying what is missing |
 | `closed` | A rejection ruled out | A `decision`: a D-id or an anchor on [design decisions](design-decisions.md) |
 
+A cited `allowed` row (or a cited word rule) that enforces a rejection states a taught rule, so its rejection is **ruled**: `--statuses` counts it apart from the rejections with no status, and it gets no entry on the unassigned page, since it is not a spelling waiting for a reading.
+
 A row with status `open` or `closed` is a **reservation row**. It needs a rejected witness, or `noSpelling` when the rule rejects a shape and has no form to write down. `noWord` stands in place of `rejection` when the word grammar gives no word for the spelling and so raises no rejection id. `advice` is one sentence on what to write instead, and `site` (`page.md#id`) places a row that has a note and no cite.
 
 The reservation rows are the generated entries of [unassigned and reserved forms](unassigned-reserved.md): each family's rows render as a block under the page's section that `PLACEMENT` (`src/grammar/render-reserved.ts`) names for the family and the row's first cite. A row no key places fails the tool, so a new reservation row on a new cite needs its `PLACEMENT` key.
@@ -87,9 +89,9 @@ The parser reads them through one dispatcher in `src/parse/enforce-rows.ts` (`en
 | Command | What it does |
 |---|---|
 | `npm run grammar-rows -- --check [FILE…]` | Runs every row's witnesses, pairs, cites and solver placeholders (or only the files named, by path such as `hooks/discourse.ts` or by a page their rows cite) |
-| `npm run grammar-rows -- --page PAGE` | Coverage: each construction id, rejection id, class row and pair row anchored on the page, and whether a row names it |
+| `npm run grammar-rows -- --page PAGE` | Coverage: each construction id, rejection id, class row and pair row anchored on the page, and whether a row names it. A family row's `textCites` name its text-order pairs: each `with` family, or with no `with` every family outside `except` |
 | `npm run grammar-rows -- --lint [FILE…]` | Checks that the files hold literals only |
-| `npm run grammar-rows -- --statuses` | Counts the rejection ids no row gives a status; the list goes to `tmp/logs/grammar-rows-statuses.txt` |
+| `npm run grammar-rows -- --statuses` | Counts the rejection ids no row gives a status, apart from the ruled ones; the list goes to `tmp/logs/grammar-rows-statuses.txt` |
 | `npm run grammar-rows -- --prose [PAGE…]` | Each sentence with an absolute and its verdict; with no page, the judged pages. Fails on a judged page's sentence with no verdict, or a noise or pending quote the page no longer holds |
 | `npm run grammar-rows -- --render [PAGE…] [--write]` | Each section's generated block beside its agent summary; fails when a block is stale, and writes them with `--write` |
 | `npm run unassigned-rows -- --render`, `--write`, `--check` | The generated entries of the unassigned page: to a log, onto the page, or a check that fails when they are stale |
@@ -97,7 +99,7 @@ The parser reads them through one dispatcher in `src/parse/enforce-rows.ts` (`en
 | `npm run grammar-sets -- --write` | Writes `src/grammar/sets.generated.ts` from the inventories; without `--write`, fails when it is stale |
 | `npm run engine-diff -- --save`, `--diff [--only parse,sub,read,solve]` | Records what the parser, reader and solver give for the doc examples and their substituted sentences, then compares a later run; `--diff` exits 1 on any difference |
 
-The build's `grammar rows` job runs `--check --render`, and its `unassigned rows` job runs `--check`. The scoped `npm run verify -- --changed` adds `--prose`, and counts a stale block as expected when the change touches `src/grammar/` or an inventory CSV and not the page.
+The build's `grammar rows` job runs `--check --render --prose`, so a judged page's sentence with no verdict fails the build, and its `unassigned rows` job runs `--check`. The scoped `npm run verify -- --changed` runs the same three, and counts a stale block as expected when the change touches `src/grammar/` or an inventory CSV and not the page.
 
 ## Changing a family with rows
 <a id="changing"></a>

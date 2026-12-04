@@ -169,12 +169,15 @@ describe("grammar row statuses", () => {
   });
 
   it("lists each rejection id with the status a row gives it", () => {
-    const files = [fileWith(open, { ...base, id: "polar", rejection: "polarOrder", reject: [] })];
-    assert.deepEqual(rejectionStatuses(files, ["sentenceEndMark", "polarOrder", "blNoHost"]), [
+    const files = [fileWith(open, { ...base, id: "polar", rejection: "polarOrder", reject: [] }, { ...base, id: "polarBare", rejection: "genitiveHost", status: "unruled" })];
+    assert.deepEqual(rejectionStatuses(files, ["sentenceEndMark", "polarOrder", "genitiveHost", "blNoHost"]), [
       { id: "sentenceEndMark", status: "open" },
-      { id: "polarOrder", status: "noStatus" },
+      { id: "polarOrder", status: "ruled" },
+      { id: "genitiveHost", status: "noStatus" },
       { id: "blNoHost", status: "noRow" },
     ]);
+    const uncited = [fileWith({ ...base, id: "polar", rejection: "polarOrder", cite: undefined })];
+    assert.deepEqual(rejectionStatuses(uncited, ["polarOrder"]), [{ id: "polarOrder", status: "noStatus" }]);
   });
 
   it("holds a family row's boundary cells to the boundary table", () => {
@@ -278,5 +281,18 @@ describe("grammar row coverage", () => {
       { kind: "class", id: "joinSeries:a", named: false },
       { kind: "pair", id: "hinge×say", named: true },
     ]);
+  });
+
+  it("names a family's text-order pairs from its textCites", () => {
+    const family = holder.families.find((f) => f.family === "holder")!;
+    const cites = [{ anchor: "fixture.md#ends" }];
+    const named = (textCites: FamilyRow["textCites"]) => {
+      const pairs = ["hinge×holder", "holder×say", "binder×holder", "holder×holder"].map((id) => ({ id, anchors: ["fixture.md#other"] }));
+      const items = coverage("fixture.md", [{ file: "src/grammar/fixture.ts", families: [{ ...family, composesWith: undefined, members: undefined, textCites }] }], { ...registries, pair: pairs });
+      return items.filter((i) => i.kind === "pair" && i.named).map((i) => i.id);
+    };
+    assert.deepEqual(named(undefined), []);
+    assert.deepEqual(named([{ cites, with: ["hinge"] }]), ["hinge×holder"]);
+    assert.deepEqual(named([{ cites, except: ["binder"] }]), ["hinge×holder", "holder×say", "holder×holder"]);
   });
 });

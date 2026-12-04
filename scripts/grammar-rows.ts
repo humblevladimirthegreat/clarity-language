@@ -14,8 +14,9 @@
  *
  *   npm run grammar-rows -- --lint [FILE…]     the grammar files (or those named) hold literals only (src/lint/grammar-literals.ts)
  *
- *   npm run grammar-rows -- --statuses         the rejection ids no row gives a status (`open` or `closed`): a count,
- *                                             never a failure; the list goes to tmp/logs/grammar-rows-statuses.txt
+ *   npm run grammar-rows -- --statuses         the rejection ids no row gives a status (`open` or `closed`) or states
+ *                                             as a taught rule (`ruled`: a cited `allowed` row): a count, never a
+ *                                             failure; the list goes to tmp/logs/grammar-rows-statuses.txt
  *
  *   npm run grammar-rows -- --prose [PAGE…]   each prose sentence with an absolute (always, never, only, every, no)
  *                                             and its verdict (src/lint/grammar-absolutes.ts): backed by a row's cite,
@@ -171,12 +172,13 @@ function runStatuses(): boolean {
     `rejection ids: ${items.length}; no status: ${without.length}`,
     ...section("a row enforces it with no status", "noStatus"),
     ...section("no row enforces it", "noRow"),
+    ...section("ruled (a cited row states it as a taught rule)", "ruled"),
     ...section("open", "open"),
     ...section("closed", "closed"),
   ];
   writeFileSync(path, `${text.join("\n")}\n`);
   console.log(
-    `grammar-rows --statuses: ${without.length} of ${items.length} rejection ids have no status (${count("noRow")} with no row, ${count("noStatus")} with a row that gives none); ${count("open")} open, ${count("closed")} closed; list in ${tmpRel("logs", ...STATUSES_LOG)}`,
+    `grammar-rows --statuses: ${without.length} of ${items.length} rejection ids have no status (${count("noRow")} with no row, ${count("noStatus")} with a row that gives none); ${count("ruled")} ruled, ${count("open")} open, ${count("closed")} closed; list in ${tmpRel("logs", ...STATUSES_LOG)}`,
   );
   return true;
 }
