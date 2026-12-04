@@ -30,7 +30,8 @@
         "48bc38ae-3eba-4da2-a8ea-d12d86804348",
         "3029118f-bdd5-417b-b07b-ec708586c6f8",
         "58d05245-0aea-4189-816f-baa09a5c7f74",
-        "50c6055b-b12b-443c-b824-4e71a2489472"
+        "50c6055b-b12b-443c-b824-4e71a2489472",
+        "20131190-6e7c-484d-95ea-67ffbf62caa7"
       ],
       "phases": [
         "P1",
@@ -40,7 +41,18 @@
         "P5"
       ],
       "phase": "P1",
-      "rest": false
+      "rest": false,
+      "costs": [
+        {
+          "phase": "P1",
+          "units": 4,
+          "delta": 0
+        }
+      ],
+      "stop": {
+        "reason": "phase P1 was the last, but the plan was not consolidated away",
+        "at": "2026-12-04T22:58:43.643Z"
+      }
     },
     {
       "id": "grammar-tables-clause",
