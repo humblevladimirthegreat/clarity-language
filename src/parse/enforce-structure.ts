@@ -7,7 +7,6 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
-import { SPAN_VOWELS } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
 import { joinHook, KIND_SERIES, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
@@ -394,17 +393,10 @@ function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
 
 
 /**
- * A stacked hook with `-r` that is not a range hook, right after a phrase and before the verb: a point-back hook comes
- * after the verb with no phrase on its left (in-clause-hooks.md#hook-resume), so this placement has no reading. In a
- * clause with no verb, the predicate stands for the verb.
+ * Whether the unit at `at` stands before the verb: no verb before it and one after it. In a clause with no verb, the
+ * predicate stands for the verb (in-clause-hooks.md#hook-resume).
  */
-function stackedPointBackBeforeVerb(units: Unit[], at: number): boolean {
-  const unit = units[at];
-  if (unit?.kind !== "hook" || unit.word.ending !== "r" || unit.word.family.kind !== "hook") return false;
-  const vowels = unit.word.family.form.slice(0, -1);
-  if (vowels.length < 2 || SPAN_VOWELS.has(vowels)) return false;
-  const prev = units[at - 1];
-  if (!prev || prev.kind === "hook" || prev.kind === "linker") return false;
+function beforeVerb(units: Unit[], at: number): boolean {
   const verb: Unit["kind"] = units.some((u) => u.kind === "vp") ? "vp" : "predicate";
   return !units.slice(0, at).some((u) => u.kind === verb) && units.slice(at + 1).some((u) => u.kind === verb);
 }
@@ -446,9 +438,8 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     const next = units[i + 1];
     if (unit.kind === "hook") enforceUnitListHook({ word: unit.word, job: unit.job, next: next && { letter: next.kind === "np" ? next.coord.level : undefined } });
     if (unit.kind === "hook" && position) enforceAt(position, { word: unit.word, job: unit.job }, tables);
-    if (unit.kind === "hook" && unit.job === "resume" && stackedPointBackBeforeVerb(units, i)) {
-      throw new ConstructionError("stackedPointBackBeforeVerb", unit.word.raw);
-    }
+    // A hook before the verb, with the last word of the unit before it (a stacked point-back hook, in-clause-hooks.md#hook-resume).
+    if (unit.kind === "hook" && beforeVerb(units, i)) enforceAt("beforeVerb", { word: unit.word, job: unit.job, before: unitWords(units[i - 1]).at(-1) }, tables);
   });
   if (hAsOf > 1 || thAsOf > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs");
 }

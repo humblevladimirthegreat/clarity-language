@@ -24,7 +24,7 @@ const tables = createClassifyTables(
 );
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
-const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "retiredNotYet", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides"];
+const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "retiredNotYet", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides", "stackedPointBackBeforeVerb"];
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
 const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
@@ -237,6 +237,15 @@ describe("enforce-rows: the dispatcher", () => {
     assert.equal(raised(() => enforceAt("leftEdge", { word: sameRole, job: "discourse" }, tables)), "sameRoleSides");
     assert.equal(raised(() => enforceAt("afterJoin", { word: sameRole, job: "clause" }, tables)), undefined);
     assert.equal(raised(() => enforceAt("leftEdge", { word: sameRole, job: "discourse", before: hook("al") }, tables)), undefined);
+  });
+
+  it("before the verb, a row's atOnly test reads the word before: required, the row runs only when there is one", () => {
+    // `zazozon aer grazal vayebel.`: a stacked point-back hook right after a phrase, before the verb.
+    const noun = { raw: "zazozon", pos: "z", ending: "n", family: { kind: "content", roots: ["azo"] } } as never;
+    assert.equal(raised(() => enforceAt("beforeVerb", { word: hook("aer"), job: "resume", before: noun }, tables)), "stackedPointBackBeforeVerb");
+    assert.equal(raised(() => enforceAt("beforeVerb", { word: hook("aer"), job: "resume" }, tables)), undefined);
+    assert.equal(raised(() => enforceAt("beforeVerb", { word: hook("aer"), job: "resume", before: hook("ul") }, tables)), undefined);
+    assert.equal(raised(() => enforceAt("beforeVerb", { word: hook("oer"), job: "resume", before: noun }, tables)), undefined);
   });
 
   it("runs a row over the scope its partner reads", () => {
