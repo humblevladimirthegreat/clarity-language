@@ -2,6 +2,10 @@
 band: advanced
 ---
 
+<!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Inbound links: npm run page-refs -- more-numeric-prefixes.md
+-->
+
 # More numeric prefixes {#more-numeric-prefixes-page}
 
 A [numeric prefix](numeric-derivation.md#numeric-derivation) takes any body a free number has, in front of a root, wherever that body says something about the kind. The bodies you have used so far are short: a marker with one digit, or a marker with a digitless exponent. The slot before the `x` also holds the longer bodies of a free [number](/numbers). Each one names a kind, where the free number after a noun counts, ranks or labels a thing in the sentence.

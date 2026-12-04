@@ -6,7 +6,7 @@ band: advanced
 Sections named by data:
 - (page): 1 interpreter row, 1 interpreter class
 - #numeric-derivation-page: 1 grammar row cite (src/grammar/)
-- #numeric-derivation: 1 construction home, 12 grammar row cites (src/grammar/)
+- #numeric-derivation: 1 construction home, 11 grammar row cites (src/grammar/)
 - #limit-polarity-stage: 11 grammar row cites (src/grammar/)
 - #quasi-the-shape-of-a-kind: 2 grammar row cites (src/grammar/)
 - #quasi-n: 1 grammar row cite (src/grammar/)
