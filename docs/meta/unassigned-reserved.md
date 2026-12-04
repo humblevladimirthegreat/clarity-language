@@ -28,6 +28,13 @@ Number cells are **open** unless marked **closed**. Most extend advanced forms, 
 
 Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
+<!-- generated:unassigned-rows knowing -->
+- **closed ([D-38](design-decisions.md)):** First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`). Spellings: `zazozon throbal vowurol.`, `zazozon thanar throbal vowurol.`; parser: `handDepth`. Row `handDepth`.
+- **open:** Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that. Give the count (`throdol`), or ask it with the blank `thror` under a question. Spellings: `zazozon throl vowurol.`; parser: `handDepth`. Row `handDepth.digitless`.
+- **closed ([D-41](design-decisions.md)):** A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`). Spellings: `zazozon thevum throdol vowurol.`, `zazozon thevur throgel vowurol.`; parser: `handDepthChannel`. Row `handDepthChannel`.
+- **closed ([D-41](design-decisions.md)):** A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`). Spellings: `zazozon thugem throdol vowurol.`, `zazozon thugel throdol vowurol.`; parser: `handDepthChannel`. Row `handDepthChannel.live`.
+<!-- /generated -->
+
 ### `w` + `o` / `e` in a number body
 
 - **closed (D-52):** `wo` in a number body. It is a hard confusion pair with digit 6 `vo`.
@@ -290,6 +297,14 @@ Source: [roles.md](/role-parts#content-of-the-event)
 
 Source: [feelings.md](/permission-consent#say-words)
 
+<!-- generated:unassigned-rows knowing -->
+- **closed ([D-46](design-decisions.md)):** Permission, a ban and a requirement are say words on `/h/` (`hwuvam`, `hwuvul`, `hwuvom`). Spellings: `zazozon tholom vowurol.`, `zazozon thegul vowurol.`, `zazozon thonam vowurol.`; parser: `retiredDeonticRoot`. Row `retiredDeonticRoot`.
+- **closed ([D-46](design-decisions.md)):** The speaker's own say is their part (`hwuzom`); else name whose say it is: the rules (`hwuvol`), a person (`hwuvom` with a `bl-` word), or custom (`hwuvor`). Spellings: `zuwen vowurol hwuvam.`; parser: `saySpeaker`. Row `saySpeaker`.
+- **closed ([D-78](design-decisions.md)):** The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`). Spellings: `zazozon vowurol hwudam blalazun.`; parser: `sayHost`. Row `sayHost`.
+- **open:** A group's say comes from a group in the clause, and no other reading is guessable. Spellings: `zazozon vowurol hwuvamx.`, `zazozon vowurol hwudamx.`; parser: `pluralOnPos`. Row `reserved.sayPlural`.
+- **open:** `-n` on a say word has no reading yet, as on other closed families. Spellings: `zazozon vowurol hwuvan.`; parser: no word. Row `reserved.sayN`.
+<!-- /generated -->
+
 - **closed ([D-46](design-decisions.md)):** `/th/` on the green, no-entry, or memo root, any ending but **-n** (`tholom`, `thegul`, `thonam`). Parser: `retiredDeonticRoot`.
 - **closed (D-46):** a bare **`v`** say word on **-m** in a statement whose speaker is a participant (`zuwen vowurol hwuvam.`). It would be the speaker's say over their own act, which is their part (`hwuzom`). Parser: `saySpeaker`.
 - **open:** **-x** on a say word (`hwuvamx`). A group's say comes from a group in the clause, and no other reading is guessable. Parser: `pluralOnPos`.
@@ -302,6 +317,7 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 
 <!-- generated:unassigned-rows knowing -->
 - **closed ([D-68](design-decisions.md)):** Your own view needs no holder. Spellings: `zalazun theyomuwen vudurul.`, `zalazun theyomuwenx vudurul.`; parser: `holderSeamSpeaker`. Row `reserved.holderSeamSpeaker`.
+- **closed ([D-42](design-decisions.md)):** A record or document is REPORTED with the source in `/b/` (`zalazun thebam blazozon vudurul.`); footage is LIVE or MEMORY with the device in `/b/`, a schedule is PLAN, and a tale is NOTIONAL. Spellings: `zazozon thegem vowurol.`, `zazozon thonom vowurol.`, `zazozon thegel vowurol.`, `zazozon thonor vowurol.`; parser: `retiredChannelRoot`. Row `retiredChannelRoot`.
 <!-- /generated -->
 
 - **open:** **-x** on `/h/` / `/w/` and the six linkers. An adverb, a degree word, or a linker names no group.
@@ -379,6 +395,7 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 
 <!-- generated:unassigned-rows knowing -->
 - **closed ([D-77](design-decisions.md)):** Leave MAY off a command and give the command as it is (`yol vowurol.`). Spellings: `yol thomam vowurol.`, `yol thomal vowurol.`, `yol thomar vowurol.`, `yom thomam vowurol.`, `yur thomam vowurol.`; parser: `directiveMay`. Row `directiveMay`.
+- **closed ([D-77](design-decisions.md)):** An order is not a claim: soften it with the act word, and use REPORTED only for an order you pass on (`yol vowurol thebam.`). Spellings: `yol vowurol thugem.`, `yol vowurol thevum.`, `yom vowurol thubom.`, `yur vowurol theyom.`, `yol vowurol thanam.`, `yul vowurol thabem.`, `yor vowurol thugel.`; parser: `directiveChannel`. Row `directiveChannel`.
 <!-- /generated -->
 
 - **closed (closed-root endings):** act and polar series with **-n** (`yan` / `yen` / `yon` / `yun`, `yaon` / …). On `/y/`, **-n** calls someone. Parser: `turnSeriesCall`.
