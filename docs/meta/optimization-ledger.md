@@ -62,3 +62,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** workers that write an item before reading what it must match and redo it, costing more calls than the survey did
 - **Status:** trial
 - **Runs:**
+
+### OPT-003 Brief warns on a rows unit with no engine-site probe
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `fc1561ca`, `tips-from_grammar-tables-knowing-frames.md` #3
+- **Cause:** a rows unit's notes gave no probe output for the engine sites its rows must match, so its worker read engine code for every item before writing (P2 KN1)
+- **Change:** `scripts/brief.ts`
+- **Expected:** part of the 350k weighted tokens OPT-001 and OPT-002 target, saved before launch rather than after the waste starts
+- **Watch:** the `probe` warning on brief summary lines, and whether the conductor added probe output before launch
+- **Harm:** the warning firing on units whose notes are fine, so conductors learn to ignore it
+- **Status:** deferred: a later retro finds another rows unit that spent its cap reading engine code
+- **Runs:**
