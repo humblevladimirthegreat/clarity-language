@@ -129,7 +129,7 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
     text: [{ anchors: [HINGES] }, { anchors: [STAND_IN_BACK], except: ["binder"] }],
   },
   { fromRows: "polarity" },
-  { family: "mirative", seat: "body", order: "text", remark: "mirative.md#mirative" },
+  { fromRows: "mirative" },
   {
     family: "attitude",
     seat: "body",
@@ -147,7 +147,7 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
     remark: "for-a-sake.md#whose-stake",
     members: [{ id: "feeling", feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" }],
   },
-  { family: "contrary", seat: "body", order: "text", remark: CONTRARY },
+  { fromRows: "contrary" },
   { family: "say", seat: "body", order: "text" },
   { fromRows: "holder" },
   {
@@ -163,21 +163,9 @@ const PROFILE_TABLE: readonly (FamilyProfile | ProfileFromRows)[] = [
     ],
   },
   { family: "ability", seat: "body", order: "text" },
-  { family: "phase", seat: "body", order: "text" },
-  {
-    family: "residue",
-    seat: "body",
-    order: "text",
-    members: [
-      {
-        id: "former",
-        member: "former",
-        anchor: "residue-and-former.md#former-climate",
-        cases: [{ with: "occasion", order: "over", anchors: ["residue-and-former.md#former-climate"] }],
-      },
-    ],
-  },
-  { family: "notional", seat: "body", order: "text", holderSeam: "notional.md#follow-up-endings-notional", seamHost: true },
+  { fromRows: "phase" },
+  { fromRows: "residue" },
+  { fromRows: "notional" },
   { family: "occasion", seat: "body", order: "text" },
   {
     family: "binder",
