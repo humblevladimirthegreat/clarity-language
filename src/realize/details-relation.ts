@@ -25,6 +25,12 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
   const gloss = detail.values.job ? joinRelationGloss(detail.values.job, "h") : detail.values.gloss;
   if (!gloss) throw noRule(`${detail.key} with no gloss`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
+  // A join-relation with no `/b/` word leaves the extra thing unstated (join-relations.md: `zazozon han vowurol.`):
+  // its `/h/` word alone.
+  if (detail.key === "lexReading:joinRelation" && !detail.hosted && !detail.content && !detail.frames?.length) {
+    out.before.push(`h-${gloss}`);
+    return true;
+  }
   out.before.push(unit([`h-${gloss}`, context.landmark(hostedOf(detail))]));
   return true;
 }

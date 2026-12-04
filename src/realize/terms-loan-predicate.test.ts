@@ -35,5 +35,7 @@ describe("realizer: a hosting predicate in a noun's package (longer-chains.md#co
 describe("realizer: thing predicates", () => {
   it("writes a join relation as the predicate (join-relations.md#join-relations)", () => same("zugedal gan bluwedal."));
   it("writes a join relation after its noun", () => same("zugedal gan bluwedal vowurol."));
+  it("writes a join relation with no /b/ word, its extra thing unstated", () => same("zugedal gan."));
+  it("writes an adverb join relation with no /b/ word", () => same("zazozon han vowurol."));
   it("writes a name's later part on /g/ (proper-names.md#multipart-names)", () => same("zaloln golowon."));
 });

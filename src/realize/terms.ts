@@ -548,12 +548,13 @@ const isBare = (detail: MeaningDetail): boolean => !detail.content && !detail.ho
 
 /**
  * A join relation on `/ɡ/` (join-relations.md#join-relations: `gan bluwedal`, `[g-including | bl-peanut]`): the gloss
- * its overlay row gives its job on `/ɡ/`, and its `bl-` word.
+ * its overlay row gives its job on `/ɡ/`, and its `bl-` word. With no `/b/` word the extra thing is left unstated
+ * (join-relations.md: `zugedal gan`), so the word stands alone (`g-including`).
  */
 function joinRelationWord(detail: MeaningDetail, tables: ClassifyTables): string {
   const gloss = detail.values.job ? joinRelationGloss(detail.values.job, "g") : detail.values.gloss;
-  if (!gloss || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} that is not one plain relation word`);
-  return unit([`g-${gloss}`, landmarkOf(detail.hosted, tables)]);
+  if (!gloss || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key} that is not one plain relation word`);
+  return detail.hosted ? unit([`g-${gloss}`, landmarkOf(detail.hosted, tables)]) : `g-${gloss}`;
 }
 
 /**

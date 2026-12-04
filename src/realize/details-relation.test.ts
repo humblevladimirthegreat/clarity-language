@@ -23,6 +23,11 @@ describe("relationDetail", () => {
     assert.equal(relationDetail(detail("relation", "overlay:of_relation:h", { gloss: "of" }, HOSTED), placed, context()), true);
     assert.deepEqual(placed.before, ["[h-of | bl-x]"]);
   });
+  it("writes a join-relation with no partner as its /h/ word alone (join-relations.md)", () => {
+    const placed = out();
+    assert.equal(relationDetail(detail("relation", "lexReading:joinRelation", { job: "include" }), placed, context()), true);
+    assert.deepEqual(placed.before, ["h-including"]);
+  });
   it("has no rule for a genitive hook or a /g/ relation", () => {
     assert.equal(relationDetail(detail("relation", "hookJob:genitive"), out(), context()), false);
     assert.equal(relationDetail(detail("relation", "overlay:of_relation:g", { gloss: "of" }, HOSTED), out(), context()), false);
