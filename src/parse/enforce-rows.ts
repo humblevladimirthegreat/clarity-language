@@ -340,6 +340,43 @@ function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables):
   if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? `${placed.word.raw} ${placed.after?.raw ?? ""}`.trim());
 }
 
+/** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */
+const HOLDS_FIELDS = new Set(["id", "shape", "slots", "partner", "status", "cite", "accept", "reject", "same", "differ", "memberId"]);
+
+const heldRows = new Map<string, ConstructionRow>();
+
+/**
+ * Whether a partner row with no rejection holds for a word and the word right after it, with no error raised: a slot
+ * picks out the word, and its partner, adjacent after it, is there (`required`) or is not (`forbidden`). The site acts
+ * on the answer (`token.hookHosting`: mark-context.ts retypes the hook). Read when first asked, never at load, since
+ * mark-context.ts and this file meet in an import cycle. Any other field is a build error that names the row.
+ */
+export function partnerHolds(id: string, word: LexWord, after: LexWord | undefined): boolean {
+  let row = heldRows.get(id);
+  if (!row) {
+    const found = ROWS.get(id);
+    const refuse = (what: string): never => {
+      throw new Error(`grammar row ${id}: ${what}`);
+    };
+    if (!found || found.shape !== "partner" || !found.partner || !found.slots?.length) return refuse("no partner row with slots");
+    const extra = Object.keys(found).filter((key) => !HOLDS_FIELDS.has(key));
+    if (extra.length) refuse(`a row the parser tests without raising reads only its slots and partner, not ${extra.join(", ")}`);
+    const partner = found.partner;
+    if (partner.side !== "after" || !partner.adjacent || partner.need === "optional" || partner.scope !== undefined) {
+      refuse("the parser tests the word after it only as an adjacent partner after it, required or forbidden, with no scope");
+    }
+    if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree || partner.except) {
+      refuse("the parser tests a partner after the word with no count, ending condition, skipped letters, agreement or except");
+    }
+    for (const slot of [...found.slots, partner.slot]) checkSlot(id, slot);
+    row = found;
+    heldRows.set(id, row);
+  }
+  if (!row.slots!.some((slot) => slotMatches(slot, word))) return false;
+  const found = after !== undefined && slotMatches(row.partner!.slot, after);
+  return row.partner!.need === "required" ? found : !found;
+}
+
 /** A row the dispatcher runs, with its predicate looked up, and the condition on the word before at each position whose `atOnly` gives one. */
 type PlacedRow = { row: RejectionRow; predicate?: WordPredicate; when?: Partial<Record<Position, Partner>> };
 
