@@ -378,6 +378,11 @@ export const grammar = {
     { family: "attitude", ref: "attitude" },
     { family: "intention", ref: "intention" },
     { family: "sake", ref: "sake" },
+    { family: "mirative", ref: "mirative" },
+    { family: "contrary", ref: "contrary" },
+    { family: "residue", ref: "residue" },
+    { family: "occasion", ref: "occasion" },
+    { family: "force", ref: "force" },
   ],
   prose: {
     judged: ["holder.md"],

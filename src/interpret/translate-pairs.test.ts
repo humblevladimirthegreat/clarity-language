@@ -34,3 +34,18 @@ test("the pairs among the holder, MAY, the say words and the hinges, by the rows
   ];
   for (const [o, u, want] of cases) assert.equal(pairRule(o, u), want, `${o.ref}${o.seam ? " (seam)" : ""} over ${u.ref}`);
 });
+
+test("the residue pairs, by the residue rows", () => {
+  const cases: [PairFrame, PairFrame, string][] = [
+    [ref("contrary"), ref("stance.may"), "composes"],
+    [ref("stance.may"), ref("contrary"), "composes"],
+    [ref("contrary"), ref("force"), "noRow"],
+    [ref("contrary"), ref("stance.channel"), "noRow"],
+    [ref("contrary"), ref("mirative"), "noRow"],
+    [ref("mirative"), ref("force"), "noRow"],
+    [ref("mirative"), ref("stance.may"), "noRow"],
+    [ref("attitude"), ref("sake"), "noRow"],
+    [ref("residue"), ref("holder"), "noRow"],
+  ];
+  for (const [o, u, want] of cases) assert.equal(pairRule(o, u), want, `${o.ref} over ${u.ref}`);
+});
