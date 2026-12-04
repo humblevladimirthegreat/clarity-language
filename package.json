@@ -72,6 +72,8 @@
     "wording-only": "tsx scripts/wording-only.ts",
     "lint:cheat-sheet-print": "tsx scripts/lint-cheat-sheet-print.ts",
     "outline": "tsx scripts/outline.ts",
+    "optimize": "tsx scripts/optimize.ts",
+    "optimization-ledger": "tsx scripts/optimization-ledger.ts",
     "round-trip": "tsx scripts/round-trip.ts",
     "realize": "tsx scripts/realize.ts",
     "realizer-tables": "tsx scripts/realizer-tables.ts",
