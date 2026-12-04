@@ -48,6 +48,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "hooks|hooks.md#including-am-al": "Hooks — in-clause",
   "hooks|hooks.md#since": "Hooks — in-clause",
   "hooks|in-clause-hooks.md#hook-resume": "Hooks — in-clause",
+  "hooks|hooked-joins.md#hooked-joins-endings": "Hooks — in-clause",
   "hooks|ranges.md#ranges": "Hooks — in-clause",
   "hooks|ranges.md#number-ranges": "Hooks — in-clause",
   "hooks|design-decisions.md#D-84": "Hooks — in-clause",
