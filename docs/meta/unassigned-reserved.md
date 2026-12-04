@@ -170,6 +170,7 @@ Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 - **closed ([D-84](design-decisions.md)):** Put the item with the hook last. Spellings: `zodozel om bahelan zogozel zal vowurol.`, `zodozel aol bohowel zogozel zal vowurol.`; parser: `listHookNotLast`. Row `reserved.listHookNotLast`.
 - **open:** `uom` before a stance with no content an event can contradict: a say word's *their call* (`hwuvem`; it sets nothing), MIRATIVE (it already says *against expectation*), MAY, NOTIONAL, RESIDUE, FORMER, sake words, clause hinges, CAUSE, ATTEMPT, ability, and stance numbers. There is nothing for the event to go against. For NOTIONAL use INTUITION, for *unlike before* a PATTERN frame, and for *against Alazun's interest* `thudathum blalazun`. Spellings: `zazozon vowurol uom hwuvem.`; parser: `zoneKind`. Row `reserved.zoneKind`.
 - **closed ([D-49](design-decisions.md)):** Spellings: `zamozal dobedol vozedal uom hwuvam.`, `zazozon vowurol uom hwudam.`, `zazozon vowurol uom hwuzal.`; parser: `zoneKind`. Row `reserved.zoneKindSayYes`.
+- **open:** A named bounded set, or a named hook inside a word, has no job yet. Spellings: `zoxuan blohahal vezuvel.`, `zonxual blohahal vezuvel.`, `zoxarl blohahal vezuvel.`; parser: no word. Row `reserved.hookedJoin.nEnding`.
 <!-- /generated -->
 
 - **open:** a range of named landmarks (`al bX oel bY` as *in everything from X through Y*). A hook and a `/b/` right after a landmark are an extra noun on it, so `al bX oel bY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al burahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul bX oel bY`. A scope island cannot help: a hook is never a binder.
@@ -200,7 +201,6 @@ Source: [hooks.md](/hook-compounds#hook-prefixes)
 Source: [hooks.md](/hooked-joins#hooked-joins)
 
 <!-- generated:unassigned-rows hooks -->
-- **open:** A named bounded set, or a named hook inside a word, has no job yet. Spellings: `zoxuan blohahal vezuvel.`, `zonxual blohahal vezuvel.`, `zoxarl blohahal vezuvel.`; parser: no word. Row `reserved.hookedJoin.nEnding`.
 - **closed ([D-57](design-decisions.md)):** Plain `x` already spells the hook's `-l` reading (`zoxual`). Spellings: `zolxual blohahal vezuvel.`; parser: no word. Row `reserved.hookedJoin.lx`.
 - **closed ([hooked joins](design-decisions.md#hooked-joins)):** A role compound after a join is a SHARED `/ɡ/` word (`zual gwuzeduyol`). Spellings: `zwazuduyexual zalazun vezuvel.`; parser: no word. Row `reserved.hookedJoin.roleCompoundStem`.
 - **open:** An adjective, act, stance, clause, or call has no set a landmark could bound. Spellings: `zazozon gexual vezuvel.`, `zazozon blexual vezuvel.`, `zazozon vexual.`; parser: `hookedJoinSlot`. Row `hookedJoinSlot`.
