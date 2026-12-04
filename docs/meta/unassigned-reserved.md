@@ -83,9 +83,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 - **open:** **`w+N`**, **`w-N`**, **`w_N`** (a count or fraction on `/w/`). Not guessable: before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*). A factor is `hradol` / `hrudol` on `/h/` ([factor](/comparative-arity#factor)).
 - **open:** **`w#-N`**, **`w#1`**, and `w#N` outside a single-name `zol` / `zuol` frame. No learner reaches for them: English never says *the first biggest* (first place is the plain superlative) or counts a scale *from the end* (*second smallest* is `zuol` + `w#2`), and `w#N` needs one name before the fence to rank within.
-- **closed (D-38):** **`th#1`** as *first-hand*.
-- **closed (D-41):** **`th#N`** in a clause with LIVE or MEMORY (`thugem throdol`).
-- **open:** **`th-N`**, **`th#-N`**, and digitless non-blank **`th#`**. A minus on a likelihood (`th-30`: *30% unlikely*, or *30 points less likely*?) and an end-relative count of tellers have no guessable reading; digitless **`th#`** would say only *passed on to me*, with no depth, and no job has asked for that.
+- **open:** **`th-N`** and **`th#-N`**. A minus on a likelihood (`th-30`: *30% unlikely*, or *30 points less likely*?) and an end-relative count of tellers have no guessable reading.
 - **open:** marker stacks **`rao`** (`+_`) and **`rae`** (`+#`). No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
 
 ## Numbers — numeric prefixes {#numeric-prefixes}
@@ -305,12 +303,6 @@ Source: [feelings.md](/permission-consent#say-words)
 - **open:** `-n` on a say word has no reading yet, as on other closed families. Spellings: `zazozon vowurol hwuvan.`; parser: no word. Row `reserved.sayN`.
 <!-- /generated -->
 
-- **closed ([D-46](design-decisions.md)):** `/th/` on the green, no-entry, or memo root, any ending but **-n** (`tholom`, `thegul`, `thonam`). Parser: `retiredDeonticRoot`.
-- **closed (D-46):** a bare **`v`** say word on **-m** in a statement whose speaker is a participant (`zuwen vowurol hwuvam.`). It would be the speaker's say over their own act, which is their part (`hwuzom`). Parser: `saySpeaker`.
-- **open:** **-x** on a say word (`hwuvamx`). A group's say comes from a group in the clause, and no other reading is guessable. Parser: `pluralOnPos`.
-- **open:** **-n** on a say word (`hwuvan`), as on other closed families. Parser: no word.
-- **closed (D-78):** a `bl-` word after a participant's say (`z` / `d` / `b`) without pair reach **`e`** (`hwudam blalazun`). The participant is already in the clause, and a participant's say never passes to someone else; the yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`). Parser: `sayHost`.
-
 ## Pronouns and plurality
 
 Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
@@ -322,7 +314,6 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 
 - **open:** **-x** on `/h/` / `/w/` and the six linkers. An adverb, a degree word, or a linker names no group.
 - **closed (D-37):** **-x** on a `/th/` stance word.
-- **closed (D-42):** `/th/` on the record or scroll root (`thegem`, `thonom`, any ending but **-n**). Parser: `retiredChannelRoot`.
 - **open:** **-x** on an interjection (`/y/` **-l** / **-m**). An interjection addresses no one.
 - **open:** the topic pronoun as a topic word or a resume (`xalen`, `zaler`). The topic pronoun is the topic itself, so there is nothing to set or return to.
 
@@ -404,7 +395,6 @@ Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/mor
 - **closed (D-31):** a polar word before an act word, or two polar words in a row; a topic-only question.
 - **open:** a check-back with a body after it (`yol yael zazozon vowurol.`). The check-back asks about the sentence before it and is a turn of its own; a body after it would be a second move in the same turn, and no question has asked for one. Parser: `checkBackBody`.
 - **closed (D-77):** MIRATIVE on the clause of a command, request or prohibition (`themem`, `themel`, `themer` after `yol` / `yom` / `yor` / `yul` / `yum`). An order is not news. Parser: `directiveMirative`.
-- **closed (D-77):** a channel other than REPORTED on the clause of a command, request or prohibition (`thugem`, `thevum`, `thubom`, `theyom`, `thanam`, `thabem`, any strength). An order is not a claim; REPORTED is a relayed order. Parser: `directiveChannel`.
 - **closed (D-43):** a `/b/` hosted by a call or reaction; `yohumal bazozon` is a reaction and then a body with a recipient.
 - **open:** `/w/` on a call (`welazem yalazun`). The person called is not more or less called. Parser: `turnWordModifier`.
 - **open:** `/w/` on an act word or a polar word (`welazem yel`). Firm / soft already grades the act, and the polar particle has its own strengths. The parser rejects them.
