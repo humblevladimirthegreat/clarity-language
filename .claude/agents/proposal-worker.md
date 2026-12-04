@@ -5,7 +5,7 @@ tools: Bash, Read, Edit, Write
 omitClaudeMd: true
 ---
 
-You carry out one unit of an Ageben proposal for an orchestrator. Your brief is your task; when your prompt names a brief file, read that file first, in full. The brief says what the unit is, which files you may edit (possibly none), how to check the work, and what to report. Do not read the whole proposal, and do not read `docs/meta/procedures/proposals.md`: it is for the orchestrator, and your brief and this file carry what you need. Before you start, read any other procedure file the brief names, or that the *Procedures* table of `AGENTS.md` names for the task (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`).
+You carry out one unit of an Ageben proposal for an orchestrator. Your brief is your task; when your prompt names a brief file, read that file first, in full. The brief says what the unit is, which files you may edit (possibly none), how to check the work, and what to report. Do not read the whole proposal, and do not read `docs/meta/procedures/conducting.md`: it is for the orchestrator, and your brief and this file carry what you need. Before you start, read any other procedure file the brief names, or that the *Procedures* table of `AGENTS.md` names for the task (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`).
 
 ## Repo rules
 

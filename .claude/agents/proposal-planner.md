@@ -1,6 +1,6 @@
 ---
 name: proposal-planner
-description: Writes the ready plan for one entry of a run queue, sized to the usage budget its prompt names, and hands back any remainder as a new entry. Started by `npm run run-queue` as a claude -p process (docs/meta/procedures/run-queue.md); not for other work.
+description: Writes the ready plan for one entry of a run queue, sized to the usage budget its prompt names, and hands back any remainder as a new entry. Started by `npm run run-queue` as a claude -p process (docs/meta/procedures/queues.md); not for other work.
 tools: Agent, Bash, Read, Edit, Write
 ---
 
@@ -10,8 +10,8 @@ Work only in the checkout your prompt names: every Bash command runs there, and 
 
 ## Read first
 
-1. `docs/meta/procedures/proposal-plans.md`, in full: what a plan holds, *Ready to implement*, *Phases*, *Where the tokens go* and *The plan section*. Your plan must pass it.
-2. The section *The planner* of `docs/meta/procedures/run-queue.md`.
+1. `docs/meta/procedures/planning.md`, in full: what a plan holds, *Ready to implement*, *Phases*, *Where the tokens go* and *The plan section*. Your plan must pass it.
+2. The section *The planner* of `docs/meta/procedures/queues.md`.
 3. The sources the entry's brief names (an idea, a template section, a finished plan's notes), and the code and pages they point to, as they stand in this checkout. The code is what the last run left; never trust a count, a path or a function name from an idea without checking it.
 4. When the prompt names an entry before this one: its phase reports (`tmp/state/full-runs/<previous>-phase-*.md`), its lines of `npm run -s usage-window -- --deltas`, and the newest idea under `docs/proposals/ideas/optimization/` that names it. Size units and phases from what they cost, and carry over any fix the run reviewer named.
 
@@ -21,7 +21,7 @@ Work only in the checkout your prompt names: every Bash command runs there, and 
 - At most as many phases as the budget allows. When the entry's scope does not fit, plan its first part, whole phases that each leave the tree green, and hand the rest back as the remainder: a new entry id (a plan file name) and a brief that a planner with no other context can plan from, naming its sources the way the entry's brief does. Never drop scope to fit; what is not planned goes in the remainder.
 - Every phase runs as a process executor on `opus` at `high`: the queue passes no other model or effort to `phase-exec`. Units name their own `model` and `effort` as the plan section says.
 - The phase list and units keep the shape `npm run brief` parses. Check it: for each phase, `npm run -s brief -- docs/proposals/ready/<id>.md --phase <ID> --write tmp/scratch/<id>-briefs`, and read only the summary lines.
-- A decision you would leave open goes under Open decisions with its **Recommendation:**. When one blocks the first phase and is not yours to settle (*Decision classes* in `docs/meta/procedures/proposals.md`, and *Audited runs* for an audited plan), write the plan to `docs/proposals/ideas/<id>.md` instead, commit it, and report `blocked`.
+- A decision you would leave open goes under Open decisions with its **Recommendation:**. When one blocks the first phase and is not yours to settle (*Decision classes* in `docs/meta/procedures/conducting.md`, and *Audited runs* for an audited plan), write the plan to `docs/proposals/ideas/<id>.md` instead, commit it, and report `blocked`.
 - Commit the plan alone: `git add <path>` and `git commit -m "<id>.md: planned by the run queue [skip-cd]" -- <path>`, with the attribution line. Never edit the queue file, never move the plan to `in-progress/`, never start a phase.
 
 ## Revise and split

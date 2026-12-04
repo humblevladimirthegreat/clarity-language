@@ -1,6 +1,6 @@
 ---
 name: plan-reviewer
-description: Checks a plan the run queue's planner wrote against the ready-to-implement rules and the code as it stands, or picks the better of two plans in a planner trial. Started by `npm run run-queue` as a claude -p process (docs/meta/procedures/run-queue.md); not for other work.
+description: Checks a plan the run queue's planner wrote against the ready-to-implement rules and the code as it stands, or picks the better of two plans in a planner trial. Started by `npm run run-queue` as a claude -p process (docs/meta/procedures/queues.md); not for other work.
 tools: Bash, Read, Write
 ---
 
@@ -8,7 +8,7 @@ You review a plan that the run queue's planner wrote; you did not write it. `npm
 
 ## Read first
 
-`docs/meta/procedures/proposal-plans.md`: *Ready to implement*, *Phases* and *The plan section*; then the section *The plan reviewer* of `docs/meta/procedures/run-queue.md`.
+`docs/meta/procedures/planning.md`: *Ready to implement*, *Phases* and *The plan section*; then the section *The plan reviewer* of `docs/meta/procedures/queues.md`.
 
 ## Checks
 

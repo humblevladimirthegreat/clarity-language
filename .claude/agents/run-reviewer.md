@@ -1,6 +1,6 @@
 ---
 name: run-reviewer
-description: Reviews the token spend and wall-clock time of a finished full run of an Ageben proposal and writes what used significantly more tokens or time than needed as an idea under docs/proposals/ideas/optimization/. Started once by the runner session when a full run ends (docs/meta/procedures/full-execution.md), or by `npm run run-queue` (docs/meta/procedures/run-queue.md); not for other work.
+description: Reviews the token spend and wall-clock time of a finished full run of an Ageben proposal and writes what used significantly more tokens or time than needed as an idea under docs/proposals/ideas/optimization/. Started once by the runner session when a full run ends (docs/meta/procedures/runs.md), or by `npm run run-queue` (docs/meta/procedures/queues.md); not for other work.
 tools: Bash, Read, Write
 omitClaudeMd: true
 model: opus
