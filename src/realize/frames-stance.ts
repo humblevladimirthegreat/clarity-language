@@ -6,7 +6,8 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
-import { landmarkOf, leafOf, roleTerm, unit } from "./terms.js";
+import { landmarkOf, leafOf, roleTerm, stemLabel, unit } from "./terms.js";
+import { builtLeaf } from "./built.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
@@ -59,7 +60,8 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   if (frame.family === "sake") return frame.values.pos === "th" && isSakeWord(frame);
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
   // A stance word on an ordinary root is that root on its ending (speech-manner.md#speech-manner).
-  if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending");
+  // One built with a numeric prefix (numeric-derivation.md) also keeps how it was built: its number and `mx` seam.
+  if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending" || (frame.values.built === "numeric" && (key === "built" || key === "number" || key === "approx")));
   // The hostless ability word on the clause (can-and-cant.md#ability-fallback) is its letter, ability vowel and ending.
   // A number on `/th/` (number-roles.md, special-values.md) is its number, marker and ending.
   if (isStanceNumber(frame)) return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "number" || key === "marker" || key === "ending");
@@ -111,12 +113,14 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
     if (!root || !ending) throw new Unrealized("missingValue", "a stance word with no root or ending in the view");
     // A resume of a stance word on -r (resume-sense.md#resume-sense) is `←` and its root's concrete sense, as a thing's
     // resume is (`th-←door`, terms.ts `thingLeaf`); reading it after the word it resumes finds that word again.
-    if (ending === "r") {
+    if (ending === "r" && !frame.values.built) {
       const sense = tables.published.get(root)?.concrete;
       if (!sense) throw new Unrealized("noSpell", `no sense for the resumed stance root ${root}`);
       return `th-←${sense}`;
     }
     if (ending !== "l" && ending !== "m" && ending !== "n") throw new Unrealized("noRule", `a stance word on -${ending}`);
+    // A numeric prefix on `/th/` (numeric-derivation.md: `thragexezuyol`) is its number body, then its stem.
+    if (frame.values.built) return builtLeaf(frame.values, "th", stemLabel(root.split("x"), frame.values.built, "th", ending, tables));
     return leafOf("th", root, ending, tables);
   }
   if (isStanceNumber(frame)) {

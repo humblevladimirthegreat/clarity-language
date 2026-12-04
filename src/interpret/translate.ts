@@ -341,7 +341,9 @@ export class Translator {
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
     const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
-    return `dt(${str(detail.key)},${words}${rest})`;
+    // A numeric prefix's detail is written under the number's key, as a number word's is.
+    const key = detail.key === "xFamily:numeric" ? "lexReading:number" : detail.key;
+    return `dt(${str(key)},${words}${rest})`;
   }
 
   /**

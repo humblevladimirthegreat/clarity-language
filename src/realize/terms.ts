@@ -225,6 +225,8 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
     // A number as a degree word (special-values.md: `wruwul gonumul`) is the number's leaf on `/w/`.
     // The asked number on -r (digitless-exponents.md#how-many: `wrar`) hosts a blank, as a count's blank does.
     if (d.key === "lexReading:number" && (!d.hosted || d.hosted.kind === "blank")) return `w-${numberDetailLeaf(d).slice(2)}`;
+    // A numeric prefix on `/w/` (numeric-derivation.md) is a built word, written from its stem.
+    if (d.key === "xFamily:numeric") return plainWord(d, "w", d.values.root, tables);
     // An aside on `/w/` (spans.md#pos: `w(zazozon vezuyol) gerulol`) is the `/w/` word it stands for (details-g-span.ts).
     const span = degreeSpan(d, tables);
     if (span) return span;
@@ -327,6 +329,8 @@ export function landmarkOf(term: MeaningTerm, tables: ClassifyTables, style: Lis
 export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // A number adverb (number-roles.md#number-as-adverb-by-marker: `hragel`, *three times*).
   if (detail.key === "lexReading:number") return hNumberLeaf(detail);
+  // A numeric prefix on `/h/` (numeric-derivation.md: `hrumoxuzubam`) is a built word, written from its stem.
+  if (detail.key === "xFamily:numeric") return plainWord(detail, "h", detail.values.root, tables);
   // An asked adverb (verb-and-stance-joins.md#standalone-stance-joins: `yel thar zazozon vowurol`, `th-why`): its
   // letter, series and ending, by their fill-ask gloss.
   if (detail.values.ask === "fillAsk") {

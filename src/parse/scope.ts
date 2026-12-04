@@ -299,7 +299,8 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
       found = pos === "h" ? frame("lexReading:restrictor", word) : undefined;
       break;
     case "number":
-      found = pos === "th" ? frame("lexReading:number:th", word, "number") : undefined;
+      // A numeric prefix on `/th/` is a stance word built on its root (speech-manner.md#speech-manner), not a number.
+      if (pos === "th") found = family.kind === "x" ? frame("slot:th", word) : frame("lexReading:number:th", word, "number");
       break;
     case "ordinary":
       found = pos === "th" && family.kind === "content" ? frame("slot:th", word) : undefined;

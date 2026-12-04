@@ -102,6 +102,16 @@ describe("reader (C15): values the realizer reads", () => {
     assert.ok(facing?.hosted);
   });
 
+  it("numeric-derivation.md: a numeric prefix keys xFamily:numeric, on /th/ a stance word, each body its own number", () => {
+    const [adverb] = keyed(read("hrumoxuzubam vuzuvem."), "xFamily:numeric");
+    assert.deepEqual([adverb?.values.built, adverb?.values.number, adverb?.values.root], ["numeric", "-0", "uzuba"]);
+    const [stance] = keyed(read("thragexezuyol vuzuvem."), "slot:th");
+    assert.deepEqual([stance?.values.built, stance?.values.number, stance?.values.root], ["numeric", "+3", "ezuyo"]);
+    const body = (text: string) => (read(text)[0]!.claim.roles.z as { values?: Record<string, string> } | undefined)?.values?.number;
+    assert.equal(body("zragewaxazulam vayebel."), "+3e");
+    assert.equal(body("zrawagexolamal vayebel."), "+e3");
+  });
+
   it("number-markers.md: a number word keeps its marker apart from its number", () => {
     const [stance] = keyed(read("zalazun vowurol th+70."), "lexReading:number:th");
     assert.equal(stance?.values.number, "+70");

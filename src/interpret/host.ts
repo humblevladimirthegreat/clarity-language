@@ -172,8 +172,8 @@ export type PassThroughRow = {
   why: string;
 };
 
-/** A number on a noun: the number word read as its adjective (number-roles.md#number-as-verb-by-marker). */
-const isNumber = (d: Detail): boolean => d.key.startsWith("lexReading:number") || d.hosted?.kind === "number";
+/** A number on a noun: the number word read as its adjective (number-roles.md#number-as-verb-by-marker), or a numeric prefix (numeric-derivation.md). */
+const isNumber = (d: Detail): boolean => d.key.startsWith("lexReading:number") || d.key === "xFamily:numeric" || d.hosted?.kind === "number";
 
 /**
  * A lone first-mention noun: the binder hosts one noun (not a list: no and-list, no `-r` join, no `zual`), with no

@@ -107,7 +107,8 @@ export const grammar = {
     {
       id: "word.xFamily.numeric",
       shape: "word",
-      // Every role letter parses (bl- and gl- too, which `Letter` has no member for); `th` keys lexReading:number:th.
+      // Every role letter parses (bl- and gl- too, which `Letter` has no member for); on `th` the word is a stance word built
+      // on its root (speech-manner.md#speech-manner), so the reader keys it slot:th.
       slots: [{ letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }],
       placement: {
         scope: "word",
@@ -121,19 +122,18 @@ export const grammar = {
           { name: "plural", spell: ["x"], min: 0, max: 1 },
         ],
       },
-      // The reader keys the word by its reading, number (read-context.ts); the class row xFamily:numeric is not reached.
       // It also sets `built: "numeric"`; not written as `values`, since a second key set across rows breaks `Record<string, string>`.
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending." },
-      accept: ["zrawaxolamal vayebel.", "zazozon dragemxezuyol vayebel.", "zazozon bragexezuyol vayebel.", "zazozon hragexezuyol vayebel.", "zazozon vruxonom."],
+      accept: ["zrawaxolamal vayebel.", "zazozon dragemxezuyol vayebel.", "zazozon bragexezuyol vayebel.", "zazozon hragexezuyol vayebel.", "zazozon vruxonom.", "zazozon thragexezuyol vayebel."],
       reject: ["zragexal vayebel."],
     },
     {
       id: "numeric.approx",
       shape: "word",
       slots: [{ seam: "mx" }],
-      reads: { class: "structure", classKey: "lexReading:number", values: { approx: "mx" } },
+      reads: { class: "label", classKey: "xFamily:numeric", values: { approx: "mx" } },
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#numeric-derivation", quote: "An `m` before the `x` makes the number approximate, as the ending `-m` does on a free number:" },
@@ -142,23 +142,12 @@ export const grammar = {
       accept: ["zazozon dragemxezuyol vayebel.", "zramomxaram vayebel."],
       reject: ["zragelxezuyel vayebel."],
     },
-    {
-      id: "numeric.letterTh",
-      shape: "word",
-      slots: [{ letters: ["th"] }],
-      // Parses as the stance number (`th-3-percent-likely-x-speech`); the page's role-letter tables have no /th/.
-      reads: { class: "structure", classKey: "lexReading:number:th" },
-      status: "unruled",
-      cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending." },
-      accept: ["zazozon thragexezuyol vayebel."],
-      reject: [],
-    },
     // ---- digitless bodies: a kind at its limit (one row per body; the label is the glosser's and the realizer's) ----
     {
       id: "numeric.body.infinity",
       shape: "word",
       slots: [{ body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
-      reads: { class: "structure", classKey: "lexReading:number", label: "infinity" },
+      reads: { class: "label", classKey: "xFamily:numeric", label: "infinity" },
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "Before a root, they say what the kind is, not how many there are." },
@@ -172,7 +161,7 @@ export const grammar = {
       id: "numeric.body.grain",
       shape: "word",
       slots: [{ body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
-      reads: { class: "structure", classKey: "lexReading:number", label: "grain" },
+      reads: { class: "label", classKey: "xFamily:numeric", label: "grain" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "grain / seed / infinitesimal of ROOT" },
       accept: ["zrawuxolamal vayebel."],
@@ -182,7 +171,7 @@ export const grammar = {
       id: "numeric.body.void",
       shape: "word",
       slots: [{ body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
-      reads: { class: "structure", classKey: "lexReading:number", label: "void" },
+      reads: { class: "label", classKey: "xFamily:numeric", label: "void" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "void of / absolute anti-ROOT" },
       accept: ["zruwaxevemul vayebel."],
@@ -192,7 +181,7 @@ export const grammar = {
       id: "numeric.body.quasi",
       shape: "word",
       slots: [{ body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
-      reads: { class: "structure", classKey: "lexReading:number", label: "quasi" },
+      reads: { class: "label", classKey: "xFamily:numeric", label: "quasi" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "quasi-ROOT: the shape of ROOT without treating it as fully real (English `quasi-`)" },
       accept: ["zruwuxahuyayel vayebel."],
@@ -202,7 +191,7 @@ export const grammar = {
       id: "numeric.body.origin",
       shape: "word",
       slots: [{ body: { markers: ["ro"], digits: { min: 0, max: 0 }, tails: ["wu"] } }],
-      reads: { class: "structure", classKey: "lexReading:number", label: "origin" },
+      reads: { class: "label", classKey: "xFamily:numeric", label: "origin" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "origin / prototype / onset-form of ROOT" },
       accept: ["zrowuxolamal vayebel."],
@@ -212,7 +201,7 @@ export const grammar = {
       id: "numeric.body.telos",
       shape: "word",
       slots: [{ body: { markers: ["ro"], digits: { min: 0, max: 0 }, tails: ["wa"] } }],
-      reads: { class: "structure", classKey: "lexReading:number", label: "telos" },
+      reads: { class: "label", classKey: "xFamily:numeric", label: "telos" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "telos / culmination / final form of ROOT" },
       accept: ["zrowaxonom vayebel."],
@@ -223,7 +212,7 @@ export const grammar = {
       id: "numeric.body.poly",
       shape: "word",
       slots: [{ body: { markers: ["ra"], digits: { min: 0, max: 0 }, tails: [] } }],
-      reads: { class: "structure", classKey: "lexReading:number", label: "poly" },
+      reads: { class: "label", classKey: "xFamily:numeric", label: "poly" },
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "poly- / multi-ROOT (unspecified >1)" },
@@ -236,7 +225,7 @@ export const grammar = {
       id: "numeric.body.de",
       shape: "word",
       slots: [{ body: { markers: ["ru"], digits: { min: 0, max: 0 }, tails: [] } }],
-      reads: { class: "structure", classKey: "lexReading:number", label: "de" },
+      reads: { class: "label", classKey: "xFamily:numeric", label: "de" },
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#limit-polarity-stage", quote: "de- / un- / deficit-ROOT" },
@@ -251,7 +240,7 @@ export const grammar = {
       id: "numeric.body.quasiN",
       shape: "word",
       slots: [{ body: { markers: ["ru"], digits: { min: 1, max: 1 }, tails: ["wu"] } }],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#quasi-n", quote: "For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts." },
@@ -265,7 +254,7 @@ export const grammar = {
       id: "numeric.body.parts",
       shape: "word",
       slots: [{ body: { markers: ["ra", "ru"], digits: { min: 1, max: 1 }, tails: [] } }],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", quote: "Write a one-digit plus body `+N` before the `x`: spoken, the marker then the digit (`ra` + `ba` for `+1`, spelled as in `zrabaxadowem`)." },
@@ -280,7 +269,7 @@ export const grammar = {
       id: "numeric.body.zeroExponent",
       shape: "word",
       slots: [{ body: { markers: ["ra", "ru"], digits: { min: 1, max: 1 }, tails: ["wa", "wu"] } }],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#zero-exponent-derivation", quote: "they say the kind is wiped out, or leaves a residue, instead of naming an amount." },
       accept: ["zazozon vramowaxodoram.", "zramowuxeguyom vayebel.", "zrumowaxaram vayebel.", "zrumowuxevum vayebel.", "zrawubayamoxobevam vayebel.", "zruwubayamoxaram vayebel."],
@@ -290,7 +279,7 @@ export const grammar = {
       id: "numeric.body.rankWiped",
       shape: "word",
       slots: [{ body: { markers: ["ro"], digits: { min: 1, max: 1 }, tails: ["wa"] } }],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#rank-annihilated-morph-0e", quote: "A rank body can be wiped too, which makes a disqualified kind." },
       accept: ["zromowaxamahum vayebel."],
@@ -300,7 +289,7 @@ export const grammar = {
       id: "numeric.body.rank",
       shape: "word",
       slots: [{ body: { markers: ["ro"], digits: { min: 1, max: 1 }, tails: [] } }],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", quote: "Write a one-digit rank body before the `x`: shorthand **`#NxROOT`**, spoken `ro` + digit, spelled as in `drobaxobewom`." },
       accept: ["zazozon drobaxobewom vayebel.", "zromoxaborom vayebel."],
@@ -310,7 +299,7 @@ export const grammar = {
       id: "numeric.body.code",
       shape: "word",
       slots: [{ body: { markers: ["re"], digits: { min: 0 } } }],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#label-code-sense", quote: "Put the digit-string marker `_` before the `x`; its digits are the code." },
@@ -323,7 +312,7 @@ export const grammar = {
       id: "numeric.body.hyperbole",
       shape: "word",
       slots: [{ body: { markers: ["ra", "ro"], digits: { min: 1, max: 1 }, tails: ["wa", "wu"] } }],
-      reads: { class: "structure", classKey: "lexReading:number" },
+      reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#hyperbole-sense", quote: "To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digit in front) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole)." },
       accept: ["zrabawaxazulam vayebel.", "zrabawuxadevem vayebel.", "zrobawaxoguvol vayebel."],

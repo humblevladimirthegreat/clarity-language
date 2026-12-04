@@ -59,6 +59,9 @@ export function wordKey(word: LexWord, closes?: number[]): string {
       return "unit:hook";
     case "x":
       if (family.xFamily === "holder" || family.xFamily === "ability" || family.xFamily === "pointer") return `xFamily:${family.xFamily}`;
+      // A numeric prefix (numeric-derivation.md) is a built content word; on `/th/` it is a stance word built on its root,
+      // as an ordinary root there is (speech-manner.md#speech-manner).
+      if (family.xFamily === "numeric") return pos === "th" ? "slot:th" : "xFamily:numeric";
       break;
   }
   switch (word.reading) {
@@ -117,12 +120,14 @@ const MARKER_SYMBOL: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "
 
 /**
  * A number stem as its shorthand body, with no role letter or ending mark (`+3`, `#2`, `+5e3,860`): the marker symbol,
- * a digitless exponent, then the digit groups. Both writings of one number give the same body
+ * then the digit groups, a digitless exponent after them (`+3e`, hyperbole three-gazillion, special-values.md#hyperbole), or
+ * alone with no groups (`+e3`, magnitude three), so the two never share a body. Both writings of one number give the same body
  * (number-markers.md#writing-preferred-shorthand: "Both writings name the same word").
  */
 export function numberBody(stem: NumberStem): string {
   const marker = stem.calendarOrdinal ? "_#" : (MARKER_SYMBOL[stem.marker] ?? stem.marker);
-  return `${marker}${stem.digitlessExp ?? ""}${stem.groups.map(formatNumberGroup).join(",")}`;
+  const groups = stem.groups.map(formatNumberGroup).join(",");
+  return `${marker}${groups}${stem.digitlessExp ?? ""}`;
 }
 
 /**
@@ -294,6 +299,8 @@ export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined)
   if (frame.word?.family.kind === "writingSpan") out.values.payload = frame.word.family.payload;
   // A stance word built on an ordinary root (speech-manner.md#speech-manner, clause.md#stance-th): the root is the stance.
   if (frame.key === "slot:th" && frame.word?.family.kind === "content") out.values.root = frame.word.family.roots.join("");
+  // One built with a numeric prefix (numeric-derivation.md) keeps how it was built, its stem as the root (builtValues).
+  if (frame.key === "slot:th" && frame.word?.family.kind === "x") Object.assign(out.values, builtValues(frame.word), { root: stemOf(frame.word) });
   return {
     ...out,
     family: frame.family,
