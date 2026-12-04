@@ -31,7 +31,7 @@ row word.hookedJoin | word | allowed
   also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause
   accept: zexual blohahal vezuvel.
 row sentence.npJoinClose.joinLandmark | partner | allowed
-  slot: z|d|b|h +x ; z|d|b|h +mx
+  slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
   reads: detail:bound | key word:hookedJoin
   also cites: hooked-joins.md#hooked-joins
