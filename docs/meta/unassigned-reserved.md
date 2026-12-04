@@ -103,19 +103,6 @@ Source: [numeric-derivation.md](/numeric-derivation).
 - **open:** No job: *quasi-* with a part count past two (*as-if three-part*) has not come up. Spellings: `zruwugexezuyol vayebel.`, `zruwuzaxezuyol vayebel.`; parser: no word. Row `numeric.reserved.quasiMany`.
 <!-- /generated -->
 
-
-The cells below are all **open**.
-
-| Shape | Note |
-|-------|------|
-| **`+e0xROOT`** | Kind twin of free ones-band **`g+e0`**: a kind has no ones band |
-| **`+0e0xROOT`** | Kind twin of free **`…0e0`**: zero at any magnitude is zero |
-| **`+Ne0xROOT`** | Kind twin of free scale-assert **`Ne0`**: a numeric prefix has no ambient magnitude to break out of |
-| **`#0e0xROOT`** / free **`#0e0`** | Ordinal prefix: no job |
-| **`±0eNxROOT`** for **`N≠1`** | Only **`±0e-1`** assigned; no job for a wipe at another scale |
-| **`-e-0xROOT`** | Two guesses compete: anti-null (**`-0xROOT`**) and micro-residue (**`-0e-xROOT`**) |
-| **`-e-3xROOT`…`-e-9`** | No job: *quasi-* with a part count past two (*as-if three-part*) has not come up; bare **`-e-xROOT`** or ordinary wording covers it |
-
 ## Restrictors (`/h/` / `/w/`)
 
 Source: [restrictors.md](/restrictors)
