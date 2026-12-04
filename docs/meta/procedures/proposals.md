@@ -43,14 +43,12 @@ The class comes from what the decision touches, not from the confidence. A block
 **Blocking** decisions:
 
 - **Language goals.** It makes a parse ambiguous, touches one of the psychological themes of [purpose.md](../../grammar/purpose.md) or a test in [feature-criteria.md](../feature-criteria.md), or changes phonology, orthography or singability.
-- **Restricting the language.** It bans or rejects a form a learner would reach for, or marks a spelling closed in [unassigned-reserved.md](../unassigned-reserved.md). Allowing a second natural way to say something is not blocking.
-- **Precedent.** It sets a general rule for a family of constructions, rather than applying an existing rule to one case.
-- **Contradiction.** It goes against a `design-decisions.md` entry, a grammar page, or a design goal of [purpose.md](../../grammar/purpose.md) or [introduction.md](../../grammar/introduction.md).
-- **Maintainability.** It adds a library or other dependency, or chooses between one and custom code. Or it changes a format that other code relies on: the columns or shape of a file in `data/`, or what a build step writes.
+- **Contradiction.** It goes against a `design-decisions.md` entry.
+- **Maintainability.** It adds a library or other dependency, or chooses between one and custom code.
 - **Weaker checks.** It loosens a test, adds to an allowlist, turns off a lint rule, or leaves out a coverage row to get the tree green.
 - **Process.** It changes a procedure page, an agent file, or this policy in a way the plan does not spell out.
 - **Public surface.** It changes a public URL or redirect, a sidebar group or a page name, or starts a deploy.
-- **Spending.** It runs a paid eval, uses a costlier model than the plan names, or would push a full run past its [usage gate](full-execution.md#usage-gate).
+- **Spending.** It runs a paid eval or would push a full run past its [usage gate](full-execution.md#usage-gate).
 - **Scope.** It drops a proposal item or a teaching section, rather than deferring it.
 
 **Review later** decisions:
