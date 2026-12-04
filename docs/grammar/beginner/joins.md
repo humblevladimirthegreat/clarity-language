@@ -222,7 +222,7 @@ row sentence.gCoordPart.gJoinClose | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
-  accept: zazozon gamahum gezemel gal.
+  accept: zazozon gamahum gezamel gal.
 row joinlessRun | placement | allowed | rejects joinlessRun
   count: 0 to 1 of z|d|b|v perLetter in unitList
   predicate: enforceOnePerRole (kept as code)
