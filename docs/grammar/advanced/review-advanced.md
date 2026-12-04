@@ -151,6 +151,16 @@ z-Azozon | g-infinity-x-quiet
 **Rule:** [Numeric prefixes](numeric-derivation.md#numeric-derivation)
 :::
 
+**6.** `zalazun druobaxezahol vayebel.`
+
+::: details Show answer
+z-Alazun | d-1st-from-end-x-station | v-see
+
+*Alazun sees the last station.*
+
+**Rule:** [Rank from the end](more-numeric-prefixes.md#rank-from-the-end)
+:::
+
 #### Pick one {#advanced-pick-one}
 
 **1.** *Alazun cooks “Tomato and Watermelon.”* (the familiar dish) `zalazun dodedel dowodel dan vuguyol.` or `zalazun dodedel dowodel dal vuguyol.`
