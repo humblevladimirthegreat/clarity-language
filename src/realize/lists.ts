@@ -28,7 +28,7 @@ const JOB: Record<string, string> = {
   oe: "equal-rank",
   ue: "anything-but",
 };
-const STANDALONE_JOB: Record<string, string> = { a: "none", e: "no-options", u: "no", ua: "everything" };
+const STANDALONE_JOB: Record<string, string> = { a: "none", e: "no-options", u: "no", ua: "everything", ue: "anything-goes" };
 /**
  * A join on **-r** stands for one member of its list that the speaker does not name (joins.md#unspecified-member-r-phrase),
  * and its vowel keeps its meaning: *something*, *anything*, *whatever ranks highest*, *something else*. Only a
@@ -130,7 +130,7 @@ export function joinLeaf(values: Record<string, string>, pos: string, standalone
   if (!job || !series) throw noRule(`a join of series ${series ?? "?"}`);
   const front = hookFront(pos, hook);
   if (ending === "l") return `${front}-${job}`;
-  if (ending === "m") return `${front}-${series === "e" ? "or" : job}.open`;
+  if (ending === "m") return standalone && series === "ue" ? `${front}-anything-offered` : `${front}-${series === "e" ? "or" : job}.open`;
   throw noRule(`a join on -${ending ?? "?"}`);
 }
 

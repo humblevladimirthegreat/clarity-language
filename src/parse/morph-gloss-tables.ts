@@ -50,7 +50,7 @@ export const JOIN_JOB_STANDALONE: Record<string, string> = {
   e: "no-options",
   u: "no",
   ua: "everything",
-  ue: "anything",
+  ue: "anything-goes",
 };
 
 /**

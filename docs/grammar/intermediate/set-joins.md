@@ -176,7 +176,7 @@ Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is 
 
 > `yol duel gogozel vohurol.`
 >
-> y-command | [d-anything | g-cat] | v-hold
+> y-command | [d-anything-goes | g-cat] | v-hold
 >
 > "Hold any cat."
 
