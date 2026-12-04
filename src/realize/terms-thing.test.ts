@@ -51,6 +51,14 @@ describe("realizer: a thing term entry", () => {
     }
   });
 
+  it("spells the kind itself as `zuan` and its kind word, under the role's letter", () => {
+    for (const text of ["zuan gedozel gedozem.", "zuan guwozul guyazum.", "zar duan gamowol vebuyom."]) {
+      const { out, kinds } = realized(text);
+      assert.equal(out.join(" "), text, text);
+      assert.ok(kinds.has("thing"), text);
+    }
+  });
+
   it("spells a relation or hinge word as the predicate, its `bl-` word after it", () => {
     for (const text of ["zazozon gewem bladozal.", "zerulal gohem blugalal.", "zalazun goval blugalal.", "zazozon gewem blalazun gul."]) {
       assert.equal(realized(text).out.join(" "), text, text);

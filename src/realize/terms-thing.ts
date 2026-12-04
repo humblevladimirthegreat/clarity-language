@@ -5,7 +5,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { type RolePos, unit, cited, withPlural, thingLeaf, adjectives, plainWord, landmarkOf } from "./terms.js";
-import type { ListStyle } from "./lists.js";
+import { type ListStyle, hookFront } from "./lists.js";
 import { relationWord } from "./details-likeness.js";
 import type { Ending } from "./words.js";
 import { beforeNounSpan, isBeforeNounSpan } from "./details-g-span.js";
@@ -28,6 +28,7 @@ function beforeNounRelations(details: readonly MeaningDetail[], style: ListStyle
 function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style?: ListStyle): string {
   // A `/ɡl/` word goes before the noun it describes (`glonumul zodozel`, `[gl-angry | z-dog]`).
   // A `/ɡl/` span goes there too (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`, `[gl-ASIDE[g-red] | z-dog]`).
+  if (term.values.reading === "kind") return kindItself(term, pos, tables);
   const relations = beforeNounRelations(term.details ?? [], style);
   const before = (term.details ?? []).filter((d) => relations.includes(d) || isBeforeNounSpan(d) || (d.key === "slot:gl" && !d.details?.length && !d.frames?.length && !d.content));
   const after = (term.details ?? []).filter((d) => !before.includes(d));
@@ -42,6 +43,16 @@ function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RoleP
     cited(withPlural(thingLeaf(term, pos, ending, tables), term.values), term.values),
     ...adjectives(after, tables, !term.named && ending === "l" && term.stem.length === 1 && !term.values.built),
   ]);
+}
+
+/**
+ * The kind itself (universals-domains.md#kind-reference): the reader's named thing on the kind word, written as it is
+ * said, `zuan` under the role's letter and the kind as its `/ɡ/` word (`[z-the-kind | g-dodo]`), then the kind
+ * word's own describing words.
+ */
+function kindItself(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RolePos, tables: ClassifyTables): string {
+  const kind = withPlural(thingLeaf({ ...term, named: false }, "g", undefined, tables), term.values);
+  return unit([`${hookFront(pos, term.values.hook)}-the-kind`, kind, ...adjectives(term.details, tables)]);
 }
 
 export const THING_TERMS = termEntry(["thing"], thingRoleWord);
