@@ -34,6 +34,23 @@ export const grammar = {
       accept: ["zuvayal al zazozon vowurol.", "zodozel vezuvel al bohahal.", "al zalazun vowurol."],
       reject: [],
     },
+    // A hook with a `/b/` word right after it is hosting (`HookHosting`, `hostsAhead` in mark-context.ts): the token
+    // types `B`, `JoinB`, `OdoB`, `TagB` and `WritingSpanB` are the `/b/` words. The zone hook `uom` + a stance stays
+    // code: no slot names the stance token `HTh` (the `/th/` words other than joins and stand-ins, plus the `/h/` clause adverbs).
+    // No `reads`: the hook token keeps the class `token.hook` gives it.
+    {
+      id: "token.hookHosting",
+      shape: "partner",
+      slots: [{ kind: "hook" }],
+      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"] } },
+      status: "allowed",
+      cite: [
+        { anchor: "hooks.md#discourse-hooks", quote: "With a `/b/` word right after it, even the stand-in `barl`, it is an extra-noun hook instead." },
+        { anchor: "hooks.md#extra-noun", quote: "So the test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
+      ],
+      accept: ["zodozel vezuvel al bohahal.", "al bohahal zazozon vowurol.", "zazozon vowurol ul barl zalazun vezuvel.", "zazozon vowurol el bar."],
+      reject: [],
+    },
     // A hook unit inside a clause's unit list: any `/w/` details, then the hook (`hookUnitRule`, modifier-rules.ts).
     // The parser also takes a hook with nothing after it (`zazozon vowurol bazozon al.`); see the run-state file.
     {
@@ -83,16 +100,15 @@ export const grammar = {
       accept: ["zazozon vehohel ael behohel.", "ael zalazun vowurol.", "zazozon vehohel aem bedohel."],
       reject: ["zazozon ael zalazun vowurol.", "zazozon aem zalazun vowurol.", "zazozon aen zalazun vowurol."],
     },
-    // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook (not `uom` with a stance) + a `/b/` stand-in. Only
-    // `ul` + a stand-in of series `a` (`barl`) has a reading (`enforceHookStandIn`, enforce-structure.ts): no field
-    // holds an exception by form and partner on a construction row, so the predicate names the code.
+    // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook + a `/b/` stand-in right after it. Only `ul` + a
+    // stand-in of series `a` (`barl`) has a reading: the partner's `except` names that pair. The zone hook `uom` with a
+    // stance after it is the site's case, not this row's (`enforceHookStandIn`, enforce-structure.ts).
     {
       id: "hookStandIn",
       shape: "partner",
       rejection: "hookStandIn",
       slots: [{ kind: "hook" }],
-      predicate: "enforceHookStandIn",
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, scope: "unitList" },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", vowels: ["u"], endings: ["l"] }, partner: { kind: "standIn", root: "a" } }] },
       status: "open",
       note: "A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom barl`.",
       advice: "For *contrary to* an event, use `thezem blarl`.",
