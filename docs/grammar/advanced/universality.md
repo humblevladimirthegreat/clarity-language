@@ -4,7 +4,7 @@ band: advanced
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #mood-on-one-adjective: 29 overlay rows, 5 interpreter rows, 5 interpreter classes, 5 frame keys
+- #mood-on-one-adjective: 29 overlay rows, 5 interpreter rows, 5 interpreter classes, 5 frame keys, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- universality.md
 -->
 

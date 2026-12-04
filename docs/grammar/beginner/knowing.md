@@ -4,10 +4,11 @@ band: beginner
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #may: 1 rejection, 1 overlay row, 1 interpreter row, 1 interpreter class, 1 frame key
-- #follow-up-endings-may: 2 overlay rows
-- #when-unsure: 3 rejections, 1 overlay row, 1 slot rule, 1 interpreter row, 1 interpreter class
-- #live-vs-memory: 2 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key
+- #knowing: 1 grammar row cite (src/grammar/)
+- #may: 1 rejection, 1 overlay row, 1 interpreter row, 1 interpreter class, 1 frame key, 6 grammar row cites (src/grammar/)
+- #follow-up-endings-may: 2 overlay rows, 4 grammar row cites (src/grammar/)
+- #when-unsure: 3 rejections, 1 overlay row, 1 slot rule, 1 interpreter row, 1 interpreter class, 9 grammar row cites (src/grammar/)
+- #live-vs-memory: 2 overlay rows, 1 interpreter row, 1 interpreter class, 1 frame key, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- knowing.md
 -->
 

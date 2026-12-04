@@ -4,8 +4,8 @@ band: advanced
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #general-claims: 2 pair-table rules
-- #how-things-work: 2 pair-table rules
+- #general-claims: 2 pair-table rules, 1 grammar row cite (src/grammar/)
+- #how-things-work: 2 pair-table rules, 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- usually-vs-must.md
 -->
 

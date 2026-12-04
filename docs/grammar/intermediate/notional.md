@@ -4,8 +4,10 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #notional-as-if-framing: 1 overlay row, 1 interpreter row, 1 interpreter class, 1 frame key, 4 discourse slot cells, 1 canonical choice
-- #follow-up-endings-notional: 2 overlay rows, 1 pair-table rule, 2 discourse slot cells, 1 canonical choice
+- #as-if: 1 grammar row cite (src/grammar/)
+- #notional-as-if-framing: 1 overlay row, 1 interpreter row, 1 interpreter class, 1 frame key, 4 discourse slot cells, 1 canonical choice, 10 grammar row cites (src/grammar/)
+- #follow-up-endings-notional: 2 overlay rows, 1 pair-table rule, 2 discourse slot cells, 1 canonical choice, 5 grammar row cites (src/grammar/)
+- #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- notional.md
 -->
 

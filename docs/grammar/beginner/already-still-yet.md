@@ -6,7 +6,10 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules
+- #already-still-not-yet-no-longer: 2 grammar row cites (src/grammar/)
+- #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 31 grammar row cites (src/grammar/)
+- #ever-never: 4 grammar row cites (src/grammar/)
+- #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- already-still-yet.md
 -->
 
