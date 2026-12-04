@@ -1,6 +1,6 @@
 /**
  * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan reviewer, run merger,
- * run reviewer), the phase executors through `phase-exec`, usage readings, git, and the run checkout's setup
+ * run reviewer), the phase executors through `phase-exec`, usage readings, git, and the run worktree's setup
  * (docs/meta/procedures/run-queue.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
  */
@@ -49,9 +49,9 @@ export function killActive(signal: NodeJS.Signals = "SIGTERM"): void {
 
 export type AgentLaunch = {
   role: AgentRole;
-  /** The entry's plan id; names the log, the result file and the launch-log line. */
+  /** The ticket's plan id; names the log, the result file and the launch-log line. */
   id: string;
-  /** Distinguishes two launches of one role for one entry (a trial, a revision). */
+  /** Distinguishes two launches of one role for one ticket (a trial, a revision). */
   tag?: string;
   model: string;
   effort: string;
@@ -121,7 +121,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
 
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string };
 
-/** Runs `phase-exec` in the run checkout and waits for it; `report` is the report's text when it was written. */
+/** Runs `phase-exec` in the run worktree and waits for it; `report` is the report's text when it was written. */
 export async function runPhase(cwd: string, id: string, phase: string, rest: boolean, model = "opus", effort = "high"): Promise<PhaseRun> {
   const args = ["--no-install", "tsx", "scripts/phase-exec.ts", id, phase, "--model", model, "--effort", effort, ...(rest ? ["--rest"] : [])];
   const child = track(spawn("npx", args, { cwd, stdio: ["ignore", "pipe", "inherit"], detached: true }));
@@ -162,17 +162,17 @@ export function git(cwd: string, ...args: string[]): Git {
   return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}`.trim() };
 }
 
-/** The run checkout of a plan, under the main checkout. */
-export function checkoutPath(id: string, root = REPO_ROOT): string {
+/** The run worktree of a plan, under the main checkout. */
+export function worktreePath(id: string, root = REPO_ROOT): string {
   return join(root, ".claude", "worktrees", id);
 }
 
 /**
- * Makes and seeds the run checkout of a plan from `main` (docs/meta/procedures/full-execution.md#running-in-a-worktree,
+ * Makes and seeds the run worktree of a plan from `main` (docs/meta/procedures/full-execution.md#running-in-a-worktree,
  * steps 1 and 2): branch `run/<id>`, node_modules and .venv linked, tmp/cache and tmp/state copied.
  */
-export function makeCheckout(id: string, root = REPO_ROOT): Git {
-  const path = checkoutPath(id, root);
+export function makeWorktree(id: string, root = REPO_ROOT): Git {
+  const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
   const added = git(root, "worktree", "add", "-b", `run/${id}`, path, "main");
   if (!added.ok) return added;

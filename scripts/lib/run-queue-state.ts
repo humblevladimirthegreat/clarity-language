@@ -1,66 +1,80 @@
 /**
- * The queue file of `npm run run-queue` and the pure decisions the loop makes on it: which entry is next, how
- * large a plan may be, whether a plan or a phase fits the usage window, a plan's phase names, a phase report's
- * outcome, and which dirty paths a run may keep going past (docs/meta/procedures/run-queue.md).
+ * The queue file of `npm run run-queue` and the pure decisions the loop makes on it: which ticket is next, how
+ * large a plan may be, whether a plan or a phase fits under the ceiling (the plan and phase budget checks), a
+ * plan's phase names, a phase report's outcome, and which dirty paths a run may keep going past
+ * (docs/meta/procedures/run-queue.md).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { parsePlan } from "./brief-plan.ts";
+import { isEditorNote } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
 export type Trial = { status: "pending"; models: [string, string] } | { status: "done"; winner: string; date: string; reason: string };
 
 export type QueueSettings = {
-  /** The user's standing request to plan and run every entry: its date and wording. */
+  /** The user's standing request to plan and run every ticket: its date and wording. */
   standingRequest: { date: string; text: string };
   planner: AgentSetting;
   reviewer: AgentSetting;
-  /** The 7-day window points one phase is forecast to cost, for the whole-plan gate. */
-  phaseCost: number;
-  /** The share of the 7-day window, in percent, that queued plans may fill; `--target` overrides it; a run needs it or `--plans`, and 98 applies with only `--plans`. */
-  target?: number;
-  /** A planner trial: the first entry planned while it is pending is planned by both models, and the reviewer picks. */
+  /** The 7-day window points one phase is forecast to cost, for the plan budget check. */
+  phasePrice: number;
+  /** The share of the 7-day window, in percent, that queued plans may fill; `--ceiling` overrides it; a run needs it or `--plans`, and 98 applies with only `--plans`. */
+  ceiling?: number;
+  /** A planner trial: the first ticket planned while it is pending is planned by both models, and the reviewer picks. */
   trial?: Trial;
 };
 
-export type Stage = "todo" | "planned" | "running" | "merging" | "done";
+export type TicketStatus = "todo" | "planned" | "running" | "merging" | "done";
 
 /** One finished phase's cost, for the per-phase forecast. */
 export type PhaseCost = { phase: string; units: number; delta: number };
 
-export type QueueEntry = {
-  /** The plan's file name without `.md`, the run branch `run/<id>` and the run checkout `.claude/worktrees/<id>`. */
+export type Ticket = {
+  /** The plan's file name without `.md`, the run branch `run/<id>` and the run worktree `.claude/worktrees/<id>`. */
   id: string;
-  /** What the stage covers, for the planner: its scope, its sources (backtick filenames), anything settled for it alone. */
-  brief: string;
-  stage: Stage;
+  /** The ready proposal to plan from, by file name (`name.md`). */
+  proposal: string;
+  /** The part of the proposal to plan; the whole proposal when absent. */
+  part?: string;
+  status: TicketStatus;
   /** Phase names as the plan gives them, set when the plan passes review. */
   phases?: string[];
   /** The next phase to run, and whether it was started before (`--rest`). */
   phase?: string;
   rest?: boolean;
-  /** Set when the plan was split once to fit the window, so a second miss stops instead. */
-  resplit?: boolean;
+  /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
+  trimmed?: boolean;
   costs?: PhaseCost[];
-  /** Every claude session the entry started (planners, reviewers, executors, merger), for the token report. */
+  /** Every claude session the ticket started (planners, reviewers, executors, merger), for the token report. */
   sessions?: string[];
-  /** Why the queue stopped on this entry; cleared by `--resume`. */
+  /** Why the queue stopped on this ticket; cleared by `--resume`. */
   stop?: { reason: string; at: string };
 };
 
-export type Queue = { settings: QueueSettings; entries: QueueEntry[] };
+/** What a planner hands back when it cannot fit the whole of its ticket: the rest of the same proposal. */
+export type Carryover = { id: string; part: string };
 
-/** The share of the 7-day window queued plans fill when neither `--target` nor the queue file names one. */
-export const DEFAULT_TARGET = 98;
+export type Queue = { settings: QueueSettings; tickets: Ticket[] };
 
-export function validTarget(n: number): boolean {
+/** The share of the 7-day window queued plans fill when neither `--ceiling` nor the queue file names one. */
+export const DEFAULT_CEILING = 98;
+
+export function validCeiling(n: number): boolean {
   return Number.isFinite(n) && n > 0 && n <= 100;
 }
 
-const STAGES: readonly Stage[] =["todo", "planned", "running", "merging", "done"];
+const STATUSES: readonly TicketStatus[] = ["todo", "planned", "running", "merging", "done"];
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
+/** A proposal's file name, with or without `.md`. */
+const PROPOSAL_NAME = /^[a-z0-9][a-z0-9_-]*(\.md)?$/;
+
+/** A proposal's file name with `.md`. */
+export function proposalName(proposal: string): string {
+  return proposal.endsWith(".md") ? proposal : `${proposal}.md`;
+}
 
 /** Checks a parsed queue file; throws an Error naming the first problem. */
 export function validateQueue(value: unknown): Queue {
@@ -68,19 +82,20 @@ export function validateQueue(value: unknown): Queue {
   const fail = (what: string) => {
     throw new Error(`queue file: ${what}`);
   };
-  if (!q || typeof q !== "object" || !q.settings || !Array.isArray(q.entries)) fail("needs `settings` and `entries`");
+  if (!q || typeof q !== "object" || !q.settings || !Array.isArray(q.tickets)) fail("needs `settings` and `tickets`");
   const s = q.settings;
   if (!s.standingRequest?.date || !s.standingRequest?.text) fail("settings.standingRequest needs `date` and `text`");
   for (const key of ["planner", "reviewer"] as const) if (!s[key]?.model || !s[key]?.effort) fail(`settings.${key} needs \`model\` and \`effort\``);
-  if (!(s.phaseCost > 0)) fail("settings.phaseCost must be a positive number");
-  if (s.target !== undefined && !validTarget(s.target)) fail("settings.target must be a percentage");
+  if (!(s.phasePrice > 0)) fail("settings.phasePrice must be a positive number");
+  if (s.ceiling !== undefined && !validCeiling(s.ceiling)) fail("settings.ceiling must be a percentage");
   const ids = new Set<string>();
-  for (const e of q.entries) {
-    if (!PLAN_ID.test(e.id ?? "")) fail(`entry id \`${e.id}\` is not a plan file name`);
-    if (ids.has(e.id)) fail(`entry id \`${e.id}\` appears twice`);
-    ids.add(e.id);
-    if (!e.brief) fail(`entry \`${e.id}\` has no brief`);
-    if (!STAGES.includes(e.stage)) fail(`entry \`${e.id}\` has stage \`${e.stage}\``);
+  for (const t of q.tickets) {
+    if (!PLAN_ID.test(t.id ?? "")) fail(`ticket id \`${t.id}\` is not a plan file name`);
+    if (ids.has(t.id)) fail(`ticket id \`${t.id}\` appears twice`);
+    ids.add(t.id);
+    if (!PROPOSAL_NAME.test(t.proposal ?? "")) fail(`ticket \`${t.id}\` needs \`proposal\`, a proposal's file name`);
+    if (t.part !== undefined && (typeof t.part !== "string" || !t.part.trim())) fail(`ticket \`${t.id}\` has an empty \`part\``);
+    if (!STATUSES.includes(t.status)) fail(`ticket \`${t.id}\` has status \`${t.status}\``);
   }
   return q;
 }
@@ -98,44 +113,44 @@ export function queueExists(file: string): boolean {
   return existsSync(file);
 }
 
-/** The first entry not done. */
-export function nextEntry(queue: Queue): QueueEntry | undefined {
-  return queue.entries.find((e) => e.stage !== "done");
+/** The first ticket not done. */
+export function nextTicket(queue: Queue): Ticket | undefined {
+  return queue.tickets.find((t) => t.status !== "done");
 }
 
-/** Inserts the remainder of a split entry right after it; a taken id gets `-2`, `-3`, … */
-export function insertAfter(queue: Queue, afterId: string, remainder: { id: string; brief: string }): QueueEntry {
-  let id = remainder.id;
-  for (let n = 2; queue.entries.some((e) => e.id === id); n++) id = `${remainder.id}-${n}`;
-  const entry: QueueEntry = { id, brief: remainder.brief, stage: "todo" };
-  const at = queue.entries.findIndex((e) => e.id === afterId);
-  queue.entries.splice(at + 1, 0, entry);
-  return entry;
+/** Inserts a carryover ticket, for the same proposal, right after the ticket it came from; a taken id gets `-2`, `-3`, … */
+export function insertCarryover(queue: Queue, afterId: string, carryover: Carryover): Ticket {
+  let id = carryover.id;
+  for (let n = 2; queue.tickets.some((t) => t.id === id); n++) id = `${carryover.id}-${n}`;
+  const at = queue.tickets.findIndex((t) => t.id === afterId);
+  const ticket: Ticket = { id, proposal: queue.tickets[at]!.proposal, part: carryover.part, status: "todo" };
+  queue.tickets.splice(at + 1, 0, ticket);
+  return ticket;
 }
 
-/** What the planner's budget and the whole-plan gate weigh: a phase's forecast cost and the target, both in 7-day points. */
-export type Limits = { phaseCost: number; target: number };
+/** What the planner's budget and the plan budget check weigh: a phase's forecast price and the ceiling, both in 7-day points. */
+export type Limits = { phasePrice: number; ceiling: number };
 
 /**
- * How many phases the planner may plan: the room left under the target, in phases. When not even one phase fits,
- * the planner plans for a fresh window (`fresh`), and the whole-plan gate then stops the queue before the run.
+ * How many phases the planner may plan: the room left under the ceiling, in phases. When not even one phase fits,
+ * the planner plans for a fresh window (`fresh`), and the plan budget check then stops the queue before the run.
  */
 export function plannerBudget(used: number, settings: Limits): { maxPhases: number; fresh: boolean } {
-  const room = Math.floor((settings.target - used) / settings.phaseCost);
+  const room = Math.floor((settings.ceiling - used) / settings.phasePrice);
   if (room >= 1) return { maxPhases: room, fresh: false };
-  return { maxPhases: Math.max(1, Math.floor(settings.target / settings.phaseCost)), fresh: true };
+  return { maxPhases: Math.max(1, Math.floor(settings.ceiling / settings.phasePrice)), fresh: true };
 }
 
-export type PlanGate = { fits: true; forecast: number } | { fits: false; forecast: number; room: number };
+export type PlanCheck = { fits: true; forecast: number } | { fits: false; forecast: number; room: number };
 
-/** Whether a plan of `phases` phases fits under the target; `room` is how many phases would fit now. */
-export function wholePlanGate(used: number, phases: number, settings: Limits): PlanGate {
-  const forecast = phases * settings.phaseCost;
-  if (used + forecast <= settings.target) return { fits: true, forecast };
-  return { fits: false, forecast, room: Math.max(0, Math.floor((settings.target - used) / settings.phaseCost)) };
+/** The plan budget check: whether a plan of `phases` phases fits under the ceiling; `room` is how many phases would fit now. */
+export function planBudgetCheck(used: number, phases: number, settings: Limits): PlanCheck {
+  const forecast = phases * settings.phasePrice;
+  if (used + forecast <= settings.ceiling) return { fits: true, forecast };
+  return { fits: false, forecast, room: Math.max(0, Math.floor((settings.ceiling - used) / settings.phasePrice)) };
 }
 
-/** The per-phase limit of the usage gate (docs/meta/procedures/full-execution.md#usage-gate). */
+/** The per-phase limit of the phase budget check (docs/meta/procedures/full-execution.md#usage-gate). */
 export const PHASE_LIMIT = 99;
 
 function median(values: number[]): number {
@@ -145,8 +160,8 @@ function median(values: number[]): number {
 }
 
 /**
- * The usage gate's forecast for the next phase: its unit count times the median cost of a unit over the finished
- * phases given (this run's first, else the queue's earlier entries'), plus a quarter; 1 point with no history.
+ * The phase budget check's forecast for the next phase: its unit count times the median cost of a unit over the
+ * finished phases given (this run's first, else the queue's earlier tickets'), plus a quarter; 1 point with no history.
  */
 export function phaseForecast(units: number, runCosts: PhaseCost[], earlierCosts: PhaseCost[]): number {
   const usable = (list: PhaseCost[]) => list.filter((c) => c.units > 0).map((c) => c.delta / c.units);
@@ -165,12 +180,17 @@ export function planPhases(text: string): { name: string; units: number }[] {
   });
 }
 
-export type Outcome = "DONE" | "SPLIT" | "STOPPED";
+export type Outcome = "DONE" | "PARTIAL" | "BLOCKED";
 
-/** A phase report's outcome: its **Outcome:** field. */
+/** The former spellings a report may still use: `SPLIT` is `PARTIAL`, `STOPPED` is `BLOCKED`. */
+const FORMER_OUTCOME: Record<string, Outcome> = { SPLIT: "PARTIAL", STOPPED: "BLOCKED" };
+
+/** A phase report's outcome: its **Outcome:** field, with a former spelling read as the current one. */
 export function reportOutcome(report: string): Outcome | null {
-  const m = /\*\*Outcome:?\*\*:?\s*`?(DONE|SPLIT|STOPPED)\b/.exec(report) ?? /^[-*]?\s*Outcome:\s*`?(DONE|SPLIT|STOPPED)\b/m.exec(report);
-  return (m?.[1] as Outcome | undefined) ?? null;
+  const words = "DONE|PARTIAL|BLOCKED|SPLIT|STOPPED";
+  const m = new RegExp(`\\*\\*Outcome:?\\*\\*:?\\s*\`?(${words})\\b`).exec(report) ?? new RegExp(`^[-*]?\\s*Outcome:\\s*\`?(${words})\\b`, "m").exec(report);
+  if (!m) return null;
+  return FORMER_OUTCOME[m[1]!] ?? (m[1] as Outcome);
 }
 
 /** A phase report's unit count (its **Units:** field), 0 when it has none. */
@@ -179,7 +199,7 @@ export function reportUnits(report: string): number {
   return m ? Number(m[1]) : 0;
 }
 
-/** A phase report's *Inefficient* line, for the run reviewer. */
+/** A phase report's *Inefficient* line, for the retro. */
 export function reportInefficient(report: string): string {
   const m = /^.*Inefficient:?\**:?\s*(.*)$/m.exec(report);
   return m?.[1]?.trim() || "none";
@@ -187,23 +207,21 @@ export function reportInefficient(report: string): string {
 
 /**
  * The dirty paths of `git status --short` that stop a run (docs/meta/procedures/full-execution.md#after-each-phase,
- * step 3): every path but Markdown under docs/proposals/ or docs/meta/ that is not the running proposal and that
- * the proposal does not name.
+ * step 3): every path but Markdown editor notes that are not the running plan and that the plan does not name.
  */
-export function blockingDirtyPaths(status: string, proposalId: string, proposalText: string): string[] {
+export function blockingDirtyPaths(status: string, planId: string, planText: string): string[] {
   return status
     .split("\n")
     .filter((l) => l.trim())
     .map((l) => l.slice(3).replace(/^.* -> /, "").trim())
     .filter((path) => {
-      const markdown = /^docs\/(proposals|meta)\/.*\.md$/.test(path);
-      if (!markdown) return true;
-      if (path.endsWith(`/${proposalId}.md`)) return true;
-      return proposalText.includes(path);
+      if (!(isEditorNote(path) && path.endsWith(".md"))) return true;
+      if (path.endsWith(`/${planId}.md`)) return true;
+      return planText.includes(path);
     });
 }
 
-/** Whether a change to these paths reaches the build (anything outside docs/meta/, docs/proposals/ and root Markdown). */
+/** Whether a change to these paths reaches the build (anything but editor notes and root Markdown). */
 export function buildReads(paths: string[]): boolean {
-  return paths.some((p) => p && !/^docs\/(meta|proposals)\//.test(p) && !/^[^/]+\.md$/.test(p));
+  return paths.some((p) => p && !isEditorNote(p) && !/^[^/]+\.md$/.test(p));
 }
