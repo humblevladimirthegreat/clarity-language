@@ -1,6 +1,214 @@
-// The rows of evidentiality.md: what the engines do today (filled in P3 of grammar-tables-knowing-frames).
+// The rows of the channels (evidentiality.md, the stance member `stance.channel`): what the engines do today (filled
+// in P3 of grammar-tables-knowing-frames). The `stance` family row, with the member `channel` and its cases, is in
+// core.ts; the offsets on a channel are there too (dated-channel.md).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/knowing/channels.ts",
+  constructions: [
+    // ---- the channels (evidentiality.md#evidentiality, #evidence-strength; knowing.md#live-vs-memory) ----
+    {
+      // All 21 members of `overlay.evidential`: the seven channels and their `-l` / `-r` strengths, LIVE and MEMORY
+      // (`overlay.ugem.th`, `overlay.evum.th`, anchored on knowing.md) included.
+      id: "overlay.evidential.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.evidential" }],
+      eachMember: true,
+      memberId: "overlay.{member}.th",
+      reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." },
+        { anchor: "evidentiality.md#evidence-strength", quote: "In Ageben the ending on the channel word says how strong your evidence is." },
+      ],
+      accept: ["zazozon th{member} vowurol."],
+      reject: [],
+      // each member against every other
+      differ: [["zazozon th{member} vowurol.", "zazozon th{other} vowurol."]],
+    },
+    {
+      // `/th/` on the record or scroll root, any ending but `-n` (enforce-retired.ts, a `word:` test on the root). No
+      // slot field names a closed root, so the predicate names the code, as `retiredSomeone` does.
+      id: "retiredChannelRoot",
+      shape: "word",
+      rejection: "retiredChannelRoot",
+      slots: [{ letters: ["th"], notEndings: ["n"] }],
+      predicate: "retiredChannelRoot",
+      status: "closed",
+      decision: "D-42",
+      advice: "A record or document is REPORTED with the source in `/b/` (`zalazun thebam blazozon vudurul.`); footage is LIVE or MEMORY with the device in `/b/`, a schedule is PLAN, and a tale is NOTIONAL.",
+      cite: { anchor: "evidentiality.md#evidentiality", quote: "A document is REPORTED too: someone wrote it, so it reached you from someone else." },
+      accept: ["zazozon thegen vowurol.", "zazozon thebam vowurol."],
+      reject: ["zazozon thegem vowurol.", "zazozon thonom vowurol.", "zazozon thegel vowurol.", "zazozon thonor vowurol."],
+    },
+
+    // ---- hand depth (evidentiality.md#hand-depth) ----
+    {
+      // `th#1` as *first-hand*. The depth test is code (enforceStanceNumber, enforce-word.ts): `NumberBody.digits`
+      // counts digit syllables, not the value, so no field says *a depth below 2*.
+      id: "handDepth",
+      shape: "predicate",
+      rejection: "handDepth",
+      slots: [{ letters: ["th"], body: { markers: ["ro"], digits: { min: 1, max: 1 } } }],
+      predicate: "enforceStanceNumber",
+      status: "closed",
+      decision: "D-38",
+      advice: "First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).",
+      cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
+      accept: ["zazozon thebam throdol vowurol.", "zazozon throdol vowurol."],
+      reject: ["zazozon throbal vowurol.", "zazozon thanar throbal vowurol."],
+    },
+    {
+      // Digitless non-blank `th#` (`throl`, `throm`); the blank `thror` stays. The same code; the digitless tails
+      // that pass have no field apart from the blank either.
+      id: "handDepth.digitless",
+      shape: "predicate",
+      rejection: "handDepth",
+      slots: [{ letters: ["th"], notEndings: ["r"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } }],
+      predicate: "enforceStanceNumber",
+      status: "open",
+      note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",
+      advice: "Give the count (`throdol`), or ask it with the blank `thror` under a question.",
+      cite: { anchor: "evidentiality.md#hand-depth", quote: "with the rank marker after the channel: **`th#N`** (from 2) is *N-th hand*." },
+      accept: ["zazozon thror vowurol.", "zazozon thebam throdol vowurol."],
+      reject: ["zazozon throl vowurol."],
+    },
+    {
+      // `th#N` in a clause with MEMORY (enforceHandDepthChannel, enforce-structure.ts, per clause body). A partner
+      // with `scope: "clause"` would run in enforce-rows.ts beside the code, so the row names the code. Two rows, one
+      // per set: a slot names one set.
+      id: "handDepthChannel",
+      shape: "predicate",
+      rejection: "handDepthChannel",
+      slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
+      predicate: "enforceHandDepthChannel",
+      status: "closed",
+      decision: "D-41",
+      advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).",
+      cite: {
+        anchor: "evidentiality.md#hand-depth",
+        quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.",
+      },
+      accept: ["zazozon thevum vowurol.", "zazozon thebam throdol vowurol."],
+      reject: ["zazozon thevum throdol vowurol.", "zazozon thevur throgel vowurol."],
+    },
+    {
+      id: "handDepthChannel.live",
+      shape: "predicate",
+      rejection: "handDepthChannel",
+      slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
+      predicate: "enforceHandDepthChannel",
+      status: "closed",
+      decision: "D-41",
+      advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).",
+      cite: {
+        anchor: "evidentiality.md#hand-depth",
+        quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used.",
+      },
+      accept: ["zazozon thugem vowurol."],
+      reject: ["zazozon thugem throdol vowurol.", "zazozon thugel throdol vowurol."],
+    },
+
+    // ---- the evidence clause (evidentiality.md#evidence-clause) ----
+    {
+      // `blarl` after a reasoned channel: the next sentence is the grounds (the `grounds` link, key `slot:grounds`,
+      // pushed in hostedTerm, src/interpret/read-terms.ts). The same key serves a hinge's `blarl` (causation.md#if,
+      // dependents.md#hinges); this row is the channel's. Which channels host `blarl` is the parser's (a hosted
+      // stand-in rule of dependents.md), so the rejects carry no id of this page.
+      id: "stance.channel.grounds",
+      shape: "predicate",
+      slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
+      predicate: "hostedTerm",
+      reads: { class: "link", classKey: "slot:grounds" },
+      status: "allowed",
+      cite: [
+        { anchor: "evidentiality.md#evidence-clause", quote: "The main sentence stops after `blarl`, and the next sentence is the grounds" },
+        { anchor: "evidentiality.md#evidence-clause", quote: "and after a reasoned channel it is your grounds." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "and no other channel takes `blarl`." },
+      ],
+      accept: [
+        "zalazun vabuvul theyom blarl zazozon vozumul.",
+        "verulal theyol blarl zugalal gagulel.",
+        "zalazun vabuvul thanam blarl zazozon vozumul.",
+      ],
+      reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul."],
+      differ: [["zalazun vabuvul theyom blarl zazozon vozumul.", "zalazun vabuvul theyom. zazozon vozumul."]],
+    },
+
+    // ---- carrying a channel forward (evidentiality.md#carry-forward) ----
+    {
+      // A channel other than REPORTED on the clause of a directive act (`parser.DIRECTIVE_ACTS`, `yur` included). A
+      // holder's seam is exempt (`theyomalazun`), and no slot field leaves out the REPORTED members or a holder's host
+      // (F2), so the rule stays code, shared with `directiveMay` and `directiveMirative` (enforceDirectiveRemarks,
+      // src/parse/enforce-structure.ts).
+      id: "directiveChannel",
+      shape: "predicate",
+      rejection: "directiveChannel",
+      slots: [{ letters: ["th"], set: "overlay.evidential" }],
+      predicate: "enforceDirectiveRemarks",
+      status: "closed",
+      decision: "D-77",
+      advice: "An order is not a claim: soften it with the act word, and use REPORTED only for an order you pass on (`yol vowurol thebam.`).",
+      cite: [
+        { anchor: "evidentiality.md#carry-forward", quote: "A command, request, or prohibition takes one channel, REPORTED: the order is someone else's, and you pass it on." },
+        { anchor: "evidentiality.md#carry-forward", quote: "Every other channel has no reading on an order." },
+      ],
+      accept: ["yol vowurol thebam.", "yol vowurol thebal.", "yum vowurol thebar.", "yol zazozon theyomalazun vowurol."],
+      reject: [
+        "yol vowurol thugem.",
+        "yol vowurol thevum.",
+        "yom vowurol thubom.",
+        "yur vowurol theyom.",
+        "yol vowurol thanam.",
+        "yul vowurol thabem.",
+        "yor vowurol thugel.",
+      ],
+    },
+  ],
+  prose: {
+    judged: ["evidentiality.md"],
+    noise: [
+      { anchor: "evidentiality.md#evidentiality", quote: "English *I hear* does not always mean REPORTED.", why: "a note on English; no form is ruled out" },
+      { anchor: "evidentiality.md#evidentiality", quote: "When you hear the singing yourself, your evidence is what you heard, so the channel is LIVE, which covers every sense.", why: "a reading claim (which channel fits what you heard); no form is ruled out" },
+      { anchor: "evidentiality.md#evidentiality", quote: "It backs the sentence before it with your evidence, so one word answers a yes/no question and says how you know.", why: "the *no* is in *yes/no*; a reading claim about a channel word as a short reply" },
+      { anchor: "evidentiality.md#evidence-strength", quote: "- `-r`: you could only **gesture** at it.", why: "the reading of `-r` (evidence strength); no form is ruled out" },
+      { anchor: "evidentiality.md#evidence-strength", quote: "A step can be valid and still start from a false premise, so a deduction with every step checked can still be wrong.", why: "a reading claim about DEDUCED; no form is ruled out" },
+      { anchor: "evidentiality.md#hand-depth", quote: "The number counts the hands on the evidence, never the reasoning steps: a conclusion drawn from your own clues is plain CLUES, and a deduction from premises you saw yourself is plain DEDUCED.", why: "a reading claim (what the hand count counts); no form is ruled out" },
+      { anchor: "evidentiality.md#forecast", quote: "Ageben has no *will* word for this.", why: "a note on the lexicon; no form is ruled out" },
+      { anchor: "evidentiality.md#forecast", quote: "Use a channel and put **`blral`** right after it in `/b/`: a number with a plus sign and no digits, meaning *some time after now*.", why: "describes the form `blral`; no form is ruled out" },
+      { anchor: "evidentiality.md#forecast", quote: "The opposite of `blral`, **`blrul`**, is *some time before now*, for a past claim with no measured amount.", why: "describes `blrul`; no form is ruled out" },
+      { anchor: "evidentiality.md#forecast", quote: "On a [feeling with no object](how-you-feel.md#feeling-no-object), they date a stimulus you leave unnamed.", why: "a reading claim on a feeling with no object; no form is ruled out" },
+      { anchor: "evidentiality.md#forecast", quote: "Your own intention needs no channel.", why: "a missing channel rules no form out" },
+      { anchor: "evidentiality.md#evidence-clause", quote: "A channel is not part of what you claim, only what backs it.", why: "a reading claim, the commuting cases of the `stance` row's member `channel` (core.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#evidence-clause", quote: "That's why it is never under your feeling, your surprise or a cause: with an [attitude](feelings.md#speaker-attitude), a word of surprise, or a cause or condition anywhere in the sentence, the channel still says how you know the whole claim. [MAY](/knowing#may) is different.", why: "a reading claim, the commuting cases of the `stance` row's member `channel` (core.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#evidence-clause", quote: "*Could be* with no grounds is [MAY](/knowing#may).", why: "advice; no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "English tells a story with one *they say* or *I remember* at the start, and every sentence after it rests on the same ground.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "Once you put a channel on a claim, your later claims with no channel keep it.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "Your statements with no channel of their own take the frame, including a statement after a call, an interjection, or an answer word (`yaol zalazun veruvol.` *yes, Alazun ran* keeps your frame).", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "It covers only your own claims, and someone else who replies never inherits it.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "The frame says how you learned a claim, so it never covers your own [stance](/clause#stance-th).", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "A sentence that only plans, wants, or decides claims nothing, and neither does a [greeting](word-endings.md#greeting).", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "Each takes no frame and does not end it.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "A channel starts or ends a frame only on the sentence's main clause.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "A frame that carries into a later statement covers everything that statement claims: every member of a clause join and, like a channel on its main clause, the inner sentences and [scope islands](scope-islands.md#scope-islands) inside it, as parts of that claim.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "- The statement word, written out: `yal` (or `yam` / `yar`) before a body says you are back in your own voice, with no frame.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "In [two stacked act words](more-turn-words.md#stacked-acts), it counts only as the first word, the act you really do: a rhetorical `yal yel` is your own claim and ends the frame, but a quiz `yel yal` does not.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#carry-forward", quote: "Whoever says it, a goodbye ends every speaker's frame, yours included.", why: "a reading claim about the carried frame (the `stance` row's `carries`, carry.ts); no form is ruled out" },
+      { anchor: "evidentiality.md#deduction", quote: "Join several premises with a [clause join](/joins#clause-joins); a join after `blarl` stays in the dependent, so every premise is grounds.", why: "a reading claim about the grounds clause; no form is ruled out" },
+      { anchor: "evidentiality.md#deduction", quote: "To claim only that the conclusion follows, put a [hinge](because-and-iff.md#choosing-a-hinge) between the channel and `blarl`.", why: "advice on a hinge; no form is ruled out" },
+      { anchor: "evidentiality.md#deduction", quote: "With `thewum` *if and only if* as the hinge, the link runs both ways: `zazozon veduyol thanam thewum blarl zazozon gwozeduyol.` *Azozon teaches if and only if Azozon is a teacher, by deduction.*", why: "the *only* is in *if and only if*; a reading claim" },
+      { anchor: "evidentiality.md#deduction", quote: "The ending grades how far you checked the steps ([evidence strength](#evidence-strength)): `thanal` when you could write out every step, `thanam` when you could name the premises and the rule, `thanar` when it only seems to follow.", why: "the reading of the DEDUCED endings; no form is ruled out" },
+      { anchor: "evidentiality.md#deduction", quote: "It reaches back to the one sentence before it, so join every premise into that sentence.", why: "a reading claim about the grounds clause; no form is ruled out" },
+      { anchor: "evidentiality.md#deduction", quote: "**Compare with:** strong clues (`theyol`) make a claim likely, but it can still fail with every clue true: the clouds can be gray and no rain fall.", why: "a reading claim comparing CLUES, DEDUCED and *because*; no form is ruled out" },
+      { anchor: "evidentiality.md#deduction", quote: "*Because* (`thahum`) says what made it happen; a deduction says only what must be true.", why: "a reading claim comparing CLUES, DEDUCED and *because*; no form is ruled out" },
+      { anchor: "evidentiality.md#intermediate-ageben-to-english", quote: "*Azozon must have told Ahelan, going by facts I only heard from someone who was there.*", why: "a practice answer; no form is ruled out" },
+      { anchor: "evidentiality.md#intermediate-pick-one", quote: "*There are gray clouds, and there is rain if there are gray clouds; so there is rain, and you could write out every step.*", why: "a practice answer; no form is ruled out" },
+      { anchor: "evidentiality.md#intermediate-pick-one", quote: "DEDUCED with **-l** means you could show every step; **-m** means you could name the premises and the rule.", why: "a practice answer; no form is ruled out" },
+      { anchor: "evidentiality.md#intermediate-pick-one", quote: "**`throdol`** counts the hands the facts passed through before reaching you, never the steps of your reasoning.", why: "a practice answer; no form is ruled out" },
+    ],
+    pending: [
+      { anchor: "evidentiality.md#evidentiality", quote: "A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know.", why: "the engine accepts a forecast offset on MAY and NOTIONAL, neither a channel (`verulal thomam blral.`, `verulal theyum blral.`); difference D1 in kn2.md" },
+      { anchor: "evidentiality.md#forecast", quote: "Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION.", why: "the engine accepts a forecast offset on MAY and NOTIONAL, neither a channel (`verulal thomam blral.`, `verulal theyum blral.`); difference D1 in kn2.md" },
+    ],
+  },
 } satisfies GrammarFile;
