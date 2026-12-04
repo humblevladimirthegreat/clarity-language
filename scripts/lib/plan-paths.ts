@@ -3,10 +3,10 @@
  * (`workflow-terminology.md`, P1). Every tool that builds or tests such a path reads it from here,
  * so moving the folders is a change to the constants below and nothing else.
  *
- * The values are the current layout: plans and proposals share `docs/proposals/ready/`, a plan
- * with a phase under way sits in `docs/proposals/in-progress/`, run state in
- * `docs/proposals/run-state/<plan>/`, queue files in `docs/proposals/queues/`. `docs/plans/` is
- * already an editor-note folder and a no-link folder, so the tools accept it before it exists.
+ * Ideas, proposals and rejected files live under `docs/proposals/` (proposals in `draft/` while a
+ * user decision is open, in `ready/` when none is); plans live under `docs/plans/` (`ready/`, then
+ * `active/` once a phase starts), with run state in `docs/plans/run-state/<plan>/` and queue files
+ * in `docs/plans/queues/`. Both roots are editor-note and no-link folders.
  *
  * Folder constants are repo-relative, with forward slashes and no trailing slash; the `*_ROOTS`
  * prefixes end in `/`. Helpers that return a file take the checkout's root (a run or unit
@@ -26,19 +26,19 @@ export const PROPOSALS_READY_DIR = "docs/proposals/ready";
 /** Proposal folders, in the order `proposalFile` tries them. */
 export const PROPOSAL_DIRS = [PROPOSALS_READY_DIR, PROPOSALS_DRAFT_DIR] as const;
 /** A plan no phase has started yet; a planner writes new plans here. */
-export const PLANS_READY_DIR = "docs/proposals/ready";
+export const PLANS_READY_DIR = "docs/plans/ready";
 /** A plan with a phase under way or stopped partway. */
-export const PLANS_ACTIVE_DIR = "docs/proposals/in-progress";
+export const PLANS_ACTIVE_DIR = "docs/plans/active";
 /** Plan folders, in the order `planFile` tries them. */
 export const PLAN_DIRS = [PLANS_ACTIVE_DIR, PLANS_READY_DIR] as const;
 /** Run state: one folder per plan, `<RUN_STATE_DIR>/<plan>/`. */
-export const RUN_STATE_DIR = "docs/proposals/run-state";
+export const RUN_STATE_DIR = "docs/plans/run-state";
 /** Queue files, `<QUEUES_DIR>/<name>.json`. */
-export const QUEUES_DIR = "docs/proposals/queues";
+export const QUEUES_DIR = "docs/plans/queues";
 
 /** The folder that holds ideas, proposals and rejected files. */
 export const PROPOSALS_ROOT = "docs/proposals/";
-/** The folder that holds plans, their run state and queues once the layout moves. */
+/** The folder that holds plans, their run state and queues. */
 export const PLANS_ROOT = "docs/plans/";
 /** Folders whose files move between subfolders: named by backtick filename, never linked. */
 export const NO_LINK_ROOTS = [PROPOSALS_ROOT, PLANS_ROOT] as const;
