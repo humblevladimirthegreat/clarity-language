@@ -44,7 +44,7 @@ import { Window } from "happy-dom";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
-import { isEditorNote, isNoLinkPath } from "./lib/plan-paths.ts";
+import { isEditorNote, isNoLinkPath, NO_LINK_ROOTS } from "./lib/plan-paths.ts";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
@@ -181,13 +181,13 @@ async function exists(path) {
   }
 }
 
-const PROPOSALS_DIR = resolve(ROOT, "docs/proposals");
+const NO_LINT_DIRS = NO_LINK_ROOTS.map((root) => resolve(ROOT, root));
 
 async function collectMdFiles(entry, out = []) {
   const path = resolve(ROOT, entry);
   if (!(await exists(path))) return out;
-  // Proposal drafts are editor scratch space: not linted.
-  if (path === PROPOSALS_DIR || path.startsWith(PROPOSALS_DIR + sep)) return out;
+  // Ideas, proposals, plans and run state are editor scratch space: not linted.
+  if (NO_LINT_DIRS.some((dir) => path === dir || path.startsWith(dir + sep))) return out;
   const st = await stat(path);
   if (st.isFile()) {
     if (path.endsWith(".md")) out.push(path);
