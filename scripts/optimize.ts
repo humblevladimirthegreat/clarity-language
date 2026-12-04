@@ -1,0 +1,278 @@
+// Applies a retro's optimization tips in a worktree of its own and lands them on main
+// (`optimization-ledger.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#running-in-a-worktree, step 5).
+//
+// Run: npm run optimize -- <name>         the tips file of retro <name>: tips-from_<name>.md in the ideas folder's
+//                                          optimization/ (IDEAS_DIR of scripts/lib/plan-paths.ts), the one with the highest -N suffix
+//      npm run optimize -- <tips path>    that tips file, repo-relative or absolute
+//
+// Steps: takes tmp/state/optimize.lock in the main checkout (a second launcher waits for it; a lock whose pid is
+// gone is taken); finds the tips file (none: prints `optimize: nothing to apply`, exits 0); makes the worktree
+// .claude/worktrees/opt-<name> on branch opt/<name> from main; runs the optimization-applier agent there; lands the
+// branch (up to five tries of: rebase onto main, `npm run verify -- --since <old base>` when main moved,
+// `git merge --ff-only opt/<name>` in the main checkout); folds the worktree's run state into the main checkout's and
+// removes the worktree and the branch. It prints one line `optimize: <tips file> applied N, reverted N,
+// needs-user N, session <uuid>`, then `optimize: opportunity <key> <estimate> <idea file>` for each opportunity the
+// applier marked to notify.
+//
+// Exits 0 when the tips landed or there were none; 1 on `optimize: FAIL …` (a rebase conflict, a failed check, a
+// refused merge or cleanup, no applier result), which names the branch and the worktree and leaves both; 2 on a
+// usage error.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { REPO_ROOT } from "../src/repo-paths.js";
+import { tmpRel } from "../src/tmp-paths.ts";
+import { IDEAS_DIR } from "./lib/plan-paths.ts";
+import { git, killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun, type Git } from "./lib/run-queue-procs.ts";
+
+/** The folder retros write tips files to. */
+export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
+/** The ledger the applier keeps. */
+export const LEDGER = "docs/meta/optimization-ledger.md";
+/** How many times the landing rebases and merges before it gives up on a main that keeps moving. */
+export const LANDING_TRIES = 5;
+/** How long a launcher waiting for the lock sleeps between looks. */
+export const LOCK_POLL_MS = 5000;
+
+/** Everything the launcher does outside its own logic, so a test can put fakes in its place. */
+export type Deps = {
+  /** The main checkout: the lock, the tips file and the merge are its. */
+  root: string;
+  /** This process's pid, written to the lock. */
+  pid: number;
+  log(line: string): void;
+  git(cwd: string, ...args: string[]): Git;
+  worktree(id: string): string;
+  makeWorktree(id: string, branch: string): Git;
+  agent(launch: AgentLaunch): Promise<AgentRun>;
+  npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
+  /** Whether a process with this pid is running. */
+  alive(pid: number): boolean;
+  sleep(ms: number): Promise<void>;
+};
+
+/** The applier's result file (`optimization-ledger.md#applier`, step 6). */
+export type ApplierResult = {
+  applied: string[];
+  reverted: string[];
+  needsUser: number;
+  /** `line` is `<estimate> <idea file>`. */
+  opportunities: { key: string; line: string; notify: boolean }[];
+};
+
+const TIPS_NAME = /^tips-from_(.+?)(?:-(\d+))?\.md$/;
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** The tips file of retro `name` with the highest `-N` suffix (none counts as 1); null when there is none. */
+export function latestTips(root: string, name: string): string | null {
+  const dir = join(root, TIPS_DIR);
+  if (!existsSync(dir)) return null;
+  const pattern = new RegExp(`^tips-from_${escape(name)}(?:-(\\d+))?\\.md$`);
+  let best: { file: string; n: number } | null = null;
+  for (const file of readdirSync(dir)) {
+    const m = pattern.exec(file);
+    if (!m) continue;
+    const n = m[1] ? Number(m[1]) : 1;
+    if (!best || n > best.n) best = { file, n };
+  }
+  return best ? join(dir, best.file) : null;
+}
+
+/** The tips file and the retro name an argument names: a path (it has a `/` or ends in `.md`) or a retro name. */
+export function findTips(root: string, arg: string): { file: string; name: string } | null {
+  if (arg.includes("/") || arg.endsWith(".md")) {
+    const file = resolve(root, arg);
+    if (!existsSync(file)) return null;
+    const name = TIPS_NAME.exec(basename(file))?.[1] ?? basename(file).replace(/\.md$/, "");
+    return { file, name };
+  }
+  const file = latestTips(root, arg);
+  return file ? { file, name: arg } : null;
+}
+
+/** The applier's prompt: it names the tips file, the worktree, the ledger and the result file. */
+export function applierPrompt(tips: string, cwd: string, branch: string, result: string): string {
+  return [
+    `Apply the optimization tips in ${tips}, as your agent file says.`,
+    `Worktree: ${cwd}, on branch ${branch}. Work and commit only there; every path below is relative to it.`,
+    `Ledger: ${LEDGER}.`,
+    `Result: write ${result} as JSON: { "applied": [OPT ids], "reverted": [OPT ids], "needsUser": <count>, "opportunities": [{ "key": "<cause key>", "line": "<estimate> <idea file>", "notify": <true when marked to notify> }] }.`,
+  ].join("\n");
+}
+
+function readText(file: string): string | null {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+/** Takes the lock: waits while a live process holds it, and takes it from a dead one. */
+export async function takeLock(file: string, deps: Pick<Deps, "pid" | "log" | "alive" | "sleep">): Promise<void> {
+  mkdirSync(dirname(file), { recursive: true });
+  let told = false;
+  let unreadable = false;
+  for (;;) {
+    try {
+      writeFileSync(file, `${deps.pid}\n`, { flag: "wx" });
+      return;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+    const text = readText(file);
+    if (text === null) continue; // released between the two looks
+    const holder = Number(text.trim());
+    if (Number.isInteger(holder) && holder > 0 && deps.alive(holder)) {
+      if (!told) deps.log(`optimize: waiting for the lock, held by pid ${holder}`);
+      told = true;
+      await deps.sleep(LOCK_POLL_MS);
+    } else if (!(Number.isInteger(holder) && holder > 0) && !unreadable) {
+      // Empty: its writer may be between creating the file and writing its pid. Look once more before taking it.
+      unreadable = true;
+      await deps.sleep(LOCK_POLL_MS);
+    } else rmSync(file, { force: true });
+  }
+}
+
+function releaseLock(file: string, pid: number): void {
+  if (readText(file)?.trim() === String(pid)) rmSync(file, { force: true });
+}
+
+function isResult(value: unknown): value is ApplierResult {
+  const r = value as ApplierResult | null;
+  return !!r && Array.isArray(r.applied) && Array.isArray(r.reverted) && typeof r.needsUser === "number" && Array.isArray(r.opportunities);
+}
+
+/** Runs the launcher's steps after the lock; returns the exit code. */
+async function apply(arg: string, deps: Deps): Promise<number> {
+  const { root, log } = deps;
+  const tips = findTips(root, arg);
+  if (!tips) {
+    log("optimize: nothing to apply");
+    return 0;
+  }
+  const tipsRel = relative(root, tips.file);
+  if (tipsRel.startsWith("..")) {
+    log(`optimize: FAIL ${tips.file} is outside the main checkout`);
+    return 1;
+  }
+  const id = `opt-${tips.name}`;
+  const branch = `opt/${tips.name}`;
+  const made = deps.makeWorktree(id, branch);
+  if (!made.ok) {
+    log(`optimize: FAIL git worktree add for ${branch} refused: ${made.out}`);
+    return 1;
+  }
+  const cwd = deps.worktree(id);
+  const where = `branch ${branch}, worktree ${relative(root, cwd)}`;
+  const fail = (reason: string): number => {
+    log(`optimize: FAIL ${reason}; left ${where}`);
+    return 1;
+  };
+  if (!existsSync(join(cwd, tipsRel))) return fail(`${tipsRel} is not on main (commit it first)`);
+
+  const launch = { role: "optimization-applier", id, model: "opus", effort: "high", cwd } as const;
+  const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
+  if (!isResult(run.result)) return fail(`the applier wrote no result (exit ${run.exit}, session ${run.session}); see ${run.log}`);
+  const result = run.result;
+
+  const head = deps.git(root, "symbolic-ref", "--short", "HEAD").out;
+  if (head !== "main") return fail(`the main checkout is on ${head || "a detached HEAD"}, not main`);
+  let landed = false;
+  for (let attempt = 1; attempt <= LANDING_TRIES && !landed; attempt++) {
+    const base = deps.git(cwd, "merge-base", "main", "HEAD").out;
+    const tip = deps.git(root, "rev-parse", "main").out;
+    if (!deps.git(cwd, "rebase", "main").ok) {
+      deps.git(cwd, "rebase", "--abort");
+      return fail("the rebase onto main conflicts");
+    }
+    if (base !== tip && !(await deps.npm(cwd, "verify", "--since", base))) return fail(`npm run verify -- --since ${base} failed after the rebase onto main; see tmp/logs/verify-last.log in the worktree`);
+    const merge = deps.git(root, "merge", "--ff-only", branch);
+    if (merge.ok) landed = true;
+    else if (deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) return fail(`git merge --ff-only ${branch} refused: ${merge.out}`);
+    else log(`optimize: main moved after the rebase (try ${attempt} of ${LANDING_TRIES})`);
+  }
+  if (!landed) return fail(`main moved after each of ${LANDING_TRIES} rebases`);
+
+  let code = 0;
+  if (!(await deps.npm(root, "fold-run-state", relative(root, cwd)))) code = fail("npm run fold-run-state failed");
+  else {
+    for (const args of [
+      ["worktree", "remove", cwd],
+      ["branch", "-d", branch],
+    ]) {
+      const r = deps.git(root, ...args);
+      if (!r.ok) {
+        code = fail(`git ${args[0]} ${args[1]} refused: ${r.out}`);
+        break;
+      }
+    }
+  }
+  log(`optimize: ${tipsRel} applied ${result.applied.length}, reverted ${result.reverted.length}, needs-user ${result.needsUser}, session ${run.session}`);
+  for (const o of result.opportunities) if (o.notify) log(`optimize: opportunity ${o.key} ${o.line}`);
+  return code;
+}
+
+/** The whole launcher: takes the lock, runs the steps, frees the lock; returns the exit code. */
+export async function optimize(arg: string, deps: Deps): Promise<number> {
+  const lock = join(deps.root, tmpRel("state", "optimize.lock"));
+  await takeLock(lock, deps);
+  try {
+    return await apply(arg, deps);
+  } finally {
+    releaseLock(lock, deps.pid);
+  }
+}
+
+const USAGE = "Usage: npm run optimize -- <name | tips path>";
+
+/** The main checkout, from any checkout of the repository. */
+function mainCheckout(): string {
+  const common = git(REPO_ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir");
+  return common.ok ? dirname(common.out) : REPO_ROOT;
+}
+
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  if (args.length !== 1 || args[0]!.startsWith("-")) {
+    console.error(`optimize: expected one retro name or tips path\n${USAGE}`);
+    process.exit(2);
+  }
+  // A Ctrl-C ends the applier's process group too; the lock it leaves names a dead pid, which the next launcher takes.
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.on(signal, () => {
+      killActive();
+      process.exit(130);
+    });
+  }
+  const root = mainCheckout();
+  const deps: Deps = {
+    root,
+    pid: process.pid,
+    log: (line) => console.log(line),
+    git,
+    worktree: (id) => worktreePath(id, root),
+    makeWorktree: (id, branch) => makeWorktree(id, root, branch),
+    agent: runAgent,
+    npm: npmRun,
+    alive,
+    sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+  };
+  process.exit(await optimize(args[0]!, deps));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();

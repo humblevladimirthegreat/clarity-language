@@ -1,6 +1,6 @@
 /**
  * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan checker, run merger,
- * retro), the conductors through `conduct`, usage readings, git, and the run worktree's setup
+ * retro; and the optimization applier `npm run optimize` starts), the conductors through `conduct`, usage readings, git, and the run worktree's setup
  * (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
  */
@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { recordEnd, recordStart } from "../conduct.ts";
 
-export type AgentRole = "planner" | "plan-checker" | "run-merger" | "retro";
+export type AgentRole = "planner" | "plan-checker" | "run-merger" | "retro" | "optimization-applier";
 
 /** The agent file each role runs. */
 export const AGENT_FILE: Record<AgentRole, string> = {
@@ -20,7 +20,11 @@ export const AGENT_FILE: Record<AgentRole, string> = {
   "plan-checker": "plan-checker",
   "run-merger": "run-merger",
   retro: "retro",
+  "optimization-applier": "optimization-applier",
 };
+
+/** The roles whose agent file omits AGENTS.md. */
+const NO_AGENTS_MD: ReadonlySet<AgentRole> = new Set(["retro", "optimization-applier"]);
 
 export type AgentRun = { session: string; exit: number; result: unknown | null; log: string };
 
@@ -99,8 +103,8 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   const start = new Date();
   recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString() });
   const fd = openSync(log, "w");
-  // The retro's agent file omits AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as `conduct` does.
-  const env = { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(launch.role === "retro" ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
+  // The retro's and the applier's agent files omit AGENTS.md, which `claude -p --agent` ignores, so it is turned off here as `conduct` does.
+  const env = { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(NO_AGENTS_MD.has(launch.role) ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" } : {}) };
   const child = track(spawn("claude", agentArgs(launch, session), { cwd: launch.cwd, env, stdio: ["ignore", fd, fd], detached: true }));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", () => resolve(127));
@@ -169,12 +173,12 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
 
 /**
  * Makes and seeds the run worktree of a plan from `main` (docs/meta/procedures/runs.md#running-in-a-worktree,
- * steps 1 and 2): branch `run/<id>`, node_modules and .venv linked, tmp/cache and tmp/state copied.
+ * steps 1 and 2): branch `branch` (`run/<id>` by default), node_modules and .venv linked, tmp/cache and tmp/state copied.
  */
-export function makeWorktree(id: string, root = REPO_ROOT): Git {
+export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`): Git {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
-  const added = git(root, "worktree", "add", "-b", `run/${id}`, path, "main");
+  const added = git(root, "worktree", "add", "-b", branch, path, "main");
   if (!added.ok) return added;
   for (const link of ["node_modules", ".venv"]) if (existsSync(join(root, link))) symlinkSync(join(root, link), join(path, link));
   for (const dir of ["cache", "state"]) {
