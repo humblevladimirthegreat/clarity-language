@@ -8,7 +8,7 @@
 
 ## Implementation plan
 
-The work runs through subagents in two phases, and a third only when the audit finds failures. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/proposals.md#consolidate) before the session ends. Each unit is one item, briefed from earlier units' results (the view's exported API, the CLI's case format), not from their reports or diffs.
+The work runs through subagents in two phases, and a third only when the audit finds failures. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends. Each unit is one item, briefed from earlier units' results (the view's exported API, the CLI's case format), not from their reports or diffs.
 
 ### Phases
 
@@ -78,7 +78,7 @@ Phase 3's fix units (*F-core*, *F-access*, *F-cli*, *F-spell*) are each `proposa
 
 - At the start of each phase, `npm run verify -- --baseline`, before `npm run unit-worktree -- add`.
 - Each wave unit: its scoped `npm run verify -- --changed` and `npm test -- FILE` for its tests, before its commit in its worktree.
-- After the merge (and O1 or O2, and the tail), the [rebase onto `main`](../../meta/procedures/proposals.md#rebase-before-the-final-check), then one full `npm run verify` against the phase's baseline. A new test that reads a doc is recorded with `npm run test-doc-reads -- --write FILE…` before it.
+- After the merge (and O1 or O2, and the tail), the [rebase onto `main`](../../meta/procedures/conducting.md#rebase-before-the-final-check), then one full `npm run verify` against the phase's baseline. A new test that reads a doc is recorded with `npm run test-doc-reads -- --write FILE…` before it.
 - The final gate is the last phase's full `npm run verify`, passing with an empty baseline; neither `npm run build` nor `npm test` runs after it.
 - No style gate: no unit edits `docs/grammar/`. No recall gate: no unit edits `say-*.md`, `english.md` or `src/english-helper/`. No round-trip check: no unit edits `src/realize/` or adds doc examples.
 

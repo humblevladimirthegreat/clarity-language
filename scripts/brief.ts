@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Writes subagent briefs from a proposal's plan (docs/meta/procedures/proposals.md, *Running with subagents*, step 2).
+ * Writes subagent briefs from a proposal's plan (docs/meta/procedures/conducting.md, *Running with subagents*, step 2).
  *
  *   npm run -s brief -- PLAN --phase ID --write DIR [--notes DIR]
  *   npm run -s brief -- PLAN UNIT… --write DIR [--notes DIR]

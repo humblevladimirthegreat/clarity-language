@@ -13,13 +13,13 @@
 
 ## Implementation plan
 
-Run with subagents, one wave per phase ([running with subagents](../../meta/procedures/proposals.md#running-with-subagents), step 9): each wave unit runs at once in its own worktree (`npm run unit-worktree -- add <ID>`), and a dependency between units is always a phase cut. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/proposals.md#consolidate) before the session ends.
+Run with subagents, one wave per phase ([running with subagents](../../meta/procedures/conducting.md#running-with-subagents), step 9): each wave unit runs at once in its own worktree (`npm run unit-worktree -- add <ID>`), and a dependency between units is always a phase cut. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 ### Phases
 
 - **Phase 1, pilot and IR (wave: P1, T1).** P1 writes the pilot from the mapping. T1 builds the file reader and the IR on its own small fixture. They share no file: P1 writes `lending.*` fixtures and this plan's Findings, and T1 writes code under `src/spec/` and `ir.spec.ab`. Neither reads the other's output. Cut: P2 must audit P1's finished pilot from a fresh context, and T2 and T4 build on T1's types.
 - **Phase 2, audit and checks (wave: P2, T2, T4).** P2 audits the pilot. T2 builds the checks, and T4 builds the read-back library, each in its own file with its own fixtures. `src/spec/types.ts` and `ir.ts` stay as T1 left them: T2 and T4 keep any new types in their own files, and neither calls the other. P2 edits only this plan's Findings and the proposal's Open decisions. Cut: P2's open decisions go to the user, and the next phase's G and L units depend on their answers. **The run stops here for the user's decisions**, and the proposal moves to `draft/` until they are settled.
-- **Phase 3, CLI and accepted changes (wave: T3, then G and L units).** T3 builds the CLI over T1, T2 and T4. Each accepted grammar decision is a G unit, and the approved lexicon rows are one L unit. The wave holds T3 plus up to three G or L units. T3 touches no grammar, parser or lexicon file. Two G units that both touch the parser list single files, checked against the code per [step 2](../../meta/procedures/proposals.md#running-with-subagents), and any file two of them share moves one to a later phase. L is the only unit in its wave that may edit the lexicon CSVs. G or L units beyond three form further phases of up to four.
+- **Phase 3, CLI and accepted changes (wave: T3, then G and L units).** T3 builds the CLI over T1, T2 and T4. Each accepted grammar decision is a G unit, and the approved lexicon rows are one L unit. The wave holds T3 plus up to three G or L units. T3 touches no grammar, parser or lexicon file. Two G units that both touch the parser list single files, checked against the code per [step 2](../../meta/procedures/conducting.md#running-with-subagents), and any file two of them share moves one to a later phase. L is the only unit in its wave that may edit the lexicon CSVs. G or L units beyond three form further phases of up to four.
 - **Last phase, conventions and pilot refresh (wave: C1, F1; tail: style gate when any G unit edited grammar prose).** C1 writes the conventions note from the mapping, the decisions and the commands as built. F1 rewrites the pilot's workaround sentences with the accepted forms and new roots, then runs the tools on it. They share no file, and neither reads the other's output. When P2's decisions give no G or L unit, F1 is dropped and C1 joins phase 3's wave, which becomes the last phase.
 
 ### Units
@@ -79,7 +79,7 @@ Agent `style-editor` (fresh, made none of the changes), `model: fable`, effort `
 Style review of the `npm run changed-sections -- <rev>` list, `<rev>` being the commit before P1's. Grammar edits of a few sentences that add no section get the writer's self-check against the [checklist](../../meta/doc-style.md#checklist) instead, and no S unit runs.
 **May edit:** the listed sections.
 
-After the last phase's gate, the orchestrator applies C1's `AGENTS.md` row and deletes this plan and the proposal (the plan builds all of it) per [folder and links](../../meta/procedures/proposals.md#folder-and-links).
+After the last phase's gate, the orchestrator applies C1's `AGENTS.md` row and deletes this plan and the proposal (the plan builds all of it) per [folder and links](../../meta/procedures/conducting.md#folder-and-links).
 
 ### Rule digest (pasted into every brief)
 
@@ -114,13 +114,13 @@ After the last phase's gate, the orchestrator applies C1's `AGENTS.md` row and d
   reasons; AGENTS.md lines to change; left; inefficient.
 ```
 
-Each brief also states the cap as about 40 tool calls ([step 1](../../meta/procedures/proposals.md#running-with-subagents)).
+Each brief also states the cap as about 40 tool calls ([step 1](../../meta/procedures/conducting.md#running-with-subagents)).
 
 ### Gates
 
 - At the start of each phase, `npm run verify -- --baseline` (in the background), before `unit-worktree add`.
 - Each unit: its scoped check, `npm run verify -- --changed --allow-generate`, plus `npm test -- FILE` for code it changed, in its worktree. The orchestrator commits the unit on that result.
-- After the merge, in the order of [commits](../../meta/procedures/proposals.md#commits): `cheat-sheet-blocks --write` and `realizer-tables --write` when a G or L unit ran, the registry edits (including `npm run test-doc-reads -- --write FILE…` for each new test file), `round-trip -- --lower` when a G or L unit ran, the tail, the rebase onto `main`, then one full `npm run verify -- --allow-generate` against the phase's baseline.
+- After the merge, in the order of [commits](../../meta/procedures/conducting.md#commits): `cheat-sheet-blocks --write` and `realizer-tables --write` when a G or L unit ran, the registry edits (including `npm run test-doc-reads -- --write FILE…` for each new test file), `round-trip -- --lower` when a G or L unit ran, the tail, the rebase onto `main`, then one full `npm run verify -- --allow-generate` against the phase's baseline.
 - Final gate, in the last phase: that full `npm run verify` passes against an empty baseline. It runs the build and the tests, so neither runs again after it.
 - No recall gate unless a G unit edits `say-*.md` or `english.md`.
 

@@ -1,7 +1,7 @@
 /**
  * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan reviewer, run merger,
  * run reviewer), the phase executors through `phase-exec`, usage readings, git, and the run worktree's setup
- * (docs/meta/procedures/run-queue.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
+ * (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
@@ -168,7 +168,7 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
 }
 
 /**
- * Makes and seeds the run worktree of a plan from `main` (docs/meta/procedures/full-execution.md#running-in-a-worktree,
+ * Makes and seeds the run worktree of a plan from `main` (docs/meta/procedures/runs.md#running-in-a-worktree,
  * steps 1 and 2): branch `run/<id>`, node_modules and .venv linked, tmp/cache and tmp/state copied.
  */
 export function makeWorktree(id: string, root = REPO_ROOT): Git {

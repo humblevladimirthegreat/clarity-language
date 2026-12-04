@@ -8,9 +8,9 @@
 
 ## Implementation plan
 
-The work runs through subagents in four phases. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/proposals.md#consolidate) before the session ends. Each unit is one item, briefed from earlier units' results (the evaluator's exported API, the step result shape, U3's table), not from their reports or diffs. The design is the proposal's, `bounded-evaluator.md`: each unit cites the sections it builds.
+The work runs through subagents in four phases. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends. Each unit is one item, briefed from earlier units' results (the evaluator's exported API, the step result shape, U3's table), not from their reports or diffs. The design is the proposal's, `bounded-evaluator.md`: each unit cites the sections it builds.
 
-Before briefing U2, U4, U6 and U9, the orchestrator runs one `node scripts/reading.mjs probe` file over 5 to 10 of the unit's sample commands ([step 16](../../meta/procedures/proposals.md#running-with-subagents)) and pastes the compact result into the brief: the frame keys, where `claim.clauses` and `content` sit, and the links. Before each code brief, it also checks the May-edit list with `npm run -s deps -- --importers FILE` on each file the unit edits.
+Before briefing U2, U4, U6 and U9, the orchestrator runs one `node scripts/reading.mjs probe` file over 5 to 10 of the unit's sample commands ([step 16](../../meta/procedures/conducting.md#running-with-subagents)) and pastes the compact result into the brief: the frame keys, where `claim.clauses` and `content` sit, and the links. Before each code brief, it also checks the May-edit list with `npm run -s deps -- --importers FILE` on each file the unit edits.
 
 ### Phases
 
@@ -115,7 +115,7 @@ Review the `npm run changed-sections -- <rev>` list, where `<rev>` is the commit
 
 - At the start of each phase, `npm run verify -- --baseline`, before `npm run unit-worktree -- add`.
 - Each wave unit: its scoped `npm run verify -- --changed` and `npm test -- FILE` for its tests, before its commit in its worktree.
-- After the merge: `npm run cheat-sheet-blocks -- --write` (committed alone, if it writes anything), the orchestrator part (O1 to O4), `npm run round-trip -- --lower` in phases 1 and 3 (U1 and U7 add examples), the tail if any, the [rebase onto `main`](../../meta/procedures/proposals.md#rebase-before-the-final-check), then one full `npm run verify` against the phase's baseline. A new test that reads a doc is recorded with `npm run test-doc-reads -- --write FILE…` before it.
+- After the merge: `npm run cheat-sheet-blocks -- --write` (committed alone, if it writes anything), the orchestrator part (O1 to O4), `npm run round-trip -- --lower` in phases 1 and 3 (U1 and U7 add examples), the tail if any, the [rebase onto `main`](../../meta/procedures/conducting.md#rebase-before-the-final-check), then one full `npm run verify` against the phase's baseline. A new test that reads a doc is recorded with `npm run test-doc-reads -- --write FILE…` before it.
 - The final gate is phase 4's full `npm run verify`, passing with an empty baseline; neither `npm run build` nor `npm test` runs after it.
 - **Style:** while `grammar-newcomer-rewrite.md` is in progress, the user's standing instruction is no `style-editor` run unless a page is new, and this plan adds none: U1 and U7 self-check against the doc-style checklist. If that proposal has landed by phase 4, S1 runs as phase 4's tail.
 - No recall gate: no unit edits `say-*.md`, `english.md` or `src/english-helper/`.

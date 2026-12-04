@@ -2,7 +2,7 @@
  * Parses a proposal's plan text for `npm run brief` (scripts/brief.ts): the phases with their wave and
  * tail, the units with their agent line, items and **May edit** list, the rule digest with its
  * *Reserved* line, and the same-page sections a unit's paragraph links to. Pure: text in, data out.
- * The shape it reads is the one docs/meta/procedures/proposal-plans.md (*The plan section*) fixes.
+ * The shape it reads is the one docs/meta/procedures/planning.md (*The plan section*) fixes.
  */
 import { headingText } from "../../src/lint/grammar-anchors.ts";
 import { githubSlug } from "../lint-anchors.ts";

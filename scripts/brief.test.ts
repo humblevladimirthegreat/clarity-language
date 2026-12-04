@@ -50,7 +50,7 @@ Not linked.
 ### Units
 
 **A1 The widget.**
-Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`. Procedure [proposals.md](../../meta/procedures/proposals.md#running-with-subagents) (*Running with subagents*, step 2) and [code-layout.md](../../meta/code-layout.md#browser-entries).
+Agent \`proposal-worker\`, \`model: opus\`, effort \`high\`. Procedure [conducting.md](../../meta/procedures/conducting.md#running-with-subagents) (*Running with subagents*, step 2) and [code-layout.md](../../meta/code-layout.md#browser-entries).
 Build [the widget](#the-widget), and see [its flag](#its-flag) and [the note](#note).
 (1) The parser.
 (2) The CLI.
@@ -323,7 +323,7 @@ describe("the brief's parts", () => {
   it("procedure: each linked file with its headings, or the line's own words", () => {
     const lines = procedureLines(a1.unit.agentLine, "docs/proposals/ready", "/wt");
     assert.equal(lines.length, 2);
-    assert.match(lines[0]!, /^- `docs\/meta\/procedures\/proposals\.md`, \*Running with subagents\*, step 2: list its headings with `npm run -s outline -- <wt>\/docs\/meta\/procedures\/proposals\.md`/);
+    assert.match(lines[0]!, /^- `docs\/meta\/procedures\/conducting\.md`, \*Running with subagents\*, step 2: list its headings with `npm run -s outline -- <wt>\/docs\/meta\/procedures\/conducting\.md`/);
     assert.match(lines[1]!, /^- `docs\/meta\/code-layout\.md`, `#browser-entries`: /);
     assert.deepEqual(procedureLines(plan.units.find((u) => u.id === "S1")!.agentLine, "d", null), ["No procedure."]);
   });

@@ -19,7 +19,7 @@ The pilot's four phases are done: P1 (surveys), P2 (tools), P3 (rows), P4 (engin
 
 Planned 2026-12-02 at the user's request, to answer the four questions of `executable-grammar-tables.md#p5-the-extended-pilot`.
 
-Four phases, P5a to P5d, run with subagents, one wave per phase ([running with subagents](../../meta/procedures/proposals.md#running-with-subagents), step 9). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/proposals.md#consolidate) before the session ends. Each unit writes what later phases need into the run-state folder, one file per unit. **The run stops after P5d for the user's sitting**; the orchestrator writes `p5-gate.md` there with the four answers.
+Four phases, P5a to P5d, run with subagents, one wave per phase ([running with subagents](../../meta/procedures/conducting.md#running-with-subagents), step 9). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends. Each unit writes what later phases need into the run-state folder, one file per unit. **The run stops after P5d for the user's sitting**; the orchestrator writes `p5-gate.md` there with the four answers.
 
 #### Phases
 

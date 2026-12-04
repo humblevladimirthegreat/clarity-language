@@ -2,7 +2,7 @@
 /**
  * PostToolUse hook on every tool: count a proposal subagent's tool calls and remind it of its call
  * cap. Wired in .claude/settings.json. A worker briefed with a cap of about 40 calls cannot count
- * its own calls, and workers have run to 60 and 90 (docs/meta/procedures/proposals.md, step 1).
+ * its own calls, and workers have run to 60 and 90 (docs/meta/procedures/conducting.md, step 1).
  *
  * Counts only the agent types in COUNTED, keyed by the hook input's `agent_id`, in one small file
  * per agent under tmp/cache/call-counts/. At CAP calls, and every STEP calls after, it returns

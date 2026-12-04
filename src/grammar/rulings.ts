@@ -1,6 +1,6 @@
 /**
  * The agent rulings ledger (src/grammar/agent-rulings.tsv): one line per decision an agent settled in an audited run
- * (docs/meta/procedures/proposals.md#audited-runs), kept for the user's audit. `npm run grammar-rows -- --rulings`
+ * (docs/meta/procedures/conducting.md#audited-runs), kept for the user's audit. `npm run grammar-rows -- --rulings`
  * lists and checks it. The file merges by union (.gitattributes), so lines are only ever appended or have their
  * `reviewed` cell filled, and their order carries no meaning.
  */
@@ -9,7 +9,7 @@ import type { GrammarFile } from "./types.js";
 /** The ledger's path from the repo root. */
 export const RULINGS_FILE = "src/grammar/agent-rulings.tsv";
 
-/** The default rule or the kind of decision a ruling applied, the closed list of proposals.md#audited-runs. */
+/** The default rule or the kind of decision a ruling applied, the closed list of conducting.md#audited-runs. */
 export const RULING_RULES = [
   "page-wins",
   "rule-covers",
@@ -32,7 +32,7 @@ export type RulingMark = (typeof RULING_MARKS)[number];
 export const RULING_COLUMNS = ["date", "plan", "target", "rule", "confidence", "marks", "reviewed", "note"] as const;
 
 export const RULINGS_HEADER = [
-  "# Decisions an agent settled in an audited run (docs/meta/procedures/proposals.md#audited-runs), for the user's audit.",
+  "# Decisions an agent settled in an audited run (docs/meta/procedures/conducting.md#audited-runs), for the user's audit.",
   `# Cells, tab-separated: ${RULING_COLUMNS.join(", ")}. List and check with \`npm run grammar-rows -- --rulings\`.`,
   "# Merges by union: append lines, never reorder or rewrite one; the audit fills `reviewed` with its date.",
 ];

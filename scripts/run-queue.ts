@@ -1,4 +1,4 @@
-// Plans and runs the tickets of a queue one after another, unattended (docs/meta/procedures/run-queue.md).
+// Plans and runs the tickets of a queue one after another, unattended (docs/meta/procedures/queues.md).
 //
 // Run: npm run run-queue -- <queue> [--resume] [--ceiling PERCENT] [--plans N]   run the queue from its first ticket not done
 //      npm run run-queue -- <queue> --stop        ask a running queue to stop gracefully
@@ -187,7 +187,7 @@ export class QueueRun {
     if (this.deps.stopRequested()) this.stop(ticket, `stopped on request, before ${next}`);
   }
 
-  /** The stopping-early move (docs/meta/procedures/full-execution.md#stopping-early), on the run branch. */
+  /** The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch. */
   private moveRunState(ticket: Ticket): void {
     const cwd = this.deps.worktree(ticket.id);
     const reports = join(cwd, "tmp", "state", "full-runs");
@@ -404,7 +404,7 @@ export class QueueRun {
     return this.queue.tickets.filter((e) => e !== ticket).flatMap((e) => e.costs ?? []);
   }
 
-  /** Each phase through `phase-exec`, as the runner does it (docs/meta/procedures/full-execution.md#after-each-phase). */
+  /** Each phase through `phase-exec`, as the runner does it (docs/meta/procedures/runs.md#after-each-phase). */
   private async runPhases(ticket: Ticket): Promise<void> {
     const cwd = this.deps.worktree(ticket.id);
     let partial = false;
@@ -455,7 +455,7 @@ export class QueueRun {
     }
   }
 
-  /** The end of a run in a worktree (docs/meta/procedures/full-execution.md#running-in-a-worktree, step 5). */
+  /** The end of a run in a worktree (docs/meta/procedures/runs.md#running-in-a-worktree, step 5). */
   private async merge(ticket: Ticket): Promise<void> {
     const { root } = this.deps;
     const cwd = this.deps.worktree(ticket.id);

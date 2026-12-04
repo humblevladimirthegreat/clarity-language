@@ -2,7 +2,7 @@
  * The queue file of `npm run run-queue` and the pure decisions the loop makes on it: which ticket is next, how
  * large a plan may be, whether a plan or a phase fits under the ceiling (the plan and phase budget checks), a
  * plan's phase names, a phase report's outcome, and which dirty paths a run may keep going past
- * (docs/meta/procedures/run-queue.md).
+ * (docs/meta/procedures/queues.md).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -150,7 +150,7 @@ export function planBudgetCheck(used: number, phases: number, settings: Limits):
   return { fits: false, forecast, room: Math.max(0, Math.floor((settings.ceiling - used) / settings.phasePrice)) };
 }
 
-/** The per-phase limit of the phase budget check (docs/meta/procedures/full-execution.md#usage-gate). */
+/** The per-phase limit of the phase budget check (docs/meta/procedures/runs.md#usage-gate). */
 export const PHASE_LIMIT = 99;
 
 function median(values: number[]): number {
@@ -206,7 +206,7 @@ export function reportInefficient(report: string): string {
 }
 
 /**
- * The dirty paths of `git status --short` that stop a run (docs/meta/procedures/full-execution.md#after-each-phase,
+ * The dirty paths of `git status --short` that stop a run (docs/meta/procedures/runs.md#after-each-phase,
  * step 3): every path but Markdown editor notes that are not the running plan and that the plan does not name.
  */
 export function blockingDirtyPaths(status: string, planId: string, planText: string): string[] {

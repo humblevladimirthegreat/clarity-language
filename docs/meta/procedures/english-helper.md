@@ -96,7 +96,7 @@ This is the first thing to check when a doc edit drops the scores. The style pas
 
   Under each metric that moved, the check lists the sentences that moved it. For *self-contained* it gives every sentence that stopped passing, with the words now missing and their worklist class, and every sentence that started passing. For the other metrics, when one is past tolerance, it gives the sentences whose share fell furthest. A sentence marked *answers edited since the baseline* changed in the docs; an unmarked one changed because the helper reads it differently. To see what changed, run the helper on that sentence at both commits and compare the output.
 
-  The check is not part of `npm test`, because docs change the numbers. Run it before a commit that touches `src/english-helper/` or a recipe table. A proposal phase with the recall gate may also save a check at its start, so that drift on `main` is told apart from the phase's own drop ([proposals.md, step 5](proposals.md#running-with-subagents)).
+  The check is not part of `npm test`, because docs change the numbers. Run it before a commit that touches `src/english-helper/` or a recipe table. A proposal phase with the recall gate may also save a check at its start, so that drift on `main` is told apart from the phase's own drop ([conducting.md, step 5](conducting.md#running-with-subagents)).
 
 ## Model eval (paid)
 

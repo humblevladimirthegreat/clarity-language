@@ -8,7 +8,7 @@
 
 ## Implementation plan
 
-The work runs through subagents in two phases, each one wave of units in their own worktrees ([step 9](../../meta/procedures/proposals.md#running-with-subagents)). Builder and components run side by side because the orchestrator writes the shared types, the entry point and the package setup first ([setup](#setup)); every unit then builds against [contracts](#contracts), never against another unit's output from the same phase. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/proposals.md#consolidate) before the session ends.
+The work runs through subagents in two phases, each one wave of units in their own worktrees ([step 9](../../meta/procedures/conducting.md#running-with-subagents)). Builder and components run side by side because the orchestrator writes the shared types, the entry point and the package setup first ([setup](#setup)); every unit then builds against [contracts](#contracts), never against another unit's output from the same phase. At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 ### Phases
 
@@ -149,7 +149,7 @@ Agent `proposal-worker` (fresh, made none of the changes), `model: opus`, effort
 Pick 20 multi-sentence passages from grammar examples with `node scripts/find.mjs` by construction, including SHARED, *respectively*, a fill-ask with its reply, cross-sentence pronouns, a dependent such as *although*, and a stance with a holder. Write them all to one case file, run `npm run -s mind-map -- --file <it> --depth 1` and `--depth 2` and `npm run -s reading -- --file <it>` once each, and check that no collapsed view misstates its sentence: every frame of a visible node shows as a badge, and nothing hidden changes truth, force, or ownership. Cross-links, shared items and pair markers are not placed until B3; check only that the tree and its badges are right. Use `node scripts/parse.mjs --llm-prompt` only for a passage whose meaning the readings leave in doubt. Sort each failure: a wrong class or a missing field is a reader finding for the interpreter's table; a wrong drawing is the builder's. Report every failure with its passage and the collapsed view that misstates it, and the case file's path. Fix nothing in the builder; add the passing passages as fixtures in `src/mind-map/audit.test.ts`.
 **May edit:** `src/mind-map/audit.test.ts`.
 
-A reader finding that misstates a sentence stops the run per [stop and alert](../../meta/procedures/proposals.md#stop-and-alert), since the fix is in the interpreter. Builder failures go to F1.
+A reader finding that misstates a sentence stops the run per [stop and alert](../../meta/procedures/conducting.md#stop-and-alert), since the fix is in the interpreter. Builder failures go to F1.
 
 **B3 Links on the tree** (phase 2).
 Agent `proposal-worker`, `model: opus`, effort `high`.
@@ -172,7 +172,7 @@ Per layout and drawing (`mind-map-view.md#layout-and-drawing`): both views are a
 **May edit:** `docs/grammar/.vitepress/components/MindMap.vue`, `MindMapOutline.vue`, `docs/grammar/.vitepress/composables/useMapKeys.ts`.
 
 **INSPECT Inspect paragraph and screen check** (*orchestrator*, phase 2, after the merge).
-One paragraph on `inspect.md`, in the section that holds `<GlossViewer />` (read lines 1–30), saying what the Map view shows: the default two layers and the depth control, badges for what changes a claim, brackets for joins, cross-link and pair markers, and the label toggle, written from what B3, C2 and C3 reported. Check it against the [checklist](../../meta/doc-style.md#checklist). Then look at the Map view once (`npm run dev`, the Inspect page, three of A1's passages, wide and narrow, both themes); a visual fault goes to its unit per [step 14](../../meta/procedures/proposals.md#running-with-subagents).
+One paragraph on `inspect.md`, in the section that holds `<GlossViewer />` (read lines 1–30), saying what the Map view shows: the default two layers and the depth control, badges for what changes a claim, brackets for joins, cross-link and pair markers, and the label toggle, written from what B3, C2 and C3 reported. Check it against the [checklist](../../meta/doc-style.md#checklist). Then look at the Map view once (`npm run dev`, the Inspect page, three of A1's passages, wide and narrow, both themes); a visual fault goes to its unit per [step 14](../../meta/procedures/conducting.md#running-with-subagents).
 **May edit:** `docs/grammar/inspect.md`.
 
 **S1 Style gate** (phase 2 tail).
@@ -184,7 +184,7 @@ After S1 the orchestrator rebases, runs the final gate, and lands the plan: it a
 
 ### After each merge
 
-In this order, per [commits](../../meta/procedures/proposals.md#commits): `npm run test-doc-reads -- --write` for each new or edited test file, committed alone; the `AGENTS.md` row M1 reported (phase 1), with the Owns line for `src/mind-map/` if a unit reported one; INSPECT (phase 2); the tail; the rebase; the full `verify`. No cheat-sheet, realizer-table or round-trip step applies.
+In this order, per [commits](../../meta/procedures/conducting.md#commits): `npm run test-doc-reads -- --write` for each new or edited test file, committed alone; the `AGENTS.md` row M1 reported (phase 1), with the Owns line for `src/mind-map/` if a unit reported one; INSPECT (phase 2); the tail; the rebase; the full `verify`. No cheat-sheet, realizer-table or round-trip step applies.
 
 ### Rule digest (pasted into every brief)
 

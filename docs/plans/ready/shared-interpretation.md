@@ -8,9 +8,9 @@
 
 ## Implementation plan
 
-The work runs through subagents in four phases, each one wave of units in their own worktrees ([step 9](../../meta/procedures/proposals.md#running-with-subagents)). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/proposals.md#consolidate) before the session ends. Each unit is briefed from earlier units' results (exported names and signatures, K1's and W1's tables), not from their reports or diffs.
+The work runs through subagents in four phases, each one wave of units in their own worktrees ([step 9](../../meta/procedures/conducting.md#running-with-subagents)). At the end of each phase, and if the user says to stop partway, the orchestrator [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends. Each unit is briefed from earlier units' results (exported names and signatures, K1's and W1's tables), not from their reports or diffs.
 
-Before briefing a code unit, the orchestrator checks its May-edit list with `npm run -s deps -- --importers FILE` on each file the unit edits. Before briefing L1, S1 and S2 it runs one `node scripts/reading.mjs probe` file over 5 to 10 sample sentences ([step 16](../../meta/procedures/proposals.md#running-with-subagents)) and pastes the frame keys and values into the brief.
+Before briefing a code unit, the orchestrator checks its May-edit list with `npm run -s deps -- --importers FILE` on each file the unit edits. Before briefing L1, S1 and S2 it runs one `node scripts/reading.mjs probe` file over 5 to 10 sample sentences ([step 16](../../meta/procedures/conducting.md#running-with-subagents)) and pastes the frame keys and values into the brief.
 
 ### Phases
 
@@ -95,7 +95,7 @@ After the merge: add *In force* and *Action descriptions* to `interpreter.md`; i
 
 **N1 Rewrite `ageben-spec.md`.**
 Agent `proposal-worker`, `model: opus`, effort `high`.
-Per [proposal-plans.md](../../meta/procedures/proposal-plans.md) (*The plan section*). `kind` comes from `statementKind`, and a say word and `yol yal` are two kinds shown side by side: change the Status line's 2026-11-11 clause and the *Statement kinds* bullet. T1 drops its frame lookups and imports `evidenceOf`. The tension check and the clash check call `sayStands`, and the *Cross-source tension* gap goes. T4's read-back uses `diffCanonical`. The checks on a missing or weak channel use `evidenceOf`. Update the digest's reuse line and each unit's May-edit list.
+Per [planning.md](../../meta/procedures/planning.md) (*The plan section*). `kind` comes from `statementKind`, and a say word and `yol yal` are two kinds shown side by side: change the Status line's 2026-11-11 clause and the *Statement kinds* bullet. T1 drops its frame lookups and imports `evidenceOf`. The tension check and the clash check call `sayStands`, and the *Cross-source tension* gap goes. T4's read-back uses `diffCanonical`. The checks on a missing or weak channel use `evidenceOf`. Update the digest's reuse line and each unit's May-edit list.
 **May edit:** `ageben-spec.md` under `docs/proposals/` and under `docs/plans/`.
 
 **N2 Rewrite `who-knows-what.md` and `bounded-evaluator.md`.**
@@ -144,7 +144,7 @@ Apply V1's findings when each is a few edits; a larger one goes back to its N un
 
 - At the start of each phase, `npm run verify -- --baseline`, before `npm run unit-worktree -- add`.
 - Each wave unit: its scoped `npm run verify -- --changed` and `npm test -- FILE` for its tests, before its commit in its worktree.
-- After the merge, in the order of [commits](../../meta/procedures/proposals.md#commits): `cheat-sheet-blocks --write` when it writes anything, the orchestrator part (O1 to O4, with `npm run test-doc-reads -- --write FILE…` for each new test that reads a doc), `round-trip -- --lower` in phase 3 (G1 adds examples), the tail in phase 4, the [rebase onto `main`](../../meta/procedures/proposals.md#rebase-before-the-final-check), then one full `npm run verify` against the phase's baseline. Phase 4 changes only proposal files, so its gate is `npm run verify -- --since origin/main`.
+- After the merge, in the order of [commits](../../meta/procedures/conducting.md#commits): `cheat-sheet-blocks --write` when it writes anything, the orchestrator part (O1 to O4, with `npm run test-doc-reads -- --write FILE…` for each new test that reads a doc), `round-trip -- --lower` in phase 3 (G1 adds examples), the tail in phase 4, the [rebase onto `main`](../../meta/procedures/conducting.md#rebase-before-the-final-check), then one full `npm run verify` against the phase's baseline. Phase 4 changes only proposal files, so its gate is `npm run verify -- --since origin/main`.
 - The final gate is phase 3's full `npm run verify`, passing with an empty baseline; neither `npm run build` nor `npm test` runs after it.
 - **Style:** G1 adds a few sentences and no section, so it self-checks against the doc-style checklist and no `style-editor` runs.
 - No recall gate: no unit edits `say-*.md`, `english.md` or `src/english-helper/`.

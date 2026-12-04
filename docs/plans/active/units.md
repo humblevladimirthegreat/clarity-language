@@ -8,7 +8,7 @@
 
 ## Implementation plan
 
-Phase 1 is done, and nothing else is planned: each later part gets a plan of its own when it is scheduled. If the user says to stop partway through a phase, the agent [consolidates this plan](../../meta/procedures/proposals.md#consolidate) before the session ends.
+Phase 1 is done, and nothing else is planned: each later part gets a plan of its own when it is scheduled. If the user says to stop partway through a phase, the agent [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 A reorder or a new unit table is checked with `npm run plan-units -- --units <table> --suggest`.
 
