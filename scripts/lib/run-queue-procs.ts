@@ -69,6 +69,11 @@ export function resultPath(cwd: string, launch: Pick<AgentLaunch, "id" | "role" 
   return join(cwd, "tmp", "state", "queues", `${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.json`);
 }
 
+/** Where an agent's output goes in its checkout, so the queue's start line can name it. */
+export function agentLogPath(launch: Pick<AgentLaunch, "id" | "role" | "tag" | "cwd">): string {
+  return join(launch.cwd, "tmp", "logs", `queue-${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}.log`);
+}
+
 /** The `claude` arguments for one queue agent. */
 export function agentArgs(launch: AgentLaunch, session: string): string[] {
   return [
@@ -95,8 +100,7 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
  */
 export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   const session = randomUUID();
-  const name = `queue-${launch.id}-${launch.role}${launch.tag ? `-${launch.tag}` : ""}`;
-  const log = join(launch.cwd, "tmp", "logs", `${name}.log`);
+  const log = agentLogPath(launch);
   const result = resultPath(launch.cwd, launch);
   const runs = join(launch.cwd, "tmp", "state", "full-runs.jsonl");
   for (const file of [log, result, runs]) mkdirSync(dirname(file), { recursive: true });
