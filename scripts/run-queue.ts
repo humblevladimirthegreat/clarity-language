@@ -266,6 +266,9 @@ export class QueueRun {
     const made = this.deps.makeWorktree(ticket.id);
     if (!made.ok) this.stop(ticket, `could not make the run worktree: ${made.out}`);
     const cwd = this.deps.worktree(ticket.id);
+    // A worktree kept from a blocked stop carries no commits, so it catches up with the user's answer on main.
+    // One whose branch has commits of its own refuses the fast-forward and stays as it was.
+    this.deps.git(cwd, "merge", "--ff-only", "main");
     const reading = this.deps.usage(cwd, `before ${ticket.id}.md planning`);
     if (!reading) this.stop(ticket, "the usage reading failed before planning");
     const budget = plannerBudget(reading.used, this.limits);
@@ -281,13 +284,34 @@ export class QueueRun {
       result = r;
     }
     if (result.outcome === "blocked") {
-      const where = `${PROPOSALS_DRAFT_DIR}/${proposalName(ticket.proposal)}`;
-      this.stop(ticket, `blocking decision before the first phase, in the proposal's Open decisions (\`${where}\` on run/${ticket.id}): ${result.blocking ?? "see the planner's log"}`);
+      const where = this.draftOnMain(ticket, cwd);
+      this.stop(ticket, `blocking decision before the first phase, in the proposal's Open decisions (\`${where}\` on main): ${result.blocking ?? "see the planner's log"}`);
     }
     result = await this.checked(ticket, cwd, ask, result);
     this.accept(ticket, cwd, result);
     // Pairs with the `before` reading, so `usage-window --deltas` shows what planning cost.
     this.deps.usage(cwd, `after ${ticket.id}.md planning`);
+  }
+
+  /**
+   * A blocked planner's proposal moves to draft/ on main, with the Open decisions the planner wrote in the run
+   * worktree, in one commit of those two paths alone; the run branch carries neither, so the planner's edit is
+   * undone there. Returns the draft path.
+   */
+  private draftOnMain(ticket: Ticket, cwd: string): string {
+    const name = proposalName(ticket.proposal);
+    const from = `${PROPOSALS_ACCEPTED_DIR}/${name}`;
+    const to = `${PROPOSALS_DRAFT_DIR}/${name}`;
+    const edited = join(cwd, from);
+    if (!existsSync(edited)) this.stop(ticket, `the planner reported a blocking decision but \`${from}\` is not in the run worktree; read the planner's log`);
+    const root = this.deps.root;
+    mkdirSync(join(root, PROPOSALS_DRAFT_DIR), { recursive: true });
+    writeFileSync(join(root, to), readFileSync(edited, "utf8"));
+    rmSync(join(root, from));
+    this.deps.git(root, "add", "--", from, to);
+    this.deps.git(root, "commit", "-m", `queue ${this.name}: ${name} waits on a user decision, moved to draft [skip-cd]`, "--", from, to);
+    this.deps.git(cwd, "checkout", "--", from);
+    return to;
   }
 
   /** A ticket names a ready proposal: stops when the main checkout has the ticket's proposal in no folder or only in draft. */

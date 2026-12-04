@@ -117,7 +117,7 @@ The runner:
    - `BLOCKED`: tells the user what the report says and waits. When the user answers, it [resumes the run](#resuming-a-stopped-run).
 5. When the plan has been deleted (its last phase deletes it, [consolidate](conducting.md#consolidate)), ends the run. It starts the `retro` agent once, in the background, with the plan's filename, every session id of the run (its own, and each process conductor's from `tmp/state/full-runs.jsonl`), and each phase report's *Inefficient* line, and doesn't wait for it. A run in a worktree first merges and cleans up, and starts the retro last, in the main checkout ([running in a worktree](#running-in-a-worktree), step 5). It tells the user:
    - the phases run
-   - the *Decided by agent* list, flagged entries first, or for an audited proposal the ledger's count of unreviewed rulings
+   - the *Decided by agent* list, now on the proposal's Status line, flagged entries first, or for an audited proposal the ledger's count of unreviewed rulings
    - what the run cost in both windows (`--deltas`)
    - the command for the per-phase token breakdown, `npm run token-report -- --session <ids>`, with the runner's session id and each conductor's from `tmp/state/full-runs.jsonl`, comma-separated; it nests each conductor's workers under it with a subtotal; it also lists each transcript's cache writes by kind (`w5m` / `w1h`) and its longest gap between calls, flagged over 5 minutes
    - that the retro is running, and later, when it reports, its findings, one line each, and the idea file it wrote

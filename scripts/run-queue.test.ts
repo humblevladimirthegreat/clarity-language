@@ -356,13 +356,26 @@ describe("run-queue loop", () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [10];
     const agent = w.deps.agent;
-    w.deps.agent = async (launch) => (launch.role === "planner" ? { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" } : agent(launch));
+    w.deps.agent = async (launch) => {
+      if (launch.role !== "planner") return agent(launch);
+      // The planner writes the decision into the proposal in its worktree and moves nothing.
+      mkdirSync(join(launch.cwd, PROPOSALS_ACCEPTED_DIR), { recursive: true });
+      writeFileSync(join(launch.cwd, PROPOSALS_ACCEPTED_DIR, "alpha-proposal.md"), "# Proposal\n\n## Open decisions\n\nwhich spelling\n");
+      return { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" };
+    };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /blocking decision .*draft\/alpha-proposal\.md.*which spelling/);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /blocking decision .*draft\/alpha-proposal\.md` on main.*which spelling/);
     assert.deepEqual(
       w.agents.map((a) => a.role),
       [],
     );
+    // On main, the proposal is in draft/ with the planner's Open decisions, in a commit of its own.
+    assert.equal(existsSync(join(w.root, PROPOSALS_ACCEPTED_DIR, "alpha-proposal.md")), false);
+    assert.match(readFileSync(join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"), "utf8"), /Open decisions\n\nwhich spelling/);
+    assert.ok(w.commits.some((c) => /alpha-proposal\.md waits on a user decision, moved to draft/.test(c)));
+    // The resumed queue refuses to plan it again until the user moves it back.
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /is not in .*accepted\/ \(it is in .*draft\/\)/);
   });
 
   it("a pending planner trial plans twice, keeps the plan checker's pick, and records the winning model", async () => {
@@ -394,7 +407,8 @@ describe("run-queue prompts", () => {
     const prompt = plannerPrompt({ ...args, ticket: { id: "pronouns", proposal: "grammar-tables", part: "the pronoun family" } });
     assert.match(prompt, /grammar-tables\.md`, the part to plan: the pronoun family/);
     assert.match(prompt, /pronouns\.md/);
-    assert.match(prompt, /Open decisions\*\*, move the proposal to `[^`]*draft\/` with `git mv`/);
+    assert.match(prompt, /Open decisions\*\* in `[^`]*accepted\/`, leave the file uncommitted/);
+    assert.match(prompt, /The queue moves the proposal to `[^`]*draft\/` on `main`/);
     assert.match(prompt, /"outcome": "blocked"/);
     assert.match(prompt, /"carryover"/);
     assert.match(plannerPrompt({ ...args, ticket: { id: "p", proposal: "x.md" } }), /x\.md`, the whole of it/);

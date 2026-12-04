@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-02. The meaning view, the realizer, the round trip over doc examples and variants, and equal readings compared on the meaning view shipped through the plan `reading-realizer.md` (phases 1 to 23, 2026-11-25 to 2026-12-02); [realizer.md](../../meta/realizer.md) owns them, with [equal readings](../../meta/interpreter.md#equal-readings). What is left is the trips that still fail. User decision 2026-12-02: every recommendation of the 21 entries under [gaps](../../meta/realizer.md#gaps) is accepted, as amended in review; the plan `realizer-gaps.md` carried them out, together with the user's decision of the same date on the standalone multi-vowel `/th/` `-r` join. Nothing here waits on the user.  
 **Decided by agent:** 2026-12-02: the standalone `/th/` join frames get no `scope-profiles.ts` change; the user's *pair check* is a `scope.test.ts` case (`thal` with MAY paired by text order), since the stance profile's text-order rows already pair them both ways as the section says, and adding the standalone anchor to the profile also cited it on unrelated stance pairs (medium, not flagged, `9a3a2aa2`). The other option: a standalone row in the stance profile, scoped so it cites only these joins. 2026-11-25: the realizer writes number gloss labels itself in `src/realize/numbers.ts`, from the stem the view keeps, instead of widening the import allowlist to the glosser's `numberLabel` (medium, not flagged, `caac6e3`). The other option: add `numberLabel` from `src/parse/morph-gloss-labels.ts` to the allowlist. That function reads no word, but widening the allowlist is a weaker check.  
-**Related:** [realizer.md](../../meta/realizer.md) ([gaps](../../meta/realizer.md#gaps), [variants](../../meta/realizer.md#variants)), [interpreter.md](../../meta/interpreter.md#equal-readings), `src/realize/`, `src/round-trip/`; the plans `realizer-gaps.md` and `executable-grammar-tables.md`
+**Related:** [realizer.md](../../meta/realizer.md) ([gaps](../../meta/realizer.md#gaps), [variants](../../meta/realizer.md#variants)), [interpreter.md](../../meta/interpreter.md#equal-readings), `src/realize/`, `src/round-trip/`; the plan `realizer-gaps.md` and the proposal `executable-grammar-tables.md`
 
 ## Problem
 
@@ -21,7 +21,7 @@ Run more residue units, as the plan's phases 12 to 22 did: start from `npm run r
 
 ## Open questions
 
-- **Reading the preference fields.** The plan `executable-grammar-tables.md` states the realizer's [canonical choices](../../meta/realizer.md#canonical-choices) as preference fields on its rows and checks the realizer's code against them, but leaves the code as it is. Should the realizer read the fields instead of its own tables? No recommendation yet; it depends on that plan's pilot, which counts how many of the choices fit a field.
+- **Reading the preference fields.** The pilot of `executable-grammar-tables.md` states the realizer's [canonical choices](../../meta/realizer.md#canonical-choices) as preference fields on its rows and checks the realizer's code against them, but leaves the code as it is. Should the realizer read the fields instead of its own tables? No recommendation yet; it depends on that pilot, which counts how many of the choices fit a field.
 - **Moving `reply.ts`, the solver or the wizard onto the realizer** (a non-goal of the plan): worth a plan of its own once the `noRule` count is small? No recommendation yet; it depends on which consumer needs Ageben from meaning first.
 
 ## Background

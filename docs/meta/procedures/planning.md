@@ -11,7 +11,7 @@ A **proposal** is the settled design for a change too large to make in one edit.
 
 | Line | Holds |
 |------|-------|
-| **Status:** | `DRAFT` or `READY`, the date, and each user decision with its date. Each plan that lands adds *plan `x.md` landed <date>*. |
+| **Status:** | `DRAFT` or `READY`, the date, and each user decision with its date. Each plan that lands adds *plan `x.md` landed <date>*, and its *Decided by agent* entries the user has not reviewed ([when a plan lands](conducting.md#consolidate)). |
 | **Related:** | Links out to the grammar pages, meta notes, data, and code it touches. |
 | **Depends on:** / **Order:** | Other proposals that must land first, as backtick filenames. |
 | **Design authority:** | *none* (moves, retitles, tooling), or exactly which forms and readings it changes. |
@@ -70,7 +70,7 @@ A **plan** is written only from a ready proposal, or a part of one, once the use
 
 The agent writes the plan and sets its Status to `READY` with the date; the plan checker passes it.
 
-A queue's standing request is the user's word that each of its tickets is to be built ([queues.md](queues.md#the-queue-file)). A **ticket** names a ready proposal and, optionally, the `part` to plan. The planner writes the ticket's plan straight to `docs/plans/ready/` once the plan checker passes it. What does not fit in the plan comes back as a **carryover ticket** for the same proposal, with a `part` naming what is left. A planner that meets a decision the user must settle writes it into the proposal's **Open decisions**, moves the proposal to `draft/`, and stops the queue.
+A queue's standing request is the user's word that each of its tickets is to be built ([queues.md](queues.md#the-queue-file)). A **ticket** names a ready proposal and, optionally, the `part` to plan. The planner writes the ticket's plan straight to `docs/plans/ready/` once the plan checker passes it. What does not fit in the plan comes back as a **carryover ticket** for the same proposal, with a `part` naming what is left. A planner that meets a decision the user must settle writes it into the proposal's **Open decisions**, and the queue moves the proposal to `draft/` on `main` and stops ([a blocked proposal](queues.md#a-blocked-proposal)).
 
 ## One session or several workers
 <a id="one-session-or-several-subagents"></a>

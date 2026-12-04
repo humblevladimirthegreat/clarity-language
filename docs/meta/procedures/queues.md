@@ -70,7 +70,7 @@ Two limits apply, both on the account-wide 7-day window:
 
 ## The planner
 
-The `planner` agent (`.claude/agents/planner.md`) writes `docs/plans/ready/<id>.md` in the run worktree and commits it alone. It reads [planning.md](planning.md) in full, the ticket's proposal and part as they stand now, and, when a ticket ran before this one, that ticket's phase reports, its `usage-window --deltas` lines and the retro's idea about it. It plans at most its budget's phases and hands back what does not fit as a carryover ticket: an id and a `part` naming what is left of the same proposal. A decision the user must settle it writes into the proposal's **Open decisions**; it then moves the proposal to `docs/proposals/draft/` with `git mv`, commits that alone, and reports `blocked`, and the queue stops for the user.
+The `planner` agent (`.claude/agents/planner.md`) writes `docs/plans/ready/<id>.md` in the run worktree and commits it alone. It reads [planning.md](planning.md) in full, the ticket's proposal and part as they stand now, and, when a ticket ran before this one, that ticket's phase reports, its `usage-window --deltas` lines and the retro's idea about it. It plans at most its budget's phases and hands back what does not fit as a carryover ticket: an id and a `part` naming what is left of the same proposal. A decision the user must settle it writes into the proposal's **Open decisions**, leaves the file uncommitted where it is, and reports `blocked`; the queue then moves the proposal to `draft/` on `main` and stops for the user ([a blocked proposal](#a-blocked-proposal)).
 
 ## The plan checker
 
@@ -100,7 +100,11 @@ The queue stops, records why in the ticket's `stop`, commits the queue file and 
 
 A stop during a phase does the [stopping-early](runs.md#stopping-early) move on the run branch, so the phase reports are in `docs/plans/run-state/<id>/`.
 
-The planner, or a conductor that returns `BLOCKED`, moves the proposal to `draft/` on the run branch `run/<id>`, and the stop message names that branch, so on `main` the proposal still sits in `accepted/` until the user's answer is recorded. Whether the queue should bring that move onto `main` before it stops is an open decision.
+### A blocked proposal
+
+When the planner reports `blocked`, the queue moves the proposal to `docs/proposals/draft/` on `main`, with the Open decisions the planner wrote, in a commit of that move alone (like its queue-file commits), and only then stops. The run branch carries neither the move nor the planner's edit. On `main` the folder then says the proposal waits on the user, so no later queue plans it, and a resumed queue stops at its ticket until the user settles the decisions and moves the proposal back to `accepted/`. The kept run worktree, which has no commits, catches up with `main` before the planner runs again.
+
+A conductor that returns `BLOCKED` moves the proposal to `draft/` on the run branch `run/<id>`, beside the run's other changes, and the stop names the phase report.
 
 ## Sessions and costs
 

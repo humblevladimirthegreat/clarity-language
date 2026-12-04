@@ -46,7 +46,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     `Standing request (${a.settings.standingRequest.date}): ${a.settings.standingRequest.text}`,
     budget,
     `What does not fit the budget comes back as a carryover ticket for the same proposal: \`"carryover": { "id": "<next plan file name>", "part": "<the part of \`${proposal}\` left to plan>" }\`, or \`null\` when the plan covers the whole ticket.`,
-    `A decision the user must settle: write it into the proposal's **Open decisions**, move the proposal to \`${PROPOSALS_DRAFT_DIR}/\` with \`git mv\`, commit that alone, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`.`,
+    `A decision the user must settle: write it into the proposal's **Open decisions** in \`${PROPOSALS_ACCEPTED_DIR}/\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The queue moves the proposal to \`${PROPOSALS_DRAFT_DIR}/\` on \`main\`.`,
     a.previous ? `The ticket before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No ticket ran before this one.",
     `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": … }\` or the \`blocked\` result above.`,
   ].join("\n\n");
