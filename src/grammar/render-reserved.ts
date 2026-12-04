@@ -37,6 +37,10 @@ export const RESERVED_PAGE = "unassigned-reserved.md";
  */
 export const PLACEMENT: Readonly<Record<string, string>> = {
   "joins|(no cite)": "Restrictors (`/h/` / `/w/`)",
+  "knowing|knowing.md#may": "Turn words (`/y/`)",
+  "knowing|knowing.md#when-unsure": "Closed-root endings",
+  "knowing|dated-channel.md#counting-from-now": "Hosted relations",
+  "residue|already-still-yet.md#stage-of-change": "Role-letter structure",
   "joins|joins.md#unspecified-member-r-phrase": "Joins",
   "joins|joins.md#clause-joins": "Joins",
   "joins|clause-sequence.md#clause-sequence": "Joins",
