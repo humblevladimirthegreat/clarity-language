@@ -152,6 +152,8 @@ export type Term =
       values?: Record<string, string>;
       details: Detail[];
       frames?: Frame[];
+      /** The join word of a kind reference (`zuan`, universals-domains.md#kind-reference), placed with the head. */
+      join?: LexWord;
     }
   | {
       kind: "speaker" | "listener" | "we";

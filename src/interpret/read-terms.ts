@@ -561,6 +561,7 @@ function kindReference(coord: NpCoord, here: Here, clause: Clause): Term | undef
   const term: Term = {
     ...(thing(word) as Extract<Term, { kind: "thing" }>),
     named: true,
+    join: part.join,
     values: { ...termValues(word), reading: "kind" },
     details: [...(kind.details ?? []), ...details.filter((d) => d !== kind)],
     ...(kind.frames?.length ? { frames: kind.frames } : {}),

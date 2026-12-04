@@ -134,7 +134,8 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
     switch (t.kind) {
       case "thing": {
         hit(t.head, r, "term:thing", held);
-        const inside = within(held, [t.head]);
+        if (t.join) hit(t.join, r, "term:kind", held);
+        const inside = within(held, t.join ? [t.head, t.join] : [t.head]);
         for (const d of t.details) detail(d, r, inside);
         for (const f of t.frames ?? []) frame(f, r, inside);
         return;
