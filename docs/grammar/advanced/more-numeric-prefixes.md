@@ -14,6 +14,22 @@ The first three sections are about how many parts a kind has: a count with more 
 
 ### A longer count of parts {#longer-part-count}
 <!-- Agent summary: A number body before `x` takes as many digits as a free number: still a kind (how many parts), not a count of things. Several digits: `+12xROOT` = `ra` + `ba` `do` (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye` after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the` where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/numeric-prefixes.ts)
+row numeric.body.partsLong | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zragegexezuyol vayebel.
+row numeric.body.decimal | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zrabayebaxezuyol vayebel.
+row numeric.body.groups | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zragethemomomoxezuyol vayebel.
+  reject: zragethegexezuyol vayebel. (thousandsGroup)
+-->
 
 English can give a kind a part count of any size (*a twelve-part dialogue*, *a 3,000-piece puzzle*). The body `+N` you know says [how many parts the kind has](numeric-derivation.md#scalar-digit-morphs-n-n) with one digit, as in `zragexezuyol`, *a three-part dialogue*. A number body before the `x` takes as many digits as a free number does. The word still says what kind the thing is, and it counts nothing in the sentence.
 
@@ -59,6 +75,13 @@ A body of a thousand or more is said in groups, with `the` where English writes 
 
 ### A part count with an exponent {#part-count-with-exponent}
 <!-- Agent summary: A digit with an exponent before `x` = the same part count, spelled with an exponent as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits. `+3e3xROOT` = `ra` `wa` `ge` `ya` `ge` = the kind `+3,000xROOT` names: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. `wu` = negative exponent: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. Near bodies: digit + bare `wa` / `wu` (no exponent digits) = hyperbole (`zrabawaxazulam`); `+0e-1` = the engineering null (`zrawubayamoxobevam`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.partsExponent | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zrawubayazaxaram vayebel.
+-->
 
 A free number can carry an exponent, a power of ten, so that a large or small amount fits in a few syllables: `g+3e3` is 3000. A part count takes the same spelling. Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`, the exponent's digits, `ya`, and then the digits of the count. The word names the kind that the plain digits name.
 
@@ -78,6 +101,15 @@ Pick the exponent for a count you would write that way as a free number, such as
 
 ### Thousands of a kind (`+eN`) {#thousands-of-a-kind}
 <!-- Agent summary: Bare order of magnitude before `x` (exponent digits, no count digit) = the kind at that size, no count: `+eNxROOT`, spoken `ra` + `wa` + exponent digit, no `ya`. `+e1` tens (`zrawabaxadowem`), `+e2` hundreds (`zrawadoxadowem`), `+e3` thousands (`zrawagexadowem`), `+e6` millions (`zrawavoxadowem`). Pair: `zazozon dadowemx grawagel vebal.` thousands of voices (a count band) / `zazozon drawagexadowem vebal.` a voice of thousands (one thing, that kind). Exponent 1 or more: a kind has no ones band, `+e0` is not a word before a root. By what follows `wa`: nothing = essence (`zrawaxolamal`); a digit = that size band; a digit + `ya` + count digits = an exact count (`+3e3`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.magnitude | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  also cites: more-numeric-prefixes.md#thousands-of-a-kind, more-numeric-prefixes.md#thousands-of-a-kind
+  accept: zrawagexolamal vayebel.
+  reject: zrawamoxolamal vayebel.
+-->
 
 English *thousands of* gives a size and no count. A free number does that with a bare order of magnitude, an exponent with no other digits: `grawagel` is [*thousands*](/digitless-exponents#bare-oom). Before a root, a bare order of magnitude says the kind is that size: `+e3xROOT` is *thousands of* the kind, taken as one thing. In speech the body is `ra`, then `wa`, then the exponent digit, with no `ya`.
 
@@ -104,6 +136,13 @@ Three bodies start `ra` `wa`, and what follows the `wa` tells them apart. With n
 
 ### A portion of the kind (percent) {#portion-of-a-kind}
 <!-- Agent summary: A body closed by `yo` before `x` = a portion of the kind: the thing is that kind to that percent, not fully. `yo` is last in the body, right before `x`: `+50%xROOT` = `ra` `za` `mo` `yo` (`zrazamoyoxunugem` a half-truth), `+25%xROOT` (`zradozayoxunugem` a quarter-truth). Pair: `zemunam gunugem.` a fact / `zemunam grazamoyoxunugem.` a half-truth. Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx grazamoyol vayebel.` half of the facts. Quasi- (`ruwu`) = the kind's shape, no amount; a percent body = how much. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.percent | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zrageyoxezuyol vayebel.
+-->
 
 English *half-truth* names something that is a kind only in part. A free percent, a count number closed by `yo`, gives [a portion of a whole](/measures-and-percent#percent-and-percentage-points): `zogozelx g+25%` is *25% of the cats*. Before a root, a body closed by `yo` gives a portion of the kind: the thing is that kind to that percent, and not fully. The `yo` comes last in the body, right before the `x`, so `+50%` is `ra` `za` `mo` `yo`.
 
@@ -129,6 +168,13 @@ A free percent after a noun takes a share of the things instead. `zazozon dunuge
 
 ### Rank from the end (`#-N`) {#rank-from-the-end}
 <!-- Agent summary: Stacked marker `ruo` (`#-`) + digit before `x` = which rank the kind holds, counted back from the end: `#-1xROOT` the last of its kind (`druobaxobewom` a last draft), `#-2xROOT` second to last (`druodoxobewom`). `ro` counts from the start (`drobaxobewom` a first draft). Pair: `zalazun druobaxobewom varuyol.` a last draft (kind) / `zalazun dobewom gruobal varuyol.` the last draft in this stack (free `g#-1` after the noun). `#exROOT` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.rankFromEnd | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zruobaxezuyol vayebel.
+-->
 
 English *the last draft* and *the second-to-last draft* rank a kind from the end. A rank body `#N` counts from the start: `drobaxobewom` is [*a first draft*](numeric-derivation.md#ordinal-digit-morphs-n). To count back from the end, write the stacked marker `ruo`, written `#-`, in place of `ro`, as on a free number [from the end](stacked-markers.md#from-the-end). The word then says which rank the kind holds, counted from the last one, so `#-1xROOT` is the last of its kind.
 
@@ -152,6 +198,13 @@ A larger digit counts further back: `druodoxobewom`, with `#-2`, is *a second-to
 
 ### A label below zero (`#_N`) {#label-below-zero}
 <!-- Agent summary: Stacked marker `rue` (`#_`) + digits before `x` = item −N: a code below zero is part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re` is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numeric-prefixes.ts)
+row numeric.body.codeBelowZero | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zruebaxezuyol vayebel.
+-->
 
 A label body `_N` makes a code [part of the kind](numeric-derivation.md#label-code-sense): `drebadoxurahal` is *room-12*. When the code is a number below zero (*item −1*, *room −1*), write the stacked marker `rue`, written `#_`, in place of `re`. It is the [label below zero](stacked-markers.md#stacked-markers) of a free number. The digits after it are the code, and the word names the kind by that negative code.
 

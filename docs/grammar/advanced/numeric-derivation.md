@@ -32,7 +32,7 @@ The first section gives the word shape. The digitless bodies come next: they say
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
 <!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Count body `+N` / `-N` = how many parts, rank body `#N` = which rank; the count bodies on this page have one digit; a label body `_N` has the code's digits; marker `ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for a label. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 6 (src/grammar/numeric-prefixes.ts)
+rows: 4 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
   slot: z|d|b|v|g|w|h|th|y|x
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:* seam:* ((ROOT:* x:*))* ROOT:* ending:* plural:*?
@@ -45,19 +45,12 @@ row numeric.approx | word | allowed
   also cites: numeric-derivation.md#numeric-derivation
   accept: zazozon dragemxezuyol vayebel.
   reject: zragelxezuyel vayebel.
-row numeric.body.manyDigits | word | unruled
+row numeric.body.exponentUnruled | word | unruled
   slot: *
-  accept: zragegexezuyol vayebel.
-row numeric.body.decimalPercentGroups | word | unruled
+  accept: zrawumoxolamal vayebel.
+row numeric.body.markerVariantsUnruled | word | unruled
   slot: *
-  accept: zrabayebaxezuyol vayebel.
-  reject: zragethegexezuyol vayebel. (thousandsGroup)
-row numeric.body.stackedMarker | word | unruled
-  slot: *
-  accept: zruobaxezuyol vayebel.
-row numeric.body.otherExponent | word | unruled
-  slot: *
-  accept: zrawagexolamal vayebel.
+  accept: zrudodoxezuyol vayebel.
 -->
 
 English often names a *kind of thing* with a number idea built in (*essence of love*, *a three-part dialogue*, *a quasi-friend*, *sample #1*). In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending. The number body has no role letter and no ending of its own: the role letter and one [word ending](/word-endings) belong to the whole word, and you can use that word in any role. (cue: the hyphen in *tri-dialogue*)
@@ -442,11 +435,15 @@ The role letters work as on the other rank prefixes: `/z/` is a disqualified kin
 <a id="ordinal-digit-morphs"></a>
 <!-- Agent summary: `#NxROOT` (spoken `ro` + digit) = which rank the kind holds, not which item is Nth. `zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts). `#1` first-class, `#2` secondary, `#3` tertiary, `#4` to `#9` Nth-order, `#0` zeroth-order. A rank past the ninth takes more digits, same Nth-order sense: `#12xROOT` = `ro` + `ba` `do` (`zrobadoxobewom` a twelfth draft). A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated. Lacks N parts → `-N`. Digits that are a code, not a rank → the label marker `_`. Any role letter: `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`. `_N` = which code. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 1 (src/grammar/numeric-prefixes.ts)
+rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
   slot: *
   reads: label | key xFamily:numeric
   accept: zazozon drobaxobewom vayebel.
+row numeric.body.rankLong | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zrobadoxobewom vayebel.
 -->
 
 English *first draft*, *secondary adventure*, *third-order problem* can name which rank the kind holds, not which item is Nth in a list. Write a one-digit rank body before the `x`: shorthand **`#NxROOT`**, spoken `ro` + digit, spelled as in `drobaxobewom`.
@@ -505,12 +502,16 @@ The role letter works as on the other prefixes. Two rows also give the free numb
 ### Label / code sense (`_`) {#label-code-sense}
 <!-- Agent summary: `_NxROOT` = item #N: the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). A code may hold letters, each said as its letter name, as in a free letter code: `_b12xROOT` = `re` `bu` `ba` `do` (`zrebubadoxurahal` room-B12). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 1 (src/grammar/numeric-prefixes.ts)
+rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
   slot: *
   reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#label-code-sense
   accept: zrexubewal vayebel.
+row numeric.body.codeLetters | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zrebawaxazulam vayebel.
 -->
 
 When English makes a code part of what a thing is (*sample #1*, *room 12* as a kind of room), the digits are a **catalog ID**, not a count or a rank. Put the digit-string marker `_` before the `x`; its digits are the code.
@@ -552,11 +553,16 @@ Digitless `+` / `-` / `#` on ROOT say *what the kind is*, and digitless `_` says
 ### Hyperbole sense (`+1e` / `#1e`) {#hyperbole-sense}
 <!-- Agent summary: Mantissa + digitless exponent before `x` + ROOT = comic exaggeration of the kind; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Other signs as in free hyperbole: `-1exROOT` minus-gazillion-, a comic deficit (`zrubawaxazulam`), `-1e-xROOT` minus-gazillionth- (`zrubawuxazulam`), `#1e-xROOT` umpteenth-first, a comic early rank (`zrobawuxazulam`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 1 (src/grammar/numeric-prefixes.ts)
+rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
   slot: *
   reads: label | key xFamily:numeric
+  also cites: numeric-derivation.md#hyperbole-sense, more-numeric-prefixes.md#part-count-with-exponent
   accept: zrabawaxazulam vayebel.
+row numeric.body.hyperboleMinus | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  accept: zrubawaxazulam vayebel.
 -->
 
 To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digit in front) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole). Use `1` as the mantissa unless the joke needs another digit.
