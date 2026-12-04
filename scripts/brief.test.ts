@@ -7,16 +7,20 @@ import { join } from "node:path";
 
 import {
   briefText,
+  citedSections,
   DEFAULT_RESERVED,
   jobsFor,
   linkedSections,
+  planProposal,
   procedureLines,
+  proposalCites,
   reservedLines,
   stubFiles,
   TURN_CAP,
   unitWarnings,
 } from "./brief.ts";
 import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
+import { PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR } from "./lib/plan-paths.ts";
 
 const PHASED = `# A plan
 
@@ -237,10 +241,12 @@ describe("warnings", () => {
     .map((j) => j.unit);
   const get = (id: string): PlanUnit => plan.units.find((u) => u.id === id)!;
 
-  it("split: more than two items and more than one file outside docs/proposals/", () => {
+  it("split: more than two items and more than one file outside the editor notes", () => {
     assert.ok(unitWarnings(get("A1"), []).includes("split"));
     const two = unit("X1", { items: ["(1) a", "(2) b", "(3) c"], mayEdit: ["a.ts", "docs/proposals/p.md"] });
     assert.deepEqual(unitWarnings(two, []), []);
+    const notes = unit("X2", { items: ["(1) a", "(2) b", "(3) c"], mayEdit: ["a.ts", "docs/meta/m.md", "docs/plans/p.md"] });
+    assert.deepEqual(unitWarnings(notes, []), []);
   });
 
   it("split: two reproduction lines and more than five files outside docs/proposals/", () => {
@@ -331,6 +337,7 @@ describe("the brief's parts", () => {
       worktree: "/wt/A1",
       stubs: ["/wt/A1/src/widget.ts"],
       linked: linkedSections(PHASED, a1.unit).sections,
+      proposal: [{ id: "cited", heading: "Cited", text: "From the proposal.", start: 0, end: 1 }],
       procedure: ["- proc"],
       reserved: ["You may not edit these files:"],
       digest: plan.digest!.text,
@@ -345,6 +352,7 @@ describe("the brief's parts", () => {
       "## Your unit (from the proposal)",
       "## Linked sections",
       "### The widget",
+      "## Proposal sections\n\n### Cited\n\nFrom the proposal.",
       "## Procedure",
       "## Reserved",
       `## Turn cap\n\n${TURN_CAP}`,
@@ -365,7 +373,7 @@ describe("the brief's parts", () => {
       digest: null,
       notes: null,
     });
-    assert.doesNotMatch(tail, /## Worktree|## Linked sections|## Orchestrator notes|Read `/);
+    assert.doesNotMatch(tail, /## Worktree|## Linked sections|## Proposal sections|## Orchestrator notes|Read `/);
     assert.match(tail, /^# Brief: A1, a\n\nThe plan: `p\.md`\.\n\n## Your unit/);
   });
 
@@ -387,4 +395,85 @@ describe("stubs", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+});
+
+describe("proposal cites", () => {
+  const PROPOSAL = `# The widget proposal
+
+**Status:** READY.
+
+## Design
+
+### The widget {#widget}
+
+It does one thing.
+
+#### Its flag
+
+It takes \`--flag\`.
+
+### Other
+
+Not cited.
+
+## Non-goals
+
+None.
+`;
+  const DRAFT = "# Draft\n\n## Open part\n\nStill open.\n";
+  const paragraph =
+    "**C1 Cites.**\nBuild `widget.md#widget` and `widget.md#its-flag`, after `drafty.md#open-part`.\nAlso `widget.md#nowhere`, `gone.md#x`, and `widget.md#widget` again.";
+  const cites = unit("C1", { paragraph });
+  const plan = (header: string): string => `# A plan\n\n**Status:** READY.\n${header}\n## Implementation plan\n`;
+  const withRoot = (body: (root: string) => void): void => {
+    const root = mkdtempSync(join(tmpdir(), "brief-cite-"));
+    try {
+      mkdirSync(join(root, PROPOSALS_READY_DIR), { recursive: true });
+      mkdirSync(join(root, PROPOSALS_DRAFT_DIR), { recursive: true });
+      writeFileSync(join(root, PROPOSALS_READY_DIR, "widget.md"), PROPOSAL);
+      writeFileSync(join(root, PROPOSALS_DRAFT_DIR, "drafty.md"), DRAFT);
+      body(root);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+
+  it("reads the plan's Proposal header line, and the cites in order of first use", () => {
+    assert.equal(planProposal(plan("**Proposal:** `widget.md`, the design part.\n")), "widget.md");
+    assert.equal(planProposal(plan("")), null);
+    assert.equal(planProposal("# P\n\n## Body\n\n**Proposal:** `late.md`\n"), null);
+    assert.deepEqual(
+      proposalCites(paragraph).map((c) => `${c.file}#${c.id}`),
+      ["widget.md#widget", "widget.md#its-flag", "drafty.md#open-part", "widget.md#nowhere", "gone.md#x"],
+    );
+  });
+
+  it("brings each cited section, from ready or draft, dropping one inside another", () =>
+    withRoot((root) => {
+      const { sections } = citedSections(plan("**Proposal:** `widget.md`.\n"), cites, root);
+      assert.deepEqual(
+        sections.map((s) => s.heading),
+        ["The widget", "Open part"],
+      );
+      assert.match(sections[0]!.text, /^It does one thing\.\n\n#### Its flag\n\nIt takes `--flag`\.$/);
+      assert.equal(sections[1]!.text, "Still open.");
+    }));
+
+  it("warns cite for a bad anchor and for a missing file", () =>
+    withRoot((root) => {
+      const { missing } = citedSections(plan("**Proposal:** `widget.md`.\n"), cites, root);
+      assert.deepEqual(missing, ["widget.md#nowhere: no such section", "gone.md#x: no such proposal"]);
+    }));
+
+  it("warns cite when the Proposal line names a missing file", () =>
+    withRoot((root) => {
+      const { missing } = citedSections(plan("**Proposal:** `absent.md`.\n"), cites, root);
+      assert.equal(missing[0], "absent.md: no such proposal (the **Proposal:** line)");
+    }));
+
+  it("briefs a plan with no Proposal line as before", () =>
+    withRoot((root) => {
+      assert.deepEqual(citedSections(plan(""), cites, root), { sections: [], missing: [] });
+      assert.deepEqual(citedSections(PHASED, parsePlan(PHASED).units[0]!, root), { sections: [], missing: [] });
+    }));
 });

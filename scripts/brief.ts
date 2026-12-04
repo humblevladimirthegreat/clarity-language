@@ -8,15 +8,17 @@
  *
  * With `--phase` (`1` or `P1`) it writes `DIR/brief-<ID>.md` for each unit of the phase's wave and its tail;
  * with unit IDs, for those units. It prints one line per brief: the path, its size in lines, and its
- * warnings (`split`, `realize`, `shared`, `shape`), which go on that line only, never into the brief. Without
+ * warnings (`split`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. Without
  * `--write` it prints one brief to stdout, for a person; an executor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
  * exists in the unit's worktree, or in the checkout before `unit-worktree add`); the plan's path, with the
  * line its *Open decisions* heading starts on; the worktree path, from
  * the same function `npm run -s unit-worktree -- path <ID>…` calls, for the whole wave at once, and its
- * path rules (a tail unit gets none); the unit's paragraph; each same-page section it links to; the
- * procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
+ * path rules (a tail unit gets none); the unit's paragraph; each same-page section it links to; under
+ * *Proposal sections*, each section of the proposal it cites as `` `name.md#id` `` (only when the plan has a
+ * **Proposal:** header line; the file is found with `proposalFile`, ready then draft, and a cite that names
+ * no such file or section gets the warning `cite`); the procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
  * digest; and `--notes DIR/<ID>.md` when it exists, under *Orchestrator notes*.
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -32,6 +34,7 @@ import {
   type Plan,
   type PlanUnit,
 } from "./lib/brief-plan.ts";
+import { isEditorNote, proposalFile } from "./lib/plan-paths.ts";
 import { checkoutRoot, unitPaths, UnitWorktreeError } from "./unit-worktree.ts";
 
 /** A **May edit** file this short counts as a stub the worker must Read before its first Write. */
@@ -58,7 +61,7 @@ export function stubFiles(files: readonly string[], base: string): string[] {
     .filter((path) => existsSync(path) && statSync(path).isFile() && lineCount(readFileSync(path, "utf8")) <= STUB_MAX_LINES);
 }
 
-const outsideProposals = (file: string): boolean => !file.startsWith("docs/proposals/");
+const outsideEditorNotes = (file: string): boolean => !isEditorNote(file);
 
 const overlaps = (a: string, b: string): boolean =>
   a === b || (a.endsWith("/") && b.startsWith(a)) || (b.endsWith("/") && a.startsWith(b));
@@ -73,7 +76,7 @@ const reachesReader = (file: string): boolean =>
 export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[] {
   const out: string[] = [];
   const files = unit.mayEdit ?? [];
-  const outside = files.filter(outsideProposals).length;
+  const outside = files.filter(outsideEditorNotes).length;
   const reproductions = unit.paragraph.split("\n").filter((line) => line.includes("→")).length;
   if ((unit.items.length > 2 && outside > 1) || (reproductions >= 2 && outside > 5)) out.push("split");
   if (files.some(reachesReader) && !files.some((file) => overlaps(file, "src/realize/"))) out.push("realize");
@@ -145,13 +148,15 @@ export type BriefInput = {
   worktree: string | null;
   stubs: readonly string[];
   linked: readonly LinkedSection[];
+  /** The proposal sections the unit's paragraph cites; none when the plan has no **Proposal:** line. */
+  proposal?: readonly LinkedSection[];
   procedure: readonly string[];
   reserved: readonly string[];
   digest: string | null;
   notes: string | null;
 };
 
-/** The brief's text, its ten parts in order. */
+/** The brief's text, its eleven parts in order. */
 export function briefText(input: BriefInput): string {
   const parts: string[] = [`# Brief: ${input.unit.id}, ${input.planName}`];
   if (input.stubs.length) parts.push(input.stubs.map((path) => `Read \`${path}\` now, before anything else.`).join("\n"));
@@ -165,6 +170,8 @@ export function briefText(input: BriefInput): string {
   parts.push(`## Your unit (from the proposal)\n\n${input.unit.paragraph}`);
   if (input.linked.length)
     parts.push(`## Linked sections\n\n${input.linked.map((s) => `### ${s.heading}\n\n${s.text}`).join("\n\n")}`);
+  if (input.proposal?.length)
+    parts.push(`## Proposal sections\n\n${input.proposal.map((s) => `### ${s.heading}\n\n${s.text}`).join("\n\n")}`);
   parts.push(`## Procedure\n\n${input.procedure.join("\n")}`);
   parts.push(`## Reserved\n\n${input.reserved.join("\n")}`);
   parts.push(`## Turn cap\n\n${TURN_CAP}`);
@@ -182,12 +189,58 @@ export function linkedSections(planText: string, unit: PlanUnit): { sections: Li
     if (section) sections.push(section);
     else missing.push(id);
   }
-  // A section inside another linked section (a subsection of a linked heading) is already in the brief.
-  const inside = (a: LinkedSection, b: LinkedSection): boolean => {
-    if (a === b || b.start > a.start || a.end > b.end) return false;
+  return { sections: outermost(sections), missing };
+}
+
+/** The sections not inside another of `sections` (a subsection of a linked heading is already in the brief). */
+function outermost<T extends LinkedSection>(sections: readonly T[], same: (a: T, b: T) => boolean = () => true): T[] {
+  const inside = (a: T, b: T): boolean => {
+    if (a === b || !same(a, b) || b.start > a.start || a.end > b.end) return false;
     return a.start !== b.start || a.end !== b.end || sections.indexOf(a) > sections.indexOf(b);
   };
-  return { sections: sections.filter((a) => !sections.some((b) => inside(a, b))), missing };
+  return sections.filter((a) => !sections.some((b) => inside(a, b)));
+}
+
+/** The proposal a plan's **Proposal:** header line names (its first backtick `.md` file), or null when the header has none. */
+export function planProposal(planText: string): string | null {
+  for (const line of planText.split("\n")) {
+    if (/^##\s/.test(line)) break;
+    const m = /^\*\*Proposal:\*\*.*?`([^`\s]+\.md)`/.exec(line);
+    if (m) return m[1]!.replace(/^.*\//, "");
+  }
+  return null;
+}
+
+/** Proposal cites (`` `name.md#id` ``) in `text`, in order of first use. */
+export function proposalCites(text: string): { file: string; id: string }[] {
+  const out: { file: string; id: string }[] = [];
+  for (const m of text.matchAll(/`([^`\s/#]+\.md)#([^`\s]+)`/g))
+    if (!out.some((c) => c.file === m[1] && c.id === m[2])) out.push({ file: m[1]!, id: m[2]! });
+  return out;
+}
+
+/**
+ * The proposal sections a unit's paragraph cites, found under the checkout at `root`, and the cites that
+ * resolve to no file or no section (`name.md#id: no such proposal` / `section`), led by the **Proposal:** line's own file
+ * when it resolves to none. A plan with no **Proposal:** line has none of either.
+ */
+export function citedSections(planText: string, unit: PlanUnit, root: string): { sections: LinkedSection[]; missing: string[] } {
+  const header = planProposal(planText);
+  if (header === null) return { sections: [], missing: [] };
+  const found: (LinkedSection & { file: string })[] = [];
+  const missing: string[] = proposalFile(root, header) ? [] : [`${header}: no such proposal (the **Proposal:** line)`];
+  const texts = new Map<string, string | null>();
+  for (const { file, id } of proposalCites(unit.paragraph)) {
+    if (!texts.has(file)) {
+      const path = proposalFile(root, file);
+      texts.set(file, path ? readFileSync(path, "utf8") : null);
+    }
+    const text = texts.get(file);
+    const section = text == null ? null : resolveSection(text, id);
+    if (section) found.push({ ...section, file });
+    else missing.push(`${file}#${id}: no such ${text == null ? "proposal" : "section"}`);
+  }
+  return { sections: outermost(found, (a, b) => a.file === b.file).map(({ file: _file, ...s }) => s), missing };
 }
 
 export type Job = { unit: PlanUnit; wave: PlanUnit[]; tail: boolean };
@@ -257,6 +310,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
       const wt = job.tail ? null : worktreeOf.get(job.unit.id)!;
       const base = wt && existsSync(wt) ? wt : root;
       const { sections, missing } = linkedSections(planText, job.unit);
+      const cited = citedSections(planText, job.unit, root);
       const notesFile = args.notes ? resolve(cwd, args.notes, `${job.unit.id}.md`) : null;
       const text = briefText({
         planName: planPath.replace(/^.*\//, "").replace(/\.md$/, ""),
@@ -266,12 +320,17 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         worktree: wt,
         stubs: stubFiles(job.unit.mayEdit ?? [], base),
         linked: sections,
+        proposal: cited.sections,
         procedure: procedureLines(job.unit.agentLine, posix.dirname(planPath), wt),
         reserved: reservedLines(plan, job.unit, job.wave, planPath),
         digest: plan.digest?.text ?? null,
         notes: notesFile && existsSync(notesFile) ? readFileSync(notesFile, "utf8") : null,
       });
-      const warnings = [...unitWarnings(job.unit, job.wave), ...missing.map((id) => `link #${id} not found`)];
+      const warnings = [
+        ...unitWarnings(job.unit, job.wave),
+        ...missing.map((id) => `link #${id} not found`),
+        ...cited.missing.map((cite) => `cite ${cite}`),
+      ];
       if (!args.write) {
         process.stdout.write(text);
         if (warnings.length) console.error(`warnings: ${warnings.join("; ")}`);
