@@ -11,7 +11,7 @@ The root-tails retie (2026-10-20: 1345 respelled roots, 17 of them closed roots)
 - **Seams the new spellings open.** After `convert-word --lexicon` and before the retie, run `npm test`: it runs the holder check (`src/root-tails.test.ts`), listed compounds (`check-compounds`), and `glossCollisions` over the whole lexicon (`lexicon-published-lint.test.ts`). A seam no rule names yet shows there as two forms with one gloss label (`thuguromalerol` / `thuguromalerom`, which was the holder seam). Fix it in placement, then rerun `convert-word --lexicon`.
 - **Spelling-rule passes** (`j` → `y`) go before `convert-word --lexicon` or after the retie, never between: the map's old spellings must still parse.
 - **Run the dry run first** and read every line marked `blocking`, `warning` and `review` before `--write`.
-- **Commit around each `--write`.** Commit hand work before `convert-word --lexicon`, `retie-docs --write` and `rename-language --write`, and commit each tool's output on its own before the hand pass, so the mechanical diff stays reviewable and revertable, [fence automated rewrites](proposals.md#fence-automated-rewrites).
+- **Commit around each `--write`.** Commit hand work before `convert-word --lexicon`, `retie-docs --write` and `rename-language --write`, and commit each tool's output on its own before the hand pass, so the mechanical diff stays reviewable and revertable, [fence automated rewrites](conducting.md#fence-automated-rewrites).
 - **Only lexicon respellings retie.** A map that was already applied stops the run with `nothing to retie`, before any collision check. A respelling of closed grammar in `src/` (the digit syllables, closed forms) makes no map. Series-letter examples (join vowels, hook forms, number-marker speech, say slots, scope / stance / pointer / locus) are not a retie: use `find.mjs --map`; `retie-docs` still will not catch them.
 
 ## The language name {#language-name}
@@ -36,11 +36,11 @@ These keep their spellings on purpose and go stale after every retie. Never copy
 | [cool-features.md](../cool-features.md) | a record of posts as they were made |
 | [syntax-test-results.md](../syntax-test-results.md) | a dated log of test runs, spelled as they ran |
 
-A page opts out with `<!-- retie: skip -->` on a line of its own ([retie-safe writing](../grammar-docs.md#retie-safe-writing)). Active proposals are retied.
+A page opts out with `<!-- retie: skip -->` on a line of its own ([retie-safe writing](../grammar-docs.md#retie-safe-writing)). Proposals and plans are retied.
 
 ## Docs: what to read after `--write` {#docs}
 
-- **Review items** are text the retie could not classify: a CLI call in code, coined forms in a proposal. Collisions found only in proposals are warnings, not blocks.
+- **Review items** are text the retie could not classify: a CLI call in code, coined forms in a proposal or plan. Collisions found only in proposals and plans are warnings, not blocks.
 - **Forms that do not parse.** A rejected or reserved form (`gorxawahal`) is never rewritten: the map's new roots are often other rows' old roots, so a rewrite inside a word the parser cannot split could hit the wrong boundary. When one spells an old root, in a doc, a fixture, a comment or a string literal, the run lists it (`review … spells old root X (now Y) in a form that does not parse`); respell it by hand. In a code span of solver encoding (`holds(`, `isa(`, `:-`), a token that is exactly an old root is a root id and is rewritten; a root inside a longer token is not.
 - **Initials** ([initials.md § Initials](/initials#initials)) follow their title on the same page (`src/retie/initials.ts`): when a title root moves to one with another first consonant, the handle in every marker form, its morph copy, its 🔊 lines and the English capitals (*the NL*) move with it. Two titles on one page that share the old initials get a review line and no rewrite. Prose that names a letter's root (`n` from `ana`) is fixed by hand.
 - **Examples that rest on a spelling coincidence** still parse and lint, so nothing reports them: two roots that shared a short stem, a full-root resume that was needed only because of a neighbor. Reread the [full-root resume](/pronouns#resume-r) examples after any retie.

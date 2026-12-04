@@ -150,7 +150,7 @@ A retie changes the spelling of the same sense everywhere. Never bulk-replace ol
 
 1. `npm run convert-word -- --lexicon --only LITERAL` (matching rows only) or `--all` (the whole lexicon); `--lexicon` requires one of them.
 2. `npm run retie-docs` (dry run). When it prints `language name 👓 old → new`, also run `npm run rename-language` (dry run), then `-- --write`, in the same change.
-3. Commit, then `npm run retie-docs -- --write`, then commit again, so the rewrite's diff stands alone ([fence automated rewrites](proposals.md#fence-automated-rewrites)).
+3. Commit, then `npm run retie-docs -- --write`, then commit again, so the rewrite's diff stands alone ([fence automated rewrites](conducting.md#fence-automated-rewrites)).
 4. `npm run build` and `npm test`, and read the review list and warnings.
 
 What the retie still leaves to a person (the language name, skipped pages, tests it cannot follow): [retie known issues](retie.md). Writing rules that keep pages retie-safe: [retie-safe writing](../grammar-docs.md#retie-safe-writing).

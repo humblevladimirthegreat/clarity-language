@@ -16,7 +16,7 @@ Related meta:
 | [language-name.md](language-name.md) | English name **Ageben** = glasses root **`agebe`** + **-n** (editors only — not linked from grammar) |
 | [unassigned-reserved.md](unassigned-reserved.md) | Unused-slot / unassigned-form inventory (editors only — not linked from grammar) |
 | [grammar-gaps.md](grammar-gaps.md) | Missing English-helper jobs (thin lexicon vs large clause types — editors only; not linked from grammar) |
-| [proposals.md](procedures/proposals.md) | `docs/proposals/` layout, plans in `ready/` and `in-progress/` (writing a plan: [proposal-plans.md](procedures/proposal-plans.md)); **do not link to** proposal pages (editors only — not linked from grammar) |
+| [conducting.md](procedures/conducting.md) | How the conductor carries out a plan; proposals in `docs/proposals/` (`draft/`, `ready/`) and plans in `docs/plans/` (`ready/`, `active/`) (writing a plan: [planning.md](procedures/planning.md)); **do not link to** proposal or plan pages (editors only — not linked from grammar) |
 | [ideas.md](procedures/ideas.md) | Loose specs in `docs/proposals/ideas/`: what one holds, without the plan rules (editors only — not linked from grammar) |
 | [site-redirects.md](site-redirects.md) | Public URL remaps (`coordination.html` → `joins.html`) and Amplify 404 (editors only — not linked from grammar) |
 
@@ -709,7 +709,7 @@ Tools that read or rewrite every page alike, with no page contract:
 ## Markdown hygiene
 <a id="markdown-hygiene"></a>
 
-After editing Markdown under `docs/grammar/`, run **`npm run build`**. Other Markdown changes (`docs/meta/`, `docs/proposals/`, root files, `.claude/agents/`) skip it; a broken link there is caught by the next build. It checks emphasis balance, slash-joined emphasis, Vue-illegal `<tag>` on grammar pages (write loan fences as `<code>d&lt;kimchi&gt;</code>` — inline backticks and `<code v-pre>` with a real `<` still fail Vue’s HTML parse), that Ageben words in `docs/grammar/` parse and use lexicon roots, that every example sentence and phrase parses as a whole ([marking Ageben](#marking-ageben)), Vue a11y on site components, and published VitePress URLs. Prefer spaces in slash-joined emphasis (`*a* / *b*`) eyur `*a*/*b*`. In bold headings or bullets, put forms in backticks only (`**Ranked (`e` / `ae`)**`), not nested bold inside bold.
+After editing Markdown under `docs/grammar/`, run **`npm run build`**. Other Markdown changes (`docs/meta/`, `docs/proposals/`, `docs/plans/`, root files, `.claude/agents/`) skip it; a broken link there is caught by the next build. It checks emphasis balance, slash-joined emphasis, Vue-illegal `<tag>` on grammar pages (write loan fences as `<code>d&lt;kimchi&gt;</code>` — inline backticks and `<code v-pre>` with a real `<` still fail Vue’s HTML parse), that Ageben words in `docs/grammar/` parse and use lexicon roots, that every example sentence and phrase parses as a whole ([marking Ageben](#marking-ageben)), Vue a11y on site components, and published VitePress URLs. Prefer spaces in slash-joined emphasis (`*a* / *b*`) eyur `*a*/*b*`. In bold headings or bullets, put forms in backticks only (`**Ranked (`e` / `ae`)**`), not nested bold inside bold.
 
 ### Marking Ageben
 <a id="marking-ageben"></a>
