@@ -641,6 +641,22 @@ row retiredSomeone | word | closed | rejects retiredSomeone
   accept: zeyel zar
   reject: zumen vowurol.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/joins/verbs.ts)
+form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+row stackedJoinResume | word | open | rejects stackedJoinResume
+  slot: z|d|b|v|x|g|h|th root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ue {parser.JOIN_SERIES} -r
+  note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
+  advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
+  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins
+  accept: yel thaer zazozon vowurol.
+  reject: zazozon vowurol thaer.
+-->
 
 When English says *something* or *someone*, or *one of these* without saying which, put the ending `-r` on the join. The join then stands for one member of its list that you aren't naming. The vowel keeps its meaning, so each row of the table is a different *something*. `-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it.
 

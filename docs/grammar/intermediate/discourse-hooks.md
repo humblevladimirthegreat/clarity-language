@@ -41,6 +41,7 @@ row hook | word | allowed | each member of closed.discourseHook
   slot: {closed.discourseHook}
   reach: none
   reads: link | edge edge:hook | job from the word's row | to by member ar:sentenceBefore, or:sentenceBefore, er:sentenceBefore
+  compare: bySpelling
   solve: takes edge:hook | no rule of its own
   also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse
   accept: {member} zalazun vowurol.
@@ -48,30 +49,35 @@ row hook.el | word | allowed
   slot: root el {closed.discourseHook}
   reach: priorSentence
   reads: link | edge edge:hook | job:replace | to sentenceBefore
+  compare: bySpelling
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   accept: el zazozon vowurol.
 row hook.em | word | allowed
   slot: root em {closed.discourseHook}
   reach: priorSentence
   reads: link | edge edge:hook | job:replaceOpen | to sentenceBefore
+  compare: bySpelling
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   accept: em zazozon vowurol.
 row hook.ul | word | allowed
   slot: root ul {closed.discourseHook}
   reach: priorSentence
   reads: link | edge edge:hook | job:except | to sentenceBefore
+  compare: bySpelling
   solve: fn excepted
   accept: ul zazozon vowurol.
 row hook.um | word | allowed
   slot: root um {closed.discourseHook}
   reach: priorSentence
   reads: link | edge edge:hook | job:exceptOpen | to sentenceBefore
+  compare: bySpelling
   solve: fn excepted
   accept: um zazozon vowurol.
 row hook.ur | word | allowed
   slot: root ur {closed.discourseHook}
   reach: priorSentence
   reads: link | edge edge:hook | job:dropLast | to sentenceBefore
+  compare: bySpelling
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
   accept: ur zalazun vezuvel.
 row discourseHookCall | placement | open | rejects discourseHookCall

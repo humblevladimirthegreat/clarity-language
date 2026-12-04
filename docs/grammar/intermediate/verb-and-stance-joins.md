@@ -24,13 +24,7 @@ The join vowels and endings from [joins](/joins) also join verbs (`/v/`), whole 
 <a id="ending-senses-clause-joins"></a>
 <!-- Agent summary: a join word for verbs starts `v` and closes its list on the right (`zazozon vowurol veruvol val.`); one for whole clauses starts `x` and goes between the clauses (`zazozon vowurol xan zalazun veruvol.`); `th` joins stance words. Vowel and ending keep their phrase-list meanings: `val` listed acts only, `vam` and possibly more, `var` an act not named; `vol` rank = earlier act preferred (would rather walk than run); `vaol` = steps in order, the first item is the start; `vel` exactly one; `vul` neither. A two-vowel join takes no `-r` under `/v/` or `/x/`; a two-vowel `-r` exists only on a stance join, in a question. Items: an item = a verb + its words and ends at its verb; a word before a verb belongs to that verb; an `/h/`, `/d/` or `/b/` word, or a hook with its `/b/`, between two joined verbs → the verb after it (`zazozon vowurol dahelan vayebel val.` = walks, and sees Ahelan; `vowurol hadurom veruvol val` = hastily is on run). The first item starts at the subject, or at the start of the clause with no subject. SHARED (every verb takes it) = after the join (`/d/` object, recipient `/b/`, `/h/` adverb: `zazozon vugudol vozedal val dabedal.`; the join counts as the verb, so a recipient right after it is in its usual place) or before the subject (scene-setting words; a shared object when the verbs should come last: `dabedal zazozon vugudol vozedal val.`). A verb with its own object takes no shared object, and one with its own recipient no shared recipient; put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`). A `/th/` stance word and an intention adverb are never item words; a `bl-` word right after an `/h/`, `/ɡ/` or `/th/` word still completes that word. No subject + shared object: the statement starts with its verbs (`vugudol vozedal val dabedal`) = the default order of a command → name the subject when the act could be misheard. `/x/`: nothing SHARED after it, each clause carries its own words; all clauses share one speech act, any `/y/` word before the first clause only; `xaol` = steps whose order is part of the message, standalone `xaol` = any order; `xan` = what happened next; `xuon` = the later clause happened first; standalone `xal` = nothing happened, `xam.` = nothing happened, as far as I know. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 11 (src/grammar/joins/verbs.ts)
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+rows: 10 (src/grammar/joins/verbs.ts)
 row sentence.vpCoordPart.vpItemUnit | placement | allowed
   template: [list] items:d|b|h+ verb:v
   reads: structure | key unit:vp
@@ -82,13 +76,6 @@ row verbSharedOwn | placement | closed | rejects verbSharedOwn
   also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: dabedal vugudol daledel vozedal val.
   reject: dabedal vugudol vozedal val daledel.
-row stackedJoinResume | word | open | rejects stackedJoinResume
-  slot: z|d|b|v|x|g|h|th root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|th root ue {parser.JOIN_SERIES} -r
-  note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
-  advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
-  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins
-  accept: yel thaer zazozon vowurol.
-  reject: zazozon vowurol thaer.
 -->
 
 English joins acts with *and* or *or*: *Azozon walks and runs*. Ageben joins them with the join words you already use on a phrase list. A join word that starts with `v` goes after the verbs it joins, and one that starts with `x` goes between whole clauses, as `xam` did in [Joins](/joins#clause-joins). With a `/v/` join, one clause holds several acts by one subject, and where you put each object or adverb says which verbs it goes with.
