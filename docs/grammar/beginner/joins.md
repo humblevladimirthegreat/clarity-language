@@ -226,7 +226,7 @@ row sentence.gCoordPart.gJoinClose | placement | allowed
 row joinlessRun | placement | allowed | rejects joinlessRun
   count: 0 to 1 of z|d|b|v perLetter in unitList
   predicate: enforceOnePerRole (kept as code)
-  also cites: joins.md#right-close, joins.md#right-close
+  also cites: joins.md#right-close, joins.md#right-close, in-clause-hooks.md#hook-resume
   accept: zazozon zalazun zal vowurol.
   reject: zazozon zalazun vowurol. (joinlessRun)
 -->

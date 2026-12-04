@@ -254,7 +254,8 @@ row sentence.hookUnit.SecondHook | placement | allowed
 row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
   slot: !-r job clause
   template: [clause] body:…+ hook:{closed.discourseHook} join:x
-  at: beforeJoin
+  at: beforeJoin, clauseEnd
+  also cites: hooks.md#including
   accept: zazozon vowurol xam al zalazun vezuvel.
   reject: zazozon vowurol al xam zalazun vezuvel.
 -->
