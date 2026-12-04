@@ -7,10 +7,6 @@ import { afterEach, describe, it } from "node:test";
 import { isEditorNote, isNoLinkPath, newPlanFile, PLANS_ACTIVE_DIR, PLANS_READY_DIR, planFile, PROPOSALS_DRAFT_DIR, proposalFile, QUEUES_DIR, queueFile, RUN_STATE_DIR, runStateDir } from "./plan-paths.ts";
 
 let root = "";
-afterEach(() => {
-  if (root) rmSync(root, { recursive: true, force: true });
-  root = "";
-});
 
 function checkout(files: string[]): string {
   root = mkdtempSync(join(tmpdir(), "plan-paths-"));
@@ -22,6 +18,11 @@ function checkout(files: string[]): string {
 }
 
 describe("plan-paths", () => {
+  afterEach(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+    root = "";
+  });
+
   it("finds a plan in the active folder before the ready one, with or without .md", () => {
     const r = checkout([`${PLANS_READY_DIR}/a.md`, `${PLANS_ACTIVE_DIR}/a.md`, `${PLANS_READY_DIR}/b.md`]);
     assert.equal(planFile(r, "a"), join(r, PLANS_ACTIVE_DIR, "a.md"));
