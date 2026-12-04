@@ -37,7 +37,7 @@ A family is a folder under `src/grammar/`, its files named by rule group, or one
 | say | `say.ts` | none (cited on the solver's translation table) |
 | hinge | `hinge.ts` | none |
 | may | `may.ts` | none |
-| numeric-prefixes | `numeric-prefixes.ts` | numeric-derivation |
+| numeric-prefixes | `numeric-prefixes.ts` | numeric-derivation, more-numeric-prefixes |
 | every-program | `every-program.ts` | none (cited on [what stands](solver.md#what-stands) and the solver's rules) |
 
 A row cited only on a meta page, such as the solver's, has no block on a grammar page; the check reads its cite on the meta page.
