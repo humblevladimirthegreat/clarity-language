@@ -6,10 +6,10 @@
 //   <queue>    a queue file in the queues folder (QUEUES_DIR of scripts/lib/plan-paths.ts), by name (`grammar-tables`) or path
 //   --resume   clear the stop recorded on the current ticket and carry on
 //   --ceiling  the share of the 7-day window the queue may fill, for this run: the planner plans to it, and a plan
-//              whose forecast would pass it does not start. Overrides the queue file's `ceiling`.
-//   A run needs --plans, --ceiling, or the queue file's `ceiling`; with only --plans the ceiling is 98.
+//              whose forecast would pass it does not start. The only ceiling: a queue file holds none.
+//   A run needs --plans or --ceiling; with only --plans the ceiling is 98.
 //   --plans    merge at most N plans in this run, then exit 0 before planning the next ticket; no stop is recorded.
-//              No cap when absent (needs --ceiling or the queue file ceiling). The budget checks still stop the queue sooner when they would.
+//              No cap when absent (needs --ceiling). The budget checks still stop the queue sooner when they would.
 //
 // For each ticket: make the run worktree, plan the ticket's proposal or part (the planner agent, with a planner
 // trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
@@ -129,7 +129,7 @@ export class QueueRun {
     this.queue = loadQueue(deps.queueFile);
     this.name = basename(deps.queueFile).replace(/\.json$/, "");
     this.resume = options.resume;
-    this.ceiling = options.ceiling ?? this.queue.settings.ceiling ?? DEFAULT_CEILING;
+    this.ceiling = options.ceiling ?? DEFAULT_CEILING;
     this.plans = options.plans ?? Infinity;
   }
 
@@ -674,8 +674,8 @@ async function main(): Promise<void> {
     console.log(`run-queue: asked ${name} (pid ${holder}) to stop after its running step`);
     return;
   }
-  if (ceiling === undefined && plans === undefined && loadQueue(file).settings.ceiling === undefined) {
-    console.error(`run-queue: set a limit: --plans N, --ceiling PERCENT, or a ceiling in the queue file\n${USAGE}`);
+  if (ceiling === undefined && plans === undefined) {
+    console.error(`run-queue: set a limit: --plans N or --ceiling PERCENT\n${USAGE}`);
     process.exit(2);
   }
   if (holder && alive(holder)) {

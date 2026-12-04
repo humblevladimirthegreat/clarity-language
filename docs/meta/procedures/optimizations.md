@@ -174,7 +174,7 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 `npm run optimize -- <name | tips path>` (`scripts/optimize.ts`):
 
 1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout. A second launcher waits for it, and prints `optimize: waiting for the lock, held by pid <pid>` once. A lock whose process is gone is taken.
-2. **Tips file.** With a name, finds `tips-from_<name>.md` in `docs/proposals/ideas/optimization/` with the highest `-N` suffix (no suffix counts as 1); with a path, takes that file. With none, it prints `optimize: nothing to apply` and exits 0.
+2. **Tips file.** The argument is a path when it has a `/`, and a tips file's own name when it has that shape (`tips-from_<name>.md`, `tips-from_<name>-2.md`); the launcher takes that file. Otherwise it is a name, bare or as the plan's filename (`<name>` or `<name>.md`), and the launcher finds `tips-from_<name>.md` in `docs/proposals/ideas/optimization/` with the highest `-N` suffix (no suffix counts as 1). A name with no tips file is a run whose retro found nothing: it prints `optimize: nothing to apply (no <the file it looked for>)` and exits 0. A file the argument names that does not exist is a mistake: it prints `optimize: FAIL no file at <path>` and exits 2.
 3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`.
 4. **Applier.** Runs the `optimization-applier` agent there (`opus`, effort `high`, `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
 5. **Landing.** The main checkout must be on `main`. Up to five tries of:
@@ -184,7 +184,7 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
 7. **Output.** One line, `optimize: <tips file> applied N, reverted N, needs-user N, session <uuid>`, then one `optimize: opportunity <key> <estimate> <idea file>` line per opportunity marked to notify.
 
-It prints `optimize: FAIL <reason>`, naming the branch and the worktree, and exits 1 on a rebase conflict, a failed check, a refused merge or cleanup, a main checkout off `main`, a tips file not on `main`, or no result from the applier. It leaves the branch and the worktree for the user. A usage error exits 2.
+It prints `optimize: FAIL <reason>`, naming the branch and the worktree, and exits 1 on a rebase conflict, a failed check, a refused merge or cleanup, a main checkout off `main`, a tips file not on `main`, or no result from the applier. It leaves the branch and the worktree for the user. A usage error, or a named tips file that does not exist (step 2), exits 2.
 
 ## The applier
 <a id="applier"></a>

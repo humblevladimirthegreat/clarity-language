@@ -13,7 +13,6 @@
       "effort": "high"
     },
     "phasePrice": 1,
-    "ceiling": 90,
     "trial": {
       "status": "pending",
       "models": [

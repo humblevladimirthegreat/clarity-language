@@ -1,12 +1,15 @@
 // Applies a retro's optimization tips in a worktree of its own and lands them on main
 // (`optimization-ledger.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#running-in-a-worktree, step 5).
 //
-// Run: npm run optimize -- <name>         the tips file of retro <name>: tips-from_<name>.md in the ideas folder's
-//                                          optimization/ (IDEAS_DIR of scripts/lib/plan-paths.ts), the one with the highest -N suffix
-//      npm run optimize -- <tips path>    that tips file, repo-relative or absolute
+// Run: npm run optimize -- <name>         the tips file of retro <name> (also written <name>.md): tips-from_<name>.md in
+//                                          the ideas folder's optimization/ (IDEAS_DIR of scripts/lib/plan-paths.ts), the
+//                                          one with the highest -N suffix
+//      npm run optimize -- <tips path>    that tips file: a path with a `/`, repo-relative or absolute, or a bare
+//                                          tips-from_<name>[-N].md in that folder
 //
 // Steps: takes tmp/state/optimize.lock in the main checkout (a second launcher waits for it; a lock whose pid is
-// gone is taken); finds the tips file (none: prints `optimize: nothing to apply`, exits 0); makes the worktree
+// gone is taken); finds the tips file (none for a name: prints `optimize: nothing to apply (no <the file looked
+// for>)`, exits 0; a named file that is missing: `optimize: FAIL no file at <path>`, exits 2); makes the worktree
 // .claude/worktrees/opt-<name> on branch opt/<name> from main; runs the optimization-applier agent there; lands the
 // branch (up to five tries of: rebase onto main, `npm run verify -- --since <old base>` when main moved,
 // `git merge --ff-only opt/<name>` in the main checkout); folds the worktree's run state into the main checkout's and
@@ -16,7 +19,7 @@
 //
 // Exits 0 when the tips landed or there were none; 1 on `optimize: FAIL …` (a rebase conflict, a failed check, a
 // refused merge or cleanup, no applier result), which names the branch and the worktree and leaves both; 2 on a
-// usage error.
+// usage error or a named tips file that does not exist.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -82,16 +85,25 @@ export function latestTips(root: string, name: string): string | null {
   return best ? join(dir, best.file) : null;
 }
 
-/** The tips file and the retro name an argument names: a path (it has a `/` or ends in `.md`) or a retro name. */
-export function findTips(root: string, arg: string): { file: string; name: string } | null {
-  if (arg.includes("/") || arg.endsWith(".md")) {
-    const file = resolve(root, arg);
-    if (!existsSync(file)) return null;
+/** What an argument names: the tips file and its retro name, or what was looked for (`path`: a file the argument named exactly). */
+export type TipsLookup = { file: string; name: string } | { missing: string; path: boolean };
+
+/**
+ * The tips file an argument names. With a `/` it is a path, repo-relative or absolute. Without one it names a file in
+ * the tips folder when it has the tips file's own shape (`tips-from_name.md`, `tips-from_name-2.md`), and otherwise a
+ * retro, bare or as its plan's filename (`name`, `name.md`), whose tips file with the highest `-N` suffix it takes.
+ */
+export function findTips(root: string, arg: string): TipsLookup {
+  const named = (file: string, shown: string): TipsLookup => {
+    if (!existsSync(file)) return { missing: shown, path: true };
     const name = TIPS_NAME.exec(basename(file))?.[1] ?? basename(file).replace(/\.md$/, "");
     return { file, name };
-  }
-  const file = latestTips(root, arg);
-  return file ? { file, name: arg } : null;
+  };
+  if (arg.includes("/")) return named(resolve(root, arg), arg);
+  if (TIPS_NAME.test(arg)) return named(join(root, TIPS_DIR, arg), `${TIPS_DIR}/${arg}`);
+  const name = arg.replace(/\.md$/, "");
+  const file = latestTips(root, name);
+  return file ? { file, name } : { missing: `${TIPS_DIR}/tips-from_${name}*.md`, path: false };
 }
 
 /** The applier's prompt: it names the tips file, the worktree, the ledger and the result file. */
@@ -152,8 +164,12 @@ function isResult(value: unknown): value is ApplierResult {
 async function apply(arg: string, deps: Deps): Promise<number> {
   const { root, log } = deps;
   const tips = findTips(root, arg);
-  if (!tips) {
-    log("optimize: nothing to apply");
+  if ("missing" in tips) {
+    if (tips.path) {
+      log(`optimize: FAIL no file at ${tips.missing}`);
+      return 2;
+    }
+    log(`optimize: nothing to apply (no ${tips.missing})`);
     return 0;
   }
   const tipsRel = relative(root, tips.file);

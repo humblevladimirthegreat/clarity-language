@@ -95,23 +95,41 @@ describe("optimize", () => {
     for (const name of names) writeFileSync(join(root, TIPS_DIR, name), "tips\n");
   }
 
-  it("prints nothing to apply and exits 0 when there is no tips file", async () => {
+  it("prints nothing to apply, naming the file it looked for, and exits 0 when a name has no tips file", async () => {
     const fake = new Fake(root);
     assert.equal(await optimize("alpha", fake.deps()), 0);
-    assert.deepEqual(fake.lines, ["optimize: nothing to apply"]);
+    assert.deepEqual(fake.lines, [`optimize: nothing to apply (no ${TIPS_DIR}/tips-from_alpha*.md)`]);
     assert.deepEqual(fake.gitCalls, []);
     assert.equal(existsSync(lock), false);
     tips("tips-from_beta.md");
     assert.equal(await optimize("alpha", fake.deps()), 0);
-    assert.equal(await optimize(`${TIPS_DIR}/tips-from_alpha-3.md`, fake.deps()), 0);
+    assert.equal(await optimize("alpha.md", fake.deps()), 0);
     assert.equal(fake.launches.length, 0);
+  });
+
+  it("fails with exit 2 when the file an argument names does not exist", async () => {
+    tips("tips-from_alpha.md");
+    const fake = new Fake(root);
+    assert.equal(await optimize(`${TIPS_DIR}/tips-from_alpha-3.md`, fake.deps()), 2);
+    assert.equal(await optimize("tips-from_alpha-3.md", fake.deps()), 2);
+    assert.deepEqual(fake.lines, [
+      `optimize: FAIL no file at ${TIPS_DIR}/tips-from_alpha-3.md`,
+      `optimize: FAIL no file at ${TIPS_DIR}/tips-from_alpha-3.md`,
+    ]);
+    assert.deepEqual(fake.gitCalls, []);
+    assert.equal(fake.launches.length, 0);
+    assert.equal(existsSync(lock), false);
   });
 
   it("finds the tips file with the highest -N suffix, or the path given", () => {
     tips("tips-from_alpha.md", "tips-from_alpha-2.md", "tips-from_alpha-beta.md", "tips-from_alphabet-9.md");
-    assert.equal(findTips(root, "alpha")?.file, join(root, TIPS_DIR, "tips-from_alpha-2.md"));
+    const latest = { file: join(root, TIPS_DIR, "tips-from_alpha-2.md"), name: "alpha" };
+    assert.deepEqual(findTips(root, "alpha"), latest);
+    assert.deepEqual(findTips(root, "alpha.md"), latest);
     assert.deepEqual(findTips(root, `${TIPS_DIR}/tips-from_alpha-beta.md`), { file: join(root, TIPS_DIR, "tips-from_alpha-beta.md"), name: "alpha-beta" });
-    assert.deepEqual(findTips(root, `${TIPS_DIR}/tips-from_alpha-2.md`)?.name, "alpha");
+    assert.deepEqual(findTips(root, `${TIPS_DIR}/tips-from_alpha-2.md`), latest);
+    assert.deepEqual(findTips(root, "tips-from_alpha.md"), { file: join(root, TIPS_DIR, "tips-from_alpha.md"), name: "alpha" });
+    assert.deepEqual(findTips(root, "gamma.md"), { missing: `${TIPS_DIR}/tips-from_gamma*.md`, path: false });
   });
 
   it("lands a clean run: applier, rebase, fast-forward merge, fold, cleanup", async () => {
@@ -192,7 +210,7 @@ describe("optimize", () => {
     };
     assert.equal(await optimize("alpha", fake.deps()), 0);
     assert.equal(fake.sleeps, 2);
-    assert.deepEqual(fake.lines, ["optimize: waiting for the lock, held by pid 4242", "optimize: nothing to apply"]);
+    assert.deepEqual(fake.lines, ["optimize: waiting for the lock, held by pid 4242", `optimize: nothing to apply (no ${TIPS_DIR}/tips-from_alpha*.md)`]);
     assert.equal(existsSync(lock), false);
   });
 

@@ -37,11 +37,11 @@ function queueOf(ids: string[], extra: Partial<Queue["settings"]> = {}): Queue {
 }
 
 describe("run-queue state", () => {
-  it("validates a queue file and leaves ceiling optional", () => {
+  it("validates a queue file and refuses a ceiling in it", () => {
     assert.doesNotThrow(() => validateQueue(queueOf(["a"])));
     assert.throws(() => validateQueue({ ...queueOf(["A b"]) }), /not a plan file name/);
     assert.throws(() => validateQueue(queueOf(["a", "a"])), /appears twice/);
-    assert.throws(() => validateQueue(queueOf(["a"], { ceiling: 140 })), /percentage/);
+    assert.throws(() => validateQueue(queueOf(["a"], { ceiling: 90 } as Partial<Queue["settings"]>)), /settings\.ceiling is not read/);
     assert.throws(() => validateQueue({ ...queueOf([]), tickets: [{ id: "a", status: "todo" }] }), /needs `proposal`/);
     assert.throws(() => validateQueue({ settings: queueOf([]).settings, entries: [] }), /needs `settings` and `tickets`/);
     const part = queueOf(["a"]);
@@ -286,8 +286,8 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
   });
 
-  it("--ceiling overrides the queue file's ceiling", async () => {
-    const w = world(queueOf(["alpha"], { ceiling: 98 }));
+  it("--ceiling sets the run's ceiling", async () => {
+    const w = world(queueOf(["alpha"]));
     w.usage = [49.5];
     assert.equal(await new QueueRun(w.deps, { resume: false, ceiling: 50 }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 50%/);
@@ -363,11 +363,11 @@ describe("run-queue loop", () => {
     assert.equal(w.queue().tickets[0]!.status, "done");
   });
 
-  it("--ceiling and the ceiling in the queue file both apply", async () => {
-    const w = world(queueOf(["alpha"], { ceiling: 40 }));
-    w.usage = [39.5];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 40%/);
+  it("with no --ceiling the run's ceiling is 98", async () => {
+    const w = world(queueOf(["alpha"]));
+    w.usage = [97.5];
+    assert.equal(await new QueueRun(w.deps, { resume: false, plans: 1 }).run(), 3);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 98%/);
   });
 
   it("a planner that meets a user decision stops the queue before the plan check", async () => {

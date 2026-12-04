@@ -22,8 +22,6 @@ export type QueueSettings = {
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost, for the plan budget check. */
   phasePrice: number;
-  /** The share of the 7-day window, in percent, that queued plans may fill; `--ceiling` overrides it; a run needs it or `--plans`, and 98 applies with only `--plans`. */
-  ceiling?: number;
   /** A planner trial: the first ticket planned while it is pending is planned by both models, and the plan checker picks. */
   trial?: Trial;
 };
@@ -60,7 +58,7 @@ export type Carryover = { id: string; part: string };
 
 export type Queue = { settings: QueueSettings; tickets: Ticket[] };
 
-/** The share of the 7-day window queued plans fill when neither `--ceiling` nor the queue file names one. */
+/** The share of the 7-day window queued plans fill when a run gives `--plans` and no `--ceiling`. */
 export const DEFAULT_CEILING = 98;
 
 export function validCeiling(n: number): boolean {
@@ -88,7 +86,8 @@ export function validateQueue(value: unknown): Queue {
   if (!s.standingRequest?.date || !s.standingRequest?.text) fail("settings.standingRequest needs `date` and `text`");
   for (const key of ["planner", "checker"] as const) if (!s[key]?.model || !s[key]?.effort) fail(`settings.${key} needs \`model\` and \`effort\``);
   if (!(s.phasePrice > 0)) fail("settings.phasePrice must be a positive number");
-  if (s.ceiling !== undefined && !validCeiling(s.ceiling)) fail("settings.ceiling must be a percentage");
+  // The ceiling is the run's (`--ceiling`), never the queue file's, so one run's window limit cannot outlive it.
+  if ("ceiling" in s) fail("settings.ceiling is not read: give the run `--ceiling PERCENT` or `--plans N` instead");
   const ids = new Set<string>();
   for (const t of q.tickets) {
     if (!PLAN_ID.test(t.id ?? "")) fail(`ticket id \`${t.id}\` is not a plan file name`);
