@@ -19,7 +19,7 @@ export type QueueSettings = {
   reviewer: AgentSetting;
   /** The 7-day window points one phase is forecast to cost, for the whole-plan gate. */
   phaseCost: number;
-  /** The share of the 7-day window, in percent, that queued plans may fill; `--target` overrides it; 98 when absent. */
+  /** The share of the 7-day window, in percent, that queued plans may fill; `--target` overrides it; a run needs it or `--plans`, and 98 applies with only `--plans`. */
   target?: number;
   /** A planner trial: the first entry planned while it is pending is planned by both models, and the reviewer picks. */
   trial?: Trial;

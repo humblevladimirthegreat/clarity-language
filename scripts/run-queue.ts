@@ -6,9 +6,10 @@
 //   <queue>    a queue file under docs/proposals/queues/, by name (`grammar-tables`) or path
 //   --resume   clear the stop recorded on the current entry and carry on
 //   --target   the share of the 7-day window the queue may fill, for this run: the planner plans to it, and a plan
-//              whose forecast would pass it does not start. Overrides the queue file's `target`; 98 when neither.
+//              whose forecast would pass it does not start. Overrides the queue file's `target`.
+//   A run needs --plans, --target, or the queue file's `target`; with only --plans the target is 98.
 //   --plans    merge at most N plans in this run, then exit 0 before planning the next entry; no stop is recorded.
-//              Unlimited when absent. The window gates still stop the queue sooner when they would.
+//              No cap when absent (needs --target or the queue file target). The window gates still stop the queue sooner when they would.
 //
 // For each entry: make the run checkout, plan (the planner agent, with a planner trial while one is pending),
 // review the plan, gate the whole plan on the 7-day window, run each phase through `phase-exec` with the
@@ -592,6 +593,10 @@ async function main(): Promise<void> {
     process.kill(holder, "SIGTERM");
     console.log(`run-queue: asked ${name} (pid ${holder}) to stop after its running step`);
     return;
+  }
+  if (target === undefined && plans === undefined && loadQueue(file).settings.target === undefined) {
+    console.error(`run-queue: set a limit: --plans N, --target PERCENT, or a target in the queue file\n${USAGE}`);
+    process.exit(2);
   }
   if (holder && alive(holder)) {
     console.error(`run-queue: ${name} is already running, pid ${holder}`);
