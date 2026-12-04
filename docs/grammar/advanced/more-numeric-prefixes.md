@@ -171,6 +171,126 @@ The free label after the noun gives a room and then its number:
 
 Choose between the two as you do for a plain label. Use the prefix when the code is part of what the thing is, as in `zruebaxubewal`, *sample −1*. When the number is only an argument of an ordinary noun, prefer the free label after the noun.
 
+### Practice {#advanced-practice}
+
+Short drills for Advanced. Try each item before opening **Show answer**.
+
+**Setting:** a shopping mall
+
+**Review:**
+
+| English | Ageben |
+|---------|--------|
+| *Azozon* | `azozon` |
+| *Alazun* | `alazun` |
+| *Ahelan* | `ahelan` |
+| *shop* | `awahal` |
+| *ring* | `orebel` |
+| *gold* | `ugulol` |
+| *doughnut* | `ededel` |
+| *parking* | `ebahal` |
+| *cake* | `egodel` |
+| *statue* | `ezahel` |
+| *book* | `anal` |
+| *flower* | `evelal` |
+| *candle* | `agewol` |
+| *see* | `vayebel` |
+| *eat* | `vozedal` |
+| *lift* | `velunel` |
+| *steal* | `varozum` |
+
+#### English → Ageben {#advanced-english-to-ageben}
+
+**1.** *Azozon sees a twelve-part shop.*
+
+::: details Show answer
+`zazozon drabadoxawahal vayebel.`
+
+z-Azozon | d-twelve-x-shop | v-see
+:::
+
+**2.** *The ring is fifty-percent gold.*
+
+::: details Show answer
+`zorebel grazamoyoxugulol.`
+
+z-ring | g-50-percent-x-gold
+:::
+
+**3.** *Alazun eats a last doughnut.*
+
+::: details Show answer
+`zalazun druobaxededel vozedal.`
+
+z-Alazun | d-1st-from-end-x-doughnut | v-eat
+:::
+
+**4.** *Ahelan sees parking −2.*
+
+::: details Show answer
+`zahelan druedoxebahal vayebel.`
+
+z-Ahelan | d-negative-label-2-x-parking | v-see
+:::
+
+#### Ageben → English {#advanced-ageben-to-english}
+
+**1.** `zalazun dradoyezaxegodel vozedal.`
+
+::: details Show answer
+z-Alazun | d-2.5-x-cake | v-eat
+
+*Alazun eats a cake in two and a half parts.*
+:::
+
+**2.** `zahelan drabathedomomoxezahel vayebel.`
+
+::: details Show answer
+z-Ahelan | d-1,200-x-statue | v-see
+
+*Ahelan sees a 1,200-piece statue.*
+:::
+
+**3.** `zazozon drawageyazaxanal velunel.`
+
+::: details Show answer
+z-Azozon | d-five-e-three-x-book | v-lift
+
+*Azozon lifts a 5,000-part book.*
+:::
+
+**4.** `zalazun drawadoxevelal varozum.`
+
+::: details Show answer
+z-Alazun | d-magnitude-two-x-flower | v-steal
+
+*Alazun steals a flower of hundreds.* (one thing, flowers by the hundred)
+:::
+
+#### Pick one {#advanced-pick-one}
+
+**1.** *Azozon sees the last shop.* `zazozon dawahal gruobal vayebel.` or `zazozon druobaxawahal vayebel.`
+
+::: details Show answer
+`zazozon dawahal gruobal vayebel.`
+
+z-Azozon | [d-shop | g-1st-from-end] | v-see
+
+*The last shop* is one shop, the last in its row, so the rank is a free number after the noun. The prefix names a kind, *a last shop*.
+:::
+
+#### What changes {#advanced-what-changes}
+
+**1.** `zahelan drawaxagewol vayebel.` / `zahelan drawagexagewol vayebel.`
+
+::: details Show answer
+z-Ahelan | d-infinity-x-candle | v-see
+
+z-Ahelan | d-magnitude-three-x-candle | v-see
+
+With nothing after **`wa`**, the body is the essence: *the essence of candle*. With the digit `ge` after it, the body is a size: *a candle of thousands*.
+:::
+
 ## See also
 
 - The short bodies, and the shape of the word: [Numeric prefixes](/numeric-derivation)
