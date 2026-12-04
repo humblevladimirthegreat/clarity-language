@@ -27,7 +27,7 @@ import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js"
 import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
-import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, str, termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
+import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, inRange, isEmptyClaim, isOrList, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, raws, replaceTerm, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, type Range } from "./translate-helpers.js";
 import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
@@ -473,7 +473,8 @@ export class Translator {
     const holder = reading.frames.some((f) => f.key === "xFamily:holder");
     const denied = mayDenied(reading);
     for (const f of reading.frames) {
-      if (f.key === "slot:newMember" || f.key === "edge:vocative" || skip?.has(f)) continue;
+      // Row 52: a written statement act word (`yal`, `yam`, `yar`) is skipped as a call is.
+      if (f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || skip?.has(f)) continue;
       // R3-1 row 3: MAY denied (`thomam thul`) is a plain claim; the frame goes to the notes.
       if (f === denied) continue;
       // R2-1 row 1: a holder on a channel; R3-1 row 4: a holder on MAY.
@@ -544,17 +545,21 @@ export class Translator {
     if (why) return this.leave(reading, why);
     // R4a-8: a call is read through `LogEntry.addressees`, so its frame is used; a reading with only a call claims nothing.
     this.use(...reading.frames.filter((f) => f.key === "edge:vocative"));
+    // Row 52: a written statement act word is used; it goes to the notes once the reading is written.
+    const acts = reading.frames.filter(statementAct);
+    this.use(...acts);
     // R4d: linkers, topic words, tags, kept discourse hooks and polar words add no term of their own.
     const talk = talkOf(this, reading);
     this.use(...talk.used);
     // R4d-1: a topic word alone writes nothing; R4d-2, R4d-3: a bare polar word claims only its verdict, if any.
-    if (reading.frames.every((f) => f.key === "edge:vocative") && isEmptyClaim(reading.claim)) {
+    if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) {
       const parts = readingParts(reading);
       const unused = parts.filter((p) => !this.used.has(p.of));
       if (unused.length) return this.leave(reading, { construction: unused[0]!.key, key: unused[0]!.key, reason: "unused", unused: unused.map((p) => p.text) });
       const out: string[] = [];
       talkRules(this, reading, talk, out);
       this.accounting.set(reading.id, { parts, used: this.used });
+      acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
       talk.used.forEach((l) => this.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
       this.readings.push(reading.id);
       this.lines.push(`% ${reading.id}`, `on(${str(reading.id)}).`, ...out);
@@ -565,7 +570,7 @@ export class Translator {
     const frames = this.readingFrames(reading, own?.frames);
     if (frames.other) return this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
     // R4c-8: a bare sentence a channel carries to is row 1 too.
-    const carriedChannel = reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative") && !reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
+    const carriedChannel = reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f)) &&!reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
     // R4a-12 (D1): a say word over a hinge, *because*, MAY (the say rows' `data` pairs) or a contrary zone keeps the wrap
     // as data.
     const sayOver = frames.say ? [frames.hinge, frames.because, frames.may, frames.zone].filter((f): f is Frame => !!f) : [];
@@ -692,6 +697,7 @@ export class Translator {
     }
     this.accounting.set(reading.id, { parts, used: this.used });
     if (wrapped) this.wraps.set(reading.id, wrapped);
+    acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (may) this.notes.push({ reading: reading.id, frame: may });
     if (denied) this.notes.push({ reading: reading.id, frame: reading.stanceLists![0]!.inner?.[0] ?? denied });
     frames.standalone.forEach((frame) => this.notes.push({ reading: reading.id, frame }));

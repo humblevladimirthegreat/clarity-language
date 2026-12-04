@@ -14,7 +14,7 @@ import { isThenNot } from "./read-clauses.js";
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import { readingParts, type Translator } from "./translate.js";
 import { pool as poolClaim } from "./translate-conditions.js";
-import { answerable, claimTerms, name, negativeBody, str, termFrames } from "./translate-helpers.js";
+import { answerable, claimTerms, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { hookJobs } from "./translate-rows.js";
 import type { Ctx, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
@@ -221,7 +221,8 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
  * `xun` (*and then not*), "the same as `xan` with `vul` after the later clause", which the reader gives as a `u` denial
  * on the later clause's verb (`zazozon vehohel xun zazozor vowurol.`: `ehohe(z(azozo))`, `neg(owuro(z(azozo)))`). Each
  * member is row 1 (or row 2) on the outer reading's `on(Id)`; the order told is not a term. Only when the outer reading
- * has nothing but the list, and each member has a row and no frame but a first mention's. A first mention is
+ * has nothing but the list, and each member has a row and no frame but a first mention's; a written statement act word
+ * (row 52), on the outer reading and its copy on each member, is used and goes to the notes. A first mention is
  * `nm(Id, Place)` on its member's id, so two members' first mentions stay apart, and a later member's resume binds the
  * earlier member's constant. Returns whether it wrote it. The order
  * is kept as data, as row 47 keeps `while`: each `xan` step adds `then(E1, E2)` on the two members' claims
@@ -231,9 +232,9 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
   const list = outer.claim.clauses;
   const { verb, roles, predicate, details } = outer.claim;
   if (list?.kind !== "list" || list.values.series !== "a" || list.values.ending !== "n" || list.frames?.length || list.sharedDetails?.length) return false;
-  if (verb || Object.keys(roles).length || predicate.length || details.length || outer.frames.length || outer.links.length || outer.unread.length || outer.stanceLists?.length) return false;
+  if (verb || Object.keys(roles).length || predicate.length || details.length || outer.frames.some((f) => !statementAct(f)) || outer.links.length || outer.unread.length || outer.stanceLists?.length) return false;
   const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
-  if (members.length < 2 || members.some((m) => !m || m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember"))) return false;
+  if (members.length < 2 || members.some((m) => !m || m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f)))) return false;
   const id = str(outer.id);
   const out: string[] = [];
   tr.visited = [outer, ...(members as Reading[])];
@@ -247,7 +248,7 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
     }
   }
   if (!isThenNot(list.join)) thenRules(tr, members as Reading[], { reading: outer, id, subst: new Map(), asserted: false, out });
-  tr.use(list);
+  tr.use(list, ...outer.frames);
   tr.useSharedLinks();
   const parts = tr.visited.flatMap((v) => readingParts(v, v === outer));
   const unused = parts.filter((p) => !tr.used.has(p.of));
@@ -256,6 +257,7 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
     return true;
   }
   tr.accounting.set(outer.id, { parts, used: tr.used });
+  outer.frames.forEach((frame) => tr.notes.push({ reading: outer.id, frame }));
   tr.readings.push(outer.id);
   tr.lines.push(`% ${outer.id}`, `on(${id}).`, ...out);
   return true;

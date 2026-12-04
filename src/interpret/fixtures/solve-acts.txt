@@ -1,0 +1,33 @@
+# Solver fixture: a written statement act word (row 52; speech-moves.md#speech-act-beginner). `yal`, `yam` and `yar`
+# take the row their body takes, with the same lines as with no act word, and the act word goes to the notes.
+# Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# The golden reads the file as one log. ac1 to ac3: row 1. ac4, ac5: row 50, the act word on the outer reading and its
+# copy on each member. ac6 + ac7: row 41, `el` after a written `yal` withdraws ac6. translate-acts.test.ts asks them.
+
+@ ac1
+yal zazozon vowurol.
+= Azozon walks.
+
+@ ac2
+yam zazozon vehohel.
+= Azozon sits, I'd say.
+
+@ ac3
+yar zalazun vowurol.
+= Alazun walks, for now.
+
+@ ac4
+yal zazozon vehohel xan zazozor vowurol.
+= Azozon sits and then walks.
+
+@ ac5
+yal zazozon dodozel vayebel xan zalazun dabedal vayebel.
+= Azozon sees a dog and then Alazun sees popcorn.
+
+@ ac6
+zalazun veruvol.
+= Alazun runs.
+
+@ ac7
+yal el zalazun vezuvel.
+= Instead, Alazun sleeps.

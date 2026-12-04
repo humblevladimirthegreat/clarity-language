@@ -296,6 +296,18 @@ function clashPremises(model: Model, atom: string): string[] {
 const isQuestionForce = (reading: Reading): Reading["frames"] => reading.frames.filter((f) => f.family !== "force" && !questionMay(reading, f));
 
 /**
+ * The reader copies a question's act word onto each member of its clause list (`yel zazozon vehohel xan zazozor
+ * vowurol.`); the copies are stripped as the outer reading's is, so the question asks the members and the `xan` steps as
+ * the bare sequence does (row 50).
+ */
+function askedClaim(claim: Claim): Claim {
+  const list = claim.clauses;
+  if (list?.kind !== "list" || !list.members.some((m) => m.kind === "clause" && m.reading.frames.some((f) => f.family === "force"))) return claim;
+  const members = list.members.map((m) => (m.kind === "clause" ? { ...m, reading: { ...m.reading, frames: m.reading.frames.filter((f) => f.family !== "force") } } : m));
+  return { ...claim, clauses: { ...list, members } };
+}
+
+/**
  * R4b-28 (D6, knowing.md#may): a question's own MAY (`yel zazozon vabuvul thomal dalazun.`) asks whether it could be so.
  * The question runs without it, as {@link couldBe}, whichever job is called. A holder's MAY stays the holder's (R3-6).
  */
@@ -362,7 +374,7 @@ function prepare(log: Pick<Log, "readings">, question: Reading | Claim | undefin
       const construction = beyond?.construction ?? question.unread[0]!.construction;
       return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: [{ reading: question.id, construction, key: beyond?.key, reason: "noRow" }] } };
     }
-    qReading = { ...question, id: `?${question.id}`, frames };
+    qReading = { ...question, id: `?${question.id}`, frames, claim: askedClaim(question.claim) };
     isQuestion = question.frames.some((f) => f.family === "force" && f.values.ask !== undefined);
   } else if (question) {
     qReading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: question, links: [], unread: [] };

@@ -149,6 +149,12 @@ export function denied(items: readonly { slot: string }[], j: number, w: (t: str
   return [{ atom: `fits(N${j + 1},${items[j]!.slot})` }, { atom: `holds(${w(`neg(N${j + 1})`)})`, premise: w(`neg(N${j + 1})`) }];
 }
 
+/**
+ * Row 52: a written statement act word, `yal`, `yam` or `yar` (speech-moves.md#speech-act-beginner): the reading
+ * takes the row its body takes, as with no act word, and the word goes to the notes. Every other act word has no row.
+ */
+export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values.series === "a" && (f.values.ending === "l" || f.values.ending === "m" || f.values.ending === "r");
+
 /** A claim with no role, predicate, verb, detail or clause (a call alone, `yazozon.`). */
 /**
  * R4d-2: a reading a verdict can answer: a statement or a yes / no question with no frame but its act word and first
@@ -261,7 +267,7 @@ export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Fram
   const channels = reading.frames.filter((f) => f.key === "overlay:evidential:th" && !f.holderHost);
   const channel = channels[0];
   if (channels.length !== 1 || !channel || channel.inner?.length) return undefined;
-  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative");
+  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f));
   if (!rest.every((f) => f.key === "lexReading:number:th" && !f.inner?.length)) return undefined;
   return { channel, frames: new Set([channel, ...rest]) };
 }

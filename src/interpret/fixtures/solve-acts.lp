@@ -1,0 +1,112 @@
+% t:0.0 = ac1
+% t:1.0 = ac2
+% t:2.0 = ac3
+% t:3.0 = ac4
+% t:4.0 = ac5
+% t:4.1 = ac6
+% t:5.0 = ac7
+
+% Generic rules (docs/meta/solver.md).
+clash(P) :- holds(P), holds(neg(P)).
+clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P).
+holds(isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
+fired(widen, isa(X, H)) :- holds(isa(X, C)), head(C, H), switch(widen).
+used(widen, isa(X, H), isa(X, C)) :- holds(isa(X, C)), head(C, H), switch(widen).
+holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
+% A holder's view (R2-1 row 1, R2-2): one holder's views clash; two holders' never do, nor a view and your claim.
+clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
+clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
+% Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
+clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
+clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).
+% A place on a scale (D22): one place per member and scale, and a place below the top denies the top.
+clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.
+holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).
+fired(place, neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).
+used(place, neg(most(S, A)), place(S, A, N)) :- holds(place(S, A, N)), N != rk(1).
+% Say words (R2-7): the same party, part, reach and ending, allow or require against forbid; e clashes with nothing.
+clash(say(W, P, R, u, E, T)) :- holds(say(W, P, R, a, E, T)), holds(say(W, P, R, u, E, T)).
+clash(say(W, P, R, u, E, T)) :- holds(say(W, P, R, o, E, T)), holds(say(W, P, R, u, E, T)).
+clash(say(W, P, R, u, E, Q)) :- holds(say(W, P, R, a, E, T)), holds(say(W, P, R, u, E, Q)), fits(Q, T).
+clash(say(W, P, R, u, E, Q)) :- holds(say(W, P, R, o, E, T)), holds(say(W, P, R, u, E, Q)), fits(Q, T).
+clash(say(W, P, R, u, E, T, X)) :- holds(say(W, P, R, a, E, T, X)), holds(say(W, P, R, u, E, T, X)).
+clash(say(W, P, R, u, E, T, X)) :- holds(say(W, P, R, o, E, T, X)), holds(say(W, P, R, u, E, T, X)).
+clash(say(W, P, R, u, E, Q, X)) :- holds(say(W, P, R, a, E, T, X)), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
+clash(say(W, P, R, u, E, Q, X)) :- holds(say(W, P, R, o, E, T, X)), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
+% A requirement gives permission (R2-8).
+holds(say(W, P, R, a, E, T)) :- holds(say(W, P, R, o, E, T)).
+fired(requires, say(W, P, R, a, E, T)) :- holds(say(W, P, R, o, E, T)).
+used(requires, say(W, P, R, a, E, T), say(W, P, R, o, E, T)) :- holds(say(W, P, R, o, E, T)).
+holds(say(W, P, R, a, E, T, X)) :- holds(say(W, P, R, o, E, T, X)).
+fired(requires, say(W, P, R, a, E, T, X)) :- holds(say(W, P, R, o, E, T, X)).
+used(requires, say(W, P, R, a, E, T, X), say(W, P, R, o, E, T, X)) :- holds(say(W, P, R, o, E, T, X)).
+% A ban denies the matching permission (permission-consent.md#requirement).
+holds(neg(say(W, P, R, a, E, T))) :- holds(say(W, P, R, u, E, T)).
+fired(bans, neg(say(W, P, R, a, E, T))) :- holds(say(W, P, R, u, E, T)).
+used(bans, neg(say(W, P, R, a, E, T)), say(W, P, R, u, E, T)) :- holds(say(W, P, R, u, E, T)).
+holds(neg(say(W, P, R, a, E, Q))) :- holds(say(W, P, R, u, E, T)), fits(T, Q).
+fired(bans, neg(say(W, P, R, a, E, Q))) :- holds(say(W, P, R, u, E, T)), fits(T, Q).
+used(bans, neg(say(W, P, R, a, E, Q)), say(W, P, R, u, E, T)) :- holds(say(W, P, R, u, E, T)), fits(T, Q).
+holds(neg(say(W, P, R, a, E, T, X))) :- holds(say(W, P, R, u, E, T, X)).
+fired(bans, neg(say(W, P, R, a, E, T, X))) :- holds(say(W, P, R, u, E, T, X)).
+used(bans, neg(say(W, P, R, a, E, T, X)), say(W, P, R, u, E, T, X)) :- holds(say(W, P, R, u, E, T, X)).
+holds(neg(say(W, P, R, a, E, Q, X))) :- holds(say(W, P, R, u, E, T, X)), fits(T, Q).
+fired(bans, neg(say(W, P, R, a, E, Q, X))) :- holds(say(W, P, R, u, E, T, X)), fits(T, Q).
+used(bans, neg(say(W, P, R, a, E, Q, X)), say(W, P, R, u, E, T, X)) :- holds(say(W, P, R, u, E, T, X)), fits(T, Q).
+% An act against a stated ban (R2-9): data, never a clash.
+holds(against(T, say(W, P, R, u, E))) :- holds(T), holds(say(W, P, R, u, E, T)).
+fired(against, against(T, say(W, P, R, u, E))) :- holds(T), holds(say(W, P, R, u, E, T)).
+used(against, against(T, say(W, P, R, u, E)), T) :- holds(T), holds(say(W, P, R, u, E, T)).
+used(against, against(T, say(W, P, R, u, E)), say(W, P, R, u, E, T)) :- holds(T), holds(say(W, P, R, u, E, T)).
+holds(against(T, say(W, P, R, u, E))) :- holds(T), holds(say(W, P, R, u, E, Q)), fits(Q, T).
+fired(against, against(T, say(W, P, R, u, E))) :- holds(T), holds(say(W, P, R, u, E, Q)), fits(Q, T).
+used(against, against(T, say(W, P, R, u, E)), T) :- holds(T), holds(say(W, P, R, u, E, Q)), fits(Q, T).
+used(against, against(T, say(W, P, R, u, E)), say(W, P, R, u, E, Q)) :- holds(T), holds(say(W, P, R, u, E, Q)), fits(Q, T).
+holds(against(T, say(W, P, R, u, E, X))) :- holds(T), holds(say(W, P, R, u, E, T, X)).
+fired(against, against(T, say(W, P, R, u, E, X))) :- holds(T), holds(say(W, P, R, u, E, T, X)).
+used(against, against(T, say(W, P, R, u, E, X)), T) :- holds(T), holds(say(W, P, R, u, E, T, X)).
+used(against, against(T, say(W, P, R, u, E, X)), say(W, P, R, u, E, T, X)) :- holds(T), holds(say(W, P, R, u, E, T, X)).
+holds(against(T, say(W, P, R, u, E, X))) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
+fired(against, against(T, say(W, P, R, u, E, X))) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
+used(against, against(T, say(W, P, R, u, E, X)), T) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
+used(against, against(T, say(W, P, R, u, E, X)), say(W, P, R, u, E, Q, X)) :- holds(T), holds(say(W, P, R, u, E, Q, X)), fits(Q, T).
+
+% t:0.0
+on("t:0.0").
+holds(owuro(z(azozo))) :- on("t:0.0").
+fired("t:0.0",owuro(z(azozo))) :- on("t:0.0").
+% t:1.0
+on("t:1.0").
+holds(ehohe(z(azozo))) :- on("t:1.0").
+fired("t:1.0",ehohe(z(azozo))) :- on("t:1.0").
+% t:2.0
+on("t:2.0").
+holds(owuro(z(alazu))) :- on("t:2.0").
+fired("t:2.0",owuro(z(alazu))) :- on("t:2.0").
+% t:3.0
+on("t:3.0").
+holds(ehohe(z(azozo))) :- on("t:3.0").
+fired("t:3.0",ehohe(z(azozo))) :- on("t:3.0").
+holds(owuro(z(azozo))) :- on("t:3.0").
+fired("t:3.0",owuro(z(azozo))) :- on("t:3.0").
+holds(then(ehohe(z(azozo)),owuro(z(azozo)))) :- on("t:3.0").
+fired("t:3.0",then(ehohe(z(azozo)),owuro(z(azozo)))) :- on("t:3.0").
+% t:4.0
+on("t:4.0").
+holds(isa(nm("t:4.0/m0",d),odoze)) :- on("t:4.0").
+fired("t:4.0",isa(nm("t:4.0/m0",d),odoze)) :- on("t:4.0").
+holds(ayebe(z(azozo),d(nm("t:4.0/m0",d)))) :- on("t:4.0").
+fired("t:4.0",ayebe(z(azozo),d(nm("t:4.0/m0",d)))) :- on("t:4.0").
+holds(isa(nm("t:4.0/m1",d),abeda)) :- on("t:4.0").
+fired("t:4.0",isa(nm("t:4.0/m1",d),abeda)) :- on("t:4.0").
+holds(ayebe(z(alazu),d(nm("t:4.0/m1",d)))) :- on("t:4.0").
+fired("t:4.0",ayebe(z(alazu),d(nm("t:4.0/m1",d)))) :- on("t:4.0").
+holds(then(ayebe(z(azozo),d(nm("t:4.0/m0",d))),ayebe(z(alazu),d(nm("t:4.0/m1",d))))) :- on("t:4.0").
+fired("t:4.0",then(ayebe(z(azozo),d(nm("t:4.0/m0",d))),ayebe(z(alazu),d(nm("t:4.0/m1",d))))) :- on("t:4.0").
+% t:4.1
+holds(eruvo(z(alazu))) :- on("t:4.1").
+fired("t:4.1",eruvo(z(alazu))) :- on("t:4.1").
+% t:5.0
+on("t:5.0").
+holds(ezuve(z(alazu))) :- on("t:5.0").
+fired("t:5.0",ezuve(z(alazu))) :- on("t:5.0").
