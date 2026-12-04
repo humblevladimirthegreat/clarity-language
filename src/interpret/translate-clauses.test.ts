@@ -95,6 +95,46 @@ describe("translate: a clause sequence (clause-sequence.md#clause-sequence)", ()
   });
 });
 
+describe("translate: a later clause's discourse hooks (discourse-hooks.md#discourse-placements)", () => {
+  const notes = (...texts: string[]) => program(...texts).notes.map((n) => `${n.reading} ${n.frame.key}`);
+
+  it("a kept hook goes to the notes, and each clause stands", async () => {
+    const said = ["zazozon vowurol xan al zalazun vezuvel."];
+    assert.deepEqual(program(...said).left, []);
+    assert.deepEqual(notes(...said), ["t:0.0/m1 hookJob:discourse"]);
+    assert.equal(await ask(said, "yel zalazun vezuvel."), "yes");
+    assert.equal(await ask(said, "yel zazozon vowurol."), "yes");
+  });
+
+  it("a withdrawing hook links to the clause before it, which writes no rule and is no `then` step", async () => {
+    const t = program("zazozon vowurol xan el zalazun vezuvel.");
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(ezuve\(z\(alazu\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.doesNotMatch(t.program, /owuro|then\(/);
+    const said = ["zazozon vowurol xan al el zalazun vezuvel."];
+    assert.deepEqual(notes(...said), ["t:0.0/m1 hookJob:discourse", "t:0.0/m1 hookJob:discourse"]);
+    assert.equal(await ask(said, "yel zalazun vezuvel."), "yes");
+    assert.equal(await ask(said, "yel zazozon vowurol."), "unknown");
+  });
+
+  it("an excepting hook skips its named member in the clause before it", async () => {
+    const said = ["zazozon zalazun zal vewobol xan ul zalazun vewobol vul."];
+    const t = program(...said);
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(ewobo\(z\(X\)\)\) :- member\(ls\("t:0\.0\/m0",z\),X,G\), X!=alazu, on\("t:0\.0"\)\.$/m);
+    assert.equal(await ask(said, "yel zalazun vewobol."), "no");
+    assert.equal(await ask(said, "yel zazozon vewobol."), "yes");
+    assert.equal(await ask(["zuvayal vowurol xan ul zalazun vowurol vul."], "yel zalazun vowurol."), "no");
+  });
+
+  it("after a linker, each hook of a run does its job", async () => {
+    const said = ["zazozon vowurol. xahom al el zalazun vezuvel."];
+    assert.deepEqual(program(...said).left, []);
+    assert.equal(await ask(said, "yel zalazun vezuvel."), "yes");
+    assert.equal(await ask(said, "yel zazozon vowurol."), "unknown");
+  });
+});
+
 describe("translate: list ids, keyed by the reading that holds the list", () => {
   it("a list in a content clause is not the outer list", async () => {
     const said = ["zodozel zogozel zal vanam darl zar vowurol."];

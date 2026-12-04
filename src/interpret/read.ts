@@ -39,7 +39,7 @@ import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
-import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying } from "./read-terms.js";
+import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying } from "./read-terms.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -505,6 +505,10 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const joins = coord.links.map((l) => l.join);
       const join = joins[joins.length - 1];
       const terms: Term[] = readings.map((reading) => ({ kind: "clause", reading }));
+      // A later clause's hook that points back links to the clause before it in the list (discourse-hooks.md#discourse-placements).
+      readings.forEach((r, i) => {
+        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0])) l.to = readings[i - 1]!.id;
+      });
       // `xun` denies the clause after it (clause-sequence.md#clause-sequence).
       for (const l of coord.links) if (l.clause && isThenNot(l.join)) denyThenNot(readings[members.indexOf(l.clause)]!, l.join, here);
       // A standalone join (no first clause) is one part with the join and its members.

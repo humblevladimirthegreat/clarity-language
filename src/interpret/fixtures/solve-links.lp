@@ -58,8 +58,13 @@
 % t:24.3 = lk36
 % t:24.4 = lk44
 % t:24.5 = lk45
-% t:24.6 = lk41
-% t:24.7 = lk41
+% t:24.6 = lk46
+% t:24.7 = lk47
+% t:24.8 = lk48
+% t:24.9 = lk49
+% t:24.10 = lk49
+% t:24.11 = lk41
+% t:24.12 = lk41
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -400,12 +405,43 @@ holds(ozeda(z(azozo),d(nm("t:24.5",d2)))) :- on("t:24.5").
 fired("t:24.5",ozeda(z(azozo),d(nm("t:24.5",d2)))) :- on("t:24.5").
 % t:24.6
 on("t:24.6").
-holds(view(notional("t:24.6"),owuro(z(azozo)))) :- on("t:24.6").
-fired("t:24.6",view(notional("t:24.6"),owuro(z(azozo)))) :- on("t:24.6").
+holds(owuro(z(azozo))) :- on("t:24.6").
+fired("t:24.6",owuro(z(azozo))) :- on("t:24.6").
+holds(ezuve(z(alazu))) :- on("t:24.6").
+fired("t:24.6",ezuve(z(alazu))) :- on("t:24.6").
+holds(then(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.6").
+fired("t:24.6",then(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.6").
 % t:24.7
 on("t:24.7").
-holds(view(notional("t:24.6"),ehohe(z(azozo)))) :- on("t:24.7").
-fired("t:24.7",view(notional("t:24.6"),ehohe(z(azozo)))) :- on("t:24.7").
+holds(ezuve(z(alazu))) :- on("t:24.7").
+fired("t:24.7",ezuve(z(alazu))) :- on("t:24.7").
+% t:24.8
+on("t:24.8").
+holds(ewobo(z(ls("t:24.8/m0",z)))) :- on("t:24.8").
+fired("t:24.8",ewobo(z(ls("t:24.8/m0",z)))) :- on("t:24.8").
+holds(ewobo(z(X))) :- member(ls("t:24.8/m0",z),X,G), X!=alazu, on("t:24.8").
+fired("t:24.8",ewobo(z(X))) :- member(ls("t:24.8/m0",z),X,G), X!=alazu, on("t:24.8").
+holds(neg(ewobo(z(alazu)))) :- on("t:24.8").
+fired("t:24.8",neg(ewobo(z(alazu)))) :- on("t:24.8").
+holds(then(ewobo(z(ls("t:24.8/m0",z))),act(ls("t:24.8/m1",v),z(alazu)))) :- on("t:24.8").
+fired("t:24.8",then(ewobo(z(ls("t:24.8/m0",z))),act(ls("t:24.8/m1",v),z(alazu)))) :- on("t:24.8").
+% t:24.9
+holds(owuro(z(azozo))) :- on("t:24.9").
+fired("t:24.9",owuro(z(azozo))) :- on("t:24.9").
+% t:24.10
+on("t:24.10").
+holds(ezuve(z(alazu))) :- on("t:24.10").
+fired("t:24.10",ezuve(z(alazu))) :- on("t:24.10").
+holds(cause(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.10").
+fired("t:24.10",cause(owuro(z(azozo)),ezuve(z(alazu)))) :- on("t:24.10").
+% t:24.11
+on("t:24.11").
+holds(view(notional("t:24.11"),owuro(z(azozo)))) :- on("t:24.11").
+fired("t:24.11",view(notional("t:24.11"),owuro(z(azozo)))) :- on("t:24.11").
+% t:24.12
+on("t:24.12").
+holds(view(notional("t:24.11"),ehohe(z(azozo)))) :- on("t:24.12").
+fired("t:24.12",view(notional("t:24.11"),ehohe(z(azozo)))) :- on("t:24.12").
 
 % Members, from claimMemberLists().
 member(ls("t:8.0",z),odoze,1).
@@ -414,3 +450,5 @@ member(ls("t:23.1",z),azozo,1).
 member(ls("t:23.1",z),alazu,2).
 member(ls("t:24.3",z),azozo,1).
 member(ls("t:24.3",z),alazu,2).
+member(ls("t:24.8/m0",z),azozo,1).
+member(ls("t:24.8/m0",z),alazu,2).

@@ -26,9 +26,17 @@ const WITHDRAW_HOOKS = hookJobs("withdraw");
 /** O-3: the discourse hooks, by job, that state an exception to the claim they point to. */
 const EXCEPT_HOOKS = hookJobs("except");
 
+/**
+ * A discourse hook: at a sentence's front (`edge:hook`), or after a clause join or a sentence linker
+ * (`hookJob:discourse`). Each does its own job in any place (discourse-hooks.md#discourse-placements).
+ */
+export function discourseHook(l: Link): boolean {
+  return (l.key === "edge:hook" || l.key === "hookJob:discourse") && l.kind === "discourse";
+}
+
 /** For talk(): whether `l` is a withdrawing or excepting hook that points back; a withdrawal names its reading in `out`. */
 export function pointBack(l: Link, out: Talk): boolean {
-  if (l.key !== "edge:hook" || l.kind !== "discourse" || !l.to) return false;
+  if (!discourseHook(l) || !l.to) return false;
   const job = l.values?.job ?? "";
   if (WITHDRAW_HOOKS.has(job)) out.withdraws = l.to;
   return WITHDRAW_HOOKS.has(job) || EXCEPT_HOOKS.has(job);
@@ -50,7 +58,7 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
   const roles = (["z", "d", "b"] as const).filter((r) => claim.roles[r] === list);
   const out: string[] = [];
   for (const r of tr.byId.values()) {
-    if (!r.links.some((l) => l.key === "edge:hook" && l.to === prior && EXCEPT_HOOKS.has(l.values?.job ?? ""))) continue;
+    if (!r.links.some((l) => discourseHook(l) && l.to === prior && EXCEPT_HOOKS.has(l.values?.job ?? ""))) continue;
     for (const role of roles) {
       const t = r.claim.roles[role];
       for (const m of t?.kind === "list" ? t.members : t ? [t] : []) {
@@ -133,7 +141,7 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
     if (l.key === "unit:linker" || l.key === "body:topicMarker" || l.key === "slot:tag") {
       out.used.push(l);
       if (l.key === "unit:linker" && l.values?.gloss === "therefore" && l.to) out.therefore = l.to;
-    } else if (l.key === "edge:hook" && l.kind === "discourse" && (KEPT_HOOKS.has(l.values?.job ?? "") || pointBack(l, out))) out.used.push(l);
+    } else if (discourseHook(l) && (KEPT_HOOKS.has(l.values?.job ?? "") || pointBack(l, out))) out.used.push(l);
     else if (l.key === "edge:polar") {
       const series = l.values?.series;
       if (!series) continue;
@@ -224,9 +232,11 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
  * has nothing but the list, and each member has a row and no frame but a first mention's; a written statement act word
  * (row 52), on the outer reading and its copy on each member, is used and goes to the notes. A first mention is
  * `nm(Id, Place)` on its member's id, so two members' first mentions stay apart, and a later member's resume binds the
- * earlier member's constant. Returns whether it wrote it. The order
- * is kept as data, as row 47 keeps `while`: each `xan` step adds `then(E1, E2)` on the two members' claims
- * ({@link thenRules}); a `xun` list adds none.
+ * earlier member's constant. Row 51: a later member's discourse hooks each do their job, as at the front; a withdrawing
+ * hook (`el`, `em`, `ur`) leaves out the member before it, its rules and its `then` steps, and an excepting hook
+ * (`ul`, `um`) skips its named members in that member's list or universal ({@link excepted}). Returns whether it wrote
+ * it. The order is kept as data, as row 47 keeps `while`: each `xan` step adds `then(E1, E2)` on the two members'
+ * claims ({@link thenRules}); a `xun` list adds none.
  */
 export function clauseSequence(tr: Translator, outer: Reading): boolean {
   const list = outer.claim.clauses;
@@ -238,16 +248,29 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
   const id = str(outer.id);
   const out: string[] = [];
   tr.visited = [outer, ...(members as Reading[])];
+  // Row 51: a later clause's discourse hooks, each by its own job as at the front (rows 37, 41, 42). A withdrawing hook
+  // takes back the clause before it: that member's rules are not written, and it is no `then` step.
+  const hooks = (members as Reading[]).map((m) => {
+    const talk: Talk = { used: [] };
+    for (const l of m.links) if (discourseHook(l) && (KEPT_HOOKS.has(l.values?.job ?? "") || pointBack(l, talk))) talk.used.push(l);
+    return talk;
+  });
+  const gone = new Set<ReadingId>();
+  for (const talk of hooks) {
+    tr.use(...talk.used);
+    if (talk.withdraws && members.some((m) => m!.id === talk.withdraws)) gone.add(talk.withdraws);
+    else if (talk.withdraws) tr.withdrawn.add(talk.withdraws);
+  }
   for (const member of members as Reading[]) {
     for (const f of member.frames) if (f.hosted) tr.newMembers.add(f.hosted);
     tr.use(...member.frames);
-    const ok = tr.body(member, tr.readingFrames(member), { reading: member, id, subst: new Map(), asserted: true, out });
+    const ok = tr.body(member, tr.readingFrames(member), { reading: member, id, subst: new Map(), asserted: true, out: gone.has(member.id) ? [] : out });
     if (ok !== true) {
       tr.leave(outer, ok);
       return true;
     }
   }
-  if (!isThenNot(list.join)) thenRules(tr, members as Reading[], { reading: outer, id, subst: new Map(), asserted: false, out });
+  if (!isThenNot(list.join)) thenRules(tr, members as Reading[], { reading: outer, id, subst: new Map(), asserted: false, out }, gone);
   tr.use(list, ...outer.frames);
   tr.useSharedLinks();
   const parts = tr.visited.flatMap((v) => readingParts(v, v === outer));
@@ -258,6 +281,7 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
   }
   tr.accounting.set(outer.id, { parts, used: tr.used });
   outer.frames.forEach((frame) => tr.notes.push({ reading: outer.id, frame }));
+  hooks.forEach((talk, i) => talk.used.forEach((l) => tr.notes.push({ reading: members[i]!.id, frame: { ...l, construction: l.key } })));
   tr.readings.push(outer.id);
   tr.lines.push(`% ${outer.id}`, `on(${id}).`, ...out);
   return true;
@@ -266,9 +290,10 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
 /**
  * Row 50's order (clause-sequence.md#clause-sequence): for each `xan` step, `holds(then(E1, E2)) :- on(Id).`, E1 and E2
  * the two members' claims as row 1 writes them (`zazozon vehohel xan zazozor vowurol.`:
- * `then(ehohe(z(azozo)),owuro(z(azozo)))`), kept apart from `while` and `cause`.
+ * `then(ehohe(z(azozo)),owuro(z(azozo)))`), kept apart from `while` and `cause`. A step with a withdrawn member in
+ * `gone` (row 51) is not written.
  */
-export function thenRules(tr: Translator, members: readonly Reading[], ctx: Ctx): void {
-  const terms = members.map((m) => tr.claim(m.claim, { ...ctx, reading: m }));
-  for (let i = 1; i < terms.length; i++) tr.rule(ctx, `then(${terms[i - 1]},${terms[i]})`, []);
+export function thenRules(tr: Translator, members: readonly Reading[], ctx: Ctx, gone: ReadonlySet<ReadingId> = new Set()): void {
+  const terms = members.map((m) => (gone.has(m.id) ? undefined : tr.claim(m.claim, { ...ctx, reading: m })));
+  for (let i = 1; i < terms.length; i++) if (terms[i - 1] && terms[i]) tr.rule(ctx, `then(${terms[i - 1]},${terms[i]})`, []);
 }

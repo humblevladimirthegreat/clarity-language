@@ -207,9 +207,14 @@ export function prevTo(here: Here): Partial<Link> {
  */
 const PRIOR_CLAIM_HOOKS = new Set(["el", "em", "ul", "um"]);
 
+/** Whether a discourse hook points to the claim before it ({@link PRIOR_CLAIM_HOOKS}, or any `-r` hook). */
+export function pointsBack(word: LexWord | undefined): boolean {
+  const form = word?.family.kind === "hook" ? word.family.form : "";
+  return word?.ending === "r" || PRIOR_CLAIM_HOOKS.has(form);
+}
+
 export function discourseTo(word: LexWord, here: Here): Partial<Link> {
-  const form = word.family.kind === "hook" ? word.family.form : "";
-  return word.ending === "r" || PRIOR_CLAIM_HOOKS.has(form) ? prevTo(here) : {};
+  return pointsBack(word) ? prevTo(here) : {};
 }
 
 export function addDetails(term: Term, details: Detail[]): void {

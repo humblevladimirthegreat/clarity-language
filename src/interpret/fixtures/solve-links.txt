@@ -180,6 +180,26 @@ zazozon vowurol veruvol vam.
 zazozon dabedal vugudol daledel vozedal val.
 = Azozon cooks popcorn and eats an apple.
 
+# A later clause's discourse hooks (row 51; discourse-hooks.md#discourse-placements): each does its job as at the front.
+# lk46, a kept hook is a note; lk47, `el` in a run withdraws the clause before it, which writes no rule and no `then`
+# step; lk48, `ul` skips Alazun in the clause before it; lk49, a run after a linker.
+
+@ lk46
+zazozon vowurol xan al zalazun vezuvel.
+= Azozon walks, and then additionally Alazun sleeps.
+
+@ lk47
+zazozon vowurol xan al el zalazun vezuvel.
+= Azozon walks, and then additionally, instead, Alazun sleeps.
+
+@ lk48
+zazozon zalazun zal vewobol xan ul zalazun vewobol vul.
+= Azozon and Alazun fly, and then except Alazun doesn't fly.
+
+@ lk49
+zazozon vowurol. xahom al el zalazun vezuvel.
+= Azozon walks. Therefore, additionally, instead, Alazun sleeps.
+
 # NOTIONAL (R4d decision O-6, decision 4; notional.md#notional-as-if-framing): lk41, the imagined scene and the bare
 # sentence it carries to are each view(notional(Id), T), Id the stated reading's, never your claim, so *does Azozon sit?*
 # is unknown.
