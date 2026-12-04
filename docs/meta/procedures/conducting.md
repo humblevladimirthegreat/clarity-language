@@ -53,7 +53,7 @@ The plan's **Open decisions** hold the first two classes; the proposal's hold on
 - **Weaker checks.** It loosens a test, adds to an allowlist, turns off a lint rule, or leaves out a coverage row to get the tree green.
 - **Process.** It changes a procedure page, an agent file, or this policy in a way the plan does not spell out.
 - **Public surface.** It changes a public URL or redirect, a sidebar group or a page name, or starts a deploy.
-- **Spending.** It runs a paid eval or would make a run fail its [phase budget check](runs.md#usage-gate).
+- **Spending.** It runs a paid eval or would make a run fail its [phase budget check](runs.md#phase-budget-check).
 - **Scope.** It drops a proposal item or a teaching section, rather than deferring it.
 
 **Review later** decisions:

@@ -150,7 +150,7 @@ export function planBudgetCheck(used: number, phases: number, settings: Limits):
   return { fits: false, forecast, room: Math.max(0, Math.floor((settings.ceiling - used) / settings.phasePrice)) };
 }
 
-/** The per-phase limit of the phase budget check (docs/meta/procedures/runs.md#usage-gate). */
+/** The per-phase limit of the phase budget check (docs/meta/procedures/runs.md#phase-budget-check). */
 export const PHASE_LIMIT = 99;
 
 function median(values: number[]): number {
