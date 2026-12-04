@@ -290,6 +290,18 @@ export const grammar = {
         quote: "A sake word or a feeling word under a holder gives the holder's stake and the holder's feeling",
       },
     },
+    {
+      // Row 59: a holder whose seam word is right before `thezem` (marked `values.reach: "expectation"` when the reading
+      // copies its scope) takes only the hinge's expectation; the event and the obstacle stay your claim. A holder
+      // elsewhere in the clause wraps all three, as the holder's view over a hinge does.
+      over: "holder",
+      under: "hinge.although",
+      rules: [{ head: "holds(view(H, although(Cond, Out)))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
+      cite: {
+        anchor: "holder.md#what-the-holder-covers",
+        quote: "a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation",
+      },
+    },
     { over: "holder", under: "mirative", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "contrary", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "ability", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
@@ -377,13 +389,13 @@ export const grammar = {
       },
       {
         anchor: "holder.md#what-the-holder-covers",
-        quote: "a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation",
-        why: "no field states it: no field names the part of a hinge member (the expectation) a holder right before it takes",
+        quote: "a dependent with its own seam word switches holder for that sentence only",
+        why: "no field states it: the family's `carries` has no field for where a carried holder stops (a dependent's own seam word)",
       },
       {
         anchor: "holder.md#what-the-holder-covers",
-        quote: "a dependent with its own seam word switches holder for that sentence only",
-        why: "no field states it: the family's `carries` has no field for where a carried holder stops (a dependent's own seam word)",
+        quote: "a holder right before the [*although* hinge](/dependents#hinges) `thezem` gives the holder only the hinge's expectation",
+        why: "the `holder` × `hinge.although` pair exception states its rules, but a pair exception runs no witness (translate-although.test.ts checks the row)",
       },
     ],
   },

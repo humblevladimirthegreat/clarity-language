@@ -322,6 +322,13 @@ export function copyScope(reading: Reading, scope: ClauseScope | undefined, tabl
     byScope.set(frame, copy);
     reading.frames.push(copy);
   }
+  // Row 59 (holder.md#what-the-holder-covers): a holder whose seam word is right before the *although* hinge `thezem`
+  // takes only the hinge's expectation.
+  const copies = [...byScope.values()];
+  for (const h of copies) {
+    const next = (h.words[0]?.at ?? -2) + 1;
+    if (h.family === "holder" && copies.some((f) => f.family === "hinge" && f.values.gloss === "although" && f.words[0]?.at === next)) h.values.reach = "expectation";
+  }
   for (const o of scope.order) reading.order.push({ over: byScope.get(o.over)!, under: byScope.get(o.under)!, kind: o.kind, anchors: o.anchors });
   for (const u of scope.unordered) reading.unordered.push([byScope.get(u.frames[0])!, byScope.get(u.frames[1])!]);
   return [...byScope.values()];

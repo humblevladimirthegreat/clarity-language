@@ -12,13 +12,14 @@ export const grammar = {
       underForce: { anchor: "causation.md#if" },
       textCites: [{ cites: [{ anchor: "dependents.md#hinges" }] }, { cites: [{ anchor: "stand-in-vowels.md#stand-in-back" }], except: ["binder"] }],
       // The members a pair exception tells apart: *if* (`thohem`, rows 5 to 7), *only if* (`thebem`, row 6), *iff*
-      // (rows 5 and 6) and *because* (`thahum`, row 10). A hinge's member is the one its gloss names (`iff.enough` is
+      // (rows 5 and 6), *because* (`thahum`, row 10) and *although* (`thezem`, row 59). A hinge's member is the one its gloss names (`iff.enough` is
       // *iff*, `because.fault` is *because*).
       members: [
         { id: "if", anchor: "causation.md#if" },
         { id: "only-if", anchor: "causation.md#only-if" },
         { id: "iff", anchor: "causation.md#only-if" },
         { id: "because", anchor: "because-and-iff.md#choosing-a-hinge" },
+        { id: "although", anchor: "dependents.md#hinges" },
       ],
       forms: [
         { key: "overlay:clause_hinge:th", reach: "clause", anchor: "causation.md#if" },

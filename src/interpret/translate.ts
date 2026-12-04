@@ -34,6 +34,7 @@ import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
 import { viewClashes, viewWrap } from "./translate-rows.js";
 import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
+import { although, althoughAlone, expectationHolder } from "./translate-although.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -489,6 +490,8 @@ export class Translator {
       else if (f.key === "wordFamily:say" && !out.say) out.say = f;
       // R2-1 rows 5 to 8: *because* and its fault and share endings; row 9: contrary to.
       else if (HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values.gloss ?? "") && !out.because) out.because = f;
+      // Row 59: *although* (dependents.md#hinges).
+      else if (HINGE_KEYS.has(f.key) && f.values.gloss === "although" && !out.although) out.although = f;
       else if (f.key === "hookJob:zone" && !out.zone) out.zone = f;
       // R4d decision O-6: NOTIONAL wraps the claim (notional.md#notional-as-if-framing).
       else if (f.key === "overlay:notional:th" && !out.notional) out.notional = f;
@@ -600,6 +603,8 @@ export class Translator {
     // R4b-15 (D14, R4e decision 3): with a hinge. One of these at a time.
     const zoneOk = !(frames.mayHost || frames.likely || frames.holder || frames.say) && [frames.may, frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length <= 1;
     if (frames.zone && !zoneOk) return this.leave(reading, { construction: "frameCombination", reason: "noRow" });
+    // Row 59: *although* beside a holder only.
+    if (frames.although && !althoughAlone(frames)) return this.leave(reading, { construction: frames.although.construction, key: frames.although.key, reason: "noRow" });
     for (const f of reading.frames) {
       if (f.key !== "slot:newMember") continue;
       this.use(f);
@@ -654,7 +659,8 @@ export class Translator {
       ctx.wrap = wrapped;
       // Everything in a held clause is the holder's (holder.md#what-the-holder-covers): a new noun is its kind, and an
       // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
-      ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? "held" : false;
+      // Row 59: a holder right before `thezem` takes only the hinge's expectation, so the clause stays your claim.
+      ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? (expectationHolder(frames) ? true : "held") : false;
       // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor.
       // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order.
       const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && pair(frames.hinge, frames.say).rule === "rules" && !frames.universal;
@@ -753,7 +759,7 @@ export class Translator {
     // R4b-7 (D12): *because* with an *or* list in its outcome, alone. Holders row 4: an *or* list in a plain view, with
     // no seam MAY.
     const becauseOr = !!frames.because && !(frames.may || frames.restrictor || frames.hinge || becauseDenied(reading));
-    if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.zone || (ctx.wrap && !plainView(ctx.wrap)) || frames.mayHost || ctx.deny || frames.likely))) return noRow(`joinSeries:${ors[0]!.values.series}`);
+    if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.although || frames.zone || (ctx.wrap && !plainView(ctx.wrap)) || frames.mayHost || ctx.deny || frames.likely))) return noRow(`joinSeries:${ors[0]!.values.series}`);
     if (ctx.deny && denial) return noRow("joinSeries:u");
     // R3-1 row 5: MAY over an or list gates it, as over a hinge.
     if (ors.length && frames.may) [ctx.choice, mayOver] = [false, "gate"];
@@ -846,6 +852,7 @@ export class Translator {
     const lit = (h: { text: string; sign: number }): string => (h.sign < 0 ? `neg(${h.text})` : h.text);
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
+    if (frames.although) return although(this, reading, frames, heads, body, ctx);
     // Row 14's zone, outside MAY's choice. A say-word zone only on a plain claim or beside MAY (R4b-9); on a universal
     // only a closed `zual` (R4b-12, R4b-13).
     const zone = frames.zone ? zoneOf(this, reading, frames.zone, { ...ctx, choice: false }) : undefined;
