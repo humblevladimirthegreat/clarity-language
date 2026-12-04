@@ -296,17 +296,7 @@ This `e` is the same `e` that ends a root, as its [tail](/root-tails#root-tails)
 <a id="single-item-phrase"></a>
 <!-- Agent summary: a join can close a list of one item, or of none, and still comes last; the number of items before it = its arity. List (2+): ordinary *and* / *or*. Single-item (1): closed `-l` = that item is the whole list, *just X*, also *just* as *merely* (`zazozon zal`; `zazozon dogozel dal vayebel.` = sees just a cat); open `-m` leaves room for others, *X, for one* (`zazozon zam`). Standalone (0): the join fills its role with no items: `dal` = *nothing*, `bal` = *nobody* (`zazozon dal vayebel.`, `zazozon vezuyol bal.`); open `-m` adds *as far as I know* (`zazozon dam vayebel.`). Right after a word that takes a `bl-` partner, a standalone join is that whole partner and takes `bl-` too (`zazozon vowurol hewem blal.` = walks like nobody); with plain `b` it would be the one who receives. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 4 (src/grammar/joins/lists.ts)
-form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+rows: 3 (src/grammar/joins/lists.ts)
 row sentence.dCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(d {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
@@ -320,10 +310,6 @@ row sentence.vpCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(v {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   accept: zazozon val.
-row slot.boundJoin | word | allowed
-  slot: b {parser.JOIN_SERIES}
-  reads: structure | key slot:boundJoin
-  accept: zazozon vowurol hewem blal.
 -->
 
 A join can close a list of one item, or of none, and it still comes last, so a join after one item can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**, and the table gives the reading for each.

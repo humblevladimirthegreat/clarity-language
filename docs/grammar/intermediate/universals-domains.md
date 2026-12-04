@@ -37,12 +37,14 @@ row shared.kind | partner | allowed
   partner: before {parser.KIND_SERIES} [required, adjacent]
   at: afterListJoin
   reads: link | key shared:kind
+  also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
   slot: g
   partner: before {parser.KIND_SERIES} [forbidden, adjacent]
   at: afterListJoin
   predicate: enforceShared (kept as code)
+  also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
   reject: zual gogozelx vezuvel.
 row scope.joinSeries.u.kind | partner | allowed
@@ -190,13 +192,18 @@ Two English forms close to *every* are said another way. Free-choice *any cat wi
 ### The kind itself (`zuan`) {#kind-reference}
 <!-- Agent summary: the kind itself = `zuan` + the kind after it on `/ɡ/` (`zuan gedozel gedozem.` = the dodo is extinct; `zar duan gamowol vebuyom.`): neither one member nor every member, one individual (`-n` as on a person's name). Verb and adjectives stay singular; kind word takes no `-x`; a further `/ɡ/` = property claim, never *there is …*. Test: could one member have the property? No (rare, extinct, invented) → `zuan` (`zuan guwozul guyazum.`); yes (sleepy) → `zual` / `zuam` (`zuam guwozul guzemel.`). Table: `zual gogozel` every cat, no exceptions; `zuam gogozel` cats in general; `zuan gogozel` the cat as a species; `zual gogozel` + collective `-x` on the verb = all the cats together; `zual gogozel zul` = not every cat. A cause or condition on a `zuan` clause is about the kind, not each member. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 1 (src/grammar/joins/universals.ts)
+rows: 2 (src/grammar/joins/universals.ts)
 form ua = (no English) | no job | no inventory row
 row reading.kind | partner | allowed
   slot: root ua -n
   partner: after g [required, adjacent]
   reads: structure | key reading:kind
   accept: zuan gedozel gedozem.
+row pluralKindReference | predicate | closed | rejects pluralKindReference
+  predicate: enforceKindSingular (kept as code)
+  decision: design-decisions.md#general-claims
+  accept: zuan gogozel vezuvel.
+  reject: zuan gogozel vezuvelx.
 -->
 
 English *the dodo is extinct* and *someone invented the megaphone* are not about any one dodo or megaphone, or about every one. They are about the **kind**: the one thing that lasts while its members come and go. Write **`zuan`** and put the kind after it on `/ɡ/`, as you do after `zual`. The `-n` names the kind the way it names a person: one individual, not a set of members.

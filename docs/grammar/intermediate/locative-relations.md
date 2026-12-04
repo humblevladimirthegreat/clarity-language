@@ -42,6 +42,23 @@ row sentence.boundJoinTail.JoinB | placement | allowed
   accept: zugedal gan bluwedal bal.
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/joins/lists.ts)
+form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+row slot.boundJoin | word | allowed
+  slot: b {parser.JOIN_SERIES}
+  reads: structure | key slot:boundJoin
+  accept: zazozon vowurol hewem blal.
+-->
 
 English says where someone is or moves with small words such as *in*, *from*, *toward*, and *between*. The everyday ones, *in* / *on* / *at* / *from* / *toward* / *through* / *out of*, are [extra-noun hooks](/extra-noun-hooks#extra-noun-intermediate): a hook, then the landmark in a `/b/` word. *Between*, *across*, and *around* each need a root instead, with the landmark after it.
 
