@@ -1,0 +1,11 @@
+# Solver fixture: an attitude or speech manner on your claim (row 54; feelings.md#speaker-attitude, speech-manner.md#speech-manner).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# Each is row 1, the attitude in the notes: ? zazozon vowurol. -> yes because each.
+
+@ at1
+zazozon theguyom vowurol.
+= Hopefully Azozon is walking.
+
+@ at2
+thagebem zazozon vowurol.
+= To be clear, Azozon walks.

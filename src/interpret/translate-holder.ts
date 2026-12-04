@@ -1,0 +1,70 @@
+// The frames a row writes to the notes and never into the term, beside a holder or on your own claim: each has a slot in
+// `Frames`, which frames it takes, and when the reading has a row with it (else the frame is the reading's `other`).
+// Row 53: another channel inside a holder's view (holder.md#what-the-holder-covers). Row 54: an attitude or speech manner
+// on your claim (feelings.md#speaker-attitude, speech-manner.md#speech-manner). Row 55: that attitude over a holder.
+import { readingPair } from "./translate-pairs.js";
+import type { Frames } from "./translate-types.js";
+import type { Frame, Reading } from "./types.js";
+
+export type NoteSlot = "heldChannel" | "attitude";
+
+type NoteRow = {
+  slot: NoteSlot;
+  /** Whether the frame goes to this slot; `holder` is whether the reading has a seam word. */
+  takes: (f: Frame, holder: boolean) => boolean;
+  /** Whether the reading has a row with the frame in this slot. */
+  fits: (reading: Reading, frames: Frames, f: Frame) => boolean;
+};
+
+/** Whether every slot of `frames` is empty but the ones named. */
+function only(frames: Frames, keep: readonly (keyof Frames)[]): boolean {
+  return Object.entries(frames).every(([k, v]) => keep.includes(k as keyof Frames) || (k === "standalone" ? !(v as Frame[]).length : !v));
+}
+
+const NOTE_ROWS: NoteRow[] = [
+  {
+    // Row 53: a channel that is not the seam word, with no grounds after its `blarl` (a hosted stand-in, as `groundsOf`
+    // reads one): how the holder knows.
+    slot: "heldChannel",
+    takes: (f, holder) => holder && f.key === "overlay:evidential:th" && !f.holderHost && !f.inner?.length && (!f.hosted || f.hosted.kind === "thing"),
+    fits: (reading, frames, f) =>
+      !!frames.holder &&
+      !!frames.channel &&
+      readingPair(reading, frames, frames.holder, f).rule === "composes" &&
+      readingPair(reading, frames, frames.channel, f).rule === "data",
+  },
+  {
+    // Rows 54 and 55: your attitude or speech manner, alone or over a holder whose seam word is a channel.
+    slot: "attitude",
+    takes: (f) => f.key === "slot:th",
+    fits: (reading, frames, f) =>
+      frames.holder
+        ? !!frames.channel && only(frames, ["attitude", "holder", "channel"]) && readingPair(reading, frames, f, frames.holder).rule === "composes"
+        : only(frames, ["attitude"]) && !reading.links.some((l) => l.kind === "carriedFrame"),
+  },
+];
+
+/** Put `f` in its note slot, if it has one free; true when it did. */
+export function takeNoteSlot(frames: Frames, f: Frame, holder: boolean): boolean {
+  const row = NOTE_ROWS.find((r) => r.takes(f, holder) && !frames[r.slot]);
+  if (row) frames[row.slot] = f;
+  return !!row;
+}
+
+/**
+ * Empty each note slot whose row does not fit (each of them with `withNotes` false), its frame then the reading's
+ * `other` when it comes first in the reading.
+ */
+export function settleNoteSlots(reading: Reading, frames: Frames, withNotes: boolean): void {
+  for (const row of NOTE_ROWS) {
+    const f = frames[row.slot];
+    if (!f || (withNotes && row.fits(reading, frames, f))) continue;
+    delete frames[row.slot];
+    frames.other = reading.frames.find((x) => x === f || x === frames.other);
+  }
+}
+
+/** The frames in note slots, for the notes and the used parts. */
+export function noteFrames(frames: Frames): Frame[] {
+  return NOTE_ROWS.map((r) => frames[r.slot]).filter((f): f is Frame => !!f);
+}

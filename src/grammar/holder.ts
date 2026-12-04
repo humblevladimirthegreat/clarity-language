@@ -237,7 +237,9 @@ export const grammar = {
       inShortReply: "dropped",
       asks: true,
       wrap: [{ kind: "view", premises: "wrapped" }],
-      composesWith: ["force", "polarity", "hinge", "binder", "occasion", "say"],
+      // Another channel is how the holder knows, and an attitude is still yours (holder.md#what-the-holder-covers): each
+      // goes to the notes.
+      composesWith: ["force", "polarity", "hinge", "binder", "occasion", "say", "stance.channel", "attitude"],
     },
   ],
   pairExceptions: [
@@ -268,12 +270,6 @@ export const grammar = {
     },
     {
       over: "holder",
-      under: "stance.channel",
-      rules: "noRow",
-      cite: { anchor: "holder.md#what-the-holder-covers", quote: "The seam word is how you know, and the other channel is how Azozon knows" },
-    },
-    {
-      over: "holder",
       under: "intention",
       rules: "noRow",
       cite: { anchor: "holder.md#holder-plans-and-motives", quote: "With a seam word in the clause, the plan is the holder's" },
@@ -287,12 +283,6 @@ export const grammar = {
         quote: "A sake word or a feeling word under a holder gives the holder's stake and the holder's feeling",
       },
     },
-    {
-      over: "attitude",
-      under: "holder",
-      rules: "noRow",
-      cite: { anchor: "holder.md#what-the-holder-covers", quote: "`theguyom` hopefully is still your hope" },
-    },
     { over: "holder", under: "mirative", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "contrary", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "ability", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
@@ -300,16 +290,23 @@ export const grammar = {
     { over: "holder", under: "residue", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     {
       // The seam word over a frame the holder owns (the scope stage's seam cases): a channel's `via` is data beside the
-      // view, which holds the frame under it as the holder's composesWith says.
+      // view, which holds the frame under it as the holder's composesWith says; so is it beside another channel.
       over: { anyOf: ["stance.channel"], seam: true },
-      under: { anyOf: ["polarity", "occasion", "binder"] },
+      under: { anyOf: ["polarity", "occasion", "binder", "stance.channel"] },
       rules: "data",
       cite: { anchor: "holder.md#naming-a-holder", quote: "CLUES says how you know that Azozon thinks so" },
     },
     {
       // The seam word over a frame the holder has no row for: the holder's own pair leaves the reading.
       over: { anyOf: ["stance.channel", "stance.may"], seam: true },
-      under: { anyOf: ["mirative", "sake", "intention", "ability", "phase", "residue", "notional", "stance.channel"] },
+      under: { anyOf: ["mirative", "sake", "intention", "ability", "phase", "residue", "notional"] },
+      rules: "noRow",
+      cite: { anchor: "holder.md#what-the-holder-covers" },
+    },
+    {
+      // MAY as the seam word over another channel has no row.
+      over: { anyOf: ["stance.may"], seam: true },
+      under: "stance.channel",
       rules: "noRow",
       cite: { anchor: "holder.md#what-the-holder-covers" },
     },
@@ -332,6 +329,7 @@ export const grammar = {
     { family: "stance", member: "may", ref: "stance.may" },
     { family: "stance", member: "channel", ref: "stance.channel" },
     { family: "notional", ref: "notional" },
+    { family: "attitude", ref: "attitude" },
   ],
   prose: {
     judged: ["holder.md"],

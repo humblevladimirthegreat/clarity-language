@@ -213,3 +213,15 @@ Bea: zawan vowurol vul.
 @ k14
 xazozon theyomalen zalazun vudurul.
 = Now, about Azozon: I gather Azozon thinks Alazun left.
+
+# Row 53: another channel inside a holder's view (holder.md#what-the-holder-covers): the seam word is how you know, the
+# other channel how Azozon knows, in the notes. ? zalazun theyomazozon vudurul. -> yes because hc1; ? zalazun vudurul. -> unknown.
+@ hc1
+zalazun theyomazozon thugem vudurul.
+= I gather Azozon is watching Alazun leave.
+
+# Row 55: an attitude over a holder is still yours, in the notes; the view is the holder's. ? zalazun theyomazozon vudurul.
+# -> yes because ha1; ? zalazun vudurul. -> unknown.
+@ ha1
+zalazun theguyom theyomazozon vudurul.
+= Hopefully, I gather Azozon thinks Alazun left.

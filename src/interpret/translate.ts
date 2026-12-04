@@ -31,6 +31,7 @@ import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailR
 import { clauseSequence, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
+import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
 import { viewClashes, viewWrap } from "./translate-rows.js";
 import { sakeOf, sakeRow } from "./translate-sake.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
@@ -468,7 +469,7 @@ export class Translator {
     return undefined;
   }
 
-  readingFrames(reading: Reading, skip?: ReadonlySet<Frame>): Frames {
+  readingFrames(reading: Reading, skip?: ReadonlySet<Frame>, withNotes = false): Frames {
     const out: Frames = { standalone: [] };
     const holder = reading.frames.some((f) => f.key === "xFamily:holder");
     const denied = mayDenied(reading);
@@ -477,6 +478,8 @@ export class Translator {
       if (f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || skip?.has(f)) continue;
       // R3-1 row 3: MAY denied (`thomam thul`) is a plain claim; the frame goes to the notes.
       if (f === denied) continue;
+      // Rows 53 to 55: a frame the row writes to the notes (translate-holder.ts).
+      if (takeNoteSlot(out, f, holder)) continue;
       // R2-1 row 1: a holder on a channel; R3-1 row 4: a holder on MAY.
       if (f.key === "xFamily:holder" && !out.holder) out.holder = f;
       else if (holder && f.holderHost && f.key === "overlay:evidential:th" && !out.channel) out.channel = f;
@@ -497,6 +500,7 @@ export class Translator {
       else if (/^joinSeries:[a-z]+:standalone$/.test(f.key)) out.standalone.push(f);
       else out.other ??= f;
     }
+    settleNoteSlots(reading, out, withNotes);
     return out;
   }
 
@@ -567,7 +571,7 @@ export class Translator {
     }
     // R4c-8 (D8): a channel on your own claim, with any stance number, is row 1; the frames go to the notes.
     const own = ownChannel(reading);
-    const frames = this.readingFrames(reading, own?.frames);
+    const frames = this.readingFrames(reading, own?.frames, true);
     if (frames.other) return this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
     // R4c-8: a bare sentence a channel carries to is row 1 too.
     const carriedChannel = reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f)) &&!reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder") ? reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel") : undefined;
@@ -684,7 +688,7 @@ export class Translator {
     if (own) this.use(...own.frames);
     this.use(carriedChannel);
     const denied = mayDenied(reading);
-    this.use(frames.may, frames.mayHost, frames.likely, ...frames.standalone);
+    this.use(frames.may, frames.mayHost, frames.likely, ...frames.standalone, ...noteFrames(frames));
     if (denied) this.useDenied(reading, denied);
     this.useSharedLinks();
     // R1-3: a first mention in a nested reading is written as its kind, as one under a hinge is.
@@ -701,6 +705,7 @@ export class Translator {
     if (may) this.notes.push({ reading: reading.id, frame: may });
     if (denied) this.notes.push({ reading: reading.id, frame: reading.stanceLists![0]!.inner?.[0] ?? denied });
     frames.standalone.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
+    noteFrames(frames).forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (own) own.frames.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (frames.notional) this.notes.push({ reading: reading.id, frame: frames.notional });
     else if (carriedNotional && this.used.has(carriedNotional)) this.notes.push({ reading: reading.id, frame: { ...carriedNotional, construction: carriedNotional.key } });

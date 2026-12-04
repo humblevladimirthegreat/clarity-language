@@ -51,6 +51,8 @@
 % t:8.5 = k35
 % t:8.6 = k36
 % t:8.7 = k14
+% t:8.8 = hc1
+% t:8.9 = ha1
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -460,6 +462,18 @@ via("t:8.7",clues) :- on("t:8.7").
 fired("t:8.7",via("t:8.7",clues)) :- on("t:8.7").
 holds(view(azozo,uduru(z(alazu)))) :- on("t:8.7").
 fired("t:8.7",view(azozo,uduru(z(alazu)))) :- on("t:8.7").
+% t:8.8
+on("t:8.8").
+via("t:8.8",clues) :- on("t:8.8").
+fired("t:8.8",via("t:8.8",clues)) :- on("t:8.8").
+holds(view(azozo,uduru(z(alazu)))) :- on("t:8.8").
+fired("t:8.8",view(azozo,uduru(z(alazu)))) :- on("t:8.8").
+% t:8.9
+on("t:8.9").
+via("t:8.9",clues) :- on("t:8.9").
+fired("t:8.9",via("t:8.9",clues)) :- on("t:8.9").
+holds(view(azozo,uduru(z(alazu)))) :- on("t:8.9").
+fired("t:8.9",view(azozo,uduru(z(alazu)))) :- on("t:8.9").
 
 % Fits, from match().
 fits(c("t:0.12"),owuro(z(azozo))).

@@ -36,7 +36,7 @@ function memberOf(row: FamilyRow | undefined, gloss: string | undefined): string
 /** The ref of one of the reading's frames, by the `frameRefs` line that fits it best; a hinge then by its member. */
 export function pairFrame(frames: Frames, f: Frame): PairFrame {
   const seam = f === frames.mayHost || f === frames.channel;
-  const member = f === frames.may || f === frames.mayHost ? "may" : f === frames.channel ? "channel" : undefined;
+  const member = f === frames.may || f === frames.mayHost ? "may" : f === frames.channel || f === frames.heldChannel ? "channel" : undefined;
   const fits = REFS.filter((r) => r.family === f.family && (!r.member || r.member === member) && (!r.seam || seam));
   const row = fits.sort((a, b) => refRowWeight(b) - refRowWeight(a))[0];
   if (!row) throw new Error(`translate-pairs: no frameRefs line for the ${f.family} frame ${f.key}`);
