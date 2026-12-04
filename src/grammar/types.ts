@@ -74,7 +74,7 @@ export type Shape = "word" | "partner" | "placement" | "reach" | "predicate";
  * place; `leftEdge` a hook before or right after the act word; `afterJoin`, `afterLinker` the opening hook run of a
  * joined clause, or of the clause after a linker; `afterTopic` the first unit after a linker that introduces or
  * returns a topic; `clauseStart`, `clauseEnd` the first and the last unit of a clause; `beforeVerb` a unit with no
- * verb before it and a verb after it; `afterVerb` the unit right after a verb; `beforeJoin` the last unit of a clause
+ * verb before it and a verb after it (in a clause with no verb, its predicate); `afterVerb` the unit right after a verb; `beforeJoin` the last unit of a clause
  * that a clause join follows; `listFirst` a list's first part, before any item; `listLast` right before a list's join
  * word, and the list's last item; `afterListJoin` what follows a list's join word; `hosted` the `/b/` right after a
  * host; `anywhere` (the default) any unit of a unit list, with its neighbours. A position says nothing of a hook's
