@@ -15,6 +15,28 @@ English *contrary to the plan*, *against the rules*, and *contrary to what I was
 
 ### Contrary to a stance (`uom`) {#contrary-to-stance}
 <!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → that word says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance anywhere else still applies to the claim: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom berulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 9 (src/grammar/residue/contrary.ts)
+family contrary | seat body | order text | forms hookJob:zone/clause
+  composes with: stance.may
+  in a short reply: carried
+  boundary: outerFrames
+row sentence.hookUnit.zone | placement | allowed
+  slot: hook vowels uo -m job zone
+  template: [clause] hook:(hook vowels uo -m job zone) stance:th|h
+  reads: frame:contrary | family contrary | reach clause | key hookJob:zone
+  predicate: isZoneStance (kept as code)
+  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say
+  accept: zazozon vowurol uom thagom.
+  reject: zazozon vowurol uom thomam. (zoneKind)
+pair contrary over force: no solver row
+pair contrary over stance.channel: no solver row
+pair contrary over intention: no solver row
+pair contrary over attitude: no solver row
+pair contrary over sake: no solver row
+pair contrary over mirative: no solver row
+pair attitude over sake: no solver row
+-->
 
 English *contrary to the plan* says that the event happens even though a plan says otherwise. Put the hook **`uom`** *contrary to* right before a `/th/` stance word or an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word about the whole claim. That word then says what the event goes against, and it no longer applies to the claim. (cue: `uo` is contrary, and `-m` is the side the event goes against, which the stance word names)
 
@@ -155,6 +177,14 @@ The PATTERN row is how you say *unusually*: `zazozon vowurol uom thubom.` is *Az
 
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
 <!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder covers only that pair; the event is still your claim. The hinge `thezem` *although* / *despite* goes against an expectation too, yours by default; a holder word right before `thezem` makes it someone else's: `zazozon vowurol theyomalazun thezem blerulal.` MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/residue/contrary.ts)
+row sentence.hUnitRule.Held | placement | allowed
+  slot: th
+  template: [clause] hook:(hook vowels uo -m job zone) holder:(th {parser.HOLDER_HOST_KINDS} +x) intention:th
+  also cites: contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder
+  accept: zazozon vowurol uom theyomalazun thagom.
+-->
 
 English *against their plan* names whose plan the event goes against. A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's. A holder word is a channel or MAY with the person's name joined onto its end, such as `theyomalazun`. For someone else's plan, after `uom`, write the holder word, then the plan:
 

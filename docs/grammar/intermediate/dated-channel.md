@@ -14,6 +14,84 @@ English counts time from now (*three hours ago*, *in three hours*); in Ageben yo
 
 ### Counting time from now {#counting-from-now}
 <!-- Agent summary: offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now. Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blugorum grugel vudurul.` = left three hours ago vs `zalazun thebam blugorum gragel vudurul.` = leaves in three hours. Dates the event, not the moment you learned about it. Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`). No bare *ago* word → a dated claim always says how you know it. Sign per channel: `thevum` MEMORY `-` only; `thugem` LIVE no offset; `thubom` PATTERN either (`-` it happened then, if the pattern held; `+` it will, if the pattern holds); `theyom` CLUES, `thebam` REPORTED, `thabem` INTUITION either; PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`). Wrong sign on a one-way word = not a sentence. A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time. Time hinge (`harum`, `huvahum`, `habam`, `halam`, `herom`) with a signed measure in its `/b/` counts from now too; no channel needed on the hinge, but its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count): `yol vuhamum zawan harum blazurom grabal.`, `zazozon thebam vowurol harum blazurom grabal.`; an absolute date in the hinge (`harum bl_#22,7`) needs none of this. A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday). Absolute clock or date (`h_#22,7`) dates the event with no channel; RESIDUE and FORMER take no offset. A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply; digitless `blrel` = at some date or time. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 6 (src/grammar/knowing/core.ts)
+form evul = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
+form evum = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
+form evur = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
+form ugel = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
+form ugem = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
+form uger = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
+form thagor = plan-sketch | no job | set overlay.plan
+form thagom = plan-itinerary | no job | set overlay.plan
+form thagol = plan-atlas | no job | set overlay.plan
+form thevum = MEMORY | no job | set overlay.evidential
+form thevul = MEMORY.strong | no job | set overlay.evidential
+form thevur = MEMORY.weak | no job | set overlay.evidential
+form thugem = LIVE | no job | set overlay.evidential
+form thugel = LIVE.strong | no job | set overlay.evidential
+form thuger = LIVE.weak | no job | set overlay.evidential
+form thubom = PATTERN | no job | set overlay.evidential
+form thubol = PATTERN.strong | no job | set overlay.evidential
+form thubor = PATTERN.weak | no job | set overlay.evidential
+form theyom = CLUES | no job | set overlay.evidential
+form theyol = CLUES.strong | no job | set overlay.evidential
+form theyor = CLUES.weak | no job | set overlay.evidential
+form thanam = DEDUCED | no job | set overlay.evidential
+form thanal = DEDUCED.strong | no job | set overlay.evidential
+form thanar = DEDUCED.weak | no job | set overlay.evidential
+form thebam = REPORTED | no job | set overlay.evidential
+form thebal = REPORTED.strong | no job | set overlay.evidential
+form thebar = REPORTED.weak | no job | set overlay.evidential
+form thabem = INTUITION | no job | set overlay.evidential
+form thabel = INTUITION.strong | no job | set overlay.evidential
+form thaber = INTUITION.weak | no job | set overlay.evidential
+form after = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
+form before = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
+form by = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
+form until = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
+form while = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
+row channelOffsetSign | predicate | closed | rejects channelOffsetSign
+  slot: th {parser.MEMORY_CHANNELS}
+  predicate: enforceOffsets (kept as code)
+  decision: D-10
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now
+  accept: zazozon thevum blugorum grugel vowurol.
+  reject: zazozon thevum blugorum gragel vowurol.
+row channelOffsetSign.live | predicate | closed | rejects channelOffsetSign
+  slot: th {parser.LIVE_CHANNELS}
+  predicate: enforceOffsets (kept as code)
+  decision: D-10
+  accept: zazozon thugem vowurol.
+  reject: zazozon thugem blugorum grugel vowurol.
+row channelOffsetSign.plan | predicate | closed | rejects channelOffsetSign
+  slot: th {overlay.plan}
+  predicate: enforceOffsets (kept as code)
+  decision: D-10
+  accept: zuwen thagom blazurom grabal vudurul.
+  reject: zuwen thagom blazurom grubal vudurul.
+row channelRankOffset | partner | open | rejects channelRankOffset
+  slot: th {overlay.evidential}
+  partner: after b [forbidden, adjacent]
+  note: After a channel the number is the offset, a signed time measure; a rank counts no time from now.
+  advice: Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).
+  accept: zazozon thebam blrel vowurol.
+  reject: zazozon thebam blrol vowurol.
+row channelRankOffset.plan | partner | open | rejects channelRankOffset
+  slot: th {overlay.plan}
+  partner: after b [forbidden, adjacent]
+  note: After PLAN the number is the offset, a signed time measure; a rank counts no time from now.
+  advice: Use a signed time measure (`blazurom grabal`); a label (`bl_#22,7`) stays.
+  accept: zuwen thagom blazurom grabal vudurul.
+  reject: zuwen thagom blrol vudurul.
+row hingeOffsetWarrant | predicate | closed | rejects hingeOffsetWarrant
+  slot: h {parser.ENFORCE_TIME_HINGES}
+  predicate: enforceOffsets (kept as code)
+  decision: D-10
+  also cites: dated-channel.md#counting-from-now
+  accept: yol vuhamum zawan harum blazurom grabal.
+  reject: zazozon vowurol harum blazurom grabal.
+-->
 
 English *three hours ago* and *in three hours* count from now. In Ageben the amount goes with the channel word, the `/th/` word that says how you know the claim. Put a time [measure phrase](/measures-and-percent#measure-phrases), a unit noun with its number after it, in `/b/` immediately after the channel word, and it becomes the **offset**, how far the event is from now. The amount is **signed**: `-` is earlier than now, `+` is later than now.
 

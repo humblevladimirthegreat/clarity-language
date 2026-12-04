@@ -16,6 +16,94 @@ You say how far a change has come by now with four words, for *already*, *still*
 
 ### How far a change has come {#stage-of-change}
 <!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 15 (src/grammar/residue/phase.ts)
+form havel / wavel = already.lasting | no job | set overlay.phasal
+form havem / wavem = already | no job | set overlay.phasal
+form haver / waver = already.for-now | no job | set overlay.phasal
+form hawul / wawul = still.lasting | no job | set overlay.phasal
+form hawum / wawum = still | no job | set overlay.phasal
+form hawur / wawur = still.for-now | no job | set overlay.phasal
+form huvul / wuvul = no-longer.lasting | no job | set overlay.phasal
+form huvum / wuvum = no-longer | no job | set overlay.phasal
+form huvur / wuvur = no-longer.for-now | no job | set overlay.phasal
+form thelol / welol = not-yet.sure | no job | set overlay.phasal
+form thelom / welom = not-yet | no job | set overlay.phasal
+form thelor / welor = not-yet.maybe-never | no job | set overlay.phasal
+form elo = (no English) | no job | no inventory row
+family phase | seat body | order text | forms overlay:phasal:h/clause, overlay:phasal:w/adjective, overlay:phasal:th/clause
+  in a short reply: carried
+  boundary: outerFrames
+row overlay.avel.h | word | allowed
+  slot: h root avel {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon havel vowurol.
+row overlay.avem.h | word | allowed
+  slot: h root avem {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon havem vowurol.
+row overlay.aver.h | word | allowed
+  slot: h root aver {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon haver vowurol.
+row overlay.awul.h | word | allowed
+  slot: h root awul {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon hawul vowurol.
+row overlay.awum.h | word | allowed
+  slot: h root awum {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  accept: zazozon hawum vowurol.
+row overlay.awur.h | word | allowed
+  slot: h root awur {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon hawur vowurol.
+row overlay.uvul.h | word | allowed
+  slot: h root uvul {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon huvul vowurol.
+row overlay.uvum.h | word | allowed
+  slot: h root uvum {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  accept: zazozon huvum vowurol.
+row overlay.uvur.h | word | allowed
+  slot: h root uvur {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:h
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon huvur vowurol.
+row overlay.elol.th | word | allowed
+  slot: th root elol {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:th
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon thelol vowurol.
+row overlay.elom.th | word | allowed
+  slot: th root elom {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:th
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon thelom vowurol.
+row overlay.elor.th | word | allowed
+  slot: th root elor {overlay.phasal}
+  reads: frame:phase | family phase | reach clause | key overlay:phasal:th
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon thelor vowurol.
+row overlay.phasal.w | word | allowed | each member of overlay.phasal
+  slot: w {overlay.phasal}
+  reads: frame:phase | family phase | reach adjective | key overlay:phasal:w
+  also cites: already-still-yet.md#stage-of-change
+  accept: zazozon dogozel w{member} guzemel vayebel.
+row retiredNotYet | word | closed | rejects retiredNotYet
+  slot: h root elo !-n
+  decision: D-76
+  advice: NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`).
+  accept: zazozon thelom vowurol.
+  reject: zazozon helom vowurol.
+-->
 
 English *already*, *still*, *not yet*, and *no longer* don't place an event in time: each compares what is true *now* with a change that has or hasn't come. Ageben uses four words for them, not a tense, so you can say how things stand now without saying when anything happened. Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched. *Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind. (cue: each root pictures the stage the change is at)
 

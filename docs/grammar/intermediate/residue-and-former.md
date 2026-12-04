@@ -17,6 +17,19 @@ Neither word says when anything happened, so use them alongside a channel or a w
 
 ### What is still in effect {#residue}
 <!-- Agent summary: RESIDUE = `haram` (`h` + root `ara` + `-m`): the outcome of the event is still in effect now: `zalazun haram vudurul.` = Alazun has left and is still gone. No `haram` → no claim that anything is left over. It does not say when or how you know, so a channel goes beside it: `zalazun thevum vudurul.` = I remember Alazun leaving; `zalazun thevum haram vudurul.` = …and Alazun is still gone; `zalazun thugem haram vudurul.` = what is left over is in view. ≠ *after* (`halam` + a `bl-` word orders two events; `haram` does not say the leaving was earlier). ≠ LIVE (how you know, not what is left over). A result as a property → ordinary `/ɡ/` adjective, no residue word. After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/residue/core.ts)
+form haram = RESIDUE | no job | set overlay.residue
+family residue | seat body | order text | forms overlay:residue:h/clause, overlay:residue:w/adjective, overlay:former_climate:h/clause, overlay:former_climate:w/adjective
+  in a short reply: carried
+  boundary: outerFrames
+row overlay.aram.h | word | allowed
+  slot: h root aram {overlay.residue}
+  reads: frame:residue | family residue | reach clause | key overlay:residue:h
+  also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  accept: zalazun haram vudurul.
+  reject: zazozon vowurol uom haram. (zoneKind)
+-->
 
 English *has left* can mean that someone is still gone. RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now, as with an unpaid tab or a door that is still locked. As a plain noun, `zaram` is *debt*. (cue: same root as `aral` *money*: residue is an unpaid balance still on the books)
 
@@ -56,6 +69,16 @@ Without `haram`, you make no claim that anything is left over: for all the sente
 
 ### A pattern that used to hold {#former-climate}
 <!-- Agent summary: FORMER = `helam` (`h` + root `ela` + `-m`): a usual pattern held, and you are not claiming it holds now. `zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now. Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over). Never `helam` right before `hual` (that spot = the restrictor's list of occasions): `hual` first, FORMER after the verb. As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be). Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`. Neither follows `uom`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/residue/core.ts)
+form helam = FORMER | no job | set overlay.formerClimate
+row overlay.elam.h | word | allowed
+  slot: h root elam {overlay.formerClimate}
+  reads: frame:residue | family residue | reach clause | key overlay:former_climate:h
+  also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  accept: zazozon hual vozuyel helam.
+  reject: zazozon vowurol uom helam. (zoneKind)
+-->
 
 FORMER is `helam`. It says a usual pattern held, and that you aren't claiming it holds now: *Azozon always sings* as a past habit. As a plain noun, `zelam` is *emptiness*. (cue: same root as `elal` *empty-nest*: the nesting season is over, a former climate and not today's weather)
 

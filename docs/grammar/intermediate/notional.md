@@ -17,6 +17,15 @@ English *as if*, *imagine*, and *suppose* talk about a scene that is only imagin
 <a id="notional"></a>
 <a id="notional-mood"></a>
 <!-- Agent summary: NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb: the sentence describes an imagined scene and makes no claim that it happens (*imagine*, *as if*, *for the sake of argument*): `zazozon theyum vowurol.` vs plain `zazozon vowurol.` (a claim). *Could be* → MAY, a guess (`zazozon thomam vowurol.`). Carries forward like a channel, so a made-up story or a supposition runs over several sentences (`zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`); *once upon a time* = NOTIONAL on the first sentence; it ends a channel carried from an earlier sentence. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends (`zazozon theyum vowurol. yel theyum vozuyel zazozon.` = imagine Azozon walking; in that scene, is Azozon singing?; without `theyum`, `yel vozuyel zazozon.` asks whether Azozon really sings); a question inside a quote is the quoted speaker's. A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/residue/core.ts)
+family notional | seat body | order text | forms overlay:notional:th/clause, overlay:notional:w/adjective
+  covers: view (premises wrapped)
+  carries: supposition
+  in a short reply: dropped
+  asks: changes what a question asks
+  boundary: outerFrames
+-->
 
 English *imagine …*, *as if …*, and *for the sake of argument* introduce a scene that is only imagined. Say the sentence as you would for a real scene, with its ordinary verb, and add **`eyu`** plus an ending on `/th/`. This word is called **NOTIONAL**, and its default form is `theyum`. The sentence now describes an imagined scene and makes no claim that it happens, so a pretend walk still uses the ordinary verb *walk*. (cue: same root as `eyul` *theater*: a scene on a stage is acted, and nobody claims it happens)
 
@@ -54,6 +63,18 @@ A legend that people pass on as true is not NOTIONAL. It is REPORTED, the channe
 
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}
 <!-- Agent summary: ending on NOTIONAL = what the imagining is for, on the settled-to-passing scale (as on MAY and PLAN): `theyul` rehearse a possible scene to prepare for action (`zahelan theyul vozuyel.` = practices singing); `theyum` picture it with no further purpose, the default and the one to use when unsure (`zahelan theyum vozuyel.`); `theyur` try out a *what if* for the moment (`zahelan theyur vozuyel.`, `zazozon theyur varuyol.`). `-n` → an ordinary name. Reasoning from a premise you do not grant: suppose it with `theyur`; the supposition carries, so every later step stays supposed; to keep what you found, state the link with its own channel, which ends the supposition (`zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`). As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/residue/core.ts)
+form theyum = NOTIONAL | no job | set overlay.notional
+form theyur = NOTIONAL-suppose | no job | set overlay.notional
+form theyul = NOTIONAL-rehearse | no job | set overlay.notional
+row overlay.notional.th | word | allowed | each member of overlay.notional
+  slot: th {overlay.notional}
+  reads: frame:notional | family notional | reach clause | key overlay:notional:th
+  also cites: notional.md#follow-up-endings-notional, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional
+  accept: zahelan th{member} vozuyel.
+  reject: zazozon vowurol uom th{member}. (zoneKind)
+-->
 
 English *let's practice …*, *imagine …*, and *what if …* differ in what the imagining is for. The ending on NOTIONAL says it. With `-l` you rehearse a scene to prepare for doing it, with `-m` you picture it with no further purpose, and with `-r` you try out a *what if* for the moment. The three run on the same [settled-to-passing scale](/knowing#settled-to-passing) as the endings on MAY and [PLAN](/intention#plan-predict), from a settled `-l` to a passing `-r`. With `-n`, the word is an ordinary [name](proper-names.md#proper-name--n).
 

@@ -12,11 +12,36 @@ Inbound links: npm run page-refs -- knowing.md
 -->
 
 # Knowing {#knowing}
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/knowing/core.ts)
+family stance | seat body | order text | forms overlay:evidential:th/clause, overlay:evidential:w/adjective, overlay:may:th/clause, overlay:may:w/adjective
+  carries: carriedFrame channel
+  in a short reply: dropped
+  boundary: outerFrames
+-->
 
 English *I think* can be a guess, a memory, or a conclusion from clues, and the listener has to work out which. Ageben keeps the ordinary verb and adds a `/th/` stance word that says which: MAY for what could be so, or a word for how you know it. That way a guess stays marked as a guess.
 
 ### MAY {#may}
 <!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 2 (src/grammar/knowing/may.ts)
+form thomam = MAY | no job | set overlay.may
+form thomal = MAY-find-out | no job | set overlay.may
+form thomar = MAY-who-knows | no job | set overlay.may
+row overlay.omam.th | word | allowed
+  slot: th root omam {overlay.may}
+  reads: frame:stance | family stance | reach clause | key overlay:may:th
+  accept: zahelan thomam vagamul.
+row directiveMay | predicate | closed | rejects directiveMay
+  slot: th {overlay.may}
+  predicate: enforceDirectiveRemarks (kept as code)
+  decision: D-77
+  advice: Leave MAY off a command and give the command as it is (`yol vowurol.`).
+  also cites: knowing.md#may
+  accept: yol vowurol.
+  reject: yol thomam vowurol.
+-->
 
 English *maybe* and *I think* let you say something *could be* so without claiming that it is: *Alazun may be leaving*. Ageben keeps the ordinary sentence and adds one [stance](clause.md#stance-th) word, the `/th/` word that says how you stand toward the whole claim. For a guess, that word is **MAY**: **`oma`** plus an ending, most often **`thomam`**. It says the leaving is possible, and it gives no reason for thinking so. (cue: same root as `omal` *thought*: a *may* is a thought about the scene, not a report of it)
 
@@ -47,6 +72,17 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 ### Follow-up endings (MAY) {#follow-up-endings-may}
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`): you will find out; `thomam` (`-m`, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l` settled (the question will be settled, not a firmer guess), `-m` the middle and most common reading, `-r` passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n` → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/knowing/may.ts)
+form thomam = MAY | no job | set overlay.may
+form thomal = MAY-find-out | no job | set overlay.may
+form thomar = MAY-who-knows | no job | set overlay.may
+row overlay.may.th | word | allowed | each member of overlay.may
+  slot: th {overlay.may}
+  reads: frame:stance | family stance | reach clause | key overlay:may:th
+  also cites: knowing.md#follow-up-endings-may
+  accept: zahelan th{member} vagamul.
+-->
 
 After a guess, English often adds what you mean to do about it: *I'll find out*, or *who knows*. In Ageben the ending on MAY says this, so the guess and your follow-up are one word. There are three follow-ups, on `-l`, `-m` and `-r`. With `-n`, the word is an ordinary name.
 
@@ -106,6 +142,27 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 
 ### When you're not sure {#when-unsure}
 <!-- Agent summary: what to say when unsure. (1) An optional word (such as degree `welazem` *very*): leave it out, and its point stays unstated: `zalazun gonumul.` claims the anger, how strong unstated. (2) An ending chosen from the `-l` / `-m` / `-r` set: use `-m`. On a scale such as settled-to-passing, `-m` is the middle and the likeliest value, so it's the best guess: `zazozon thomam vudurul.` (may be leaving, we'll see). On a set with no middle, `-m` is the member that set's page names as the everyday one. Pages that own an ending set state this for their set and link here. (3) Not claiming even the `-m` reading: put the unpicked marker `wohevem` (`w` + joker root `oheve` + `-m`, abstract *wildcard*; gloss UNPICKED; cue: a joker stands in for any card) right before a `/th/`, `/h/`, `/ɡ/` or `/w/` word on `-m` whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said. Never before a `/y/` act word (`unpickedHost`: how firmly you hold your act is yours to set), an ordinary noun or adjective such as `welazem` (`unpickedContent`: the ending picks a sense), or a word not on `-m` (`unpickedEnding`: the marker sits on the placeholder member). Plain `-m` stays the form when simply unsure. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 3 (src/grammar/knowing/core.ts)
+form wohevem = UNPICKED | no job | set overlay.unpicked
+row overlay.ohevem.w | word | allowed
+  slot: w {overlay.unpicked}
+  reads: detail:unpicked | key overlay:unpicked:w | attaches to the word
+  also cites: knowing.md#when-unsure
+  accept: zahelan wohevem thomam vagamul.
+row unpickedEnding | partner | closed | rejects unpickedEnding
+  slot: w {overlay.unpicked}
+  partner: after th|h|g|w !-m [forbidden, adjacent]
+  decision: D-87
+  accept: zahelan wohevem thomam vagamul.
+  reject: zahelan wohevem thomal vagamul.
+row unpickedContent | predicate | closed | rejects unpickedContent
+  slot: w {overlay.unpicked}
+  predicate: enforceUnpicked (kept as code)
+  decision: D-86
+  accept: zahelan wohevem thomam vagamul.
+  reject: zalazun wohevem welazem gonumul.
+-->
 
 Sometimes you have to speak before you know every detail a sentence could carry. Two habits cover this, and a marker covers the case where you won't vouch even for the safe choice.
 
