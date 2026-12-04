@@ -1,6 +1,6 @@
 # Workflow terminology and the three documents
 
-**Status:** IN PROGRESS, 2026-12-04: P1 under way (planned at the user's request). **Decided by the user 2026-12-04**, recorded in [decided](#decided): (1) ideas, proposals and plans are separate documents, and one proposal leads to one or more plans; (2) proposals sit in `draft/` while a user decision is open and in `ready/` when none is, with no folder for acceptance (the user accepts a proposal by having it built); (3) the middle role is the **conductor**; (4) the agents and scripts are renamed too, and `token-report` maps the old names when it reads old logs; (5) *item* stays; (6) the run state of open plans is rewritten to the new outcome strings in the same change; (7) every file now in `ready/` and `in-progress/` is split into a proposal and a plan in the same change; (8) four procedure pages are renamed for the new terms (`conducting.md`, `planning.md`, `runs.md`, `queues.md`), carried out by the conductor before P3's wave. No decision is open.
+**Status:** IN PROGRESS, 2026-12-04: P1 done (every tool reads `scripts/lib/plan-paths.ts`); P2 next. Planned at the user's request. **Decided by the user 2026-12-04**, recorded in [decided](#decided): (1) ideas, proposals and plans are separate documents, and one proposal leads to one or more plans; (2) proposals sit in `draft/` while a user decision is open and in `ready/` when none is, with no folder for acceptance (the user accepts a proposal by having it built); (3) the middle role is the **conductor**; (4) the agents and scripts are renamed too, and `token-report` maps the old names when it reads old logs; (5) *item* stays; (6) the run state of open plans is rewritten to the new outcome strings in the same change; (7) every file now in `ready/` and `in-progress/` is split into a proposal and a plan in the same change; (8) four procedure pages are renamed for the new terms (`conducting.md`, `planning.md`, `runs.md`, `queues.md`), carried out by the conductor before P3's wave. No decision is open.
 
 **Related:** [ideas.md](../../meta/procedures/ideas.md), [proposal-plans.md](../../meta/procedures/proposal-plans.md), [proposals.md](../../meta/procedures/proposals.md), [full-execution.md](../../meta/procedures/full-execution.md), [run-queue.md](../../meta/procedures/run-queue.md), [agents-md.md](../../meta/agents-md.md), `AGENTS.md`, `.claude/agents/`, `scripts/brief.ts`, `scripts/phase-exec.ts`, `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/fold-run-state.ts`, `scripts/token-report.mjs`, `scripts/hooks/`, the lints that name `docs/proposals/` (`scripts/lint-md-balance.mjs`, `scripts/lint-anchors.ts`, `src/lint/prose-style.ts`, `src/lint/hints.ts`).
 
@@ -9,29 +9,6 @@
 **Order:** runs when no other plan and no queue is running, because it moves the folders and renames the agents every run uses. A plan readied while this one runs is written in the old one-file shape and is split by hand afterwards, as the S units do.
 
 **Design authority:** *none*. Editor notes, agent files and tooling only; no page under `docs/grammar/` changes, and no form or reading changes.
-
-## Problem
-
-The words for planning and running work grew one page at a time, and several levels now share a word or use near-synonyms. Editors reading the procedures, and agents reading a brief, have to work out from context which level a word means:
-
-- *Proposal*, *ready proposal* and *plan* name one file, and *the plan section* is one part of it. That file mixes a design the user approves with a breakdown of the work that the agent writes and keeps changing (cut down to fit the usage window, revised after review, updated at each phase end). Each change rewrites the file that holds the design, and the Background move at consolidation exists only to work around that.
-- A queue entry's *brief* is a stripped-down proposal, and a *remainder* hands part of a design back to the queue as a short text field.
-- *Phase* and *wave* are nearly the same. *Runner*, *orchestrator* and *phase executor* are three names for two roles. A queue entry's *stage* collides with grammar *stage pages*. *Audited run* is a decisions mode, not a kind of run.
-- *Gate*, *split*, *stop* and *review* each have three to five meanings; *target*, *window*, *budget* and *phaseCost* are four words for one budget; *remainder* and *rest* are near-synonyms at different levels; *run checkout* and *unit worktree* are two nouns for the same git object.
-
-## Goals
-
-- One word per level and no word at two levels, in every procedure page, agent file, prompt, script message and queue key.
-- Ideas, proposals and plans as separate documents, with the folders saying which stage each is at.
-- A plan's units cite the proposal's design instead of copying it, and the brief command brings the cited sections into the brief.
-- Every file now in `ready/` and `in-progress/` in the new shape, and every tool reading the new layout.
-
-## Non-goals
-
-- Any page under `docs/grammar/`, so no style gate, recall gate or checkpoint work.
-- Splitting this plan itself: it runs in the old shape and is deleted when it ends.
-- The user's memory files outside the repo. The final report lists the old terms they use.
-- The run-state folder `checkable-section-rules/`, which has no plan: it moves with the rest and is otherwise left alone.
 
 ## Design
 <a id="design"></a>
@@ -89,7 +66,6 @@ The words for planning and running work grew one page at a time, and several lev
 
 Measured 2026-12-04.
 
-- **Path users.** Code that names `docs/proposals/` or its folders: `scripts/run-queue.ts`, `scripts/lib/run-queue-state.ts`, `run-queue-prompts.ts`, `run-queue-procs.ts`, `scripts/phase-exec.ts`, `scripts/fold-run-state.ts`, `scripts/lib/verify-reuse.ts`, `scripts/engine-diff.ts`, `scripts/retie-docs.ts`, `scripts/lib/link-rewrite.ts`, `scripts/lib/retarget-id.ts`, `scripts/token-report.mjs`, `scripts/brief.ts`, `scripts/lint-anchors.ts`, `scripts/lint-md-balance.mjs`, `src/lint/prose-style.ts`, `src/lint/hints.ts`, and their tests. Other `src/` hits cite ideas, which do not move.
 - **Agent names** appear in `.claude/agents/` (8 files), the hooks (`count-calls`, `deny-generic-agent`, `guard-long-output`, `guard-long-read`, `guard-wait-loop`, `guard-worktree-cd`, and tests), `scripts/phase-exec.ts`, `scripts/lib/run-queue-procs.ts`, `scripts/brief.test.ts`, `scripts/token-report.mjs` and `scripts/lib/test-doc-reads.json` (tool-written).
 - **Old terms in editor notes** outside the five procedure pages: `grammar-tables.md`, `design-decisions.md`, `lexicon-review.md`, `realizer.md`, `procedures/lexicon.md`, `grammar-docs.md`, `doc-style.md`, `procedures/retie.md`, `syntax-test-results.md`, `syntax-test-corpus.md`, `agents-md.md`, and `TODO.md`. Repeat the grep at the unit; *split*, *stage* and *review* have many grammar meanings that stay.
 - **The files to split**, by size: `in-progress/executable-grammar-tables.md` 396 lines, `in-progress/units.md` 41, `ready/ageben-spec.md` 340, `mind-map-view.md` 335, `shared-interpretation.md` 261, `grammar-tables-knowing-frames.md` 227, `bounded-evaluator.md` 225, `who-knows-what.md` 175. Three carry open decisions (`ageben-spec.md` 2, `shared-interpretation.md` 1, `grammar-tables-knowing-frames.md` 1).
@@ -104,32 +80,12 @@ Workers never edit `AGENTS.md` or files under `.claude/`. A unit that changes on
 
 ### Phases
 
-- **P1, the tools (wave: T1, T2, T3, T4).** *Before the wave*, in one commit, the conductor writes `scripts/lib/plan-paths.ts`: the one module that names the layout, with the **current** values (plans in `docs/proposals/ready/` and `in-progress/`, run state in `docs/proposals/run-state/`, queues in `docs/proposals/queues/`, proposals in `docs/proposals/draft/` and `ready/`, ideas, rejected) and helpers `planFile(root, name)`, `proposalFile(root, name)`, `runStateDir(root, name)`, `queueFile(root, name)`, and `isEditorNote(rel)` (true under `docs/meta/`, `docs/proposals/` and `docs/plans/`). The units then route every path through it. T1 owns the run-queue files, T2 the launchers and rewrite tools, T3 the brief command, T4 the lints: no file is on two lists, and none needs another's output, since each reads only the module. Cut here because P2 flips the module's values, which only works once everything reads it.
+- **P1, done.** `scripts/lib/plan-paths.ts` names the layout (old values today): folder constants `IDEAS_DIR`, `REJECTED_DIR`, `PROPOSALS_DRAFT_DIR`, `PROPOSALS_READY_DIR`, `PLANS_READY_DIR`, `PLANS_ACTIVE_DIR`, `RUN_STATE_DIR`, `QUEUES_DIR`, the prefixes `PROPOSALS_ROOT`, `PLANS_ROOT`, `NO_LINK_ROOTS`, `EDITOR_NOTE_ROOTS`, and `planFile`, `newPlanFile`, `proposalFile`, `runStateDir`, `queueFile`, `isEditorNote`, `isNoLinkPath`. Every run-queue file, launcher, rewrite tool, the brief command and the lints read it, and `docs/plans/` is already an editor-note and no-link folder. The one exception: `src/lint/hints.ts` and `src/lint/prose-style.ts` name `docs/(meta|proposals|plans)/` in a regex, since nothing in `src/` imports `scripts/` ([decided](#decided), 9); they already cover both layouts. The brief command reads a **Proposal:** line (before the first `##`) and resolves each cite `` `name.md#id` `` (no slash in the name) with `proposalFile` into `## Proposal sections`; a bad anchor, a missing file, or a **Proposal:** line naming a missing file warns `cite`. Its `split` warning now counts only files outside `isEditorNote`.
 - **P2, the move and the split (wave: S1, S2, S3, S4).** *Before the wave*, in one commit: the module's values flipped to the new layout ([three documents](#three-documents)); `git mv docs/proposals/ready docs/plans/ready`, `git mv docs/proposals/in-progress docs/plans/active`, `git mv docs/proposals/run-state docs/plans/run-state`; the Status keyword of the moved `in-progress` files left as it is. Then `npm test` and the build must pass before the wave starts; a failure there is fixed in the module or the test that names a path, in the same commit. The S units each split two files; they write only their own files under `docs/proposals/` and `docs/plans/`. Cut here because the procedure pages describe the layout the move made.
 - **P3, the editor notes (wave: D1, D2, D3, D4).** *Before the wave*, in one commit, the conductor renames four procedure pages with `git mv` ([decision 8](#decided)): `proposals.md` → `conducting.md`, `proposal-plans.md` → `planning.md`, `full-execution.md` → `runs.md`, `run-queue.md` → `queues.md`; `ideas.md` keeps its name. The D units fix the links inside their own pages; this plan's links to the old names are fixed at consolidation. One page or group of pages per unit, so no file is on two lists. *After the merge* the conductor fixes the links into renamed pages that sit in `AGENTS.md` and `.claude/agents/` (`npm run page-refs -- PAGE`), path only, in one commit. Cut here because the agent files restate these pages and are drafted from them.
 - **P4, the renames (wave: R1, R2, R3, R4).** R1 and R2 draft the agent files and `AGENTS.md` into the run-state folder; R3 renames the launcher and the queue's agent roles; R4 the hooks, the brief command's agent names and `token-report`. No file is on two lists. *After the merge*, in this order, each its own commit: `git mv` each renamed agent file in `.claude/agents/` and copy each draft over its file; apply the `AGENTS.md` edits from R2's run-state file; `npm run test-doc-reads -- --write` for the tests the renames touch; `git grep -n -E "SPLIT|STOPPED" -- docs/plans/run-state` and each hit in a phase report's outcome rewritten to `PARTIAL` or `BLOCKED` (none on 2026-12-04). Then the gate. Then the end of the plan: delete this plan and its run-state folder; tell the user the old terms in their memory files.
 
 ### Units
-
-**T1 Run-queue files: layout, tickets, outcomes.**
-Agent `proposal-worker`, `model: opus`, effort `high`. No procedure; [run-queue.md](../../meta/procedures/run-queue.md) for what the queue does today, and this plan's [design](#design).
-(1) Every path in the four run-queue files and its test comes from `scripts/lib/plan-paths.ts`, including `buildReads` and the Markdown test in `run-queue-state.ts` (use `isEditorNote`). (2) The queue file's shape becomes the ticket of [three documents](#three-documents): `entries` → `tickets`, each `{ id, proposal, part?, status }`; `settings.target` → `ceiling`, `phaseCost` → `phasePrice`; the planner's result `remainder` → `carryover` (`{ id, part }`, same proposal); `--target` → `--ceiling`. Types and identifiers follow (`QueueEntry` → `Ticket`, and so on). No queue file exists yet, so nothing is migrated. (3) The planner prompt names the proposal file and the part, and tells the planner to write a user decision into the proposal and `git mv` it to `draft/`, then report `blocked`. (4) The report parser accepts `PARTIAL` and `BLOCKED` as well as `SPLIT` and `STOPPED`; R3 drops the old pair. Log and stop messages use the [terms](#terms), except agent role names, which R3 changes. (5) Tests cover the ticket shape, `--ceiling`, a carryover ticket, and both outcome spellings.
-**May edit:** `scripts/run-queue.ts`, `scripts/run-queue.test.ts`, `scripts/lib/run-queue-state.ts`, `scripts/lib/run-queue-prompts.ts`, `scripts/lib/run-queue-procs.ts`.
-
-**T2 Launchers and rewrite tools: layout.**
-Agent `proposal-worker`, `model: opus`, effort `medium`. No procedure.
-(1) Every path to a plan, a proposal, an idea, run state or a queue in these files comes from `scripts/lib/plan-paths.ts`: `phase-exec.ts` (its plan lookup and its *no proposal* message), `fold-run-state.ts`, `verify-reuse.ts` (`REUSABLE_ROOTS` gains `docs/plans/`), `engine-diff.ts`, `retie-docs.ts` (it rewrites `docs/plans/` as it does `docs/proposals/`, and still skips `rejected/`), `link-rewrite.ts` and `retarget-id.ts` (plans are editor notes, like proposals), and `token-report.mjs` (a read under `docs/plans/` counts as *plan read*, a read under `docs/proposals/` as *proposal read*). (2) Each test that builds such a path builds it from the module.
-**May edit:** `scripts/phase-exec.ts`, `scripts/phase-exec.test.ts`, `scripts/fold-run-state.ts`, `scripts/fold-run-state.test.ts`, `scripts/lib/verify-reuse.ts`, `scripts/lib/verify-reuse.test.ts`, `scripts/engine-diff.ts`, `scripts/retie-docs.ts`, `scripts/lib/link-rewrite.ts`, `scripts/lib/retarget-id.ts`, `scripts/lib/retarget-id.test.ts`, `scripts/token-report.mjs`.
-
-**T3 The brief command: proposal cites.**
-Agent `proposal-worker`, `model: opus`, effort `high`. No procedure; [running with subagents](../../meta/procedures/proposals.md#running-with-subagents), step 2, for what a brief holds.
-(1) Paths from `scripts/lib/plan-paths.ts`; `outsideProposals` becomes "outside the editor notes" (`isEditorNote`). (2) The plan's **Proposal:** header line is read. A unit paragraph's cites `` `name.md#id` `` are resolved with `proposalFile`, and each cited section (to the next heading of the same or a higher level) goes into the brief under `## Proposal sections`, after the same-page sections, as [three documents](#three-documents) says. An unresolved cite gets the warning `cite` on the summary line. (3) The header comment names the new section and warning. (4) Tests with a fixture plan and proposal: a cite brings its section, a bad anchor and a missing file both warn `cite`, and a plan with no **Proposal:** line briefs as before.
-**May edit:** `scripts/brief.ts`, `scripts/brief.test.ts`.
-
-**T4 Lints: the plans folder.**
-Agent `proposal-worker`, `model: opus`, effort `medium`. No procedure.
-(1) `lint-md-balance.mjs`: the no-link rule also refuses a link whose target is under `docs/plans/`, its message names both folders, and the em-dash rule skips `docs/plans/` as it skips `docs/proposals/`. (2) `lint-anchors.ts` skips `docs/plans/` as it skips `proposals`. (3) `src/lint/prose-style.ts`: the *editor-path* rule also catches `docs/plans/`. (4) `src/lint/hints.ts` reads `docs/plans/` anchors as it reads `docs/proposals/`. (5) `hints.test.ts` gains a `docs/plans/` case (the other three rules have no test file); `scripts/lib/doc-reads.test.ts` builds its proposal path from the module.
-**May edit:** `scripts/lint-md-balance.mjs`, `scripts/lint-anchors.ts`, `src/lint/prose-style.ts`, `src/lint/hints.ts`, `src/lint/hints.test.ts`, `scripts/lib/doc-reads.test.ts`.
 
 **S1 Split: `executable-grammar-tables.md` and `units.md`.**
 Agent `proposal-worker`, `model: opus`, effort `high`. No procedure; this plan's [three documents](#three-documents).
@@ -178,12 +134,12 @@ Write the new text of `phase-executor.md` (as `conductor.md`), `proposal-worker.
 
 **R2 Agent drafts: queue agents, and `AGENTS.md`.**
 Agent `proposal-worker`, `model: opus`, effort `high`. No procedure; [agents-md.md](../../meta/agents-md.md), and `d3.md`.
-(1) As R1, for `proposal-planner.md` (as `planner.md`: it reads a proposal and a part, writes the plan, hands back a carryover, and moves a proposal to `draft/` on a user decision), `plan-reviewer.md` (as `plan-checker.md`: it also checks cites with the `cite` warning), `run-reviewer.md` (as `retro.md`) and `run-merger.md`. (2) `AGENTS.md`: the edits, as exact old and new text in `docs/plans/run-state/workflow-terminology/agents-md.md`: the procedure table rows and the sentence on plans, the tooling notes that name the folders, agents or `phase-exec`, and the links to renamed pages, within [agents-md.md](../../meta/agents-md.md)'s rules for what belongs there.
+(1) As R1, for `proposal-planner.md` (as `planner.md`: it reads a proposal and a part, writes the plan, hands back a carryover, and moves a proposal to `draft/` on a user decision), `plan-reviewer.md` (as `plan-checker.md`: it also checks cites with the `cite` warning), `run-reviewer.md` (as `retro.md`) and `run-merger.md`. The queue code already speaks the new terms, and the drafts match it: tickets, `carryover: { id, part }` for the same proposal, `ceiling`, `phasePrice`, the planner's `trim` mode, and the `blocked` result after it writes the user decision into the proposal and `git mv`s it to `draft/`; `plannerPrompt` in `scripts/lib/run-queue-prompts.ts` spells out the result shape. Today `proposal-planner.md` still says remainder, brief, `ideas/` when blocked and *Split*, and `plan-reviewer.md` an entry's brief and the remainder. (2) `AGENTS.md`: the edits, as exact old and new text in `docs/plans/run-state/workflow-terminology/agents-md.md`: the procedure table rows and the sentence on plans, the tooling notes that name the folders, agents or `phase-exec`, and the links to renamed pages, within [agents-md.md](../../meta/agents-md.md)'s rules for what belongs there.
 **May edit:** `docs/plans/run-state/workflow-terminology/agents/planner.md`, `docs/plans/run-state/workflow-terminology/agents/plan-checker.md`, `docs/plans/run-state/workflow-terminology/agents/retro.md`, `docs/plans/run-state/workflow-terminology/agents/run-merger.md`, `docs/plans/run-state/workflow-terminology/agents-md.md`.
 
 **R3 The launcher and the queue's roles.**
 Agent `proposal-worker`, `model: opus`, effort `high`. No procedure.
-(1) `git mv scripts/phase-exec.ts scripts/conduct.ts` and its test; the `package.json` script `phase-exec` becomes `conduct`; the launcher starts the `conductor` agent, its messages say `conduct:`, its header comment uses the [terms](#terms). (2) The run-queue files start `planner`, `plan-checker`, `retro` and `run-merger`, and their result roles and file names follow. (3) The report parsers accept only `DONE`, `PARTIAL` and `BLOCKED`. (4) Tests follow.
+(1) `git mv scripts/phase-exec.ts scripts/conduct.ts` and its test; the `package.json` script `phase-exec` becomes `conduct`; the launcher starts the `conductor` agent, its messages say `conduct:`, its header comment uses the [terms](#terms). (2) The run-queue files start `planner`, `plan-checker`, `retro` and `run-merger`, and their result roles and file names follow. (3) The report parsers accept only `DONE`, `PARTIAL` and `BLOCKED` (`reportOutcome` reads `SPLIT` as `PARTIAL` and `STOPPED` as `BLOCKED` until then). (4) Before planning, the queue refuses a ticket whose proposal is not in the ready folder (`proposalFile` resolving under `PROPOSALS_READY_DIR`) and stops with a message naming it ([decided](#decided), 11). (5) Tests follow, with a case for (4). The run-queue identifiers already follow the terms (`Ticket`, `nextTicket`, `insertCarryover`, `planBudgetCheck`, `DEFAULT_CEILING`, `worktreePath`, `makeWorktree`, `Deps.worktree`); still old: the role names, the queue file's `reviewer` setting, and `phase-exec`.
 **May edit:** `scripts/phase-exec.ts` → `scripts/conduct.ts`, `scripts/phase-exec.test.ts` → `scripts/conduct.test.ts`, `package.json`, `scripts/run-queue.ts`, `scripts/run-queue.test.ts`, `scripts/lib/run-queue-state.ts`, `scripts/lib/run-queue-prompts.ts`, `scripts/lib/run-queue-procs.ts`.
 
 **R4 Hooks, brief names, token report.**
@@ -223,7 +179,7 @@ One commit per unit after its scoped check, made in its worktree; the conductor'
 
 ## Open decisions
 
-None.
+**Where a blocked proposal's move to `draft/` lands** (blocking: process; met in P1, T1). The planner makes the `git mv` on the run branch `run/<id>`, and the queue's stop message names that branch, so on `main` the proposal still sits in `ready/` until someone merges or repeats the move. Options: (a) leave it on the run branch, the user moving it when they settle the decision; (b) the queue brings the move onto `main` (a commit there) before it stops. **Recommendation:** (medium) (b), so that the folder on `main` says the proposal waits on the user, as [three documents](#three-documents) intends; (a) is defensible since the user reads the stop message anyway. No later unit needs it: D3 describes the queue as the code stands and names this decision as open.
 
 ### Decided
 <a id="decided"></a>
@@ -238,3 +194,34 @@ User, 2026-12-04; recorded only, nothing carried out.
 6. **Old outcome strings** in open plans' run state are rewritten in the same change, not accepted alongside the new ones for good.
 7. **Existing files split** into a proposal and a plan in the same change, so the tools handle one shape.
 8. **Procedure page names.** `proposals.md` → `conducting.md`, `proposal-plans.md` → `planning.md`, `full-execution.md` → `runs.md`, `run-queue.md` → `queues.md`; `ideas.md` keeps its name. The conductor renames them before P3's wave. Not chosen: keeping the names, which would leave `proposals.md` as the page about running plans.
+
+Conductor, P1, 2026-12-04 (autonomous):
+
+9. **`src/lint` names the folders by hand.** `hints.ts` and `prose-style.ts` match `docs/(meta|proposals|plans)/` in a regex instead of importing `plan-paths.ts`, since nothing in `src/` imports `scripts/` and the regex already covers both layouts. Not chosen: moving the root constants into `src/` for `plan-paths.ts` to re-export.
+10. **A missing proposal on the Proposal line warns `cite`**, like a cite to a missing file.
+11. **The queue refuses a ticket whose proposal is not ready**, since a ticket names a ready proposal; carried out by R3.
+
+## Background
+
+### Problem
+
+The words for planning and running work grew one page at a time, and several levels now share a word or use near-synonyms. Editors reading the procedures, and agents reading a brief, have to work out from context which level a word means:
+
+- *Proposal*, *ready proposal* and *plan* name one file, and *the plan section* is one part of it. That file mixes a design the user approves with a breakdown of the work that the agent writes and keeps changing (cut down to fit the usage window, revised after review, updated at each phase end). Each change rewrites the file that holds the design, and the Background move at consolidation exists only to work around that.
+- A queue entry's *brief* is a stripped-down proposal, and a *remainder* hands part of a design back to the queue as a short text field.
+- *Phase* and *wave* are nearly the same. *Runner*, *orchestrator* and *phase executor* are three names for two roles. A queue entry's *stage* collides with grammar *stage pages*. *Audited run* is a decisions mode, not a kind of run.
+- *Gate*, *split*, *stop* and *review* each have three to five meanings; *target*, *window*, *budget* and *phaseCost* are four words for one budget; *remainder* and *rest* are near-synonyms at different levels; *run checkout* and *unit worktree* are two nouns for the same git object.
+
+### Goals
+
+- One word per level and no word at two levels, in every procedure page, agent file, prompt, script message and queue key.
+- Ideas, proposals and plans as separate documents, with the folders saying which stage each is at.
+- A plan's units cite the proposal's design instead of copying it, and the brief command brings the cited sections into the brief.
+- Every file now in `ready/` and `in-progress/` in the new shape, and every tool reading the new layout.
+
+### Non-goals
+
+- Any page under `docs/grammar/`, so no style gate, recall gate or checkpoint work.
+- Splitting this plan itself: it runs in the old shape and is deleted when it ends.
+- The user's memory files outside the repo. The final report lists the old terms they use.
+- The run-state folder `checkable-section-rules/`, which has no plan: it moves with the rest and is otherwise left alone.
