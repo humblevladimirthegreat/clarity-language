@@ -416,7 +416,7 @@ export const grammar = {
       forms: [
         { key: "joinSeries:u", reach: "list", anchor: "joins.md#negation-u" },
         { key: "joinSeries:u:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins", inShortReply: "dropped" },
-        { key: "joinSeries:ue", reach: "list", anchor: "set-joins.md#and-or-and-denying-a-whole-list" },
+        { key: "joinSeries:ue", reach: "list", anchor: "rank-joins.md#invert-u-stacks" },
       ],
       boundaryColumn: "outerFrames",
       // A frame of a `/th/` word drops from a short reply (read-reply.ts `carries`): the standalone `thul`, and a `u`

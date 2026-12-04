@@ -432,15 +432,15 @@ export const grammar = {
       accept: ["zazozon val."],
       reject: [],
     },
-    // The class `slot:boundJoin` is anchored on this H3, but the parser gives it to the hosted `/b/` list
-    // (`*.boundJoinTail`, join-relations.ts rows); the page's `hewem blal` is a lone `bl-` join (`hUnitRule.B`).
+    // The parser gives the class `slot:boundJoin` to the hosted `/b/` list (`*.boundJoinTail`, relations.ts rows), taught
+    // on locative-relations.md; this row's `hewem blal` is a lone `bl-` join (`hUnitRule.B`).
     {
       id: "slot.boundJoin",
       shape: "word",
       slots: [{ letters: ["b"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "slot:boundJoin" },
       status: "allowed",
-      cite: { anchor: "joins.md#standalone-phrase", quote: "A standalone join in that place is the whole second noun, so it takes `bl-` too." },
+      cite: { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself" },
       accept: ["zazozon vowurol hewem blal.", "zazozon han blalazun blahelan bal vowurol."],
       reject: [],
     },

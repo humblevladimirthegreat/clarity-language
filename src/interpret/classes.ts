@@ -103,7 +103,7 @@ const OTHER_TABLE: Record<string, ClassRow | FromRows> = {
   "joinSeries:ao": FROM_ROWS,
   "joinSeries:e": FROM_ROWS,
   "joinSeries:ae": FROM_ROWS,
-  "joinSeries:oe": { cls: "structure", anchor: "set-joins.md#set-joins-with-one-item-or-none" },
+  "joinSeries:oe": { cls: "structure", anchor: "rank-joins.md#rank-joins" },
   "anaphor:content": { cls: "link", anchor: "pronouns.md#resume-r" },
   "anaphor:number": { cls: "link", anchor: "pronouns.md#resume-r" },
   "anaphor:role": { cls: "link", anchor: "pronouns.md#resume-r" },
