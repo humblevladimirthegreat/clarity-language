@@ -1,7 +1,7 @@
 // retie: skip
-// The word grammar against the rows of numeric prefixes (src/grammar/numeric-prefixes.ts). No numeric-prefix rule
-// raises a rejection id: a spelling outside `NumericPrefix` (word.peggy) is no word, so a rejecting row is marked
-// `noWord` and the grammar is held to it here, not by a check in code.
+// The word grammar against the rows of numeric prefixes (src/grammar/numeric-prefixes.ts). The word grammar raises
+// no rejection id: a spelling outside `NumericPrefix` (word.peggy) is no word, so a rejecting row is marked `noWord`
+// and the grammar is held to it here. A reject with an id (`thousandsGroup`) is the parser's, checked by the row check.
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";

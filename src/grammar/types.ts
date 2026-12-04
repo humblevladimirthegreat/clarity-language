@@ -156,6 +156,8 @@ export type NumberBody = {
   /** Decimal, percent or digit groups allowed. */
   decimal?: true;
   percent?: true;
+  /** Percentage points (`yu`, written `%*`), apart from percent (`yo`). */
+  percentPoints?: true;
   groups?: true;
 };
 

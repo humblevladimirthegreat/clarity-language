@@ -95,6 +95,29 @@ function foldDigitlessTail(stem, digitless) {
   } else stem.digitlessExp = digitless;
 }
 
+// A numeric prefix's body (numeric-derivation.md, unassigned-reserved.md#numeric-prefixes): no percentage points
+// (`yu`), and none of the open cells: `+e0`, `+0e0`, `+Ne0`, `#0e0`, `±0eN` but `±0e-1`, `-e-0`, `-e-3` … `-e-9`.
+// The stacked markers `ua` / `oe` are left out by the grammar (PoslessNumberStem).
+function numericBodyOk(stem) {
+  if (stem.groups.some((g) => g.percent === "yu")) return false;
+  const { marker } = stem;
+  if (stem.groups.length === 0) {
+    const exp = stem.digitlessExp;
+    if (marker === "+" && exp === "e0") return false;
+    if (marker === "-" && (exp === "e-0" || /^e-[3-9]$/.test(exp ?? ""))) return false;
+    return true;
+  }
+  const only = stem.groups.length === 1 ? stem.groups[0] : null;
+  if (!only || only.mantissa === undefined || !only.exponentSign) return true;
+  const keys = Object.keys(only).filter((k) => k !== "hasJa");
+  if (keys.length !== 3) return true;
+  const expZero = only.exponentSign === "wa" && only.exponentDigits === "0";
+  if (marker === "+" && expZero) return false;
+  if (marker === "#" && expZero && only.mantissa === "0") return false;
+  if ((marker === "+" || marker === "-") && only.mantissa === "0") return false;
+  return true;
+}
+
 // A lone exponent group is the writing's digitless-exp body (`rawage` = `+e3`, `rawubayamo` = `+0e-1`).
 function foldBareExponent(stem) {
   const only = stem.groups.length === 1 ? stem.groups[0] : null;
@@ -553,12 +576,13 @@ SpeechDigitlessTail
   / "wu" { return "e-"; }
 
 // PoS-less number stem (numeric prefix left half). Spelled CV only:
-// shorthand (`+3`, `#e`) is for free numbers, never inside a numeric prefix.
+// shorthand (`+3`, `#e`) is for free numbers, never inside a numeric prefix. The stacked markers `ua` (±) and `oe`
+// (calendar ordinal) give no prefix (unassigned-reserved.md#numeric-prefixes).
 PoslessNumberStem
   = "re" !"o" body:SpeechCodeBody {
       return { marker: "_", groups: body };
     }
-  / "r" v:SpeechMarkerV body:SpeechDigitGroups
+  / "r" !("ua" / "oe") v:SpeechMarkerV body:SpeechDigitGroups
     digitless:SpeechDigitlessTail? {
       const stem = { marker: writingMarkerFromSpeechV(v), groups: body.groups };
       if (digitless) foldDigitlessTail(stem, digitless);
@@ -794,7 +818,7 @@ CompoundHost
 // The body starts with `r`, which no root, hook vowel, or role marker does, and number words hold no `x`, so the
 // first `x` after the body is the seam. The stem may be an ordinary compound; its last root is the kind.
 NumericPrefix
-  = stem:PoslessNumberStem approx:"m"? "x" root:ContentRoot rest:("x" r:ContentRoot { return r; })* ending:Ending plural:PluralSuffix? WordEnd {
+  = stem:PoslessNumberStem &{ return numericBodyOk(stem); } approx:"m"? "x" root:ContentRoot rest:("x" r:ContentRoot { return r; })* ending:NumericEnding plural:PluralSuffix? WordEnd {
       const fields = {
         leftRoots: [],
         rightRoots: [root, ...rest],
@@ -971,6 +995,10 @@ Pos
 
 Ending
   = "rl" / "rm" / "rn" / [lmnr] { return text(); }
+
+// A numeric prefix takes one of four endings, never -rl / -rm / -rn (numeric-derivation.md#numeric-derivation).
+NumericEnding
+  = [lmnr] { return text(); }
 
 // A noun-shaped content word may also end in **-ln**: one thing the name applies to (word-endings.md#name-instance--ln).
 NounEnding

@@ -332,6 +332,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
   if (word.family.kind === "number") enforceThousandsGroups(word, word.family.stem);
+  if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.numberStem) enforceThousandsGroups(word, word.family.numberStem);
   if (word.family.kind === "number") enforceSpecialValueMarker(word, word.family.stem);
   if (word.plural && isGenericPronoun(word)) throw new ConstructionError("genericPlural", word.raw);
   if (word.plural && word.family.kind === "number" && !isPluralLabel(word)) {
