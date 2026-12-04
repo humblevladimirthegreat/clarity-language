@@ -1,6 +1,292 @@
 // The rows of contrary-to.md and mirative.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
+// Neither family is read from these rows yet: the scope stage keeps its own profiles and frame keys for `contrary` and
+// `mirative` (scope-profiles.ts, scope.ts), and the solver's pair guards do not read this file (translate-pairs.ts).
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/residue/contrary.ts",
+  constructions: [
+    // `uom` + a stance (hook job `zone`, hook-jobs.ts; marked by `markContext`, mark-context.ts): the stance says what the
+    // event goes against and no longer applies to the claim. What may follow `uom` stays code (`isZoneStance`,
+    // classify.ts: an evidential, PLAN, DECISION or WANT overlay, a say word with answer `u` or `o`, an ordinary content
+    // root), enforced by `enforceZone` (enforce-structure.ts) with the rejection `zoneKind`, whose row is in-clause.ts.
+    {
+      id: "sentence.hookUnit.zone",
+      shape: "placement",
+      slots: [{ kind: "hook", vowels: ["uo"], endings: ["m"], job: ["zone"] }],
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "hook", slot: { kind: "hook", vowels: ["uo"], endings: ["m"], job: ["zone"] }, min: 1, max: 1 },
+          { name: "stance", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
+        ],
+      },
+      predicate: "isZoneStance",
+      reads: { class: "frame:contrary", family: "contrary", classKey: "hookJob:zone", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "That word then says what the event goes against, and it no longer applies to the claim." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "The stance keeps its endings, so after `uom`, `thagor` is still a sketch of a plan, `thagom` an itinerary and `thagol` an atlas." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "Only the stance right after `uom` is what the event goes against." },
+        { anchor: "contrary-to.md#contrary-to-stance", quote: "The word after `uom` has to say something the event can go against, such as a plan." },
+        { anchor: "contrary-to.md#channel-zone", quote: "The pair names what the event goes against, and the channel then says nothing about how you know the claim." },
+        { anchor: "contrary-to.md#channel-zone", quote: "MAY does not follow `uom`: it is not something the event could go against." },
+        { anchor: "contrary-to.md#contrary-to-say", quote: "Put `uom` right before the say word for that rule or refusal." },
+        {
+          anchor: "contrary-to.md#contrary-to-say",
+          quote: "A yes only lifts a restriction, so no say word with answer `a` follows `uom`: not permission (`hwuvam`), and not consent (`hwudam`, `hwuzal`).",
+        },
+      ],
+      accept: [
+        "zazozon vowurol uom thagom.",
+        "zazozon vowurol uom thagor.",
+        "yol vowurol uom thagom.",
+        "yel zazozon vowurol uom thagom.",
+        "zazozon vowurol uom thagom thomam.",
+        "uom thagom zual godozel vowurol.",
+        "zazozon vowurol uom thebam.",
+        "zazozon vowurol uom thabem.",
+        "zazozon vowurol uom thubom.",
+        "zazozon vowurol uom hwuvul.",
+      ],
+      reject: [
+        { text: "zazozon vowurol uom thomam.", rejection: "zoneKind" },
+        { text: "zazozon vowurol uom themem.", rejection: "zoneKind" },
+        { text: "zazozon vowurol uom hwuvam.", rejection: "zoneKind" },
+        { text: "zazozon vowurol uom hwudam.", rejection: "zoneKind" },
+        { text: "zazozon vowurol uom hwuzal.", rejection: "zoneKind" },
+      ],
+      differ: [["zazozon vowurol thagom.", "zazozon vowurol uom thagom."]],
+    },
+    // A holder word in the zone followed by WANT, PLAN or DECISION (`HZoneHeld`, mark-context.ts): the plan the event goes
+    // against is the holder's. The solver writes `against(E, plan(H))`; a holder on the zone's own channel is the zone row.
+    {
+      id: "sentence.hUnitRule.Held",
+      shape: "placement",
+      slots: [{ letters: ["th"] }],
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "hook", slot: { kind: "hook", vowels: ["uo"], endings: ["m"], job: ["zone"] }, min: 1, max: 1 },
+          { name: "holder", slot: { letters: ["th"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }, min: 1, max: 1 },
+          { name: "intention", slot: { letters: ["th"] }, min: 1, max: 1 },
+        ],
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "For someone else's plan, after `uom`, write the holder word, then the plan:" },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's." },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "The holder covers only that pair: the event is still your claim." },
+      ],
+      accept: ["zazozon vowurol uom theyomalazun thagom.", "zazozon vowurol uom thebamalazun."],
+      reject: [],
+      differ: [["zazozon vowurol uom theyomalazun thagom.", "zazozon vowurol uom thagom."]],
+    },
+    // MIRATIVE, one row per ending (`overlay.emem.th`, …). The reader gives it a frame; the solver has no row for it and
+    // leaves the reading (`Frames.other`, translate.ts), a difference logged in rs2.md.
+    {
+      id: "overlay.mirative.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.mirative" }],
+      eachMember: true,
+      memberId: "overlay.{member}.th",
+      reads: { class: "frame:mirative", family: "mirative", classKey: "overlay:mirative:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "mirative.md#mirative", quote: "Put the `/th/` word **`themem`**, called **MIRATIVE**, on the clause." },
+        { anchor: "mirative.md#mirative", quote: "The ending says how firm the expectation was that the news overturned." },
+        { anchor: "mirative.md#mirative", quote: "It says nothing about that, so add a [channel](evidentiality.md#evidentiality) beside it when you want to say that too." },
+        {
+          anchor: "mirative.md#mirative",
+          quote: "MIRATIVE can't be a comparison [bar](bars.md#bars), the value you rank against, because it gives no expected value to rank against.",
+        },
+      ],
+      accept: ["zalazun th{member} vudurul.", "zalazun thugem th{member} vowurol.", "yel th{member} vowurol zazozon."],
+      // not a bar: `isBarStance` (classify.ts), enforced in enforce-structure.ts
+      reject: [{ text: "zazozon th{member} zol bral vavurol.", rejection: "barKind" }],
+      // each ending against every other
+      differ: [["zalazun th{member} vudurul.", "zalazun th{other} vudurul."]],
+    },
+    // MIRATIVE on a command, request or prohibition: a walk over the clause's scope frames keyed on its act word
+    // (`enforceDirectiveRemarks`, enforce-structure.ts), which no partner field states. A taught rule, so ruled.
+    {
+      id: "directiveMirative",
+      shape: "predicate",
+      rejection: "directiveMirative",
+      predicate: "enforceDirectiveRemarks",
+      status: "allowed",
+      cite: { anchor: "mirative.md#mirative", quote: "an order is not news, so it cannot run against what you expected." },
+      accept: ["yel themem vowurol zazozon.", "zalazun themem vudurul."],
+      reject: ["yol themem vowurol.", "yum themem vowurol."],
+    },
+  ],
+  families: [
+    {
+      family: "contrary",
+      anchor: "contrary-to.md#contrary-to-stance",
+      seat: "body",
+      order: "text",
+      remark: { anchor: "contrary-to.md#contrary-to-stance", quote: "In a question, `uom` and its stance stay yours and outside what is asked" },
+      forms: [{ key: "hookJob:zone", reach: "clause", anchor: "contrary-to.md#contrary-to-stance" }],
+      boundaryColumn: "outerFrames",
+      // The frame's word is the hook `uom`, not a `/th/` word, so a short reply keeps it (read-reply.ts `carries`; read
+      // from the code, not probed).
+      inShortReply: "carried",
+      // MAY elsewhere in the clause still applies to the claim: `holds(may(E))` beside `against(E, plan(..))` (`zoneOk`,
+      // translate.ts, one of MAY, a hinge, a universal or a restrictor). The scope stage's commute with the whole `stance`
+      // family (`contrary-stance` in EXCEPTIONS, scope-profiles.ts) has no field: rs2.md, Fields.
+      composesWith: ["stance.may"],
+    },
+    {
+      family: "mirative",
+      anchor: "mirative.md#mirative",
+      seat: "body",
+      order: "text",
+      remark: { anchor: "mirative.md#mirative", quote: "In a question, the surprise is still yours." },
+      forms: [{ key: "overlay:mirative:th", reach: "clause", anchor: "mirative.md#mirative" }],
+      boundaryColumn: "outerFrames",
+      // A `/th/` word drops from a short reply (read-reply.ts `carries`).
+      inShortReply: "dropped",
+    },
+  ],
+  // The pairs the solver leaves (decision 4 of the plan): each is `noRow` as found, and the missing solver row is logged
+  // in rs2.md. The scope stage derives their order from the families' `remark` (escape each other, or escape the act
+  // word), which does not name a pair for coverage, so these rows do.
+  pairExceptions: [
+    {
+      // A command or a question with `uom`: `left noRow edge:force`.
+      over: "contrary",
+      under: "force",
+      rules: "noRow",
+      cite: { anchor: "contrary-to.md#contrary-to-stance" },
+    },
+    {
+      // A channel elsewhere in a zone clause: `left noRow overlay:evidential:th`.
+      over: "contrary",
+      under: "stance.channel",
+      rules: "noRow",
+      cite: { anchor: "contrary-to.md#contrary-to-stance" },
+    },
+    {
+      // PLAN, WANT or DECISION elsewhere in a zone clause: `left noRow overlay:plan:th` (the intention slot fits alone,
+      // translate-holder.ts). The scope commute (`contrary-intention` in EXCEPTIONS) has no field: rs2.md, Fields.
+      over: "contrary",
+      under: "intention",
+      rules: "noRow",
+      cite: { anchor: "contrary-to.md#contrary-to-stance" },
+    },
+    {
+      // A speaker attitude beside `uom`: `left noRow slot:th` (the attitude slot fits alone, translate-holder.ts).
+      over: "contrary",
+      under: "attitude",
+      rules: "noRow",
+      cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
+    },
+    {
+      // A sake word beside `uom`: `left noRow lexReading:sake`.
+      over: "contrary",
+      under: "sake",
+      rules: "noRow",
+      cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
+    },
+    {
+      // MIRATIVE has no solver row: `left noRow overlay:mirative:th`.
+      over: "contrary",
+      under: "mirative",
+      rules: "noRow",
+      cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
+    },
+    {
+      // A question with MIRATIVE: `left noRow edge:force` (a directive is rejected, `directiveMirative`).
+      over: "mirative",
+      under: "force",
+      rules: "noRow",
+      cite: { anchor: "mirative.md#mirative" },
+    },
+    {
+      // `left noRow slot:th`.
+      over: "mirative",
+      under: "attitude",
+      rules: "noRow",
+      cite: [{ anchor: "mirative.md#mirative" }, { anchor: "contrary-to.md#contrary-to-stance" }],
+    },
+    {
+      // `left noRow overlay:mirative:th`.
+      over: "mirative",
+      under: "sake",
+      rules: "noRow",
+      cite: [{ anchor: "mirative.md#mirative" }, { anchor: "contrary-to.md#contrary-to-stance" }],
+    },
+    {
+      // Anchored on both pages, though neither family is this file's: `zazozon theguyom vowurol thudathum blalazun.` is
+      // `left noRow slot:th` (the attitude slot fits alone, translate-holder.ts). It moves to the attitude or sake rows
+      // when a batch writes them.
+      over: "attitude",
+      under: "sake",
+      rules: "noRow",
+      cite: [{ anchor: "contrary-to.md#contrary-to-stance" }, { anchor: "mirative.md#mirative" }],
+    },
+  ],
+  prose: {
+    judged: ["contrary-to.md", "mirative.md"],
+    noise: [
+      {
+        anchor: "contrary-to.md#contrary-to-stance",
+        quote: "The question asks only whether the event happens, not anything about your plan.",
+        why: "restates the `contrary` family's `remark`; a reading claim",
+      },
+      {
+        anchor: "contrary-to.md#contrary-to-stance",
+        quote: "*Although Alazun said no* goes against an event, so it is `thezem blarl` plus that sentence.",
+        why: "advice on what to write",
+      },
+      { anchor: "contrary-to.md#contrary-to-say", quote: "Here `hwubum` is the recipient's no:", why: "a reading of an example" },
+      {
+        anchor: "contrary-to.md#contrary-to-say",
+        quote: "A yes that was taken back is a no, so use the refusal",
+        why: "advice on what to write; the form rule is `zoneKind`'s",
+      },
+      {
+        anchor: "contrary-to.md#contrary-to-holder",
+        quote: "[MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way.",
+        why: "a reading claim about the hinge `thezem`, whose rows are not this file's",
+      },
+      {
+        anchor: "contrary-to.md#contrary-to-holder",
+        quote: "Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.",
+        why: "a reading of an example",
+      },
+      {
+        anchor: "contrary-to.md#intermediate-fix-it",
+        quote: "A yes only lifts a restriction, so permission (`hwuvam`) sets nothing to go against.",
+        why: "an exercise answer; the form rule is `zoneKind`'s",
+      },
+      {
+        anchor: "mirative.md#mirative",
+        quote: "Here `thugem` says you see the walk, and `themel` says you never expected it:",
+        why: "a reading of an example",
+      },
+      {
+        anchor: "mirative.md#mirative",
+        quote: "so the question asks only about the claim.",
+        why: "restates the `mirative` family's `remark`; a reading claim",
+      },
+      {
+        anchor: "mirative.md#mirative",
+        quote: "A channel you gave in an earlier sentence [carries forward](evidentiality.md#carry-forward): your later claims with no channel keep it.",
+        why: "describes the channels' carry forward, which their family states",
+      },
+      {
+        anchor: "mirative.md#intermediate-english-to-ageben",
+        quote: "*Ahelan is walking, I see it, and I never expected that.*",
+        why: "an exercise prompt",
+      },
+      {
+        anchor: "mirative.md#intermediate-ageben-to-english",
+        quote: "*The card left, I see it, and I never expected that.*",
+        why: "an exercise answer",
+      },
+    ],
+    pending: [],
+  },
 } satisfies GrammarFile;
