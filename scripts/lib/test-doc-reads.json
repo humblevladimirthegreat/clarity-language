@@ -81,7 +81,7 @@
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "7b7be7f059d7",
+    "hash": "e3f89cb46d20",
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
@@ -1244,7 +1244,7 @@
     "reads": []
   },
   "src/grammar/check.test.ts": {
-    "hash": "eb2d0d87977f",
+    "hash": "f570b7684c7e",
     "reads": []
   },
   "src/grammar/every-program.test.ts": {
