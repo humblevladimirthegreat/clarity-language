@@ -15,7 +15,8 @@ export const grammar = {
       reads: { class: "frame:holder", family: "holder", classKey: "xFamily:holder", reach: "clause" },
       // The matcher fits a holder filter to a path frame by its party, as any term: through the antecedent, by the
       // host's referent when both sides resolve, else by root. The frame's ending is the party's and is left out
-      // (`filterValues`, src/interpret/ask.ts); the host stance's other values still count.
+      // (`filterValues`, src/interpret/ask.ts); the host stance compares its seam letter as its ending, and fits only a
+      // stance with the same holder, so a question with no holder is not answered by a held reading (`sameHolder`).
       compare: ["byReferent", "byRoot"],
       // The realizer writes the seam word after the roles and before the verb, the words in the order they cover each
       // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`).

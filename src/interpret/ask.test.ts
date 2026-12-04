@@ -101,6 +101,23 @@ describe("ask: who paid Ana?", () => {
     assert.deepEqual(at("y-question | z-Alazun | v-walk | th-REPORTED-Alazun"), [2]);
   });
 
+  it("holder.md#naming-a-holder: a held channel answers only a question with its holder, or none, and keeps its seam letter", () => {
+    const held = buildLog([{ speaker: "a", at: 0, text: "zalazun theyomazozon vudurul." }], tables);
+    const asked = (text: string): Match[] => ask(readQuestion(held, text, tables)[0]!, held);
+    // No stance on the question: the held reading answers, its path naming the holder.
+    const [bare] = asked("yel zalazun vudurul.");
+    assert.deepEqual(pathOf(bare!), ["holder(azozo)", "stance"]);
+    assert.equal(asked("yel zalazun theyomazozon vudurul.").length, 1);
+    // A resumed holder is the same holder: the ending is the holder's own form.
+    assert.equal(asked("yel zalazun theyomazozor vudurul.").length, 1);
+    // Another holder, or none: your own clues are not Azozon's view.
+    assert.equal(asked("yel zalazun theyomalazun vudurul.").length, 0);
+    assert.equal(asked("yel zalazun theyom vudurul.").length, 0);
+    // The seam letter is the evidence strength, compared as on a plain channel.
+    assert.equal(asked("yel zalazun theyolazozon vudurul.").length, 0);
+    assert.equal(asked("yel zalazun theyorazozon vudurul.").length, 0);
+  });
+
   it("the host's referent wins when both sides resolve", () => {
     const sameAll = ask(question("y-question | z-wh | b-Azozon | v-pay"), log, { referent: () => "one" });
     assert.equal(sameAll.length, 5);

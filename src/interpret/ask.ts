@@ -13,7 +13,7 @@
 import { entryOf, speakerId, turnPersons, youOf, type Log, type LogEntry } from "./log.js";
 import { passThrough, referentOf, type Host } from "./host.js";
 import { framePath, match, withIslands, withListFrames, readingTree, type Binding, type FramePath, type MatchOptions, type PathFrame, type Switch } from "./match.js";
-import type { Frame, Reading } from "./types.js";
+import type { Frame, Reading, Term } from "./types.js";
 
 export type { Host };
 
@@ -67,14 +67,46 @@ export function questionFilters(question: Reading): Frame[] {
 
 /**
  * The values a filter compares. On a holder seam the word's ending is the holder's own (`-n` a name, `-r` a resume;
- * holder.md#naming-a-holder), so it is the party's form, not the frame's: the party match compares the holder, through referent
- * and antecedent, and the ending is left out. This holds for the holder frame and for its host stance.
+ * holder.md#naming-a-holder), so on the holder frame it is the party's form, not the frame's: the party match compares
+ * the holder, through referent and antecedent, and the ending is left out. The host stance compares the seam letter
+ * instead, the ending it keeps as a plain stance word: "The seam letter keeps its meaning" (the evidence strength on a
+ * channel, the follow-up ending on MAY), so a logged channel and a question's compare the same ending.
  */
 function filterValues(frame: Frame): Record<string, string> {
+  if (frame.holderHost) {
+    const { ending: _party, ...rest } = frame.values;
+    const family = frame.words[0]?.family;
+    return family?.kind === "x" && family.grade ? { ...rest, ending: family.grade } : rest;
+  }
   // A say word's party (permission-consent.md#say-words) is who says it, and its ending still counts.
-  if ((!frame.party || frame.key === "wordFamily:say") && !frame.holderHost) return frame.values;
+  if (!frame.party || frame.key === "wordFamily:say") return frame.values;
   const { ending: _party, ...rest } = frame.values;
   return rest;
+}
+
+/**
+ * The holder a held stance gives the view of: the party of the holder frame on the same seam word. A plain stance has
+ * none (holder.md#naming-a-holder: with no holder the claim stays yours).
+ */
+function holderOf(frame: Frame, frames: readonly Frame[]): Term | undefined {
+  if (!frame.holderHost) return undefined;
+  return frames.find((f) => f.key === "xFamily:holder" && f.words[0] === frame.words[0])?.party;
+}
+
+/** A one-role claim, so two parties compare as terms do: through antecedent, by referent, else by root. */
+const sameParty = (a: Term, b: Term, options: MatchOptions): boolean =>
+  match({ roles: { z: a }, predicate: [], details: [] }, { roles: { z: b }, predicate: [], details: [] }, options) !== undefined;
+
+/**
+ * A stance filter fits only a path frame with the same holder: a plain stance is your own view, a held one the holder's
+ * (holder.md#naming-a-holder), so a question with no holder is not answered by a held reading, nor the other way round.
+ */
+function sameHolder(filter: Frame, question: Reading, pf: PathFrame, path: FramePath, options: MatchOptions): boolean {
+  if (!filter.holderHost && !pf.frame.holderHost) return true;
+  if (!filter.holderHost || !pf.frame.holderHost) return false;
+  const want = holderOf(filter, question.frames);
+  const have = holderOf(pf.frame, path.frames.map((f) => f.frame));
+  return !want || !have || sameParty(want, have, options);
 }
 
 /**
@@ -88,15 +120,14 @@ function supposedBy(question: Reading, filter: Frame): ((pf: PathFrame) => boole
   return (pf) => (pf.how === "carried" ? pf.link?.to : pf.reading.id) === to;
 }
 
-function carries(path: FramePath, filter: Frame, options: MatchOptions, supposed?: (pf: PathFrame) => boolean): boolean {
+function carries(question: Reading, path: FramePath, filter: Frame, options: MatchOptions, supposed?: (pf: PathFrame) => boolean): boolean {
   return path.frames.some(
     (pf) =>
       pf.frame.family === filter.family &&
       (!supposed || supposed(pf)) &&
       sameValues(filterValues(pf.frame), filterValues(filter)) &&
-      (!filter.party ||
-        (pf.frame.party !== undefined &&
-          match({ roles: { z: filter.party }, predicate: [], details: [] }, { roles: { z: pf.frame.party }, predicate: [], details: [] }, options) !== undefined)),
+      sameHolder(filter, question, pf, path, options) &&
+      (!filter.party || (pf.frame.party !== undefined && sameParty(filter.party, pf.frame.party, options))),
   );
 }
 
@@ -131,7 +162,7 @@ export function ask<E>(question: Reading, log: Log, host: Host<E> = {}, ask: Ask
     const binding = match(question.claim, reading.claim, options);
     if (!binding) continue;
     const path = withIslands(withListFrames(framePath(reading, tree), binding.listFrames, reading), binding.islands);
-    if (!filters.every((f) => carries(path, f, options, supposedBy(question, f)))) continue;
+    if (!filters.every((f) => carries(question, path, f, options, supposedBy(question, f)))) continue;
     out.push({ reading, ...(entry ? { entry } : {}), binding, path, unsettled: path.unsettled, switches: binding.switches });
   }
   return out;
