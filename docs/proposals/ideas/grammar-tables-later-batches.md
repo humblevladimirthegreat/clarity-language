@@ -1,7 +1,8 @@
 # Grammar tables: the later batches
 
-**Status:** IDEA, 2026-12-03. Split from the pilot `executable-grammar-tables.md` by user decision 2026-12-03: `grammar-tables-first-families.md` covers the new fields, the survey of positions and the first one or two rule families, and ends at a sitting; the families after them are planned from what those cost. The pilot's design and its decisions 1 to 7 stand for every batch. 2026-12-04: `grammar-tables-first-families.md` finished (the hooks and the joins in rows, the position field; [grammar tables](../../meta/grammar-tables.md) owns what shipped) and was deleted; what it left for a later batch, and its cost per family, are below.
+**Status:** IDEA, 2026-12-03. Split from the pilot `executable-grammar-tables.md` by user decision 2026-12-03: `grammar-tables-first-families.md` covers the new fields, the survey of positions and the first one or two rule families, and ends at a sitting; the families after them are planned from what those cost. The pilot's design and its decisions 1 to 7 stand for every batch. 2026-12-04: `grammar-tables-first-families.md` finished (the hooks and the joins in rows, the position field; [grammar tables](../../meta/grammar-tables.md) owns what shipped) and was deleted; what it left for a later batch, and its cost per family, are below. User decision 2026-12-04: the plan is an [audited run](../../meta/procedures/proposals.md#audited-runs); the user audits the grammar afterwards.
 **Related:** `src/grammar/` (`types.ts`, the row files), [interpreter.md](../../meta/interpreter.md#classification-table), [solver.md](../../meta/solver.md#translation-table), [unassigned-reserved.md](../../meta/unassigned-reserved.md), [parser-pipeline.md](../../meta/parser-pipeline.md#word-slots), `src/parse/constructions.ts`, `data/word-slots.csv`; the pilot `executable-grammar-tables.md` and its run-state folder; `grammar-tables-first-families.md`.
+**Decisions:** *audited*
 
 ## Problem
 

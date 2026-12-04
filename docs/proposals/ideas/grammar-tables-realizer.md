@@ -1,7 +1,8 @@
 # Grammar tables: the realizer reads the rows
 
-**Status:** IDEA, 2026-12-03. Split from the pilot `executable-grammar-tables.md`, which decided (user, 2026-12-02) that the realizer keeps its code while the other engines move, and is checked against the fields.
+**Status:** IDEA, 2026-12-03. Split from the pilot `executable-grammar-tables.md`, which decided (user, 2026-12-02) that the realizer keeps its code while the other engines move, and is checked against the fields. User decision 2026-12-04: the plan is an [audited run](../../meta/procedures/proposals.md#audited-runs); the user audits the grammar afterwards.
 **Related:** [realizer.md](../../meta/realizer.md) ([canonical choices](../../meta/realizer.md#canonical-choices), [gaps](../../meta/realizer.md#gaps)), `src/realize/`, `src/round-trip/`, `src/grammar/types.ts` (`PREFER_SLOTS`, `preferSlot`); the survey `m4-matcher-realizer.md` under `docs/proposals/run-state/executable-grammar-tables/`; the idea `reading-realizer.md`.
+**Decisions:** *audited*
 
 ## Problem
 

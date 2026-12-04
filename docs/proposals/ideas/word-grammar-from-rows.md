@@ -1,7 +1,8 @@
 # Word grammar from the rows
 
-**Status:** IDEA, 2026-12-03. Split from the pilot `executable-grammar-tables.md`. User decision 2026-12-03 (its second sitting): through `grammar-tables-first-families.md` and the batches after it, the rows check `word.peggy` and do not drive it.
+**Status:** IDEA, 2026-12-03. Split from the pilot `executable-grammar-tables.md`. User decision 2026-12-03 (its second sitting): through `grammar-tables-first-families.md` and the batches after it, the rows check `word.peggy` and do not drive it. User decision 2026-12-04: the plan is an [audited run](../../meta/procedures/proposals.md#audited-runs); the user audits the grammar afterwards.
 **Related:** `src/parse/word.peggy`, `src/grammar/numeric-prefixes.ts`, `src/parse/numeric-rows.test.ts`, [parser-pipeline.md](../../meta/parser-pipeline.md), [unassigned-reserved.md](../../meta/unassigned-reserved.md); the survey `m5-numeric-prefixes.md` under `docs/proposals/run-state/executable-grammar-tables/`.
+**Decisions:** *audited*
 
 ## Problem
 

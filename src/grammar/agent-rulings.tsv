@@ -1,0 +1,3 @@
+# Decisions an agent settled in an audited run (docs/meta/procedures/proposals.md#audited-runs), for the user's audit.
+# Cells, tab-separated: date, plan, target, rule, confidence, marks, reviewed, note. List and check with `npm run grammar-rows -- --rulings`.
+# Merges by union: append lines, never reorder or rewrite one; the audit fills `reviewed` with its date.

@@ -1,7 +1,8 @@
 # Agent summaries: getting the rules to agents
 
-**Status:** IDEA, 2026-12-03. Carried from the rejected plan `checkable-section-rules.md` (its units A1 to A5) through the *Later, not planned* list of `executable-grammar-tables.md`. User decisions kept from it: 2026-11-24, nothing tells an agent to rely on summaries until the build checks their forms against their sections; 2026-11-24 and 2026-11-25, the paid checks are approved at about 20 items each.
+**Status:** IDEA, 2026-12-03. Carried from the rejected plan `checkable-section-rules.md` (its units A1 to A5) through the *Later, not planned* list of `executable-grammar-tables.md`. User decisions kept from it: 2026-11-24, nothing tells an agent to rely on summaries until the build checks their forms against their sections; 2026-11-24 and 2026-11-25, the paid checks are approved at about 20 items each. User decision 2026-12-04: the plan is an [audited run](../../meta/procedures/proposals.md#audited-runs); the user audits the grammar afterwards.
 **Related:** [agent summaries](../../meta/grammar-docs.md#agent-summaries), [english-helper.md](../../meta/procedures/english-helper.md), `scripts/lib/llms-txt.ts`, `src/retie/tokens.ts`, `src/parse/llm-prompt.ts`, `src/grammar/render.ts`; the unit briefs in `checkable-section-rules.md`.
+**Decisions:** *audited*
 
 ## Problem
 

@@ -38,7 +38,7 @@ Proposals may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and code. 
 | **Review later** | the orchestrator; the user looks it over afterwards | its own commit and a *Decided by agent* entry ([settling a decision](#settling-a-decision)) |
 | **Blocking** | the user only | the write-up stays under Open decisions in the proposal |
 
-The class comes from what the decision touches, not from the confidence. A blocking decision stays blocking however sure the agent is, and an autonomous one is still settled when confidence is low.
+The class comes from what the decision touches, not from the confidence. A blocking decision stays blocking however sure the agent is, and an autonomous one is still settled when confidence is low. A plan marked as an [audited run](#audited-runs) moves most blocking and review-later decisions to the orchestrator.
 
 **Blocking** decisions:
 
@@ -92,6 +92,69 @@ Each decision lands the way a user's decision would: the settled reading on its 
 - **an entry under *Decided by agent:*** on the Status line: the date, the decision in a clause, its confidence, whether it is flagged, and the commit hash. Consolidation keeps these entries until the user has reviewed them.
 
 The items a decision unblocks then go to a fresh worker as usual. At the end of the phase the orchestrator tells the user the new *Decided by agent* entries, flagged ones first, and any blocking decisions. A blocking decision that later items or phases build on is a [stop-and-alert](#stop-and-alert) finding.
+
+### Audited runs
+<a id="audited-runs"></a>
+
+A plan whose header has the line **Decisions:** *audited* is an audited run. The user audits the whole grammar after the work the plan belongs to, so the orchestrator settles nearly every decision about the language and logs it for that audit. A plan without the line follows the classes above unchanged.
+
+The user keeps what the audit cannot see or cannot undo. These stay **blocking**:
+
+- **Weaker checks**, as above. Changing or deleting a row's witness so that it passes is one of them. The audit relies on the checks.
+- **Scope**, as above. The audit reviews what exists and does not notice what was dropped.
+- **Spending**, **Public surface** and **Process**, as above.
+- **Maintainability:** a library or other dependency, or a change to a format that removes or changes what other code reads. Adding a column or an optional field is autonomous.
+- **Language identity:** it changes phonology, orthography or singability, or touches one of the psychological themes of [purpose.md](../../grammar/purpose.md) or a test in [feature-criteria.md](../feature-criteria.md).
+- **Overriding the user:** it goes against a `design-decisions.md` entry or a design goal of [purpose.md](../../grammar/purpose.md) or [introduction.md](../../grammar/introduction.md).
+
+[Stop and alert](#stop-and-alert) is unchanged. An option that makes a parse ambiguous is never taken, so it is not a decision.
+
+Every other blocking or review-later decision is settled by the orchestrator and logged under one of these rules:
+
+| Rule | The decision | How it is settled |
+|------|--------------|-------------------|
+| `page-wins` | The page states a rule, an engine differs, and following the page rejects a form the parser took. | The engine follows the page. |
+| `rule-covers` | The page is silent and a rule it teaches gives the form a reading. | The form is allowed and the page says so. |
+| `no-reading` | The page is silent and no taught rule gives the form a reading. | The form is rejected as *open* in [unassigned-reserved.md](../unassigned-reserved.md). It is *closed* only where an existing `design-decisions.md` entry already closes it. |
+| `loosen-page` | The page's own rule bans a form a learner would reach for and names no cost, or the page disagrees with what it teaches elsewhere. | The page changes. Always marked *flagged*. |
+| `precedent` | It sets a general rule for a family of constructions. | As recommended. Always marked *load-bearing*. |
+| `new-form`, `meaning`, `name`, `band` | The four review-later kinds: new learning, meanings, names, band. | As recommended. |
+
+The two tie-break rules change:
+
+- When the class is unclear, take the looser one and mark the ruling *flagged*.
+- When later units would build on the decision, mark it *load-bearing*. It does not move up a class.
+
+**Low confidence.** No decision waits until its confidence reaches medium: the confidence is the agent's own report, and a question of taste never gets there. What the agent does follows from what the write-up names as settling the decision:
+
+| What would settle it | What the orchestrator does |
+|----------------------|----------------------------|
+| Evidence already in the repo: a page, a design note, a batch of probes | It starts one research unit, as [settling a decision](#settling-a-decision) describes, and then decides at whatever confidence results. It does not start a second. |
+| Doing the work: the premise can be tested, such as the witnesses pass, `engine-diff` stays clean outside the target, or the pair composes | It proceeds, and marks the ruling *tentative*. Before the work starts, the write-up names the tripwire: the observation that would show the premise is faulty (*more than two exceptions needed*, *a reject witness parses*). |
+| Nothing: the options are close | It does no research and takes the option that is cheapest to reverse. |
+
+Every ruling settled at low confidence is marked *flagged*.
+
+- **Cheapest to reverse** means allow over reject, *open* over *closed*, no new sense over a new one, and the page's wording over new wording.
+- **When a tripwire fires,** the item is reverted, and the orchestrator takes the other option or leaves the decision open. The ruling's ledger line goes with the revert.
+- **A low-confidence load-bearing ruling** has the items that build on it scheduled last in the phase, so a tripwire that fires reverts one item. When it fires after later units have built on the ruling, that is a [stop-and-alert](#stop-and-alert) finding.
+
+**The ledger.** Each logged decision is one line of [`src/grammar/agent-rulings.tsv`](../../../src/grammar/agent-rulings.tsv), in place of its own commit and its *Decided by agent* entry. The line lands in the commit of the item that carries the decision out, so a worker's brief gives it the line to append. The cells, tab-separated:
+
+| Cell | Holds |
+|------|-------|
+| `date` | The day it was settled. |
+| `plan` | The plan's filename. |
+| `target` | The row id it changed, or `page.md#id` when no row holds it. |
+| `rule` | A rule from the table above. |
+| `confidence` | `high`, `medium` or `low`. |
+| `marks` | Any of `flagged`, `load-bearing` and `tentative`, with commas, or empty. A tentative line's note names its tripwire. |
+| `reviewed` | Empty. The user's audit fills in its date. |
+| `note` | The decision in a clause. |
+
+A decision that was already autonomous gets no line. The file merges by union (`.gitattributes`), so parallel units each append and the merge keeps every line; nobody reorders or rewrites a line. `npm run grammar-rows -- --rulings` checks the file and counts the unreviewed lines by rule and mark, and the build runs it. The full list goes to a log in the audit's reading order: load-bearing first, then flagged, then the rest by rule.
+
+At the end of the phase the orchestrator tells the user that count and any blocking decisions. Consolidation leaves the ledger alone. In the audit, the user undoes a ruling by changing its row, not by reverting a commit.
 
 ## Stop and alert
 <a id="stop-and-alert"></a>

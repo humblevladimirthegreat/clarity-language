@@ -1,5 +1,5 @@
 /**
- * The grammar tables' row tool (src/grammar/). The build runs `--check --render --prose` (the `grammar rows` job).
+ * The grammar tables' row tool (src/grammar/). The build runs `--rulings --check --render --prose` (the `grammar rows` job).
  *
  * A row names its page through its cite: `page.md#id`, the first cite being where the row sits. A page name below
  * selects the files with a row that cites that page.
@@ -18,6 +18,9 @@
  *                                             as a taught rule (`ruled`: a cited `allowed` row): a count, never a
  *                                             failure; the list goes to tmp/logs/grammar-rows-statuses.txt
  *
+ *   npm run grammar-rows -- --rulings          the agent rulings ledger (src/grammar/agent-rulings.tsv): counts of the
+ *                                             unreviewed ones, the list in the audit's reading order to a log, and a
+ *                                             failure on a malformed line or an unknown target
  *   npm run grammar-rows -- --prose [PAGE…]   each prose sentence with an absolute (always, never, only, every, no)
  *                                             and its verdict (src/lint/grammar-absolutes.ts): backed by a row's cite,
  *                                             or a `prose.noise` or `prose.pending` entry; with no page, the pages a
@@ -42,6 +45,7 @@ import { BLOCK_START, blockSite, pageBlocks, placeBlocks, type Inventory } from 
 import { grammarFilePath, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { expandFiles } from "../src/grammar/expand.js";
+import { auditOrder, parseRulings, RULING_RULES, RULINGS_FILE, rulingLine, rulingTargets, type RulingMark } from "../src/grammar/rulings.js";
 import type { GrammarFile } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
 import { CLASSES } from "../src/interpret/classes.js";
@@ -60,7 +64,9 @@ const LOG = ["grammar-rows.txt"] as const;
 const STATUSES_LOG = ["grammar-rows-statuses.txt"] as const;
 const PROSE_LOG = ["grammar-rows-prose.txt"] as const;
 
-type Args = { check?: string[]; page?: string; lint?: string[]; render?: string[]; write?: true; statuses?: true; prose?: string[] };
+const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
+
+type Args = { check?: string[]; page?: string; lint?: string[]; render?: string[]; write?: true; statuses?: true; prose?: string[]; rulings?: true };
 
 function parseArgs(argv: string[]): Args {
   const args: Args = {};
@@ -76,10 +82,11 @@ function parseArgs(argv: string[]): Args {
       args.page = value;
     } else if (a === "--write") args.write = true;
     else if (a === "--statuses") args.statuses = true;
-    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint [FILE…], --statuses, --prose [PAGE…], --render [PAGE…] [--write]`);
+    else if (a === "--rulings") args.rulings = true;
+    else throw new Error(`unknown argument ${a}; use --check [FILE…], --page PAGE, --lint [FILE…], --statuses, --rulings, --prose [PAGE…], --render [PAGE…] [--write]`);
   }
   if (args.write && !args.render) throw new Error("--write goes with --render");
-  if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose) args.check = [];
+  if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose && !args.rulings) args.check = [];
   return args;
 }
 
@@ -187,6 +194,30 @@ function runStatuses(): boolean {
  * Each page's sentences with an absolute and their verdicts (with no page, the judged pages): counts, the list in the
  * log. Fails on a sentence with no verdict on a judged page, and on a noise or pending entry that fails its cite check.
  */
+/**
+ * The agent rulings ledger (src/grammar/rulings.ts): fails on a malformed line or a target that is no row id and no
+ * `page.md#id` of an existing grammar or meta page; the list, in the audit's reading order, goes to the log.
+ */
+function runRulings(): boolean {
+  const ids = rulingTargets(GRAMMAR_FILES);
+  const pageExists = (target: string) => {
+    const page = /^([\w.-]+\.md)(#[\w-]+)?$/.exec(target)?.[1];
+    return page !== undefined && [grammarFile(page), join(REPO_ROOT, "docs/meta", page)].some((path) => existsSync(path));
+  };
+  const { rulings, problems } = parseRulings(readFileSync(join(REPO_ROOT, RULINGS_FILE), "utf8"), (t) => ids.has(t) || pageExists(t));
+  const open = rulings.filter((r) => !r.reviewed);
+  const mark = (m: RulingMark) => open.filter((r) => r.marks.includes(m)).length;
+  const byRule = RULING_RULES.map((rule) => [rule, open.filter((r) => r.rule === rule).length] as const).filter(([, n]) => n > 0);
+  const path = tmpPath("logs", ...RULINGS_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${auditOrder(rulings).map(rulingLine).join("\n")}\n`);
+  console.log(
+    `grammar-rows --rulings: ${rulings.length} ruling(s), ${open.length} unreviewed (${mark("load-bearing")} load-bearing, ${mark("flagged")} flagged, ${mark("tentative")} tentative${byRule.length ? `; ${byRule.map(([rule, n]) => `${n} ${rule}`).join(", ")}` : ""}); ${problems.length} problem(s); list in ${tmpRel("logs", ...RULINGS_LOG)}`,
+  );
+  printList("problems:", problems.map((p) => `${RULINGS_FILE}:${p.line} ${p.message}`));
+  return problems.length === 0;
+}
+
 function runProse(pages: string[]): boolean {
   const judged = judgedPages(GRAMMAR_FILES);
   const names = pages.length ? pages.map((p) => p.split("/").pop()!) : [...judged.keys()];
@@ -286,6 +317,7 @@ function main(): void {
   if (args.page) ok = runPage(args.page) && ok;
   if (args.lint) ok = runLint(args.lint) && ok;
   if (args.statuses) ok = runStatuses() && ok;
+  if (args.rulings) ok = runRulings() && ok;
   if (args.prose) ok = runProse(args.prose) && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
   process.exitCode = ok ? 0 : 1;

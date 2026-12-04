@@ -92,6 +92,7 @@ The parser reads them through one dispatcher in `src/parse/enforce-rows.ts` (`en
 | `npm run grammar-rows -- --page PAGE` | Coverage: each construction id, rejection id, class row and pair row anchored on the page, and whether a row names it. A family row's `textCites` name its text-order pairs: each `with` family, or with no `with` every family outside `except` |
 | `npm run grammar-rows -- --lint [FILE…]` | Checks that the files hold literals only |
 | `npm run grammar-rows -- --statuses` | Counts the rejection ids no row gives a status, apart from the ruled ones; the list goes to `tmp/logs/grammar-rows-statuses.txt` |
+| `npm run grammar-rows -- --rulings` | Checks the agent rulings ledger, `src/grammar/agent-rulings.tsv` ([audited runs](procedures/proposals.md#audited-runs)): fails on a malformed line or a target that is no row id and no `page.md#id`. Counts the unreviewed rulings by rule and mark; the list, in the audit's reading order, goes to `tmp/logs/grammar-rows-rulings.txt` |
 | `npm run grammar-rows -- --prose [PAGE…]` | Each sentence with an absolute and its verdict; with no page, the judged pages. Fails on a judged page's sentence with no verdict, or a noise or pending quote the page no longer holds |
 | `npm run grammar-rows -- --render [PAGE…] [--write]` | Each section's generated block beside its agent summary; fails when a block is stale, and writes them with `--write` |
 | `npm run unassigned-rows -- --render`, `--write`, `--check` | The generated entries of the unassigned page: to a log, onto the page, or a check that fails when they are stale |
@@ -99,7 +100,7 @@ The parser reads them through one dispatcher in `src/parse/enforce-rows.ts` (`en
 | `npm run grammar-sets -- --write` | Writes `src/grammar/sets.generated.ts` from the inventories; without `--write`, fails when it is stale |
 | `npm run engine-diff -- --save`, `--save --reuse`, `--diff [--save] [--only parse,sub,read,solve] [--jobs N]` | Records what the parser, reader and solver give for the doc examples and their substituted sentences, then compares a later run; `--diff` exits 1 on any difference. `--jobs N` splits the substitutions and the solver over N processes (6 by default, 2 during a wave); `--save --reuse` keeps a record made on HEAD with a clean tree when the tree is still clean; `--diff --save` saves the run after a zero diff. Inside a unit worktree `--diff` refuses a record not made on the worktree's fork commit; elsewhere it ends with a line naming the record's commit and how far behind HEAD it is |
 
-The build's `grammar rows` job runs `--check --render --prose`, so a judged page's sentence with no verdict fails the build, and its `unassigned rows` job runs `--check`. The scoped `npm run verify -- --changed` runs the same three, and counts a stale block as expected when the change touches `src/grammar/` or an inventory CSV and not the page.
+The build's `grammar rows` job runs `--rulings --check --render --prose`, so a judged page's sentence with no verdict fails the build, and its `unassigned rows` job runs `--check`. The scoped `npm run verify -- --changed` runs the same three, and counts a stale block as expected when the change touches `src/grammar/` or an inventory CSV and not the page.
 
 ## Changing a family with rows
 <a id="changing"></a>

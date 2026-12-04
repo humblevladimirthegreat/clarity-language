@@ -82,6 +82,8 @@ The executor sorts and settles open decisions as [decision classes](proposals.md
 - The executor leaves a blocking decision under Open decisions, skips the items that need it, lists it in the [phase report](#phase-report), and goes on with the rest.
 - When later phases build on the skipped items, it [stops the run](proposals.md#stop-and-alert) instead.
 
+In an [audited run](proposals.md#audited-runs) fewer decisions are blocking, and the executor logs what it settles in the ledger instead of on the Status line.
+
 ## Phase report
 <a id="phase-report"></a>
 
@@ -90,7 +92,7 @@ The runner pays for every report on every later turn, so the executor keeps it t
 - **Outcome:** `DONE`, `SPLIT` (and where it split) or `STOPPED`
 - **Phase:** which phase, and the point reached
 - **Commits:** hashes, one line
-- **Decided by agent:** each review-later decision's topic, its confidence, and whether it is flagged
+- **Decided by agent:** each review-later decision's topic, its confidence, and whether it is flagged; in an audited run, the summary line of `npm run grammar-rows -- --rulings` instead
 - **Blocking:** each blocking decision's topic, and whether a later phase needs it
 - **Stop:** the finding and its options, only when `STOPPED`
 - **Gate:** the final verify line, and the recall gate when the phase ran it
@@ -115,7 +117,7 @@ The runner:
    - `STOPPED`: tells the user what the report says and waits. When the user answers, it [resumes the run](#resuming-a-stopped-run).
 5. When the proposal has been deleted or turned back into an idea ([consolidate](proposals.md#consolidate)), ends the run. It starts the `run-reviewer` agent once, in the background, with the proposal's filename, every session id of the run (its own, and each process executor's from `tmp/state/full-runs.jsonl`), and each phase report's *Inefficient* line, and doesn't wait for it. A run in a worktree first merges and cleans up, and starts the reviewer last, in the main checkout ([running in a worktree](#running-in-a-worktree), step 5). It tells the user:
    - the phases run
-   - the *Decided by agent* list, flagged entries first
+   - the *Decided by agent* list, flagged entries first, or in an audited run the ledger's count of unreviewed rulings
    - the blocking decisions still open
    - what the run cost in both windows (`--deltas`)
    - the command for the per-phase token breakdown, `npm run token-report -- --session <ids>`, with the runner's session id and each executor's from `tmp/state/full-runs.jsonl`, comma-separated; it nests each executor's workers under it with a subtotal; it also lists each transcript's cache writes by kind (`w5m` / `w1h`) and its longest gap between calls, flagged over 5 minutes

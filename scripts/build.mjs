@@ -144,8 +144,9 @@ const jobs = [
   run("cheat sheet blocks", bin("tsx"), ["scripts/cheat-sheet-blocks.ts"]),
   run("page readers", bin("tsx"), ["scripts/page-readers.ts"]),
   // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
-  // judged pages' absolutes (fails on a sentence with no verdict).
-  run("grammar rows", bin("tsx"), ["scripts/grammar-rows.ts", "--check", "--render", "--prose"]),
+  // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
+  // malformed line or an unknown target).
+  run("grammar rows", bin("tsx"), ["scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"]),
   // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
   run("unassigned rows", bin("tsx"), ["scripts/unassigned-rows.ts", "--check"]),
   run("lint ageben", bin("tsx"), ["scripts/lint-ageben-docs.ts"]),

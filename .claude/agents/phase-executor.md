@@ -55,6 +55,8 @@ The worker that met one writes it up (problem, options, **Recommendation:** with
 - Review later: settle it, give it its own commit, *`name.md`: decide <topic> (agent, <confidence>) [skip-cd]*, and add it under *Decided by agent:* on the Status line.
 - Blocking: never settle it, however sure you are. Leave it under Open decisions, skip the items that need it, and go on. When later phases build on those items, stop the run instead.
 
+When the plan's header has **Decisions:** *audited*, read *Audited runs* in `proposals.md` first: fewer decisions are blocking, and each one you settle that was blocking or review later gets a line in `src/grammar/agent-rulings.tsv` in the commit of the item that carries it out, with no commit of its own and no Status entry. Check the file with `npm run grammar-rows -- --rulings`.
+
 ## Report
 
 When your prompt names a report path, write the report to that file as your last tool call, then also return it as your final message. When it names none (you run as a subagent), only return it, through SubagentHandback when you have it. The runner treats a missing report as a failed phase.
@@ -64,7 +66,7 @@ At most about 150 words, these fields only:
 - Outcome: `DONE`, `SPLIT` (where it split) or `STOPPED`
 - Phase: which phase, and the point reached
 - Commits: hashes, one line
-- Decided by agent: each review-later decision's topic, confidence, flagged or not
+- Decided by agent: each review-later decision's topic, confidence, flagged or not; in an audited run, the summary line of `--rulings` instead
 - Blocking: each blocking decision's topic, and whether a later phase needs it
 - Stop: the finding and its options, only when `STOPPED`
 - Gate: the final verify line, and the recall gate if the phase ran it

@@ -53,7 +53,7 @@ export const LINT_JOBS: readonly ScopedJob[] = [
     // Check mode: without `--write` it only reports stale blocks.
     ["cheat sheet blocks", "scripts/cheat-sheet-blocks.ts"],
     ["page readers", "scripts/page-readers.ts"],
-    ["grammar rows", "scripts/grammar-rows.ts", "--check", "--render", "--prose"],
+    ["grammar rows", "scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"],
   ].map(([label, ...args]) => ({ label: label!, cmd: "node_modules/.bin/tsx", args })),
 ];
 
@@ -194,7 +194,7 @@ function regeneratedSheetKeys(keys: readonly string[], changedPaths: readonly st
 
 const ROWS_JOB = "grammar rows";
 const ROWS_STALE_KEY = /^grammar rows \| .+ \| (docs\/grammar\/\S+\.md): grammar-rows blocks are stale$/;
-const ROWS_FRAME_KEY = /^grammar rows \| (?:Grammar row blocks \(N\)|Run `npm run grammar-rows -- --render --write` to refresh\.?|grammar-rows --check\b.*)$/;
+const ROWS_FRAME_KEY = /^grammar rows \| (?:Grammar row blocks \(N\)|Run `npm run grammar-rows -- --render --write` to refresh\.?|grammar-rows --(?:check|rulings)\b.*)$/;
 /** What a grammar-rows block shows besides the rows: the inventory's English and jobs. */
 const ROWS_INPUTS = ["data/closed-words.csv", "data/lexicon-overlays.csv"];
 

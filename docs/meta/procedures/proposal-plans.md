@@ -14,6 +14,7 @@ A proposal is a plan for a change that is too large to make in one edit. It star
 | **Related:** | Links out to the grammar pages, meta notes, data, and code it touches. |
 | **Depends on:** / **Order:** | Other proposals that must land first, as backtick filenames. |
 | **Design authority:** | *none* (moves, retitles, tooling), or exactly which forms and readings it changes. |
+| **Decisions:** | Optional, and only at the user's word: *audited* makes the plan an [audited run](proposals.md#audited-runs), where the agent settles and logs most decisions for the user's later audit. |
 
 **Body sections:** Problem, Goals, Non-goals, then the findings or the design, then the implementation plan, then **Open decisions**, each logged per [open decisions](proposals.md#open-decisions). From the first consolidation on, Problem, Goals and Non-goals move to the end under one `## Background` heading ([consolidate](proposals.md#consolidate)).
 
