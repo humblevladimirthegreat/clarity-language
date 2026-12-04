@@ -199,6 +199,8 @@ function fenceJoinLabel(
   if (ctx.kindReference && series === "ua" && ending === "n") return "the-kind";
   // Open **e** leaves the pick optional, so it is no longer *exactly one*.
   if (series === "e" && ending === "m") return "or.open";
+  // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
+  if (ctx.standaloneJoin && series === "ue" && ending === "m") return "anything-offered";
   const job = (ctx.standaloneJoin ? JOIN_JOB_STANDALONE[series] : undefined) ?? JOIN_SERIES[series]?.job ?? series;
   if (ending === "m") return `${job}.open`;
   if (ending === "n") return `${job}.named`;

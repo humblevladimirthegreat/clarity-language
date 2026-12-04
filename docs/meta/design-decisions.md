@@ -145,6 +145,7 @@ A dependent runs to the end of the written sentence, so `dorl P xol Q` is *wheth
   - **-n** on the kind root: `zogozen` is a creature named Cat.
   - **-nx**: a named team.
   - Recipes alone: *domesticated*, *invented* and *evolved* do not reduce to claims about members.
+- **The kind itself takes no collective `-x`.** In a clause whose subject is `zuan` + kind, the verb and its adjectives stay singular (`zuan gogozel vezuvelx.` and `zuan gogozel gedozemx.` are not sentences). The kind is one individual, so there are no members acting together. *All the cats together* is `zual gogozel` with `-x` on the verb.
 
 ### Kind indefinites
 

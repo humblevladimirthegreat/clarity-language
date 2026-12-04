@@ -878,6 +878,7 @@ export const REJECTIONS = {
   abilitySlot: { anchor: "can-and-cant.md#ability", summary: "ability (x + vowel) goes on /v/ or /ɡ/ only; name + x + vowel + -n is a conversation-length bid only as a citation or a /y/ call" },
   labelReachArrow: { anchor: "viewpoint.md#landmark-facing", summary: "on a direction root the th seam takes only e (the landmark's own facing)" },
   pluralKindAfterUniversal: { anchor: "universals-domains.md#universals-domains-generics", summary: "the kind word after a universal join (`zual` / `zuam` / `zuan`, `zuel` / `zuem`) takes no -x; the less-than join `zuol` and the denial `zul` take it" },
+  pluralKindReference: { anchor: "universals-domains.md#kind-reference", summary: "the kind itself (`zuan` + its kind) is one individual: the verb and adjectives of a clause it is the subject of take no collective -x" },
   stackedHookResume: { anchor: "ranges.md#ranges", summary: "stacked range hook -r (oer / uar / uor) needs same-role words on both sides" },
   hookSameRoleStack: { anchor: "hooks.md#including-am-al", summary: "between same-role words only the plain hooks (al el ol ul) and the range hooks (oel uel ual uol aol) have a reading; for such as, use am" },
   rangeEndpointKind: { anchor: "ranges.md#ranges", summary: "two number ends of a range share one line: amounts (and ±∞), ranks (and first / last place), or labels; an amount through a rank has no reading" },

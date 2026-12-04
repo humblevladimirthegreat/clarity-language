@@ -17,8 +17,11 @@ export const grammar = {
       partner: { side: "before", need: "required", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
       reads: { class: "link", classKey: "shared:kind" },
       status: "allowed",
-      cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." },
-      accept: ["zual gogozel vezuvel.", "zuam gogozel guzemel.", "zuel gogozel vezuvel."],
+      cite: [
+        { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." },
+        { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick." },
+      ],
+      accept: ["zual gogozel vezuvel.", "zuam gogozel guzemel.", "zuel gogozel vezuvel.", "yol duel gogozel vohurol."],
       reject: [],
     },
     // The shared `/ɡ/` word after a join in parser.KIND_SERIES takes no plural `-x` (`enforceShared`,
@@ -33,9 +36,12 @@ export const grammar = {
       predicate: "enforceShared",
       partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
       status: "allowed",
-      cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "The kind word after the `ua` join takes no `-x`, because *every cat* already covers every member." },
+      cite: [
+        { anchor: "universals-domains.md#universals-domains-generics", quote: "The kind word after the `ua` join takes no `-x`, because *every cat* already covers every member." },
+        { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "The kind word takes no `-x`, because *any cat* offers the cats one pick at a time, so the kind stays singular." },
+      ],
       accept: ["zual gogozel vezuvel.", "zul gogozelx vezuvel.", "zuol gogozelx vezuvel."],
-      reject: ["zual gogozelx vezuvel.", "zuam gogozelx vezuvel.", "zuan gogozelx gedozem.", "zuel gogozelx vezuvel."],
+      reject: ["zual gogozelx vezuvel.", "zuam gogozelx vezuvel.", "zuan gogozelx gedozem.", "zuel gogozelx vezuvel.", "yol duel gogozelx vohurol."],
     },
     // *No K*: closed `zul` with no items + a shared `/ɡ/` kind binds as *every K* does; its denial rides in the binder
     // (`isNoKindFence`, ast-walk.ts; the frame `scope.ts`; the reader's `noKindBinder`, read-joins.ts).
@@ -63,6 +69,20 @@ export const grammar = {
       cite: { anchor: "universals-domains.md#kind-reference", quote: "Write **`zuan`** and put the kind after it on `/ɡ/`, as you do after `zual`." },
       accept: ["zuan gedozel gedozem.", "zar duan gamowol vebuyom.", "zuan guwozul guyazum."],
       reject: [],
+    },
+    // Collective `-x` on the verb or a predicate `/ɡ/` word of a clause whose subject is the kind itself
+    // (`enforceKindSingular`, enforce-structure.ts): the subject, the verb and the predicate are units of one clause,
+    // which no partner or placement field relates, so the predicate names the code. `-x` on another role's word stays.
+    {
+      id: "pluralKindReference",
+      shape: "predicate",
+      rejection: "pluralKindReference",
+      predicate: "enforceKindSingular",
+      status: "closed",
+      decision: "design-decisions.md#general-claims",
+      cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`." },
+      accept: ["zuan gogozel vezuvel.", "zuan gogozel gedozem.", "zar duan gamowol vebuyomx.", "zuan gogozel vezuvel dodozelx.", "zual gogozel vezuvelx."],
+      reject: ["zuan gogozel vezuvelx.", "zuan gogozel gedozemx.", "zuan gogozel gedozemx vezuvel.", "zuan gogozel gedozem gubulelx.", "zuan gogozel vezuvel vayebel valx."],
     },
     // ---- bound tags (universals-domains.md#bound-tags) ----
     // A tag right after a quantifier fence (`ua` not on `-n`, or `u`) binds each member in turn (resolve.ts, traced
@@ -234,12 +254,6 @@ export const grammar = {
       { anchor: "named-phrases.md#named-phrase-n", quote: "With no items before it, `zan` is *null* or *void*.", why: "It gives the meaning of standalone `zan`; it states no rule on forms." },
       { anchor: "named-phrases.md#named-phrase-n", quote: "Under `/ɡ/` and `/h/`, `-n` marks no name: `gan` and `han` are join-relations ([With and without](/join-relations#join-relations)).", why: "It restates the join-relation reading, whose rows cite join-relations.md." },
     ],
-    pending: [
-      {
-        anchor: "universals-domains.md#kind-reference",
-        quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`.",
-        why: "The parser accepts collective `-x` on the verb of a `zuan` clause (`zuan gogozel vezuvelx.`); the kind word's `-x` is `pluralKindAfterUniversal`.",
-      },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

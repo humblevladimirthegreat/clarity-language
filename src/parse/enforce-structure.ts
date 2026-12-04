@@ -1,6 +1,6 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { CLOSED } from "../closed-roots.js";
-import { joinParts, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
+import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitResult, visitClause } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
@@ -48,7 +48,7 @@ function isRespectively(word: LexWord): boolean {
   return word.overlay?.kind === "pairing";
 }
 
-/** A marked list is an and-list paired with another and-list of the same length (joins.md § Respectively). */
+/** A marked list is an and-list paired with another and-list of the same length (list-structure.md#respectively). */
 function enforceRespectively(units: Unit[]): void {
   const lists: { length: number; marker?: string; raw: string }[] = [];
   for (const part of joinParts(units)) {
@@ -93,6 +93,21 @@ function enforceShared(join: LexWord | undefined, shared: CoordShared[]): void {
     if (s === "oe" && isSharedGPackage(item) && item.modifiers.length > 0) {
       throw new ConstructionError("tieDegree", `${join!.raw} ${item.modifiers[0]!.raw}`);
     }
+  }
+}
+
+/**
+ * The kind itself (`zuan` + the kind on shared `/ɡ/`) is one individual, so in a clause it is the subject of, its verb
+ * and its adjectives (the predicate `/ɡ/` words) take no collective `-x` (universals-domains.md#kind-reference).
+ */
+function enforceKindSingular(clause: Clause): void {
+  const subject = clause.units.find((unit) => unit.kind === "np" && unit.coord.level === "z");
+  if (subject?.kind !== "np" || subject.coord.parts.length !== 1 || !isKindReference(subject.coord.parts[0]!)) return;
+  const kind = `${subject.coord.parts[0]!.join!.raw} ${subject.coord.parts[0]!.shared[0]!.word.raw}`;
+  for (const unit of clause.units) {
+    const words = unit.kind === "predicate" ? [unit.adj.word] : unit.kind === "vp" ? unit.coord.parts.flatMap((part) => [...part.items, ...(part.join ? [part.join] : [])]) : [];
+    const plural = words.find((word) => word.plural);
+    if (plural) throw new ConstructionError("pluralKindReference", `${kind} ${plural.raw}`);
   }
 }
 
@@ -450,7 +465,7 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
 /** The AST checks as one handler set over the walk ([ast-walk.ts](./ast-walk.ts)). */
 export function structureVisitor(tables: ClassifyTables, places: { seen: Set<LexWord>; shaped: Set<LexWord> }): Visitor {
   return {
-    // *Respectively* (`wazem`) sits only right before a `/z/` `/d/` `/b/` join word (joins.md § Respectively).
+    // *Respectively* (`wubam`) sits only right before a `/z/` `/d/` `/b/` join word (list-structure.md#respectively).
     word(word, slot) {
       if (isRespectively(word) && slot !== "joinModifier") throw new ConstructionError("joinDetail", word.raw);
       // An `/h/` hooked join is checked with its hosted slot; anywhere else one has no landmark slot.
@@ -481,6 +496,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "clause":
           enforceUnitList(node.clause.units, tables);
           enforceDependentContent(node.clause);
+          enforceKindSingular(node.clause);
           enforceScope("clause", clauseScopeWords(node.clause), tables);
           // At the end of a clause: its last unit, when it is a hook (a clause a join follows meets `beforeJoin` first).
           {

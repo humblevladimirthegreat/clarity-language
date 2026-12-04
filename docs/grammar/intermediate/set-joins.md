@@ -172,6 +172,14 @@ A memory aid for this table: in the add and menu groups, the join with a leading
 
 Open `-m` adds *as far as I know* in every group but `ue`, where `zuem` is *anything offered*. `zael` alone is *all set*: nothing more is needed. `zul` alone is *no*.
 
+Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick. The kind word takes no `-x`, because *any cat* offers the cats one pick at a time, so the kind stays singular.
+
+> `yol duel gogozel vohurol.`
+>
+> y-command | [d-anything | g-cat] | v-hold
+>
+> "Hold any cat."
+
 The `-r` forms have the same readings as with one item, without the X: `zar` is *something*, `zer` is *anything*, and `zur` is *something else*.
 
 > `zazozon dur vayebel.`

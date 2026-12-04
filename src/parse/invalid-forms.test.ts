@@ -128,6 +128,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon gewuhothal.", rejection: "labelReachArrow", valid: "zazozon gewuhothel blohahal." },
   { invalid: "zodozel vehohel gazuhothel.", rejection: "landmarkLateralBound", valid: "zodozel vehohel gazuhothel blohahal." },
   { invalid: "zual gogozelx.", rejection: "pluralKindAfterUniversal", valid: "zual gogozel" },
+  { invalid: "zuan gogozel vezuvelx.", rejection: "pluralKindReference", valid: "zuan gogozel vezuvel." },
+  { invalid: "zuan gogozel gedozemx.", rejection: "pluralKindReference", valid: "zuan gogozel gedozem." },
   { invalid: "zazozon vowurol oer.", rejection: "stackedHookResume", valid: "zragel oer zrazal" },
   { invalid: "aor zazozon vowurol.", rejection: "hookDiscourseStack", valid: "zazozon vowurol aor." },
   { invalid: "zuvayal ael zazozon.", rejection: "hookSameRoleStack", valid: "zuvayal am zazozon" },
