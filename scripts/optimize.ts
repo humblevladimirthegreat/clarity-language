@@ -52,7 +52,7 @@ export type Deps = {
   sleep(ms: number): Promise<void>;
 };
 
-/** The applier's result file (`optimization-ledger.md#applier`, step 6). */
+/** The applier's result file (`docs/meta/procedures/optimizations.md`, *The applier*, step 7). */
 export type ApplierResult = {
   applied: string[];
   reverted: string[];
