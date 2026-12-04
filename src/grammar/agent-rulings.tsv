@@ -1,3 +1,8 @@
 # Decisions an agent settled in an audited run (docs/meta/procedures/proposals.md#audited-runs), for the user's audit.
 # Cells, tab-separated: date, plan, target, rule, confidence, marks, reviewed, note. List and check with `npm run grammar-rows -- --rulings`.
 # Merges by union: append lines, never reorder or rewrite one; the audit fills `reviewed` with its date.
+2026-12-04	grammar-tables-knowing-frames.md	unpickedHost	no-reading	high			closed under D-85 (no hand entry)
+2026-12-04	grammar-tables-knowing-frames.md	unpickedContent	no-reading	high			closed under D-86 (no hand entry)
+2026-12-04	grammar-tables-knowing-frames.md	unpickedEnding	no-reading	high			closed under D-87 (no hand entry)
+2026-12-04	grammar-tables-knowing-frames.md	channelOffsetSign	no-reading	high			closed under D-10 (no hand entry)
+2026-12-04	grammar-tables-knowing-frames.md	hingeOffsetWarrant	no-reading	high			closed under D-10 (no hand entry)

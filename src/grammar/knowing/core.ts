@@ -1,6 +1,276 @@
 // The rows of knowing.md and dated-channel.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
+// LIVE and MEMORY (`overlay.evum.th`, `overlay.ugem.th`) are named by the `overlay.evidential` set row of P3, not here.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/knowing/core.ts",
+  wordRules: [
+    {
+      // The word right after `wohevem` (word-slots.csv, feature *unpicked marker host*); a join word and a stand-in are
+      // their own pages' rules (enforceUnpicked, src/parse/enforce-word.ts).
+      id: "unpickedHost",
+      feature: "unpicked marker host",
+      rejection: "unpickedHost",
+      letters: ["th", "h", "g", "w"],
+      endings: ["m"],
+      status: "closed",
+      decision: "D-85",
+      cite: {
+        anchor: "knowing.md#when-unsure",
+        quote: "The marker never goes before an act word such as `yel`, since how firmly you hold your own act is yours to set.",
+      },
+      accept: ["zahelan wohevem thomam vagamul.", "zahelan wohevem thevum vagamul.", "zahelan wohevem havem vagamul."],
+      reject: ["zazozon wohevem yamul.", "zalazun wohevem vudurum."],
+    },
+  ],
+  constructions: [
+    // ---- the unpicked marker (knowing.md#when-unsure) ----
+    {
+      // The reader moves the next word's ending to the unpicked value (read-context.ts); `Reads.values` sets fixed
+      // values only, so that part is not stated here (F5).
+      id: "overlay.ohevem.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.unpicked" }],
+      reads: { class: "detail:unpicked", classKey: "overlay:unpicked:w", attaches: "word" },
+      status: "allowed",
+      cite: [
+        { anchor: "knowing.md#when-unsure", quote: "The `-m` word keeps its place, and its ending no longer says which member you mean." },
+        { anchor: "knowing.md#when-unsure", quote: "Only the follow-up is left open, so here the `-m` doesn't say *we'll see*." },
+      ],
+      accept: ["zahelan wohevem thomam vagamul."],
+      reject: [],
+      differ: [["zahelan wohevem thomam vagamul.", "zahelan thomam vagamul."]],
+    },
+    {
+      id: "unpickedEnding",
+      shape: "partner",
+      rejection: "unpickedEnding",
+      slots: [{ letters: ["w"], set: "overlay.unpicked" }],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["th", "h", "g", "w"], notEndings: ["m"] } },
+      status: "closed",
+      decision: "D-87",
+      cite: {
+        anchor: "knowing.md#when-unsure",
+        quote: "It never goes before a word on another ending, such as `thomal`: if you mean *find out*, say `thomal` and leave the marker off.",
+      },
+      accept: ["zahelan wohevem thomam vagamul."],
+      reject: ["zahelan wohevem thomal vagamul.", "zahelan wohevem thomar vagamul."],
+    },
+    {
+      // The next word's reading is *ordinary* (a content word, not an overlay or a closed member): no slot field says
+      // it (F1), so the rule stays code.
+      id: "unpickedContent",
+      shape: "predicate",
+      rejection: "unpickedContent",
+      slots: [{ letters: ["w"], set: "overlay.unpicked" }],
+      predicate: "enforceUnpicked",
+      status: "closed",
+      decision: "D-86",
+      cite: {
+        anchor: "knowing.md#when-unsure",
+        quote: "It never goes before an ordinary noun or adjective such as `welazem`, whose ending picks a sense of the word, not a stance.",
+      },
+      accept: ["zahelan wohevem thomam vagamul."],
+      reject: ["zalazun wohevem welazem gonumul.", "zalazun wohevem gonumum."],
+    },
+
+    // ---- offsets from now (dated-channel.md#counting-from-now, #now) ----
+    {
+      // MEMORY takes no `+` offset. The sign test is code (`offsetSign` in enforceOffsets, src/parse/enforce-structure.ts):
+      // a zero body is unsigned, and no number-body field says *not zero* or *the amount of a hosted time measure* (F3).
+      id: "channelOffsetSign",
+      shape: "predicate",
+      rejection: "channelOffsetSign",
+      slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
+      predicate: "enforceOffsets",
+      status: "closed",
+      decision: "D-10",
+      cite: [
+        { anchor: "dated-channel.md#counting-from-now", quote: "Not every channel takes both signs:" },
+        {
+          anchor: "dated-channel.md#counting-from-now",
+          quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
+        },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A date is not counted from now, so it has no sign, and the sign rules above do not apply to it." },
+        { anchor: "dated-channel.md#now", quote: "Zero has no sign, so the one-way words take it too." },
+      ],
+      accept: [
+        "zazozon thevum blugorum grugel vowurol.",
+        "zazozon thevum blazurom gramol vowurol.",
+        "zazozon thevum bl_#22,7 vowurol.",
+      ],
+      reject: ["zazozon thevum blugorum gragel vowurol."],
+    },
+    {
+      // LIVE takes no signed offset; zero is unsigned (F3).
+      id: "channelOffsetSign.live",
+      shape: "predicate",
+      rejection: "channelOffsetSign",
+      slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
+      predicate: "enforceOffsets",
+      status: "closed",
+      decision: "D-10",
+      cite: { anchor: "dated-channel.md#counting-from-now", quote: "LIVE `thugem` takes no offset of either sign." },
+      accept: ["zazozon thugem vowurol.", "zazozon thugem bl_#22,7 vowurol."],
+      reject: ["zazozon thugem blugorum grugel vowurol.", "zazozon thugem blazurom grabal vowurol."],
+    },
+    {
+      // PLAN takes no `-` offset (F3).
+      id: "channelOffsetSign.plan",
+      shape: "predicate",
+      rejection: "channelOffsetSign",
+      slots: [{ letters: ["th"], set: "overlay.plan" }],
+      predicate: "enforceOffsets",
+      status: "closed",
+      decision: "D-10",
+      cite: {
+        anchor: "dated-channel.md#counting-from-now",
+        quote: "`thevum` takes only a minus offset, and `thagom` takes only a plus offset:",
+      },
+      accept: ["zuwen thagom blazurom grabal vudurul.", "zuwen thagom blazurom gramol vudurul.", "zuwen thagom bl_#22,7 vudurul."],
+      reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
+    },
+    {
+      // A rank number (`#`, `#-`) in the `/b/` right after a channel. Two rows, one per host set: a slot names one set.
+      id: "channelRankOffset",
+      shape: "partner",
+      rejection: "channelRankOffset",
+      slots: [{ letters: ["th"], set: "overlay.evidential" }],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], body: { markers: ["ro", "ruo"] } } },
+      status: "open",
+      note: "After a channel the number is the offset, a signed time measure; a rank counts no time from now.",
+      advice: "Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).",
+      cite: { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
+      accept: [
+        "zazozon thebam blrel vowurol.",
+        "zazozon thebam bl_#22,7 vowurol.",
+        "zazozon thevum blugorum grugel vowurol.",
+        "zazozon henam blrogel vowurol.",
+      ],
+      reject: [
+        "zazozon thebam blrol vowurol.",
+        "zazozon thebam blrogel vowurol.",
+        "zazozon thevum blruol vowurol.",
+        "zazozon thevum blrol zol guzemel.",
+      ],
+    },
+    {
+      id: "channelRankOffset.plan",
+      shape: "partner",
+      rejection: "channelRankOffset",
+      slots: [{ letters: ["th"], set: "overlay.plan" }],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], body: { markers: ["ro", "ruo"] } } },
+      status: "open",
+      note: "After PLAN the number is the offset, a signed time measure; a rank counts no time from now.",
+      advice: "Use a signed time measure (`blazurom grabal`); a label (`bl_#22,7`) stays.",
+      cite: { anchor: "dated-channel.md#counting-from-now", quote: "Only a time measure is an offset." },
+      accept: ["zuwen thagom blazurom grabal vudurul.", "zuwen thagom bl_#22,7 vudurul."],
+      reject: ["zuwen thagom blrol vudurul."],
+    },
+    {
+      // A signed offset in a time hinge's `/b/` needs a directive act, PLAN or a channel of the clause's own. A slot names
+      // one set (F4: any of directive act, channel, PLAN) and no number-body field says *signed, not zero* (F3), so the
+      // rule stays code (enforceOffsets).
+      id: "hingeOffsetWarrant",
+      shape: "predicate",
+      rejection: "hingeOffsetWarrant",
+      slots: [{ letters: ["h"], set: "parser.ENFORCE_TIME_HINGES" }],
+      predicate: "enforceOffsets",
+      status: "closed",
+      decision: "D-10",
+      cite: [
+        {
+          anchor: "dated-channel.md#counting-from-now",
+          quote: "The hinge itself needs no channel, so a command can name a day without saying how anyone knows:",
+        },
+        { anchor: "dated-channel.md#counting-from-now", quote: "This works only in some clauses." },
+      ],
+      accept: [
+        "yol vuhamum zawan harum blazurom grabal.",
+        "zazozon thebam vowurol harum blazurom grabal.",
+        "zuwen thagom vowurol harum blazurom grabal.",
+        "zazozon vowurol harum bl_#22,7.",
+      ],
+      reject: ["zazozon vowurol harum blazurom grabal.", "zazozon vowurol habam blazurom grugel."],
+    },
+  ],
+  families: [
+    {
+      // The stance family: the channels and MAY. The scope stage takes its profile from scope-profiles.ts, not from this
+      // row, and the solver reads no `stance` family row (translate-pairs.ts), so the row states today's profile.
+      family: "stance",
+      anchor: "knowing.md#knowing",
+      seat: "body",
+      order: "text",
+      underForce: { anchor: "want-and-decide.md#whose-intention" },
+      holderSeam: { anchor: "holder.md#what-the-holder-covers" },
+      seamHost: true,
+      self: true,
+      textCites: [
+        {
+          cites: [{ anchor: "already-still-yet.md#stage-of-change" }],
+          with: ["stance", "intention", "phase", "notional", "mirative", "sake", "attitude", "hinge"],
+        },
+        { cites: [{ anchor: "usually-vs-must.md#general-claims" }], with: ["binder", "occasion"] },
+      ],
+      members: [
+        {
+          id: "channel",
+          member: "channel",
+          anchor: "evidentiality.md#evidence-clause",
+          cases: [
+            { with: "attitude", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },
+            { with: "mirative", order: "commutes", cites: [{ anchor: "evidentiality.md#evidence-clause" }] },
+            {
+              with: "hinge",
+              order: "over",
+              cites: [{ anchor: "evidentiality.md#evidence-clause" }, { anchor: "usually-vs-must.md#how-things-work" }],
+            },
+          ],
+        },
+      ],
+      forms: [
+        { key: "overlay:evidential:th", reach: "clause", anchor: "knowing.md#live-vs-memory" },
+        { key: "overlay:evidential:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective" },
+        { key: "overlay:may:th", reach: "clause", anchor: "knowing.md#may" },
+        { key: "overlay:may:w", reach: "adjective", anchor: "universality.md#mood-on-one-adjective" },
+      ],
+      boundaryColumn: "outerFrames",
+      // A channel carries forward with its offset (carry.ts `CARRY_KEYS`, `overlay:evidential:th` → `channel`); MAY does not.
+      carries: {
+        slot: "carriedFrame",
+        members: ["channel"],
+        cite: { anchor: "dated-channel.md#counting-from-now", quote: "your later claims with no channel keep it, and they keep its offset too" },
+      },
+      // A `/th/` frame drops from a short reply (read-reply.ts `carries`).
+      inShortReply: "dropped",
+    },
+  ],
+  prose: {
+    judged: ["knowing.md", "dated-channel.md"],
+    noise: [
+      { anchor: "knowing.md#may", quote: "Saying that Alazun isn't leaving would settle it too, since MAY never claimed either.", why: "a reading claim (MAY claims neither side); no form is ruled out" },
+      { anchor: "knowing.md#may", quote: "English *I think* has two uses, and only one of them is MAY.", why: "a note on English; no form is ruled out" },
+      { anchor: "knowing.md#follow-up-endings-may", quote: "and many later endings reuse it", why: "the settled-to-passing grade is a reader key (overlay-grade.ts); no form is ruled out" },
+      { anchor: "knowing.md#follow-up-endings-may", quote: "No ending is better than the others.", why: "advice on choosing an ending; no form is ruled out" },
+      { anchor: "knowing.md#when-unsure", quote: "Sometimes you have to speak before you know every detail a sentence could carry.", why: "an introduction; no form is ruled out" },
+      { anchor: "knowing.md#when-unsure", quote: "can always be left out, and then the sentence says nothing about that point", why: "the optional degree word is clause.md's rule; leaving a word out rules no form out" },
+      { anchor: "knowing.md#when-unsure", quote: "If Alazun is angry and you can't tell how angry, say only that:", why: "advice before an example; no form is ruled out" },
+      { anchor: "knowing.md#when-unsure", quote: "Some sets of endings have no middle.", why: "a note on other pages' ending sets; no form is ruled out" },
+      { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time", why: "a reading claim about LIVE and MEMORY (the time a channel gives); no form is ruled out" },
+      { anchor: "knowing.md#live-vs-memory", quote: "MAY names no channel, because it gives no reason for thinking so.", why: "a reading claim; no form is ruled out" },
+      { anchor: "knowing.md#live-vs-memory", quote: "LIVE covers every sense, not only sight: a sound in earshot, cold on your skin, an ache in your knee.", why: "a reading claim about LIVE; no form is ruled out" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "The offset always dates the event, not the moment you learned about it.", why: "a reading claim (what the offset dates); no form is ruled out" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "your later claims with no channel keep it, and they keep its offset too", why: "a reading claim, the carry of the stance family row (carry.ts); no form is ruled out" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "Date the first sentence of a story, and the bare sentences after it happen then too", why: "a reading claim (the carried offset); no form is ruled out" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "A date with no digits, `blrel`, is *at some date or time*", why: "a reading claim about a label; no form is ruled out" },
+      { anchor: "dated-channel.md#now", quote: "Ageben has no short *now* word: give the channel an offset of zero", why: "a note on the lexicon and advice; the zero offset is backed by `channelOffsetSign`" },
+      { anchor: "dated-channel.md#now", quote: "LIVE `thugem` already means *now in view*, so it needs no offset", why: "a reading claim; a missing offset rules no form out" },
+    ],
+    pending: [
+      { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it", why: "the engine accepts an offset on MAY, NOTIONAL, RESIDUE and FORMER, none a channel (`zazozon thomam blugorum grugel vowurol.`); difference D2 in kn1.md" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "There is no bare *ago* word, so a dated claim always says how you know it.", why: "the engine accepts an offset on MAY, NOTIONAL, RESIDUE and FORMER, none a channel (`zazozon theyum blugorum grugel vowurol.`); difference D2 in kn1.md" },
+      { anchor: "dated-channel.md#counting-from-now", quote: "do not locate time, so they take no offset", why: "the engine accepts it (`zazozon haram blugorum grugel vowurol.`, `zazozon helam blugorum grugel vowurol.`); difference D2 in kn1.md" },
+    ],
+  },
 } satisfies GrammarFile;

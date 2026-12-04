@@ -6,6 +6,61 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/knowing/may.ts",
+  constructions: [
+    // ---- MAY (knowing.md#may, #follow-up-endings-may) ----
+    {
+      // `thomam` is written out below, for its cite on #may; `thomal` and `thomar` come from this row.
+      id: "overlay.may.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.may" }],
+      eachMember: true,
+      memberId: "overlay.{member}.th",
+      reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:th", reach: "clause" },
+      status: "allowed",
+      cite: [
+        { anchor: "knowing.md#follow-up-endings-may", quote: "There are three follow-ups, on `-l`, `-m` and `-r`." },
+        { anchor: "knowing.md#follow-up-endings-may", quote: "MAY goes on a yes/no question too, a sentence that starts with `yel`." },
+      ],
+      accept: ["zahelan th{member} vagamul.", "yel zazozon vabuvul th{member} dalazun."],
+      reject: [],
+      // each member against every other
+      differ: [["zahelan th{member} vagamul.", "zahelan th{other} vagamul."]],
+    },
+    {
+      id: "overlay.omam.th",
+      shape: "word",
+      slots: [{ letters: ["th"], set: "overlay.may", root: "omam" }],
+      reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:th", reach: "clause" },
+      status: "allowed",
+      cite: { anchor: "knowing.md#may", quote: "It says the leaving is possible, and it gives no reason for thinking so." },
+      accept: ["zahelan thomam vagamul.", "zalazun thomam dahelan vudurul.", "yel zazozon vabuvul thomam dalazun."],
+      reject: [],
+      // `thomal` against `thomam` is on the set row's `thomal` row.
+      differ: [
+        ["zahelan thomam vagamul.", "zahelan thomar vagamul."],
+        ["zalazun thomam dahelan vudurul.", "zalazun dahelan vudurul."],
+      ],
+    },
+    {
+      // MAY on the clause of a directive act (`parser.DIRECTIVE_ACTS`, `yur` included). A holder's MAY is exempt
+      // (`thomamazozon`): no slot field says *not a holder's host* (F2), so the rule stays code, shared with
+      // `directiveMirative` and `directiveChannel` (enforceDirectiveRemarks, src/parse/enforce-structure.ts).
+      id: "directiveMay",
+      shape: "predicate",
+      rejection: "directiveMay",
+      slots: [{ letters: ["th"], set: "overlay.may" }],
+      predicate: "enforceDirectiveRemarks",
+      status: "closed",
+      decision: "D-77",
+      advice: "Leave MAY off a command and give the command as it is (`yol vowurol.`).",
+      cite: [
+        { anchor: "knowing.md#may", quote: "MAY goes only on a claim, a sentence that says how things are or could be." },
+        { anchor: "knowing.md#may", quote: "so it isn't a claim, and MAY has no meaning there" },
+      ],
+      accept: ["yol vowurol.", "zazozon thomam vowurol.", "yol thomamazozon vowurol."],
+      reject: ["yol thomam vowurol.", "yol thomal vowurol.", "yol thomar vowurol.", "yom thomam vowurol.", "yur thomam vowurol."],
+    },
+  ],
   pairExceptions: [
     {
       // R4b-5: MAY right before *because* hedges only the link and its marker; the outcome and the condition stay claimed.
