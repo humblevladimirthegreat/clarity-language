@@ -507,7 +507,9 @@ export function thing(word: LexWord): Term {
   if (word.reading === "listVerb") {
     return { kind: "thing", head: word, root: rootOf(word), named: false, values: { ...termValues(word), gloss: joinMarkerLabel(word, {}) }, details: [] };
   }
-  return { kind: "thing", head: word, root: rootOf(word), named: word.ending === "n" || word.ending === "ln", values: termValues(word), details: [] };
+  // join-relations.md#join-relations: "On a join-relation `-n` does not mark a name"; the word is its row's job (`values.job`).
+  const named = word.overlay?.kind !== "join_relation" && (word.ending === "n" || word.ending === "ln");
+  return { kind: "thing", head: word, root: rootOf(word), named, values: termValues(word), details: [] };
 }
 
 /**

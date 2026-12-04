@@ -1231,6 +1231,11 @@ describe("reader: links that point back past a period", () => {
     assert.equal(joinOf("zugedal gun bluwedal.")?.gloss, undefined);
   });
 
+  it("join-relations.md#join-relations: on a join-relation -n does not mark a name", () => {
+    const [pred] = allReadings(readText("zugedal gan bluwedal.", tables)).at(-1)!.claim.predicate;
+    assert.equal(pred?.kind === "thing" && pred.named, false);
+  });
+
   it("interpreter.md#links: a linker, polar word or stand-in link carries its word's gloss, series and ending; a discourse hook its row's job", () => {
     const valuesOf = (text: string, key: string, at = -1) => allReadings(readText(text, tables)).at(at)!.links.find((l) => l.key === key)?.values;
     assert.deepEqual(valuesOf("zalazun veruvol. xahom zalazun vezuvel.", "unit:linker"), { ending: "m", gloss: "therefore" });
