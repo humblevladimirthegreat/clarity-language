@@ -111,7 +111,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | xFamily | `lateral` | label | `viewpoint.md#a-side-of-a-facing-person` | |
 | xFamily | `holder` | frame:holder | `holder.md#naming-a-holder` | Fixed by word shape: the seam sits on its stance; `party` is the holder, marked `named` on `-n` / `-ln` as the same name in a role is, and on `-r` ("someone already named", read as the name it resumes). The topic pronoun is a pronoun with the topic it is bound to as its antecedent (`topic.md#topic-pronoun`); the listener is the listener term, as `zawan` is in a role |
 | xFamily | `ability` | frame:ability | `can-and-cant.md#ability` | Inside the verb or adjective word; reaches that word's claim |
-| xFamily | `numeric` | label | `numeric-derivation.md` | Number + `x` + root; a detail or term keeps `built: numeric`, `number`, `approx` and its stem as `root`; on `/th/` it reads by `slot:th`, a stance word built on its root (`speech-manner.md#speech-manner`); the solver writes its kind as `px(B, K)` ([solver.md](solver.md#translation-table), row 51) |
+| xFamily | `numeric` | label | `numeric-derivation.md` | Number + `x` + root; a detail or term keeps `built: numeric`, `number`, `approx` and its stem as `root`; on `/th/` it reads by `slot:th`, a stance word built on its root (`speech-manner.md#speech-manner`); the solver writes its kind as `px(B, K)` ([solver.md](solver.md#translation-table), row 60) |
 | xFamily | `compound` | label | `compounds.md#two-roots-one-word` | |
 | overlay | `sake:th` | frame:sake | `sakes.md#word-shape` |  |
 | overlay | `sake:w` | frame:sake | `sakes.md#personal-possession` | adjective reach |

@@ -409,7 +409,7 @@ export class Translator {
     let functor = "be";
     if (claim.verb) {
       const verb = ctx.subst.get(claim.verb)?.text ?? (throughAntecedent(claim.verb).kind === "thing" ? thingKind(this, throughAntecedent(claim.verb) as Extract<Term, { kind: "thing" }>) : undefined);
-      // Row 51: a prefixed verb is `act(px(B, K), ..)`, its kind no functor.
+      // Row 60: a prefixed verb is `act(px(B, K), ..)`, its kind no functor.
       if (verb && /^[a-z][a-z0-9_]*$/.test(verb)) functor = verb;
       else args.unshift(verb ?? this.term(claim.verb, "v", { ...ctx, asserted: false }));
       if (functor === "be") functor = "act";
