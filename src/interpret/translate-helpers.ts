@@ -1,8 +1,8 @@
 /** Translator atoms, ranges and claim helpers (docs/meta/solver.md): the pure functions the Translator calls. */
-import type { LexWord } from "../parse/types.js";
+import type { LexWord, NumberStem } from "../parse/types.js";
 import { type ListTerm } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { compareValues, detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
+import { compareValues, detailNumber, numberValue, wordStem, wordValue, type NumberValue } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type Literal, type Why, type Wrap } from "./translate-types.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
@@ -15,7 +15,7 @@ export const RESERVED = new Set([
   "listener", "blank", "not", "view", "say", "via", "to", "grp", "sp", "rules", "unsaid", "interlocutors", "generic", "against",
   "requires", "may", "maybe", "some", "noneof", "notone", "likely", "bans", "cause", "fault", "share", "plan", "channel",
   "if", "onlyif", "iff", "we", "every", "because", "want", "decision", "grounds", "place", "notional", "while",
-  "sake", "then",
+  "sake", "then", "px", "ap",
 ]);
 
 /**
@@ -50,11 +50,17 @@ export function numberText(n: number): string {
 
 /** A number word: its value as a term, `inf` / `ninf` for a ray's end, or the word itself when it has no value. */
 export function valueTerm(word: LexWord): string {
-  const value = wordValue(word);
+  const stem = wordStem(word);
+  return stem ? stemTerm(stem, word.raw) : `w(${str(word.raw)})`;
+}
+
+/** A number stem's value as a term, `inf` / `ninf` for a digitless `e` on an amount marker, else `w(text)`. */
+export function stemTerm(stem: NumberStem, text: string): string {
+  const value = numberValue(stem);
   if (value) return valueText(value);
-  const end = infinity(word);
+  const end = stemInfinity(stem);
   if (end) return end > 0 ? "inf" : "ninf";
-  return `w(${str(word.raw)})`;
+  return `w(${str(text)})`;
 }
 
 export function valueText(value: NumberValue): string {
@@ -66,7 +72,11 @@ export function valueText(value: NumberValue): string {
 /** ±∞, a ray's open end (open-ranges.md#rays): a digitless `e` on an amount marker. */
 export function infinity(word: LexWord): 1 | -1 | undefined {
   const stem = wordStem(word);
-  if (!stem || stem.groups.length || stem.digitlessExp !== "e") return undefined;
+  return stem ? stemInfinity(stem) : undefined;
+}
+
+function stemInfinity(stem: NumberStem): 1 | -1 | undefined {
+  if (stem.groups.length || stem.digitlessExp !== "e") return undefined;
   if (stem.marker === "+" || stem.marker === "ra") return 1;
   if (stem.marker === "-" || stem.marker === "ru") return -1;
   return undefined;

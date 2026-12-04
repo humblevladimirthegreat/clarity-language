@@ -33,6 +33,7 @@ import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translat
 import { readingPair } from "./translate-pairs.js";
 import { viewClashes, viewWrap } from "./translate-rows.js";
 import { sakeOf, sakeRow } from "./translate-sake.js";
+import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
   hinge,
@@ -291,7 +292,7 @@ export class Translator {
     this.consts.set(t, text);
     this.individuals.set(text, t);
     this.kinds.set(name(t.root), t);
-    const isa = `isa(${text},${name(t.root)})`;
+    const isa = `isa(${text},${thingKind(this, t)})`;
     this.witness(ctx, isa);
     // F4a (predication.md#existence): a first mention brings its thing in, so its `isa` answers *there is K*.
     if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { z: t }, predicate: [], details: [] } });
@@ -337,13 +338,11 @@ export class Translator {
 
   detail(detail: Detail, ctx: Ctx): string {
     const number = detailNumber(detail);
-    const words = number ? this.value(number) : str(raws(detail.words));
+    const words = number ? this.value(number) : (detailKind(this, detail) ?? str(raws(detail.words)));
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
     const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
-    // A numeric prefix's detail is written under the number's key, as a number word's is.
-    const key = detail.key === "xFamily:numeric" ? "lexReading:number" : detail.key;
-    return `dt(${str(key)},${words}${rest})`;
+    return `dt(${str(detail.key)},${words}${rest})`;
   }
 
   /**
@@ -356,7 +355,7 @@ export class Translator {
    * *you* of that turn; a member a universal puts in (`ctx.subst`) is still the caller's.
    */
   described(t: Extract<Term, { kind: "thing" }>, ctx: Ctx): string {
-    const kind = name(t.root);
+    const kind = thingKind(this, t);
     if (!t.details.length) return kind;
     let home = this.homes.get(t);
     if (!home) this.homes.set(t, (home = { reading: ctx.reading, id: ctx.id }));
@@ -384,8 +383,8 @@ export class Translator {
       // so *about as big as a house* never answers *is big*.
       const likeness = t.details.flatMap((d) => (d.key === "slot:adj" ? (d.details ?? []).filter((l) => l.key === "slot:likeness") : []));
       const held = [...t.details.filter((d) => d.hosted), ...likeness];
-      if (held.length) return `kd(${name(t.root)},w(${held.map((d) => this.detail(d, ctx)).join(",")}))`;
-      return name(t.root);
+      if (held.length) return `kd(${thingKind(this, t)},w(${held.map((d) => this.detail(d, ctx)).join(",")}))`;
+      return thingKind(this, t);
     }
     return this.term(t, place, { ...ctx, asserted: false });
   }
@@ -402,13 +401,14 @@ export class Translator {
     // An existence claim on a new noun (`existenceClaim`) is its witness, `isa(nm(Id, z), K)`.
     const lone = claim.roles.z && throughAntecedent(claim.roles.z);
     if (!claim.verb && !kinds.length && roles.length === 1 && lone?.kind === "thing" && !lone.named && !details.length) {
-      return `isa(${this.term(claim.roles.z!, "z", ctx)},${name(lone.root)})`;
+      return `isa(${this.term(claim.roles.z!, "z", ctx)},${thingKind(this, lone)})`;
     }
     const args = [...roles, ...kinds.map((k) => `g(${k})`), ...details];
     let functor = "be";
     if (claim.verb) {
-      const verb = ctx.subst.get(claim.verb)?.text ?? (throughAntecedent(claim.verb).kind === "thing" ? name((throughAntecedent(claim.verb) as { root: string }).root) : undefined);
-      if (verb && /^[a-z]/.test(verb)) functor = verb;
+      const verb = ctx.subst.get(claim.verb)?.text ?? (throughAntecedent(claim.verb).kind === "thing" ? thingKind(this, throughAntecedent(claim.verb) as Extract<Term, { kind: "thing" }>) : undefined);
+      // Row 51: a prefixed verb is `act(px(B, K), ..)`, its kind no functor.
+      if (verb && /^[a-z][a-z0-9_]*$/.test(verb)) functor = verb;
       else args.unshift(verb ?? this.term(claim.verb, "v", { ...ctx, asserted: false }));
       if (functor === "be") functor = "act";
     }
@@ -774,8 +774,8 @@ export class Translator {
       if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
       if (none) sign = -1;
       if (denial && (none || whole)) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
-      const k = name(instance.root);
-      this.kinds.set(k, instance);
+      const k = thingKind(this, instance);
+      this.kinds.set(name(instance.root), instance);
       ctx.subst.set(list, { text: "X" });
       this.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
       this.bound.add(instance.head);
@@ -1028,7 +1028,7 @@ export class Translator {
     const subst: Subst = new Map(ctx.subst);
     let out = claim;
     for (const [list, item] of pairs) {
-      const enc = list === claim.verb && item.kind === "thing" ? name(item.root) : claim.predicate.includes(list) ? this.kind(item, "g", ctx) : this.term(item, placeOf(claim, list), ctx);
+      const enc = list === claim.verb && item.kind === "thing" ? thingKind(this, item) : claim.predicate.includes(list) ? this.kind(item, "g", ctx) : this.term(item, placeOf(claim, list), ctx);
       subst.set(list, { text: enc, term: item });
       this.use(list);
       out = replaceTerm(out, list, item);
@@ -1341,6 +1341,7 @@ export class Translator {
         }
       }
     }
+    heads.push(...prefixHeads(this));
     const numbers: string[] = [];
     const values = [...this.values];
     for (const [a, va] of values) {
