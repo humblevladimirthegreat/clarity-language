@@ -64,7 +64,7 @@ To stop for review, the runner tells the user the reading, the forecast, the pha
 ## Phase executor
 <a id="phase-executor"></a>
 
-The executor reads [proposals.md](proposals.md) in full and runs the phase as its orchestrator: baseline, briefs, gates, commits, consolidation. These things change, the first four because no user is there to answer:
+The executor reads the sections of [proposals.md](proposals.md) an orchestrator uses (*Open decisions*, with *Audited runs* only for an audited plan; *Stop and alert*; *Phases*; *Running with subagents*; *Commits*; *Resuming* only when it resumes) and runs the phase as its orchestrator: baseline, briefs, gates, commits, consolidation. These things change, the first four because no user is there to answer:
 
 - **No questions.** It never waits for the user. Where [proposals.md](proposals.md) says to tell the user something, it puts it in the [phase report](#phase-report).
 - **Stop and alert.** A [stop-and-alert](proposals.md#stop-and-alert) finding still stops the run. The executor carries out the steps there up to telling the user, then returns `STOPPED`, with the finding and the options it sees in the report.
@@ -72,7 +72,7 @@ The executor reads [proposals.md](proposals.md) in full and runs the phase as it
 - **Open decisions.** It settles the autonomous and review-later ones, and skips past the blocking ones ([agent decisions](#agent-decisions)).
 - **One wave.** It launches every unit of the phase's wave in one message, each in its own worktree ([proposals.md](proposals.md#running-with-subagents), step 9), then ends its turn, never polling or sleeping. It handles each completion notice as it comes, by committing that unit in its worktree. After the last one it merges the wave, regenerates, makes the registry edits, runs the tail unit, and runs the full verify ([commits](proposals.md#commits)).
 - **Foreground verify.** A process executor runs the phase's full verify in the foreground, with a 600000 ms Bash timeout, and runs it again if it times out. [proposals.md](proposals.md#running-with-subagents) step 5 runs it in the background, but a `claude -p` process exits as soon as its turn ends with only a background Bash call running, which kills the verify and leaves the phase without a report. The start baseline may still run in the background as step 5 says, because the executor does not end its turn before `unit-worktree add`, which waits for the baseline in the foreground. A subagent executor follows step 5.
-- **Reading the proposal.** It lists the proposal's headings (`npm run -s outline`) and reads from the top to `## Background`, opening Background only when a unit needs it.
+- **Reading the proposal.** It lists the proposal's headings (`npm run -s outline`) and reads from the top to `### Units`, leaving out Background; then only its own phase's unit blocks, and every section after the *Rule digest* (*Gates*, *Commits*, and *Open decisions* and *Findings* when they come after). It skips the *Rule digest*, which each brief carries, and opens Background only when a unit needs it.
 
 ## Agent decisions
 <a id="agent-decisions"></a>

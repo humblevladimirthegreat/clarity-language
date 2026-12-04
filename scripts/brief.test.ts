@@ -243,6 +243,23 @@ describe("warnings", () => {
     assert.deepEqual(unitWarnings(two, []), []);
   });
 
+  it("split: two reproduction lines and more than five files outside docs/proposals/", () => {
+    const paragraph = "**S4 Two rows.**\n(1) row B: `x` → gap\n(2) row C: `y` → gap";
+    const six = ["a.ts", "b.ts", "c.ts", "d.ts", "e.ts", "src/realize/f.ts"];
+    assert.ok(unitWarnings(unit("S4", { paragraph, mayEdit: six }), []).includes("split"));
+    assert.deepEqual(unitWarnings(unit("S5", { paragraph, mayEdit: six.slice(1) }), []), []);
+    const one = "**S1 One row.**\n(1) row A: `x` → gap\n(2) its test";
+    assert.deepEqual(unitWarnings(unit("S1", { paragraph: one, mayEdit: six }), []), []);
+  });
+
+  it("realize: a reader or solver path with no src/realize/ path", () => {
+    for (const file of ["src/interpret/reading.ts", "src/interpret/translate-or.ts", "src/grammar/joins/or.ts", "src/interpret/"]) {
+      assert.deepEqual(unitWarnings(unit("R1", { mayEdit: [file] }), []), ["realize"], file);
+      assert.deepEqual(unitWarnings(unit("R2", { mayEdit: [file, "src/realize/joins.ts"] }), []), [], file);
+    }
+    assert.deepEqual(unitWarnings(unit("R3", { mayEdit: ["src/interpret/solve.ts", "src/parse/"] }), []), []);
+  });
+
   it("shared: a file on two wave units' lists", () => {
     assert.deepEqual(
       unitWarnings(get("A1"), wave).filter((w) => w.startsWith("shared")),

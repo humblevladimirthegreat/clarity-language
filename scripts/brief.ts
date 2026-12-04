@@ -8,7 +8,7 @@
  *
  * With `--phase` (`1` or `P1`) it writes `DIR/brief-<ID>.md` for each unit of the phase's wave and its tail;
  * with unit IDs, for those units. It prints one line per brief: the path, its size in lines, and its
- * warnings (`split`, `shared`, `shape`), which go on that line only, never into the brief. Without
+ * warnings (`split`, `realize`, `shared`, `shape`), which go on that line only, never into the brief. Without
  * `--write` it prints one brief to stdout, for a person; an executor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
@@ -63,11 +63,20 @@ const outsideProposals = (file: string): boolean => !file.startsWith("docs/propo
 const overlaps = (a: string, b: string): boolean =>
   a === b || (a.endsWith("/") && b.startsWith(a)) || (b.endsWith("/") && a.startsWith(b));
 
+/** A **May edit** path that reaches the reader or the solver: `src/interpret/read*.ts`, `translate*.ts`, `src/grammar/joins/`, or a folder holding them. */
+const reachesReader = (file: string): boolean =>
+  /^src\/interpret\/(?:read|translate)[^/]*\.ts$/.test(file) ||
+  overlaps(file, "src/grammar/joins/") ||
+  (file.endsWith("/") && "src/interpret/".startsWith(file));
+
 /** The summary-line warnings for `unit`; `wave` holds the other units of its wave (none for a tail unit). */
 export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[] {
   const out: string[] = [];
   const files = unit.mayEdit ?? [];
-  if (unit.items.length > 2 && files.filter(outsideProposals).length > 1) out.push("split");
+  const outside = files.filter(outsideProposals).length;
+  const reproductions = unit.paragraph.split("\n").filter((line) => line.includes("→")).length;
+  if ((unit.items.length > 2 && outside > 1) || (reproductions >= 2 && outside > 5)) out.push("split");
+  if (files.some(reachesReader) && !files.some((file) => overlaps(file, "src/realize/"))) out.push("realize");
   for (const other of wave) {
     if (other.id === unit.id) continue;
     for (const file of files) if ((other.mayEdit ?? []).some((f) => overlaps(f, file))) out.push(`shared ${file} (${other.id})`);
