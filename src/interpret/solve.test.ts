@@ -651,6 +651,15 @@ describe("solve: or (R3-1 rows 7 and 8, R3-3, R3-4)", () => {
     assert.equal((await follows(o(["o15"]), walks, base)).verdict, "no");
     assert.equal((await follows(o(["o15"]), runs, base)).verdict, "no");
   });
+
+  it("Holders row 4: o16 + o17, an or list inside a holder's view; the bounds stay the holder's", async () => {
+    assert.deepEqual((await clashes(o(["o16"]), base)).clashes, []);
+    assert.equal((await follows(o(["o16"]), q("zalazun dodozel vayebel theyomazozon."), base)).verdict, "unknown");
+    assert.equal((await follows(o(["o16", "o17"]), q("zalazun dogozel vayebel theyomazozon."), base)).verdict, "yes");
+    assert.equal((await follows(o(["o16", "o17"]), q("zalazun dogozel vayebel."), base)).verdict, "unknown");
+    const none = await clashes(o(["o16"], ["zalazun theyomazozon dodozel vayebel vul.", "zalazun theyomazozon dogozel vayebel vul."]), base);
+    assert.match(none.clashes[0]?.english ?? "", /^In Azozon's view these cannot all hold/);
+  });
 });
 
 describe("solve: because, fault, contrary to (R2-1 rows 5 to 9, R2-10, R2-11)", () => {

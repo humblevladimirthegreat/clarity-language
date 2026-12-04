@@ -750,9 +750,10 @@ export class Translator {
     const whole = !!inner && !(inner.series === "ae" && (inner.ending === "l" || inner.ending === "m"));
     const ors = claimTerms(claim, false).filter(isOrList);
     const noRow = (key: string): Why => ({ construction: key.replace("joinSeries:", "join."), key, reason: "noRow" });
-    // R4b-7 (D12): *because* with an *or* list in its outcome, alone.
+    // R4b-7 (D12): *because* with an *or* list in its outcome, alone. Holders row 4: an *or* list in a plain view, with
+    // no seam MAY.
     const becauseOr = !!frames.because && !(frames.may || frames.restrictor || frames.hinge || becauseDenied(reading));
-    if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.zone || ctx.wrap || ctx.deny || frames.likely))) return noRow(`joinSeries:${ors[0]!.values.series}`);
+    if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.zone || (ctx.wrap && !plainView(ctx.wrap)) || frames.mayHost || ctx.deny || frames.likely))) return noRow(`joinSeries:${ors[0]!.values.series}`);
     if (ctx.deny && denial) return noRow("joinSeries:u");
     // R3-1 row 5: MAY over an or list gates it, as over a hinge.
     if (ors.length && frames.may) [ctx.choice, mayOver] = [false, "gate"];

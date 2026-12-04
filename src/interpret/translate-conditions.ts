@@ -370,7 +370,8 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
  * R3-1 row 8 and R3-3: an *or* list (joins.md#choice-e, set-joins.md#and-or-and-denying-a-whole-list). Each item
  * is a choice; `el`, `ael` and `aem` need at least one (`clash(noneof(Id))`, and the last item when the rest are
  * denied: "even `-m` still needs at least one of the listed items"); `el` and `em` allow at most one (one held denies
- * the rest). Joined on `fits(i(Id, K), P)`.
+ * the rest). Joined on `fits(i(Id, K), P)`. Inside a holder's plain view (Holders row 4) every term is wrapped,
+ * `view(H, T)` and `clash(view(H, noneof(Id)))`; `some(Id)` stays bare, since it is keyed by the reading.
  */
 export function orList(tr: Translator, reading: Reading, claim: Claim, list: ListTerm, ctx: Ctx): true | Why {
   const { series } = list.values;
@@ -379,18 +380,19 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
   return true;
 }
 
-/** R3-1 row 8: each item a choice, with the list's bounds (a list {@link orRow} accepts). */
+/** R3-1 row 8: each item a choice, with the list's bounds (a list {@link orRow} accepts), inside the reading's wrap. */
 export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string }[], ctx: Ctx): void {
   const { series, ending } = list.values;
+  const w = (t: string): string => tr.w(ctx, t);
   const atLeast = ending === "l" || series === "ae";
   const atMost = series === "e";
-  for (const it of items) tr.rule({ ...ctx, choice: true }, it.text, []);
+  for (const it of items) tr.rule({ ...ctx, choice: true }, w(it.text), []);
   if (atLeast) {
-    items.forEach((_, k) => tr.rule(ctx, `some(${ctx.id})`, held(items, k), "some"));
-    tr.rule(ctx, `noneof(${ctx.id})`, [{ atom: `not some(${ctx.id})` }], "clash");
-    if (items.length > 1) items.forEach((it, k) => tr.rule(ctx, it.text, items.flatMap((_, j) => (j === k ? [] : denied(items, j)))));
+    items.forEach((_, k) => tr.rule(ctx, `some(${ctx.id})`, held(items, k, w), "some"));
+    tr.rule(ctx, w(`noneof(${ctx.id})`), [{ atom: `not some(${ctx.id})` }], "clash");
+    if (items.length > 1) items.forEach((it, k) => tr.rule(ctx, w(it.text), items.flatMap((_, j) => (j === k ? [] : denied(items, j, w)))));
   }
-  if (atMost) items.forEach((_, k) => items.forEach((jt, j) => j !== k && tr.rule(ctx, `neg(${jt.text})`, held(items, k))));
+  if (atMost) items.forEach((_, k) => items.forEach((jt, j) => j !== k && tr.rule(ctx, w(`neg(${jt.text})`), held(items, k, w))));
 }
 
 /**

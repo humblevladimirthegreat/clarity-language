@@ -13,6 +13,8 @@
 % t:0.12 = o13
 % t:0.13 = o14
 % t:0.14 = o15
+% t:0.15 = o16
+% t:0.16 = o17
 
 % Generic rules (docs/meta/solver.md).
 clash(P) :- holds(P), holds(neg(P)).
@@ -255,6 +257,40 @@ holds(neg(owuro(z(azozo)))) :- on("t:0.14").
 fired("t:0.14",neg(owuro(z(azozo)))) :- on("t:0.14").
 holds(neg(eruvo(z(azozo)))) :- on("t:0.14").
 fired("t:0.14",neg(eruvo(z(azozo)))) :- on("t:0.14").
+% t:0.15
+on("t:0.15").
+via("t:0.15",clues) :- on("t:0.15").
+fired("t:0.15",via("t:0.15",clues)) :- on("t:0.15").
+{ holds(view(azozo,ayebe(z(alazu),d(odoze)))) } :- on("t:0.15").
+fired("t:0.15",view(azozo,ayebe(z(alazu),d(odoze)))) :- holds(view(azozo,ayebe(z(alazu),d(odoze)))), on("t:0.15").
+{ holds(view(azozo,ayebe(z(alazu),d(ogoze)))) } :- on("t:0.15").
+fired("t:0.15",view(azozo,ayebe(z(alazu),d(ogoze)))) :- holds(view(azozo,ayebe(z(alazu),d(ogoze)))), on("t:0.15").
+some("t:0.15") :- fits(i("t:0.15",1),P1), holds(view(azozo,P1)), on("t:0.15").
+fired("t:0.15",some("t:0.15")) :- fits(i("t:0.15",1),P1), holds(view(azozo,P1)), on("t:0.15").
+used("t:0.15",some("t:0.15"),view(azozo,P1)) :- fits(i("t:0.15",1),P1), holds(view(azozo,P1)), on("t:0.15").
+some("t:0.15") :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
+fired("t:0.15",some("t:0.15")) :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
+used("t:0.15",some("t:0.15"),view(azozo,P2)) :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
+clash(view(azozo,noneof("t:0.15"))) :- not some("t:0.15"), on("t:0.15").
+fired("t:0.15",view(azozo,noneof("t:0.15"))) :- not some("t:0.15"), on("t:0.15").
+holds(view(azozo,ayebe(z(alazu),d(odoze)))) :- fits(N2,i("t:0.15",2)), holds(view(azozo,neg(N2))), on("t:0.15").
+fired("t:0.15",view(azozo,ayebe(z(alazu),d(odoze)))) :- fits(N2,i("t:0.15",2)), holds(view(azozo,neg(N2))), on("t:0.15").
+used("t:0.15",view(azozo,ayebe(z(alazu),d(odoze))),view(azozo,neg(N2))) :- fits(N2,i("t:0.15",2)), holds(view(azozo,neg(N2))), on("t:0.15").
+holds(view(azozo,ayebe(z(alazu),d(ogoze)))) :- fits(N1,i("t:0.15",1)), holds(view(azozo,neg(N1))), on("t:0.15").
+fired("t:0.15",view(azozo,ayebe(z(alazu),d(ogoze)))) :- fits(N1,i("t:0.15",1)), holds(view(azozo,neg(N1))), on("t:0.15").
+used("t:0.15",view(azozo,ayebe(z(alazu),d(ogoze))),view(azozo,neg(N1))) :- fits(N1,i("t:0.15",1)), holds(view(azozo,neg(N1))), on("t:0.15").
+holds(view(azozo,neg(ayebe(z(alazu),d(ogoze))))) :- fits(i("t:0.15",1),P1), holds(view(azozo,P1)), on("t:0.15").
+fired("t:0.15",view(azozo,neg(ayebe(z(alazu),d(ogoze))))) :- fits(i("t:0.15",1),P1), holds(view(azozo,P1)), on("t:0.15").
+used("t:0.15",view(azozo,neg(ayebe(z(alazu),d(ogoze)))),view(azozo,P1)) :- fits(i("t:0.15",1),P1), holds(view(azozo,P1)), on("t:0.15").
+holds(view(azozo,neg(ayebe(z(alazu),d(odoze))))) :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
+fired("t:0.15",view(azozo,neg(ayebe(z(alazu),d(odoze))))) :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
+used("t:0.15",view(azozo,neg(ayebe(z(alazu),d(odoze)))),view(azozo,P2)) :- fits(i("t:0.15",2),P2), holds(view(azozo,P2)), on("t:0.15").
+% t:0.16
+on("t:0.16").
+via("t:0.16",clues) :- on("t:0.16").
+fired("t:0.16",via("t:0.16",clues)) :- on("t:0.16").
+holds(view(azozo,neg(ayebe(z(alazu),d(odoze))))) :- on("t:0.16").
+fired("t:0.16",view(azozo,neg(ayebe(z(alazu),d(odoze))))) :- on("t:0.16").
 
 % Fits, from match().
 fits(i("t:0.0",1),owuro(z(azozo))).
@@ -281,3 +317,7 @@ fits(i("t:0.13",1),owuro(z(azozo))).
 fits(owuro(z(azozo)),i("t:0.13",1)).
 fits(i("t:0.13",2),eruvo(z(azozo))).
 fits(eruvo(z(azozo)),i("t:0.13",2)).
+fits(i("t:0.15",1),ayebe(z(alazu),d(odoze))).
+fits(ayebe(z(alazu),d(odoze)),i("t:0.15",1)).
+fits(i("t:0.15",2),ayebe(z(alazu),d(ogoze))).
+fits(ayebe(z(alazu),d(ogoze)),i("t:0.15",2)).

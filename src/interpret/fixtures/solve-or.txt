@@ -71,3 +71,13 @@ zazozon vowurol veruvol vel vul.
 @ o15
 zazozon vowurol veruvol vael vul.
 = Azozon does not walk and/or run.
+
+# Holders row 4: an or list inside a holder's plain view, each item a choice in the view. Last, since the holder carries forward.
+# o16 alone: no clash, does Alazun see a dog, by Azozon's clues? cannot say. o16 + o17: the last item, in the view only.
+@ o16
+zalazun theyomazozon dodozel dogozel del vayebel.
+= From what Azozon shows, Alazun sees exactly one of a dog and a cat.
+
+@ o17
+zalazun theyomazozon dodozel vayebel vul.
+= From what Azozon shows, Alazun does not see a dog.
