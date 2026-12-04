@@ -66,6 +66,22 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 
 ### Verbs (`/v/`): collective {#verbs-v}
 <!-- Agent summary: `-x` on a verb, after its ending = collective: one shared act. No verb `-x` → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), except with a counted object. Noun `-x` = who is in the group; verb `-x` = they did it as one act. Named person + verb `-x` = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x` = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object: singular verb → the count goes to each member (apiece); verb `-x` → the count is the total for the shared act. A resume drops the marking after the stem, so a plain `-r` after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/joins/clauses.ts)
+form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+row join.plural.v | word | allowed
+  slot: v {parser.JOIN_SERIES}
+  accept: zayan varx.
+-->
 
 English *they walk* doesn't say whether it was one shared outing. Put `-x` on the verb, after its ending, when the event is one shared act (a **collective** act). Without verb `-x`, a group subject leaves open whether they acted together or separately, except with a counted object (below).
 

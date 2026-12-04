@@ -28,7 +28,7 @@ rows: 10 (src/grammar/joins/verbs.ts)
 row sentence.vpCoordPart.vpItemUnit | placement | allowed
   template: [list] items:d|b|h+ verb:v
   reads: structure | key unit:vp
-  also cites: verb-and-stance-joins.md#vp-clause-forms
+  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol dahelan vayebel val.
 row sentence.vpItemUnit.dCoord | placement | allowed
   template: [list] items:d+
