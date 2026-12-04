@@ -21,3 +21,7 @@ All 23 grammar files: 486 rows, 0 findings; `--lint` 0; `--rulings` 5 lines, 0 p
 | KN2 | 53 | 0.6M | ~101k |
 | KN3 | 41 | 0.4M | ~71k |
 | KN4 | 53 | 0.5M | ~93k |
+
+## After P4: the knowing engines
+
+E1 moved 4 parser rules to rows and kept 9 predicates; E2 moved the `stance` profile, 5 frame keys and 2 classes, and kept the `say` profile and the `contrary-stance` exception; E3 moved nothing (no `solve` field). Spend from the completion notices: E1 47 calls, 89k subagent tokens, 6.1 min; E2 27 calls, 49k, 4.1 min; E3 5 calls, 20k, 0.3 min. `grammar-rows --check`: 23 files, 486 rows, 0 findings.
