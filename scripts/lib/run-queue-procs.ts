@@ -1,7 +1,7 @@
 /**
  * The processes `npm run run-queue` starts: the queue's own `claude -p` agents (planner, plan checker, run merger,
- * retro; and the optimization applier `npm run optimize` starts), the conductors through `conduct`, usage readings, git, and the run worktree's setup
- * (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
+ * retro; and the optimization applier `npm run optimize` starts), the conductors through `conduct`, usage readings, git, the run worktree's setup,
+ * and the detached `npm run optimize` after a retro (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
@@ -186,6 +186,28 @@ export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`)
     if (existsSync(from)) cpSync(from, join(path, "tmp", dir), { recursive: true });
   }
   return added;
+}
+
+/**
+ * Starts `command args` in `cwd`, detached and not waited for: its output goes to `log`, and it is left out of the
+ * children a hard stop ends, so it outlives the queue. Returns its pid, or null when it did not start.
+ */
+export function spawnDetached(cwd: string, log: string, command: string, args: string[]): number | null {
+  mkdirSync(dirname(log), { recursive: true });
+  const fd = openSync(log, "w");
+  try {
+    const child = spawn(command, args, { cwd, stdio: ["ignore", fd, fd], detached: true });
+    child.on("error", () => {});
+    child.unref();
+    return child.pid ?? null;
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** Synchronous sleep, for a retry between git calls that are themselves synchronous. */
+export function pause(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
 /** Runs an npm script in `cwd` and waits for it, in a process group of its own; true when it exits 0. Its output goes to this process's. */

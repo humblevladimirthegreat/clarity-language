@@ -14,8 +14,11 @@
 // For each ticket: make the run worktree, plan the ticket's proposal or part (the planner agent, with a planner
 // trial while one is pending), check the plan, run the plan budget check on the 7-day window, run each phase
 // through `conduct` with the runner's phase budget check and checks, then rebase, merge into main, fold the
-// run state, remove the worktree and start the retro. Any stop records its reason in the queue file, commits it,
-// and exits 3; `--resume` clears the stop and carries on from where the ticket stood.
+// run state, remove the worktree and start the retro; after a retro that exits 0, start `npm run optimize -- <id>`
+// detached (its output in tmp/logs/optimize-<id>.log) and go on without waiting. Git writes in the main checkout
+// retry while the launcher holds its index.lock. Any stop records its reason in the queue file, commits it,
+// and exits 3; `--resume` clears the stop and carries on from where the ticket stood. `--status`, and the queue
+// when it exits, end with the optimization ledger's open opportunities.
 //
 // Graceful stop: the first SIGINT or SIGTERM (or `--stop`, which sends SIGTERM to the pid in the lock file) lets
 // the running phase or agent finish, then stops before anything new starts. A second one ends every child
@@ -25,6 +28,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { tmpRel } from "../src/tmp-paths.ts";
 import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, RUN_STATE_DIR, newPlanFile, planFile, proposalFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
 import { checkPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
 import {
@@ -32,10 +36,12 @@ import {
   killActive,
   makeWorktree,
   npmRun,
+  pause,
   readUsage,
   resultPath,
   runAgent,
   runPhase,
+  spawnDetached,
   worktreePath,
   type AgentLaunch,
   type AgentRun,
@@ -65,6 +71,7 @@ import {
   type Queue,
   type Ticket,
 } from "./lib/run-queue-state.ts";
+import { LEDGER_PATH, opportunityLines, parseLedger } from "./optimization-ledger.ts";
 
 /** Everything the loop does outside its own state, so a test can put fakes in its place. */
 export type Deps = {
@@ -80,6 +87,10 @@ export type Deps = {
   phase(cwd: string, id: string, phase: string, rest: boolean): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): Git;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
+  /** Starts a process that outlives the queue, its output in `log`; its pid, or null when it did not start. */
+  spawnDetached(cwd: string, log: string, command: string, args: string[]): number | null;
+  /** Waits `ms` before a retry. */
+  pause(ms: number): void;
   /** True once a graceful stop was asked for. */
   stopRequested(): boolean;
 };
@@ -89,6 +100,10 @@ type CheckResult = { verdict: "pass" | "revise"; issues?: string[]; winner?: "A"
 type MergerResult = { outcome: "rebased" | "stopped"; note?: string };
 
 class Stop extends Error {}
+
+/** How often a git write in the main checkout is retried while another process holds its index.lock, and how far apart. */
+export const INDEX_LOCK_RETRIES = 3;
+export const INDEX_LOCK_PAUSE_MS = 2000;
 
 /** The plan's text in a worktree, ready or active; null once it was deleted. */
 function planText(cwd: string, id: string): string | null {
@@ -166,8 +181,20 @@ export class QueueRun {
   /** Commits the queue file alone in the main checkout. */
   private commitQueue(message: string): void {
     const rel = relative(this.deps.root, this.deps.queueFile);
-    this.deps.git(this.deps.root, "add", "--", rel);
-    this.deps.git(this.deps.root, "commit", "-m", `queue ${this.name}: ${message} [skip-cd]`, "--", rel);
+    this.gitMain("add", "--", rel);
+    this.gitMain("commit", "-m", `queue ${this.name}: ${message} [skip-cd]`, "--", rel);
+  }
+
+  /**
+   * A git command that writes in the main checkout, retried while another process holds its index.lock: the
+   * `npm run optimize` a retro started may be landing on main at the same moment.
+   */
+  private gitMain(...args: string[]): Git {
+    for (let retry = 0; ; retry++) {
+      const r = this.deps.git(this.deps.root, ...args);
+      if (r.ok || !r.out.includes("index.lock") || retry === INDEX_LOCK_RETRIES) return r;
+      this.deps.pause(INDEX_LOCK_PAUSE_MS);
+    }
   }
 
   /** Records a stop, moves a started run's state into git, commits the queue file and ends the loop. */
@@ -308,8 +335,8 @@ export class QueueRun {
     mkdirSync(join(root, PROPOSALS_DRAFT_DIR), { recursive: true });
     writeFileSync(join(root, to), readFileSync(edited, "utf8"));
     rmSync(join(root, from));
-    this.deps.git(root, "add", "--", from, to);
-    this.deps.git(root, "commit", "-m", `queue ${this.name}: ${name} waits on a user decision, moved to draft [skip-cd]`, "--", from, to);
+    this.gitMain("add", "--", from, to);
+    this.gitMain("commit", "-m", `queue ${this.name}: ${name} waits on a user decision, moved to draft [skip-cd]`, "--", from, to);
     this.deps.git(cwd, "checkout", "--", from);
     return to;
   }
@@ -514,7 +541,7 @@ export class QueueRun {
     // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); main must still be an
     // ancestor, so the commit adds nothing the verify did not see.
     if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) this.stop(ticket, `main moved past ${branch} after the rebase; resume to rebase again`);
-    const merge = this.deps.git(root, "merge", "--no-ff", "--no-edit", "-m", `${ticket.id}: merge ${branch} [skip-cd]`, branch);
+    const merge = this.gitMain("merge", "--no-ff", "--no-edit", "-m", `${ticket.id}: merge ${branch} [skip-cd]`, branch);
     if (!merge.ok) this.stop(ticket, `git merge --no-ff ${branch} refused: ${merge.out}`);
     await this.deps.npm(root, "fold-run-state", relative(root, cwd));
     for (const args of [
@@ -533,7 +560,10 @@ export class QueueRun {
     await this.retro(ticket);
   }
 
-  /** The retro, in the main checkout, waited for so the next planner can read its idea. */
+  /**
+   * The retro, in the main checkout, waited for so the next planner can read its idea. When it exits 0, the
+   * launcher applies its tips (`npm run optimize`), started detached and not waited for.
+   */
   private async retro(ticket: Ticket): Promise<void> {
     const reports = join(this.deps.root, "tmp", "state", "full-runs");
     const inefficient = existsSync(reports)
@@ -544,6 +574,10 @@ export class QueueRun {
     const s = this.queue.settings;
     const run = await this.deps.agent({ role: "retro", id: ticket.id, model: s.checker.model, effort: s.checker.effort, cwd: this.deps.root, prompt: retroPrompt(ticket.id, ticket.sessions ?? [], inefficient) });
     this.deps.log(`run-queue: retro for ${ticket.id} exit ${run.exit}, log ${run.log}`);
+    if (run.exit !== 0) return;
+    const log = tmpRel("logs", `optimize-${ticket.id}.log`);
+    const pid = this.deps.spawnDetached(this.deps.root, join(this.deps.root, log), "npm", ["run", "-s", "optimize", "--", ticket.id]);
+    this.deps.log(pid === null ? `run-queue: optimize for ${ticket.id} did not start; run npm run optimize -- ${ticket.id}` : `run-queue: optimize for ${ticket.id} started, pid ${pid}, log ${log}`);
   }
 }
 
@@ -566,10 +600,19 @@ function alive(pid: number): boolean {
   }
 }
 
-function status(queue: Queue): void {
-  for (const e of queue.tickets) console.log(`${e.id}: ${e.status}${e.phase ? ` at phase ${e.phase}${e.rest ? " (rest)" : ""}` : ""}${e.stop ? `, stopped: ${e.stop.reason}` : ""}`);
+/** The ledger's open opportunities under an `opportunities:` line, or `opportunities: none`. */
+export function opportunitySummary(ledgerFile = LEDGER_PATH): string[] {
+  const lines = existsSync(ledgerFile) ? opportunityLines(parseLedger(readFileSync(ledgerFile, "utf8"))) : [];
+  return lines.length ? ["opportunities:", ...lines.map((l) => `  ${l}`)] : ["opportunities: none"];
+}
+
+/** What `--status` prints before the lock's line: each ticket, the planner, and the open opportunities. */
+export function statusLines(queue: Queue, ledgerFile = LEDGER_PATH): string[] {
+  const out: string[] = [];
+  for (const e of queue.tickets) out.push(`${e.id}: ${e.status}${e.phase ? ` at phase ${e.phase}${e.rest ? " (rest)" : ""}` : ""}${e.stop ? `, stopped: ${e.stop.reason}` : ""}`);
   const t = queue.settings.trial;
-  console.log(`planner ${queue.settings.planner.model}/${queue.settings.planner.effort}${t ? `, trial ${t.status === "done" ? `won by ${t.winner}` : "pending"}` : ""}`);
+  out.push(`planner ${queue.settings.planner.model}/${queue.settings.planner.effort}${t ? `, trial ${t.status === "done" ? `won by ${t.winner}` : "pending"}` : ""}`);
+  return [...out, ...opportunitySummary(ledgerFile)];
 }
 
 export type QueueArgs = { queue: string; mode: "run" | "stop" | "status"; resume: boolean; ceiling?: number; plans?: number };
@@ -618,7 +661,7 @@ async function main(): Promise<void> {
   const lock = lockPath(name);
   const holder = existsSync(lock) ? Number(readFileSync(lock, "utf8").trim()) : 0;
   if (args.mode === "status") {
-    status(loadQueue(file));
+    for (const line of statusLines(loadQueue(file))) console.log(line);
     console.log(holder && alive(holder) ? `running, pid ${holder}` : "not running");
     return;
   }
@@ -666,6 +709,8 @@ async function main(): Promise<void> {
     phase: (cwd, id, phase, rest) => runPhase(cwd, id, phase, rest),
     git,
     npm: npmRun,
+    spawnDetached,
+    pause,
     stopRequested: () => asked,
   };
   let code = 1;
@@ -673,6 +718,7 @@ async function main(): Promise<void> {
     code = await new QueueRun(deps, { resume: args.resume, ceiling, plans }).run();
   } finally {
     rmSync(lock, { force: true });
+    for (const line of opportunitySummary()) console.log(line);
   }
   process.exit(code);
 }

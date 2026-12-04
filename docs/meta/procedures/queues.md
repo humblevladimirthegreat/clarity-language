@@ -44,7 +44,7 @@ nohup npm run run-queue -- grammar-tables [--ceiling 90] [--plans 3] > tmp/logs/
 ```
 
 - **`--plans N`** caps how many plans this run merges. Once N tickets have merged, the queue exits 0 before it plans the next one, and it records no stop, so a later run starts there without `--resume`. A resumed ticket counts once it merges, and so does a carryover ticket. With `--ceiling` or the queue file's `ceiling` and no `--plans`, there is no cap, and the queue runs until [the window](#the-window) stops it. A run with none of the three refuses to start. The window always wins: when the plan or phase budget check stops the queue first, it stops there even if fewer than N plans have merged.
-- `npm run run-queue -- <queue> --status` prints each ticket's status and any stop, and whether the queue is running.
+- `npm run run-queue -- <queue> --status` prints each ticket's status and any stop, the ledger's open opportunities ([the loop](#the-loop)), and whether the queue is running.
 - **Graceful stop:** Ctrl-C in the queue's terminal, `kill -TERM <pid>`, or `npm run run-queue -- <queue> --stop` (which signals the pid in the lock file). The running phase, or the running planner or plan checker, finishes; a `PARTIAL` phase also finishes its rest; then the queue records the stop and exits before starting anything new. A second signal ends every child process at once. The queue's children run in process groups of their own, so a Ctrl-C reaches only the queue.
 - **Resume** with `npm run run-queue -- <queue> --resume`. It clears the current ticket's stop and carries on from its status. A stopped ticket is never resumed without the flag.
 
@@ -58,6 +58,9 @@ For each ticket not done, in order:
 4. **Plan budget check.** See [the window](#the-window).
 5. **Phases.** Runs each phase with `npm run conduct` in the run worktree, doing what [runs.md](runs.md) has the runner do around it: the [phase budget check](runs.md#phase-budget-check) before each phase, with its readings labeled `before` and `after`; the launcher's result line; the dirty-tree check of [after each phase](runs.md#after-each-phase) step 3; and the report's outcome: `DONE` goes on to the next phase, `PARTIAL` runs the rest of the same phase with `--rest`, `BLOCKED` stops the queue. Each conductor runs on `opus` at `high`.
 6. **Merge.** Once the plan has been deleted, does step 5 of [running in a worktree](runs.md#running-in-a-worktree): rebases onto `main` (on a conflict, the [run merger](#the-run-merger) settles it or stops), runs the full `npm run verify` when `main`'s new commits reach the build, merges with `--no-ff` into a `[skip-cd]` merge commit, folds the run state, and removes the worktree and the branch. Then it runs the `retro` agent in the main checkout and waits for it, so the next planner can read its idea.
+7. **Optimize.** When the retro exits 0, starts `npm run optimize -- <id>` detached in the main checkout, its output in `tmp/logs/optimize-<id>.log`, logs one line, and goes on to the next ticket without waiting: the launcher applies the retro's tips in a worktree of its own and lands them on `main` ([applying retro optimizations](optimizations.md)), so its fixes reach the run after next. A retro that fails starts no launcher. The queue's own git writes in the main checkout (its commits, the merge) retry up to three times, two seconds apart, while git reports another process's `index.lock`, since the launcher may be landing at that moment.
+
+`--status`, and the queue when it exits, end with the [optimization ledger](../optimization-ledger.md)'s open opportunities, one line each under `opportunities:`, or `opportunities: none`. Read the launcher's lines in its log: its summary line, each `optimize: opportunity` line, and on `optimize: FAIL` the branch and the worktree it kept.
 
 The script commits only the queue file, alone, in the main checkout, at each change of status and at each stop, and the stopping-early move on the run branch. Each agent and conductor commits its own work.
 
@@ -108,8 +111,8 @@ A conductor that returns `BLOCKED` moves the proposal to `draft/` on the run bra
 
 ## Sessions and costs
 
-Each agent's and conductor's session id is in its ticket's `sessions` and in the run worktree's `tmp/state/full-runs.jsonl` (with a `role` for the queue's own agents), which the merge folds into the main checkout's. `npm run token-report -- --session <ids>` gives a run's cost, and `npm run usage-window -- --deltas` each phase's and each planning's.
+Each agent's and conductor's session id is in its ticket's `sessions` and in the run worktree's `tmp/state/full-runs.jsonl` (with a `role` for the queue's own agents), which the merge folds into the main checkout's. The optimization applier's session, which the launcher starts, is in the launcher's worktree's `full-runs.jsonl` under the role `optimization-applier`, and the launcher folds it into the main checkout's when it lands. `npm run token-report -- --session <ids>` gives a run's cost, and `npm run usage-window -- --deltas` each phase's and each planning's.
 
 ## Keeping in step
 
-`scripts/run-queue.ts` does the runner's steps of [runs.md](runs.md) in code: the phase budget check, the checks after each phase, stopping early, and the end of a run in a worktree. When one of those changes there, change the script in the same commit. The prompts are in `scripts/lib/run-queue-prompts.ts`, the budget checks and the queue file in `scripts/lib/run-queue-state.ts`.
+`scripts/run-queue.ts` does the runner's steps of [runs.md](runs.md) in code: the phase budget check, the checks after each phase, stopping early, and the end of a run in a worktree, with the retro and the `npm run optimize` start after it. When one of those changes there, change the script in the same commit. The prompts are in `scripts/lib/run-queue-prompts.ts`, the budget checks and the queue file in `scripts/lib/run-queue-state.ts`.
