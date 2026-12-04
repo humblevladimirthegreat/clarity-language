@@ -22,7 +22,7 @@ grammar tables order (suggested 2026-12-03; why it goes there):
 1. grammar-tables-first-families: done 2026-12-04 (position field, hooks and joins in rows), deleted; its leftovers are in 2 and 4. (executable-grammar-tables is the finished pilot, kept as its record)
 2. pilot-ruling-leftovers: done 2026-12-04 (the hook rejections, the solver rows 51 to 59, the matcher fixes, the kind reading of `zuan`, the holder-host guard with 22 respelled roots), deleted
 3. numeric-prefix-bodies: independent of the tables; after 2 only so one language change moves the harness at a time. Could go first
-4. grammar-tables-later-batches: one proposal per batch, sized from what 1 cost; each batch's rulings follow it the way 2 follows 1
+4. grammar-tables-later-batches: one proposal per batch, sized from what 1 cost; each batch's rulings follow it the way 2 follows 1. Batch 1, grammar-tables-knowing-frames: done 2026-12-04 (the knowing and residue families in rows, their engines reading them, no output changed), deleted; its differences wait in the idea knowing-frames-rulings, its costs and missing fields are in grammar-tables-later-batches
 5. word-grammar-from-rows: step 1 (rejection ids for words) once the number and compound families have rows; step 2 (generated word.peggy) only if step 1 leaves a need
 6. grammar-tables-realizer: after the last batch, since its order rules cross families
 7. agent-summaries: dump, published files and retie any time (retie before the next respelling); the "read the summary first" lines after 4
