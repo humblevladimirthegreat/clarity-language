@@ -184,6 +184,7 @@ export const grammar = {
       note: "No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.",
       advice: "For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).",
       cite: [
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A two-vowel join takes no `-r` under `/v/` or `/x/`, which is why those cells say *none*." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Only a stance join has a two-vowel `-r`, and only as a question word." },
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Outside a question, only the single-vowel `-r` cells are words." },

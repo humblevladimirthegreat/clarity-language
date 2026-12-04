@@ -69,8 +69,8 @@ export const grammar = {
       accept: ["zarx vowurol.", "zazozon zalazun zahelan zarx vowurol.", "darx vayebel."],
       reject: [],
     },
-    // Reserved (unassigned-reserved.md, Joins): `-x` on a join takes `-r` on `/z/` `/d/` `/b/`, or any ending on `/v/`
-    // (`enforceJoinPlural`, enforce-word.ts). No slot field holds the plural `-x` or the either-or by letter, so the
+    // Reserved (unassigned-reserved.md, Joins): `-x` on a join takes `-r` on `/z/` `/d/` `/b/`, or any ending on `/v/`,
+    // as on a list verb (`enforceJoinPlural`, enforce-word.ts). No slot field holds the plural `-x` or the either-or by letter, so the
     // predicate names the code.
     {
       id: "joinPlural",
@@ -81,7 +81,8 @@ export const grammar = {
       status: "open",
       note: "On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.",
       site: "joins.md#unspecified-member-r-phrase",
-      accept: ["zarx vowurol.", "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx."],
+      cite: [{ anchor: "joins.md#unspecified-member-r-phrase", quote: "On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only." }],
+      accept: ["zarx vowurol.", "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx.", "zazozon daledel vanx."],
       reject: ["zalx vowurol.", "zamx vowurol.", "zanx vowurol."],
     },
     // Retired (D-69): `-n` on the neutral root, in any slot (enforce-retired.ts, a `word:` test on the root). No slot
@@ -164,7 +165,7 @@ export const grammar = {
       decision: "D-39",
       advice: "To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`).",
       cite: [
-        { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone." },
+        { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence." },
         { anchor: "joins.md#clause-joins", quote: "To deny or single out one clause, put the join on the part you mean: `vowurol vul` *does not walk*, `zazozon zal` *only Azozon*." },
       ],
       accept: ["zazozon vowurol xam zalazun veruvol.", "zazozon vowurol xam xar.", "xul zazozon vowurol."],
@@ -226,8 +227,6 @@ export const grammar = {
       { anchor: "clause-sequence.md#clause-sequence", quote: "The later clause applies only if the one before it fails, so exactly one of them holds, and the first is the one you prefer.", why: "It gives the reading of `xen`; no form is ruled out." },
     ],
     pending: [
-      { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it.", why: "The engine agrees (`zuar vowurol.` is rejected), but the rule is `stackedJoinResume`, anchored on verb-and-stance-joins.md, whose row is JN5's (jn2.md, difference 3)." },
-      { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-x` goes after `-r` only.", why: "The parser accepts `-x` after `-l` on a `/v/` join: `zazozon vezuvel vowurol valx.` parses (jn2.md, difference 2)." },
       { anchor: "joins.md#clause-joins", quote: "Every clause joined in the same sentence belongs to the dependent clause, so a clause meant for the main sentence starts a new sentence too.", why: "No field states where a stand-in's dependent ends (the rest of its sentence)." },
       { anchor: "clause-sequence.md#clause-sequence", quote: "An act word, the `/y/` word that names the act (a command, a question), goes before the first clause only, and the later clauses leave it out:", why: "The engine agrees (`yol vehohel xan yol vowurol.` is rejected by the turn rule of speech-moves.md#turn-y), but no row of this family states it." },
     ],

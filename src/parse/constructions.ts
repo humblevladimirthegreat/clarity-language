@@ -885,7 +885,7 @@ export const REJECTIONS = {
   discourseHookCall: { anchor: "discourse-hooks.md#discourse", summary: "a discourse hook ends in -l, -m or -r: `an` `on` `en` `un` `aon` `aen` (-n) have no reading at the front of a sentence, after a clause join or after a linker" },
   hookBeforeJoin: { anchor: "discourse-hooks.md#discourse-placements", summary: "a hook other than a point-back -r needs something on its right: it does not end its clause, and a hook on a later clause comes right after the clause join, not before it (`zazozon vowurol xam al zalazun vezuvel.`)" },
   hookDiscourseStack: { anchor: "discourse-hooks.md#stacked-discourse", summary: "at the front of a sentence only the one-vowel hooks (al el ol ul, am em om um, ar er or ur), aol / aom and ael / aem have a reading; for next, by the way, on the contrary use a linker" },
-  stackedJoinResume: { anchor: "verb-and-stance-joins.md#vp-clause-forms", summary: "stacked join vowels take no -r on /z/ /d/ /b/ /v/ /x/ /ɡ/ /h/ /th/ (only a / o / e / u do); the one exception is a /th/ stance join under a question, the fill-ask for the grounds" },
+  stackedJoinResume: { anchor: "joins.md#unspecified-member-r-phrase", summary: "stacked join vowels take no -r on /z/ /d/ /b/ /v/ /x/ /ɡ/ /h/ /th/ (only a / o / e / u do); the one exception is a /th/ stance join under a question, the fill-ask for the grounds" },
   spanSlot: { anchor: "spans.md#pos", summary: "an aside goes only under /th/ /ɡ/ /w/ /h/; a cite, mention or opaque span fills a content slot (/z/ /d/ /b/ /v/ /ɡ/ /h/) or /w/, or sets the topic under /x/" },
   turnWordModifier: {
     anchor: "more-turn-words.md#describe-turn-word",

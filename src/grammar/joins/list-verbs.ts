@@ -21,11 +21,13 @@ export const grammar = {
         { anchor: "list-verbs.md#list-verbs", quote: "Ageben makes each of these moves a verb: first letter `v`, the join vowel for that move, and the ending `-n`" },
         { anchor: "list-verbs.md#list-verbs", quote: "List verbs are ordinary content verbs, with one difference: they have no `-r` resume." },
         { anchor: "list-verbs.md#list-verbs", quote: "A list verb's stem is only its join vowel, and that vowel with `-r` is a join word, so `var` is *does something*, not *adds it too*." },
+        { anchor: "list-verbs.md#list-verbs", quote: "`-x` on the verb itself is [collective](collectives.md#verbs-v): one shared act." },
       ],
       accept: [
         "zazozon daledel van.",
         "zazozon dalazun dahelan dal voen.",
         "zazozon dalazunx van.",
+        "zazozon daledel vanx.",
         "zazozon daledel van. zalazun daleder van.",
       ],
       reject: ["zazozon daledel vin."],
