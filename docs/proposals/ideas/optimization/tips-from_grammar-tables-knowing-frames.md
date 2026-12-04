@@ -21,17 +21,10 @@ The run cost about 13.2M weighted tokens: runner 0.5M, the five conductors 4.7M,
 
 ## Sketch
 
-1. **Hook: warn early when nothing has landed.** In `scripts/hooks/count-calls.mjs`, keep a second counter per agent: the calls since the worker last wrote a file. A write is an `Edit` or `Write` call, or a `Bash` command with `sed -i`, `> path`, `>> path`, `cat > … <<`, or a `python3 -` heredoc that calls `open(…, "w")`. When it reaches 20 calls with no write, return one `additionalContext`: *You have made 20 tool calls and written nothing. Write and check your first item now from what you have read. If no item can be written yet, stop and report **left:** and **read:**.* Fire it once per agent, so it cannot become noise. Cover both outcomes in `count-calls.test.ts`: a run of 20 reads fires it, and a write at call 15 resets the counter.
-   - On this run the hook would have fired for KN1 at call 20. By then it had read the `stance` and MAY material (calls 5 to 8) and `types.ts`, enough for the `overlay.may.th` set row.
-   - The M1 to M4 survey units, which wrote their run-state file only at the end (calls 41 to 54), would also get it. That is wanted: a survey that writes item 1's section first leaves something behind if it stops.
-2. **Agent file: name the failure.** In `.claude/agents/worker.md`, after *Build and check one item before you read for the next*, add: *Do not survey the engine code for every item first. Read what the first item needs, write it, check it, then read for the next.*
 3. **Brief: flag a rows unit with no engine-site probe.** In `scripts/brief.ts` `unitWarnings`, add a `probe` warning. It fires when the unit's **May edit** names a file under `src/grammar/`, the paragraph counts more than about 8 ids, and the `--notes` file for the unit is missing or names no `src/` file. The conductor sees it on the summary line and either adds probe output to the notes or knowingly launches without it.
+   - **Tier:** deferred: a later retro finds another rows unit that spent its cap reading engine code
 
 ## Open questions
 
-1. **What should count as a write for the hook?** The options are `Edit`/`Write` only; those plus the `Bash` shapes above; or a `git status --porcelain` check in the worker's worktree, run when the reminder is due.
-   **Recommendation:** `Edit`/`Write` plus the `Bash` shapes. Workers here wrote with heredocs and `python3` as often as with `Edit`. The hook input's `cwd` is the session's, not the worktree's, so `git status` would need the worktree path from the brief. Confidence **medium**.
-2. **At how many calls should it fire?** 15, 20 or 25.
-   **Recommendation:** 20. KN1's first row was writable by about call 12. The survey units' first section was writable by about call 20, and 15 would fire on surveys that are going fine. Confidence **low**: this rests on one run.
 3. **Is the `probe` warning worth adding beside the hook?** The hook stops the waste after it starts. The warning stops it before launch, but its trigger is a guess about the notes' text.
    **Recommendation:** do sketch 1 and 2 first, and add 3 only if a later retro finds another rows unit that spent its cap reading engine code. Confidence **medium**.
