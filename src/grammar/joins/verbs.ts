@@ -186,6 +186,7 @@ export const grammar = {
         { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "oe", endings: ["r"] },
         { letters: ["z", "d", "b", "v", "x", "g", "h", "th"], set: "parser.JOIN_SERIES", root: "ue", endings: ["r"] },
       ],
+      slotsList: "rejected",
       status: "open",
       note: "No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.",
       advice: "For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).",

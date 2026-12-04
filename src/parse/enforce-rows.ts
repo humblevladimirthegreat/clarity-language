@@ -219,18 +219,21 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
 
 /**
  * Shape `word`, on a word the site found: with a named predicate, the predicate picks out the word and the parser
- * raises the row's rejection; with none, the row's slots say what the word may be, and the parser raises the
- * rejection when no slot picks it out. The site decides which words the row is about (a hooked join, a hook prefix).
+ * raises the row's rejection; with none, the row's `slotsList` says how its slots read: `allowed`, they name what the
+ * word may be, and the parser raises the rejection when no slot picks it out (the hooks rows); `rejected`, they name
+ * the words the row rejects, and the parser raises it when a slot does (the joins rows: `sequenceSeries` lists the
+ * five series that take no sequence `-n`). The site decides which words the row is about.
  */
 export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables): void {
   const row = rejectionRow(id, "word");
   if (!row.predicate) {
-    if (!row.slots?.length) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots`);
-    if (!row.slots.some((slot) => slotMatches(slot, word))) throw new ConstructionError(row.rejection, word.raw);
+    if (!row.slots?.length || !row.slotsList) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots and says how they read (slotsList)`);
+    const picked = row.slots.some((slot) => slotMatches(slot, word));
+    if (picked === (row.slotsList === "rejected")) throw new ConstructionError(row.rejection, word.raw);
     return;
   }
-  const predicate = row.predicate ? PREDICATES[row.predicate] : undefined;
-  if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate ?? "(none)"}`);
+  const predicate = PREDICATES[row.predicate];
+  if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate}`);
   if (predicate(word, tables)) throw new ConstructionError(row.rejection, word.raw);
 }
 
@@ -244,18 +247,6 @@ export function rowPredicate(id: string): WordPredicate {
   const predicate = row?.predicate ? PREDICATES[row.predicate] : undefined;
   if (!predicate) throw new Error(`grammar row ${id}: no row with a registered predicate`);
   return predicate;
-}
-
-/**
- * Shape `word` whose slots name the words it rejects (the joins rows: `sequenceSeries` lists the five series that take
- * no sequence `-n`), on any word: the parser raises the row's rejection when a slot picks the word out. `enforceWordRow`
- * reads a row with no predicate the other way, its slots naming what the word may be (the hooks rows); no row field
- * says which, so the site picks.
- */
-export function enforceWordRejects(id: string, word: LexWord): void {
-  const row = rejectionRow(id, "word");
-  if (row.predicate || !row.slots?.length) throw new Error(`grammar row ${id}: a word row read by its rejected words names them in its slots and has no predicate`);
-  if (row.slots.some((slot) => slotMatches(slot, word))) throw new ConstructionError(row.rejection, word.raw);
 }
 
 /**

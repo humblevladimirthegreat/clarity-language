@@ -183,6 +183,7 @@ export const grammar = {
       shape: "word",
       rejection: "stanceJoinNamed",
       slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", endings: ["n"] }],
+      slotsList: "rejected",
       status: "open",
       note: "Join-relations frame a noun or an event, and a stance is neither, so no reading composes.",
       advice: "Close a `/th/` join with `-l`, `-m` or `-r` (`thal`).",

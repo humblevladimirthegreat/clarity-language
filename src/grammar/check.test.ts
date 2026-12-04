@@ -257,6 +257,19 @@ describe("grammar row fields", () => {
       ["advice goes on an open or closed row, not status allowed", "site goes on an open or closed row, not status allowed"],
     );
   });
+
+  it("requires slotsList on a word row with a rejection, slots and no predicate, and refuses it on any other row", () => {
+    const listed: ConstructionRow = { ...open, rejection: "sentenceEndMark", slots: [{ letters: ["h"] }] };
+    const need = "a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected";
+    const refuse = "slotsList goes only on a word row with a rejection, slots and no predicate";
+    assert.deepEqual(fieldsOf(listed), [need]);
+    assert.deepEqual(fieldsOf({ ...listed, slotsList: "allowed" }), []);
+    assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected" }), []);
+    assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected", predicate: "isNonHostSeam" }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...listed, slots: [], slotsList: "allowed" }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...open, slots: [{ letters: ["h"] }], slotsList: "allowed" }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...partner, slots: [{ letters: ["h"] }], rejection: "sentenceEndMark", slotsList: "rejected" }), [refuse]);
+  });
 });
 
 describe("grammar row coverage", () => {

@@ -609,6 +609,7 @@ export const grammar = {
       shape: "word",
       rejection: "specialValueMarker",
       slots: [{ body: { markers: ["ruo"], tails: ["wa", "wu"] } }],
+      slotsList: "rejected",
       status: "open",
       note: "Kind twin of a free special value on `#-` (`gruowal`): `#-` gives no special value, and a kind takes none from it",
       accept: ["zruobaxezuyol vayebel."],

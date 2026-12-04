@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, openingAt, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceWordRow, openingAt, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
 import { parse } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -70,6 +70,33 @@ describe("enforce-rows: the rows read through their predicate", () => {
       it(`${id} rejects ${reject.text}`, () => assert.equal(rejectionOf(reject.text), reject.rejection));
     }
   }
+});
+
+describe("enforce-rows: which way a word row's slots read", () => {
+  const word = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos, ending, family }) as never;
+  const rejection = (run: () => void) => {
+    try {
+      run();
+      return undefined;
+    } catch (error) {
+      return error instanceof ConstructionError ? error.rejection : `not a ConstructionError: ${String(error)}`;
+    }
+  };
+
+  it("allowed: the slots name what the word may be, and a word no slot picks out is rejected", () => {
+    assert.equal(rows.find((r) => r.id === "hookPrefixSlot")?.slotsList, "allowed");
+    const prefixed = (pos: string) => word(`${pos}uoxuvuvul`, pos, "l", { kind: "x", xFamily: "hookPrefix" });
+    assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed("g"), tables)), undefined);
+    assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed("v"), tables)), "hookPrefixSlot");
+  });
+
+  it("rejected: the slots name the words the row rejects, and any other word passes", () => {
+    assert.equal(rows.find((r) => r.id === "stanceJoinNamed")?.slotsList, "rejected");
+    const join = (raw: string, pos: string, ending: string) => word(raw, pos, ending, { kind: "joinMarker", series: "a" });
+    assert.equal(rejection(() => enforceWordRow("stanceJoinNamed", join("than", "th", "n"), tables)), "stanceJoinNamed");
+    assert.equal(rejection(() => enforceWordRow("stanceJoinNamed", join("thal", "th", "l"), tables)), undefined);
+    assert.equal(rejection(() => enforceWordRow("stanceJoinNamed", join("van", "v", "n"), tables)), undefined);
+  });
 });
 
 describe("enforce-rows: slotMatches", () => {

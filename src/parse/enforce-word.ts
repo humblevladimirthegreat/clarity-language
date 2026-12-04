@@ -3,7 +3,7 @@ import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
 import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
 import { enforceRetiredWord } from "./enforce-retired.js";
-import { enforceAfterRow, enforceWordRejects, enforceWordRow } from "./enforce-rows.js";
+import { enforceAfterRow, enforceWordRow } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
@@ -329,7 +329,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceWordRow("joinPlural", word, tables);
   enforceWordRow("retiredSomeone", word, tables);
   enforceWordRow("retiredChannelRoot", word, tables);
-  enforceWordRejects("retiredNotYet", word);
+  enforceWordRow("retiredNotYet", word, tables);
   enforceRetiredWord(word, stemRoot);
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
@@ -356,8 +356,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceStackedJoinR(word);
   enforceStandInRole(word);
   enforceClauseStandIn(word);
-  enforceWordRejects("sequenceSeries", word);
-  enforceWordRejects("stanceJoinNamed", word);
+  enforceWordRow("sequenceSeries", word, tables);
+  enforceWordRow("stanceJoinNamed", word, tables);
   if (family.kind === "x" && family.xFamily === "sake") {
     if (word.pos && !slotAllows(slots, "sake word", word.pos)) throw new ConstructionError("sakeSlot", word.raw);
     if (family.stanceVowel && family.stanceVowel.length > 1) throw new ConstructionError("sakeStackedVowel", word.raw);

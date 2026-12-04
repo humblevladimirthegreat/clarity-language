@@ -71,6 +71,7 @@ export const grammar = {
       shape: "word",
       rejection: "pluralOnPos",
       slots: [{ letters: ["h"] }],
+      slotsList: "rejected",
       status: "open",
       note: "A group's say comes from a group in the clause, and no other reading is guessable.",
       cite: { anchor: "permission-consent.md#consent", quote: "A say word takes no group ending `-x`: a group's say comes from a group in the clause." },

@@ -166,7 +166,8 @@ function checkSite(row: WordRule | ConstructionRow, sectionsOf: (page: string) =
 /**
  * A construction row's fields against their closed lists: each `at`, `notAt` and `atOnly` position is in `POSITIONS`,
  * each scope in `SCOPES`, a count's key in `COUNT_KEYS`, a slot's kind in `WORD_KINDS`. `at` goes on a `placement` or
- * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`.
+ * `partner` row; `notAt` on a row that runs anywhere; an `atOnly` key is one of the row's `at`. `slotsList` is on
+ * every `word` row with a rejection, slots and no predicate, and on no other row.
  */
 function checkFields(row: ConstructionRow, add: Add): void {
   const field = (message: string) => add(row.id, "field", message);
@@ -194,6 +195,9 @@ function checkFields(row: ConstructionRow, add: Add): void {
     checkSlot(row.count.slot, "count slot", inList);
   }
   for (const slot of row.slots ?? []) checkSlot(slot, "slot", inList);
+  const listed = row.shape === "word" && row.rejection !== undefined && (row.slots?.length ?? 0) > 0 && row.predicate === undefined;
+  if (listed && row.slotsList === undefined) field("a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected");
+  if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
 }
 
 type InList = (list: readonly string[], name: string, what: string, value: string) => void;

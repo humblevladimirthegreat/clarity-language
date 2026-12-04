@@ -343,6 +343,12 @@ export type ConstructionRow = {
   /** The word or words the row is about. */
   slots?: Slot[];
   /**
+   * Which way the slots read, on a `word` row with a `rejection`, slots and no `predicate` (required there, and on no
+   * other row): `allowed`, the slots name what the word may be, and the rejection is raised when none picks it out;
+   * `rejected`, the slots name the words the row rejects, and the rejection is raised when one picks it out.
+   */
+  slotsList?: "allowed" | "rejected";
+  /**
    * The row stands for one row per member of the set its first set-naming slot names (`expandRows`, expand.ts): the
    * member row has the id `<id>.<member>`, the member as the slot's `root`, the member's job for `reads.job:
    * "fromMember"`, and each witness with `{member}` replaced by the member. A row written out under a member row's id
