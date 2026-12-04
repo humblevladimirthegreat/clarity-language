@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { CLASSES } from "../interpret/classes.js";
-import { FRAME_KEYS } from "./scope.js";
+import { FRAME_KEYS, type FrameFamily } from "./scope.js";
 import { PROFILES } from "./scope-profiles.js";
 import { fillFromRows, fillProfiles, FROM_ROWS, rowAnchor } from "./scope-rows.js";
 
@@ -22,7 +22,8 @@ describe("scope-rows", () => {
   it("fails on a place no row fills, and on rows that disagree", () => {
     assert.throws(() => fillFromRows({ a: FROM_ROWS }, new Map(), "t"), /no grammar row states it/);
     assert.throws(() => fillFromRows({ a: FROM_ROWS }, new Map([["a", [1, 2]]]), "t"), /the grammar rows disagree/);
-    assert.throws(() => fillProfiles([{ fromRows: "mirative" }]), /0 grammar family rows/);
+    // A family no grammar row states (not a real family, so later batches never fill it).
+    assert.throws(() => fillProfiles([{ fromRows: "noRowsFamily" as FrameFamily }]), /0 grammar family rows/);
   });
 
   it("keeps a cite's anchor, which names its page, and refuses one that names none", () => {
