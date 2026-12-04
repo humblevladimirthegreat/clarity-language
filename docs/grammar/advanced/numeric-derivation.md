@@ -567,7 +567,7 @@ row numeric.body.hyperboleMinus | word | allowed
   accept: zrubawaxazulam vayebel.
 -->
 
-To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digit in front) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole). Use `1` as the mantissa unless the joke needs another digit.
+To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digits in front, here a single digit) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole). Use `1` as the mantissa unless the joke needs another digit.
 
 The mantissa is what tells a comic body from a limit body. `rawa` alone, with no mantissa, is the essence:
 

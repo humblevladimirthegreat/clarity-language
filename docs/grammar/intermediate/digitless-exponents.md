@@ -168,7 +168,7 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 > "When does the dog run?"
 
 ### Exponents {#exponents}
-<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (`grawanal` *e9*). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). Ordinary amounts usually omit exponent `0` (`gragel`). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
+<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (`grawanal` *e9*). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). Ordinary amounts usually omit exponent `0` (`gragel`). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
 
 To write a large or tiny amount in one word (*27 million*, *5.2e-4*, *25%*), put an exponent in the digit group, before the ordinary digits (the mantissa). The exponent is the **order of magnitude** (the power of ten): `27e12` is 27 × 10¹². You never need a separate *times ten to the …* phrase: the size is part of the number word.
 
@@ -207,6 +207,18 @@ Learn the six as two sets. The two `w` syllables open an exponent, and their vow
 > g-5.2
 >
 > "5.2."
+
+A [code](/digit-strings#digit-strings) may hold the point too, when the code is a figure with a point in it, such as a radio frequency. The point is `ye` there as well, between the digits of the code. *The station on 101.9 FM* is the noun for the station with the code `_101.9vm` after it:
+
+> `zazozon darowel g_101.9vm vebal.`
+>
+> 🔊 `zazozon darowel grebamobayenavemel vebal.`
+>
+> z-Azozon | [d-radio | g-_101.9vm] | v-hear
+>
+> "Azozon hears the station on 101.9 FM."
+
+The *FM* is two letters of a [letter code](/number-markers#letter-codes), and English *f* is written `v`, as in *F-16*. A version number such as *1.2.3* still takes [separate fields](/digit-strings#code-fields), because each of its parts is a value of its own. A frequency is one value with a point in it.
 
 An exponent sits in a sentence like any other number word:
 

@@ -299,30 +299,40 @@ export const grammar = {
       reject: [],
     },
     {
+      // A code's fields are of any length (digit-strings.md#code-fields), unlike a count's groups; a code may hold a decimal point.
       id: "numeric.body.code",
       shape: "word",
-      slots: [{ body: { markers: ["re"], digits: { min: 0 } } }],
+      slots: [{ body: { markers: ["re"], digits: { min: 0 }, decimal: true, groups: true } }],
       reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: [
         { anchor: "numeric-derivation.md#label-code-sense", quote: "Put the digit-string marker `_` before the `x`; its digits are the code." },
         { anchor: "numeric-derivation.md#label-code-sense", quote: "With no digits after the marker, `_xROOT` is a thing that bears a code, with the code unnamed" },
+        { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "A [label](numeric-derivation.md#label-code-sense) body may have fields, with `the` between them as in a free [code](/digit-strings#code-fields)" },
+        { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "The code may also have a decimal point, said `ye` as [in a free code](/digitless-exponents#exponents)" },
       ],
-      accept: ["zrexubewal vayebel.", "zrebaxubewal vayebel.", "zrebadoxohahal vayebel."],
+      accept: [
+        "zrexubewal vayebel.", "zrebaxubewal vayebel.", "zrebadoxohahal vayebel.", "zrebadothegexohahal vayebel.", "zrebayebaxurahal vayebel.",
+        "zrebamobayenaxarowel vayebel.",
+      ],
       reject: [],
     },
     {
       id: "numeric.body.hyperbole",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ro"], digits: { min: 1, max: 1 }, tails: ["wa", "wu"] } }],
+      slots: [{ body: { markers: ["ra", "ro"], digits: { min: 1 }, tails: ["wa", "wu"], decimal: true } }],
       reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: [
-        { anchor: "numeric-derivation.md#hyperbole-sense", quote: "To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digit in front) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole)." },
+        { anchor: "numeric-derivation.md#hyperbole-sense", quote: "To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digits in front, here a single digit) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole)." },
         { anchor: "numeric-derivation.md#hyperbole-sense", quote: "On a rank body, `wu` gives a comically early place where `wa` gives a late one." },
         { anchor: "more-numeric-prefixes.md#part-count-with-exponent", quote: "A digit before a bare `wa` or `wu`, with no exponent digits, is the comic body of [hyperbole](numeric-derivation.md#hyperbole-sense): `zrabawaxazulam` is *a gazillion-mess*." },
+        { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "The mantissa of a [hyperbole](numeric-derivation.md#hyperbole-sense) body may have several digits or a decimal point, on any of its markers." },
       ],
-      accept: ["zrabawaxazulam vayebel.", "zrabawuxadevem vayebel.", "zrobawaxoguvol vayebel.", "zrobawuxazulam vayebel."],
+      accept: [
+        "zrabawaxazulam vayebel.", "zrabawuxadevem vayebel.", "zrobawaxoguvol vayebel.", "zrobawuxazulam vayebel.",
+        "zrabadowaxazulam vayebel.", "zrabayebawaxazulam vayebel.", "zrobadowaxazulam vayebel.", "zrobayebawaxazulam vayebel.",
+      ],
       reject: [],
     },
     // ---- longer bodies (more-numeric-prefixes.md), and the bodies numeric-derivation.md adds to its own sections ----
@@ -357,14 +367,14 @@ export const grammar = {
       reject: [],
     },
     {
-      // A count's groups after the first have three digits (digitless-exponents.md#group-separator); a code's fields do not.
+      // A count's groups after the first have three digits (digitless-exponents.md#group-separator).
       id: "numeric.body.groups",
       shape: "word",
       slots: [{ body: { groups: true } }],
       reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
       cite: { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "A body of a thousand or more is said in groups, with `the` where English writes the comma, and each group after the first has three digits." },
-      accept: ["zragethemomomoxezuyol vayebel.", "zalazun dragethemomomoxobeval vayebel.", "zrebadothegexohahal vayebel."],
+      accept: ["zragethemomomoxezuyol vayebel.", "zalazun dragethemomomoxobeval vayebel."],
       reject: [{ text: "zragethegexezuyol vayebel.", rejection: "thousandsGroup" }],
     },
     {
@@ -456,11 +466,14 @@ export const grammar = {
     {
       id: "numeric.body.hyperboleMinus",
       shape: "word",
-      slots: [{ body: { markers: ["ru"], digits: { min: 1, max: 1 }, tails: ["wa", "wu"] } }],
+      slots: [{ body: { markers: ["ru"], digits: { min: 1 }, tails: ["wa", "wu"], decimal: true } }],
       reads: { class: "label", classKey: "xFamily:numeric" },
       status: "allowed",
-      cite: { anchor: "numeric-derivation.md#hyperbole-sense", quote: "A minus body is a comic deficit, huge with `wa` and tiny with `wu`." },
-      accept: ["zrubawaxazulam vayebel.", "zrubawuxazulam vayebel."],
+      cite: [
+        { anchor: "numeric-derivation.md#hyperbole-sense", quote: "A minus body is a comic deficit, huge with `wa` and tiny with `wu`." },
+        { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "The mantissa of a [hyperbole](numeric-derivation.md#hyperbole-sense) body may have several digits or a decimal point, on any of its markers." },
+      ],
+      accept: ["zrubawaxazulam vayebel.", "zrubawuxazulam vayebel.", "zrubadowaxazulam vayebel."],
       reject: [],
     },
     {
@@ -489,18 +502,21 @@ export const grammar = {
       reject: [],
     },
     {
-      // Bodies the parser accepts that the ruling allows and no page teaches yet: the taught bodies with another
-      // marker (`-22`, `-1.1`, `-12,000`, `-3e3`), a mantissa before a digitless exponent (`+12e`, `+1.1e`, `-12e`,
-      // `#12e`) and the code fields (`_12,3`, `_1.1`). Unruled until the pages teach them.
-      id: "numeric.body.markerVariantsUnruled",
+      // -N past one digit: the privative of a longer count, written as a plus body's count is (several digits, a
+      // decimal, groups, or the exponent spelling `-3e3`, which NumberBody has no field for). Never the free fraction.
+      id: "numeric.body.privativeLong",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ru", "ro", "re"] } }],
-      status: "unruled",
-      cite: { anchor: "numeric-derivation.md#numeric-derivation", quote: "Number body: the same marker vowel and digit or digitless exponent as a free [number](/numbers), without the role letter and the ending (`grawal` → **`rawa`**)." },
+      slots: [{ body: { markers: ["ru"], digits: { min: 2 }, decimal: true, groups: true } }],
+      reads: { class: "label", classKey: "xFamily:numeric" },
+      status: "allowed",
+      cite: [
+        { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "A minus body stays the [privative](numeric-derivation.md#scalar-digit-morphs-n-n) with a longer count: the kind lacks a structure of that many parts." },
+        { anchor: "more-numeric-prefixes.md#longer-part-count", quote: "Its count is written as a plus body's count is, with several digits, a decimal point or groups." },
+        { anchor: "more-numeric-prefixes.md#part-count-with-exponent", quote: "A minus body takes the exponent spelling too: `zruwageyagexobeval`, with `-3e3`, is the privative of that puzzle, one without a 3,000-piece structure." },
+      ],
       accept: [
         "zrudodoxezuyol vayebel.", "zrubayebaxezuyol vayebel.", "zrubadothemomomoxezuyol vayebel.", "zruwageyagexobeval vayebel.",
-        "zrabadowaxazulam vayebel.", "zrabayebawaxazulam vayebel.", "zrubadowaxazulam vayebel.", "zrobadowaxazulam vayebel.",
-        "zrobayebawaxazulam vayebel.", "zrebadothegexohahal vayebel.", "zrebayebaxurahal vayebel.",
+        "zazozon drubadoxezuyol vayebel.",
       ],
       reject: [],
     },

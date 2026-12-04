@@ -20,10 +20,10 @@ English names many kinds with a number inside the name: *a twelve-part dialogue*
 
 The bodies you have used so far are short: a marker with one digit, or a marker with a digitless exponent. The slot before the `x` also holds the longer bodies of a free [number](/numbers), wherever such a body says something about the kind. Each one names a kind, where the free number after a noun counts, ranks or labels a thing in the sentence.
 
-The first three sections are about how many parts a kind has: a count with more digits, a count written with an exponent, and a size with no count, such as *thousands*. After those, a percent body gives a portion of a kind, a rank counted from the end gives the last of a kind, and a label below zero makes a negative code part of the kind.
+The first three sections are about how many parts a kind has: a count with more digits, a count written with an exponent, and a size with no count, such as *thousands*. The first of them also gives the minus, hyperbole and label bodies their longer numbers. After those, a percent body gives a portion of a kind, a rank counted from the end gives the last of a kind, and a label below zero makes a negative code part of the kind.
 
 ### A longer count of parts {#longer-part-count}
-<!-- Agent summary: A number body before `x` takes as many digits as a free number: still a kind (how many parts), not a count of things. Several digits: `+12xROOT` = `ra` + `ba` `do` (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye` after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the` where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. -->
+<!-- Agent summary: A number body before `x` takes as many digits as a free number: still a kind (how many parts), not a count of things. Several digits: `+12xROOT` = `ra` + `ba` `do` (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye` after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the` where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. The other bodies take a longer number too. Minus = still the privative, with several digits, a decimal or groups: `-12xROOT` (`zazozon drubadoxezuyol vayebel.` a dialogue without a twelve-part structure); free `-12` after a noun is a fraction. Hyperbole: a mantissa of several digits or a decimal, on any of its markers; it counts the gazillions: `+12exROOT` (`zrabadowaxazulam` a twelve-gazillion mess). Label: fields with `the` as in a free code, of any length (`_12,3xROOT`, `zrebadothegexohahal` house 12-3), or a decimal point `ye` (`_101.9xROOT`, `zrebamobayenaxarowel` station 101.9). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
@@ -77,14 +77,34 @@ A body of a thousand or more is said in groups, with `the` where English writes 
 >
 > "Alazun sees a 3,000-piece puzzle."
 
+The other bodies you know take a longer number too, and each keeps its job.
+
+A minus body stays the [privative](numeric-derivation.md#scalar-digit-morphs-n-n) with a longer count: the kind lacks a structure of that many parts. Its count is written as a plus body's count is, with several digits, a decimal point or groups. So `-12` is `ru` `ba` `do`:
+
+> `zazozon drubadoxezuyol vayebel.`
+>
+> z-Azozon | d-minus-twelve-x-speech | v-see
+>
+> "Azozon sees a dialogue without a twelve-part structure."
+
+As a free number after a noun, `-12` is a [fraction](/measures-and-percent#fractions), *a twelfth of*. Before a root it is the privative, as the one-digit `-2` is.
+
+The mantissa of a [hyperbole](numeric-derivation.md#hyperbole-sense) body may have several digits or a decimal point, on any of its markers. It counts the gazillions, so `zrabadowaxazulam`, with the body `+12e`, is *a twelve-gazillion mess*.
+
+A [label](numeric-derivation.md#label-code-sense) body may have fields, with `the` between them as in a free [code](/digit-strings#code-fields): `zrebadothegexohahal`, with the body `_12,3`, is *house 12-3* as a coded kind. A code's fields are not a count's groups, so a field after the first may have fewer than three digits. The code may also have a decimal point, said `ye` as [in a free code](/digitless-exponents#exponents): `zrebamobayenaxarowel`, with `_101.9`, is *station 101.9*, a station named by its frequency.
+
 | Ageben | Use | English |
 |--------|-----|---------|
 | **`+12xROOT`** | a part count with several digits | `zrabadoxezuyol`: *a twelve-part dialogue* |
 | **`+2.5xROOT`** | a part count with a decimal point | `zradoyezaxonom`: *a story in two and a half parts* |
 | **`+3,000xROOT`** | a part count in groups of three digits | `zragethemomomoxobeval`: *a 3,000-piece puzzle* |
+| **`-12xROOT`** | the privative of a longer count | `zrubadoxezuyol`: *a dialogue without a twelve-part structure* |
+| **`+12exROOT`** | hyperbole with a longer mantissa | `zrabadowaxazulam`: *a twelve-gazillion mess* |
+| **`_12,3xROOT`** | a code with fields | `zrebadothegexohahal`: *house 12-3* |
+| **`_101.9xROOT`** | a code with a decimal point | `zrebamobayenaxarowel`: *station 101.9* |
 
 ### A part count with an exponent {#part-count-with-exponent}
-<!-- Agent summary: A digit with an exponent before `x` = the same part count, spelled with an exponent as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits. `+3e3xROOT` = `ra` `wa` `ge` `ya` `ge` = the kind `+3,000xROOT` names: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. `wu` = negative exponent: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. Near bodies: digit + bare `wa` / `wu` (no exponent digits) = hyperbole (`zrabawaxazulam`); `+0e-1` = the engineering null (`zrawubayamoxobevam`). -->
+<!-- Agent summary: A digit with an exponent before `x` = the same part count, spelled with an exponent as on a free number: `wa` / `wu` + exponent digits, `ya`, then the count's digits. `+3e3xROOT` = `ra` `wa` `ge` `ya` `ge` = the kind `+3,000xROOT` names: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. `wu` = negative exponent: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). A minus body takes the exponent spelling too, still the privative: `-3e3xROOT` (`zruwageyagexobeval`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. Near bodies: digit + bare `wa` / `wu` (no exponent digits) = hyperbole (`zrabawaxazulam`); `+0e-1` = the engineering null (`zrawubayamoxobevam`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsExponent | word | allowed
@@ -103,7 +123,7 @@ The body `+3e3` is `ra` `wa` `ge` `ya` `ge`. It gives the puzzle of the last sec
 >
 > "Alazun sees a 3,000-piece puzzle."
 
-With `wu` the exponent is negative, so `+25e-1` is the count 2.5. `zrawubayadozaxonom` is the story in two and a half parts, the kind that `zradoyezaxonom` names.
+With `wu` the exponent is negative, so `+25e-1` is the count 2.5. `zrawubayadozaxonom` is the story in two and a half parts, the kind that `zradoyezaxonom` names. A minus body takes the exponent spelling too: `zruwageyagexobeval`, with `-3e3`, is the privative of that puzzle, one without a 3,000-piece structure.
 
 Pick the exponent for a count you would write that way as a free number, such as a very large one. For other counts, plain digits are shorter.
 
