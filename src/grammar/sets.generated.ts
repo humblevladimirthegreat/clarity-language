@@ -428,7 +428,7 @@ export type ParserHookJobsMember =
 export type ParserJoinByPosMember = "b" | "d" | "g" | "h" | "th" | "v" | "w" | "x" | "z";
 
 // parser.JOIN_JOB_STANDALONE
-export type ParserJoinJobStandaloneMember = "a" | "e" | "u" | "ua";
+export type ParserJoinJobStandaloneMember = "a" | "e" | "u" | "ua" | "ue";
 
 // parser.JOIN_PLURAL_CONSTRUCTIONS
 export type ParserJoinPluralConstructionsMember = "plural";
@@ -870,7 +870,7 @@ export const GRAMMAR_SETS = {
     members: ["b", "d", "g", "h", "th", "v", "w", "x", "z"],
   },
   "parser.JOIN_JOB_STANDALONE": {
-    members: ["a", "e", "u", "ua"],
+    members: ["a", "e", "u", "ua", "ue"],
   },
   "parser.JOIN_PLURAL_CONSTRUCTIONS": {
     members: ["plural"],
