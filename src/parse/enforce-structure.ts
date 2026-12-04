@@ -7,7 +7,7 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
-import { mixedSpanEnds, SPAN_VOWELS } from "./hook-jobs.js";
+import { SPAN_VOWELS } from "./hook-jobs.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, sentenceBeforeReply, verblessKind, type VerblessContext } from "./resolve.js";
 import { joinHook, KIND_SERIES, RANK_SERIES, RESPECTIVELY_ENDINGS, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
@@ -366,13 +366,6 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   if (!before && !after) throw new ConstructionError("sameRoleSides", run);
 }
 
-/** Two number ends of a range share one line: an amount and a rank have no range (ranges.md#ranges). */
-function enforceSpanEnds(hook: LexWord, prev: Unit | undefined, next: Unit | undefined): void {
-  const a = edgeWord(prev, "last");
-  const b = edgeWord(next, "first");
-  if (mixedSpanEnds(a, b)) throw new ConstructionError("rangeEndpointKind", `${a!.raw} ${hook.raw} ${b!.raw}`);
-}
-
 /** A hook + stand-in `/b/`: only `ul barl`, *since* + the next sentence (hooks.md#since). */
 function enforceHookStandIn(hook: LexWord, next: Unit | undefined): void {
   if (next?.kind !== "np" || next.coord.level !== "b") return;
@@ -452,8 +445,9 @@ function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook") {
       const sides = { before: unitWords(units[i - 1]).reverse(), after: unitWords(units[i + 1]), afterClauseJoin: units[i - 1]?.kind === "clauseCoord" };
       enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides);
+      // Two number ends of a range share one line (ranges.md#number-ranges).
+      if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides);
     }
-    if (unit.kind === "hook" && unit.job === "span") enforceSpanEnds(unit.word, units[i - 1], units[i + 1]);
     if (unit.kind === "hook" && unit.zone) enforceZone(unit.word, unit.zone, tables);
     if (unit.kind === "hook" && !unit.zone) enforceHookStandIn(unit.word, units[i + 1]);
     const next = units[i + 1];
