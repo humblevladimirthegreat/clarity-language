@@ -17,6 +17,7 @@ import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./ty
 import type { LexWord } from "../parse/types.js";
 import { detailNumber, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
+import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 
 export { throughAntecedent };
 
@@ -267,7 +268,16 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       if (q || t) return q !== undefined && t !== undefined && sameNumberWord(q, t);
       // One of a name (`-ln`, proper-names.md#name-instance--ln) is not the named one: each fits only its own ending.
       const instance = (t: Term): boolean => t.kind === "thing" && t.values?.ending === "ln";
-      return target.kind === "thing" && target.root === query.root && target.named === query.named && instance(target) === instance(query);
+      // A numeric prefix is part of the kind (numeric-derivation.md#numeric-derivation): a prefixed term fits only one
+      // with the same body and seam, and a bare term only a bare one; `widen` lets a body that keeps the kind answer for
+      // its root (`widened`).
+      return (
+        target.kind === "thing" &&
+        target.root === query.root &&
+        target.named === query.named &&
+        instance(target) === instance(query) &&
+        samePrefix(query.values, target.values)
+      );
     }
     case "speaker":
     case "listener":
@@ -334,9 +344,17 @@ function widened(query: Term, target: Term, state: State, at: string): boolean {
   const lexicon = state.options.lexicon;
   if (!lexicon) throw new Error("match: the widen switch needs options.lexicon (the parser's tables)");
   if (target.kind !== "thing") return false;
-  return compoundHeads(target, lexicon).some((root) =>
+  const heads = compoundHeads(target, lexicon).map((root) => ({ ...target, root }));
+  // A numeric prefix whose body keeps the kind is a thing of its root's kind (`numeric-kind.ts`): with the prefix off,
+  // the target fits a bare query on its root, and on that root's heads. A bare target never fits a prefixed query.
+  if (query.kind === "thing" && !isNumericPrefix(query.values) && keepsKind(target.values)) {
+    const { built: _built, number: _number, approx: _approx, ...values } = target.values ?? {};
+    const bare = { ...target, values };
+    heads.push(bare, ...compoundHeads(bare, lexicon).map((root) => ({ ...bare, root })));
+  }
+  return heads.some((head) =>
     tryIn(state, () => {
-      if (!(structural(query, { ...target, root }, state, at) && detailsSubset(termDetails(query), target.details, state, at))) return false;
+      if (!(structural(query, head, state, at) && detailsSubset(termDetails(query), target.details, state, at))) return false;
       state.switches.push("widen");
       return true;
     }),

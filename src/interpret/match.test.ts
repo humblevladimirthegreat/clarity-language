@@ -88,6 +88,25 @@ describe("match: switches", () => {
     assert.equal(match(readRaw("zogozel gragem.").claim, spoken.claim), undefined);
   });
 
+  it("numeric-derivation.md#numeric-derivation: a numeric prefix is part of the kind; widen lets one that keeps the kind answer for its root", () => {
+    const widen = (query: string, target: string, on: boolean): string[] | undefined =>
+      match(readRaw(query).claim, readRaw(target).claim, { switches: { widen: on }, lexicon: tables })?.switches;
+    const three = "zazozon dragexezuyol vayebel.";
+    // A five-part dialogue is not a three-part one, with or without widen; the same body matches as said.
+    for (const on of [false, true]) assert.equal(widen("zazozon drazaxezuyol vayebel.", three, on), undefined);
+    assert.deepEqual(widen(three, three, false), []);
+    assert.equal(widen("zazozon dragemxezuyol vayebel.", three, true), undefined);
+    // A part count keeps the kind: a three-part dialogue is a dialogue, but only under widen.
+    assert.equal(widen("zazozon dezuyol vayebel.", three, false), undefined);
+    assert.deepEqual(widen("zazozon dezuyol vayebel.", three, true), ["widen"]);
+    // A bare target never answers a prefixed question.
+    assert.equal(widen(three, "zazozon dezuyol vayebel.", true), undefined);
+    // Quasi- does not keep the kind: a quasi-dialogue is no dialogue, even under widen.
+    assert.equal(widen("zazozon dezuyol vayebel.", "zazozon druwuxezuyol vayebel.", true), undefined);
+    // The page's own pair fails before the prefix too: the bare predicate's detail is `slot:adj`, not the prefix's.
+    assert.equal(widen("zahelan gahuyayel.", "zahelan gruwuxahuyayel.", true), undefined);
+  });
+
   it("measures match by unit and amount", () => {
     const walked = readRaw("zazozon bozerom gradol vowurol.");
     assert.ok(match(readRaw("zazozon bozerom g+2 vowurol.").claim, walked.claim));

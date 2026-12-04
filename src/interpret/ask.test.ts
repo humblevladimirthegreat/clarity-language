@@ -185,6 +185,25 @@ describe("ask: switches", () => {
     assert.deepEqual(found("y-question | z-Azozon | d-house | v-see", turns("z-Azozon | d-bedroom | v-see"), ["widen"]), []);
   });
 
+  it("numeric-derivation.md#numeric-derivation: a prefixed kind answers for its root only under widen, and only when its body keeps the kind", () => {
+    const foundRaw = (q: string, said: Turn[], switches: Match["switches"] = []): string[][] =>
+      ask(readText(q, tables, { text: "q" })[0]!, buildLog(said, tables), {
+        lexicon,
+        switches: Object.fromEntries(switches.map((s) => [s, true])),
+      }).map((m) => m.switches);
+    const three = raw("zazozon dragexezuyol vayebel.");
+    assert.deepEqual(foundRaw("zazozon dragexezuyol vayebel.", three), [[]]);
+    assert.deepEqual(foundRaw("zazozon drazaxezuyol vayebel.", three), []);
+    assert.deepEqual(foundRaw("zazozon drazaxezuyol vayebel.", three, ["widen"]), []);
+    assert.deepEqual(foundRaw("zazozon dezuyol vayebel.", three), []);
+    assert.deepEqual(foundRaw("zazozon dezuyol vayebel.", three, ["widen"]), [["widen"]]);
+    // A bare target never answers a prefixed question, the new-member binder on it notwithstanding.
+    assert.deepEqual(foundRaw("zazozon dragexezuyol vayebel.", raw("zazozon dezuyol vayebel."), ["widen"]), []);
+    // Quasi- does not keep the kind; nor does the page's quasi-friend answer *is Ahela a friend?*.
+    assert.deepEqual(foundRaw("zazozon dezuyol vayebel.", raw("zazozon druwuxezuyol vayebel."), ["widen"]), []);
+    assert.deepEqual(foundRaw("zahelan gahuyayel.", raw("zahelan gruwuxahuyayel."), ["widen"]), []);
+  });
+
   it("joins.md: infer matches one member of a stated and-list, and says so", () => {
     const said = turns("[z-Azozon | z-Alazun | z-and] | v-walk");
     assert.deepEqual(found("y-question | z-Azozon | v-walk", said), []);
