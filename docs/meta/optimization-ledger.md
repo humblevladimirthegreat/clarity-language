@@ -74,3 +74,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** the warning firing on units whose notes are fine, so conductors learn to ignore it
 - **Status:** deferred: a later retro finds another rows unit that spent its cap reading engine code
 - **Runs:**
+
+### OPT-004 Wait-loop hook catches for loops
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `4877ba5a`, `tips-from_numeric-prefix-bodies.md` #1
+- **Cause:** a worker waited on a background engine-diff with a `for` loop on `pgrep -f`, which matched itself and ran out its 60 tries; `guard-wait-loop` only knew `while`, `until` and `-c` shells (P1 S2, about 2.75 critical-path minutes)
+- **Change:** `scripts/hooks/guard-wait-loop.mjs`, `scripts/hooks/guard-wait-loop.test.ts`
+- **Expected:** about 3 critical-path minutes per run where a worker polls a background check with a `for` loop
+- **Watch:** `guard-wait-loop` fires in the *Hook fires* section on `for` loops, and whether the worker then runs the check in the foreground or acts on the completion notice; any `for` wait loop on `pgrep -f` that still runs out
+- **Harm:** a deny on a command that does not wait on itself, such as a one-shot `pgrep -f` next to an unrelated `for` loop, or a write whose text holds the word `for` and `pgrep -f`
+- **Status:** trial
+- **Runs:**
