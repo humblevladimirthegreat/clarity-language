@@ -41,7 +41,7 @@ describe("scope-rows", () => {
   });
 
   it("the joins family's moved entries come from the rows, in the tables' order", () => {
-    assert.deepEqual(FRAME_KEYS["joinSeries:ue"], { family: "polarity", reach: "list", anchor: "set-joins.md#and-or-and-denying-a-whole-list" });
+    assert.deepEqual(FRAME_KEYS["joinSeries:ue"], { family: "polarity", reach: "list", anchor: "rank-joins.md#invert-u-stacks" });
     const polarity = PROFILES[PROFILES.findIndex((p) => p.family === "hinge") + 1];
     assert.equal(polarity?.family, "polarity");
     assert.deepEqual(polarity?.text?.[0], { anchors: ["verb-and-stance-joins.md#standalone-stance-joins"], except: ["binder"] });
