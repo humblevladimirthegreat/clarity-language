@@ -234,7 +234,7 @@ Key types: `unit` is `Unit.kind`; `hookJob` is `HookJob`; `lexReading` is `LexRe
 | reading | `existence` | structure | `predication.md#existence` | A clause whose verb is `vuzuvem` |
 | reading | `shortReply` | structure | `fill-ask-jobs.md#short-replies` | A verbless body that is not a claim: it reaches back to the sentence before |
 | reading | `blankAnswer` | structure | `questions.md#fill-ask` | A verbless reply that fills the blank of the question before |
-| reading | `kind` | structure | `universals-domains.md#kind-reference` | A `thing` term naming the kind itself |
+| reading | `kind` | structure | `universals-domains.md#kind-reference` | A named `thing` term on the kind word naming the kind itself (`values.reading: "kind"`); no binder |
 | reading | `amountScale` | detail:degree | `vague-amounts.md` | frame-or-detail unclear; see report |
 | reading | `frequencyScale` | detail:degree | `comparative-arity.md#frequency-scale` | The scale a rank join ranks by, *how often*: a shared detail on the list term, never a restrictor on the clause |
 | reading | `covarying` | link | `comparative-arity.md#covarying` | Two clauses joined on `xoel` or `xuol`, each with exactly one digitless `gral`, `hral` or `bral` of its own: each number is its clause's scale (its `values.scale`: `amount`, `frequency`, `time`), and the `covarying` link on the reading around the join says the two scales move together (`direction` `same`, on `oe`) or apart (`opposite`, on `uo`), with `scales` in clause order. No claim of cause. A number with digits is an ordinary amount; a clause with two digitless numbers, or a third clause, gets no covarying reading |
