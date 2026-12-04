@@ -95,6 +95,7 @@ export const grammar = {
       reads: { class: "link", classKey: "anaphor:tag" },
       status: "allowed",
       cite: [
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag after a `zual`, `zuam`, or `zul` fence is different: it names each member in turn, and lasts only to the end of its sentence and the sentences its stand-ins point to." },
         { anchor: "universals-domains.md#bound-tags", quote: "`zual gogozel zwal` is *every cat, each one A*, and a `zwar` after it is the cat named on that turn." },
         { anchor: "universals-domains.md#bound-tags", quote: "Tags follow [scope by order](/joins#everything-ua), the rule that a phrase like *every dog* reaches from where it stands to the end of its sentence." },
       ],
@@ -190,6 +191,32 @@ export const grammar = {
       cite: { anchor: "join-limits.md#allowed-joins-by-pos", quote: "A `/th/` join takes no `-n`." },
       accept: ["zazozon vowurol thomam thelom thal.", "zazozon vowurol thomam thelom thar."],
       reject: ["zazozon vowurol thomam thelom than."],
+    },
+  ],
+  families: [
+    {
+      // The scope stage's binder profile (scope-profiles.ts, by hand until E3 moves it to `fromRows`): text order, one
+      // binder scoping over another, and itself. The forms are the four `FRAME_KEYS` rows (scope.ts), each to the end
+      // of its clause. Its words are not `/th/`, so a short reply carries them (read-reply.ts `carries`).
+      family: "binder",
+      anchor: "joins.md#everything-ua",
+      seat: "body",
+      order: "text",
+      self: true,
+      textCites: [
+        {
+          cites: [{ anchor: "joins.md#everything-ua", quote: "That's the order rule a stance word follows too ([which word covers which](clause.md#which-covers-which)): when a clause has two such phrases, or one and a stance word, the earlier covers the later, and moving a phrase to the front chooses which." }],
+          with: ["binder"],
+        },
+      ],
+      forms: [
+        { key: "joinSeries:ua", reach: "clause", anchor: "joins.md#everything-ua" },
+        { key: "joinSeries:u:kind", reach: "clause", anchor: "universals-domains.md#universals-domains-generics" },
+        { key: "slot:newMember", reach: "clause", anchor: "joins.md#everything-ua" },
+        { key: "joinSeries:uo", reach: "clause", anchor: "rank-joins.md#invert-u-stacks" },
+      ],
+      boundaryColumn: "binder",
+      inShortReply: "carried",
     },
   ],
   prose: {
