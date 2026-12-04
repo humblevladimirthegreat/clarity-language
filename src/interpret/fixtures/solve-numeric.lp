@@ -70,12 +70,16 @@ used(against, against(T, say(W, P, R, u, E, X)), say(W, P, R, u, E, Q, X)) :- ho
 
 % t:0.0
 on("t:0.0").
-holds(ayebe(z(azozo),d(px(v(3),ezuyo)))) :- on("t:0.0").
-fired("t:0.0",ayebe(z(azozo),d(px(v(3),ezuyo)))) :- on("t:0.0").
+holds(isa(nm("t:0.0",d),px(v(3),ezuyo))) :- on("t:0.0").
+fired("t:0.0",isa(nm("t:0.0",d),px(v(3),ezuyo))) :- on("t:0.0").
+holds(ayebe(z(azozo),d(nm("t:0.0",d)))) :- on("t:0.0").
+fired("t:0.0",ayebe(z(azozo),d(nm("t:0.0",d)))) :- on("t:0.0").
 % t:0.1
 on("t:0.1").
-holds(ayebe(z(azozo),d(px(w("-e-"),ezuyo)))) :- on("t:0.1").
-fired("t:0.1",ayebe(z(azozo),d(px(w("-e-"),ezuyo)))) :- on("t:0.1").
+holds(isa(nm("t:0.1",d),px(w("-e-"),ezuyo))) :- on("t:0.1").
+fired("t:0.1",isa(nm("t:0.1",d),px(w("-e-"),ezuyo))) :- on("t:0.1").
+holds(ayebe(z(azozo),d(nm("t:0.1",d)))) :- on("t:0.1").
+fired("t:0.1",ayebe(z(azozo),d(nm("t:0.1",d)))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(isa(azozo,px(v(3),ezuyo))) :- on("t:0.2").
@@ -85,5 +89,5 @@ on("t:0.3").
 holds(isa(ahela,px(w("-e-"),ahuyaye))) :- on("t:0.3").
 fired("t:0.3",isa(ahela,px(w("-e-"),ahuyaye))) :- on("t:0.3").
 
-% Compound heads, from compoundHeads().
+% Compound and prefix heads, from compoundHeads() and prefixHeads().
 head(px(v(3),ezuyo),ezuyo).

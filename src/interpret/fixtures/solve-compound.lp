@@ -82,5 +82,5 @@ on("t:0.2").
 holds(isa(alazu,ebeze)) :- on("t:0.2").
 fired("t:0.2",isa(alazu,ebeze)) :- on("t:0.2").
 
-% Compound heads, from compoundHeads().
+% Compound and prefix heads, from compoundHeads() and prefixHeads().
 head(erulolebeze,ebeze).

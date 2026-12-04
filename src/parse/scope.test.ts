@@ -249,6 +249,13 @@ describe("scope order (clause.md#which-covers-which)", () => {
     }
   });
 
+  it("a numeric-prefixed noun is a content word and brings in a new member (numeric-derivation.md#numeric-derivation)", () => {
+    for (const gloss of ["z-Azozon | d-three-x-speech | v-see", "z-Azozon | d-quasi-x-speech | v-see"]) {
+      const [scope] = scopeOf(gloss);
+      assert.deepEqual(scope?.frames.map((f) => `${f.key} ${f.word.pos}`), ["slot:newMember d"], gloss);
+    }
+  });
+
   it("a call commutes with every frame in its clause (speech-moves.md#vocative)", () => {
     const [scope] = scopeOf("y-Azozon | y-question | z-Azozon | v-walk | th-MAY");
     assert.deepEqual(scope!.frames.map((f) => f.family), ["call", "force", "stance"]);

@@ -36,19 +36,20 @@ describe("translate: a numeric prefix on a kind (solver.md row 60, numeric-deriv
   it("the kind is px(B, K), with head(px(B, K), K) for a body that keeps the kind", () => {
     const t = program("zazozon dragexezuyol vayebel.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(ayebe\(z\(azozo\),d\(px\(v\(3\),ezuyo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(isa\(nm\("t:0\.0",d\),px\(v\(3\),ezuyo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(ayebe\(z\(azozo\),d\(nm\("t:0\.0",d\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.match(t.program, /^head\(px\(v\(3\),ezuyo\),ezuyo\)\.$/m);
     assert.match(program("zazozon gragexezuyol.").program, /^holds\(isa\(azozo,px\(v\(3\),ezuyo\)\)\) :- on\("t:0\.0"\)\.$/m);
   });
 
   it("a body with no value is w(shorthand), with no head fact when it does not keep the kind (quasi-)", () => {
     const t = program("zazozon druwuxezuyol vayebel.");
-    assert.match(t.program, /d\(px\(w\("-e-"\),ezuyo\)\)/);
+    assert.match(t.program, /isa\(nm\("t:0\.0",d\),px\(w\("-e-"\),ezuyo\)\)/);
     assert.doesNotMatch(t.program, /^head\(/m);
   });
 
   it("the mx seam is ap(B); a prefixed verb is act(px(B, K), ..); a prefixed adverb's detail holds px(B, K)", () => {
-    assert.match(program("zazozon dragemxezuyol vayebel.").program, /d\(px\(ap\(v\(3\)\),ezuyo\)\)/);
+    assert.match(program("zazozon dragemxezuyol vayebel.").program, /isa\(nm\("t:0\.0",d\),px\(ap\(v\(3\)\),ezuyo\)\)/);
     assert.match(program("zalazun vramowaxugulol.").program, /^holds\(act\(px\(w\("\+0e"\),ugulo\),z\(alazu\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.match(program("hrumoxuzubam vuzuvem.").program, /dt\("xFamily:numeric",px\(v\(0\),uzuba\)\)/);
   });

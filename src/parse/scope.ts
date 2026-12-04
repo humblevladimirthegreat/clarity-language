@@ -311,13 +311,17 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
 
 /**
  * A noun that brings in a new member: a plain first mention, concrete `-l` or abstract `-m` (word-endings.md#concrete-l),
- * a dictionary root or an `x` compound; or a "new one" pointer in `-l` (pronouns.md#a-new-one), which brings in a new
- * thing as the noun it copies would (joins.md#new-member-in-a-statement).
+ * a dictionary root, an `x` compound or a numeric-prefixed word, which behaves as a content word
+ * (numeric-derivation.md#numeric-derivation); or a "new one" pointer in `-l` (pronouns.md#a-new-one), which brings in a
+ * new thing as the noun it copies would (joins.md#new-member-in-a-statement).
  */
 function memberNoun(head: LexWord): boolean {
   if (head.family.kind === "x" && head.family.xFamily === "pointer") return head.ending === "l";
+  // A numeric-prefixed word reads as `number` (classify.ts), never `ordinary`.
+  const numeric = head.family.kind === "x" && head.family.xFamily === "numeric";
   const kind = head.family.kind === "content" || (head.family.kind === "x" && head.family.xFamily === "compound");
-  return kind && !head.bl && head.reading === "ordinary" && (head.ending === "l" || head.ending === "m");
+  const reading = kind ? head.reading === "ordinary" : numeric && head.reading === "number";
+  return reading && !head.bl && (head.ending === "l" || head.ending === "m");
 }
 
 /**

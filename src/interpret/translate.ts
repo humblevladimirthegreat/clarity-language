@@ -1391,7 +1391,7 @@ export class Translator {
       ...withdrawn(this.lines, this.withdrawn),
       ...section("Fits, from match().", [...new Set(fits)]),
       ...section("Members, from claimMemberLists().", [...this.facts]),
-      ...section("Compound heads, from compoundHeads().", [...new Set(heads)]),
+      ...section("Compound and prefix heads, from compoundHeads() and prefixHeads().", [...new Set(heads)]),
       ...section("Number order, from compareValues().", numbers),
       ...section("Closed world.", candidates),
       "",
