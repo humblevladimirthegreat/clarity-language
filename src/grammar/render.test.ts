@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, placeBlocks, renderBlocks, slotString, stripBlocks, templateString, type Inventory } from "./render.js";
+import { BLOCK_END, BLOCK_START, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, stripBlocks, templateString, type Inventory } from "./render.js";
 import type { GrammarFile } from "./types.js";
 
 const inventory: Inventory = {
@@ -233,5 +233,17 @@ describe("grammar block render", () => {
     assert.equal(stripBlocks(markdown), page);
     assert.equal(placeBlocks(markdown, [blocks[0]!, mark]).markdown, markdown, "placing again changes nothing");
     assert.equal(placeBlocks(markdown, []).markdown, page, "no blocks: the old ones go");
+  });
+});
+
+describe("grammar partner render", () => {
+  it("writes the side the skip letters are passed over on, and each pair the rule does not hold for", () => {
+    assert.equal(
+      partnerString({ side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} }),
+      "both * [required, adjacent, skipping w before only, sides agree in letter]",
+    );
+    const except = [{ host: { kind: "hook" as const, root: "u", endings: ["l" as const] }, partner: { kind: "standIn" as const, root: "a" } }];
+    const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });
+    assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
   });
 });

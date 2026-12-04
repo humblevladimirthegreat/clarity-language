@@ -9,9 +9,10 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_FILES } from "../grammar/index.js";
+import type { ConstructionRow } from "../grammar/types.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceWordRow, openingAt, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, enforceWordRow, openingAt, readAfterRow, readSidesRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
 import { parse } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -122,11 +123,22 @@ describe("enforce-rows: slotMatches", () => {
   const join = (raw: string, pos: string, hook: string | undefined, series: string, ending: string, bl = false) =>
     ({ raw, pos, ending, bl, family: { kind: "joinMarker", hook, series } }) as never;
 
-  it("reads a hooked join's seam: rx and mx from its hook's ending, none on an -l hook", () => {
+  it("reads a hooked join's seam: rx, mx and lx from its hook's ending", () => {
     assert.equal(slotMatches({ seam: "rx" }, join("zerxual", "z", "er", "ua", "l")), true);
     assert.equal(slotMatches({ seam: "mx" }, join("zerxual", "z", "er", "ua", "l")), false);
     assert.equal(slotMatches({ seam: "mx" }, join("zemxual", "z", "em", "ua", "l")), true);
     assert.equal(slotMatches({ seam: "rx" }, join("zexual", "z", "el", "ua", "l")), false);
+    assert.equal(slotMatches({ seam: "lx" }, join("zexual", "z", "el", "ua", "l")), true);
+    assert.equal(slotMatches({ seam: "lx" }, join("zerxual", "z", "er", "ua", "l")), false);
+    // A join with no hook carries no seam.
+    assert.equal(slotMatches({ seam: "lx" }, join("xual", "x", undefined, "ua", "l")), false);
+  });
+
+  it("keeps x the holder seam: a hooked join on an -l hook is no holder, and a holder no lx", () => {
+    const holder = { raw: "theyomazozon", pos: "th", ending: "n", family: { kind: "x", xFamily: "holder" } } as never;
+    assert.equal(slotMatches({ seam: "x" }, holder), true);
+    assert.equal(slotMatches({ seam: "lx" }, holder), false);
+    assert.equal(slotMatches({ seam: "x" }, join("zexual", "z", "el", "ua", "l")), false);
   });
 
   it("reads notBl and a set by the word part its members spell", () => {
@@ -261,6 +273,28 @@ describe("enforce-rows: the both-sides rows", () => {
     assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [word("ve", "v")] })), "stackedHookResume");
   });
 
+  it("passes over the skipped letters on skipSide only", () => {
+    const row = {
+      id: "stackedHookResume",
+      shape: "partner",
+      rejection: "stackedHookResume",
+      slots: [{ kind: "hook", vowels: ["oe"], endings: ["r"] }],
+      partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} },
+      status: "open",
+      note: "a test row",
+      accept: [],
+      reject: [],
+    } satisfies ConstructionRow as ConstructionRow;
+    const zo = [word("zo", "z")];
+    assert.equal(raised(() => readSidesRow(row, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo })), undefined);
+    // On the side after, a /w/ word is the partner, and it does not agree with the /z/ word before.
+    assert.equal(raised(() => readSidesRow(row, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] })), "stackedHookResume");
+    const after = { ...row, partner: { ...row.partner!, skipSide: "after" as const } };
+    assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] })), undefined);
+    assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo })), "stackedHookResume");
+    assert.throws(() => readSidesRow({ ...row, partner: { ...row.partner!, skip: undefined } }, { word: oer }, { before: [], after: [] }), /grammar row stackedHookResume: skipSide/);
+  });
+
   it("checks an optional partner only when both sides are there, and runs no row its predicate turns off", () => {
     const al = { raw: "al", pos: undefined, ending: "l", family: { kind: "hook", form: "al" } } as never;
     const sides = { before: [word("za", "z")], after: [word("ga", "g")] };
@@ -293,6 +327,27 @@ describe("enforce-rows: the rows on the word after", () => {
     assert.equal(raised(() => enforceAfterRow("unpickedEnding", { word: wohevem, after: word("thomam", "th", "m") }, tables)), undefined);
     assert.equal(raised(() => enforceAfterRow("unpickedEnding", { word: wohevem }, tables)), undefined);
     assert.equal(raised(() => enforceAfterRow("unpickedEnding", { word: word("welazem", "w", "m"), after: word("thomal", "th", "l") }, tables)), undefined);
+  });
+
+  it("holds no rule for a host and partner pair its except names", () => {
+    const hook = (form: string) => ({ raw: form, pos: undefined, ending: form.at(-1), family: { kind: "hook", form } }) as never;
+    const standIn = (raw: string, series: string) => ({ raw, pos: "b", ending: "rl", bl: true, family: { kind: "joinMarker", series } }) as never;
+    const row = {
+      id: "hookStandIn",
+      shape: "partner",
+      rejection: "hookStandIn",
+      slots: [{ kind: "hook" }],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["l"] }, partner: { kind: "standIn", root: "a" } }] },
+      status: "open",
+      note: "a test row",
+      accept: [],
+      reject: [],
+    } satisfies ConstructionRow as ConstructionRow;
+    assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blarl", "a") }, tables)), undefined);
+    assert.equal(raised(() => readAfterRow(row, { word: hook("al"), after: standIn("blarl", "a") }, tables)), "hookStandIn");
+    assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blerl", "e") }, tables)), "hookStandIn");
+    assert.equal(raised(() => readAfterRow({ ...row, partner: { ...row.partner!, except: undefined } }, { word: hook("ul"), after: standIn("blarl", "a") }, tables)), "hookStandIn");
+    assert.throws(() => readAfterRow({ ...row, partner: { ...row.partner!, skip: ["w"], skipSide: "before" } }, { word: hook("ul") }, tables), /grammar row hookStandIn: /);
   });
 
   it("refuses a row whose partner is not the adjacent word after it", () => {

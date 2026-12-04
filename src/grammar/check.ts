@@ -186,9 +186,9 @@ function checkFields(row: ConstructionRow, add: Add): void {
   for (const [p, only] of Object.entries(row.atOnly ?? {})) {
     inList(POSITIONS, "POSITIONS", "atOnly", p);
     if (!(row.at ?? ["anywhere"]).includes(p as (typeof POSITIONS)[number])) field(`atOnly ${p} is not one of the row's at`);
-    if (only?.when) checkPartner(only.when, `atOnly ${p} when`, inList);
+    if (only?.when) checkPartner(only.when, `atOnly ${p} when`, inList, field);
   }
-  if (row.partner) checkPartner(row.partner, "partner", inList);
+  if (row.partner) checkPartner(row.partner, "partner", inList, field);
   if (row.count) {
     inList(SCOPES, "SCOPES", "count scope", row.count.scope);
     if (row.count.key !== undefined) inList(COUNT_KEYS, "COUNT_KEYS", "count key", row.count.key);
@@ -202,9 +202,26 @@ function checkFields(row: ConstructionRow, add: Add): void {
 
 type InList = (list: readonly string[], name: string, what: string, value: string) => void;
 
-function checkPartner(p: Partner, what: string, inList: InList): void {
+/**
+ * A partner's fields against their lists, and the two the parser reads in one place only, a row's own partner (not an
+ * `atOnly` condition): `skipSide` on a both-sides partner with `skip` (enforceSidesRow), `except` on an adjacent
+ * partner after the word, required or forbidden, with no scope (enforceAfterRow).
+ */
+function checkPartner(p: Partner, what: string, inList: InList, field: (message: string) => void): void {
   if (p.scope !== undefined) inList(SCOPES, "SCOPES", `${what} scope`, p.scope);
   checkSlot(p.slot, `${what} slot`, inList);
+  const own = what === "partner";
+  if (p.skipSide !== undefined && (!own || p.side !== "both" || !p.skip?.length)) field(`${what} skipSide goes on a row's both-sides partner with skip`);
+  if (p.except !== undefined) {
+    if (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined) {
+      field(`${what} except goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
+    }
+    if (p.except.length === 0) field(`${what} except names no pair; omit it`);
+    for (const pair of p.except) {
+      checkSlot(pair.host, `${what} except host`, inList);
+      checkSlot(pair.partner, `${what} except partner`, inList);
+    }
+  }
 }
 
 function checkSlot(slot: Slot, what: string, inList: InList): void {

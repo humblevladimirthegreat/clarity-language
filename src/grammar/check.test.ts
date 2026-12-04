@@ -249,6 +249,30 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...partner, at: ["turn"], atOnly: { afterJoin: { run: {} } } }), ["atOnly afterJoin is not one of the row's at"]);
   });
 
+  it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {
+    const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} } };
+    const after: ConstructionRow = {
+      ...partner,
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["l"] }, partner: { kind: "standIn", root: "a" } }] },
+    };
+    assert.deepEqual(fieldsOf(sides), []);
+    assert.deepEqual(fieldsOf(after), []);
+    const skipSide = "partner skipSide goes on a row's both-sides partner with skip";
+    const except = "partner except goes on a row's adjacent partner after the word, required or forbidden, with no scope";
+    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, skip: undefined } }), [skipSide]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, skipSide: "after" } }), [skipSide]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, scope: "unitList" } }), [except]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, need: "optional" } }), [except]);
+    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, except: after.partner!.except } }), [except]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, except: [] } }), ["partner except names no pair; omit it"]);
+    const when = { ...after.partner!, slot: { letters: ["b" as const] } };
+    assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [
+      "atOnly afterLinker when except goes on a row's adjacent partner after the word, required or forbidden, with no scope",
+    ]);
+    const bad = { ...after, partner: { ...after.partner!, except: [{ host: { kind: "particle" }, partner: {} }] } } as unknown as ConstructionRow;
+    assert.deepEqual(fieldsOf(bad), ["partner except host kind particle is not in WORD_KINDS"]);
+  });
+
   it("holds a site to an anchor of its page, and keeps a site and advice for an open or closed row", () => {
     assert.deepEqual(check({ ...open, site: "fixture.md#ends", advice: "Write a period." }).findings, []);
     assert.deepEqual(fieldsOf({ ...open, site: "fixture.md#nowhere" }), ["site fixture.md#nowhere: no such anchor on fixture.md"]);

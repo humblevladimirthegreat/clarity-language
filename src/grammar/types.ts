@@ -128,7 +128,10 @@ export type Slot = {
   set?: SetName;
   /** The word's root, or its join series / vowel, where the set is not enough. */
   root?: string;
-  /** A seam the word carries (`x` holder seam, `th` reach seam). */
+  /**
+   * A seam the word carries (`x` holder seam, `th` reach seam), or a hooked join's seam by its hook's ending (`rx` in
+   * `zerxual`, `mx` in `zemxual`, `lx` in `zexual`, where the `-l` hook's `l` drops before the `x`).
+   */
   seam?: string;
   /** A number body inside the word (a numeric prefix's body before its `x`). */
   body?: NumberBody;
@@ -199,6 +202,10 @@ export type Partner = {
   scope?: Scope;
   /** Words with these letters between the host and the partner are passed over (an `adjacent` partner is the next word that is none of them). */
   skip?: Letter[];
+  /** With `side: "both"` and `skip`: the letters are passed over on this side only (on the other, the partner is the next word). */
+  skipSide?: "before" | "after";
+  /** Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner` does (`ul` + `barl`). */
+  except?: { host: Slot; partner: Slot }[];
   /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
   agree?: PartnerAgree;
 };
