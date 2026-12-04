@@ -180,6 +180,7 @@ function world(queue: Queue, opts: { planPhases?: number; remainder?: boolean } 
     },
     git: (_cwd, ...args) => {
       if (args[0] === "commit") w.commits.push(args[2]!);
+      if (args[0] === "merge") w.commits.push(args.join(" "));
       return { ok: true, out: "" };
     },
     npm: async () => true,
@@ -200,6 +201,7 @@ describe("run-queue loop", () => {
       ["planner", "plan-reviewer", "run-reviewer"],
     );
     assert.match(w.agents[0]!.prompt, /at most 58 phases/);
+    assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha [skip-cd] run/alpha"));
   });
 
   it("queues the planner's remainder as the next entry", async () => {

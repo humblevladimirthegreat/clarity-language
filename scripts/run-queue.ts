@@ -477,8 +477,11 @@ export class QueueRun {
         if (!(await this.deps.npm(cwd, "verify"))) this.stop(entry, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run checkout");
       }
     }
-    const ff = this.deps.git(root, "merge", "--ff-only", branch);
-    if (!ff.ok) this.stop(entry, `git merge --ff-only ${branch} refused: ${ff.out}`);
+    // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); main must still be an
+    // ancestor, so the commit adds nothing the verify did not see.
+    if (!this.deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) this.stop(entry, `main moved past ${branch} after the rebase; resume to rebase again`);
+    const merge = this.deps.git(root, "merge", "--no-ff", "--no-edit", "-m", `${entry.id}: merge ${branch} [skip-cd]`, branch);
+    if (!merge.ok) this.stop(entry, `git merge --no-ff ${branch} refused: ${merge.out}`);
     await this.deps.npm(root, "fold-run-state", relative(root, cwd));
     for (const args of [
       ["worktree", "remove", cwd],
