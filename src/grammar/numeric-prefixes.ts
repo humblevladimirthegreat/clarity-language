@@ -475,7 +475,7 @@ export const grammar = {
       reject: [],
     },
     {
-      // Decision 3 of `numeric-prefix-bodies.md` (open): +e-0, -e0, #e0, -3e0 and -e-10 parse and no ruling covers them.
+      // Open question 1 of the idea `numeric-prefix-bodies.md` (blocking): +e-0, -e0, #e0, -3e0 and -e-10 parse and no ruling covers them.
       // NumberBody has no digit value and no place for a digit after the tail, so the fields cannot tell them from the
       // allowed exponent rows; the witnesses do.
       id: "numeric.body.exponentUnruled",
@@ -488,7 +488,7 @@ export const grammar = {
     },
     {
       // Bodies the parser accepts that no page teaches and no ruling names: the taught bodies with another marker
-      // (`-22`, `#-1.1`, `-e3`, `#1.1` …) and the bare `+e-1`. Logged with decision 3 of `numeric-prefix-bodies.md`; not ruled.
+      // (`-22`, `#-1.1`, `-e3`, `#1.1` …) and the bare `+e-1`. Open question 2 of the idea `numeric-prefix-bodies.md`; not ruled.
       id: "numeric.body.markerVariantsUnruled",
       shape: "word",
       slots: [{ body: { markers: ["ra", "ru", "ro", "ruo", "re"] } }],
