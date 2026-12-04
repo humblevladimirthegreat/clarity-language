@@ -9,14 +9,14 @@ How the conductor (the session the user talks to, or a `conductor` agent in a [r
 |--------|-------|----------------|
 | `docs/proposals/ideas/` | loose specs ([ideas.md](ideas.md)) | `IDEA` |
 | `docs/proposals/draft/` | proposals with a decision open that the user settles | `DRAFT` |
-| `docs/proposals/ready/` | proposals with no such decision open ([ready to implement](planning.md#ready-to-implement)) | `READY` |
+| `docs/proposals/accepted/` | proposals with no such decision open ([ready to implement](planning.md#ready-to-implement)) | `READY` |
 | `docs/proposals/rejected/` | ideas and proposals turned down | `REJECTED` |
 | `docs/plans/ready/` | plans that pass [ready to implement](planning.md#ready-to-implement), no phase started | `READY` |
 | `docs/plans/active/` | plans with a phase under way or stopped partway | `IN PROGRESS` |
 | `docs/plans/run-state/<plan>/` | a plan's run state, kept between sessions ([runs.md](runs.md)) | none |
 | `docs/plans/queues/` | run queues, JSON files of tickets that plan and run proposals one after another ([queues.md](queues.md)) | none |
 
-A file's Status keyword matches its folder. Move a file between folders with `git mv`, never by copying. When the first phase starts, the conductor moves the plan from `docs/plans/ready/` to `docs/plans/active/` and sets `IN PROGRESS`. A proposal moves from `draft/` to `ready/` when the user settles its last open decision, and back to `draft/` when a run finds a new one ([stop and alert](#stop-and-alert)).
+A file's Status keyword matches its folder. Move a file between folders with `git mv`, never by copying. When the first phase starts, the conductor moves the plan from `docs/plans/ready/` to `docs/plans/active/` and sets `IN PROGRESS`. A proposal moves from `draft/` to `accepted/` when the user settles its last open decision, and back to `draft/` when a run finds a new one ([stop and alert](#stop-and-alert)).
 
 **Do not link to proposals or plans.** Files move between these folders; a markdown link to one will break. If another editor note must name one, use a backtick filename (`diphone-tts.md`) — never a markdown link whose target is a file under `docs/proposals/` or `docs/plans/`. The same rule applies in grammar, meta, examples, `AGENTS.md`, `TODO.md`, and **other proposals and plans**. A plan cites its proposal's design as a backtick file and anchor, `` `name.md#id` ``, which names the file and not its folder ([planning.md](planning.md)).
 
@@ -32,7 +32,7 @@ Proposals and plans may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, 
   - **Medium:** a judgment call with a clear reason, where another option is still defensible.
   - **Low:** a slight lean only, because the options are close or the agent lacks something that would settle it. Name what that is.
 - A settled reading goes on its grammar page. A rejection with a reason beyond *no reading yet* also gets an entry in [design-decisions.md](../design-decisions.md).
-- **Applying recommendations.** When the user says to apply or accept the recommendations (*apply the recs*, *do what you recommend*), the instruction covers the recommendation of **every** open decision in the proposal and its plan, blocking ones included, even when the conversation just discussed only one. It is narrower only when the user names the decisions to apply or to leave out. The agent applies them all in one pass, with one full `verify`, and records each on the proposal's Status line as the user's decision. When that settles the proposal's last open decision, it moves the proposal to `docs/proposals/ready/`.
+- **Applying recommendations.** When the user says to apply or accept the recommendations (*apply the recs*, *do what you recommend*), the instruction covers the recommendation of **every** open decision in the proposal and its plan, blocking ones included, even when the conversation just discussed only one. It is narrower only when the user names the decisions to apply or to leave out. The agent applies them all in one pass, with one full `verify`, and records each on the proposal's Status line as the user's decision. When that settles the proposal's last open decision, it moves the proposal to `docs/proposals/accepted/`.
 
 ### Decision classes
 <a id="decision-classes"></a>
@@ -176,7 +176,7 @@ Workers report such findings to the conductor and stop there; they do not work a
 3. Records the finding and the point reached on the plan's Status line ([resuming](#resuming)).
 4. Tells the user what it found, which phases it affects, and the options it sees, then waits for the user's decision before going on.
 
-A blocking decision found during a run is such a finding. The conductor writes it up under the proposal's **Open decisions**, moves the proposal to `docs/proposals/draft/` with `git mv` and sets `DRAFT`, and stops as above. The plan's cites still resolve, because they name the file and not the folder. When the user settles it, the proposal moves back to `ready/` and the run resumes.
+A blocking decision found during a run is such a finding. The conductor writes it up under the proposal's **Open decisions**, moves the proposal to `docs/proposals/draft/` with `git mv` and sets `DRAFT`, and stops as above. The plan's cites still resolve, because they name the file and not the folder. When the user settles it, the proposal moves back to `accepted/` and the run resumes.
 
 ## Phases
 

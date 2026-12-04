@@ -31,9 +31,9 @@ A queue is a JSON file under `docs/plans/queues/`, named for the work (`grammar-
 - **phasePrice** is what one phase is forecast to cost, in points of the 7-day window, for the [plan budget check](#the-window). 1.5 unless the user sets another.
 - **ceiling** is the share of the 7-day window, in percent, that the queue may fill. `--ceiling` overrides it for one run. A run must have a limit: `--plans`, `--ceiling`, or this setting; with only `--plans`, the ceiling is 98.
 - **trial**, while `pending`, makes the next ticket a [planner trial](#planner-trial). The script records the result here.
-- Each **ticket** has an `id` (the plan's file name without `.md`, which also names the run branch `run/<id>` and the run worktree `.claude/worktrees/<id>`), a `proposal` (the file name of a proposal in `docs/proposals/ready/`, which the planner plans from), an optional `part` (the part of that proposal to plan, in words a planner with no other context can plan from; the whole proposal when absent), and a `status`: `todo` to start with. The script adds the rest: the statuses `planned`, `running`, `merging` or `done`, the phase list, the next phase and whether it is a rest, whether the plan was trimmed, each phase's cost, the session ids, and a `stop` with its reason.
+- Each **ticket** has an `id` (the plan's file name without `.md`, which also names the run branch `run/<id>` and the run worktree `.claude/worktrees/<id>`), a `proposal` (the file name of a proposal in `docs/proposals/accepted/`, which the planner plans from), an optional `part` (the part of that proposal to plan, in words a planner with no other context can plan from; the whole proposal when absent), and a `status`: `todo` to start with. The script adds the rest: the statuses `planned`, `running`, `merging` or `done`, the phase list, the next phase and whether it is a rest, whether the plan was trimmed, each phase's cost, the session ids, and a `stop` with its reason.
 
-Writing the queue file is one sitting with the user: the order of the tickets, the proposal and part of each, the standing request, and the ceiling. Every proposal a ticket names is in `ready/`, with no user decision open, so that no plan stops for one later; the queue refuses a ticket whose proposal is not.
+Writing the queue file is one sitting with the user: the order of the tickets, the proposal and part of each, the standing request, and the ceiling. Every proposal a ticket names is in `accepted/`, with no user decision open, so that no plan stops for one later; the queue refuses a ticket whose proposal is not.
 
 ## Starting, stopping, resuming
 
@@ -90,8 +90,8 @@ The queue stops, records why in the ticket's `stop`, commits the queue file and 
 
 | Stop | What the user does before `--resume` |
 |------|--------------------------------------|
-| A blocking decision (the planner's, or a phase's `BLOCKED`) | Answers it; the session the user talks to records the answer in the proposal and moves it back to `ready/`, as [resuming a stopped run](runs.md#resuming-a-stopped-run) steps 1 to 4 say. A planner's ticket is planned again; a phase reruns with `--rest`. |
-| A ticket whose proposal is not in `ready/` | Settles the proposal's open decisions and moves it to `ready/`, or fixes the ticket's `proposal`. |
+| A blocking decision (the planner's, or a phase's `BLOCKED`) | Answers it; the session the user talks to records the answer in the proposal and moves it back to `accepted/`, as [resuming a stopped run](runs.md#resuming-a-stopped-run) steps 1 to 4 say. A planner's ticket is planned again; a phase reruns with `--rest`. |
+| A ticket whose proposal is not in `accepted/` | Settles the proposal's open decisions and moves it to `accepted/`, or fixes the ticket's `proposal`. |
 | The window (plan or phase budget check) | Waits for the window to have room. When `main` moved meanwhile, the kept plan is rebased and checked again before it runs. |
 | A failed launch, a conductor's nonzero exit, a missing report, a dirty run worktree | Looks at the log or the paths the stop names, as [after each phase](runs.md#after-each-phase) step 1 says. |
 | A plan that fails the plan checker twice, or cannot be trimmed to fit | Reads the checker's issues; fixes the plan by hand or rewrites the ticket's `part`. |
@@ -100,7 +100,7 @@ The queue stops, records why in the ticket's `stop`, commits the queue file and 
 
 A stop during a phase does the [stopping-early](runs.md#stopping-early) move on the run branch, so the phase reports are in `docs/plans/run-state/<id>/`.
 
-The planner, or a conductor that returns `BLOCKED`, moves the proposal to `draft/` on the run branch `run/<id>`, and the stop message names that branch, so on `main` the proposal still sits in `ready/` until the user's answer is recorded. Whether the queue should bring that move onto `main` before it stops is an open decision.
+The planner, or a conductor that returns `BLOCKED`, moves the proposal to `draft/` on the run branch `run/<id>`, and the stop message names that branch, so on `main` the proposal still sits in `accepted/` until the user's answer is recorded. Whether the queue should bring that move onto `main` before it stops is an open decision.
 
 ## Sessions and costs
 

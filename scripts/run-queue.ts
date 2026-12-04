@@ -25,7 +25,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR, RUN_STATE_DIR, newPlanFile, planFile, proposalFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
+import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, RUN_STATE_DIR, newPlanFile, planFile, proposalFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
 import { checkPrompt, mergerPrompt, plannerPrompt, retroPrompt, type PlanAsk } from "./lib/run-queue-prompts.ts";
 import {
   git,
@@ -293,9 +293,9 @@ export class QueueRun {
   /** A ticket names a ready proposal: stops when the main checkout has the ticket's proposal in no folder or only in draft. */
   private checkProposalReady(ticket: Ticket): void {
     const file = proposalFile(this.deps.root, ticket.proposal);
-    if (file !== null && dirname(file) === join(this.deps.root, PROPOSALS_READY_DIR)) return;
+    if (file !== null && dirname(file) === join(this.deps.root, PROPOSALS_ACCEPTED_DIR)) return;
     const where = file === null ? "no proposal folder has it" : `it is in ${relative(this.deps.root, dirname(file))}/`;
-    this.stop(ticket, `the proposal \`${proposalName(ticket.proposal)}\` is not in ${PROPOSALS_READY_DIR}/ (${where}): settle its open decisions and move it there, or fix the ticket's \`proposal\``);
+    this.stop(ticket, `the proposal \`${proposalName(ticket.proposal)}\` is not in ${PROPOSALS_ACCEPTED_DIR}/ (${where}): settle its open decisions and move it there, or fix the ticket's \`proposal\``);
   }
 
   /** Two planners from one commit; the plan checker picks, and the queue keeps the winner's model. */

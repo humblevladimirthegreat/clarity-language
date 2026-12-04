@@ -141,7 +141,7 @@ A stop never moves a file that the build reads.
 A conductor learns a decision only from the proposal and the plan: the launcher passes no more than the phase and its flags, and a later session resumes from the plan and its Status line ([resuming](conducting.md#resuming)). So when the user settles a blocking decision that stopped the run, the runner writes the answer down before it starts another conductor:
 
 1. Reads the proposal's Open decisions section (the proposal sits in `docs/proposals/draft/`), and under each decision the user settled, adds a line that starts **User decision (date):** and names the option chosen, in a clause.
-2. When no user decision is left open, moves the proposal back to `docs/proposals/ready/` with `git mv`.
+2. When no user decision is left open, moves the proposal back to `docs/proposals/accepted/` with `git mv`.
 3. Changes the restart note on the plan's Status line to say the decision is settled and where the phase restarts.
 4. Commits the proposal and the plan alone: `git commit -m "name.md: record the user's decisions on <topics> [skip-cd]" -- <proposal paths> <plan>`, ending the message with the attribution line.
 5. Runs the [phase budget check](#phase-budget-check), then launches the stopped phase with `--rest`, even when the conductor reverted all of it and the phase starts over: the Status line says where it restarts.

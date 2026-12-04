@@ -45,7 +45,7 @@ describe("plan-paths", () => {
 
   it("classifies editor notes and no-link paths", () => {
     assert.equal(isEditorNote("docs/meta/x.md"), true);
-    assert.equal(isEditorNote("docs/proposals/ready/x.md"), true);
+    assert.equal(isEditorNote("docs/proposals/accepted/x.md"), true);
     assert.equal(isEditorNote("docs/plans/active/x.md"), true);
     assert.equal(isEditorNote("docs/grammar/x.md"), false);
     assert.equal(isNoLinkPath("docs/plans"), true);

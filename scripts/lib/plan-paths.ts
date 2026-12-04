@@ -4,7 +4,7 @@
  * so moving the folders is a change to the constants below and nothing else.
  *
  * Ideas, proposals and rejected files live under `docs/proposals/` (proposals in `draft/` while a
- * user decision is open, in `ready/` when none is); plans live under `docs/plans/` (`ready/`, then
+ * user decision is open, in `accepted/` when none is); plans live under `docs/plans/` (`ready/`, then
  * `active/` once a phase starts), with run state in `docs/plans/run-state/<plan>/` and queue files
  * in `docs/plans/queues/`. Both roots are editor-note and no-link folders.
  *
@@ -22,9 +22,9 @@ export const REJECTED_DIR = "docs/proposals/rejected";
 /** A proposal with a user decision open. */
 export const PROPOSALS_DRAFT_DIR = "docs/proposals/draft";
 /** A proposal with no user decision open. */
-export const PROPOSALS_READY_DIR = "docs/proposals/ready";
+export const PROPOSALS_ACCEPTED_DIR = "docs/proposals/accepted";
 /** Proposal folders, in the order `proposalFile` tries them. */
-export const PROPOSAL_DIRS = [PROPOSALS_READY_DIR, PROPOSALS_DRAFT_DIR] as const;
+export const PROPOSAL_DIRS = [PROPOSALS_ACCEPTED_DIR, PROPOSALS_DRAFT_DIR] as const;
 /** A plan no phase has started yet; a planner writes new plans here. */
 export const PLANS_READY_DIR = "docs/plans/ready";
 /** A plan with a phase under way or stopped partway. */

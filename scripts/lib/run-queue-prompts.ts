@@ -2,7 +2,7 @@
  * The one-message prompts `npm run run-queue` gives its agents (docs/meta/procedures/queues.md). Each names the
  * agent's worktree and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
  */
-import { PLANS_READY_DIR, PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR } from "./plan-paths.ts";
+import { PLANS_READY_DIR, PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR } from "./plan-paths.ts";
 import { proposalName, type QueueSettings, type Ticket } from "./run-queue-state.ts";
 
 export type PlanAsk =
@@ -23,7 +23,7 @@ export type PlannerPromptArgs = {
 
 /** The ticket in one line: its proposal file and the part to plan. */
 function ticketLine(t: Pick<Ticket, "proposal" | "part">): string {
-  const file = `${PROPOSALS_READY_DIR}/${proposalName(t.proposal)}`;
+  const file = `${PROPOSALS_ACCEPTED_DIR}/${proposalName(t.proposal)}`;
   return t.part ? `Proposal \`${file}\`, the part to plan: ${t.part}` : `Proposal \`${file}\`, the whole of it.`;
 }
 

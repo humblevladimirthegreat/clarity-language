@@ -20,7 +20,7 @@ import {
   unitWarnings,
 } from "./brief.ts";
 import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
-import { PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR } from "./lib/plan-paths.ts";
+import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR } from "./lib/plan-paths.ts";
 
 const PHASED = `# A plan
 
@@ -181,9 +181,9 @@ describe("parsePlan", () => {
         wrapped.digest!.reserved,
         "Reserved (the orchestrator's): AGENTS.md, .claude/, data/, design-decisions.md, the round-trip ratchet, this proposal, and every file on another wave unit's list.",
       );
-      assert.deepEqual(reservedLines(wrapped, unit("W1"), [], "docs/proposals/ready/w.md").slice(2), [
+      assert.deepEqual(reservedLines(wrapped, unit("W1"), [], "docs/proposals/accepted/w.md").slice(2), [
         "- from the plan's digest: AGENTS.md, .claude/, data/, design-decisions.md, the round-trip ratchet, this proposal, and every file on another wave unit's list.",
-        "- this proposal is `docs/proposals/ready/w.md`",
+        "- this proposal is `docs/proposals/accepted/w.md`",
       ]);
     }
   });
@@ -335,11 +335,11 @@ describe("the brief's parts", () => {
   });
 
   it("Reserved: the other wave units' files, the digest's line and the plan's path", () => {
-    const lines = reservedLines(plan, a1.unit, a1.wave, "docs/proposals/ready/a.md");
+    const lines = reservedLines(plan, a1.unit, a1.wave, "docs/proposals/accepted/a.md");
     assert.deepEqual(lines.slice(2), [
       "- the other wave units' files: `docs/grammar/widget.md`, `src/widget.ts`",
       "- from the plan's digest: `AGENTS.md`, this proposal, and every file on another wave unit's list.",
-      "- this proposal is `docs/proposals/ready/a.md`",
+      "- this proposal is `docs/proposals/accepted/a.md`",
     ]);
     const small = parsePlan(NO_WAVE);
     const u1 = jobsFor(small, "1", [])[0]!;
@@ -350,7 +350,7 @@ describe("the brief's parts", () => {
   });
 
   it("procedure: each linked file with its headings, or the line's own words", () => {
-    const lines = procedureLines(a1.unit.agentLine, "docs/proposals/ready", "/wt");
+    const lines = procedureLines(a1.unit.agentLine, "docs/proposals/accepted", "/wt");
     assert.equal(lines.length, 2);
     assert.match(lines[0]!, /^- `docs\/meta\/procedures\/conducting\.md`, \*Running with subagents\*, step 2: list its headings with `npm run -s outline -- <wt>\/docs\/meta\/procedures\/conducting\.md`/);
     assert.match(lines[1]!, /^- `docs\/meta\/code-layout\.md`, `#browser-entries`: /);
@@ -360,7 +360,7 @@ describe("the brief's parts", () => {
   it("puts the nine parts in order, with no worktree for a tail unit", () => {
     const text = briefText({
       planName: "a",
-      planPath: "docs/proposals/ready/a.md",
+      planPath: "docs/proposals/accepted/a.md",
       openDecisionsLine: 12,
       unit: a1.unit,
       worktree: "/wt/A1",
@@ -375,7 +375,7 @@ describe("the brief's parts", () => {
     const order = [
       "# Brief: A1, a",
       "Read `/wt/A1/src/widget.ts` now, before anything else.",
-      "\n\nThe plan: `docs/proposals/ready/a.md`; its Open decisions start at line 12.\n\n",
+      "\n\nThe plan: `docs/proposals/accepted/a.md`; its Open decisions start at line 12.\n\n",
       "## Worktree",
       "every Read, Edit and Write path starts `/wt/A1/`",
       "## Your unit (from the proposal)",
@@ -457,9 +457,9 @@ None.
   const withRoot = (body: (root: string) => void): void => {
     const root = mkdtempSync(join(tmpdir(), "brief-cite-"));
     try {
-      mkdirSync(join(root, PROPOSALS_READY_DIR), { recursive: true });
+      mkdirSync(join(root, PROPOSALS_ACCEPTED_DIR), { recursive: true });
       mkdirSync(join(root, PROPOSALS_DRAFT_DIR), { recursive: true });
-      writeFileSync(join(root, PROPOSALS_READY_DIR, "widget.md"), PROPOSAL);
+      writeFileSync(join(root, PROPOSALS_ACCEPTED_DIR, "widget.md"), PROPOSAL);
       writeFileSync(join(root, PROPOSALS_DRAFT_DIR, "drafty.md"), DRAFT);
       body(root);
     } finally {

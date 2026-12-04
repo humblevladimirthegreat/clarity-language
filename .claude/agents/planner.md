@@ -12,7 +12,7 @@ Work only in the worktree your prompt names: every Bash command runs there, and 
 
 1. `docs/meta/procedures/planning.md`, in full: what a proposal and a plan hold (with *Cites*), *Ready to implement*, *Phases*, *Where the tokens go* and *The plan section*. Your plan must pass it.
 2. The section *The planner* of `docs/meta/procedures/queues.md`.
-3. The ticket's proposal, `docs/proposals/ready/<proposal>`, and the part the ticket names (the whole proposal when it names none), as they stand in this worktree, and the code and pages they point to. The code is what the last run left; never trust a count, a path or a function name from the proposal without checking it.
+3. The ticket's proposal, `docs/proposals/accepted/<proposal>`, and the part the ticket names (the whole proposal when it names none), as they stand in this worktree, and the code and pages they point to. The code is what the last run left; never trust a count, a path or a function name from the proposal without checking it.
 4. When the prompt names a ticket before this one: its phase reports (`tmp/state/full-runs/<previous>-phase-*.md`), its lines of `npm run -s usage-window -- --deltas`, and the newest idea under `docs/proposals/ideas/optimization/` that names it, the retro's. Size units and phases from what they cost, and carry over any fix the retro named.
 
 ## Writing the plan

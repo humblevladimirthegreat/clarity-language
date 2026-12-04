@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, w
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { PROPOSALS_DRAFT_DIR, PROPOSALS_READY_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
+import { PROPOSALS_DRAFT_DIR, PROPOSALS_ACCEPTED_DIR, newPlanFile, queueFile, runStateDir } from "./lib/plan-paths.ts";
 import type { AgentLaunch, AgentRun, PhaseRun, Reading } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
@@ -145,8 +145,8 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(queue));
   // Every ticket's proposal is ready, as the queue requires before planning.
-  mkdirSync(join(root, PROPOSALS_READY_DIR), { recursive: true });
-  for (const t of queue.tickets) writeFileSync(join(root, PROPOSALS_READY_DIR, t.proposal), "# Proposal\n");
+  mkdirSync(join(root, PROPOSALS_ACCEPTED_DIR), { recursive: true });
+  for (const t of queue.tickets) writeFileSync(join(root, PROPOSALS_ACCEPTED_DIR, t.proposal), "# Proposal\n");
   const w: World = {
     root,
     usage: [],
@@ -333,14 +333,14 @@ describe("run-queue loop", () => {
     const w = world(queueOf(["alpha"]));
     w.usage = [10];
     mkdirSync(join(w.root, PROPOSALS_DRAFT_DIR), { recursive: true });
-    renameSync(join(w.root, PROPOSALS_READY_DIR, "alpha-proposal.md"), join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"));
+    renameSync(join(w.root, PROPOSALS_ACCEPTED_DIR, "alpha-proposal.md"), join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.queue().tickets[0]!.stop!.reason, /the proposal `alpha-proposal\.md` is not in docs\/proposals\/ready\/ \(it is in docs\/proposals\/draft\/\)/);
+    assert.match(w.queue().tickets[0]!.stop!.reason, /the proposal `alpha-proposal\.md` is not in docs\/proposals\/accepted\/ \(it is in docs\/proposals\/draft\/\)/);
     rmSync(join(w.root, PROPOSALS_DRAFT_DIR, "alpha-proposal.md"));
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /alpha-proposal\.md` is not in .*no proposal folder has it/);
     assert.deepEqual(w.agents, []);
-    writeFileSync(join(w.root, PROPOSALS_READY_DIR, "alpha-proposal.md"), "# Proposal\n");
+    writeFileSync(join(w.root, PROPOSALS_ACCEPTED_DIR, "alpha-proposal.md"), "# Proposal\n");
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.equal(w.queue().tickets[0]!.status, "done");
   });

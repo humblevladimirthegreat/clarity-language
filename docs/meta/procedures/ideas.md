@@ -11,7 +11,7 @@ Work passes through three documents. An **idea** holds a problem and a sketch. A
 | `docs/proposals/ideas/` | ideas: a problem, a sketch, open questions | `IDEA` |
 | `docs/proposals/ideas/optimization/` | token or time waste found at the end of a run ([runs.md](runs.md)) | `IDEA` |
 | `docs/proposals/draft/` | proposals with a user decision still open ([ready to implement](planning.md#ready-to-implement)) | `DRAFT` |
-| `docs/proposals/ready/` | proposals with no user decision open | `READY` |
+| `docs/proposals/accepted/` | proposals with no user decision open | `READY` |
 | `docs/proposals/rejected/` | ideas and proposals turned down, kept as they were | `REJECTED` |
 | `docs/plans/ready/` | plans written from a ready proposal, no phase started | `READY` |
 | `docs/plans/active/` | plans with a phase under way or stopped partway | `IN PROGRESS` |
@@ -51,6 +51,6 @@ Add **Non-goals** or **Not yet** only when they head off a likely misreading. Ke
 <a id="rules"></a>
 
 - Grammar decisions belong to the user. An idea may leave them open; it never settles one by writing it into a grammar page.
-- Do not write a design or an implementation plan into an idea. When the user wants it built, it becomes a proposal per [planning.md](planning.md#what-a-proposal-holds): it moves with `git mv` to `docs/proposals/ready/` when no user decision is open, otherwise to `draft/`. Its plans follow only once it is ready.
+- Do not write a design or an implementation plan into an idea. When the user wants it built, it becomes a proposal per [planning.md](planning.md#what-a-proposal-holds): it moves with `git mv` to `docs/proposals/accepted/` when no user decision is open, otherwise to `draft/`. Its plans follow only once it is ready.
 - To drop an idea, `git mv` it to `rejected/` and put `REJECTED`, the date, and the reason on its Status line. A reason beyond *no reading yet* also gets an entry in [design-decisions.md](../design-decisions.md).
 - When a run stops for good with part of a proposal left that nobody will plan (a later version, a deferred item), the proposal is cut back to an idea here ([consolidate](conducting.md#consolidate)): it keeps Problem, Sketch, and Open questions for what is left, and moves to `ideas/` with `git mv`. The landed part is owned by its grammar or meta doc; the idea keeps only the one Status clause naming it.

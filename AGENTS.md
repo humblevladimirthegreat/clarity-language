@@ -102,7 +102,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 
 Before doing one of these tasks, read its file in full, alone, with the Read tool, and follow it. Each file is the authority for its steps; nothing here restates them.
 
-A **plan** is not a proposal: a ready proposal (`docs/proposals/ready/`), or a part of one, becomes a plan (`docs/plans/ready/`, then `docs/plans/active/`) once the user wants it built, and a run builds the plan ([what a plan holds](docs/meta/procedures/planning.md#what-a-plan-holds)).
+A **plan** is not a proposal: a ready proposal (`docs/proposals/accepted/`), or a part of one, becomes a plan (`docs/plans/ready/`, then `docs/plans/active/`) once the user wants it built, and a run builds the plan ([what a plan holds](docs/meta/procedures/planning.md#what-a-plan-holds)).
 
 | Task | Read first |
 |------|------------|

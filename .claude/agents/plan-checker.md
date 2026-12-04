@@ -14,7 +14,7 @@ You check a plan that the run queue's planner wrote; you did not write it. `npm 
 
 A plan passes when all of these hold. Each failure is one issue, stated so the planner can fix it without asking.
 
-1. It passes *Ready to implement*: the header lines of *What a plan holds*, its proposal in `docs/proposals/ready/` and named with the part on its **Proposal:** line, nothing under **Depends on** that has not landed, and no open decision the user must settle.
+1. It passes *Ready to implement*: the header lines of *What a plan holds*, its proposal in `docs/proposals/accepted/` and named with the part on its **Proposal:** line, nothing under **Depends on** that has not landed, and no open decision the user must settle.
 2. It has at most the phases the prompt allows, and each phase parses with its cites resolved: `npm run -s brief -- <plan> --phase <ID> --write tmp/scratch/check-briefs` for each, reading only the summary lines. Each `cite` warning is an issue.
 3. Every file, function, heading id and command it names exists in the worktree now. Check each backticked path with `ls` or `git ls-files`, each symbol with `grep -rln`, and each anchor with `npm run page-refs -- PAGE --id ID`.
 4. It covers the ticket's part (the whole proposal when the ticket names none), or hands the rest back: compare the part's scope with the plan's units. Scope that is neither planned nor in the carryover ticket is an issue.

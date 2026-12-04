@@ -19,7 +19,7 @@ A **proposal** is the settled design for a change too large to make in one edit.
 
 **Body sections:** Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. A proposal's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). It holds no phases, units, digest, checks, or commit plan: those are the plan's.
 
-A proposal sits in `docs/proposals/draft/` while any of its open decisions is unsettled, and in `docs/proposals/ready/` when none is. When the user settles the last one, `git mv` it to `ready/` and set Status to `READY` with the date. A decision the user must settle that turns up later, while a plan is written or run, goes into the proposal's **Open decisions**, and the proposal moves back to `draft/` ([stop and alert](conducting.md#stop-and-alert)). A plan's cites still resolve, because they name the file and not the folder.
+A proposal sits in `docs/proposals/draft/` while any of its open decisions is unsettled, and in `docs/proposals/accepted/` when none is. When the user settles the last one, `git mv` it to `accepted/` and set Status to `READY` with the date. A decision the user must settle that turns up later, while a plan is written or run, goes into the proposal's **Open decisions**, and the proposal moves back to `draft/` ([stop and alert](conducting.md#stop-and-alert)). A plan's cites still resolve, because they name the file and not the folder.
 
 When a plan lands, its last phase adds its clause to the proposal's Status line. When nothing of the proposal is left unplanned and its last plan lands, the proposal is deleted, since the grammar pages and meta notes then own the result. A proposal whose rest nobody will plan is cut back to an idea per [ideas.md](ideas.md#rules).
 
@@ -45,7 +45,7 @@ Every plan states that at the end of each [phase](#phases), and if the user says
 ### Cites
 <a id="cites"></a>
 
-A unit's item cites the proposal's design instead of copying it: a backtick file and anchor, `` `name.md#id` ``, never a link. `npm run brief` finds `name.md` under `docs/proposals/ready/` or `draft/` and puts the section the anchor names, up to the next heading of the same or a higher level, into the brief, as it does for a same-page link. A cite it cannot resolve (a missing file, a bad anchor), and a **Proposal:** line naming a missing file, get the warning `cite`.
+A unit's item cites the proposal's design instead of copying it: a backtick file and anchor, `` `name.md#id` ``, never a link. `npm run brief` finds `name.md` under `docs/proposals/accepted/` or `draft/` and puts the section the anchor names, up to the next heading of the same or a higher level, into the brief, as it does for a same-page link. A cite it cannot resolve (a missing file, a bad anchor), and a **Proposal:** line naming a missing file, get the warning `cite`.
 
 ### A plan with no proposal
 <a id="a-plan-with-no-proposal"></a>
@@ -55,7 +55,7 @@ A tooling-only change with no user decision (design authority *none*) may have a
 ## Ready to implement
 <a id="ready-to-implement"></a>
 
-A **proposal** is ready, and sits in `docs/proposals/ready/`, when all of these hold:
+A **proposal** is ready, and sits in `docs/proposals/accepted/`, when all of these hold:
 
 - No open decision is left that the user must settle.
 - **Design authority:** names exactly which forms and readings it changes, or says *none*.
@@ -64,7 +64,7 @@ The agent writes the proposal and its missing header lines; the user settles its
 
 A **plan** is written only from a ready proposal, or a part of one, once the user wants it built. It is ready, and sits in `docs/plans/ready/`, when all of these hold:
 
-- Its proposal is in `ready/`, and its **Proposal:** line names it and the part.
+- Its proposal is in `accepted/`, and its **Proposal:** line names it and the part.
 - The plan section is complete per [the plan section](#the-plan-section).
 - Every plan or proposal named under **Depends on:** has landed.
 
