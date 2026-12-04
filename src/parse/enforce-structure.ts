@@ -390,7 +390,8 @@ function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
 
 /**
  * A stacked hook with `-r` that is not a range hook, right after a phrase and before the verb: a point-back hook comes
- * after the verb with no phrase on its left (in-clause-hooks.md#hook-resume), so this placement has no reading.
+ * after the verb with no phrase on its left (in-clause-hooks.md#hook-resume), so this placement has no reading. In a
+ * clause with no verb, the predicate stands for the verb.
  */
 function stackedPointBackBeforeVerb(units: Unit[], at: number): boolean {
   const unit = units[at];
@@ -399,7 +400,8 @@ function stackedPointBackBeforeVerb(units: Unit[], at: number): boolean {
   if (vowels.length < 2 || SPAN_VOWELS.has(vowels)) return false;
   const prev = units[at - 1];
   if (!prev || prev.kind === "hook" || prev.kind === "linker") return false;
-  return !units.slice(0, at).some((u) => u.kind === "vp") && units.slice(at + 1).some((u) => u.kind === "vp");
+  const verb: Unit["kind"] = units.some((u) => u.kind === "vp") ? "vp" : "predicate";
+  return !units.slice(0, at).some((u) => u.kind === verb) && units.slice(at + 1).some((u) => u.kind === verb);
 }
 
 function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
@@ -543,10 +545,15 @@ export function enforceForcePair(left: LeftEdge): void {
   }
 }
 
-/** A bare `/ɡ/` after the verb is not a depictive or resultative (predication.md § Property); a `/ɡ/` before the object noun or with a hosted `/b/` is a different shape. */
+/**
+ * A bare `/ɡ/` after the verb is not a depictive or resultative (predication.md § Property), nor is one after the verb
+ * and a point-back hook; a `/ɡ/` before the object noun or with a hosted `/b/` is a different shape.
+ */
 export function enforceVerbPredicate(units: Unit[]): void {
   units.forEach((unit, i) => {
-    if (unit.kind !== "predicate" || units[i - 1]?.kind !== "vp" || unit.adj.hosted) return;
+    const prev = units[i - 1];
+    const before = prev?.kind === "hook" && prev.job === "resume" ? units[i - 2] : prev;
+    if (unit.kind !== "predicate" || before?.kind !== "vp" || unit.adj.hosted) return;
     if (units[i + 1]?.kind === "np") return;
     throw new ConstructionError("predicateAfterVerb", unit.adj.word.raw);
   });

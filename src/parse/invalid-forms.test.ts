@@ -139,6 +139,9 @@ const ROWS: Row[] = [
   { invalid: "zazozon aer grazal vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon grazal vayebel aer." },
   { invalid: "zazozon dodozel zalazun aer vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon dodozel vayebel aer." },
   { invalid: "zazozon dogozelx gragel aer grazal vayebel.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon dogozelx gragel oer grazal vayebel." },
+  // In a clause with no verb, the predicate stands for the verb; plain `er` there stays accepted.
+  { invalid: "zazozon gelazem aer gamezem.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon gelazem er gamezem." },
+  { invalid: "zazozon aer gamezem.", rejection: "stackedPointBackBeforeVerb", valid: "zazozon er gamezem." },
   { invalid: "zazozon gruowal vayebel.", rejection: "specialValueMarker", valid: "zazozon growal vayebel." },
   { invalid: "zazozon g~#-e- vayebel.", rejection: "specialValueMarker", valid: "zazozon gruol vayebel." },
   { invalid: "yruowul.", rejection: "specialValueMarker", valid: "yrowul." },
@@ -192,6 +195,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon gobulol garn.", rejection: "standInRole", valid: "zazozon gobulol." },
   { invalid: "zazozon vowurol tharl zalazun vehohel.", rejection: "standInRole", valid: "zazozon vowurol thahum blarl zalazun vehohel." },
   { invalid: "zalazun vudurul gadamul.", rejection: "predicateAfterVerb", valid: "zalazun gadamul. zenumur vudurul." },
+  // A point-back hook between the verb and the /ɡ/ word changes nothing.
+  { invalid: "zazozon vowurol er gamezem.", rejection: "predicateAfterVerb", valid: "zazozon vowurol er." },
   { invalid: "gonumul zodozel vowurol.", rejection: "predicateBeforeNoun", valid: "glonumul zodozel vowurol." },
   { invalid: "zazozon vehohel xon zazozor vowurol.", rejection: "sequenceSeries", valid: "zazozon vehohel xan zazozor vowurol." },
   { invalid: "zazozon vehohel xuan zazozor vowurol.", rejection: "sequenceSeries", valid: "zazozon vehohel xuon zazozor vowurol." },

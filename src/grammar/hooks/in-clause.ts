@@ -119,7 +119,7 @@ export const grammar = {
       reject: [],
     },
     // A resume hook takes no noun phrase right after it. The job carries the position: right after a clause join a hook
-    // on `-r` is not given `resume` (hook-jobs.ts), so `xam ur bazozon` parses as an extra noun (a known difference).
+    // on `-r` + /b/ keeps `resume`, as at the front (hook-jobs.ts).
     {
       id: "hookResumeNoun",
       shape: "partner",
@@ -129,12 +129,12 @@ export const grammar = {
       status: "open",
       note: "A hook with `-r` points back to a landmark already named; with a noun on its right it has no reading.",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "A hook with `-r` has no noun on its right" },
-      accept: ["zodozel vezuvel al bohahal. zodozer veruvol ur.", "zazozon vowurol xam ur bazozon zalazun vezuvel."],
-      reject: ["ur bazozon zalazun vezuvel.", "zazozon vowurol ar bohahal.", "zazozon ur bazozon vowurol.", "xahom ur bazozon zalazun vezuvel."],
+      accept: ["zodozel vezuvel al bohahal. zodozer veruvol ur."],
+      reject: ["ur bazozon zalazun vezuvel.", "zazozon vowurol ar bohahal.", "zazozon ur bazozon vowurol.", "xahom ur bazozon zalazun vezuvel.", "zazozon vowurol xam ur bazozon zalazun vezuvel."],
     },
     // A stacked hook on `-r` that is not a range hook (only `ae` is left), right after a phrase, with no verb before it
     // and a verb after it. "Right after a phrase" is a predicate no field holds (the previous unit is not a hook or a
-    // linker); `beforeVerb` has no site yet.
+    // linker); `beforeVerb` has no site yet. In a clause with no verb, the predicate stands for the verb.
     {
       id: "stackedPointBackBeforeVerb",
       shape: "placement",
@@ -144,9 +144,12 @@ export const grammar = {
       status: "open",
       note: "A point-back hook comes after the verb with no phrase on its left, and only a range hook with `-r` stands for one value between two phrases; `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them.",
       advice: "Say it after the verb (`zazozon grazal vayebel aer.`).",
-      cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "and no phrase on its left to pair with (it is not a same-role hook)" },
+      cite: [
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "and no phrase on its left to pair with (it is not a same-role hook)" },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "In a sentence with no verb, the predicate stands for the verb" },
+      ],
       accept: ["zazozon grazal vayebel aer.", "zazozon vehohel ael behohel. zalazun vehohel aer."],
-      reject: ["zazozon aer grazal vayebel.", "zazozon dodozel zalazun aer vayebel.", "zazozon dogozelx gragel aer grazal vayebel."],
+      reject: ["zazozon aer grazal vayebel.", "zazozon dodozel zalazun aer vayebel.", "zazozon dogozelx gragel aer grazal vayebel.", "zazozon gelazem aer gamezem.", "zazozon aer gamezem."],
     },
     // The job `span` (hook-jobs.ts `isSpanHook`): a hook with range vowels between two words with the same letter, not
     // an extra noun and not right after a clause join.

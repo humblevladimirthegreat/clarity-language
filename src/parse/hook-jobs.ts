@@ -175,8 +175,9 @@ function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: b
     extraNoun = false;
   }
   if (!extraNoun && !afterJoin && isSpanHook(word, prevWord, nextWord)) return "span";
-  // A resume hook (-r) takes no /b/: mid-clause it points back to the landmark (hooks.md § point back).
-  if (word.ending === "r" && !afterJoin) return "resume";
+  // A resume hook (-r) takes no /b/: mid-clause it points back to the landmark (hooks.md § point back). Right after a
+  // clause join, a resume hook + /b/ keeps the job it has at the front, so the row `hookResumeNoun` rejects it there too.
+  if (word.ending === "r" && (!afterJoin || nextIsB)) return "resume";
   if (extraNoun) return "extraNoun";
   return afterJoin ? "discourse" : "clause";
 }

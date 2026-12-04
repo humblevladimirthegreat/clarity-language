@@ -61,6 +61,13 @@ describe("discourse-hook rulings", () => {
     assert.equal(rejectionOf("xodozel ur bazozon zalazun vezuvel."), "hookResumeNoun");
   });
 
+  it("gives a resume hook + /b/ right after a clause join its front job, so it takes no noun there either", () => {
+    for (const text of ["zazozon vowurol xam ur bazozon zalazun vezuvel.", "zazozon vowurol xan ur bazozon zalazun vezuvel."]) {
+      assert.equal(rejectionOf(text), "hookResumeNoun", text);
+    }
+    assert.deepEqual(hookJobs("zazozon vowurol xam ur zalazun vezuvel."), ["discourse"]);
+  });
+
   it("gives a second hook right after a clause join the discourse job, as at the front", () => {
     assert.deepEqual(hookJobs("zazozon vowurol xam al el zalazun vezuvel."), ["discourse", "discourse"]);
     assert.deepEqual(hookJobs("al el zalazun vowurol."), ["discourse", "discourse"]);

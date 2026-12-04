@@ -228,7 +228,7 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   reject: zazozon aer grazal vayebel.
 -->
 
-English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r` and leave out the `/b/` word: after the verb, the hook points back to a landmark already named, the way [resume `-r`](/pronouns#resume-r) on a noun means the same one as before. A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). So you can say *there* or *from there* without naming the landmark again. A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
+English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r` and leave out the `/b/` word: after the verb, the hook points back to a landmark already named, the way [resume `-r`](/pronouns#resume-r) on a noun means the same one as before. A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). In a sentence with no verb, the predicate stands for the verb. So you can say *there* or *from there* without naming the landmark again. A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join: *Azozon walks and runs there* is `zazozon vowurol veruvol val er.`
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Points back to | English |
