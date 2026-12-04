@@ -45,7 +45,7 @@ function digitlessExpClass(stem: NumberStem, exp: string): string {
   if (exp.includes("-e-") || (negative && exp === "e-")) return "shortfall";
   if (/^[+±-]?0e/.test(exp)) return "zero";
   if (/^e\d/.test(exp)) return "bareOom";
-  if (/^\d+e/.test(exp)) return "hyperbole";
+  if (/^[\d.]+e/.test(exp)) return "hyperbole";
   return "landmark";
 }
 

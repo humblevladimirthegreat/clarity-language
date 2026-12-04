@@ -3,7 +3,7 @@
  * the labels `numberLabel` and `stanceNumberLabel` (morph-gloss-labels.ts) build beyond a plain count or rank.
  */
 import { DIGIT_SYLLABLE, NUMBER_ENDING } from "./gloss-numbers.js";
-import { NUMBER_BLANK } from "./morph-gloss-tables.js";
+import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 
 /** Marker symbol → its spoken marker (number-markers.md#writing-preferred-shorthand). */
@@ -53,6 +53,24 @@ const NAMED_NUMBER: Record<string, string> = {
 
 type Written = { marker: string; body: string };
 
+/** A cardinal word back to its digits (`three` → `3`), zero to twelve as `cardinalEnglish` spells them. */
+const CARDINAL_DIGITS = new Map(Array.from({ length: 13 }, (_, n) => [cardinalEnglish(n), String(n)]));
+
+/**
+ * A free hyperbole's label (special-values.md#hyperbole) → its written number: the count, then the comic unit
+ * (`three-gazillion` → `+3e`, `minus-three-gazillionth` → `-3e-`, `three-umpteenth-first` → `#3e-`, `1.1-gazillion` → `+1.1e`).
+ */
+function hyperboleNumber(label: string): Written | undefined {
+  const parts = label.match(/^(minus-)?(.+?)-(gazillion|gazillionth|umpteenth|umpteenth-first)$/);
+  if (!parts) return undefined;
+  const [, minus, count, unit] = parts as [string, string | undefined, string, string];
+  const digits = CARDINAL_DIGITS.get(count) ?? (/^\d*(?:\.\d+)?$/.test(count) ? count : undefined);
+  const rank = unit.startsWith("umpteenth");
+  if (!digits || (rank && minus)) return undefined;
+  const tiny = unit === "gazillionth" || unit === "umpteenth-first";
+  return { marker: rank ? "#" : minus ? "-" : "+", body: `${digits}e${tiny ? "-" : ""}` };
+}
+
 /** A label body back to its written digits: the glosser's `yo` / `yu` closers are `%` / `%*`. */
 const bodyOf = (label: string): string => label.replace(/yo$/, "%").replace(/yu$/, "%*");
 
@@ -75,6 +93,8 @@ function writtenNumbers(label: string, pos: string): Written[] {
   }
   const named = NAMED_NUMBER[label];
   if (named) return [markerOf(named)];
+  const hyperbole = hyperboleNumber(label);
+  if (hyperbole) return [hyperbole];
   const fromEnd = label.match(/^(\d+)(?:st|nd|rd|th)-from-end$/);
   if (fromEnd) return [{ marker: "#-", body: fromEnd[1]! }];
   const prefixed = label.match(/^(negative-label|plus-minus|minus|divided-by)-(.+)$/);

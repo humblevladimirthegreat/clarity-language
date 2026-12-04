@@ -253,8 +253,11 @@ const ZERO_EXPONENT_KIND: Record<string, string> = {
   "#0e": "disqualified",
 };
 
-/** Digits as a prefix label counts them: a cardinal up to twelve, else the digits (`3` → `three`, `20` → `20`). */
-const countWord = (digits: string): string => (digits.length > 1 && digits.startsWith("0") ? digits : cardinalEnglish(Number(digits)));
+/**
+ * Digits as a prefix label counts them: a cardinal up to twelve, else the digits as written (`3` → `three`, `20` →
+ * `20`, `05` → `05`, `1.10` → `1.10`).
+ */
+const countWord = (digits: string): string => (/^(?:0|[1-9]\d*)$/.test(digits) ? cardinalEnglish(Number(digits)) : digits);
 
 /**
  * A comic body (numeric-derivation.md#hyperbole-sense): an amount is a gazillion (`wa`) or a gazillionth (`wu`), a rank
@@ -372,6 +375,14 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
     }
     if (stem.marker === "+" && exp === "e") return "plus-infinity";
     if (stem.marker === "-" && exp === "e") return "minus-infinity";
+    // A hyperbole whose mantissa is not `0` or `1` reads as a prefix's comic body (special-values.md#hyperbole: `g+3e`
+    // *three gazillion*, `g#3e-` *the three-gazillionth-first*); `g+1e` keeps `+-1e`.
+    const comic = exp.match(/^(\d*(?:\.\d+)?)e(-?)$/);
+    const count = comic?.[1];
+    if (count && count !== "0" && count !== "1") {
+      const label = hyperboleLabel(String(stem.marker), count, !!comic[2]);
+      if (label) return label;
+    }
   }
 
   if (stem.groups.length === 0 && !exp) {

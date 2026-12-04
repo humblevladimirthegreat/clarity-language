@@ -54,7 +54,7 @@ export function digitsToSyllables(digits: string, table = NUMBER_SYLLABLES): str
   return out;
 }
 
-const DIGITLESS_EXP_RE = /^(\d*)e(-?)(\d*)$/;
+const DIGITLESS_EXP_RE = /^(\d*(?:\.\d+)?)e(-?)(\d*)$/;
 
 /**
  * Speech for the parser's exponent shorthand (`e`, `1e-`, `e3`, `0e-1`, …).

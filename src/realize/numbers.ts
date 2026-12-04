@@ -51,8 +51,11 @@ function numOfStem(stem: NumberStem): Num {
   return { marker: stem.calendarOrdinal ? "_#" : SPEECH_MARKER[stem.marker] ?? stem.marker, exp: stem.digitlessExp ?? "", groups: stem.groups.map(groupText) };
 }
 
-/** The digitless exponents a body can end on with no digit group after them (digitless-exponents.md, special-values.md). */
-const DIGITLESS_EXP = /^(?:-e-|e-|e|\d+e)$/;
+/**
+ * The digitless exponents a body can end on with no digit group after them (digitless-exponents.md, special-values.md):
+ * a bare `e` / `e-`, a bare order of magnitude (`e3`, `e-3`), and a mantissa before a bare one (`1e`, `3e-`, `1.1e`).
+ */
+const DIGITLESS_EXP = /^(?:-e-|e-?\d*|\d*(?:\.\d+)?e-?)$/;
 
 /**
  * A number detail's value (`values.number`, the stem in shorthand: marker, digitless exponent, groups) as its parts. A
@@ -187,7 +190,13 @@ function label(num: Num, pos?: string): string {
   if (!num.groups.length) {
     if (num.exp) {
       const value = DIGITLESS_VALUE[`${num.marker}${num.exp}`];
-      return value ?? `${num.marker}-${num.exp}`;
+      if (value) return value;
+      // A hyperbole whose mantissa is not `0` or `1` reads as a prefix's comic body (special-values.md#hyperbole:
+      // `+3e` → `three-gazillion`); `+1e` keeps `+-1e`.
+      const comic = num.exp.match(/^(\d*(?:\.\d+)?)e(-?)$/);
+      const count = comic?.[1];
+      const joke = count && count !== "0" && count !== "1" ? comicLabel(num.marker, count, !!comic[2]) : undefined;
+      return joke ?? `${num.marker}-${num.exp}`;
     }
     // A digitless signed amount on `/b/` is an unmeasured offset from now (evidentiality.md#forecast).
     const value = pos === "b" ? OFFSET[num.marker] ?? DIGITLESS[num.marker] : DIGITLESS[num.marker];
@@ -231,8 +240,11 @@ const ZERO_EXPONENT_KIND: Record<string, string> = {
   "#0e": "disqualified",
 };
 
-/** Digits as a prefix label counts them: a cardinal up to twelve, else the digits (`3` → `three`, `20` → `20`). */
-const countWord = (digits: string): string => (digits.length > 1 && digits.startsWith("0") ? digits : CARDINALS[Number(digits)] ?? digits);
+/**
+ * Digits as a prefix label counts them: a cardinal up to twelve, else the digits as written (`3` → `three`, `20` →
+ * `20`, `05` → `05`, `1.10` → `1.10`).
+ */
+const countWord = (digits: string): string => (/^(?:0|[1-9]\d*)$/.test(digits) ? CARDINALS[Number(digits)] ?? digits : digits);
 
 /**
  * A comic body (numeric-derivation.md#hyperbole-sense) by its marker, mantissa and tail: a gazillion or a gazillionth for

@@ -128,10 +128,19 @@ describe("morphGlossLine — SHARED only where it can describe the join", () => 
   it("names infinity and last place only with no mantissa (special-values.md#gazillion)", () => {
     expectLine("zogozelx grawal vuzuvem.", "[z-cat-x | g-plus-infinity] | v-exist");
     expectLine("zogozelx growal vuzuvem.", "[z-cat-x | g-last-place] | v-exist");
-    expectLine("g+3e", "g-+-e-3.short");
-    expectLine("g#3e", "g-#-e-3.short");
-    expectLine("g+3e-", "g-+-e--3.short");
-    expectLine("zogozelx grazawal vuzuvem.", "[z-cat-x | g-+-e-5] | v-exist");
+    expectLine("g+3e", "g-three-gazillion.short");
+    expectLine("g#3e", "g-three-umpteenth.short");
+    expectLine("g+3e-", "g-three-gazillionth.short");
+    expectLine("g#3e-", "g-three-umpteenth-first.short");
+    expectLine("g-3e", "g-minus-three-gazillion.short");
+    expectLine("zogozelx grazawal vuzuvem.", "[z-cat-x | g-five-gazillion] | v-exist");
+  });
+
+  it("tells a counted hyperbole from a bare order of magnitude (special-values.md#hyperbole)", () => {
+    expectLine("zazozon dadowemx gragewal vebal.", "z-Azozon | [d-voice-x | g-three-gazillion] | v-hear");
+    expectLine("zazozon dadowemx grawugel vebal.", "z-Azozon | [d-voice-x | g-+-e-3] | v-hear");
+    expectLine("g+1.1e", "g-1.1-gazillion");
+    expectLine("g+1e", "g-+-1e.short");
   });
   it("keeps al / ul as including / except between numbers", () => {
     expectLine("zral al zrazal.", "z-more-than-one | including | z-five");

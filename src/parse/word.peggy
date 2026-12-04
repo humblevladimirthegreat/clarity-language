@@ -86,10 +86,16 @@
     return "#-";
   }
 
-  // Mantissa 0 / 1 + bare wa / wu is one digitless-exp stem (`bawa` = `1e`), matching writing `g+1e`.
+  // A mantissa + bare wa / wu is one digitless-exp stem (`bawa` = `1e`), in both spellings (`g+1e`): a `0` or `1` on
+  // any marker, and any mantissa, several digits or a decimal, on a hyperbole's marker `+`, `-`, `#` (`gewa` = `3e`,
+  // `bayebawa` = `1.1e`; special-values.md#hyperbole).
 function foldDigitlessTail(stem, digitless) {
   const only = stem.groups.length === 1 ? stem.groups[0] : null;
-  if (only && Object.keys(only).length === 1 && (only.mantissa === "0" || only.mantissa === "1") && (digitless === "e" || digitless === "e-")) {
+  const zeroOrOne = only && Object.keys(only).length === 1 && (only.mantissa === "0" || only.mantissa === "1");
+  const hyperbole =
+    only && only.mantissa !== undefined && Object.keys(only).every((k) => k === "mantissa" || k === "decimal") &&
+    !stem.calendarOrdinal && (stem.marker === "+" || stem.marker === "-" || stem.marker === "#");
+  if ((zeroOrOne || hyperbole) && (digitless === "e" || digitless === "e-")) {
     stem.groups = [];
     stem.digitlessExp = only.mantissa + digitless;
   } else stem.digitlessExp = digitless;
@@ -402,7 +408,7 @@ WritingNumberStem
     }
   / marker:WritingMarker body:WritingNumberBody? {
       const stem = { marker, groups: body && body.groups ? body.groups : [] };
-      if (body && body.digitlessExp) stem.digitlessExp = body.digitlessExp;
+      if (body && body.digitlessExp) foldDigitlessTail(stem, body.digitlessExp);
       return stem;
     }
 

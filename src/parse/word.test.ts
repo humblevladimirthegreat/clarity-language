@@ -144,6 +144,17 @@ describe("parseWord — numbers (writing + speech)", () => {
       assert.deepEqual(wipe.family.stem, { marker: "+", groups: [], digitlessExp: "0e" });
     }
 
+    // A hyperbole's mantissa folds into its digitless exponent in both spellings (special-values.md#hyperbole).
+    for (const [form, marker, exp] of [["g+3e", "+", "3e"], ["gragewal", "+", "3e"], ["g#12e-", "#", "12e-"], ["grubayebawal", "-", "1.1e"]] as const) {
+      const comic = parseOk(form);
+      if (comic.family.kind === "number") assert.deepEqual(comic.family.stem, { marker, groups: [], digitlessExp: exp }, form);
+    }
+    // A bare order of magnitude after the marker keeps its exponent; `#-` keeps its digit group.
+    const band = parseOk("grawugel");
+    if (band.family.kind === "number") assert.deepEqual(band.family.stem, { marker: "+", groups: [], digitlessExp: "e-3" });
+    const fromEnd = parseOk("g#-3e");
+    if (fromEnd.family.kind === "number") assert.deepEqual(fromEnd.family.stem, { marker: "#-", groups: [{ mantissa: "3" }], digitlessExp: "e" });
+
     const sci = parseOk("g+1e9");
     if (sci.family.kind === "number") {
       assert.deepEqual(sci.family.stem.groups, [

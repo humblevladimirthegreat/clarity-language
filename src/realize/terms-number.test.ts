@@ -70,6 +70,13 @@ describe("realizer: the number term entry", () => {
     for (const text of texts) assert.equal(realized(text).out.join(" "), text, text);
   });
 
+  // special-values.md#hyperbole, #bare-oom: a counted hyperbole, a bare order of magnitude down or up.
+  it("spells a counted hyperbole apart from a bare order of magnitude", () => {
+    for (const text of ["zazozon dadowemx gragewal vebal.", "zazozon dadowemx grawugel vebal.", "zazozon dadowemx grawagel vebal."]) {
+      assert.equal(realized(text).out.join(" "), text, text);
+    }
+  });
+
   // digitless-exponents.md#a-number-with-no-digits, #how-many.
   it("spells a digitless number on -r as some amount, and a count blank on a noun as how many", () => {
     assert.equal(realized("zazozon drar vayebel.").out.join(" "), "zazozon drar vayebel.");

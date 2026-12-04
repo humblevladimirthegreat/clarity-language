@@ -53,6 +53,12 @@ describe("numberStemToSpeech", () => {
     assert.equal(numberWordToSpeech(parseWord("g+e")), "grawal");
   });
 
+  it("expands a counted hyperbole, its mantissa before the bare wa / wu (special-values.md#hyperbole)", () => {
+    assert.equal(numberWordToSpeech(parseWord("g+3e")), "gragewal");
+    assert.equal(numberWordToSpeech(parseWord("g#12e-")), "grobadowul");
+    assert.equal(numberWordToSpeech(parseWord("g+1.1e")), "grabayebawal");
+  });
+
   it("expands g+0e-1 to grawubayamol", () => {
     assert.equal(numberWordToSpeech(parseWord("g+0e-1")), "grawubayamol");
   });
