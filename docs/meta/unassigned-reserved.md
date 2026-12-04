@@ -133,7 +133,7 @@ Source: [joins.md](/joins), [verb-and-stance-joins.md](/verb-and-stance-joins#st
 - **open:** No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only. For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`). Spellings: `zazozon vowurol thaer.`, `zazozon vowurol thuor.`, `thuar zazozon vowurol.`, `yel zazozon vowurol vaer.`, `yel zuar vowurol.`, `zazozon vowurol veruvol vaor.`, `zazozon vowurol xuar zalazun veruvol.`, `zuburol gaor buwedal.`, `zazozon vowurol haer.`, `zazozon vowurol huar.`; parser: `stackedJoinResume`. Row `stackedJoinResume`.
 <!-- /generated -->
 
-- **open:** a rank or route join (`e` / `ue` / `ae`) with a number as a threshold, and a SHARED continuum word. In a rank or route fence a number is one of the items, so a threshold reading is not guessable. Ranges use hooks and [rays](/open-ranges#rays).
+- **open:** a rank or route join (`e` / `ue` / `ae`) with a number as a threshold, and a SHARED continuum word. A number right after a rank or route join is a shared word that counts the list (`zodozel zogozel zel gragel vowurol.`, also after `zuel` and `zael`), so a threshold reading has no form. Ranges use hooks and [rays](/open-ranges#rays).
 - **closed (D-83):** a `/w/` word between a tie (`zoel` / `zoem`) and its adjective (`zazozon zalazun zoel wohalal gamahum.`). A tie has no gap to size ([comparatives.md](/comparatives#equatives)). Parser: `tieDegree`.
 
 ## Comparison bars

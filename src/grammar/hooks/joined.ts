@@ -86,6 +86,7 @@ export const grammar = {
       status: "open",
       note: "A named bounded set, or a named hook inside a word, has no job yet.",
       site: "hooked-joins.md#hooked-joins",
+      cite: { anchor: "hooked-joins.md#hooked-joins-endings", quote: "so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending, except `-n`: neither the join nor the hook takes it" },
       noWord: true,
       accept: ["zexual blohahal vezuvel."],
       reject: ["zoxuan blohahal vezuvel.", "zonxual blohahal vezuvel.", "zoxarl blohahal vezuvel."],
@@ -378,8 +379,6 @@ export const grammar = {
       { anchor: "hooked-joins.md#advanced-ageben-to-english", quote: "z-guard | v-walk | [h-amid-x-always | bl-storm]", why: "a practice answer gloss" },
       { anchor: "hooked-joins.md#advanced-ageben-to-english", quote: "*The guard always walks in the thick of the storm.*", why: "a practice answer in English" },
     ],
-    pending: [
-      { anchor: "hooked-joins.md#hooked-joins-endings", quote: "so it takes every [join ending](/joins#standalone-phrase) with its usual reading, under any hook ending", why: "the parser rejects the join's `-n` and the hook's `-n` in a hooked join (`reserved.hookedJoin.nEnding`, open): `zoxuan blohahal vezuvel.`, `zonxual blohahal vezuvel.`" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;
