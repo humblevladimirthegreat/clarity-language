@@ -32,7 +32,7 @@ The first section gives the word shape. The digitless bodies come next: they say
 ### Numeric prefixes (number + `x` + `ROOT`) {#numeric-derivation}
 <!-- Agent summary: Numeric prefix = PoS + number body + `x` + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x` exact, `mx` approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Count body `+N` / `-N` = how many parts, rank body `#N` = which rank; the count bodies on this page have one digit; a label body `_N` has the code's digits; marker `ra` for `+`, `ru` for `-`, `ro` for `#`, `re` for a label. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x` compound: `-l` everyday sense, `-m` abstract sense, `-n` name, `-r` resume. Plural `-x` last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 3 (src/grammar/numeric-prefixes.ts)
+rows: 2 (src/grammar/numeric-prefixes.ts)
 row word.xFamily.numeric | word | allowed
   slot: z|d|b|v|g|w|h|th|y|x
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:* seam:* ((ROOT:* x:*))* ROOT:* ending:* plural:*?
@@ -45,9 +45,6 @@ row numeric.approx | word | allowed
   also cites: numeric-derivation.md#numeric-derivation
   accept: zazozon dragemxezuyol vayebel.
   reject: zragelxezuyel vayebel.
-row numeric.body.markerVariantsUnruled | word | unruled
-  slot: *
-  accept: zrudodoxezuyol vayebel.
 -->
 
 English often names a *kind of thing* with a number idea built in (*essence of love*, *a three-part dialogue*, *a quasi-friend*, *sample #1*). In Ageben you write the role letter, a number body, **`x`**, then the content root and its ending. The number body has no role letter and no ending of its own: the role letter and one [word ending](/word-endings) belong to the whole word, and you can use that word in any role. (cue: the hyphen in *tri-dialogue*)
@@ -508,7 +505,7 @@ rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
   slot: *
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#label-code-sense
+  also cites: numeric-derivation.md#label-code-sense, more-numeric-prefixes.md#longer-part-count, more-numeric-prefixes.md#longer-part-count
   accept: zrexubewal vayebel.
 row numeric.body.codeLetters | word | allowed
   slot: *
@@ -559,11 +556,12 @@ rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
   slot: *
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#hyperbole-sense, more-numeric-prefixes.md#part-count-with-exponent
+  also cites: numeric-derivation.md#hyperbole-sense, more-numeric-prefixes.md#part-count-with-exponent, more-numeric-prefixes.md#longer-part-count
   accept: zrabawaxazulam vayebel.
 row numeric.body.hyperboleMinus | word | allowed
   slot: *
   reads: label | key xFamily:numeric
+  also cites: more-numeric-prefixes.md#longer-part-count
   accept: zrubawaxazulam vayebel.
 -->
 

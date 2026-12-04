@@ -25,7 +25,7 @@ The first three sections are about how many parts a kind has: a count with more 
 ### A longer count of parts {#longer-part-count}
 <!-- Agent summary: A number body before `x` takes as many digits as a free number: still a kind (how many parts), not a count of things. Several digits: `+12xROOT` = `ra` + `ba` `do` (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye` after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the` where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. The other bodies take a longer number too. Minus = still the privative, with several digits, a decimal or groups: `-12xROOT` (`zazozon drubadoxezuyol vayebel.` a dialogue without a twelve-part structure); free `-12` after a noun is a fraction. Hyperbole: a mantissa of several digits or a decimal, on any of its markers; it counts the gazillions: `+12exROOT` (`zrabadowaxazulam` a twelve-gazillion mess). Label: fields with `the` as in a free code, of any length (`_12,3xROOT`, `zrebadothegexohahal` house 12-3), or a decimal point `ye` (`_101.9xROOT`, `zrebamobayenaxarowel` station 101.9). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 3 (src/grammar/numeric-prefixes.ts)
+rows: 4 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
   slot: *
   reads: label | key xFamily:numeric
@@ -39,6 +39,11 @@ row numeric.body.groups | word | allowed
   reads: label | key xFamily:numeric
   accept: zragethemomomoxezuyol vayebel.
   reject: zragethegexezuyol vayebel. (thousandsGroup)
+row numeric.body.privativeLong | word | allowed
+  slot: *
+  reads: label | key xFamily:numeric
+  also cites: more-numeric-prefixes.md#longer-part-count, more-numeric-prefixes.md#part-count-with-exponent
+  accept: zrudodoxezuyol vayebel.
 -->
 
 English can give a kind a part count of any size (*a twelve-part dialogue*, *a 3,000-piece puzzle*). The body `+N` you know says [how many parts the kind has](numeric-derivation.md#scalar-digit-morphs-n-n) with one digit, as in `zragexezuyol`, *a three-part dialogue*. A number body before the `x` takes as many digits as a free number does. The word still says what kind the thing is, and it counts nothing in the sentence.
