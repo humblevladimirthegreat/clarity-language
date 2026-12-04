@@ -14,7 +14,7 @@ Sections named by data:
 - #instead-el: 1 construction home
 - #except-ul: 1 construction home
 - #closed-and-open-endings: 3 construction homes
-- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter rows, 2 interpreter classes, 1 discourse slot cell, 4 grammar row cites (src/grammar/)
+- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter rows, 2 interpreter classes, 1 discourse slot cell, 13 grammar row cites (src/grammar/)
 - #extra-noun: 2 canonical choices, 5 grammar row cites (src/grammar/)
 - #since: 1 rejection, 4 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)

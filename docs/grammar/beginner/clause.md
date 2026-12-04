@@ -8,7 +8,7 @@ Page shape read by code:
 Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter rows, 4 interpreter classes
 - #direct-object-d: 2 construction homes
-- #adjectives-ɡ: 2 construction homes, 1 interpreter row, 1 interpreter class
+- #adjectives-ɡ: 2 construction homes, 1 interpreter row, 1 interpreter class, 1 grammar row cite (src/grammar/)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter row, 1 interpreter class
 - #adverbs-h: 3 construction homes, 1 interpreter row, 1 interpreter class, 9 canonical choices
 - #stance-th: 7 canonical choices
