@@ -149,6 +149,15 @@ Source: [bars.md](/bars#bars)
 
 Source: [relations.md](/relations)
 
+<!-- generated:unassigned-rows knowing -->
+- **closed ([D-10](design-decisions.md)):** Spellings: `zazozon thevum blugorum gragel vowurol.`; parser: `channelOffsetSign`. Row `channelOffsetSign`.
+- **closed ([D-10](design-decisions.md)):** Spellings: `zazozon thugem blugorum grugel vowurol.`, `zazozon thugem blazurom grabal vowurol.`; parser: `channelOffsetSign`. Row `channelOffsetSign.live`.
+- **closed ([D-10](design-decisions.md)):** Spellings: `zuwen thagom blazurom grubal vudurul.`, `zuwen thagom blazurom grugel vudurul.`; parser: `channelOffsetSign`. Row `channelOffsetSign.plan`.
+- **open:** After a channel the number is the offset, a signed time measure; a rank counts no time from now. Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`). Spellings: `zazozon thebam blrol vowurol.`, `zazozon thebam blrogel vowurol.`, `zazozon thevum blruol vowurol.`, `zazozon thevum blrol zol guzemel.`; parser: `channelRankOffset`. Row `channelRankOffset`.
+- **open:** After PLAN the number is the offset, a signed time measure; a rank counts no time from now. Use a signed time measure (`blazurom grabal`); a label (`bl_#22,7`) stays. Spellings: `zuwen thagom blrol vudurul.`; parser: `channelRankOffset`. Row `channelRankOffset.plan`.
+- **closed ([D-10](design-decisions.md)):** Spellings: `zazozon vowurol harum blazurom grabal.`, `zazozon vowurol habam blazurom grugel.`; parser: `hingeOffsetWarrant`. Row `hingeOffsetWarrant`.
+<!-- /generated -->
+
 - **open:** a rank number in `/b/` right after a channel word or PLAN (`zazozon thebam blrol vowurol.`, `zazozon thebam blrogel vowurol.`, `zazozon thevum blruol vowurol.`, as a bar `zazozon thevum blrol zol guzemel.`). After a channel the number is the offset, a signed time measure ([dated-channel.md](/dated-channel#counting-from-now)); a rank counts no time from now. A label (`blrel`, `bl_#22,7`), a measure (`blugorum grugel`), and any number after an as-of word (`henam blrogel`) stay. Parser: `channelRankOffset`.
 - **open:** likeness on `/w/` with no `/b/` model (`wewem gelazem`). With no model there is nothing to be as big as; *alike in size* would have to guess the model from context. Parser: `likenessIntroduceModel`.
 - **closed (D-34):** a social tie on `/h/` (`hamayam blazozon` *as a friend of Azozon*).
@@ -330,6 +339,12 @@ Source: [predication.md](/predication)
 
 Source: [causation.md](/because-and-iff#choosing-a-hinge), [relations.md](/relations), [dependents.md](/dependents#dependent-clauses), [knowing.md](/residue-and-former#residue)
 
+<!-- generated:unassigned-rows knowing -->
+- **closed ([D-85](design-decisions.md)):** Spellings: `zazozon wohevem yamul.`, `zalazun wohevem vudurum.`; parser: `unpickedHost`. Row `unpickedHost`.
+- **closed ([D-87](design-decisions.md)):** Spellings: `zahelan wohevem thomal vagamul.`, `zahelan wohevem thomar vagamul.`; parser: `unpickedEnding`. Row `unpickedEnding`.
+- **closed ([D-86](design-decisions.md)):** Spellings: `zalazun wohevem welazem gonumul.`, `zalazun wohevem gonumum.`; parser: `unpickedContent`. Row `unpickedContent`.
+<!-- /generated -->
+
 An **-r** grade on a closed root without its own **-r** would take away the live whole-stem resume ([design-decisions § Closed-root endings](design-decisions.md#closed-root-endings)). **-l** on a closed root follows its family. On words that take a B (hooks, same-role words, clause hinges) it is the closed ending, *B is the whole of it*, except *because* (`thahul`, *broke a norm*). It is *strongest* on *exactly like* (`hewel`), and the settled end of the [settled-to-passing scale](/knowing#settled-to-passing) on the phasals and channels (`havel`, `ubol`).
 
 - **closed (closed-root -r):** clause-hinge **-r** as a grade on *iff* (`ewu`), *although* (`eze`), *while* (`ero`), *before* (`aba`), *after* (`ala`), *until* / *by* (`aru`), and the result hinge (`aho`).
@@ -362,6 +377,10 @@ Source: [dependents.md](/sentence-linkers#sentence-linkers)
 ## Turn words (`/y/`)
 
 Source: [speech-moves.md](/firm-soft#firm-or-soft-act), [stacked act words](/more-turn-words#stacked-acts), [describing a call or reaction](/more-turn-words#describe-turn-word), [questions.md](/polar-inventory#polar-endings)
+
+<!-- generated:unassigned-rows knowing -->
+- **closed ([D-77](design-decisions.md)):** Leave MAY off a command and give the command as it is (`yol vowurol.`). Spellings: `yol thomam vowurol.`, `yol thomal vowurol.`, `yol thomar vowurol.`, `yom thomam vowurol.`, `yur thomam vowurol.`; parser: `directiveMay`. Row `directiveMay`.
+<!-- /generated -->
 
 - **closed (closed-root endings):** act and polar series with **-n** (`yan` / `yen` / `yon` / `yun`, `yaon` / …). On `/y/`, **-n** calls someone. Parser: `turnSeriesCall`.
 - **closed (D-59):** a third opening act word (`yul yul yul`), and anything between two [stacked act words](/more-turn-words#stacked-acts) (`yel al yol`).
@@ -399,6 +418,10 @@ Source: [sakes.md](/sakes)
 ## Role-letter structure
 
 Source: [clause.md](/clause)
+
+<!-- generated:unassigned-rows residue -->
+- **closed ([D-76](design-decisions.md)):** NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`). Spellings: `zazozon helom vowurol.`, `zazozon helol vowurol.`, `zazozon helor vowurol.`; parser: `retiredNotYet`. Row `retiredNotYet`.
+<!-- /generated -->
 
 - **open:** a `gl-` adjective with no noun after it (`zazozon globulol.`, `zazozon dedavol globulol vayebel.`). It describes the next noun, and there is none; an adjective on the noun before it is a plain `/ɡ/` word. Parser: `glNoNoun`.
 - **open:** a `bl-` word with no `/ɡ/`, `/h/`, or `/th/` host right before it (`zazozon varal blazozon.`). It completes the word before it, and that word names no relation; the recipient is a plain `/b/`. Parser: `blNoHost`.
