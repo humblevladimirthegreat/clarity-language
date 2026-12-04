@@ -31,7 +31,7 @@ function planWith(phases: number, prefix = "P"): string {
 
 function queueOf(ids: string[], extra: Partial<Queue["settings"]> = {}): Queue {
   return {
-    settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1.5, ...extra },
+    settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, ...extra },
     tickets: ids.map((id) => ({ id, proposal: `${id}-proposal.md`, status: "todo" as const })),
   };
 }
@@ -52,14 +52,14 @@ describe("run-queue state", () => {
   });
 
   it("budgets the planner to the room under the ceiling, or a fresh window when not one phase fits", () => {
-    assert.deepEqual(plannerBudget(50, { phasePrice: 1.5, ceiling: 98 }), { maxPhases: 32, fresh: false });
-    assert.deepEqual(plannerBudget(97, { phasePrice: 1.5, ceiling: 98 }), { maxPhases: 65, fresh: true });
-    assert.deepEqual(plannerBudget(40, { phasePrice: 1.5, ceiling: 45 }), { maxPhases: 3, fresh: false });
+    assert.deepEqual(plannerBudget(50, { phasePrice: 1, ceiling: 98 }), { maxPhases: 48, fresh: false });
+    assert.deepEqual(plannerBudget(97.5, { phasePrice: 1, ceiling: 98 }), { maxPhases: 98, fresh: true });
+    assert.deepEqual(plannerBudget(40, { phasePrice: 1, ceiling: 45 }), { maxPhases: 5, fresh: false });
   });
 
   it("checks a whole plan's budget as phases times the phase price", () => {
-    assert.deepEqual(planBudgetCheck(80, 12, { phasePrice: 1.5, ceiling: 98 }), { fits: true, forecast: 18 });
-    assert.deepEqual(planBudgetCheck(80, 13, { phasePrice: 1.5, ceiling: 98 }), { fits: false, forecast: 19.5, room: 12 });
+    assert.deepEqual(planBudgetCheck(80, 18, { phasePrice: 1, ceiling: 98 }), { fits: true, forecast: 18 });
+    assert.deepEqual(planBudgetCheck(80, 19, { phasePrice: 1, ceiling: 98 }), { fits: false, forecast: 19, room: 18 });
   });
 
   it("forecasts a phase from this run's unit costs first, then earlier tickets', else 1 point", () => {
@@ -219,7 +219,7 @@ describe("run-queue loop", () => {
       w.agents.map((a) => a.role),
       ["planner", "plan-checker", "retro"],
     );
-    assert.match(w.agents[0]!.prompt, /at most 58 phases/);
+    assert.match(w.agents[0]!.prompt, /at most 88 phases/);
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha [skip-cd] run/alpha"));
   });
 
@@ -240,8 +240,8 @@ describe("run-queue loop", () => {
 
   it("trims a plan that does not fit once, then runs the part that does", async () => {
     const w = world(queueOf(["alpha"]), { planPhases: 3 });
-    // Planning sees 10%; by the plan budget check other work has taken the window to 95%: room for 2 phases, not 3.
-    w.usage = [10, 95, 95, 95, 95, 97.5];
+    // Planning sees 10%; by the plan budget check other work has taken the window to 96%: room for 2 phases, not 3.
+    w.usage = [10, 96, 96, 96, 96, 97.5];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const [alpha, rest] = w.queue().tickets;
     assert.equal(rest!.id, "alpha-rest");
@@ -257,7 +257,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     let ticket = w.queue().tickets[0]!;
     assert.equal(ticket.status, "planned");
-    assert.match(ticket.stop!.reason, /^window: 2 phase\(s\) forecast at 3 points/);
+    assert.match(ticket.stop!.reason, /^window: 2 phase\(s\) forecast at 2 points/);
     assert.match(w.agents[0]!.prompt, /plan for a fresh window/);
     assert.deepEqual(w.phases, []);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a stopped ticket waits for --resume");
@@ -270,7 +270,7 @@ describe("run-queue loop", () => {
 
   it("--ceiling overrides the queue file's ceiling", async () => {
     const w = world(queueOf(["alpha"], { ceiling: 98 }));
-    w.usage = [49];
+    w.usage = [49.5];
     assert.equal(await new QueueRun(w.deps, { resume: false, ceiling: 50 }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 50%/);
   });
@@ -347,7 +347,7 @@ describe("run-queue loop", () => {
 
   it("--ceiling and the ceiling in the queue file both apply", async () => {
     const w = world(queueOf(["alpha"], { ceiling: 40 }));
-    w.usage = [39];
+    w.usage = [39.5];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(w.queue().tickets[0]!.stop!.reason, /ceiling 40%/);
   });
@@ -397,7 +397,7 @@ describe("run-queue prompts", () => {
   const args = {
     queueFile: "q.json",
     previous: null,
-    settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, phasePrice: 1.5, ceiling: 98 },
+    settings: { standingRequest: { date: "2026-12-04", text: "plan and run every ticket" }, phasePrice: 1, ceiling: 98 },
     ask: { mode: "plan" as const, maxPhases: 3, fresh: false },
     cwd: "/wt",
     result: "/wt/r.json",

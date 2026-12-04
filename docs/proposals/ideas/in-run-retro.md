@@ -17,7 +17,7 @@ After each phase, after its phase budget check, the runner (the session or the q
 - a worker reached its 40-call reminder having written nothing (the hook-fire log)
 - a hook fired more than about 5 times in the phase
 - a transcript has a gap of more than 5 minutes (the token report's last section)
-- the phase cost more than about 1.5 times the forecast's phase price
+- the phase cost more than about 1 times the forecast's phase price
 
 The retro and applier work as they do at the end of a run, with three differences:
 
