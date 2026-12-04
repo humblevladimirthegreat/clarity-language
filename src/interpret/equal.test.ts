@@ -126,6 +126,14 @@ describe("sameReadings: frames, islands and pronouns", () => {
     assert.equal(verdict(EVERY, SINGLE), "different");
   });
 
+  it("a carried holder compares as a written one (holder.md#naming-a-holder)", () => {
+    const held = "zalazun theyomazozon vudurul.";
+    const same = (a: string, b: string): string => sameReadings(a, b, tables).verdict;
+    assert.equal(same(`${held} zalazun theyomazozon vezuvel.`, `${held} zalazun vezuvel.`), "same");
+    assert.equal(same(`${held} zalazun theyom vezuvel.`, `${held} zalazun vezuvel.`), "different");
+    assert.equal(same(`${held} yal zalazun vezuvel.`, `${held} zalazun vezuvel.`), "different");
+  });
+
   it("the omitted act word brings the order `yal` would", () => {
     assert.equal(verdict("z-dog | v-walk | th-not", "y-statement | z-dog | v-walk | th-not"), "same");
     assert.equal(verdict("th-concern | z-dog | th-doubt | v-walk", "y-statement | th-concern | z-dog | th-doubt | v-walk"), "same");

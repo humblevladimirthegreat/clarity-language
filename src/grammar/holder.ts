@@ -68,6 +68,7 @@ export const grammar = {
         ["zazozon vezuyol thawethom theyomazozon.", "zazozon vezuyol theyomazozon thawethom."],
         ["xazozon theyomalen zalazun vudurul.", "xazozon zalazun theyomalen vudurul."],
         ["zalazun thomam theyomazozon vudurul.", "zalazun theyomazozon thomam vudurul."],
+        ["zalazun theyomazozon vudurul. zalazun theyomazozon vezuvel.", "zalazun theyomazozon vudurul. zalazun vezuvel."],
       ],
       differ: [
         ["zalazun theyomazozon vudurul.", "zalazun theyom vudurul."],

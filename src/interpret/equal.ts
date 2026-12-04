@@ -120,6 +120,8 @@ class Canon {
   private readonly sentenceOf = new Map<object, number>();
   private readonly frames = new Map<MeaningFrame, Json>();
   private readonly inProgress = new Set<object>();
+  /** Each frame's reading, so a carried frame finds the order its source gives it. */
+  private readonly ownerOf = new Map<MeaningFrame, MeaningReading>();
   readonly unordered: UnorderedPair[] = [];
 
   constructor(views: MeaningReading[]) {
@@ -131,23 +133,28 @@ class Canon {
     if (value === null || typeof value !== "object" || seen.has(value)) return;
     seen.add(value);
     if (!this.sentenceOf.has(value)) this.sentenceOf.set(value, sentence);
+    const reading = value as Partial<MeaningReading>;
+    if (reading.claim && Array.isArray(reading.frames) && Array.isArray(reading.order)) for (const frame of reading.frames) this.ownerOf.set(frame, reading as MeaningReading);
     for (const [key, child] of Object.entries(value)) if (!ELSEWHERE.has(key)) this.index(child, sentence, seen);
   }
 
   /** A reading: frames, details and links as multisets, roles by letter, frame order by canonical frame. */
   reading(view: MeaningReading, sentence: boolean): Json {
-    const frames = view.frames.map((f) => this.frame(f));
+    const carried = this.carried(view);
+    const all = [...view.frames, ...carried.frames];
+    const frames = all.map((f) => this.frame(f));
     const at = (index: number): Json => frames[index]!;
     // An entry over a denial on a term (`termOrder`, interpreter.md#polarity) follows from the frames and the claim alone
     // (rule 2), which compare already, so it is left out: the act sits over it written or omitted, and a clause join's
     // denial compares as its member's.
-    const order: Json[] = view.order.map((o) => ({ over: at(o.over), under: at(o.under), kind: o.kind }));
-    const unordered: Json[] = view.unordered.map(([x, y]) => multiset([at(x), at(y)]));
-    for (const [x, y] of view.unordered) this.unordered.push({ first: stringify(at(x)), second: stringify(at(y)) });
+    const order: Json[] = [...view.order, ...carried.order].map((o) => ({ over: at(o.over), under: at(o.under), kind: o.kind }));
+    const pairs = [...view.unordered, ...carried.unordered];
+    const unordered: Json[] = pairs.map(([x, y]) => multiset([at(x), at(y)]));
+    for (const [x, y] of pairs) this.unordered.push({ first: stringify(at(x)), second: stringify(at(y)) });
     // The omitted act word: a sentence with no force frame takes the statement act, with the order `yal` would bring.
-    if (sentence && !view.frames.some((f) => f.family === "force")) {
+    if (sentence && !all.some((f) => f.family === "force")) {
       const act: Json = { family: STATEMENT_ACT.family, key: STATEMENT_ACT.key, values: { ...STATEMENT_ACT.values } };
-      view.frames.forEach((frame, index) => {
+      all.forEach((frame, index) => {
         const placed = actOrder(frame);
         if (placed === "over") order.push({ over: act, under: at(index), kind: actKind(frame) });
         if (placed === "under") order.push({ over: at(index), under: act, kind: actKind(frame) });
@@ -170,9 +177,38 @@ class Canon {
         details: this.details(claim.details),
         clauses: claim.clauses ? this.term(claim.clauses) : undefined,
       },
-      links: multiset(view.links.filter((l) => l.kind !== "anaphor").map((l) => this.link(l))),
+      links: multiset(view.links.filter((l) => l.kind !== "anaphor" && !carried.links.has(l)).map((l) => this.link(l))),
       unread: view.unread,
     };
+  }
+
+  /**
+   * A carried holder compares as a written one (holder.md#naming-a-holder: "After a holder, your bare claims go on giving
+   * that person's view"). On a reading with a `carry:holder` link, each carried frame with no attitude of the reading's
+   * own over it (no `coveredBy`) joins its frames, after them, with the order and unordered pairs its source reading
+   * gives it against the other frames carried with it, and its link is left out. Indices are into the reading's frames
+   * followed by the carried ones.
+   */
+  private carried(view: MeaningReading): { frames: MeaningFrame[]; order: MeaningReading["order"]; unordered: MeaningReading["unordered"]; links: Set<MeaningLink> } {
+    const none = { frames: [], order: [], unordered: [], links: new Set<MeaningLink>() };
+    if (!view.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder")) return none;
+    const links = view.links.filter((l) => l.kind === "carriedFrame" && l.frame && !l.coveredBy?.length);
+    const frames = links.map((l) => l.frame!);
+    const index = new Map(frames.map((frame, at) => [frame, view.frames.length + at]));
+    const order: MeaningReading["order"] = [];
+    const unordered: MeaningReading["unordered"] = [];
+    for (const source of new Set(frames.flatMap((frame) => this.ownerOf.get(frame) ?? []))) {
+      const place = (at: number): number | undefined => index.get(source.frames[at]!);
+      for (const o of source.order) {
+        const [over, under] = [place(o.over), place(o.under)];
+        if (over !== undefined && under !== undefined) order.push({ over, under, kind: o.kind });
+      }
+      for (const [x, y] of source.unordered) {
+        const [first, second] = [place(x), place(y)];
+        if (first !== undefined && second !== undefined) unordered.push([first, second]);
+      }
+    }
+    return { frames, order, unordered, links: new Set(links) };
   }
 
   private readings(views: MeaningReading[] | undefined, sentence: boolean): Json | undefined {
