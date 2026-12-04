@@ -38,3 +38,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - <plan> <YYYY-MM-DD>: <verdict>, <evidence>
 -->
+
+### OPT-001 Nudge once after 20 calls with no write
+
+- **Tier:** unattended
+- **Applied:** 2026-12-04, `291c6dcd`, `tips-from_grammar-tables-knowing-frames.md` #1
+- **Cause:** a worker read engine code for every item before writing any, reached its cap with nothing written, and its continuation read the same files again (P2 KN1, about 350k weighted tokens)
+- **Change:** `scripts/hooks/count-calls.mjs`, `scripts/hooks/count-calls.test.ts`
+- **Expected:** about 350k weighted tokens per run that has a rows unit surveying before it writes
+- **Watch:** `count-calls-idle` fires in the *Hook fires* section; after each fire, whether the worker writes an item within a few calls, and whether any worker still hits the 40-call cap with nothing written
+- **Harm:** a survey or read-heavy worker that stops early on the nudge with nothing worth reporting and needs a continuation it would not have needed
+- **Status:** trial
+- **Runs:**
