@@ -313,3 +313,35 @@ describe("ask: a NOTIONAL question's supposition link (D1, reader-solver boundar
     assert.deepEqual(ask(question("y-question | z-Azozon | th-NOTIONAL | v-walk"), said).map((m) => m.entry?.at), [0, 1]);
   });
 });
+
+describe("ask: discourse hooks (discourse-hooks.md#discourse)", () => {
+  /** The turns as written, one speaker. */
+  const written = (...texts: string[]): Turn[] => texts.map((text, at) => ({ speaker: "A", at, text }));
+  const at = (log: ReturnType<typeof buildLog>, text: string): string[] => ask(readQuestion(log, text, tables)[0]!, log).map((m) => m.reading.id);
+
+  it("a reading fits only a question under the same hook, or none on both sides", () => {
+    const hooked = buildLog(written("al zalazun vowurol."), tables);
+    assert.deepEqual(at(hooked, "yel zalazun vowurol."), []);
+    assert.deepEqual(at(hooked, "yel al zalazun vowurol."), ["t:0.0"]);
+    assert.deepEqual(at(hooked, "yel el zalazun vowurol."), []);
+    const plain = buildLog(written("zalazun vowurol."), tables);
+    assert.deepEqual(at(plain, "yel al zalazun vowurol."), []);
+    assert.deepEqual(at(plain, "yel zalazun vowurol."), ["t:0.0"]);
+  });
+
+  it("a run of hooks compares in text order: `er al` is not `al er`", () => {
+    const run = buildLog(written("er al zalazun vowurol."), tables);
+    assert.deepEqual(at(run, "yel er al zalazun vowurol."), ["t:0.0"]);
+    assert.deepEqual(at(run, "yel al er zalazun vowurol."), []);
+  });
+
+  it("a later clause's hook is on that clause; a sentence's hook covers each clause in it", () => {
+    const later = buildLog(written("zazozon vowurol xam al zalazun vezuvel."), tables);
+    assert.deepEqual(at(later, "yel zazozon vowurol."), ["t:0.0/m0"]);
+    assert.deepEqual(at(later, "yel zalazun vezuvel."), []);
+    assert.deepEqual(at(later, "yel al zalazun vezuvel."), ["t:0.0/m1"]);
+    const front = buildLog(written("al zazozon vowurol xam zalazun vezuvel."), tables);
+    assert.deepEqual(at(front, "yel zazozon vowurol."), []);
+    assert.deepEqual(at(front, "yel al zazozon vowurol."), ["t:0.0/m0"]);
+  });
+});

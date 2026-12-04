@@ -8,6 +8,9 @@
  * excludes still passes, with its standing on the path: the matcher never decides that a framed claim holds; that is
  * the host's verdict.
  *
+ * A discourse hook is a link, not a frame, but it changes what is said (discourse-hooks.md#discourse): a reading matches
+ * only a question under the same hooks, in the same order, or none on both sides (`sameHooks`).
+ *
  * Read the question against the log with `readQuestion` (log.ts), so its pronouns bind to the log's terms.
  */
 import { entryOf, speakerId, turnPersons, youOf, type Log, type LogEntry } from "./log.js";
@@ -131,6 +134,26 @@ function carries(question: Reading, path: FramePath, filter: Frame, options: Mat
   );
 }
 
+/**
+ * The discourse hooks over a reading (discourse-hooks.md#discourse; the `hook` rows' `compare: "bySpelling"`), each by its
+ * word: those of every reading on the path, outermost first, each reading's in text order. A sentence's hooks are on
+ * the reading of the whole sentence, so they cover each clause in it; a later clause's own hooks are on that clause.
+ */
+const hooksOf = (readings: readonly Reading[]): string[] =>
+  readings.flatMap((r) => r.links.filter((l) => l.kind === "discourse").map((l) => l.words.map((w) => w.raw).join(" ")));
+
+/**
+ * A reading fits a question only under the same discourse hooks in the same order (`er al` and `al er` differ,
+ * discourse-hooks.md#discourse-placements), or none on both sides: `al zalazun vowurol.` (*Also, Alazun walks.*) does not
+ * answer `yel zalazun vowurol.`, and `yel al zalazun vowurol.` does. A hook is a link, never on the frame path, so
+ * no verdict could tell a hooked match from a plain one: the question finds no match.
+ */
+function sameHooks(question: Reading, path: FramePath): boolean {
+  const want = hooksOf([question]);
+  const have = hooksOf(path.readings);
+  return want.length === have.length && want.every((h, i) => h === have[i]);
+}
+
 export type AskOptions = {
   /**
    * Who asks, as the log names speakers. A speaker term in the question then fits only a reading said by the asker
@@ -163,6 +186,7 @@ export function ask<E>(question: Reading, log: Log, host: Host<E> = {}, ask: Ask
     if (!binding) continue;
     const path = withIslands(withListFrames(framePath(reading, tree), binding.listFrames, reading), binding.islands);
     if (!filters.every((f) => carries(question, path, f, options, supposedBy(question, f)))) continue;
+    if (!sameHooks(question, path)) continue;
     out.push({ reading, ...(entry ? { entry } : {}), binding, path, unsettled: path.unsettled, switches: binding.switches });
   }
   return out;

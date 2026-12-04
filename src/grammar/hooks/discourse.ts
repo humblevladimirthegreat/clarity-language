@@ -340,12 +340,16 @@ export const grammar = {
     // holds what eleven members share (the claim kept); `ar`, `or` and `er` point to the sentence before
     // (`reads.toByMember`). The five written out under their member row's id point there too and withdraw or except it.
     // Each two members read differently (`{other}`): the job comes from the member.
+    // The matcher compares the hooks over a reading by their words, in text order, each row's own and the five written
+    // out alike: a reading fits a question only under the same hooks, or none on both sides (`sameHooks`,
+    // src/interpret/ask.ts), so `al zalazun vowurol.` does not answer `yel zalazun vowurol.`.
     {
       id: "hook",
       shape: "word",
       slots: [{ set: "closed.discourseHook" }],
       eachMember: true,
       reach: "none",
+      compare: "bySpelling",
       reads: {
         class: "link",
         edge: "edge:hook",
@@ -375,6 +379,7 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "closed.discourseHook", root: "el" }],
       reach: "priorSentence",
+      compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "replace", classKey: "edge:hook", to: "sentenceBefore" },
       solve: { takes: ["edge:hook"], rules: [], noRule: true, withdraws: ["on(@to)"] },
       status: "allowed",
@@ -387,6 +392,7 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "closed.discourseHook", root: "em" }],
       reach: "priorSentence",
+      compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "replaceOpen", classKey: "edge:hook", to: "sentenceBefore" },
       solve: { takes: ["edge:hook"], rules: [], noRule: true, withdraws: ["on(@to)"] },
       status: "allowed",
@@ -399,6 +405,7 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "closed.discourseHook", root: "ul" }],
       reach: "priorSentence",
+      compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "except", classKey: "edge:hook", to: "sentenceBefore" },
       solve: { fn: "excepted" },
       status: "allowed",
@@ -411,6 +418,7 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "closed.discourseHook", root: "um" }],
       reach: "priorSentence",
+      compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "exceptOpen", classKey: "edge:hook", to: "sentenceBefore" },
       solve: { fn: "excepted" },
       status: "allowed",
@@ -423,6 +431,7 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "closed.discourseHook", root: "ur" }],
       reach: "priorSentence",
+      compare: "bySpelling",
       reads: { class: "link", edge: "edge:hook", job: "dropLast", classKey: "edge:hook", to: "sentenceBefore" },
       solve: { takes: ["edge:hook"], rules: [], noRule: true, withdraws: ["on(@to)"] },
       status: "allowed",
