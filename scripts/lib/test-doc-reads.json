@@ -33,8 +33,12 @@
     "hash": "13cb8c7af1fd",
     "reads": []
   },
+  "scripts/brief.test.ts": {
+    "hash": "567b3c662401",
+    "reads": []
+  },
   "scripts/engine-diff.test.ts": {
-    "hash": "4a362755d1e1",
+    "hash": "9de8c84c17ad",
     "reads": []
   },
   "scripts/grammar-sets.test.ts": {
@@ -42,7 +46,7 @@
     "reads": []
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "a36d51aeea1e",
+    "hash": "98b17d58756d",
     "reads": []
   },
   "scripts/hooks/deny-prettier.test.ts": {
