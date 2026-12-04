@@ -1,6 +1,179 @@
 // The rows of universality.md and usually-vs-must.md: what the engines do today (filled in P3 of grammar-tables-knowing-frames).
+// A mood word on `/w/` grades only the next word (clause.md#adjective-detail-w, a `/w/` word before a noun or a verb is
+// that page's rule), so every row here reads `reach: "adjective"`. The class keys are in the `stance`, `residue` and
+// `notional` family rows' `forms` (knowing/core.ts, residue/core.ts). usually-vs-must.md has only pair ids, named by
+// the scope stage's pair rows; it is judged here.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/knowing/moods.ts",
+  constructions: [
+    // ---- the channels on `/w/` (universality.md#mood-on-one-adjective) ----
+    // One set row over `overlay.evidential`: `overlay.evum.w` … `overlay.aber.w`, 21 member rows.
+    {
+      id: "overlay.evidential.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.evidential" }],
+      eachMember: true,
+      memberId: "overlay.{member}.w",
+      reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:w", reach: "adjective" },
+      status: "allowed",
+      cite: [
+        {
+          anchor: "universality.md#mood-on-one-adjective",
+          quote: "When one applies only to a single `/ɡ/` adjective, put the same word on `/w/` right before that adjective instead, and it covers that adjective, not the rest of the sentence.",
+        },
+        { anchor: "universality.md#mood-on-one-adjective", quote: "The first five rows are the other channels: PATTERN, CLUES, DEDUCED, REPORTED and INTUITION." },
+      ],
+      accept: ["zazozon dahobal w{member} gerulol vayebel."],
+      reject: [],
+      // each member against every other, against the same word on `/th/`, and against the plain claim
+      differ: [
+        ["zazozon dahobal w{member} gerulol vayebel.", "zazozon dahobal w{other} gerulol vayebel."],
+        ["zazozon dahobal w{member} gerulol vayebel.", "zazozon th{member} dahobal gerulol vayebel."],
+        ["zazozon dahobal w{member} gerulol vayebel.", "zazozon dahobal gerulol vayebel."],
+      ],
+    },
+    // ---- RESIDUE and FORMER on `/w/` ----
+    {
+      id: "overlay.aram.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.residue", root: "aram" }],
+      reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:w", reach: "adjective" },
+      status: "allowed",
+      cite: { anchor: "universality.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" },
+      accept: ["zazozon waram gadamul vowurol.", "zazozon dahobal waram gerulol vayebel."],
+      reject: [],
+      differ: [
+        ["zazozon waram gadamul vowurol.", "zazozon haram gadamul vowurol."],
+        ["zazozon waram gadamul vowurol.", "zazozon gadamul vowurol."],
+      ],
+    },
+    {
+      id: "overlay.elam.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.formerClimate", root: "elam" }],
+      reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:w", reach: "adjective" },
+      status: "allowed",
+      cite: { anchor: "universality.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." },
+      accept: ["zazozon dahobal welam gerulol vayebel.", "zazozon welam gadamul vowurol."],
+      reject: [],
+      differ: [
+        ["zazozon dahobal welam gerulol vayebel.", "zazozon dahobal waram gerulol vayebel."],
+        ["zazozon dahobal welam gerulol vayebel.", "zazozon dahobal gerulol vayebel."],
+      ],
+    },
+    // ---- MAY on `/w/` ----
+    // One set row over `overlay.may`: `overlay.omam.w`, `overlay.omal.w`, `overlay.omar.w`.
+    {
+      id: "overlay.may.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.may" }],
+      eachMember: true,
+      memberId: "overlay.{member}.w",
+      reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:w", reach: "adjective" },
+      status: "allowed",
+      cite: [
+        { anchor: "universality.md#mood-on-one-adjective", quote: "As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess" },
+        { anchor: "universality.md#mood-on-one-adjective", quote: "To leave even that follow-up unsaid, put the unpicked marker `wohevem` right before `womam`:" },
+      ],
+      accept: ["zazozon dahobal w{member} gerulol vayebel."],
+      // only `womam` takes the unpicked marker (`unpickedEnding`, knowing/core.ts)
+      reject: [{ text: "zazozon dahobal wohevem womal gerulol vayebel.", rejection: "unpickedEnding" }],
+      differ: [
+        ["zazozon dahobal w{member} gerulol vayebel.", "zazozon dahobal w{other} gerulol vayebel."],
+        ["zazozon dahobal w{member} gerulol vayebel.", "zazozon dahobal gerulol vayebel."],
+      ],
+    },
+    // ---- NOTIONAL on `/w/` ----
+    // One set row over `overlay.notional`: `overlay.eyum.w`, `overlay.eyur.w`, `overlay.eyul.w`.
+    {
+      id: "overlay.notional.w",
+      shape: "word",
+      slots: [{ letters: ["w"], set: "overlay.notional" }],
+      eachMember: true,
+      memberId: "overlay.{member}.w",
+      reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:w", reach: "adjective" },
+      status: "allowed",
+      cite: { anchor: "universality.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." },
+      accept: ["zazozon dahobal w{member} gerulol vayebel."],
+      reject: [],
+      differ: [
+        ["zazozon dahobal w{member} gerulol vayebel.", "zazozon dahobal w{other} gerulol vayebel."],
+        ["zazozon dahobal w{member} gerulol vayebel.", "zazozon th{member} dahobal gerulol vayebel."],
+      ],
+    },
+  ],
+  prose: {
+    judged: ["universality.md", "usually-vs-must.md"],
+    noise: [
+      {
+        anchor: "universality.md#mood-on-one-adjective",
+        quote: "Only words about how you know or how things stand move to `/w/` this way",
+        why: "a reading claim: on `/w/` a plan, decision, try or want spelling reads as its root's ordinary word (`zazozon dahobal wagom gerulol vayebel.` → `[w-plan | g-red]`); no form is ruled out",
+      },
+      { anchor: "universality.md#mood-on-one-adjective", quote: "`wagom` is that ordinary word, and the sentence has no PLAN in it", why: "a reading claim; no form is ruled out" },
+      { anchor: "universality.md#advanced-pick-one", quote: "**`wugem`** colors only the adjective; a clause **`thugem`** would frame the whole seeing.", why: "a practice answer, a reading claim; no form is ruled out" },
+      { anchor: "universality.md#advanced-what-changes", quote: "Both channels sit on the adjective only", why: "a practice answer, a reading claim; no form is ruled out" },
+      {
+        anchor: "usually-vs-must.md#usually-vs-must",
+        quote: "a universal fence or restrictor says how far the claim reaches, and a channel before or after that word says how you know the whole claim or each case",
+        why: "the page's introduction, a reading claim; no form is ruled out",
+      },
+      { anchor: "usually-vs-must.md#usually-vs-must", quote: "`thewum` on a closed fence makes a definition, which needs no channel", why: "the page's introduction, a reading claim; leaving a channel out rules no form out" },
+      { anchor: "usually-vs-must.md#advanced-english-to-ageben", quote: "*Going by the few cases I have seen, Azozon always sits.*", why: "a practice prompt in English; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-english-to-ageben", quote: "th-PATTERN.weak | z-Azozon | h-always | v-sit", why: "a gloss (*always* is a restrictor's label); no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-english-to-ageben", quote: "z-Alazun | h-always.open | v-walk", why: "a gloss; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-ageben-to-english", quote: "z-Azozon | h-always.open | v-sit", why: "a gloss; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-ageben-to-english", quote: "*Every cat sleeps when it is sleepy; that is how it works.*", why: "a practice answer in English; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-pick-one", quote: "*Azozon always sits.*", why: "a practice prompt in English; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-pick-one", quote: "(no exceptions) `zazozon hual vehohel.` or `zazozon huam vehohel.`", why: "a practice prompt; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-pick-one", quote: "z-Azozon | h-always | v-sit", why: "a gloss; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-what-changes", quote: "z-Alazun | h-always.open | v-walk", why: "a gloss; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-what-changes", quote: "z-Alazun | h-always | v-walk", why: "a gloss; no form is ruled out" },
+      { anchor: "usually-vs-must.md#advanced-what-changes", quote: "**`hual`** claims no exceptions.", why: "a practice answer, a reading claim; no form is ruled out" },
+      { anchor: "usually-vs-must.md#general-claims", quote: "English *always*, *usually*, *every*, and *never* make a general claim.", why: "a note on English; no form is ruled out" },
+      { anchor: "usually-vs-must.md#general-claims", quote: "says *who* the claim covers", why: "a reading claim about the fence and the restrictor words; no form is ruled out" },
+      { anchor: "usually-vs-must.md#general-claims", quote: "No other word is needed for the claim itself.", why: "leaving a word out rules no form out" },
+      { anchor: "usually-vs-must.md#general-claims", quote: "When you aren't sure the claim has no exceptions, use `-m`", why: "advice on choosing an ending; no form is ruled out" },
+      { anchor: "usually-vs-must.md#general-claims", quote: "`zual gogozel` is *every cat*, with no exceptions", why: "a reading claim; no form is ruled out" },
+      { anchor: "usually-vs-must.md#general-claims", quote: "with `-l` you could show it, with `-m` you could describe it, and with `-r` you could only gesture at it", why: "a reading claim about the channel's ending (evidentiality.md's grade); no form is ruled out" },
+      { anchor: "usually-vs-must.md#general-claims", quote: "because you claim no exceptions on thin evidence", why: "advice on choosing a restrictor and a channel; no form is ruled out" },
+      { anchor: "usually-vs-must.md#general-claims", quote: "A deduction whose every step you could show takes `thanal`", why: "advice on choosing a channel; no form is ruled out" },
+      {
+        anchor: "usually-vs-must.md#general-claims",
+        quote: "Put the channel after the fence when you checked every member one by one",
+        why: "a reading claim, the text order of the stance family row's `textCites` with `binder` (knowing/core.ts); no form is ruled out",
+      },
+      {
+        anchor: "usually-vs-must.md#general-claims",
+        quote: "Put it first when you generalize from a pattern, a rule, or a deduction, which reaches cases you have never seen.",
+        why: "a reading claim, the text order of the stance family row's `textCites` with `binder` (knowing/core.ts); no form is ruled out",
+      },
+      { anchor: "usually-vs-must.md#general-claims", quote: "the *never* is one you both remember", why: "a reading claim about the holder; no form is ruled out" },
+      {
+        anchor: "usually-vs-must.md#general-claims",
+        quote: "The *by definition* row takes no channel, and the next section teaches it.",
+        why: "a note on the table's row; a channel on a definition is accepted (`thevum zual geyel gwozeduyol thewum blarl zeyer veduyol.`) and the page rules it out nowhere",
+      },
+      { anchor: "usually-vs-must.md#how-things-work", quote: "is *every cat sleeps when it is sleepy*", why: "a reading claim; no form is ruled out" },
+      { anchor: "usually-vs-must.md#how-things-work", quote: "every member of the kind has it", why: "a reading claim (`thewum` reads both ways); no form is ruled out" },
+      {
+        anchor: "usually-vs-must.md#how-things-work",
+        quote: "Write it on a closed fence with `thewum`, the hinge for *if and only if*",
+        why: "advice on writing a definition; `thewum` on an open fence is accepted (`zuam geyel gwozeduyol thewum blarl zeyer veduyol.`) and the page does not rule it out",
+      },
+      { anchor: "usually-vs-must.md#how-things-work", quote: "A definition needs no channel", why: "a channel is optional; leaving one out rules no form out" },
+      { anchor: "usually-vs-must.md#how-things-work", quote: "Swap in `thohem` and the claim runs one way only.", why: "a reading claim; no form is ruled out" },
+      {
+        anchor: "usually-vs-must.md#how-things-work",
+        quote: "For the whole generalization, put it first, before the fence and the hinge",
+        why: "a reading claim, the channel-over-hinge case of the stance family row (knowing/core.ts); no form is ruled out",
+      },
+      { anchor: "usually-vs-must.md#how-things-work", quote: "with no claim about now", why: "a reading claim about FORMER; no form is ruled out" },
+      { anchor: "usually-vs-must.md#how-things-work", quote: "*Every cat must sleep* as a rule someone sets is a", why: "a pointer to another page; no form is ruled out" },
+      { anchor: "usually-vs-must.md#how-things-work", quote: "*Maybe every cat sleeps* is", why: "a pointer to another page; no form is ruled out" },
+    ],
+    pending: [],
+  },
 } satisfies GrammarFile;
