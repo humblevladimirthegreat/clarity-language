@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * PreToolUse hook on Bash: deny a wait loop built on `pgrep -f`. Inside `while`, `until` or a
+ * PreToolUse hook on Bash: deny a wait loop built on `pgrep -f`. Inside `while`, `until`, `for` or a
  * `bash -c` / `sh -c` / `zsh -c`, the loop's own command line holds the pattern, so `pgrep -f`
  * matches the loop itself and it never ends before its timeout. Three such loops in one full run
  * held its critical path for about 21 minutes. Wired in .claude/settings.json; the worker rule is in
  * .claude/agents/worker.md (Working), the conductor's in .claude/agents/conductor.md.
  *
  * Denied: a command that runs `pgrep` with an `-f` flag (`-f`, `-af`, `-fl`, …) and also holds a
- * `while` or `until` loop or a `-c` shell. A lone `pgrep -f` check passes.
+ * `while`, `until` or `for` loop or a `-c` shell. A lone `pgrep -f` check passes.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
  * Any internal error lets the call run.
@@ -20,7 +20,7 @@ import { logFire } from "./fire-log.mjs";
 /** `pgrep` in command position with a short-flag cluster holding `f`, before its pattern. */
 const PGREP_F = /(?:^|[\s;&|(`$'"])pgrep(?:\s+-[a-zA-Z]+)*?\s+-[a-zA-Z]*f[a-zA-Z]*\b/;
 /** A loop keyword in command position, or a shell given its script with `-c`. */
-const LOOP = /(?:^|[\s;&|(`'"])(?:while|until)\s|(?:^|[\s;&|(`'"/])(?:ba|z|da)?sh\s+(?:-[a-zA-Z]+\s+)*-[a-zA-Z]*c\b/;
+const LOOP = /(?:^|[\s;&|(`'"])(?:while|until|for)\s|(?:^|[\s;&|(`'"/])(?:ba|z|da)?sh\s+(?:-[a-zA-Z]+\s+)*-[a-zA-Z]*c\b/;
 
 /** True when a shell command waits on `pgrep -f` inside a loop or a `-c` shell. */
 export function isSelfMatchingWait(command) {
