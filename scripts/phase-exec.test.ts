@@ -5,16 +5,17 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
 import { buildPrompt, claudeArgs, claudeEnv, parseArgs, recordEnd, recordStart, reportRel, resultLine, versionAtLeast } from "./phase-exec.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
 describe("phase-exec arguments", () => {
   it("takes a proposal by name, file name or path, and defaults to opus at high effort", () => {
-    for (const p of ["full-run-costs", "full-run-costs.md", "docs/proposals/in-progress/full-run-costs.md"]) {
+    for (const p of ["full-run-costs", "full-run-costs.md", `${PLANS_ACTIVE_DIR}/full-run-costs.md`]) {
       assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, model: "opus", effort: "high" });
     }
-    assert.equal(parseArgs(["docs/proposals/ready/tips-from_unsure-defaults.md", "1"]).name, "tips-from_unsure-defaults");
+    assert.equal(parseArgs([`${PLANS_READY_DIR}/tips-from_unsure-defaults.md`, "1"]).name, "tips-from_unsure-defaults");
   });
 
   it("--rest, --model and --effort, in any position", () => {

@@ -7,10 +7,11 @@
  * exception named for that `file:line`. A target is an id on the same page or `page.md#id` on
  * another; on the target page itself a retargeted link becomes a same-page `](#id)`.
  */
-import { sep } from "node:path";
+import { relative } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { applyMaps, pageKeyArg, pageKeyOf, resolveLinkPage } from "./link-rewrite.ts";
+import { isNoLinkPath } from "./plan-paths.ts";
 
 /** Where references go: a page key and an id on it. */
 export type Target = { page: string; id: string };
@@ -104,16 +105,14 @@ export type PageReference = {
   context: string;
 };
 
-const PROPOSALS = `${REPO_ROOT}${sep}docs${sep}proposals${sep}`;
-
 /**
  * Every reference in `text` to page key `page` (`feelings.md`, `claritish/feelings.md`), anchored
  * or not, by the scan of link-rewrite.ts: Markdown links in `.md` files resolve from `file`; bare
- * `a.md` / `a.md#id` refs key by their folder, and are skipped in proposals.
+ * `a.md` / `a.md#id` refs key by their folder, and are skipped in proposals and plans.
  */
 export function findPageReferences(text: string, file: string, page: string): PageReference[] {
   const markdown = file.endsWith(".md");
-  const bare = !file.startsWith(PROPOSALS);
+  const bare = !isNoLinkPath(relative(REPO_ROOT, file));
   const out: PageReference[] = [];
   text.split("\n").forEach((lineText, i) => {
     const found: { at: number; ref: PageReference }[] = [];

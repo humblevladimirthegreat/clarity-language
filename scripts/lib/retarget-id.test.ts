@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { applyHashMoves } from "./hash-rows.ts";
+import { IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT } from "./plan-paths.ts";
 import {
   findPageReferences,
   findReferences,
@@ -17,7 +18,8 @@ const PAGE = "thanks-and-sorry.md";
 const ON_PAGE = join(REPO_ROOT, "docs", "grammar", "beginner", PAGE);
 const OTHER = join(REPO_ROOT, "docs", "grammar", "beginner", "feelings.md");
 const CODE = join(REPO_ROOT, "src", "game", "x.ts");
-const PROPOSAL = join(REPO_ROOT, "docs", "proposals", "ideas", "x.md");
+const PROPOSAL = join(REPO_ROOT, IDEAS_DIR, "x.md");
+const PLANS = [join(REPO_ROOT, PLANS_ACTIVE_DIR, "x.md"), join(REPO_ROOT, PLANS_ROOT, "active", "x.md")];
 
 const OTHER_TEXT = [
   "See [thanks](/thanks-and-sorry#thanks-sorry).",
@@ -44,10 +46,11 @@ describe("findReferences", () => {
     assert.equal(findReferences(text, OTHER, PAGE, "thanks-sorry").length, 0);
   });
 
-  it("finds bare page.md#id refs in code, but not in proposals", () => {
+  it("finds bare page.md#id refs in code, but not in proposals or plans", () => {
     const text = 'source: "thanks-and-sorry.md#thanks-sorry",';
     assert.equal(findReferences(text, CODE, PAGE, "thanks-sorry")[0]!.linkTexts.length, 0);
     assert.equal(findReferences(text, PROPOSAL, PAGE, "thanks-sorry").length, 0);
+    for (const plan of PLANS) assert.equal(findReferences(text, plan, PAGE, "thanks-sorry").length, 0);
   });
 });
 

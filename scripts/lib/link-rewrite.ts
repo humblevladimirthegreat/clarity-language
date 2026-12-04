@@ -4,22 +4,22 @@
  * Covers docs (grammar pages, cheat sheets, Claritish `<!-- Source -->`, meta), src (constructions,
  * game `source`), scripts, data (overlay CSV, lexicon `core` column), AGENTS.md and README.md.
  * Markdown files get relative-link rewrites (`](a.md#x)`, `](/a#x)`, `](./a.html#x)`); every file
- * gets bare `a.md#x` refs. Proposals under docs/proposals get link rewrites only, so their records
- * of what moved (bare `a.md#x` in prose or backticks) stay as written.
+ * gets bare `a.md#x` refs. Proposals and plans (`NO_LINK_ROOTS` of plan-paths.ts) get link rewrites only, so
+ * their records of what moved (bare `a.md#x` in prose or backticks) stay as written.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { basename, join, relative } from "node:path";
 
 import { grammarFile, GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
 import { pageKeyOf, resolveLinkPage, rewriteAnchorRefs, rewriteMarkdownLinks } from "./peel-band.ts";
+import { isNoLinkPath, REJECTED_DIR } from "./plan-paths.ts";
 
 export { pageKeyOf, resolveLinkPage };
 
 const SCAN_DIRS = ["docs", "src", "scripts", "data"].map((dir) => join(REPO_ROOT, dir));
 const SCAN_FILES = ["AGENTS.md", "README.md"].map((name) => join(REPO_ROOT, name));
-const SKIP_DIRS = new Set(["node_modules", "public", "dist", "generated", "rejected"]);
+const SKIP_DIRS = new Set(["node_modules", "public", "dist", "generated", basename(REJECTED_DIR)]);
 const SKIP_PREFIX = /^(?:peel-band|peel-headings|move-heading|retarget-id|link-rewrite|hash-rows|heading-clusters)/;
-const PROPOSALS = `${join(REPO_ROOT, "docs", "proposals")}${sep}`;
 
 export type Change = { from: string; to: string };
 
@@ -67,7 +67,7 @@ export function applyMaps(
   const changes: Change[] = [];
   let next = text;
   if (markdown) next = rewriteMarkdownLinks(next, file, map, changes);
-  if (file.startsWith(PROPOSALS)) return { text: next, changes };
+  if (isNoLinkPath(relative(REPO_ROOT, file))) return { text: next, changes };
   const refs = rewriteAnchorRefs(next, map, markdown ? file : undefined);
   changes.push(...refs.changes);
   return { text: refs.text, changes };

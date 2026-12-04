@@ -1,7 +1,7 @@
 // Starts one phase executor of a full run as a top-level `claude -p` process, and waits for it.
 //
 // Run: npm run phase-exec -- <proposal> <phase> [--rest] [--model MODEL] [--effort LEVEL]
-//   <proposal>  the proposal's file name, with or without `.md`, or its path (it must exist under docs/proposals/)
+//   <proposal>  the proposal's file name, with or without `.md`, or its path (it must be a plan in a `PLAN_DIRS` folder of scripts/lib/plan-paths.ts)
 //   <phase>     the phase's name as the plan gives it: a number (`3`) or a label (`P5a`)
 //   --rest      the prompt says *the rest of phase N* (the phase was started before and stopped part way)
 //   --model     the executor's model (default opus)
@@ -24,10 +24,11 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { PLAN_DIRS, planFile } from "./lib/plan-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
@@ -146,11 +147,6 @@ export function resultLine(report: string, ok: boolean, exit: number, session: s
   return `phase-exec: ${ok ? "" : "FAIL report missing "}${report} exit ${exit} session ${session}`;
 }
 
-function proposalExists(name: string): boolean {
-  const root = join(REPO_ROOT, "docs", "proposals");
-  return ["in-progress", "ready", "ideas", "rejected"].some((dir) => existsSync(join(root, dir, `${name}.md`)));
-}
-
 async function main(): Promise<void> {
   let args: PhaseExecArgs;
   try {
@@ -159,8 +155,8 @@ async function main(): Promise<void> {
     console.error(`phase-exec: ${(e as Error).message}`);
     process.exit(2);
   }
-  if (!proposalExists(args.name)) {
-    console.error(`phase-exec: no proposal ${args.name}.md under docs/proposals/`);
+  if (!planFile(REPO_ROOT, args.name)) {
+    console.error(`phase-exec: no plan ${args.name}.md in ${PLAN_DIRS.map((dir) => `${dir}/`).join(" or ")}`);
     process.exit(2);
   }
   const version = spawnSync("claude", ["--version"], { encoding: "utf8" });
