@@ -308,6 +308,14 @@ export const grammar = {
     { over: "holder", under: "phase", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "residue", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     {
+      // A holder with NOTIONAL in its clause: the solver leaves the whole reading before any pair is looked up
+      // (`frames.notional && frames.holder`, a frame combination with no row).
+      over: "holder",
+      under: "notional",
+      rules: "noRow",
+      cite: { anchor: "notional.md#follow-up-endings-notional" },
+    },
+    {
       // The seam word over a frame the holder owns (the scope stage's seam cases): a channel's `via` is data beside the
       // view, which holds the frame under it as the holder's composesWith says; so is it beside another channel, and
       // beside an intention or a motive word, whose terms the holder's own pairs write.
@@ -342,6 +350,17 @@ export const grammar = {
       // composes, as the holder over a hinge does).
       over: { anyOf: ["stance.may"], seam: true },
       under: "hinge",
+      rules: "noRow",
+      cite: { anchor: "holder.md#what-the-holder-covers" },
+    },
+    {
+      // NOTIONAL as the seam word: the scope stage counts it a seam host (the notional family row's `seamHost`), but the
+      // parser takes no holder seam on it (`holderHost`), and with a holder elsewhere the solver leaves NOTIONAL with a
+      // holder, so none of these composes. Inert at run time: only a channel or MAY host is marked as the seam.
+      over: { anyOf: ["notional"], seam: true },
+      under: {
+        anyOf: ["mirative", "sake", "contrary", "say", "intention", "ability", "phase", "residue", "occasion", "binder"],
+      },
       rules: "noRow",
       cite: { anchor: "holder.md#what-the-holder-covers" },
     },
