@@ -170,22 +170,23 @@ export function planBudgetCheck(used: number, phases: number, settings: Limits):
 /** The per-phase limit of the phase budget check (docs/meta/procedures/runs.md#phase-budget-check). */
 export const PHASE_LIMIT = 99;
 
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+/** The cost of a unit over the finished phases given: their deltas summed over their units summed; 0 with none. */
+function pooledUnitCost(costs: PhaseCost[]): number {
+  const usable = costs.filter((c) => c.units > 0);
+  const units = usable.reduce((n, c) => n + c.units, 0);
+  return units ? usable.reduce((n, c) => n + c.delta, 0) / units : 0;
 }
 
 /**
- * The phase budget check's forecast for the next phase: its unit count times the median cost of a unit over the
- * finished phases given (this run's first, else the queue's earlier tickets'), plus a quarter; 1 point with no history.
+ * The phase budget check's forecast for the next phase: its unit count times the pooled cost of a unit, plus a
+ * quarter. The 7-day window reads in whole points, so one phase's delta is often 0; pooling evens that out as phases
+ * add up. The cost of a unit is this run's, else the queue's earlier tickets' when this run's is still 0; 1 point
+ * when both are 0, as with no history.
  */
 export function phaseForecast(units: number, runCosts: PhaseCost[], earlierCosts: PhaseCost[]): number {
-  const usable = (list: PhaseCost[]) => list.filter((c) => c.units > 0).map((c) => c.delta / c.units);
-  const own = usable(runCosts);
-  const perUnit = own.length ? own : usable(earlierCosts);
-  if (!perUnit.length) return 1;
-  return Math.max(units, 1) * median(perUnit) * 1.25;
+  const perUnit = pooledUnitCost(runCosts) || pooledUnitCost(earlierCosts);
+  if (perUnit <= 0) return 1;
+  return Math.max(units, 1) * perUnit * 1.25;
 }
 
 /** A number of 7-day window points to one decimal place. */

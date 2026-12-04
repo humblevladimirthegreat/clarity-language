@@ -71,7 +71,7 @@ The script commits only the queue file, alone, in the main checkout, at each cha
 Two limits apply, both on the account-wide 7-day window:
 
 - **The ceiling** (the run's `--ceiling`, or 98% with only `--plans`) caps whole plans. The planner's budget is the room under the ceiling, in phases: (ceiling − current use) ÷ phase price, rounded down. When the ticket's part does not fit, the planner plans the part that does and hands the rest back as a carryover ticket. Before the run, the plan budget check forecasts the plan as its phase count × the phase price; if current use plus that would pass the ceiling, the plan goes back to the planner once to be trimmed to the room left, the rest becoming a carryover ticket. When not even one phase fits, the planner still plans, for a fresh window (only a plan gives the forecast), and the queue then stops before the run, keeping the plan. Resume it once the window has room.
-- **The phase budget check** of [runs.md](runs.md#phase-budget-check) still runs before each phase: the phase's units × the median cost of a unit (this run's finished phases first, then the queue's earlier tickets'), plus a quarter, or 1 point with no history, must stay under 99%.
+- **The phase budget check** of [runs.md](runs.md#phase-budget-check) still runs before each phase: the phase's units × the pooled cost of a unit (the finished phases' deltas summed ÷ their units summed: this run's, or the queue's earlier tickets' while this run's still reads 0), plus a quarter, or 1 point when both read 0, must stay under 99%. The window reads in whole points, so a single phase often reads 0; pooling evens that out.
 
 ## The planner
 

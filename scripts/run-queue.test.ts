@@ -70,6 +70,15 @@ describe("run-queue state", () => {
     assert.equal(phaseForecast(2, [{ phase: "P1", units: 4, delta: 4 }], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
   });
 
+  it("pools whole-point deltas over units, and passes over a pool that reads 0", () => {
+    // 1 point over 4 + 4 units, not the median of 0 and 0.25.
+    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }, { phase: "P2", units: 4, delta: 1 }], []), 0.625);
+    // This run's phases read 0: the earlier tickets' pool stands in.
+    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 1 }, { phase: "P2", units: 2, delta: 0 }]), 1.25);
+    // Every pool reads 0: 1 point, as with no history.
+    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 0 }]), 1);
+  });
+
   it("sums a ticket's and a queue's usage, counting unmeasured steps apart", () => {
     const q = queueOf(["alpha", "beta", "gamma"]);
     q.tickets[0]!.spent = [{ step: "planning", points: 2 }, { step: "phase P1", points: 3.25 }];
@@ -213,7 +222,9 @@ function world(queue: Queue, opts: { planPhases?: number; carryover?: boolean } 
       w.phases.push(`${id}:${phase}${rest ? ":rest" : ""}`);
       const outcome = w.outcomes.shift() ?? "DONE";
       const names = planPhases(readFileSync(plan(cwd, id), "utf8")).map((p) => p.name);
+      // Like a conductor's consolidation: the last phase deletes the plan, any other drops its own bullet.
       if (outcome === "DONE" && phase === names[names.length - 1]) rmSync(plan(cwd, id));
+      else if (outcome === "DONE") writeFileSync(plan(cwd, id), readFileSync(plan(cwd, id), "utf8").replace(new RegExp(`^- \\*\\*${phase},.*\\n`, "m"), ""));
       const report = join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
       writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n- Inefficient: none\n`);

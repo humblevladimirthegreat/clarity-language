@@ -618,9 +618,11 @@ export class QueueRun {
       const now = planText(cwd, ticket.id);
       if (now === null) continue;
       const next = planPhases(now);
+      // Consolidation drops a finished phase from the list (conducting.md#consolidate): the next one is then the first left.
       const i = next.findIndex((p) => p.name === phase.name);
-      if (i < 0 || i + 1 >= next.length) this.stop(ticket, `phase ${phase.name} was the last, but the plan was not consolidated away`);
-      ticket.phase = next[i + 1]!.name;
+      const following = i < 0 ? next[0] : next[i + 1];
+      if (!following) this.stop(ticket, `phase ${phase.name} was the last, but the plan was not consolidated away`);
+      ticket.phase = following.name;
       this.save();
     }
   }
