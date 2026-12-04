@@ -127,7 +127,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     enforceWord(payload, tables);
     enforceStackedHookR(payload, tokens, i);
     enforceLooseIdentity(payload, tokens, i, tables);
-    enforceUnpicked(payload, tokens, i, tables.wordSlots);
+    enforceUnpicked(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);
   enforceLocks(markContext(tokens));
@@ -153,7 +153,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       const series = act?.family.kind === "joinMarker" ? act.family.series : undefined;
       const citable = series === "a" || series === "e" || series === "u";
       if (body.fragment && act && !citable) throw new ConstructionError("citationTurn", act.raw);
-      enforceOffsets(body.clause.units, directive);
+      enforceOffsets(body.clause.units, directive, tables);
       enforceHandDepthChannel(body.clause.units);
     }
     enforceForcePair(left);

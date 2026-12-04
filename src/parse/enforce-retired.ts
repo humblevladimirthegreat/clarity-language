@@ -8,8 +8,9 @@ import { ConstructionError } from "./enforce.js";
 import type { RejectionId } from "./constructions.js";
 import type { HUnit, LexWord } from "./types.js";
 
-// `retiredSomeone` (**-n** on the neutral root, D-69) is its grammar row's, through the predicate it names (enforce-rows.ts).
-type RetiredId = Exclude<Extract<RejectionId, `retired${string}`>, "retiredSomeone">;
+// `retiredSomeone` (**-n** on the neutral root, D-69) and `retiredChannelRoot` (the record and scroll roots on `/th/`, D-42)
+// are their grammar rows', through the predicates they name (enforce-rows.ts).
+type RetiredId = Exclude<Extract<RejectionId, `retired${string}`>, "retiredSomeone" | "retiredChannelRoot">;
 
 /** A retired shape: the decision that closed it, and the test on a word (with its one content root) or on an `/h/` unit. */
 type Retired = { decision: string } & (
@@ -18,11 +19,6 @@ type Retired = { decision: string } & (
 );
 
 export const RETIRED: Record<RetiredId, Retired> = {
-  // The record and scroll roots are no channel: a record is REPORTED, a tale NOTIONAL (evidentiality.md#evidentiality).
-  retiredChannelRoot: {
-    decision: "D-42",
-    word: (word, stemRoot) => word.pos === "th" && (stemRoot === CLOSED.record || stemRoot === CLOSED.scroll) && word.ending !== "n",
-  },
   // The green, no-entry and memo roots are no stance: permission, a ban and a requirement are say words (permission-consent.md#say-words).
   retiredDeonticRoot: {
     decision: "D-46",

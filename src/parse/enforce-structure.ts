@@ -4,7 +4,7 @@ import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleSha
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance, isZoneStance } from "./classify.js";
 import { enforceAsOfWord, enforceLikenessPair } from "./enforce-binding.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError } from "./enforce.js";
 import { mixedSpanEnds, SPAN_VOWELS } from "./hook-jobs.js";
@@ -186,14 +186,6 @@ function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"]): void {
   if (wrong) throw new ConstructionError("channelOffsetSign", `${word.raw} ${hosted!.bound.raw}${hosted!.amount ? ` ${hosted!.amount.raw}` : ""}`);
 }
 
-/** After a channel word a number in `/b/` is the offset, a signed time measure; a rank (`ro`, `ruo`) has no reading there (dated-channel.md#counting-from-now). */
-function enforceChannelRank(word: LexWord, hosted: HUnit["hosted"]): void {
-  const bound = hosted?.bound;
-  if (!bound || bound.family.kind !== "number" || !isWarrant(word)) return;
-  const { marker } = bound.family.stem;
-  if (isRankMarker(marker) || marker === "#-" || marker === "ruo") throw new ConstructionError("channelRankOffset", `${word.raw} ${bound.raw}`);
-}
-
 /** A first-hand channel: LIVE or MEMORY, which no hand count can follow (evidentiality.md#hand-depth). */
 function isFirstHandChannel(word: LexWord): boolean {
   if (word.pos !== "th" || word.overlay?.kind !== "evidential") return false;
@@ -213,7 +205,7 @@ export function enforceHandDepthChannel(units: Unit[]): void {
 }
 
 /** Offsets from now (D-10): channel sign, stance-only as-of offsets, and time hinges that need a warrant. */
-export function enforceOffsets(units: Unit[], directive: boolean): void {
+export function enforceOffsets(units: Unit[], directive: boolean, tables: ClassifyTables): void {
   let warranted = directive;
   const hinges: HUnit[] = [];
   for (const unit of units) {
@@ -221,7 +213,9 @@ export function enforceOffsets(units: Unit[], directive: boolean): void {
     const { word, hosted } = unit.unit;
     const sign = offsetSign(hosted?.bound, hosted?.amount);
     if (isWarrant(word)) warranted = true;
-    enforceChannelRank(word, hosted);
+    // A rank number in the `/b/` a channel or PLAN hosts is no offset (dated-channel.md#counting-from-now): one row per host set.
+    enforceAfterRow("channelRankOffset", { word, after: hosted?.bound }, tables);
+    enforceAfterRow("channelRankOffset.plan", { word, after: hosted?.bound }, tables);
     if (!sign) continue;
     const detail = `${word.raw} ${hosted!.bound.raw}${hosted!.amount ? ` ${hosted!.amount.raw}` : ""}`;
     if (isAsOfOverlay(word) && word.pos !== "th") throw new ConstructionError("asOfOffset", detail);
@@ -244,7 +238,8 @@ function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
     for (const bar of bars) {
       if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", `${bar.word.raw} ${part.join?.raw ?? ""}`.trim());
       enforceChannelSign(bar.word, bar.hosted);
-      enforceChannelRank(bar.word, bar.hosted);
+      enforceAfterRow("channelRankOffset", { word: bar.word, after: bar.hosted?.bound }, tables);
+      enforceAfterRow("channelRankOffset.plan", { word: bar.word, after: bar.hosted?.bound }, tables);
       if (bar.hosted && (isStandIn(bar.hosted.bound) || (bar.hosted.grounds && isStandIn(bar.hosted.grounds)))) {
         enforceHostedStandIn([], 0, bar, tables);
       }

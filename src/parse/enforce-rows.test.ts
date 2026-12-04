@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { createClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, openingAt, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
+import { enforceAfterRow, enforceAt, enforceScope, enforceSidesRow, enforceUnitListHook, openingAt, SITED_POSITIONS, SITED_SCOPES, slotMatches } from "./enforce-rows.js";
 import { parse } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -23,11 +23,13 @@ const tables = createClassifyTables(
 );
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
-const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides"];
+const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides"];
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
 const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
 const SIDES_ROWS = ["hookSameRole"];
+/** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */
+const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan"];
 
 const rows = GRAMMAR_FILES.flatMap((file) => file.constructions ?? []);
 
@@ -41,9 +43,10 @@ function rejectionOf(text: string): string | undefined {
 }
 
 describe("enforce-rows: the rows' witnesses", () => {
-  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS]) {
+  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS, ...AFTER_ROWS]) {
     const row = rows.find((r) => r.id === id);
-    it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, id));
+    // A second row on a rejection is its id and a suffix (`channelRankOffset.plan`).
+    it(`${id}: the row exists, with its rejection`, () => assert.equal(row?.rejection, id.split(".")[0]));
     if (!row) continue;
     for (const text of row.accept) it(`${id} accepts ${text}`, () => assert.equal(rejectionOf(text), undefined));
     for (const reject of row.reject) {
@@ -92,6 +95,18 @@ describe("enforce-rows: slotMatches", () => {
     assert.equal(slotMatches({ set: "parser.TIME_JOINS" }, join("hoxal", "h", "ol", "a", "l")), true);
     assert.equal(slotMatches({ set: "parser.TIME_JOINS" }, join("huxoel", "h", "ul", "oe", "l")), false);
     assert.equal(slotMatches({ set: "parser.POINT_BACK_HOOKS" }, join("zerxual", "z", "er", "ua", "l")), true);
+  });
+
+  it("reads an overlay set by the overlay's sense form, and a number body by its marker spelled", () => {
+    const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos, ending: senseForm.at(-1), family: { kind: "content", roots: [] }, overlay: { senseForm } }) as never;
+    const number = (raw: string, marker: string) => ({ raw, pos: "b", ending: "l", bl: true, family: { kind: "number", stem: { marker, groups: [] } } }) as never;
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential" }, overlay("thevum", "th", "evum")), true);
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential" }, overlay("thagom", "th", "agom")), false);
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.plan" }, overlay("thagom", "th", "agom")), true);
+    assert.equal(slotMatches({ body: { markers: ["ro", "ruo"] } }, number("bl#1", "#")), true);
+    assert.equal(slotMatches({ body: { markers: ["ro", "ruo"] } }, number("blruol", "ruo")), true);
+    assert.equal(slotMatches({ body: { markers: ["ro", "ruo"] } }, number("blrel", "re")), false);
+    assert.equal(slotMatches({ body: { markers: ["ro"] } }, overlay("thevum", "th", "evum")), false);
   });
 
   it("reads the stand-in kind, with its series as the root", () => {
@@ -223,5 +238,22 @@ describe("enforce-rows: the unit-list hook rows", () => {
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume", next: { letter: "b" } })), "hookResumeNoun");
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume", next: {} })), undefined);
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume" })), undefined);
+  });
+});
+
+describe("enforce-rows: the rows on the word after", () => {
+  const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos, ending: senseForm.at(-1), family: { kind: "content", roots: [] }, overlay: { senseForm } }) as never;
+  const word = (raw: string, pos: string, ending: string) => ({ raw, pos, ending, family: { kind: "content", roots: [raw] } }) as never;
+
+  it("rejects a forbidden partner right after the word its slots pick out, and reads no other word", () => {
+    const wohevem = overlay("wohevem", "w", "ohevem");
+    assert.equal(raised(() => enforceAfterRow("unpickedEnding", { word: wohevem, after: word("thomal", "th", "l") }, tables)), "unpickedEnding");
+    assert.equal(raised(() => enforceAfterRow("unpickedEnding", { word: wohevem, after: word("thomam", "th", "m") }, tables)), undefined);
+    assert.equal(raised(() => enforceAfterRow("unpickedEnding", { word: wohevem }, tables)), undefined);
+    assert.equal(raised(() => enforceAfterRow("unpickedEnding", { word: word("welazem", "w", "m"), after: word("thomal", "th", "l") }, tables)), undefined);
+  });
+
+  it("refuses a row whose partner is not the adjacent word after it", () => {
+    assert.throws(() => enforceAfterRow("hookSameRole", { word: overlay("thevum", "th", "evum") }, tables), /grammar row hookSameRole: /);
   });
 });

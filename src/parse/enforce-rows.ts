@@ -33,10 +33,31 @@ const PREDICATES: Record<string, WordPredicate> = {
     !(word.reading === "listVerb" || (word.reading === "join" && ((word.ending === "r" && ["z", "d", "b"].includes(word.pos ?? "")) || word.pos === "v"))),
   // `-n` on the neutral root (D-69): no slot field names a closed root.
   retiredSomeone: (word) => word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.neutral && word.ending === "n",
+  // `/th/` on the record or scroll root, any ending but `-n` (D-42): no slot field names a closed root, and a slot names one root.
+  retiredChannelRoot: (word) => {
+    const root = word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
+    return word.pos === "th" && (root === CLOSED.record || root === CLOSED.scroll) && word.ending !== "n";
+  },
 };
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "vowels", "job", "notBl"]);
+const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "seam", "kind", "vowels", "job", "notBl", "body"]);
+
+/** The NumberBody fields `slotMatches` reads: the marker only. */
+const BODY_FIELDS = new Set(["markers"]);
+
+/** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
+const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "#_": "rue", "+-": "rua" };
+
+/** A word's number marker, spelled, when it is a number with one. */
+function bodyMarker(word: LexWord): string | undefined {
+  if (word.family.kind !== "number") return undefined;
+  const marker = word.family.stem.marker;
+  return SPOKEN_MARKER[marker] ?? marker;
+}
+
+/** A closed overlay's form, its sense form after the letter (`evum` in `thevum`): what an `overlay.*` set's members spell. */
+const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm;
 
 /** A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook's form. */
 const hookForm = (word: LexWord): string | undefined =>
@@ -52,6 +73,9 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord) => string | undefined>>
   "parser.POINT_BACK_HOOKS": hookForm,
   "parser.TIME_HOOKS": hookForm,
   "parser.TIME_JOINS": (word) => (word.family.kind === "joinMarker" ? word.family.series + (word.ending ?? "") : undefined),
+  "overlay.evidential": overlayForm,
+  "overlay.plan": overlayForm,
+  "overlay.unpicked": overlayForm,
 };
 
 /** A set's members, from the generated tables. */
@@ -83,6 +107,8 @@ function checkSlot(id: string, slot: Slot): void {
   if (extra.length) throw new Error(`grammar row ${id}: the parser cannot read slot field ${extra.join(", ")}`);
   if (slot.seam !== undefined && !["x", "rx", "mx"].includes(slot.seam)) throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x") and a hooked join's "rx" and "mx"`);
   if (slot.kind === "act") throw new Error(`grammar row ${id}: the parser reads only the hook and stand-in kinds`);
+  const bodyExtra = Object.keys(slot.body ?? {}).filter((key) => !BODY_FIELDS.has(key));
+  if (bodyExtra.length) throw new Error(`grammar row ${id}: the parser cannot read number body field ${bodyExtra.join(", ")}`);
   if (slot.set !== undefined && !SET_PARTS[slot.set]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.set} in a slot (no word part for it in SET_PARTS)`);
 }
 
@@ -180,6 +206,8 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob): boolean {
   // The `rx` and `mx` seams: a hooked join on an `-r` or `-m` hook (hooked-joins.md#hooked-joins-hooks).
   if ((slot.seam === "rx" || slot.seam === "mx") && joinSeam(word) !== slot.seam) return false;
   if (slot.notBl && word.bl) return false;
+  // A number body's marker: the word is a number whose marker is one of them (`ro` for `#`).
+  if (slot.body?.markers && !slot.body.markers.includes(bodyMarker(word) ?? "")) return false;
   // The `hook` kind: any hook form, a vowel part and an ending (`{ kind: "hook", endings: ["n"] }` is the `-n` hooks).
   if (slot.kind === "hook" && word.family.kind !== "hook") return false;
   if (slot.job && !(job !== undefined && slot.job.includes(job))) return false;
@@ -225,11 +253,44 @@ export type Placed = {
   job?: HookJob;
   /** The clause word before it. An opening hook has none: it opens its clause. */
   before?: LexWord;
+  /** The word right after it, where the site reads one (a channel's hosted `/b/`, the word after the unpicked marker). */
+  after?: LexWord;
   /** The unit right after it, where the site reads a unit list: whether there is one, and its letter (a noun phrase's level). */
   next?: { letter?: string };
   /** A partner row's error text, when it is more than the word (the word and its run). */
   detail?: string;
 };
+
+const afterRows = new Map<string, RejectionRow>();
+
+/**
+ * Runs a partner row (by id) whose partner is the word right after the host: adjacent, after, required or forbidden,
+ * with no `at` and no `scope` (no `anywhere` site exists yet, so the site names the row). The site hands over the
+ * word and the word after it (`Placed.after`); any other field is a build error that names the row.
+ */
+export function enforceAfterRow(id: string, placed: Placed, tables: ClassifyTables): void {
+  let row = afterRows.get(id);
+  if (!row) {
+    row = rejectionRow(id, "partner");
+    const partner = row.partner!;
+    const refuse = (what: string): never => {
+      throw new Error(`grammar row ${id}: ${what}`);
+    };
+    if (row.at || row.notAt || row.atOnly || row.count) refuse("a row run on the word after it has no at, notAt, atOnly or count");
+    if (row.predicate && !PREDICATES[row.predicate]) refuse(`no registered predicate ${row.predicate}`);
+    if (partner.side !== "after" || !partner.adjacent || partner.need === "optional" || partner.scope !== undefined) {
+      refuse("the parser reads the word after it only as an adjacent partner after it, required or forbidden, with no scope");
+    }
+    if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.agree) {
+      refuse("the parser reads a partner after the word with no count, ending condition, skipped letters or agreement");
+    }
+    afterRows.set(id, row);
+  }
+  if (!picks({ row, predicate: row.predicate ? PREDICATES[row.predicate] : undefined }, placed.word, placed.job, tables)) return;
+  const partner = row.partner!;
+  const found = placed.after !== undefined && slotMatches(partner.slot, placed.after);
+  if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? `${placed.word.raw} ${placed.after?.raw ?? ""}`.trim());
+}
 
 /** A row the dispatcher runs, with its predicate looked up. */
 type PlacedRow = { row: RejectionRow; predicate?: WordPredicate };

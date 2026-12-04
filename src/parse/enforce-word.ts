@@ -3,7 +3,7 @@ import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
 import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, arrowRoots, overlayKey } from "./classify.js";
 import { enforceRetiredWord } from "./enforce-retired.js";
-import { enforceWordRejects, enforceWordRow } from "./enforce-rows.js";
+import { enforceAfterRow, enforceWordRejects, enforceWordRow } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicSpan, isTopicCompound, linkerEnglish } from "./linkers.js";
@@ -275,15 +275,15 @@ export function enforceLooseIdentity(word: LexWord, tokens: IToken[], i: number,
  * tie `zoem` or a hooked join on `-m` (comparatives.md#equatives-oe-shared-scale, hooked-joins.md#hooked-joins-endings). On a stand-in on
  * `-rm` the marker is `/ɡ/`: `gohevem` right after it, `glohevem` right before it (stand-in-vowels.md#stand-in).
  */
-export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, slots: WordSlots): void {
+export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
   if (word.overlay?.kind !== "unpicked") return;
   if (word.pos === "g") return enforceUnpickedStandIn(word, tokenWord(tokens[word.gl ? i + 1 : i - 1]));
   if (word.pos !== "w") return;
   const next = tokenWord(tokens[i + 1]);
   if (!next?.pos) return;
   if (next.family.kind === "joinMarker") return enforceUnpickedJoin(word, next);
-  if (!slotAllows(slots, "unpicked marker host", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
-  if (next.ending !== "m") throw new ConstructionError("unpickedEnding", `${word.raw} ${next.raw}`);
+  if (!slotAllows(tables.wordSlots, "unpicked marker host", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
+  enforceAfterRow("unpickedEnding", { word, after: next }, tables);
   if (next.reading === "ordinary") throw new ConstructionError("unpickedContent", `${word.raw} ${next.raw}`);
 }
 
@@ -328,6 +328,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   if (holder && word.family.kind === "x" && word.family.rightRoots?.[0] === CLOSED.microphone) throw new ConstructionError("holderSeamSpeaker", word.raw);
   enforceWordRow("joinPlural", word, tables);
   enforceWordRow("retiredSomeone", word, tables);
+  enforceWordRow("retiredChannelRoot", word, tables);
   enforceRetiredWord(word, stemRoot);
   if (word.pos === "th" && word.family.kind === "number") enforceStanceNumber(word, word.family.stem);
   if (word.pos === "w" && word.family.kind === "number") enforceDegreeNumber(word, word.family.stem);
