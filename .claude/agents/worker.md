@@ -49,7 +49,7 @@ You start without `AGENTS.md`; these are the parts of it a unit uses. To find wh
 
 ## Stop
 
-Build and check one item before you read for the next, so that a worker stopped at its cap has landed its first item. A hook counts your tool calls and, at 40 and every 10 after, reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. A reminder that gives no context means stop at the next item boundary. When you stop, leave the tree as you found it or green, and report **left:** and **read:** ([Report](#report)); a fresh worker is briefed from both.
+Build and check one item before you read for the next, so that a worker stopped at its cap has landed its first item. Do not survey the engine code for every item first. Read what the first item needs, write it, check it, then read for the next. A hook counts your tool calls and, at 40 and every 10 after, reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. A reminder that gives no context means stop at the next item boundary. When you stop, leave the tree as you found it or green, and report **left:** and **read:** ([Report](#report)); a fresh worker is briefed from both.
 
 ## Report
 
