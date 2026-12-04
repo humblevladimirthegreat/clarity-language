@@ -67,3 +67,35 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
     }
   });
 });
+
+describe("translate: an intention, yours or a holder's (rows 56 and 57, intention.md#plan, holder.md#holder-plans-and-motives)", () => {
+  it("yours: `W(T)`, no act claimed", async () => {
+    for (const [text, w] of [["zazozon thagom vowurol.", "plan"], ["zazozon thalom vowurol.", "want"], ["zazozon thogel vowurol.", "decision"]] as const) {
+      const t = translate(logOf(text), { lexicon: tables });
+      assert.deepEqual(t.left, [], text);
+      assert.match(t.program, new RegExp(`^holds\\(${w}\\(owuro\\(z\\(azozo\\)\\)\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
+      assert.doesNotMatch(t.program, /^holds\(owuro/m);
+      assert.equal(await ask([text], "zazozon vowurol."), "unknown", text);
+      assert.equal(await ask([text], text), "yes", text);
+    }
+    assert.equal(await ask(["zazozon thagom vowurol."], "zazozon theyomazozon thagom vowurol."), "unknown");
+  });
+
+  it("a holder's: `W(H, T)` with the seam word's `via`, neither the act nor your intention", async () => {
+    for (const [text, w, h] of [["zazozon thebamazozon thagom vowurol.", "plan", "azozo"], ["zazozon theyomalazun thagom vowurol.", "plan", "alazu"], ["zazozon theyomalazun thalom vowurol.", "want", "alazu"], ["zazozon theyomazozon thogel vowurol.", "decision", "azozo"]] as const) {
+      const t = translate(logOf(text), { lexicon: tables });
+      assert.deepEqual(t.left, [], text);
+      assert.match(t.program, new RegExp(`^holds\\(${w}\\(${h},owuro\\(z\\(azozo\\)\\)\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
+      assert.match(t.program, /^via\("t:0\.0",[a-z]+\) :- on\("t:0\.0"\)\.$/m);
+      assert.doesNotMatch(t.program, new RegExp(`^holds\\(${w}\\(owuro`, "m"));
+      assert.equal(await ask([text], "zazozon vowurol."), "unknown", text);
+      assert.equal(await ask([text], text), "yes", text);
+    }
+  });
+
+  it("stacked, under MAY as the seam word, or on a list claim, it stays left", () => {
+    for (const text of ["zuwen thalol thagom vowurol.", "zazozon thomamazozon thagom vowurol.", "zazozon zalazun zal thagom vowurol."]) {
+      assert.equal(translate(logOf(text), { lexicon: tables }).left.length, 1, text);
+    }
+  });
+});

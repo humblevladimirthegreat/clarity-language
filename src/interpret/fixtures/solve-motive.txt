@@ -1,0 +1,19 @@
+# Solver fixture: a motive word, a sake word on `/th/` on a clause, alone or under a holder (row 58; for-a-sake.md#sake-preference, for-a-sake.md#whose-stake, holder.md#holder-plans-and-motives).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# Alone, the act holds with `sake(T, Who, S, V, E)` beside it; under a holder, both are in the holder's view.
+
+@ mo1
+zazozon vezuyol thawethom.
+= Azozon talks, for the sake of my feeling connected.
+
+@ mo2
+zazozon vezuyol thawethom theyomazozon.
+= I gather Azozon talks for the sake of feeling connected.
+
+@ mo3
+zazozon vezuyol thawethom blalazun.
+= Azozon talks, for the sake of Alazun's feeling connected.
+
+@ mo4
+zazozon vezuyol thawetham.
+= Azozon talks, and that helps me feel connected.

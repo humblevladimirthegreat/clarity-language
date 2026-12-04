@@ -269,15 +269,22 @@ export const grammar = {
       cite: { anchor: "holder.md#naming-a-holder", quote: "CLUES says how you know that Azozon thinks so" },
     },
     {
+      // An intention under a holder is the holder's (one slot, the first of plan, want or decision): `W` is the
+      // intention's own name, `plan`, `want` or `decision` by its key (`ZONE_INTENTIONS`). Neither your intention nor the
+      // act holds; the seam channel is `via` data beside it.
       over: "holder",
       under: "intention",
-      rules: "noRow",
+      rules: [{ head: "holds(W(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
       cite: { anchor: "holder.md#holder-plans-and-motives", quote: "With a seam word in the clause, the plan is the holder's" },
     },
     {
+      // A motive word under a holder: the act and the stake are the holder's, `Who` the `bl-` party, else the holder.
       over: "holder",
       under: "sake",
-      rules: "noRow",
+      rules: [
+        { head: "holds(view(H, T))", body: ["on(Id)"], kind: "holds", trace: "Id" },
+        { head: "holds(view(H, sake(T, Who, S, V, E)))", body: ["on(Id)"], kind: "holds", trace: "Id" },
+      ],
       cite: {
         anchor: "holder.md#what-the-holder-covers",
         quote: "A sake word or a feeling word under a holder gives the holder's stake and the holder's feeling",
@@ -290,16 +297,24 @@ export const grammar = {
     { over: "holder", under: "residue", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     {
       // The seam word over a frame the holder owns (the scope stage's seam cases): a channel's `via` is data beside the
-      // view, which holds the frame under it as the holder's composesWith says; so is it beside another channel.
+      // view, which holds the frame under it as the holder's composesWith says; so is it beside another channel, and
+      // beside an intention or a motive word, whose terms the holder's own pairs write.
       over: { anyOf: ["stance.channel"], seam: true },
-      under: { anyOf: ["polarity", "occasion", "binder", "stance.channel"] },
+      under: { anyOf: ["polarity", "occasion", "binder", "stance.channel", "intention", "sake"] },
       rules: "data",
       cite: { anchor: "holder.md#naming-a-holder", quote: "CLUES says how you know that Azozon thinks so" },
     },
     {
       // The seam word over a frame the holder has no row for: the holder's own pair leaves the reading.
       over: { anyOf: ["stance.channel", "stance.may"], seam: true },
-      under: { anyOf: ["mirative", "sake", "intention", "ability", "phase", "residue", "notional"] },
+      under: { anyOf: ["mirative", "ability", "phase", "residue", "notional"] },
+      rules: "noRow",
+      cite: { anchor: "holder.md#what-the-holder-covers" },
+    },
+    {
+      // MAY as the seam word over an intention or a motive word: your guess at the holder's plan or reason has no row.
+      over: { anyOf: ["stance.may"], seam: true },
+      under: { anyOf: ["intention", "sake"] },
       rules: "noRow",
       cite: { anchor: "holder.md#what-the-holder-covers" },
     },
@@ -330,6 +345,8 @@ export const grammar = {
     { family: "stance", member: "channel", ref: "stance.channel" },
     { family: "notional", ref: "notional" },
     { family: "attitude", ref: "attitude" },
+    { family: "intention", ref: "intention" },
+    { family: "sake", ref: "sake" },
   ],
   prose: {
     judged: ["holder.md"],

@@ -2,11 +2,14 @@
 // `Frames`, which frames it takes, and when the reading has a row with it (else the frame is the reading's `other`).
 // Row 53: another channel inside a holder's view (holder.md#what-the-holder-covers). Row 54: an attitude or speech manner
 // on your claim (feelings.md#speaker-attitude, speech-manner.md#speech-manner). Row 55: that attitude over a holder.
+// Rows 56 and 57: the one intention slot, your plan, want or decision and a holder's; unlike the others its frame wraps
+// the term (`wrapOf`), though it still goes to the notes. A second intention is the reading's `other`.
+import { ZONE_INTENTIONS } from "./translate-helpers.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Frames } from "./translate-types.js";
 import type { Frame, Reading } from "./types.js";
 
-export type NoteSlot = "heldChannel" | "attitude";
+export type NoteSlot = "heldChannel" | "attitude" | "intention";
 
 type NoteRow = {
   slot: NoteSlot;
@@ -17,7 +20,7 @@ type NoteRow = {
 };
 
 /** Whether every slot of `frames` is empty but the ones named. */
-function only(frames: Frames, keep: readonly (keyof Frames)[]): boolean {
+export function only(frames: Frames, keep: readonly (keyof Frames)[]): boolean {
   return Object.entries(frames).every(([k, v]) => keep.includes(k as keyof Frames) || (k === "standalone" ? !(v as Frame[]).length : !v));
 }
 
@@ -41,6 +44,17 @@ const NOTE_ROWS: NoteRow[] = [
       frames.holder
         ? !!frames.channel && only(frames, ["attitude", "holder", "channel"]) && readingPair(reading, frames, f, frames.holder).rule === "composes"
         : only(frames, ["attitude"]) && !reading.links.some((l) => l.kind === "carriedFrame"),
+  },
+  {
+    // Rows 56 and 57: PLAN, WANT or DECISION (attempt stays out), yours alone, or a holder's under a seam channel.
+    slot: "intention",
+    takes: (f) => !!ZONE_INTENTIONS[f.key],
+    fits: (reading, frames, f) => {
+      if (!frames.holder) return only(frames, ["intention"]) && !reading.links.some((l) => l.kind === "carriedFrame");
+      if (!frames.channel || !only(frames, ["intention", "holder", "channel"])) return false;
+      const held = readingPair(reading, frames, frames.holder, f);
+      return held.over === frames.holder && held.rule === "rules" && readingPair(reading, frames, frames.channel, f).rule === "data";
+    },
   },
 ];
 

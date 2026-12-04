@@ -27,7 +27,7 @@ import type { Log } from "./log.js";
 import { match, throughAntecedent, type TermSite } from "./match.js";
 import { isThenNot } from "./read-clauses.js";
 import { asMember, type ListTerm, type StepLexicon } from "./steps.js";
-import { CONDITIONAL, detailRange, existenceClaim, inRange, joinOf, notionalHolder, replaceTerm } from "./translate-helpers.js";
+import { CONDITIONAL, ZONE_INTENTIONS, detailRange, existenceClaim, inRange, joinOf, notionalHolder, replaceTerm } from "./translate-helpers.js";
 import { sayOf, unwrapText, type LeftOut, type Translation, type Wrap } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
@@ -366,7 +366,9 @@ function prepare(log: Pick<Log, "readings">, question: Reading | Claim | undefin
     // R3-6: so is the holder's own MAY, a term inside the view.
     const holder = frames.some((f) => f.key === "xFamily:holder");
     // Decision 4 (notional.md#notional-as-if-framing): so is NOTIONAL, asked inside the view its `supposition` link names.
-    const wrapping = (f: Reading["frames"][number]): boolean => f.key === "xFamily:holder" || f.key === "wordFamily:say" || f.key === "overlay:notional:th" || !!f.holderHost || (holder && f.key === "overlay:may:th");
+    // Rows 56 and 57: so is an intention, asked inside its wrap (the translator leaves a question's own with a force word).
+    const wrapping = (f: Reading["frames"][number]): boolean =>
+      f.key === "xFamily:holder" || f.key === "wordFamily:say" || f.key === "overlay:notional:th" || !!f.holderHost || (holder && f.key === "overlay:may:th") || !!ZONE_INTENTIONS[f.key];
     // R4e-4: a condition hinge on a question asks whether the conditional holds; the translator gives its term.
     const conditional = (f: Reading["frames"][number]): boolean => (f.key === "overlay:clause_hinge:th" || f.key === "overlay:clause_hinge:g") && !!CONDITIONAL[f.values.gloss ?? ""];
     const beyond = frames.find((f) => f.key !== "slot:newMember" && !wrapping(f) && !conditional(f));

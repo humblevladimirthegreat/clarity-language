@@ -1,0 +1,31 @@
+# Solver fixture: an intention, PLAN, WANT or DECISION, yours or a holder's (rows 56 and 57; intention.md#plan, holder.md#holder-plans-and-motives, want-and-decide.md#whose-intention).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# Each wraps the act, `W(T)` or `W(H, T)`, and claims no act: ? zazozon vowurol. -> unknown.
+
+@ in1
+zazozon thagom vowurol.
+= Azozon plans to walk.
+
+@ in2
+zazozon thebamazozon thagom vowurol.
+= I hear Azozon plans to walk.
+
+@ in3
+zazozon theyomalazun thagom vowurol.
+= I gather Alazun plans for Azozon to walk.
+
+@ in4
+zazozon thalom vowurol.
+= I want Azozon to walk.
+
+@ in5
+zazozon theyomalazun thalom vowurol.
+= I gather Alazun wants Azozon to walk.
+
+@ in6
+zazozon thogel vowurol.
+= I have decided Azozon walks.
+
+@ in7
+zazozon theyomazozon thogel vowurol.
+= I gather Azozon has decided to walk.

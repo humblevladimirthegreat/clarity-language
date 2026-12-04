@@ -1,7 +1,7 @@
 /** Translator types and the wrap helpers (docs/meta/solver.md): what `translate` takes and returns. */
 import { match, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
-import { viewTerm } from "./translate-rows.js";
+import { intentionTerm, viewTerm } from "./translate-rows.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 export type TranslateOptions = {
@@ -53,10 +53,12 @@ export type TermSource = { reading: ReadingId; claim: Claim };
 
 /**
  * What a group (b) reading's claim is wrapped in (docs/meta/solver.md): a holder's view, `view(H, T)`, or a say word,
- * `say(Who, Part, Reach, Answer, Ending, T)` with `to(X)` as a seventh argument for pair reach `e` on `z` / `d` / `b`.
+ * `say(Who, Part, Reach, Answer, Ending, T)` with `to(X)` as a seventh argument for pair reach `e` on `z` / `d` / `b`, or an
+ * intention (rows 56 and 57): `plan(T)`, `want(T)` or `decision(T)` for your own, `plan(H, T)` for a holder's.
  */
 export type Wrap =
   | { kind: "view"; holder: string; may?: boolean; say?: SayWrap }
+  | { kind: "intention"; name: string; holder?: string }
   | SayWrap;
 
 /** A say word's wrap. */
@@ -64,7 +66,7 @@ export type SayWrap = { kind: "say"; who: string; part: string; reach: string; a
 
 /** The say word in a wrap: the wrap itself, or one a holder's view holds (R4a-13). */
 export function sayOf(wrap: Wrap | undefined): SayWrap | undefined {
-  return wrap?.kind === "say" ? wrap : wrap?.say;
+  return wrap?.kind === "say" ? wrap : wrap?.kind === "view" ? wrap.say : undefined;
 }
 
 /** A claim term inside its wrap, as the program writes it. */
@@ -72,6 +74,8 @@ export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (!wrap) return inner;
   // Holders row 1 and R3-6 (the holder's own MAY, a term inside the view), from the holder's rows.
   if (wrap.kind === "view") return wrap.may ? viewTerm(wrap.holder, inner, true) : viewTerm(wrap.holder, wrapText(wrap.say, inner));
+  // Rows 56 and 57: your intention, `W(T)`, and a holder's, from the holder over intention pair.
+  if (wrap.kind === "intention") return wrap.holder ? intentionTerm(wrap.name, wrap.holder, inner) : `${wrap.name}(${inner})`;
   return `say(${wrap.who},${wrap.part},${wrap.reach},${wrap.answer},${wrap.ending},${inner}${wrap.to ? `,${wrap.to}` : ""})`;
 }
 
@@ -131,4 +135,4 @@ export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: 
 export type Why = { construction: string; key?: string; reason: string };
 /** Where MAY sits against a hinge: over it (a gate), under it (the outcome), or right before *because* (only the link). */
 export type MayOver = "gate" | "outcome" | "link";
-export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; standalone: Frame[]; other?: Frame };
+export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; intention?: Frame; motive?: Frame; standalone: Frame[]; other?: Frame };

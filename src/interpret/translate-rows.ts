@@ -34,15 +34,15 @@ export function hookJobs(action: HookAction): ReadonlySet<string> {
 // ── Templates ───────────────────────────────────────────────────────────────
 
 /** The placeholders a term template fills here, as whole words. */
-const FILLED = /\b(H|T)\b/g;
+const FILLED = /\b(H|T|W)\b/g;
 
 /**
  * A template with its placeholders filled. `compact` drops the template's own space after a comma, as the claim
  * encoder writes a reading's terms (`view(h,t)`); the generic rules keep the spaced form (`view(H, P)`).
  */
-export function fill(template: string, values: { H?: string; T?: string }, compact = false): string {
+export function fill(template: string, values: { H?: string; T?: string; W?: string }, compact = false): string {
   const text = compact ? template.replace(/, /g, ",") : template;
-  return text.replace(FILLED, (p: string) => values[p as "H" | "T"] ?? p);
+  return text.replace(FILLED, (p: string) => values[p as "H" | "T" | "W"] ?? p);
 }
 
 /** The argument of a `holds(..)` head: the term a template claims. */
@@ -72,6 +72,14 @@ const VIEW_MAY = claimed(solveRules(holderPairs.find((p) => sideString(p.over) =
 /** A claim term inside a holder's view, as the reading's rules write it; `may`: the holder's own MAY. */
 export function viewTerm(h: string, inner: string, may?: boolean): string {
   return fill(may ? VIEW_MAY : VIEW, { H: h, T: inner }, true);
+}
+
+/** A holder's intention, `W(H, T)` (the holder over intention pair's one rule): `W` its name, `plan`, `want` or `decision`. */
+const HELD_INTENTION = claimed(solveRules(holderPairs.find((p) => sideString(p.over) === "holder" && sideString(p.under) === "intention")?.rules, "holder over intention")[0]!.head);
+
+/** A claim term inside a holder's intention, as the reading's rules write it. */
+export function intentionTerm(w: string, h: string, inner: string): string {
+  return fill(HELD_INTENTION, { W: w, H: h, T: inner }, true);
 }
 
 /** The holder's view as a term wrap for a generic rule, with the holder as the logic variable `h`. */

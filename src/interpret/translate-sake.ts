@@ -14,8 +14,10 @@
  * beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left.
  */
 import { pool } from "./translate-conditions.js";
-import { name, str, termFrames } from "./translate-helpers.js";
-import type { Ctx } from "./translate-types.js";
+import { claimTerms, isEmptyClaim, name, plainView, str, termFrames } from "./translate-helpers.js";
+import { only } from "./translate-holder.js";
+import { readingPair } from "./translate-pairs.js";
+import type { Ctx, Frames, Why } from "./translate-types.js";
 import { readingParts, type Translator } from "./translate.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 
@@ -60,4 +62,41 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   tr.accounting.set(reading.id, { parts, used: tr.used });
   tr.readings.push(reading.id);
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
+}
+
+/** Row 58's stance vowels: met, unmet and preference (`e`, prescription, stays left). */
+const MOTIVE_VOWELS: ReadonlySet<string> = new Set(["o", "a", "u"]);
+
+/**
+ * Row 58 (for-a-sake.md#sake-preference, #whose-stake, holder.md#holder-plans-and-motives): a motive word, a sake word
+ * on `/th/` on a clause, alone or under a holder's plain view (stated with a seam channel, or carried). The frame it
+ * takes, a `Why` for one with no row (with anything but a holder and its channel beside it, `e`, in a list, with
+ * values, content or details of its own, or on a list claim or no claim at all), undefined with none.
+ */
+export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel: boolean): Frame | Why | undefined {
+  const f = frames.motive;
+  if (!f) return undefined;
+  const bad: Why = { construction: f.construction, key: f.key, reason: "noRow" };
+  if (ownChannel || !only(frames, ["motive", "holder", "channel"]) || (ctx.wrap && !plainView(ctx.wrap))) return bad;
+  if (frames.holder) {
+    const held = readingPair(reading, frames, frames.holder, f);
+    if (!frames.channel || held.over !== frames.holder || held.rule !== "rules" || readingPair(reading, frames, frames.channel, f).rule !== "data") return bad;
+  }
+  const { root, stanceVowel, ending } = f.values;
+  if (!root || !ending || !MOTIVE_VOWELS.has(stanceVowel ?? "") || !Object.keys(f.values).every((k) => SAKE_VALUES.has(k))) return bad;
+  if (f.content?.length || f.hosted || f.inner?.length) return bad;
+  if (reading.stanceLists?.some((l) => l.members.includes(f))) return bad;
+  if (isEmptyClaim(reading.claim) || claimTerms(reading.claim).some((t) => t.kind === "list")) return bad;
+  return f;
+}
+
+/**
+ * Row 58's term beside the claim's: `sake(T, Who, Sake, Stance, Ending)`, inside the holder's view when there is one.
+ * `Who` is the `bl-` party, else the holder, else the turn's speaker.
+ */
+export function motiveRow(tr: Translator, reading: Reading, f: Frame, ctx: Ctx): void {
+  const { root, stanceVowel, ending } = f.values;
+  const who = f.party ? tr.term(f.party, "b", ctx) : ctx.wrap?.kind === "view" ? ctx.wrap.holder : tr.speaker(reading);
+  tr.rule(ctx, tr.w(ctx, `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending!)})`), []);
+  tr.use(f);
 }

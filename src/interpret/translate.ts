@@ -33,7 +33,7 @@ import { groundsOf, reportedQuestion, sayData, wrapOf, zoneOf } from "./translat
 import { readingPair } from "./translate-pairs.js";
 import { noteFrames, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
 import { viewClashes, viewWrap } from "./translate-rows.js";
-import { sakeOf, sakeRow } from "./translate-sake.js";
+import { motiveOf, motiveRow, sakeOf, sakeRow } from "./translate-sake.js";
 import { detailKind, prefixHeads, thingKind } from "./translate-numeric.js";
 import {
   because,
@@ -498,6 +498,8 @@ export class Translator {
       else if (f.key === "lexReading:restrictor" && !out.restrictor) out.restrictor = f;
       // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
       else if (/^joinSeries:[a-z]+:standalone$/.test(f.key)) out.standalone.push(f);
+      // Row 58: a motive word on `/th/`, which only `reading()` reads (translate-sake.ts).
+      else if (withNotes && f.key === "lexReading:sake" && f.values.pos === "th" && !out.motive) out.motive = f;
       else out.other ??= f;
     }
     settleNoteSlots(reading, out, withNotes);
@@ -667,6 +669,8 @@ export class Translator {
     // R4c decision 6 (evidentiality.md#evidence-clause): the grounds after `blarl` are your claim too.
     const grounds = own?.channel.hosted && own.channel.hosted.kind !== "thing" ? groundsOf(this, reading, own.channel, ctx) : undefined;
     if (grounds && "reason" in grounds) return this.leave(reading, grounds);
+    const motive = motiveOf(reading, frames, ctx, !!own);
+    if (motive && "reason" in motive) return this.leave(reading, motive);
     // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
     const during = duringOf(this, reading, !grounds && !own && !wrapped && bareFrames(frames, ctx) && !ctx.choice);
     if (during && "reason" in during) return this.leave(reading, during);
@@ -680,6 +684,7 @@ export class Translator {
       reading.claim.details = details;
     }
     if (done !== true) return this.leave(reading, done);
+    if (motive) motiveRow(this, reading, motive, ctx);
     if (grounds) {
       this.rule(ctx, grounds.text, []);
       this.rule(ctx, `grounds(${grounds.text},${this.claim(reading.claim, ctx)})`, []);

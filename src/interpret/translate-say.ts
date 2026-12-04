@@ -109,6 +109,13 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
     tr.holders.set(supposition, "the imagined");
     return { kind: "view", holder: supposition, ...(inner?.kind === "say" ? { say: inner } : {}) };
   }
+  // Rows 56 and 57: an intention wraps the claim, `W(T)` yours or `W(H, T)` the holder's (intention.md#plan,
+  // holder.md#holder-plans-and-motives); none over a list claim, nor yours in a question, which asks the listener's.
+  const intention = frames.intention;
+  const wish = intention ? ZONE_INTENTIONS[intention.key] : undefined;
+  const intentionLeft = intention && { construction: intention.construction, key: intention.key, reason: "noRow" };
+  if (intention && claimTerms(reading.claim, false).some((t) => t.kind === "list")) return intentionLeft!;
+  if (wish && !frames.holder) return tr.options.question === reading.id || inner ? intentionLeft! : { kind: "intention", name: wish };
   if (frames.holder) {
     if (!frames.channel && !frames.mayHost) return { construction: frames.holder.construction, key: frames.holder.key, reason: "noRow" };
     holder = holderOf(tr, frames.holder, ctx);
@@ -132,6 +139,7 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
     tr.rule(ctx, `via(${ctx.id},${name(gloss.toLowerCase())})`, [], "via");
     tr.use(channel);
   }
+  if (wish) return inner ? intentionLeft! : { kind: "intention", name: wish, holder };
   return { kind: "view", holder, ...(inner?.kind === "say" ? { say: inner } : {}) };
 }
 
